@@ -15,7 +15,7 @@ use std::sync::OnceLock;
 
 use luft_dbus::runtime::block_on;
 use luft_software::apps::appimage;
-use luft_software::http::MISSING;
+use luft_software::http::missing;
 use serde::Serialize;
 use specta::Type;
 
@@ -127,7 +127,7 @@ pub fn refresh() -> Result<StoreState, String> {
 pub fn details(id: &str) -> Result<StoreDetails, String> {
     match listing::fetch(id, Age::Within(std::time::Duration::from_secs(60))) {
         Ok(listing) => Ok(StoreDetails::new(listing, record::get(id).as_ref())),
-        Err(error) if error == MISSING => record::get(id)
+        Err(error) if error == missing() => record::get(id)
             .map(|installed| StoreDetails::gone(id, installed))
             .ok_or(error),
         Err(error) => Err(error),

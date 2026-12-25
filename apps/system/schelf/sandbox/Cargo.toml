@@ -18,7 +18,7 @@ luft-i18n.workspace = true
 luft-identity.workspace = true
 luft-software = { workspace = true, features = ["system"] }
 pipewire.workspace = true
-rustix = { workspace = true, features = ["fs", "process"] }
+rustix = { workspace = true, features = ["event", "fs", "process"] }
 serde.workspace = true
 serde_json.workspace = true
 tokio = { workspace = true, features = ["macros", "net", "rt", "sync", "time"] }

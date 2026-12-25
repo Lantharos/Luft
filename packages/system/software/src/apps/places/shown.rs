@@ -1,10 +1,12 @@
 use std::collections::HashMap;
 
+use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use zbus::Connection;
 
 use super::{Access, Answer, Drive, Known, everything, held, mounted};
+use crate::l10n::L10N;
 
 /// A drive an app was given, plugged in or not.
 #[derive(Serialize, Clone, Type)]
@@ -89,7 +91,7 @@ fn chosen(mounted: Vec<Drive>, target: &DriveTarget) -> Option<Drive> {
 
 /// Gives the app the drive you picked among those plugged in.
 pub async fn give_chosen(connection: &Connection, target: DriveTarget) -> Result<(), String> {
-    let drive = chosen(mounted().await?, &target).ok_or("That drive isn't plugged in any more.")?;
+    let drive = chosen(mounted().await?, &target).ok_or_else(|| t!(L10N, "software-drive-gone"))?;
     let access = if target.read_only {
         Access::ReadOnly
     } else {

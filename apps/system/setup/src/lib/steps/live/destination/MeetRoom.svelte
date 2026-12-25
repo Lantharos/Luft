@@ -2,7 +2,6 @@
 	import { t } from '@luft/i18n';
 	import { bytes } from '@luft/ui';
 	import type { Drive, Space } from '#lib/bindings.js';
-	import WindowsOptions from './WindowsOptions.svelte';
 
 	interface Props {
 		drive: Drive;
@@ -14,7 +13,6 @@
 	let { drive, space, packed, elsewhere }: Props = $props();
 
 	let luftSize = $derived(t('setup-meet-room-luft', { size: bytes(space.size) }));
-	let windows = $derived(drive.windows && !drive.windows.blocked ? drive.windows : null);
 </script>
 
 <div class="flex flex-col gap-6">
@@ -26,9 +24,6 @@
 	</div>
 	{#if packed}
 		<p class="text-[13.5px] leading-relaxed text-[var(--text-soft)]">{t('setup-meet-room-packed', { size: bytes(packed) })}</p>
-	{/if}
-	{#if windows}
-		<WindowsOptions {windows} />
 	{/if}
 </div>
 

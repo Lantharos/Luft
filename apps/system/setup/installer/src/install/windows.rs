@@ -1,11 +1,12 @@
 use std::path::Path;
 
 use anyhow::Result;
-use luft_installer_contract::{WindowsBlock, WindowsChoices};
+use luft_installer_contract::{Drive, DriveBlock, WindowsBlock, WindowsChoices};
 use luft_windows::bluetooth::{Pairing, bluez};
 use luft_windows::change::{self, Change};
 
 use super::configure::deployment::Deployment;
+use super::drive::plan::Plan;
 use crate::survey::Survey;
 
 pub struct Windows {
@@ -15,21 +16,26 @@ pub struct Windows {
 }
 
 impl Windows {
-    pub fn chosen(survey: &Survey, drive: &str, choices: WindowsChoices) -> Option<Self> {
-        let windows = survey
+    /// Every Windows that stays on the computer and can be changed, on any drive.
+    pub fn staying(survey: &Survey, plan: &Plan, choices: WindowsChoices) -> Vec<Self> {
+        survey
             .found
             .drives
             .iter()
-            .find(|candidate| candidate.block == drive)?
-            .windows
-            .as_ref()
-            .filter(|windows| {
-                !matches!(
-                    windows.blocked,
-                    Some(WindowsBlock::Bitlocker | WindowsBlock::Hibernated | WindowsBlock::Dirty)
-                )
-            })?;
-        let details = survey.windows.get(drive)?;
+            .filter(|drive| !(plan.wipe && drive.block == plan.drive))
+            .filter(|drive| drive.blocked != Some(DriveBlock::ReadOnly))
+            .filter_map(|drive| Self::on(survey, drive, choices))
+            .collect()
+    }
+
+    fn on(survey: &Survey, drive: &Drive, choices: WindowsChoices) -> Option<Self> {
+        let windows = drive.windows.as_ref().filter(|windows| {
+            !matches!(
+                windows.blocked,
+                Some(WindowsBlock::Bitlocker | WindowsBlock::Hibernated | WindowsBlock::Dirty)
+            )
+        })?;
+        let details = survey.windows.get(&drive.block)?;
         let changes = [
             (
                 choices.fast_startup_off && windows.fast_startup,

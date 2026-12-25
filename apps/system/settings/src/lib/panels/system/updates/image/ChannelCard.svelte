@@ -9,6 +9,7 @@
 	import Card from '#lib/components/cards/Card.svelte';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import { CHANNELS, OTHER } from '../settings.svelte';
+	import { building } from '../activity';
 	import Progress from './Progress.svelte';
 
 	interface Props {
@@ -64,7 +65,9 @@
 		{#if locked}
 			<span class="flex items-center gap-1.5 text-[12.5px] text-[var(--text-muted)]"><Lock size={12} />{t('ui-row-managed')}</span>
 		{:else if moving}
-			<button type="button" class="button" onclick={() => attempt(commands.updatesCancel)}>{t('settings-updates-stop')}</button>
+			{#if !building(activity)}
+				<button type="button" class="button" onclick={() => attempt(commands.updatesCancel)}>{t('settings-updates-stop')}</button>
+			{/if}
 		{:else if !nowhereToSwitch}
 			<button type="button" class="button" disabled={activity.running !== null || unavailable} onclick={() => (confirming = true)}>{t('settings-updates-switch')}</button>
 		{/if}

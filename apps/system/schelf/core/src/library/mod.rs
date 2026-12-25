@@ -27,6 +27,13 @@ pub enum Source {
     StoreTool,
 }
 
+/// A service of a system package that starts by itself, unless someone turned it off.
+#[derive(Serialize, Clone, Debug, Type)]
+pub struct PackageService {
+    pub unit: String,
+    pub on: bool,
+}
+
 #[derive(Serialize, Clone, Debug, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct InstalledApp {
@@ -45,7 +52,7 @@ pub struct InstalledApp {
     pub package: Option<String>,
     pub path: Option<String>,
     pub commands: Vec<String>,
-    pub services: Vec<String>,
+    pub services: Vec<PackageService>,
     /// The schelf.store app it was installed as.
     pub listing: Option<String>,
 }

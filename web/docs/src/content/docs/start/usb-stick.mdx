@@ -85,6 +85,7 @@ Install Luft picks the image with NVIDIA's driver when the computer has an NVIDI
 | --- | --- | --- |
 | EFI system partition | 1 GB | What starts Luft. A drive that already has one, such as Windows', shares it when it has 1 GB or more |
 | Luft startup | 2 GB | Luft's signed startup images, when the drive's EFI system partition is smaller than 1 GB, as Windows' usually is |
-| Luft | The rest | The system and your files, on btrfs |
+| Luft | Up to 32 GB | The system, which holds none of your files and can be read without a password |
+| Accounts | The rest | Each person's account and files, encrypted |
 
 Next comes [the first start](/start/first-start/).

@@ -5,7 +5,7 @@ use std::process::Command;
 use anyhow::{Context, Result};
 
 use crate::build::selinux::SHIPPED;
-use crate::command::run;
+use luft_command::run;
 
 /// Whether the running system enforces or at least loads an SELinux policy.
 fn active() -> bool {

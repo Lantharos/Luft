@@ -3,7 +3,7 @@ use std::time::{Duration, Instant};
 use serde::Deserialize;
 use serde_json::json;
 
-use super::credentials::{store_session, stored_session};
+use super::credentials::{client, store_session, stored_session};
 use super::dashboard::{Dashboard, Json, text};
 use super::http::{Body, post_any, request};
 use crate::error::{Error, Result};
@@ -12,7 +12,6 @@ use crate::ui::output::{blank, done, line, note, step};
 use crate::ui::style::{accent, bold, interactive};
 use crate::ui::system::open_browser;
 
-const CLIENT_ID: &str = "schelf-cli";
 const GRANT: &str = "urn:ietf:params:oauth:grant-type:device_code";
 
 #[derive(Deserialize)]
@@ -41,7 +40,7 @@ fn poll_for_token(api: &str, code: &DeviceCode) -> Result<String> {
     let mut interval = Duration::from_secs(code.interval);
     let deadline = Instant::now() + Duration::from_secs(code.expires_in);
     let body =
-        json!({ "grant_type": GRANT, "device_code": code.device_code, "client_id": CLIENT_ID })
+        json!({ "grant_type": GRANT, "device_code": code.device_code, "client_id": client(api) })
             .to_string();
     while Instant::now() < deadline {
         std::thread::sleep(interval);
@@ -76,7 +75,7 @@ pub fn sign_in(api: &str) -> Result<Session> {
         "POST",
         &format!("{api}/api/auth/device/code"),
         None,
-        Body::Json(json!({ "client_id": CLIENT_ID }).to_string()),
+        Body::Json(json!({ "client_id": client(api) }).to_string()),
     )?;
     let url = code
         .verification_uri_complete
@@ -95,16 +94,13 @@ pub fn sign_in(api: &str) -> Result<Session> {
         |_| "Approved in the browser".to_owned(),
     )?;
     let account = Dashboard::new(api, &token).account()?;
-    let login = account.value["github"]
-        .as_str()
-        .unwrap_or_else(|| text(&account.value["user"], "email"));
-    store_session(api, &token, login)?;
+    store_session(api, &token, &account.value)?;
     Ok(Session { token, account })
 }
 
 /// The sign-in kept on this computer, or a new one when someone's there to sign in.
 pub fn session(api: &str) -> Result<Session> {
-    if let Some(stored) = stored_session(api) {
+    if let Some(stored) = stored_session(api)? {
         match Dashboard::new(api, &stored.token).account() {
             Ok(account) => {
                 return Ok(Session {

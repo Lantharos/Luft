@@ -1,34 +1,42 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { bytes } from '@luft/ui';
-	import type { StoreDetails } from '#lib/bindings.js';
+	import type { AskedAccess } from '#lib/app/jobs.js';
 	import { fullAccessAbilities } from '#lib/app/fullAccess.js';
 	import { abilities, insideLuftAbilities } from '#lib/app/extensionAccess.js';
 	import { describe } from '#lib/app/permissions.js';
 	import ConsentDialog from '#lib/components/ConsentDialog.svelte';
 
 	interface Props {
-		store: StoreDetails;
+		asked: AskedAccess;
 		updating?: boolean;
+		/** The app that another one takes the place of. */
+		replaced?: string | null;
 		movesInside?: boolean;
 		onconfirm: (fullAccess: boolean) => void;
 		onclose: () => void;
 	}
 
-	let { store, updating = false, movesInside = false, onconfirm, onclose }: Props = $props();
+	let { asked, updating = false, replaced = null, movesInside = false, onconfirm, onclose }: Props = $props();
 
 	const access = $derived(
-		store.extension ? abilities(store.extension).map((ability) => ({ ...ability, description: '', notable: false })) : store.access ? describe(store.access) : null
+		asked.extension ? abilities(asked.extension).map((ability) => ({ ...ability, description: '', notable: false })) : asked.access ? describe(asked.access) : null
 	);
-	const reason = $derived(store.declared?.unsandboxed);
-	const size = $derived(store.size ?? store.download?.size ?? null);
-	const note = $derived(size ? t('app-consent-size', { size: bytes(size) }) : undefined);
+	const reason = $derived(asked.declared?.unsandboxed);
+	const note = $derived(asked.size ? t('app-consent-size', { size: bytes(asked.size) }) : undefined);
+	const widening = $derived(updating && !replaced);
+
+	function title(full: boolean) {
+		if (replaced) return t(full ? 'app-consent-replace-full-title' : 'app-consent-replace-title', { name: replaced, replacement: asked.name });
+		if (full) return t(updating ? 'app-consent-update-full-title' : 'app-consent-install-full-title', { name: asked.name });
+		return t(updating ? 'app-consent-update-title' : 'app-consent-install-title', { name: asked.name });
+	}
 </script>
 
 {#if movesInside}
 	<ConsentDialog
-		title={t('app-consent-inside-title', { name: store.name })}
-		description={t('app-consent-inside-description', { name: store.name })}
+		title={t('app-consent-inside-title', { name: asked.name })}
+		description={t('app-consent-inside-description', { name: asked.name })}
 		facts={insideLuftAbilities()}
 		{note}
 		confirm={t('app-consent-inside-confirm')}
@@ -37,30 +45,30 @@
 	/>
 {:else if access}
 	<ConsentDialog
-		title={t(updating ? 'app-consent-update-title' : 'app-consent-install-title', { name: store.name })}
+		title={title(false)}
 		description={t(
-			updating ? 'app-consent-update-description' : store.extension ? (store.inShell ? 'app-consent-approved' : 'app-consent-extension-sandboxed') : 'app-consent-sandboxed',
-			{ name: store.name }
+			widening ? 'app-consent-update-description' : asked.extension ? (asked.inShell ? 'app-consent-approved' : 'app-consent-extension-sandboxed') : 'app-consent-sandboxed',
+			{ name: asked.name }
 		)}
 		{access}
 		{note}
-		confirm={t(updating ? 'app-consent-update' : 'app-consent-install')}
+		confirm={t(replaced ? 'app-consent-replace' : updating ? 'app-consent-update' : 'app-consent-install')}
 		onconfirm={() => onconfirm(false)}
 		{onclose}
 	/>
 {:else}
 	<ConsentDialog
-		title={t(updating ? 'app-consent-update-full-title' : 'app-consent-install-full-title', { name: store.name })}
-		description={store.installer === 'appimage'
+		title={title(true)}
+		description={asked.installer === 'appimage'
 			? reason
-				? t('app-consent-full-declared-file', { name: store.name, reason })
-				: t('app-consent-full-unsandboxed-file', { name: store.name })
+				? t('app-consent-full-declared-file', { name: asked.name, reason })
+				: t('app-consent-full-unsandboxed-file', { name: asked.name })
 			: reason
-				? t('app-consent-full-declared', { name: store.name, reason })
-				: t('app-consent-full-unsandboxed', { name: store.name })}
+				? t('app-consent-full-declared', { name: asked.name, reason })
+				: t('app-consent-full-unsandboxed', { name: asked.name })}
 		facts={fullAccessAbilities()}
 		{note}
-		confirm={t(updating ? 'app-consent-update-full' : 'app-consent-install-full')}
+		confirm={t(replaced ? 'app-consent-replace-full' : updating ? 'app-consent-update-full' : 'app-consent-install-full')}
 		danger
 		onconfirm={() => onconfirm(true)}
 		{onclose}

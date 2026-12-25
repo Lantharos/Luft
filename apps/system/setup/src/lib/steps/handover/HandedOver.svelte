@@ -23,12 +23,15 @@
 		await commands.sessionShutDown(WAIT_FOR_PERSON).catch((error) => (problem = String(error)));
 	}
 
-	onMount(() => {
-		void commands
+	async function leave() {
+		problem = '';
+		await commands
 			.installerLeaveToOwner(WAIT_FOR_PERSON)
 			.then(() => (left = true))
 			.catch((error) => (problem = String(error)));
-	});
+	}
+
+	onMount(() => void leave());
 </script>
 
 <StepFrame title={t('setup-handed-over-title')} description={t('setup-handed-over-description')}>
@@ -44,6 +47,9 @@
 		<p class="mt-5 text-[13.5px] text-[var(--danger)]">{problem}</p>
 	{/if}
 	{#snippet actions()}
+		{#if problem && !left}
+			<button type="button" class="button large" onclick={leave}>{t('setup-try-again')}</button>
+		{/if}
 		<button type="button" class="button primary large px-6" disabled={!left} onclick={shutDown}>{t('setup-shut-down')}</button>
 	{/snippet}
 </StepFrame>

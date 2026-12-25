@@ -7,6 +7,7 @@ mod startup;
 pub mod windows;
 
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Condvar, Mutex};
 
 use anyhow::{Context, Result};
@@ -90,6 +91,8 @@ impl Status {
 #[derive(Default)]
 struct Inputs {
     private_home: bool,
+    /// Whether the account is one from the system being replaced, which only takes a password.
+    keeps_account: bool,
     recovery_required: bool,
     regional: Option<Regional>,
     account: Option<Account>,
@@ -107,16 +110,21 @@ impl Answers {
         self.given.notify_all();
     }
 
-    pub fn begin(&self, private_home: bool, recovery_required: bool) {
+    pub fn begin(&self, private_home: bool, keeps_account: bool, recovery_required: bool) {
         let mut inputs = self.inputs.lock().expect("answers lock");
         inputs.account = None;
         inputs.private_home = private_home;
+        inputs.keeps_account = keeps_account;
         inputs.recovery_required = recovery_required;
     }
 
     pub fn set_account(&self, account: Account) -> Result<()> {
         let mut inputs = self.inputs.lock().expect("answers lock");
-        account.check()?;
+        if inputs.keeps_account {
+            account.check_password()?;
+        } else {
+            account.check()?;
+        }
         anyhow::ensure!(
             !inputs.recovery_required || !account.recovery_key.is_empty(),
             t!(L10N, "installer-managed-recovery")
@@ -173,25 +181,18 @@ pub enum Destination {
     Replace(Box<linux::Plan>),
 }
 
-impl Destination {
-    pub fn drive(&self) -> &str {
-        match self {
-            Self::Partitions(plan) => &plan.drive,
-            Self::Replace(plan) => &plan.root.drive,
-        }
-    }
-}
-
 pub struct Job<'a> {
     pub image: &'a Image,
     pub destination: Destination,
     pub target: &'a Path,
     pub answers: &'a Answers,
-    pub windows: Option<Windows>,
+    pub windows: Vec<Windows>,
     pub meet: Option<Handoff>,
     pub protection: Option<Protection>,
     pub box_code: Option<Code>,
     pub organization: Option<Enrollment>,
+    /// Set once what the computer started before is being erased.
+    pub erased: &'a AtomicBool,
 }
 
 fn unpack_box(
@@ -231,7 +232,7 @@ fn prepare(job: &Job) -> Result<(Mounted, Option<Kept>)> {
                     anyhow::bail!(t!(L10N, "installer-encryption-failed"))
                 }
             };
-            let parts = wait(partition::apply(plan, &layout, temporary))?;
+            let parts = wait(partition::apply(plan, &layout, temporary, job.erased))?;
             let skipped: Vec<&str> = job
                 .meet
                 .iter()
@@ -244,7 +245,8 @@ fn prepare(job: &Job) -> Result<(Mounted, Option<Kept>)> {
             ))
         }
         Destination::Replace(plan) => {
-            let (mounted, kept) = replace::prepare(plan, job.target, job.protection.as_ref())?;
+            let (mounted, kept) =
+                replace::prepare(plan, job.target, job.protection.as_ref(), job.erased)?;
             Ok((mounted, Some(kept)))
         }
     }
@@ -252,7 +254,7 @@ fn prepare(job: &Job) -> Result<(Mounted, Option<Kept>)> {
 
 fn first_account(
     job: &Job,
-    kept: &Option<Kept>,
+    kept: &mut Option<Kept>,
     account: Option<Account>,
     deployment: &mut Deployment,
     mounted: &Mounted,
@@ -272,10 +274,10 @@ fn first_account(
                 .as_deref()
                 .with_context(|| t!(L10N, "installer-no-data"))?;
             deployment.create_private(mounted.root(), state, &account)?;
-            if let Some(windows) = &job.windows
-                && let Err(error) = windows.bring_bluetooth(deployment)
-            {
-                eprintln!("Bluetooth devices from Windows weren't brought over: {error:#}");
+            for windows in &job.windows {
+                if let Err(error) = windows.bring_bluetooth(deployment) {
+                    eprintln!("Bluetooth devices from Windows weren't brought over: {error:#}");
+                }
             }
             let moving_box = job
                 .meet
@@ -301,10 +303,10 @@ fn first_account(
 
 fn install(job: &Job, report: &impl Fn(Status)) -> Result<()> {
     report(Status::at(Stage::Preparing, 0.0));
-    if let Some(windows) = &job.windows {
+    for windows in &job.windows {
         windows.change();
     }
-    let (mounted, kept) = prepare(job)?;
+    let (mounted, mut kept) = prepare(job)?;
     let moving_box = job
         .meet
         .as_ref()
@@ -352,7 +354,7 @@ fn install(job: &Job, report: &impl Fn(Status)) -> Result<()> {
     if for_someone_else {
         handoff::wait_for_owner(&deployment, phase::WITH_INSTALLER)?;
     } else {
-        let user = first_account(job, &kept, account, &mut deployment, &mounted, |done| {
+        let user = first_account(job, &mut kept, account, &mut deployment, &mounted, |done| {
             report(Status::at(
                 Stage::Configuring,
                 copied + (COPIED - copied) * done,
@@ -372,7 +374,7 @@ fn install(job: &Job, report: &impl Fn(Status)) -> Result<()> {
     if let Some(kept) = kept {
         kept.finish()?;
     }
-    mounted.finish()?;
+    mounted.finish();
     report(Status {
         secure_boot_code,
         ..Status::at(Stage::Finished, 1.0)

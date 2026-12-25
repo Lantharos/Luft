@@ -1,12 +1,14 @@
+use std::collections::HashSet;
 use std::fs::{self, File};
 use std::io::{self, Seek, Write};
 
 use crate::apps::appimage::{self, AppImage, Available};
 
-pub fn appimages() -> Vec<(AppImage, Available)> {
+/// The newer versions of AppImages that update themselves, leaving out the `managed` ones.
+pub fn appimages(managed: &HashSet<String>) -> Vec<(AppImage, Available)> {
     let apps: Vec<AppImage> = appimage::list()
         .into_iter()
-        .filter(|app| app.updatable)
+        .filter(|app| app.updatable && !managed.contains(&app.id))
         .collect();
     std::thread::scope(|scope| {
         let checks: Vec<_> = apps

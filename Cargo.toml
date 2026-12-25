@@ -51,6 +51,7 @@ members = [
     "services/watchdog",
     "packages/app",
     "packages/atomic",
+    "packages/command",
     "packages/daylight",
     "packages/dbus",
     "packages/dbus/macros",
@@ -168,6 +169,7 @@ default-members = [
     "services/watchdog",
     "packages/app",
     "packages/atomic",
+    "packages/command",
     "packages/daylight",
     "packages/dbus",
     "packages/dbus/macros",
@@ -248,6 +250,7 @@ repository = "https://github.com/Lantharos/Luft"
 luft-accounts = { path = "packages/system/accounts" }
 luft-calendar = { path = "packages/system/calendar" }
 luft-app = { path = "packages/app" }
+luft-command = { path = "packages/command" }
 luft-cups = { path = "packages/system/cups" }
 luft-crash-report = { path = "services/crashes/report" }
 luft-daylight = { path = "packages/daylight" }

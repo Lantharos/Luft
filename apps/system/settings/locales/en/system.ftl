@@ -164,6 +164,7 @@ settings-login-automatic-confirm = Sign in automatically
 
 settings-updates-checking = Looking for updates
 settings-updates-downloading = Downloading updates
+settings-updates-building = Building your system packages
 settings-updates-rolling-back = Getting the earlier version ready
 settings-updates-switching-nvidia = Downloading NVIDIA’s driver
 settings-updates-switching-standard = Downloading Luft without NVIDIA’s driver

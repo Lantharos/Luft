@@ -122,11 +122,14 @@ impl Mounted {
         self.encrypted.as_ref()
     }
 
-    pub fn finish(self) -> Result<()> {
-        Tool::new("fstrim")
+    pub fn finish(self) {
+        let trimmed = Tool::new("fstrim")
             .arg("--quiet-unsupported")
             .arg(&self.root)
-            .run()
+            .run();
+        if let Err(error) = trimmed {
+            eprintln!("The new system wasn't trimmed: {error:#}");
+        }
     }
 }
 

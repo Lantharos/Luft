@@ -254,6 +254,11 @@ impl Listing {
         self.kind == Kind::Extension && self.publisher.verified && release.runs_in_shell()
     }
 
+    /// Whether `release` is an extension that Luft runs in a sandbox.
+    pub fn sandboxes(&self, release: &Release, format: Format) -> bool {
+        format == Format::LuftExtension && !self.runs_in_shell(release)
+    }
+
     /// The release this device may install, from the channel you follow. An
     /// extension that runs inside Luft, `inside_luft`, only moves to another
     /// release approved to run there, never into a sandbox.
@@ -355,7 +360,7 @@ pub fn fetch(id: &str, age: Age) -> Result<Listing, String> {
         .chars()
         .all(|character| character.is_ascii_alphanumeric() || "._-".contains(character));
     if !valid {
-        return Err(luft_software::http::MISSING.into());
+        return Err(luft_software::http::missing());
     }
     let (document, bytes) = invited::listing(id, age)?;
     let listing: Listing = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;

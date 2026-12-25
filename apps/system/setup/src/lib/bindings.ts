@@ -464,6 +464,7 @@ export type InstallerState = {
 	progress: number,
 	error: string,
 	secureBootCode: string,
+	erased: boolean,
 	release: Release,
 };
 
@@ -539,6 +540,8 @@ export type LinuxSystem = {
 	name: string,
 	drive: string,
 	layout: Layout,
+	/**  How much space Luft gets by replacing it. */
+	room: number,
 	blocked: SystemBlock | null,
 	owner: Owner | null,
 	accounts: number,
@@ -854,11 +857,17 @@ export type Survey = {
 	drives: Drive[],
 	hints: Hints,
 	smallestSystem: number,
+	/**  What replacing a Linux system needs, in bytes, to hold Luft and the version after it. */
+	smallestRoot: number,
 	meet: MeetSurvey | null,
 	systems: LinuxSystem[],
 };
 
-export type SystemBlock = "layout" | "read-only" | "startup" | "no-account" | "running";
+export type SystemBlock = "layout" | "read-only" | "startup" | "no-account" | 
+/**  Too little is free beside the system, which stays. */
+"full" | 
+/**  The system's partition, which Luft takes, is too small. */
+"too-small" | "running";
 
 export type SystemUpdatesPolicy = {
 	schedule: UpdateSchedule | null,

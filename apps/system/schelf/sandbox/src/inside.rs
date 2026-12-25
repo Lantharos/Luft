@@ -1,9 +1,19 @@
 use std::collections::HashSet;
+use std::io;
 use std::os::unix::net::UnixListener;
+use std::path::Path;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
 
 use crate::request::Request;
+
+/// Listens at `socket`, which appears only once connecting to it works.
+fn listen(socket: &Path) -> io::Result<UnixListener> {
+    let unready = socket.with_extension("new");
+    let listener = UnixListener::bind(&unready)?;
+    std::fs::rename(unready, socket)?;
+    Ok(listener)
+}
 
 /// Runs inside the sandbox: starts every launch of the app it is sent, and
 /// ends when the last one quits, with the exit status of the first.
@@ -13,7 +23,7 @@ pub fn serve(arguments: Vec<String>) -> i32 {
         return 2;
     };
     let command = command.to_vec();
-    let listener = match UnixListener::bind(socket) {
+    let listener = match listen(Path::new(socket)) {
         Ok(listener) => listener,
         Err(error) => {
             eprintln!("The sandbox couldn't listen for launches: {error}");
@@ -31,7 +41,7 @@ pub fn serve(arguments: Vec<String>) -> i32 {
         .and_then(|(stream, _)| Request::receive(stream))
         .and_then(|request| match request {
             Request::Launch { arguments } => start(&command, &arguments, &running),
-            Request::Quit => Err(std::io::ErrorKind::InvalidInput.into()),
+            Request::Quit => Err(io::ErrorKind::InvalidInput.into()),
         });
     let first = match first {
         Ok(pid) => pid,
@@ -61,9 +71,9 @@ fn start(
     command: &[String],
     arguments: &[String],
     running: &Mutex<HashSet<u32>>,
-) -> std::io::Result<u32> {
+) -> io::Result<u32> {
     let [program, options @ ..] = command else {
-        return Err(std::io::ErrorKind::InvalidInput.into());
+        return Err(io::ErrorKind::InvalidInput.into());
     };
     let mut running = running.lock().expect("running apps");
     let child = Command::new(program)
@@ -94,7 +104,7 @@ fn reap(first: u32, running: &Mutex<HashSet<u32>>) -> i32 {
         let mut status = 0;
         let pid = unsafe { libc::waitpid(-1, &raw mut status, 0) };
         if pid < 0 {
-            if std::io::Error::last_os_error().kind() == std::io::ErrorKind::Interrupted {
+            if io::Error::last_os_error().kind() == io::ErrorKind::Interrupted {
                 continue;
             }
             return code.into();

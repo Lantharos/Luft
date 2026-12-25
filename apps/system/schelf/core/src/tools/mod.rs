@@ -10,16 +10,18 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use luft_i18n::t;
-use luft_software::http::MISSING;
+use luft_software::http::missing;
 use luft_software::progress::Stage;
-use luft_software::task::Task;
+use luft_software::task::{Exclusive, Task};
 use schelf_publish::tools::{self as names, File, Handle, Release, STORE_TOOL, ToolIndex};
 
 use crate::host;
 use crate::l10n::L10N;
+use crate::parallel::at_once;
 use crate::store::install::download::{self, Published};
 use crate::store::revocations::{self, Severity};
 use crate::store::signed::{self, Age};
+use crate::store::updates::Unchecked;
 use crate::store::{DOWNLOADS, device, invited};
 
 pub use record::{InstalledTool, all as installed, get};
@@ -73,7 +75,7 @@ fn index(path: &str, session: Option<&str>) -> Result<Option<ToolIndex>, String>
         Ok(bytes) => serde_json::from_slice(&bytes)
             .map(Some)
             .map_err(|error| error.to_string()),
-        Err(error) if error == MISSING => Ok(None),
+        Err(error) if error == missing() => Ok(None),
         Err(error) => Err(error),
     }
 }
@@ -166,6 +168,7 @@ pub struct Fetched {
     release: Release,
     file: File,
     download: PathBuf,
+    _claim: Exclusive,
 }
 
 impl Drop for Fetched {
@@ -199,8 +202,10 @@ pub fn fetch(address: &str, channel: &str, reason: &str, task: Task) -> Result<F
         .offer()
         .ok_or_else(|| t!(L10N, "core-tool-no-version"))?;
     pulled(&tool.index, release)?;
+    let name = format!("tool-{}", tool.index.name);
+    let claim = task.claim(&name)?;
     let download = download::published_file(
-        &format!("tool-{}", tool.index.name),
+        &name,
         &Published {
             url: &file.url,
             size: file.size,
@@ -215,6 +220,7 @@ pub fn fetch(address: &str, channel: &str, reason: &str, task: Task) -> Result<F
         release,
         file,
         download,
+        _claim: claim,
     })
 }
 
@@ -266,25 +272,35 @@ pub struct ToolUpdate {
     pub to: String,
 }
 
-/// The tools with another release for this computer than the one installed.
-pub fn updates() -> Result<Vec<ToolUpdate>, String> {
+fn update(name: &str, installed: &InstalledTool) -> Result<Option<ToolUpdate>, String> {
+    let Some(tool) = find(&installed.address, &installed.channel)? else {
+        return Ok(None);
+    };
+    Ok(tool
+        .offer()
+        .filter(|(release, _)| release.version != installed.version)
+        .map(|(release, _)| ToolUpdate {
+            name: name.to_owned(),
+            address: installed.address.clone(),
+            from: installed.version.clone(),
+            to: release.version.clone(),
+        }))
+}
+
+/// The tools with another release for this computer than the one installed,
+/// and those that couldn't be checked.
+pub fn updates() -> (Vec<ToolUpdate>, Vec<Unchecked>) {
+    let tools: Vec<(String, InstalledTool)> = installed().into_iter().collect();
+    let looked = at_once(&tools, |(name, installed)| update(name, installed));
     let mut found = Vec::new();
-    for (name, installed) in installed() {
-        let Some(tool) = find(&installed.address, &installed.channel)? else {
-            continue;
-        };
-        if let Some((release, _)) = tool.offer()
-            && release.version != installed.version
-        {
-            found.push(ToolUpdate {
-                name,
-                address: installed.address,
-                from: installed.version,
-                to: release.version.clone(),
-            });
+    let mut unchecked = Vec::new();
+    for ((name, _), result) in tools.into_iter().zip(looked) {
+        match result {
+            Ok(update) => found.extend(update),
+            Err(reason) => unchecked.push(Unchecked { name, reason }),
         }
     }
-    Ok(found)
+    (found, unchecked)
 }
 
 /// Downloads the newest release of the installed tool `name`.

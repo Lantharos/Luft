@@ -30,24 +30,28 @@ class SetupState {
 	ready = $state(false);
 
 	async start() {
-		const state = await commands.appState();
+		const looking = commands
+			.trustState()
+			.catch(() => null)
+			.then((trust) => (this.trust = trust));
+		const [state, status] = await Promise.all([commands.appState(), commands.installerState()]);
 		const stops = [appearance.start(state)];
 		await i18n.ready;
 		this.hardware = state.hardware;
 		install.encryption = state.encryption;
-		stops.push(await install.start(state.hardware, state.meet));
-		const phase = install.status?.phase ?? 'live';
-		this.trust = await commands.trustState().catch(() => null);
+		stops.push(install.start(status, state.hardware, state.meet));
+		const phase = status?.phase ?? 'live';
 		if (phase === 'first-boot') {
 			void regional.adoptFormats().catch(() => {});
-			this.newNetworks = (await commands.networkFirewall().catch(() => null))?.unclassified ?? [];
-			flow.begin(phase, firstBootSkips(this.trust, this.hardware, this.newNetworks));
+			const [trust, firewall] = await Promise.all([looking, commands.networkFirewall().catch(() => null)]);
+			this.newNetworks = firewall?.unclassified ?? [];
+			flow.begin(phase, firstBootSkips(trust, this.hardware, this.newNetworks));
 		} else if (phase === 'handover') {
-			flow.begin(phase, firstBootSkips(this.trust, this.hardware, []));
+			flow.begin(phase, firstBootSkips(await looking, this.hardware, []));
 		} else {
-			await regional.start();
-			const skips: Step[] = install.status?.release.early ? ['organization'] : ['early', 'organization'];
-			if (await onCable()) skips.push('network');
+			const [wired] = await Promise.all([onCable(), regional.start()]);
+			const skips: Step[] = status?.release.early ? ['organization'] : ['early', 'organization'];
+			if (wired) skips.push('network');
 			flow.begin(phase, skips);
 		}
 		if (phase === 'live' || phase === 'installed') stops.push(await organization.start());

@@ -94,7 +94,7 @@ async fn override_sandbox(id: String, open: bool) -> Result<(), String> {
         let output = command
             .args(["--", &id])
             .output()
-            .map_err(|_| "Flatpak isn't installed.".to_owned())?;
+            .map_err(|_| super::not_installed())?;
         if output.status.success() {
             Ok(())
         } else {

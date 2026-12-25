@@ -6,12 +6,15 @@ mod updater;
 
 use std::collections::{BTreeMap, HashSet};
 
+use luft_i18n::t;
 use luft_variant::{Channel, Variant, Version};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use host::{Deployment, Host, Reference};
 use registry::Image;
+
+use crate::l10n::L10N;
 
 pub use config::Release;
 pub use notes::Section;
@@ -20,7 +23,9 @@ pub use updater::{
     rollback, set_policy, stable_release, switch, switch_channel,
 };
 
-const NOT_FROM_AN_IMAGE: &str = "This system doesn't get its updates from an image.";
+fn not_from_an_image() -> String {
+    t!(L10N, "software-updates-not-from-image")
+}
 
 #[derive(Serialize, Clone, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
@@ -143,10 +148,7 @@ impl Deployments {
     }
 
     fn followed(&self) -> Result<&Reference, String> {
-        self.0
-            .followed
-            .as_ref()
-            .ok_or_else(|| NOT_FROM_AN_IMAGE.into())
+        self.0.followed.as_ref().ok_or_else(not_from_an_image)
     }
 
     /// The release channel this system follows, the one its next update
@@ -180,8 +182,8 @@ impl Deployments {
     pub fn check(&self) -> Result<Option<Update>, String> {
         let followed = self.followed()?;
         if let Some(channel) = self.waiting() {
-            let target = followed.as_channel(channel).ok_or(NOT_FROM_AN_IMAGE)?;
-            let location = target.location().ok_or(NOT_FROM_AN_IMAGE)?;
+            let target = followed.as_channel(channel).ok_or_else(not_from_an_image)?;
+            let location = target.location().ok_or_else(not_from_an_image)?;
             match registry::fetch_published(&location)? {
                 Some(image) if self.retargets(&image) => return Ok(None),
                 Some(image) if self.moves_to(&image) => return Ok(self.offer(&target, &image)),
@@ -189,7 +191,7 @@ impl Deployments {
                 _ => {}
             }
         }
-        let location = followed.location().ok_or(NOT_FROM_AN_IMAGE)?;
+        let location = followed.location().ok_or_else(not_from_an_image)?;
         Ok(self.offer(followed, &registry::fetch(&location)?))
     }
 
@@ -238,7 +240,7 @@ impl Deployments {
             .followed()?
             .as_variant(variant)
             .and_then(|target| target.location())
-            .ok_or(NOT_FROM_AN_IMAGE)?;
+            .ok_or_else(not_from_an_image)?;
         Ok(self.new_bytes(&registry::fetch(&location)?))
     }
 

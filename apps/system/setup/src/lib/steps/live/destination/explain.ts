@@ -26,9 +26,13 @@ export function windowsName(windows: WindowsVolume) {
 	return windows.version ?? 'Windows';
 }
 
+function toFree(room: number, needed: number) {
+	return bytes(Math.max(needed - room, GIB));
+}
+
 export function whyWindowsCantShrink(windows: WindowsVolume, needed: number): string {
 	if (!windows.blocked) return '';
-	if (windows.blocked === 'full') return t('setup-windows-full', { size: bytes(Math.max(needed - windows.room, GIB)) });
+	if (windows.blocked === 'full') return t('setup-windows-full', { size: toFree(windows.room, needed) });
 	return t(WINDOWS_BLOCKS[windows.blocked]);
 }
 
@@ -38,8 +42,10 @@ export function describeDrive(drive: Drive) {
 	return t('setup-drive-partitions', { count: drive.partitions });
 }
 
-export function whyNotReplaced(system: LinuxSystem): string {
+export function whyNotReplaced(system: LinuxSystem, needed: number): string {
 	if (!system.blocked) return '';
 	if (system.blocked === 'layout') return t(LAYOUT_BLOCKS[system.layout] ?? 'setup-replace-blocked-layout');
+	if (system.blocked === 'full') return t('setup-replace-blocked-full', { size: toFree(system.room, needed) });
+	if (system.blocked === 'too-small') return t('setup-replace-blocked-too-small', { size: bytes(needed) });
 	return t(SYSTEM_BLOCKS[system.blocked]);
 }

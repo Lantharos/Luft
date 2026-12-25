@@ -8,6 +8,7 @@
 	import BigValue from '#lib/components/cards/BigValue.svelte';
 	import Card from '#lib/components/cards/Card.svelte';
 	import { versionLabel } from '../../version';
+	import { building } from '../activity';
 	import Progress from './Progress.svelte';
 
 	interface Props {
@@ -48,7 +49,9 @@
 		{/if}
 		<div class="mt-auto flex pt-1">
 			{#if activity.running === 'switch'}
-				<button type="button" class="button" onclick={() => attempt(commands.updatesCancel)}>{t('settings-updates-stop')}</button>
+				{#if !building(activity)}
+					<button type="button" class="button" onclick={() => attempt(commands.updatesCancel)}>{t('settings-updates-stop')}</button>
+				{/if}
 			{:else}
 				<button type="button" class="button" disabled={busy} onclick={() => attempt(() => commands.updatesSwitch({ variant: offer.to }))}>{t('settings-updates-switch')}</button>
 			{/if}

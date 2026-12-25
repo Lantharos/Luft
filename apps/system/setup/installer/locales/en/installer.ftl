@@ -32,6 +32,7 @@ installer-space-too-small = That free space is too small for Luft.
 ## Account and regional settings
 
 installer-user-name-invalid = That user name can't be used.
+installer-user-name-taken = The system already uses the name { $name }. Choose another user name.
 installer-full-name-invalid = A name can't contain colons, commas or line breaks.
 installer-password-missing = Choose a password.
 installer-private-password = Choose a password of at least 8 characters that differs from your recovery key.

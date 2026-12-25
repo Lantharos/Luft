@@ -8,19 +8,24 @@ use std::io::Read;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
+use luft_i18n::t;
 use serde::Serialize;
 
 use super::bundle::{self, Bundle};
 use super::integrate;
 use super::library::{self, AppImage};
-use crate::http::{self, OFFLINE};
+use crate::http::{self, offline};
+use crate::l10n::L10N;
 use crate::progress::Stage;
-use crate::task::Task;
+use crate::task::{Exclusive, Task};
 use digest::Expected;
 use source::{Control, resolve, secure};
 
 const HEADER_BYTES: usize = 64 * 1024;
-const INCOMPLETE: &str = "This app's update information is incomplete.";
+
+fn incomplete() -> String {
+    t!(L10N, "software-appimage-update-incomplete")
+}
 
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -39,14 +44,14 @@ fn header(url: &str) -> Result<HashMap<String, String>, String> {
         .get(url)
         .header("Range", format!("bytes=0-{}", HEADER_BYTES - 1))
         .call()
-        .map_err(|_| OFFLINE.to_string())?;
+        .map_err(|_| offline())?;
     let mut bytes = Vec::new();
     response
         .into_body()
         .into_reader()
         .take(HEADER_BYTES as u64)
         .read_to_end(&mut bytes)
-        .map_err(|_| OFFLINE.to_string())?;
+        .map_err(|_| offline())?;
     let text = String::from_utf8_lossy(&bytes);
     Ok(text
         .lines()
@@ -77,11 +82,11 @@ pub fn check(app: &AppImage) -> Result<Option<Available>, String> {
     };
     let control = source::control_file(source)?;
     let header = header(secure(&control.url)?)?;
-    let sha1 = header.get("SHA-1").ok_or(INCOMPLETE)?.to_lowercase();
+    let sha1 = header.get("SHA-1").ok_or_else(incomplete)?.to_lowercase();
     if sha1 == digest::sha1_of(&app.path)? {
         return Ok(None);
     }
-    let url = resolve(&control.url, header.get("URL").ok_or(INCOMPLETE)?);
+    let url = resolve(&control.url, header.get("URL").ok_or_else(incomplete)?);
     secure(&url)?;
     let expected = sha256(&header, &control, &url).map_or(Expected::Sha1(sha1), Expected::Sha256);
     Ok(Some(Available {
@@ -98,14 +103,12 @@ pub fn check(app: &AppImage) -> Result<Option<Available>, String> {
 
 fn verified(staging: &Path, available: &Available, key: Option<&[u8]>) -> Result<Bundle, String> {
     let signed = key
-        .map(|_| {
-            signature::signed(staging).ok_or("The update isn't signed by this app's publisher.")
-        })
+        .map(|_| signature::signed(staging).ok_or_else(signature::unsigned))
         .transpose()?;
     let unsigned = signed.as_ref().map(|signed| signed.unsigned.as_slice());
     let checked = digest::check(staging, &available.expected, unsigned)?;
     if !checked.matches {
-        return Err("The download was damaged. Try again.".into());
+        return Err(t!(L10N, "software-appimage-update-damaged"));
     }
     if let (Some(key), Some(signed), Some(digest)) = (key, &signed, &checked.signed) {
         signature::verify(key, signed, digest)?;
@@ -121,6 +124,7 @@ pub struct Staged {
     app: AppImage,
     staging: PathBuf,
     bundle: Bundle,
+    _claim: Exclusive,
 }
 
 impl Drop for Staged {
@@ -141,24 +145,25 @@ impl Staged {
     }
 }
 
-/// Downloads and checks the newest version of `app`, without changing it yet.
-pub fn download(app: &AppImage, task: Task) -> Result<Staged, String> {
+/// Downloads and checks the newest version of `app`, without changing it yet. There's nothing
+/// to put in place when it's up to date already, such as when something else just updated it.
+pub fn download(app: &AppImage, task: Task) -> Result<Option<Staged>, String> {
+    let claim = task.claim(&app.id)?;
     task.progress(Stage::Preparing, None);
-    let available = check(app)?.ok_or("This app is already up to date.")?;
+    let Some(available) = check(app)? else {
+        return Ok(None);
+    };
     let key = signature::key(&app.path);
-    let staging = app.path.with_extension("AppImage.part");
+    let staging = app.path.with_extension("AppImage.update");
     http::download(&available.url, &staging, Some(available.size), task)?;
     task.progress(Stage::Installing, None);
     let bundle = verified(&staging, &available, key.as_deref()).inspect_err(|_| {
         let _ = fs::remove_file(&staging);
     })?;
-    Ok(Staged {
+    Ok(Some(Staged {
         app: app.clone(),
         staging,
         bundle,
-    })
-}
-
-pub fn apply(app: &AppImage, task: Task) -> Result<AppImage, String> {
-    download(app, task)?.apply()
+        _claim: claim,
+    }))
 }

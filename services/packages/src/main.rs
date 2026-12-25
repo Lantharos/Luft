@@ -1,7 +1,6 @@
 mod activation;
 mod build;
 mod changes;
-mod command;
 mod extensions;
 mod repositories;
 mod service;

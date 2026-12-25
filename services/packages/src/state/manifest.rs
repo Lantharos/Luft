@@ -70,8 +70,7 @@ impl Build {
     }
 
     pub fn save(&self, path: &Path) -> Result<()> {
-        fs::write(path, serde_json::to_vec_pretty(self)?)
-            .with_context(|| format!("Writing {}", path.display()))
+        super::replace(path, &serde_json::to_vec_pretty(self)?)
     }
 
     pub fn version_of(&self, name: &str) -> Option<&str> {

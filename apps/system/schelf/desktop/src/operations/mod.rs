@@ -1,4 +1,5 @@
 pub mod bus;
+mod order;
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
@@ -6,17 +7,19 @@ use std::time::{Duration, Instant};
 
 use luft_app::{Commands, Empty, Events};
 use luft_software::progress::Progress;
-use luft_software::task::{CANCELLED, Cancel, Task};
+use luft_software::task::{Cancel, Task};
 use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
-use schelf_core::operations::{Action, Job, OperationState, Request};
+use order::runnable;
+use schelf_core::operations::{Action, Job, OperationState, Outcome, Request};
 use schelf_core::updates;
 
 const OPERATIONS: AppEvent<Vec<Operation>> = AppEvent::new("schelf.operations");
 const LIBRARY: AppEvent<Finished> = AppEvent::new("schelf.library");
+const AT_ONCE: usize = 3;
 const PROGRESS_INTERVAL: Duration = Duration::from_millis(120);
 
 #[derive(Serialize, Clone, Type)]
@@ -54,6 +57,7 @@ pub enum Notice {
     },
     Finished {
         id: u64,
+        outcome: Outcome,
         error: Option<String>,
     },
 }
@@ -85,11 +89,13 @@ impl Queue {
             next: AtomicU64::new(1),
             notices: Mutex::new(None),
         }));
-        let worker = queue.clone();
-        std::thread::Builder::new()
-            .name("operations".into())
-            .spawn(move || worker.work())
-            .expect("the operations worker starts");
+        for _ in 0..AT_ONCE {
+            let worker = queue.clone();
+            std::thread::Builder::new()
+                .name("operations".into())
+                .spawn(move || worker.work())
+                .expect("the operations worker starts");
+        }
         queue
     }
 
@@ -152,10 +158,8 @@ impl Queue {
     fn next_job(&self) -> (u64, Job, Cancel) {
         let mut entries = self.entries();
         loop {
-            if let Some(entry) = entries
-                .iter_mut()
-                .find(|entry| entry.operation.state == OperationState::Queued)
-            {
+            if let Some(index) = runnable(&entries) {
+                let entry = &mut entries[index];
                 entry.operation.state = OperationState::Running;
                 return (entry.operation.id, entry.job.clone(), entry.cancel.clone());
             }
@@ -207,8 +211,12 @@ impl Queue {
                 report: &report,
                 cancel: &cancel,
             });
-            let succeeded = result.is_ok();
-            let error = result.as_ref().err().cloned();
+            let outcome = match &result {
+                Ok(()) => Outcome::Done,
+                Err(_) if cancel.is_cancelled() => Outcome::Cancelled,
+                Err(_) => Outcome::Failed,
+            };
+            let error = result.err();
             let finished = {
                 let mut entries = self.entries();
                 let position = entries.iter().position(|entry| entry.operation.id == id);
@@ -219,13 +227,13 @@ impl Queue {
                             .chain(operation.members.iter().cloned())
                             .collect(),
                         action: operation.action,
-                        succeeded,
+                        succeeded: outcome == Outcome::Done,
                     }
                 });
-                match (result, position) {
-                    (Err(error), Some(position)) if !cancel.is_cancelled() => {
+                match (outcome, position) {
+                    (Outcome::Failed, Some(position)) => {
                         entries[position].operation.state = OperationState::Failed;
-                        entries[position].operation.error = Some(error);
+                        entries[position].operation.error.clone_from(&error);
                     }
                     (_, Some(position)) => {
                         entries.remove(position);
@@ -234,8 +242,9 @@ impl Queue {
                 }
                 finished
             };
+            self.0.wake.notify_all();
             self.publish();
-            self.notify(Notice::Finished { id, error });
+            self.notify(Notice::Finished { id, outcome, error });
             if let Some(finished) = finished {
                 if finished.succeeded && finished.action != Action::Install {
                     updates::installed(&finished.keys);
@@ -296,9 +305,11 @@ impl Queue {
             match position.map(|position| (position, entries[position].operation.state)) {
                 Some((position, OperationState::Queued)) => {
                     entries.remove(position);
+                    self.0.wake.notify_all();
                     self.notify(Notice::Finished {
                         id,
-                        error: Some(CANCELLED.into()),
+                        outcome: Outcome::Cancelled,
+                        error: None,
                     });
                     None
                 }

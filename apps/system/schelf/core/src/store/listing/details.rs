@@ -171,10 +171,6 @@ impl StoreDetails {
         invited.retain(|channel| choices.contains(channel));
         let withdrawn = listing.releases.is_empty();
         let text = listing.text();
-        let declared = release
-            .as_ref()
-            .and_then(|release| release.permissions.clone());
-        let limited = release.as_ref().is_some_and(Release::sandboxed);
         Self {
             name: listing.name().to_owned(),
             summary: text.map(|text| text.summary.clone()).unwrap_or_default(),
@@ -190,11 +186,10 @@ impl StoreDetails {
             release_channel: release.as_ref().map(|release| release.channel.clone()),
             choices,
             invited,
-            access: declared
+            access: release.as_ref().and_then(Release::sandbox),
+            declared: release
                 .as_ref()
-                .filter(|declared| limited && declared.unsandboxed.is_none())
-                .map(|declared| declared.declaration().permissions()),
-            declared,
+                .and_then(|release| release.permissions.clone()),
             extension: release
                 .as_ref()
                 .and_then(|release| release.extension.clone()),

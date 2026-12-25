@@ -1,4 +1,4 @@
-import type { AppUpdate, InstalledApp, Job, StoreDetails } from '#lib/bindings.js';
+import type { AppUpdate, InstalledApp, Job, StoreDetails, StoreUpdate } from '#lib/bindings.js';
 
 export function removeJob(app: InstalledApp): Job {
 	if (app.listing) return { kind: 'removeStore', id: app.listing };
@@ -19,8 +19,22 @@ export function updateJob(update: AppUpdate): Job {
 	return { kind: 'updateAppImage', id: update.id };
 }
 
-export function storeJob(store: StoreDetails, fullAccess: boolean, updating = false): Job | null {
+export function storeJob(store: StoreDetails, fullAccess: boolean): Job | null {
 	if (!store.installer || !store.version) return null;
-	const consent = { version: store.version, permissions: store.declared, extension: store.extension, fullAccess };
-	return updating ? { kind: 'updateStore', id: store.id, consent } : { kind: 'installStore', id: store.id, consent };
+	return { kind: 'installStore', id: store.id, consent: { version: store.version, permissions: store.declared, extension: store.extension, fullAccess } };
+}
+
+/** What installing or updating to a release of a store app asks you to agree to. */
+export type AskedAccess = Pick<StoreDetails, 'name' | 'installer' | 'declared' | 'extension' | 'access' | 'inShell' | 'size'>;
+
+export function askedByUpdate(update: StoreUpdate): AskedAccess {
+	return {
+		name: update.replacement ?? update.name,
+		installer: update.installer,
+		declared: update.consent.permissions,
+		extension: update.consent.extension,
+		access: update.access,
+		inShell: update.inShell,
+		size: update.size
+	};
 }

@@ -88,9 +88,12 @@ impl Changes {
                 "The changes weren't allowed.".to_owned(),
             ));
         }
+        let mut before = Vec::with_capacity(changes.len());
+        for (setting, _) in &changes {
+            before.push(setting.read(connection).await?);
+        }
         let mut previous = Vec::with_capacity(changes.len());
-        for (setting, value) in changes {
-            let before = setting.read(connection).await?;
+        for ((setting, value), before) in changes.into_iter().zip(before) {
             if let Err(error) = setting.apply(connection, &value).await {
                 return Ok((previous, error));
             }

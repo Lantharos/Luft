@@ -12,6 +12,7 @@
 	import { setup } from '#lib/state/setup.svelte.js';
 
 	let busy = $state(false);
+	let finished = false;
 	let problem = $state('');
 
 	let secureBootLeft = $derived(setup.trust?.secureBoot === 'on' && setup.trust.key !== 'enrolled' && setup.trust.keyAvailable);
@@ -26,7 +27,10 @@
 		busy = true;
 		problem = '';
 		try {
-			await commands.installerFinishFirstBoot(WAIT_FOR_PERSON);
+			if (!finished) {
+				await commands.installerFinishFirstBoot(WAIT_FOR_PERSON);
+				finished = true;
+			}
 			if (setup.secureBootCode) await commands.sessionRestart(WAIT_FOR_PERSON);
 			else await appWindow.close();
 		} catch (error) {

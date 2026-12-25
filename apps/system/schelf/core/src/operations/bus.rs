@@ -20,5 +20,5 @@ pub trait Schelf {
     fn changed(&self, id: u64, state: String, stage: String, fraction: f64) -> zbus::Result<()>;
 
     #[zbus(signal)]
-    fn finished(&self, id: u64, error: String) -> zbus::Result<()>;
+    fn finished(&self, id: u64, outcome: String, error: String) -> zbus::Result<()>;
 }

@@ -1,11 +1,13 @@
 use std::collections::{BTreeMap, HashMap};
 
+use luft_i18n::t;
 use luft_variant::{Channel, Variant};
 use serde::Deserialize;
 
 use super::Graphics;
 use super::config::{Config, Release};
 use super::registry;
+use crate::l10n::L10N;
 
 #[derive(Deserialize)]
 struct Reply {
@@ -140,7 +142,7 @@ impl Host {
         };
         let booted = status
             .booted
-            .ok_or("This computer didn't start from a system image.")?;
+            .ok_or_else(|| t!(L10N, "software-not-an-image"))?;
         Ok(Self {
             followed: spec.image,
             booted: deployment(booted),

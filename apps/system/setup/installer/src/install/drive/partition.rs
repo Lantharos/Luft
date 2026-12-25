@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::{Context, Result, anyhow};
 use luft_dbus::objects::Objects;
@@ -35,12 +36,16 @@ fn partitions(objects: &Objects, drive: &str) -> Vec<String> {
         .collect()
 }
 
-async fn wipe(drive: &str) -> Result<()> {
+async fn wipe(drive: &str, erased: &AtomicBool) -> Result<()> {
     let objects = udisks::objects().await.map_err(failed)?;
-    for partition in partitions(&objects, drive) {
-        mounting::release_in(&objects, &partition)
+    let partitions = partitions(&objects, drive);
+    for partition in &partitions {
+        mounting::release_in(&objects, partition)
             .await
             .map_err(failed)?;
+    }
+    if !partitions.is_empty() {
+        erased.store(true, Ordering::Relaxed);
     }
     udisks::run(drive, BLOCK, "Format", &("gpt", quiet()))
         .await
@@ -86,9 +91,14 @@ async fn describe(role: Role, block: &str) -> Result<Created> {
     })
 }
 
-pub async fn apply(plan: &Plan, parts: &[Part], temporary: bool) -> Result<Vec<Created>> {
+pub async fn apply(
+    plan: &Plan,
+    parts: &[Part],
+    temporary: bool,
+    erased: &AtomicBool,
+) -> Result<Vec<Created>> {
     if plan.wipe {
-        wipe(&plan.drive).await?;
+        wipe(&plan.drive, erased).await?;
     }
     if let Some(shrink) = &plan.shrink {
         resize::resize(&shrink.block, shrink.size, true)

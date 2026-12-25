@@ -1,7 +1,7 @@
 use luft_dbus::runtime::block_on;
 use luft_software::system::system_packages::{self, SystemPackages};
 
-use super::{InstalledApp, Source};
+use super::{InstalledApp, PackageService, Source};
 
 fn app(name: &str, packages: &SystemPackages) -> InstalledApp {
     let merged = packages.package(name);
@@ -11,7 +11,10 @@ fn app(name: &str, packages: &SystemPackages) -> InstalledApp {
                 .units
                 .iter()
                 .filter(|unit| packages.services.contains(unit))
-                .cloned()
+                .map(|unit| PackageService {
+                    unit: unit.clone(),
+                    on: !packages.services_off.contains(unit),
+                })
                 .collect()
         })
         .unwrap_or_default();

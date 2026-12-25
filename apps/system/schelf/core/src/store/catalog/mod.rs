@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
-use luft_software::http::MISSING;
+use luft_software::http::missing;
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -306,7 +306,7 @@ fn list(document: &str, age: Age) -> Result<Vec<Entry>, String> {
 /// A mirror the store hasn't published yet has nothing in it.
 fn mirror(document: &str, age: Age) -> Result<Vec<Entry>, String> {
     match list(document, age) {
-        Err(error) if error == MISSING => Ok(Vec::new()),
+        Err(error) if error == missing() => Ok(Vec::new()),
         listed => listed,
     }
 }

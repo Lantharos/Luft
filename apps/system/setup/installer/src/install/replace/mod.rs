@@ -5,6 +5,7 @@ mod packages;
 mod record;
 
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::{Context, Result, bail};
 use luft_i18n::t;
@@ -15,8 +16,9 @@ use super::drive::layout::Role;
 use super::drive::target::Mounted;
 use crate::L10N;
 use crate::survey::linux::old::{self, OldSystem};
-use crate::survey::linux::{Part, Plan};
+use crate::survey::linux::{LUFT_SUBVOLUME, Part, Plan};
 use crate::system::command::Tool;
+use crate::system::measure::Measuring;
 use crate::system::mount::{self, Mounted as Opened};
 
 const OLD_SYSTEM: &str = "old-system";
@@ -25,6 +27,7 @@ const LIVE_HOST: &str = "/run/luft/host";
 pub struct Kept {
     pub old: OldSystem,
     plan: Plan,
+    measuring: Option<Measuring>,
     top: Option<Opened>,
     startups: Vec<String>,
     old_name: Option<String>,
@@ -58,9 +61,12 @@ fn startups(plan: &Plan, at: &Path) -> Result<Vec<String>> {
     Ok(record::startups_on(esp.path()))
 }
 
-fn startup_partition(plan: &Plan) -> Result<()> {
+fn startup_partition(plan: &Plan, erased: &AtomicBool) -> Result<()> {
     match &plan.boot {
-        Some(boot) => disks::format(boot, Role::Xbootldr),
+        Some(boot) => {
+            erased.store(true, Ordering::Relaxed);
+            disks::format(boot, Role::Xbootldr)
+        }
         None => Ok(()),
     }
 }
@@ -69,6 +75,7 @@ pub fn prepare(
     plan: &Plan,
     target: &Path,
     protection: Option<&Protection>,
+    erased: &AtomicBool,
 ) -> Result<(Mounted, Kept)> {
     writable(&plan.root)?;
     writable(&plan.home.part)?;
@@ -84,13 +91,14 @@ pub fn prepare(
             &target.with_extension("top"),
         )?;
         let old = old::read(&top.path().join(subvolume));
+        let measuring = Measuring::start(&top.path().join(subvolume))?;
         let old_name = disks::free_name(top.path(), OLD_SYSTEM);
         disks::new_subvolume(top.path())?;
-        startup_partition(plan)?;
+        startup_partition(plan, erased)?;
         disks::mark_root(&plan.root)?;
         let mounted = Mounted::open(
             &plan.root.device,
-            &format!("subvol={}", disks::LUFT_SUBVOLUME),
+            &format!("subvol={}", LUFT_SUBVOLUME),
             target,
             &plan.root.uuid,
             esp,
@@ -100,6 +108,7 @@ pub fn prepare(
             Kept {
                 old,
                 plan: plan.clone(),
+                measuring: Some(measuring),
                 top: Some(top),
                 startups,
                 old_name: Some(old_name),
@@ -114,7 +123,8 @@ pub fn prepare(
         )?;
         old::read(opened.path())
     };
-    startup_partition(plan)?;
+    startup_partition(plan, erased)?;
+    erased.store(true, Ordering::Relaxed);
     let mounted = match protection {
         Some(protection) => {
             disks::erase(&plan.root, Role::Root)?;
@@ -135,21 +145,12 @@ pub fn prepare(
         Kept {
             old,
             plan: plan.clone(),
+            measuring: None,
             top: None,
             startups,
             old_name: None,
         },
     ))
-}
-
-fn size_of(path: &Path) -> u64 {
-    Tool::new("du")
-        .args(["--summarize", "--one-file-system", "--bytes"])
-        .arg(path)
-        .output()
-        .ok()
-        .and_then(|text| text.split_whitespace().next()?.parse().ok())
-        .unwrap_or(0)
 }
 
 impl Kept {
@@ -185,21 +186,18 @@ impl Kept {
             .with_context(|| t!(L10N, "installer-relabel-failed"))
     }
 
-    fn record(&self) -> record::OldSystem {
+    fn record(&mut self) -> record::OldSystem {
         let subvolume = self.old_name.clone();
         record::OldSystem {
             name: self.old.release.name.clone(),
-            size: match (&self.top, &self.plan.subvolume) {
-                (Some(top), Some(current)) => size_of(&top.path().join(current)),
-                _ => 0,
-            },
+            size: self.measuring.take().and_then(Measuring::size).unwrap_or(0),
             subvolume,
             partitions: Vec::new(),
             startups: self.startups.clone(),
         }
     }
 
-    pub fn configure(&self, deployment: &Deployment, password: Option<&str>) -> Result<()> {
+    pub fn configure(&mut self, deployment: &Deployment, password: Option<&str>) -> Result<()> {
         accounts::carry(deployment, &self.old.accounts, password)?;
         carry::settings(deployment, &self.old)?;
         carry::mounts(deployment, self.home_line(), &self.plan.drives)?;
@@ -207,7 +205,8 @@ impl Kept {
         if let Err(error) = packages::request(deployment, &self.old) {
             eprintln!("Carrying the packages of the system Luft replaced over: {error:#}");
         }
-        record::write_record(deployment, &self.record())
+        let record = self.record();
+        record::write_record(deployment, &record)
     }
 
     pub fn finish(self) -> Result<()> {

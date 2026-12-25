@@ -9,7 +9,7 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 use super::manifest::Declared;
-use crate::command::run;
+use luft_command::run;
 
 /// What the system packages created that wasn't on the computer before them, so removing them
 /// takes exactly that away again.
@@ -94,6 +94,32 @@ impl Footprint {
         kept.users.extend(self.users.iter().cloned());
         kept.groups.extend(self.groups.iter().cloned());
         kept
+    }
+
+    /// What stays when a package leaves between the builds that declare `old` and `new`: all
+    /// that `new` brings, and what's noted from packages that weren't in `old` either.
+    pub fn staying(&self, old: &Declared, new: &Declared) -> Declared {
+        let mut staying = new.clone();
+        staying.paths.extend(
+            self.paths
+                .iter()
+                .filter(|path| !declares(old, path))
+                .cloned(),
+        );
+        staying
+            .users
+            .extend(self.users.difference(&old.users).cloned());
+        staying
+            .groups
+            .extend(self.groups.difference(&old.groups).cloned());
+        staying
+    }
+
+    /// Stops noting what the image has come to bring itself.
+    pub fn hand_over(&mut self, image: &Declared) {
+        self.paths.retain(|path| !declares(image, path));
+        self.users.retain(|user| !image.users.contains(user));
+        self.groups.retain(|group| !image.groups.contains(group));
     }
 
     pub fn note(&mut self, declared: &Declared) {
@@ -215,5 +241,24 @@ mod tests {
         assert!(declares(&declared, "/var/lib/libvirt"));
         assert!(!declares(&declared, "/var/lib/lib"));
         assert!(!declares(&declared, "/var/lib/tailscale"));
+    }
+
+    #[test]
+    fn keeps_data_of_packages_that_were_missing_from_the_build_before() {
+        let declared = |path: &str| Declared {
+            paths: [path.to_owned()].into(),
+            ..Declared::default()
+        };
+        let footprint = Footprint {
+            paths: ["/var/lib/htop", "/var/lib/libvirt"]
+                .map(str::to_owned)
+                .into(),
+            ..Footprint::default()
+        };
+        let staying = footprint.staying(&declared("/var/lib/htop"), &declared("/var/lib/docker"));
+        assert_eq!(
+            staying.paths.into_iter().collect::<Vec<_>>(),
+            ["/var/lib/docker", "/var/lib/libvirt"]
+        );
     }
 }

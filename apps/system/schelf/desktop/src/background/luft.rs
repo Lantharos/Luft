@@ -6,7 +6,7 @@ use schelf_core::store::install::download;
 use schelf_core::store::listing::luft::Luft;
 use serde::{Deserialize, Serialize};
 
-use super::quietly;
+use super::{unchecked, unwatched};
 
 /// The versions of Luft on the computer that apps were last updated for: the
 /// running one, and the one waiting for the next restart.
@@ -57,12 +57,10 @@ impl Versions {
 /// Downloads the releases of Luft's own apps that go with the version of Luft
 /// waiting for the next restart, so they install the moment it starts.
 pub fn download_ahead(failures: &mut Vec<String>) {
-    let ahead = match store::updates::ahead() {
-        Ok(ahead) => ahead,
-        Err(error) => return failures.push(error),
-    };
-    for update in ahead.into_iter().filter(|update| !update.widens) {
-        match quietly(|task| store::install::download_ahead(&update.id, &update.consent, task)) {
+    let checked = store::updates::check();
+    unchecked(checked.unchecked, failures);
+    for update in checked.ahead.into_iter().filter(|update| !update.widens) {
+        match unwatched(|task| store::install::download_ahead(&update.id, &update.consent, task)) {
             Ok(()) => eprintln!(
                 "Downloaded {} {} for the next restart",
                 update.name, update.to

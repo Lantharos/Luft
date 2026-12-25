@@ -1,5 +1,5 @@
 mod accounts;
-mod declared;
+pub mod declared;
 mod install;
 mod made;
 mod plain;
@@ -18,11 +18,11 @@ use std::process::Command;
 use anyhow::{Context, Result, anyhow};
 
 use crate::changes::{Escalate, Step};
-use crate::command::run;
 use crate::state::manifest::{Build, Package};
 use crate::state::requested::Requested;
 use crate::state::sources::Sources;
 use crate::state::{self, NAME};
+use luft_command::run;
 use resolve::checks::{self, Place};
 pub use resolve::download::provider;
 use resolve::rpm::Rpm;
@@ -69,24 +69,19 @@ fn release(stage: &Path, os: &OsRelease) -> Result<()> {
     Ok(())
 }
 
-fn label(root: &Path, stage: &Path) -> Result<()> {
+/// Makes the image with the labels the policy in `root` gives its files, which may have types
+/// the running policy doesn't.
+fn image(root: &Path, stage: &Path, at: &Path) -> Result<()> {
     let contexts = root.join(selinux::FILE_CONTEXTS);
-    run(Command::new("setfiles")
-        .args(["-F", "-r"])
-        .arg(stage)
-        .arg(contexts)
-        .arg(stage))
-    .context("Labelling the files for SELinux")
-    .map(drop)
-}
-
-fn image(stage: &Path, at: &Path) -> Result<()> {
     run(Command::new("mkfs.erofs")
         .args(["--quiet", "-zlz4hc"])
+        .arg(format!("--file-contexts={}", contexts.display()))
         .arg(at)
         .arg(stage))
-    .context("Making the extension image")
-    .map(drop)
+    .context("Making the extension image")?;
+    fs::File::open(at)?
+        .sync_all()
+        .context("Writing the extension image to the drive")
 }
 
 fn entries(folder: &Path, extension: &str) -> Vec<String> {
@@ -352,8 +347,7 @@ fn attempt(
         declared,
         privileges,
     };
-    label(&root, &stage_folder)?;
-    image(&stage_folder, plan.image)?;
+    image(&root, &stage_folder, plan.image)?;
     if plan.keep {
         work.unmount()?;
         kept::keep(plan.digest, &upper, kept, &build, plan.sources)?;

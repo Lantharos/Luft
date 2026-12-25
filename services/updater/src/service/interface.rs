@@ -1,5 +1,4 @@
-use std::path::Path;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -7,12 +6,12 @@ use luft_dbus::idle::Idle;
 use luft_dbus_macros::introspect;
 use luft_policy::Policy;
 use luft_variant::{Channel, Variant};
-use tokio::sync::mpsc;
 use zbus::message::Header;
-use zbus::object_server::{InterfaceRef, ObjectServer, SignalEmitter};
+use zbus::object_server::{ObjectServer, SignalEmitter};
 use zbus::{Connection, interface};
 
 use super::PATH;
+use super::download::{follow, update_system_packages};
 use super::error::Error;
 use crate::bootc::{self, Fetch, Next, Process};
 use crate::schedule::{self, Every, Schedule};
@@ -23,22 +22,19 @@ const SCHEDULE: &str = "com.lantharos.updater.schedule";
 const VARIANT: &str = "com.lantharos.updater.variant";
 const CHANNEL: &str = "com.lantharos.updater.channel";
 const PUBLISHED_FOR: Duration = Duration::from_secs(10 * 60);
-const SYSTEM_PACKAGES: &str = "/var/lib/luft/system-packages/packages";
-const PACKAGES: &str = "com.lantharos.Packages1";
-const PACKAGES_PATH: &str = "/com/lantharos/Packages1";
-const STAGED: &str = "/var/lib/updater/staged";
 
 pub struct Updater {
     idle: Arc<Idle>,
-    downloading: Mutex<Option<Process>>,
-    downloaded: AtomicU64,
+    pub(super) downloading: Mutex<Option<Process>>,
+    pub(super) downloaded: AtomicU64,
+    pub(super) building: AtomicBool,
     schedule: Mutex<Schedule>,
     stable: Mutex<Option<(Instant, bool)>>,
 }
 
 /// What a download does to the system, which decides what follows once it's done.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Change {
+pub enum Change {
     Update,
     Variant,
     Move,
@@ -46,11 +42,11 @@ enum Change {
 }
 
 impl Change {
-    fn stages(self) -> bool {
+    pub fn stages(self) -> bool {
         self != Self::Retarget
     }
 
-    fn moves(self) -> bool {
+    pub fn moves(self) -> bool {
         matches!(self, Self::Move | Self::Retarget)
     }
 }
@@ -61,6 +57,7 @@ impl Updater {
             idle,
             downloading: Mutex::new(None),
             downloaded: AtomicU64::new(0),
+            building: AtomicBool::new(false),
             schedule: Mutex::new(Schedule::load()),
             stable: Mutex::new(None),
         }
@@ -104,6 +101,16 @@ impl Updater {
         Ok(())
     }
 
+    pub(super) async fn checked(&self, emitter: &SignalEmitter<'_>) -> Result<(), Error> {
+        self.plan(Schedule {
+            checked: schedule::now(),
+            ..self.planned()
+        })
+        .await?;
+        let _ = self.last_checked_changed(emitter).await;
+        Ok(())
+    }
+
     async fn wait_for(&self, waiting: Option<Channel>) -> Result<(), Error> {
         self.plan(Schedule {
             waiting,
@@ -114,7 +121,7 @@ impl Updater {
 
     /// Stops waiting once the system follows the channel it waited for. A move can leave an
     /// update from the old channel staged, which keeps the system waiting after the restart.
-    async fn arrive(&self) {
+    pub(super) async fn arrive(&self) {
         let Some(waiting) = self.planned().waiting else {
             return;
         };
@@ -206,83 +213,6 @@ impl Updater {
     }
 }
 
-async fn follow(
-    updater: InterfaceRef<Updater>,
-    fetch: Fetch,
-    scheduled: bool,
-    change: Change,
-    idle: Arc<Idle>,
-) {
-    let _activity = idle.hold();
-    let (sender, mut fetched) = mpsc::unbounded_channel();
-    let work = tokio::task::spawn_blocking(move || {
-        fetch.follow(|bytes| {
-            let _ = sender.send(bytes);
-        })
-    });
-    let emitter = updater.signal_emitter();
-    while let Some(bytes) = fetched.recv().await {
-        let inner = updater.get().await;
-        inner.downloaded.store(bytes, Ordering::Relaxed);
-        let _ = inner.downloaded_changed(emitter).await;
-    }
-    let result = work.await;
-    if matches!(result, Ok(Ok(()))) && change.stages() {
-        build_system_packages(emitter.connection()).await;
-        announce_staged();
-    }
-    let inner = updater.get().await;
-    *inner.downloading.lock().expect("download lock") = None;
-    let _ = inner.downloading_changed(emitter).await;
-    let error = match result {
-        Ok(Ok(())) => {
-            if change.moves() {
-                inner.arrive().await;
-            }
-            if scheduled && change.stages() {
-                let _ = Updater::update_found(emitter, true).await;
-            }
-            String::new()
-        }
-        Ok(Err(error)) => format!("{error:#}"),
-        Err(_) => "The updater stopped unexpectedly.".to_owned(),
-    };
-    let _ = Updater::finished(emitter, &error).await;
-}
-
-async fn system_packages(connection: &Connection, method: &str) {
-    if !Path::new(SYSTEM_PACKAGES).exists() {
-        return;
-    }
-    let done = connection
-        .call_method(Some(PACKAGES), PACKAGES_PATH, Some(PACKAGES), method, &())
-        .await;
-    if let Err(error) = done {
-        eprintln!("{method} of the system packages: {error}");
-    }
-}
-
-/// Has the system packages built for the version that was just staged, so they're ready when
-/// it starts.
-async fn build_system_packages(connection: &Connection) {
-    system_packages(connection, "Rebuild").await;
-}
-
-/// Lets the people signed in have their apps' updates downloaded for the version just staged,
-/// by changing a file their sessions watch.
-fn announce_staged() {
-    if let Err(error) = std::fs::write(STAGED, schedule::now().to_string()) {
-        eprintln!("Writing {STAGED}: {error}");
-    }
-}
-
-/// Has the system packages brought up to their newest versions, for every version of Luft on
-/// the computer.
-async fn update_system_packages(connection: Connection, idle: Arc<Idle>) {
-    let _activity = idle.hold();
-    system_packages(&connection, "Update").await;
-}
-
 #[introspect]
 #[interface(name = "com.lantharos.Updater1")]
 impl Updater {
@@ -294,6 +224,13 @@ impl Updater {
     #[zbus(property)]
     fn downloaded(&self) -> u64 {
         self.downloaded.load(Ordering::Relaxed)
+    }
+
+    /// Whether the download is in and the system packages are being built for it, which can't
+    /// be stopped.
+    #[zbus(property)]
+    fn building(&self) -> bool {
+        self.building.load(Ordering::Relaxed)
     }
 
     #[zbus(property)]
@@ -312,10 +249,10 @@ impl Updater {
     }
 
     #[zbus(signal)]
-    async fn finished(emitter: &SignalEmitter<'_>, error: &str) -> zbus::Result<()>;
+    pub(super) async fn finished(emitter: &SignalEmitter<'_>, error: &str) -> zbus::Result<()>;
 
     #[zbus(signal)]
-    async fn update_found(emitter: &SignalEmitter<'_>, ready: bool) -> zbus::Result<()>;
+    pub(super) async fn update_found(emitter: &SignalEmitter<'_>, ready: bool) -> zbus::Result<()>;
 
     async fn set_schedule(
         &self,
@@ -367,17 +304,12 @@ impl Updater {
         let Ok(next) = self.next().await else {
             return Ok(());
         };
-        self.plan(Schedule {
-            checked: schedule::now(),
-            ..self.planned()
-        })
-        .await?;
-        let _ = self.last_checked_changed(&emitter).await;
         let available = !matches!(next, Next::Nothing);
         if matches!(next, Next::Retarget(_)) || (available && planned.download) {
             self.fetch_next(next, true, server, &emitter).await?;
             return Ok(());
         }
+        self.checked(&emitter).await?;
         tokio::spawn(update_system_packages(
             connection.clone(),
             self.idle.clone(),

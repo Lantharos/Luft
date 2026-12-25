@@ -10,7 +10,7 @@ use super::setup_account;
 use crate::L10N;
 use crate::system::command::Tool;
 
-const HOMES: &str = "/var/home";
+pub const HOMES: &str = "/var/home";
 
 pub struct Account {
     pub name: String,
@@ -45,6 +45,10 @@ impl Account {
         if self.full_name.contains([':', '\n', ',']) {
             bail!(t!(L10N, "installer-full-name-invalid"));
         }
+        self.check_password()
+    }
+
+    pub fn check_password(&self) -> Result<()> {
         if self.password.is_empty() || self.password.contains('\n') {
             bail!(t!(L10N, "installer-password-missing"));
         }

@@ -3,7 +3,6 @@
 	import RefreshCw from '@luft/symbols/icons/refresh-cw';
 	import { i18n, t } from '@luft/i18n';
 	import type { LinuxSystem } from '#lib/bindings.js';
-	import { install } from '#lib/state/install.svelte.js';
 
 	let { system }: { system: LinuxSystem } = $props();
 
@@ -45,7 +44,4 @@
 			{/each}
 		</ul>
 	</section>
-	{#if install.startError}
-		<p class="text-[13.5px] text-[var(--danger)]">{install.startError}</p>
-	{/if}
 </div>

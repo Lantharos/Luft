@@ -1,4 +1,3 @@
-use std::ffi::CString;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -34,8 +33,13 @@ use crate::install::windows::Windows;
 use crate::install::{self, Account, Answers, Destination, Job, Stage, Status};
 use crate::options::Options;
 use crate::phase::Phase;
+use crate::system::accounts::uid_of;
 use crate::unclaimed::{self, erase};
 use crate::{first_boot, meet, phase, survey};
+
+mod first_start;
+mod installing;
+mod ownership;
 
 const INSTALL: &str = "com.lantharos.installer.install";
 const FINISH: &str = "com.lantharos.installer.finish-first-boot";
@@ -55,6 +59,8 @@ pub struct Installer {
     status: Arc<Mutex<Status>>,
     answers: Arc<Answers>,
     started: Arc<AtomicBool>,
+    /// Whether an install since setup started erased what the computer started before.
+    erased: Arc<AtomicBool>,
     meet: Option<Handoff>,
     box_code: Arc<Mutex<Option<Zeroizing<String>>>>,
     enrollment: tokio::sync::Mutex<Option<Enrollment>>,
@@ -71,6 +77,7 @@ impl Installer {
             status: Arc::new(Mutex::new(Status::idle())),
             answers: Arc::default(),
             started: Arc::default(),
+            erased: Arc::default(),
             box_code: Arc::default(),
             enrollment: tokio::sync::Mutex::default(),
         }
@@ -126,12 +133,6 @@ impl Installer {
     }
 }
 
-fn uid_of(user: &str) -> Option<u32> {
-    let name = CString::new(user).ok()?;
-    let entry = unsafe { libc::getpwnam(name.as_ptr()) };
-    (!entry.is_null()).then(|| unsafe { (*entry).pw_uid })
-}
-
 fn parsed(regional: &str) -> Result<Regional, Error> {
     let regional: Regional = serde_json::from_str(regional).map_err(|error| {
         Error::Failed(t!(
@@ -153,6 +154,9 @@ async fn forward(installer: InterfaceRef<Installer>, mut updates: watch::Receive
             status.clone(),
         );
         let emitter = installer.signal_emitter();
+        if status.stage == Stage::Failed {
+            let _ = inner.erased_changed(emitter).await;
+        }
         if previous.stage != status.stage {
             let _ = inner.stage_changed(emitter).await;
         }
@@ -195,6 +199,11 @@ impl Installer {
     }
 
     #[zbus(property)]
+    fn erased(&self) -> bool {
+        self.erased.load(Ordering::Relaxed)
+    }
+
+    #[zbus(property)]
     fn version(&self) -> String {
         self.config.version.clone()
     }
@@ -214,17 +223,7 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<String, Error> {
-        self.authorize(connection, &header, INSTALL).await?;
-        let _activity = self.idle.hold();
-        let smallest = self.config.smallest_system;
-        let handoff = self.meet.clone();
-        let scratch = self.options.target.with_extension("moving-box");
-        Self::blocking(move || {
-            let survey =
-                survey::take(smallest, handoff.as_ref(), &scratch).map_err(anyhow::Error::msg)?;
-            Ok(serde_json::to_string(&survey.found)?)
-        })
-        .await
+        self.take_survey(connection, &header).await
     }
 
     async fn install(
@@ -234,94 +233,8 @@ impl Installer {
         #[zbus(header)] header: Header<'_>,
         #[zbus(object_server)] server: &ObjectServer,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, INSTALL).await?;
-        let request = Zeroizing::new(request);
-        let mut request: InstallPlan = serde_json::from_str(&request).map_err(|error| {
-            Error::Failed(t!(
-                L10N,
-                "installer-request-invalid",
-                error = error.to_string()
-            ))
-        })?;
-        let image = self.config.image(&request.variant)?;
-        let organization = request
-            .organization
-            .as_deref()
-            .map(luft_organization::Enrollment::read)
-            .transpose()
-            .map_err(|error| Error::Failed(error.to_string()))?;
-        let requirements = install::configure::organization::requirements(organization.as_ref());
-        let protection = match (request.for_someone_else, request.encryption.take()) {
-            (true, _) => Some(Protection::Temporary),
-            (false, encryption) => encryption.map(Protection::Owner),
-        };
-        let smallest = self.config.smallest_system;
-        let handoff = self.meet.clone();
-        let scratch = self.options.target.with_extension("moving-box");
-        let (destination, windows) = Self::blocking(move || {
-            let survey =
-                survey::take(smallest, handoff.as_ref(), &scratch).map_err(anyhow::Error::msg)?;
-            let destination = plan::resolve(&survey, &request.target)?;
-            let windows = match destination {
-                Destination::Partitions(_) => {
-                    Windows::chosen(&survey, destination.drive(), request.windows)
-                }
-                Destination::Replace(_) => None,
-            };
-            Ok((destination, windows))
-        })
-        .await?;
-        let private = matches!(destination, Destination::Partitions(_))
-            && !matches!(protection, Some(Protection::Temporary));
-        if requirements.needs_recovery() && !private {
-            return Err(Error::Managed(t!(L10N, "installer-managed-layout")));
-        }
-        if requirements.needs_encryption() && !private && protection.is_none() {
-            return Err(Error::managed());
-        }
-        if requirements.trusted_startup_required {
-            install::configure::trust::check_startup().await?;
-        }
-        if self.started.swap(true, Ordering::SeqCst) {
-            return Err(Error::Busy(t!(L10N, "installer-busy")));
-        }
-        let box_code = self.box_code.lock().expect("box code lock").clone();
-        self.answers.begin(private, requirements.needs_recovery());
-        let (sender, updates) = watch::channel(Status::idle());
-        let installer = server.interface::<_, Installer>(PATH).await?;
-        tokio::spawn(forward(installer, updates));
-        let (options, answers, idle, meet, started) = (
-            self.options.clone(),
-            self.answers.clone(),
-            self.idle.clone(),
-            self.meet.clone(),
-            self.started.clone(),
-        );
-        tokio::spawn(async move {
-            let _activity = idle.hold();
-            let installed = tokio::task::spawn_blocking(move || {
-                let job = Job {
-                    image: &image,
-                    destination,
-                    target: &options.target,
-                    answers: &answers,
-                    windows,
-                    meet,
-                    protection,
-                    box_code: box_code.as_deref().and_then(|code| Code::parse(code)),
-                    organization,
-                };
-                install::run(job, |status| {
-                    let _ = sender.send(status);
-                })
-            })
-            .await;
-            if !installed.unwrap_or(false) {
-                started.store(false, Ordering::SeqCst);
-            }
-            std::future::pending::<()>().await;
-        });
-        Ok(())
+        self.start_install(request, connection, &header, server)
+            .await
     }
 
     /// Opens the moving box Meet Luft packed with the code it showed, and
@@ -332,20 +245,7 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<String, Error> {
-        self.authorize(connection, &header, INSTALL).await?;
-        let _activity = self.idle.hold();
-        let code = Zeroizing::new(code);
-        let handoff = self.meet.clone();
-        let scratch = self.options.target.with_extension("moving-box");
-        let typed = code.clone();
-        let opened = Self::blocking(move || {
-            let handoff = handoff.with_context(|| t!(L10N, "installer-box-unopened"))?;
-            let found = meet::open(&handoff, &scratch, &meet::parse_code(&typed)?)?;
-            Ok(serde_json::to_string(&found)?)
-        })
-        .await?;
-        *self.box_code.lock().expect("box code lock") = Some(code);
-        Ok(opened)
+        self.unpack_code(code, connection, &header).await
     }
 
     async fn configure(
@@ -354,9 +254,7 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, INSTALL).await?;
-        self.answers.set_regional(parsed(&regional)?);
-        Ok(())
+        self.take_settings(regional, connection, &header).await
     }
 
     async fn create_account(
@@ -368,18 +266,8 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, INSTALL).await?;
-        let account = Account {
-            name,
-            full_name,
-            password: Zeroizing::new(password),
-            recovery_key: Zeroizing::new(recovery_key),
-        };
-        if matches!(self.current().stage, Stage::Configuring | Stage::Finished) {
-            return Err(Error::Busy(t!(L10N, "installer-account-exists")));
-        }
-        self.answers.set_account(account)?;
-        Ok(())
+        self.take_account(name, full_name, password, recovery_key, connection, &header)
+            .await
     }
 
     async fn finish_first_boot(
@@ -387,17 +275,7 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, FINISH).await?;
-        let state_dir = self.options.state_dir.clone();
-        let Some(user) = phase::pending_user(&state_dir) else {
-            return Err(Error::not_authorized());
-        };
-        let pending = uid_of(&user);
-        if pending.is_none() || pending != luft_identity::caller::uid(connection, &header).await? {
-            return Err(Error::not_authorized());
-        }
-        let _activity = self.idle.hold();
-        Self::blocking(move || first_boot::finish(&state_dir)).await
+        self.end_first_boot(connection, &header).await
     }
 
     /// Ends the part of whoever installed Luft for someone else, once Luft's
@@ -407,13 +285,7 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        self.setup_app_user(connection, &header).await?;
-        if phase::detect(&self.options.state_dir) != Phase::Handover {
-            return Err(Error::not_authorized());
-        }
-        let _activity = self.idle.hold();
-        let (state_dir, scratch) = (self.options.state_dir.clone(), self.scratch());
-        Self::blocking(move || unclaimed::leave_to_owner(&state_dir, &scratch)).await
+        self.hand_over(connection, &header).await
     }
 
     /// Makes the computer its owner's: the account and regional settings given
@@ -431,31 +303,17 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        let (recovery_key, passphrase) = (Zeroizing::new(recovery_key), Zeroizing::new(passphrase));
-        let account = Account {
+        self.make_owned(
+            regional,
             name,
             full_name,
-            password: Zeroizing::new(password),
-            recovery_key: Zeroizing::default(),
-        };
-        self.setup_app_user(connection, &header).await?;
-        if phase::detect(&self.options.state_dir) != Phase::Unclaimed {
-            return Err(Error::not_authorized());
-        }
-        let regional = parsed(&regional)?;
-        account.check()?;
-        let _activity = self.idle.hold();
-        luft_trust::call::<_, ()>(
-            &TRUST,
-            "ClaimSystemDisk",
-            &(recovery_key.as_str(), passphrase.as_str()),
+            password,
+            recovery_key,
+            passphrase,
+            connection,
+            &header,
         )
         .await
-        .map_err(Error::Failed)?;
-        let state_dir = self.options.state_dir.clone();
-        Self::blocking(move || unclaimed::claim(&state_dir, &regional, &account)).await?;
-        self.soon(unclaimed::start_owner_session);
-        Ok(())
     }
 
     /// Erases every account, file and app at the next start, which this
@@ -465,18 +323,7 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        if Policy::load().erase.allowed == Some(Erasing::NoOne) {
-            return Err(Error::managed());
-        }
-        self.authorize(connection, &header, ERASE).await?;
-        if phase::detect(&self.options.state_dir) != Phase::Installed {
-            return Err(Error::not_authorized());
-        }
-        let _activity = self.idle.hold();
-        let scratch = self.scratch();
-        Self::blocking(move || erase::prepare(&scratch)).await?;
-        self.soon(erase::restart);
-        Ok(())
+        self.erase_for_new_owner(connection, &header).await
     }
 
     /// Says whether a network the computer is on is a home or a public one,
@@ -489,18 +336,8 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        self.setup_app_user(connection, &header).await?;
-        let _activity = self.idle.hold();
-        zbus::Proxy::new(connection, FIREWALL, FIREWALL_PATH, FIREWALL)
-            .await?
-            .call::<_, _, ()>("SetNetworkType", &(network, kind))
+        self.keep_network_type(network, kind, connection, &header)
             .await
-            .map_err(|error| {
-                Error::Failed(
-                    luft_dbus::error_message(&error)
-                        .map_or_else(|| error.to_string(), str::to_owned),
-                )
-            })
     }
 
     async fn enroll_signing_key(
@@ -508,11 +345,7 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<String, Error> {
-        self.setup_app_user(connection, &header).await?;
-        let _activity = self.idle.hold();
-        luft_trust::call(&TRUST, "EnrollSigningKey", &())
-            .await
-            .map_err(Error::Failed)
+        self.add_signing_key(connection, &header).await
     }
 
     async fn enroll_fingerprint(
@@ -522,25 +355,8 @@ impl Installer {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        let user = self.setup_app_user(connection, &header).await?;
-        let mut enrollment = self.enrollment.lock().await;
-        if let Some(previous) = enrollment.take() {
-            previous.end().await;
-        }
-        let enrolling = Enrolling::start(connection, &user, &finger)
+        self.add_fingerprint(finger, connection, &header, emitter)
             .await
-            .map_err(Error::relayed)?;
-        *enrollment = Some(
-            setup::follow(
-                connection,
-                &header,
-                enrolling,
-                emitter.into_owned(),
-                self.idle.clone(),
-            )
-            .await?,
-        );
-        Ok(())
     }
 
     /// Adds a security key for the account being set up, whom the sign-in
@@ -551,18 +367,7 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<String, Error> {
-        let pin = Zeroizing::new(pin);
-        let user = self.setup_app_user(connection, &header).await?;
-        if phase::detect(&self.options.state_dir) != Phase::FirstBoot {
-            return Err(Error::not_authorized());
-        }
-        let uid = uid_of(&user).ok_or_else(Error::not_authorized)?;
-        let _activity = self.idle.hold();
-        zbus::Proxy::new(connection, SIGN_IN, SIGN_IN_PATH, SIGN_IN)
-            .await?
-            .call("AddSecurityKeyFor", &(uid, pin.as_str()))
-            .await
-            .map_err(Error::ZBus)
+        self.add_security_key(pin, connection, &header).await
     }
 
     async fn stop_fingerprint(
@@ -570,11 +375,7 @@ impl Installer {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        self.setup_app_user(connection, &header).await?;
-        if let Some(enrollment) = self.enrollment.lock().await.take() {
-            enrollment.end().await;
-        }
-        Ok(())
+        self.end_fingerprint(connection, &header).await
     }
 
     async fn use_language(

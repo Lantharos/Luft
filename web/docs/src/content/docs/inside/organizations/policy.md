@@ -36,8 +36,8 @@ The services that own a setting apply what the [policy](/organizations/policy/) 
 | `settings` | Settings and Kestrel's search leave the pages out |
 | `apps.hidden` | `locksmith` writes a launcher marked `Hidden=true` for each app to `/run/luft/policy/share/applications`, which sessions have first in `XDG_DATA_DIRS`, so it stands in for the app's own in Start, search and Open with |
 | `apps.blocked` | `appguard`, below, and Schelf refuses installing them |
-| `apps.installed` | Schelf installs them at every sign-in, as `--preinstall` does, and refuses removing them |
-| `apps.downloaded` | `appguard`, below. Schelf, its install window and the `schelf` command refuse every install for one account, and `--preinstall` installs nothing |
+| `apps.installed` | Schelf installs them at every sign-in, and refuses removing them |
+| `apps.downloaded` | `appguard`, below. Schelf, its install window and the `schelf` command refuse every install for one account, and nothing is installed at sign-in |
 | `kiosk`, `one-app` | `luft-kiosk`, the greeter service, `appguard`, `locksmith`, Kestrel and Roof, below |
 
 A refused call fails with the service's `Managed` error, such as `com.lantharos.Updater1.Error.Managed`.

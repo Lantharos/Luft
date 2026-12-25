@@ -12,6 +12,7 @@ import {
 	type Survey,
 	type Target,
 	type WindowsChoices,
+	type WindowsVolume,
 } from '#lib/bindings.js';
 import { NO_HARDWARE, WAIT_FOR_PERSON } from '#lib/bridge/system.js';
 import { organization } from './organization.svelte.js';
@@ -56,13 +57,12 @@ class InstallState {
 		this.survey?.drives.filter((drive) => !drive.blocked).flatMap((drive) => drive.free.map((space) => ({ drive, space }))) ?? []
 	);
 
-	async start(hardware: Hardware, intent: Intent | null) {
+	start(status: InstallerState | null, hardware: Hardware, intent: Intent | null) {
+		this.status = status;
 		this.hardware = hardware;
 		this.intent = intent;
-		this.status = await commands.installerState();
-		const stop = events.installerChanged((status) => (this.status = status));
-		if (this.status?.phase === 'live') void this.look();
-		return stop;
+		if (status?.phase === 'live') void this.look();
+		return events.installerChanged((status) => (this.status = status));
 	}
 
 	async look() {
@@ -85,7 +85,9 @@ class InstallState {
 	async install(target: Target, encryption: Encryption | null) {
 		this.starting = true;
 		this.startError = '';
+		this.replacing = target.kind === 'replace' ? (this.systems.find((system) => system.id === target.system) ?? null) : null;
 		try {
+			await this.configure();
 			await commands.installerInstall(
 				{
 					target,
@@ -97,9 +99,7 @@ class InstallState {
 				},
 				WAIT_FOR_PERSON
 			);
-			this.replacing = target.kind === 'replace' ? (this.systems.find((system) => system.id === target.system) ?? null) : null;
 			this.status = await commands.installerState();
-			await this.configure();
 			return true;
 		} catch (error) {
 			this.startError = String(error);
@@ -110,7 +110,8 @@ class InstallState {
 	}
 
 	suggestHostname(name: string) {
-		return `${name || NAME_FALLBACK}-${this.hardware.portable ? 'laptop' : 'computer'}`;
+		const owner = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+		return `${owner || NAME_FALLBACK}-${this.hardware.portable ? 'laptop' : 'computer'}`;
 	}
 
 	private regional() {
@@ -147,6 +148,14 @@ class InstallState {
 
 	needsProtectionStep(target: Target) {
 		return target.kind === 'replace' && !this.forSomeoneElse && !this.systems.find((system) => system.id === target.system)?.keepsOld;
+	}
+
+	/** Every Windows that stays on the computer and can be changed, on any drive. */
+	windowsStaying(target: Exclude<Target, { kind: 'replace' }>) {
+		return (this.survey?.drives ?? [])
+			.filter((drive) => drive.blocked !== 'read-only' && !(target.kind === 'whole' && drive.block === target.drive))
+			.map((drive) => drive.windows)
+			.filter((windows): windows is WindowsVolume => !!windows && (!windows.blocked || windows.blocked === 'full'));
 	}
 
 	drive(block: string): Drive | null {

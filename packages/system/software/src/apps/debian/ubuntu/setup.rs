@@ -3,9 +3,11 @@ use std::io::ErrorKind;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::Path;
 
+use luft_i18n::t;
 use uzers::os::unix::UserExt;
 
 use super::{HOST, apt, base, home, namespaced, view};
+use crate::l10n::L10N;
 use crate::progress::Stage;
 use crate::task::Task;
 
@@ -60,10 +62,13 @@ fn discard(path: &Path) -> Result<(), String> {
         .arg(path)
         .status()
         .map_err(failed)?;
-    removed
-        .success()
-        .then_some(())
-        .ok_or_else(|| format!("{} couldn't be removed.", path.display()))
+    removed.success().then_some(()).ok_or_else(|| {
+        t!(
+            L10N,
+            "software-not-removed",
+            path = path.display().to_string()
+        )
+    })
 }
 
 /// Points the files Ubuntu shares with this computer, such as its time zone, at this computer's.
@@ -100,7 +105,7 @@ fn configure(tree: &Path) -> Result<(), String> {
 /// Gives your account a name inside, for the apps that look up who runs them.
 fn add_yourself(etc: &Path) -> Result<(), String> {
     let you = uzers::get_user_by_uid(uzers::get_current_uid())
-        .ok_or("Your account couldn't be found.")?;
+        .ok_or_else(|| t!(L10N, "software-ubuntu-no-account"))?;
     let name = you.name().to_string_lossy();
     let gid = you.primary_group_id();
     let group = uzers::get_group_by_gid(gid).map_or_else(

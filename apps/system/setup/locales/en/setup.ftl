@@ -51,9 +51,9 @@ setup-region-field-time-zone = time zone
 setup-early-title = Luft isn’t finished yet
 setup-early-body = Luft is good enough for every day, but things will still change, break or be missing.
 setup-early-reports = If something looks or feels wrong, tell us. Nothing is too small, not even an icon that’s off by a pixel.
-setup-early-nightly = This is a nightly build, made every day and barely used before it reaches you.
+setup-early-nightly = This is a nightly build, barely used before it reaches you.
 # Shown instead of setup-early-nightly once a stable version is out
-setup-early-nightly-stable = This is a nightly build, made every day and barely used before it reaches you. For fewer surprises, switch to the stable version later in Settings.
+setup-early-nightly-stable = This is a nightly build, barely used before it reaches you. For fewer surprises, switch to the stable version later in Settings.
 # github.com/Lantharos/Luft/issues stays as it is
 setup-early-report = Report a problem at github.com/Lantharos/Luft/issues
 
@@ -294,6 +294,10 @@ setup-replace-blocked-single = Your files share one partition with the system, s
 setup-replace-blocked-layout = Its drive is laid out in a way Luft can’t replace yet.
 setup-replace-blocked-startup = Its EFI system partition is too small for Luft, and there’s no /boot partition to use instead.
 setup-replace-blocked-no-account = It has no account to bring over.
+# $size is how much space to free, like "12 GB"
+setup-replace-blocked-full = Its drive is too full for Luft. Free up about { $size } in it, then start Luft again.
+# $size is how much space is needed, like "12 GB"
+setup-replace-blocked-too-small = Its system partition is too small. Luft needs at least { $size }.
 setup-replace-blocked-running = Luft is starting from it right now. Start Luft from a USB stick to replace it.
 setup-replace-blocked-read-only = Its drive is read-only.
 
@@ -303,7 +307,7 @@ setup-network-title = Connect to the internet
 setup-network-intro = Optional. It lets Luft set your clock and time zone, and keeps you connected once Luft is installed.
 # Shown instead of setup-network-intro when the computer's owner sets it up
 setup-network-intro-owner = Optional. It lets Luft set the clock and fetch updates.
-setup-network-unavailable = Networks aren’t available right now. You can connect later from the panel.
+setup-network-unavailable = Networks aren’t available right now. You can connect later from Quick settings.
 setup-network-looking = Looking for networks
 setup-network-cable = Connected with a cable
 setup-network-show-all = Show all networks
@@ -322,6 +326,7 @@ setup-network-join = Join
 ## Account
 
 setup-account-title = Who’s using this computer?
+setup-account-password-title = Choose a password for { $name }
 setup-account-description = You can add more people later in Settings.
 setup-account-full-name = Your name
 # Example name shown in the empty name field. Use a well-known name that fits your language
@@ -340,6 +345,8 @@ setup-account-mismatch = The passwords don’t match
 
 setup-finishing-failed-title = Luft couldn’t be installed
 setup-finishing-failed-stick = Your computer still starts the way it did before. Try again, or keep using Luft from the USB stick.
+# Shown when the drive or the system Luft replaces was already erased when installing stopped
+setup-finishing-failed-erased = What Luft replaces was already erased, so your computer may not start. Try again before you restart it.
 setup-finishing-failed-trying = Your computer still starts the way it did before. Try again, or keep using Luft as it is now.
 setup-finishing-try-again = Try again
 setup-finishing-details = Details

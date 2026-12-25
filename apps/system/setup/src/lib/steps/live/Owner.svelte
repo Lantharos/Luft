@@ -13,7 +13,6 @@
 
 	function choose(forSomeoneElse: boolean) {
 		install.forSomeoneElse = forSomeoneElse;
-		flow.restore(['protect', 'account']);
 		flow.next();
 	}
 </script>

@@ -1,3 +1,4 @@
+mod command;
 pub mod follows;
 mod session;
 pub mod signin;
@@ -5,6 +6,7 @@ pub mod signin;
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 use luft_i18n::t;
 use luft_store_seal::invited_document;
@@ -14,6 +16,7 @@ use specta::Type;
 use super::signed::{self, Age, no_access, session_ended};
 use super::{API, DOWNLOADS, device, record};
 use crate::l10n::L10N;
+pub use command::Shared;
 use follows::{Lost, Notices};
 use session::Account;
 
@@ -80,6 +83,17 @@ fn invitations() -> Vec<Invitation> {
 fn keep_invitations(invitations: &[Invitation]) -> Result<(), String> {
     let text = serde_json::to_vec_pretty(invitations).map_err(|error| error.to_string())?;
     crate::disk::replace(&invitations_path(), &text).map_err(|error| error.to_string())
+}
+
+/// Keeps the session schelf.store gave `account` on this computer, and asks
+/// what it's invited to.
+fn signed_in(token: &str, account: &Account) -> Result<(), String> {
+    session::keep(token, account)?;
+    follows::tell(|notices| notices.ended = false)?;
+    if let Err(error) = refresh() {
+        eprintln!("Schelf couldn't ask schelf.store what you're invited to: {error}");
+    }
+    Ok(())
 }
 
 /// Signs this computer out locally once schelf.store stopped taking its
@@ -204,8 +218,13 @@ pub fn listing(id: &str, age: Age) -> Read {
 }
 
 /// Acts on schelf.store refusing the session for `id`: the invitation was
-/// taken back, or your sign-in ended.
+/// taken back, or your sign-in ended. One refusal at a time, since what's
+/// kept about your invitations changes as a whole.
 fn refused(id: &str, refusal: Refusal) -> Result<(), String> {
+    static ACTING: Mutex<()> = Mutex::new(());
+    let _acting = ACTING
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     match refusal {
         Refusal::TakenBack => lost(id),
         Refusal::SignedOut => ended(),
@@ -269,15 +288,4 @@ pub fn sign_out() -> Result<AccountState, String> {
     follows::clear()?;
     remove(&invitations_path())?;
     Ok(state())
-}
-
-pub fn poll(interval_ms: u64) -> Result<signin::SignIn, String> {
-    let progress = signin::poll(interval_ms)?;
-    if matches!(progress, signin::SignIn::Approved { .. }) {
-        follows::tell(|notices| notices.ended = false)?;
-        if let Err(error) = refresh() {
-            eprintln!("Schelf couldn't ask schelf.store what you're invited to: {error}");
-        }
-    }
-    Ok(progress)
 }

@@ -108,8 +108,8 @@ pub fn export(package: &str, previous: &[String]) -> Result<Exported, String> {
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|_| ubuntu::UNAVAILABLE.to_owned())?;
-    let stdout = child.stdout.take().ok_or(ubuntu::UNAVAILABLE)?;
+        .map_err(|_| ubuntu::unavailable())?;
+    let stdout = child.stdout.take().ok_or_else(ubuntu::unavailable)?;
     let mut entries = Vec::new();
     let mut copied: Vec<(String, PathBuf)> = Vec::new();
     for entry in tar::Archive::new(stdout)

@@ -3,9 +3,7 @@
 	import { t } from '@luft/i18n';
 	import { SplitBar } from '@luft/ui';
 	import type { Drive, WindowsVolume } from '#lib/bindings.js';
-	import { install } from '#lib/state/install.svelte.js';
 	import { whyWindowsCantShrink } from './explain.js';
-	import WindowsOptions from './WindowsOptions.svelte';
 
 	interface Props {
 		drive: Drive & { windows: WindowsVolume };
@@ -42,9 +40,5 @@
 		<p class="text-[13.5px] leading-relaxed text-[var(--text-soft)]">
 			{t('setup-alongside-hint', { drive: drive.name })}
 		</p>
-		<WindowsOptions {windows} />
-		{#if install.startError}
-			<p class="text-[13.5px] text-[var(--danger)]">{install.startError}</p>
-		{/if}
 	</div>
 {/if}

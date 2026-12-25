@@ -4,20 +4,31 @@ use std::path::Path;
 use std::sync::OnceLock;
 use std::time::Duration;
 
+use luft_i18n::t;
 use luft_tls::Agents;
 use ureq::Agent;
 
-use crate::task::{CANCELLED, Task};
+use crate::l10n::L10N;
+use crate::task::{Task, cancelled};
 
 const USER_AGENT: &str = "Luft Software (https://github.com/Lantharos)";
-pub const OFFLINE: &str = "You're offline, or the server couldn't be reached.";
-pub const MISSING: &str = "That isn't available any more.";
-const STOPPED: &str = "The download stopped before it finished.";
+
+pub fn offline() -> String {
+    t!(L10N, "software-offline")
+}
+
+pub fn missing() -> String {
+    t!(L10N, "software-missing")
+}
+
+fn stopped() -> String {
+    t!(L10N, "software-download-stopped")
+}
 
 pub fn failure(error: ureq::Error) -> String {
     match error {
-        ureq::Error::StatusCode(404 | 410) => MISSING.into(),
-        _ => OFFLINE.into(),
+        ureq::Error::StatusCode(404 | 410) => missing(),
+        _ => offline(),
     }
 }
 
@@ -31,6 +42,7 @@ pub fn agent(url: &str) -> &'static Agent {
                     .https_only(true)
                     .timeout_connect(Some(Duration::from_secs(15)))
                     .timeout_recv_response(Some(Duration::from_secs(30)))
+                    .timeout_per_read(Some(Duration::from_secs(30)))
                     .tls_config(tls)
                     .build()
                     .into()
@@ -50,7 +62,7 @@ pub fn bytes(url: &str) -> Result<Vec<u8>, String> {
         .map_err(failure)?
         .into_body()
         .read_to_vec()
-        .map_err(|_| OFFLINE.to_string())
+        .map_err(|_| offline())
 }
 
 pub fn read(response: ureq::http::Response<ureq::Body>) -> Result<String, String> {
@@ -59,7 +71,7 @@ pub fn read(response: ureq::http::Response<ureq::Body>) -> Result<String, String
         .into_body()
         .into_reader()
         .read_to_string(&mut body)
-        .map_err(|_| OFFLINE.to_string())?;
+        .map_err(|_| offline())?;
     Ok(body)
 }
 
@@ -79,8 +91,20 @@ pub fn download(
     )
 }
 
-/// Writes the body of `response` to `destination`, as `download` does.
+/// Writes the body of `response` to `destination`, as `download` does, leaving nothing there
+/// when it doesn't all arrive.
 pub fn save(
+    response: ureq::http::Response<ureq::Body>,
+    destination: &Path,
+    size: Option<u64>,
+    task: Task,
+) -> Result<(), String> {
+    write(response, destination, size, task).inspect_err(|_| {
+        let _ = std::fs::remove_file(destination);
+    })
+}
+
+fn write(
     response: ureq::http::Response<ureq::Body>,
     destination: &Path,
     size: Option<u64>,
@@ -98,11 +122,9 @@ pub fn save(
     let mut received = 0u64;
     loop {
         if task.cancel.is_cancelled() {
-            drop(file);
-            let _ = std::fs::remove_file(destination);
-            return Err(CANCELLED.into());
+            return Err(cancelled());
         }
-        let read = body.read(&mut buffer).map_err(|_| STOPPED.to_string())?;
+        let read = body.read(&mut buffer).map_err(|_| stopped())?;
         if read == 0 {
             break;
         }
@@ -112,9 +134,7 @@ pub fn save(
         task.downloaded(received, total);
     }
     if promised.is_some_and(|promised| received < promised) {
-        drop(file);
-        let _ = std::fs::remove_file(destination);
-        return Err(STOPPED.into());
+        return Err(stopped());
     }
     file.flush().map_err(|error| error.to_string())
 }

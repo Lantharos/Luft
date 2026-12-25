@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
 use luft_dbus::runtime::block_on;
-use luft_software::apps::flatpak;
-use luft_software::http::MISSING;
+use luft_software::apps::flatpak::{self, Permissions};
+use luft_software::http::missing;
 use serde::Serialize;
 use specta::Type;
 
@@ -14,6 +14,7 @@ use super::record::{self, Installed};
 use super::revocations::{self, Severity};
 use super::sabine;
 use super::signed::Age;
+use crate::parallel::at_once;
 
 /// A newer release of a store app than the one installed.
 #[derive(Serialize, Clone, Type)]
@@ -29,6 +30,14 @@ pub struct StoreUpdate {
     pub to: String,
     pub size: u64,
     pub consent: Consent,
+    /// How the release installs, which another app in this one's place may
+    /// do differently.
+    pub installer: Format,
+    /// What the release can use in its sandbox, when it runs in one.
+    pub access: Option<Permissions>,
+    /// Whether schelf.store approved the extension's release to run inside
+    /// Luft.
+    pub in_shell: bool,
     /// Whether it asks for more than you agreed to, so it waits for you.
     /// Moving an extension inside Luft always does.
     pub widens: bool,
@@ -78,40 +87,37 @@ async fn full_access(installed: &Installed) -> bool {
 
 fn fetch(id: &str) -> Result<Option<Listing>, String> {
     match listing::fetch(id, Age::Current) {
-        Err(error) if error == MISSING => Ok(None),
+        Err(error) if error == missing() => Ok(None),
         listing => listing.map(Some),
     }
 }
 
 /// The listing an installed app updates from: its own, or the one of the app
 /// that took its place.
-fn source(listing: Listing) -> Result<Option<Listing>, String> {
+fn source(id: &str) -> Result<Option<Listing>, String> {
+    let Some(listing) = fetch(id)? else {
+        return Ok(None);
+    };
     match &listing.replaced_by {
         Some(replacement) => fetch(&replacement.id),
         None => Ok(Some(listing)),
     }
 }
 
-fn update(id: String, installed: Installed, luft: Luft) -> Result<Option<StoreUpdate>, String> {
-    let Some(listing) = fetch(&id)?.map(source).transpose()?.flatten() else {
-        return Ok(None);
-    };
+fn update(id: &str, installed: &Installed, listing: &Listing, luft: Luft) -> Option<StoreUpdate> {
     let replacing = listing.id != id;
     if luft == Luft::Staged && (replacing || !listing.goes_with(luft)) {
-        return Ok(None);
+        return None;
     }
-    let Some(Offer {
+    let Offer {
         release,
         artifact,
         format,
-    }) = listing.update_for(
+    } = listing.update_for(
         luft,
         &installed.version,
         !replacing && installed.inside_luft(),
-    )
-    else {
-        return Ok(None);
-    };
+    )?;
     let pulled = revocations::current()
         .and_then(|list| list.block(&listing.id, Some(&release.version)))
         .is_some_and(|block| block.action == Severity::Block);
@@ -126,11 +132,11 @@ fn update(id: String, installed: Installed, luft: Luft) -> Result<Option<StoreUp
             || moves_out
             || listing::newer(&release.version, &installed.version))
     {
-        return Ok(None);
+        return None;
     }
     let replacement_installed = replacing && record::get(&listing.id).is_some();
-    let full_access = block_on(full_access(&installed));
-    Ok(Some(StoreUpdate {
+    let full_access = block_on(full_access(installed));
+    Some(StoreUpdate {
         widens: match (installed.format, format) {
             _ if moves_inside => true,
             _ if moves_out => false,
@@ -152,6 +158,9 @@ fn update(id: String, installed: Installed, luft: Luft) -> Result<Option<StoreUp
             extension: release.extension.clone(),
             full_access,
         },
+        installer: format,
+        access: release.sandbox(),
+        in_shell: listing.runs_in_shell(release),
         size: if replacement_installed {
             0
         } else {
@@ -163,35 +172,60 @@ fn update(id: String, installed: Installed, luft: Luft) -> Result<Option<StoreUp
         moves_inside,
         moves_out,
         at_hand: download::at_hand(artifact),
-        name: installed.name,
+        name: installed.name.clone(),
         kind: installed.kind,
         format: installed.format,
-        local: installed.local,
-        from: installed.version,
-        id,
-    }))
+        local: installed.local.clone(),
+        from: installed.version.clone(),
+        id: id.to_owned(),
+    })
 }
 
-fn find_for(luft: Luft) -> Result<Vec<StoreUpdate>, String> {
-    let mut found = Vec::new();
-    for (id, installed) in record::all() {
-        found.extend(update(id, installed, luft)?);
+/// An app or tool that couldn't be checked for updates, and why.
+pub struct Unchecked {
+    pub name: String,
+    pub reason: String,
+}
+
+/// What the installed store apps can move to.
+#[derive(Default)]
+pub struct Checked {
+    /// The apps with a release this device may have now.
+    pub updates: Vec<StoreUpdate>,
+    /// Luft's own apps that move to a newer release together with the
+    /// version of Luft waiting for the next restart.
+    pub ahead: Vec<StoreUpdate>,
+    pub unchecked: Vec<Unchecked>,
+}
+
+pub fn check() -> Checked {
+    let apps: Vec<(String, Installed)> = record::all().into_iter().collect();
+    let staged = Luft::Staged.digest().is_some();
+    let looked = at_once(&apps, |(id, installed)| {
+        source(id).map(|listing| {
+            listing.map_or((None, None), |listing| {
+                let to = |luft| update(id, installed, &listing, luft);
+                (
+                    to(Luft::Running),
+                    staged.then(|| to(Luft::Staged)).flatten(),
+                )
+            })
+        })
+    });
+    let mut checked = Checked::default();
+    for ((_, installed), result) in apps.into_iter().zip(looked) {
+        match result {
+            Ok((now, ahead)) => {
+                checked.updates.extend(now);
+                checked.ahead.extend(ahead);
+            }
+            Err(reason) => checked.unchecked.push(Unchecked {
+                name: installed.name,
+                reason,
+            }),
+        }
     }
-    Ok(found)
-}
-
-/// Every store app with a release this device may have now.
-pub fn find() -> Result<Vec<StoreUpdate>, String> {
-    find_for(Luft::Running)
-}
-
-/// Luft's own apps that move to a newer release together with the version of
-/// Luft waiting for the next restart.
-pub fn ahead() -> Result<Vec<StoreUpdate>, String> {
-    if Luft::Staged.digest().is_none() {
-        return Ok(Vec::new());
-    }
-    find_for(Luft::Staged)
+    checked
 }
 
 /// The names of the apps installed through Sabine that the Sabine on this

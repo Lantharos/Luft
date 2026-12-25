@@ -7,9 +7,9 @@ use std::process::Command;
 use anyhow::{Context, Result};
 
 use super::selinux;
-use crate::command::{run, text};
 use crate::state::manifest::{Build, Placed};
 use crate::state::{IMAGE, NAME};
+use luft_command::{run, text};
 
 const EXTENSIONS: &str = "/run/extensions";
 const FACTORY: &str = "/usr/share/factory";

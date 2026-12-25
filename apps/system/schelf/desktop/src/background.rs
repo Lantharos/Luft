@@ -13,22 +13,17 @@ use luft_software::task::{Cancel, Task};
 use luft_policy::{Confined, Policy, Shown};
 use schelf_core::operations::Job;
 use schelf_core::store;
-use schelf_core::store::install::Reason;
+use schelf_core::store::updates::Unchecked;
 use schelf_core::updates::installed;
 
 const SEEDS: &str = "/usr/share/luft/preinstall";
 
 pub fn run(command: &str) -> Option<i32> {
     let result = match command {
-        "--preinstall" => preinstall(),
+        "--sign-in" => sign_in(),
         "--update-apps" => update_apps(false),
         "--update-apps-with-luft" => update_apps(true),
-        "--update-drivers" => update_drivers(),
         "--check-revocations" => store::check_revocations(),
-        "--integrate-apps" => {
-            integrate_apps();
-            Ok(())
-        }
         _ => return None,
     };
     Some(match result {
@@ -40,14 +35,29 @@ pub fn run(command: &str) -> Option<i32> {
     })
 }
 
-fn quietly<T>(work: impl FnOnce(Task) -> Result<T, String>) -> Result<T, String> {
-    let cancel = Cancel::default();
-    let task = Task {
+/// What a sign-in may need, one step after the other: the apps Luft comes with, the launchers
+/// of installed apps, the graphics driver for apps, and the updates that go with a new Luft.
+fn sign_in() -> Result<(), String> {
+    let mut failures = Vec::new();
+    failures.extend(preinstall().err());
+    integrate_apps();
+    failures.extend(update_drivers().err());
+    failures.extend(update_apps(true).err());
+    finish(failures)
+}
+
+fn unwatched<T>(work: impl FnOnce(Task) -> Result<T, String>) -> Result<T, String> {
+    work(Task {
         report: &|_| {},
-        cancel: &cancel,
-    };
-    let _exclusive = task.exclusive()?;
-    work(task)
+        cancel: &Cancel::default(),
+    })
+}
+
+fn quietly<T>(work: impl FnOnce(Task) -> Result<T, String>) -> Result<T, String> {
+    unwatched(|task| {
+        let _exclusive = task.exclusive()?;
+        work(task)
+    })
 }
 
 fn record() -> PathBuf {
@@ -95,7 +105,7 @@ fn preinstall() -> Result<(), String> {
         install_seeds(&mut failures)?;
     }
     for (app, job) in organization_apps(&policy, &account) {
-        if let Err(error) = job.and_then(|job| quietly(|task| job.run(task))) {
+        if let Err(error) = job.and_then(|job| unwatched(|task| job.run(task))) {
             failures.push(format!("{app}: {error}"));
         }
     }
@@ -175,22 +185,31 @@ fn install_seed(seed: &Path) -> Result<(), String> {
     ))
 }
 
+fn unchecked(apps: Vec<Unchecked>, failures: &mut Vec<String>) {
+    failures.extend(
+        apps.into_iter()
+            .map(|Unchecked { name, reason }| format!("{name}: {reason}")),
+    );
+}
+
 /// Updates the store apps that have a release this Luft takes. Over a
 /// metered connection only those whose file is on the computer already are.
 fn update_store_apps(failures: &mut Vec<String>, metered: bool) {
-    let found = match store::updates::find() {
-        Ok(found) => found,
-        Err(error) => return failures.push(error),
-    };
-    for update in found
+    let checked = store::updates::check();
+    unchecked(checked.unchecked, failures);
+    for update in checked
+        .updates
         .into_iter()
         .filter(|update| !update.widens && (update.at_hand || !metered))
     {
-        match quietly(|task| {
-            store::install::install(&update.id, &update.consent, Reason::Update, task)
-        }) {
+        let key = update.key();
+        let job = Job::UpdateStore {
+            id: update.id,
+            consent: update.consent,
+        };
+        match unwatched(|task| job.run(task)) {
             Ok(()) => {
-                installed(&[update.key()]);
+                installed(&[key]);
                 match &update.replacement {
                     Some(replacement) => eprintln!("Replaced {} with {replacement}", update.name),
                     None => eprintln!("Updated {} to {}", update.name, update.to),
@@ -209,7 +228,7 @@ fn update_drivers() -> Result<(), String> {
     if changes.downloads() {
         block_on(flatpak::drivers::online());
     }
-    quietly(|task| flatpak::drivers::apply(&changes, task))
+    unwatched(|task| flatpak::drivers::apply(&changes, task))
 }
 
 /// Updates apps. When a version of Luft started or was staged since apps
@@ -238,17 +257,17 @@ fn update_apps(with_luft: bool) -> Result<(), String> {
     }
     if luft_changed {
         luft::download_ahead(&mut failures);
+        if failures.is_empty() {
+            versions.settle();
+            versions.save()?;
+        }
     }
     update_flatpaks(&mut failures);
-    if let Err(error) = quietly(|task| flatpak::drivers::apply(&flatpak::drivers::changes(), task))
-    {
+    let drivers = flatpak::drivers::changes();
+    if let Err(error) = unwatched(|task| flatpak::drivers::apply(&drivers, task)) {
         failures.push(error);
     }
     update_appimages(&mut failures);
-    if luft_changed && failures.is_empty() {
-        versions.settle();
-        versions.save()?;
-    }
     finish(failures)
 }
 
@@ -259,22 +278,25 @@ fn update_flatpaks(failures: &mut Vec<String>) {
         Ok(updates) => updates,
         Err(error) => return failures.push(error),
     };
-    let references: Vec<&str> = updates
-        .iter()
+    let references: Vec<String> = updates
+        .into_iter()
         .filter(|update| update.installed.installation == Installation::User)
-        .map(|update| update.installed.reference.as_str())
+        .map(|update| update.installed.reference)
         .collect();
     if references.is_empty() {
         return;
     }
-    match quietly(|task| flatpak::update(Installation::User, &references, None, task)) {
+    let keys: Vec<String> = references
+        .iter()
+        .map(|reference| format!("flatpak/{reference}"))
+        .collect();
+    let job = Job::UpdateFlatpaks {
+        installation: Installation::User,
+        references,
+    };
+    match unwatched(|task| job.run(task)) {
         Ok(()) => {
-            eprintln!("Updated {} Flatpak apps and runtimes", references.len());
-            flatpak::integrate();
-            let keys: Vec<String> = references
-                .iter()
-                .map(|reference| format!("flatpak/{reference}"))
-                .collect();
+            eprintln!("Updated {} Flatpak apps and runtimes", keys.len());
             installed(&keys);
         }
         Err(error) => failures.push(error),
@@ -282,21 +304,16 @@ fn update_flatpaks(failures: &mut Vec<String>) {
 }
 
 fn update_appimages(failures: &mut Vec<String>) {
-    let managed: BTreeSet<String> = store::record::all()
-        .into_values()
-        .map(|installed| installed.local)
-        .collect();
-    for (app, _) in updates::appimages()
-        .into_iter()
-        .filter(|(app, _)| !managed.contains(&app.id))
-    {
-        match quietly(|task| appimage::update(&app, task)) {
-            Ok(updated) => {
-                installed(&[format!("appimage/{}", app.id)]);
+    for (app, available) in updates::appimages(&store::record::locals()) {
+        let key = format!("appimage/{}", app.id);
+        let job = Job::UpdateAppImage { id: app.id };
+        match unwatched(|task| job.run(task)) {
+            Ok(()) => {
+                installed(&[key]);
                 eprintln!(
                     "Updated {} to {}",
-                    updated.name,
-                    updated.version.as_deref().unwrap_or("its newest version")
+                    app.name,
+                    available.version.as_deref().unwrap_or("its newest version")
                 );
             }
             Err(error) => failures.push(format!("{}: {error}", app.name)),

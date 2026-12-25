@@ -17,6 +17,7 @@
 	import MovingBox from './MovingBox.svelte';
 	import Replace from './Replace.svelte';
 	import WholeDrive from './WholeDrive.svelte';
+	import WindowsOptions from './WindowsOptions.svelte';
 	import { begin } from '../begin.js';
 	import ConfirmInstall from '../ConfirmInstall.svelte';
 	import { whyNotReplaced, windowsName } from './explain.js';
@@ -91,6 +92,7 @@
 
 	function choose() {
 		if (!target) return;
+		flow.restore(['protect']);
 		if (!install.needsProtectionStep(target)) {
 			confirming = true;
 			return;
@@ -151,7 +153,7 @@
 				<Choice
 					icon={ArrowRightLeft}
 					title={t('setup-destination-replace-choice', { system: system.name })}
-					description={system.blocked ? whyNotReplaced(system) : t('setup-destination-replace-choice-description')}
+					description={system.blocked ? whyNotReplaced(system, survey.smallestRoot) : t('setup-destination-replace-choice-description')}
 					disabled={!!system.blocked}
 					onclick={() => {
 						replacing = system.id;
@@ -179,7 +181,10 @@
 	{:else if view === 'custom'}
 		<Custom selected={freeSpace} onselect={(key) => (freeSpace = key)} />
 	{/if}
-	{#if view !== 'alongside' && view !== 'replace' && install.startError}
+	{#if target && target.kind !== 'replace'}
+		<WindowsOptions windows={install.windowsStaying(target)} />
+	{/if}
+	{#if install.startError}
 		<p class="mt-4 text-[13.5px] text-[var(--danger)]">{install.startError}</p>
 	{/if}
 	{#snippet actions()}

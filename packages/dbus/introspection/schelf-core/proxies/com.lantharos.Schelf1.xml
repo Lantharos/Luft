@@ -16,6 +16,7 @@
     <signal name="Finished">
       <arg type="t"/>
       <arg type="s"/>
+      <arg type="s"/>
     </signal>
   </interface>
 </node>

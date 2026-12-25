@@ -3,6 +3,10 @@
 
 use std::path::PathBuf;
 
+use luft_i18n::t;
+
+use crate::l10n::L10N;
+
 const CONTEXT: &str = "[Context]";
 const FILESYSTEMS: &str = "filesystems=";
 
@@ -90,7 +94,7 @@ fn rewrite(text: &str, change: impl FnOnce(&mut Vec<String>)) -> String {
 /// Takes `before` out of the filesystems the app's overrides open and puts
 /// `after` in, keeping every other entry, such as those Flatseal wrote.
 pub fn replace(id: &str, before: &[String], after: &[String]) -> Result<(), String> {
-    let folder = folder().ok_or("There's no home folder.")?;
+    let folder = folder().ok_or_else(|| t!(L10N, "software-no-home"))?;
     let file = folder.join(id);
     let text = match std::fs::read_to_string(&file) {
         Ok(text) => text,

@@ -237,11 +237,14 @@
 		"/etc/yum.repos.d/": "Leaves the repository files packages bring out of the extension",
 		"/etc/pki/rpm-gpg/": "Leaves the keys packages bring out of the extension"
 	},
-	"services/updater/src/signatures.rs": {
-		"/etc/containers/policy.json": "Reads whether bootc requires a signature for the image a policy names"
+	"services/packages/src/state/image.rs": {
+		"/etc/": "Tells which configuration belongs to Luft itself, so removing packages leaves it alone"
 	},
 	"services/updater/src/storage.rs": {
 		"/etc": "Reads the active local account records before rolling back a system with encrypted homes"
+	},
+	"services/windows/src/notice.rs": {
+		"/etc/adjtime": "Reads whether an administrator keeps the hardware clock in local time"
 	},
 	"sushi/crates/sushi/src/config.rs": {
 		"/etc/sushi/sushi.conf": "Reads the boot splash settings an administrator chose"

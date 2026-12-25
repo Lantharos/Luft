@@ -51,7 +51,12 @@ impl Operations {
     ) -> zbus::Result<()>;
 
     #[zbus(signal)]
-    async fn finished(emitter: &SignalEmitter<'_>, id: u64, error: &str) -> zbus::Result<()>;
+    async fn finished(
+        emitter: &SignalEmitter<'_>,
+        id: u64,
+        outcome: &str,
+        error: &str,
+    ) -> zbus::Result<()>;
 }
 
 async fn changed(
@@ -92,8 +97,9 @@ pub async fn serve(queue: Queue) -> Result<(), String> {
                 state,
                 progress,
             } => changed(&emitter, id, state, progress).await,
-            Notice::Finished { id, error } => {
-                Operations::finished(&emitter, id, error.as_deref().unwrap_or_default()).await
+            Notice::Finished { id, outcome, error } => {
+                let error = error.as_deref().unwrap_or_default();
+                Operations::finished(&emitter, id, outcome.name(), error).await
             }
         };
         sent.map_err(failed)?;

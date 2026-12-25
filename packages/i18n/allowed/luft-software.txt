@@ -1,0 +1,11 @@
+packages/system/software/src/apps/debian/ubuntu/mod.rs	Ubuntu 26.04
+packages/system/software/src/apps/flatpak/chromium/confined.rs	This path leaves its folder.
+packages/system/software/src/apps/flatpak/chromium/confined.rs	This isn't a regular file.
+packages/system/software/src/apps/flatpak/chromium/confined.rs	This file is too large to be a list of settings.
+packages/system/software/src/apps/flatpak/chromium/confined.rs	This file isn't text.
+packages/system/software/src/apps/flatpak/chromium/mod.rs	Couldn't set up touchpad scrolling for {}: {error}
+packages/system/software/src/apps/flatpak/permissions.rs	Session Bus Policy
+packages/system/software/src/apps/flatpak/permissions.rs	System Bus Policy
+packages/system/software/src/http.rs	Luft Software (https://github.com/Lantharos)
+packages/system/software/src/system/image/tests.rs	Faster startup and a fresher look.
+packages/system/software/src/system/image/tests.rs	Settings shows what's new in each update.

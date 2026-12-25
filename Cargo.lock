@@ -6544,6 +6544,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-command"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+]
+
+[[package]]
 name = "luft-crash-report"
 version = "0.1.0"
 dependencies = [
@@ -7357,6 +7364,7 @@ dependencies = [
  "libc",
  "liblzma",
  "luft-dbus",
+ "luft-i18n",
  "luft-identity",
  "luft-tls",
  "luft-variant",
@@ -8027,6 +8035,7 @@ dependencies = [
  "libc",
  "luft-dbus",
  "luft-dbus-macros",
+ "luft-i18n",
  "luft-windows",
  "serde",
  "serde_json",
@@ -8881,6 +8890,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "libc",
+ "luft-command",
  "luft-dbus",
  "luft-dbus-macros",
  "luft-identity",
@@ -12939,6 +12949,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "libc",
+ "luft-command",
  "luft-dbus",
  "luft-dbus-macros",
  "luft-identity",

@@ -1,5 +1,5 @@
 //! Noticing when a sandboxed app looks for a drive it wasn't given, and
-//! asking you in Kestrel whether it may use it.
+//! asking you on the desktop whether it may use it.
 //!
 //! Inside a sandbox a drive the app wasn't given doesn't exist, so there's
 //! nothing to refuse and nothing to notice. Where each such drive would be
@@ -39,7 +39,7 @@ impl Turn {
 }
 
 /// Whether the app may be asked about a drive now, given where `turn` left
-/// it: once for each run, and again only a while after Kestrel couldn't ask.
+/// it: once for each run, and again only a while after the desktop couldn't ask.
 pub fn due(turn: Option<&Turn>) -> bool {
     match turn {
         None => true,

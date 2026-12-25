@@ -3,7 +3,10 @@ use std::fs::File;
 use std::io::{BufReader, Read, Seek, SeekFrom, Take};
 use std::path::Path;
 
+use luft_i18n::t;
+
 use crate::apps::desktop::DesktopEntry;
+use crate::l10n::L10N;
 
 const AR_MAGIC: &[u8; 8] = b"!<arch>\n";
 const AR_HEADER: usize = 60;
@@ -14,7 +17,10 @@ const HICOLOR: &str = "usr/share/icons/hicolor/";
 const ICON_SIZES: [&str; 6] = [
     "256x256", "512x512", "128x128", "scalable", "96x96", "64x64",
 ];
-const DAMAGED: &str = "This package file is damaged or isn't a Debian package.";
+
+fn damaged() -> String {
+    t!(L10N, "software-deb-damaged")
+}
 
 pub struct Icon {
     pub bytes: Vec<u8>,
@@ -53,7 +59,7 @@ fn member(reader: &mut impl Read) -> Result<Option<Member>, String> {
     }
     let field =
         |range: std::ops::Range<usize>| String::from_utf8_lossy(&header[range]).trim().to_owned();
-    let size = field(48..58).parse().map_err(|_| DAMAGED.to_owned())?;
+    let size = field(48..58).parse().map_err(|_| damaged())?;
     Ok(Some(Member {
         name: field(0..16).trim_end_matches('/').to_owned(),
         size,
@@ -74,9 +80,7 @@ fn unpacked<'a>(
             Some("gz") => Box::new(flate2::read::GzDecoder::new(data)),
             Some("tar") => Box::new(data),
             _ => {
-                return Err(format!(
-                    "This package is packed in a way Schelf can't read ({name})."
-                ));
+                return Err(t!(L10N, "software-deb-unknown-packing", file = name));
             }
         },
     )
@@ -118,8 +122,8 @@ struct Contents {
 fn contents(archive: impl Read) -> Result<Contents, String> {
     let mut contents = Contents::default();
     let mut archive = tar::Archive::new(archive);
-    for entry in archive.entries().map_err(|_| DAMAGED.to_owned())? {
-        let mut entry = entry.map_err(|_| DAMAGED.to_owned())?;
+    for entry in archive.entries().map_err(|_| damaged())? {
+        let mut entry = entry.map_err(|_| damaged())?;
         let path = entry_path(&entry);
         let desktop = path.starts_with(APPLICATIONS) && path.ends_with(".desktop");
         let icon =
@@ -128,9 +132,7 @@ fn contents(archive: impl Read) -> Result<Contents, String> {
             continue;
         }
         let mut bytes = Vec::new();
-        entry
-            .read_to_end(&mut bytes)
-            .map_err(|_| DAMAGED.to_owned())?;
+        entry.read_to_end(&mut bytes).map_err(|_| damaged())?;
         if desktop {
             contents
                 .entries
@@ -172,11 +174,9 @@ fn pick_icon(icons: &mut HashMap<String, Icon>, name: &str) -> Option<Icon> {
 pub fn inspect(path: &Path) -> Result<Deb, String> {
     let mut reader = BufReader::new(File::open(path).map_err(|error| error.to_string())?);
     let mut magic = [0u8; 8];
-    reader
-        .read_exact(&mut magic)
-        .map_err(|_| DAMAGED.to_owned())?;
+    reader.read_exact(&mut magic).map_err(|_| damaged())?;
     if &magic != AR_MAGIC {
-        return Err(DAMAGED.into());
+        return Err(damaged());
     }
     let mut control = None;
     let mut found = Contents::default();
@@ -186,13 +186,11 @@ pub fn inspect(path: &Path) -> Result<Deb, String> {
             .map_err(|error| error.to_string())?;
         if name.starts_with("control.tar") {
             let mut archive = tar::Archive::new(unpacked(&name, (&mut reader).take(size))?);
-            for entry in archive.entries().map_err(|_| DAMAGED.to_owned())? {
-                let mut entry = entry.map_err(|_| DAMAGED.to_owned())?;
+            for entry in archive.entries().map_err(|_| damaged())? {
+                let mut entry = entry.map_err(|_| damaged())?;
                 if entry_path(&entry) == "control" {
                     let mut text = String::new();
-                    entry
-                        .read_to_string(&mut text)
-                        .map_err(|_| DAMAGED.to_owned())?;
+                    entry.read_to_string(&mut text).map_err(|_| damaged())?;
                     control = Some(control_fields(&text));
                 }
             }
@@ -204,7 +202,7 @@ pub fn inspect(path: &Path) -> Result<Deb, String> {
             .seek(SeekFrom::Start(start + size + size % 2))
             .map_err(|error| error.to_string())?;
     }
-    let control = control.ok_or(DAMAGED)?;
+    let control = control.ok_or_else(damaged)?;
     let field = |key: &str| control.get(key).cloned().unwrap_or_default();
     let mut description = field("Description");
     let summary = match description.split_once('\n') {
@@ -263,7 +261,7 @@ pub fn inspect(path: &Path) -> Result<Deb, String> {
     })
     .and_then(|deb| {
         if deb.package.is_empty() {
-            Err(DAMAGED.into())
+            Err(damaged())
         } else {
             Ok(deb)
         }

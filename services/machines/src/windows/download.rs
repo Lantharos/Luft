@@ -19,11 +19,13 @@ use crate::hub::Hub;
 
 const CHUNK: usize = 1 << 20;
 const CONNECT_WITHIN: Duration = Duration::from_secs(30);
+const READ_WITHIN: Duration = Duration::from_secs(30);
 
 pub fn agent() -> &'static ureq::Agent {
     static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
         ureq::Agent::config_builder()
             .timeout_connect(Some(CONNECT_WITHIN))
+            .timeout_per_read(Some(READ_WITHIN))
             .http_status_as_error(false)
             .user_agent("Luft")
             .tls_config(luft_tls::ureq(luft_tls::Peer::Anyone))

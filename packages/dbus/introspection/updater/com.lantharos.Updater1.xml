@@ -36,6 +36,7 @@
     </method>
     <method name="Rollback">
     </method>
+    <property name="Building" type="b" access="read"/>
     <property name="DownloadAutomatically" type="b" access="read"/>
     <property name="Downloaded" type="t" access="read"/>
     <property name="Downloading" type="b" access="read"/>

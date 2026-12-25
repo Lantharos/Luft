@@ -22,7 +22,7 @@ target = "ghcr.io/lantharos/luft:1"
 size = 5286520084
 ```
 
-The image itself ships only the settings above the tables, such as `smallest-system`, the size in bytes below which drives and free spaces aren't offered (32 GiB unless set). The stick's build in `os/iso` adds the rest: the version it carries, from the image's label, and an `[images.NAME]` table for each image with the size Podman reports for it. `[images.nvidia]` is picked on computers with an NVIDIA graphics card, and a stick with a single table installs that image everywhere.
+The image itself ships only the settings above the tables, such as `smallest-system`, the size in bytes below which drives and free spaces aren't offered (32 GiB unless set). The stick's build in `os/iso` adds the rest: the version it carries, from the image's label, and an `[images.NAME]` table for each image with the size Podman reports for it. `[images.nvidia]` is picked on computers with an NVIDIA graphics card, and a stick with a single table installs that image everywhere. Another Linux can only be replaced where twice the largest of those sizes fits, for the version installed and the next one beside it.
 
 `source` is where the stick holds the image, `target` where the installed system gets its updates: `ghcr.io/lantharos/luft:1` on a release's stick, `:1-nightly` on a nightly's, with `-nvidia` for the NVIDIA image. The image doesn't know its own channel, so a release can be exactly the image that was tested as a nightly.
 

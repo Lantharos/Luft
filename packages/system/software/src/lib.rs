@@ -1,5 +1,6 @@
 pub mod apps;
 pub mod http;
+mod l10n;
 mod openpgp;
 pub mod progress;
 pub mod system;

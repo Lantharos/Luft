@@ -32,7 +32,7 @@ pub fn login(args: &mut Args) -> Result<i32> {
 
 pub fn logout(args: &mut Args) -> Result<i32> {
     let api = args.api();
-    let stored = stored_session(&api);
+    let stored = stored_session(&api)?;
     forget_session(&api)?;
     blank();
     match stored {

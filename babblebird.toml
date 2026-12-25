@@ -8,7 +8,7 @@ transform = "serbian-cyrillic-to-latin"
 
 [[areas]]
 name = "Desktop settings and portals"
-files = ["services/settings/locales/{lang}/settings.ftl", "services/portal/locales/{lang}/portal.ftl"]
+files = ["services/settings/locales/{lang}/settings.ftl", "services/portal/locales/{lang}/portal.ftl", "services/windows/locales/{lang}/neighbor.ftl"]
 
 [[areas]]
 name = "Taskbar and Start"
@@ -74,7 +74,7 @@ files = ["apps/system/setup/**/locales/{lang}/*.ftl"]
 
 [[areas]]
 name = "Schelf"
-files = ["apps/system/schelf/**/locales/{lang}/*.ftl"]
+files = ["apps/system/schelf/**/locales/{lang}/*.ftl", "packages/system/software/locales/{lang}/software.ftl"]
 
 [[areas]]
 name = "Barometer"

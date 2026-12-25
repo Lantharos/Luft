@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::PathBuf;
 
@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use super::catalog::Kind;
 use super::device;
-use super::listing::{Declared, ExtensionAccess, Format};
+use super::listing::{Declared, ExtensionAccess, Format, Listing, Offer};
 
 /// A store app or extension on this computer, with the access you agreed to.
 #[derive(Deserialize, Serialize, Clone)]
@@ -31,6 +31,13 @@ impl Installed {
     pub fn inside_luft(&self) -> bool {
         self.format == Format::LuftExtension && !self.sandboxed
     }
+
+    /// Whether it's what `offer` of `listing` installs.
+    pub fn is(&self, listing: &Listing, offer: &Offer) -> bool {
+        self.version == offer.release.version
+            && self.format == offer.format
+            && self.sandboxed == listing.sandboxes(offer.release, offer.format)
+    }
 }
 
 fn path() -> PathBuf {
@@ -42,6 +49,14 @@ pub fn all() -> BTreeMap<String, Installed> {
         .ok()
         .and_then(|bytes| serde_json::from_slice(&bytes).ok())
         .unwrap_or_default()
+}
+
+/// The ids on this computer of the apps the store manages.
+pub fn locals() -> HashSet<String> {
+    all()
+        .into_values()
+        .map(|installed| installed.local)
+        .collect()
 }
 
 pub fn get(id: &str) -> Option<Installed> {

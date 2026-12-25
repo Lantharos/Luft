@@ -73,7 +73,7 @@ Every permission lives in the desktop portal's permission store, one table per k
 | `window-capture` | Apps that may record windows and show notes over games, with `yes` and the time it was given |
 | `location`, `background`, `notifications` and others | What apps asked for through the desktop portal |
 
-Kestrel reads `full-access`, `background-clipboard` and `window-capture` before it starts, follows every change, and hands the compositor the apps each covers with `meta_context_set_permitted_apps()`. An app with full access counts as unsandboxed in the Wayland protocols kept from sandboxes, in screen recording and display services, and in the shell's D-Bus services. Connections already made keep how they were sorted, so a change applies the next time the app starts. [The Vulkan compositor](/inside/desktop/vulkan-compositor/#sandboxed-apps) follows `full-access`, `background-clipboard` and `window-capture` itself, and gives the password managers their yes the same way.
+Kestrel reads `full-access`, `background-clipboard` and `window-capture` before it starts and follows every change. An app with full access counts as unsandboxed in the Wayland protocols kept from sandboxes, in screen recording and display services, and in the shell's D-Bus services. Connections already made keep how they were sorted, so a change applies the next time the app starts. The password managers Kestrel knows get their yes the same way, as [The Vulkan compositor](/inside/desktop/vulkan-compositor/#sandboxed-apps) describes.
 
 Settings, under Apps, shows every table, lists every Flatpak and AppImage, and takes any permission away. An app the portal allowed to start at sign-in gets an entry in `~/.config/autostart` named after its app ID, listed with the other startup apps.
 
@@ -117,4 +117,4 @@ Shortly after sign-in and every hour after, `luft-app-revocations.timer` runs `s
 
 ### Preinstalled apps
 
-The image keeps apps to add in `/usr/share/luft/preinstall`, and `schelf --preinstall` adds each to the account once, so a removed app stays removed. A store app there comes as its listing holding only the release the image ships, next to that release's file, and installs as a download from schelf.store would, without going online. A file whose size or SHA-256 differs from its listing isn't installed. From then on Schelf updates it like any store app.
+The image keeps apps to add in `/usr/share/luft/preinstall`, and Schelf adds each to the account once, a few seconds after signing in, so a removed app stays removed. A store app there comes as its listing holding only the release the image ships, next to that release's file, and installs as a download from schelf.store would, without going online. A file whose size or SHA-256 differs from its listing isn't installed. From then on Schelf updates it like any store app.

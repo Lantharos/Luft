@@ -4,11 +4,13 @@ use std::fs::File;
 use futures_util::future::{Either, select};
 use futures_util::{StreamExt, pin_mut};
 use luft_dbus::{self as dbus, failed, service::Service};
+use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 use zbus::DynamicType;
 use zbus::Fd;
 
 use crate::apps::startup;
+use crate::l10n::L10N;
 use crate::progress::Stage;
 use crate::system::repositories::{Described, Draft};
 use crate::task::Task;
@@ -73,6 +75,8 @@ pub struct SystemPackages {
     pub requested: Vec<String>,
     pub packages: Vec<Package>,
     pub services: Vec<String>,
+    /// Those of `services` someone turned off.
+    pub services_off: Vec<String>,
     /// Requested packages the running system's build couldn't have, with why.
     pub left_out: BTreeMap<String, String>,
     pub pending: bool,
@@ -94,7 +98,7 @@ impl SystemPackages {
         match origin {
             Origin::Fedora => "Fedora".to_owned(),
             Origin::Luft => "Luft".to_owned(),
-            Origin::File => "Package file".to_owned(),
+            Origin::File => t!(L10N, "software-origin-file"),
             Origin::Repository(file) => self
                 .repositories
                 .iter()
@@ -159,7 +163,7 @@ async fn rebuild<B: Serialize + DynamicType>(
     pin_mut!(call, steps);
     match select(call, steps).await {
         Either::Left((result, _)) => result.map_err(|error| dbus::explain(&error)),
-        Either::Right(_) => Err("The system packages service stopped unexpectedly.".to_owned()),
+        Either::Right(_) => Err(t!(L10N, "software-packages-stopped")),
     }
 }
 
@@ -185,6 +189,14 @@ pub async fn install(names: &[String], task: Task<'_>) -> Result<(), String> {
 pub async fn install_file(path: &str, task: Task<'_>) -> Result<(), String> {
     let file = File::open(path).map_err(|error| error.to_string())?;
     rebuild("InstallFile", &(Fd::from(&file),), task).await
+}
+
+/// Has a service of the system packages start by itself, or never.
+pub async fn set_service(unit: &str, on: bool) -> Result<(), String> {
+    PACKAGES
+        .change::<_, ()>("SetService", &(unit, on))
+        .await
+        .map_err(|error| dbus::explain(&error))
 }
 
 /// Brings the system packages up to their newest versions now, rather than at the next check

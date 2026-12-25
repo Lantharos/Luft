@@ -1,5 +1,6 @@
 use std::fs;
 use std::path::PathBuf;
+use std::sync::OnceLock;
 
 use super::catalog::Kind;
 
@@ -42,6 +43,11 @@ pub fn folder() -> PathBuf {
 /// This device's place in every rollout: a number in [0, 1) drawn once and
 /// kept here, so the store never learns which group a device is in.
 pub fn draw() -> f64 {
+    static DRAW: OnceLock<f64> = OnceLock::new();
+    *DRAW.get_or_init(drawn)
+}
+
+fn drawn() -> f64 {
     let path = folder().join("rollout");
     if let Some(draw) = fs::read_to_string(&path)
         .ok()

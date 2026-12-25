@@ -15,6 +15,7 @@
     </signal>
     <signal name="Finished">
       <arg name="id" type="t"/>
+      <arg name="outcome" type="s"/>
       <arg name="error" type="s"/>
     </signal>
   </interface>

@@ -10,6 +10,8 @@ use std::process::Command;
 use luft_i18n::t;
 use luft_software::apps::debian;
 use schelf_core::host;
+use schelf_core::store::invited::Shared;
+use schelf_publish::client::keep_sign_in_with;
 
 use l10n::L10N;
 
@@ -45,7 +47,12 @@ fn run(program: &str, arguments: &[String]) -> i32 {
             println!("{}", env!("CARGO_PKG_VERSION"));
             0
         }
-        _ if schelf_publish::recognised(arguments) => schelf_publish::run(arguments),
+        _ if schelf_publish::recognised(arguments) => {
+            if host::luft() {
+                keep_sign_in_with(&Shared);
+            }
+            schelf_publish::run(arguments)
+        }
         word if install::recognised(word) => install::run(program, arguments),
         _ => match host::app() {
             Some(app) => open_app(app, arguments),

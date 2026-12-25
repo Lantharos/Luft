@@ -10,6 +10,7 @@ use luft_disks::udisks::{self, snapshot};
 use luft_installer_contract::{Drive, MeetSurvey};
 use luft_meet::Handoff;
 
+use crate::config::Config;
 use crate::meet;
 use crate::system::wait;
 pub use drives::WindowsDetails;
@@ -42,11 +43,9 @@ fn meet_survey(drives: &[Drive], handoff: &Handoff, scratch: &Path) -> Option<Me
     })
 }
 
-pub fn take(
-    smallest_system: u64,
-    handoff: Option<&Handoff>,
-    scratch: &Path,
-) -> Result<Survey, String> {
+pub fn take(config: &Config, handoff: Option<&Handoff>, scratch: &Path) -> Result<Survey, String> {
+    let smallest_system = config.smallest_system;
+    let smallest_root = config.smallest_root();
     let objects = wait(udisks::objects())?;
     let snapshot = snapshot::build(&objects);
     let (drives, details): (Vec<Drive>, Vec<Option<WindowsDetails>>) = snapshot
@@ -70,21 +69,26 @@ pub fn take(
         .filter_map(|(drive, details)| Some((drive.block.clone(), details?)))
         .collect();
     let mut plans = HashMap::new();
-    let systems = linux::find(&snapshot.drives, &scratch.with_extension("old"))
-        .into_iter()
-        .map(|(system, plan)| {
-            if let Some(plan) = plan {
-                plans.insert(system.id.clone(), plan);
-            }
-            system
-        })
-        .collect();
+    let systems = linux::find(
+        &snapshot.drives,
+        smallest_root,
+        &scratch.with_extension("old"),
+    )
+    .into_iter()
+    .map(|(system, plan)| {
+        if let Some(plan) = plan {
+            plans.insert(system.id.clone(), plan);
+        }
+        system
+    })
+    .collect();
     let meet = handoff.and_then(|handoff| meet_survey(&drives, handoff, scratch));
     Ok(Survey {
         found: luft_installer_contract::Survey {
             drives,
             hints,
             smallest_system,
+            smallest_root,
             meet,
             systems,
         },

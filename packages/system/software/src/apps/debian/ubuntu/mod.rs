@@ -12,7 +12,7 @@ use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-pub use apt::{UNAVAILABLE, quietly};
+pub use apt::{quietly, unavailable};
 pub use setup::ready;
 
 use crate::progress::Stage;
@@ -75,7 +75,7 @@ pub fn query(program: &[&str]) -> Result<String, String> {
     let output = tool(program)
         .stdin(Stdio::null())
         .output()
-        .map_err(|_| UNAVAILABLE.to_owned())?;
+        .map_err(|_| unavailable())?;
     if !output.status.success() {
         return Err(apt::friendly(&String::from_utf8_lossy(&output.stderr)));
     }

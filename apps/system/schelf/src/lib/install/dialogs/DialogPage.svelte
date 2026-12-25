@@ -50,7 +50,7 @@
 		{:else if shown.kind === 'consent'}
 			<ConsentFor consent={shown.consent} file={shown.file} onconfirm={() => answer(true)} onclose={close} />
 		{:else if shown.kind === 'store'}
-			<StoreConsent store={shown.store} onconfirm={answer} onclose={close} />
+			<StoreConsent asked={shown.store} onconfirm={answer} onclose={close} />
 		{:else if shown.kind === 'flathub'}
 			<FlathubConsent name={shown.name} access={describe(shown.permissions)} onconfirm={() => answer(true)} onclose={close} />
 		{:else if shown.kind === 'remove'}

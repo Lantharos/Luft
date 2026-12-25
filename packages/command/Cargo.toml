@@ -1,0 +1,14 @@
+[package]
+name = "luft-command"
+version = "0.1.0"
+description = "Runs programs and reports why they failed, for the updater and the package service"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+
+[lints]
+workspace = true

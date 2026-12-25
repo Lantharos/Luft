@@ -8,11 +8,9 @@ use zbus::Variant;
 
 use crate::L10N;
 use crate::install::drive::layout::Role;
-use crate::survey::linux::Part;
+use crate::survey::linux::{LUFT_SUBVOLUME, Part};
 use crate::system::command::Tool;
 use crate::system::wait;
-
-pub const LUFT_SUBVOLUME: &str = "luft";
 
 fn options(label: Option<&str>) -> Options<'static> {
     let mut options: Options<'static> =

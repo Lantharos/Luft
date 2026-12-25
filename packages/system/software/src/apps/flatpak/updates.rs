@@ -1,6 +1,8 @@
+use luft_i18n::t;
 use serde::Serialize;
 
 use super::{Installation, Installed, columns, installed, query, size};
+use crate::l10n::L10N;
 
 const UPDATE_COLUMNS: &str = "--columns=ref:f,origin:f,version:f,download-size:f";
 
@@ -35,7 +37,7 @@ pub fn updates() -> Result<Vec<Update>, String> {
             .map(|worker| {
                 worker
                     .join()
-                    .unwrap_or_else(|_| Err("Flatpak stopped unexpectedly.".into()))
+                    .unwrap_or_else(|_| Err(t!(L10N, "software-flatpak-stopped")))
             })
             .collect()
     });

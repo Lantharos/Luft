@@ -10,6 +10,7 @@ asks:
   - { ask: keep home folder, to: what-comes-along }
   - { ask: arch linux pacman packages, to: what-comes-along }
   - { ask: old system still there, to: what-happens-to-the-old-system }
+  - { ask: too full to replace, to: what-happens-to-the-old-system }
 ---
 
 Install Luft finds Linux systems on the computer's drives and offers **Replace** for those whose home folders live apart from the system:
@@ -38,6 +39,8 @@ Because your home folder stays, so does everything in it: documents, app setting
 
 - **On btrfs**, Luft goes into a new subvolume, and the old system is renamed `old-system` and kept until you remove it.
 - **With a separate `/home`**, the old system's partition becomes Luft's.
+
+Luft needs about 12 GB: free space next to the old system on btrfs, or the size of the old system's partition otherwise. Install Luft measures it first, and says how much to free up when there's too little.
 
 The old system doesn't start after replacing. Its start entries and boot files go the first time you sign in to Luft. On btrfs, `old-system` stays until you remove it in Disks or Settings, which gives its space to Luft. See [Removing Windows or the old system](/system/remove-other-systems/).
 

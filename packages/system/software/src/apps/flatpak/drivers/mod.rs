@@ -12,8 +12,8 @@ use luft_dbus::runtime::block_on;
 use zbus::Proxy;
 
 use super::installed::location;
-use super::transaction::run;
-use super::{Installation, Installed, command, installed, query};
+use super::transaction::run_as;
+use super::{Installation, Installed, Step, command, installed, query};
 use crate::apps::operand::operand;
 use crate::system::image::{Deployments, Graphics};
 use crate::task::Task;
@@ -101,12 +101,33 @@ fn available(installation: Installation, origin: &str) -> Result<BTreeSet<String
         .collect())
 }
 
-fn install(
+/// Extensions to install from the remote `origin`.
+struct Offered<'a> {
+    installation: Installation,
+    origin: &'a str,
+    references: BTreeSet<String>,
+}
+
+impl Offered<'_> {
+    fn install(&self, step: Option<Step>, task: Task) -> Result<(), String> {
+        run_as(
+            command(self.installation)
+                .args(["install", "-y", "--noninteractive", "--or-update"])
+                .args(step.map(Step::flag))
+                .args(["--", self.origin])
+                .args(&self.references),
+            step.and_then(Step::stage),
+            task,
+        )
+    }
+}
+
+/// Those of `wanted` that the remotes their apps and runtimes came from have.
+fn offered<'a>(
     installation: Installation,
     wanted: &[Wanted],
-    origins: &[Installed],
-    task: Task,
-) -> Result<(), String> {
+    origins: &'a [Installed],
+) -> Result<Vec<Offered<'a>>, String> {
     let mut by_origin: BTreeMap<&str, Vec<&Wanted>> = BTreeMap::new();
     for extension in wanted {
         let owner = extension.owner.named();
@@ -117,6 +138,7 @@ fn install(
             by_origin.entry(&app.origin).or_default().push(extension);
         }
     }
+    let mut offered = Vec::new();
     for (origin, wanted) in by_origin {
         let available = available(installation, origin)?;
         let references: BTreeSet<String> = wanted
@@ -129,31 +151,22 @@ fn install(
             })
             .filter(|reference| available.contains(reference))
             .collect();
-        if references.is_empty() {
-            continue;
+        if !references.is_empty() {
+            offered.push(Offered {
+                installation,
+                origin,
+                references,
+            });
         }
-        run(
-            command(installation)
-                .args([
-                    "install",
-                    "-y",
-                    "--noninteractive",
-                    "--or-update",
-                    "--",
-                    origin,
-                ])
-                .args(references),
-            task,
-        )?;
     }
-    Ok(())
+    Ok(offered)
 }
 
 fn remove(installation: Installation, plan: &Plan, task: Task) -> Result<(), String> {
     if plan.remove.is_empty() {
         return Ok(());
     }
-    run(
+    run_as(
         command(installation)
             .args(["uninstall", "-y", "--noninteractive", "--"])
             .args(
@@ -161,28 +174,48 @@ fn remove(installation: Installation, plan: &Plan, task: Task) -> Result<(), Str
                     .iter()
                     .map(|extension| format!("runtime/{}", extension.named())),
             ),
+        None,
         task,
     )
 }
 
-/// Installs what `changes` found missing and removes what it found left over.
+/// Installs what `changes` found missing and removes what it found left over. What goes in your
+/// own installation downloads first, so other changes only wait while it's put in place.
 pub fn apply(changes: &Changes, task: Task) -> Result<(), String> {
+    if changes.is_empty() {
+        return Ok(());
+    }
     let origins = if changes.downloads() {
         installed()?
     } else {
         Vec::new()
     };
-    let failures: Vec<String> = changes
-        .0
-        .iter()
-        .flat_map(|(installation, plan)| {
-            [
-                install(*installation, &plan.install, &origins, task),
-                remove(*installation, plan, task),
-            ]
-        })
-        .filter_map(Result::err)
-        .collect();
+    let mut missing = Vec::new();
+    let mut failures = Vec::new();
+    for (installation, plan) in &changes.0 {
+        match offered(*installation, &plan.install, &origins) {
+            Ok(offered) => missing.extend(offered),
+            Err(error) => failures.push(error),
+        }
+    }
+    missing.retain(|extensions| {
+        extensions.installation == Installation::System
+            || extensions
+                .install(Some(Step::Download), task)
+                .map_err(|error| failures.push(error))
+                .is_ok()
+    });
+    let _exclusive = task.exclusive()?;
+    for extensions in &missing {
+        let step = match extensions.installation {
+            Installation::User => Some(Step::Deploy),
+            Installation::System => None,
+        };
+        failures.extend(extensions.install(step, task).err());
+    }
+    for (installation, plan) in &changes.0 {
+        failures.extend(remove(*installation, plan, task).err());
+    }
     if failures.is_empty() {
         Ok(())
     } else {

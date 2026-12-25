@@ -1,11 +1,16 @@
 use std::fs::{self, File, OpenOptions, TryLockError};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use luft_i18n::t;
+
+use crate::l10n::L10N;
 use crate::progress::{Progress, Report, Stage};
 
-const LOCK: &str = "luft/software.lock";
+const LOCKS: &str = "luft";
+const SOFTWARE: &str = "software.lock";
+const DOWNLOADS: &str = "downloads";
 const LOCK_RETRY: Duration = Duration::from_millis(250);
 
 type Hook = Box<dyn Fn() + Send>;
@@ -86,11 +91,12 @@ pub struct Exclusive {
     _file: File,
 }
 
-fn lock_file() -> Result<File, String> {
+fn lock_file(name: &Path) -> Result<File, String> {
     let path: PathBuf = dirs::runtime_dir()
         .or_else(dirs::cache_dir)
-        .ok_or("There's no folder to keep the software lock in.")?
-        .join(LOCK);
+        .ok_or_else(|| t!(L10N, "software-no-lock-folder"))?
+        .join(LOCKS)
+        .join(name);
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder).map_err(|error| error.to_string())?;
     }
@@ -111,8 +117,18 @@ impl Task<'_> {
         (self.report)(Progress::downloading(done, total));
     }
 
+    /// Waits until nothing else changes the account's software, and keeps it that way.
     pub fn exclusive(&self) -> Result<Exclusive, String> {
-        let file = lock_file()?;
+        self.lock(Path::new(SOFTWARE))
+    }
+
+    /// Waits until nothing else downloads `name`, and keeps it that way.
+    pub fn claim(&self, name: &str) -> Result<Exclusive, String> {
+        self.lock(&Path::new(DOWNLOADS).join(name))
+    }
+
+    fn lock(&self, name: &Path) -> Result<Exclusive, String> {
+        let file = lock_file(name)?;
         loop {
             match file.try_lock() {
                 Ok(()) => return Ok(Exclusive { _file: file }),
@@ -120,7 +136,7 @@ impl Task<'_> {
                 Err(TryLockError::Error(error)) => return Err(error.to_string()),
             }
             if self.cancel.is_cancelled() {
-                return Err(CANCELLED.into());
+                return Err(cancelled());
             }
             self.progress(Stage::Waiting, None);
             std::thread::sleep(LOCK_RETRY);
@@ -128,4 +144,6 @@ impl Task<'_> {
     }
 }
 
-pub const CANCELLED: &str = "The operation was cancelled.";
+pub fn cancelled() -> String {
+    t!(L10N, "software-cancelled")
+}

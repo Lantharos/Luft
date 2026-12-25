@@ -1,6 +1,7 @@
 mod boot;
 mod card;
 pub mod drivers;
+mod identity;
 mod modes;
 mod output;
 pub mod uevent;
@@ -76,12 +77,16 @@ fn plan(card: &Card, hints: &ModeHints) -> io::Result<Vec<Planned>> {
         .filter_map(|handle| card.get_connector(*handle, true).ok())
         .filter(|info| info.state() == connector::State::Connected && !info.modes().is_empty())
         .collect();
-    let names: Vec<String> = connected.iter().map(ToString::to_string).collect();
+    let identities: Vec<String> = connected.iter().map(|info| card.identity(info)).collect();
+    let set = modes::monitor_set(&identities);
     let mut plan: Vec<Planned> = Vec::new();
-    for info in &connected {
+    for (info, identity) in connected.iter().zip(&identities) {
+        if hints.is_off(&set, identity) {
+            continue;
+        }
         let taken: Vec<crtc::Handle> = plan.iter().map(|planned| planned.crtc).collect();
         let crtc = pick_crtc(card, &resources, info, &taken);
-        let mode = hints.choose(&info.to_string(), &names, info.modes());
+        let mode = hints.choose(&set, identity, info.modes());
         if let (Some(crtc), Some(mode)) = (crtc, mode) {
             plan.push(Planned {
                 connector: info.handle(),

@@ -22,7 +22,7 @@ if [[ $2 == firmware ]]; then
 else
     cp os/vm/migration/{init,cut-activation} "$root/"
     modules+=(loop erofs overlay)
-    tools+=(chattr chmod chown chpasswd filefrag getcap ln lsattr mkfs.erofs mkfs.ext4 setcap tail unix_chkpwd unshare)
+    tools+=(chattr chmod chown chpasswd dmsetup filefrag getcap ln lsattr mkfs.erofs mkfs.ext4 setcap tail unix_chkpwd unshare)
     cargo build -p pam_luft_sign_in
     cargo build -p luft-migration --example password-test
     install -s target/debug/examples/password-test "$root/bin/"

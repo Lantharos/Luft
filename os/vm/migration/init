@@ -7,7 +7,7 @@ grep -qw luft.migration-vm /proc/cmdline
 mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev
 exec >/dev/console 2>&1
-trap 'echo "Guest failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
+trap 'echo "Guest failed at $LINENO"; sleep 0.2; echo b >/proc/sysrq-trigger' ERR
 for module in dm_crypt loop erofs overlay fat vfat nls_iso8859_1; do insmod "/$module.ko"; done
 mkdir -p /run/cryptsetup /run/greetd /run/luft-sign-in
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
@@ -240,6 +240,7 @@ unshare --mount --propagation private sleep infinity &
 holder=$!
 while [[ /proc/$holder/ns/mnt -ef /proc/self/ns/mnt ]]; do sleep 0.1; done
 trustctl encryption logout 1001
+dmsetup mknodes
 [[ -e /dev/mapper/luft-home-$other && ! -e /var/home/guest/document ]]
 if echo owner-password | trustctl encryption login guest; then exit 1; fi
 [[ ! -e /var/home/guest/document ]]

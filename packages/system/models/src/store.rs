@@ -5,6 +5,8 @@ use anyhow::{Context, Result};
 
 use crate::catalog::Entry;
 
+const DECLINED: &str = "declined";
+
 /// Downloaded models, each in a folder of its own under
 /// `~/.local/share/<service>/models`.
 pub struct Store {
@@ -53,11 +55,31 @@ impl Store {
         Ok(())
     }
 
+    pub fn declined<E>(&self, entry: &Entry<E>) -> bool {
+        self.folder(entry).join(DECLINED).exists()
+    }
+
     pub fn remove<E>(&self, entry: &Entry<E>) -> Result<()> {
-        match fs::remove_dir_all(self.folder(entry)) {
-            Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
-            _ => Ok(()),
-        }
+        gone(fs::remove_dir_all(self.folder(entry)))
+    }
+
+    /// Notes that the person doesn't want this model for now.
+    pub fn decline<E>(&self, entry: &Entry<E>) -> Result<()> {
+        let folder = self.folder(entry);
+        fs::create_dir_all(&folder)?;
+        fs::write(folder.join(DECLINED), [])?;
+        Ok(())
+    }
+
+    pub fn want<E>(&self, entry: &Entry<E>) -> Result<()> {
+        gone(fs::remove_file(self.folder(entry).join(DECLINED)))
+    }
+}
+
+fn gone(removal: std::io::Result<()>) -> Result<()> {
+    match removal {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
+        _ => Ok(()),
     }
 }
 

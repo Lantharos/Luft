@@ -11,6 +11,8 @@ Three parts share the work. `luft-swap`, a system service, decides how much swap
 
 zswap compresses pages on their way to swap and keeps them in memory, and its shrinker writes the coldest of them on to disk as memory fills, so swap-ins are mostly decompression and rarely a read from the drive. `luft-swap` turns it on through `/sys/module/zswap/parameters` before it adds any swap: `compressor` `zstd`, `shrinker_enabled` `Y`, `enabled` `Y`. zstd is a module that can't load while the kernel parses its command line, so a kernel argument would leave zswap on lzo. The pool keeps the kernel's limit of a fifth of memory, and zsmalloc is the only allocator the kernel has left. `vm.swappiness` is 133: a page coming back from zswap is cheaper than reading a file from the drive, and one from the drive costs about the same.
 
+`vm.watermark_scale_factor` is 125, so the kernel starts giving memory back in the background when 1.25% of it is about to run out, some 200 MB on a 16 GB computer, rather than the usual 0.1%. NVIDIA's driver asks for 32 KB in one piece on each frame, and when memory is used up in small pieces the kernel would rather close an app than wait for one that size, even with gigabytes of file cache it could drop. In a VM filled that way, with builds running and such requests coming in 120 times a second, the kernel's default closed programs in some runs and 125 in none. `vm.defrag_mode` prevented it too, but made requests wait for memory to be moved ten times as often or more.
+
 The files live in `/var/swap`, numbered from 0. On btrfs, `luft-swap prepare` makes that folder a subvolume of its own, so no snapshot can ever share a swap file's extents, which the kernel refuses to swap to. Each file is made `NOCOW`, which also keeps btrfs from compressing it, set aside with `fallocate` and given a swap header, then turned on with discards, since the encrypted disk passes them through. File 0 has the highest priority and each later one the next lower, so later files only fill once the earlier ones are full and empty first.
 
 | Rule | Value |
@@ -19,7 +21,7 @@ The files live in `/var/swap`, numbered from 0. On btrfs, `luft-swap prepare` ma
 | Add a file | when less than 2 GB of swap is free, 4 GB at a time |
 | Most swap | the size of memory, rounded up to a gigabyte, the last step smaller to fit |
 | Drive margin | never closer than a tenth of the drive to full, at least 4 GB and at most 20 GB; files shrink to what fits, and none under 1 GB is made |
-| Remove a file | the last added one, once it has held under 256 MB for five minutes while the others would still have 3 GB free and memory has room for what it holds |
+| Remove a file | the last added one, once it has held under 256 MB for five minutes while the others would still have 3 GB free and a quarter of memory is available |
 | Space wanted back | when the drive is past its margin, such a file goes at once |
 
 `luft-swap` checks every 10 seconds, every second while less than 3 GB of swap is free, and at once when tasks wait on memory for 100 ms within 2 seconds, so swap grows before it is needed rather than when it's already full. At start it turns file 0 back on and deletes any other file left from before; after a restart of the service it takes over the files that are still on.
@@ -37,6 +39,8 @@ The policy in `luft-swap.cil` labels `/var/swap` and its files `swapfile_t`. A n
 Roof's `com.lantharos.Roof.Memory` interface has a `Windows` property: every normal window with its process, the systemd unit it runs in, its app, its name and whether it's focused or fullscreen, most recently used first. Steam games are apps of their own there, named after the game.
 
 `luft-settings` protects one unit: a fullscreen window's, the focused one first, and otherwise the focused window's. It sets `MemoryLow` on that unit and on every slice above it inside the user's manager, at runtime through `SetUnitProperties`, and sets them back to 0 when the protection moves. Units still protected from before are set back when it starts.
+
+While there is memory pressure, it also lowers the `oom_score_adj` of that unit's processes by 400 and puts it back once the pressure ends or the protection moves. Apps start at 200, and Chromium gives its tabs 300 and the browser itself 0, so the app in front ends up below all others and a tab still goes before its browser. If the kernel's OOM killer has to act, it picks something in the background unless a process of the app in front uses at least a tenth of memory more. Processes with more than 300 asked to be closed first and stay that way, such as a build in the terminal in front.
 
 The share is what the session leaves over: `user@.service`, `user-.slice` and `user.slice` keep 60% of memory under `MemoryLow`, and `session.slice` claims 1 GB of it, so a 16 GB computer protects up to about 8.6 GB of the app in front. Its share never undercuts the desktop's, and no app can claim everything. The cgroup tree is mounted with `memory_recursiveprot`, so the share has to be claimed down the whole chain of slices to reach that one unit; whatever it doesn't use is spread over the rest of the session. Kestrel also keeps `MemoryMin=640M`, which is never reclaimed.
 

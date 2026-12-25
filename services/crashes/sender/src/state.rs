@@ -99,15 +99,8 @@ impl State {
     }
 
     fn save(&self) {
-        let written = self.path.with_extension("new");
         let saved = serde_json::to_string(&self.saved).expect("the state always serializes");
-        let stored = self
-            .path
-            .parent()
-            .map_or(Ok(()), std::fs::create_dir_all)
-            .and_then(|()| std::fs::write(&written, saved))
-            .and_then(|()| std::fs::rename(&written, &self.path));
-        if let Err(error) = stored {
+        if let Err(error) = luft_atomic::replace(&self.path, saved.as_bytes()) {
             eprintln!("Couldn't keep the crash reports' state: {error}");
         }
     }

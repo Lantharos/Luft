@@ -1,7 +1,7 @@
 use super::*;
 use crate::systems::facts::WindowsInstall;
 use crate::udisks::snapshot::{Kind as DriveKind, PartitionTable};
-use crate::udisks::volumes::Encryption;
+use crate::udisks::volumes::{Encryption, Segment};
 
 const GIB: u64 = 1 << 30;
 const LINUX: &str = "0fc63daf-8483-4772-8e79-3d69d8477de4";

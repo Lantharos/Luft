@@ -8,7 +8,6 @@ source "$luft/os/vm/check.sh" "${LUFT_SIGN_IN_VM:-$luft/target/vm/sign-in}"
 image_name="${LUFT_IMAGE_NAME:-localhost/luft}"
 base="${LUFT_SYSTEM:-$image_name-system:45}"
 serial="$vm/serial.log"
-kestrel_build="${KESTREL_BUILD:-$luft/kestrel/build}"
 card_pin=12345678
 
 # shellcheck source=os/image/throwaway-keys.sh
@@ -25,9 +24,8 @@ setup="semodule -i /usr/share/selinux/packages/luft/luft-sign-in.cil && dnf inst
 "$here/attestation.sh" "$vm/attestation"
 start_stage
 if from_this_tree; then
-  bun "$luft/os/image/parts/components/install.ts" "$stage/root" security kestrel/keyring
-  place 755 "$kestrel_build/src/authenticate/luft-authenticate" /usr/libexec/luft-authenticate
-  place 755 "$kestrel_build/src/authenticate/pam_luft_authenticate.so" /usr/lib64/security/pam_luft_authenticate.so
+  bun "$luft/os/image/parts/components/install.ts" "$stage/root" security security/crates/keyring
+  "$luft/desktop/authenticate/install.sh" "$stage/root"
 fi
 for script in "$here"/guest/*.py; do
   place 755 "$script" "/usr/libexec/sign-in-check/$(basename "$script")"

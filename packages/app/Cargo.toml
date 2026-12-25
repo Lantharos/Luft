@@ -51,6 +51,7 @@ image = { workspace = true, features = [
 ], optional = true }
 inotify = { workspace = true, optional = true }
 libc.workspace = true
+luft-atomic.workspace = true
 luft-dbus = { workspace = true, features = ["desktop"] }
 luft-identity.workspace = true
 luft-i18n.workspace = true

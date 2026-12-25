@@ -22,6 +22,7 @@ pub struct Follow {
     watches: Watches,
     watched: HashMap<PathBuf, WatchDescriptor>,
     events: EventStream<Vec<u8>>,
+    touched: bool,
     current: Policy,
 }
 
@@ -61,6 +62,7 @@ impl Follow {
             watches,
             watched: HashMap::new(),
             events,
+            touched: false,
             current: Policy::default(),
         };
         follow.watch()?;
@@ -72,17 +74,21 @@ impl Follow {
         &self.current
     }
 
-    /// Waits until the policy changes, and gives the new one.
+    /// Waits until the policy changes, and gives the new one. A change seen
+    /// when the wait is dropped, as in a `select!`, counts for the next one.
     pub async fn changed(&mut self) -> io::Result<&Policy> {
         loop {
-            self.events
-                .next()
-                .await
-                .ok_or_else(|| io::Error::other("the policy folders stopped being watched"))??;
+            if !self.touched {
+                self.events.next().await.ok_or_else(|| {
+                    io::Error::other("the policy folders stopped being watched")
+                })??;
+                self.touched = true;
+            }
             while let Ok(Some(event)) = tokio::time::timeout(SETTLE, self.events.next()).await {
                 event?;
             }
             self.watch()?;
+            self.touched = false;
             let policy = self.read();
             if policy != self.current {
                 self.current = policy;
@@ -168,5 +174,21 @@ mod tests {
         fs::remove_dir_all(&local).unwrap();
         let policy = next(&mut follow).await;
         assert_eq!(policy.organization.name, None);
+    }
+
+    #[tokio::test]
+    async fn keeps_a_change_when_the_wait_is_dropped() {
+        let root = TempDir::new().unwrap();
+        let mut follow = Follow::folders(vec![root.path().to_owned()]).unwrap();
+        fs::write(
+            root.path().join("10-name.toml"),
+            "organization.name = \"Acme\"\n",
+        )
+        .unwrap();
+        tokio::time::timeout(SETTLE / 2, follow.changed())
+            .await
+            .expect_err("the change is still settling");
+        let policy = next(&mut follow).await;
+        assert_eq!(policy.organization.name.as_deref(), Some("Acme"));
     }
 }

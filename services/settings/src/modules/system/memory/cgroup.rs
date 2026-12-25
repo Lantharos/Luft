@@ -20,8 +20,12 @@ impl Unit {
         fs::write(self.path.join("cgroup.kill"), "1")
     }
 
-    pub fn biggest_process(&self) -> Option<u32> {
+    pub fn processes(&self) -> Vec<u32> {
         processes(&self.path)
+    }
+
+    pub fn biggest_process(&self) -> Option<u32> {
+        self.processes()
             .into_iter()
             .max_by_key(|&pid| process_memory(pid))
     }

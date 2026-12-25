@@ -94,6 +94,7 @@ async fn run(program: OsString, arguments: Vec<OsString>) -> io::Result<ExitCode
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
+    luft_dbus::panics::report();
     let mut arguments = std::env::args_os().skip(1);
     let Some(program) = arguments.next() else {
         eprintln!("Usage: kestrel-wrapper KESTREL [ARGUMENTS...]");

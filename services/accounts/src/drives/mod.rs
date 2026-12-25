@@ -36,6 +36,10 @@ pub struct Live {
     pub uploads: HashSet<String>,
     pub syncing: bool,
     pub dirty: Option<Instant>,
+    /// When a Files call or a change in the folder last showed it being used.
+    pub used: Option<Instant>,
+    /// When it was last asked for its changes.
+    pub followed: Option<Instant>,
 }
 
 impl Live {
@@ -55,6 +59,8 @@ impl Default for Live {
             uploads: HashSet::new(),
             syncing: false,
             dirty: None,
+            used: None,
+            followed: None,
         }
     }
 }
@@ -194,6 +200,9 @@ pub fn locate(hub: &Hub, path: &Path) -> Result<Located> {
         .find(|record| record.name == name)
         .cloned()
         .context("That cloud drive isn't here anymore")?;
+    hub.drives
+        .update(&record.id, |live| live.used = Some(Instant::now()));
+    hub.drives.changed.notify_one();
     Ok(Located { record, relative })
 }
 

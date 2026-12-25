@@ -75,24 +75,11 @@ pub struct Destination {
     pub erase: Erase,
 }
 
-fn volumes(drive: &Drive) -> impl Iterator<Item = &Volume> {
-    drive.segments.iter().filter_map(|segment| match segment {
-        Segment::Volume(volume) => Some(volume.as_ref()),
-        Segment::Free { .. } => None,
-    })
-}
-
-fn typed(volume: &Volume, kind: &str) -> bool {
-    volume
-        .partition_type
-        .as_deref()
-        .is_some_and(|own| own.eq_ignore_ascii_case(kind))
-}
-
 pub fn startup_for(drive: &Drive) -> Startup {
     Startup::for_esp(
-        volumes(drive)
-            .find(|volume| typed(volume, ESP_TYPE))
+        drive
+            .volumes()
+            .find(|volume| volume.typed(ESP_TYPE))
             .map(|esp| esp.size),
     )
 }
@@ -178,7 +165,7 @@ pub fn shrink_candidates<'a>(
     let usable = may_hold_luft(drive)
         && refused(drive).is_none()
         && drive.table == Some(PartitionTable::Gpt);
-    volumes(drive).filter(move |volume| {
+    drive.volumes().filter(move |volume| {
         usable
             && volume.number.is_some()
             && !volume.logical
@@ -219,7 +206,8 @@ fn erase(drive: &Drive, systems: &[System]) -> Erase {
     let luft = whole_drive(drive.size)
         .size
         .saturating_sub(Startup::NewEsp.space());
-    let contents = volumes(drive)
+    let contents = drive
+        .volumes()
         .map(|volume| Erased {
             name: name_of(volume),
             size: volume.size,
@@ -228,7 +216,7 @@ fn erase(drive: &Drive, systems: &[System]) -> Erase {
     let holding = systems.iter().find(|system| {
         system.drive == drive.id && system.parts.iter().any(|part| part.role == Role::System)
     });
-    let in_use = volumes(drive).find(|volume| volume.in_use_by_system());
+    let in_use = drive.volumes().find(|volume| volume.in_use_by_system());
     let refused = match (holding, in_use) {
         (Some(system), _) => Some(t!(
             L10N,

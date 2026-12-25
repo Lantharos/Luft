@@ -38,22 +38,8 @@ fn drive(id: &str) -> Result<Drive> {
         .with_context(|| Unsupported("That drive isn't there anymore.".to_owned()))
 }
 
-fn volumes(drive: &Drive) -> impl Iterator<Item = &Volume> {
-    drive.segments.iter().filter_map(|segment| match segment {
-        Segment::Volume(volume) => Some(volume.as_ref()),
-        Segment::Free { .. } => None,
-    })
-}
-
 fn at(drive: &Drive, offset: u64) -> Option<&Volume> {
-    volumes(drive).find(|volume| volume.offset == offset)
-}
-
-fn typed(volume: &Volume, kind: &str) -> bool {
-    volume
-        .partition_type
-        .as_deref()
-        .is_some_and(|own| own.eq_ignore_ascii_case(kind))
+    drive.volumes().find(|volume| volume.offset == offset)
 }
 
 fn refuse(message: String) -> anyhow::Error {
@@ -74,14 +60,15 @@ fn check_drive(drive: &Drive) -> Result<()> {
 }
 
 fn check_erasable(drive: &Drive) -> Result<()> {
-    if let Some(volume) = volumes(drive).find(|volume| volume.in_use_by_system()) {
+    if let Some(volume) = drive.volumes().find(|volume| volume.in_use_by_system()) {
         bail!(refuse(format!(
             "{} is in use, so {} can't be erased right now.",
             moving::name_of(volume),
             drive.name
         )));
     }
-    let partitions: Vec<String> = volumes(drive)
+    let partitions: Vec<String> = drive
+        .volumes()
         .map(|volume| volume.partition_uuid.to_lowercase())
         .collect();
     let starts_another_system = other_systems::list()?.into_iter().any(|startup| {
@@ -102,7 +89,7 @@ fn check_erasable(drive: &Drive) -> Result<()> {
 
 fn erase(drive: &Drive) -> Result<Drive> {
     check_erasable(drive)?;
-    for volume in volumes(drive).filter(|volume| volume.encryption.is_some()) {
+    for volume in drive.volumes().filter(|volume| volume.encryption.is_some()) {
         retire(Path::new(&volume.device));
     }
     wait(udisks::run(
@@ -169,7 +156,8 @@ fn format_boot(device: &str, label: &str) -> Result<()> {
 }
 
 fn device(drive: &Drive, partuuid: &str) -> Result<String> {
-    volumes(drive)
+    drive
+        .volumes()
         .find(|volume| volume.partition_uuid.eq_ignore_ascii_case(partuuid))
         .map(|volume| volume.device.clone())
         .context("A new partition disappeared")
@@ -190,8 +178,9 @@ fn lay_out(drive: &Drive, planned: Planned, disk: &SystemDisk) -> Result<Target>
     let root = partuuid(&drive, planned.root)?;
     let esp = match planned.esp {
         Some(span) => partuuid(&drive, span)?,
-        None => volumes(&drive)
-            .find(|volume| typed(volume, ESP_TYPE))
+        None => drive
+            .volumes()
+            .find(|volume| volume.typed(ESP_TYPE))
             .map(|esp| esp.partition_uuid.to_lowercase())
             .context("The drive's EFI system partition is gone")?,
     };
@@ -276,11 +265,11 @@ pub fn remove_made(drive_id: &str, made: &[String]) {
     let Ok(drive) = drive(drive_id) else {
         return;
     };
-    for volume in volumes(&drive).filter(|volume| {
+    for volume in drive.volumes().filter(|volume| {
         made.iter()
             .any(|partuuid| volume.partition_uuid.eq_ignore_ascii_case(partuuid))
     }) {
-        if typed(volume, ROOT_TYPE) {
+        if volume.typed(ROOT_TYPE) {
             retire(Path::new(&volume.device));
         }
         if let Err(error) = wait(luft_disks::partitions::delete(&volume.block)) {

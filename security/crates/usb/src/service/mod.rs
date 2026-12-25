@@ -14,7 +14,7 @@ use portguard::mode::Mode;
 use portguard::usb::Events;
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::mpsc::{self, UnboundedSender};
-use tokio::sync::{Mutex, Notify};
+use tokio::sync::{Mutex, Notify, watch};
 use zbus::Connection;
 use zbus::fdo::DBusProxy;
 use zbus::object_server::InterfaceRef;
@@ -53,9 +53,16 @@ pub async fn run() -> anyhow::Result<()> {
         announce(&interface, change).await;
     }
     let (answers, mut answered) = mpsc::unbounded_channel::<Answered>();
+    let (bolt, wanted) = watch::channel(protection.lock().await.mode());
+    let boltd = connection.clone();
+    tokio::spawn(async move {
+        if let Err(error) = bolt::follow(boltd, wanted).await {
+            eprintln!("Couldn't follow boltd: {error}");
+        }
+    });
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;
-    follow_up(&connection, &protection, &answers).await;
+    follow_up(&connection, &protection, &answers, &bolt).await;
     loop {
         let change = tokio::select! {
             changed = signed_in.changed() => {
@@ -78,14 +85,14 @@ pub async fn run() -> anyhow::Result<()> {
                 }
             }
             () = changed.notified() => {
-                follow_up(&connection, &protection, &answers).await;
+                follow_up(&connection, &protection, &answers, &bolt).await;
                 continue;
             }
             _ = terminate.recv() => break,
             _ = interrupt.recv() => break,
         };
         announce(&interface, change).await;
-        follow_up(&connection, &protection, &answers).await;
+        follow_up(&connection, &protection, &answers, &bolt).await;
     }
     protection.lock().await.stop();
     Ok(())
@@ -109,8 +116,9 @@ async fn follow_up(
     connection: &Connection,
     protection: &Mutex<Protection>,
     answers: &UnboundedSender<Answered>,
+    bolt: &watch::Sender<Mode>,
 ) {
-    let (cancelled, bolt, question) = {
+    let (cancelled, mode, question) = {
         let mut protection = protection.lock().await;
         (
             protection.take_cancelled(),
@@ -121,8 +129,8 @@ async fn follow_up(
     if let Some(serial) = cancelled {
         ask::cancel(connection, serial).await;
     }
-    if let Some(mode) = bolt {
-        bolt::follow(connection, mode).await;
+    if let Some(mode) = mode {
+        bolt.send_replace(mode);
     }
     if let Some(question) = question {
         let connection = connection.clone();

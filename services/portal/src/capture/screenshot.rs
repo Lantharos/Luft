@@ -3,7 +3,7 @@ use std::rc::Rc;
 use gio::glib::{self, Variant};
 use gio::prelude::*;
 
-use super::kestrel::{screenshot, screenshot_path};
+use super::kestrel::{picked_path, screenshot, screenshot_path};
 use super::picker::{self, Choice, DISPLAYS, Purpose, WINDOWS};
 use crate::portal::{
     CANCELLED, ENDED, Exported, Results, SUCCESS, option, register, respond, unknown,
@@ -84,7 +84,7 @@ impl ScreenshotPortal {
             Err(error) => return failed(app_id, &error),
         };
         let picked = async {
-            let path = screenshot_path()?;
+            let path = picked_path();
             let layout = screenshot(None, &path, true).await;
             let picked = match layout {
                 Ok(layout) => {

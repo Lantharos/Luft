@@ -18,6 +18,7 @@ const SECRETS: &str = "org.freedesktop.secrets";
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
+    luft_dbus::panics::report();
     if let Err(error) = luft_shelter::lock_down() {
         eprintln!("Luft Keyring couldn't lock itself down: {error}");
         return ExitCode::FAILURE;
@@ -61,7 +62,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     connection
         .request_name_with_flags(services::manage::NAME, RequestNameFlags::DO_NOT_QUEUE)
         .await?;
-    daemon.start_unlocking().await;
+    daemon.start_unlocking();
     if let Err(error) = services::ssh::start(&daemon) {
         eprintln!("The SSH agent couldn't start: {error}");
     }

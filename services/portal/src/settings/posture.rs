@@ -36,7 +36,6 @@ impl State {
 
 pub fn follow(changed: impl Fn(Posture) + 'static) -> anyhow::Result<Rc<Desk<State>>> {
     Desk::connect(
-        State::default(),
         |state, globals, handle| {
             let manager: KestrelInputModeManagerV1 =
                 globals.bind(handle, POSTURE_VERSION..=POSTURE_VERSION, ())?;
@@ -49,6 +48,7 @@ pub fn follow(changed: impl Fn(Posture) + 'static) -> anyhow::Result<Rc<Desk<Sta
                 changed(posture);
             }
         },
+        || {},
     )
 }
 

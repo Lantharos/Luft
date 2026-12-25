@@ -4,6 +4,7 @@ use std::io::IoSlice;
 use std::os::fd::{AsFd, OwnedFd};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use gio::prelude::*;
 use rustix::net::{SendAncillaryBuffer, SendAncillaryMessage, SendFlags, sendmsg};
@@ -198,12 +199,44 @@ fn placed(line: &str) -> Option<Placed> {
     })
 }
 
-pub fn screenshot_path() -> anyhow::Result<PathBuf> {
-    let folder = gio::glib::user_cache_dir()
+/// How long a picture an app asked for stays for it to read.
+const KEPT: Duration = Duration::from_secs(24 * 60 * 60);
+
+fn screenshot_folder() -> PathBuf {
+    gio::glib::user_cache_dir()
         .join("luft-portal")
-        .join("screenshots");
+        .join("screenshots")
+}
+
+pub fn prune_screenshots() {
+    let Ok(entries) = std::fs::read_dir(screenshot_folder()) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let old = entry
+            .metadata()
+            .and_then(|metadata| metadata.modified())
+            .is_ok_and(|taken| taken.elapsed().is_ok_and(|age| age > KEPT));
+        if old && let Err(error) = std::fs::remove_file(entry.path()) {
+            eprintln!("luft-portal: couldn't remove an old screenshot: {error}");
+        }
+    }
+}
+
+pub fn screenshot_path() -> anyhow::Result<PathBuf> {
+    prune_screenshots();
+    let folder = screenshot_folder();
     std::fs::create_dir_all(&folder)?;
     let now = gio::glib::DateTime::now_local()?;
-    let name = now.format("%Y-%m-%d %H-%M-%S")?;
-    Ok(folder.join(format!("{name}.png")))
+    let taken = now.format("%Y-%m-%d %H-%M-%S")?;
+    Ok(folder.join(format!("{taken} {}.png", random())))
+}
+
+/// Where a picture goes that only picking a color from it needs.
+pub fn picked_path() -> PathBuf {
+    gio::glib::user_runtime_dir().join(format!("luft-pick-{}.png", random()))
+}
+
+fn random() -> String {
+    gio::glib::uuid_string_random().chars().take(8).collect()
 }

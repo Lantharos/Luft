@@ -50,6 +50,7 @@ members = [
     "services/settings",
     "services/watchdog",
     "packages/app",
+    "packages/atomic",
     "packages/daylight",
     "packages/dbus",
     "packages/dbus/macros",
@@ -166,6 +167,7 @@ default-members = [
     "services/settings",
     "services/watchdog",
     "packages/app",
+    "packages/atomic",
     "packages/daylight",
     "packages/dbus",
     "packages/dbus/macros",
@@ -249,6 +251,7 @@ luft-app = { path = "packages/app" }
 luft-cups = { path = "packages/system/cups" }
 luft-crash-report = { path = "services/crashes/report" }
 luft-daylight = { path = "packages/daylight" }
+luft-atomic = { path = "packages/atomic" }
 luft-dbus = { path = "packages/dbus" }
 luft-dbus-macros = { path = "packages/dbus/macros" }
 luft-disks = { path = "packages/system/disks" }

@@ -20,7 +20,7 @@ const ABOUT: &str = "See and use windows on Luft";
 
 const DETAILS: &str = "\
 How it works:
-  h=$(tandem run --wait-window -- cargo run)   start a program in its own private workspace
+  h=$(tandem run --wait-window -- cargo run)   start a program in the agent workspace
   tandem observe $h                            save a PNG and print its path and controls
   tandem click $h 120 40                       click where the picture shows something
   tandem type $h 'Hello'
@@ -155,12 +155,12 @@ pub enum Action {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
-    /// Start a program in a private workspace and print its handle
+    /// Start a program in the agent workspace and print its handle
     ///
     /// Returns once the program has started; with --wait-window, once its first window is open. The program keeps running after
     /// tandem exits, and its output goes to a log file.
     Run {
-        /// Open the program on the person's screen instead of a private workspace
+        /// Open the program on the person's screen instead of the agent workspace
         #[arg(long)]
         here: bool,
         /// Use a separate display with a separate session bus

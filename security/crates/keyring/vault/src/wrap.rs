@@ -17,6 +17,7 @@ const MEMORY_KIB: u32 = 256;
 const PASSES: u32 = 1;
 #[cfg(test)]
 const LANES: u32 = 1;
+const MOST_THREADS: u32 = 4;
 const PASSWORD_CONTEXT: &[u8] = b"luft-keyring password wrap";
 const CHIP_CONTEXT: &[u8] = b"luft-keyring chip wrap";
 const TOKEN_CONTEXT: &[u8] = b"luft-keyring sign-in key wrap";
@@ -66,8 +67,12 @@ fn stretch(
     let params = Params::new(memory, passes, lanes, Some(KEY_SIZE))
         .map_err(|_| Error::Corrupt("unusable password parameters"))?;
     let mut output = Zeroizing::new([0; KEY_SIZE]);
-    Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
-        .hash_password_into(password, salt, output.as_mut())
+    let argon = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(lanes.min(MOST_THREADS) as usize)
+        .build()
+        .map_err(|_| Error::Corrupt("the password couldn't be prepared"))?
+        .install(|| argon.hash_password_into(password, salt, output.as_mut()))
         .map_err(|_| Error::Corrupt("unusable password parameters"))?;
     Ok(output)
 }

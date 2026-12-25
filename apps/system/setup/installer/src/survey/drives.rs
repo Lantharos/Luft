@@ -23,13 +23,6 @@ pub struct WindowsDetails {
     pub hints: Option<Hints>,
 }
 
-fn volumes(drive: &snapshot::Drive) -> impl Iterator<Item = &Volume> {
-    drive.segments.iter().filter_map(|segment| match segment {
-        Segment::Volume(volume) => Some(volume.as_ref()),
-        Segment::Free { .. } => None,
-    })
-}
-
 fn from_meet(volume: &Volume, handoff: Option<&Handoff>) -> bool {
     let partition = volume.partition_uuid.to_ascii_lowercase();
     handoff.is_some_and(|handoff| handoff.partitions().any(|(_, ours)| ours == partition))
@@ -37,7 +30,7 @@ fn from_meet(volume: &Volume, handoff: Option<&Handoff>) -> bool {
 
 fn runs_from(drive: &snapshot::Drive, handoff: Option<&Handoff>) -> bool {
     drive.system
-        || volumes(drive).any(|volume| {
+        || drive.volumes().any(|volume| {
             !from_meet(volume, handoff)
                 && volume
                     .mount_points
@@ -67,7 +60,8 @@ pub fn describe(
     smallest_system: u64,
     handoff: Option<&Handoff>,
 ) -> (Drive, Option<WindowsDetails>) {
-    let esp = volumes(drive)
+    let esp = drive
+        .volumes()
         .filter(|volume| !from_meet(volume, handoff))
         .find(|volume| {
             volume
@@ -93,8 +87,8 @@ pub fn describe(
         kind: drive.kind,
         removable: drive.removable,
         blocked: blocked(drive, smallest_system, handoff),
-        meet: volumes(drive).any(|volume| from_meet(volume, handoff)),
-        partitions: volumes(drive).count(),
+        meet: drive.volumes().any(|volume| from_meet(volume, handoff)),
+        partitions: drive.volumes().count(),
         esp,
         startup_space: Startup::for_esp(esp.map(|esp| esp.size)).space(),
         free: drive
@@ -117,12 +111,14 @@ fn find_windows(
     drive: &snapshot::Drive,
     smallest_system: u64,
 ) -> Option<(WindowsVolume, WindowsDetails)> {
-    let readable = volumes(drive)
+    let readable = drive
+        .volumes()
         .filter(|volume| volume.fs_type == NTFS)
         .filter_map(|volume| inspect(volume, smallest_system))
         .max_by_key(|(windows, _)| windows.size);
     readable.or_else(|| {
-        volumes(drive)
+        drive
+            .volumes()
             .filter(|volume| volume.fs_type == BITLOCKER)
             .max_by_key(|volume| volume.size)
             .map(locked)

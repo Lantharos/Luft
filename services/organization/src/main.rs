@@ -18,6 +18,7 @@ fn finish(result: Result<(), Error>) -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    luft_dbus::panics::report();
     match std::env::args().nth(1).as_deref() {
         Some("image") => finish(update::image()),
         Some("update") => finish(update::fetch()),

@@ -11,9 +11,9 @@ use gio::prelude::*;
 pub use clipboard::{Clipboard, ClipboardPortal};
 pub use input::Input;
 
-use crate::capture::grants::Kind;
+use crate::capture::RemoteInput;
+use crate::capture::grants::{Grants, Kind};
 use crate::capture::session::{self, Remembered, Remote, Session, Sessions};
-use crate::capture::{Purpose, RemoteInput};
 use crate::portal::{CANCELLED, ENDED, Results, SUCCESS, option, register, respond, unknown};
 
 const REMOTE_DESKTOP: &str = "org.freedesktop.impl.portal.RemoteDesktop";
@@ -77,13 +77,19 @@ type Handle = glib::variant::ObjectPath;
 
 pub struct RemoteDesktopPortal {
     connection: gio::DBusConnection,
+    grants: Rc<Grants>,
     sessions: Sessions,
 }
 
 impl RemoteDesktopPortal {
-    pub fn new(connection: gio::DBusConnection, sessions: Sessions) -> Rc<Self> {
+    pub fn new(
+        connection: gio::DBusConnection,
+        grants: Rc<Grants>,
+        sessions: Sessions,
+    ) -> Rc<Self> {
         Rc::new(Self {
             connection,
+            grants,
             sessions,
         })
     }
@@ -186,11 +192,11 @@ impl RemoteDesktopPortal {
         let outcome = async {
             let mut shared = session::share(
                 &self.connection,
+                &self.grants,
                 &self.sessions,
                 handle,
                 session_handle,
                 &wanted,
-                Purpose::Remote,
                 Kind::Control,
             )
             .await?;
@@ -201,7 +207,7 @@ impl RemoteDesktopPortal {
             let helper = RemoteInput::start(&shown).await?;
             let input = Input::connect(helper.connect(shared.devices)?)?;
             let live = shared
-                .begin(&self.connection, &wanted.app_id, Kind::Control)
+                .begin(&self.grants, &wanted.app_id, Kind::Control)
                 .await;
             anyhow::Ok(Some((shared, helper, input, live)))
         };

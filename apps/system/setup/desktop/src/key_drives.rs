@@ -5,7 +5,6 @@ use luft_app::recovery::for_computer;
 use luft_app::{Commands, Empty, Events};
 use luft_disks::mounting;
 use luft_disks::udisks::snapshot::{self, Drive, Kind};
-use luft_disks::udisks::volumes::{Segment, Volume};
 use luft_disks::udisks::{self, ROOT, SERVICE};
 use luft_i18n::t;
 use sabine::{AppEvent, SabineWindow};
@@ -33,16 +32,9 @@ struct SaveToDrive {
     block: String,
 }
 
-fn volumes(drive: &Drive) -> impl Iterator<Item = &Volume> {
-    drive.segments.iter().filter_map(|segment| match segment {
-        Segment::Volume(volume) => Some(volume.as_ref()),
-        Segment::Free { .. } => None,
-    })
-}
-
 fn holds_this_system(drive: &Drive) -> bool {
     drive.system
-        || volumes(drive).any(|volume| {
+        || drive.volumes().any(|volume| {
             volume
                 .mount_points
                 .iter()
@@ -62,7 +54,8 @@ fn listed(snapshot: snapshot::Snapshot) -> Vec<KeyDrive> {
         .iter()
         .filter(|drive| plugged_in(drive))
         .flat_map(|drive| {
-            volumes(drive)
+            drive
+                .volumes()
                 .filter(|volume| WRITABLE.contains(&volume.fs_type.as_str()))
                 .map(move |volume| KeyDrive {
                     block: volume.block.clone(),

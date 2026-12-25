@@ -1,6 +1,7 @@
 mod objects;
 
 use std::collections::HashMap;
+use std::sync::{Mutex, PoisonError};
 
 use gio::glib::Variant;
 use gio::prelude::*;
@@ -13,6 +14,8 @@ pub const PATH: &str = "/org/freedesktop/portal/desktop";
 pub const SUCCESS: u32 = 0;
 pub const CANCELLED: u32 = 1;
 pub const ENDED: u32 = 2;
+
+static OWNER: Mutex<Option<String>> = Mutex::new(None);
 
 pub type Results = HashMap<String, Variant>;
 
@@ -71,6 +74,21 @@ pub fn register(
         .build()?)
 }
 
+/// Keeps the desktop portal's owner at hand, so calls from it need no
+/// question to the bus first.
+pub fn watch_owner(connection: &gio::DBusConnection) -> gio::WatcherId {
+    let owned = |owner: Option<String>| {
+        *OWNER.lock().unwrap_or_else(PoisonError::into_inner) = owner;
+    };
+    gio::bus_watch_name_on_connection(
+        connection,
+        DESKTOP,
+        gio::BusNameWatcherFlags::NONE,
+        move |_, _, owner| owned(Some(owner.to_owned())),
+        move |_, _| owned(None),
+    )
+}
+
 pub async fn trusted(
     connection: &gio::DBusConnection,
     invocation: &gio::DBusMethodInvocation,
@@ -78,19 +96,25 @@ pub async fn trusted(
     let Some(sender) = invocation.sender() else {
         return false;
     };
-    connection
-        .call_future(
-            Some("org.freedesktop.DBus"),
-            "/org/freedesktop/DBus",
-            "org.freedesktop.DBus",
-            "GetNameOwner",
-            Some(&(DESKTOP,).to_variant()),
-            None,
-            gio::DBusCallFlags::NONE,
-            -1,
-        )
-        .await
-        .ok()
-        .and_then(|reply| reply.get::<(String,)>())
-        .is_some_and(|(owner,)| owner == sender)
+    let known = OWNER
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .as_deref()
+        == Some(sender.as_str());
+    known
+        || connection
+            .call_future(
+                Some("org.freedesktop.DBus"),
+                "/org/freedesktop/DBus",
+                "org.freedesktop.DBus",
+                "GetNameOwner",
+                Some(&(DESKTOP,).to_variant()),
+                None,
+                gio::DBusCallFlags::NONE,
+                -1,
+            )
+            .await
+            .ok()
+            .and_then(|reply| reply.get::<(String,)>())
+            .is_some_and(|(owner,)| owner == sender)
 }

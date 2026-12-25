@@ -2,12 +2,12 @@
 set -euo pipefail
 
 keyring="$(cd "$(dirname "$0")/../.." && pwd)"
-luft="$(cd "$keyring/../.." && pwd)"
-vm="${KEYRING_VM:-$luft/kestrel/run/keyring-vm}"
+luft="$(cd "$keyring/../../.." && pwd)"
+vm="${KEYRING_VM:-$luft/target/vm/keyring}"
 
 usage() {
   cat <<'USAGE'
-Usage: kestrel/keyring/tools/vm/run.sh MODE
+Usage: security/crates/keyring/tools/vm/run.sh MODE
 
 Starts the test machine made by tools/vm/build.sh:
 

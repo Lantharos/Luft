@@ -33,6 +33,7 @@ allowed() {
   ! grep -q 'Operation not permitted' <<< "$answer"
 }
 runs() { as "$1" "${@:2}" 2> /dev/null; }
+signed_in() { timeout 60 systemd-run --quiet --wait --pipe --user -M "$1@" "${@:2}"; }
 refused() {
   local answer
   answer="$(as "$1" "${@:2}" 2>&1)" && return 1
@@ -84,6 +85,8 @@ one_app_runs_only_its_apps() {
   allowed desk /usr/lib/sabine/com.lantharos.rover/rover || fail "a one-app account choosing files in Documents can't run Rover's chooser"
   allowed desk /usr/lib/sabine/com.lantharos.settings/settings --version || fail "a one-app account can't run Settings"
   refused desk "$flatpak" || fail "a one-app account runs a Flatpak it isn't allowed"
+  signed_in desk unshare --map-auto --setuid 1 /usr/lib/sabine/org.example.Pos/run || fail "a one-app account can't run its app under another user ID"
+  ! signed_in desk unshare --map-auto --setuid 1 /usr/lib/sabine/org.example.Other/run 2> /dev/null || fail "a one-app account runs another app under another user ID"
   runs ada /usr/lib/sabine/org.example.Other/run || fail "an administrator can't run other apps"
   say "ok: one-app accounts run their apps, Settings and the file chooser, not Terminal or other apps, from anywhere"
 }

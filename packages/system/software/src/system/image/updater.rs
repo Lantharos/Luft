@@ -4,9 +4,9 @@ use luft_dbus::{self as dbus, failed};
 use luft_variant::{Channel, Variant};
 use serde::{Deserialize, Serialize};
 use specta::Type;
+use zbus::OwnedVariant;
 use zbus::fdo::DBusProxy;
 use zbus::names::BusName;
-use zbus::{MessageStream, OwnedVariant};
 
 use crate::progress::{Progress, Stage};
 use crate::task::{CANCELLED, Task};
@@ -98,7 +98,7 @@ pub async fn rollback() -> Result<(), String> {
     change("Rollback").await
 }
 
-async fn signals() -> Result<MessageStream, String> {
+async fn signals() -> Result<dbus::objects::Signals, String> {
     let connection = dbus::system().await?;
     dbus::objects::signals(connection, UPDATER.name, UPDATER.path).await
 }
@@ -133,7 +133,7 @@ fn progress(downloaded: u64, size: Option<u64>) -> Progress {
 }
 
 async fn collect(
-    mut signals: MessageStream,
+    mut signals: dbus::objects::Signals,
     size: Option<u64>,
     task: Task<'_>,
 ) -> Result<(), String> {
@@ -171,7 +171,7 @@ async fn collect(
 }
 
 async fn cancellable(
-    signals: MessageStream,
+    signals: dbus::objects::Signals,
     size: Option<u64>,
     task: Task<'_>,
 ) -> Result<(), String> {

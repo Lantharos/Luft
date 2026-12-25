@@ -5,7 +5,7 @@ use std::rc::Rc;
 use gio::glib::{self, Variant};
 use gio::prelude::*;
 
-use super::grants::{self, Kind, Live};
+use super::grants::{self, Grants, Kind, Live};
 use super::kestrel::{CursorMode, RemoteInput, Stream};
 use super::picker::{self, Choice, DISPLAYS, Purpose, Source, WINDOWS};
 use crate::portal::{ENDED, Exported, Results, SUCCESS, respond};
@@ -13,6 +13,7 @@ use crate::remote::{Clipboard, Input};
 
 const VENDOR: &str = "Luft";
 const DATA_VERSION: u32 = 2;
+const PERSIST_UNTIL_QUIT: u32 = 1;
 const PERSIST_UNTIL_REVOKED: u32 = 2;
 
 pub struct Remote {
@@ -153,6 +154,7 @@ pub struct Shared {
     pub devices: u32,
     pub clipboard: bool,
     pub keep: bool,
+    pub persist: u32,
     pub grant: Option<String>,
 }
 
@@ -178,12 +180,15 @@ pub fn begin(sessions: &Sessions, handle: &str) -> Option<Wanted> {
     })
 }
 
-async fn restore(connection: &gio::DBusConnection, wanted: &Wanted, kind: Kind) -> Option<Shared> {
+async fn restore(grants: &Grants, wanted: &Wanted, kind: Kind) -> Option<Shared> {
     let remembered = wanted.remembered.as_ref()?;
-    if wanted.persist == 0
-        || (wanted.types != 0 && remembered.sources.is_empty())
-        || !grants::remembers(connection, &remembered.grant, &wanted.app_id, kind).await
-    {
+    if wanted.persist == 0 || (wanted.types != 0 && remembered.sources.is_empty()) {
+        return None;
+    }
+    let (grant, app_id) = (&remembered.grant, &wanted.app_id);
+    let until_quit =
+        wanted.persist == PERSIST_UNTIL_QUIT && grants.remembers_until_quit(grant, app_id, kind);
+    if !until_quit && !grants.remembers_until_revoked(grant, app_id, kind).await {
         return None;
     }
     let mut streams = Vec::new();
@@ -198,6 +203,7 @@ async fn restore(connection: &gio::DBusConnection, wanted: &Wanted, kind: Kind) 
         devices: remembered.devices & wanted.devices,
         clipboard: remembered.clipboard && wanted.clipboard,
         keep: true,
+        persist: wanted.persist,
         grant: Some(remembered.grant.clone()),
     })
 }
@@ -206,14 +212,14 @@ async fn restore(connection: &gio::DBusConnection, wanted: &Wanted, kind: Kind) 
 /// devices it may use and whether to remember that.
 pub async fn share(
     connection: &gio::DBusConnection,
+    grants: &Grants,
     sessions: &Sessions,
     handle: &str,
     session_handle: &str,
     wanted: &Wanted,
-    purpose: Purpose,
     kind: Kind,
 ) -> anyhow::Result<Shared> {
-    if let Some(shared) = restore(connection, wanted, kind).await {
+    if let Some(shared) = restore(grants, wanted, kind).await {
         return Ok(shared);
     }
     let request_connection = connection.clone();
@@ -222,6 +228,10 @@ pub async fn share(
         picker::cancel(&request_connection, &request)
     })?;
     let row_shown = wanted.persist == PERSIST_UNTIL_REVOKED;
+    let purpose = match kind {
+        Kind::Screen => Purpose::Screencast,
+        Kind::Control => Purpose::Remote,
+    };
     let choice = Choice {
         multiple: wanted.multiple,
         devices: wanted.devices,
@@ -237,20 +247,19 @@ pub async fn share(
         }
         streams.push(Stream::start(source, wanted.cursor).await?);
     }
-    let stored = wanted
-        .remembered
-        .as_ref()
-        .map(|remembered| remembered.grant.as_str());
-    let keep = wanted.persist != 0 && (!row_shown || chosen.remember);
-    if !keep && let Some(stored) = stored {
-        grants::forget(connection, stored).await;
+    if chosen.confirmed
+        && let Some(remembered) = &wanted.remembered
+    {
+        grants.forget(&remembered.grant).await;
     }
+    let keep = wanted.persist != 0 && (!row_shown || chosen.remember);
     Ok(Shared {
         streams,
         confirmed: chosen.confirmed,
         devices: chosen.devices,
         clipboard: chosen.clipboard,
         keep,
+        persist: wanted.persist,
         grant: None,
     })
 }
@@ -263,28 +272,28 @@ impl Shared {
             devices: 0,
             clipboard: false,
             keep: false,
+            persist: 0,
             grant: None,
         }
     }
 
     /// Remembers the choice when it's kept and shows that the app shares
     /// now, giving back the use to keep while it does.
-    pub async fn begin(
-        &mut self,
-        connection: &gio::DBusConnection,
-        app_id: &str,
-        kind: Kind,
-    ) -> Option<Live> {
+    pub async fn begin(&mut self, grants: &Grants, app_id: &str, kind: Kind) -> Option<Live> {
         if self.keep && self.grant.is_none() {
-            match grants::remember(connection, app_id, kind).await {
-                Ok(grant) => self.grant = Some(grant),
-                Err(error) => {
-                    eprintln!("luft-portal: the choice for {app_id} isn't remembered: {error}");
-                    self.keep = false;
+            if self.persist == PERSIST_UNTIL_QUIT {
+                self.grant = Some(grants.remember_until_quit(app_id, kind));
+            } else {
+                match grants.remember_until_revoked(app_id, kind).await {
+                    Ok(grant) => self.grant = Some(grant),
+                    Err(error) => {
+                        eprintln!("luft-portal: the choice for {app_id} isn't remembered: {error}");
+                        self.keep = false;
+                    }
                 }
             }
         }
-        Live::begin(connection, app_id, kind, self.grant.as_deref()).await
+        grants.begin(app_id, kind, self.grant.as_deref()).await
     }
 }
 
@@ -333,8 +342,10 @@ pub fn persisted(session: &Session, shared: &Shared, results: &mut Results) {
 /// Closes the sessions whose sharing the person took back in Settings.
 pub fn follow_revoked(
     connection: &gio::DBusConnection,
+    grants: &Rc<Grants>,
     sessions: &Sessions,
 ) -> gio::SignalSubscription {
+    let grants = grants.clone();
     let known = Rc::downgrade(sessions);
     grants::follow_revoked(connection, move |id| {
         let Some(sessions) = known.upgrade() else {
@@ -349,6 +360,9 @@ pub fn follow_revoked(
         });
         let ended = handle.and_then(|handle| sessions.borrow_mut().remove(&handle));
         if let Some(session) = ended {
+            if let Some(grant) = session.live.as_ref().and_then(|live| live.grant.as_ref()) {
+                grants.forget_until_quit(grant);
+            }
             session.exported.announce_closed();
         }
     })

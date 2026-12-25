@@ -18,7 +18,7 @@ require_signed_by_keys "$base"
 
 start_stage
 place 755 "$here/hog.py" "$fixtures/hog.py"
-place 644 "$luft/kestrel/tools/fixtures/clients/wayland/client.py" "$fixtures/client.py"
+place 644 "$here/client.py" "$fixtures/client.py"
 place 755 "$here/compressed.sh" /usr/libexec/luft-swap-compressed-check
 for where in plain live; do
   place 644 "$here/luft-swap-$where-check.service" "/usr/lib/systemd/system/luft-swap-$where-check.service"

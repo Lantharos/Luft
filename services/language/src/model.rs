@@ -1,5 +1,5 @@
 use std::num::NonZeroU32;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -36,20 +36,59 @@ fn threads() -> i32 {
     (cores / 2).clamp(2, 4) as i32
 }
 
+/// The model on the graphics card, or on the processor where the card can't
+/// hold it.
 pub struct Writer {
-    model: LlamaModel,
+    path: PathBuf,
+    card: Option<LlamaModel>,
+    processor: OnceLock<LlamaModel>,
 }
 
 impl Writer {
     pub fn load(folder: &Path) -> Result<Self> {
         let path = folder.join(FILE);
-        let model = LlamaModel::load_from_file(backend()?, &path, &LlamaModelParams::default())
-            .with_context(|| format!("Couldn't load {FILE}"))?;
-        Ok(Self { model })
+        let card = read(&path, &LlamaModelParams::default())
+            .inspect_err(|error| eprintln!("Writing on the processor: {error:#}"))
+            .ok();
+        let writer = Self {
+            path,
+            card,
+            processor: OnceLock::new(),
+        };
+        if writer.card.is_none() {
+            writer.on_processor()?;
+        }
+        Ok(writer)
+    }
+
+    fn on_processor(&self) -> Result<&LlamaModel> {
+        if let Some(model) = self.processor.get() {
+            return Ok(model);
+        }
+        let params = LlamaModelParams::default()
+            .with_devices(&[])?
+            .with_n_gpu_layers(0);
+        let model = read(&self.path, &params)?;
+        Ok(self.processor.get_or_init(|| model))
+    }
+
+    fn context(&self, params: LlamaContextParams) -> Result<(&LlamaModel, LlamaContext<'_>)> {
+        if let Some(model) = &self.card {
+            match model.new_context(backend()?, params.clone()) {
+                Ok(context) => return Ok((model, context)),
+                Err(error) => eprintln!("Writing on the processor: {error}"),
+            }
+        }
+        let model = self.on_processor()?;
+        Ok((model, model.new_context(backend()?, params)?))
     }
 
     pub fn write(&self, system: &str, user: &str, grammar: &str, longest: usize) -> Result<String> {
-        let vocab = self.model.vocab();
+        let vocab = self
+            .card
+            .as_ref()
+            .map_or_else(|| self.on_processor(), Ok)?
+            .vocab();
         let marks = |text: &str| vocab.tokenize(text.as_bytes(), false, true);
         let plain = |text: &str| vocab.tokenize(text.as_bytes(), false, false);
         let mut tokens = marks("<|im_start|>");
@@ -67,7 +106,7 @@ impl Writer {
             .with_n_batch(BATCH as u32)
             .with_n_threads(threads())
             .with_n_threads_batch(threads());
-        let mut context = self.model.new_context(backend()?, params)?;
+        let (model, mut context) = self.context(params)?;
         let mut batch = LlamaBatch::new(BATCH, 1);
         for (index, piece) in tokens.chunks(BATCH).enumerate() {
             batch.clear();
@@ -77,7 +116,7 @@ impl Writer {
             }
             context.decode(&mut batch)?;
         }
-        let mut grammar = LlamaSampler::grammar(&self.model, grammar, "root")
+        let mut grammar = LlamaSampler::grammar(model, grammar, "root")
             .map_err(|error| anyhow!("The grammar doesn't parse: {error}"))?;
         let mut sampler = LlamaSampler::chain_simple([
             LlamaSampler::top_k(20),
@@ -99,6 +138,11 @@ impl Writer {
         }
         Ok(String::from_utf8_lossy(&text).into_owned())
     }
+}
+
+fn read(path: &Path, params: &LlamaModelParams) -> Result<LlamaModel> {
+    LlamaModel::load_from_file(backend()?, path, params)
+        .with_context(|| format!("Couldn't load {FILE}"))
 }
 
 fn next_token(

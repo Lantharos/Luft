@@ -115,8 +115,10 @@ required_encryption() {
 
 organization() {
   local stick
-  stick="$(readlink -f /dev/disk/by-id/usb-*STICK*-0:0 2> /dev/null | head -n 1)"
-  [[ -b "$stick" && "$(blockdev --getro "$stick")" == 0 ]] || fail "the USB stick isn't there, or is read-only before the policy"
+  decide $'[usb]\nprotection = "off"'
+  eventually "USB protection lets the stick in once the policy turns it off" sh -c '[ -b /dev/disk/by-id/usb-*STICK*-0:0 ]'
+  stick="$(readlink -f /dev/disk/by-id/usb-*STICK*-0:0)"
+  [[ -b "$stick" && "$(blockdev --getro "$stick")" == 0 ]] || fail "the USB stick is read-only before the policy"
   decide "$(cat /usr/share/locksmith-check/organization.toml)"
   chmod 600 "$policy"
   eventually "locksmith raises the device flags" sh -c 'test -f /run/luft/policy/usb-read-only && test -f /run/luft/policy/camera-off'

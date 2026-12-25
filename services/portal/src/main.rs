@@ -11,10 +11,13 @@ mod schemas;
 mod settings;
 mod shortcuts;
 
+use std::rc::Rc;
+
 use gio::glib;
 use gio::prelude::*;
 
 use access::AccessPortal;
+use capture::grants::Grants;
 use capture::{ScreenCastPortal, ScreenshotPortal};
 use inhibit::InhibitPortal;
 use remote::{ClipboardPortal, RemoteDesktopPortal};
@@ -28,7 +31,10 @@ const DO_NOT_QUEUE: u32 = 4;
 const PRIMARY_OWNER: u32 = 1;
 
 fn main() -> anyhow::Result<()> {
+    luft_dbus::panics::report();
     let connection = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE)?;
+    let _owner = portal::watch_owner(&connection);
+    capture::prune_screenshots();
     let portal = SettingsPortal::new(connection.clone());
     let _registration = portal.register()?;
     if kiosk_session()? {
@@ -37,12 +43,13 @@ fn main() -> anyhow::Result<()> {
     let access = AccessPortal::new(connection.clone());
     let _access = access.register()?;
     let sessions = capture::session::Sessions::default();
-    let screen_cast = ScreenCastPortal::new(connection.clone(), sessions.clone());
+    let grants = Rc::new(Grants::new(connection.clone()));
+    let screen_cast = ScreenCastPortal::new(connection.clone(), grants.clone(), sessions.clone());
     let _screen_cast = screen_cast.register()?;
     let clipboard = ClipboardPortal::new(connection.clone(), sessions.clone());
     let _clipboard = clipboard.register()?;
-    let _revoked = capture::session::follow_revoked(&connection, &sessions);
-    let remote_desktop = RemoteDesktopPortal::new(connection.clone(), sessions);
+    let _revoked = capture::session::follow_revoked(&connection, &grants, &sessions);
+    let remote_desktop = RemoteDesktopPortal::new(connection.clone(), grants, sessions);
     let _remote_desktop = remote_desktop.register()?;
     let screenshot = ScreenshotPortal::new(connection.clone());
     let _screenshot = screenshot.register()?;

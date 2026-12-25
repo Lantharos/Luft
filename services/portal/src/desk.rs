@@ -1,46 +1,83 @@
 use std::cell::RefCell;
 use std::os::fd::AsRawFd;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
+use anyhow::Context;
 use gio::glib;
 use wayland_client::globals::{GlobalList, GlobalListContents, registry_queue_init};
 use wayland_client::protocol::wl_registry::WlRegistry;
 use wayland_client::{Connection, Dispatch, EventQueue, QueueHandle};
 
-pub struct Desk<S: 'static> {
+type Bind<S> = fn(&mut S, &GlobalList, &QueueHandle<S>) -> anyhow::Result<()>;
+
+struct Link<S: 'static> {
     connection: Connection,
-    queue: RefCell<EventQueue<S>>,
-    pub state: RefCell<S>,
+    queue: EventQueue<S>,
+    state: S,
 }
 
-impl<S: Dispatch<WlRegistry, GlobalListContents> + 'static> Desk<S> {
-    pub fn connect(
-        state: S,
-        bind: impl FnOnce(&mut S, &GlobalList, &QueueHandle<S>) -> anyhow::Result<()>,
-        heard: impl Fn(&Self) + 'static,
-    ) -> anyhow::Result<Rc<Self>> {
-        let connection = Connection::connect_to_env()?;
+/// A connection to Kestrel that is made again when Kestrel starts again after
+/// a crash. The session keeps its socket, so connecting works at once and the
+/// first answer waits for Kestrel.
+pub struct Desk<S: 'static> {
+    connection: RefCell<Connection>,
+    queue: RefCell<EventQueue<S>>,
+    pub state: RefCell<S>,
+    bind: Bind<S>,
+    heard: Box<dyn Fn(&Self)>,
+    reconnected: Box<dyn Fn()>,
+}
+
+impl<S> Link<S>
+where
+    S: Dispatch<WlRegistry, GlobalListContents> + Default + Send + 'static,
+{
+    fn open(connection: Connection, bind: Bind<S>) -> anyhow::Result<Self> {
         let (globals, mut queue) = registry_queue_init::<S>(&connection)?;
-        let mut state = state;
+        let mut state = S::default();
         bind(&mut state, &globals, &queue.handle())?;
         queue.roundtrip(&mut state)?;
-        let desk = Rc::new(Self {
+        Ok(Self {
             connection,
-            queue: RefCell::new(queue),
-            state: RefCell::new(state),
-        });
-        heard(&desk);
-        let readable = desk.connection.backend().poll_fd().as_raw_fd();
-        let watched = Rc::downgrade(&desk);
-        glib_unix::unix_fd_add_local(readable, glib::IOCondition::IN, move |_, _| {
-            match watched.upgrade() {
-                Some(desk) if desk.read() => {
-                    heard(&desk);
-                    glib::ControlFlow::Continue
-                }
-                _ => glib::ControlFlow::Break,
+            queue,
+            state,
+        })
+    }
+
+    async fn reopen(bind: Bind<S>) -> anyhow::Result<Self> {
+        loop {
+            let connection = Connection::connect_to_env()?;
+            let kept = connection.clone();
+            let opened = gio::spawn_blocking(move || Self::open(connection, bind))
+                .await
+                .ok()
+                .context("the connection was given up")?;
+            if opened.is_ok() || kept.flush().is_ok() {
+                return opened;
             }
+        }
+    }
+}
+
+impl<S> Desk<S>
+where
+    S: Dispatch<WlRegistry, GlobalListContents> + Default + Send + 'static,
+{
+    pub fn connect(
+        bind: Bind<S>,
+        heard: impl Fn(&Self) + 'static,
+        reconnected: impl Fn() + 'static,
+    ) -> anyhow::Result<Rc<Self>> {
+        let link = Link::open(Connection::connect_to_env()?, bind)?;
+        let desk = Rc::new(Self {
+            connection: RefCell::new(link.connection),
+            queue: RefCell::new(link.queue),
+            state: RefCell::new(link.state),
+            bind,
+            heard: Box::new(heard),
+            reconnected: Box::new(reconnected),
         });
+        desk.follow();
         Ok(desk)
     }
 
@@ -49,7 +86,41 @@ impl<S: Dispatch<WlRegistry, GlobalListContents> + 'static> Desk<S> {
     }
 
     pub fn flush(&self) {
-        let _ = self.connection.flush();
+        let _ = self.connection.borrow().flush();
+    }
+
+    fn follow(self: &Rc<Self>) {
+        (self.heard)(self);
+        let readable = self.connection.borrow().backend().poll_fd().as_raw_fd();
+        let desk = Rc::downgrade(self);
+        glib_unix::unix_fd_add_local(readable, glib::IOCondition::IN, move |_, _| {
+            let Some(connected) = desk.upgrade() else {
+                return glib::ControlFlow::Break;
+            };
+            if connected.read() {
+                (connected.heard)(&connected);
+                return glib::ControlFlow::Continue;
+            }
+            glib::spawn_future_local(Self::reconnect(desk.clone(), connected.bind));
+            glib::ControlFlow::Break
+        });
+    }
+
+    async fn reconnect(desk: Weak<Self>, bind: Bind<S>) {
+        let link = Link::reopen(bind).await;
+        let Some(desk) = desk.upgrade() else {
+            return;
+        };
+        match link {
+            Ok(link) => {
+                desk.connection.replace(link.connection);
+                desk.queue.replace(link.queue);
+                desk.state.replace(link.state);
+                (desk.reconnected)();
+                desk.follow();
+            }
+            Err(error) => eprintln!("luft-portal: couldn't connect to Kestrel again: {error}"),
+        }
     }
 
     fn read(&self) -> bool {
@@ -59,6 +130,8 @@ impl<S: Dispatch<WlRegistry, GlobalListContents> + 'static> Desk<S> {
         {
             return false;
         }
-        queue.dispatch_pending(&mut self.state.borrow_mut()).is_ok()
+        let dispatched = queue.dispatch_pending(&mut self.state.borrow_mut());
+        self.flush();
+        dispatched.is_ok()
     }
 }

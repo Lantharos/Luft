@@ -15,6 +15,7 @@ use zeroize::Zeroizing;
 
 pub use ask::Why;
 pub use authenticate::{Mode, Outcome, authenticate, available as can_authenticate};
+pub use prints::enrolled as has_fingerprint;
 
 use crate::daemon::Daemon;
 use crate::requester::Requester;
@@ -24,7 +25,7 @@ const REATTACH_DELAY: Duration = Duration::from_secs(3);
 const PROMPT_COOLDOWN: Duration = Duration::from_secs(30);
 
 impl Daemon {
-    pub async fn start_unlocking(self: &Arc<Self>) {
+    pub fn start_unlocking(self: &Arc<Self>) {
         if !link::available() {
             return;
         }
@@ -55,20 +56,16 @@ impl Daemon {
                 tokio::time::sleep(REATTACH_DELAY).await;
             }
         });
-        self.refresh_chip().await;
+        let daemon = self.clone();
+        tokio::spawn(async move { daemon.refresh_chip().await });
     }
 
     async fn receive(self: Arc<Self>, unlock: Unlock) {
         let Unlock {
             reason,
-            key,
             password,
             token,
-            problem,
         } = unlock;
-        if matches!(problem, Some(Problem::PolicyChanged | Problem::NotSealed)) {
-            self.reseal.store(true, Ordering::Relaxed);
-        }
         if reason == GrantReason::PasswordChanged {
             if let Some(password) = password {
                 self.rewrap(&password).await;
@@ -88,12 +85,21 @@ impl Daemon {
         if reason == GrantReason::KeyAdded {
             return;
         }
-        if let Some(key) = &key
-            && self.open_with_chip_key(key).await.is_ok()
-        {
-            self.keep_token(token.as_ref()).await;
-            self.unlocked_now(password).await;
-            return;
+        self.signing_in.send_replace(true);
+        let problem = match link::request(Request::Open).await {
+            Ok(Reply::Unsealed { key }) => {
+                if self.open_with_chip_key(&key).await.is_ok() {
+                    self.keep_token(token.as_ref()).await;
+                    self.unlocked_now(password).await;
+                    return;
+                }
+                None
+            }
+            Ok(reply) => Some(Problem::Failed(format!("{reply:?}"))),
+            Err(problem) => Some(problem),
+        };
+        if matches!(problem, Some(Problem::PolicyChanged | Problem::NotSealed)) {
+            self.reseal.store(true, Ordering::Relaxed);
         }
         if let Some(token) = &token {
             match self.open_with_token(token).await {
@@ -174,7 +180,9 @@ impl Daemon {
     async fn open_with_chip_key(&self, chip_key: &Secret) -> Result<(), Error> {
         let mut keyring = self.keyring.lock().await;
         let wrap = keyring.chip_wrap().ok_or(Error::WrongKey)?;
-        let key = wrap.open(chip_key.expose())?;
+        let key = wrap
+            .open(chip_key.expose())
+            .inspect_err(|_| self.reseal.store(true, Ordering::Relaxed))?;
         keyring.install(key)
     }
 
@@ -249,8 +257,6 @@ impl Daemon {
             _ => None,
         };
         *self.chip.lock().await = status;
-        self.fingerprints
-            .store(prints::enrolled().await, Ordering::Relaxed);
         self.changed.notify_one();
     }
 

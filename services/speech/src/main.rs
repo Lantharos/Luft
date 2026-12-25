@@ -53,6 +53,7 @@ fn measure(what: &str) -> Result<()> {
 }
 
 fn main() -> Result<()> {
+    luft_dbus::panics::report();
     #[cfg(feature = "measure")]
     if let [_, measuring, what] = std::env::args().collect::<Vec<_>>().as_slice()
         && measuring == "measure"
@@ -75,9 +76,9 @@ fn main() -> Result<()> {
 async fn serve() -> Result<()> {
     let (events, mut received) = mpsc::unbounded_channel();
     let hub = Arc::new(Hub::new(events)?);
-    hub.follow_settings();
+    hub.follow_settings(false);
     let following = hub.clone();
-    preferences::watch(move || following.follow_settings())?;
+    preferences::watch(move |asked| following.follow_settings(asked))?;
     let connection = zbus::Connection::session().await?;
     let names = zbus::fdo::DBusProxy::new(&connection).await?;
     let mut shell_owners = names

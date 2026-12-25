@@ -7,12 +7,13 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-argon2 = { workspace = true, features = ["default"] }
+argon2 = { workspace = true, features = ["default", "parallel"] }
 chacha20poly1305 = { workspace = true, features = ["alloc", "zeroize"] }
 ciborium.workspace = true
 getrandom.workspace = true
 hkdf.workspace = true
 luft-keyring-wire.workspace = true
+rayon.workspace = true
 rustix = { workspace = true, features = ["fs", "mm", "net", "pipe", "process"] }
 serde.workspace = true
 sha2.workspace = true

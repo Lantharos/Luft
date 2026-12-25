@@ -10,7 +10,7 @@ use zbus::names::UniqueName;
 
 use crate::dictation::Session;
 use crate::engines::Processor;
-use crate::models::manifest::{self, CATALOG};
+use crate::models::manifest::{self, CATALOG, Entry};
 use crate::plan::Plan;
 use crate::preferences;
 use crate::warm::Warm;
@@ -52,8 +52,16 @@ impl Hub {
         })
     }
 
-    pub fn follow_settings(&self) {
+    /// Downloads the model dictation needs. One the person removed while
+    /// dictation was on only comes back once they `asked` for dictation to be
+    /// set up differently, or turned it off in between.
+    pub fn follow_settings(&self, asked: bool) {
         if !preferences::read().enabled {
+            for entry in manifest::models() {
+                if let Err(error) = self.models.store.want(entry) {
+                    eprintln!("Couldn't note that {} may come back: {error:#}", entry.id);
+                }
+            }
             return;
         }
         let plan = Plan::now(None, self.processor);
@@ -64,10 +72,19 @@ impl Hub {
         }
         if self.processor.runs(plan.engine)
             && !self.models.store.installed(plan.model)
+            && (asked || !self.models.store.declined(plan.model))
             && let Err(error) = self.models.install(plan.model)
         {
             eprintln!("Couldn't download {}: {error:#}", plan.model.id);
         }
+    }
+
+    pub fn remove(&self, entry: &'static Entry) -> Result<()> {
+        self.models.remove(entry)?;
+        if preferences::read().enabled {
+            self.models.store.decline(entry)?;
+        }
+        Ok(())
     }
 
     pub fn busy(&self) -> bool {

@@ -120,7 +120,11 @@ fn from_layout(layout: &str) -> Option<Spoken> {
 }
 
 fn from_locale(locale: &str) -> Option<Spoken> {
-    let language = locale.split(['_', '.', '@']).next().unwrap_or_default();
+    let language = match locale.split(['_', '.', '@']).next().unwrap_or_default() {
+        "nb" => "no",
+        "fil" => "tl",
+        other => other,
+    };
     name(language)?;
     let script = if language == "sr" && !locale.contains("@latin") {
         script::Script::Cyrillic

@@ -2,9 +2,9 @@
 set -euo pipefail
 
 keyring="$(cd "$(dirname "$0")/../.." && pwd)"
-luft="$(cd "$keyring/../.." && pwd)"
+luft="$(cd "$keyring/../../.." && pwd)"
 # shellcheck source=os/vm/check.sh
-source "$luft/os/vm/check.sh" "${KEYRING_VM:-$luft/kestrel/run/keyring-vm}"
+source "$luft/os/vm/check.sh" "${KEYRING_VM:-$luft/target/vm/keyring}"
 image_name="${LUFT_IMAGE_NAME:-localhost/luft}"
 base="${LUFT_SYSTEM:-$image_name-system:45}"
 settings=/usr/lib/sabine/com.lantharos.settings/settings

@@ -1,13 +1,18 @@
+use std::borrow::Cow;
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use luft_dbus_macros::introspect;
 use luft_keyring_wire::{Chip, Problem};
 use tokio::sync::Mutex;
+use zbus::fdo::Properties;
 use zbus::message::Header;
+use zbus::object_server::Interface;
 use zbus::{fdo, interface};
 
 use super::{PATH, confirmed, yours};
 use crate::daemon::Daemon;
+use crate::unlocking::has_fingerprint;
 
 pub struct Status {
     pub daemon: Arc<Daemon>,
@@ -18,7 +23,6 @@ pub struct Status {
 struct Published {
     locked: bool,
     tpm_sealed: bool,
-    fingerprint_unlock: bool,
     item_count: u32,
     chip: String,
     pin: bool,
@@ -46,9 +50,13 @@ pub async fn publish(daemon: &Daemon) {
     }
     if differs(|before, now| before.tpm_sealed == now.tpm_sealed) {
         let _ = status.tpm_sealed_changed(emitter).await;
-    }
-    if differs(|before, now| before.fingerprint_unlock == now.fingerprint_unlock) {
-        let _ = status.fingerprint_unlock_changed(emitter).await;
+        let _ = Properties::properties_changed(
+            emitter,
+            Status::name(),
+            HashMap::new(),
+            Cow::Borrowed(&["FingerprintUnlock"]),
+        )
+        .await;
     }
     if differs(|before, now| before.item_count == now.item_count) {
         let _ = status.item_count_changed(emitter).await;
@@ -101,7 +109,6 @@ impl Status {
         Published {
             locked: self.locked().await,
             tpm_sealed: sealed.is_some(),
-            fingerprint_unlock: self.fingerprint_unlock().await,
             item_count: self.item_count().await,
             chip: self.chip().await,
             pin: sealed == Some(true),
@@ -188,11 +195,7 @@ impl Status {
 
     #[zbus(property)]
     async fn fingerprint_unlock(&self) -> bool {
-        self.sealed().await.is_some()
-            && self
-                .daemon
-                .fingerprints
-                .load(std::sync::atomic::Ordering::Relaxed)
+        self.sealed().await.is_some() && has_fingerprint().await
     }
 
     #[zbus(property)]

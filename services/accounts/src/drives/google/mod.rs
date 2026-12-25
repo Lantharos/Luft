@@ -58,6 +58,9 @@ pub fn shared_drives_remote(account: &str) -> String {
 }
 
 async fn access(hub: &Hub, account: &str) -> Result<String> {
+    if let Some(token) = hub.tokens.get(account) {
+        return Ok(token.to_string());
+    }
     let Some(Secret::Token { token }) = hub.keyring.load(account).await? else {
         bail!("unauthorized: the saved sign-in is missing");
     };

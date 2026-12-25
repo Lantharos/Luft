@@ -190,6 +190,7 @@ fn run(session: &Session, data: &HashMap<String, String>) -> Result<Option<Secre
 }
 
 fn main() -> ExitCode {
+    luft_dbus::panics::report();
     let mut kestrel = Kestrel::new(BufReader::new(io::stdin()), io::stdout());
     let Some(Connection { data, secrets }) = kestrel.connection() else {
         eprintln!("Kestrel didn't describe the VPN");

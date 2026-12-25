@@ -5,12 +5,12 @@ use luft_dbus_macros::introspect;
 use zbus::{Connection, proxy};
 
 use crate::manager::{Session, SessionState};
+use crate::system::session_path;
 
 #[introspect]
 #[proxy(
     interface = "org.freedesktop.login1.Session",
-    default_service = "org.freedesktop.login1",
-    default_path = "/org/freedesktop/login1/session/auto"
+    default_service = "org.freedesktop.login1"
 )]
 trait LoginSession {
     #[zbus(property)]
@@ -21,7 +21,10 @@ trait LoginSession {
 }
 
 pub async fn follow(system: Connection, session: Arc<Session>) -> zbus::Result<()> {
-    let login = LoginSessionProxy::new(&system).await?;
+    let login = LoginSessionProxy::builder(&system)
+        .path(session_path(&system).await?)
+        .build()
+        .await?;
     let mut active_changes = login.receive_active_changed().await;
     let mut locked_changes = login.receive_locked_hint_changed().await;
     let mut state = SessionState {

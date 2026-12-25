@@ -7,7 +7,7 @@ use super::keys::fingerprint;
 use crate::daemon::Daemon;
 use crate::prompter::{Answer, Request};
 use crate::requester::Requester;
-use crate::unlocking::{Mode, Outcome, authenticate, can_authenticate};
+use crate::unlocking::{Mode, Outcome, authenticate, can_authenticate, has_fingerprint};
 
 pub async fn requester(daemon: &Daemon, socket: RawFd) -> Requester {
     let mut pidfd: libc::c_int = -1;
@@ -34,10 +34,7 @@ pub async fn confirm(daemon: &Arc<Daemon>, requester: &Requester, key: &SshKey) 
         return true;
     }
     let _turn = daemon.prompting.lock().await;
-    let fingerprint_reader = can_authenticate()
-        && daemon
-            .fingerprints
-            .load(std::sync::atomic::Ordering::Relaxed);
+    let fingerprint_reader = can_authenticate() && has_fingerprint().await;
     let title = format!(
         "Allow {} to use your SSH key “{}”?",
         requester.named_mid_sentence(),

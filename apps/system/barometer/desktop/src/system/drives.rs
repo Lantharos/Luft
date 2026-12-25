@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use specta::Type;
 
+use super::block_events::BlockEvents;
 use super::hwmon::{self, Sensor};
 use super::procfile::{ProcFile, read_number, read_text, udev_property};
 
@@ -83,19 +84,17 @@ struct Drive {
 
 pub struct Drives {
     diskstats: ProcFile,
-    names: Vec<String>,
+    events: BlockEvents,
     drives: Vec<Drive>,
 }
 
 impl Drives {
     pub fn new() -> std::io::Result<Self> {
-        let mut drives = Self {
+        Ok(Self {
             diskstats: ProcFile::open("/proc/diskstats")?,
-            names: Vec::new(),
-            drives: Vec::new(),
-        };
-        drives.refresh();
-        Ok(drives)
+            events: BlockEvents::open()?,
+            drives: open_all(),
+        })
     }
 
     pub fn infos(&self) -> Vec<DriveInfo> {
@@ -111,24 +110,18 @@ impl Drives {
     }
 
     pub fn refresh(&mut self) -> bool {
-        let names = block_names();
-        if names == self.names {
+        if !self.events.drain() {
             return false;
         }
-        let mut previous: HashMap<String, Drive> = self
+        let known: HashMap<String, Option<Counters>> = self
             .drives
             .drain(..)
-            .map(|drive| (drive.info.id.clone(), drive))
+            .map(|drive| (drive.info.id, drive.previous))
             .collect();
-        self.drives = names
-            .iter()
-            .filter_map(|name| {
-                previous
-                    .remove(&format!("drive:{name}"))
-                    .or_else(|| Drive::open(name))
-            })
-            .collect();
-        self.names = names;
+        self.drives = open_all();
+        for drive in &mut self.drives {
+            drive.previous = known.get(&drive.info.id).copied().flatten();
+        }
         true
     }
 
@@ -166,6 +159,13 @@ impl Drives {
             })
             .collect()
     }
+}
+
+fn open_all() -> Vec<Drive> {
+    block_names()
+        .iter()
+        .filter_map(|name| Drive::open(name))
+        .collect()
 }
 
 fn counters(diskstats: &mut ProcFile) -> HashMap<&str, Counters> {

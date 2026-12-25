@@ -1,4 +1,5 @@
 mod battery;
+mod block_events;
 mod cpu;
 mod cpu_info;
 mod drives;

@@ -13,7 +13,6 @@ read_list() {
 }
 
 allowed="$(read_list "$desktop/launch/allowed.list")"
-development="$(read_list "$desktop/launch/development.list")"
 unsafe="$(read_list "$luft/packages/identity/unsafe.list")"
 
 subst() {
@@ -36,8 +35,6 @@ install_subst() {
 # Build C helpers
 cc -O2 -Wall -Wextra \
   "-DLUFT_ALLOWED_ENVIRONMENT=\"$allowed\"" \
-  "-DLUFT_DEVELOPMENT_ENVIRONMENT=\"$development\"" \
-  "-DLUFT_UNSAFE_ENVIRONMENT=\"$unsafe\"" \
   "$desktop/launch/environment.c" "$desktop/launch/luft-launch.c" \
   -o "$work/luft-launch"
 install -Dm755 "$work/luft-launch" "$destdir/usr/libexec/luft-launch"

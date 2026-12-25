@@ -125,7 +125,7 @@ terrarium-fork-action = Copy
 # The suggested name of a copy of a machine.
 terrarium-fork-name = { $name } copy
 terrarium-settings-title = { $name } settings
-terrarium-settings-off = Shut the machine down to change its memory or whether it starts fresh.
+terrarium-settings-off = Turn the machine off to change its memory or whether it starts fresh.
 terrarium-turn-off-title = Turn off { $name }?
 terrarium-turn-off-detail = What was running when it went to sleep is lost.
 terrarium-delete-title = Delete { $name }?

@@ -10,6 +10,7 @@ failure-no-streams = There's nothing left to keep in this file.
 failure-missing-part = A part of the media system is missing: { $name }.
 failure-font-collection = Font collections hold several fonts and can't be converted as one.
 failure-font-outlines = This font's outlines can't become { $format } without redrawing them.
+failure-special-file = "{ $name }" is a pipe, socket or device, which can't be converted.
 failure-password = This file is locked with a password.
 failure-pages = "{ $pages }" isn't a page range in this document.
 failure-no-preview = There's no preview for this kind of file.

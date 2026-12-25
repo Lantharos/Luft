@@ -39,6 +39,8 @@ When the owner continues from **Protect your files**, setup calls the installer'
 
 `Claim` carries the account and settings itself, since the installer exits when it's idle and the owner may take a while over the recovery key. A power cut before step 3 leaves the computer unclaimed, and `Claim` can be called again: trustd accepts the recovery key in place of the temporary one once the keys are changed.
 
+Before trustd changes any key, it keeps the new recovery key in `/var/lib/trustd`, inside the encryption. If the computer restarts before the takeover is done, `GenerateRecoveryKey` gives setup that same key again, and without a TPM setup needs the passphrase chosen the first time. The first start after the takeover deletes the copy.
+
 `ClaimSystemDisk`, which only root may call, adds the recovery key and the passphrase with the temporary key, then removes the temporary key's keyslot and token, the label, and every TPM keyslot made for it. That alone would leave the volume key as it was, and whoever installed the computer could have copied it. So it then starts `cryptsetup reencrypt` on the open disk, which gives the volume a new key and rewrites every block with it:
 
 - The keyslots that exist then, the recovery key's and the passphrase's, are carried over to the new volume key, so either opens the disk before, during and after.

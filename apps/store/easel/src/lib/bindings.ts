@@ -56,15 +56,20 @@ export const commands = {
 		id: number,
 	}, options?: CallOptions) => invoke<null>("export_commit", params, options),
 	exportFile: (params: {
+		id: number,
 		path: string,
-	}, options?: InvokeOptions) => invoke<null>("export_file", params, options),
+	}, options?: CallOptions) => invoke<null>("export_file", params, options),
 	exportPdf: (params: {
+		id: number,
 		path: string,
-	}, options?: InvokeOptions) => invoke<null>("export_pdf", params, options),
+	}, options?: CallOptions) => invoke<null>("export_pdf", params, options),
 	exportTiles: (params: {
 		id: number,
 		indices: number[],
 	}, options?: InvokeOptions) => invoke<null>("export_tiles", params, options),
+	jobDiscard: (params: {
+		id: number,
+	}, options?: CallOptions) => invoke<null>("job_discard", params, options),
 	openDocument: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<Opened>("open_document", params, options),
@@ -115,6 +120,9 @@ export const commands = {
 		name: StoreName,
 		value: Value,
 	}, options?: CallOptions) => invoke<null>("store_write", params, options),
+	upload: (params: {
+		id?: number | null,
+	}, options?: InvokeOptions) => invoke<number>("upload", params, options),
 };
 
 export const events = {

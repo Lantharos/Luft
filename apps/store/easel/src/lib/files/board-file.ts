@@ -9,6 +9,7 @@ import { Compositor } from '#lib/gpu/compositor.js';
 import { newTile, TILE, TileGrid } from '#lib/gpu/tiles.js';
 import { exportGrid, type ExportRequest } from './export';
 import { FORMAT, readPreview, sendPreview } from './image-file.svelte';
+import { finishing, inParts, upload } from './jobs';
 import { fetchBytes } from './pixels';
 
 const DISPLAY_SIDE = 2048;
@@ -78,8 +79,8 @@ export async function exportBoard(board: BoardDocument, request: Omit<ExportRequ
 
 export async function exportVector(board: BoardDocument, path: string, pdf: boolean, area: Box) {
 	const svg = boardSvg(board.objects, board.lookup, board.assets, PRINT, area);
-	const body = new TextEncoder().encode(svg);
-	await (pdf ? commands.exportPdf({ path }, { body }) : commands.exportFile({ path }, { body }));
+	const id = await upload(new TextEncoder().encode(svg));
+	await (pdf ? commands.exportPdf({ id, path }) : commands.exportFile({ id, path }));
 }
 
 function boardPreview(board: BoardDocument) {
@@ -99,8 +100,10 @@ export function saveBoard(board: BoardDocument, path: string) {
 		const used = [...new Set(board.objects.flatMap((object) => (object.kind === 'picture' ? [object.asset] : [])))].map((name) => ({ name, asset: board.assets.get(name)! }));
 		const record: BoardRecord = { format: FORMAT, kind: 'board', objects: board.objects, assets: Object.fromEntries(used.map(({ name, asset }) => [name, asset.type])) };
 		const id = await commands.saveBegin({ path, document: record as never });
-		await Promise.all([sendPreview(id, preview), ...used.map(({ name, asset }) => commands.saveAsset({ id, name }, { body: asset.bytes }))]);
-		await commands.saveCommit({ id });
+		await finishing(id, async () => {
+			await Promise.all([sendPreview(id, preview), ...used.map(({ name, asset }) => inParts(asset.bytes, (body) => commands.saveAsset({ id, name }, { body })))]);
+			await commands.saveCommit({ id });
+		});
 	});
 }
 

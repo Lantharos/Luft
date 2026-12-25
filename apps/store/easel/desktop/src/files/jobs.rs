@@ -7,15 +7,16 @@ use parking_lot::Mutex;
 
 use crate::l10n::L10N;
 
+static NEXT: AtomicU32 = AtomicU32::new(1);
+
+/// Work the page sends in parts. Numbers are unique across every kind.
 pub struct Jobs<T> {
-    next: Arc<AtomicU32>,
     running: Arc<Mutex<HashMap<u32, Arc<Mutex<T>>>>>,
 }
 
 impl<T> Clone for Jobs<T> {
     fn clone(&self) -> Self {
         Self {
-            next: self.next.clone(),
             running: self.running.clone(),
         }
     }
@@ -24,7 +25,6 @@ impl<T> Clone for Jobs<T> {
 impl<T> Default for Jobs<T> {
     fn default() -> Self {
         Self {
-            next: Arc::new(AtomicU32::new(1)),
             running: Arc::default(),
         }
     }
@@ -32,7 +32,7 @@ impl<T> Default for Jobs<T> {
 
 impl<T> Jobs<T> {
     pub fn start(&self, job: T) -> u32 {
-        let id = self.next.fetch_add(1, Ordering::Relaxed);
+        let id = NEXT.fetch_add(1, Ordering::Relaxed);
         self.running.lock().insert(id, Arc::new(Mutex::new(job)));
         id
     }
@@ -43,6 +43,10 @@ impl<T> Jobs<T> {
             .get(&id)
             .cloned()
             .ok_or_else(|| t!(L10N, "easel-error-job-gone"))
+    }
+
+    pub fn discard(&self, id: u32) {
+        self.running.lock().remove(&id);
     }
 
     pub fn finish(&self, id: u32) -> Result<T, String> {

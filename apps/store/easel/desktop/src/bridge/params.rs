@@ -25,6 +25,17 @@ pub struct Job {
 }
 
 #[derive(Deserialize, Type)]
+pub struct Part {
+    pub id: Option<u32>,
+}
+
+#[derive(Deserialize, Type)]
+pub struct Upload {
+    pub id: u32,
+    pub path: String,
+}
+
+#[derive(Deserialize, Type)]
 pub struct ThumbnailRequest {
     pub paths: Vec<String>,
     pub size: ThumbnailSize,

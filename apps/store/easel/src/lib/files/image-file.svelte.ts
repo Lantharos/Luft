@@ -7,6 +7,7 @@ import { readTiles } from '#lib/raster/readback.js';
 import { renderText } from '#lib/raster/text.js';
 import type { Effects, LayerKind, TextStyle } from '#lib/document/layers.svelte.js';
 import type { Adjustment } from '#lib/adjust/adjustments.js';
+import { finishing } from './jobs';
 import { fetchBytes, tileBatches, uploadTiles } from './pixels';
 
 export const FORMAT = 1;
@@ -89,12 +90,14 @@ export function saveImage(doc: ImageDocument, path: string) {
 		const preview = readPreview(doc);
 		const grids = doc.layers.flatMap(({ id, pixels, mask }) => [{ layer: id, grid: pixels.snapshot(), mask: false }, ...(mask ? [{ layer: id, grid: mask.snapshot(), mask: true }] : [])]);
 		const id = await commands.saveBegin({ path, document: imageRecord(doc) as never });
-		const sending: Promise<unknown>[] = [sendPreview(id, preview)];
-		for (const { layer, grid, mask } of grids) {
-			for await (const { indices, body } of tileBatches(grid)) sending.push(commands.saveTiles({ id, layer, indices, mask }, { body }));
-		}
-		await Promise.all(sending);
-		await commands.saveCommit({ id });
+		await finishing(id, async () => {
+			const sending: Promise<unknown>[] = [sendPreview(id, preview)];
+			for (const { layer, grid, mask } of grids) {
+				for await (const { indices, body } of tileBatches(grid)) sending.push(commands.saveTiles({ id, layer, indices, mask }, { body }));
+			}
+			await Promise.all(sending);
+			await commands.saveCommit({ id });
+		});
 	});
 }
 

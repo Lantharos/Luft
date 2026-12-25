@@ -97,7 +97,10 @@ impl Save {
     }
 
     pub fn add_asset(&mut self, name: &str, data: Vec<u8>) -> Result<(), String> {
-        self.assets.insert(safe(name)?.to_string(), data);
+        self.assets
+            .entry(safe(name)?.to_string())
+            .or_default()
+            .extend(data);
         Ok(())
     }
 

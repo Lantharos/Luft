@@ -2,6 +2,7 @@ import { commands } from '#lib/bindings.js';
 import type { Format } from '#lib/bindings.js';
 import type { TileGrid } from '#lib/gpu/tiles.js';
 import { tileBatches } from './pixels';
+import { finishing } from './jobs';
 
 export const FORMATS: Format[] = ['png', 'jpeg', 'webp', 'avif'];
 export const EXTENSIONS: Record<Format, string> = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif' };
@@ -23,10 +24,12 @@ export interface ExportRequest {
 
 export async function exportGrid(grid: TileGrid, request: ExportRequest) {
 	const id = await commands.exportBegin({ original: null, ...request, sourceWidth: grid.width, sourceHeight: grid.height });
-	const sending: Promise<unknown>[] = [];
-	for await (const { indices, body } of tileBatches(grid)) sending.push(commands.exportTiles({ id, indices }, { body }));
-	await Promise.all(sending);
-	await commands.exportCommit({ id });
+	await finishing(id, async () => {
+		const sending: Promise<unknown>[] = [];
+		for await (const { indices, body } of tileBatches(grid)) sending.push(commands.exportTiles({ id, indices }, { body }));
+		await Promise.all(sending);
+		await commands.exportCommit({ id });
+	});
 }
 
 export interface ExportChoice {

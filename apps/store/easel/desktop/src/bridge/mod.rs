@@ -28,6 +28,22 @@ pub fn register(window: SabineWindow, state: &EaselState) -> SabineWindow {
         .command_async("choose_save", dialogs::choose_save)
         .command("release_files", |Paths { paths }| files::release(&paths))
         .with(
+            "job_discard",
+            &(
+                state.saves.clone(),
+                state.exports.clone(),
+                state.ai.clone(),
+                state.uploads.clone(),
+            ),
+            |(saves, exports, ai, uploads), Job { id }| {
+                saves.discard(id);
+                exports.discard(id);
+                ai.discard(id);
+                uploads.discard(id);
+                Ok(())
+            },
+        )
+        .with(
             "request_thumbnails",
             &state.thumbnails,
             |thumbnails, ThumbnailRequest { paths, size }| {
@@ -182,20 +198,38 @@ fn register_saving(window: SabineWindow, state: &EaselState) -> SabineWindow {
                     .map_err(CommandError::new)
             }
         })
-        .bridge_typed_async("export_file", |request: WithBody<Path>| async move {
-            let data = body(request.body)?;
-            blocking(move || {
-                files::write_atomically(FilePath::new(&request.params.path), |file| {
-                    std::io::Write::write_all(file, &data).map_err(failed)
+        .bridge_typed("upload", {
+            let uploads = state.uploads.clone();
+            move |request: WithBody<Part>| {
+                let data = body(request.body)?;
+                let id = request
+                    .params
+                    .id
+                    .unwrap_or_else(|| uploads.start(Vec::new()));
+                let job = uploads.get(id).map_err(CommandError::new)?;
+                job.lock().extend(data);
+                Ok(id)
+            }
+        })
+        .with_async(
+            "export_file",
+            &state.uploads,
+            |uploads, Upload { id, path }| async move {
+                let data = uploads.finish(id)?;
+                blocking(move || {
+                    files::write_atomically(FilePath::new(&path), |file| {
+                        std::io::Write::write_all(file, &data).map_err(failed)
+                    })
                 })
-            })
-            .await
-            .map_err(CommandError::new)
-        })
-        .bridge_typed_async("export_pdf", |request: WithBody<Path>| async move {
-            let svg = body(request.body)?;
-            blocking(move || pdf::write(FilePath::new(&request.params.path), &svg))
                 .await
-                .map_err(CommandError::new)
-        })
+            },
+        )
+        .with_async(
+            "export_pdf",
+            &state.uploads,
+            |uploads, Upload { id, path }| async move {
+                let svg = uploads.finish(id)?;
+                blocking(move || pdf::write(FilePath::new(&path), &svg)).await
+            },
+        )
 }

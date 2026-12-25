@@ -22,7 +22,7 @@ Swap is only ever written to an encrypted drive. If Luft isn't [encrypted](/insi
 
 ## The app in front comes first
 
-The app you're using, or the game filling the screen, keeps its memory. When memory gets short, apps in the background give theirs up first, so switching back to them can take a moment while the one in front stays smooth. The desktop keeps memory of its own, so the taskbar, Gust and Quick Settings keep responding too.
+The app you're using, or the game filling the screen, keeps its memory. When memory gets short, apps in the background give theirs up first, so switching back to them can take a moment while the one in front stays smooth. The desktop keeps memory of its own, so the taskbar, Start and Quick Settings keep responding too.
 
 ## When an app is closed
 

@@ -22,7 +22,7 @@ Apps and scripts can open Settings and Keyboards at a specific page with a link,
 | `luft-settings:appearance/wallpaper` | Wallpaper and collections |
 | `luft-settings:appearance/colors` | Light and dark styles, accent and corners |
 | `luft-settings:appearance/taskbar` | Taskbar |
-| `luft-settings:appearance/taskbar/gust` | Gust |
+| `luft-settings:appearance/taskbar/gust` | Start |
 | `luft-settings:appearance/taskbar/more` | More taskbar options |
 | `luft-settings:appearance/glass` | Glass |
 | `luft-settings:appearance/icons` | App icons |

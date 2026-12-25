@@ -1,4 +1,4 @@
-# Settings page titles, shown in the Settings sidebar and in Gust search results.
+# Settings page titles, shown in the Settings sidebar and in Start search results.
 # Each page's .keywords are search terms, separated by commas. Translate them into
 # the words people would type when looking for the page; they never show on screen.
 # .copilot-key holds extra search terms used only on computers with a Copilot key.
@@ -84,8 +84,8 @@ settings-page-lock = Lock screen
 ## Search terms for parts of pages
 # These names never show as titles. They and their .keywords help search find the page that holds these settings.
 
-# Gust is the name of what Super opens, keep it as is
-settings-page-gust = Gust
+# Start is the name of what Super opens, keep it as is
+settings-page-gust = Start
     .keywords = gust button, palette, search bar, launcher, web search, search engine, app menu, pin new apps
 settings-page-keyboard = Keyboard
     .keywords = input sources, layout, shortcuts, repeat, language, dictation

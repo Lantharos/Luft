@@ -1,5 +1,5 @@
 ---
-title: Gust
+title: Start
 description: What Super opens, next to the taskbar or as a search bar in the middle of the screen, to find apps, windows, settings, files, answers and actions.
 sidebar:
   order: 3
@@ -14,7 +14,7 @@ asks:
   - { ask: search bar, to: two-looks }
   - { ask: find an app, to: all-apps }
   - { ask: app categories, to: all-apps }
-  - { ask: pin app to gust, to: pinned-apps-and-folders }
+  - { ask: pin app to start, to: pinned-apps-and-folders }
   - { ask: app folders, to: pinned-apps-and-folders }
   - { ask: rearrange apps, to: pinned-apps-and-folders }
   - { ask: pin app to taskbar, to: pinned-apps-and-folders, shared: true }
@@ -42,28 +42,28 @@ asks:
 
 import Shot from '../../../components/Shot.astro';
 
-Press <kbd>Super</kbd> or click the Luft mark on the taskbar to open Gust. It finds your apps, open windows, settings, files and quick answers as you type. Settings, under Devices, **Keyboard shortcuts** can add a shortcut for **Open Gust** next to <kbd>Super</kbd>.
+Press <kbd>Super</kbd> or click the Luft mark on the taskbar to open Start. It finds your apps, open windows, settings, files and quick answers as you type. Settings, under Devices, **Keyboard shortcuts** can add a shortcut for **Open Start** next to <kbd>Super</kbd>.
 
 ## Two looks
 
-Choose how Gust looks in **Settings** → **Appearance** → **Taskbar** → **Gust**. Both layouts search the same things, in the same order.
+Choose how Start looks in **Settings** → **Appearance** → **Taskbar** → **Start**. Both layouts search the same things, in the same order.
 
 | Look | Opens |
 | --- | --- |
 | Panel | Next to the taskbar, with the search field at the top, your pinned apps below it, and your account and power buttons at the bottom |
 | Palette | In the middle of the screen, with every app and your open windows until you type |
 
-<Shot name="gust-panel" alt="Gust as a panel, with your pinned apps" />
+<Shot name="gust-panel" alt="Start as a panel, with your pinned apps" />
 
-<Shot name="gust-palette" alt="Gust as a palette, with every app sorted into categories" />
+<Shot name="gust-palette" alt="Start as a palette, with every app sorted into categories" />
 
 ## Pinned apps and folders
 
-The panel shows the apps you pinned to Gust, starting with a few of Luft's own and your browser. These pins are Gust's own; the taskbar keeps its own. Resting the pointer on an app says what kind of app it is, such as File Manager for Rover.
+The panel shows the apps you pinned to Start, starting with a few of Luft's own and your browser. These pins are Start's own; the taskbar keeps its own. Resting the pointer on an app says what kind of app it is, such as File Manager for Rover.
 
-- **Pin an app** with **Pin to Gust** in its right-click menu, in all apps or in search results. On a touchscreen, hold it instead. It goes at the end.
-- **Unpin an app** with **Unpin from Gust** in its menu.
-- **New apps** you install are pinned at the end. To choose them yourself, turn off **Pin new apps** in **Settings** → **Appearance** → **Taskbar** → **Gust**.
+- **Pin an app** with **Pin to Start** in its right-click menu, in all apps or in search results. On a touchscreen, hold it instead. It goes at the end.
+- **Unpin an app** with **Unpin from Start** in its menu.
+- **New apps** you install are pinned at the end. To choose them yourself, turn off **Pin new apps** in **Settings** → **Appearance** → **Taskbar** → **Start**.
 - **Rearrange** apps by dragging them.
 - **Make a folder** by dragging one app onto another. Name it in the field at the top of the folder.
 - **Take an app out** of a folder by dragging it onto **Pinned** at the top, or with **Move out of folder** in its menu. A folder that's empty disappears.
@@ -83,7 +83,7 @@ The power button at the bottom of the panel shows Lock, Sleep, Sign out, Restart
 
 The best match sits on top and <kbd>Enter</kbd> opens it; the rest follow in groups.
 
-<Shot name="gust-search" alt="Gust working out a calculation" />
+<Shot name="gust-search" alt="Start working out a calculation" />
 
 | What | Examples |
 | --- | --- |
@@ -92,7 +92,7 @@ The best match sits on top and <kbd>Enter</kbd> opens it; the rest follow in gro
 | Open windows, by title or app | Picking one switches to it |
 | Calculations | `2*(3+18)`, `15% of 80`, `80 + 15%`, `2^10`, `sqrt(16)`, `7 mod 3`. <kbd>Enter</kbd> copies the result |
 | Answers about dates, times and money | `days until christmas`, `time in tokyo`, `100 usd in eur`, see [quick answers](#quick-answers) |
-| Unit conversions | `10 km to mi`, `100 f`, `1.5 GB in MiB`, `90 min`. Without a target unit, Gust picks the usual one |
+| Unit conversions | `10 km to mi`, `100 f`, `1.5 GB in MiB`, `90 min`. Without a target unit, Start picks the usual one |
 | Actions | `dark mode`, `night light`, `dnd`, `wifi off`, `bluetooth`, `airplane mode`, `keep awake`, `lock`, `sleep`, `sign out`, `restart`, `shut down` |
 | Settings pages and sections | `night light`, `vpn`, `taskbar` |
 | Recent files | The same list as Recent in Rover |
@@ -100,7 +100,7 @@ The best match sits on top and <kbd>Enter</kbd> opens it; the rest follow in gro
 | Text inside files | Plain text, Markdown, code and other text files up to 1 MB, and the first 40 pages of PDFs. The matching line shows under the file |
 | Clipboard history | Text you copied, by what it says, or everything with `clipboard`. Picking it pastes it |
 | Emoji | `grinning`, `thumbs up`. Picking one types it |
-| The web | Always last, and first when nothing else matches. Choose the search engine in **Settings** → **Appearance** → **Taskbar** → **Gust** |
+| The web | Always last, and first when nothing else matches. Choose the search engine in **Settings** → **Appearance** → **Taskbar** → **Start** |
 
 Conversions cover length, mass, temperature, data sizes, time, volume and speed. Sign out, restart and power off still ask first.
 
@@ -111,7 +111,7 @@ Conversions cover length, mass, temperature, data sizes, time, volume and speed.
 | <kbd>Down</kbd> or <kbd>Tab</kbd> | Moves into the results in the panel |
 | <kbd>Up</kbd> and <kbd>Down</kbd>, <kbd>Page Up</kbd> and <kbd>Page Down</kbd> | Move through the results in the palette, while the search field keeps the keyboard; <kbd>Left</kbd> and <kbd>Right</kbd> also move through its apps |
 | <kbd>Menu</kbd>, <kbd>Shift</kbd>+<kbd>F10</kbd> or right-click | More for a result, such as **Show in Rover** or **Copy path** |
-| <kbd>Esc</kbd> | Clears the search, then leaves a folder, all apps or a category, then closes Gust |
+| <kbd>Esc</kbd> | Clears the search, then leaves a folder, all apps or a category, then closes Start |
 
 In the palette, the highlighted result shows a preview on the right when it has one: a live picture of a window, an emoji at full size, a picture or text from the clipboard history, or the answer to a question.
 
@@ -119,7 +119,7 @@ In the palette, the highlighted result shows a preview on the right when it has 
 
 Ask about dates, times and numbers in plain words. The answer comes up first, and <kbd>Enter</kbd> copies it.
 
-<Shot name="gust-answers" alt="Gust answering what time 10pm in London is in New York" />
+<Shot name="gust-answers" alt="Start answering what time 10pm in London is in New York" />
 
 | Ask | Examples |
 | --- | --- |
@@ -137,12 +137,12 @@ Places are cities and their time zones as you'd write them, including common abb
 
 ## Without the taskbar
 
-Settings can take away the Gust button, on the Gust page, or the whole taskbar, under the taskbar's **More options**. Without the taskbar, a small corner at the end of the taskbar's edge, the bottom right unless you moved it, keeps the clock and status icons: the icons open quick settings, the clock opens notifications, and the Luft mark, unless you took it away too, opens Gust. Windows switch with <kbd>Alt</kbd>+<kbd>Tab</kbd>, from [all windows](/windows/task-view/), from **Open** in the palette, or by typing their title into Gust.
+Settings can take away the Start button, on the Start page, or the whole taskbar, under the taskbar's **More options**. Without the taskbar, a small corner at the end of the taskbar's edge, the bottom right unless you moved it, keeps the clock and status icons: the icons open quick settings, the clock opens notifications, and the Luft mark, unless you took it away too, opens Start. Windows switch with <kbd>Alt</kbd>+<kbd>Tab</kbd>, from [all windows](/windows/task-view/), from **Open** in the palette, or by typing their title into Start.
 
-In [tablet mode](/desktop/tablet-mode/), the taskbar and its Gust button always come back, since there may be no keyboard to press <kbd>Super</kbd> on.
+In [tablet mode](/desktop/tablet-mode/), the taskbar and its Start button always come back, since there may be no keyboard to press <kbd>Super</kbd> on.
 
 ## When a file doesn't show up
 
-Luft keeps an index of the names and text of files in your home folder. It works at the lowest priority and notes which folders change as you work, then catches up on them every five minutes (fifteen on battery), and when you open Gust or plug in. A file saved a moment ago can take until then to appear. File contents are only read while plugged in; on battery, names stay current and contents wait.
+Luft keeps an index of the names and text of files in your home folder. It works at the lowest priority and notes which folders change as you work, then catches up on them every five minutes (fifteen on battery), and when you open Start or plug in. A file saved a moment ago can take until then to appear. File contents are only read while plugged in; on battery, names stay current and contents wait.
 
 The index leaves out hidden files and folders, other drives, anything a Git repository's `.gitignore` or an `.ignore` file excludes, cache folders such as `node_modules`, and read-only folders. Deleting `~/.cache/kestrel/search` makes it read everything again.

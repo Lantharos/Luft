@@ -104,7 +104,7 @@ A Direct3D window shown as a desktop window runs at 74 frames a second, with QEM
 
 ## Windows apps as windows
 
-With a Windows machine's `seamless` setting on, each of its windows is a window of the desktop: its own taskbar entry with the app's icon, in Alt+Tab, tiled and snapped like any other, with Windows' own desktop and taskbar never shown. Its apps are in Gust too, and opening one starts or wakes the machine first.
+With a Windows machine's `seamless` setting on, each of its windows is a window of the desktop: its own taskbar entry with the app's icon, in Alt+Tab, tiled and snapped like any other, with Windows' own desktop and taskbar never shown. Its apps are in Start too, and opening one starts or wakes the machine first.
 
 Every Windows machine shares 512 MB of memory with the computer, a file in its runtime folder that QEMU maps into the machine as an `ivshmem` device, with Red Hat's signed driver installed alongside the virtio drivers. Inside, `luft-guest-windows` follows the windows and captures each one with Windows.Graphics.Capture, copying only what changed into one of two pictures per window in that memory. On the computer, `luft-seamless`, started for the machine as `luft-seamless@<id>.service` once its guest agent answers, gets the guest's stream and the memory from `OpenSeamless` and hands the pictures to the desktop as `wl_shm` buffers straight out of the shared memory, so a frame is copied once inside Windows and never again.
 

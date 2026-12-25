@@ -339,6 +339,13 @@ RULE
         if manage add second owner-password "" second-password; then exit 1; fi
         manage replace owner "" "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about" owner-password
         manage replace owner "" "$recovery" owner-password
+        for key in /run/trustd/startup-keys/*; do
+            [[ $(stat -c '%u %a' "$key") == "0 600" ]]
+            cryptsetup open --test-passphrase --key-file "$key" /dev/vda3
+        done
+        trustctl tpm after-sign-in
+        [[ -s /run/trustd/machine/startup/tpm-sealed-to ]]
+        echo "The TPM's keys can follow the startup"
         mkdir -p /var/lib/fprint/owner/test/0
         printf 'virtual reader' >/var/lib/fprint/owner/test/0/1
         manage fingerprint owner owner-password "" ""

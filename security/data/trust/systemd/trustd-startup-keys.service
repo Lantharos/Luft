@@ -1,0 +1,25 @@
+[Unit]
+Description=Bring the TPM's keys to encrypted storage in line with how this computer started
+Documentation=https://docs.luft.computer/inside/security/encrypting/
+ConditionSecurity=measured-uki
+After=run-trustd-machine.mount tpm2.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/trustctl tpm after-sign-in
+ProtectHome=read-only
+PrivateTmp=yes
+IPAddressDeny=any
+LimitCORE=0
+NoNewPrivileges=yes
+UMask=0077
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelModules=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_ALG
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native

@@ -9,8 +9,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use super::luks::{self, Header};
-use super::{keys, seal, without_key};
-use crate::disk::SystemDisk;
+use super::{keys, seal, volume, without_key};
 use crate::paths;
 use crate::system::firmware::{eventlog, tpm};
 use crate::system::host::command::Tool;
@@ -247,14 +246,14 @@ fn enroll(
 }
 
 pub fn retired_here() -> bool {
-    Record::load(Path::new(paths::STATE))
+    Record::load(&volume::state())
         .linkable(&shipped())
         .is_empty()
 }
 
 pub fn beyond_the_tpm_here() -> bool {
     beyond_the_tpm().is_ok_and(|beyond| {
-        Record::load(Path::new(paths::STATE))
+        Record::load(&volume::state())
             .linkable(&shipped())
             .is_subset(&beyond)
     })
@@ -373,7 +372,10 @@ pub fn follow_up() -> Result<()> {
     let Some(id) = deployment_id() else {
         return Ok(());
     };
-    let state = Path::new(paths::STATE);
+    let Some(device) = volume::device() else {
+        return Ok(());
+    };
+    let state = &volume::state();
     let shipped = shipped();
     let mut record = Record::load(state);
     let known = Record::load(state);
@@ -385,11 +387,7 @@ pub fn follow_up() -> Result<()> {
             record.save(state)
         };
     };
-    let Ok(disk) = SystemDisk::find() else {
-        return Ok(());
-    };
-    let device = disk.device();
-    let Some(header) = disk.header()? else {
+    let Some(header) = volume::header(&device)? else {
         return record.save(state);
     };
     let signed = signed_slots(&header);

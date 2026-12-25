@@ -4,8 +4,8 @@ use std::path::Path;
 
 use anyhow::{Context, Result, bail, ensure};
 
-use super::{account, generations, keys, luks};
-use crate::disk::home::MACHINE;
+use super::{account, generations, keys, luks, seal};
+use crate::disk::home::{self, MACHINE};
 use crate::paths;
 use crate::system::firmware::tpm;
 use crate::system::host::command::Tool;
@@ -156,12 +156,15 @@ pub(crate) fn enroll(device: &Path, access: &account::Access) -> Result<()> {
     if let Some(reason) = keys::tpm_unavailable_reason() {
         bail!("{reason}");
     }
+    let pcr = tpm::secure_boot_pcr().context("Missing Secure Boot measurement")?;
+    if home::machine_mounted(device)? {
+        seal::seal_to(device, access.key(), &Secret::default(), &pcr)?;
+        return validate_tpm(&metadata(device)?);
+    }
     let header = metadata(device)?;
-
     let generation = generations::checkable()?
         .pop_last()
         .context("Missing startup signing key")?;
-    let pcr = tpm::secure_boot_pcr().context("Missing Secure Boot measurement")?;
     keys::enroll_tpm(
         device,
         access.key(),

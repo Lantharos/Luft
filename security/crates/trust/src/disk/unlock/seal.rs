@@ -4,14 +4,12 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use sha2::{Digest, Sha256};
 
-use super::{generations, keys, luks};
-use crate::disk::SystemDisk;
+use super::{generations, keys, luks, volume};
 use crate::errors::Unsupported;
 use crate::keys::mok;
 use crate::paths;
 use crate::system::firmware::efi::{self, SecureBoot};
 use crate::system::firmware::{eventlog, tpm};
-use crate::system::secrets::keyring;
 use crate::system::secrets::secret::Secret;
 
 const SEALED_TO: &str = "tpm-sealed-to";
@@ -24,7 +22,7 @@ const AHEAD: &str = "tpm-sealed-ahead";
 const AHEAD_THIS_START: &str = "tpm-sealed-ahead";
 
 fn read(name: &str) -> Option<String> {
-    std::fs::read_to_string(paths::state(name))
+    std::fs::read_to_string(volume::state().join(name))
         .ok()
         .map(|value| value.trim().to_owned())
 }
@@ -36,11 +34,11 @@ fn write_in(state: &Path, name: &str, value: &str) -> Result<()> {
 }
 
 fn write(name: &str, value: &str) -> Result<()> {
-    write_in(Path::new(paths::STATE), name, value)
+    write_in(&volume::state(), name, value)
 }
 
 fn forget(name: &str) {
-    let _ = std::fs::remove_file(paths::state(name));
+    let _ = std::fs::remove_file(volume::state().join(name));
 }
 
 fn forbidden_now() -> BTreeSet<String> {
@@ -59,7 +57,7 @@ fn revocations_removed() -> bool {
 }
 
 pub fn secure_boot_changed() -> bool {
-    paths::state(CHANGED).exists()
+    volume::state().join(CHANGED).exists()
 }
 
 fn mark_changed() -> Result<()> {
@@ -85,16 +83,16 @@ pub fn sealed_this_start() -> bool {
     Path::new(paths::RUNTIME).join(SEALED_THIS_START).exists()
 }
 
-fn seal_to(device: &Path, unlock: &Secret, pin: &Secret, secure_boot_pcr: &str) -> Result<()> {
-    generations::link(
-        device,
-        unlock,
-        pin,
-        secure_boot_pcr,
-        Path::new(paths::STATE),
-    )?;
+pub(super) fn seal_to(
+    device: &Path,
+    unlock: &Secret,
+    pin: &Secret,
+    secure_boot_pcr: &str,
+) -> Result<()> {
+    let state = volume::state();
+    generations::link(device, unlock, pin, secure_boot_pcr, &state)?;
     write_in(Path::new(paths::RUNTIME), SEALED_THIS_START, "")?;
-    remember_seal(Path::new(paths::STATE), secure_boot_pcr)?;
+    remember_seal(&state, secure_boot_pcr)?;
     forget(CHANGED);
     forget(INSTALLED);
     forget(AHEAD);
@@ -135,10 +133,10 @@ pub fn link_for_next_image(certificate: &[u8], policy_keys: &[(u32, PathBuf)]) -
     certificates.push(certificate.to_vec());
     let next = eventlog::secure_boot_pcr_with_keys(&now, &certificates, true)
         .context("The TPM's event log doesn't match how this computer started.")?;
-    let state = Path::new(paths::STATE);
-    generations::link_also(&device, &unlock, &next, policy_keys, state)?;
-    remember_seal(state, &next)?;
-    write_in(state, INSTALLED, "")?;
+    let state = volume::state();
+    generations::link_also(&device, &unlock, &next, policy_keys, &state)?;
+    remember_seal(&state, &next)?;
+    write_in(&state, INSTALLED, "")?;
     Ok(true)
 }
 
@@ -159,7 +157,7 @@ fn seal_ahead(certificates: &[Vec<u8>]) -> Result<bool> {
     let Some((device, unlock)) = sealed_disk() else {
         return Ok(false);
     };
-    generations::link_ahead(&device, &unlock, &ahead, Path::new(paths::STATE))?;
+    generations::link_ahead(&device, &unlock, &ahead, &volume::state())?;
     write(AHEAD, &ahead)?;
     write_in(Path::new(paths::RUNTIME), AHEAD_THIS_START, "")?;
     Ok(true)
@@ -183,6 +181,19 @@ pub fn link_for_own_startup() -> Result<bool> {
     ))
 }
 
+/// Brings the TPM's keys in line with this start once someone's sign-in opened the volume
+/// they belong to, and prepares the ones the next start already needs.
+pub fn follow_sign_in() -> Result<()> {
+    follow_up()?;
+    generations::follow_up()?;
+    if mok::next_key() == Some(mok::Enrollment::Pending) {
+        link_for_next_key()?;
+    } else {
+        link_for_own_startup()?;
+    }
+    Ok(())
+}
+
 fn settle_ahead(now: &str) -> Result<bool> {
     let Some(ahead) = read(AHEAD) else {
         return Ok(false);
@@ -193,12 +204,12 @@ fn settle_ahead(now: &str) -> Result<bool> {
     if !taken && awaited {
         return Ok(false);
     }
-    let device = SystemDisk::find()?.device();
-    let state = Path::new(paths::STATE);
-    generations::settle_ahead(&device, state, taken)?;
+    let device = volume::device().context("Missing the encrypted volume")?;
+    let state = volume::state();
+    generations::settle_ahead(&device, &state, taken)?;
     forget(AHEAD);
     if taken {
-        remember_seal(state, now)?;
+        remember_seal(&state, now)?;
         forget(CHANGED);
         eprintln!("The TPM unlocks the disk for the keys this computer now starts Luft with");
     }
@@ -209,8 +220,7 @@ fn tpm_sealed_disk() -> Option<(PathBuf, Secret)> {
     if keys::tpm_unavailable_reason().is_some() {
         return None;
     }
-    let disk = SystemDisk::find().ok()?;
-    let header = disk.header().ok()??;
+    let header = volume::header(&volume::device()?).ok()??;
     if !header.has(luks::TPM2) || header.tpm_pin() {
         return None;
     }
@@ -226,11 +236,8 @@ pub fn settled() -> Option<String> {
 }
 
 pub fn unlockable() -> Option<(PathBuf, Secret)> {
-    let device = SystemDisk::find().ok()?.device();
-    let unlock = keys::escrowed()
-        .into_iter()
-        .chain(keyring::systemd_cached())
-        .find(|key| keys::opens(&device, None, key))?;
+    let device = volume::device()?;
+    let unlock = volume::key(&device)?;
     Some((device, unlock))
 }
 
@@ -249,10 +256,19 @@ fn first_measured_start(now: &str) -> Result<()> {
     Ok(())
 }
 
+/// Takes over a volume the TPM just opened without a note of what its keys are sealed to.
+fn note_first_start(device: &Path, now: &str) -> Result<()> {
+    if read(SEALED_TO).is_none() && volume::opened_by_tpm(device)? {
+        remember_seal(&volume::state(), now)?;
+    }
+    Ok(())
+}
+
 pub fn follow_up() -> Result<()> {
-    let Some(now) = tpm::secure_boot_pcr() else {
+    let (Some(device), Some(now)) = (volume::device(), tpm::secure_boot_pcr()) else {
         return Ok(());
     };
+    note_first_start(&device, &now)?;
     let predicted = read(PREDICTED);
     forget(PREDICTED);
     if (read(SEALED_TO).as_deref() == Some(now.as_str()) || read(AHEAD).as_deref() == Some(&now))
@@ -267,7 +283,7 @@ pub fn follow_up() -> Result<()> {
         }
         return Ok(());
     }
-    if paths::state(INSTALLED).exists() {
+    if volume::state().join(INSTALLED).exists() {
         return first_measured_start(&now);
     }
     let Some((device, unlock)) = sealed_disk() else {
@@ -291,7 +307,7 @@ pub fn accept_secure_boot_change() -> Result<()> {
 }
 
 pub fn before_restart() -> Result<()> {
-    if paths::state(INSTALLED).exists() {
+    if volume::device().is_none() || volume::state().join(INSTALLED).exists() {
         return Ok(());
     }
     let Some(next) = tpm::secure_boot_pcr().and_then(|now| eventlog::next_secure_boot_pcr(&now))

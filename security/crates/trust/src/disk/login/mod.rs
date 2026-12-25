@@ -464,6 +464,11 @@ fn open_with(
             if let Err(error) = policy::notify(&account) {
                 eprintln!("Could not deliver recovery reminder: {error}");
             }
+            if account.trusted_startup
+                && let Err(error) = account.keep_startup_key()
+            {
+                eprintln!("The TPM's keys can't follow a change to Secure Boot: {error:#}");
+            }
             account.publish(mount)?;
             if let Err(error) = storage::attach_storage() {
                 unbind(&account.target())?;

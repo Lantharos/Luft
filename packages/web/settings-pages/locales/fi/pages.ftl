@@ -24,7 +24,7 @@ settings-page-privacy = Tietosuoja
 settings-page-security = Suojaus
     .keywords = tietoturva, secure boot, tpm, suojaussiru, salaus, laitteen salaus, levyn salaus, bitlocker, luks, palautusavain, pin, pin-koodi, laiteohjelmisto, firmware, laitteistosuojaus, allekirjoitusavain, usb, salasanat, avainnippu
 settings-page-accounts = Tilit
-    .keywords = verkkotilit, pilvi, pilvipalvelu, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, synkronointi, tiedostot tarvittaessa, kirjaudu sisään, kirjautuminen
+    .keywords = verkkotilit, pilvi, pilvipalvelu, icloud, icloud drive, apple, dropbox, nextcloud, webdav, synkronointi, tiedostot tarvittaessa, kirjaudu sisään, kirjautuminen
 settings-page-language = Kieli ja aika
 settings-page-system = Järjestelmä
 
@@ -43,7 +43,7 @@ settings-page-keyring = Salasanat ja avaimet
 settings-page-login = Kirjautumisnäyttö
     .keywords = tervehdysnäyttö, kirjautuminen, kirjaudu sisään, automaattinen kirjautuminen, autologin, istunto, taustakuva, käyttäjät, lukitusnäyttö, piilotetut käyttäjät
 settings-page-add-account = Lisää tili
-    .keywords = kirjaudu sisään, verkkotilit, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = kirjaudu sisään, verkkotilit, icloud, dropbox, nextcloud, webdav
 settings-page-about = Tietoja
     .keywords = laitteen nimi, tietokoneen nimi, järjestelmä, laitteisto, muisti, ram, suoritin, prosessori, näytönohjain, grafiikka, tallennustila, levytila
 

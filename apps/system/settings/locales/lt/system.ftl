@@ -256,7 +256,6 @@ settings-accounts-remove-note = Jūsų failai lieka tarnyboje { $provider }. Či
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Jūsų Apple paskyra, patvirtinama kodu iš iPhone, iPad arba Mac
-settings-accounts-provider-onedrive = Asmeninė, darbo ar mokymo įstaigos Microsoft paskyra, naršyklėje
 settings-accounts-provider-dropbox = Dropbox paskyra, naršyklėje
 settings-accounts-provider-nextcloud = Jūsų ar jūsų organizacijos serveris
 settings-accounts-provider-webdav = Bet kuris serveris, palaikantis WebDAV

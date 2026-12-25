@@ -35,13 +35,11 @@ pub async fn token(
     account: &str,
     app: &'static apps::App,
     saved: Zeroizing<String>,
-    scope: Option<&'static str>,
 ) -> Result<String> {
     if let Some(token) = hub.tokens.get(account) {
         return Ok(token.to_string());
     }
-    let (token, until) =
-        tokio::task::spawn_blocking(move || oauth::refresh(app, &saved, scope)).await??;
+    let (token, until) = tokio::task::spawn_blocking(move || oauth::refresh(app, &saved)).await??;
     hub.tokens
         .fresh
         .lock()

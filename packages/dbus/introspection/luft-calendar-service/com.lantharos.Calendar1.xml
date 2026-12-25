@@ -9,20 +9,29 @@
       <arg type="s" direction="out"/>
     </method>
     <method name="CreateEvent">
-      <arg name="calendar" type="s" direction="in"/>
       <arg name="event" type="s" direction="in"/>
       <arg type="s" direction="out"/>
     </method>
     <method name="UpdateEvent">
       <arg name="id" type="s" direction="in"/>
+      <arg name="version" type="s" direction="in"/>
+      <arg name="scope" type="s" direction="in"/>
       <arg name="event" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
     </method>
     <method name="DeleteEvent">
       <arg name="id" type="s" direction="in"/>
+      <arg name="version" type="s" direction="in"/>
+      <arg name="scope" type="s" direction="in"/>
     </method>
     <method name="ChangeCalendar">
       <arg name="calendar" type="s" direction="in"/>
       <arg name="change" type="s" direction="in"/>
+    </method>
+    <method name="CreateCalendar">
+      <arg name="title" type="s" direction="in"/>
+      <arg name="color" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
     </method>
     <method name="Subscribe">
       <arg name="url" type="s" direction="in"/>

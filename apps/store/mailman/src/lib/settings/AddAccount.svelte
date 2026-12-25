@@ -3,11 +3,10 @@
 	import { ConfirmDialog, Dialog, errorText, PasswordField, Segmented, Spinner, TextField } from '@luft/ui';
 	import ChevronRight from '@luft/symbols/icons/chevron-right';
 	import { commands } from '#lib/bindings.js';
-	import type { AccountConfig, NewSecret, Provider, Server } from '#lib/bindings.js';
+	import type { AccountConfig, NewSecret, Server } from '#lib/bindings.js';
 	import * as api from '#lib/bridge/index.js';
 	import { mail } from '#lib/mail/mail.svelte.js';
 	import { toasts } from '#lib/shell/toasts.svelte.js';
-	import { PROVIDER_NAMES } from './providers.js';
 	import ServerFields from './ServerFields.svelte';
 
 	interface Props {
@@ -27,14 +26,14 @@
 	let imap = $state<Server>({ host: '', port: 993, security: 'tls' });
 	let smtp = $state<Server>({ host: '', port: 465, security: 'tls' });
 	let session = $state('');
-	let oauth = $state<Provider | null>(null);
+	let google = $state(false);
 	let usePassword = $state(false);
 	let showServers = $state(false);
 	let busy = $state(false);
 	let error = $state('');
 	let confirming = $state(false);
 
-	let canOAuth = $derived(oauth !== null && mail.oauth.includes(oauth) && !usePassword);
+	let withGoogle = $derived(google && mail.google && !usePassword);
 	let unencrypted = $derived(protocol === 'jmap' ? !session.trim().startsWith('https://') : imap.security === 'none' || smtp.security === 'none');
 	let exposed = $derived(protocol === 'jmap' ? session.trim() : [imap, smtp].filter((server) => server.security === 'none').map((server) => server.host)[0]);
 
@@ -48,7 +47,7 @@
 			.finally(() => (busy = false));
 		if (!found) return;
 		username = found.username || email.trim();
-		oauth = found.oauth;
+		google = found.google;
 		if (found.jmap) {
 			protocol = 'jmap';
 			session = found.jmap;
@@ -63,12 +62,12 @@
 		return {
 			protocol: protocol === 'jmap' ? { kind: 'jmap', session } : { kind: 'imap', imap, smtp },
 			username: username.trim() || email.trim(),
-			oauth: canOAuth ? oauth : null
+			google: withGoogle
 		};
 	}
 
 	function add() {
-		if (!canOAuth && !password) return (error = t('mailman-add-password-missing'));
+		if (!withGoogle && !password) return (error = t('mailman-add-password-missing'));
 		if (unencrypted) return (confirming = true);
 		return connect();
 	}
@@ -77,7 +76,7 @@
 		error = '';
 		busy = true;
 		try {
-			const secret: NewSecret = canOAuth ? { kind: 'oAuth', provider: oauth! } : { kind: 'password', password };
+			const secret: NewSecret = withGoogle ? { kind: 'google' } : { kind: 'password', password };
 			const account = await api.addAccount(email.trim(), name.trim(), config(), secret, unencrypted);
 			await mail.reloadAccounts();
 			toasts.show(t('mailman-add-ready', { email: account.email }));
@@ -103,9 +102,9 @@
 			<TextField bind:value={name} label={t('mailman-add-your-name')} showLabel placeholder={t('mailman-add-name-placeholder')} autocomplete="name" />
 			<TextField bind:value={email} label={t('mailman-add-email')} showLabel placeholder={t('mailman-add-email-placeholder')} inputmode="email" autocomplete="email" />
 		{:else}
-			{#if canOAuth}
+			{#if withGoogle}
 				<p class="text-[13px] leading-relaxed text-[var(--text-muted)]">
-					{t('mailman-add-oauth', { provider: PROVIDER_NAMES[oauth!] })}
+					{t('mailman-add-google')}
 				</p>
 				<button type="button" class="plain-button self-start" onclick={() => (usePassword = true)}>{t('mailman-add-use-password')}</button>
 			{:else}
@@ -147,9 +146,9 @@
 		<button type="button" class="button primary" disabled={busy} onclick={() => void (step === 'email' ? lookUp() : add())}>
 			{#if busy}
 				<Spinner />
-				{step === 'email' ? t('mailman-add-looking-up') : canOAuth ? t('mailman-add-waiting') : t('mailman-add-connecting')}
+				{step === 'email' ? t('mailman-add-looking-up') : withGoogle ? t('mailman-add-waiting') : t('mailman-add-connecting')}
 			{:else}
-				{step === 'email' ? t('mailman-add-continue') : canOAuth ? t('mailman-add-continue-with', { provider: PROVIDER_NAMES[oauth!] }) : t('mailman-add-add')}
+				{step === 'email' ? t('mailman-add-continue') : withGoogle ? t('mailman-add-continue-google') : t('mailman-add-add')}
 			{/if}
 		</button>
 	{/snippet}

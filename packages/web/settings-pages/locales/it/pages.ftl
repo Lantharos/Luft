@@ -24,7 +24,7 @@ settings-page-privacy = Privacy
 settings-page-security = Sicurezza
     .keywords = secure boot, avvio protetto, tpm, crittografia, crittografia disco, bitlocker, luks, chiave di ripristino, pin, firmware, sicurezza hardware, chiave di firma, usb, password, portachiavi
 settings-page-accounts = Account
-    .keywords = account online, cloud, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, sincronizzazione, sincronizza, file su richiesta, accedi, accesso
+    .keywords = account online, cloud, icloud, icloud drive, apple, dropbox, nextcloud, webdav, sincronizzazione, sincronizza, file su richiesta, accedi, accesso
 settings-page-language = Lingua e ora
 settings-page-system = Sistema
 
@@ -43,7 +43,7 @@ settings-page-keyring = Password e chiavi
 settings-page-login = Schermata di accesso
     .keywords = greeter, accesso, accedi, accesso automatico, autologin, sessione, sfondo, utenti, schermata di blocco, utenti nascosti
 settings-page-add-account = Aggiungi un account
-    .keywords = accedi, account online, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = accedi, account online, icloud, dropbox, nextcloud, webdav
 settings-page-about = Informazioni
     .keywords = nome dispositivo, nome del computer, sistema, hardware, memoria, ram, processore, cpu, grafica, scheda video, scheda grafica, archiviazione, spazio, disco
 

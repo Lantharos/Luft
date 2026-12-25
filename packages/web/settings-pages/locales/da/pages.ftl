@@ -24,7 +24,7 @@ settings-page-privacy = Privatliv
 settings-page-security = Sikkerhed
     .keywords = secure boot, tpm, sikkerhedschip, kryptering, diskkryptering, enhedskryptering, bitlocker, luks, genoprettelsesnøgle, gendannelsesnøgle, pin, pinkode, firmware, hardwaresikkerhed, signeringsnøgle, usb, adgangskoder, nøglering
 settings-page-accounts = Konti
-    .keywords = onlinekonti, cloud, sky, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, synkronisering, synk, filer efter behov, log ind
+    .keywords = onlinekonti, cloud, sky, icloud, icloud drive, apple, dropbox, nextcloud, webdav, synkronisering, synk, filer efter behov, log ind
 settings-page-language = Sprog og tid
 settings-page-system = System
 
@@ -43,7 +43,7 @@ settings-page-keyring = Adgangskoder og nøgler
 settings-page-login = Loginskærm
     .keywords = login, log ind, logon, automatisk login, autologin, session, baggrundsbillede, brugere, låseskærm, skjulte brugere
 settings-page-add-account = Tilføj en konto
-    .keywords = log ind, onlinekonti, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = log ind, onlinekonti, icloud, dropbox, nextcloud, webdav
 settings-page-about = Om
     .keywords = enhedsnavn, computernavn, system, hardware, hukommelse, ram, processor, grafik, grafikkort, lager, lagerplads
 

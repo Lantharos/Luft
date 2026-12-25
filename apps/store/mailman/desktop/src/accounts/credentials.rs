@@ -72,11 +72,7 @@ impl Credentials {
         let Secret::OAuth { refresh, .. } = self.secret(account.id)? else {
             unreachable!("passwords are always current");
         };
-        let provider = account
-            .config
-            .oauth
-            .ok_or_else(|| t!(L10N, "mailman-error-no-provider"))?;
-        let tokens = oauth::refresh(provider, &refresh)?;
+        let tokens = oauth::refresh(&refresh)?;
         let login = Login::Bearer {
             username: account.config.username.clone(),
             token: tokens.access.clone(),

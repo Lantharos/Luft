@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::fmt;
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::time::Duration;
 
@@ -42,8 +43,6 @@ pub struct Tokens {
 #[derive(Default, Deserialize)]
 pub struct Claims {
     pub email: Option<String>,
-    pub preferred_username: Option<String>,
-    pub name: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -216,7 +215,23 @@ fn redeem(app: &App, code: &str, verifier: &str) -> Result<Tokens> {
     )
 }
 
-fn post(app: &App, form: &[(&str, &str)]) -> Result<TokenResponse> {
+/// Why a service gave no token.
+#[derive(Debug)]
+pub enum Denied {
+    Unreachable(String),
+    Refused(String),
+}
+
+impl fmt::Display for Denied {
+    fn fmt(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+        let (Denied::Unreachable(words) | Denied::Refused(words)) = self;
+        formatter.write_str(words)
+    }
+}
+
+impl std::error::Error for Denied {}
+
+fn post(app: &App, form: &[(&str, &str)]) -> Result<TokenResponse, Denied> {
     let mut form = form.to_vec();
     form.push(("client_id", app.client_id));
     form.extend(app.client_secret.map(|secret| ("client_secret", secret)));
@@ -226,22 +241,26 @@ fn post(app: &App, form: &[(&str, &str)]) -> Result<TokenResponse> {
         .http_status_as_error(false)
         .build()
         .send_form(form)
-        .map_err(|error| anyhow!("Signing in failed: {error}"))?;
+        .map_err(|error| Denied::Unreachable(format!("Signing in failed: {error}")))?;
     if !answer.status().is_success() {
         let refusal: Refusal = answer.body_mut().read_json().unwrap_or_default();
         let reason = refusal
             .error_description
             .or(refusal.error)
             .unwrap_or_else(|| answer.status().to_string());
-        bail!(
+        let words = format!(
             "Signing in didn't finish: {}",
             reason.lines().next().unwrap_or_default()
         );
+        return Err(if matches!(answer.status().as_u16(), 400 | 401) {
+            Denied::Refused(words)
+        } else {
+            Denied::Unreachable(words)
+        });
     }
-    answer
-        .body_mut()
-        .read_json()
-        .context("The sign-in answer couldn't be read")
+    answer.body_mut().read_json().map_err(|error| {
+        Denied::Unreachable(format!("The sign-in answer couldn't be read: {error}"))
+    })
 }
 
 #[derive(Deserialize)]
@@ -249,19 +268,14 @@ struct Saved {
     refresh_token: Zeroizing<String>,
 }
 
-/// A new access token, for `scope` or what was granted at sign-in, from the
-/// refresh token saved then. It lasts until the returned time.
-pub fn refresh(
-    app: &App,
-    saved: &str,
-    scope: Option<&str>,
-) -> Result<(Zeroizing<String>, OffsetDateTime)> {
+/// A new access token from the refresh token saved at sign-in. It lasts until
+/// the returned time.
+pub fn refresh(app: &App, saved: &str) -> Result<(Zeroizing<String>, OffsetDateTime)> {
     let saved: Saved = serde_json::from_str(saved).context("The saved sign-in is damaged")?;
-    let mut form = vec![
+    let form = [
         ("grant_type", "refresh_token"),
         ("refresh_token", saved.refresh_token.as_str()),
     ];
-    form.extend(scope.map(|scope| ("scope", scope)));
     let response = post(app, &form)?;
     let expires = OffsetDateTime::now_utc()
         + time::Duration::seconds(response.expires_in.unwrap_or(TOKEN_LIFETIME));
@@ -304,8 +318,8 @@ mod tests {
     use std::net::TcpListener;
     use std::thread::{self, JoinHandle};
 
-    use super::super::apps::{DROPBOX, ONEDRIVE, REDIRECT};
-    use super::{App, authorization, redeem, redirect_outcome};
+    use super::super::apps::{DROPBOX, REDIRECT};
+    use super::{App, Denied, authorization, redeem, redirect_outcome, refresh};
 
     const VERIFIER: &str = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
     const CHALLENGE: &str = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
@@ -331,16 +345,7 @@ mod tests {
             }
             let mut body = vec![0; length];
             reader.read_exact(&mut body).unwrap();
-            let id_token = format!(
-                "x.{}.y",
-                base64::Engine::encode(
-                    &base64::engine::general_purpose::URL_SAFE_NO_PAD,
-                    br#"{"email":"ada@example.com"}"#
-                )
-            );
-            let reply = format!(
-                r#"{{"access_token":"fake-access","refresh_token":"fake-refresh","expires_in":14400,"token_type":"bearer","id_token":"{id_token}"}}"#
-            );
+            let reply = r#"{"access_token":"fake-access","refresh_token":"fake-refresh","expires_in":14400,"token_type":"bearer"}"#;
             write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{reply}", reply.len()).unwrap();
             url::form_urlencoded::parse(&body).into_owned().collect()
         });
@@ -422,12 +427,26 @@ mod tests {
     }
 
     #[test]
-    fn onedrive_still_redeems_with_rclones_secret() {
-        let (token, serving) = token_endpoint();
-        let tokens = redeem(&pointed_at(&ONEDRIVE, token), "fake-code", VERIFIER).unwrap();
-        let form = serving.join().unwrap();
-        assert_eq!(form["code_verifier"], VERIFIER);
-        assert_eq!(Some(form["client_secret"].as_str()), ONEDRIVE.client_secret);
-        assert_eq!(tokens.claims.email.as_deref(), Some("ada@example.com"));
+    fn a_refused_sign_in_is_told_apart_from_a_service_that_cannot_answer() {
+        let answering = |status: &'static str| {
+            let server = TcpListener::bind("127.0.0.1:0").unwrap();
+            let address = format!("http://{}/token", server.local_addr().unwrap());
+            thread::spawn(move || {
+                let (mut stream, _) = server.accept().unwrap();
+                let mut asked = [0; 4096];
+                let _ = stream.read(&mut asked).unwrap();
+                write!(stream, "HTTP/1.1 {status}\r\nContent-Length: 0\r\n\r\n").unwrap();
+            });
+            let app = pointed_at(&DROPBOX, Box::leak(address.into_boxed_str()));
+            refresh(&app, r#"{"refresh_token":"old"}"#)
+                .unwrap_err()
+                .downcast::<Denied>()
+                .unwrap()
+        };
+        assert!(matches!(answering("400 Bad Request"), Denied::Refused(_)));
+        assert!(matches!(
+            answering("503 Service Unavailable"),
+            Denied::Unreachable(_)
+        ));
     }
 }

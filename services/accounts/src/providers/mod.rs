@@ -4,7 +4,6 @@ pub mod dropbox;
 pub mod google;
 pub mod nextcloud;
 pub mod oauth;
-pub mod onedrive;
 pub mod tokens;
 pub mod trouble;
 
@@ -31,7 +30,6 @@ pub fn http() -> &'static ureq::Agent {
 
 pub fn backend(provider: Provider) -> &'static str {
     match provider {
-        Provider::Onedrive => "onedrive",
         Provider::Dropbox => "dropbox",
         Provider::Icloud => "iclouddrive",
         Provider::Nextcloud | Provider::Webdav => "webdav",
@@ -51,7 +49,6 @@ pub fn parameters(record: &Record, secret: &Secret) -> Map<String, Value> {
         parameters.insert("apple_id".into(), record.user.clone().into());
     }
     let app = match record.provider {
-        Provider::Onedrive => Some(&apps::ONEDRIVE),
         Provider::Dropbox => Some(&apps::DROPBOX),
         Provider::Google => Some(&apps::GOOGLE),
         _ => None,

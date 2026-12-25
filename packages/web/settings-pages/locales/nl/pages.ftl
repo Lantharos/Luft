@@ -24,7 +24,7 @@ settings-page-privacy = Privacy
 settings-page-security = Beveiliging
     .keywords = secure boot, tpm, beveiligingschip, versleuteling, apparaatversleuteling, schijfversleuteling, encryptie, bitlocker, luks, herstelsleutel, pincode, pin, firmware, hardwarebeveiliging, ondertekeningssleutel, usb, wachtwoorden, sleutelbos
 settings-page-accounts = Accounts
-    .keywords = online accounts, onlineaccounts, cloud, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, synchroniseren, synchronisatie, sync, bestanden op aanvraag, aanmelden, inloggen
+    .keywords = online accounts, onlineaccounts, cloud, icloud, icloud drive, apple, dropbox, nextcloud, webdav, synchroniseren, synchronisatie, sync, bestanden op aanvraag, aanmelden, inloggen
 settings-page-language = Taal & tijd
 settings-page-system = Systeem
 
@@ -43,7 +43,7 @@ settings-page-keyring = Wachtwoorden en sleutels
 settings-page-login = Aanmeldscherm
     .keywords = aanmelden, inloggen, inlogscherm, automatisch aanmelden, autologin, sessie, achtergrond, gebruikers, vergrendelscherm, verborgen gebruikers
 settings-page-add-account = Account toevoegen
-    .keywords = aanmelden, inloggen, online accounts, onlineaccounts, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = aanmelden, inloggen, online accounts, onlineaccounts, icloud, dropbox, nextcloud, webdav
 settings-page-about = Info
     .keywords = apparaatnaam, computernaam, systeem, hardware, geheugen, werkgeheugen, ram, processor, cpu, grafische kaart, videokaart, gpu, opslag, opslagruimte
 

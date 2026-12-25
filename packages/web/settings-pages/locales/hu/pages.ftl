@@ -24,7 +24,7 @@ settings-page-privacy = Adatvédelem
 settings-page-security = Biztonság
     .keywords = secure boot, biztonságos rendszerindítás, tpm, biztonsági chip, titkosítás, eszköztitkosítás, lemeztitkosítás, bitlocker, luks, helyreállítási kulcs, pin, firmware, hardveres biztonság, aláírókulcs, usb, jelszavak, kulcstartó
 settings-page-accounts = Fiókok
-    .keywords = online fiókok, felhő, cloud, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, szinkronizálás, szinkron, igény szerinti fájlok, bejelentkezés
+    .keywords = online fiókok, felhő, cloud, icloud, icloud drive, apple, dropbox, nextcloud, webdav, szinkronizálás, szinkron, igény szerinti fájlok, bejelentkezés
 settings-page-language = Nyelv és idő
 settings-page-system = Rendszer
 
@@ -43,7 +43,7 @@ settings-page-keyring = Jelszavak és kulcsok
 settings-page-login = Bejelentkezési képernyő
     .keywords = bejelentkezés, automatikus bejelentkezés, autologin, munkamenet, háttérkép, felhasználók, zárolási képernyő, rejtett felhasználók
 settings-page-add-account = Fiók hozzáadása
-    .keywords = bejelentkezés, online fiókok, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = bejelentkezés, online fiókok, icloud, dropbox, nextcloud, webdav
 settings-page-about = Névjegy
     .keywords = eszköznév, számítógépnév, rendszer, hardver, memória, ram, processzor, cpu, grafika, videokártya, tárhely, tároló
 

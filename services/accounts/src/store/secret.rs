@@ -77,7 +77,7 @@ mod tests {
         let mut token = Secret::Token {
             token: Zeroizing::new("old".into()),
         };
-        let live = json!({"token": "new", "type": "onedrive"});
+        let live = json!({"token": "new", "type": "dropbox"});
         assert!(token.absorb(live.as_object().unwrap()));
         assert!(
             token

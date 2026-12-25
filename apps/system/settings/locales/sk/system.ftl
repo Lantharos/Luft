@@ -256,7 +256,6 @@ settings-accounts-remove-note = Vaše súbory zostanú v službe { $provider }. 
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Váš Apple účet, potvrdený kódom z iPhonu, iPadu alebo Macu
-settings-accounts-provider-onedrive = Osobný, pracovný alebo školský účet Microsoft, v prehliadači
 settings-accounts-provider-dropbox = Účet Dropbox, v prehliadači
 settings-accounts-provider-nextcloud = Váš vlastný server alebo server vašej organizácie
 settings-accounts-provider-webdav = Akýkoľvek server, ktorý podporuje WebDAV

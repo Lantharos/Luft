@@ -1,7 +1,7 @@
 name = "Mailman"
 summary = "One inbox for every mail account, with search that works offline"
 description = "One inbox for every account, a screener for new senders and search that works offline."
-keywords = ["mail", "email", "e-mail", "inbox", "imap", "smtp", "jmap", "gmail", "outlook", "fastmail", "newsletter", "thunderbird", "evolution", "geary"]
+keywords = ["mail", "email", "e-mail", "inbox", "imap", "smtp", "jmap", "gmail", "fastmail", "newsletter", "thunderbird", "evolution", "geary"]
 icon = "icon.svg"
 screenshots = ["inbox.webp", "reading.webp", "compose.webp"]
 categories = ["Network", "Office"]

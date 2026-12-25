@@ -248,7 +248,6 @@ settings-accounts-remove-note = Seus arquivos continuam no { $provider }. As alt
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Sua Conta Apple, confirmada com um código do iPhone, iPad ou Mac
-settings-accounts-provider-onedrive = Uma conta Microsoft pessoal, de trabalho ou de escola, no navegador
 settings-accounts-provider-dropbox = Uma conta do Dropbox, no navegador
 settings-accounts-provider-nextcloud = Seu próprio servidor ou o da sua organização
 settings-accounts-provider-webdav = Qualquer servidor compatível com WebDAV

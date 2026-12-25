@@ -16,6 +16,7 @@ use crate::hub::Hub;
 luft_dbus::errors!("com.lantharos.Accounts1.Error" {
     Gone,
     Offline,
+    SignIn,
     Unreadable,
     Unsynced,
 });

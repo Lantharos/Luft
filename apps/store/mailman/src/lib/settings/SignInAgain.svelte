@@ -5,7 +5,6 @@
 	import * as api from '#lib/bridge/index.js';
 	import { mail } from '#lib/mail/mail.svelte.js';
 	import { toasts } from '#lib/shell/toasts.svelte.js';
-	import { PROVIDER_NAMES } from './providers.js';
 
 	interface Props {
 		account: Account;
@@ -19,16 +18,16 @@
 	let busy = $state(false);
 	let error = $state('');
 
-	let provider = $derived(account.config.oauth !== null && mail.oauth.includes(account.config.oauth) ? account.config.oauth : null);
+	let withGoogle = $derived(account.config.google && mail.google);
 
 	$effect(() => field?.focus());
 
 	async function signIn() {
-		if (!provider && !password) return (error = t('mailman-add-password-missing'));
+		if (!withGoogle && !password) return (error = t('mailman-add-password-missing'));
 		error = '';
 		busy = true;
 		try {
-			const secret: NewSecret = provider ? { kind: 'oAuth', provider } : { kind: 'password', password };
+			const secret: NewSecret = withGoogle ? { kind: 'google' } : { kind: 'password', password };
 			await api.signInAgain(account.id, secret);
 			toasts.show(t('mailman-sign-in-done', { email: account.email }));
 			onclose();
@@ -49,9 +48,9 @@
 <Dialog title={t('mailman-sign-in-title')} description={account.email} {onclose}>
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="flex flex-col gap-3" onkeydown={submit}>
-		{#if provider}
+		{#if withGoogle}
 			<p class="text-[13px] leading-relaxed text-[var(--text-muted)]">
-				{t('mailman-add-oauth', { provider: PROVIDER_NAMES[provider] })}
+				{t('mailman-add-google')}
 			</p>
 		{:else}
 			<PasswordField bind:this={field} bind:value={password} label={t('mailman-add-password')} showLabel placeholder={t('mailman-add-password-placeholder')} autocomplete="current-password" />
@@ -65,9 +64,9 @@
 		<button type="button" class="button primary" disabled={busy} onclick={() => void signIn()}>
 			{#if busy}
 				<Spinner />
-				{provider ? t('mailman-add-waiting') : t('mailman-add-connecting')}
+				{withGoogle ? t('mailman-add-waiting') : t('mailman-add-connecting')}
 			{:else}
-				{provider ? t('mailman-add-continue-with', { provider: PROVIDER_NAMES[provider] }) : t('mailman-sign-in')}
+				{withGoogle ? t('mailman-add-continue-google') : t('mailman-sign-in')}
 			{/if}
 		</button>
 	{/snippet}

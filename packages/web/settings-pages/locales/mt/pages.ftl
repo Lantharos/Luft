@@ -24,7 +24,7 @@ settings-page-privacy = Privatezza
 settings-page-security = Sigurtà
     .keywords = secure boot, tpm, ċċifrar, encryption, ċċifrar tad-diska, bitlocker, luks, ċavetta tal-irkupru, pin, firmware, sigurtà tal-hardware, ċavetta tal-iffirmar, usb, passwords, ċurkett taċ-ċwievet, keyring
 settings-page-accounts = Kontijiet
-    .keywords = kontijiet online, cloud, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, sinkronizzazzjoni, sync, fajls on demand, fajls meta jkollok bżonnhom, idħol, dħul
+    .keywords = kontijiet online, cloud, icloud, icloud drive, apple, dropbox, nextcloud, webdav, sinkronizzazzjoni, sync, fajls on demand, fajls meta jkollok bżonnhom, idħol, dħul
 settings-page-language = Lingwa u ħin
 settings-page-system = Sistema
 
@@ -43,7 +43,7 @@ settings-page-keyring = Passwords u ċwievet
 settings-page-login = Skrin tad-dħul
     .keywords = greeter, idħol, dħul, login, dħul awtomatiku, autologin, sessjoni, sfond, utenti, skrin imsakkar, utenti moħbija
 settings-page-add-account = Żid kont
-    .keywords = idħol, kontijiet online, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = idħol, kontijiet online, icloud, dropbox, nextcloud, webdav
 settings-page-about = Dwar
     .keywords = isem l-apparat, sistema, hardware, memorja, ram, proċessur, cpu, grafika, ħażna, storage
 

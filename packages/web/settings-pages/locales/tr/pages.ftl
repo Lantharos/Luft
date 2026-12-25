@@ -24,7 +24,7 @@ settings-page-privacy = Gizlilik
 settings-page-security = Güvenlik
     .keywords = secure boot, güvenli önyükleme, tpm, şifreleme, disk şifreleme, bitlocker, luks, kurtarma anahtarı, pin, üretici yazılımı, firmware, donanım güvenliği, imzalama anahtarı, usb, parolalar, şifreler, anahtarlık
 settings-page-accounts = Hesaplar
-    .keywords = çevrimiçi hesaplar, bulut, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, eşitleme, senkronizasyon, isteğe bağlı dosyalar, oturum aç
+    .keywords = çevrimiçi hesaplar, bulut, icloud, icloud drive, apple, dropbox, nextcloud, webdav, eşitleme, senkronizasyon, isteğe bağlı dosyalar, oturum aç
 settings-page-language = Dil ve saat
 settings-page-system = Sistem
 
@@ -43,7 +43,7 @@ settings-page-keyring = Parolalar ve anahtarlar
 settings-page-login = Oturum açma ekranı
     .keywords = karşılama ekranı, oturum aç, giriş, otomatik oturum açma, otomatik giriş, oturum, duvar kâğıdı, kullanıcılar, kilit ekranı, gizli kullanıcılar
 settings-page-add-account = Hesap ekle
-    .keywords = oturum aç, çevrimiçi hesaplar, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = oturum aç, çevrimiçi hesaplar, icloud, dropbox, nextcloud, webdav
 settings-page-about = Hakkında
     .keywords = cihaz adı, bilgisayar adı, sistem, donanım, bellek, ram, işlemci, grafik, ekran kartı, depolama
 

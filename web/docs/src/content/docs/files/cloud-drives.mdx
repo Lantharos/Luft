@@ -1,13 +1,12 @@
 ---
 title: Accounts and cloud drives
-description: Sign in to Google Drive, iCloud Drive, OneDrive, Dropbox, Nextcloud or WebDAV and use their files like any other folder.
+description: Sign in to Google Drive, iCloud Drive, Dropbox, Nextcloud or WebDAV and use their files like any other folder.
 sidebar:
   order: 1
 asks:
   - google drive
   - { ask: google docs, to: google-drive }
   - { ask: shared with me, to: google-drive }
-  - onedrive
   - dropbox
   - icloud
   - nextcloud
@@ -30,7 +29,6 @@ Sign in to a cloud service once in Settings, under **Accounts**, or with **+** n
 | --- | --- |
 | Google Drive | In your browser |
 | iCloud Drive | Your Apple Account email and password, then the code Apple shows on your iPhone, iPad or Mac, or texts to your phone |
-| OneDrive | In your browser, with a personal, work or school Microsoft account |
 | Dropbox | In your browser |
 | Nextcloud | The server's address, then in your browser, or with a user name and app password |
 | WebDAV | The server's address, user name and password |
@@ -57,11 +55,11 @@ Rover marks each file:
 
 When the computer starts without a connection, the drive shows only kept files until it's back online.
 
-Deleting something in a cloud drive sends it to the service's own trash, such as iCloud's Recently Deleted or OneDrive's recycle bin, so restore it from there rather than from Rover's Trash.
+Deleting something in a cloud drive sends it to the service's own trash, such as iCloud's Recently Deleted or Dropbox's deleted files, so restore it from there rather than from Rover's Trash.
 
 ## When the same file changes in two places
 
-If a kept file changes on this computer and in the cloud before they meet, both versions are kept. The newer one keeps the name, and the other gets one like `Report (copy from OneDrive).docx` or `Report (copy from this device).docx`. A notification says so, and Rover shows a note in the drive until you dismiss it or remove the copy.
+If a kept file changes on this computer and in the cloud before they meet, both versions are kept. The newer one keeps the name, and the other gets one like `Report (copy from Dropbox).docx` or `Report (copy from this device).docx`. A notification says so, and Rover shows a note in the drive until you dismiss it or remove the copy.
 
 ## When syncing pauses
 
@@ -69,7 +67,7 @@ Syncing in the background pauses on a metered connection, such as a phone's hots
 
 ## Sharing
 
-Right-click a file or folder in a Google Drive, OneDrive, Dropbox or Nextcloud drive and open **Share**:
+Right-click a file or folder in a Google Drive, Dropbox or Nextcloud drive and open **Share**:
 
 - **Copy share link** makes a link anyone with it can open.
 - **Open in browser** shows it on the service's website.

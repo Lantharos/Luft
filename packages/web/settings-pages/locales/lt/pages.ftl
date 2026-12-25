@@ -24,7 +24,7 @@ settings-page-privacy = Privatumas
 settings-page-security = Sauga
     .keywords = saugumas, secure boot, saugusis paleidimas, tpm, šifravimas, disko šifravimas, bitlocker, luks, atkūrimo raktas, pin, pin kodas, programinė aparatinė įranga, firmware, aparatinės įrangos sauga, pasirašymo raktas, usb, slaptažodžiai, raktinė
 settings-page-accounts = Paskyros
-    .keywords = internetinės paskyros, debesis, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, sinchronizavimas, sinchronizuoti, failai pagal poreikį, prisijungti, prisijungimas
+    .keywords = internetinės paskyros, debesis, icloud, icloud drive, apple, dropbox, nextcloud, webdav, sinchronizavimas, sinchronizuoti, failai pagal poreikį, prisijungti, prisijungimas
 settings-page-language = Kalba ir laikas
 settings-page-system = Sistema
 
@@ -43,7 +43,7 @@ settings-page-keyring = Slaptažodžiai ir raktai
 settings-page-login = Prisijungimo ekranas
     .keywords = pasisveikinimo ekranas, greeter, prisijungti, automatinis prisijungimas, autologin, seansas, fono paveikslėlis, naudotojai, užrakinimo ekranas, paslėpti naudotojai
 settings-page-add-account = Pridėti paskyrą
-    .keywords = prisijungti, internetinės paskyros, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = prisijungti, internetinės paskyros, icloud, dropbox, nextcloud, webdav
 settings-page-about = Apie
     .keywords = įrenginio pavadinimas, kompiuterio vardas, sistema, aparatinė įranga, atmintis, ram, procesorius, grafika, vaizdo plokštė, saugykla, diskas
 

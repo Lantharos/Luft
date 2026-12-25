@@ -248,7 +248,6 @@ settings-accounts-remove-note = Dosyalarınız { $provider } hesabınızda kalı
 ## Accounts: providers
 
 settings-accounts-provider-icloud = iPhone, iPad ya da Mac’inize gelen kodla doğrulanan Apple Hesabınız
-settings-accounts-provider-onedrive = Kişisel, iş ya da okul Microsoft hesabı, tarayıcınızda
 settings-accounts-provider-dropbox = Dropbox hesabı, tarayıcınızda
 settings-accounts-provider-nextcloud = Kendi sunucunuz ya da kurumunuzun sunucusu
 settings-accounts-provider-webdav = WebDAV destekleyen herhangi bir sunucu

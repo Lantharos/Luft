@@ -24,7 +24,7 @@ settings-page-privacy = Поверителност
 settings-page-security = Сигурност
     .keywords = secure boot, tpm, шифроване, криптиране, шифроване на диска, шифроване на устройството, bitlocker, luks, ключ за възстановяване, пин, pin, фърмуер, хардуерна сигурност, чип за сигурност, ключ за подписване, usb, пароли, ключодържател
 settings-page-accounts = Акаунти
-    .keywords = онлайн акаунти, облак, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, синхронизиране, синхронизация, файлове при поискване, вход
+    .keywords = онлайн акаунти, облак, icloud, icloud drive, apple, dropbox, nextcloud, webdav, синхронизиране, синхронизация, файлове при поискване, вход
 settings-page-language = Език и час
 settings-page-system = Система
 
@@ -43,7 +43,7 @@ settings-page-keyring = Пароли и ключове
 settings-page-login = Екран за вход
     .keywords = вход, автоматичен вход, сесия, тапет, фон, потребители, заключен екран, скрити потребители
 settings-page-add-account = Добавяне на акаунт
-    .keywords = вход, онлайн акаунти, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = вход, онлайн акаунти, icloud, dropbox, nextcloud, webdav
 settings-page-about = Относно
     .keywords = име на устройството, система, хардуер, памет, процесор, графика, видеокарта, хранилище, дисково пространство
 

@@ -1,4 +1,5 @@
 use super::lines::{Property, unfolded};
+use super::time::own_zones;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Component {
@@ -27,7 +28,10 @@ impl Component {
             match property.name.as_str() {
                 "BEGIN" => open.push(Component::new(&property.value.to_ascii_uppercase())),
                 "END" => {
-                    let Some(finished) = open.pop() else { continue };
+                    let Some(mut finished) = open.pop() else {
+                        continue;
+                    };
+                    finished.know_own_zones();
                     match open.last_mut() {
                         Some(parent) => parent.children.push(finished),
                         None => done.push(finished),
@@ -41,6 +45,28 @@ impl Component {
             }
         }
         done
+    }
+
+    /// Hands the zones a calendar file defines itself to the times in them.
+    fn know_own_zones(&mut self) {
+        if self.name != "VCALENDAR" {
+            return;
+        }
+        let zones = own_zones(self);
+        if zones.is_empty() {
+            return;
+        }
+        for property in self
+            .children
+            .iter_mut()
+            .filter(|child| child.name == "VEVENT")
+            .flat_map(|event| &mut event.properties)
+        {
+            property.own_zone = property
+                .param("TZID")
+                .and_then(|tzid| zones.get(tzid))
+                .cloned();
+        }
     }
 
     pub fn get(&self, name: &str) -> Option<&Property> {

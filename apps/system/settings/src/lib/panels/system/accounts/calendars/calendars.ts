@@ -12,10 +12,18 @@ const NAMED = [
 	{ color: '#978365', name: 'settings-calendars-color-brown' }
 ];
 
+export const namedColors = () => NAMED.map(({ color, name }) => ({ value: color, label: t(name), color }));
+
+export const unusedColor = (calendars: CalendarInfo[]) => (NAMED.find(({ color }) => calendars.every((calendar) => calendar.color !== color)) ?? NAMED[0]).color;
+
 export function colorChoices(current: string) {
-	const named = NAMED.map(({ color, name }) => ({ value: color, label: t(name), color }));
+	const named = namedColors();
 	return named.some(({ value }) => value === current) ? named : [...named, { value: current, label: t('settings-calendars-color-own'), color: current }];
 }
+
+const PERSONAL = 'local';
+
+export const deletable = ({ id, source }: CalendarInfo) => source.kind === 'local' && id !== PERSONAL;
 
 export const titleOf = (calendar: CalendarInfo) => calendar.title || t('settings-calendars-personal');
 

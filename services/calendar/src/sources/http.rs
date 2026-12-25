@@ -1,9 +1,11 @@
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context, Result, bail};
 use ureq::http::{Method, Request};
 use url::Url;
+
+use crate::bus::Error;
 
 const ANSWER: Duration = Duration::from_secs(30);
 const MOST_REDIRECTS: usize = 5;
@@ -39,19 +41,37 @@ pub struct Answer {
 }
 
 impl Answer {
-    pub fn ok(&self) -> bool {
-        (200..300).contains(&self.status)
-    }
-
-    /// Fails with what the server said unless it answered with success.
+    /// Fails with why unless the server answered with success.
     pub fn successful(self, doing: &str) -> Result<Self> {
-        match self.status {
-            200..=299 => Ok(self),
-            401 | 403 => bail!("The server didn't accept the sign-in while {doing}"),
-            404 | 410 => bail!("The server doesn't have that anymore"),
-            412 => bail!("It changed on the server meanwhile"),
-            status => bail!("The server answered {status} while {doing}"),
+        let status = self.status;
+        Err(match status {
+            200..=299 => return Ok(self),
+            401 => Error::SignIn(format!(
+                "The server didn't accept the sign-in while {doing}"
+            )),
+            403 => Error::Refused(format!("The server doesn't allow {doing}")),
+            404 | 410 => Error::Gone("The server doesn't have that anymore".to_owned()),
+            409 | 412 => Error::Changed("It changed on the server meanwhile".to_owned()),
+            429 | 500..=599 => {
+                Error::Unavailable(format!("The server answered {status} while {doing}"))
+            }
+            _ => Error::Refused(format!("The server answered {status} while {doing}")),
         }
+        .into())
+    }
+}
+
+fn unanswered(url: &Url, error: &ureq::Error) -> Error {
+    let words = format!(
+        "{} didn't answer: {error}",
+        url.host_str().unwrap_or("The server")
+    );
+    match error {
+        ureq::Error::Io(_)
+        | ureq::Error::Timeout(_)
+        | ureq::Error::HostNotFound
+        | ureq::Error::ConnectionFailed => Error::Offline(words),
+        _ => Error::Unavailable(words),
     }
 }
 
@@ -103,12 +123,7 @@ pub fn send(
             Some(body) => agent().run(request.body(body.to_owned())?),
             None => agent().run(request.body(())?),
         };
-        let mut answer = sent.map_err(|error| {
-            anyhow!(
-                "{} didn't answer: {error}",
-                url.host_str().unwrap_or("The server")
-            )
-        })?;
+        let mut answer = sent.map_err(|error| unanswered(&url, &error))?;
         let status = answer.status().as_u16();
         let header = |name: &str| {
             answer
@@ -135,7 +150,7 @@ pub fn send(
             .with_config()
             .limit(LARGEST_ANSWER)
             .read_to_string()
-            .unwrap_or_default();
+            .map_err(|error| unanswered(&url, &error))?;
         return Ok(Answer {
             status,
             url,

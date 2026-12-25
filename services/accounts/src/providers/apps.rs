@@ -15,7 +15,6 @@ struct Registration {
 
 #[derive(Deserialize)]
 struct Registrations {
-    onedrive: Registration,
     dropbox: Registration,
     google: Registration,
 }
@@ -33,18 +32,6 @@ pub struct App {
     pub scope: &'static str,
     pub extra: &'static [(&'static str, &'static str)],
 }
-
-pub static ONEDRIVE: LazyLock<App> = LazyLock::new(|| App {
-    client_id: &REGISTERED.onedrive.client_id,
-    client_secret: REGISTERED.onedrive.client_secret.as_deref(),
-    authorize: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
-    token: "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-    scope: "openid email profile offline_access Files.Read Files.ReadWrite Files.Read.All Files.ReadWrite.All Sites.Read.All Calendars.ReadWrite",
-    extra: &[("prompt", "select_account")],
-});
-
-pub const OUTLOOK_CALENDARS: &str =
-    "offline_access https://graph.microsoft.com/Calendars.ReadWrite";
 
 pub static DROPBOX: LazyLock<App> = LazyLock::new(|| App {
     client_id: &REGISTERED.dropbox.client_id,

@@ -24,6 +24,16 @@ fn first_meeting(text: &str) -> Option<String> {
     .map(str::to_owned)
 }
 
+/// The online meeting a location leads to: a known service's link in it, or any
+/// link that's all there is.
+fn in_location(location: &str) -> Option<String> {
+    let whole = location.trim();
+    first_meeting(whole).or_else(|| {
+        (whole.starts_with("https://") && !whole.contains(char::is_whitespace))
+            .then(|| whole.to_owned())
+    })
+}
+
 /// The address of the online meeting an event is for, from where Google,
 /// Microsoft, Zoom and other services put it.
 pub fn join_url(event: &Component) -> Option<String> {
@@ -37,12 +47,8 @@ pub fn join_url(event: &Component) -> Option<String> {
     .filter_map(|name| event.get(name))
     .map(|property| property.value.trim().to_owned())
     .find(|url| is_meeting(url))
-    .or_else(|| {
-        ["LOCATION", "DESCRIPTION"]
-            .iter()
-            .filter_map(|name| event.text(name))
-            .find_map(|text| first_meeting(&text))
-    })
+    .or_else(|| in_location(&event.text("LOCATION")?))
+    .or_else(|| first_meeting(&event.text("DESCRIPTION")?))
 }
 
 #[cfg(test)]
@@ -73,6 +79,10 @@ mod tests {
         assert_eq!(
             join_url(&event("URL:https://example.com/agenda\nLOCATION:Room 4")),
             None
+        );
+        assert_eq!(
+            join_url(&event("LOCATION:https://meet.example.com/standup")).as_deref(),
+            Some("https://meet.example.com/standup")
         );
     }
 }

@@ -256,7 +256,6 @@ settings-accounts-remove-note = Ваши файлы останутся в { $pro
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Ваш Аккаунт Apple, подтверждённый кодом с iPhone, iPad или Mac
-settings-accounts-provider-onedrive = Личная, рабочая или учебная учётная запись Microsoft, через браузер
 settings-accounts-provider-dropbox = Учётная запись Dropbox, через браузер
 settings-accounts-provider-nextcloud = Ваш собственный сервер или сервер вашей организации
 settings-accounts-provider-webdav = Любой сервер с поддержкой WebDAV

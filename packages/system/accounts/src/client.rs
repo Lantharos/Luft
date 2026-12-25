@@ -263,21 +263,28 @@ pub async fn calendar_accounts() -> Result<Vec<CalendarAccount>, Refused> {
 }
 
 /// How to reach an account's calendars, handed over through a pipe so the
-/// password or token is never part of a message on the bus.
-pub async fn calendar_access(account: &str) -> Result<CalendarAccess, String> {
-    let (mut reader, writer) = std::io::pipe().map_err(|error| error.to_string())?;
+/// password or token is never part of a message on the bus. Refused as
+/// `SignIn` when the account needs signing in to again, and as `Offline` when
+/// its service can't be reached.
+pub async fn calendar_access(account: &str) -> Result<CalendarAccess, Refused> {
+    let (mut reader, writer) = std::io::pipe().map_err(Refused::unnamed)?;
     let draining = std::thread::spawn(move || {
         let mut text = Vec::new();
         reader.read_to_end(&mut text).map(|_| text)
     });
-    let sent: Result<(), String> = call(CALENDARS, "Access", &(account, Fd::from(&writer))).await;
+    let sent: Result<(), Refused> = proxy(CALENDARS)
+        .await
+        .map_err(Refused::unnamed)?
+        .call("Access", &(account, Fd::from(&writer)))
+        .await
+        .map_err(|error| Refused::by(&error));
     drop(writer);
     let text = draining
         .join()
-        .map_err(|_| "Reading the sign-in stopped unexpectedly".to_owned())?
-        .map_err(|error| error.to_string())?;
+        .map_err(|_| Refused::unnamed("Reading the sign-in stopped unexpectedly"))?
+        .map_err(Refused::unnamed)?;
     sent?;
-    serde_json::from_slice(&text).map_err(|error| error.to_string())
+    serde_json::from_slice(&text).map_err(Refused::unnamed)
 }
 
 /// Changes what an account is used for. `password` is what turning on a

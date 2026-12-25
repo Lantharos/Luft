@@ -248,7 +248,6 @@ settings-accounts-remove-note = Вашите датотеки остануваа
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Вашата Apple-сметка, потврдена со код од вашиот iPhone, iPad или Mac
-settings-accounts-provider-onedrive = Лична, работна или училишна сметка на Microsoft, во прелистувачот
 settings-accounts-provider-dropbox = Сметка на Dropbox, во прелистувачот
 settings-accounts-provider-nextcloud = Ваш сопствен сервер или серверот на вашата организација
 settings-accounts-provider-webdav = Кој било сервер што поддржува WebDAV

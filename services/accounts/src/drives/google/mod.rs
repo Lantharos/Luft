@@ -61,7 +61,7 @@ async fn access(hub: &Hub, account: &str) -> Result<String> {
     let Some(Secret::Token { token }) = hub.keyring.load(account).await? else {
         bail!("unauthorized: the saved sign-in is missing");
     };
-    tokens::token(hub, account, &apps::GOOGLE, token, None).await
+    tokens::token(hub, account, &apps::GOOGLE, token).await
 }
 
 async fn blocking<T: Send + 'static>(

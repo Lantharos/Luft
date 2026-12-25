@@ -248,7 +248,6 @@ settings-accounts-remove-note = Els fitxers es queden a { $provider }. Abans s�
 ## Accounts: providers
 
 settings-accounts-provider-icloud = El vostre compte d’Apple, confirmat amb un codi de l’iPhone, l’iPad o el Mac
-settings-accounts-provider-onedrive = Un compte de Microsoft personal, de la feina o de l’escola, al navegador
 settings-accounts-provider-dropbox = Un compte de Dropbox, al navegador
 settings-accounts-provider-nextcloud = Un servidor propi o de la vostra organització
 settings-accounts-provider-webdav = Qualsevol servidor compatible amb WebDAV

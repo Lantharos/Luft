@@ -181,7 +181,7 @@ export type Account = {
 export type AccountConfig = {
 	protocol: Protocol,
 	username: string,
-	oauth: Provider | null,
+	google: boolean,
 };
 
 export type Action = { action: "archive" } | { action: "trash" } | { action: "spam" } | { action: "inbox" } | { action: "deleteForever" } | { action: "read" } | { action: "unread" } | { action: "star" } | { action: "unstar" } | { action: "snooze"; until: number } | { action: "unsnooze" } | { action: "move"; mailbox: number } | { action: "restore"; moves: Placement[] };
@@ -206,7 +206,7 @@ export type AppState = {
 	identities: Identity[],
 	mailboxes: Mailbox[],
 	settings: Settings,
-	oauth: Provider[],
+	google: boolean,
 } & Appearance;
 
 export type Appearance = {
@@ -304,7 +304,7 @@ export type Discovery = {
 	imap: Server | null,
 	smtp: Server | null,
 	jmap: string | null,
-	oauth: Provider | null,
+	google: boolean,
 	username: string,
 };
 
@@ -369,7 +369,7 @@ export type Mailbox = {
 
 export type Motion = "full" | "reduced" | "off";
 
-export type NewSecret = { kind: "password"; password: string } | { kind: "oAuth"; provider: Provider };
+export type NewSecret = { kind: "password"; password: string } | { kind: "google" };
 
 export type OpenedFile = {
 	subject: string,
@@ -404,8 +404,6 @@ export type Placement = {
 export type Posture = "laptop" | "tablet";
 
 export type Protocol = { kind: "imap"; imap: Server; smtp: Server } | { kind: "jmap"; session: string };
-
-export type Provider = "google" | "microsoft";
 
 export type Queued = {
 	id: number,

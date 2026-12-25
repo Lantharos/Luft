@@ -1,10 +1,14 @@
+mod alarm;
 mod component;
 mod edit;
 mod expand;
 mod join;
 mod lines;
+mod people;
+mod rule;
 pub mod time;
 
 pub use component::Component;
-pub use edit::{exclude, new_calendar, revise};
-pub use expand::{Occurrence, occurrences};
+pub use edit::{Change, FixedRepeat, adopt, change_all, change_one, detach, exclude, new_calendar};
+pub use expand::{Occurrence, occurrence_at, occurrences};
+pub use people::{has_guests, invited};

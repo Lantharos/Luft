@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use specta::Type;
 
-use crate::accounts::{AccountConfig, Provider};
+use crate::accounts::AccountConfig;
 use crate::mail::compose::{Composition, Draft};
 use crate::store::{Cursor, Identity, Settings, Verdict};
 
@@ -29,7 +29,7 @@ pub struct Email {
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum NewSecret {
     Password { password: String },
-    OAuth { provider: Provider },
+    Google,
 }
 
 #[derive(Deserialize, Type)]

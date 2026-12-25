@@ -19,16 +19,14 @@ The last line makes Mailman the default for `mailto:` links and `.eml` files.
 
 ## Browser sign-in
 
-Signing in to Gmail and Outlook through the browser needs OAuth client IDs, read at build time or from the environment at run time. Without them, those accounts use a password or app password.
+Signing in to Gmail through the browser needs an OAuth client ID, read at build time or from the environment at run time. Without it, Gmail accounts use an app password.
 
 | Variable | Purpose |
 |----------|---------|
 | `MAILMAN_GOOGLE_CLIENT_ID` | Google OAuth client (type Desktop app, Gmail API enabled) |
 | `MAILMAN_GOOGLE_CLIENT_SECRET` | Google's desktop client secret, required by its token exchange |
-| `MAILMAN_MICROSOFT_CLIENT_ID` | Microsoft Entra app for personal and work accounts |
 
-- Google: Mailman requests the restricted `https://mail.google.com/` scope, so until the app is verified only test users on the consent screen can sign in. The redirect goes to `http://127.0.0.1` on a random port.
-- Microsoft: add the Mobile and desktop applications platform with redirect `http://localhost`, and grant delegated `IMAP.AccessAsUser.All`, `SMTP.Send` and `offline_access`. No client secret is needed.
+Mailman requests the restricted `https://mail.google.com/` scope, so until the app is verified only test users on the consent screen can sign in. The redirect goes to `http://127.0.0.1` on a random port.
 
 ## Files
 

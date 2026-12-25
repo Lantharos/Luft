@@ -1,6 +1,5 @@
 import type { Component } from 'svelte';
 import Calendar from '@luft/symbols/icons/calendar';
-import Cloud from '@luft/symbols/icons/cloud';
 import Server from '@luft/symbols/icons/server';
 import type { Provider, Service } from '#lib/bindings.js';
 import DropboxMark from './marks/DropboxMark.svelte';
@@ -23,7 +22,6 @@ export interface ProviderInfo {
 export const PROVIDERS: ProviderInfo[] = [
 	{ id: 'icloud', name: 'iCloud', description: 'settings-accounts-provider-icloud', icon: ICloudMark, signIn: 'apple', services: ['files', 'calendars'] },
 	{ id: 'google', name: 'Google', description: 'settings-accounts-provider-google', icon: GoogleMark, signIn: 'browser', services: ['files', 'calendars'] },
-	{ id: 'onedrive', name: 'OneDrive', description: 'settings-accounts-provider-onedrive', icon: Cloud, signIn: 'browser', services: ['files', 'calendars'] },
 	{ id: 'dropbox', name: 'Dropbox', description: 'settings-accounts-provider-dropbox', icon: DropboxMark, signIn: 'browser', services: ['files'] },
 	{ id: 'nextcloud', name: 'Nextcloud', description: 'settings-accounts-provider-nextcloud', icon: NextcloudMark, signIn: 'nextcloud', services: ['files', 'calendars'] },
 	{ id: 'webdav', name: 'WebDAV', description: 'settings-accounts-provider-webdav', icon: Server, signIn: 'password', services: ['files'], placeholder: 'https://dav.example.com/files' },

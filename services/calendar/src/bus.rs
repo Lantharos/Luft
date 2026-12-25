@@ -1,22 +1,57 @@
 use std::sync::Arc;
 
-use luft_calendar::types::{CalendarChange, NewEvent};
+use luft_calendar::types::CalendarChange;
 use luft_dbus_macros::introspect;
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
-use zbus::{Connection, interface};
+use zbus::{Connection, DBusError, ObjectPath, interface};
 
-use crate::hub::Hub;
+use crate::hub::{Hub, PATH};
+use crate::ics::FixedRepeat;
 use crate::model::{Calendar, Known, Origin, ids};
 use crate::sources::subscription;
-use crate::store::{Choice, Objects, Subscription};
-use crate::{sync, writes};
+use crate::store::{Objects, Subscription, files};
+use crate::sync;
+use crate::writes::{self, Ask};
 
 luft_dbus::errors!("com.lantharos.Calendar1.Error" {
-    Gone,
+    Offline,
+    Unavailable,
+    SignIn,
     ReadOnly,
+    Gone,
+    Changed,
+    Refused,
+    Unmovable,
+    FixedRepeat,
     Unreadable,
 });
+
+impl From<FixedRepeat> for Error {
+    fn from(FixedRepeat: FixedRepeat) -> Self {
+        Self::FixedRepeat("That event repeats in a way that can't move to that day.".to_owned())
+    }
+}
+
+/// What to say about an error, without its name on the bus.
+pub fn words(error: &anyhow::Error) -> String {
+    error
+        .downcast_ref::<Error>()
+        .and_then(|named| named.description())
+        .map_or_else(|| format!("{error:#}"), str::to_owned)
+}
+
+/// Tells the desktop that calendars or events changed, once for changes that
+/// come together.
+pub async fn announce(hub: Arc<Hub>, session: Connection) {
+    let emitter = SignalEmitter::from_parts(session, ObjectPath::from_static_str_unchecked(PATH));
+    loop {
+        hub.announced().await;
+        if let Err(error) = Calendars::changed(&emitter).await {
+            eprintln!("Couldn't announce a change: {error}");
+        }
+    }
+}
 
 const SHELL: &str = "/usr/libexec/roof/shell";
 const EXTENSIONS: &str = "/usr/libexec/roof/roof-extensions";
@@ -45,6 +80,10 @@ fn json<T: serde::Serialize>(value: &T) -> String {
 fn parse<T: for<'de> serde::Deserialize<'de>>(text: &str) -> Result<T, Error> {
     serde_json::from_str(text)
         .map_err(|_| Error::Unreadable("That request couldn't be read.".to_owned()))
+}
+
+fn parse_word<T: for<'de> serde::Deserialize<'de>>(word: &str) -> Result<T, Error> {
+    parse(&json(&word))
 }
 
 pub struct Calendars {
@@ -84,11 +123,10 @@ impl Calendars {
         &self,
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
-        calendar: String,
         event: String,
     ) -> Result<String, Error> {
         admit(connection, &header, &[SHELL, SETTINGS]).await?;
-        Ok(writes::create(&self.hub, &calendar, parse::<NewEvent>(&event)?).await?)
+        Ok(writes::create(&self.hub, parse(&event)?).await?)
     }
 
     async fn update_event(
@@ -96,10 +134,13 @@ impl Calendars {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
         id: String,
+        version: String,
+        scope: String,
         event: String,
-    ) -> Result<(), Error> {
+    ) -> Result<String, Error> {
         admit(connection, &header, &[SHELL, SETTINGS]).await?;
-        Ok(writes::update(&self.hub, &id, parse::<NewEvent>(&event)?).await?)
+        let ask = Ask::new(&id, &version, parse_word(&scope)?)?;
+        Ok(writes::update(&self.hub, &ask, parse(&event)?).await?)
     }
 
     async fn delete_event(
@@ -107,9 +148,12 @@ impl Calendars {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
         id: String,
+        version: String,
+        scope: String,
     ) -> Result<(), Error> {
         admit(connection, &header, &[SHELL, SETTINGS]).await?;
-        Ok(writes::delete(&self.hub, &id).await?)
+        let ask = Ask::new(&id, &version, parse_word(&scope)?)?;
+        Ok(writes::delete(&self.hub, &ask).await?)
     }
 
     async fn change_calendar(
@@ -126,20 +170,36 @@ impl Calendars {
             if state.get(&calendar).is_none() {
                 return Err(Error::Gone("That calendar isn't there anymore.".to_owned()));
             }
-            let choice: &mut Choice = state.settings.choices.entry(calendar).or_default();
-            if let Some(title) = change.title {
-                choice.title = Some(title.trim().to_owned()).filter(|title| !title.is_empty());
-            }
-            if let Some(color) = change.color {
-                choice.color = Some(color);
-            }
-            if let Some(shown) = change.shown {
-                choice.hidden = !shown;
-            }
-            self.hub.save_settings(&state);
+            self.hub.choose(&mut state, |settings| {
+                let choice = settings.choices.entry(calendar).or_default();
+                if let Some(title) = change.title {
+                    choice.title = Some(title.trim().to_owned()).filter(|title| !title.is_empty());
+                }
+                if let Some(color) = change.color {
+                    choice.color = Some(color);
+                }
+                if let Some(shown) = change.shown {
+                    choice.hidden = !shown;
+                }
+            })?;
         }
-        self.hub.changed().await;
+        self.hub.changed();
         Ok(())
+    }
+
+    async fn create_calendar(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        title: String,
+        color: String,
+    ) -> Result<String, Error> {
+        admit(connection, &header, &[SHELL, SETTINGS]).await?;
+        let title = title.trim();
+        if title.is_empty() {
+            return Err(Error::Unreadable("Give the calendar a name.".to_owned()));
+        }
+        Ok(self.hub.add_local(title, color)?)
     }
 
     async fn subscribe(
@@ -151,53 +211,43 @@ impl Calendars {
     ) -> Result<String, Error> {
         admit(connection, &header, &[SHELL, SETTINGS]).await?;
         let address =
-            subscription::address(&url).map_err(|error| Error::Unreadable(error.to_string()))?;
+            subscription::address(&url).map_err(|error| Error::Unreadable(words(&error)))?;
         let id = ids::random();
-        {
-            let mut state = self.hub.state();
-            let known = Known {
-                id: id.clone(),
-                origin: Origin::Subscription {
-                    url: address.to_string(),
-                },
-                title: address.host_str().unwrap_or_default().to_owned(),
-                color: None,
-                writable: false,
-            };
-            state
-                .calendars
-                .push(Calendar::new(known, Objects::default()));
-            state.settings.subscriptions.push(Subscription {
-                id: id.clone(),
+        let known = Known {
+            id: id.clone(),
+            origin: Origin::Subscription {
                 url: address.to_string(),
-            });
-            let title = Some(title.trim().to_owned()).filter(|title| !title.is_empty());
-            if title.is_some() {
-                state.settings.choices.insert(
-                    id.clone(),
-                    Choice {
-                        title,
-                        ..Choice::default()
-                    },
-                );
-            }
-        }
-        if let Err(error) = sync::subscription(&self.hub, &id).await {
-            let mut state = self.hub.state();
-            state.calendars.retain(|calendar| calendar.id() != id);
-            state
-                .settings
-                .subscriptions
-                .retain(|subscription| subscription.id != id);
-            state.settings.choices.remove(&id);
-            return Err(Error::Unreadable(format!("{error:#}")));
-        }
+            },
+            title: address.host_str().unwrap_or_default().to_owned(),
+            color: None,
+            writable: false,
+            addresses: Vec::new(),
+        };
+        self.hub
+            .state()
+            .calendars
+            .push(Calendar::new(known, Objects::default()));
+        let read = sync::subscription(&self.hub, &id).await;
         {
             let mut state = self.hub.state();
-            self.hub.save_settings(&state);
+            let saved = read.and_then(|()| {
+                self.hub.choose(&mut state, |settings| {
+                    settings.subscriptions.push(Subscription {
+                        id: id.clone(),
+                        url: address.to_string(),
+                    });
+                    settings.choices.entry(id.clone()).or_default().title =
+                        Some(title.trim().to_owned()).filter(|title| !title.is_empty());
+                })
+            });
+            if let Err(error) = saved {
+                state.calendars.retain(|calendar| calendar.id() != id);
+                state.settings.choices.remove(&id);
+                return Err(Error::Unreadable(words(&error)));
+            }
             self.hub.save_known(&mut state);
         }
-        self.hub.changed().await;
+        self.hub.changed();
         Ok(id)
     }
 
@@ -208,27 +258,36 @@ impl Calendars {
         calendar: String,
     ) -> Result<(), Error> {
         admit(connection, &header, &[SHELL, SETTINGS]).await?;
-        {
+        let _writing = self.hub.writing.lock().await;
+        let events = {
             let mut state = self.hub.state();
+            let added = state.settings.added.contains(&calendar);
             let subscribed = state
                 .get(&calendar)
                 .is_some_and(|found| matches!(found.known.origin, Origin::Subscription { .. }));
-            if !subscribed {
+            if !added && !subscribed {
                 return Err(Error::ReadOnly(
-                    "Only subscribed calendars can be removed here.".to_owned(),
+                    "Only subscriptions and calendars added on this computer can be removed here."
+                        .to_owned(),
                 ));
             }
+            self.hub.choose(&mut state, |settings| {
+                settings.added.retain(|id| *id != calendar);
+                settings
+                    .subscriptions
+                    .retain(|subscription| subscription.id != calendar);
+                settings.choices.remove(&calendar);
+            })?;
             state.calendars.retain(|found| found.id() != calendar);
-            state
-                .settings
-                .subscriptions
-                .retain(|subscription| subscription.id != calendar);
-            state.settings.choices.remove(&calendar);
-            self.hub.save_settings(&state);
             self.hub.save_known(&mut state);
-        }
-        self.hub.forget_contents(&calendar);
-        self.hub.changed().await;
+            if added {
+                self.hub.paths.kept(&calendar)
+            } else {
+                self.hub.paths.contents(&calendar)
+            }
+        };
+        files::remove(&events);
+        self.hub.changed();
         Ok(())
     }
 

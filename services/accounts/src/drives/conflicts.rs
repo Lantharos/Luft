@@ -183,8 +183,8 @@ mod tests {
         assert_eq!(found.original, "report.docx");
         assert_eq!(found.side, Side::Cloud);
         assert_eq!(
-            copy_name(&found, "OneDrive", 1),
-            "report (copy from OneDrive).docx"
+            copy_name(&found, "Dropbox", 1),
+            "report (copy from Dropbox).docx"
         );
         let found = parse("notes.luft-device2").unwrap();
         assert_eq!(

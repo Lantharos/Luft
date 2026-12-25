@@ -260,7 +260,6 @@ settings-accounts-remove-note = Fanann do chomhaid ar { $provider }. Seoltar sua
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Do chuntas Apple, deimhnithe le cód ó d’iPhone, d’iPad nó do Mac
-settings-accounts-provider-onedrive = Cuntas Microsoft pearsanta, oibre nó scoile, i do bhrabhsálaí
 settings-accounts-provider-dropbox = Cuntas Dropbox, i do bhrabhsálaí
 settings-accounts-provider-nextcloud = D’fhreastalaí féin nó freastalaí d’eagraíochta
 settings-accounts-provider-webdav = Aon fhreastalaí a labhraíonn WebDAV

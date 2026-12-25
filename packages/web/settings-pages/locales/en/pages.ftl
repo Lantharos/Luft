@@ -38,7 +38,7 @@ settings-page-privacy = Privacy
 settings-page-security = Security
     .keywords = secure boot, tpm, encryption, disk encryption, drive encryption, bitlocker, luks, recovery key, check recovery key, pin, firmware, hardware security, signing key, usb, passwords, keyring, ssh, remote login, developer tools, tandem
 settings-page-accounts = Accounts
-    .keywords = online accounts, cloud, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, sync, files on demand, sign in
+    .keywords = online accounts, cloud, icloud, icloud drive, apple, dropbox, nextcloud, webdav, sync, files on demand, sign in
 settings-page-language = Language and time
 settings-page-system = System
 
@@ -65,7 +65,7 @@ settings-page-remote-login = Remote login
 settings-page-login = Login screen
     .keywords = greeter, sign in, automatic login, autologin, session, wallpaper, users, lock screen, hidden users
 settings-page-add-account = Add an account
-    .keywords = sign in, online accounts, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = sign in, online accounts, icloud, dropbox, nextcloud, webdav
 settings-page-update-settings = Update settings
     .keywords = automatic updates, schedule, download in the background, release channel, nightly, stable, firmware, bios, go back, previous version, rollback, nvidia, driver
 settings-page-about = About

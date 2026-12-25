@@ -248,7 +248,6 @@ settings-accounts-remove-note = Τα αρχεία σας παραμένουν σ
 ## Accounts: providers
 
 settings-accounts-provider-icloud = Ο λογαριασμός Apple σας, με επιβεβαίωση μέσω κωδικού από iPhone, iPad ή Mac
-settings-accounts-provider-onedrive = Προσωπικός, εταιρικός ή σχολικός λογαριασμός Microsoft, στο πρόγραμμα περιήγησης
 settings-accounts-provider-dropbox = Λογαριασμός Dropbox, στο πρόγραμμα περιήγησης
 settings-accounts-provider-nextcloud = Ο δικός σας διακομιστής ή του οργανισμού σας
 settings-accounts-provider-webdav = Οποιοσδήποτε διακομιστής υποστηρίζει WebDAV

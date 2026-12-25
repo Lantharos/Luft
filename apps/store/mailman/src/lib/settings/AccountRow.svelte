@@ -6,7 +6,6 @@
 	import { mail } from '#lib/mail/mail.svelte.js';
 	import { toasts } from '#lib/shell/toasts.svelte.js';
 	import Identities from './Identities.svelte';
-	import { PROVIDER_NAMES } from './providers.js';
 
 	interface Props {
 		account: Account;
@@ -18,7 +17,7 @@
 	let name = $derived(account.name);
 	let confirming = $state(false);
 
-	let kind = $derived(account.config.protocol.kind === 'jmap' ? 'JMAP' : account.config.oauth ? t('mailman-account-oauth', { provider: PROVIDER_NAMES[account.config.oauth] }) : t('mailman-account-imap'));
+	let kind = $derived(account.config.protocol.kind === 'jmap' ? 'JMAP' : account.config.google ? t('mailman-account-google') : t('mailman-account-imap'));
 
 	async function rename() {
 		const renamed = name.trim() || account.email;

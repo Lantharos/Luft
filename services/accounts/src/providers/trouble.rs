@@ -68,7 +68,7 @@ pub fn classify(provider: Provider, error: &str) -> Trouble {
         {
             again(APPLE_CHECK)
         }
-        Provider::Onedrive | Provider::Dropbox | Provider::Google
+        Provider::Dropbox | Provider::Google
             if mentions(
                 error,
                 &[
@@ -107,10 +107,7 @@ pub fn explain(provider: Provider, error: &str) -> String {
 pub fn explain_sign_in(provider: Provider, error: &str) -> String {
     match classify(provider, error) {
         Trouble::SignInAgain(reason)
-            if !matches!(
-                provider,
-                Provider::Onedrive | Provider::Dropbox | Provider::Google
-            ) =>
+            if !matches!(provider, Provider::Dropbox | Provider::Google) =>
         {
             reason
         }
@@ -159,8 +156,8 @@ mod tests {
     fn network_failures_are_not_sign_in_problems() {
         assert_eq!(
             classify(
-                Provider::Onedrive,
-                "Get \"https://graph.microsoft.com\": dial tcp: lookup graph.microsoft.com: no such host"
+                Provider::Dropbox,
+                "Post \"https://api.dropboxapi.com\": dial tcp: lookup api.dropboxapi.com: no such host"
             ),
             Trouble::Offline
         );

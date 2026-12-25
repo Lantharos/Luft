@@ -10,7 +10,7 @@ mod moves;
 
 use super::ops::{self, Operation};
 use super::remote::{Context, Remote};
-use crate::accounts::{Account, Login, Provider, SignInError};
+use crate::accounts::{Account, Login, SignInError};
 use crate::l10n::L10N;
 use crate::mail::envelope;
 use crate::protocols::Failure;
@@ -23,12 +23,7 @@ use crate::store::{
 
 const WINDOW: usize = 2000;
 const HEADER_BATCH: usize = 200;
-const SAVES_SENT_ITSELF: [&str; 4] = [
-    "gmail.com",
-    "googlemail.com",
-    "office365.com",
-    "outlook.com",
-];
+const SAVES_SENT_ITSELF: [&str; 2] = ["gmail.com", "googlemail.com"];
 
 pub struct ImapRemote {
     client: Client,
@@ -294,14 +289,14 @@ impl Remote for ImapRemote {
     }
 
     fn identities(&mut self, context: &Context) -> Result<bool, String> {
-        match (&context.account.config.oauth, &self.login) {
-            (Some(Provider::Google), Login::Bearer { token, .. }) => {
+        match &self.login {
+            Login::Bearer { token, .. } => {
                 let found = gmail::send_as(context.account.id, token)?;
                 context
                     .store
                     .merge_identities(context.account.id, &found, false)
             }
-            _ => Ok(false),
+            Login::Password { .. } => Ok(false),
         }
     }
 

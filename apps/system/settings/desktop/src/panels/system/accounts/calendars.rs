@@ -20,6 +20,12 @@ struct Changing {
 }
 
 #[derive(Deserialize, Type)]
+struct Creating {
+    title: String,
+    color: String,
+}
+
+#[derive(Deserialize, Type)]
 struct Subscribing {
     url: String,
     title: String,
@@ -60,6 +66,9 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
                 client::change_calendar(&calendar, &change).await
             },
         )
+        .command_async("calendars_create", |Creating { title, color }| async move {
+            client::create_calendar(&title, &color).await
+        })
         .command_async(
             "calendars_subscribe",
             |Subscribing { url, title }| async move { client::subscribe(&url, &title).await },

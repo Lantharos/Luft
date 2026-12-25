@@ -16,6 +16,8 @@ pub struct Found {
     pub etag: Option<String>,
     pub data: Option<String>,
     pub principal: Option<String>,
+    /// What events call the person signed in, such as `mailto:ada@example.com`.
+    pub addresses: Vec<String>,
     pub home: Option<String>,
     pub calendar: bool,
     pub holds_events: bool,
@@ -61,6 +63,14 @@ fn read_prop(found: &mut Found, prop: &Node) {
             (DAV, "sync-token") => found.tag = found.tag.take().or_else(|| text(&value)),
             (SERVER, "getctag") => found.tag = text(&value),
             (DAV, "current-user-principal") => found.principal = href(&value),
+            (CALDAV, "calendar-user-address-set") => {
+                found.addresses = value
+                    .children()
+                    .filter(|child| is(child, DAV, "href"))
+                    .filter_map(|address| text(&address))
+                    .map(|address| address.to_lowercase())
+                    .collect();
+            }
             (CALDAV, "calendar-home-set") => found.home = href(&value),
             (CALDAV, "calendar-data") => found.data = text(&value),
             (APPLE, "calendar-color") => found.color = text(&value),
@@ -124,7 +134,7 @@ pub fn events_since(start: &str) -> String {
     )
 }
 
-pub fn multiget(hrefs: &[&str]) -> String {
+pub fn multiget(hrefs: &[String]) -> String {
     let hrefs: String = hrefs
         .iter()
         .map(|href| format!("<d:href>{}</d:href>", escape(href)))

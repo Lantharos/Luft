@@ -20,10 +20,13 @@ pub struct Subscription {
     pub url: String,
 }
 
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Settings {
     #[serde(default)]
     pub choices: BTreeMap<String, Choice>,
     #[serde(default)]
     pub subscriptions: Vec<Subscription>,
+    /// Calendars kept on this computer besides the one that's always there.
+    #[serde(default)]
+    pub added: Vec<String>,
 }

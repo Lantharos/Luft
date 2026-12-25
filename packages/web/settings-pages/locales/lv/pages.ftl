@@ -24,7 +24,7 @@ settings-page-privacy = Privātums
 settings-page-security = Drošība
     .keywords = secure boot, drošā sāknēšana, tpm, drošības mikroshēma, šifrēšana, ierīces šifrēšana, diska šifrēšana, bitlocker, luks, atkopšanas atslēga, pin, aparātprogrammatūra, firmware, aparatūras drošība, parakstīšanas atslēga, usb, paroles, atslēgu saišķis
 settings-page-accounts = Konti
-    .keywords = tiešsaistes konti, mākonis, icloud, icloud drive, apple, onedrive, microsoft, dropbox, nextcloud, webdav, sinhronizācija, sinhronizēt, faili pēc pieprasījuma, pierakstīties
+    .keywords = tiešsaistes konti, mākonis, icloud, icloud drive, apple, dropbox, nextcloud, webdav, sinhronizācija, sinhronizēt, faili pēc pieprasījuma, pierakstīties
 settings-page-language = Valoda un laiks
 settings-page-system = Sistēma
 
@@ -43,7 +43,7 @@ settings-page-keyring = Paroles un atslēgas
 settings-page-login = Pierakstīšanās ekrāns
     .keywords = pierakstīšanās, pierakstīties, ielogoties, automātiskā pierakstīšanās, autologin, sesija, fona attēls, lietotāji, bloķēšanas ekrāns, paslēptie lietotāji
 settings-page-add-account = Pievienot kontu
-    .keywords = pierakstīties, tiešsaistes konti, icloud, onedrive, dropbox, nextcloud, webdav
+    .keywords = pierakstīties, tiešsaistes konti, icloud, dropbox, nextcloud, webdav
 settings-page-about = Par sistēmu
     .keywords = ierīces nosaukums, datora nosaukums, sistēma, aparatūra, atmiņa, ram, procesors, cpu, grafika, videokarte, krātuve, diska vieta
 

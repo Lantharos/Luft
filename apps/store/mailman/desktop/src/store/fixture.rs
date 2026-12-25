@@ -31,7 +31,7 @@ impl Account {
                 smtp: server,
             },
             username: "mara".into(),
-            oauth: None,
+            google: false,
         };
         let account = store
             .add_account("mara@example.test", "Mara", &config)

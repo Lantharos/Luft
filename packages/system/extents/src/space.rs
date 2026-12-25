@@ -261,9 +261,15 @@ impl Space {
     }
 }
 
-/// How many bytes more than `free` it takes to move homes one after another. Each is deleted
-/// once its copy is complete.
-fn short(homes: &[Space], free: u64) -> u64 {
+/// What Btrfs may set aside for more metadata on a volume of this size while homes are moved,
+/// always twice and in chunks of up to 1 GiB. It doesn't count as free from then on.
+fn set_aside(volume: u64) -> u64 {
+    (volume / 5).clamp(RESERVE, 2 * GIB)
+}
+
+/// How many bytes more than `free` it takes to move homes one after another, with `spare` bytes
+/// left over. Each is deleted once its copy is complete.
+fn short(homes: &[Space], free: u64, spare: u64) -> u64 {
     let mut short = 0;
     loop {
         let batch = batch(free + short);
@@ -271,7 +277,7 @@ fn short(homes: &[Space], free: u64) -> u64 {
         let mut most = 0;
         for home in homes {
             let needed = grown + (home.whole() + RESERVE).min(home.least(batch));
-            most = most.max(needed + needed / 32 + RESERVE);
+            most = most.max(needed + needed / 32 + spare);
             grown += home.growth();
         }
         if most <= free + short {
@@ -300,7 +306,7 @@ pub fn missing(homes: &[PathBuf], leaving: u64, returning: u64) -> io::Result<u6
         .iter()
         .map(|home| home.whole().saturating_sub(volume))
         .fold(leaving.saturating_sub(free), u64::max);
-    Ok(larger + short(&homes, free + larger - leaving))
+    Ok(larger + short(&homes, free + larger - leaving, set_aside(volume)))
 }
 
 #[cfg(test)]
@@ -321,8 +327,8 @@ mod tests {
         };
         let homes = [home(180 * GIB, 30 * GIB), home(20 * GIB, 2 * GIB)];
         let free = 2 * GIB;
-        let enough = free + short(&homes, free);
-        assert_eq!(short(&homes, enough), 0);
+        let enough = free + short(&homes, free, GIB);
+        assert_eq!(short(&homes, enough, GIB), 0);
         assert!(homes[0].least(batch(enough)) < enough);
         assert!((220 * GIB..240 * GIB).contains(&enough));
     }

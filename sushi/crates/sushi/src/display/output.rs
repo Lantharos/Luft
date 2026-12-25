@@ -81,10 +81,15 @@ impl ScanoutBuffer {
     }
 
     fn release(self, card: &Card) {
+        let _ = drm_ffi::mode::dumbbuffer::destroy(card.as_fd(), self.handle.into());
+    }
+}
+
+impl Drop for ScanoutBuffer {
+    fn drop(&mut self) {
         unsafe {
             let _ = munmap(self.pixels.as_ptr().cast(), self.length);
         }
-        let _ = drm_ffi::mode::dumbbuffer::destroy(card.as_fd(), self.handle.into());
     }
 }
 

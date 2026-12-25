@@ -123,7 +123,7 @@ Keep the popup mounted for `fluidCloseMs` after setting the target to false. Can
 
 | Call or node | What it does |
 | --- | --- |
-| `toplevels()` | Lists open windows as a signal: each app's name and icon, the window's own icon in `windowIcon`, `urgent` while it waits for attention, `fullscreen`, `game`, `notResponding` once it stops answering, the `pid` of the process it belongs to, and the `identifier` capture tools know it by |
+| `toplevels()` | Lists open windows as a signal: each app's name and icon, the window's own icon in `windowIcon`, `urgent` while it waits for attention, `fullscreen`, `game`, `notResponding` once it stops answering, the `pid` of the process it belongs to, and the `identifier` capture tools know it by. A window stays one object for as long as it's open and each of its fields is a signal, so code that shows a title runs again only for that title. Copy the fields you want to keep as they were. |
 | `controlToplevel` | Acts on a window from that list, including `wait` and `forceQuit` for one that stopped responding |
 | `onSwipe(fingers, axis, handler)` | Follows a horizontal or vertical touchpad swipe. The handler receives the phase, progress and velocity in units of progress per second. Right and down are positive. |
 | `slideWorkspaces(position)` | Tracks a fractional workspace index under the fingers. Finish with `settleWorkspaces(index, velocity)`, including when a swipe is cancelled. |

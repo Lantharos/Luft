@@ -32,6 +32,8 @@ const PRIMARY_OWNER: u32 = 1;
 
 fn main() -> anyhow::Result<()> {
     let connection = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE)?;
+    let _owner = portal::watch_owner(&connection);
+    capture::prune_screenshots();
     let portal = SettingsPortal::new(connection.clone());
     let _registration = portal.register()?;
     if kiosk_session()? {

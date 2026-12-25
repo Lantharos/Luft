@@ -1,6 +1,8 @@
-use std::fs::{self, DirBuilder, File, OpenOptions};
+use std::ffi::CString;
+use std::fs::{self, DirBuilder, File, Metadata, OpenOptions};
 use std::io;
-use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt, symlink};
+use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::{DirBuilderExt, FileTypeExt, MetadataExt, OpenOptionsExt, symlink};
 use std::path::{Path, PathBuf};
 
 use luft_i18n::t;
@@ -16,15 +18,9 @@ use luft_files::data;
 const PERMISSION_BITS: u32 = 0o777;
 const OWNER_ACCESS: u32 = 0o700;
 
-enum Kind {
-    Directory,
-    Link,
-    File,
-}
-
 enum Placed {
     Directory,
-    Link,
+    Empty,
     File(File, File),
 }
 
@@ -36,16 +32,8 @@ pub(super) fn copy_to(
 ) -> Result<(), String> {
     tracker.guard()?;
     let metadata = fs::symlink_metadata(source).map_err(|error| error.to_string())?;
-    let kind = if metadata.is_dir() {
-        Kind::Directory
-    } else if metadata.is_symlink() {
-        Kind::Link
-    } else {
-        Kind::File
-    };
-    let mode = metadata.mode() & PERMISSION_BITS;
     let placed = loop {
-        match place(source, &target, &kind, mode) {
+        match place(source, &target, &metadata) {
             Ok(placed) => break placed,
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
                 match tracker.resolve(source, &target)? {
@@ -56,6 +44,10 @@ pub(super) fn copy_to(
                     Resolution::Replace => tracker.trash_existing(&target)?,
                     Resolution::Merge => return merge(source, &target, tracker),
                 }
+            }
+            Err(_) if may_stay_behind(&metadata, tracker.mode) => {
+                tracker.queue.leave_out(tracker.id);
+                return tracker.add_item(source);
             }
             Err(error) if is_permission_error(&error) => {
                 if tracker.claims(&target) {
@@ -77,23 +69,45 @@ pub(super) fn copy_to(
     Ok(())
 }
 
-fn place(source: &Path, target: &Path, kind: &Kind, mode: u32) -> io::Result<Placed> {
-    match kind {
-        Kind::Directory => DirBuilder::new()
+fn place(source: &Path, target: &Path, metadata: &Metadata) -> io::Result<Placed> {
+    let mode = metadata.mode() & PERMISSION_BITS;
+    if metadata.is_dir() {
+        DirBuilder::new()
             .mode(mode | OWNER_ACCESS)
             .create(target)
-            .map(|()| Placed::Directory),
-        Kind::Link => symlink(fs::read_link(source)?, target).map(|()| Placed::Link),
-        Kind::File => {
-            let input = File::open(source)?;
-            let output = OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .mode(mode)
-                .open(target)?;
-            Ok(Placed::File(input, output))
-        }
+            .map(|()| Placed::Directory)
+    } else if metadata.is_symlink() {
+        symlink(fs::read_link(source)?, target).map(|()| Placed::Empty)
+    } else if metadata.is_file() {
+        let input = File::open(source)?;
+        let output = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(mode)
+            .open(target)?;
+        Ok(Placed::File(input, output))
+    } else {
+        make_node(target, metadata).map(|()| Placed::Empty)
     }
+}
+
+/// Makes a pipe, socket or device like the one `metadata` is from. Opening
+/// one to copy it would wait for whoever is on the other end.
+fn make_node(target: &Path, metadata: &Metadata) -> io::Result<()> {
+    let path = CString::new(target.as_os_str().as_bytes())?;
+    if unsafe { libc::mknod(path.as_ptr(), metadata.mode(), metadata.rdev()) } != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    fs::set_permissions(target, metadata.permissions())
+}
+
+/// Whether an item that couldn't be made can be left out. Pipes and sockets
+/// hold nothing, but moving a device without its copy would lose it.
+fn may_stay_behind(metadata: &Metadata, mode: Mode) -> bool {
+    let kind = metadata.file_type();
+    kind.is_fifo()
+        || kind.is_socket()
+        || (mode == Mode::Copy && (kind.is_block_device() || kind.is_char_device()))
 }
 
 fn fill(source: &Path, target: &Path, placed: Placed, tracker: &mut Tracker) -> Result<(), String> {
@@ -117,7 +131,7 @@ fn fill(source: &Path, target: &Path, placed: Placed, tracker: &mut Tracker) -> 
             let _ = look::copy(source, target);
             Ok(())
         }
-        Placed::Link => tracker.add_item(target),
+        Placed::Empty => tracker.add_item(target),
         Placed::File(input, output) => stream(source, input, output, tracker),
     }
 }

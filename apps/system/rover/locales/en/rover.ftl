@@ -304,6 +304,11 @@ rover-operation-finished = { $count ->
     [one] { $count } item finished
    *[other] { $count } items finished
 }
+# Sockets and devices, which only work where they are.
+rover-operation-left-out = { $count ->
+    [one] { $count } special file left out
+   *[other] { $count } special files left out
+}
 rover-operation-items = { $count ->
     [one] { $done } of { $count } item
    *[other] { $done } of { $count } items

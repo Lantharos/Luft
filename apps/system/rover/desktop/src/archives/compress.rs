@@ -1,6 +1,6 @@
 use std::fs::{self, File};
 use std::io::{self, BufReader, BufWriter, Write};
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{FileTypeExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, Local};
@@ -59,6 +59,8 @@ fn write_zip(sources: &[PathBuf], writer: BufWriter<File>, progress: &Progress) 
         } else if metadata.is_symlink() {
             let target = fs::read_link(&path)?;
             zip.add_symlink(name, target.to_string_lossy(), options)?;
+        } else if !metadata.is_file() {
+            progress.leave_out();
         } else {
             zip.start_file(name, options.large_file(metadata.len() >= u32::MAX as u64))?;
             copy_file(&path, &mut zip, progress)?;
@@ -87,6 +89,8 @@ fn write_tar_zst(
             let reader =
                 BufReader::with_capacity(READ_BUFFER, progress.counted(File::open(&path)?));
             builder.append_data(&mut header, &name, reader)?;
+        } else if metadata.file_type().is_socket() {
+            progress.leave_out();
         } else {
             builder.append_path_with_name(&path, &name)?;
         }

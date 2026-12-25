@@ -32,6 +32,10 @@ impl<'a> Progress<'a> {
         self.report(Some(path));
     }
 
+    pub fn leave_out(&self) {
+        self.queue.leave_out(self.id);
+    }
+
     pub fn add(&self, bytes: u64) -> io::Result<()> {
         self.guard()?;
         self.bytes.set(self.bytes.get() + bytes);

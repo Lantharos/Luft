@@ -107,6 +107,7 @@ pub struct Operation {
     pub error: Option<String>,
     pub full: Option<String>,
     pub created: Vec<String>,
+    pub left_out: usize,
     pub stoppable: bool,
     pub started_at: i64,
     pub completed_at: Option<i64>,
@@ -182,6 +183,7 @@ impl OperationsQueue {
                 error: None,
                 full: None,
                 created: Vec::new(),
+                left_out: 0,
                 stoppable: true,
                 started_at: now,
                 completed_at: None,
@@ -294,6 +296,12 @@ impl OperationsQueue {
 
     pub fn set_created(&self, id: &str, created: Vec<String>) {
         self.update(id, false, |operation| operation.created = created);
+    }
+
+    /// Counts an item that only means something where it is, like the socket
+    /// of a running app, and that the destination can't hold.
+    pub fn leave_out(&self, id: &str) {
+        self.update(id, false, |operation| operation.left_out += 1);
     }
 
     pub fn ask(&self, id: &str, conflict: Conflict) -> Result<Decision, String> {

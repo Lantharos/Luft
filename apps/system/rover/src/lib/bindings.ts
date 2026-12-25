@@ -682,6 +682,7 @@ export type Operation = {
 	error: string | null,
 	full: string | null,
 	created: string[],
+	leftOut: number,
 	stoppable: boolean,
 	startedAt: number,
 	completedAt: number | null,

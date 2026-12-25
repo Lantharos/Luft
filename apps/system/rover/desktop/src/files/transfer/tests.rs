@@ -1,13 +1,43 @@
 use std::fs;
-use std::os::unix::fs::MetadataExt;
+use std::os::unix::fs::{FileTypeExt, MetadataExt};
+use std::os::unix::net::UnixListener;
+use std::path::Path;
+use std::process::Command;
 
 use luft_app::Events;
 
-use super::move_all;
 use super::resolve::Resolver;
 use super::tracker::{Mode, Tracker};
+use super::{copy_all, move_all};
 use crate::files::operations::OperationsQueue;
 use crate::history::Step;
+
+fn with_pipe_and_socket(folder: &Path) {
+    fs::create_dir(folder).unwrap();
+    fs::write(folder.join("file"), "contents").unwrap();
+    let made = Command::new("mkfifo").arg(folder.join("pipe")).status();
+    assert!(made.unwrap().success());
+    drop(UnixListener::bind(folder.join("socket")).unwrap());
+}
+
+#[test]
+fn a_folder_with_a_pipe_and_a_socket_is_copied_whole() {
+    let scratch = tempfile::tempdir().unwrap();
+    let (source, destination) = (scratch.path().join("tree"), scratch.path().join("there"));
+    with_pipe_and_socket(&source);
+    fs::create_dir(&destination).unwrap();
+    let queue = OperationsQueue::new(Events::default());
+    let mut tracker = Tracker::new(&queue, "", Mode::Copy, Resolver::default());
+
+    copy_all(&vec![(source, destination.clone())], &mut tracker).unwrap();
+
+    let kind = |name: &str| {
+        fs::symlink_metadata(destination.join("tree").join(name))
+            .unwrap()
+            .file_type()
+    };
+    assert!(kind("file").is_file() && kind("pipe").is_fifo() && kind("socket").is_socket());
+}
 
 #[test]
 fn a_move_that_stops_halfway_leaves_every_item_in_one_place() {
@@ -17,8 +47,7 @@ fn a_move_that_stops_halfway_leaves_every_item_in_one_place() {
         return;
     }
     let moved = here.path().join("moved");
-    fs::create_dir(&moved).unwrap();
-    fs::write(moved.join("file"), "contents").unwrap();
+    with_pipe_and_socket(&moved);
     let missing = here.path().join("missing");
     let plan = [&moved, &missing].map(|source| (source.clone(), there.path().to_path_buf()));
     let queue = OperationsQueue::new(Events::default());

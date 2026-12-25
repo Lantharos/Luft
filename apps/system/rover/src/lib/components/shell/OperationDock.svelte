@@ -96,6 +96,7 @@
 
 	function detail(operation: Operation) {
 		if (operation.status === 'Completed') {
+			if (operation.leftOut > 0) return t('rover-operation-left-out', { count: operation.leftOut });
 			if (operation.phase === 'SafeToEject') return operation.opType === 'Move' ? t('rover-operation-moved-safely') : t('rover-operation-copied-safely');
 			return t('rover-operation-finished', { count: operation.totalItems });
 		}

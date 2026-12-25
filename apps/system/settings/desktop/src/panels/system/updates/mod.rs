@@ -9,6 +9,7 @@ mod store;
 use luft_app::dbus::{self, failed};
 use luft_app::launch::{self, Token};
 use luft_app::{Commands, Empty, Events};
+use luft_software::apps::updates;
 use luft_software::system::image::{self as system_image, StableRelease, UpdatePolicy};
 use luft_software::variant::{Channel, Variant};
 use sabine::SabineWindow;
@@ -179,5 +180,8 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command_async("updates_restart", restart)
         .command_async("updates_preferences", policy)
         .command_async("updates_set_preferences", system_image::set_policy)
+        .command("updates_apps", |Empty {}| {
+            updates::waiting().map_err(|error| error.to_string())
+        })
         .command("updates_open_apps", open_apps)
 }

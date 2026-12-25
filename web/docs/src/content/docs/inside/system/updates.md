@@ -72,6 +72,10 @@ Luft's apps run on Sabine's system-wide runtime. Sabine has its own releases, wh
 
 A Sabine app from schelf.store that updates while it runs keeps working. Each version installs into a folder of its own, which stays until no process runs that version, so an open window can still open more windows. An app running in the background with no window open, such as Mailman, finishes what it is doing and starts again on the new version by itself, and opening an app that still runs an older version in the background starts the new one in its place. Apps in the image change only with the image, at the next restart.
 
+### Updates that wait
+
+Whenever Schelf looks for updates, it writes the ones it found to `~/.local/state/luft/app-updates`, one key per line, such as `flatpak/org.gimp.GIMP/x86_64/stable`, and takes each one off once it's installed, in the app, the terminal or the background. The number of app updates in Settings is the number of lines, so Settings never looks for app updates itself.
+
 ### Apps move with the system
 
 Schelf runs its background jobs as the signed-in user. The jobs that install apps and graphics drivers can create the namespaces Flatpak uses to update menu entries, icons and file associations. The [revocation check](/build/sandbox/app-permissions/#pulled-apps) and the job that sets up installed apps at sign-in have private temporary folders and restricted device access. Neither can create namespaces. The setup job can open only Unix and netlink sockets.

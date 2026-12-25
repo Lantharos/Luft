@@ -89,10 +89,6 @@ pub fn status() -> UpdatesStatus {
     }
 }
 
-pub fn overview() -> Option<UpdatesOverview> {
-    state().overview.clone()
-}
-
 pub fn edit_overview(edit: impl FnOnce(&mut UpdatesOverview)) {
     let overview = {
         let mut state = state();

@@ -1,6 +1,5 @@
 use std::sync::{Mutex, MutexGuard};
 
-use luft_software::apps::updates;
 use luft_software::task::Task;
 use serde::Serialize;
 use specta::Type;
@@ -13,7 +12,6 @@ use super::store::Checked;
 #[serde(rename_all = "camelCase")]
 pub struct UpdatesOverview {
     checked: Option<u64>,
-    apps: Option<usize>,
     pub system: image::ImageOverview,
 }
 
@@ -29,7 +27,6 @@ static RELOAD: Mutex<Reload> = Mutex::new(Reload::Idle);
 fn publish(system: image::ImageOverview, checked: Checked) {
     state::set_overview(UpdatesOverview {
         checked: checked.at,
-        apps: state::overview().and_then(|overview| overview.apps),
         system,
     });
 }
@@ -45,10 +42,6 @@ pub fn load(refresh: Option<Task>) -> Result<(), String> {
             Checked::now()?,
         );
     }
-    std::thread::spawn(move || {
-        let apps = updates::count();
-        state::edit_overview(|overview| overview.apps = Some(apps));
-    });
     Ok(())
 }
 

@@ -764,6 +764,7 @@ export const commands = {
 	tandemSetEnabled: (params: {
 		enabled: boolean,
 	}, options?: CallOptions) => invoke<null>("tandem_set_enabled", params, options),
+	updatesApps: (options?: CallOptions) => invoke<number>("updates_apps", {}, options),
 	updatesCancel: (options?: CallOptions) => invoke<null>("updates_cancel", {}, options),
 	updatesCheck: (options?: CallOptions) => invoke<null>("updates_check", {}, options),
 	updatesDownload: (options?: CallOptions) => invoke<null>("updates_download", {}, options),
@@ -2466,7 +2467,6 @@ export type UpdateSchedule = "daily" | "weekly" | "never";
 
 export type UpdatesOverview = {
 	checked: number | null,
-	apps: number | null,
 	system: ImageOverview,
 };
 

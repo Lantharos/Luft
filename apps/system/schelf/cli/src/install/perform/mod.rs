@@ -1,6 +1,7 @@
 mod app;
 pub mod interrupt;
 
+use std::slice;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
@@ -8,8 +9,9 @@ use std::thread;
 use luft_dbus::runtime::block_on;
 use luft_i18n::t;
 use luft_software::task::{CANCELLED, Cancel, Task};
-use schelf_core::operations::Request;
 use schelf_core::operations::bus::SchelfProxy;
+use schelf_core::operations::{Action, Request};
+use schelf_core::updates;
 
 use super::Exit;
 use super::commands::list_of;
@@ -86,14 +88,19 @@ impl Runner {
     fn run(&self, plan: &Plan, report: Report, cancel: &Cancel) -> Result<(), Failure> {
         match self {
             Self::App(proxy) => app::run(proxy, &plan.request, report, cancel),
-            Self::Here => plan
-                .request
-                .job
-                .run(Task {
+            Self::Here => {
+                let Request {
+                    key, job, members, ..
+                } = &plan.request;
+                job.run(Task {
                     report: &|progress| report(Update::Progress(progress)),
                     cancel,
-                })
-                .map_err(Failure::from),
+                })?;
+                if job.action() != Action::Install {
+                    updates::installed(&[slice::from_ref(key), members].concat());
+                }
+                Ok(())
+            }
         }
     }
 

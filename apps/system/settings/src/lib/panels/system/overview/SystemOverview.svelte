@@ -6,7 +6,6 @@
 	import type { About } from '#lib/bindings.js';
 	import NavGrid from '#lib/components/tiles/NavGrid.svelte';
 	import NavTile from '#lib/components/tiles/NavTile.svelte';
-	import { updates } from '#lib/state/updates.svelte.js';
 	import ManagedTile from '../organization/ManagedTile.svelte';
 	import { openApps } from '../updates/api';
 	import { useUpdateSettings } from '../updates/settings.svelte';
@@ -20,12 +19,17 @@
 
 	let about = $state<About | null>(null);
 
-	let apps = $derived(updates.overview?.apps ?? null);
+	let apps = $state<number | null>(null);
 
 	const load = async () => void (about = await commands.about());
 
+	const countUpdates = async () => void (apps = await commands.updatesApps());
+
 	void load();
+	void countUpdates();
 </script>
+
+<svelte:window onfocus={countUpdates} />
 
 {#if about}
 	<ComputerHero {about} onrenamed={load} />

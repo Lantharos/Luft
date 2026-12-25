@@ -43,10 +43,20 @@ fn send(request: &Migration) -> io::Result<UnixStream> {
     Ok(socket)
 }
 
-fn exchange(request: Migration) -> io::Result<Preparation> {
+/// Passes on how far the download is until the service has its answer.
+fn exchange(handle: &Handle, request: Migration) -> io::Result<Preparation> {
     let mut socket = send(&request)?;
     drop(request);
-    wire::read(&mut socket).map_err(io::Error::other)
+    loop {
+        match wire::read(&mut socket).map_err(io::Error::other)? {
+            Preparation::Downloading(percent) => {
+                if !handle.tell(&format!("luft-migration:progress:{percent}"), false) {
+                    return Err(io::ErrorKind::ConnectionAborted.into());
+                }
+            }
+            answer => return Ok(answer),
+        }
+    }
 }
 
 fn ask(handle: &Handle, question: &str, visible: bool) -> Result<Vec<u8>, Stop> {
@@ -82,7 +92,7 @@ fn enroll(
     confirmed: &mut Option<Secret>,
 ) -> Result<Preparation, Stop> {
     loop {
-        let mut state = exchange(Migration::Check(user.to_owned()));
+        let mut state = exchange(handle, Migration::Check(user.to_owned()));
         if matches!(state, Ok(Preparation::Personal)) {
             let key = match confirmed.take() {
                 Some(key) => key,
@@ -90,18 +100,20 @@ fn enroll(
             };
             let digest = Sha256::digest(key.expose()).into();
             *confirmed = Some(key);
-            state = exchange(Migration::Enroll(user.to_owned(), digest));
+            state = exchange(handle, Migration::Enroll(user.to_owned(), digest));
         }
-        if let Ok(
-            state @ (Preparation::Waiting
-            | Preparation::Enrolled
-            | Preparation::Unencrypted
-            | Preparation::Ready),
-        ) = state
-        {
-            return Ok(state);
-        }
-        retry(handle, FAILED)?;
+        let obstacle = match state {
+            Ok(
+                state @ (Preparation::Waiting(_)
+                | Preparation::Enrolled
+                | Preparation::Unencrypted
+                | Preparation::Ready),
+            ) => return Ok(state),
+            Ok(Preparation::OlderKey) => "luft-migration:older-key",
+            Ok(Preparation::Unsupported) => "luft-migration:unsupported",
+            _ => FAILED,
+        };
+        retry(handle, obstacle)?;
     }
 }
 
@@ -115,8 +127,9 @@ fn upgrade(handle: &Handle, user: &str, administrator: bool) -> Stop {
         if matches!(state, Preparation::Ready) {
             return restart();
         }
-        if matches!(state, Preparation::Waiting) {
-            return ask_or_postpone(handle, "luft-migration:waiting", true).map(drop);
+        if let Preparation::Waiting(missing) = &state {
+            let question = format!("luft-migration:waiting:{}", missing.join(","));
+            return ask_or_postpone(handle, &question, true).map(drop);
         }
         if !administrator {
             return ask_or_postpone(handle, "luft-migration:admin", true).map(drop);
@@ -143,7 +156,8 @@ fn upgrade(handle: &Handle, user: &str, administrator: bool) -> Stop {
                 Some(key) => key,
                 None => Secret::new(ask_or_postpone(handle, question, false)?),
             };
-            let obstacle = match exchange(Migration::Prepare(user.to_owned(), key.clone())) {
+            let obstacle = match exchange(handle, Migration::Prepare(user.to_owned(), key.clone()))
+            {
                 Ok(Preparation::Ready) => return restart(),
                 Ok(Preparation::WrongKey) => {
                     question = again;

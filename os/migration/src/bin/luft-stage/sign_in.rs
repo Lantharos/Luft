@@ -8,16 +8,21 @@ use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, bail, ensure};
 use luft_meet::handoff::Role;
+use luft_migration::startup::REASON;
 use luft_sign_in_wire::{self as wire, Migration, Preparation, Secret};
 use sha2::{Digest, Sha256};
 
-use super::{Obstacle, nightly, stage};
+use super::people::{self, HOMES};
+use super::{Obstacle, accounts, download, nightly, stage};
 
 pub(super) const ROOT: &str = "/sysroot";
 const STAGED: &str = "staged";
 const QUEUED: &str = "queued";
 /// What the staged system takes up besides the partition it moves to.
 const UNPACKED: u64 = 6 << 30;
+const PUBLIC: u64 = 20 << 30;
+/// Where trustd notes that the disk's recovery key is of the older kind.
+const OLDER_KEY: &str = "/var/lib/trustd/recovery-key-older-kind";
 
 struct Drive {
     system: PathBuf,
@@ -68,18 +73,32 @@ fn drive() -> Result<Option<Drive>> {
     {
         return Ok(None);
     }
-    let mut candidates = entries.lines().filter_map(|row| {
-        let (path, guid) = row.split_once(' ')?;
-        (guid == Role::Start.partition_type()).then(|| PathBuf::from(path))
-    });
-    let efi = candidates.next().context("Missing EFI partition")?;
-    ensure!(candidates.next().is_none(), "Multiple EFI partitions");
+    let candidates: Vec<_> = entries
+        .lines()
+        .filter_map(|row| {
+            let (path, guid) = row.split_once(' ')?;
+            (guid == Role::Start.partition_type()).then(|| PathBuf::from(path))
+        })
+        .collect();
+    let efi = match candidates.as_slice() {
+        [efi] => efi.clone(),
+        _ => luft_migration::startup::boot_partition()?.canonicalize()?,
+    };
     Ok(Some(Drive { system, efi, plain }))
 }
 
+/// Keeps everyone from signing in until the upgrade is done. When it can't be asked for, they sign
+/// in as before.
 pub(super) fn gate() -> Result<()> {
-    if Path::new(ROOT).join("luft-accounts").try_exists()?
-        || !Path::new(ROOT).join("state/os/default/var/home").is_dir()
+    let result = close();
+    if result.is_err() && Path::new(wire::GATE).try_exists()? {
+        fs::remove_dir_all(wire::GATE)?;
+    }
+    result
+}
+
+fn close() -> Result<()> {
+    if Path::new(ROOT).join("luft-accounts").try_exists()? || !Path::new(ROOT).join(HOMES).is_dir()
     {
         return Ok(());
     }
@@ -129,9 +148,9 @@ pub(super) fn serve() -> Result<()> {
         return Ok(());
     }
     let result = match request {
-        Migration::Check(user) => super::people::register(&user, None),
-        Migration::Enroll(user, digest) => super::people::register(&user, Some(digest)),
-        Migration::Prepare(user, key) => prepare(&user, key),
+        Migration::Check(user) => check().and_then(|()| people::register(&user, None)),
+        Migration::Enroll(user, digest) => people::register(&user, Some(digest)),
+        Migration::Prepare(user, key) => prepare(&mut socket, &user, key),
         Migration::Later => return postpone(),
     }
     .and_then(|state| {
@@ -148,6 +167,8 @@ pub(super) fn serve() -> Result<()> {
             Some(Obstacle::Update) => Preparation::Update,
             Some(Obstacle::Offline) => Preparation::Offline,
             Some(Obstacle::Space(gigabytes)) => Preparation::Space(*gigabytes),
+            Some(Obstacle::OlderKey) => Preparation::OlderKey,
+            Some(Obstacle::Unsupported) => Preparation::Unsupported,
             None => Preparation::Failed,
         }
     });
@@ -164,6 +185,52 @@ fn postpone() -> Result<()> {
     }
 }
 
+fn writable() -> Result<()> {
+    ensure!(
+        fs::metadata("/proc/self/ns/mnt")?.ino() != fs::metadata("/proc/1/ns/mnt")?.ino(),
+        "Staging requires a private mount namespace"
+    );
+    ensure!(
+        Command::new("/usr/bin/mount")
+            .args(["-o", "remount,bind,rw", ROOT])
+            .status()?
+            .success(),
+        "Cannot prepare the system in the staging mount namespace"
+    );
+    Ok(())
+}
+
+/// Says once that the last attempt ended before anything moved, and takes back the room it made at
+/// the end of the file system.
+fn stopped() -> Result<()> {
+    let reason = match fs::read_to_string(REASON) {
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(()),
+        reason => reason?,
+    };
+    writable()?;
+    ensure!(
+        Command::new("/usr/bin/btrfs")
+            .args(["filesystem", "resize", "max", ROOT])
+            .status()?
+            .success(),
+        "Cannot give the file system its room back"
+    );
+    fs::remove_file(REASON)?;
+    bail!("The upgrade stopped before it started: {reason}")
+}
+
+/// Finds what keeps this computer from being upgraded before anyone saves a key for it.
+fn check() -> Result<()> {
+    stopped()?;
+    let drive = drive()?.context("Missing installation")?;
+    if !drive.plain && Path::new(OLDER_KEY).try_exists()? {
+        bail!(Obstacle::OlderKey);
+    }
+    luft_migration::offline::check_drive(&drive.efi, &drive.system, PUBLIC)
+        .and_then(|()| accounts::check())
+        .context(Obstacle::Unsupported)
+}
+
 fn ensure_space(needed: u64) -> Result<()> {
     let volume = rustix::fs::statvfs(ROOT)?;
     let missing = needed.saturating_sub(volume.f_frsize * volume.f_bavail);
@@ -174,6 +241,17 @@ fn ensure_space(needed: u64) -> Result<()> {
 }
 
 fn prepare_workspace(mount: &Path) -> Result<()> {
+    for entry in fs::read_dir(mount)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        if [".staging.", ".luft-stage-"]
+            .iter()
+            .any(|left| name.as_encoded_bytes().starts_with(left.as_bytes()))
+            && entry.file_type()?.is_dir()
+        {
+            fs::remove_dir_all(entry.path())?;
+        }
+    }
     let marker = mount.join(".luft-stage-owner");
     let network = mount.join("state/os/default/etc/NetworkManager");
     let outputs = [mount.join("public.img"), mount.join("startup.img"), network];
@@ -207,7 +285,7 @@ fn prepare_workspace(mount: &Path) -> Result<()> {
     Ok(())
 }
 
-fn prepare(user: &str, key: Secret) -> Result<Preparation> {
+fn prepare(socket: &mut UnixStream, user: &str, key: Secret) -> Result<Preparation> {
     let gate = Path::new(wire::GATE);
     let lock = File::open(gate)?;
     lock.try_lock()?;
@@ -218,8 +296,13 @@ fn prepare(user: &str, key: Secret) -> Result<Preparation> {
     if !luft_meet::resize::external_power()? {
         return Ok(Preparation::Power);
     }
-    let people = super::people::confirmed()?;
-    ensure!(!people.is_empty(), "Missing personal recovery keys");
+    let people::Keys {
+        saved: people,
+        missing,
+    } = people::keys()?;
+    if !missing.is_empty() {
+        return Ok(Preparation::Waiting(missing));
+    }
     let drive = drive()?.context("Missing installation")?;
     let key = if drive.plain {
         let luft_recovery_key::Reading::Key(words) = luft_recovery_key::read(key.expose()) else {
@@ -271,23 +354,16 @@ fn prepare(user: &str, key: Secret) -> Result<Preparation> {
         ensure_space(space)?;
     } else {
         let digest = args.digest.clone();
-        ensure!(
-            fs::metadata("/proc/self/ns/mnt")?.ino() != fs::metadata("/proc/1/ns/mnt")?.ino(),
-            "Staging requires a private mount namespace"
-        );
-        ensure!(
-            Command::new("/usr/bin/mount")
-                .args(["-o", "remount,bind,rw", ROOT])
-                .status()?
-                .success(),
-            "Cannot prepare the system in the staging mount namespace"
-        );
+        writable()?;
         prepare_workspace(&args.mount)?;
-        ensure_space(space + UNPACKED)?;
-        stage(args)?;
+        ensure_space((space + UNPACKED).saturating_sub(download::held(&args.mount)?))?;
+        stage(args, &mut |percent| {
+            Ok(wire::write(socket, &Preparation::Downloading(percent))?)
+        })?;
         fs::remove_file(Path::new(ROOT).join("startup.img"))?;
         fs::write(staged, digest)?;
     }
+    wire::write(socket, &Preparation::Downloading(100))?;
     let enrollment = gate.join("enroll");
     fs::write(&enrollment, serde_json::to_vec(&people)?)?;
     let mut authorize = Command::new("/usr/libexec/luft-migration");

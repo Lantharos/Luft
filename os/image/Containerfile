@@ -35,7 +35,7 @@ ARG STABLE_RELEASED=""
 ARG MIGRATE_HOMES=0
 RUN if [ "$MIGRATE_HOMES" = 1 ]; then \
       mkdir -p /usr/lib/systemd/system/greetd.service.d && \
-      printf '[Service]\nExecStartPre=/usr/libexec/luft-stage gate\n' > /usr/lib/systemd/system/greetd.service.d/10-migration.conf; \
+      printf '[Service]\nExecStartPre=-/usr/libexec/luft-stage gate\n' > /usr/lib/systemd/system/greetd.service.d/10-migration.conf; \
     fi
 RUN --mount=type=bind,source=os/image/stages,target=/run/luft/stages \
     /run/luft/stages/finalize.sh luft "${MAJOR}" "${BASE}" "${EARLY}" "${STABLE_RELEASED}"

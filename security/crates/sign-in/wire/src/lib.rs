@@ -23,9 +23,12 @@ pub enum Migration {
 #[derive(Serialize, Deserialize)]
 pub enum Preparation {
     Personal,
-    Waiting,
+    /// Who still has to save a key.
+    Waiting(Vec<String>),
     Enrolled,
     Unencrypted,
+    /// How much of the new system is downloaded, in percent. Another answer follows.
+    Downloading(u8),
     /// Only a restart is left.
     Ready,
     WrongKey,
@@ -36,6 +39,10 @@ pub enum Preparation {
     Space(u64),
     /// An update waits for a restart.
     Update,
+    /// The recovery key is of the older kind, which has to be replaced first.
+    OlderKey,
+    /// The drive or the accounts are set up in a way that can't be upgraded.
+    Unsupported,
     Failed,
 }
 

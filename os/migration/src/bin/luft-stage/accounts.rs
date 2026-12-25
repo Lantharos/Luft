@@ -8,6 +8,11 @@ use anyhow::{Context, Result, ensure};
 use luft_identity::accounts::database;
 use zeroize::Zeroizing;
 
+use super::people::{self, HOMES, Person};
+use super::{settings, sign_in::ROOT};
+
+const SYSTEM_GROUPS: std::ops::Range<u32> = 201..1000;
+
 fn save(etc: &Path, name: &str, contents: &str) -> Result<()> {
     let mut file = OpenOptions::new()
         .write(true)
@@ -19,11 +24,8 @@ fn save(etc: &Path, name: &str, contents: &str) -> Result<()> {
     Ok(file.sync_all()?)
 }
 
-fn groups(
-    source: &str,
-    people: &BTreeSet<&str>,
-    primary: &BTreeSet<u32>,
-) -> Result<BTreeMap<String, (u32, String)>> {
+fn groups(source: &str, people: &[Person]) -> Result<BTreeMap<String, (u32, String)>> {
+    let primary: BTreeSet<_> = people.iter().map(|person| person.gid).collect();
     let mut selected = BTreeMap::new();
     let mut ids = BTreeSet::new();
     for row in source.lines() {
@@ -36,7 +38,7 @@ fn groups(
         let gid = number.parse()?;
         let users = members
             .split(',')
-            .filter(|user| people.contains(user))
+            .filter(|user| people.iter().any(|person| person.name == *user))
             .collect::<Vec<_>>()
             .join(",");
         if primary.contains(&gid) || !users.is_empty() {
@@ -50,36 +52,60 @@ fn groups(
     Ok(selected)
 }
 
+/// Gives the groups people are in the numbers they have in the new system. Groups it doesn't know
+/// keep theirs, unless it uses that number for another one.
+fn settle_groups(
+    current: &str,
+    selected: &mut BTreeMap<String, (u32, String)>,
+    people: &[Person],
+) -> Result<()> {
+    let known = current
+        .lines()
+        .map(|row| {
+            let mut fields = row.split(':');
+            let name = fields.next().context("Invalid group record")?;
+            Ok((
+                name,
+                fields.nth(1).context("Invalid group record")?.parse()?,
+            ))
+        })
+        .collect::<Result<BTreeMap<&str, u32>>>()?;
+    let mut used: BTreeSet<u32> = known.values().copied().collect();
+    used.extend(selected.values().map(|(gid, _)| *gid));
+    for (name, (gid, _)) in selected {
+        let next = match known.get(name.as_str()) {
+            Some(id) => *id,
+            None if known.values().any(|id| id == gid) => SYSTEM_GROUPS
+                .rev()
+                .find(|id| !used.contains(id))
+                .context("No free group number")?,
+            None => continue,
+        };
+        ensure!(
+            next == *gid || !people.iter().any(|person| person.gid == *gid),
+            "Different group ID for {name}"
+        );
+        used.insert(next);
+        *gid = next;
+    }
+    Ok(())
+}
+
 fn merge_groups(
     current: &str,
     selected: &BTreeMap<String, (u32, String)>,
     shadow: bool,
-) -> Result<Zeroizing<String>> {
+) -> Zeroizing<String> {
     let mut remaining = selected.clone();
     let mut output = Zeroizing::new(String::new());
     for row in current.lines() {
-        let [name, _, third, members]: [&str; 4] = row
-            .split(':')
-            .collect::<Vec<_>>()
-            .try_into()
-            .ok()
-            .context("Invalid group record")?;
         output.push_str(row);
-        if let Some((gid, users)) = remaining.remove(name) {
-            ensure!(
-                shadow || third.parse::<u32>()? == gid,
-                "Different group ID for {name}"
-            );
-            if !users.is_empty() && !members.is_empty() {
+        let name = row.split(':').next().unwrap_or_default();
+        if let Some((_, users)) = remaining.remove(name) {
+            if !users.is_empty() && !row.ends_with(':') {
                 output.push(',');
             }
             output.push_str(&users);
-        } else if !shadow {
-            let id = third.parse::<u32>()?;
-            ensure!(
-                !selected.values().any(|(gid, _)| *gid == id),
-                "Conflicting group ID"
-            );
         }
         output.push('\n');
     }
@@ -90,91 +116,86 @@ fn merge_groups(
             output.push_str(&format!("{name}:x:{id}:{users}\n"));
         }
     }
-    Ok(output)
+    output
 }
 
-fn transfer(state: &Path, source: &Path, target: &Path, homes: &Path) -> Result<()> {
-    let old = database(source, "passwd")?;
-    let mut accounts = database(target, "passwd")?;
-    let mut directory = fs::read_dir(homes)?
-        .map(|entry| entry.map(|entry| entry.file_name()))
-        .collect::<std::io::Result<BTreeSet<_>>>()?;
-    ensure!(
-        (1..=15).contains(&directory.len()),
-        "Expected one to fifteen existing homes"
-    );
-    let mut people = BTreeSet::new();
-    let mut primary = BTreeSet::new();
-    for row in old.lines() {
-        let [user, credential, id, group, _, home, _]: [&str; 7] = row
-            .split(':')
-            .collect::<Vec<_>>()
-            .try_into()
-            .ok()
-            .context("Invalid account")?;
-        let uid = id.parse::<u32>()?;
-        if uid < 1000 || uid == 65534 {
-            continue;
+/// The accounts that move, and the password records that go with them.
+struct Source {
+    people: Vec<Person>,
+    passwords: Zeroizing<String>,
+    groups: BTreeMap<String, (u32, String)>,
+}
+
+impl Source {
+    fn read(etc: &Path, homes: &Path) -> Result<Self> {
+        let people = people::all(etc, homes)?;
+        let shadow = database(etc, "shadow")?;
+        let mut passwords = Zeroizing::new(String::new());
+        for Person { name, .. } in &people {
+            let mut records = shadow
+                .lines()
+                .filter(|row| row.split(':').next() == Some(name));
+            let record = records
+                .next()
+                .with_context(|| format!("{name} has no password record"))?;
+            ensure!(
+                records.next().is_none()
+                    && record
+                        .split(':')
+                        .nth(1)
+                        .is_some_and(|hash| hash.starts_with('$')),
+                "A local password is required for {name}"
+            );
+            passwords.push_str(record);
+            passwords.push('\n');
         }
-        let gid = group.parse::<u32>()?;
-        ensure!(
-            credential == "x"
-                && people.insert(user)
-                && directory.remove(std::ffi::OsStr::new(user)),
-            "Missing or duplicate home for {user}"
-        );
-        let info = homes.join(user).symlink_metadata()?;
-        ensure!(
-            info.is_dir()
-                && info.uid() == uid
-                && info.gid() == gid
-                && (home == format!("/var/home/{user}") || home == format!("/home/{user}")),
-            "Unexpected home for {user}"
-        );
+        let groups = groups(&database(etc, "group")?, &people)?;
+        Ok(Self {
+            people,
+            passwords,
+            groups,
+        })
+    }
+}
+
+/// Whether every account can move as it is now.
+pub(super) fn check() -> Result<()> {
+    Source::read(Path::new("/etc"), &Path::new(ROOT).join(HOMES)).map(drop)
+}
+
+fn transfer(state: &Path, source: &Path, target: &Path) -> Result<()> {
+    let Source {
+        people,
+        passwords,
+        mut groups,
+    } = Source::read(source, &state.join(HOMES))?;
+    let mut accounts = database(target, "passwd")?;
+    for person in &people {
         ensure!(
             accounts.lines().all(|line| {
                 let mut fields = line.split(':');
-                fields.next() != Some(user)
-                    && fields.nth(1).and_then(|id| id.parse::<u32>().ok()) != Some(uid)
+                fields.next() != Some(&person.name)
+                    && fields.nth(1).and_then(|id| id.parse().ok()) != Some(person.uid)
             }),
-            "Account conflict for {user}"
+            "Account conflict for {}",
+            person.name
         );
-        primary.insert(group.parse()?);
-        accounts.push_str(row);
+        accounts.push_str(&person.row);
         accounts.push('\n');
     }
-    ensure!(directory.is_empty(), "Unclaimed home directory");
     let mut shadow = database(target, "shadow")?;
-    let source_shadow = database(source, "shadow")?;
-    let mut private = Zeroizing::new(String::new());
-    for user in &people {
-        let matches = |row: &&str| row.split(':').next() == Some(*user);
-        let mut records = source_shadow.lines().filter(matches);
-        let record = records.next().context("Missing local password")?;
-        ensure!(
-            records.next().is_none() && !shadow.lines().any(|line| matches(&line)),
-            "Conflicting password record"
-        );
-        ensure!(
-            record
-                .split(':')
-                .nth(1)
-                .is_some_and(|hash| hash.starts_with('$')),
-            "A local password is required for {user}"
-        );
-        private.push_str(record);
-        private.push('\n');
+    for record in passwords.lines() {
         let mut fields = record.splitn(3, ':');
-        fields.next();
-        fields.next();
+        let user = fields.next().unwrap_or_default();
         shadow.push_str(user);
         shadow.push_str(":*:");
-        shadow.push_str(fields.next().context("Missing account policy")?);
+        shadow.push_str(fields.nth(1).context("Missing account policy")?);
         shadow.push('\n');
     }
-    let selected = groups(&database(source, "group")?, &people, &primary)?;
-    let group = merge_groups(&database(target, "group")?, &selected, false)?;
-    let gshadow = merge_groups(&database(target, "gshadow")?, &selected, true)?;
+    let current = database(target, "group")?;
+    settle_groups(&current, &mut groups, &people)?;
+    let group = merge_groups(&current, &groups, false);
+    let gshadow = merge_groups(&database(target, "gshadow")?, &groups, true);
     let folder = state.join(".luft-import");
     if !folder.try_exists()? {
         fs::DirBuilder::new().mode(0o700).create(&folder)?;
@@ -188,13 +209,14 @@ fn transfer(state: &Path, source: &Path, target: &Path, homes: &Path) -> Result<
         "Unsafe account staging directory"
     );
     let mut file = tempfile::NamedTempFile::new_in(&folder)?;
-    file.write_all(private.as_bytes())?;
+    file.write_all(passwords.as_bytes())?;
     file.as_file().sync_all()?;
     file.persist(folder.join("shadow"))?;
     save(target, "group", &group)?;
     save(target, "gshadow", &gshadow)?;
     save(target, "shadow", &shadow)?;
-    save(target, "passwd", &accounts)
+    save(target, "passwd", &accounts)?;
+    settings::carry(source, target, &people)
 }
 
 pub(super) fn register(state: &Path, root: &Path) -> Result<()> {
@@ -214,7 +236,41 @@ pub(super) fn register(state: &Path, root: &Path) -> Result<()> {
         deployments.next().is_none() && target.canonicalize()? == target,
         "Expected one new deployment"
     );
-    let homes = state.join("state/os/default/var/home");
+    let homes = state.join(HOMES);
     ensure!(homes.canonicalize()? == homes, "Unexpected home directory");
-    transfer(state, Path::new("/etc"), &target, &homes)
+    transfer(state, Path::new("/etc"), &target)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn person(name: &str, id: u32) -> Person {
+        Person {
+            name: name.to_owned(),
+            uid: id,
+            gid: id,
+            row: String::new(),
+        }
+    }
+
+    #[test]
+    fn groups_take_the_numbers_of_the_new_system() {
+        let people = [person("mira", 1000)];
+        let old = "wheel:x:10:mira\nlibvirt:x:980:mira\ndocker:x:975:mira\nmira:x:1000:\n";
+        let new = "wheel:x:10:\nlibvirt:x:971:root\nsshd:x:975:\n";
+        let mut groups = groups(old, &people).unwrap();
+        settle_groups(new, &mut groups, &people).unwrap();
+        assert_eq!(
+            merge_groups(new, &groups, false).as_str(),
+            "wheel:x:10:mira\nlibvirt:x:971:root,mira\nsshd:x:975:\ndocker:x:999:mira\nmira:x:1000:\n"
+        );
+    }
+
+    #[test]
+    fn a_primary_group_keeps_its_number() {
+        let people = [person("mira", 1000)];
+        let mut groups = groups("mira:x:1000:\n", &people).unwrap();
+        assert!(settle_groups("other:x:1000:\n", &mut groups, &people).is_err());
+    }
 }

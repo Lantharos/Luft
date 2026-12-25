@@ -15,7 +15,6 @@ PrivateMounts=yes
 RestrictRealtime=yes
 LockPersonality=yes
 SystemCallArchitectures=native
-RuntimeMaxSec=1h
 PrivateTmp=yes
 ProtectHome=yes
 ProtectKernelTunables=yes

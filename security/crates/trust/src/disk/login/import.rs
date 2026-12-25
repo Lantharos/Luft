@@ -58,8 +58,10 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
                 .map(|entry| Ok(entry?.file_name()))
                 .collect::<Result<BTreeSet<_>>>()?;
             ensure!(
-                folders == users.iter().map(std::ffi::OsString::from).collect(),
-                "Include every home in this migration"
+                users
+                    .iter()
+                    .all(|user| folders.contains(std::ffi::OsStr::new(user))),
+                "Expected a home for every account"
             );
             ensure!(
                 header.keyslots.len() == 1 && header.has(luks::RECOVERY),

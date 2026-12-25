@@ -12,6 +12,7 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
+use crate::Relocation;
 use crate::offline::{Action, Partition, mounted};
 use ticket::{Phase, Ticket};
 pub(crate) use ticket::{queue, temporary};
@@ -82,6 +83,7 @@ fn check(command: &mut Command) -> Result<()> {
 }
 
 fn pipe(command: &mut Command, keys: &[&[u8]]) -> Result<()> {
+    crate::progress::waiting();
     let mut child = command.stdin(Stdio::piped()).spawn()?;
     let mut input = child.stdin.take().unwrap();
     let sent = keys.iter().enumerate().try_for_each(|(index, key)| {
@@ -190,16 +192,26 @@ pub fn run(boot: Option<PathBuf>) -> Result<()> {
             }
         }
     }
-    let recovery = &keys[0];
     ensure!(
         luft_meet::resize::external_power()?,
         "Connect the charger before upgrading"
     );
+    crate::progress::show(|| upgrade(&efi, &boot, &plan, &mut ticket, &keys))
+}
+
+fn upgrade(
+    efi: &Path,
+    boot: &Partition,
+    plan: &Relocation,
+    ticket: &mut Ticket,
+    keys: &[Words],
+) -> Result<()> {
+    let recovery = &keys[0];
     if ticket.phase == Phase::Move {
-        relocate(&efi, &ticket, recovery)?;
-        publish(&efi, &ticket, recovery)?;
+        relocate(efi, ticket, recovery)?;
+        publish(efi, ticket, recovery)?;
         ticket.phase = Phase::Release;
-        mounted(&efi, false, |path| ticket.save(path, recovery))?;
+        mounted(efi, false, |path| ticket.save(path, recovery))?;
     }
     let system = ticket.partition(false)?;
     wait(&system)?;
@@ -217,10 +229,10 @@ pub fn run(boot: Option<PathBuf>) -> Result<()> {
         )?;
         ticket.accounts = Some(import::fingerprint(&system)?);
         ticket.phase = Phase::Import;
-        mounted(&efi, false, |path| ticket.save(path, recovery))?;
+        mounted(efi, false, |path| ticket.save(path, recovery))?;
     }
-    import::finish(&system, &ticket, &keys)?;
-    mounted(&efi, false, |path| {
+    import::finish(&system, ticket, keys)?;
+    mounted(efi, false, |path| {
         crate::offline::cleanup(path)?;
         ticket::remove(path)
     })?;

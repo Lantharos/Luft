@@ -8,20 +8,33 @@ use sha2::{Digest, Sha256};
 
 use super::{MARKER, ROOT_TYPE, check_type, device, home, layout, startup};
 use crate::disk::layout::parts::btrfs;
+use crate::disk::splash::Bar;
 use crate::disk::unlock::{account, keys, luks};
+use crate::drives::reencrypt;
 use crate::system::host::{blocks, command::Tool};
 use crate::system::secrets::secret::Secret;
 
-fn sha256(file: &mut File) -> Result<[u8; 32]> {
+fn sha256(file: &mut File, size: u64) -> Result<[u8; 32]> {
     let mut hash = Sha256::new();
     let mut buffer = vec![0; 1 << 20];
+    let mut bar = Bar::new("Checking the new system");
+    let mut done = 0;
     loop {
         let read = file.read(&mut buffer)?;
         if read == 0 {
             return Ok(hash.finalize().into());
         }
         hash.update(&buffer[..read]);
+        done += read as u64;
+        bar.show(done * 100 / size);
     }
+}
+
+fn reencrypt(partition: &Path, key: &Secret) -> Result<()> {
+    let mut bar = Bar::new("Encrypting");
+    reencrypt::finish_offline(partition, key, &mut |progress| {
+        bar.show((progress.done * 100.0) as u64);
+    })
 }
 
 fn verify_source(header: &luks::Header) -> Result<()> {
@@ -66,7 +79,7 @@ fn verify_deployment(expected: &str, size: u64) -> Result<()> {
             && info.mode() & 0o022 == 0,
         "Expected a root-owned deployment image matching the public partition size"
     );
-    let hash = sha256(&mut file)?;
+    let hash = sha256(&mut file, size)?;
     ensure!(
         luft_meet::resize::deployment_sha256(&hash) == expected,
         "Staged deployment digest differs"
@@ -205,19 +218,7 @@ fn encrypt_source(
             direction == luks::Direction::Encrypt,
             "Unexpected encryption operation"
         );
-        Tool::new("cryptsetup")
-            .args([
-                "reencrypt",
-                "--resume-only",
-                "--force-offline-reencrypt",
-                "--batch-mode",
-                "--key-file",
-                "-",
-            ])
-            .arg(partition)
-            .input(key)
-            .unhurried()
-            .status()?;
+        reencrypt(partition, key)?;
     }
     let finished = startup::metadata(partition)?;
     ensure!(
@@ -257,11 +258,11 @@ pub fn release(system: &Path, digest: &str, typed: &Secret) -> Result<()> {
         .read(true)
         .custom_flags(libc::O_EXCL)
         .open(system)?;
+    let size = blocks::size_bytes(&name);
     ensure!(
-        luft_meet::resize::deployment_sha256(&sha256(&mut published)?) == digest,
+        luft_meet::resize::deployment_sha256(&sha256(&mut published, size)?) == digest,
         "Public system verification failed"
     );
-    let size = blocks::size_bytes(&name);
     let machine = blocks::kernel_name(&partition).context("Missing machine partition")?;
     ensure!(
         blocks::holders(&machine).is_empty(),
@@ -301,14 +302,17 @@ pub fn rotate(uuid: &str, resume: bool, typed: &Secret) -> Result<()> {
     ensure!(header.uuid == uuid, "Different machine partition");
     verify_source(&header)?;
     let key = keys::recovery_key(typed)?;
-    let command = || Tool::new("cryptsetup").args(["reencrypt", "--batch-mode", "--key-file", "-"]);
     if header.reencrypting.is_none()
         && (header.has(luks::TPM2) && !header.slots_of(luks::TPM2).is_empty()
             || !header.passphrase_slots().is_empty())
     {
         let slot = account::verify_recovery(&device, &key)?;
-        command()
+        Tool::new("cryptsetup")
             .args([
+                "reencrypt",
+                "--batch-mode",
+                "--key-file",
+                "-",
                 "--init-only",
                 "--resilience",
                 "journal",
@@ -337,8 +341,7 @@ pub fn rotate(uuid: &str, resume: bool, typed: &Secret) -> Result<()> {
             direction == luks::Direction::NewKey,
             "Unexpected encryption operation"
         );
-        let command = command().arg("--resume-only");
-        command.arg(&device).input(&key).unhurried().status()?;
+        reencrypt(&device, &key)?;
     }
     let finished = startup::metadata(&device)?;
     let slot = account::verify_recovery(&device, &key)?;

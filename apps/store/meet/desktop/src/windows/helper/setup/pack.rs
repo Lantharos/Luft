@@ -94,7 +94,7 @@ fn fill(
         packing
             .add(&item.target, modified(&source), &mut source, |read| {
                 done += read;
-                context.progress(Stage::Packing, done, total);
+                context.advance(Stage::Packing, done, total)
             })
             .map_err(unread)?;
     }

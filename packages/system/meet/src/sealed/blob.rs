@@ -73,7 +73,7 @@ impl Chunks {
         root: &Path,
         blob: u64,
         source: &mut impl Read,
-        mut progress: impl FnMut(u64),
+        mut progress: impl FnMut(u64) -> io::Result<()>,
     ) -> io::Result<u64> {
         let path = path(root, blob);
         fs::create_dir_all(path.parent().expect("blobs live in folders"))?;
@@ -99,7 +99,7 @@ impl Chunks {
             self.current[held..held + TAG].copy_from_slice(&tag);
             sealed.write_all(&self.current[..held + TAG])?;
             size += held as u64;
-            progress(held as u64);
+            progress(held as u64)?;
             if last {
                 break;
             }

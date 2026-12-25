@@ -316,7 +316,7 @@ pub struct Hashing<R, F> {
     progress: F,
 }
 
-impl<R: Read, F: FnMut(u64)> Hashing<R, F> {
+impl<R: Read, F: FnMut(u64) -> io::Result<()>> Hashing<R, F> {
     pub fn new(inner: R, progress: F) -> Self {
         Self {
             inner,
@@ -331,12 +331,12 @@ impl<R: Read, F: FnMut(u64)> Hashing<R, F> {
     }
 }
 
-impl<R: Read, F: FnMut(u64)> Read for Hashing<R, F> {
+impl<R: Read, F: FnMut(u64) -> io::Result<()>> Read for Hashing<R, F> {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         let read = self.inner.read(buffer)?;
         self.hasher.update(&buffer[..read]);
         self.read += read as u64;
-        (self.progress)(self.read);
+        (self.progress)(self.read)?;
         Ok(read)
     }
 }

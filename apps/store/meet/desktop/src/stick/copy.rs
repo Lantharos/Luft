@@ -101,13 +101,14 @@ fn copy(
     image: &mut impl Read,
     length: u64,
     staged: &Path,
-    mut progress: impl FnMut(u64),
+    mut progress: impl FnMut(u64) -> io::Result<()>,
 ) -> io::Result<[u8; 32]> {
     let mut file = File::create(staged)?;
     let mut buffer = Aligned::new();
     let mut hasher = Sha256::new();
     let mut done = 0u64;
     let mut settled = 0u64;
+    progress(0)?;
     while done < length {
         let chunk = buffer.bytes();
         let wanted = (length - done).min(chunk.len() as u64) as usize;
@@ -119,23 +120,27 @@ fn copy(
             file.sync_data()?;
             settled = done;
         }
-        progress(done);
+        progress(done)?;
     }
     file.sync_all()?;
     Ok(hasher.finalize().into())
 }
 
-fn digest(file: &mut File, mut progress: impl FnMut(u64)) -> io::Result<[u8; 32]> {
+fn digest(
+    file: &mut File,
+    mut progress: impl FnMut(u64) -> io::Result<()>,
+) -> io::Result<[u8; 32]> {
     let mut buffer = Aligned::new();
     let mut hasher = Sha256::new();
     let mut done = 0u64;
+    progress(0)?;
     loop {
         match file.read(buffer.bytes())? {
             0 => break,
             read => {
                 hasher.update(&buffer.bytes()[..read]);
                 done += read as u64;
-                progress(done);
+                progress(done)?;
             }
         }
     }
@@ -156,11 +161,30 @@ pub struct Ventoy<'a> {
     pub uncached: fn(&Path) -> io::Result<File>,
 }
 
+fn copy_and_check(
+    ventoy: &Ventoy,
+    image: &Image,
+    iso: &mut File,
+    length: u64,
+    staged: &Path,
+    progress: impl Fn(Stage, u64, u64) -> io::Result<()>,
+) -> Result<(), String> {
+    let written = copy(iso, length, staged, |done| {
+        progress(Stage::Copying, done, length)
+    })
+    .map_err(|error| t!(L10N, "stick-copy-stopped", error = error.to_string()))?;
+    image.matches(&written)?;
+    let mut copied = (ventoy.uncached)(staged).map_err(|error| error.to_string())?;
+    let read = digest(&mut copied, |done| progress(Stage::Verifying, done, length))
+        .map_err(|error| t!(L10N, "stick-read-back-failed", error = error.to_string()))?;
+    read_back_matches(&written, &read)
+}
+
 pub fn add(
     ventoy: &Ventoy,
     image: &Image,
     replace: bool,
-    progress: impl Fn(Stage, u64, u64),
+    progress: impl Fn(Stage, u64, u64) -> io::Result<()>,
 ) -> Result<(), String> {
     let mut iso = File::open(&image.path)
         .map_err(|error| t!(L10N, "stick-iso-unreadable", error = error.to_string()))?;
@@ -191,18 +215,9 @@ pub fn add(
     }
     let target = ventoy.root.join(&name);
     let staged = staged(&target);
-    progress(Stage::Copying, 0, length);
-    let written = copy(&mut iso, length, &staged, |done| {
-        progress(Stage::Copying, done, length)
-    })
-    .map_err(|error| t!(L10N, "stick-copy-stopped", error = error.to_string()))?;
-    image.matches(&written)?;
-    progress(Stage::Verifying, 0, length);
-    let mut copied = (ventoy.uncached)(&staged).map_err(|error| error.to_string())?;
-    let read = digest(&mut copied, |done| progress(Stage::Verifying, done, length))
-        .map_err(|error| t!(L10N, "stick-read-back-failed", error = error.to_string()))?;
-    drop(copied);
-    read_back_matches(&written, &read)?;
+    copy_and_check(ventoy, image, &mut iso, length, &staged, progress).inspect_err(|_| {
+        let _ = fs::remove_file(&staged);
+    })?;
     if order == Order::CopyFirst {
         remove(ventoy.root, &replaced)?;
     }
@@ -241,8 +256,8 @@ mod tests {
         let iso: Vec<u8> = (0..(5 << 20) + 17)
             .map(|index| (index % 253) as u8)
             .collect();
-        let written = copy(&mut &iso[..], iso.len() as u64, &path, |_| {}).unwrap();
-        let read = digest(&mut File::open(&path).unwrap(), |_| {}).unwrap();
+        let written = copy(&mut &iso[..], iso.len() as u64, &path, |_| Ok(())).unwrap();
+        let read = digest(&mut File::open(&path).unwrap(), |_| Ok(())).unwrap();
         assert_eq!(read, written);
         assert_eq!(written, <[u8; 32]>::from(Sha256::digest(&iso)));
     }

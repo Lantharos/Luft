@@ -91,7 +91,10 @@ fn fetch(
 ) -> io::Result<()> {
     let download = Download::open(agent, url)?;
     let total = download.total;
-    let mut hashing = Hashing::new(download, |read| progress(read, total));
+    let mut hashing = Hashing::new(download, |read| {
+        progress(read, total);
+        Ok(())
+    });
     let mut file = BufWriter::with_capacity(WRITE_BUFFER, File::create(partial)?);
     io::copy(&mut hashing, &mut file)?;
     file.into_inner()

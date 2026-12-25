@@ -27,6 +27,8 @@ Meet Luft adds a firmware start entry called *Meet Luft* at the end of the boot 
 
 The window runs as the signed-in person, so it sees their folders and settings. A helper does the disk and firmware work with the administrator rights Windows grants once. The helper loads Windows' libraries only from `System32`, never from the folder Meet Luft runs from, and keeps what it handles, such as exported Wi-Fi networks and Bluetooth keys, in `C:\ProgramData\Lantharos\Meet Luft`, which only administrators can open. Failed steps are logged to `%LOCALAPPDATA%\Sabine\logs\meet.jsonl`.
 
+The helper, on Linux too, ends with the window. A download, a moving box or a stick still being written stops within moments of closing Meet Luft, which also takes back the partitions or folder of a first setup. Steps that can't stop halfway, such as shrinking Windows, finish first, and the helper of a reopened Meet Luft waits for them.
+
 ### Where Luft goes
 
 Luft's room goes next to Windows, into free space, or onto another drive that Meet Luft erases (`MSFT_Disk.Clear`, then `Initialize` as GPT). Free space right after Windows counts first, so Windows only gives what's missing.

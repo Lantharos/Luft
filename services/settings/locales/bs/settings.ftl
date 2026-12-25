@@ -10,7 +10,6 @@ battery-low-title = Baterija je slaba
 battery-ups-low-title = Baterija UPS-a je slaba
 battery-critical-title = Baterija je skoro prazna
 battery-ups-critical-title = Baterija UPS-a je skoro prazna
-battery-critical-hibernate = { $left } Priključite punjač sada ili će računar uskoro preći u hibernaciju.
 battery-critical-suspend = { $left } Priključite punjač sada ili će računar uskoro preći u mirovanje.
 battery-critical-power-off = { $left } Priključite punjač sada ili će se računar uskoro ugasiti.
 battery-saver-title = Ušteda energije je uključena

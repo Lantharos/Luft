@@ -227,7 +227,6 @@ settings-power-suspend-inactive = Sospensjoni meta ma jintużax
 settings-power-suspend-battery = Sospensjoni fuq il-batterija
 settings-power-button = Buttuna tal-enerġija
 settings-power-button-suspend = Sospensjoni
-settings-power-button-hibernate = Ibernazzjoni
 settings-power-button-ask = Staqsi x’għandu jsir
 settings-power-button-nothing = Xejn
 

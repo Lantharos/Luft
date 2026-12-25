@@ -214,7 +214,6 @@ settings-power-suspend-inactive = Unerežiim jõudeolekus
 settings-power-suspend-battery = Unerežiim akutoitel
 settings-power-button = Toitenupp
 settings-power-button-suspend = Unerežiim
-settings-power-button-hibernate = Talveunerežiim
 settings-power-button-ask = Küsi, mida teha
 settings-power-button-nothing = Ära tee midagi
 

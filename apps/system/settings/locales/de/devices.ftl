@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Standby bei Inaktivität
 settings-power-suspend-battery = Standby im Akkubetrieb
 settings-power-button = Ein-/Aus-Taste
 settings-power-button-suspend = Standby
-settings-power-button-hibernate = Ruhezustand
 settings-power-button-ask = Nachfragen
 settings-power-button-nothing = Nichts tun
 

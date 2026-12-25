@@ -227,7 +227,6 @@ settings-power-suspend-inactive = Codladh nuair atá sé díomhaoin
 settings-power-suspend-battery = Codladh ar cheallra
 settings-power-button = Cnaipe cumhachta
 settings-power-button-suspend = Codladh
-settings-power-button-hibernate = Geimhrigh
 settings-power-button-ask = Fiafraigh díom
 settings-power-button-nothing = Ná déan faic
 

@@ -10,7 +10,6 @@ battery-low-title = Ceallra íseal
 battery-ups-low-title = Ceallra UPS íseal
 battery-critical-title = Ceallra beagnach folamh
 battery-ups-critical-title = Ceallra UPS beagnach folamh
-battery-critical-hibernate = { $left } Plugáil isteach anois, nó rachaidh an ríomhaire i ngeimhreadh go luath.
 battery-critical-suspend = { $left } Plugáil isteach anois, nó rachaidh an ríomhaire a chodladh go luath.
 battery-critical-power-off = { $left } Plugáil isteach anois, nó múchfaidh an ríomhaire go luath.
 battery-saver-title = Tá an coigilteoir cumhachta air

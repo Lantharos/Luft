@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Hvilemodus ved inaktivitet
 settings-power-suspend-battery = Hvilemodus på batteri
 settings-power-button = Av/på-knapp
 settings-power-button-suspend = Hvilemodus
-settings-power-button-hibernate = Dvalemodus
 settings-power-button-ask = Spør hva som skal gjøres
 settings-power-button-nothing = Ikke gjør noe
 

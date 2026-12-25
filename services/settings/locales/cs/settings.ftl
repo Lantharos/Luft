@@ -10,7 +10,6 @@ battery-low-title = Slabá baterie
 battery-ups-low-title = Slabá baterie UPS
 battery-critical-title = Baterie je téměř vybitá
 battery-ups-critical-title = Baterie UPS je téměř vybitá
-battery-critical-hibernate = { $left } Připojte napájení hned, jinak počítač brzy přejde do hibernace.
 battery-critical-suspend = { $left } Připojte napájení hned, jinak se počítač brzy uspí.
 battery-critical-power-off = { $left } Připojte napájení hned, jinak se počítač brzy vypne.
 battery-saver-title = Úspora energie je zapnutá

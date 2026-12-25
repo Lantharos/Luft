@@ -215,7 +215,6 @@ settings-power-suspend-inactive = Miega režīms neaktivitātes laikā
 settings-power-suspend-battery = Miega režīms, darbojoties ar akumulatoru
 settings-power-button = Barošanas poga
 settings-power-button-suspend = Miega režīms
-settings-power-button-hibernate = Hibernēt
 settings-power-button-ask = Jautāt, ko darīt
 settings-power-button-nothing = Neko nedarīt
 

@@ -10,7 +10,6 @@ battery-low-title = Bateria baixa
 battery-ups-low-title = Bateria del SAI baixa
 battery-critical-title = Bateria gairebé esgotada
 battery-ups-critical-title = Bateria del SAI gairebé esgotada
-battery-critical-hibernate = { $left } Endolleu l’ordinador ara o s’hibernarà aviat.
 battery-critical-suspend = { $left } Endolleu l’ordinador ara o se suspendrà aviat.
 battery-critical-power-off = { $left } Endolleu l’ordinador ara o s’apagarà aviat.
 battery-saver-title = L’estalvi d’energia és actiu

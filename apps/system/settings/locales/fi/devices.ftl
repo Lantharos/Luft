@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Lepotila käyttämättömänä
 settings-power-suspend-battery = Lepotila akkuvirralla
 settings-power-button = Virtapainike
 settings-power-button-suspend = Lepotila
-settings-power-button-hibernate = Horrostila
 settings-power-button-ask = Kysy, mitä tehdään
 settings-power-button-nothing = Älä tee mitään
 

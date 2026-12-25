@@ -15,7 +15,6 @@ battery-ups-low-title = UPS battery low
 battery-critical-title = Battery almost empty
 battery-ups-critical-title = UPS battery almost empty
 # $left is the battery-left, battery-left-minutes or battery-left-hours sentence
-# $left is the battery-left, battery-left-minutes or battery-left-hours sentence
 battery-critical-suspend = { $left } Plug in now, or the computer will go to sleep soon.
 # $left is the battery-left, battery-left-minutes or battery-left-hours sentence
 battery-critical-power-off = { $left } Plug in now, or the computer will shut down soon.

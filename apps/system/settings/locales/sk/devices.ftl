@@ -221,7 +221,6 @@ settings-power-suspend-inactive = Uspať pri nečinnosti
 settings-power-suspend-battery = Uspať pri napájaní z batérie
 settings-power-button = Tlačidlo napájania
 settings-power-button-suspend = Uspať
-settings-power-button-hibernate = Dlhodobý spánok
 settings-power-button-ask = Opýtať sa
 settings-power-button-nothing = Nerobiť nič
 

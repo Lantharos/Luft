@@ -10,7 +10,6 @@ battery-low-title = Akku vähissä
 battery-ups-low-title = UPS-akku vähissä
 battery-critical-title = Akku melkein tyhjä
 battery-ups-critical-title = UPS-akku melkein tyhjä
-battery-critical-hibernate = { $left } Kytke laturi nyt, tai tietokone siirtyy pian horrostilaan.
 battery-critical-suspend = { $left } Kytke laturi nyt, tai tietokone siirtyy pian lepotilaan.
 battery-critical-power-off = { $left } Kytke laturi nyt, tai tietokone sammuu pian.
 battery-saver-title = Virransäästö on päällä

@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Αναστολή λειτουργίας ότα
 settings-power-suspend-battery = Αναστολή λειτουργίας με μπαταρία
 settings-power-button = Κουμπί λειτουργίας
 settings-power-button-suspend = Αναστολή λειτουργίας
-settings-power-button-hibernate = Αδρανοποίηση
 settings-power-button-ask = Ερώτηση για την ενέργεια
 settings-power-button-nothing = Καμία ενέργεια
 

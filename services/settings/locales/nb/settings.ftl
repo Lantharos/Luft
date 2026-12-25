@@ -10,7 +10,6 @@ battery-low-title = Lavt batterinivå
 battery-ups-low-title = Lavt batterinivå i UPS-en
 battery-critical-title = Batteriet er nesten tomt
 battery-ups-critical-title = UPS-batteriet er nesten tomt
-battery-critical-hibernate = { $left } Koble til strøm nå, ellers går datamaskinen snart i dvalemodus.
 battery-critical-suspend = { $left } Koble til strøm nå, ellers går datamaskinen snart i hvilemodus.
 battery-critical-power-off = { $left } Koble til strøm nå, ellers slår datamaskinen seg snart av.
 battery-saver-title = Strømsparing er på

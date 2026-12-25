@@ -10,7 +10,6 @@ battery-low-title = Батеријата е слаба
 battery-ups-low-title = Батеријата на UPS-уредот е слаба
 battery-critical-title = Батеријата е речиси празна
 battery-ups-critical-title = Батеријата на UPS-уредот е речиси празна
-battery-critical-hibernate = { $left } Приклучете го на струја сега, инаку компјутерот наскоро ќе премине во хибернација.
 battery-critical-suspend = { $left } Приклучете го на струја сега, инаку компјутерот наскоро ќе заспие.
 battery-critical-power-off = { $left } Приклучете го на струја сега, инаку компјутерот наскоро ќе се исклучи.
 battery-saver-title = Штедењето енергија е вклучено

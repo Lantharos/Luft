@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Viloläge vid inaktivitet
 settings-power-suspend-battery = Viloläge på batteri
 settings-power-button = Strömknapp
 settings-power-button-suspend = Viloläge
-settings-power-button-hibernate = Dvala
 settings-power-button-ask = Fråga vad som ska göras
 settings-power-button-nothing = Gör ingenting
 

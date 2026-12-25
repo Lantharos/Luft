@@ -10,7 +10,6 @@ battery-low-title = Aku tase on madal
 battery-ups-low-title = UPS-i aku tase on madal
 battery-critical-title = Aku on peaaegu tühi
 battery-ups-critical-title = UPS-i aku on peaaegu tühi
-battery-critical-hibernate = { $left } Ühenda arvuti kohe vooluvõrku, muidu läheb see varsti talveunerežiimi.
 battery-critical-suspend = { $left } Ühenda arvuti kohe vooluvõrku, muidu läheb see varsti unerežiimi.
 battery-critical-power-off = { $left } Ühenda arvuti kohe vooluvõrku, muidu lülitub see varsti välja.
 battery-saver-title = Energiasääst on sees

@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Alvó állapot tétlenség esetén
 settings-power-suspend-battery = Alvó állapot akkumulátorról
 settings-power-button = Főkapcsoló
 settings-power-button-suspend = Alvó állapot
-settings-power-button-hibernate = Hibernálás
 settings-power-button-ask = Rákérdezés
 settings-power-button-nothing = Nincs művelet
 

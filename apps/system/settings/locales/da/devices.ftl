@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Slumre, når den er inaktiv
 settings-power-suspend-battery = Slumre på batteri
 settings-power-button = Tænd/sluk-knap
 settings-power-button-suspend = Slumre
-settings-power-button-hibernate = Dvale
 settings-power-button-ask = Spørg, hvad der skal ske
 settings-power-button-nothing = Gør intet
 

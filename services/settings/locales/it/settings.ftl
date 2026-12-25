@@ -10,7 +10,6 @@ battery-low-title = Batteria scarica
 battery-ups-low-title = Batteria dell’UPS scarica
 battery-critical-title = Batteria quasi esaurita
 battery-ups-critical-title = Batteria dell’UPS quasi esaurita
-battery-critical-hibernate = { $left } Collega subito l’alimentatore, altrimenti il computer andrà presto in ibernazione.
 battery-critical-suspend = { $left } Collega subito l’alimentatore, altrimenti il computer andrà presto in sospensione.
 battery-critical-power-off = { $left } Collega subito l’alimentatore, altrimenti il computer si spegnerà presto.
 battery-saver-title = Il risparmio energia è attivo

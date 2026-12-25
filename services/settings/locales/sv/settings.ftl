@@ -10,7 +10,6 @@ battery-low-title = Låg batterinivå
 battery-ups-low-title = Låg batterinivå i UPS:en
 battery-critical-title = Batteriet är nästan slut
 battery-ups-critical-title = UPS:ens batteri är nästan slut
-battery-critical-hibernate = { $left } Anslut laddaren nu, annars går datorn snart i dvala.
 battery-critical-suspend = { $left } Anslut laddaren nu, annars går datorn snart i viloläge.
 battery-critical-power-off = { $left } Anslut laddaren nu, annars stängs datorn snart av.
 battery-saver-title = Energisparläget är på

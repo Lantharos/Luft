@@ -10,7 +10,6 @@ battery-low-title = Низький заряд акумулятора
 battery-ups-low-title = Низький заряд ДБЖ
 battery-critical-title = Акумулятор майже розряджено
 battery-ups-critical-title = ДБЖ майже розряджено
-battery-critical-hibernate = { $left } Під’єднайте живлення зараз, інакше комп’ютер незабаром перейде в режим гібернації.
 battery-critical-suspend = { $left } Під’єднайте живлення зараз, інакше комп’ютер незабаром перейде в сплячий режим.
 battery-critical-power-off = { $left } Під’єднайте живлення зараз, інакше комп’ютер незабаром вимкнеться.
 battery-saver-title = Енергозбереження ввімкнено

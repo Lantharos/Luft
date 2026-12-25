@@ -372,7 +372,7 @@ Once someone signs in, the login screen remembers their session and way of signi
 
 ### Wallpapers
 
-Roof reads PNG, JPEG, WebP and SVG pictures itself and hands every other format, such as AVIF, JPEG XL and HEIC, to a glycin loader in its own sandbox. A picture that can't be read is replaced by Luft's own wallpaper. The first picture of a session is kept in `~/.cache/roof/wallpaper`, scaled to the displays, so signing in shows it without decoding anything. The login screen gets a JPEG copy of a picture in a format it can't read.
+Roof reads PNG, JPEG, WebP and SVG pictures itself and hands every other format, such as AVIF, JPEG XL and HEIC, to a glycin loader in its own sandbox. When a picture can't be read, the one already showing stays, or Luft's own wallpaper appears at sign-in. The first picture of a session is kept in `~/.cache/roof/wallpaper`, scaled to the displays, so signing in shows it without decoding anything. The login screen gets a JPEG copy of a picture in a format it can't read.
 
 ### Live wallpapers
 
@@ -385,6 +385,8 @@ The wallpaper part samples the wallpaper on a 48×48 grid and builds the accent 
 Settings handles [theme files](/inside/desktop/themes/). Opening a file asks before adding it to the library. Select the new theme under Appearance → Themes to apply it.
 
 The other parts follow the accent through `status`: checked quick settings tiles, sliders and level bars, the suggested button of a dialog, ticked checkboxes, the focused sign-in field, today and the chosen day in the calendar, progress on taskbar buttons, and the solid and accent taskbar looks.
+
+Every part also follows **High contrast** and the text size from Settings. In high contrast panels and the taskbar are opaque, quiet text gets the full text colour and borders are much stronger. Text grows on its own, so panels keep their width.
 
 ### The administrator prompt
 

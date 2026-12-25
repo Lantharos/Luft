@@ -4,10 +4,12 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
+use super::stage::{Tree, inside};
+
 const STORE: &str = "etc/selinux/targeted/active";
-const POLICY: &str = "etc/selinux/targeted/policy";
+const POLICY: &str = "/etc/selinux/targeted/policy";
 pub const FILE_CONTEXTS: &str = "etc/selinux/targeted/contexts/files/file_contexts";
-pub const SHIPPED: &str = "usr/lib/luft-system-packages/selinux-policy";
+pub const SHIPPED: &str = "/usr/lib/luft-system-packages/selinux-policy";
 const ENABLED: &str = "usr/bin/selinuxenabled";
 
 /// The modules in a policy store, as `priority/name`.
@@ -90,9 +92,10 @@ pub fn seen_as_on(root: &Path) -> Vec<PathBuf> {
 }
 
 fn newest_policy(root: &Path) -> Result<PathBuf> {
-    fs::read_dir(root.join(POLICY))?
+    let folder = Path::new(POLICY);
+    fs::read_dir(inside(root, folder))?
         .flatten()
-        .map(|entry| entry.path())
+        .map(|entry| folder.join(entry.file_name()))
         .filter(|path| {
             path.file_name()
                 .and_then(|name| name.to_str())
@@ -105,9 +108,9 @@ fn newest_policy(root: &Path) -> Result<PathBuf> {
 /// Puts the policy built with the packages' modules into the extension, to be loaded once
 /// it's merged. Returns the modules it adds.
 pub fn ship(
+    tree: &mut Tree,
     before: &Before,
     root: &Path,
-    stage: &Path,
     rebuild: impl FnOnce() -> Result<()>,
 ) -> Result<Vec<String>> {
     let added = added(&before.modules, &modules(root))?;
@@ -115,11 +118,7 @@ pub fn ship(
         return Ok(added);
     }
     rebuild()?;
-    let shipped = stage.join(SHIPPED);
-    if let Some(parent) = shipped.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    fs::copy(newest_policy(root)?, &shipped)?;
+    tree.add(&newest_policy(root)?, Path::new(SHIPPED))?;
     Ok(added)
 }
 

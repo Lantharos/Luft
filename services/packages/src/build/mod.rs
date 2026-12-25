@@ -1,7 +1,7 @@
 mod accounts;
 pub mod declared;
+mod image;
 mod install;
-mod made;
 mod plain;
 mod resolve;
 pub mod root;
@@ -13,7 +13,6 @@ use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use anyhow::{Context, Result, anyhow};
 
@@ -22,7 +21,6 @@ use crate::state::manifest::{Build, Package};
 use crate::state::requested::Requested;
 use crate::state::sources::Sources;
 use crate::state::{self, NAME};
-use luft_command::run;
 use resolve::checks::{self, Place};
 pub use resolve::download::provider;
 use resolve::rpm::Rpm;
@@ -30,13 +28,13 @@ use resolve::{Choices, Installed, NotAdding, Refused, rpm};
 use root::kept::{self, Kept};
 use root::links::Links;
 use root::workspace::{Folders, Workspace};
-use stage::Layout;
+use stage::{Layout, Tree};
 
 pub const CACHE: &str = "/var/cache/luft/system-packages";
 const DNF_CACHE: &str = "/var/cache/luft/system-packages/dnf";
 const DNF_STATE: &str = "/var/cache/luft/system-packages/dnf-state";
 const LIBRARY_CACHE: &str = "/etc/ld.so.cache";
-const RELEASE: &str = "usr/lib/extension-release.d";
+const RELEASE: &str = "/usr/lib/extension-release.d/extension-release.";
 
 struct OsRelease {
     id: String,
@@ -57,49 +55,14 @@ fn os_release(tree: &Path) -> Result<OsRelease> {
     })
 }
 
-fn release(stage: &Path, os: &OsRelease) -> Result<()> {
-    let folder = stage.join(RELEASE);
-    fs::create_dir_all(&folder)?;
-    fs::write(
-        folder.join(format!("extension-release.{NAME}")),
+fn release(tree: &mut Tree, os: &OsRelease) -> Result<()> {
+    tree.write(
+        Path::new(&format!("{RELEASE}{NAME}")),
         format!(
             "ID={}\nVERSION_ID={}\nEXTENSION_RELOAD_MANAGER=1\n",
             os.id, os.version_id
         ),
-    )?;
-    Ok(())
-}
-
-/// Makes the image with the labels the policy in `root` gives its files, which may have types
-/// the running policy doesn't.
-fn image(root: &Path, stage: &Path, at: &Path) -> Result<()> {
-    let contexts = root.join(selinux::FILE_CONTEXTS);
-    run(Command::new("mkfs.erofs")
-        .args(["--quiet", "-zlz4hc"])
-        .arg(format!("--file-contexts={}", contexts.display()))
-        .arg(at)
-        .arg(stage))
-    .context("Making the extension image")?;
-    fs::File::open(at)?
-        .sync_all()
-        .context("Writing the extension image to the drive")
-}
-
-fn entries(folder: &Path, extension: &str) -> Vec<String> {
-    let mut names: Vec<String> = fs::read_dir(folder)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|entry| {
-            entry
-                .path()
-                .extension()
-                .is_some_and(|found| found == extension)
-        })
-        .filter_map(|entry| entry.file_name().into_string().ok())
-        .collect();
-    names.sort();
-    names
+    )
 }
 
 /// Downloads what building `requested` for `digest` will, over the kept root when the build
@@ -226,16 +189,16 @@ fn attempt(
     let kept_layers = kept.map_or(&[][..], |kept| &kept.layers[..]);
     let mut work = Workspace::new()?;
     let Folders {
-        tree,
+        tree: system,
         upper,
         root,
-        stage: stage_folder,
+        stage,
         store,
     } = work.mount(plan.digest, kept_layers, plan.sources)?;
     let rpms_folder = store.join("packages");
-    let os = os_release(&tree)?;
+    let os = os_release(&system)?;
     step(Step::Downloading);
-    let base: BTreeSet<String> = rpm::installed(&tree)?.into_iter().collect();
+    let base: BTreeSet<String> = rpm::installed(&system)?.into_iter().collect();
     let installed = match kept {
         Some(kept) => installed_from(&root, &kept.build)?,
         None => Vec::new(),
@@ -270,7 +233,7 @@ fn attempt(
         made_before.groups(),
         kept.map_or("", |kept| &kept.accounts),
     )?;
-    let policy_before = selinux::before(&tree, &root)?;
+    let policy_before = selinux::before(&system, &root)?;
     let there: HashSet<(&str, &str)> = installed
         .iter()
         .map(|rpm| (rpm.name.as_str(), rpm.arch.as_str()))
@@ -291,21 +254,21 @@ fn attempt(
         .chain(kept_layers.iter().rev().cloned())
         .collect();
     let layout = Layout {
-        lower: &tree,
+        lower: &system,
         root: &root,
         layers: &layers,
-        stage: &stage_folder,
     };
-    let enabled = stage::enable(&layout, &rpms, requested)?;
-    stage::merged(&layout, &rpms)?;
-    let placed = stage::placed(&layout, &rpms)?;
-    made::made(&layout, &rpms)?;
-    made::alternatives(&layout)?;
-    accounts::declare(&stage_folder, &accounts)?;
-    let selinux_modules = selinux::ship(&policy_before, &root, &stage_folder, || {
+    let mut tree = Tree::of(&layout)?;
+    let enabled = stage::enable(&mut tree, &layout, &rpms, requested)?;
+    stage::merged(&mut tree, &layout, &rpms)?;
+    let placed = stage::placed(&mut tree, &layout, &rpms)?;
+    stage::made(&mut tree, &layout, &rpms)?;
+    stage::alternatives(&mut tree, &layout);
+    accounts::declare(&mut tree, &accounts)?;
+    let selinux_modules = selinux::ship(&mut tree, &policy_before, &root, || {
         install::rebuild_policy(&root, &rpms_folder)
     })?;
-    release(&stage_folder, &os)?;
+    release(&mut tree, &os)?;
     let names = rpms
         .iter()
         .map(|rpm| rpm.name.clone())
@@ -320,7 +283,7 @@ fn attempt(
         .any(|entry| entry.path.starts_with("/etc/ld.so.conf.d/"));
     let cache = libraries.then(|| LIBRARY_CACHE.to_owned());
     let declared = declared::read(
-        &stage_folder,
+        &tree,
         placed
             .iter()
             .map(|entry| entry.path.clone())
@@ -328,7 +291,7 @@ fn attempt(
             .chain(cache),
         names,
     );
-    let privileges = plain::privileges(&stage_folder, &declared, &selinux_modules)?;
+    let privileges = plain::privileges(&tree, &declared, &selinux_modules);
     if let Some(gate) = plan.gate {
         gate.pass(plain::same(gate.current.as_ref(), &privileges), escalated)?;
     }
@@ -351,15 +314,15 @@ fn attempt(
             })
             .collect(),
         enabled: enabled.enabled,
-        tmpfiles: entries(&stage_folder.join("usr/lib/tmpfiles.d"), "conf"),
-        udev_rules: !entries(&stage_folder.join("usr/lib/udev/rules.d"), "rules").is_empty(),
+        tmpfiles: tree.names("/usr/lib/tmpfiles.d", "conf"),
+        udev_rules: !tree.names("/usr/lib/udev/rules.d", "rules").is_empty(),
         libraries,
         selinux_modules,
         placed,
         declared,
         privileges,
     };
-    image(&root, &stage_folder, plan.image)?;
+    image::image(&tree, &root, &stage, plan.image)?;
     if plan.keep {
         work.unmount()?;
         kept::keep(plan.digest, &upper, kept, &build, &accounts, plan.sources)?;

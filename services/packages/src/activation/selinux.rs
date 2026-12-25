@@ -18,7 +18,7 @@ pub fn load_shipped() -> Result<()> {
     if !active() {
         return Ok(());
     }
-    let policy = fs::read(Path::new("/").join(SHIPPED)).context("Reading the packages' policy")?;
+    let policy = fs::read(SHIPPED).context("Reading the packages' policy")?;
     fs::write("/sys/fs/selinux/load", policy).context("Loading the packages' policy")
 }
 

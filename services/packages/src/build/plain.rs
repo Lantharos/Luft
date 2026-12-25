@@ -1,18 +1,15 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
-use std::path::Path;
-
-use anyhow::Result;
-use walkdir::WalkDir;
-use walkdir::os::unix::MetadataExt;
+use std::ffi::{CStr, CString};
 
 use super::resolve::rpm::Rpm;
+use super::stage::{Entry, Kind, Tree};
 use crate::state::manifest::{Build, Declared, Origin};
 
 const KIND: u32 = 0o170000;
 const DIRECTORY: u32 = 0o040000;
 const REGULAR: u32 = 0o100000;
 const SPECIAL: u32 = 0o6000;
-const CAPABILITIES: &str = "security.capability";
+const CAPABILITIES: &CStr = c"security.capability";
 const FACTORY: &str = "/usr/share/factory";
 const ACCOUNTS: [&str; 3] = ["user(", "group(", "groupmember("];
 const VENDOR: &str = "/usr/lib/";
@@ -136,29 +133,27 @@ pub fn change(current: Option<&Build>, rpms: &[Rpm]) -> bool {
     entering.into_iter().all(package) && leaving.into_iter().all(|package| package.plain)
 }
 
-fn capable(path: &Path) -> bool {
-    rustix::fs::lgetxattr(path, CAPABILITIES, &mut [0u8; 0][..]).is_ok()
+fn capable(entry: &Entry) -> bool {
+    let named = |name: &CString| name.as_c_str() == CAPABILITIES;
+    entry.attributes.iter().any(|(name, _)| named(name))
 }
 
-/// Everything in a staged extension that changes what the system does as root or who may do
+/// Everything in an extension that changes what the system does as root or who may do
 /// what, with the users, groups and policy modules it brings. A change whose build has the
 /// same as the one before is plain, whatever its packages' scriptlets made.
 pub fn privileges(
-    stage: &Path,
+    tree: &Tree,
     declared: &Declared,
     selinux_modules: &[String],
-) -> Result<BTreeSet<String>> {
+) -> BTreeSet<String> {
     let mut found = BTreeSet::new();
-    for entry in WalkDir::new(stage).min_depth(1) {
-        let entry = entry?;
-        if entry.file_type().is_dir() {
+    for (path, entry) in tree.entries() {
+        if entry.kind == Kind::Folder {
             continue;
         }
-        let inside = Path::new("/").join(entry.path().strip_prefix(stage)?);
-        let path = inside.to_string_lossy();
+        let path = path.to_string_lossy();
         let path = path.strip_prefix(FACTORY).unwrap_or(&path);
-        let mode = entry.metadata()?.mode();
-        if privileged(path) || special(mode) || (mode & KIND == REGULAR && capable(entry.path())) {
+        if privileged(path) || special(entry.mode) || capable(entry) {
             found.insert(path.to_owned());
         }
     }
@@ -169,7 +164,7 @@ pub fn privileges(
             .iter()
             .map(|module| format!("policy {module}")),
     );
-    Ok(found)
+    found
 }
 
 /// Whether the build the running system has merged changes the system as much as `privileges`.

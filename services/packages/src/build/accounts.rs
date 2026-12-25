@@ -8,7 +8,9 @@ use rustix::fs::{XattrFlags, lgetxattr, lsetxattr};
 use rustix::io::Errno;
 use walkdir::WalkDir;
 
-const SYSUSERS: &str = "usr/lib/sysusers.d/00-luft-system-packages.conf";
+use super::stage::Tree;
+
+const SYSUSERS: &str = "/usr/lib/sysusers.d/00-luft-system-packages.conf";
 const HELD: &str = "luft-held-";
 const CAPABILITIES: &str = "security.capability";
 const LARGEST_CAPABILITIES: usize = 24;
@@ -296,15 +298,11 @@ pub fn sysusers(made: &Made, seeded: &Seeded) -> String {
 
 /// Declares what the packages made with sysusers.d, so the computer makes the same users and
 /// groups with the same IDs.
-pub fn declare(stage: &Path, accounts: &str) -> Result<()> {
+pub fn declare(tree: &mut Tree, accounts: &str) -> Result<()> {
     if accounts.is_empty() {
         return Ok(());
     }
-    let path = stage.join(SYSUSERS);
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    fs::write(path, accounts).context("Declaring the packages' users and groups")
+    tree.write(Path::new(SYSUSERS), accounts.to_owned())
 }
 
 fn capabilities(path: &Path) -> Result<Option<Vec<u8>>> {

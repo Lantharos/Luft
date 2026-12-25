@@ -11,7 +11,7 @@ use crate::state::{self, deployment};
 use luft_command::run;
 
 /// The folders of a mounted build root: the system it's for, what installing changes over it,
-/// the two together, the extension being staged and the downloaded packages.
+/// the two together, where the extension is written out and the downloaded packages.
 pub struct Folders {
     pub tree: PathBuf,
     pub upper: PathBuf,
@@ -39,7 +39,8 @@ impl Workspace {
     }
 
     /// Mounts the system `digest` with `layers`, oldest first, and a writable layer over it,
-    /// with dnf's cache and the added sources in it.
+    /// with dnf's cache and the added sources in it. Every layer has whole files at their own
+    /// paths, so what a build takes along can be cloned from there.
     pub fn mount(
         &mut self,
         digest: &str,
@@ -52,7 +53,6 @@ impl Workspace {
             self.folder("overlay")?,
             self.folder("root")?,
         );
-        let stage = self.folder("stage")?;
         deployment::mount(digest, &tree)?;
         self.mounted(&tree);
         let lower: Vec<String> = layers
@@ -64,7 +64,7 @@ impl Workspace {
         run(Command::new("mount")
             .args(["-t", "overlay", "overlay", "-o"])
             .arg(format!(
-                "lowerdir={},upperdir={},workdir={}",
+                "metacopy=off,redirect_dir=off,lowerdir={},upperdir={},workdir={}",
                 lower.join(":"),
                 upper.display(),
                 overlay.display()
@@ -84,7 +84,7 @@ impl Workspace {
             tree,
             upper,
             root,
-            stage,
+            stage: self.path.join("stage"),
             store: self.path.join("store"),
         })
     }

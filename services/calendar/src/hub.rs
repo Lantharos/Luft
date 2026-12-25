@@ -1,3 +1,5 @@
+use std::iter;
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
@@ -7,7 +9,7 @@ use tokio::sync::Notify;
 use crate::model::{Calendar, Known, Origin, State, ids};
 use crate::paths::Paths;
 use crate::sources::{Reach, Reaching, blocking};
-use crate::store::{Data, Object, Objects, Settings, files};
+use crate::store::{Choice, Data, Object, Objects, Settings, files};
 
 pub const NAME: &str = "com.lantharos.Calendar1";
 pub const PATH: &str = "/com/lantharos/Calendar1";
@@ -23,9 +25,9 @@ pub struct Hub {
     reaching: Reaching,
 }
 
-fn local() -> Known {
+fn local(id: &str) -> Known {
     Known {
-        id: ids::LOCAL.to_owned(),
+        id: id.to_owned(),
         origin: Origin::Local,
         title: String::new(),
         color: None,
@@ -50,13 +52,8 @@ fn subscribed(id: &str, url: &str) -> Known {
     }
 }
 
-fn contents(paths: &Paths, id: &str) -> Objects {
-    let path = if id == ids::LOCAL {
-        paths.local.clone()
-    } else {
-        paths.contents(id)
-    };
-    files::read::<Objects>(&path)
+fn contents(path: &Path) -> Objects {
+    files::read::<Objects>(path)
         .unwrap_or_else(|error| {
             eprintln!("{error:#}");
             Objects::default()
@@ -68,7 +65,10 @@ fn contents(paths: &Paths, id: &str) -> Objects {
 fn load(paths: &Paths) -> Result<State> {
     let settings: Settings = files::read(&paths.settings)?;
     let known: Vec<Known> = files::read(&paths.known()).unwrap_or_default();
-    let mut calendars = vec![Calendar::new(local(), contents(paths, ids::LOCAL))];
+    let mut calendars: Vec<Calendar> = iter::once(ids::LOCAL)
+        .chain(settings.added.iter().map(String::as_str))
+        .map(|id| Calendar::new(local(id), contents(&paths.kept(id))))
+        .collect();
     for known in known {
         let wanted = match &known.origin {
             Origin::Subscription { .. } => settings
@@ -79,7 +79,7 @@ fn load(paths: &Paths) -> Result<State> {
             Origin::Local => false,
         };
         if wanted {
-            let objects = contents(paths, &known.id);
+            let objects = contents(&paths.contents(&known.id));
             calendars.push(Calendar::new(known, objects));
         }
     }
@@ -168,15 +168,37 @@ impl Hub {
         files::remove(&self.paths.contents(calendar));
     }
 
+    /// Adds a calendar that's only on this computer and returns its id.
+    pub fn add_local(&self, title: &str, color: String) -> String {
+        let id = ids::random();
+        let mut state = self.state();
+        state
+            .calendars
+            .push(Calendar::new(local(&id), Objects::default()));
+        state.settings.added.push(id.clone());
+        state.settings.choices.insert(
+            id.clone(),
+            Choice {
+                title: Some(title.to_owned()),
+                color: Some(color),
+                hidden: false,
+            },
+        );
+        self.save_settings(&state);
+        drop(state);
+        self.changed();
+        id
+    }
+
     /// Puts `new` in place of what a calendar holds at `href`. What's kept on
     /// this computer only is on the drive before it counts.
     pub async fn put(&self, calendar: &str, href: &str, new: Option<Object>) -> Result<()> {
-        if calendar == ids::LOCAL {
-            let bytes = match self.state().get(calendar) {
-                Some(local) => local.contents.with(href, new.as_ref())?,
-                None => return Ok(()),
-            };
-            let path = self.paths.local.clone();
+        let kept = match self.state().get(calendar) {
+            Some(found) if found.is_local() => Some(found.contents.with(href, new.as_ref())?),
+            _ => None,
+        };
+        if let Some(bytes) = kept {
+            let path = self.paths.kept(calendar);
             blocking(move || files::write_through(&path, &bytes)).await?;
         }
         self.replace(calendar, |object| object.href == href, new);
@@ -206,7 +228,7 @@ impl Hub {
         calendar.contents.objects.extend(new);
         calendar.contents.tag = None;
         calendar.changes += 1;
-        if calendar.id() != ids::LOCAL {
+        if !calendar.is_local() {
             self.save_contents(calendar);
         }
         drop(state);

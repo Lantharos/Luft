@@ -43,6 +43,11 @@ pub async fn change_calendar(calendar: &str, change: &CalendarChange) -> Result<
     call("ChangeCalendar", &(calendar, change)).await
 }
 
+/// Adds a calendar kept on this computer and returns its id.
+pub async fn create_calendar(title: &str, color: &str) -> Result<String, String> {
+    call("CreateCalendar", &(title, color)).await
+}
+
 /// Subscribes to the calendar at `url`, an `https://` or `webcal://`
 /// address of an `.ics` file, and returns the new calendar's id.
 pub async fn subscribe(url: &str, title: &str) -> Result<String, String> {

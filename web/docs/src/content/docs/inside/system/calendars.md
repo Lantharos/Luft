@@ -19,7 +19,9 @@ Roof shows calendars from accounts and subscriptions alongside calendars that ex
 | `UpdateEvent(id, version, scope, event)` | Changes an event, also to another calendar, and returns the id it has then |
 | `DeleteEvent(id, version, scope)` | Deletes an event |
 | `ChangeCalendar(calendar, change)` | Its title, color, or whether it shows |
-| `Subscribe(url, title)`, `RemoveCalendar(calendar)` | Add or remove an `.ics` subscription |
+| `CreateCalendar(title, color)` | Adds a calendar on this computer and returns its id |
+| `Subscribe(url, title)` | Adds an `.ics` subscription and returns its id |
+| `RemoveCalendar(calendar)` | Removes a subscription, or an added calendar on this computer with its events |
 | `Refresh()` | Bring everything up to date now |
 
 It emits `Changed` whenever calendars or events change.
@@ -70,7 +72,7 @@ New events are written in this computer's time zone with its definition. A calen
 
 | Source | How |
 | --- | --- |
-| On this computer | A calendar kept in `~/.local/share/luft-calendar/local.json` |
+| On this computer | Personal, which is always there, and the calendars people add, each a file in `~/.local/share/luft-calendar` |
 | iCloud, Nextcloud, Google and any CalDAV server | CalDAV: the account's principal, its calendar home and each calendar in it; then the collection's sync token or ctag, the ETags of what changed, and the changed objects fetched 100 at a time |
 | OneDrive | Microsoft Graph, through `calendarView` in UTC, and the rule of each series that changed |
 | Subscriptions | `https://` and `webcal://` addresses, fetched with their ETag |

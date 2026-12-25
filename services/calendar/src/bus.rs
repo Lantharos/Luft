@@ -10,7 +10,7 @@ use crate::hub::{Hub, PATH};
 use crate::ics::FixedRepeat;
 use crate::model::{Calendar, Known, Origin, ids};
 use crate::sources::subscription;
-use crate::store::{Choice, Objects, Subscription};
+use crate::store::{Choice, Objects, Subscription, files};
 use crate::sync;
 use crate::writes::{self, Ask};
 
@@ -187,6 +187,21 @@ impl Calendars {
         Ok(())
     }
 
+    async fn create_calendar(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        title: String,
+        color: String,
+    ) -> Result<String, Error> {
+        admit(connection, &header, &[SHELL, SETTINGS]).await?;
+        let title = title.trim();
+        if title.is_empty() {
+            return Err(Error::Unreadable("Give the calendar a name.".to_owned()));
+        }
+        Ok(self.hub.add_local(title, color))
+    }
+
     async fn subscribe(
         &self,
         #[zbus(connection)] connection: &Connection,
@@ -254,17 +269,21 @@ impl Calendars {
         calendar: String,
     ) -> Result<(), Error> {
         admit(connection, &header, &[SHELL, SETTINGS]).await?;
-        {
+        let _writing = self.hub.writing.lock().await;
+        let events = {
             let mut state = self.hub.state();
+            let added = state.settings.added.contains(&calendar);
             let subscribed = state
                 .get(&calendar)
                 .is_some_and(|found| matches!(found.known.origin, Origin::Subscription { .. }));
-            if !subscribed {
+            if !added && !subscribed {
                 return Err(Error::ReadOnly(
-                    "Only subscribed calendars can be removed here.".to_owned(),
+                    "Only subscriptions and calendars added on this computer can be removed here."
+                        .to_owned(),
                 ));
             }
             state.calendars.retain(|found| found.id() != calendar);
+            state.settings.added.retain(|id| *id != calendar);
             state
                 .settings
                 .subscriptions
@@ -272,8 +291,13 @@ impl Calendars {
             state.settings.choices.remove(&calendar);
             self.hub.save_settings(&state);
             self.hub.save_known(&mut state);
-        }
-        self.hub.forget_contents(&calendar);
+            if added {
+                self.hub.paths.kept(&calendar)
+            } else {
+                self.hub.paths.contents(&calendar)
+            }
+        };
+        files::remove(&events);
         self.hub.changed();
         Ok(())
     }

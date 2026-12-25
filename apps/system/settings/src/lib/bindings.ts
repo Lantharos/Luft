@@ -264,6 +264,10 @@ export const commands = {
 		calendar: string,
 		change: CalendarChange,
 	}, options?: CallOptions) => invoke<null>("calendars_change", params, options),
+	calendarsCreate: (params: {
+		title: string,
+		color: string,
+	}, options?: CallOptions) => invoke<string>("calendars_create", params, options),
 	calendarsRemove: (params: {
 		calendar: string,
 	}, options?: CallOptions) => invoke<null>("calendars_remove", params, options),

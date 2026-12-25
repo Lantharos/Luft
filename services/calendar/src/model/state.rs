@@ -66,6 +66,10 @@ impl Calendar {
         &self.known.id
     }
 
+    pub fn is_local(&self) -> bool {
+        self.known.origin == Origin::Local
+    }
+
     pub fn account(&self) -> Option<&str> {
         match &self.known.origin {
             Origin::Account { account, .. } => Some(account),

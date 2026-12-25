@@ -21,6 +21,9 @@ asks:
   - { ask: ics, to: subscriptions }
   - { ask: webcal, to: subscriptions }
   - { ask: holidays calendar, to: subscriptions }
+  - { ask: local calendar, to: calendars-on-this-computer }
+  - { ask: new calendar, to: calendars-on-this-computer }
+  - { ask: calendar without an account, to: calendars-on-this-computer }
   - { ask: hide a calendar, to: showing-and-coloring-calendars }
   - { ask: calendar color, to: showing-and-coloring-calendars }
   - { ask: event reminder, to: reminders }
@@ -29,7 +32,11 @@ asks:
 
 Your events show in the [notification center](/desktop/notifications/#the-calendar), under the calendar: days with events have a dot, and picking a day lists what's on, today's to start with. Events stay there while you're offline.
 
-## Adding calendars
+## Calendars on this computer
+
+You don't need an account. **Personal** is there from the start, and **New calendar** under **Calendars** in Settings adds more, such as one for work and one for training. Their events stay on this computer and work offline, repeats and reminders included. To delete a calendar you added, open it in Settings and choose **Delete calendar**; its events go with it.
+
+## Calendars from accounts
 
 In Settings, under **Accounts**, choose **Add account**:
 
@@ -60,7 +67,7 @@ Add an event from the notification center, or open one there to change or delete
 | Start and end | The day, and the time unless it's all day |
 | Repeat | Never, or every day, week, month or year |
 | Reminder | None, at the start, or 10 minutes, 1 hour or 1 day before |
-| Calendar | The one on this computer, or any calendar of your accounts you can change |
+| Calendar | Any calendar on this computer, or one of your accounts you can change |
 | Location or meeting link | A place, or a link that gives the event a **Join** button |
 
 Changes show right away and go to the calendar's account at the same time, so you need to be online unless the calendar is on this computer. When someone changed the event somewhere else in the meantime, Luft shows you their version instead of replacing it.
@@ -79,7 +86,7 @@ An event that repeats in another way, such as every second Tuesday, keeps doing 
 
 ## Showing and coloring calendars
 
-Every calendar is listed under **Calendars** in Settings. Its switch shows or hides its events. Open it to rename it, give it a color, or unsubscribe.
+Every calendar is listed under **Calendars** in Settings. Its switch shows or hides its events. Open it to rename it, give it a color, unsubscribe, or delete one you added on this computer.
 
 ## Reminders
 

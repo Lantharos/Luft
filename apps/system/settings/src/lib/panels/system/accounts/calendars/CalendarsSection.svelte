@@ -9,10 +9,12 @@
 	import HeadButton from '#lib/components/cards/HeadButton.svelte';
 	import CalendarDialog from './CalendarDialog.svelte';
 	import { sourceOf, titleOf } from './calendars';
+	import NewCalendarDialog from './NewCalendarDialog.svelte';
 	import SubscribeDialog from './SubscribeDialog.svelte';
 
 	let calendars = $state<CalendarInfo[] | undefined>();
 	let opened = $state<string | null>(null);
+	let creating = $state(false);
 	let subscribing = $state(false);
 
 	let open = $derived(calendars?.find((calendar) => calendar.id === opened));
@@ -26,6 +28,7 @@
 {#if calendars}
 	<Group title={t('settings-calendars')}>
 		{#snippet action()}
+			<HeadButton label={t('settings-calendars-new')} onclick={() => (creating = true)} />
 			<HeadButton label={t('settings-calendars-subscribe')} icon={Link} onclick={() => (subscribing = true)} />
 		{/snippet}
 		<Section>
@@ -41,6 +44,10 @@
 
 {#if open}
 	<CalendarDialog calendar={open} onclose={() => (opened = null)} />
+{/if}
+
+{#if creating && calendars}
+	<NewCalendarDialog {calendars} onclose={() => (creating = false)} />
 {/if}
 
 {#if subscribing}

@@ -33,7 +33,7 @@ struct Desk {
 fn hub(home: &TempDir, accounts: HashMap<String, Reach>) -> Arc<Hub> {
     let paths = Paths {
         settings: home.path().join("settings.json"),
-        local: home.path().join("local.json"),
+        local: home.path().join("local"),
         cache: home.path().join("cache"),
     };
     let reaching = move |account: String| -> futures_util::future::BoxFuture<'static, _> {

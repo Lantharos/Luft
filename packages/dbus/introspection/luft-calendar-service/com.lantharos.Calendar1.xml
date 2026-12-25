@@ -28,6 +28,11 @@
       <arg name="calendar" type="s" direction="in"/>
       <arg name="change" type="s" direction="in"/>
     </method>
+    <method name="CreateCalendar">
+      <arg name="title" type="s" direction="in"/>
+      <arg name="color" type="s" direction="in"/>
+      <arg type="s" direction="out"/>
+    </method>
     <method name="Subscribe">
       <arg name="url" type="s" direction="in"/>
       <arg name="title" type="s" direction="in"/>

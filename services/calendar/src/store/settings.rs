@@ -26,4 +26,7 @@ pub struct Settings {
     pub choices: BTreeMap<String, Choice>,
     #[serde(default)]
     pub subscriptions: Vec<Subscription>,
+    /// Calendars kept on this computer besides the one that's always there.
+    #[serde(default)]
+    pub added: Vec<String>,
 }

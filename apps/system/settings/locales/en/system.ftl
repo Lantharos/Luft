@@ -480,6 +480,11 @@ settings-calendars-color-brown = Brown
 # A color the calendar came with from its server
 settings-calendars-color-own = Its own color
 settings-calendars-show = Show its events
+settings-calendars-new = New calendar
+settings-calendars-create = Create
+settings-calendars-delete = Delete calendar
+settings-calendars-delete-title = Delete { $name }?
+settings-calendars-delete-description = All its events are deleted from this computer.
 settings-calendars-subscribe = Subscribe to a calendar
 settings-calendars-subscription = Calendar subscription
     .description = Holidays, sports or anything else published as a calendar address

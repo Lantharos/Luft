@@ -46,6 +46,36 @@ async fn events_on_this_computer_outlast_a_restart() {
 }
 
 #[tokio::test]
+async fn an_added_calendar_outlasts_a_restart_with_its_events() {
+    let desk = Desk::with(&[]).await;
+    let climbing = desk.hub.add_local("Climbing", "#30a46c".to_owned());
+    let bouldering = new_event(&climbing, "Bouldering", at("20261103T180000"));
+    writes::create(&desk.hub, bouldering).await.unwrap();
+    let walk = new_event(ids::LOCAL, "Walk", at("20261102T180000"));
+    writes::create(&desk.hub, walk).await.unwrap();
+    let walk = desk.event(at("20261102T180000"));
+    desk.save(&walk, Scope::All, |new| new.calendar_id = climbing.clone())
+        .await
+        .unwrap();
+
+    let again = desk.restarted();
+    let info = again.hub.state().infos().pop().unwrap();
+    assert_eq!(
+        (info.id.as_str(), info.title.as_str()),
+        (&*climbing, "Climbing")
+    );
+    let events: Vec<(String, String)> = again
+        .events()
+        .into_iter()
+        .map(|event| (event.calendar_id, event.title))
+        .collect();
+    assert_eq!(
+        events,
+        ["Walk", "Bouldering"].map(|title| (climbing.clone(), title.to_owned()))
+    );
+}
+
+#[tokio::test]
 async fn an_event_that_looks_different_by_now_is_left_alone() {
     let desk = Desk::with(&[]).await;
     writes::create(

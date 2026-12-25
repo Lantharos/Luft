@@ -1,5 +1,9 @@
 <node>
   <interface name="org.freedesktop.login1.Manager">
+    <method name="GetSession">
+      <arg type="s" direction="in"/>
+      <arg type="o" direction="out"/>
+    </method>
     <method name="CanPowerOff">
       <arg type="s" direction="out"/>
     </method>

@@ -24,6 +24,7 @@ pub enum Power {
     default_path = "/org/freedesktop/login1"
 )]
 trait Login {
+    fn get_session(&self, id: &str) -> zbus::Result<OwnedObjectPath>;
     fn can_power_off(&self) -> zbus::Result<String>;
     fn can_reboot(&self) -> zbus::Result<String>;
     fn can_suspend(&self) -> zbus::Result<String>;
@@ -43,6 +44,12 @@ trait Systemd {
 
     #[zbus(no_autostart)]
     fn set_environment(&self, assignments: &[String]) -> zbus::Result<()>;
+}
+
+/// Where logind keeps this process's session. Changes are only announced
+/// there, never under `session/auto`.
+pub async fn session_path(system: &Connection) -> zbus::Result<OwnedObjectPath> {
+    LoginProxy::new(system).await?.get_session("auto").await
 }
 
 pub async fn availability(system: &Connection, action: Power) -> zbus::Result<u32> {

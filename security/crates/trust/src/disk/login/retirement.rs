@@ -9,7 +9,7 @@ use crate::disk::unlock::account;
 use crate::system::host::blocks;
 use crate::system::secrets::secret::Secret;
 
-fn has_process(uid: u32) -> bool {
+pub(super) fn has_process(owned: impl Fn(u32) -> bool) -> bool {
     let Ok(entries) = fs::read_dir("/proc") else {
         return false;
     };
@@ -19,7 +19,7 @@ fn has_process(uid: u32) -> bool {
             .is_some_and(|s| s.bytes().all(|b| b.is_ascii_digit()))
             && entry
                 .metadata()
-                .is_ok_and(|meta| std::os::unix::fs::MetadataExt::uid(&meta) == uid)
+                .is_ok_and(|meta| owned(std::os::unix::fs::MetadataExt::uid(&meta)))
     })
 }
 
@@ -60,7 +60,7 @@ fn archive(owner: Account, partition: &Path) -> Result<()> {
     let (mount, name) = home::home(id);
     ensure!(
         !Path::new(&format!("/run/user/{uid}")).try_exists()?
-            && !has_process(uid)
+            && !has_process(|owner| owner == uid)
             && blocks::mount_at(&owner.target()).is_none()
             && blocks::mount_at(&mount).is_none()
             && !Path::new("/dev/mapper").join(name).try_exists()?,
@@ -83,7 +83,8 @@ fn archive(owner: Account, partition: &Path) -> Result<()> {
     let retired = archive.join(format!("{id}.home"));
     if saved.try_exists()? {
         ensure!(
-            !record.try_exists()? && fs::read(&saved)? == owner.identity()?,
+            !record.try_exists()?
+                && serde_json::from_slice::<Account>(&fs::read(&saved)?)? == owner,
             "Retired account does not match"
         );
     } else {

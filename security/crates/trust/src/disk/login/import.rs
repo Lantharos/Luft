@@ -33,11 +33,8 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
         );
     }
     let mut ids = BTreeSet::new();
-    let mut importing = Vec::with_capacity(users.len());
     for user in users {
-        let uid = local(user)?.0;
-        ensure!(ids.insert(uid), "Duplicate account");
-        importing.push((user.clone(), uid));
+        ensure!(ids.insert(local(user)?.0), "Duplicate account");
     }
     let partition = device()?;
     let progress = Path::new(IMPORT);
@@ -77,7 +74,7 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
             let owner = Account::named(user)?;
             let access = owner.access(&partition, personal)?;
             let finished = home::with_access(&partition, &access, || {
-                owner.verify_enrollment(&importing)?;
+                owner.verify()?;
                 ensure!(
                     owner.pending(PRIVATE)? && owner.pending(DIRECTORY)?,
                     "Expected an imported account"
@@ -100,7 +97,6 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
             },
             personal,
             None,
-            &importing,
         )?;
     }
     ensure!(

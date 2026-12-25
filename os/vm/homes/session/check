@@ -178,6 +178,15 @@ if grep -qw luft.trusted-vm /proc/cmdline; then
     echo "Startup policy unavailable at the greeter"
 fi
 grep -Fq 'owner:*:' /etc/shadow
+altered=0
+if ! grep -Eq 'luft.(trusted-vm|enroll|use)' /proc/cmdline; then
+    altered=1
+    rm -f /run/trustd/accounts-settled
+    groupadd -rf probes
+    usermod -aG probes owner
+    usermod -p not-a-password owner
+    id stranger &>/dev/null || useradd -M -u 1500 stranger
+fi
 echo "Starting sign-in services"
 systemctl start trustd-login.socket trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
 if grep -qw luft.monument /proc/cmdline; then
@@ -209,6 +218,16 @@ for path in /etc/NetworkManager/system-connections /var/lib/NetworkManager /var/
 done
 [[ $(stat -c %u /var/home/owner) == 1000 ]]
 matchpathcon -V /var/home/owner /var/lib/luft/system-packages /var/cache/luft/system-packages
+if [[ $altered == 1 ]]; then
+    [[ $(id -nG owner) == "owner wheel" ]]
+    if id stranger; then exit 1; fi
+    grep -Fq 'owner:*:' /etc/shadow
+    matchpathcon -V /etc/passwd /etc/shadow /etc/group
+    [[ $(stat -c %a /etc/shadow) == 0 ]]
+    usermod -aG probes owner
+    timeout 15 bash -c "until grep -Eq 'probes:x:[0-9]+:owner' /run/trustd/machine/accounts/.databases; do sleep 0.2; done"
+    echo "Accounts restored, then kept"
+fi
 if grep -qw luft.recover /proc/cmdline; then
     [[ $(cryptsetup luksDump --dump-json-metadata /dev/vda3 | sha256sum) == "$policy" ]]
     if echo guest-recovered | trustctl encryption login guest; then exit 1; fi

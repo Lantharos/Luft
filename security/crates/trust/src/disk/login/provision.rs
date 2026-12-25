@@ -59,6 +59,39 @@ struct Plan {
     import: bool,
 }
 
+const ADDING: &str = "/run/trustd/machine/accounts/.adding";
+
+/// Someone whose account is being made, but whose home isn't planned yet.
+pub(super) fn adding() -> Result<Option<String>> {
+    if !Path::new(ADDING).try_exists()? {
+        return Ok(None);
+    }
+    Ok(Some(fs::read_to_string(ADDING)?))
+}
+
+pub(super) fn add(user: &str) -> Result<()> {
+    paths::write_private(Path::new(ADDING), user.as_bytes())?;
+    File::open(PRIVATE)?.sync_all()?;
+    Ok(())
+}
+
+pub(super) fn added() -> Result<()> {
+    if Path::new(ADDING).try_exists()? {
+        fs::remove_file(ADDING)?;
+        File::open(PRIVATE)?.sync_all()?;
+    }
+    Ok(())
+}
+
+fn forget(user: &str) -> Result<()> {
+    if let Ok((uid, _)) = local(user)
+        && !Path::new(DIRECTORY).join(uid.to_string()).try_exists()?
+    {
+        Tool::new("userdel").args(["--", user]).status()?;
+    }
+    added()
+}
+
 pub(super) fn pending_owner() -> Result<Option<Account>> {
     let intent = Path::new(PRIVATE).join(".provision");
     if !intent.try_exists()? {
@@ -73,7 +106,7 @@ pub(super) fn discard_unpublished(partition: &Path, access: &account::Access) ->
     home::with_access(partition, access, || {
         let intent = Path::new(PRIVATE).join(".provision");
         if !intent.try_exists()? {
-            return Ok(());
+            return adding()?.map_or(Ok(()), |user| forget(&user));
         }
         let plan: Plan = serde_json::from_slice(&fs::read(&intent)?)?;
         let published = Path::new(DIRECTORY)
@@ -105,12 +138,7 @@ pub(super) fn discard_unpublished(partition: &Path, access: &account::Access) ->
         }
         fs::remove_file(intent)?;
         File::open(PRIVATE)?.sync_all()?;
-        if local(&plan.owner.user).is_ok() {
-            Tool::new("userdel")
-                .args(["--", &plan.owner.user])
-                .status()?;
-        }
-        Ok(())
+        forget(&plan.owner.user)
     })
 }
 
@@ -121,7 +149,6 @@ impl Plan {
         access: &account::Access,
         recovery: Option<&Secret>,
         password: &account::DiskKeys,
-        importing: &[(String, u32)],
     ) -> Result<()> {
         let images = Path::new(home::STATE).join("homes");
         registration::directory(&images)?;
@@ -157,16 +184,7 @@ impl Plan {
             owner.trusted_startup,
             None,
             None,
-            |_| {
-                registration::register_locked(
-                    &owner.user,
-                    id,
-                    self.import,
-                    recovery,
-                    password,
-                    importing,
-                )
-            },
+            |_| registration::register_locked(&owner.user, id, self.import, recovery, password),
         )?;
         home::lock_home(id)
     }
@@ -194,7 +212,7 @@ pub fn provision(
         (_, Some((name, key))) => Sponsor::Recovery(name, key),
         (_, None) => Sponsor::Initial(previous),
     };
-    enroll(user, size_mib, sponsor, recovery, password, &[])
+    enroll(user, size_mib, sponsor, recovery, password)
 }
 
 pub(super) fn enroll(
@@ -203,7 +221,6 @@ pub(super) fn enroll(
     sponsor: Sponsor<'_>,
     recovery: &Secret,
     password: Option<&Secret>,
-    importing: &[(String, u32)],
 ) -> Result<String> {
     let _lock = layout::claim()?;
     let import = password.is_none();
@@ -358,6 +375,7 @@ pub(super) fn enroll(
             };
             paths::write_private(&intent, &serde_json::to_vec(&plan)?)?;
             File::open(PRIVATE)?.sync_all()?;
+            added()?;
             plan
         };
         if !published {
@@ -378,7 +396,7 @@ pub(super) fn enroll(
         };
         if published {
             ensure!(Account::read(uid)? == plan.owner, "Account changed");
-            plan.owner.verify_enrollment(importing)?;
+            plan.owner.verify()?;
             account::verify_registration(
                 &plan.owner.image(),
                 &plan.owner.id,
@@ -390,7 +408,7 @@ pub(super) fn enroll(
             }
             home::lock_home(&plan.owner.id)?;
         } else {
-            plan.finish(&partition, access, recovery, &password, importing)?;
+            plan.finish(&partition, access, recovery, &password)?;
         }
         plan.owner
             .finish_recovery(&partition, &metadata, recovery)?;

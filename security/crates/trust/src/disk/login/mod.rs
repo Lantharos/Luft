@@ -6,6 +6,7 @@ mod identity;
 mod import;
 mod managed;
 mod policy;
+pub use identity::keep as keep_accounts;
 pub use import::import_accounts;
 pub(crate) use policy::recovery_users;
 pub mod manage;
@@ -418,6 +419,7 @@ fn open_with(
         access.as_ref(),
         home_recovery,
         |mount| {
+            ensure!(!identity::settle()?, "Accounts restored; sign in again");
             account.verify()?;
             ensure!(
                 factor.is_empty() || !account.changing().try_exists()?,

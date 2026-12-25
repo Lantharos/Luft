@@ -1,0 +1,7 @@
+[Unit]
+Description=Notice changes to this computer's accounts
+
+[Path]
+PathChanged=/etc/passwd
+PathChanged=/etc/group
+PathChanged=/etc/shadow

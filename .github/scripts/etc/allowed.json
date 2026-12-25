@@ -41,6 +41,10 @@
 	"os/migration/src/startup/mod.rs": {
 		"/etc/initrd-release": "Checks that the offline service is running in the startup image"
 	},
+	"packages/system/storage/src/lib.rs": {
+		"/etc": "Names the settings that come from the signed system on a computer with encrypted homes",
+		"/etc/pki/tls/certs": "Names the one folder below them that stays writable"
+	},
 	"packages/system/variant/src/policy.rs": {
 		"/etc/containers/policy.json": "Reads which signatures updates require, to hold the newest image to the same"
 	},
@@ -115,14 +119,19 @@
 		"/etc/ssh/ssh_host_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint",
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint"
 	},
-	"security/crates/trust/src/disk/login/boot.rs": {
-		"/etc/{name}": "Reports a rejected path when mounting configuration from the verified deployment",
-		"/etc/fstab": "Validates user-added mount entries against unsafe targets and options during startup"
+	"security/crates/trust/src/disk/login/boot/configuration.rs": {
+		"/etc/{name}": "Reports a rejected path when mounting configuration from the verified deployment"
 	},
-	"security/crates/trust/src/disk/login/identity.rs": {
-		"/etc": "Compares local account records with the private registration before attaching a home"
+	"security/crates/trust/src/disk/login/boot/fstab.rs": {
+		"/etc/fstab": "Turns user-added mount entries that reach into the system into comments during startup"
+	},
+	"security/crates/trust/src/disk/login/identity/databases.rs": {
+		"/etc": "Puts back the accounts from encrypted storage when they changed while it was locked",
+		"/etc/.pwd.lock": "Takes the lock account tools take before changing the account files",
+		"/etc/{name}": "Reports which account file was put back"
 	},
 	"security/crates/trust/src/disk/login/storage.rs": {
+		"/etc/": "Finds the private folders that an update must not carry over",
 		"/etc/NetworkManager/system-connections": "Mounts the encrypted connection directory at the path NetworkManager reads"
 	},
 	"security/crates/trust/src/disk/mod.rs": {
@@ -152,6 +161,11 @@
 	},
 	"security/data/trust/network.conf": {
 		"/etc/NetworkManager/system-connections": "Starts NetworkManager only after its encrypted connection directory is mounted"
+	},
+	"security/data/trust/systemd/trustd-accounts.path": {
+		"/etc/group": "Keeps the copy of the accounts in encrypted storage current",
+		"/etc/passwd": "Keeps the copy of the accounts in encrypted storage current",
+		"/etc/shadow": "Keeps the copy of the accounts in encrypted storage current"
 	},
 	"security/data/trust/systemd/trustd-policy.path": {
 		"/etc/luft/policy.d": "Follows the policy for device encryption when a local administrator changes it"

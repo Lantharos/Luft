@@ -71,7 +71,7 @@ install -m755 "$here/greeter.py" "$usr/libexec/login-greeter"
 install -m755 "$here/probe" "$usr/libexec/login-probe"
 install -m644 "$here/login-check.toml" "$usr/libexec/"
 install -Dm644 security/data/sign-in/luft-sign-in.cil "$usr/share/selinux/packages/luft/luft-sign-in.cil"
-install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-{password,login}* services/packages/data/*.service "$units/"
+install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-{password,login,accounts}* services/packages/data/*.service "$units/"
 install -m644 security/data/trust/lock-home.conf "$units/user-runtime-dir@.service.d/luft-home.conf"
 install -s target/debug/trustctl "$usr/bin/"
 if [[ ${INSTALLER:-0} == 1 || ${TRUSTED:-0} == 1 ]]; then

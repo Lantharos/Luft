@@ -165,6 +165,8 @@ enum EncryptionAction {
     ChangeLogin,
     #[command(hide = true)]
     Session,
+    #[command(hide = true)]
+    KeepAccounts,
     /// Reset a signed-out account with personal recovery and the new password on stdin
     ResetLogin {
         user: String,
@@ -452,6 +454,7 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         EncryptionAction::PrepareStartup => disk::login::prepare_startup(),
         EncryptionAction::ProtectStartup => disk::login::boot::protect(),
         EncryptionAction::Session => disk::login::serve(),
+        EncryptionAction::KeepAccounts => disk::login::keep_accounts(),
         EncryptionAction::ChangeLogin => disk::login::password::serve(),
         EncryptionAction::ImportAccounts { size_mib, users } => {
             let phrases = ask::piped(users.len() + 1)?;

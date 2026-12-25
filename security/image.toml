@@ -73,6 +73,7 @@ system = [
     "trustd-login.socket",
     "remoted-policy.path",
     "trustd-follow-up.service",
+    "trustd-follow-update.service",
     "trustd-system-disk.service",
     "trustd-went-back.service",
     "trustd-startup-check.service",

@@ -89,10 +89,7 @@ pub fn place_shim_after(second_stage: &Path, folder: &Path, shim_name: &str) -> 
     Ok(changed)
 }
 
-pub fn write_folder_once(folder: &Path, files: &[(&str, &[u8])]) -> Result<bool> {
-    if folder.is_dir() {
-        return Ok(false);
-    }
+pub fn write_folder(folder: &Path, files: &[(&str, &[u8])]) -> Result<()> {
     let partial = folder.with_extension("partial");
     let _ = std::fs::remove_dir_all(&partial);
     std::fs::create_dir_all(&partial)?;
@@ -101,6 +98,5 @@ pub fn write_folder_once(folder: &Path, files: &[(&str, &[u8])]) -> Result<bool>
     }
     settle(&partial)?;
     std::fs::rename(&partial, folder)?;
-    settle(folder)?;
-    Ok(true)
+    settle(folder)
 }

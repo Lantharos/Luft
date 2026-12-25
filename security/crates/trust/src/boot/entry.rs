@@ -46,15 +46,14 @@ impl Entry {
 
     /// Makes the firmware list this entry for `esp`, and forget those that
     /// start a partition that's gone.
-    pub fn ensure(self, esp: &Esp) -> Result<()> {
+    pub fn ensure(self, esp: &Esp, options: &mut Vec<LoadOption>) -> Result<()> {
         let partition = partition_of(esp)?;
-        let (doomed, kept): (Vec<_>, Vec<_>) = options::all().into_iter().partition(|option| {
+        forget(options, |option| {
             self.leads_nowhere(option, &partition)
                 || (option.label == SYSTEMD_BOOT
                     && option.partition.as_deref() == Some(&*partition))
-        });
-        doomed.iter().try_for_each(delete)?;
-        if kept
+        })?;
+        if options
             .iter()
             .any(|option| self.starts_with(option, &partition))
         {
@@ -67,12 +66,13 @@ impl Entry {
             .arg("--part")
             .arg(esp.partition.to_string())
             .args(["--label", self.label, "--loader", self.loader])
-            .status()
+            .status()?;
+        *options = options::all();
+        Ok(())
     }
 
-    pub fn start_next(self, partition: &str) -> Result<()> {
-        self.number(&options::all(), partition)
-            .map_or(Ok(()), start_next)
+    pub fn start_next(self, options: &[LoadOption], partition: &str) -> Result<()> {
+        self.number(options, partition).map_or(Ok(()), start_next)
     }
 }
 
@@ -83,11 +83,17 @@ pub fn delete(option: &LoadOption) -> Result<()> {
         .status()
 }
 
-pub fn remove(label: &str) -> Result<()> {
-    options::all()
-        .iter()
-        .filter(|option| option.label == label)
-        .try_for_each(delete)
+fn forget(
+    options: &mut Vec<LoadOption>,
+    mut doomed: impl FnMut(&LoadOption) -> bool,
+) -> Result<()> {
+    options
+        .extract_if(.., |option| doomed(option))
+        .try_for_each(|option| delete(&option))
+}
+
+pub fn remove(label: &str, options: &mut Vec<LoadOption>) -> Result<()> {
+    forget(options, |option| option.label == label)
 }
 
 fn start_next(number: u16) -> Result<()> {
@@ -106,27 +112,23 @@ pub fn start_label_next(label: &str) -> Result<()> {
 }
 
 /// The partition the first of `entries` in the firmware's order starts from.
-pub fn first_partition(entries: &[Entry]) -> Option<String> {
-    let mut options = options::all();
-    let place = options::order()
+pub fn first_partition(entries: &[Entry], options: &[LoadOption]) -> Option<String> {
+    options::order()
         .iter()
-        .filter_map(|number| options.iter().position(|option| option.number == *number))
-        .find(|place| {
-            let option = &options[*place];
-            option.partition.as_deref().is_some_and(|partition| {
-                entries.iter().any(|entry| {
-                    option.label == entry.label && entry.starts_with(option, partition)
-                })
-            })
-        })?;
-    options.swap_remove(place).partition
+        .filter_map(|number| options.iter().find(|option| option.number == *number))
+        .find_map(|option| {
+            let partition = option.partition.as_deref()?;
+            entries
+                .iter()
+                .any(|entry| option.label == entry.label && entry.starts_with(option, partition))
+                .then(|| partition.to_owned())
+        })
 }
 
-pub fn put_first(entries: &[Entry], partition: &str) -> Result<()> {
-    let options = options::all();
+pub fn put_first(entries: &[Entry], options: &[LoadOption], partition: &str) -> Result<()> {
     let mut order: Vec<u16> = entries
         .iter()
-        .filter_map(|entry| entry.number(&options, partition))
+        .filter_map(|entry| entry.number(options, partition))
         .collect();
     let before = options::order();
     for number in &before {

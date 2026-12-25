@@ -68,6 +68,8 @@ enum Command {
     AntiCheat,
     /// Catch up once per start on Luft's key, the startup files and the TPM's disk key
     FollowUp,
+    /// Let a start without Luft's key use the version the next start uses
+    FollowUpdate,
 }
 
 #[derive(Subcommand)]
@@ -304,6 +306,7 @@ impl Cli {
                 }
                 Ok(())
             }
+            Command::FollowUpdate => startup::follow_update(),
             Command::FollowUp => {
                 follow_up();
                 Ok(())

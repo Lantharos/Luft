@@ -8,7 +8,7 @@ use super::boot_files::{self, Mounted};
 use super::earlier::Earlier;
 use super::prepare::remove_made;
 use super::request::{self, Asked, Request, Stage};
-use crate::boot::{entry, esp, startup};
+use crate::boot::{entry, esp, options, startup};
 use crate::disk::SystemDisk;
 use crate::paths;
 use crate::system::host::blocks;
@@ -100,7 +100,10 @@ pub fn confirmed() -> Result<bool> {
     let esp = esp::find()?;
     let partuuid = blocks::partuuid(&esp.name).context("The EFI system partition has no GUID")?;
     boot_files::forget_entries_elsewhere(&partuuid)?;
-    entry::remove(&boot_files::trial_label(&request.to.name))?;
+    entry::remove(
+        &boot_files::trial_label(&request.to.name),
+        &mut options::all(),
+    )?;
     startup::place(&esp)?;
     Failure::forget();
     request::forget()?;
@@ -109,7 +112,10 @@ pub fn confirmed() -> Result<bool> {
 }
 
 fn roll_back(request: &Asked) -> Result<()> {
-    entry::remove(&boot_files::trial_label(&request.to.name))?;
+    entry::remove(
+        &boot_files::trial_label(&request.to.name),
+        &mut options::all(),
+    )?;
     if !request.to.made.contains(&request.to.esp) {
         let esp = Mounted::partuuid(&request.to.esp, "new-esp")?;
         boot_files::clear(&esp, None);

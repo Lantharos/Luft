@@ -1,0 +1,31 @@
+[Unit]
+Description=Let a start without Luft's key use a finished update
+Documentation=https://docs.luft.computer/developers/system/boot/
+ConditionKernelCommandLine=!rd.live.image
+DefaultDependencies=no
+Conflicts=final.target
+After=local-fs.target boot.automount boot.mount efi.automount efi.mount
+Before=bootc-finalize-staged.service final.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStop=/usr/bin/trustctl follow-update
+TimeoutStopSec=2min
+ProtectHome=read-only
+PrivateTmp=yes
+NoNewPrivileges=yes
+UMask=0077
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelModules=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_ALG
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

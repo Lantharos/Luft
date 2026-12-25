@@ -49,6 +49,7 @@
 	"security/data/trust/systemd/trustd-diagnostics.service": 2.4,
 	"security/data/trust/systemd/trustd-drives.service": 0.9,
 	"security/data/trust/systemd/trustd-follow-up.service": 6.7,
+	"security/data/trust/systemd/trustd-follow-update.service": 6.6,
 	"security/data/trust/systemd/trustd-go-back.service": 7.6,
 	"security/data/trust/systemd/trustd-kiosk.service": 4.3,
 	"security/data/trust/systemd/trustd-login@.service": 4.3,

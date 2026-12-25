@@ -19,6 +19,7 @@
 	let busy = $state(false);
 	let error = $state('');
 
+	let off = $derived(machine.state === 'off');
 	let limitsChanged = $derived(
 		limits.processors !== machine.limits.processors || JSON.stringify(limits.memory) !== JSON.stringify(machine.limits.memory)
 	);
@@ -28,7 +29,14 @@
 		busy = true;
 		error = '';
 		try {
-			await commands.change({ id: machine.id, change: { limits: limitsChanged ? limits : null, fresh, seamless } });
+			await commands.change({
+				id: machine.id,
+				change: {
+					limits: limitsChanged ? limits : null,
+					fresh: fresh !== machine.fresh ? fresh : null,
+					seamless: seamless !== machine.seamless ? seamless : null
+				}
+			});
 			onclose();
 		} catch (reason) {
 			error = errorText(reason);
@@ -39,9 +47,9 @@
 
 <Dialog title={t('terrarium-settings-title', { name: machine.name })} {onclose}>
 	<div class="flex flex-col">
-		<Limits bind:limits />
+		<Limits bind:limits memoryFixed={!off} />
 		<SettingRow label={t('terrarium-fresh')}>
-			<Switch label={t('terrarium-fresh')} checked={fresh} onchange={(checked) => (fresh = checked)} />
+			<Switch label={t('terrarium-fresh')} checked={fresh} disabled={!off} onchange={(checked) => (fresh = checked)} />
 		</SettingRow>
 		{#if machine.kind === 'windows'}
 			<SettingRow label={t('terrarium-seamless')}>
@@ -54,6 +62,9 @@
 			{/if}
 		{/if}
 	</div>
+	{#if !off}
+		<p class="mt-2 text-[13px] text-[var(--text-muted)]">{t('terrarium-settings-off')}</p>
+	{/if}
 	{#if error}
 		<p class="mt-2 text-[13px] text-[var(--danger)]" data-selectable>{error}</p>
 	{/if}

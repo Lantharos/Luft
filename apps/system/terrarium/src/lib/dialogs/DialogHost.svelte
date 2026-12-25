@@ -27,6 +27,9 @@
 	/>
 {:else if current?.kind === 'settings'}
 	<SettingsDialog machine={current.machine} onclose={dialogs.close} />
+{:else if current?.kind === 'turn-off'}
+	{@const { id, name } = current.machine}
+	<ConfirmDialog title={t('terrarium-turn-off-title', { name })} description={t('terrarium-turn-off-detail')} action={t('terrarium-turn-off')} danger run={async () => void (await commands.stop({ id, force: true }))} onclose={dialogs.close} />
 {:else if current?.kind === 'delete'}
 	{@const { id, name } = current.machine}
 	<ConfirmDialog title={t('terrarium-delete-title', { name })} description={t('terrarium-delete-detail')} action={t('terrarium-delete-action')} danger run={async () => void (await commands.delete({ id }))} onclose={dialogs.close} />

@@ -8,9 +8,11 @@
 
 	interface Props {
 		limits: Limits;
+		/** Whether the machine has to be off before its memory can change. */
+		memoryFixed?: boolean;
 	}
 
-	let { limits = $bindable() }: Props = $props();
+	let { limits = $bindable(), memoryFixed = false }: Props = $props();
 
 	const GIB = 1024;
 
@@ -30,12 +32,12 @@
 
 <SettingRow label={t('terrarium-memory')}>
 	<div class="slider">
-		<Slider label={t('terrarium-memory')} value={memoryMb} min={GIB} max={most} step={GIB} format={memoryLabel} onchange={(mb) => setMemory(mb, reserved)} oninput={(mb) => setMemory(mb, reserved)} />
+		<Slider label={t('terrarium-memory')} value={memoryMb} disabled={memoryFixed} min={GIB} max={most} step={GIB} format={memoryLabel} onchange={(mb) => setMemory(mb, reserved)} oninput={(mb) => setMemory(mb, reserved)} />
 		<output>{memoryLabel(memoryMb)}</output>
 	</div>
 </SettingRow>
 <SettingRow label={t('terrarium-reserve')}>
-	<Switch label={t('terrarium-reserve')} checked={reserved} disabled={limits.memory.kind === 'shared'} onchange={(reserve) => setMemory(memoryMb, reserve)} />
+	<Switch label={t('terrarium-reserve')} checked={reserved} disabled={memoryFixed || limits.memory.kind === 'shared'} onchange={(reserve) => setMemory(memoryMb, reserve)} />
 </SettingRow>
 <SettingRow label={t('terrarium-processors')}>
 	<div class="slider">

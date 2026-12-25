@@ -23,7 +23,10 @@ pub(super) fn apply(
             Admission::Ready => return Ok(None),
             Admission::Machine => return phrase.map(Some).ok_or(PAM_SERVICE_ERR),
             Admission::CreateRecovery => {
-                phrase = Some(migration::save_personal_key(handle).ok_or(PAM_CONV_ERR)?);
+                phrase = Some(
+                    migration::save_personal_key(handle, migration::MANAGED)
+                        .map_err(|_| PAM_CONV_ERR)?,
+                );
                 continue;
             }
             Admission::ConfirmRecovery => {

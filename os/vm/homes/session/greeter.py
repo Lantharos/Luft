@@ -39,8 +39,8 @@ def login(boot, other_phrase=False, user="owner"):
             elif (gate or "luft.install-owner" in boot) and reply["auth_message"] == "Confirm personal recovery key: ":
                 response = saved
             elif gate and user == "guest" and reply["auth_message"] == "luft-migration:waiting":
-                reply = exchange(connection, type="post_auth_message_response", response="continue")
-                assert reply["type"] == "error", reply
+                reply = exchange(connection, type="post_auth_message_response", response="later")
+                assert reply["type"] == "success", reply
                 exchange(connection, type="cancel_session")
                 return
             elif gate and reply["auth_message"] == "luft-migration:encrypt":

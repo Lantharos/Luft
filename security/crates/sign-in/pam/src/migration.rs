@@ -21,46 +21,149 @@ unsafe extern "C" {
     ) -> c_int;
 }
 
-fn exchange(request: Migration) -> io::Result<Preparation> {
+const FAILED: &str = "luft-migration:failed";
+const UPGRADE: &str = "luft-migration";
+pub(super) const MANAGED: &str = "luft-managed";
+
+/// Why signing in stops at the upgrade.
+pub(super) enum Stop {
+    /// They want to sign in without upgrading.
+    Later,
+    Closed,
+    Refused,
+}
+
+fn send(request: &Migration) -> io::Result<UnixStream> {
     let mut socket = UnixStream::connect(wire::MIGRATION)?;
     socket.set_write_timeout(Some(Duration::from_secs(5)))?;
     socket.set_read_timeout(Some(Duration::from_secs(3600)))?;
-    wire::write(&mut socket, &request).map_err(io::Error::other)?;
+    wire::write(&mut socket, request).map_err(io::Error::other)?;
+    Ok(socket)
+}
+
+fn exchange(request: Migration) -> io::Result<Preparation> {
+    let mut socket = send(&request)?;
     drop(request);
     wire::read(&mut socket).map_err(io::Error::other)
 }
 
-fn enroll(handle: &Handle, user: &str, confirmed: &mut Option<Secret>) -> Option<Preparation> {
-    let state = exchange(Migration::Check(user.to_owned())).ok()?;
-    if !matches!(state, Preparation::Personal) {
-        return Some(state);
+fn ask(handle: &Handle, question: &str, visible: bool) -> Result<Vec<u8>, Stop> {
+    let answer = handle.ask(question, visible).ok_or(Stop::Closed)?;
+    if answer == b"later" {
+        return Err(Stop::Later);
     }
-    let key = save_personal_key(handle)?;
-    let digest = Sha256::digest(key.expose()).into();
-    *confirmed = Some(key);
-    exchange(Migration::Enroll(user.to_owned(), digest)).ok()
+    Ok(answer)
 }
 
-pub(super) fn save_personal_key(handle: &Handle) -> Option<Secret> {
-    let words = Zeroizing::new(luft_recovery_key::generate().ok()?);
-    let question = Zeroizing::new(format!(
-        "luft-migration:save:{}",
-        std::str::from_utf8(&words).ok()?
-    ));
-    if handle.ask(&question, true)?.as_slice() != b"continue" {
-        return None;
+fn wait_for(handle: &Handle, screen: &str, answer: &[u8]) -> Result<(), Stop> {
+    if ask(handle, screen, true)? != answer {
+        return Err(Stop::Closed);
     }
+    Ok(())
+}
+
+fn enroll(
+    handle: &Handle,
+    user: &str,
+    confirmed: &mut Option<Secret>,
+) -> Result<Preparation, Stop> {
+    loop {
+        let mut state = exchange(Migration::Check(user.to_owned()));
+        if matches!(state, Ok(Preparation::Personal)) {
+            let key = match confirmed.take() {
+                Some(key) => key,
+                None => save_personal_key(handle, UPGRADE)?,
+            };
+            let digest = Sha256::digest(key.expose()).into();
+            *confirmed = Some(key);
+            state = exchange(Migration::Enroll(user.to_owned(), digest));
+        }
+        if let Ok(
+            state @ (Preparation::Waiting | Preparation::Enrolled | Preparation::Unencrypted),
+        ) = state
+        {
+            return Ok(state);
+        }
+        wait_for(handle, FAILED, b"retry")?;
+    }
+}
+
+pub(super) fn save_personal_key(handle: &Handle, purpose: &str) -> Result<Secret, Stop> {
+    let words = Zeroizing::new(luft_recovery_key::generate().map_err(|_| Stop::Refused)?);
+    let question = Zeroizing::new(format!(
+        "{purpose}:save:{}",
+        std::str::from_utf8(&words).map_err(|_| Stop::Refused)?
+    ));
+    wait_for(handle, &question, b"continue")?;
     let mut prompt = "Confirm personal recovery key: ";
     for _ in 0..5 {
-        let answer = Zeroizing::new(handle.ask(prompt, false)?);
+        let answer = Zeroizing::new(ask(handle, prompt, false)?);
         if let luft_recovery_key::Reading::Key(typed) = luft_recovery_key::read(&answer)
             && Zeroizing::new(typed) == words
         {
-            return Some(Secret::new(words.to_vec()));
+            return Ok(Secret::new(words.to_vec()));
         }
         prompt = "Check personal recovery key: ";
     }
-    None
+    Err(Stop::Refused)
+}
+
+/// Prepares the upgrade with whoever signs in. Nobody gets to the desktop
+/// through here unless they ask to upgrade later.
+fn upgrade(handle: &Handle, user: &str, administrator: bool) -> Stop {
+    let prepare = || -> Result<(), Stop> {
+        let mut confirmed = None;
+        let state = enroll(handle, user, &mut confirmed)?;
+        if matches!(state, Preparation::Waiting) {
+            return ask(handle, "luft-migration:waiting", true).map(drop);
+        }
+        if !administrator {
+            return ask(handle, "luft-migration:admin", true).map(drop);
+        }
+        let (screen, prompt, retry) = if matches!(state, Preparation::Unencrypted) {
+            (
+                "luft-migration:encrypt",
+                "Your personal recovery key: ",
+                "Check personal recovery key: ",
+            )
+        } else {
+            confirmed = None;
+            (
+                "luft-migration:prepare",
+                "Disk recovery key: ",
+                "Check the disk recovery key: ",
+            )
+        };
+        wait_for(handle, screen, b"continue")?;
+        let mut question = prompt;
+        let mut wrong = 0;
+        while wrong < 5 {
+            let key = match confirmed.take() {
+                Some(key) => key,
+                None => Secret::new(ask(handle, question, false)?),
+            };
+            let obstacle = match exchange(Migration::Prepare(user.to_owned(), key.clone())) {
+                Ok(Preparation::Ready) => {
+                    handle.ask("luft-migration:restart", true);
+                    return Ok(());
+                }
+                Ok(Preparation::WrongKey) => {
+                    question = retry;
+                    wrong += 1;
+                    continue;
+                }
+                Ok(Preparation::Power) => "luft-migration:power",
+                Ok(Preparation::Offline) => "luft-migration:offline",
+                Ok(Preparation::Space(gigabytes)) => &format!("luft-migration:space:{gigabytes}"),
+                Ok(Preparation::Update) => "luft-migration:update",
+                _ => FAILED,
+            };
+            confirmed = Some(key);
+            wait_for(handle, obstacle, b"retry")?;
+        }
+        Ok(())
+    };
+    prepare().err().unwrap_or(Stop::Refused)
 }
 
 fn gate(handle: &Handle) -> c_int {
@@ -75,70 +178,17 @@ fn gate(handle: &Handle) -> c_int {
     let Ok(user) = name.to_str() else {
         return PAM_SERVICE_ERR;
     };
-    let mut confirmed = None;
-    let Some(state) = enroll(handle, user, &mut confirmed) else {
-        return PAM_CONV_ERR;
-    };
-    if !matches!(
-        state,
-        Preparation::Waiting | Preparation::Enrolled | Preparation::Unencrypted
-    ) {
-        handle.ask("luft-migration:failed", true);
-        return PAM_SERVICE_ERR;
-    }
-    if matches!(state, Preparation::Waiting) {
-        handle.ask("luft-migration:waiting", true);
-        return PAM_AUTH_ERR;
-    }
-    if unsafe { pam_modutil_user_in_group_nam_nam(handle.0, name.as_ptr(), c"wheel".as_ptr()) } != 1
-    {
-        handle.ask("luft-migration:admin", true);
-        return PAM_AUTH_ERR;
-    }
-    let plain = matches!(state, Preparation::Unencrypted);
-    let (screen, prompt, retry) = if plain {
-        (
-            "luft-migration:encrypt",
-            "Your personal recovery key: ",
-            "Check personal recovery key: ",
-        )
-    } else {
-        confirmed = None;
-        (
-            "luft-migration:prepare",
-            "Disk recovery key: ",
-            "Check the disk recovery key: ",
-        )
-    };
-    if handle.ask(screen, true).as_deref() != Some(b"continue") {
-        return PAM_CONV_ERR;
-    }
-    let mut question = prompt;
-    for _ in 0..5 {
-        let Some(key) = confirmed
-            .take()
-            .or_else(|| handle.ask(question, false).map(Secret::new))
-        else {
-            return PAM_CONV_ERR;
-        };
-        let issue = match exchange(Migration::Prepare(user.to_owned(), key)) {
-            Ok(Preparation::Ready) => {
-                handle.ask("luft-migration:restart", true);
-                return PAM_AUTH_ERR;
-            }
-            Ok(Preparation::WrongKey) => {
-                question = retry;
-                continue;
-            }
-            Ok(Preparation::Power) => "luft-migration:power",
-            _ => "luft-migration:failed",
-        };
-        if handle.ask(issue, true).as_deref() != Some(b"retry") {
-            return PAM_CONV_ERR;
+    let administrator =
+        unsafe { pam_modutil_user_in_group_nam_nam(handle.0, name.as_ptr(), c"wheel".as_ptr()) }
+            == 1;
+    match upgrade(handle, user, administrator) {
+        Stop::Later => {
+            let _ = send(&Migration::Later);
+            PAM_IGNORE
         }
-        question = prompt;
+        Stop::Closed => PAM_CONV_ERR,
+        Stop::Refused => PAM_AUTH_ERR,
     }
-    PAM_AUTH_ERR
 }
 
 #[unsafe(no_mangle)]

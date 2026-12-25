@@ -23,7 +23,7 @@ fn push(
     sample: &gst::Sample,
     writer: &mut Option<GifWriter>,
     temp: &std::path::Path,
-    delay: u32,
+    delay: f64,
 ) -> Result<()> {
     let caps = sample.caps().ok_or_else(|| Failure::damaged("caps"))?;
     let info = gst_video::VideoInfo::from_caps(caps).map_err(Failure::damaged)?;
@@ -53,7 +53,7 @@ pub fn sink(job: &Job, position: Arc<AtomicU64>) -> Result<gst::Element> {
     let sink = AppSink::builder().sync(false).max_buffers(4).build();
     let temp = job.temp.clone();
     let rate = job.options.frame_rate.unwrap_or(DEFAULT_RATE);
-    let delay = (1000.0 / rate).round() as u32;
+    let delay = 1000.0 / rate;
     let writer = Arc::new(Mutex::new(None));
     let closing = writer.clone();
     sink.set_callbacks(

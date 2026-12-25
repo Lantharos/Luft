@@ -87,7 +87,7 @@ fn animated(job: &Job, progress: &Progress) -> Result<()> {
     for (index, frame) in decode::gif_frames(&job.inputs[0])?.enumerate() {
         let frame = frame.map_err(super::error::Failure::damaged)?;
         let (numerator, denominator) = frame.delay().numer_denom_ms();
-        let delay = numerator / denominator.max(1);
+        let delay = f64::from(numerator) / f64::from(denominator.max(1));
         let pixels = frame_buffer(frame.into_buffer(), &job.edits, &job.options)?;
         let (width, height) = (pixels.width() as u16, pixels.height() as u16);
         let writer = match &mut writer {

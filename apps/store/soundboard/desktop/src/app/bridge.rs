@@ -32,15 +32,17 @@ pub struct AppState {
     triggers: Vec<Hotkey>,
     hotkeys_available: bool,
     sounds_folder: String,
+    unread_library: Option<PathBuf>,
 }
 
 async fn app_state(state: SoundboardState, _: Empty) -> Result<AppState, String> {
     state.open_hotkeys_once().await;
-    let (library, sounds_folder) = {
-        let store = state.store().lock();
+    let (library, sounds_folder, unread_library) = {
+        let mut store = state.store().lock();
         (
             store.library.clone(),
             store.sounds_folder().to_string_lossy().into_owned(),
+            store.unread.take(),
         )
     };
     Ok(AppState {
@@ -51,6 +53,7 @@ async fn app_state(state: SoundboardState, _: Empty) -> Result<AppState, String>
         triggers: state.triggers(),
         hotkeys_available: state.hotkeys_available(),
         sounds_folder,
+        unread_library,
     })
 }
 
@@ -283,10 +286,14 @@ async fn import_board(
         ..FileChooser::default()
     };
     if let Some(path) = paths(chooser.open().await?).first().cloned() {
-        let store = state.clone();
-        tokio::task::spawn_blocking(move || store.store().lock().import(&path))
-            .await
-            .map_err(|error| error.to_string())??;
+        let importing = state.clone();
+        tokio::task::spawn_blocking(move || {
+            let data = importing.store().lock().folder().to_owned();
+            let unpacked = library::Unpacked::read(&data, &path)?;
+            importing.store().lock().add_unpacked(unpacked)
+        })
+        .await
+        .map_err(|error| error.to_string())??;
         state.refresh_playable();
         state.bind_hotkeys().await?;
     }

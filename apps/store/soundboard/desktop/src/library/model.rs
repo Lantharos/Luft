@@ -5,6 +5,8 @@ use crate::audio::SoundId;
 
 pub type BoardId = u32;
 
+const MAX_LEVEL: f32 = 2.0;
+
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize, Type)]
 #[serde(rename_all = "camelCase", tag = "kind", content = "value")]
 pub enum Look {
@@ -38,6 +40,17 @@ pub struct Sound {
     pub looping: bool,
     pub stop_others: bool,
     pub trigger: Trigger,
+}
+
+impl Sound {
+    /// Keeps what's played inside a sound that's `frames` long, and its level
+    /// within what the editor offers.
+    pub fn fit(&mut self, frames: u32) {
+        self.frames = frames;
+        self.trim_end = self.trim_end.min(frames).max(1);
+        self.trim_start = self.trim_start.min(self.trim_end - 1);
+        self.level = self.level.clamp(0.0, MAX_LEVEL);
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize, Type)]

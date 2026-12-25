@@ -2692,6 +2692,7 @@ dependencies = [
  "half",
  "hayro",
  "jpeg-encoder",
+ "kamadak-exif",
  "krilla",
  "krilla-svg",
  "luft-app",

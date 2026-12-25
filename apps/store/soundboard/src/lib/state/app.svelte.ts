@@ -39,6 +39,7 @@ class AppStore {
 		this.triggers = state.triggers;
 		this.hotkeysAvailable = state.hotkeysAvailable;
 		this.soundsFolder = state.soundsFolder;
+		if (state.unreadLibrary) toast.show(t('library-unread'), { failed: true, duration: null, detail: { title: t('library-unread'), text: t('library-unread-body', { path: state.unreadLibrary }) } });
 		events.soundboardStatus((status) => (this.status = status));
 		events.soundboardTriggers((triggers) => (this.triggers = triggers));
 		events.soundboardMeters((meters) => (this.meters = meters));

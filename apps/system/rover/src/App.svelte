@@ -85,7 +85,7 @@
 	});
 
 	$effect(() => {
-		if (manager.trash) void trash.refresh();
+		if (manager.trash.contents) void trash.refresh();
 	});
 
 	async function start() {

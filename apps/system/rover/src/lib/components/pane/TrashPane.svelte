@@ -16,16 +16,9 @@
 
 	const LAYOUT = { itemHeight: 40, gap: 2, padding: { top: 2, right: 10, bottom: 24, left: 10 } };
 
-	let chosenLocation = $state<string | null>(null);
-
-	let locations = $derived(manager.trash.locations);
-	let activeLocation = $derived(
-		locations.find((location) => location.path === chosenLocation)?.path ?? locations[0]?.path ?? null
-	);
-	let items = $derived(manager.trash.items.filter((item) => item.trashPath === activeLocation));
-	let selectedIds = $derived(items.filter((item) => manager.selection.has(item.id)).map((item) => item.id));
+	let { items, location: shown } = $derived(manager.trash);
 	let locationOptions = $derived(
-		locations.map((location) => ({ value: location.path, label: location.name === 'Home' ? t('rover-place-home') : location.name }))
+		manager.trash.locations.map((location) => ({ value: location.path, label: location.name === 'Home' ? t('rover-place-home') : location.name }))
 	);
 
 	function select(item: TrashItem, event: MouseEvent) {
@@ -34,6 +27,21 @@
 	}
 </script>
 
+{#if items.length > 0 || locationOptions.length > 1}
+	<div class="trash-bar">
+		{#if locationOptions.length > 1 && shown}
+			<Segmented options={locationOptions} value={shown} label={t('rover-trash-location')} onchange={manager.chooseTrash} />
+		{:else}
+			<span>{t('rover-trash-items', { count: items.length })}</span>
+		{/if}
+		<div class="flex gap-2">
+			<button class="button" type="button" disabled={manager.selection.size === 0} onclick={() => manager.actions.restoreTrash([...manager.selection])}>
+				{t('rover-trash-restore')}
+			</button>
+			<button class="button danger" type="button" disabled={items.length === 0} onclick={() => dialogs.emptyTrash(shown)}>{t('rover-empty-trash')}</button>
+		</div>
+	</div>
+{/if}
 {#if items.length === 0}
 	{#if manager.loading.skeleton}
 		<LoadingRows />
@@ -41,19 +49,6 @@
 		<EmptyState icon={Trash} title={t('rover-trash-empty')} />
 	{/if}
 {:else}
-	<div class="trash-bar">
-		{#if locationOptions.length > 1 && activeLocation}
-			<Segmented options={locationOptions} value={activeLocation} label={t('rover-trash-location')} onchange={(path) => (chosenLocation = path)} />
-		{:else}
-			<span>{t('rover-trash-items', { count: items.length })}</span>
-		{/if}
-		<div class="flex gap-2">
-			<button class="button" type="button" disabled={selectedIds.length === 0} onclick={() => manager.actions.restoreTrash(selectedIds)}>
-				{t('rover-trash-restore')}
-			</button>
-			<button class="button danger" type="button" onclick={() => dialogs.emptyTrash(activeLocation)}>{t('rover-empty-trash')}</button>
-		</div>
-	</div>
 	<VirtualScroller class="entry-scroller" {items} key={(item) => item.id} layout={LAYOUT} role="listbox" aria-label={t('rover-place-trash')}>
 
 		{#snippet children(item)}

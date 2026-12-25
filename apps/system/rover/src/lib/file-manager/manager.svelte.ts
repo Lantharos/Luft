@@ -2,7 +2,7 @@ import { SvelteSet } from 'svelte/reactivity';
 import { t } from '@luft/i18n';
 import { appearance, basename, errorText, parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
-import type { AppState, Changes, DriveInfo, FileEntry, GroupBy, Operation, SortBy, TrashContents, UserDirs, ViewMode } from '#lib/bindings.js';
+import type { AppState, Changes, DriveInfo, FileEntry, GroupBy, Operation, SortBy, UserDirs, ViewMode } from '#lib/bindings.js';
 import * as api from '#lib/bridge/index.js';
 import * as documents from '#lib/features/documents.js';
 import * as encryption from '#lib/features/encryption.svelte.js';
@@ -21,6 +21,7 @@ import { groupEntries } from './listing/groups';
 import { DelayedLoading } from './listing/loading.svelte';
 import { viewModeForPath } from './listing/view-modes';
 import type { SidebarRow } from './places/sidebar';
+import { TrashState } from './places/trash.svelte';
 
 export type ContextMenuState = { x: number; y: number; target: FileEntry | null };
 export type SidebarPlace =
@@ -48,7 +49,6 @@ const VIEW_TITLES: Record<SidebarView, string> = {
 	recent: 'rover-place-recent',
 	trash: 'rover-place-trash'
 };
-const EMPTY_TRASH: TrashContents = { items: [], locations: [] };
 
 export class FileManager {
 	readonly tabs = new Tabs();
@@ -57,6 +57,7 @@ export class FileManager {
 	readonly drives = new DrivesState();
 	readonly network = new NetworkState();
 	readonly cloud = new CloudState();
+	readonly trash = new TrashState();
 	readonly fileActions = new FileActionsState();
 	readonly actions = new FileActions(this);
 
@@ -65,7 +66,6 @@ export class FileManager {
 	currentPath = $state('');
 	entries = $state.raw<FileEntry[]>([]);
 	writable = $state(true);
-	trash = $state.raw<TrashContents>(EMPTY_TRASH);
 	error = $state<string | null>(null);
 	searchQuery = $state('');
 	viewMode = $state<ViewMode>('list');
@@ -269,15 +269,20 @@ export class FileManager {
 		try {
 			const trash = await commands.listTrash();
 			if (!this.loading.isCurrent(token)) return;
-			this.trash = trash;
+			this.trash.contents = trash;
 			this.selection.clear();
 		} catch (caught) {
 			if (!this.loading.isCurrent(token)) return;
-			this.trash = EMPTY_TRASH;
+			this.trash.clear();
 			this.error = errorText(caught);
 		} finally {
 			this.loading.finish(token);
 		}
+	};
+
+	chooseTrash = (location: string) => {
+		this.selection.clear();
+		this.trash.choose(location);
 	};
 
 	loadRecent = async () => {

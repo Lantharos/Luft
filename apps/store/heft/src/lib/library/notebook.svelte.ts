@@ -163,10 +163,17 @@ export class OpenNotebook {
 		const files = store.document.objects.flatMap(({ asset }) => (asset ? [`assets/${asset}`] : []));
 		if (page.pdf) files.push(`sources/${page.pdf.source}`);
 		await Promise.all(files.map((file) => commands.share({ from: `${this.folder}/${file}`, to: `${target.folder}/${file}` })));
-		await store.writeTo(`${target.folder}/pages/${page.id}.page`);
+		await commands.remove({ path: `${target.folder}/pages/${page.id}.journal` });
+		let written: number;
+		do {
+			written = store.document.revision;
+			await store.writeTo(`${target.folder}/pages/${page.id}.page`);
+		} while (store.document.revision !== written);
+		const from = this.indexOf(page.id);
+		if (from < 0) return;
 		this.loaded.delete(page.id);
 		store.drop();
-		this.meta.pages.splice(this.indexOf(page.id), 1);
+		this.meta.pages.splice(from, 1);
 		this.meta.sections = this.meta.sections.filter((section) => section.page !== page.id);
 		if (!this.meta.pages.length) this.addPage(0);
 		target.meta.pages.splice(at, 0, page);

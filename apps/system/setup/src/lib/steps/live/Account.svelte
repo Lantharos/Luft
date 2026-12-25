@@ -48,7 +48,8 @@
 	let repeatError = $derived(repeated && repeated !== password ? t('setup-account-mismatch') : '');
 	let privateHome = $derived(flow.phase !== 'unclaimed' && !install.replacing);
 	let lengthError = $derived(privateHome && password && ([...password].length < 8 || new TextEncoder().encode(password).length >= 512) ? t('setup-account-length') : '');
-	let ready = $derived(!lengthError && Boolean(fullName.trim() && userName && !nameError && !fullNameError && hostname && !hostnameError && password && repeated === password));
+	let named = $derived(Boolean(kept || (fullName.trim() && userName && !nameError && !fullNameError && hostname && !hostnameError)));
+	let ready = $derived(named && !lengthError && Boolean(password) && repeated === password);
 
 	function cancelKey() {
 		if (saving) return;
@@ -80,13 +81,15 @@
 </script>
 
 <form class="contents" onsubmit={submit}>
-	<StepFrame title={t('setup-account-title')} description={t(privateHome ? 'setup-account-encrypted' : 'setup-account-description')} hideBack={saving}>
+	<StepFrame title={kept ? t('setup-account-password-title', { name: kept.fullName || kept.name }) : t('setup-account-title')} description={t(privateHome ? 'setup-account-encrypted' : 'setup-account-description')} hideBack={saving}>
 		<div class="grid max-w-[520px] gap-2">
-			<TextField bind:value={fullName} label={t('setup-account-full-name')} showLabel placeholder={t('setup-account-full-name-example')} autocomplete="name" error={fullNameError} live />
-			<div class="grid grid-cols-2 gap-3">
-				<TextField bind:value={userName} label={t('setup-account-user-name')} showLabel error={nameError} live onkeydown={() => (editedUserName = true)} />
-				<TextField bind:value={hostname} label={t('setup-account-computer-name')} showLabel error={hostnameError} live onkeydown={() => (editedHostname = true)} />
-			</div>
+			{#if !kept}
+				<TextField bind:value={fullName} label={t('setup-account-full-name')} showLabel placeholder={t('setup-account-full-name-example')} autocomplete="name" error={fullNameError} live />
+				<div class="grid grid-cols-2 gap-3">
+					<TextField bind:value={userName} label={t('setup-account-user-name')} showLabel error={nameError} live onkeydown={() => (editedUserName = true)} />
+					<TextField bind:value={hostname} label={t('setup-account-computer-name')} showLabel error={hostnameError} live onkeydown={() => (editedHostname = true)} />
+				</div>
+			{/if}
 			<PasswordField bind:value={password} label={t('setup-account-password')} error={lengthError} showLabel autocomplete="new-password" />
 			<PasswordField bind:value={repeated} label={t('setup-account-repeat')} showLabel autocomplete="new-password" error={repeatError} live />
 		</div>

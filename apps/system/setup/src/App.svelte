@@ -55,6 +55,10 @@
 		if (install.started && !install.failed) void install.configure().catch(() => {});
 	});
 
+	$effect(() => {
+		if (install.failed && flow.step === 'account') flow.goTo('finishing');
+	});
+
 	let Step = $derived(flow.step ? STEPS[flow.step] : null);
 </script>
 

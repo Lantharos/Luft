@@ -51,9 +51,9 @@ setup-region-field-time-zone = time zone
 setup-early-title = Luft isn’t finished yet
 setup-early-body = Luft is good enough for every day, but things will still change, break or be missing.
 setup-early-reports = If something looks or feels wrong, tell us. Nothing is too small, not even an icon that’s off by a pixel.
-setup-early-nightly = This is a nightly build, made every day and barely used before it reaches you.
+setup-early-nightly = This is a nightly build, barely used before it reaches you.
 # Shown instead of setup-early-nightly once a stable version is out
-setup-early-nightly-stable = This is a nightly build, made every day and barely used before it reaches you. For fewer surprises, switch to the stable version later in Settings.
+setup-early-nightly-stable = This is a nightly build, barely used before it reaches you. For fewer surprises, switch to the stable version later in Settings.
 # github.com/Lantharos/Luft/issues stays as it is
 setup-early-report = Report a problem at github.com/Lantharos/Luft/issues
 
@@ -307,7 +307,7 @@ setup-network-title = Connect to the internet
 setup-network-intro = Optional. It lets Luft set your clock and time zone, and keeps you connected once Luft is installed.
 # Shown instead of setup-network-intro when the computer's owner sets it up
 setup-network-intro-owner = Optional. It lets Luft set the clock and fetch updates.
-setup-network-unavailable = Networks aren’t available right now. You can connect later from the panel.
+setup-network-unavailable = Networks aren’t available right now. You can connect later from Quick settings.
 setup-network-looking = Looking for networks
 setup-network-cable = Connected with a cable
 setup-network-show-all = Show all networks
@@ -326,6 +326,7 @@ setup-network-join = Join
 ## Account
 
 setup-account-title = Who’s using this computer?
+setup-account-password-title = Choose a password for { $name }
 setup-account-description = You can add more people later in Settings.
 setup-account-full-name = Your name
 # Example name shown in the empty name field. Use a well-known name that fits your language

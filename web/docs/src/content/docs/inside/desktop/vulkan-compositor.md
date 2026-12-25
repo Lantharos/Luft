@@ -148,7 +148,7 @@ These protocols are for the shell's own surfaces:
 - Session locking through `ext-session-lock-v1`, which keeps the desktop out of sight and directs input to the lock screen.
   - The installed Roof shell can place the screenshot tool over the lock screen for the current lock. Only area and display captures are available there.
   - If the lock screen stops, its outputs stay a solid colour until a new one takes over.
-  - `kestrel_lock_manager_v1` shows the session behind the lock surfaces, so they can fade away before unlocking. From version 2 it says `abandoned` when the session is locked with no lock screen, and says it straight away to a manager bound while that's so.
+  - `kestrel_lock_manager_v1` shows the session behind the lock surfaces, so they can fade away before unlocking. From version 2 it says `abandoned` when the session is locked with no lock screen, and says it straight away to a manager bound while that's so. From version 5 it says `locked` with whether the session is locked, when a manager binds and each time that changes. USB protection follows that, so it stays on when the guard or the lock screen starts again.
 - The window list through `ext_foreign_toplevel_list_v1`. Each window carries its desktop entry as its app id: X11 windows are matched by `StartupWMClass`, class name or sandbox, and Steam games show as `steam_app_<id>`.
 - `kestrel_toplevel_control_v1` activates, minimizes and closes windows. It also:
   - keeps windows on top

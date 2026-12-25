@@ -74,6 +74,7 @@ pub enum Session {
         user: String,
         password: Secret,
         recovery: Option<Secret>,
+        remote: bool,
     },
     Startup {
         user: String,

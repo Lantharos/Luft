@@ -68,6 +68,7 @@ fi
 gcc -O2 -Wall -Wextra -Werror "$here/passwords.c" -lpam -o "$usr/libexec/login-password-check"
 install -m755 "$here/check" "$usr/libexec/login-check"
 install -m755 "$here/greeter.py" "$usr/libexec/login-greeter"
+install -m755 "$here/logins.py" "$usr/libexec/login-others"
 install -m755 "$here/probe" "$usr/libexec/login-probe"
 install -m644 "$here/login-check.toml" "$usr/libexec/"
 install -Dm644 security/data/sign-in/luft-sign-in.cil "$usr/share/selinux/packages/luft/luft-sign-in.cil"

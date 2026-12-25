@@ -151,6 +151,7 @@ pub extern "C" fn pam_sm_acct_mgmt(
     let account = match mode(argc, argv) {
         Some(Mode::SignIn) => gate,
         Some(Mode::Storage) => storage::open,
+        Some(Mode::Home) => storage::home,
         _ => return PAM_SERVICE_ERR,
     };
     catch_unwind(AssertUnwindSafe(|| account(&Handle(pamh)))).unwrap_or(PAM_SERVICE_ERR)

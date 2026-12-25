@@ -266,6 +266,7 @@ pub fn serve() -> Result<()> {
             user,
             password,
             recovery,
+            remote,
         } => {
             let answer = password::authenticate(
                 &user,
@@ -273,6 +274,7 @@ pub fn serve() -> Result<()> {
                 recovery
                     .map(|value| Secret::new(value.expose().to_vec()))
                     .as_ref(),
+                remote,
             )?;
             wire::write(&mut std::io::stdout().lock(), &answer)?;
             return Ok(());

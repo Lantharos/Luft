@@ -270,6 +270,12 @@ if [[ $altered == 1 ]]; then
     timeout 15 bash -c "while grep -Eq 'probes:x:[0-9]+:owner' $saved; do sleep 0.2; done"
     echo "Accounts restored, then kept"
 fi
+mkdir -p /var/lib/remoted /run/systemd/system/getty@.service.d
+printf 'enabled\npassword-login\naccount owner\n' >/var/lib/remoted/choices
+printf '[Service]\nExecCondition=\n' >/run/systemd/system/getty@.service.d/zz-check.conf
+systemctl daemon-reload
+systemctl start sshd.service
+/usr/libexec/login-others open
 left() {
     local folder total=0
     for folder; do total=$((total + $(stat -f -c '%a * %S >> 20' "$folder"))); done
@@ -378,6 +384,7 @@ echo logout >/run/login-finish
 udevadm wait --removed --timeout=30 "${homes[@]}"
 if mountpoint -q /var/home/owner || compgen -G '/dev/mapper/luft-home-*'; then false; fi
 echo 'Home locked after logout'
+/usr/libexec/login-others locked
 if grep -qw luft.enroll-key /proc/cmdline; then
     echo 'Security key enrolled'
 else

@@ -27,17 +27,22 @@ static int answer(int count, const struct pam_message **messages,
     return PAM_SUCCESS;
 }
 
-static void check(const char *service, bool correct, bool delayed) {
+static void check_from(const char *host, const char *service, bool correct, bool delayed) {
     struct attempt attempt = {correct ? "owner-password" : "incorrect", false};
     struct pam_conv conversation = {answer, &attempt};
     pam_handle_t *handle = NULL;
     assert(pam_start(service, "owner", &conversation, &handle) == PAM_SUCCESS);
+    assert(pam_set_item(handle, PAM_RHOST, host) == PAM_SUCCESS);
     int status = pam_authenticate(handle, 0);
     fprintf(stderr, "%s: %s%s\n", service, pam_strerror(handle, status),
             attempt.delayed ? " (waiting)" : "");
     assert(attempt.delayed == delayed);
     assert(status == ((correct && !delayed) ? PAM_SUCCESS : PAM_AUTH_ERR));
     pam_end(handle, status);
+}
+
+static void check(const char *service, bool correct, bool delayed) {
+    check_from(NULL, service, correct, delayed);
 }
 
 int main(int argc, char **argv) {
@@ -57,6 +62,8 @@ int main(int argc, char **argv) {
     check("password-auth", false, false);
     check("luft-unlock-screen", true, true);
     check("sudo", true, true);
+    for (int i = 0; i < 5; i++) check_from("192.0.2.1", "password-auth", false, false);
+    check_from("192.0.2.1", "password-auth", true, true);
     sleep(30);
     check("sudo", true, false);
     check("luft-unlock-screen", true, false);

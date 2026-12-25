@@ -107,12 +107,17 @@ pub fn remove_folder(path: &Path) -> Result<()> {
 /// Puts the build made in the `.new` folder of `digest` in place, keeping the one it replaces
 /// as `.old` until the new one is in use.
 pub fn swap_in(digest: &str) -> Result<()> {
-    let (current, previous) = (folder(digest, ""), folder(digest, ".old"));
+    let (new, current, previous) = (
+        folder(digest, ".new"),
+        folder(digest, ""),
+        folder(digest, ".old"),
+    );
+    File::open(&new)?.sync_all()?;
     remove_folder(&previous)?;
     if current.exists() {
         fs::rename(&current, &previous)?;
     }
-    fs::rename(folder(digest, ".new"), &current).context("Putting the new build in place")
+    fs::rename(new, &current).context("Putting the new build in place")
 }
 
 pub fn footprint() -> Result<Footprint> {

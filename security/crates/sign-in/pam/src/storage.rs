@@ -361,6 +361,9 @@ pub extern "C" fn pam_sm_chauthtok(
                 if handle.has_data(AUTHENTICATED) && changes_password(&handle) {
                     PAM_SUCCESS
                 } else {
+                    if !changes_password(&handle) {
+                        handle.tell("Change your password in Settings", true);
+                    }
                     super::PAM_AUTH_ERR
                 }
             }

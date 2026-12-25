@@ -6,7 +6,7 @@ use super::super::alarm::set_reminder;
 use super::super::component::Component;
 use super::super::expand::{Length, occurrences, slot_of, span};
 use super::super::time::{self, Frame};
-use super::{Change, is_event, is_master, repeats, set_text, set_times, touch};
+use super::{Change, is_event, is_master, repeats, set_place, set_text, set_times, touch};
 
 const OF_THE_SERIES: [&str; 4] = ["RRULE", "RDATE", "EXDATE", "EXRULE"];
 
@@ -77,7 +77,7 @@ pub fn change_one(
         set_text(event, "SUMMARY", Some(title));
     }
     if let Some(location) = &change.location {
-        set_text(event, "LOCATION", location.as_deref());
+        set_place(event, location.as_deref());
     }
     if let Some(reminder) = change.reminder {
         set_reminder(event, reminder);

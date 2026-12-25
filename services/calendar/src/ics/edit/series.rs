@@ -12,7 +12,9 @@ use super::super::lines::Property;
 use super::super::rule::{Rule, first};
 use super::super::time::{self, Frame};
 use super::one::frame_after;
-use super::{Change, change_one, detach, is_event, is_master, repeats, set_text, set_times, touch};
+use super::{
+    Change, change_one, detach, is_event, is_master, repeats, set_place, set_text, set_times, touch,
+};
 
 /// How many occurrences are matched up one by one when a series moves.
 const MOST_MATCHED: u16 = 5000;
@@ -163,7 +165,7 @@ fn describe(event: &mut Component, before: &Component, change: &Change, always: 
     if let Some(location) = &change.location
         && same(event, "LOCATION")
     {
-        set_text(event, "LOCATION", location.as_deref());
+        set_place(event, location.as_deref());
     }
     if let Some(minutes) = change.reminder
         && (always || reminder(event) == reminder(before))

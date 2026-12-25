@@ -41,6 +41,13 @@ fn set_text(event: &mut Component, name: &str, text: Option<&str>) {
     }
 }
 
+/// Sets where an event is, without what other apps kept of the place it was at.
+fn set_place(event: &mut Component, place: Option<&str>) {
+    set_text(event, "LOCATION", place);
+    event.remove("GEO");
+    event.remove("X-APPLE-STRUCTURED-LOCATION");
+}
+
 fn set_times(event: &mut Component, frame: &Frame, start: DateTime<Tz>, length: Length) {
     event.remove("DURATION");
     event.set(frame.write("DTSTART", start));

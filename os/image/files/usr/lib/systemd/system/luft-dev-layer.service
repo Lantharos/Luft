@@ -1,9 +1,6 @@
 [Unit]
 Description=Lay the development build over the version of Luft it was made for
-DefaultDependencies=no
-After=local-fs.target
-Before=systemd-sysext.service
-Wants=systemd-sysext.service
+Before=luft-system-packages-unlock.service
 ConditionPathExists=/var/lib/luft/dev-layer/release
 
 [Service]
@@ -35,4 +32,4 @@ SystemCallFilter=~@privileged @resources
 CapabilityBoundingSet=CAP_DAC_OVERRIDE
 
 [Install]
-WantedBy=sysinit.target
+WantedBy=luft-system-packages-unlock.service

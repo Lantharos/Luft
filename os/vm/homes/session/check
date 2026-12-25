@@ -15,6 +15,11 @@ if ! cmp -s "$policy" /var/lib/luft-login-policy; then
     cp "$policy" /var/lib/luft-login-policy
 fi
 mkdir -p /var/home /sysroot /run/trustd
+extend() {
+    mkdir -p "$1/$2/usr/lib/extension-release.d"
+    echo ID=_any >"$1/$2/usr/lib/extension-release.d/extension-release.$2"
+    echo "$2" >"$1/$2/usr/lib/login-extension"
+}
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
 other_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
 if grep -qw luft.migration-gate /proc/cmdline; then
@@ -155,6 +160,7 @@ JSON
     echo kept >/run/packages/state/os/default/var/lib/login-probe/key
     setfiles -F -r /run/extension /etc/selinux/targeted/contexts/files/file_contexts /run/extension
     mkfs.erofs "$build/luft-system-packages.raw" /run/extension
+    extend /run/packages/state/os/default/var/lib/extensions own
     umount /run/packages
     cryptsetup close packages
     touch /var/lib/luft-login-package
@@ -210,6 +216,12 @@ fi
 mkdir -p /run/sealed
 mount -t overlay -o ro,lowerdir=/etc/profile.d:/run/sealed composefs /etc/profile.d
 scripts=(/etc/profile.d/*)
+for folder in extensions luft/dev-layer; do
+    mkdir -p "/var/lib/$folder"
+    mount -t tmpfs -o mode=755 tmpfs "/var/lib/$folder"
+done
+extend /var/lib/extensions planted
+mount -o remount,ro /var/lib/extensions
 echo "Starting sign-in services"
 systemctl start trustd-login.socket trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
 if grep -qw luft.monument /proc/cmdline; then
@@ -229,6 +241,8 @@ result=$(</run/check-result)
 echo "Session result: $result"
 [[ $result == unlocked ]]
 grep -qx mounted /opt/login-probe
+grep -qx own /usr/lib/login-extension
+matchpathcon -V /var/lib/extensions /var/lib/luft/dev-layer
 findmnt -rn -o FSTYPE --mountpoint /etc/ld.so.cache | grep -Fx tmpfs
 ldconfig -p >/dev/null
 matchpathcon -V /etc/ld.so.cache

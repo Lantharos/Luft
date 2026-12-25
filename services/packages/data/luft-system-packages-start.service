@@ -1,6 +1,9 @@
 [Unit]
-Description=Start the services of encrypted system packages
+Description=Start the services of encrypted system packages and extensions
 ConditionPathIsMountPoint=/var/lib/luft/system-packages
+ConditionPathExists=|/var/lib/luft/system-packages/packages
+ConditionPathExists=|/var/lib/luft/dev-layer/release
+ConditionDirectoryNotEmpty=|/var/lib/extensions
 After=luft-system-packages-unlock.service
 
 [Service]

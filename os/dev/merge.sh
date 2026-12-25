@@ -117,7 +117,7 @@ reset() {
   cp "$state/units" "$units"
   parts="$(field LUFT_DEV_PARTS "$state/release")"
   rm -f "$link"
-  rm -rf "$state"
+  clear_layer
   systemd-sysext refresh >/dev/null
   echo "Luft runs its signed image as it is again."
   settle "$units"

@@ -1,7 +1,10 @@
 [Unit]
-Description=Activate encrypted system packages after sign-in
+Description=Merge encrypted system packages and extensions at sign-in
 ConditionPathIsMountPoint=/var/lib/luft/system-packages
 ConditionPathIsMountPoint=/var/cache/luft/system-packages
+ConditionPathExists=|/var/lib/luft/system-packages/packages
+ConditionPathExists=|/var/lib/luft/dev-layer/release
+ConditionDirectoryNotEmpty=|/var/lib/extensions
 Wants=luft-system-packages-start.service
 
 [Service]

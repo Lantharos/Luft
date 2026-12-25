@@ -182,28 +182,32 @@ fn settle_build(build: &Build) -> Result<()> {
     ])
 }
 
-/// At the first sign-in, when homes are encrypted on their own: brings in what a session needs
-/// of the packages before it starts.
+/// At the first sign-in, when homes are encrypted on their own: merges the packages and every
+/// other system extension, and brings in what a session needs of the packages before it starts.
 pub fn unlock() -> Result<()> {
     let _lock = state::Lock::take()?;
     prepare_session()
 }
 
 fn prepare_session() -> Result<()> {
-    link()?;
-    let Some(build) = merged() else {
-        return Ok(());
-    };
+    let linked = link();
+    let build = merged();
     if let Err(error) = system::merge() {
+        if build.is_none() {
+            return Err(error);
+        }
         system::link(None)?;
         fs::create_dir_all(RUNTIME)?;
         fs::write(PROBLEM, error.to_string())?;
+        system::merge()?;
         return Err(error);
     }
-    if let Err(error) = settle_build(&build) {
+    if let Some(build) = build
+        && let Err(error) = settle_build(&build)
+    {
         eprintln!("Setting up the system packages: {error:#}");
     }
-    Ok(())
+    linked
 }
 
 /// Why the packages couldn't be merged at sign-in, unless they were since.
@@ -218,18 +222,19 @@ fn unlocked() -> Result<bool> {
         .success())
 }
 
-/// After [`unlock`], while the session starts: brings in what the packages need to run in the
-/// background, and first what didn't make it in the time signing in waits.
+/// After [`unlock`], while the session starts: brings in what packages and extensions need to
+/// run in the background, and first what didn't make it in the time signing in waits.
 pub fn start() -> Result<()> {
     let _lock = state::Lock::take()?;
     if !unlocked()? {
         prepare_session()?;
     }
+    let reloaded = system::reload_units();
     let Some(build) = merged() else {
-        return Ok(());
+        return reloaded;
     };
     all([
-        system::reload_units(),
+        reloaded,
         system::announce_devices(&build),
         system::create_tmpfiles(&build),
         units::queue_enabled(&build),

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use super::rules::IgnoreFile;
-use super::stat::stat;
+use super::stat::{Stat, stat};
 use super::watch::Watcher;
 
 pub const ROOT: u32 = 0;
@@ -25,8 +25,23 @@ impl Node {
 
 pub enum Kind {
     Free,
-    File,
+    File(u32),
     Folder(u32),
+}
+
+impl Kind {
+    pub(super) fn file(info: &Stat) -> Self {
+        let size = if info.is_file() { info.size } else { 0 };
+        Self::File(size.try_into().unwrap_or(u32::MAX))
+    }
+}
+
+pub struct FoundFile<'a> {
+    pub id: u32,
+    pub name: &'a str,
+    pub repository: Option<u32>,
+    pub modified: i64,
+    pub size: u64,
 }
 
 #[derive(Default)]
@@ -107,7 +122,7 @@ impl Tree {
     }
 
     pub fn is_file(&self, id: u32) -> bool {
-        matches!(self.nodes[id as usize].kind, Kind::File)
+        matches!(self.nodes[id as usize].kind, Kind::File(_))
     }
 
     pub fn path(&self, id: u32) -> PathBuf {
@@ -123,24 +138,41 @@ impl Tree {
         path
     }
 
-    pub fn files(&self, mut each: impl FnMut(u32, &Path)) {
-        let mut path = self.root.clone();
-        self.files_in(ROOT, &mut path, &mut each);
+    /// The outermost repository a file is in, except the home folder itself.
+    pub fn repository(&self, id: u32) -> Option<u32> {
+        let mut at = self.nodes[id as usize].parent;
+        let mut outermost = None;
+        while at != ROOT {
+            if self.folder(at).is_some_and(|folder| folder.repository) {
+                outermost = Some(at);
+            }
+            at = self.nodes[at as usize].parent;
+        }
+        outermost
     }
 
-    fn files_in(&self, id: u32, path: &mut PathBuf, each: &mut impl FnMut(u32, &Path)) {
+    pub fn files(&self, mut each: impl FnMut(FoundFile)) {
+        self.files_in(ROOT, None, &mut each);
+    }
+
+    fn files_in(&self, id: u32, repository: Option<u32>, each: &mut impl FnMut(FoundFile)) {
         let Some(folder) = self.folder(id) else {
             return;
         };
+        let repository = repository.or((id != ROOT && folder.repository).then_some(id));
         for &child in &folder.children {
             let node = &self.nodes[child as usize];
-            path.push(node.name_in(&folder.names));
             match node.kind {
-                Kind::File => each(child, path),
-                Kind::Folder(_) => self.files_in(child, path, each),
+                Kind::File(size) => each(FoundFile {
+                    id: child,
+                    name: node.name_in(&folder.names),
+                    repository,
+                    modified: node.modified,
+                    size: size.into(),
+                }),
+                Kind::Folder(_) => self.files_in(child, repository, each),
                 Kind::Free => {}
             }
-            path.pop();
         }
     }
 
@@ -148,7 +180,7 @@ impl Tree {
         &mut self,
         parent: u32,
         name: Range<u32>,
-        modified: i64,
+        info: &Stat,
         is_dir: bool,
     ) -> u32 {
         let kind = if is_dir {
@@ -157,12 +189,12 @@ impl Tree {
                 (self.folders.len() - 1) as u32
             }))
         } else {
-            Kind::File
+            Kind::file(info)
         };
         let node = Node {
             parent,
             name,
-            modified,
+            modified: info.modified,
             kind,
         };
         match self.free.pop() {

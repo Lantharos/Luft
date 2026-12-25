@@ -164,7 +164,7 @@ impl Tree {
             if is_dir && !info.writable {
                 continue;
             }
-            let child = self.allocate(id, append_name(&mut names, &name), info.modified, is_dir);
+            let child = self.allocate(id, append_name(&mut names, &name), &info, is_dir);
             if !is_dir {
                 self.changes.files.push(child);
             }

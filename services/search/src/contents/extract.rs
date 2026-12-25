@@ -51,11 +51,15 @@ pub fn format(name: &str) -> Option<Format> {
     }
 }
 
-pub fn fits(format: Format, size: u64) -> bool {
-    size <= match format {
+/// The most text a file of this size adds to the index, if it's read at all.
+pub fn indexed_bytes(format: Format, size: u64) -> Option<u64> {
+    let limit = match format {
         Format::Text => TEXT_LIMIT,
         Format::Pdf => PDF_LIMIT,
-    }
+    };
+    (1..=limit)
+        .contains(&size)
+        .then_some(size.min(KEPT_LIMIT as u64))
 }
 
 fn shorten(mut text: String) -> String {

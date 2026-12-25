@@ -155,7 +155,7 @@ impl Tree {
         for &child in &folder.children {
             let node = &mut self.nodes[child as usize];
             let name = node.name_in(&folder.names);
-            if !matches!(node.kind, Kind::File) || !touched(name) {
+            if !matches!(node.kind, Kind::File(_)) || !touched(name) {
                 continue;
             }
             path.push(name);
@@ -163,6 +163,7 @@ impl Tree {
                 && node.modified != info.modified
             {
                 node.modified = info.modified;
+                node.kind = Kind::file(&info);
                 folder.revision = self.revision;
                 self.changes.names = true;
             }

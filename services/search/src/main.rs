@@ -33,7 +33,17 @@ fn database(home: &std::path::Path) -> std::io::Result<PathBuf> {
     let cache = env::var_os("XDG_CACHE_HOME").map_or_else(|| home.join(".cache"), PathBuf::from);
     let folder = cache.join("kestrel").join("search");
     fs::create_dir_all(&folder)?;
-    Ok(folder.join("contents.sqlite"))
+    for entry in fs::read_dir(&folder)? {
+        let entry = entry?;
+        if !entry
+            .file_name()
+            .to_string_lossy()
+            .starts_with(contents::FILE)
+        {
+            fs::remove_file(entry.path())?;
+        }
+    }
+    Ok(folder.join(contents::FILE))
 }
 
 #[tokio::main(flavor = "current_thread")]

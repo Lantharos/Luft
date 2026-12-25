@@ -210,8 +210,8 @@ export class App {
 		editor.viewport.whenSized(() => editor.viewport.fit(quick.doc.width, quick.doc.height));
 	}
 
-	async finishQuick() {
-		if (this.screen.kind !== 'quick') return;
+	finishQuick() {
+		if (this.screen.kind !== 'quick' || this.busy) return;
 		this.dialog = 'save-back';
 	}
 
@@ -276,7 +276,7 @@ export class App {
 		const screen = this.screen;
 		if (screen.kind === 'home') return false;
 		if (screen.kind === 'quick') {
-			this.dialog = 'save-back';
+			this.finishQuick();
 			return false;
 		}
 		let path = screen.path;
@@ -312,7 +312,7 @@ export class App {
 		if (this.screen.kind === 'quick') this.screen.quick.settle();
 	}
 
-	async leave() {
+	async leave(): Promise<boolean> {
 		await this.#saving;
 		this.#settle();
 		if (!this.modified) return true;
@@ -320,7 +320,7 @@ export class App {
 		if (!document.hasFocus()) void appWindow.requestAttention();
 		const choice = await new Promise<'save' | 'discard' | 'cancel'>((resolve) => (this.#leaving = resolve));
 		this.dialog = null;
-		if (choice === 'save') return this.save();
+		if (choice === 'save') return (await this.save()) && this.leave();
 		return choice === 'discard';
 	}
 

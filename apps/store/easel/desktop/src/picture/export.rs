@@ -95,6 +95,7 @@ impl Export {
         encode::unpremultiply(&mut pixels);
         let details = self
             .original
+            .filter(|original| original.exists())
             .map(|original| Details::of(&original, width, height))
             .transpose()?
             .unwrap_or_default();

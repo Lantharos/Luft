@@ -5,7 +5,7 @@ use std::process::Command;
 use anyhow::{Context, Result};
 use serde_json::Value;
 
-use crate::command::run;
+use luft_command::run;
 
 const REPOSITORY: &str = "/sysroot/composefs";
 const SLOTS: [&str; 3] = ["booted", "staged", "rollback"];

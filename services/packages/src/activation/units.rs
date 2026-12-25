@@ -3,8 +3,8 @@ use std::process::Command;
 
 use anyhow::Result;
 
-use crate::command::{run, text};
 use crate::state::{self, manifest::Build};
+use luft_command::{run, text};
 
 const UNSTARTABLE: [&str; 3] = [
     "RefuseManualStart=yes",

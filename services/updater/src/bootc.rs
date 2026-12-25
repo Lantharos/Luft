@@ -8,13 +8,13 @@ use std::process::{Child, ChildStderr, Command, Stdio};
 use std::sync::{Arc, Mutex};
 
 use anyhow::{Context, Result, anyhow, bail};
-use luft_variant::{Channel, Variant, Version};
+use luft_command::run;
+use luft_variant::{Channel, Variant, Version, policy};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
-use crate::command::{self, run};
 use crate::progress::Pull;
-use crate::{signatures, storage};
+use crate::storage;
 
 const BOOTC: &str = "bootc";
 const REGISTRY: &str = "registry";
@@ -279,7 +279,7 @@ pub fn next_image(image: &str) -> Result<Next> {
     if target == followed.image {
         return update(&host);
     }
-    if !signatures::required_for(&target)? {
+    if !policy::requires_signature(&target)? {
         bail!("The policy names {image}, which this computer doesn't require a signature for.");
     }
     let target = Reference {
@@ -518,7 +518,7 @@ impl Fetch {
                 return Ok(start_kept_version()?);
             }
             return Err(Failure {
-                error: command::failure(BOOTC, &errors),
+                error: luft_command::failure(BOOTC, &errors),
                 broke_off: !text.contains(FULL),
             });
         }

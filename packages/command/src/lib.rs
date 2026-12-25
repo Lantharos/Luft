@@ -2,6 +2,7 @@ use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, anyhow};
 
+/// The last line a program wrote to its error output, as why it failed.
 pub fn failure(program: &str, stderr: &[u8]) -> anyhow::Error {
     let text = String::from_utf8_lossy(stderr);
     let message = text
@@ -20,6 +21,7 @@ pub fn failure(program: &str, stderr: &[u8]) -> anyhow::Error {
     anyhow!(message)
 }
 
+/// Runs `command` and returns what it wrote, or why it failed.
 pub fn run(command: &mut Command) -> Result<Vec<u8>> {
     let output = command
         .stdin(Stdio::null())

@@ -8,9 +8,9 @@ use anyhow::{Context, Result, bail};
 
 use super::resolve::rpm::Rpm;
 use super::selinux;
-use crate::command::run;
 use crate::repositories;
 use crate::state::manifest::Origin;
+use luft_command::run;
 
 const KEYS: &str = "usr/share/pki/rpm-gpg";
 const PACKAGES: &str = "/run/packager";

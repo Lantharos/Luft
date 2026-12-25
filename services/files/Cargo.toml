@@ -13,7 +13,7 @@ path = "src/main.rs"
 
 [dependencies]
 chrono.workspace = true
-luft-dbus.workspace = true
+luft-dbus = { workspace = true, features = ["service"] }
 luft-dbus-macros.workspace = true
 percent-encoding.workspace = true
 rustix = { workspace = true, features = ["fs", "process"] }

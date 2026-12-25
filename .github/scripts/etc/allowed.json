@@ -240,9 +240,6 @@
 	"services/packages/src/state/image.rs": {
 		"/etc/": "Tells which configuration belongs to Luft itself, so removing packages leaves it alone"
 	},
-	"services/updater/src/signatures.rs": {
-		"/etc/containers/policy.json": "Reads whether bootc requires a signature for the image a policy names"
-	},
 	"services/updater/src/storage.rs": {
 		"/etc": "Reads the active local account records before rolling back a system with encrypted homes"
 	},

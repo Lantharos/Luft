@@ -10,11 +10,20 @@ const SIGNATURE_CHECKS: [&str; 2] = ["sigstoreSigned", "signedBy"];
 /// Writes a policy to `at` that accepts images from `reference` only when they carry the
 /// signatures updates require of it, and refuses everything else.
 pub fn write_strict(reference: &str, at: &Path) -> Result<()> {
-    let text =
-        std::fs::read_to_string(SYSTEM).with_context(|| format!("Couldn't read {SYSTEM}"))?;
-    let policy = strict(&serde_json::from_str(&text)?, reference)?;
+    let policy = strict(&system()?, reference)?;
     std::fs::write(at, serde_json::to_vec(&policy)?)?;
     Ok(())
+}
+
+/// Whether updates only take `reference` with a signature, going by the containers policy.
+pub fn requires_signature(reference: &str) -> Result<bool> {
+    Ok(strict(&system()?, reference).is_ok())
+}
+
+fn system() -> Result<Value> {
+    let text =
+        std::fs::read_to_string(SYSTEM).with_context(|| format!("Couldn't read {SYSTEM}"))?;
+    Ok(serde_json::from_str(&text)?)
 }
 
 pub fn strict(system: &Value, reference: &str) -> Result<Value> {

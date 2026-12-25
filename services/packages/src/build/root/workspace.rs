@@ -6,9 +6,9 @@ use anyhow::{Context, Result, bail};
 
 use super::super::DNF_CACHE;
 use super::super::resolve::download;
-use crate::command::run;
 use crate::state::sources::Sources;
 use crate::state::{self, deployment};
+use luft_command::run;
 
 /// The folders of a mounted build root: the system it's for, what installing changes over it,
 /// the two together, the extension being staged and the downloaded packages.

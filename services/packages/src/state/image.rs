@@ -5,7 +5,7 @@ use anyhow::{Context, Result};
 
 use super::manifest::Declared;
 use crate::build::declared::sysusers;
-use crate::command::text;
+use luft_command::text;
 
 const SYSUSERS: &str = "/usr/lib/sysusers.d/";
 

@@ -12,8 +12,8 @@ use super::resolve::Refused;
 use super::resolve::checks::{Place, place};
 use super::resolve::rpm::{File, Rpm};
 use super::units;
-use crate::command::run;
 use crate::state::manifest::Placed;
+use luft_command::run;
 
 const FACTORY: &str = "usr/share/factory";
 const DIRECTORY: u32 = 0o040000;

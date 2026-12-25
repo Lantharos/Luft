@@ -9,7 +9,7 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 use super::manifest::Declared;
-use crate::command::run;
+use luft_command::run;
 
 /// What the system packages created that wasn't on the computer before them, so removing them
 /// takes exactly that away again.

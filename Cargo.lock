@@ -6506,6 +6506,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-command"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+]
+
+[[package]]
 name = "luft-crash-report"
 version = "0.1.0"
 dependencies = [
@@ -8837,6 +8844,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "libc",
+ "luft-command",
  "luft-dbus",
  "luft-dbus-macros",
  "luft-identity",
@@ -12895,6 +12903,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "libc",
+ "luft-command",
  "luft-dbus",
  "luft-dbus-macros",
  "luft-identity",

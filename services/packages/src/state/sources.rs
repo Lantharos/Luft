@@ -10,8 +10,8 @@ use anyhow::{Context, Result, bail};
 use super::manifest::{Build, Origin};
 use super::requested::{self, Requested};
 use super::state;
-use crate::command::text;
 use crate::repositories;
+use luft_command::text;
 
 const LARGEST: u64 = 4 << 30;
 const ARCHITECTURES: [&str; 2] = ["noarch", std::env::consts::ARCH];

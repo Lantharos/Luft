@@ -107,28 +107,22 @@ pub fn extract(
         queue.set_totals(&operation_id, total, 0);
         let progress = Progress::new(&queue, &operation_id);
         let mut created = Vec::new();
-        let result =
-            archives
-                .iter()
-                .enumerate()
-                .try_for_each(|(index, (archive, format, stem))| {
-                    let staging =
-                        destination.join(format!(".rover-extract-{}-{index}", std::process::id()));
-                    fs::create_dir(&staging).map_err(|error| error.to_string())?;
-                    let unpacked = extract::unpack(*format, archive, stem, &staging, &progress)
-                        .map_err(|error| error.to_string())
-                        .and_then(|()| settle(&staging, &destination, stem));
-                    match unpacked {
-                        Ok(target) => {
-                            created.push(target);
-                            Ok(())
-                        }
-                        Err(error) => {
-                            let _ = remove_path(&staging);
-                            Err(error)
-                        }
-                    }
-                });
+        let result = archives.iter().try_for_each(|(archive, format, stem)| {
+            let staging = staging(&destination).map_err(|error| error.to_string())?;
+            let unpacked = extract::unpack(*format, archive, stem, &staging, &progress)
+                .map_err(|error| error.to_string())
+                .and_then(|()| settle(&staging, &destination, stem));
+            match unpacked {
+                Ok(target) => {
+                    created.push(target);
+                    Ok(())
+                }
+                Err(error) => {
+                    let _ = remove_path(&staging);
+                    Err(error)
+                }
+            }
+        });
         queue.set_created(
             &operation_id,
             created
@@ -150,6 +144,12 @@ pub fn extract(
         let _ = queue.finish(&operation_id, result);
     });
     Ok(id)
+}
+
+fn staging(destination: &Path) -> io::Result<PathBuf> {
+    let folder = destination.join(format!(".rover-extract-{:016x}", getrandom::u64()?));
+    fs::create_dir(&folder)?;
+    Ok(folder)
 }
 
 fn settle(staging: &Path, destination: &Path, stem: &str) -> Result<PathBuf, String> {

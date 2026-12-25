@@ -67,6 +67,7 @@ fn archive(owner: Account, partition: &Path) -> Result<()> {
         "Sign out before retiring a home"
     );
 
+    super::provision::settle(partition)?;
     let header = startup::metadata(partition)?;
     ensure!(
         startup::required(&header)? == owner.trusted_startup

@@ -118,6 +118,7 @@ pub(super) fn enable(owner: Account, password: &Secret, phrase: &Secret) -> Resu
 
 pub(super) fn begin(owner: Account, partition: &Path, phrase: &Secret) -> Result<account::Access> {
     let root = Path::new(PRIVATE);
+    super::provision::settle(partition)?;
     ensure!(
         !root.join(".provision").try_exists()?,
         "Finish account changes first"

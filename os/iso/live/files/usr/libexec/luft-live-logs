@@ -120,8 +120,8 @@ collect() {
     journal_text
     journalctl --boot --no-pager --output=json | zstd --quiet -6 -o "$collected/journal.json.zst"
     journalctl --boot --no-pager --output=short-precise \
-        _SYSTEMD_USER_UNIT=kestrel.service + SYSLOG_IDENTIFIER=kestrel-setup + \
-        _SYSTEMD_UNIT=luft-greeter.service + _SYSTEMD_UNIT=luft-watchdog.service >"$collected/kestrel.txt"
+        _SYSTEMD_USER_UNIT=kestrel.service + _SYSTEMD_USER_UNIT=kestrel-setup.service + \
+        SYSLOG_IDENTIFIER=luft-greeter + _SYSTEMD_UNIT=luft-watchdog.service >"$collected/kestrel.txt"
     coredumps >"$collected/coredumps.txt" 2>&1
     dmesg --time-format=iso >"$collected/dmesg.txt"
     system >"$collected/system.txt" 2>&1

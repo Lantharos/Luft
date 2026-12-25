@@ -47,11 +47,20 @@ fn by_hand(units: impl IntoIterator<Item = String>, refusing: &[&str]) -> Result
 }
 
 /// Starts or restarts each unit with a systemctl of its own, since one that can't be started
-/// keeps all others named with it from starting.
+/// keeps all others named with it from starting. Sockets go first: one whose service already
+/// runs can't start any more.
 fn start(verb: &[&str], units: impl IntoIterator<Item = String>) -> Result<()> {
-    let units = by_hand(units, &UNSTARTABLE)?;
+    let (sockets, others): (Vec<_>, Vec<_>) = by_hand(units, &UNSTARTABLE)?
+        .into_iter()
+        .partition(|unit| unit.ends_with(".socket"));
+    each(verb, &sockets);
+    each(verb, &others);
+    Ok(())
+}
+
+fn each(verb: &[&str], units: &[String]) {
     std::thread::scope(|scope| {
-        for unit in &units {
+        for unit in units {
             scope.spawn(move || {
                 if let Err(error) = run(Command::new("systemctl").args(verb).arg(unit)) {
                     eprintln!("Starting {unit}: {error:#}");
@@ -59,7 +68,6 @@ fn start(verb: &[&str], units: impl IntoIterator<Item = String>) -> Result<()> {
             });
         }
     });
-    Ok(())
 }
 
 /// At startup the units are only merged once the boot's targets are queued, so their links

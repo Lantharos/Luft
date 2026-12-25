@@ -15,10 +15,10 @@
     <method name="Reboot">
       <arg type="b" direction="in"/>
     </method>
-    <method name="SetRebootToFirmwareSetup">
+    <method name="Suspend">
       <arg type="b" direction="in"/>
     </method>
-    <method name="Suspend">
+    <method name="SetRebootToFirmwareSetup">
       <arg type="b" direction="in"/>
     </method>
   </interface>

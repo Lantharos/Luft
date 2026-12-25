@@ -53,12 +53,12 @@
 		document.documentElement.dataset.scheme = appearance.scheme;
 	});
 
-	let failing = $derived(saving.failure !== null);
-
 	$effect(() => {
-		if (!failing) return;
-		untrack(() => toasts.show(t('save-failed'), { failed: true, duration: null, detail: { title: t('save-failed-title'), text: saving.failure! } }));
-		return toasts.dismiss;
+		const problem = saving.failure;
+		untrack(() => {
+			if (!problem) toasts.dismiss();
+			else if (!toasts.current) toasts.show(t('save-failed'), { failed: true, duration: null, detail: { title: t('save-failed-title'), text: problem.reason } });
+		});
 	});
 
 	async function start() {

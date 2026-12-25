@@ -3,7 +3,8 @@ import { errorText } from '@luft/ui';
 const RETRY_AFTER = 5000;
 
 class Saving {
-	failure: string | null = $state(null);
+	/** Why the last write failed, a new one each time it does. */
+	failure: { reason: string } | null = $state.raw(null);
 	private readonly behind = new Set<WriteQueue>();
 	private timer = 0;
 
@@ -14,7 +15,7 @@ class Saving {
 	fellBehind(queue: WriteQueue, error: unknown) {
 		console.error('Heft could not save', error);
 		this.behind.add(queue);
-		this.failure = errorText(error);
+		this.failure = { reason: errorText(error) };
 		clearTimeout(this.timer);
 		this.timer = window.setTimeout(() => void this.retry(), RETRY_AFTER);
 	}
@@ -37,7 +38,7 @@ export class WriteQueue {
 	private dropped = false;
 
 	/** `rewrite` puts everything the queue looks after on the disk, which makes up for writes that failed. */
-	constructor(private readonly rewrite: () => Promise<unknown>) {}
+	constructor(public rewrite: () => Promise<unknown>) {}
 
 	/** Gives whether everything up to this write reached the disk. */
 	run(write = this.rewrite): Promise<boolean> {

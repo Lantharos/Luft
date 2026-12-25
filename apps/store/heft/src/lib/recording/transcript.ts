@@ -43,7 +43,9 @@ export function transcriptOf(notebook: Folder, recording: RecordingEntry): Promi
 }
 
 export function saveTranscript(notebook: Folder, recording: RecordingEntry, transcript: Transcript) {
-	const queue = queues.get(recording.id) ?? new WriteQueue(() => writeJson(pathOf(notebook, recording), transcript));
+	const write = () => writeJson(pathOf(notebook, recording), transcript);
+	const queue = queues.get(recording.id) ?? new WriteQueue(write);
+	queue.rewrite = write;
 	queues.set(recording.id, queue);
 	return queue.run();
 }

@@ -71,7 +71,9 @@ class ReadText {
 			id,
 			window.setTimeout(async () => {
 				const stored = await this.load(notebook);
-				const queue = this.queues.get(id) ?? new WriteQueue(() => writeJson(`${notebook.folder}/${FILE}`, stored));
+				const write = () => writeJson(`${notebook.folder}/${FILE}`, stored);
+				const queue = this.queues.get(id) ?? new WriteQueue(write);
+				queue.rewrite = write;
 				this.queues.set(id, queue);
 				void queue.run();
 			}, SAVE_AFTER)

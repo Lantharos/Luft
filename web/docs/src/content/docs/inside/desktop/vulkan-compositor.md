@@ -170,6 +170,7 @@ These protocols are for the shell's own surfaces:
   - Each press says which output the pointer is on.
 - `kestrel_activation_v1` hands out tokens for processes the app in front started, and says which apps are starting. From version 3 it asks the shell to `reopen` apps whose windows a crash took.
 - `kestrel_color_manager_v1` warms every display to a temperature, at once or over a given time, and says each display's colour mode. The newest manager wins, and the displays go back to neutral when it's gone.
+- `kestrel_display_hold_v1` lets Roof try an arrangement of the displays. While Roof holds one, Kestrel applies arrangements without saving them. `keep` saves the current one, and letting go, also when Roof stops, brings back the one from before. Roof keeps its hold for 20 seconds while it asks, and the login screen only gets an arrangement that was kept.
 - `kestrel_display_power_v1` turns the displays off and on, and says when they turn on again because of input.
 - `kestrel_input_mode_v1` reports the pointing device, tablet mode, keyboard availability, direct input displays and automatic rotation. Version 7 also tells Roof which display received a hot corner activation.
 - `kestrel_shortcut_inhibit_prompter_v1` asks the person before an app takes every shortcut.

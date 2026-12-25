@@ -5,8 +5,9 @@ pub mod process;
 pub mod qmp;
 pub mod run;
 pub mod screen;
+pub mod setup;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
@@ -75,10 +76,20 @@ pub async fn rebase(disk: &Path, backing: &Path) -> Result<()> {
     .map(drop)
 }
 
-/// The drive a drive grows from, if any.
-pub async fn backing(disk: &Path) -> Result<Option<String>> {
-    let info: serde_json::Value = serde_json::from_str(
-        &qemu_img(&["info", "--output=json", "-U", &disk.to_string_lossy()]).await?,
+/// A drive, the drive it grows from, the one that grows from, and so on.
+pub async fn chain(disk: &Path) -> Result<Vec<PathBuf>> {
+    let drives: Vec<serde_json::Value> = serde_json::from_str(
+        &qemu_img(&[
+            "info",
+            "--output=json",
+            "--backing-chain",
+            "-U",
+            &disk.to_string_lossy(),
+        ])
+        .await?,
     )?;
-    Ok(info["full-backing-filename"].as_str().map(str::to_owned))
+    Ok(drives
+        .iter()
+        .filter_map(|drive| drive["filename"].as_str().map(PathBuf::from))
+        .collect())
 }

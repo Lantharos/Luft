@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
 use luft_machines::guest::SMBIOS_TOKEN;
-use luft_machines::types::{Graphics, Kind, Memory};
+use luft_machines::types::{Graphics, Kind};
 use rand::RngExt;
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, watch};
@@ -20,9 +20,11 @@ use super::balloon::Report;
 use super::process::{self, Share};
 use super::qmp::{Event, Qmp};
 use super::screen::{self, Screen};
+use super::setup::Setup;
 use crate::config::write_atomically;
 
 const READY: &str = "ready";
+const SETUP: &str = "setup.toml";
 const UNLIMITED: i64 = i64::MAX;
 const MULTIFD_CHANNELS: u32 = 4;
 
@@ -40,6 +42,7 @@ pub struct Run {
     pub dir: PathBuf,
     pub cid: u32,
     pub token: String,
+    pub setup: Setup,
     pub ready: watch::Sender<bool>,
     pub paused: watch::Sender<bool>,
     pub alive: watch::Sender<bool>,
@@ -75,6 +78,7 @@ impl Run {
     ) -> Result<std::sync::Arc<Self>> {
         let dir = launch.run.to_path_buf();
         write_atomically(&dir.join("token"), token.as_bytes())?;
+        launch.setup.save(&dir.join(SETUP))?;
         if launch.config.kind == Kind::Windows {
             write_atomically(
                 &dir.join("oem"),
@@ -93,9 +97,9 @@ impl Run {
             started.push(dir.join("tpm.pid"));
         }
         let share = Share {
-            accelerated: launch.config.graphics == Graphics::Accelerated,
+            accelerated: launch.setup.graphics == Graphics::Accelerated,
             processors: launch.config.limits.processors,
-            resident: matches!(launch.config.limits.memory, Memory::Reserved { .. }),
+            resident: launch.setup.reserved,
         };
         let mut attempts = 0;
         loop {
@@ -113,7 +117,7 @@ impl Run {
         if !started.is_empty() {
             process::join(bus, id, &started).await?;
         }
-        Self::connect(dir, launch.cid, token, false).await
+        Self::connect(dir, launch.cid, token, launch.setup.clone(), false).await
     }
 
     /// Takes up a machine that kept running while the service was away.
@@ -123,7 +127,9 @@ impl Run {
         };
         let cid = read("cid")?.trim().parse()?;
         let token = read("token")?.trim().to_owned();
-        let run = Self::connect(dir.to_path_buf(), cid, token, dir.join(READY).exists()).await?;
+        let setup = Setup::load(&dir.join(SETUP))?;
+        let ready = dir.join(READY).exists();
+        let run = Self::connect(dir.to_path_buf(), cid, token, setup, ready).await?;
         let status = run.qmp.call("query-status", json!({})).await?;
         run.paused
             .send_replace(status["running"] != Value::Bool(true));
@@ -134,6 +140,7 @@ impl Run {
         dir: PathBuf,
         cid: u32,
         token: String,
+        setup: Setup,
         ready: bool,
     ) -> Result<std::sync::Arc<Self>> {
         let (events, received) = mpsc::unbounded_channel();
@@ -143,6 +150,7 @@ impl Run {
             dir,
             cid,
             token,
+            setup,
             ready: watch::Sender::new(ready),
             paused: watch::Sender::new(false),
             alive: watch::Sender::new(true),
@@ -153,6 +161,13 @@ impl Run {
         });
         tokio::spawn(follow(run.clone(), received));
         Ok(run)
+    }
+
+    /// Notes that the guest agent answers, also for a service that takes the
+    /// machine up later.
+    pub fn mark_ready(&self) {
+        let _ = std::fs::write(self.dir.join(READY), b"");
+        self.ready.send_replace(true);
     }
 
     /// Waits until the machine ended and the service tidied up after it.
@@ -350,8 +365,7 @@ async fn follow(run: std::sync::Arc<Run>, mut events: mpsc::UnboundedReceiver<Ev
                 }
             }
             "VSERPORT_CHANGE" if data["id"] == "ready" && data["open"] == true => {
-                let _ = std::fs::write(run.dir.join(READY), b"");
-                run.ready.send_replace(true);
+                run.mark_ready();
             }
             _ => {}
         }

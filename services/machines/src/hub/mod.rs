@@ -1,7 +1,11 @@
 //! Every machine the service knows, what each is doing, and the signals
 //! that tell apps when that changes.
 
+pub mod changing;
+pub mod creating;
+mod drives;
 pub mod grants;
+mod launching;
 pub mod lifecycle;
 pub mod saving;
 pub mod thumbnails;
@@ -25,11 +29,14 @@ use crate::memory::usage::Sample;
 use crate::paths::Paths;
 use crate::qemu::run::Run;
 
+/// What a sleeping machine, a snapshot or a sleeping copy had running: its
+/// memory, what it was saved on, and whether its guest agent answered.
 pub const SLEEP: &str = "sleep.state";
+pub const SLEEP_SETUP: &str = "sleep.toml";
 pub const SLEEP_READY: &str = "sleep.ready";
 pub const SLEEP_PARTIAL: &str = "sleep.partial";
+/// The drive of a machine that starts fresh every time, while it runs.
 pub const THROWAWAY: &str = "run.qcow2";
-/// The copy of its template's memory a machine runs on while it starts from one.
 pub const DISK: &str = "disk.qcow2";
 pub const THUMBNAIL: &str = "thumbnail.png";
 

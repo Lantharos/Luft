@@ -7,28 +7,19 @@ use std::time::Duration;
 
 use anyhow::{Result, bail};
 use luft_machines::types::{Command, Graphics, Kind, Limits, Memory as Limit, Origin};
-use serde::{Deserialize, Serialize};
 
 use super::install::{self, Base};
-use crate::config::{Config, now, write_atomically};
+use crate::config::{Config, now};
 use crate::files;
 use crate::guest;
 use crate::hub::Hub;
 use crate::qemu;
-use crate::qemu::args::{Keep, Launch, Memory, vars_file};
+use crate::qemu::args::{Launch, Memory, vars_file};
 use crate::qemu::run::{Run, Saving};
+use crate::qemu::setup::Setup;
 
 const DESCRIBED: &str = "template.toml";
 const READY_WITHIN: Duration = Duration::from_secs(300);
-
-#[derive(Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-struct Template {
-    base: String,
-    memory_mb: u32,
-    cpus: u32,
-    created: i64,
-}
 
 fn folder(hub: &Hub, key: &str) -> PathBuf {
     hub.paths.templates().join(key)
@@ -67,18 +58,20 @@ pub fn vars(hub: &Hub, key: &str) -> PathBuf {
     vars_file(&folder(hub, key), &hub.host)
 }
 
-/// Whether a machine can start from the template: it has to have exactly
-/// the hardware the template was saved with.
-pub fn fits(hub: &Hub, key: &str, config: &Config) -> bool {
-    let Ok(text) = std::fs::read_to_string(folder(hub, key).join(DESCRIBED)) else {
-        return false;
+/// What a machine that would start with `setup` starts with from the
+/// template, if it has the hardware the template was saved on. The version of
+/// QEMU's machine is the template's, whichever new machines get by now.
+pub fn fitting(hub: &Hub, key: &str, setup: &Setup) -> Option<Setup> {
+    let saved = Setup::load(&folder(hub, key).join(DESCRIBED)).ok()?;
+    let fitting = Setup {
+        machine: saved.machine.clone(),
+        ..setup.clone()
     };
-    toml::from_str::<Template>(&text).is_ok_and(|template| {
-        template.memory_mb == config.memory_mb(&hub.host)
-            && template.cpus == hub.host.processors
-            && config.graphics == Graphics::Standard
-            && !matches!(config.limits.memory, Limit::Reserved { .. })
-    })
+    let same = Setup {
+        keep: setup.keep,
+        ..saved
+    };
+    (same == fitting).then_some(fitting)
 }
 
 /// Waits until the person's session is signed in and has settled, so the
@@ -104,6 +97,7 @@ async fn capture(
     key: &str,
     work: &std::path::Path,
     config: &Config,
+    setup: &Setup,
 ) -> Result<bool> {
     let dir = hub.paths.run(&format!("template-{key}"));
     files::remove(&dir)?;
@@ -115,10 +109,10 @@ async fn capture(
         Launch {
             id: &format!("template-{key}"),
             config,
+            setup,
             host: &hub.host,
             run: &dir,
             disk: &work.join("disk.qcow2"),
-            keep: Keep::Kept,
             vars: &vars_file(work, &hub.host),
             tpm: None,
             memory: Memory::Capture(&ram),
@@ -154,7 +148,8 @@ async fn capture(
 /// started, so its machines start from cold.
 pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32) -> Result<Option<String>> {
     let cpus = hub.host.processors;
-    let key = format!("{}-{memory_mb}m-{cpus}c", base.key);
+    let machine = &hub.host.machine;
+    let key = format!("{}-{memory_mb}m-{cpus}c-{machine}", base.key);
     let building = hub.building(&format!("template-{key}"));
     let _held = building.lock().await;
     if folder(hub, &key).join(DESCRIBED).exists() {
@@ -186,22 +181,14 @@ pub async fn ensure(hub: &Hub, base: &Base, memory_mb: u32) -> Result<Option<Str
         token: None,
         seamless: false,
     };
+    let setup = Setup::new(&config, &hub.host);
     let made = async {
         qemu::overlay(&work.join("disk.qcow2"), &install::disk(hub, &base.key)).await?;
         files::clone(&install::vars(hub, &base.key), &vars_file(&work, &hub.host))?;
-        if !capture(hub, base, &key, &work, &config).await? {
+        if !capture(hub, base, &key, &work, &config, &setup).await? {
             return Ok(false);
         }
-        let template = Template {
-            base: base.key.clone(),
-            memory_mb,
-            cpus,
-            created: now(),
-        };
-        write_atomically(
-            &work.join(DESCRIBED),
-            toml::to_string(&template)?.as_bytes(),
-        )?;
+        setup.save(&work.join(DESCRIBED))?;
         std::fs::rename(&work, folder(hub, &key))?;
         anyhow::Ok(true)
     }

@@ -34,6 +34,9 @@ pub struct Firmware {
 
 #[derive(Clone, Debug)]
 pub struct Host {
+    /// The machine type new machines get, by its versioned name, such as
+    /// `pc-q35-11.1`: what `q35` means changes with QEMU's version.
+    pub machine: String,
     pub firmware: Firmware,
     pub secure_firmware: Firmware,
     /// The Secure Boot firmware's settings without Microsoft's keys, so it
@@ -196,6 +199,23 @@ fn cores() -> Option<u32> {
         .filter(|&cores| cores > 0)
 }
 
+/// The versioned machine type an unversioned one such as `q35` stands for.
+fn versioned(machine: &str) -> Result<String> {
+    let listed = std::process::Command::new("qemu-system-x86_64")
+        .args(["-machine", "help"])
+        .output()
+        .context("QEMU isn't installed")?;
+    String::from_utf8_lossy(&listed.stdout)
+        .lines()
+        .filter_map(|line| line.split_once(' '))
+        .find(|(name, _)| *name == machine)
+        .and_then(|(_, about)| {
+            let (_, alias) = about.rsplit_once("(alias of ")?;
+            Some(alias.trim_end().strip_suffix(')')?.to_owned())
+        })
+        .with_context(|| format!("QEMU names no version of its {machine} machine"))
+}
+
 fn meminfo(field: &str) -> Option<u64> {
     fs::read_to_string(MEMINFO).ok()?.lines().find_map(|line| {
         line.strip_prefix(field)?
@@ -255,6 +275,7 @@ impl Host {
             u32::try_from(threads.get()).unwrap_or(u32::MAX)
         });
         Ok(Self {
+            machine: versioned("q35")?,
             firmware: Firmware {
                 code: insecure.code,
                 vars: secure.vars.clone(),

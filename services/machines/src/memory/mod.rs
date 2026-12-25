@@ -11,7 +11,7 @@ mod windows;
 
 use std::sync::Arc;
 
-use luft_machines::types::{Kind, Memory};
+use luft_machines::types::Kind;
 
 use crate::hub::Hub;
 use crate::qemu::run::Run;
@@ -39,10 +39,10 @@ pub fn follow(hub: &Arc<Hub>, id: &str, run: &Arc<Run>) {
     let Ok(config) = hub.config(id) else {
         return;
     };
-    if matches!(config.limits.memory, Memory::Reserved { .. }) {
+    if run.setup.reserved {
         return;
     }
-    let total = u64::from(config.memory_mb(&hub.host)) * MB;
+    let total = u64::from(run.setup.memory_mb + run.setup.more_mb) * MB;
     let pressure = hub.pressure.subscribe();
     match config.kind {
         Kind::Windows => {

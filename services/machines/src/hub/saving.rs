@@ -9,18 +9,16 @@ use std::time::Duration;
 use anyhow::Result;
 use luft_machines::types::{Origin, Snapshot, State};
 
-use super::{DISK, Entry, Hub, SLEEP, SLEEP_PARTIAL, SLEEP_READY, THROWAWAY, THUMBNAIL};
+use super::{
+    DISK, Entry, Hub, SLEEP, SLEEP_PARTIAL, SLEEP_READY, SLEEP_SETUP, THROWAWAY, THUMBNAIL, drives,
+    lifecycle,
+};
 use crate::config::{Config, new_id, now, write_atomically};
 use crate::error::{gone, invalid, not_now, unsupported};
 use crate::files;
-use crate::qemu;
-use crate::qemu::args;
 use crate::qemu::run::{Run, Saving};
 use crate::qemu::screen::{self, THUMBNAIL_WIDTH};
-
-const STATE: &str = "state";
-const READY: &str = "ready";
-const PICTURE: &str = "picture.png";
+use crate::qemu::setup::{Keep, Setup};
 
 fn memory_unsupported() -> anyhow::Error {
     unsupported(
@@ -40,58 +38,95 @@ async fn picture(run: &Run) -> Option<Vec<u8>> {
     .ok()?
 }
 
-/// Copies a machine's drive and firmware settings into `to`. A drive that
-/// grows from another of the machine's own, as a fresh machine's run does,
-/// takes a copy of that one along, so later changes to it can't reach the copy.
-async fn copy_drives(from: &Path, drive: &Path, to: &Path, host: &crate::host::Host) -> Result<()> {
-    files::drive_folder(to)?;
-    let copied = to.join(DISK);
-    files::clone(drive, &copied)?;
-    if let Some(backing) = qemu::backing(drive).await?
-        && Path::new(&backing).starts_with(from)
-    {
-        let base = to.join("base.qcow2");
-        files::clone(Path::new(&backing), &base)?;
-        qemu::rebase(&copied, &base).await?;
-    }
-    let vars = args::vars_file(from, host);
-    files::clone(&vars, &args::vars_file(to, host))?;
-    if from.join("tpm").is_dir() {
-        files::clone_tree(&from.join("tpm"), &to.join("tpm"))?;
+/// Refuses copies while Windows installs itself, which a copy couldn't go on with.
+fn refuse_installing(config: &Config) -> Result<()> {
+    if config.installing {
+        return Err(not_now("Wait until Windows is installed."));
     }
     Ok(())
 }
 
-fn drive(folder: &Path, config: &Config, running: bool) -> std::path::PathBuf {
-    let throwaway = folder.join(THROWAWAY);
-    if config.fresh && (running || throwaway.exists()) {
-        throwaway
-    } else {
-        folder.join(DISK)
+/// Drops the memory a machine went to sleep with, for good: a power cut
+/// can't bring it back onto a drive that changed since.
+pub(super) fn forget_sleep(folder: &Path) -> Result<()> {
+    for saved in [SLEEP, SLEEP_SETUP, SLEEP_READY] {
+        files::remove_file(&folder.join(saved))?;
     }
+    files::sync(folder)
 }
 
-/// Pauses a running machine, keeps its memory in `state` and its drives in
-/// `to`, then lets it go on unless `leave_paused`.
-async fn keep_running(hub: &Hub, id: &str, run: &Run, to: &Path, leave_paused: bool) -> Result<()> {
+/// Copies what a sleeping machine or a snapshot had running, for a machine
+/// that goes on from the copied drive.
+fn copy_sleep(from: &Path, to: &Path, keep: Keep) -> Result<()> {
+    if !from.join(SLEEP).exists() {
+        return Ok(());
+    }
+    Setup {
+        keep,
+        ..Setup::load(&from.join(SLEEP_SETUP))?
+    }
+    .save(&to.join(SLEEP_SETUP))?;
+    for saved in [SLEEP_READY, SLEEP] {
+        if from.join(saved).exists() {
+            files::clone(&from.join(saved), &to.join(saved))?;
+        }
+    }
+    Ok(())
+}
+
+/// Writes a paused machine's memory and what goes with it into a folder.
+async fn save_memory(run: &Run, to: &Path, keep: Keep) -> Result<()> {
+    let partial = to.join(SLEEP_PARTIAL);
+    let saved = async {
+        run.save(&partial, Saving::Everything).await?;
+        Setup {
+            keep,
+            ..run.setup.clone()
+        }
+        .save(&to.join(SLEEP_SETUP))?;
+        if *run.ready.borrow() {
+            std::fs::write(to.join(SLEEP_READY), b"")?;
+        }
+        std::fs::rename(&partial, to.join(SLEEP))?;
+        anyhow::Ok(())
+    }
+    .await;
+    if saved.is_err() {
+        let _ = files::remove_file(&partial);
+        let _ = forget_sleep(to);
+    }
+    saved
+}
+
+/// Pauses a running machine, keeps its memory and drives in `to`, then lets
+/// it go on.
+async fn keep_running(hub: &Hub, id: &str, run: &Run, to: &Path) -> Result<()> {
     let folder = hub.paths.machine(id);
-    let config = hub.config(id)?;
+    let keep = Keep::unless(hub.config(id)?.fresh);
     let was_paused = *run.paused.borrow();
     run.stop().await?;
     let kept = async {
-        if config.can_save_memory() {
-            run.save(&to.join(STATE), Saving::Everything).await?;
-            if *run.ready.borrow() {
-                std::fs::write(to.join(READY), b"")?;
-            }
+        if run.setup.can_save_memory() {
+            save_memory(run, to, keep).await?;
         }
-        copy_drives(&folder, &drive(&folder, &config, true), to, &hub.host).await
+        drives::copy(&folder, &drives::current(hub, id)?, to, &hub.host).await
     }
     .await;
-    if !leave_paused && !was_paused {
+    if !was_paused {
         run.cont().await?;
     }
     kept
+}
+
+/// Copies a machine that's off or asleep into a folder.
+async fn keep_stopped(hub: &Hub, id: &str, to: &Path) -> Result<()> {
+    let folder = hub.paths.machine(id);
+    drives::copy(&folder, &drives::current(hub, id)?, to, &hub.host).await?;
+    copy_sleep(&folder, to, Keep::unless(hub.config(id)?.fresh))?;
+    if folder.join(THUMBNAIL).exists() {
+        files::clone(&folder.join(THUMBNAIL), &to.join(THUMBNAIL))?;
+    }
+    Ok(())
 }
 
 /// Keeps what's running on the disk and stops the machine; starting it
@@ -99,32 +134,24 @@ async fn keep_running(hub: &Hub, id: &str, run: &Run, to: &Path, leave_paused: b
 pub async fn sleep(hub: &Arc<Hub>, id: &str) -> Result<()> {
     let lock = hub.lock(id)?;
     let _held = lock.lock().await;
-    let config = hub.config(id)?;
-    if !config.can_save_memory() {
-        return Err(memory_unsupported());
-    }
     let run = hub
         .run(id)?
         .ok_or_else(|| not_now("The machine isn't running."))?;
+    if !run.setup.can_save_memory() {
+        return Err(memory_unsupported());
+    }
     hub.update(id, |entry| entry.state = State::Saving).await;
     let folder = hub.paths.machine(id);
-    let partial = folder.join(SLEEP_PARTIAL);
     let saved = async {
         if let Some(png) = picture(&run).await {
             write_atomically(&folder.join(THUMBNAIL), &png)?;
             hub.thumbnails.keep(id, png);
         }
         run.stop().await?;
-        run.save(&partial, Saving::Everything).await?;
-        if *run.ready.borrow() {
-            std::fs::write(folder.join(SLEEP_READY), b"")?;
-        }
-        std::fs::rename(&partial, folder.join(SLEEP))?;
-        anyhow::Ok(())
+        save_memory(&run, &folder, run.setup.keep).await
     }
     .await;
     if let Err(error) = saved {
-        let _ = files::remove_file(&partial);
         let _ = run.cont().await;
         hub.update(id, |entry| entry.state = State::Running).await;
         return Err(error);
@@ -139,31 +166,18 @@ pub async fn snapshot(hub: &Arc<Hub>, id: &str, name: &str) -> Result<String> {
     let _held = lock.lock().await;
     let snapshot = new_id();
     let to = hub.paths.snapshot(id, &snapshot);
-    let folder = hub.paths.machine(id);
-    let config = hub.config(id)?;
+    refuse_installing(&hub.config(id)?)?;
     let made = async {
         files::drive_folder(&to)?;
         match hub.run(id)? {
             Some(run) => {
                 if let Some(png) = picture(&run).await {
-                    write_atomically(&to.join(PICTURE), &png)?;
+                    write_atomically(&to.join(THUMBNAIL), &png)?;
                 }
-                keep_running(hub, id, &run, &to, false).await?;
+                keep_running(hub, id, &run, &to).await
             }
-            None => {
-                copy_drives(&folder, &drive(&folder, &config, false), &to, &hub.host).await?;
-                if folder.join(SLEEP).exists() {
-                    files::clone(&folder.join(SLEEP), &to.join(STATE))?;
-                    if folder.join(SLEEP_READY).exists() {
-                        std::fs::write(to.join(READY), b"")?;
-                    }
-                }
-                if folder.join(THUMBNAIL).exists() {
-                    files::clone(&folder.join(THUMBNAIL), &to.join(PICTURE))?;
-                }
-            }
+            None => keep_stopped(hub, id, &to).await,
         }
-        anyhow::Ok(())
     }
     .await;
     if let Err(error) = made {
@@ -178,7 +192,7 @@ pub async fn snapshot(hub: &Arc<Hub>, id: &str, name: &str) -> Result<String> {
             id: snapshot.clone(),
             name,
             created: now(),
-            memory: to.join(STATE).exists(),
+            memory: to.join(SLEEP).exists(),
         });
     })?;
     hub.changed(id).await;
@@ -201,45 +215,26 @@ fn valid_snapshot(config: &Config, snapshot: &str) -> Result<()> {
 pub async fn restore(hub: &Arc<Hub>, id: &str, snapshot: &str) -> Result<()> {
     let config = hub.config(id)?;
     valid_snapshot(&config, snapshot)?;
-    let was_running = hub.run(id)?.is_some();
-    super::lifecycle::stop(hub, id, true).await?;
-    {
+    let was_running = {
         let lock = hub.lock(id)?;
         let _held = lock.lock().await;
+        let was_running = hub.run(id)?.is_some();
+        lifecycle::halt(hub, id, true).await?;
         let from = hub.paths.snapshot(id, snapshot);
         let folder = hub.paths.machine(id);
-        for stale in [SLEEP, SLEEP_READY, THROWAWAY] {
-            files::remove_file(&folder.join(stale))?;
-        }
-        files::clone(&from.join(DISK), &folder.join(DISK))?;
-        if from.join("base.qcow2").exists() {
-            let base = folder.join(format!("base-{snapshot}.qcow2"));
-            files::clone(&from.join("base.qcow2"), &base)?;
-            qemu::rebase(&folder.join(DISK), &base).await?;
-        }
-        files::clone(
-            &args::vars_file(&from, &hub.host),
-            &args::vars_file(&folder, &hub.host),
-        )?;
-        if from.join("tpm").is_dir() {
-            files::remove(&folder.join("tpm"))?;
-            files::clone_tree(&from.join("tpm"), &folder.join("tpm"))?;
-        }
-        if from.join(STATE).exists() {
-            files::clone(&from.join(STATE), &folder.join(SLEEP))?;
-            if from.join(READY).exists() {
-                std::fs::write(folder.join(SLEEP_READY), b"")?;
-            }
-        }
+        files::remove_file(&folder.join(THROWAWAY))?;
         hub.save(id, |config| config.pristine = false)?;
+        drives::copy(&from, &from.join(DISK), &folder, &hub.host).await?;
+        copy_sleep(&from, &folder, Keep::unless(config.fresh))?;
         let asleep = folder.join(SLEEP).exists();
         hub.update(id, |entry| {
             entry.state = if asleep { State::Asleep } else { State::Off }
         })
         .await;
-    }
+        was_running
+    };
     if was_running {
-        super::lifecycle::start(hub, id).await?;
+        lifecycle::start(hub, id).await?;
     }
     Ok(())
 }
@@ -260,7 +255,7 @@ pub async fn delete_snapshot(hub: &Arc<Hub>, id: &str, snapshot: &str) -> Result
 pub fn snapshot_picture(hub: &Hub, id: &str, snapshot: &str) -> Result<Vec<u8>> {
     let config = hub.config(id)?;
     valid_snapshot(&config, snapshot).map_err(|_| gone())?;
-    std::fs::read(hub.paths.snapshot(id, snapshot).join(PICTURE)).map_err(|_| gone())
+    std::fs::read(hub.paths.snapshot(id, snapshot).join(THUMBNAIL)).map_err(|_| gone())
 }
 
 /// Copies a machine into a new one. A running machine's copy starts where
@@ -269,31 +264,16 @@ pub async fn fork(hub: &Arc<Hub>, id: &str, name: &str, origin: Origin) -> Resul
     let lock = hub.lock(id)?;
     let _held = lock.lock().await;
     let config = hub.config(id)?;
+    refuse_installing(&config)?;
     let copy = new_id();
-    let folder = hub.paths.machine(id);
     let to = hub.paths.machine(&copy);
+    let same_drive = drives::current(hub, id)? == hub.paths.machine(id).join(DISK);
     let made = async {
         files::drive_folder(&to)?;
         match hub.run(id)? {
-            Some(run) => {
-                keep_running(hub, id, &run, &to, false).await?;
-                if to.join(STATE).exists() {
-                    std::fs::rename(to.join(STATE), to.join(SLEEP))?;
-                }
-                if to.join(READY).exists() {
-                    std::fs::rename(to.join(READY), to.join(SLEEP_READY))?;
-                }
-            }
-            None => {
-                copy_drives(&folder, &drive(&folder, &config, false), &to, &hub.host).await?;
-                for kept in [SLEEP, SLEEP_READY, THUMBNAIL] {
-                    if folder.join(kept).exists() {
-                        files::clone(&folder.join(kept), &to.join(kept))?;
-                    }
-                }
-            }
+            Some(run) => keep_running(hub, id, &run, &to).await,
+            None => keep_stopped(hub, id, &to).await,
         }
-        anyhow::Ok(())
     }
     .await;
     if let Err(error) = made {
@@ -307,7 +287,7 @@ pub async fn fork(hub: &Arc<Hub>, id: &str, name: &str, origin: Origin) -> Resul
         name,
         origin,
         created: now(),
-        pristine: config.pristine && !config.fresh,
+        pristine: config.pristine && same_drive,
         snapshots: Vec::new(),
         ..config
     };

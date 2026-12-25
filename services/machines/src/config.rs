@@ -8,6 +8,7 @@ use luft_machines::types::{Account, Graphics, Kind, Limits, Memory, Origin, Snap
 use rand::RngExt;
 use serde::{Deserialize, Serialize};
 
+use crate::files;
 use crate::host::Host;
 
 pub const FILE: &str = "machine.toml";
@@ -58,11 +59,8 @@ impl Config {
         write_atomically(
             &folder.join(FILE),
             toml::to_string(self).expect("configs serialize").as_bytes(),
-        )
-    }
-
-    pub fn can_save_memory(&self) -> bool {
-        self.graphics == Graphics::Standard
+        )?;
+        files::sync(folder)
     }
 
     /// The memory the machine sees, in MB: most of the computer's unless

@@ -1,4 +1,4 @@
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use chrono::DateTime;
 use luft_calendar::types::{Event, EventDraft, Repeat, Scope};
 use rrule::Tz;
@@ -19,6 +19,7 @@ enum Outcome {
 }
 
 /// What `ask` means in an event's file.
+#[derive(Clone)]
 pub struct Found {
     pub object: Object,
     pub file: Component,
@@ -50,6 +51,11 @@ impl Place {
         if shown.version != ask.version {
             self.hub.changed();
             return Err(changed());
+        }
+        if slot.is_none() && ask.scope == Scope::One && shown.repeat != Repeat::Never {
+            bail!(Error::Unreadable(
+                "That event repeats in a way that can't be read.".to_owned()
+            ));
         }
         Ok(Found {
             one: slot.is_some() && (ask.scope == Scope::One || shown.repeat == Repeat::Never),

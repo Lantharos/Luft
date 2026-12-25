@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write as _};
@@ -13,6 +13,7 @@ use sha2::{Digest, Sha256};
 
 use super::{NEW, objects};
 use crate::build::stage::{Content, Kind, Tree};
+use crate::state::builds::make_private;
 
 /// The longest content an image holds itself.
 pub const INLINE: u64 = 64;
@@ -133,12 +134,12 @@ pub struct Stored {
     pub copies: Vec<Copy>,
 }
 
-struct Objects<'a> {
-    at: &'a Path,
+struct Objects {
+    at: PathBuf,
     check: bool,
 }
 
-impl Objects<'_> {
+impl Objects {
     fn place(&self, digest: &str) -> PathBuf {
         self.at.join(name(digest))
     }
@@ -202,13 +203,11 @@ impl Objects<'_> {
 /// Stores the content of every file of `tree` that isn't there yet. With `check`, after the
 /// drive was damaged, each object the tree needs is read, and written again when it's broken.
 pub fn store(tree: &Tree, check: bool) -> Result<Stored> {
-    let at = objects();
-    crate::state::builds::make_private(&at.join(NEW))?;
-    store_in(&at, tree, check)
-}
-
-fn store_in(at: &Path, tree: &Tree, check: bool) -> Result<Stored> {
-    let objects = Objects { at, check };
+    let objects = Objects {
+        at: objects(),
+        check,
+    };
+    make_private(&objects.at.join(NEW))?;
     let mut count = 0;
     let mut contents = Vec::new();
     for (index, (_, entry)) in tree.entries().enumerate() {
@@ -228,7 +227,7 @@ fn store_in(at: &Path, tree: &Tree, check: bool) -> Result<Stored> {
     let there = side_by_side(&unique, |(digest, position)| {
         objects.store(digest, contents[*position].1)
     })?;
-    let cloned: std::collections::HashSet<usize> = unique
+    let cloned: HashSet<usize> = unique
         .iter()
         .zip(there)
         .filter(|(_, there)| !there)

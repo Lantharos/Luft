@@ -21,8 +21,8 @@ fn folder() -> PathBuf {
 }
 
 /// What a kept root was made from: the system it was built on, its packages, the users and
-/// groups they made, how many layers that took and the sources it saw, so a build only goes on from it when nothing it
-/// can't tell changed.
+/// groups they made, how many layers that took and the sources it saw, so a build only goes on
+/// from it when nothing it can't tell changed.
 #[derive(Serialize, Deserialize, PartialEq, Eq)]
 struct Stamp {
     digest: String,

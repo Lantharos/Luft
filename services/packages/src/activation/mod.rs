@@ -22,7 +22,7 @@ use crate::state::{self, deployment, image};
 pub use defaults::withdraw;
 use luft_command::{all, run};
 use request::Request;
-pub use system::linked;
+pub use system::merged;
 
 const REBUILD_UNIT: &str = "luft-system-packages-rebuild.service";
 const UNLOCK_UNIT: &str = "luft-system-packages-unlock.service";
@@ -32,19 +32,13 @@ const RUNTIME: &str = "/run/luft/system-packages";
 /// restart, since programs may use a build long after it was replaced.
 pub const MOUNTS: &str = "/run/luft/system-packages/mounts";
 const PROBLEM: &str = "/run/luft/system-packages/problem";
-
-fn booted() -> Result<String> {
-    deployment::booted().context("System packages need a sealed Luft system.")
-}
-
-fn merged() -> Option<Build> {
-    linked().and_then(|folder| load(&folder))
-}
+const DAMAGED: &str =
+    "The system packages are damaged. They're built again once the computer is online.";
 
 /// Answers the request of a build on the connection systemd hands over.
 pub fn serve() -> Result<()> {
     request::answer(|request| match request {
-        Request::BringIn => bring_in(&booted()?),
+        Request::BringIn => bring_in(&deployment::running()?),
         Request::TakeAway => take_away(merged().as_ref()),
         Request::Service(unit) => match merged() {
             Some(build) if build.enabled.contains(&unit) => units::follow_choice(&unit),
@@ -75,7 +69,10 @@ fn bring_in(digest: &str) -> Result<()> {
         }
         return Err(error);
     }
-    system::detach_others(system::mounted().as_deref())
+    if let Err(error) = system::detach_others(system::mounted().as_deref()) {
+        eprintln!("Unmounting the system packages from before: {error:#}");
+    }
+    Ok(())
 }
 
 /// Takes every system package away. Every step is tried, and what couldn't be taken away stays
@@ -190,8 +187,9 @@ fn offer() -> Result<()> {
     if requested.is_empty() {
         return Ok(());
     }
-    match matching(&booted()?, &requested, &Sources::current(None))? {
+    match matching(&deployment::running()?, &requested, &Sources::current(None))? {
         Some(folder) => system::attach(&folder)
+            .context(DAMAGED)
             .or_else(|error| all([Err(error), builds::retire(&folder), queue_rebuild()])),
         None => queue_rebuild(),
     }
@@ -266,14 +264,17 @@ fn unlocked() -> Result<bool> {
 /// run in the background, and first what didn't make it in the time signing in waits.
 pub fn start() -> Result<()> {
     let _lock = state::Lock::take()?;
-    if !unlocked()? {
-        prepare_session()?;
-    }
+    let prepared = if unlocked()? {
+        Ok(())
+    } else {
+        prepare_session()
+    };
     let reloaded = system::reload_units();
     let Some(build) = merged() else {
-        return reloaded;
+        return all([prepared, reloaded]);
     };
     all([
+        prepared,
         reloaded,
         system::announce_devices(&build),
         system::create_tmpfiles(&build),

@@ -10,7 +10,7 @@ use luft_command::all;
 use serde_json::json;
 
 use crate::activation::request::{self, Request};
-use crate::activation::{self, linked};
+use crate::activation::{self, merged};
 use crate::build::{self, Built, CACHE, Gate, Plan};
 use crate::repositories;
 use crate::state::builds::{self, IMAGE, READY, UNFINISHED, folder, load, matching};
@@ -78,6 +78,14 @@ impl Asked {
     }
 }
 
+/// Frees what nothing uses any more, which is tried again later when it fails, as with an image
+/// that can't be read, so it never holds back a change.
+fn clean_up() {
+    if let Err(error) = cleanup::run() {
+        eprintln!("Freeing what system packages no longer need: {error:#}");
+    }
+}
+
 /// Builds the packages for `digest` into its `.ready` folder and returns the files of the kept
 /// root that are stored too, or nothing when the build would have the versions `newer_than` has.
 fn build_into(
@@ -89,7 +97,7 @@ fn build_into(
     report: &Report,
 ) -> Result<Option<Vec<Copy>>> {
     builds::retire(&folder(digest, READY))?;
-    cleanup::run()?;
+    clean_up();
     let check = damage::found()?;
     let keep = deployment::booted().as_deref() == Some(digest);
     let partial = folder(digest, UNFINISHED);
@@ -130,7 +138,7 @@ fn build_into(
 fn retire_gone() -> Result<()> {
     build::root::kept::prune(deployment::booted().as_deref())?;
     let versions = deployment::all()?;
-    for build in builds::listed(&builds::builds())? {
+    for build in builds::whole()? {
         let starts = build.file_name().is_some_and(|name| {
             let name = name.to_string_lossy();
             versions
@@ -153,7 +161,7 @@ fn prune() -> Result<()> {
 /// that were added, and what may be in use until the restart.
 fn forget() -> Result<()> {
     state::save_requested(&Requested::new())?;
-    for build in builds::listed(&builds::builds())? {
+    for build in builds::whole()? {
         builds::retire(&build)?;
     }
     let kept = [
@@ -177,11 +185,8 @@ fn forget() -> Result<()> {
             removed.with_context(|| format!("Removing {}", path.display()))?;
         }
     }
-    cleanup::run()
-}
-
-pub fn merged() -> Option<Build> {
-    linked().and_then(|folder| load(&folder))
+    clean_up();
+    Ok(())
 }
 
 /// Builds the packages in `requested` for the running version and has the running system use
@@ -239,8 +244,11 @@ fn prepare_others(requested: &Requested, sources: &Sources) {
     }
 }
 
-fn booted() -> Result<String> {
-    deployment::booted().context("System packages need a sealed Luft system.")
+/// Has the kept root use the stored files' space, without which it only takes up more.
+fn share(copies: &[Copy]) {
+    if let Err(error) = objects::share(copies) {
+        eprintln!("Sharing the build root's files: {error:#}");
+    }
 }
 
 /// What's left of a change once the running system has it, done after the caller has its answer:
@@ -254,9 +262,7 @@ pub struct Afterwards {
 
 impl Afterwards {
     pub fn finish(self) -> Result<()> {
-        if let Err(error) = objects::share(&self.copies) {
-            eprintln!("Sharing the build root's files: {error:#}");
-        }
+        share(&self.copies);
         prepare_others(&self.requested, &self.sources);
         prune()
     }
@@ -308,7 +314,7 @@ fn change_locked(
     escalate: Option<Escalate>,
     report: &Report,
 ) -> Result<(Requested, Vec<Copy>)> {
-    let digest = booted()?;
+    let digest = deployment::running()?;
     matching(&digest, current, sources)?;
     let before = merged();
     let asked = Asked {
@@ -374,7 +380,7 @@ pub fn rebuild() -> Result<()> {
     let lock = Lock::take()?;
     let requested = state::requested()?;
     let sources = Sources::current(None);
-    let digest = booted()?;
+    let digest = deployment::running()?;
     let mut copies = Vec::new();
     if matching(&digest, &requested, &sources)?.is_none() {
         copies = activate(&digest, &requested, &sources, Asked::nothing(), &quiet())?;
@@ -411,7 +417,8 @@ fn refresh(digest: &str, requested: &Requested, sources: &Sources, running: bool
     }
     request::send(Request::BringIn)?;
     builds::retire(&folder(digest, READY))?;
-    objects::share(&copies)
+    share(&copies);
+    Ok(())
 }
 
 /// Brings the system packages up to their newest versions for every version on the computer,
@@ -423,7 +430,7 @@ pub fn update() -> Result<()> {
     let _lock = Lock::take()?;
     let requested = state::requested()?;
     let sources = Sources::current(None);
-    let booted = booted()?;
+    let booted = deployment::running()?;
     let damaged = damage::found()?;
     let updated = refresh(&booted, &requested, &sources, true);
     let mut whole = updated.is_ok();
@@ -447,7 +454,7 @@ pub fn prepare(names: &[String]) -> Result<()> {
         return Ok(());
     };
     let requested = requested::changed(&state::requested()?, names, &[])?;
-    let (digest, sources) = (booted()?, Sources::current(None));
+    let (digest, sources) = (deployment::running()?, Sources::current(None));
     build::isolated(move || build::prepare(&digest, &requested, &sources))
 }
 

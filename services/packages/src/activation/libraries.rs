@@ -5,7 +5,8 @@ use std::process::Command;
 
 use anyhow::{Context, Result};
 
-use super::{RUNTIME, linked, mounts};
+use super::system::linked;
+use super::{RUNTIME, mounts};
 use luft_command::run;
 
 const CACHE: &str = "/etc/ld.so.cache";

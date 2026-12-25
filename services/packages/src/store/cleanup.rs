@@ -10,17 +10,15 @@ use luft_command::text;
 use super::{NEW, flush, objects};
 use crate::activation::MOUNTS;
 use crate::build::root::workspace;
-use crate::state::builds::{IMAGE, UNFINISHED, builds, listed, make_private, retired};
+use crate::state::builds::{IMAGE, builds, listed, make_private, retired, unfinished};
 use crate::state::remove_folder;
 
 /// Builds that nothing can use: unfinished ones, and replaced ones that weren't in use since the
 /// start, which would have left a folder in `mounts`.
 fn unused(builds: &Path, retired: &Path, mounts: &Path) -> Result<Vec<PathBuf>> {
-    let unfinished = listed(builds)?.into_iter().filter(|folder| {
-        folder
-            .to_str()
-            .is_some_and(|name| name.ends_with(UNFINISHED))
-    });
+    let unfinished = listed(builds)?
+        .into_iter()
+        .filter(|folder| unfinished(folder));
     let replaced = listed(retired)?.into_iter().filter(|folder| {
         folder
             .file_name()

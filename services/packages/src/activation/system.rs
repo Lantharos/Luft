@@ -37,14 +37,23 @@ pub fn linked() -> Option<PathBuf> {
         .find(|folder| builds::number(folder).is_ok_and(|found| *number == *found))
 }
 
-/// Mounts the build in `folder` beside any other and links it for merging.
+/// The build that's linked for merging, if any.
+pub fn merged() -> Option<Build> {
+    linked().and_then(|folder| builds::load(&folder))
+}
+
+/// Mounts the build in `folder` beside any other and links it for merging. One that can't be
+/// mounted leaves nothing in the folder of mounts, where it would count as used.
 pub fn attach(folder: &Path) -> Result<()> {
     make_private(Path::new(MOUNTS))?;
     let target = Path::new(MOUNTS).join(builds::number(folder)?);
     let there = mounts::all()?.iter().any(|mount| mount.target == target);
     if !there {
         fs::create_dir_all(&target)?;
-        mounts::build(&folder.join(IMAGE), &objects(), &target)?;
+        if let Err(error) = mounts::build(&folder.join(IMAGE), &objects(), &target) {
+            fs::remove_dir(&target)?;
+            return Err(error);
+        }
     }
     link(Some(&target))
 }

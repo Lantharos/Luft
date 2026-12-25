@@ -119,6 +119,20 @@ pub fn retire(folder: &Path) -> Result<()> {
         .with_context(|| format!("Retiring {}", folder.display()))
 }
 
+/// Every whole build there is for any version.
+pub fn whole() -> Result<Vec<PathBuf>> {
+    Ok(listed(&builds())?
+        .into_iter()
+        .filter(|folder| !unfinished(folder))
+        .collect())
+}
+
+pub fn unfinished(folder: &Path) -> bool {
+    folder
+        .to_str()
+        .is_some_and(|name| name.ends_with(UNFINISHED))
+}
+
 /// What's in `folder`, or nothing when it isn't there.
 pub fn listed(folder: &Path) -> Result<Vec<PathBuf>> {
     match fs::read_dir(folder) {

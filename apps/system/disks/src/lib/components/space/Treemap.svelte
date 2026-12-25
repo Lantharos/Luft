@@ -2,7 +2,7 @@
 	import { t } from '@luft/i18n';
 	import { appearance } from '@luft/ui';
 	import { mix, readPalette, type Palette } from './colors';
-	import { FIRST_LINE, layoutLabel, LINE, NAME_FONT, PADDING, SIZE_FONT, type Label } from './labels';
+	import { layoutLabel, lettering, type Label } from './labels';
 	import { squarify, type Rect } from './squarify';
 	import type { Tile } from './tiles';
 
@@ -25,11 +25,12 @@
 	let fonts = $state(0);
 
 	let rects = $derived(squarify(tiles.map((tile) => tile.size), { x: 0, y: 0, w: width, h: HEIGHT }));
+	let letters = $derived(lettering(appearance.fontSans, appearance.typography.textScale));
 	let labels = $derived.by(() => {
 		void fonts;
 		return tiles.map((tile, index) => {
 			const rect = rects[index];
-			return rect ? layoutLabel(tile, inset(rect, GAP)) : null;
+			return rect ? layoutLabel(tile, inset(rect, GAP), letters) : null;
 		});
 	});
 
@@ -42,7 +43,7 @@
 	});
 
 	$effect(() => {
-		void document.fonts.ready.then(() => (fonts += 1));
+		void Promise.all([document.fonts.load(letters.name), document.fonts.load(letters.size)]).then(() => (fonts += 1));
 	});
 
 	$effect(() => {
@@ -84,12 +85,12 @@
 		context.beginPath();
 		context.rect(box.x, box.y, box.w, box.h);
 		context.clip();
-		context.font = SIZE_FONT;
+		context.font = letters.size;
 		context.fillStyle = colors.muted;
 		if (label.size) context.fillText(label.size.text, box.x + label.size.x, box.y + label.size.y);
-		context.font = NAME_FONT;
+		context.font = letters.name;
 		context.fillStyle = colors.text;
-		label.lines.forEach((line, index) => context.fillText(line, box.x + PADDING, box.y + FIRST_LINE + index * LINE));
+		label.lines.forEach(({ text, x, y }) => context.fillText(text, box.x + x, box.y + y));
 		context.restore();
 	}
 

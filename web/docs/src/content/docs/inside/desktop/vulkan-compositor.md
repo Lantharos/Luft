@@ -226,7 +226,7 @@ kestrel-screencast --window 4f2a remote --confined
 
 - **A screenshot without a target** puts every display at its place, at the largest scale among them, and prints each display's name, position and size.
 - **`screenshot --settled`** of a window waits until it stops redrawing, for up to two seconds.
-- **A screenshot into a folder** takes every target given at once and saves each as `<n>.png` in the order given, printing its number and size.
+- **A screenshot into a folder** takes every target given at once and saves each as `<n>.png` in the order given, printing its number and size. With `--cursor-metadata`, the pointer goes into `<n>-pointer.png` where it’s over a target, and its position and size follow on the same line.
 - **`stream`** prints the PipeWire node id, its serial, the size and the mapping id. It then sends a frame each time the picture changes, up to 60 a second, as DMA-BUFs when the consumer takes them and in shared memory otherwise.
 - **`record`** streams the same way for a recording, which doesn't count as sharing the screen.
 - **`remote`** prints `ready`, then takes a device mask byte and a socket for each EIS connection on its standard input. A byte without a socket waits until Kestrel has handled everything sent so far and prints `synced`. With `--confined` it prints `dropped held` or `dropped elsewhere` when Kestrel drops input.

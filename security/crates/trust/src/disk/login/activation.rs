@@ -9,7 +9,7 @@ use crate::disk::unlock::{
     account::{self, DiskKeys},
     keys, luks,
 };
-use crate::errors::{NeedsKey, WrongKey};
+use crate::errors::{NeedsKey, Unsupported, WrongKey};
 use crate::paths;
 use crate::system::secrets::secret::Secret;
 
@@ -100,12 +100,15 @@ pub(super) fn personal(account: &Account, typed: &Secret) -> Result<DiskKeys> {
 pub(in crate::disk) fn volume_key(partition: &Path, typed: &Secret) -> Result<Secret> {
     ensure!(!typed.is_empty(), NeedsKey);
     let recovery = keys::is_recovery_key(typed);
-    let trusted = startup::metadata(partition)?.has(luks::TPM2);
+    if !recovery && startup::metadata(partition)?.has(luks::TPM2) {
+        bail!(Unsupported(
+            "Enter your recovery key. With trusted startup, passwords don't open the storage."
+                .to_owned()
+        ));
+    }
     for account in policy::accounts()? {
         let access = if recovery {
             account.access(partition, typed).ok()
-        } else if trusted {
-            None
         } else {
             let machine = DiskKeys::password(&account.id, typed)?.machine;
             account::Access::password(partition, &account.id, &machine)?

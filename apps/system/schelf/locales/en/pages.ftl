@@ -288,7 +288,6 @@ installed-count-extensions-size = { $count ->
 }
 # $services lists the services an installed package runs
 installed-runs = Runs { $services }
-installed-update = Update
 # Verb: starts the app
 installed-open = Open
 # $name is the app's name

@@ -5,7 +5,7 @@
 	import type { InstalledApp } from '#lib/bindings.js';
 	import AppArt from '#lib/components/AppArt.svelte';
 	import ProgressButton from '#lib/components/ProgressButton.svelte';
-	import { updateJob } from '#lib/app/jobs.js';
+	import UpdateButton from '#lib/pages/updates/UpdateButton.svelte';
 	import { sourceName } from '#lib/format.js';
 	import { opening } from '#lib/state/opening.svelte.js';
 	import { library } from '#lib/state/library.svelte.js';
@@ -23,10 +23,6 @@
 		const parts = [sourceName(app), app.version, app.size ? bytes(app.size) : null, services];
 		return parts.filter(Boolean).join(' · ');
 	});
-
-	function updateNow() {
-		if (update) void operations.run(app.key, app.name, updateJob(update));
-	}
 </script>
 
 <div class="row">
@@ -42,7 +38,7 @@
 			<ProgressButton operation={active} />
 		{:else}
 			{#if update}
-				<button type="button" class="button" onclick={updateNow}>{t('installed-update')}</button>
+				<UpdateButton {update} />
 			{/if}
 			{#if app.desktop}
 				<button type="button" class="button" data-leaves onclick={() => opening.open(app)}>{t('installed-open')}</button>

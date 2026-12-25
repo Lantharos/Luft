@@ -5,9 +5,9 @@
 	import type { AppUpdate } from '#lib/bindings.js';
 	import AppArt from '#lib/components/AppArt.svelte';
 	import ProgressButton from '#lib/components/ProgressButton.svelte';
-	import { updateJob } from '#lib/app/jobs.js';
 	import { navigation } from '#lib/state/navigation.svelte.js';
 	import { operations } from '#lib/state/operations.svelte.js';
+	import UpdateButton from './UpdateButton.svelte';
 
 	let { update }: { update: AppUpdate } = $props();
 
@@ -37,10 +37,8 @@
 	</button>
 	{#if active}
 		<ProgressButton operation={active} />
-	{:else if update.store?.widens}
-		<button type="button" class="button" onclick={open}>{t('updates-review')}</button>
 	{:else}
-		<button type="button" class="button" onclick={() => operations.run(update.key, update.name, updateJob(update))}>{t('updates-update')}</button>
+		<UpdateButton {update} />
 	{/if}
 </div>
 

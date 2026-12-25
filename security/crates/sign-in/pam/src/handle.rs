@@ -136,11 +136,15 @@ impl Handle {
         Some(typed)
     }
 
-    pub fn tell(&self, text: &str, error: bool) {
-        let Ok(text) = CString::new(text) else { return };
+    /// Says something to the person signing in, and gives back whether anyone
+    /// still listens.
+    pub fn tell(&self, text: &str, error: bool) -> bool {
+        let Ok(text) = CString::new(text) else {
+            return true;
+        };
         let style = if error { PAM_ERROR_MSG } else { PAM_TEXT_INFO };
         let mut answer = ptr::null_mut();
-        unsafe {
+        let told = unsafe {
             pam_prompt(
                 self.0,
                 style,
@@ -152,6 +156,7 @@ impl Handle {
         if !answer.is_null() {
             unsafe { libc::free(answer.cast()) };
         }
+        told == PAM_SUCCESS
     }
 
     /// Leaves the keyring's token for `pam_luft_keyring.so`, later in the

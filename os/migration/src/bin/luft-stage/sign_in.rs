@@ -1,19 +1,23 @@
 use std::fs::{self, File};
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::os::fd::AsFd;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use luft_meet::handoff::Role;
 use luft_sign_in_wire::{self as wire, Migration, Preparation, Secret};
 use sha2::{Digest, Sha256};
 
-use super::{nightly, stage};
+use super::{Obstacle, nightly, stage};
 
 pub(super) const ROOT: &str = "/sysroot";
+const STAGED: &str = "staged";
+const QUEUED: &str = "queued";
+/// What the staged system takes up besides the partition it moves to.
+const UNPACKED: u64 = 6 << 30;
 
 struct Drive {
     system: PathBuf,
@@ -119,10 +123,16 @@ fn invoke(command: &mut Command, key: &[u8]) -> Result<bool> {
 
 pub(super) fn serve() -> Result<()> {
     let mut socket = UnixStream::from(std::io::stdin().as_fd().try_clone_to_owned()?);
-    let result = match wire::read(&mut socket)? {
+    let request = wire::read(&mut socket)?;
+    if Path::new(wire::GATE).join(QUEUED).try_exists()? {
+        wire::write(&mut socket, &Preparation::Ready)?;
+        return Ok(());
+    }
+    let result = match request {
         Migration::Check(user) => super::people::register(&user, None),
         Migration::Enroll(user, digest) => super::people::register(&user, Some(digest)),
         Migration::Prepare(user, key) => prepare(&user, key),
+        Migration::Later => return postpone(),
     }
     .and_then(|state| {
         if matches!(state, Preparation::Enrolled) && drive()?.context("Missing installation")?.plain
@@ -134,9 +144,32 @@ pub(super) fn serve() -> Result<()> {
     })
     .unwrap_or_else(|error| {
         eprintln!("Cannot prepare storage: {error:#}");
-        Preparation::Failed
+        match error.downcast_ref() {
+            Some(Obstacle::Update) => Preparation::Update,
+            Some(Obstacle::Offline) => Preparation::Offline,
+            Some(Obstacle::Space(gigabytes)) => Preparation::Space(*gigabytes),
+            None => Preparation::Failed,
+        }
     });
     wire::write(&mut socket, &result)?;
+    Ok(())
+}
+
+/// The staged system holds the accounts as they were, and those can change once
+/// someone signs in, so it's made again the next time.
+fn postpone() -> Result<()> {
+    match fs::remove_file(Path::new(wire::GATE).join(STAGED)) {
+        Err(error) if error.kind() != ErrorKind::NotFound => Err(error.into()),
+        _ => Ok(()),
+    }
+}
+
+fn ensure_space(needed: u64) -> Result<()> {
+    let volume = rustix::fs::statvfs(ROOT)?;
+    let missing = needed.saturating_sub(volume.f_frsize * volume.f_bavail);
+    if missing > 0 {
+        bail!(Obstacle::Space(missing.div_ceil(1_000_000_000)));
+    }
     Ok(())
 }
 
@@ -226,7 +259,8 @@ fn prepare(user: &str, key: Secret) -> Result<Preparation> {
         return Ok(Preparation::Space(missing));
     }
     luft_migration::offline::ensure_idle(&drive.efi)?;
-    let staged = gate.join("staged");
+    let staged = gate.join(STAGED);
+    let space = (args.space_mib << 20) + luft_meet::resize::LUKS_HEADER_ROOM;
     let image = args.mount.join("public.img");
     if staged.try_exists()? {
         let info = image.symlink_metadata()?;
@@ -234,6 +268,7 @@ fn prepare(user: &str, key: Secret) -> Result<Preparation> {
             info.is_file() && info.uid() == 0 && fs::read_to_string(&staged)? == args.digest,
             "Staged system changed"
         );
+        ensure_space(space)?;
     } else {
         let digest = args.digest.clone();
         ensure!(
@@ -248,6 +283,7 @@ fn prepare(user: &str, key: Secret) -> Result<Preparation> {
             "Cannot prepare the system in the staging mount namespace"
         );
         prepare_workspace(&args.mount)?;
+        ensure_space(space + UNPACKED)?;
         stage(args)?;
         fs::remove_file(Path::new(ROOT).join("startup.img"))?;
         fs::write(staged, digest)?;
@@ -270,5 +306,6 @@ fn prepare(user: &str, key: Secret) -> Result<Preparation> {
         invoke(&mut authorize, key.expose())?,
         "Cannot queue the upgrade"
     );
+    File::create_new(gate.join(QUEUED))?;
     Ok(Preparation::Ready)
 }

@@ -13,8 +13,10 @@ name = "convertible_lib"
 [dependencies]
 bzip2.workspace = true
 calamine.workspace = true
+chardetng.workspace = true
 csv.workspace = true
 dirs.workspace = true
+encoding_rs.workspace = true
 fast_image_resize = { workspace = true, features = ["image"] }
 flate2 = { workspace = true, features = ["default"] }
 gif.workspace = true

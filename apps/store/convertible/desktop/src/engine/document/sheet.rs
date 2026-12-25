@@ -1,9 +1,11 @@
 use std::fs::{self, File};
-use std::io::{BufReader, BufWriter, Write};
+use std::io::{BufWriter, Cursor, Write};
 use std::path::Path;
 
 use calamine::{Data, ExcelDateTime, Reader, Sheets, open_workbook_auto};
+use chardetng::{EncodingDetector, Iso2022JpDetection, Utf8Detection};
 use csv::{ReaderBuilder, WriterBuilder};
+use encoding_rs::UTF_8;
 use rust_xlsxwriter::{Format, Workbook, Worksheet};
 
 use crate::engine::Progress;
@@ -11,16 +13,74 @@ use crate::engine::error::{Failure, Result};
 use crate::engine::formats;
 use crate::engine::job::Job;
 
+const SAMPLED_LINES: usize = 10;
+
 fn delimiter(id: &str) -> u8 {
     if id == "tsv" { b'\t' } else { b',' }
 }
 
-fn delimited(path: &Path, id: &str) -> Result<csv::Reader<BufReader<File>>> {
+fn decoded(bytes: &[u8]) -> String {
+    let encoding = if std::str::from_utf8(bytes).is_ok() {
+        UTF_8
+    } else {
+        let mut detector = EncodingDetector::new(Iso2022JpDetection::Deny);
+        detector.feed(bytes, true);
+        detector.guess(None, Utf8Detection::Deny)
+    };
+    encoding.decode(bytes).0.into_owned()
+}
+
+/// The separator that splits the first lines alike, since spreadsheets write
+/// semicolons where the comma marks decimals.
+fn separator(text: &str) -> u8 {
+    const CANDIDATES: [u8; 3] = *b",\t;";
+    let mut counts = vec![[0_usize; 3]];
+    let mut quoted = false;
+    for byte in text.bytes() {
+        match byte {
+            b'"' => quoted = !quoted,
+            b'\n' if !quoted => {
+                if counts.len() == SAMPLED_LINES {
+                    break;
+                }
+                counts.push([0; 3]);
+            }
+            _ if !quoted => {
+                if let Some(at) = CANDIDATES.iter().position(|candidate| *candidate == byte) {
+                    counts.last_mut().expect("a line")[at] += 1;
+                }
+            }
+            _ => {}
+        }
+    }
+    if text.ends_with('\n') && counts.len() > 1 && counts.last() == Some(&[0; 3]) {
+        counts.pop();
+    }
+    let best = (0..CANDIDATES.len())
+        .max_by_key(|&at| {
+            let first = counts[0][at];
+            let alike = first > 0 && counts.iter().all(|line| line[at] == first);
+            (alike, counts.iter().map(|line| line[at]).sum::<usize>())
+        })
+        .expect("candidates");
+    if counts.iter().all(|line| line[best] == 0) {
+        b','
+    } else {
+        CANDIDATES[best]
+    }
+}
+
+fn delimited(path: &Path, id: &str) -> Result<csv::Reader<Cursor<String>>> {
+    let text = decoded(&fs::read(path)?);
+    let delimiter = match id {
+        "csv" => separator(&text),
+        _ => delimiter(id),
+    };
     Ok(ReaderBuilder::new()
-        .delimiter(delimiter(id))
+        .delimiter(delimiter)
         .has_headers(false)
         .flexible(true)
-        .from_reader(BufReader::new(File::open(path)?)))
+        .from_reader(Cursor::new(text)))
 }
 
 const EXACT_DIGITS: usize = 15;

@@ -70,7 +70,7 @@ Add an event from the notification center, or open one there to change or delete
 | Calendar | Any calendar you can change whose events are shown |
 | Location or meeting link | A place, or a link that gives the event a **Join** button |
 
-Changes show right away and go to the calendar's account at the same time, so you need to be online unless the calendar is on this computer. When someone changed the event somewhere else in the meantime, Luft shows you their version instead of replacing it.
+Changes show right away and go to the calendar's account at the same time, so you need to be online unless the calendar is on this computer. When someone changed the event somewhere else in the meantime, Luft says so instead of replacing it, and their version is there when you open the event again.
 
 Everything else an event has, such as its guests, description and other reminders, stays as it was. Changing or deleting an event with guests lets them know, the way your calendar's service does.
 

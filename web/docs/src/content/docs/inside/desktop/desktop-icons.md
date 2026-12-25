@@ -19,6 +19,8 @@ Every display has a layer surface below the windows, with the icons and the desk
 
 The list holds your home folder and the trash, then what's in the Desktop folder, drives mounted in `/run/media` and network locations mounted by GVfs. Those folders are watched, and with `icons` off nothing in them is listed or watched. A file shows the symbol of its content type, or its thumbnail when the shared thumbnail cache has a valid one.
 
+Icons are Mochi symbols. GIO reads a file's content type from the name and, when that isn't enough, the first bytes. The file then takes the first of the type's symbols that Mochi has, such as an archive box, a note or a film, and a page of text when it has none. Folders, the home folder, the trash, drives and network locations each have their own.
+
 ## Placement
 
 Each icon takes a cell that follows the icon size, 86 × 80, 98 × 92 or 114 × 108 logical pixels. Cells under [widgets](/inside/desktop/widgets/) are skipped.

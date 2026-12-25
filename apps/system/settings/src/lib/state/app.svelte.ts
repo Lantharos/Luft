@@ -90,7 +90,7 @@ class AppStore {
 		appearance.start(state);
 		await i18n.ready;
 		sabineEvents.singleInstance(({ arguments: args }) => {
-			const page = args.find((argument) => argument.startsWith('kestrel-settings:'));
+			const page = args.find((argument) => argument.startsWith('luft-settings:'));
 			if (page) this.open(page);
 		});
 		const opened = state.page ? this.open(state.page) : restored && this.reopen(restored);

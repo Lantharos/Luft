@@ -98,7 +98,7 @@ An app can be one of three things:
   - Started with `LOCK_READY_FD` set, it writes a line to that descriptor once the session is locked.
   - `revealSession()` shows the session behind it, so it can fade away first.
 
-`outputs()` lists the displays. A `<cover output={id}>` fills another display with the app's content: as the lock surface there or, for a layer-shell app, as a copy placed the same way.
+`outputs()` lists the displays. A `<cover output={id}>` fills another display with the app's content: as the lock surface there or, for a layer-shell app, as a copy placed the same way. When the main display goes away, the app moves to another one and that display's cover closes. An app that starts without a display, or loses its last one, waits for the next.
 
 A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 
@@ -144,8 +144,10 @@ Keep the popup mounted for `fluidCloseMs` after setting the target to false. Can
 
 - `apps()` reads desktop entries, `app(id)` one of them, and `appRunning(program)` the app whose entry runs a program file.
 - `launch` starts an app, with files for apps whose `opensFiles` is set, and marks it as starting.
-- `spawn` starts programs.
+- `open` opens a link or file in the app picked for it.
+- `run` starts a program on its own, so it stays open when the app that started it ends. `spawn` starts a helper that belongs to the app.
 - `after` and `every` run timers.
+- An error in a handler, effect or timer is logged with its stack, and the app keeps running.
 - Rust code publishes topics through feeds, which scripts read with `feed`, and `post` sends a value back to Rust.
 - From Rust, `installed_apps()` lists the apps shown in menus with their icon name and icon file, `find_app` and `find_icon` look one up, and `data_folders()` gives the folders desktop entries and icons are read from, to watch for apps that come and go.
 - `Image::styled_svg` draws an SVG with an extra style sheet on top of its own, such as one that recolours parts of a symbolic icon by class.

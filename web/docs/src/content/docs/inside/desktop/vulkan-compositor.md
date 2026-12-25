@@ -57,7 +57,7 @@ Each output keeps up to 16 MiB of unused filter images for up to eight frames. K
 
 Kestrel reads saved preferences from dconf. For settings you haven’t changed or have reset, it uses the installed schema defaults, including Luft’s desktop overrides. That keeps window glass in the same colour scheme as apps on first sign-in.
 
-- Every connected display gets its own output, placed left to right, at its preferred mode and a default scale picked from its size and pixel density. Displays plugged in or removed later come and go while Kestrel runs.
+- Every connected display gets its own output, placed left to right, at its preferred mode and a default scale picked from its size and pixel density. Displays plugged in or removed later come and go while Kestrel runs. A panel that didn't ask for a certain display moves to another one when its own goes away, or waits for the next one when none is left.
 - The following are remembered for each set of connected displays, and come back when that set does:
   - arrangements, modes, custom modes and scales
   - rotations
@@ -265,7 +265,7 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 
 | Part | Does |
 | --- | --- |
-| `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops unexpectedly, unless it stopped three times within a minute. `roof --greeter` runs the login screen instead |
+| `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops, unless that keeps happening within a minute. `roof --greeter` runs the login screen instead |
 | `desktop/wallpaper` | Still, live, shuffled and conditional wallpapers, and the [accent and palette](#colours) taken from it |
 | `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, the dialog confirming signing out, restarting or powering off, app alerts, and the dialog for a window that stopped responding, which waits a minute for fullscreen windows and games. Plays the bell and notification sounds, keeping notifications quiet while the screen is shared or a fullscreen game has the focus, and leaving out the default sound when the app plays its own within half a second. A power button press that wakes the displays does nothing else, and brightness is kept for each display and colour mode. Reopens apps a crash took. The [screenshot tool](/desktop/screenshots/) on <kbd>Print</kbd>, with the recording indicator on the taskbar |
 | `desktop/keyboard` | The on-screen keyboard |

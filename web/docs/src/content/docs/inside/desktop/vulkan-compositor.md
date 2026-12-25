@@ -391,7 +391,7 @@ Kestrel sends frame callbacks to a live wallpaper only while some part of a disp
 
 ### Colours
 
-The wallpaper part samples the wallpaper on a 48×48 grid and builds the accent and palette the [colours](/build/colours-and-motion/) from `accent`, `accent-color`, `pure-black`, `app-icon-style` and `app-icon-tint` in `com.lantharos.luft`. It serves them as `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance`, with the same properties as `com.lantharos.Kestrel.Appearance` plus `WallpaperChroma`, the mean colourfulness of the wallpaper that Kestrel softens Maris by, and writes the nearest named accent to `accent-color` in `org.gnome.desktop.interface`. It keeps a glyph per installed app in `~/.cache/kestrel/app-glyphs`, drawn again when apps come or go, get a custom icon or the icon theme changes.
+The wallpaper part samples the wallpaper on a 48×48 grid and builds the accent and [palette](/build/colours-and-motion/) from `accent`, `accent-color`, `pure-black`, `app-icon-style` and `app-icon-tint` in `com.lantharos.luft`. It serves them as `com.lantharos.Roof.Appearance` at `/com/lantharos/Roof/Appearance`, with the same properties as `com.lantharos.Kestrel.Appearance` plus `WallpaperChroma`, the mean colourfulness of the wallpaper that Kestrel softens Maris by, and writes the nearest named accent to `accent-color` in `org.gnome.desktop.interface`. It keeps a glyph per installed app in `~/.cache/kestrel/app-glyphs`, drawn again when apps come or go, get a custom icon or the icon theme changes.
 
 Settings handles [theme files](/inside/desktop/themes/). Opening a file asks before adding it to the library. Select the new theme under Appearance → Themes to apply it.
 

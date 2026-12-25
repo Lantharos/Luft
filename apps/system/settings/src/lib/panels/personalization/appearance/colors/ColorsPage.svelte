@@ -103,7 +103,7 @@
 					{/snippet}
 				</Segmented>
 			</div>
-			{#if mode === 'dark'}
+			{#if mode !== 'light'}
 				<div>
 					<span class="caption">{t('settings-appearance-pure-black')}</span>
 					<span class="flex h-10 items-center">

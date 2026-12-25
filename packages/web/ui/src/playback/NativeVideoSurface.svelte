@@ -6,9 +6,6 @@
 	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'onerror'> {
 		src: string;
 		autoplay?: boolean;
-		loop?: boolean;
-		muted?: boolean;
-		volume?: number;
 		cutout?: HTMLElement;
 		player?: NativeVideo | null;
 		class?: ClassValue;
@@ -19,9 +16,6 @@
 	let {
 		src,
 		autoplay = false,
-		loop = false,
-		muted = false,
-		volume = 1,
 		cutout,
 		player = $bindable(null),
 		class: className,
@@ -34,7 +28,7 @@
 
 	$effect(() => {
 		if (!surface) return;
-		const options = untrack(() => ({ element: surface, cutout, autoplay, loop, muted, volume }));
+		const options = untrack(() => ({ element: surface, cutout, autoplay }));
 		let created: NativeVideo | null = null;
 		let closed = false;
 		NativeVideo.create(src, options).then(

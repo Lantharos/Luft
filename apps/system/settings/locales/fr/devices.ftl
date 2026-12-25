@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Mettre en veille en cas d’inactivité
 settings-power-suspend-battery = Mettre en veille sur batterie
 settings-power-button = Bouton d’alimentation
 settings-power-button-suspend = Mettre en veille
-settings-power-button-hibernate = Mettre en veille prolongée
 settings-power-button-ask = Demander quoi faire
 settings-power-button-nothing = Ne rien faire
 

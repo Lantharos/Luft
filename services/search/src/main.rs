@@ -8,7 +8,7 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::{Arc, RwLock};
 use std::thread;
 
 use futures_util::StreamExt;
@@ -33,7 +33,17 @@ fn database(home: &std::path::Path) -> std::io::Result<PathBuf> {
     let cache = env::var_os("XDG_CACHE_HOME").map_or_else(|| home.join(".cache"), PathBuf::from);
     let folder = cache.join("kestrel").join("search");
     fs::create_dir_all(&folder)?;
-    Ok(folder.join("contents.sqlite"))
+    for entry in fs::read_dir(&folder)? {
+        let entry = entry?;
+        if !entry
+            .file_name()
+            .to_string_lossy()
+            .starts_with(contents::FILE)
+        {
+            fs::remove_file(entry.path())?;
+        }
+    }
+    Ok(folder.join(contents::FILE))
 }
 
 #[tokio::main(flavor = "current_thread")]
@@ -60,11 +70,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         names: names.clone(),
         wake: wake.clone(),
     };
-    let search = Search {
-        names,
-        store: Arc::new(Mutex::new(Store::open(&database)?)),
-        wake: wake.clone(),
-    };
+    let search = Search::new(names, Store::open(&database)?, wake.clone());
     tokio::spawn(async move {
         if let Err(error) = power::follow(&wake).await {
             wake.power(false);
@@ -75,6 +81,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     thread::Builder::new()
         .name("indexer".into())
         .spawn(move || {
+            luft_dbus::priority::idle_current_thread();
             let _ = result.send(indexer.run());
         })?;
 

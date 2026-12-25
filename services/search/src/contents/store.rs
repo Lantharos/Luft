@@ -2,15 +2,16 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use rusqlite::types::ToSql;
-use rusqlite::{Connection, OptionalExtension, Transaction, params, params_from_iter};
+use rusqlite::{
+    Connection, InterruptHandle, OptionalExtension, Transaction, params, params_from_iter,
+};
 
-const LAYOUT: i64 = 2;
-const RESET: &str = "
-DROP TABLE IF EXISTS files;
-DROP TABLE IF EXISTS words;
-";
+pub const FILE: &str = "contents-3.sqlite";
+const SPARE_PAGES: i64 = 4096;
 const SCHEMA: &str = "
+PRAGMA auto_vacuum = INCREMENTAL;
 PRAGMA journal_mode = WAL;
+PRAGMA journal_size_limit = 16777216;
 PRAGMA synchronous = NORMAL;
 CREATE TABLE IF NOT EXISTS files (
     id INTEGER PRIMARY KEY,
@@ -32,7 +33,7 @@ pub struct Store {
 
 pub struct Known {
     pub modified: i64,
-    pub size: i64,
+    pub size: u64,
 }
 
 pub struct Written {
@@ -66,13 +67,12 @@ fn expression(words: &[String]) -> Option<String> {
 impl Store {
     pub fn open(path: &Path) -> rusqlite::Result<Self> {
         let connection = Connection::open(path)?;
-        let layout: i64 = connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-        if layout != LAYOUT {
-            connection.execute_batch(RESET)?;
-            connection.pragma_update(None, "user_version", LAYOUT)?;
-        }
         connection.execute_batch(SCHEMA)?;
         Ok(Self { connection })
+    }
+
+    pub fn interrupt_handle(&self) -> InterruptHandle {
+        self.connection.get_interrupt_handle()
     }
 
     pub fn known(&self) -> rusqlite::Result<HashMap<String, Known>> {
@@ -85,7 +85,7 @@ impl Store {
                     row.get(0)?,
                     Known {
                         modified: row.get(1)?,
-                        size: row.get(2)?,
+                        size: row.get::<_, i64>(2)? as u64,
                     },
                 ))
             })?
@@ -94,6 +94,20 @@ impl Store {
 
     pub fn transaction(&mut self) -> rusqlite::Result<Transaction<'_>> {
         self.connection.transaction()
+    }
+
+    pub fn give_back(&self) -> rusqlite::Result<()> {
+        let free: i64 = self
+            .connection
+            .query_row("PRAGMA freelist_count", [], |row| row.get(0))?;
+        if free > SPARE_PAGES {
+            let surplus = free - SPARE_PAGES;
+            let vacuum = format!("PRAGMA incremental_vacuum({surplus})");
+            let mut statement = self.connection.prepare(&vacuum)?;
+            let mut steps = statement.query([])?;
+            while steps.next()?.is_some() {}
+        }
+        Ok(())
     }
 
     pub fn search(
@@ -160,27 +174,34 @@ pub fn stored(transaction: &Transaction, path: &str) -> rusqlite::Result<Option<
         .query_row([path], |row| {
             Ok(Known {
                 modified: row.get(0)?,
-                size: row.get(1)?,
+                size: row.get::<_, i64>(1)? as u64,
             })
         })
         .optional()
 }
 
-pub fn forget(transaction: &Transaction, path: &Path) -> rusqlite::Result<()> {
+/// Forgets a file, or everything in a folder, and says how many files that
+/// were, at most `limit`.
+pub fn forget(transaction: &Transaction, path: &Path, limit: usize) -> rusqlite::Result<usize> {
     let Some(path) = path.to_str() else {
-        return Ok(());
+        return Ok(0);
     };
-    remove(transaction, path)?;
     let mut statement = transaction.prepare_cached(
-        "DELETE FROM files WHERE path >= ?1 || '/' AND path < ?1 || '0' RETURNING id",
+        "DELETE FROM files WHERE id IN (
+             SELECT id FROM files WHERE path = ?1
+             UNION ALL
+             SELECT id FROM files WHERE path >= ?1 || '/' AND path < ?1 || '0'
+             LIMIT ?2
+         ) RETURNING id",
     )?;
     let ids: Vec<i64> = statement
-        .query_map([path], |row| row.get(0))?
+        .query_map(params![path, limit as i64], |row| row.get(0))?
         .collect::<rusqlite::Result<_>>()?;
-    for id in ids {
-        transaction.execute("DELETE FROM words WHERE rowid = ?1", [id])?;
+    let mut statement = transaction.prepare_cached("DELETE FROM words WHERE rowid = ?1")?;
+    for id in &ids {
+        statement.execute([id])?;
     }
-    Ok(())
+    Ok(ids.len())
 }
 
 pub fn remove(transaction: &Transaction, path: &str) -> rusqlite::Result<()> {

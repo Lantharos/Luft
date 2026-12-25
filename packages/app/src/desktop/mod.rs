@@ -6,6 +6,8 @@ pub mod palette;
 pub mod posture;
 pub mod typography;
 
+use std::collections::HashMap;
+
 use futures_util::StreamExt;
 use sabine::SabineWindow;
 use zbus::{OwnedVariant, Proxy};
@@ -35,8 +37,36 @@ async fn proxy() -> Result<Proxy<'static>, String> {
     .map_err(dbus::failed)
 }
 
-async fn read(proxy: &Proxy<'_>, namespace: &str, key: &str) -> Option<OwnedVariant> {
-    proxy.call("ReadOne", &(namespace, key)).await.ok()
+/// Every setting apps follow, read from the portal in one call.
+#[derive(Default)]
+pub struct Values(HashMap<String, HashMap<String, OwnedVariant>>);
+
+impl Values {
+    async fn read(proxy: &Proxy<'_>) -> Self {
+        let namespaces = [
+            "org.gnome.desktop.interface",
+            "org.freedesktop.appearance",
+            "com.lantharos.luft",
+        ];
+        Self(
+            proxy
+                .call("ReadAll", &(namespaces.as_slice(),))
+                .await
+                .unwrap_or_default(),
+        )
+    }
+
+    pub async fn current() -> Self {
+        match proxy().await {
+            Ok(proxy) => Self::read(&proxy).await,
+            Err(_) => Self::default(),
+        }
+    }
+
+    fn get<T: TryFrom<OwnedVariant>>(&self, namespace: &str, key: &str) -> Option<T> {
+        let value = self.0.get(namespace)?.get(key)?.try_clone().ok()?;
+        T::try_from(value).ok()
+    }
 }
 
 pub async fn watch(events: Events) {
@@ -46,16 +76,14 @@ pub async fn watch(events: Events) {
     let Ok(mut signals) = proxy.receive_signal("SettingChanged").await else {
         return;
     };
-    // The page read its corners before this subscribed, so a change in between reaches it here
-    let corners = corners::Corners::read(&proxy).await;
+    // The page read its settings before this subscribed, so a change in between reaches it here
+    let values = Values::read(&proxy).await;
+    let corners = corners::Corners::from(&values);
     events.set_square_corners(corners == corners::Corners::Square);
     events.emit(corners::CORNERS_CHANGED, corners);
-    events.emit(lines::LINES_CHANGED, lines::Lines::read(&proxy).await);
-    events.emit(
-        posture::POSTURE_CHANGED,
-        posture::Posture::read(&proxy).await,
-    );
-    events.emit(keyboard::KEYBOARD_CHANGED, keyboard::read(&proxy).await);
+    events.emit(lines::LINES_CHANGED, lines::Lines::from(&values));
+    events.emit(posture::POSTURE_CHANGED, posture::Posture::from(&values));
+    events.emit(keyboard::KEYBOARD_CHANGED, keyboard::attached(&values));
     while let Some(signal) = signals.next().await {
         let Ok((namespace, key, _)) = signal
             .body()
@@ -64,30 +92,32 @@ pub async fn watch(events: Events) {
             continue;
         };
         if typography::changed(&namespace, &key) {
+            let values = Values::read(&proxy).await;
             events.emit(
                 typography::TYPOGRAPHY_CHANGED,
-                typography::Typography::read(&proxy).await,
+                typography::Typography::from(&values),
             );
         }
         if motion::changed(&namespace, &key) {
-            events.emit(motion::MOTION_CHANGED, motion::Motion::read(&proxy).await);
+            let values = Values::read(&proxy).await;
+            events.emit(motion::MOTION_CHANGED, motion::Motion::from(&values));
         }
         if corners::changed(&namespace, &key) {
-            let corners = corners::Corners::read(&proxy).await;
+            let corners = corners::Corners::from(&Values::read(&proxy).await);
             events.set_square_corners(corners == corners::Corners::Square);
             events.emit(corners::CORNERS_CHANGED, corners);
         }
         if lines::changed(&namespace, &key) {
-            events.emit(lines::LINES_CHANGED, lines::Lines::read(&proxy).await);
+            let values = Values::read(&proxy).await;
+            events.emit(lines::LINES_CHANGED, lines::Lines::from(&values));
         }
         if posture::changed(&namespace, &key) {
-            events.emit(
-                posture::POSTURE_CHANGED,
-                posture::Posture::read(&proxy).await,
-            );
+            let values = Values::read(&proxy).await;
+            events.emit(posture::POSTURE_CHANGED, posture::Posture::from(&values));
         }
         if keyboard::changed(&namespace, &key) {
-            events.emit(keyboard::KEYBOARD_CHANGED, keyboard::read(&proxy).await);
+            let values = Values::read(&proxy).await;
+            events.emit(keyboard::KEYBOARD_CHANGED, keyboard::attached(&values));
         }
     }
 }

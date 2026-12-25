@@ -28,7 +28,7 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 socket2 = { workspace = true, features = ["all"] }
-tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tokio-rustls.workspace = true
 url.workspace = true
 walkdir.workspace = true

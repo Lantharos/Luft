@@ -21,7 +21,6 @@ pub enum Charge {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Ending {
-    Hibernate,
     Suspend,
     PowerOff,
 }
@@ -80,16 +79,12 @@ impl Discharge {
         }
     }
 
-    pub fn ending(&self, can_hibernate: bool) -> Ending {
-        match (can_hibernate, self.ups) {
-            (true, _) => Ending::Hibernate,
-            (false, false) => Ending::Suspend,
-            (false, true) => Ending::PowerOff,
+    pub fn ending(&self) -> Ending {
+        if self.ups {
+            Ending::PowerOff
+        } else {
+            Ending::Suspend
         }
-    }
-
-    pub fn fallback(&self) -> Ending {
-        self.ending(false)
     }
 }
 

@@ -221,7 +221,6 @@ settings-power-suspend-inactive = Miego režimas, kai neaktyvus
 settings-power-suspend-battery = Miego režimas, kai maitinama iš akumuliatoriaus
 settings-power-button = Maitinimo mygtukas
 settings-power-button-suspend = Miego režimas
-settings-power-button-hibernate = Užmigdyti
 settings-power-button-ask = Klausti, ką daryti
 settings-power-button-nothing = Nieko nedaryti
 

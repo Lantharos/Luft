@@ -9,24 +9,14 @@ use tokio::io::Interest;
 use tokio::io::unix::AsyncFd;
 
 const ROOT_OVERRIDE: &str = "LUFT_INPUT_ROOT";
+const BUTTON_NAMES: [&str; 2] = ["Power Button", "Sleep Button"];
 const EVENT_SIZE: usize = 24;
 const EV_KEY: u16 = 1;
-const KEY_A: u16 = 30;
 const POWER_KEYS: [u16; 3] = [116, 142, 205];
 
-fn has_key(bitmap: &str, key: u16) -> bool {
-    bitmap
-        .split_whitespace()
-        .rev()
-        .nth(usize::from(key / 64))
-        .and_then(|word| u64::from_str_radix(word, 16).ok())
-        .is_some_and(|word| word >> (key % 64) & 1 == 1)
-}
-
 fn is_power_button(class: &Path) -> bool {
-    fs::read_to_string(class.join("device/capabilities/key")).is_ok_and(|bitmap| {
-        POWER_KEYS.iter().any(|key| has_key(&bitmap, *key)) && !has_key(&bitmap, KEY_A)
-    })
+    fs::read_to_string(class.join("device/name"))
+        .is_ok_and(|name| BUTTON_NAMES.contains(&name.trim_end()))
 }
 
 fn open(node: &Path) -> io::Result<AsyncFd<File>> {
@@ -107,22 +97,5 @@ impl Buttons {
                 }
             }
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::has_key;
-
-    #[test]
-    fn reads_key_bitmaps_from_the_kernel() {
-        let power_button = "8000 10000000000000 0";
-        assert!(has_key(power_button, 116));
-        assert!(has_key(power_button, 143));
-        assert!(!has_key(power_button, 30));
-        assert!(has_key(
-            "483ffff17aff32d bfd4444600000000 1 130ff38b17c007 ffff7bfad941dfff febeffdfffefffff fffffffffffffffe",
-            30
-        ));
     }
 }

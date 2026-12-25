@@ -221,7 +221,6 @@ settings-power-suspend-inactive = Usypiaj przy bezczynności
 settings-power-suspend-battery = Usypiaj przy zasilaniu z baterii
 settings-power-button = Przycisk zasilania
 settings-power-button-suspend = Uśpij
-settings-power-button-hibernate = Hibernuj
 settings-power-button-ask = Pytaj, co zrobić
 settings-power-button-nothing = Nic nie rób
 

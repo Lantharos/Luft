@@ -33,17 +33,3 @@ export const noEdits = (): Edits => ({
 	marks: [],
 	trim: null
 });
-
-export function isEdited(edits: Edits) {
-	return (
-		edits.rotate % 360 !== 0 ||
-		edits.flipHorizontal ||
-		edits.flipVertical ||
-		edits.crop !== null ||
-		edits.brightness !== 0 ||
-		edits.contrast !== 0 ||
-		edits.saturation !== 0 ||
-		edits.marks.length > 0 ||
-		edits.trim !== null
-	);
-}

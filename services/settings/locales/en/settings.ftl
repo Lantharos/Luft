@@ -15,8 +15,6 @@ battery-ups-low-title = UPS battery low
 battery-critical-title = Battery almost empty
 battery-ups-critical-title = UPS battery almost empty
 # $left is the battery-left, battery-left-minutes or battery-left-hours sentence
-battery-critical-hibernate = { $left } Plug in now, or the computer will hibernate soon.
-# $left is the battery-left, battery-left-minutes or battery-left-hours sentence
 battery-critical-suspend = { $left } Plug in now, or the computer will go to sleep soon.
 # $left is the battery-left, battery-left-minutes or battery-left-hours sentence
 battery-critical-power-off = { $left } Plug in now, or the computer will shut down soon.
@@ -61,8 +59,6 @@ secure-boot-show-steps = Show steps
 
 idle-sign-out-title = Signing out soon
 idle-sign-out = You'll be signed out because the computer isn't being used.
-idle-hibernate-title = Hibernating soon
-idle-hibernate = The computer will hibernate because it isn't being used.
 idle-sleep-title = Going to sleep soon
 idle-sleep = The computer will go to sleep because it isn't being used.
 

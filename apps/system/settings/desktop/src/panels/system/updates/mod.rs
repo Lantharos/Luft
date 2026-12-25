@@ -6,9 +6,10 @@ mod overview;
 mod state;
 mod store;
 
-use luft_app::dbus::{self, failed};
+use luft_app::dbus::power;
 use luft_app::launch::{self, Token};
 use luft_app::{Commands, Empty, Events};
+use luft_software::apps::updates;
 use luft_software::system::image::{self as system_image, StableRelease, UpdatePolicy};
 use luft_software::variant::{Channel, Variant};
 use sabine::SabineWindow;
@@ -131,21 +132,6 @@ async fn firmware_updates(Empty {}: Empty) -> Result<Vec<Firmware>, String> {
     firmware::updates().await
 }
 
-async fn restart(Empty {}: Empty) -> Result<(), String> {
-    dbus::session()
-        .await?
-        .call_method(
-            Some("org.gnome.SessionManager"),
-            "/org/gnome/SessionManager",
-            Some("org.gnome.SessionManager"),
-            "Reboot",
-            &(),
-        )
-        .await
-        .map(|_| ())
-        .map_err(failed)
-}
-
 async fn policy(Empty {}: Empty) -> Result<UpdatePolicy, String> {
     system_image::policy().await
 }
@@ -176,8 +162,11 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command("updates_switch", switch)
         .command("updates_switch_channel", switch_channel)
         .command_async("updates_stable_release", stable_release)
-        .command_async("updates_restart", restart)
+        .command_async("updates_restart", |Empty {}| power::restart())
         .command_async("updates_preferences", policy)
         .command_async("updates_set_preferences", system_image::set_policy)
+        .command("updates_apps", |Empty {}| {
+            updates::waiting().map_err(|error| error.to_string())
+        })
         .command("updates_open_apps", open_apps)
 }

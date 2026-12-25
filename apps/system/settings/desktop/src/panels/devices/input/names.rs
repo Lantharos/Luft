@@ -18,7 +18,11 @@ fn message(key: &str) -> Option<&'static str> {
         "snap-layouts" => "desktop-shortcut-snap-layouts",
         "board-zoom-in" => "desktop-shortcut-board-zoom-in",
         "board-zoom-out" => "desktop-shortcut-board-zoom-out",
+        "board-fit" => "desktop-shortcut-board-fit",
         "board-enter-window" => "desktop-shortcut-board-enter-window",
+        "switch-input-source" => "desktop-shortcut-switch-input-source",
+        "switch-input-source-backward" => "desktop-shortcut-switch-input-source-backward",
+        "switch-monitor" => "desktop-shortcut-switch-monitor",
         "system-monitor" => "desktop-shortcut-system-monitor",
         "relight-displays" => "desktop-shortcut-relight-displays",
         "screen-brightness-up" => "desktop-shortcut-screen-brightness-up",
@@ -85,12 +89,10 @@ fn message(key: &str) -> Option<&'static str> {
         "switcher-close-window" => "desktop-shortcut-switcher-close-window",
         "cycle-windows" => "desktop-shortcut-cycle-windows",
         "cycle-group" => "desktop-shortcut-cycle-group",
-        "cycle-panels" => "desktop-shortcut-cycle-panels",
         "show-desktop" => "desktop-shortcut-show-desktop",
         "switch-to-workspace-last" => "desktop-shortcut-switch-to-workspace-last",
         "switch-to-workspace-left" => "desktop-shortcut-switch-to-workspace-left",
         "switch-to-workspace-right" => "desktop-shortcut-switch-to-workspace-right",
-        "panel-run-dialog" => "desktop-shortcut-panel-run-dialog",
         "restore-shortcuts" => "desktop-shortcut-restore-shortcuts",
         "activate-window-menu" => "desktop-shortcut-activate-window-menu",
         "toggle-fullscreen" => "desktop-shortcut-toggle-fullscreen",
@@ -101,12 +103,6 @@ fn message(key: &str) -> Option<&'static str> {
         "minimize" => "desktop-shortcut-minimize",
         "begin-move" => "desktop-shortcut-begin-move",
         "begin-resize" => "desktop-shortcut-begin-resize",
-        "toggle-on-all-workspaces" => "desktop-shortcut-toggle-on-all-workspaces",
-        "raise-or-lower" => "desktop-shortcut-raise-or-lower",
-        "raise" => "desktop-shortcut-raise",
-        "lower" => "desktop-shortcut-lower",
-        "maximize-vertically" => "desktop-shortcut-maximize-vertically",
-        "maximize-horizontally" => "desktop-shortcut-maximize-horizontally",
         "toggle-tiled-left" => "desktop-shortcut-toggle-tiled-left",
         "toggle-tiled-right" => "desktop-shortcut-toggle-tiled-right",
         "tiling-focus-left" => "desktop-shortcut-tiling-focus-left",
@@ -145,9 +141,7 @@ pub fn translated(key: &str) -> Option<String> {
             number = number
         ));
     }
-    if let Some(number) =
-        workspace(key, "switch-to-workspace-").or_else(|| workspace(key, "workspace-"))
-    {
+    if let Some(number) = workspace(key, "workspace-") {
         return Some(t!(
             L10N,
             "desktop-shortcut-switch-to-workspace",

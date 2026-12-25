@@ -221,7 +221,6 @@ settings-power-suspend-inactive = Спящий режим при бездейс�
 settings-power-suspend-battery = Спящий режим при питании от батареи
 settings-power-button = Кнопка питания
 settings-power-button-suspend = Спящий режим
-settings-power-button-hibernate = Гибернация
 settings-power-button-ask = Спрашивать, что делать
 settings-power-button-nothing = Ничего не делать
 

@@ -23,7 +23,6 @@ export interface Setting {
 	page?: PageId;
 	title?: string;
 	name?: string;
-	developer?: boolean;
 	type?: 'switch' | 'choice' | 'text';
 	key?: string;
 	unit?: 'seconds' | 'milliseconds' | 'pixels';
@@ -50,8 +49,6 @@ export function splitKey(key: string): { schema: string; key: string } {
 	const [schema, name] = key.split(' ');
 	return { schema, key: name };
 }
-
-export const isMapped = (setting: Setting) => !!setting.options?.some((option) => option.set);
 
 export function matches(condition: Condition, value: Value): boolean {
 	if ('in' in condition) return condition.in.includes(value);

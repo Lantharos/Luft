@@ -10,7 +10,6 @@ battery-low-title = Batterija baxxa
 battery-ups-low-title = Batterija tal-UPS baxxa
 battery-critical-title = Batterija kważi vojta
 battery-ups-critical-title = Batterija tal-UPS kważi vojta
-battery-critical-hibernate = { $left } Qabbad mal-elettriku issa, inkella l-kompjuter dalwaqt imur f’ibernazzjoni.
 battery-critical-suspend = { $left } Qabbad mal-elettriku issa, inkella l-kompjuter dalwaqt imur f’sospensjoni.
 battery-critical-power-off = { $left } Qabbad mal-elettriku issa, inkella l-kompjuter dalwaqt jintefa.
 battery-saver-title = L-iffrankar tal-enerġija mixgħul

@@ -41,11 +41,7 @@ pub async fn save(
     let wanted = folder.join(path_inside_folder(&file.file_name));
     let parent = wanted.parent().unwrap_or(folder);
     fs::create_dir_all(parent).await?;
-    let partial = parent.join(format!(
-        ".{}.{}.part",
-        wanted.file_name().unwrap_or_default().to_string_lossy(),
-        random_id()
-    ));
+    let partial = parent.join(format!(".{}.part", random_id()));
     let written = write(&partial, file, body, done, stop).await;
     let saved = match written {
         Ok(()) => move_without_overwriting(&partial, &wanted),

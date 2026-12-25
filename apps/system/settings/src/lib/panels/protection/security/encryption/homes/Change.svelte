@@ -5,8 +5,21 @@
 	import { generateRecoveryKey, printRecoveryKey, saveRecoveryKey } from '../../api';
 	import Phrase from './Phrase.svelte';
 
+	const TITLES = {
+		fingerprint: 'settings-homes-fingerprint',
+		add: 'settings-homes-add',
+		reset: 'settings-homes-reset',
+		retire: 'settings-homes-retire',
+		request: 'settings-homes-request',
+		create: 'settings-homes-create',
+		remove: 'settings-homes-remove',
+		replace: 'settings-homes-replace',
+		reseal: 'settings-homes-reseal',
+		enable: 'settings-homes-enable'
+	};
+
 	let { operation, user, recoveryRequired = false, onclose, ondone }: {
-		operation: 'fingerprint' | 'add' | 'reset' | 'retire' | 'request' | 'create' | 'remove' | 'replace' | 'reseal' | 'enable';
+		operation: keyof typeof TITLES;
 		user: string;
 		recoveryRequired?: boolean;
 		onclose: () => void;
@@ -32,7 +45,7 @@
 	let fresh = $derived(operation === 'create' || operation === 'replace' || (operation === 'add' && recoveryRequired));
 	let setting = $derived(operation === 'reset' || operation === 'add');
 	let needsKey = $derived(operation === 'enable' || operation === 'reseal' || operation === 'reset');
-	let title = $derived(t(`settings-homes-${operation}`));
+	let title = $derived(t(TITLES[operation]));
 	let action = $derived(adding || (fresh && !generated) ? t('settings-homes-continue') :
 		operation === 'fingerprint' ? t('settings-homes-allow-fingerprint') : title);
 	let validPassword = $derived(

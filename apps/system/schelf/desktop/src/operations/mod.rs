@@ -13,6 +13,7 @@ use specta::Type;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use schelf_core::operations::{Action, Job, OperationState, Request};
+use schelf_core::updates;
 
 const OPERATIONS: AppEvent<Vec<Operation>> = AppEvent::new("schelf.operations");
 const LIBRARY: AppEvent<Finished> = AppEvent::new("schelf.library");
@@ -236,6 +237,9 @@ impl Queue {
             self.publish();
             self.notify(Notice::Finished { id, error });
             if let Some(finished) = finished {
+                if finished.succeeded && finished.action != Action::Install {
+                    updates::installed(&finished.keys);
+                }
                 self.0.events.emit(LIBRARY, finished);
             }
         }

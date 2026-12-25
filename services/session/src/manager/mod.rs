@@ -256,6 +256,10 @@ impl Manager {
         self.0.end(Action::Reboot, 0);
     }
 
+    fn reboot_to_firmware(&self) {
+        self.0.end(Action::Firmware, 0);
+    }
+
     fn show_power_options(&self) {
         self.0
             .offer_power_options(self.0.inhibitors.paths(INHIBIT_LOGOUT));

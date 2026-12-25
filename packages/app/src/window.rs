@@ -1,3 +1,4 @@
+use futures_util::future::join;
 use sabine::{
     AppEvent, BackdropPreference, BackdropRole, SabineColor, SabineLifecyclePolicy,
     SabineProcessHandle, SabineWindow, SingleInstancePolicy, WindowInsets, WindowRegion,
@@ -9,7 +10,8 @@ use specta::Type;
 use crate::bridge::events::Events;
 use crate::desktop::palette::{self, Palette};
 use crate::desktop::{
-    self, corners::Corners, lines::Lines, motion::Motion, posture::Posture, typography::Typography,
+    self, Values, corners::Corners, lines::Lines, motion::Motion, posture::Posture,
+    typography::Typography,
 };
 use crate::probe::Probe;
 
@@ -126,14 +128,15 @@ pub struct Appearance {
 
 impl Appearance {
     pub async fn current() -> Self {
+        let (palette, values) = join(palette::palette(), Values::current()).await;
         Self {
-            palette: palette::palette().await,
-            typography: Typography::current().await,
-            motion: Motion::current().await,
-            corners: Corners::current().await,
-            lines: Lines::current().await,
-            posture: Posture::current().await,
-            keyboard: desktop::keyboard::current().await,
+            palette,
+            typography: Typography::from(&values),
+            motion: Motion::from(&values),
+            corners: Corners::from(&values),
+            lines: Lines::from(&values),
+            posture: Posture::from(&values),
+            keyboard: desktop::keyboard::attached(&values),
             locale: Locale {
                 languages: luft_i18n::requested(),
                 formats: luft_i18n::formats(),

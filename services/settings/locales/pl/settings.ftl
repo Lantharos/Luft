@@ -10,7 +10,6 @@ battery-low-title = Niski poziom baterii
 battery-ups-low-title = Niski poziom baterii UPS
 battery-critical-title = Bateria prawie rozładowana
 battery-ups-critical-title = Bateria UPS prawie rozładowana
-battery-critical-hibernate = { $left } Podłącz zasilanie teraz, w przeciwnym razie komputer wkrótce przejdzie w stan hibernacji.
 battery-critical-suspend = { $left } Podłącz zasilanie teraz, w przeciwnym razie komputer wkrótce zostanie uśpiony.
 battery-critical-power-off = { $left } Podłącz zasilanie teraz, w przeciwnym razie komputer wkrótce się wyłączy.
 battery-saver-title = Oszczędzanie energii jest włączone

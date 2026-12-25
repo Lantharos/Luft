@@ -376,7 +376,6 @@
 			"key": "com.lantharos.luft.power power-button-action",
 			"options": [
 				{ "value": "suspend", "label": "settings-power-button-suspend" },
-				{ "value": "hibernate", "label": "settings-power-button-hibernate" },
 				{ "value": "interactive", "label": "settings-power-button-ask" },
 				{ "value": "nothing", "label": "settings-power-button-nothing" }
 			]
@@ -556,18 +555,6 @@
 				{ "value": true, "note": "settings-developer-tools-warning" },
 				{ "value": false }
 			]
-		},
-		{
-			"id": "developer.log-direct-scanout",
-			"developer": true,
-			"name": "Log when displays show fullscreen windows directly",
-			"key": "com.lantharos.luft.diagnostics log-direct-scanout"
-		},
-		{
-			"id": "developer.log-variable-refresh",
-			"developer": true,
-			"name": "Log when displays switch between variable and fixed refresh",
-			"key": "com.lantharos.luft.diagnostics log-variable-refresh"
 		}
 	],
 	"settingsOnly": [

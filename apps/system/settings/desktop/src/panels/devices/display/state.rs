@@ -64,26 +64,51 @@ pub async fn proxy() -> Result<Proxy<'static>, String> {
 fn mode(
     (id, width, height, millihertz, preferred, current, variable): ModeInfo,
     scale: f64,
+    shown: (i32, i32),
 ) -> Mode {
     let mut scales: Vec<_> = (4..=16)
         .map(|i| f64::from(i) / 4.)
         .filter(|s| *s == 1. || (f64::from(width) / s >= 800. && f64::from(height) / s >= 480.))
         .collect();
-    if !scales.contains(&scale) {
-        scales.push(scale);
-        scales.sort_by(f64::total_cmp);
-    }
+    let preferred_scale = if (width, height) == shown {
+        if !scales.contains(&scale) {
+            scales.push(scale);
+            scales.sort_by(f64::total_cmp);
+        }
+        scale
+    } else {
+        let wanted = scale * f64::from(width) / f64::from(shown.0);
+        scales.iter().copied().fold(1., |best, s| {
+            if (s - wanted).abs() < (best - wanted).abs() {
+                s
+            } else {
+                best
+            }
+        })
+    };
     Mode {
         id,
         width,
         height,
         refresh: f64::from(millihertz) / 1000.,
-        preferred_scale: scale,
+        preferred_scale,
         scales,
         preferred,
         current,
         variable,
     }
+}
+
+fn modes(list: Vec<ModeInfo>, scale: f64) -> Vec<Mode> {
+    let shown = list
+        .iter()
+        .find(|mode| mode.5)
+        .or_else(|| list.iter().find(|mode| mode.4))
+        .or(list.first())
+        .map_or((0, 0), |mode| (mode.1, mode.2));
+    list.into_iter()
+        .map(|info| mode(info, scale, shown))
+        .collect()
 }
 
 pub async fn current() -> Result<Displays, String> {
@@ -129,7 +154,7 @@ pub async fn current() -> Result<Displays, String> {
             },
             builtin,
             connector,
-            modes: modes.into_iter().map(|m| mode(m, scale)).collect(),
+            modes: self::modes(modes, scale),
         });
     }
     Ok(Displays {

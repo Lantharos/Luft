@@ -20,6 +20,7 @@ pub enum Action {
     Logout,
     Shutdown,
     Reboot,
+    Firmware,
 }
 
 impl Action {
@@ -27,7 +28,7 @@ impl Action {
         match self {
             Self::Logout => 0,
             Self::Shutdown => 1,
-            Self::Reboot => 2,
+            Self::Reboot | Self::Firmware => 2,
         }
     }
 
@@ -35,6 +36,7 @@ impl Action {
         Prompt {
             dialog_type: self.dialog_type(),
             seconds: CONFIRM_SECONDS,
+            firmware: matches!(self, Self::Firmware),
         }
     }
 
@@ -52,11 +54,13 @@ impl Action {
 struct Prompt {
     dialog_type: u32,
     seconds: u32,
+    firmware: bool,
 }
 
 const POWER_OPTIONS: Prompt = Prompt {
     dialog_type: POWER_OPTIONS_DIALOG,
     seconds: 0,
+    firmware: false,
 };
 
 #[introspect]
@@ -125,6 +129,10 @@ impl Session {
         let waiting = tokio::spawn(async move {
             match confirmed(&session.connection, prompt, &inhibitors).await {
                 Ok(Some(action)) => {
+                    let action = match action {
+                        Action::Reboot if prompt.firmware => Action::Firmware,
+                        other => other,
+                    };
                     drop(tokio::spawn(
                         async move { session.finish(action, true).await },
                     ))
@@ -146,6 +154,7 @@ impl Session {
             Action::Logout => system::stop_session(&self.connection).await,
             Action::Shutdown => system::perform(&self.system, Power::Off).await,
             Action::Reboot => system::perform(&self.system, Power::Reboot).await,
+            Action::Firmware => system::reboot_to_firmware(&self.system).await,
         };
         if let Err(error) = ended {
             eprintln!("Could not end the session: {error}");

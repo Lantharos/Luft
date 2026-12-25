@@ -8,12 +8,11 @@
 		single?: boolean;
 		large?: boolean;
 		invalid?: boolean;
-		disabled?: boolean;
 		class?: ClassValue;
 		oninput: (event: Event & { currentTarget: HTMLInputElement }) => void;
 	}
 
-	let { value, label, placeholder, single = false, large = false, invalid = false, disabled = false, class: className, oninput }: Props = $props();
+	let { value, label, placeholder, single = false, large = false, invalid = false, class: className, oninput }: Props = $props();
 </script>
 
 <input
@@ -23,7 +22,6 @@
 	class:invalid
 	{value}
 	{placeholder}
-	{disabled}
 	spellcheck="false"
 	autocomplete="off"
 	aria-label={label}
@@ -48,17 +46,13 @@
 			box-shadow var(--motion-tap) var(--ease-decelerate);
 	}
 
-	.text-cell:hover:not(:disabled) {
+	.text-cell:hover {
 		background: var(--surface-hover);
 	}
 
 	.text-cell:focus {
 		background: var(--control);
 		box-shadow: inset 0 0 0 1.5px var(--control-focus);
-	}
-
-	.text-cell:disabled {
-		opacity: 0.4;
 	}
 
 	.text-cell::placeholder {

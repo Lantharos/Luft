@@ -178,6 +178,7 @@ export const commands = {
 	}, options?: CallOptions) => invoke<null>("apps_folder_remove", params, options),
 	appsFullAccessAsk: (params: {
 		app: string,
+		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("apps_full_access_ask", params, options),
 	appsFullAccessRevoke: (params: {
 		app: string,
@@ -458,6 +459,8 @@ export const commands = {
 		password?: string,
 		hidden?: boolean,
 		enterprise?: Enterprise | null,
+		/**  The saved connection to give the new password, when there is one. */
+		saved?: string | null,
 	}, options?: CallOptions) => invoke<null>("network_join", params, options),
 	networkOpen: (options?: CallOptions) => invoke<Network>("network_open", {}, options),
 	networkOpenPort: (params: {
@@ -534,7 +537,9 @@ export const commands = {
 	penDevices: (options?: CallOptions) => invoke<PenDevice[]>("pen_devices", {}, options),
 	penNotesInstalled: (options?: CallOptions) => invoke<boolean>("pen_notes_installed", {}, options),
 	policy: (options?: CallOptions) => invoke<Policy>("policy", {}, options),
-	postGetLocalsend: (options?: CallOptions) => invoke<null>("post_get_localsend", {}, options),
+	postGetLocalsend: (params: {
+		token?: string | null,
+	}, options?: CallOptions) => invoke<null>("post_get_localsend", params, options),
 	postStartPairing: (options?: CallOptions) => invoke<string>("post_start_pairing", {}, options),
 	postState: (options?: CallOptions) => invoke<PostState>("post_state", {}, options),
 	postStopPairing: (options?: CallOptions) => invoke<null>("post_stop_pairing", {}, options),
@@ -764,6 +769,7 @@ export const commands = {
 	tandemSetEnabled: (params: {
 		enabled: boolean,
 	}, options?: CallOptions) => invoke<null>("tandem_set_enabled", params, options),
+	updatesApps: (options?: CallOptions) => invoke<number>("updates_apps", {}, options),
 	updatesCancel: (options?: CallOptions) => invoke<null>("updates_cancel", {}, options),
 	updatesCheck: (options?: CallOptions) => invoke<null>("updates_check", {}, options),
 	updatesDownload: (options?: CallOptions) => invoke<null>("updates_download", {}, options),
@@ -1969,7 +1975,6 @@ export type PowerState = {
 	devices: PowerDevice[],
 	keyboard: Keyboard | null,
 	profiles: Profiles | null,
-	canHibernate: boolean,
 };
 
 export type PrintJob = {
@@ -2466,7 +2471,6 @@ export type UpdateSchedule = "daily" | "weekly" | "never";
 
 export type UpdatesOverview = {
 	checked: number | null,
-	apps: number | null,
 	system: ImageOverview,
 };
 

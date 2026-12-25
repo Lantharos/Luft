@@ -9,12 +9,11 @@
 		align?: Align;
 		side?: Side;
 		minWidth?: number;
-		maxHeight?: number;
 		trigger: Snippet<[boolean]>;
 		children: Snippet<[() => void]>;
 	}
 
-	let { label, align = 'start', side, minWidth = 196, maxHeight = 420, trigger, children, ...rest }: Props = $props();
+	let { label, align = 'start', side, minWidth = 196, trigger, children, ...rest }: Props = $props();
 
 	let button = $state<HTMLButtonElement>();
 	let open = $state(false);
@@ -35,7 +34,7 @@
 </button>
 
 {#if open && button}
-	<Popover anchor={button} {label} role="menu" {align} {side} {minWidth} {maxHeight} onclose={close}>
+	<Popover anchor={button} {label} role="menu" {align} {side} {minWidth} maxHeight={420} onclose={close}>
 		{@render children(close)}
 	</Popover>
 {/if}

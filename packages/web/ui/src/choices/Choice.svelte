@@ -7,15 +7,14 @@
 		title: string;
 		description: string;
 		note?: string;
-		selected?: boolean;
 		disabled?: boolean;
 		onclick: () => void;
 	}
 
-	let { icon: Icon, title, description, note, selected = false, disabled = false, onclick }: Props = $props();
+	let { icon: Icon, title, description, note, disabled = false, onclick }: Props = $props();
 </script>
 
-<button type="button" class="choice" class:selected {disabled} {onclick}>
+<button type="button" class="choice" {disabled} {onclick}>
 	<span class="icon"><Icon size={22} /></span>
 	<span class="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
 		<span class="text-[16px] font-semibold">{title}</span>
@@ -38,8 +37,7 @@
 		transition: background-color var(--motion-tap) var(--ease-decelerate);
 	}
 
-	.choice:hover:not(:disabled),
-	.choice.selected {
+	.choice:hover:not(:disabled) {
 		background: var(--surface-hover);
 	}
 

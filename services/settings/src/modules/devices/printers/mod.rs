@@ -1,3 +1,4 @@
+mod announcements;
 mod defaults;
 mod discovery;
 mod home;

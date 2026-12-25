@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Slaapstand bij inactiviteit
 settings-power-suspend-battery = Slaapstand op batterij
 settings-power-button = Aan/uit-knop
 settings-power-button-suspend = Slaapstand
-settings-power-button-hibernate = Sluimerstand
 settings-power-button-ask = Vragen wat er moet gebeuren
 settings-power-button-nothing = Niets doen
 

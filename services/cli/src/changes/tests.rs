@@ -15,22 +15,22 @@ fn arguments(pairs: &[&str]) -> Vec<String> {
 
 #[test]
 fn a_set_with_a_system_setting_is_reviewed_as_a_whole() {
-    let request = Request::from_arguments(
-        &arguments(&["appearance.style=dark", "security.developer-tools=on"]),
-        false,
-    )
+    let request = Request::from_arguments(&arguments(&[
+        "appearance.style=dark",
+        "security.developer-tools=on",
+    ]))
     .unwrap();
     assert!(reviewed(&request));
     assert_eq!(request.changes[0].value, json!("dark"));
     assert_eq!(request.changes[1].value, json!(true));
     assert!(!reviewed(
-        &Request::from_arguments(&arguments(&["appearance.style=light"]), false).unwrap()
+        &Request::from_arguments(&arguments(&["appearance.style=light"])).unwrap()
     ));
 }
 
 #[test]
 fn takes_settings_by_the_names_settings_shows() {
-    let request = Request::from_arguments(&arguments(&["Release channel=Nightly"]), false).unwrap();
+    let request = Request::from_arguments(&arguments(&["Release channel=Nightly"])).unwrap();
     assert_eq!(request.changes[0].setting.id, "updates.channel");
     assert_eq!(request.changes[0].value, json!("nightly"));
 }
@@ -44,20 +44,6 @@ fn refuses_the_whole_set_for_one_bad_change() {
         &["appearance.style"],
         &[],
     ] {
-        assert!(
-            Request::from_arguments(&arguments(bad), false).is_err(),
-            "{bad:?}"
-        );
+        assert!(Request::from_arguments(&arguments(bad)).is_err(), "{bad:?}");
     }
-}
-
-#[test]
-fn developer_switches_are_only_for_luft_developer() {
-    assert!(
-        Request::from_arguments(&arguments(&["developer.log-direct-scanout=on"]), false).is_err()
-    );
-    assert!(reviewed(
-        &Request::from_object(&json!({ "security.developer-tools": "on" })).unwrap()
-    ));
-    assert!(Request::from_object(&json!(["security.developer-tools"])).is_err());
 }

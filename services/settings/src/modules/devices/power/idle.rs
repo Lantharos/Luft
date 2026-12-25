@@ -5,7 +5,6 @@ pub enum Action {
     Blank,
     Suspend,
     Shutdown,
-    Hibernate,
     Interactive,
     #[default]
     Nothing,
@@ -18,7 +17,6 @@ impl Action {
             "blank" => Self::Blank,
             "suspend" => Self::Suspend,
             "shutdown" => Self::Shutdown,
-            "hibernate" => Self::Hibernate,
             "interactive" => Self::Interactive,
             "logout" => Self::Logout,
             _ => Self::Nothing,
@@ -31,18 +29,18 @@ impl Action {
         const IDLE: u32 = 8;
         match self {
             Self::Blank | Self::Shutdown | Self::Interactive => IDLE,
-            Self::Suspend | Self::Hibernate => SUSPEND,
+            Self::Suspend => SUSPEND,
             Self::Logout => LOGOUT,
             Self::Nothing => 0,
         }
     }
 
     pub fn warns(self) -> bool {
-        matches!(self, Self::Logout | Self::Suspend | Self::Hibernate)
+        matches!(self, Self::Logout | Self::Suspend)
     }
 
     pub fn sleeps(self) -> bool {
-        matches!(self, Self::Suspend | Self::Hibernate)
+        self == Self::Suspend
     }
 }
 

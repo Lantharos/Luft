@@ -10,7 +10,6 @@ battery-low-title = Az akkumulátor töltöttsége alacsony
 battery-ups-low-title = A szünetmentes táp töltöttsége alacsony
 battery-critical-title = Az akkumulátor majdnem lemerült
 battery-ups-critical-title = A szünetmentes táp majdnem lemerült
-battery-critical-hibernate = { $left } Csatlakoztassa most a töltőt, különben a számítógép hamarosan hibernál.
 battery-critical-suspend = { $left } Csatlakoztassa most a töltőt, különben a számítógép hamarosan alvó állapotba lép.
 battery-critical-power-off = { $left } Csatlakoztassa most a töltőt, különben a számítógép hamarosan kikapcsol.
 battery-saver-title = Az energiatakarékos mód be van kapcsolva

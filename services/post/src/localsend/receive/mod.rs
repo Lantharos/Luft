@@ -254,6 +254,7 @@ pub async fn upload(
     else {
         return server::status(StatusCode::FORBIDDEN);
     };
+    let _writing = active.stop.subscribe();
     let saved = save::save(
         &active.folder,
         &dto,
@@ -401,6 +402,16 @@ impl Inbox {
                     .await;
             }
         });
+    }
+
+    /// Stops the running transfer and waits until its unfinished files are gone.
+    pub async fn shut_down(&self, app: &App) {
+        let active = match &*self.slot.lock().unwrap() {
+            Some(Session::Active(active)) => active.clone(),
+            _ => return,
+        };
+        self.end_once(app, &active, Outcome::Cancelled);
+        active.stop.closed().await;
     }
 
     pub fn cancel_from(&self, app: &App, from: IpAddr, session: &str) -> bool {

@@ -6,15 +6,13 @@
 		title?: string;
 		detail?: string | null;
 		compact?: boolean;
-		maximizable?: boolean;
-		closable?: boolean;
 		onclose?: () => void;
 		leading?: Snippet;
 		actions?: Snippet;
 		children?: Snippet;
 	}
 
-	let { title = '', detail, compact = false, maximizable, closable, onclose, leading, actions, children }: Props = $props();
+	let { title = '', detail, compact = false, onclose, leading, actions, children }: Props = $props();
 </script>
 
 <header class={['title-bar drag-region', leading && 'leading']}>
@@ -41,5 +39,5 @@
 	{#if actions}
 		<div class="title-bar-actions">{@render actions()}</div>
 	{/if}
-	<WindowControls {maximizable} {closable} {onclose} />
+	<WindowControls {onclose} />
 </header>

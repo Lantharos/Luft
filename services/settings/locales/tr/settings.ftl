@@ -10,7 +10,6 @@ battery-low-title = Pil zayıf
 battery-ups-low-title = UPS pili zayıf
 battery-critical-title = Pil bitmek üzere
 battery-ups-critical-title = UPS pili bitmek üzere
-battery-critical-hibernate = { $left } Şimdi prize takın, yoksa bilgisayar yakında hazırda bekleme moduna geçecek.
 battery-critical-suspend = { $left } Şimdi prize takın, yoksa bilgisayar yakında uyku moduna geçecek.
 battery-critical-power-off = { $left } Şimdi prize takın, yoksa bilgisayar yakında kapanacak.
 battery-saver-title = Güç tasarrufu açık

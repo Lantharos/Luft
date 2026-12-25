@@ -47,6 +47,12 @@ pub struct Power {
     pub inhibitors: Inhibitors,
 }
 
+pub fn watch_inactivity() -> Option<Watches> {
+    Watches::connect()
+        .inspect_err(|error| eprintln!("Couldn't watch for inactivity: {error}"))
+        .ok()
+}
+
 impl Power {
     fn sleep_action(&self) -> Action {
         let key = if self.on_battery {
@@ -115,6 +121,15 @@ impl Power {
         }
     }
 
+    /// Watches for inactivity again, on the compositor that just started.
+    pub async fn reconnect(&mut self) {
+        self.watches = watch_inactivity();
+        self.withdraw_warning().await;
+        self.schedule = Schedule::default();
+        self.configure().await;
+        self.inhibitors.sync_lid().await;
+    }
+
     pub fn external_monitor(&self) -> bool {
         self.watches.as_ref().is_some_and(Watches::external_monitor)
     }
@@ -143,7 +158,6 @@ impl Power {
                 Ok(())
             }
             Action::Suspend => self.login.suspend(false).await,
-            Action::Hibernate => self.login.hibernate(false).await,
             Action::Shutdown => self.login.power_off(false).await,
             Action::Interactive => self.session_manager.shutdown().await,
             Action::Logout => self.session_manager.logout(FORCED_LOGOUT).await,
@@ -173,7 +187,6 @@ impl Power {
     pub async fn warn_about_sleep(&mut self) {
         let (summary, body) = match self.schedule.action {
             Action::Logout => (t!(L10N, "idle-sign-out-title"), t!(L10N, "idle-sign-out")),
-            Action::Hibernate => (t!(L10N, "idle-hibernate-title"), t!(L10N, "idle-hibernate")),
             _ => (t!(L10N, "idle-sleep-title"), t!(L10N, "idle-sleep")),
         };
         let shown = Notification {

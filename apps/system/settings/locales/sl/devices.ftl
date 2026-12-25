@@ -221,7 +221,6 @@ settings-power-suspend-inactive = Spanje ob nedejavnosti
 settings-power-suspend-battery = Spanje na bateriji
 settings-power-button = Gumb za vklop
 settings-power-button-suspend = Spanje
-settings-power-button-hibernate = Mirovanje
 settings-power-button-ask = Vprašaj, kaj naj naredi
 settings-power-button-nothing = Ne naredi ničesar
 

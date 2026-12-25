@@ -14,6 +14,7 @@ use luft_policy::{Confined, Policy, Shown};
 use schelf_core::operations::Job;
 use schelf_core::store;
 use schelf_core::store::install::Reason;
+use schelf_core::updates::installed;
 
 const SEEDS: &str = "/usr/share/luft/preinstall";
 
@@ -188,10 +189,13 @@ fn update_store_apps(failures: &mut Vec<String>, metered: bool) {
         match quietly(|task| {
             store::install::install(&update.id, &update.consent, Reason::Update, task)
         }) {
-            Ok(()) => match &update.replacement {
-                Some(replacement) => eprintln!("Replaced {} with {replacement}", update.name),
-                None => eprintln!("Updated {} to {}", update.name, update.to),
-            },
+            Ok(()) => {
+                installed(&[update.key()]);
+                match &update.replacement {
+                    Some(replacement) => eprintln!("Replaced {} with {replacement}", update.name),
+                    None => eprintln!("Updated {} to {}", update.name, update.to),
+                }
+            }
             Err(error) => failures.push(format!("{}: {error}", update.name)),
         }
     }
@@ -267,6 +271,11 @@ fn update_flatpaks(failures: &mut Vec<String>) {
         Ok(()) => {
             eprintln!("Updated {} Flatpak apps and runtimes", references.len());
             flatpak::integrate();
+            let keys: Vec<String> = references
+                .iter()
+                .map(|reference| format!("flatpak/{reference}"))
+                .collect();
+            installed(&keys);
         }
         Err(error) => failures.push(error),
     }
@@ -282,11 +291,14 @@ fn update_appimages(failures: &mut Vec<String>) {
         .filter(|(app, _)| !managed.contains(&app.id))
     {
         match quietly(|task| appimage::update(&app, task)) {
-            Ok(updated) => eprintln!(
-                "Updated {} to {}",
-                updated.name,
-                updated.version.as_deref().unwrap_or("its newest version")
-            ),
+            Ok(updated) => {
+                installed(&[format!("appimage/{}", app.id)]);
+                eprintln!(
+                    "Updated {} to {}",
+                    updated.name,
+                    updated.version.as_deref().unwrap_or("its newest version")
+                );
+            }
             Err(error) => failures.push(format!("{}: {error}", app.name)),
         }
     }

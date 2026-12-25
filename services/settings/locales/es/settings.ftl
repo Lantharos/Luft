@@ -10,7 +10,6 @@ battery-low-title = Batería baja
 battery-ups-low-title = Batería del SAI baja
 battery-critical-title = Batería casi agotada
 battery-ups-critical-title = Batería del SAI casi agotada
-battery-critical-hibernate = { $left } Conecta el cargador ya o el ordenador hibernará pronto.
 battery-critical-suspend = { $left } Conecta el cargador ya o el ordenador se suspenderá pronto.
 battery-critical-power-off = { $left } Conecta el cargador ya o el ordenador se apagará pronto.
 battery-saver-title = El ahorro de energía está activado

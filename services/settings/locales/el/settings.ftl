@@ -10,7 +10,6 @@ battery-low-title = Χαμηλή μπαταρία
 battery-ups-low-title = Χαμηλή μπαταρία UPS
 battery-critical-title = Η μπαταρία σχεδόν άδειασε
 battery-ups-critical-title = Η μπαταρία του UPS σχεδόν άδειασε
-battery-critical-hibernate = { $left } Συνδέστε τώρα τον φορτιστή, αλλιώς ο υπολογιστής θα αδρανοποιηθεί σύντομα.
 battery-critical-suspend = { $left } Συνδέστε τώρα τον φορτιστή, αλλιώς ο υπολογιστής θα μπει σύντομα σε αναστολή λειτουργίας.
 battery-critical-power-off = { $left } Συνδέστε τώρα τον φορτιστή, αλλιώς ο υπολογιστής θα σβήσει σύντομα.
 battery-saver-title = Η εξοικονόμηση ενέργειας είναι ενεργή

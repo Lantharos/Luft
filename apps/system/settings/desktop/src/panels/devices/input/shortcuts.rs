@@ -7,11 +7,9 @@ use specta::Type;
 
 use super::names;
 
-const SCHEMAS: [&str; 5] = [
+const SCHEMAS: [&str; 3] = [
     "org.gnome.desktop.wm.keybindings",
     "com.lantharos.luft.keybindings",
-    "org.gnome.mutter.keybindings",
-    "org.gnome.mutter.wayland.keybindings",
     "com.lantharos.luft.media-keys",
 ];
 const KESTREL: &str = "com.lantharos.luft.keybindings";
@@ -45,17 +43,6 @@ struct Description {
 
 type Descriptions = HashMap<(String, String), Description>;
 
-fn data_directories() -> Vec<PathBuf> {
-    let mut directories: Vec<PathBuf> = dirs::data_dir().into_iter().collect();
-    directories.extend(
-        std::env::var("XDG_DATA_DIRS")
-            .unwrap_or_else(|_| "/usr/local/share:/usr/share".into())
-            .split(':')
-            .map(PathBuf::from),
-    );
-    directories
-}
-
 fn describe(xml: &str, descriptions: &mut Descriptions) {
     let Ok(document) = roxmltree::Document::parse(xml) else {
         return;
@@ -85,7 +72,10 @@ fn describe(xml: &str, descriptions: &mut Descriptions) {
 
 fn descriptions() -> Descriptions {
     let mut descriptions = Descriptions::new();
-    for directory in data_directories() {
+    let directories = dirs::data_dir()
+        .into_iter()
+        .chain(luft_app::files::shared_data_folders());
+    for directory in directories {
         let Ok(entries) = fs::read_dir(directory.join(DESCRIPTIONS)) else {
             continue;
         };
@@ -116,7 +106,7 @@ fn category(key: &str, group: &str) -> Category {
     if key.contains("tiled")
         || key.starts_with("switcher-")
         || key == "snap-layouts"
-        || matches!(group, "Navigation" | "Windows")
+        || group == "Windows"
     {
         return Category::Windows;
     }

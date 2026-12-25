@@ -5,7 +5,7 @@ sidebar:
   order: 8.75
 ---
 
-Three parts share the work. `luft-swap`, a system service, decides how much swap there is. Kestrel says which app is in front, and `luft-settings` protects that app and decides what to close. The kernel's OOM killer stays as the last resort; systemd-oomd is masked. [When memory runs low](/system/memory/) is what people see.
+Three parts share the work. `luft-swap`, a system service, decides how much swap there is. Roof says which app is in front, and `luft-settings` protects that app and decides what to close. The kernel's OOM killer stays as the last resort; systemd-oomd is masked. [When memory runs low](/system/memory/) is what people see.
 
 ## Swap
 
@@ -34,11 +34,11 @@ The policy in `luft-swap.cil` labels `/var/swap` and its files `swapfile_t`. A n
 
 ## The app in front
 
-Kestrel's `com.lantharos.Luft.Memory` interface has a `Windows` property: every normal window with its process, the systemd unit it runs in, its app, its name and whether it's focused or fullscreen, most recently used first. Steam games are apps of their own there, named after the game.
+Roof's `com.lantharos.Roof.Memory` interface has a `Windows` property: every normal window with its process, the systemd unit it runs in, its app, its name and whether it's focused or fullscreen, most recently used first. Steam games are apps of their own there, named after the game.
 
 `luft-settings` protects one unit: a fullscreen window's, the focused one first, and otherwise the focused window's. It sets `MemoryLow` on that unit and on every slice above it inside the user's manager, at runtime through `SetUnitProperties`, and sets them back to 0 when the protection moves. Units still protected from before are set back when it starts.
 
-The share is what the session leaves over: `user@.service`, `user-.slice` and `user.slice` keep 60% of memory under `MemoryLow`, and Kestrel's `session.slice` claims 1 GB of it, so a 16 GB computer protects up to about 8.6 GB of the app in front. Its share never undercuts the desktop's, and no app can claim everything. The cgroup tree is mounted with `memory_recursiveprot`, so the share has to be claimed down the whole chain of slices to reach that one unit; whatever it doesn't use is spread over the rest of the session. Kestrel also keeps `MemoryMin=640M`, which is never reclaimed.
+The share is what the session leaves over: `user@.service`, `user-.slice` and `user.slice` keep 60% of memory under `MemoryLow`, and `session.slice` claims 1 GB of it, so a 16 GB computer protects up to about 8.6 GB of the app in front. Its share never undercuts the desktop's, and no app can claim everything. The cgroup tree is mounted with `memory_recursiveprot`, so the share has to be claimed down the whole chain of slices to reach that one unit; whatever it doesn't use is spread over the rest of the session. Kestrel also keeps `MemoryMin=640M`, which is never reclaimed.
 
 ## Growth
 
@@ -54,9 +54,9 @@ The watchdog in `luft-settings` asks Kestrel whether its frames reach the screen
 2. Apps in the background, the biggest first.
 3. The app in front, only if a warning naming it was shown in the last 10 minutes. Otherwise the warning goes out now and nothing is closed, so the next round can close it once it has been seen.
 
-Warnings go out ahead of that too, at most one per app every 2 minutes, and name whatever would be closed first: an app in front to blame, at once; otherwise once memory pressure reaches a tenth of the time with less than a tenth of memory left, unless the app would be one in the background while something is fullscreen. Warnings are critical notifications, which show over fullscreen windows. Kestrel only answers once it has shown one, and only that answer counts as warned.
+Warnings go out ahead of that too, at most one per app every 2 minutes, and name whatever would be closed first: an app in front to blame, at once; otherwise once memory pressure reaches a tenth of the time with less than a tenth of memory left, unless the app would be one in the background while something is fullscreen. Warnings are critical notifications, which show over fullscreen windows. Roof only answers once it has shown one, and only that answer counts as warned.
 
-The notice names the window of the process using the most memory in the unit, or the nearest process above it that has a window, so closing Steam's unit while a game runs says the game was closed. When the kernel's OOM killer ends a unit, Kestrel names it from the windows that closed with it.
+The notice names the window of the process using the most memory in the unit, or the nearest process above it that has a window, so closing Steam's unit while a game runs says the game was closed. When the kernel's OOM killer ends a unit, Roof names it from the windows that closed with it.
 
 systemd-oomd can't take part: it can't tell which app is in front, and its preferences are ignored for cgroups that aren't owned by root, which every app's is. Its swap rule would also act on swap that `luft-swap` is about to grow. So it's masked, and with it gone the kernel's OOM killer is what's left when memory really runs out, with Kestrel at `OOMScoreAdjust` −900 and the session services at −800.
 

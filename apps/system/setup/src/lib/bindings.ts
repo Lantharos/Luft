@@ -82,6 +82,8 @@ export const commands = {
 		password?: string,
 		hidden?: boolean,
 		enterprise?: Enterprise | null,
+		/**  The saved connection to give the new password, when there is one. */
+		saved?: string | null,
 	}, options?: CallOptions) => invoke<null>("network_join", params, options),
 	networkOpen: (options?: CallOptions) => invoke<Network>("network_open", {}, options),
 	networkOpenPort: (params: {

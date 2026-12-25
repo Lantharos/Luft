@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Svefn þegar tölvan er óvirk
 settings-power-suspend-battery = Svefn á rafhlöðu
 settings-power-button = Aflrofi
 settings-power-button-suspend = Svefn
-settings-power-button-hibernate = Dvali
 settings-power-button-ask = Spyrja hvað skuli gera
 settings-power-button-nothing = Gera ekkert
 

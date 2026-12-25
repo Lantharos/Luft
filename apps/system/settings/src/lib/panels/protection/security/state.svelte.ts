@@ -24,6 +24,9 @@ export class SecurityState {
 		this.usb = usbState;
 		this.fingerprintReader = reader;
 		this.loaded = true;
+	}
+
+	async loadHost() {
 		void firmware()
 			.then((devices) => (this.firmwareUpdates = devices.length))
 			.catch(() => {});

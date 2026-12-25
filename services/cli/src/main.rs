@@ -33,7 +33,7 @@ fn run(cli: Cli) -> Outcome {
         Command::Channel { channel } => update::channel(channel, output),
         Command::Developer { action } => developer::run(action, output),
         Command::Settings { action } => settings::run(action, output),
-        Command::Set(set) => changes::set(&set.changes, false, output),
+        Command::Set(set) => changes::set(&set.changes, output),
         Command::Apply { file } => changes::apply_file(&file, output),
         Command::Undo => changes::undo(output),
         Command::History { limit } => changes::history(limit, output),

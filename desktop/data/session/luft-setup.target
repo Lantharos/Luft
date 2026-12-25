@@ -1,5 +1,5 @@
 [Unit]
-Description=Kestrel setup
+Description=Luft setup
 BindsTo=graphical-session.target
 PropagatesStopTo=graphical-session.target
 Before=graphical-session.target

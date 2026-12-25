@@ -202,19 +202,13 @@ fn from_store(updates: Vec<StoreUpdate>) -> Vec<AppUpdate> {
         .into_iter()
         .map(|update| {
             let desktop = Some(format!("{}.desktop", update.local));
-            let (key, source, desktop) = match update.format {
-                Format::Appimage => (
-                    format!("appimage/{}", update.local),
-                    Source::AppImage,
-                    desktop,
-                ),
-                Format::Sabine => (format!("sabine/{}", update.id), Source::Sabine, desktop),
-                Format::LuftExtension => {
-                    (format!("extension/{}", update.id), Source::Extension, None)
-                }
+            let (source, desktop) = match update.format {
+                Format::Appimage => (Source::AppImage, desktop),
+                Format::Sabine => (Source::Sabine, desktop),
+                Format::LuftExtension => (Source::Extension, None),
             };
             AppUpdate {
-                key,
+                key: update.key(),
                 source,
                 id: update.local.clone(),
                 desktop,
@@ -308,5 +302,16 @@ pub async fn find() -> (Vec<AppUpdate>, Vec<String>) {
     apps.extend(store.unwrap_or_default());
     apps.extend(store_tools.unwrap_or_default());
     apps.sort_by_cached_key(|update| (update.platform, update.name.to_lowercase()));
+    let keys: Vec<&str> = apps.iter().map(|update| update.key.as_str()).collect();
+    if let Err(error) = updates::remember(&keys) {
+        eprintln!("Couldn't remember the updates that wait: {error}");
+    }
     (apps, failed)
+}
+
+/// Takes updates that were just installed off the ones that wait.
+pub fn installed(keys: &[String]) {
+    if let Err(error) = updates::forget(keys) {
+        eprintln!("Couldn't take installed updates off the ones that wait: {error}");
+    }
 }

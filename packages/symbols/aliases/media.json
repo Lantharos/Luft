@@ -17,6 +17,7 @@
 	"pda": "phone",
 	"phone-apple-iphone": "phone",
 	"phone-old": "phone",
+	"printer-error": "printer",
 	"printer-network": "printer",
 	"video-single-display": "video-display"
 }

@@ -10,7 +10,6 @@ battery-low-title = Akku schwach
 battery-ups-low-title = USV-Akku schwach
 battery-critical-title = Akku fast leer
 battery-ups-critical-title = USV-Akku fast leer
-battery-critical-hibernate = { $left } Schließ jetzt das Ladegerät an, sonst wechselt der Computer bald in den Ruhezustand.
 battery-critical-suspend = { $left } Schließ jetzt das Ladegerät an, sonst wechselt der Computer bald in den Standby.
 battery-critical-power-off = { $left } Schließ jetzt das Ladegerät an, sonst schaltet sich der Computer bald aus.
 battery-saver-title = Energie sparen ist an

@@ -10,7 +10,6 @@ battery-low-title = Bateria fraca
 battery-ups-low-title = Bateria da UPS fraca
 battery-critical-title = Bateria quase vazia
 battery-ups-critical-title = Bateria da UPS quase vazia
-battery-critical-hibernate = { $left } Ligue o carregador agora ou o computador vai hibernar em breve.
 battery-critical-suspend = { $left } Ligue o carregador agora ou o computador vai suspender em breve.
 battery-critical-power-off = { $left } Ligue o carregador agora ou o computador vai desligar-se em breve.
 battery-saver-title = A poupança de energia está ativa

@@ -48,7 +48,6 @@
 	let limited = $derived(profiles && profiles.degraded.length && profiles.active === 'performance' ? limitation(profiles.degraded) : null);
 	let buttonActions = $derived([
 		{ value: 'suspend', label: t('settings-power-button-suspend') },
-		...(state?.canHibernate ? [{ value: 'hibernate', label: t('settings-power-button-hibernate') }] : []),
 		{ value: 'interactive', label: t('settings-power-button-ask') },
 		{ value: 'nothing', label: t('settings-power-button-nothing') }
 	]);

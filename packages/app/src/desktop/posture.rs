@@ -1,7 +1,8 @@
 use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
-use zbus::{OwnedVariant, Proxy};
+
+use super::Values;
 
 pub const POSTURE_CHANGED: AppEvent<Posture> = AppEvent::new("appearance.posture");
 
@@ -18,19 +19,9 @@ pub enum Posture {
 }
 
 impl Posture {
-    pub async fn read(proxy: &Proxy<'_>) -> Self {
-        let tablet = super::read(proxy, KESTREL, TABLET_MODE)
-            .await
-            .and_then(|value: OwnedVariant| bool::try_from(value).ok())
-            .unwrap_or(false);
+    pub fn from(values: &Values) -> Self {
+        let tablet = values.get::<bool>(KESTREL, TABLET_MODE).unwrap_or(false);
         if tablet { Self::Tablet } else { Self::Laptop }
-    }
-
-    pub async fn current() -> Self {
-        match super::proxy().await {
-            Ok(proxy) => Self::read(&proxy).await,
-            Err(_) => Self::default(),
-        }
     }
 }
 

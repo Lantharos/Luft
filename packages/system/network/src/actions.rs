@@ -9,7 +9,7 @@ use zbus::{ObjectPath, OwnedObjectPath, Proxy, Variant};
 use super::profile::enterprise::Enterprise;
 use super::profile::settings::{Group, Settings, put};
 use super::profile::wireless::{self, Wireless};
-use super::profile::{Security, WIFI};
+use super::profile::{self, Security, WIFI};
 use super::saved::{self, Kind};
 use super::{DEVICE, MANAGER, MANAGER_PATH, SERVICE, WIRELESS, watch};
 
@@ -25,6 +25,8 @@ pub struct Join {
     #[serde(default)]
     hidden: bool,
     enterprise: Option<Enterprise>,
+    /// The saved connection to give the new password, when there is one.
+    saved: Option<String>,
 }
 
 #[derive(Deserialize, Type)]
@@ -65,11 +67,15 @@ pub async fn set_wifi(enabled: bool) -> Result<(), String> {
 pub async fn activate(Activate { connection, device }: Activate) -> Result<(), String> {
     let connection = connection.unwrap_or_else(|| ANY.to_owned());
     let device = device.unwrap_or_else(|| ANY.to_owned());
+    activate_on(&connection, &device).await
+}
+
+async fn activate_on(connection: &str, device: &str) -> Result<(), String> {
     let _: OwnedObjectPath = manager()
         .await?
         .call(
             "ActivateConnection",
-            &(object(&connection)?, object(&device)?, object(ANY)?),
+            &(object(connection)?, object(device)?, object(ANY)?),
         )
         .await
         .map_err(failed)?;
@@ -95,30 +101,37 @@ pub async fn disconnect(device: &str) -> Result<(), String> {
 }
 
 pub async fn join(join: Join) -> Result<(), String> {
-    let mut wifi = Group::new();
-    put(&mut wifi, "ssid", join.ssid.into_bytes());
-    if join.hidden {
-        put(&mut wifi, "hidden", true);
-    }
-    let mut general = Group::new();
-    put(&mut general, "type", WIFI);
-    let mut settings =
-        Settings::from([("connection".to_owned(), general), (WIFI.to_owned(), wifi)]);
     let wireless = Wireless {
         security: join.security,
         enterprise: join.enterprise,
     };
     let password = Some(join.password.as_str()).filter(|password| !password.is_empty());
-    wireless::store(&mut settings, &wireless, password);
-    let (connection, _active): (OwnedObjectPath, OwnedObjectPath) = manager()
-        .await?
-        .call(
-            "AddAndActivateConnection",
-            &(settings, object(&join.device)?, object(ANY)?),
-        )
-        .await
-        .map_err(failed)?;
-    watch::expect(join.device, connection.to_string());
+    let connection = if let Some(saved) = join.saved {
+        profile::set_wireless(&saved, &wireless, password).await?;
+        activate_on(&saved, &join.device).await?;
+        saved
+    } else {
+        let mut wifi = Group::new();
+        put(&mut wifi, "ssid", join.ssid.into_bytes());
+        if join.hidden {
+            put(&mut wifi, "hidden", true);
+        }
+        let mut general = Group::new();
+        put(&mut general, "type", WIFI);
+        let mut settings =
+            Settings::from([("connection".to_owned(), general), (WIFI.to_owned(), wifi)]);
+        wireless::store(&mut settings, &wireless, password);
+        let (connection, _active): (OwnedObjectPath, OwnedObjectPath) = manager()
+            .await?
+            .call(
+                "AddAndActivateConnection",
+                &(settings, object(&join.device)?, object(ANY)?),
+            )
+            .await
+            .map_err(failed)?;
+        connection.to_string()
+    };
+    watch::expect(join.device, connection);
     Ok(())
 }
 

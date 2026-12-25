@@ -215,7 +215,6 @@ settings-power-suspend-inactive = Mirovanje kada je neaktivan
 settings-power-suspend-battery = Mirovanje na bateriji
 settings-power-button = Dugme za napajanje
 settings-power-button-suspend = Mirovanje
-settings-power-button-hibernate = Hibernacija
 settings-power-button-ask = Pitaj šta uraditi
 settings-power-button-nothing = Ne radi ništa
 

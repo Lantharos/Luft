@@ -21,17 +21,21 @@ const WAIT_FOR_CLICK: Duration = Duration::from_secs(6 * 60 * 60);
 
 type Properties<'a> = Vec<(&'a str, Variant<'a>)>;
 
-async fn open_updates() -> Result<(), String> {
+async fn open_updates(token: Option<String>) -> Result<(), String> {
     let settings = std::env::current_exe()
         .map_err(|error| error.to_string())?
         .to_string_lossy()
         .into_owned();
     let unit = format!("app-com.lantharos.settings-{}.service", std::process::id());
     let command = vec![(settings.clone(), vec![settings, PAGE.to_owned()], false)];
-    let properties: Properties = vec![
+    let mut properties: Properties = vec![
         ("Description", Variant::from("Settings")),
         ("ExecStart", Variant::from(command)),
     ];
+    if let Some(token) = token {
+        let environment = vec![format!("XDG_ACTIVATION_TOKEN={token}")];
+        properties.push(("Environment", Variant::from(environment)));
+    }
     let auxiliary: Vec<(&str, Properties)> = Vec::new();
     dbus::session()
         .await?
@@ -49,9 +53,17 @@ async fn open_updates() -> Result<(), String> {
 
 async fn answered(signals: MessageStream, id: u32) {
     let mut signals = signals.filter_map(|message| ready(message.ok()));
+    let mut token = None;
     while let Some(message) = signals.next().await {
         let ours = |notification: Option<u32>| notification == Some(id);
         match message.header().member().map(|member| member.as_str()) {
+            Some("ActivationToken") => {
+                if let Ok((notification, given)) = message.body().deserialize::<(u32, String)>()
+                    && ours(Some(notification))
+                {
+                    token = Some(given);
+                }
+            }
             Some("ActionInvoked")
                 if ours(
                     message
@@ -61,7 +73,7 @@ async fn answered(signals: MessageStream, id: u32) {
                         .map(|(clicked, _)| clicked),
                 ) =>
             {
-                if let Err(error) = open_updates().await {
+                if let Err(error) = open_updates(token).await {
                     eprintln!("Opening Settings failed: {error}");
                 }
                 return;

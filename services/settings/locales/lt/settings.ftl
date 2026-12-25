@@ -10,7 +10,6 @@ battery-low-title = Akumuliatorius senka
 battery-ups-low-title = UPS akumuliatorius senka
 battery-critical-title = Akumuliatorius tuoj išsikraus
 battery-ups-critical-title = UPS akumuliatorius tuoj išsikraus
-battery-critical-hibernate = { $left } Prijunkite maitinimą dabar, kitaip kompiuteris netrukus bus užmigdytas.
 battery-critical-suspend = { $left } Prijunkite maitinimą dabar, kitaip kompiuteris netrukus pereis į miego režimą.
 battery-critical-power-off = { $left } Prijunkite maitinimą dabar, kitaip kompiuteris netrukus išsijungs.
 battery-saver-title = Energijos taupymas įjungtas

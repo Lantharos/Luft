@@ -46,7 +46,6 @@ export type PageId = PanelId | SubpageId;
 export interface Page<Id extends PageId = PageId> {
 	id: Id;
 	title: string;
-	symbol: string;
 	keywords: string[];
 	copilotKey?: string;
 }
@@ -58,69 +57,68 @@ interface Search {
 
 export type Translate = (id: string) => string;
 
-const page = <Id extends PageId>(id: Id, title: string, symbol: string, { keywords = [title], copilotKey }: Search = {}): Page<Id> => ({
+const page = <Id extends PageId>(id: Id, title: string, { keywords = [title], copilotKey }: Search = {}): Page<Id> => ({
 	id,
 	title,
-	symbol,
 	keywords,
 	copilotKey
 });
 
 export const PANEL_PAGES: Page<PanelId>[][] = [
 	[
-		page('network', 'settings-page-network', 'network-wireless-symbolic'),
-		page('bluetooth', 'settings-page-bluetooth', 'bluetooth-active-symbolic'),
-		page('post', 'settings-page-post', 'post-symbolic')
+		page('network', 'settings-page-network'),
+		page('bluetooth', 'settings-page-bluetooth'),
+		page('post', 'settings-page-post')
 	],
 	[
-		page('display', 'settings-page-display', 'video-display-symbolic'),
-		page('sound', 'settings-page-sound', 'audio-speakers-symbolic'),
-		page('power', 'settings-page-power', 'battery-full-charging-symbolic'),
-		page('input', 'settings-page-input', 'input-keyboard-symbolic', {
+		page('display', 'settings-page-display'),
+		page('sound', 'settings-page-sound'),
+		page('power', 'settings-page-power'),
+		page('input', 'settings-page-input', {
 			keywords: ['settings-page-keyboard', 'settings-page-mouse'],
 			copilotKey: 'settings-page-keyboard'
 		}),
-		page('pen', 'settings-page-pen', 'input-tablet-symbolic'),
-		page('printers', 'settings-page-printers', 'printer-symbolic')
+		page('pen', 'settings-page-pen'),
+		page('printers', 'settings-page-printers')
 	],
 	[
-		page('appearance', 'settings-page-appearance', 'preferences-desktop-appearance-symbolic', {
+		page('appearance', 'settings-page-appearance', {
 			keywords: ['settings-page-appearance', 'settings-page-fonts', 'settings-page-cursors']
 		}),
-		page('windows', 'settings-page-windows', 'focus-windows-symbolic', { keywords: ['settings-page-windows', 'settings-page-tiling'] }),
-		page('extensions', 'settings-page-extensions', 'application-x-addon-symbolic'),
-		page('accessibility', 'settings-page-accessibility', 'preferences-desktop-accessibility-symbolic')
+		page('windows', 'settings-page-windows', { keywords: ['settings-page-windows', 'settings-page-tiling'] }),
+		page('extensions', 'settings-page-extensions'),
+		page('accessibility', 'settings-page-accessibility')
 	],
-	[page('privacy', 'settings-page-privacy', 'preferences-system-privacy-symbolic'), page('security', 'settings-page-security', 'security-high-symbolic')],
+	[page('privacy', 'settings-page-privacy'), page('security', 'settings-page-security')],
 	[
-		page('apps', 'settings-page-apps', 'view-app-grid-symbolic'),
-		page('accounts', 'settings-page-accounts', 'system-users-symbolic', { keywords: ['settings-page-users', 'settings-page-accounts'] }),
-		page('language', 'settings-page-language', 'preferences-desktop-locale-symbolic', { keywords: ['settings-page-region', 'settings-page-datetime'] }),
-		page('system', 'settings-page-system', 'software-update-available-symbolic', { keywords: ['settings-page-updates', 'settings-page-about'] })
+		page('apps', 'settings-page-apps'),
+		page('accounts', 'settings-page-accounts', { keywords: ['settings-page-users', 'settings-page-accounts'] }),
+		page('language', 'settings-page-language', { keywords: ['settings-page-region', 'settings-page-datetime'] }),
+		page('system', 'settings-page-system', { keywords: ['settings-page-updates', 'settings-page-about'] })
 	]
 ];
 
 export const SUBPAGES: Page<SubpageId>[] = [
-	page('network/wifi', 'settings-page-wifi', 'network-wireless-symbolic', { keywords: [] }),
-	page('network/ethernet', 'settings-page-ethernet', 'network-wired-symbolic', { keywords: [] }),
-	page('network/vpn', 'settings-page-vpn', 'network-vpn-symbolic', { keywords: [] }),
-	page('network/firewall', 'settings-page-firewall', 'security-high-symbolic'),
-	page('network/proxy', 'settings-page-proxy', 'preferences-system-network-proxy-symbolic', { keywords: [] }),
-	page('sound/custom', 'settings-page-custom-sounds', 'audio-x-generic-symbolic'),
-	page('input/shortcuts', 'settings-page-shortcuts', 'preferences-desktop-keyboard-shortcuts-symbolic', { keywords: [] }),
-	page('input/dictation', 'settings-page-dictation', 'audio-input-microphone-symbolic', { copilotKey: 'settings-page-dictation' }),
-	page('appearance/wallpaper', 'settings-page-wallpaper', 'preferences-desktop-wallpaper-symbolic'),
-	page('appearance/colors', 'settings-page-colors', 'preferences-color-symbolic', { keywords: ['settings-page-colors', 'settings-page-corners'] }),
-	page('appearance/taskbar', 'settings-page-taskbar', 'user-desktop-symbolic', { keywords: ['settings-page-taskbar', 'settings-page-gust'] }),
-	page('appearance/themes', 'settings-page-themes', 'preferences-desktop-appearance-symbolic'),
-	page('appearance/lock', 'settings-page-lock', 'system-lock-screen-symbolic'),
-	page('privacy/sharing', 'settings-page-sharing', 'video-display-symbolic'),
-	page('security/encryption', 'settings-page-encryption', 'drive-harddisk-symbolic', { keywords: [] }),
-	page('security/keyring', 'settings-page-keyring', 'dialog-password-symbolic', { keywords: [] }),
-	page('security/remote-login', 'settings-page-remote-login', 'utilities-terminal-symbolic'),
-	page('accounts/login', 'settings-page-login', 'system-lock-screen-symbolic'),
-	page('accounts/add', 'settings-page-add-account', 'list-add-symbolic'),
-	page('system/update-settings', 'settings-page-update-settings', 'software-update-available-symbolic')
+	page('network/wifi', 'settings-page-wifi', { keywords: [] }),
+	page('network/ethernet', 'settings-page-ethernet', { keywords: [] }),
+	page('network/vpn', 'settings-page-vpn', { keywords: [] }),
+	page('network/firewall', 'settings-page-firewall'),
+	page('network/proxy', 'settings-page-proxy', { keywords: [] }),
+	page('sound/custom', 'settings-page-custom-sounds'),
+	page('input/shortcuts', 'settings-page-shortcuts', { keywords: [] }),
+	page('input/dictation', 'settings-page-dictation', { copilotKey: 'settings-page-dictation' }),
+	page('appearance/wallpaper', 'settings-page-wallpaper'),
+	page('appearance/colors', 'settings-page-colors', { keywords: ['settings-page-colors', 'settings-page-corners'] }),
+	page('appearance/taskbar', 'settings-page-taskbar', { keywords: ['settings-page-taskbar', 'settings-page-gust'] }),
+	page('appearance/themes', 'settings-page-themes'),
+	page('appearance/lock', 'settings-page-lock'),
+	page('privacy/sharing', 'settings-page-sharing'),
+	page('security/encryption', 'settings-page-encryption', { keywords: [] }),
+	page('security/keyring', 'settings-page-keyring', { keywords: [] }),
+	page('security/remote-login', 'settings-page-remote-login'),
+	page('accounts/login', 'settings-page-login'),
+	page('accounts/add', 'settings-page-add-account'),
+	page('system/update-settings', 'settings-page-update-settings')
 ];
 
 export const PAGES: Page[] = [...PANEL_PAGES.flat(), ...SUBPAGES];

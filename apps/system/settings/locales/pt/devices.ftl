@@ -211,7 +211,6 @@ settings-power-suspend-inactive = Suspender quando inativo
 settings-power-suspend-battery = Suspender com bateria
 settings-power-button = Botão de energia
 settings-power-button-suspend = Suspender
-settings-power-button-hibernate = Hibernar
 settings-power-button-ask = Perguntar o que fazer
 settings-power-button-nothing = Não fazer nada
 

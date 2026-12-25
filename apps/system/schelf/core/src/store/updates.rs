@@ -47,6 +47,17 @@ pub struct StoreUpdate {
     pub at_hand: bool,
 }
 
+impl StoreUpdate {
+    /// What the installed app is listed under.
+    pub fn key(&self) -> String {
+        match self.format {
+            Format::Appimage => format!("appimage/{}", self.local),
+            Format::Sabine => format!("sabine/{}", self.id),
+            Format::LuftExtension => format!("extension/{}", self.id),
+        }
+    }
+}
+
 fn widens_extension(after: Option<&ExtensionAccess>, before: Option<&ExtensionAccess>) -> bool {
     match (after, before) {
         (Some(after), Some(before)) => after.widens(before),

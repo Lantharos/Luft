@@ -400,6 +400,7 @@ setup-fingerprint-title = Sign in with your finger
 setup-fingerprint-description = Unlock Luft with a touch instead of your password.
 setup-security-key-title = Sign in with your security key
 setup-security-key-description = Unlock Luft with your key instead of your password.
+setup-security-key-add = Add a security key…
 setup-fingerprint-which = Which finger?
 setup-fingerprint-another = Add another finger?
 # Label of the finger dropdown (screen readers)

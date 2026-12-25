@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Sospendi se inattivo
 settings-power-suspend-battery = Sospendi se a batteria
 settings-power-button = Pulsante di accensione
 settings-power-button-suspend = Sospendi
-settings-power-button-hibernate = Iberna
 settings-power-button-ask = Chiedi cosa fare
 settings-power-button-nothing = Non fare nulla
 

@@ -1,4 +1,5 @@
 use luft_app::dbus::{self, failed};
+use luft_app::launch::{self, Token};
 use luft_app::{Commands, Empty};
 use sabine::SabineWindow;
 use serde::Serialize;
@@ -46,8 +47,7 @@ pub fn register(window: SabineWindow) -> SabineWindow {
                 .await
                 .map_err(failed)
         })
-        .command("post_get_localsend", |Empty {}| {
-            gio::AppInfo::launch_default_for_uri(LOCALSEND, None::<&gio::AppLaunchContext>)
-                .map_err(failed)
+        .command("post_get_localsend", |Token { token }| {
+            launch::open_web_link(LOCALSEND, token.as_deref())
         })
 }

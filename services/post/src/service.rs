@@ -257,7 +257,7 @@ pub async fn pump(server: ObjectServer, mut events: mpsc::UnboundedReceiver<Even
     };
     while let Some(event) = events.recv().await {
         if let Err(error) = forward(&post, event).await {
-            eprintln!("luft-post: couldn't tell Kestrel: {error}");
+            eprintln!("luft-post: couldn't tell Roof: {error}");
         }
     }
 }

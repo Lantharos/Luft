@@ -40,7 +40,7 @@
 <div bind:this={section} class="scroll-mt-4">
 	<Group title={t('settings-page-printers')}>
 		{#snippet action()}
-			<HeadButton label={t('settings-printers-add')} onclick={() => (adding = true)} />
+			<HeadButton label={t('settings-printers-add-open')} onclick={() => (adding = true)} />
 		{/snippet}
 		{#if printers.length || known.available.length}
 			<Dash>

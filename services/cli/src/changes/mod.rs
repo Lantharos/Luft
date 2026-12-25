@@ -33,10 +33,10 @@ pub struct Request {
     pub changes: Vec<Change>,
 }
 
-fn parsed(pairs: impl IntoIterator<Item = (String, Json)>, developer: bool) -> Outcome<Request> {
+fn parsed(pairs: impl IntoIterator<Item = (String, Json)>) -> Outcome<Request> {
     let mut changes: Vec<Change> = Vec::new();
     for (name, given) in pairs {
-        let setting = settings::resolve(&name, developer)?;
+        let setting = settings::resolve(&name)?;
         if changes.iter().any(|change| change.setting.id == setting.id) {
             return Err(Failure::invalid(format!(
                 "{} is changed twice.",
@@ -56,7 +56,7 @@ fn parsed(pairs: impl IntoIterator<Item = (String, Json)>, developer: bool) -> O
 
 impl Request {
     /// `SETTING=VALUE` as typed on the command line.
-    pub fn from_arguments(arguments: &[String], developer: bool) -> Outcome<Self> {
+    pub fn from_arguments(arguments: &[String]) -> Outcome<Self> {
         let pairs = arguments
             .iter()
             .map(|argument| {
@@ -66,7 +66,7 @@ impl Request {
                     .ok_or_else(|| Failure::invalid(format!("“{argument}” isn't SETTING=VALUE.")))
             })
             .collect::<Outcome<Vec<_>>>()?;
-        parsed(pairs, developer)
+        parsed(pairs)
     }
 
     pub fn from_pairs<'a>(pairs: impl IntoIterator<Item = (&'a str, &'a str)>) -> Outcome<Self> {
@@ -74,7 +74,6 @@ impl Request {
             pairs
                 .into_iter()
                 .map(|(name, value)| (name.to_owned(), Json::String(value.to_owned()))),
-            false,
         )
     }
 
@@ -87,7 +86,6 @@ impl Request {
             object
                 .iter()
                 .map(|(name, value)| (name.clone(), value.clone())),
-            false,
         )
     }
 }
@@ -190,11 +188,8 @@ pub fn apply(request: Request, output: Output) -> Outcome {
     output.show(&applied, || applied.words())
 }
 
-pub fn set(arguments: &[String], developer: bool, output: Output) -> Outcome {
-    if developer {
-        bus::block_on(bus::require_developer_tools())??;
-    }
-    apply(Request::from_arguments(arguments, developer)?, output)
+pub fn set(arguments: &[String], output: Output) -> Outcome {
+    apply(Request::from_arguments(arguments)?, output)
 }
 
 pub fn apply_file(path: &Path, output: Output) -> Outcome {

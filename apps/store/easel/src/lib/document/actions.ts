@@ -6,7 +6,6 @@ import type { Layer } from './layers.svelte';
 
 const PAINT = 0;
 const ERASE = 1;
-const OVER = 2;
 
 function params(mode: number, color: [number, number, number, number] = [0, 0, 0, 0], opacity = 1) {
 	const data = new Float32Array(8);
@@ -46,11 +45,4 @@ export function invertSelection(doc: ImageDocument) {
 	if (!doc.selectionActive) return selectAll(doc);
 	const uniform = params(ERASE);
 	doc.replaceSelection(t('easel-history-invert'), doc.selection.all(), (_index, target, before) => kit.fill(target, kit.bakeMask, [kit.full, before?.createView() ?? kit.clear, kit.full, kit.clear, uniform]), doc.bounds);
-}
-
-export function overTiles(doc: ImageDocument, layer: Layer, label: string, source: Map<number, GPUTexture>) {
-	const uniform = params(OVER);
-	doc.paint(label, layer, [...source.keys()], (index, target, before) =>
-		kit.fill(target, kit.bake, [before?.createView() ?? kit.clear, kit.full, kit.full, source.get(index)!.createView(), uniform])
-	);
 }

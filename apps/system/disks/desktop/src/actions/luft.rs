@@ -1,5 +1,4 @@
 use luft_app::Events;
-use luft_app::dbus::{self, failed};
 use luft_disks::systems::luft::{self, Growth, Route};
 use luft_trust::Outcome;
 use serde::Serialize;
@@ -42,19 +41,4 @@ pub async fn give(events: &Events, offset: u64) -> Result<Given, String> {
         }),
         Growth::AtStart => luft::grow_at_start().await.map(|()| Given::AtStart),
     }
-}
-
-pub async fn restart() -> Result<(), String> {
-    dbus::session()
-        .await?
-        .call_method(
-            Some("org.gnome.SessionManager"),
-            "/org/gnome/SessionManager",
-            Some("org.gnome.SessionManager"),
-            "Reboot",
-            &(),
-        )
-        .await
-        .map(drop)
-        .map_err(failed)
 }

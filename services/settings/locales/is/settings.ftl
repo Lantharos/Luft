@@ -10,7 +10,6 @@ battery-low-title = Lítil hleðsla á rafhlöðu
 battery-ups-low-title = Lítil hleðsla á varaaflgjafa
 battery-critical-title = Rafhlaðan er nánast tóm
 battery-ups-critical-title = Varaaflgjafinn er nánast tómur
-battery-critical-hibernate = { $left } Tengdu tölvuna við rafmagn núna, annars fer hún bráðum í dvala.
 battery-critical-suspend = { $left } Tengdu tölvuna við rafmagn núna, annars fer hún bráðum í svefn.
 battery-critical-power-off = { $left } Tengdu tölvuna við rafmagn núna, annars slekkur hún bráðum á sér.
 battery-saver-title = Kveikt er á orkusparnaði

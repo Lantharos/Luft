@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Kullanılmadığında uyku
 settings-power-suspend-battery = Pil gücündeyken uyku
 settings-power-button = Güç düğmesi
 settings-power-button-suspend = Uyku
-settings-power-button-hibernate = Hazırda beklet
 settings-power-button-ask = Ne yapılacağını sor
 settings-power-button-nothing = Hiçbir şey yapma
 

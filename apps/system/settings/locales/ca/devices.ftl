@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Suspèn quan està inactiu
 settings-power-suspend-battery = Suspèn amb bateria
 settings-power-button = Botó d’engegada
 settings-power-button-suspend = Suspèn
-settings-power-button-hibernate = Hiberna
 settings-power-button-ask = Pregunta què cal fer
 settings-power-button-nothing = No facis res
 

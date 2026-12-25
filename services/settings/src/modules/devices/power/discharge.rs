@@ -128,7 +128,7 @@ impl Power {
         }
         let ending = match (discharge.ending, notice) {
             (Some(ending), _) => Some(ending),
-            (None, Charge::Critical) => Some(discharge.ending(self.can_hibernate().await)),
+            (None, Charge::Critical) => Some(discharge.ending()),
             (None, _) => None,
         };
         let shown = if notice > discharge.warned {
@@ -146,16 +146,8 @@ impl Power {
         }
         if running_out && let Some(ending) = ending {
             discharge.ran_out = true;
-            let fallback = discharge.fallback();
-            self.run_out(ending, fallback).await;
+            self.run_out(ending).await;
         }
-    }
-
-    async fn can_hibernate(&self) -> bool {
-        self.login
-            .can_hibernate()
-            .await
-            .is_ok_and(|answer| answer == "yes")
     }
 
     fn battery_left(&self, discharge: &Discharge) -> String {
@@ -193,7 +185,6 @@ impl Power {
         };
         let body = match ending {
             None => left,
-            Some(Ending::Hibernate) => t!(L10N, "battery-critical-hibernate", left = left),
             Some(Ending::Suspend) => t!(L10N, "battery-critical-suspend", left = left),
             Some(Ending::PowerOff) => t!(L10N, "battery-critical-power-off", left = left),
         };
@@ -223,22 +214,14 @@ impl Power {
             .ok()
     }
 
-    async fn run_out(&self, ending: Ending, fallback: Ending) {
-        if self.end_with(ending).await || ending == fallback {
-            return;
-        }
-        self.end_with(fallback).await;
-    }
-
-    async fn end_with(&self, ending: Ending) -> bool {
+    async fn run_out(&self, ending: Ending) {
         let ended = match ending {
-            Ending::Hibernate => self.login.hibernate(false).await,
             Ending::Suspend => self.login.suspend(false).await,
             Ending::PowerOff => self.login.power_off(false).await,
         };
-        ended
-            .inspect_err(|error| eprintln!("Couldn't act on the empty battery: {error}"))
-            .is_ok()
+        if let Err(error) = ended {
+            eprintln!("Couldn't act on the empty battery: {error}");
+        }
     }
 
     async fn end_discharge(&mut self) {

@@ -100,7 +100,7 @@
 			<Row title={t('settings-network-known')} icon={History} description={t('settings-network-known-count', { count: network.known.length })} onclick={onknown} />
 		{/if}
 		{#if network.wifi?.enabled}
-			<Row title={t('settings-network-hidden')} onclick={() => (joiningHidden = true)} />
+			<Row title={t('settings-network-hidden-open')} onclick={() => (joiningHidden = true)} />
 		{/if}
 	</Section>
 	{#if showPost}

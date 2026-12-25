@@ -11,9 +11,7 @@ use zbus::{OwnedFd, OwnedObjectPath, Variant};
 pub trait Login {
     fn inhibit(&self, what: &str, who: &str, why: &str, mode: &str) -> zbus::Result<OwnedFd>;
     fn suspend(&self, interactive: bool) -> zbus::Result<()>;
-    fn hibernate(&self, interactive: bool) -> zbus::Result<()>;
     fn power_off(&self, interactive: bool) -> zbus::Result<()>;
-    fn can_hibernate(&self) -> zbus::Result<String>;
     fn get_user(&self, uid: u32) -> zbus::Result<OwnedObjectPath>;
 
     #[zbus(property)]

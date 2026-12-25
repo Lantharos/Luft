@@ -10,7 +10,6 @@ battery-low-title = Zems akumulatora līmenis
 battery-ups-low-title = Zems UPS akumulatora līmenis
 battery-critical-title = Akumulators gandrīz tukšs
 battery-ups-critical-title = UPS akumulators gandrīz tukšs
-battery-critical-hibernate = { $left } Pievienojiet lādētāju tūlīt, citādi dators drīz pāries hibernācijā.
 battery-critical-suspend = { $left } Pievienojiet lādētāju tūlīt, citādi dators drīz pāries miega režīmā.
 battery-critical-power-off = { $left } Pievienojiet lādētāju tūlīt, citādi dators drīz izslēgsies.
 battery-saver-title = Enerģijas taupīšana ir ieslēgta

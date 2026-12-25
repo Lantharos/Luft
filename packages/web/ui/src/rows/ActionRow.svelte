@@ -6,17 +6,16 @@
 		description?: string;
 		alert?: boolean;
 		icon: Component;
-		disabled?: boolean;
 		onclick: () => void;
 		trailing?: Snippet;
 		actions?: Snippet;
 	}
 
-	let { title, description, alert = false, icon: Icon, disabled = false, onclick, trailing, actions }: Props = $props();
+	let { title, description, alert = false, icon: Icon, onclick, trailing, actions }: Props = $props();
 </script>
 
-<div class="action-row" class:disabled>
-	<button type="button" class="main" {disabled} {onclick}>
+<div class="action-row">
+	<button type="button" class="main" {onclick}>
 		<span class="icon"><Icon size={20} /></span>
 		<span class="text">
 			<span class="title">{title}</span>
@@ -40,7 +39,7 @@
 		transition: box-shadow var(--motion-tap) var(--ease-decelerate);
 	}
 
-	.action-row:has(.main:hover:not(:disabled)) {
+	.action-row:has(.main:hover) {
 		box-shadow: inset 0 0 0 100vmax var(--surface-hover);
 	}
 
@@ -53,10 +52,6 @@
 		gap: 14px;
 		padding: 16px;
 		text-align: left;
-	}
-
-	.disabled .main {
-		opacity: 0.45;
 	}
 
 	.icon {

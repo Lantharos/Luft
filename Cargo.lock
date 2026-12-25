@@ -6702,7 +6702,6 @@ name = "luft-handwriting-service"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "libc",
  "llama-cpp-2",
  "luft-dbus",
  "luft-dbus-macros",

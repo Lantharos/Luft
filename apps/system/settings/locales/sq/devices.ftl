@@ -209,7 +209,6 @@ settings-power-suspend-inactive = Vëre në gjumë kur është joaktiv
 settings-power-suspend-battery = Vëre në gjumë kur është me bateri
 settings-power-button = Butoni i energjisë
 settings-power-button-suspend = Gjumë
-settings-power-button-hibernate = Përgjumje
 settings-power-button-ask = Pyet çfarë të bëjë
 settings-power-button-nothing = Mos bëj asgjë
 

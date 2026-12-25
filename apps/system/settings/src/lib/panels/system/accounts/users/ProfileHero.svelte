@@ -30,9 +30,9 @@
 			<span class="select-text">{me.userName}</span> · {accountType(me)}
 		</span>
 		<div class="mt-3 flex flex-wrap gap-2">
-			<button type="button" class="button" onclick={onrename}>{t('settings-users-name-title')}</button>
+			<button type="button" class="button" onclick={onrename}>{t('settings-users-name-title-open')}</button>
 			<button type="button" class="button" onclick={onpassword}>
-				{me.hasPassword ? t('settings-users-password-change-title') : t('settings-users-password-set-title')}
+				{me.hasPassword ? t('settings-users-password-change-title-open') : t('settings-users-password-set-title-open')}
 			</button>
 		</div>
 	</div>

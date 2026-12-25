@@ -59,7 +59,7 @@ fn forget_theme_sounds() -> Result<(), Failure> {
     let (_, reply) = protocol::read_reply_message::<AuthReply>(&mut server, protocol::MAX_VERSION)?;
     let version = protocol::MAX_VERSION.min(reply.version);
     let mut name = Props::new();
-    name.set(Prop::ApplicationName, CString::new("Kestrel settings")?);
+    name.set(Prop::ApplicationName, CString::new("Luft settings")?);
     protocol::write_command_message(server.get_mut(), 1, &Command::SetClientName(name), version)?;
     protocol::read_reply_message::<SetClientNameReply>(&mut server, version)?;
     protocol::write_command_message(server.get_mut(), 2, &Command::GetSampleInfoList, version)?;

@@ -69,7 +69,7 @@ The other guides are `luft` for system settings and diagnostics, `luft-developme
 
 ## Developer tools
 
-`luft developer on` and `luft developer off` turn Developer tools on and off, after you approve it on the screen. `luft developer list` shows switches that only matter when you build Luft itself, such as extra logging of how displays show fullscreen windows, and `luft developer set` changes them while Developer tools is on.
+`luft developer on` and `luft developer off` turn Developer tools on and off, after you approve it on the screen.
 
 ## Logs and bug reports
 

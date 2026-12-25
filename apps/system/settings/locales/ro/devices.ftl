@@ -215,7 +215,6 @@ settings-power-suspend-inactive = Repaus la inactivitate
 settings-power-suspend-battery = Repaus pe baterie
 settings-power-button = Butonul de pornire
 settings-power-button-suspend = Repaus
-settings-power-button-hibernate = Hibernare
 settings-power-button-ask = Întreabă ce să facă
 settings-power-button-nothing = Nu face nimic
 

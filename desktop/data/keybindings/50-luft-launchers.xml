@@ -5,6 +5,9 @@
                 wm_name="GNOME Shell"
                 package="gnome-shell">
 
+	<KeyListEntry name="terminal"
+                      description="Open the terminal"/>
+
 	<KeyListEntry name="www"
                       description="Open the web browser"/>
 

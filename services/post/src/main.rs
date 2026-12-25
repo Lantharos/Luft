@@ -9,6 +9,8 @@ mod service;
 use std::process::ExitCode;
 use std::sync::Arc;
 
+use tokio::signal::unix::{SignalKind, signal};
+
 use app::App;
 use events::{Event, Link};
 use localsend::tls::Identity;
@@ -72,7 +74,9 @@ async fn run(identity: Identity) -> Result<(), Box<dyn std::error::Error>> {
     if let Some(system) = system {
         tokio::spawn(firewall::run(app.clone(), system));
     }
+    let mut terminate = signal(SignalKind::terminate())?;
     tokio::select! {
+        _ = terminate.recv() => app.inbox.shut_down(&app).await,
         result = localsend::discovery::run(&app) => result?,
         result = follow_policy(&app, &mut policy) => result?,
     }

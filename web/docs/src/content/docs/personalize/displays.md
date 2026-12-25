@@ -28,6 +28,8 @@ asks:
 
 Everything here is in Settings, under **Displays**. Changes wait in a bar at the bottom until you choose **Apply**.
 
+After a new resolution, refresh rate, scale or orientation, or when you turn a display on or off, Luft asks on that display whether to keep it. If you can't see or read the picture, wait 20 seconds or press <kbd>Esc</kbd>, and everything goes back to how it was.
+
 ## Scaling
 
 Luft picks a scale for each screen by itself, from its size and resolution, so text is about the same size everywhere:

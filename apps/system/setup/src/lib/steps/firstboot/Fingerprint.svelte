@@ -75,7 +75,7 @@
 			onclick={() => (addingKey = true)}
 		>
 			<span class="grid h-14 w-14 flex-none place-items-center rounded-[18px] bg-[var(--accent-soft)] text-[var(--accent)]"><SecurityKey size={26} /></span>
-			<span>{t(keyAdded ? 'ui-security-key-added' : 'ui-security-key-add-title')}</span>
+			<span>{t(keyAdded ? 'ui-security-key-added' : 'setup-security-key-add')}</span>
 		</button>
 	{:else if enrollment}
 		<FingerprintDial {enrollment} />

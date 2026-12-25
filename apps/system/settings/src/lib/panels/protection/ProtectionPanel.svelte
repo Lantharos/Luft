@@ -22,6 +22,7 @@
 	const open = (page: Page) => (app.section = page);
 
 	void security.start();
+	void security.loadHost();
 	void keyring.load();
 	void remote.load();
 	onDestroy(() => {

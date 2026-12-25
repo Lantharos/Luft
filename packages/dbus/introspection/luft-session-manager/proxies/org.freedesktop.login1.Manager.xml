@@ -18,5 +18,8 @@
     <method name="Suspend">
       <arg type="b" direction="in"/>
     </method>
+    <method name="SetRebootToFirmwareSetup">
+      <arg type="b" direction="in"/>
+    </method>
   </interface>
 </node>

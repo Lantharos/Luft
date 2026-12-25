@@ -14,12 +14,8 @@ use catalogue::Setting;
 use kind::Kind;
 
 /// A setting by its id, or by the name Settings shows for it.
-pub fn resolve(name: &str, developer: bool) -> Outcome<&'static Setting> {
-    let offered = || {
-        catalogue::all()
-            .iter()
-            .filter(move |setting| setting.developer == developer)
-    };
+pub fn resolve(name: &str) -> Outcome<&'static Setting> {
+    let offered = || catalogue::all().iter();
     if let Some(setting) = offered().find(|setting| setting.id == name) {
         return Ok(setting);
     }
@@ -40,12 +36,7 @@ pub fn resolve(name: &str, developer: bool) -> Outcome<&'static Setting> {
     match named.as_slice() {
         [only] => Ok(only),
         [] => Err(Failure::invalid(format!(
-            "There's no setting called “{name}”. {} lists them.",
-            if developer {
-                "luft developer list"
-            } else {
-                "luft settings list"
-            }
+            "There's no setting called “{name}”. luft settings list lists them."
         ))),
         many => {
             let ids: Vec<&str> = many.iter().map(|setting| setting.id.as_str()).collect();
@@ -99,10 +90,9 @@ pub async fn describe(settings: &[&'static Setting]) -> Outcome<Vec<Described>> 
         .collect()
 }
 
-fn listed(developer: bool, page: Option<&str>) -> Outcome<Vec<&'static Setting>> {
+fn listed(page: Option<&str>) -> Outcome<Vec<&'static Setting>> {
     let settings: Vec<&Setting> = catalogue::all()
         .iter()
-        .filter(|setting| setting.developer == developer)
         .filter(|setting| page.is_none_or(|page| setting.on_page(page)))
         .collect();
     if settings.is_empty() {
@@ -120,7 +110,7 @@ pub fn list_words(described: &[Described]) -> String {
     for entry in described {
         if entry.page_name != page {
             page = entry.page_name;
-            words.push_str(&format!("\n{}\n", page.unwrap_or("Developer")));
+            words.push_str(&format!("\n{}\n", page.unwrap_or_default()));
         }
         let review = if entry.needs_review {
             "  (needs review)"
@@ -181,19 +171,19 @@ fn describe_words(described: &[Described]) -> String {
         .join("\n")
 }
 
-pub fn list(developer: bool, page: Option<&str>, output: Output) -> Outcome {
-    let settings = listed(developer, page)?;
+pub fn list(page: Option<&str>, output: Output) -> Outcome {
+    let settings = listed(page)?;
     let described = bus::block_on(describe(&settings))??;
     output.show(&described, || list_words(&described))
 }
 
 pub fn run(action: SettingsAction, output: Output) -> Outcome {
     match action {
-        SettingsAction::List { page } => list(false, page.as_deref(), output),
+        SettingsAction::List { page } => list(page.as_deref(), output),
         SettingsAction::Get { settings } => {
             let settings = settings
                 .iter()
-                .map(|name| resolve(name, false))
+                .map(|name| resolve(name))
                 .collect::<Outcome<Vec<_>>>()?;
             let described = bus::block_on(describe(&settings))??;
             let values: serde_json::Map<String, Json> = described
@@ -208,14 +198,14 @@ pub fn run(action: SettingsAction, output: Output) -> Outcome {
                 )
             })
         }
-        SettingsAction::Set(set) => crate::changes::set(&set.changes, false, output),
+        SettingsAction::Set(set) => crate::changes::set(&set.changes, output),
         SettingsAction::Describe { settings } => {
             let settings = if settings.is_empty() {
-                listed(false, None)?
+                listed(None)?
             } else {
                 settings
                     .iter()
-                    .map(|name| resolve(name, false))
+                    .map(|name| resolve(name))
                     .collect::<Outcome<Vec<_>>>()?
             };
             let described = bus::block_on(describe(&settings))??;

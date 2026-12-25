@@ -1,25 +1,7 @@
 use std::sync::mpsc::{self, Sender};
 
+use luft_dbus::priority::idle_current_thread;
 use tokio::sync::oneshot;
-
-const NICENESS: libc::c_int = 19;
-const IOPRIO_WHO_PROCESS: libc::c_int = 1;
-const IOPRIO_CLASS_IDLE: libc::c_int = 3;
-const IOPRIO_CLASS_SHIFT: libc::c_int = 13;
-
-fn idle_current_thread() {
-    let idle = libc::sched_param { sched_priority: 0 };
-    unsafe {
-        libc::sched_setscheduler(0, libc::SCHED_IDLE, &idle);
-        libc::setpriority(libc::PRIO_PROCESS, libc::gettid() as libc::id_t, NICENESS);
-        libc::syscall(
-            libc::SYS_ioprio_set,
-            IOPRIO_WHO_PROCESS,
-            0,
-            IOPRIO_CLASS_IDLE << IOPRIO_CLASS_SHIFT,
-        );
-    }
-}
 
 type Job = Box<dyn FnOnce() + Send>;
 

@@ -4,11 +4,13 @@ use std::fs::File;
 use futures_util::future::{Either, select};
 use futures_util::{StreamExt, pin_mut};
 use luft_dbus::{self as dbus, failed, service::Service};
+use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 use zbus::DynamicType;
 use zbus::Fd;
 
 use crate::apps::startup;
+use crate::l10n::L10N;
 use crate::progress::Stage;
 use crate::system::repositories::{Described, Draft};
 use crate::task::Task;
@@ -92,7 +94,7 @@ impl SystemPackages {
     pub fn origin_of(&self, origin: &Origin) -> String {
         match origin {
             Origin::Fedora => "Fedora".to_owned(),
-            Origin::File => "Package file".to_owned(),
+            Origin::File => t!(L10N, "software-origin-file"),
             Origin::Repository(file) => self
                 .repositories
                 .iter()
@@ -157,7 +159,7 @@ async fn rebuild<B: Serialize + DynamicType>(
     pin_mut!(call, steps);
     match select(call, steps).await {
         Either::Left((result, _)) => result.map_err(|error| dbus::explain(&error)),
-        Either::Right(_) => Err("The system packages service stopped unexpectedly.".to_owned()),
+        Either::Right(_) => Err(t!(L10N, "software-packages-stopped")),
     }
 }
 

@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use luft_dbus::runtime::block_on;
 use luft_software::apps::flatpak;
-use luft_software::http::MISSING;
+use luft_software::http::missing;
 use serde::Serialize;
 use specta::Type;
 
@@ -67,7 +67,7 @@ async fn full_access(installed: &Installed) -> bool {
 
 fn fetch(id: &str) -> Result<Option<Listing>, String> {
     match listing::fetch(id, Age::Current) {
-        Err(error) if error == MISSING => Ok(None),
+        Err(error) if error == missing() => Ok(None),
         listing => listing.map(Some),
     }
 }

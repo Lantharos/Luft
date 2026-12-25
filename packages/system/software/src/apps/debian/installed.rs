@@ -1,8 +1,10 @@
 use std::path::PathBuf;
 
+use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 
 use super::ubuntu;
+use crate::l10n::L10N;
 
 const FILE: &str = "luft/ubuntu.json";
 
@@ -33,7 +35,7 @@ pub fn recorded() -> Vec<DebApp> {
 }
 
 pub fn save(apps: &[DebApp]) -> Result<(), String> {
-    let file = file().ok_or("There's no home folder to keep the list of apps in.")?;
+    let file = file().ok_or_else(|| t!(L10N, "software-no-home"))?;
     if let Some(folder) = file.parent() {
         std::fs::create_dir_all(folder).map_err(|error| error.to_string())?;
     }

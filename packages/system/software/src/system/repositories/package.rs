@@ -1,7 +1,10 @@
 use std::io::{self, BufReader, Read};
 use std::process::{Command, Stdio};
 
+use luft_i18n::t;
+
 use super::{Draft, fetch_keys, file_name, key_addresses, script};
+use crate::l10n::L10N;
 
 const REPOSITORIES: &str = "/etc/yum.repos.d/";
 const APPLICATIONS: &str = "/usr/share/applications/";
@@ -25,7 +28,7 @@ fn query(path: &str, format: &str) -> Result<String, String> {
         .output()
         .map_err(|error| error.to_string())?;
     if !output.status.success() {
-        return Err("This package file is damaged or isn't meant for this computer.".into());
+        return Err(t!(L10N, "software-package-damaged"));
     }
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
@@ -47,7 +50,7 @@ pub fn desktop_entry(path: &str) -> Result<Option<String>, String> {
 }
 
 fn unreadable(_: impl std::fmt::Debug) -> String {
-    "The package's files couldn't be read.".into()
+    t!(L10N, "software-package-unreadable")
 }
 
 fn padded(length: usize) -> usize {
@@ -93,8 +96,10 @@ fn entries(archive: &mut impl Read, files: &[&str]) -> Result<Vec<String>, Strin
                 let mut text = vec![0; padded(size)];
                 archive.read_exact(&mut text).map_err(unreadable)?;
                 text.truncate(size);
-                found[wanted] =
-                    Some(String::from_utf8(text).map_err(|_| format!("{name} isn't text."))?);
+                found[wanted] = Some(
+                    String::from_utf8(text)
+                        .map_err(|_| t!(L10N, "software-package-not-text", file = name))?,
+                );
             }
             None => {
                 let skip = (size as u64)
@@ -108,7 +113,7 @@ fn entries(archive: &mut impl Read, files: &[&str]) -> Result<Vec<String>, Strin
         .iter()
         .zip(found)
         .map(|(file, text)| {
-            text.ok_or_else(|| format!("{file} couldn't be read from the package."))
+            text.ok_or_else(|| t!(L10N, "software-package-file-unreadable", file = *file))
         })
         .collect()
 }

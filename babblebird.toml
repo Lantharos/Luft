@@ -74,7 +74,7 @@ files = ["apps/system/setup/**/locales/{lang}/*.ftl"]
 
 [[areas]]
 name = "Schelf"
-files = ["apps/system/schelf/**/locales/{lang}/*.ftl"]
+files = ["apps/system/schelf/**/locales/{lang}/*.ftl", "packages/system/software/locales/{lang}/software.ftl"]
 
 [[areas]]
 name = "Barometer"

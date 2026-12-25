@@ -7,7 +7,7 @@ use std::thread;
 
 use luft_dbus::runtime::block_on;
 use luft_i18n::t;
-use luft_software::task::{CANCELLED, Cancel, Task};
+use luft_software::task::{Cancel, Task, cancelled};
 use schelf_core::operations::Request;
 use schelf_core::operations::bus::SchelfProxy;
 
@@ -57,7 +57,7 @@ pub enum Failure {
 
 impl From<String> for Failure {
     fn from(error: String) -> Self {
-        if error == CANCELLED {
+        if error == cancelled() {
             Self::Cancelled
         } else {
             Self::Failed(error)

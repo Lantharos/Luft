@@ -3,12 +3,14 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use luft_i18n::t;
 use serde::Serialize;
 
 use super::{AppFolder, inspect};
 use crate::apps::appimage::icon_path;
 use crate::apps::desktop::DesktopEntry;
 use crate::apps::{menu, startup};
+use crate::l10n::L10N;
 use crate::progress::Stage;
 use crate::task::Task;
 
@@ -86,7 +88,7 @@ pub fn list() -> Vec<Installed> {
 
 pub fn find(id: &str) -> Result<Installed, String> {
     read(&menu::applications().join(format!("{id}.desktop")))
-        .ok_or_else(|| "That app isn't installed any more.".into())
+        .ok_or_else(|| t!(L10N, "software-app-gone"))
 }
 
 /// Whether the id is free for an app from a folder, or already one's.
@@ -100,13 +102,13 @@ fn id_for(app: &AppFolder) -> Result<String, String> {
     [slug.clone(), format!("{GENERATED}{slug}")]
         .into_iter()
         .find(|id| free(id))
-        .ok_or_else(|| "Another app already uses this name in the app menu.".into())
+        .ok_or_else(|| t!(L10N, "software-name-taken"))
 }
 
 /// Installs the app in the folder, which moves into [`place`], in place of an earlier copy.
 pub fn install(source: &Path, task: Task) -> Result<Installed, String> {
     task.progress(Stage::Preparing, None);
-    let app = inspect(source).ok_or_else(|| "This folder doesn't hold an app.".to_owned())?;
+    let app = inspect(source).ok_or_else(|| t!(L10N, "software-folder-no-app"))?;
     let id = id_for(&app)?;
     let destination = place().join(&id);
     let program = destination.join(app.program.strip_prefix(source).map_err(failed)?);
@@ -153,7 +155,11 @@ fn transfer(source: &Path, destination: &Path) -> Result<(), String> {
                 .map_err(failed)?;
             if !copied.success() {
                 let _ = fs::remove_dir_all(destination);
-                return Err(format!("Couldn't copy {}.", source.display()));
+                return Err(t!(
+                    L10N,
+                    "software-folder-not-copied",
+                    path = source.display().to_string()
+                ));
             }
             fs::remove_dir_all(source).map_err(failed)
         }

@@ -11,8 +11,11 @@ mod updates;
 
 use std::process::Command;
 
+use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 use specta::Type;
+
+use crate::l10n::L10N;
 
 pub use chromium::integrate;
 #[cfg(feature = "system")]
@@ -114,7 +117,7 @@ fn query(installation: Installation, args: &[&str]) -> Result<String, String> {
         .env_remove("LANGUAGE")
         .args(args)
         .output()
-        .map_err(|_| "Flatpak isn't installed.".to_string())?;
+        .map_err(|_| not_installed())?;
     if output.status.success() {
         Ok(String::from_utf8_lossy(&output.stdout).into_owned())
     } else {
@@ -122,6 +125,10 @@ fn query(installation: Installation, args: &[&str]) -> Result<String, String> {
             &output.stderr,
         )))
     }
+}
+
+fn not_installed() -> String {
+    t!(L10N, "software-flatpak-missing")
 }
 
 fn columns(line: &str) -> Vec<&str> {

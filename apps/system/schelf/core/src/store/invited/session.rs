@@ -4,7 +4,7 @@ use std::sync::Mutex;
 
 use luft_dbus::runtime::block_on;
 use luft_dbus::secrets;
-use luft_software::http::{self, OFFLINE};
+use luft_software::http::{self, offline};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -77,7 +77,7 @@ fn answer<T: DeserializeOwned>(
     response: Result<ureq::http::Response<ureq::Body>, ureq::Error>,
 ) -> Result<T, String> {
     let response = response.map_err(signed::refused)?;
-    serde_json::from_str(&http::read(response)?).map_err(|_| OFFLINE.to_owned())
+    serde_json::from_str(&http::read(response)?).map_err(|_| offline())
 }
 
 fn bearer(token: &str) -> String {

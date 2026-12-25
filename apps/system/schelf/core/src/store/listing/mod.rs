@@ -355,7 +355,7 @@ pub fn fetch(id: &str, age: Age) -> Result<Listing, String> {
         .chars()
         .all(|character| character.is_ascii_alphanumeric() || "._-".contains(character));
     if !valid {
-        return Err(luft_software::http::MISSING.into());
+        return Err(luft_software::http::missing());
     }
     let (document, bytes) = invited::listing(id, age)?;
     let listing: Listing = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;

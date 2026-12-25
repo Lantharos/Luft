@@ -1,7 +1,10 @@
 use std::ops::Range;
 use std::path::Path;
 
+use luft_i18n::t;
+
 use super::super::elf::{self, Section};
+use crate::l10n::L10N;
 use crate::openpgp;
 
 const SIGNATURE: &str = ".sha256_sig";
@@ -31,10 +34,14 @@ pub fn signed(path: &Path) -> Option<Signed> {
     })
 }
 
+pub fn unsigned() -> String {
+    t!(L10N, "software-appimage-update-unsigned")
+}
+
 pub fn verify(key: &[u8], signed: &Signed, digest: &str) -> Result<(), String> {
     match openpgp::signed_by(key, &signed.signature, digest.as_bytes()) {
         Some(true) => Ok(()),
-        Some(false) => Err("The update isn't signed by this app's publisher.".into()),
-        None => Err("The update's signature couldn't be checked.".into()),
+        Some(false) => Err(unsigned()),
+        None => Err(t!(L10N, "software-appimage-update-unchecked")),
     }
 }

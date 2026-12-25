@@ -4,21 +4,29 @@ use std::path::Path;
 use std::process::Stdio;
 
 use flate2::read::GzDecoder;
+use luft_i18n::t;
 use sha2::{Digest, Sha256};
 
 use super::namespaced;
 use crate::apps::debian::package;
 use crate::http;
+use crate::l10n::L10N;
 use crate::openpgp;
 use crate::progress::Stage;
-use crate::task::{CANCELLED, Task};
+use crate::task::{Task, cancelled};
 
 const RELEASE: &str = "26.04";
 const RELEASES: &str = "https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release";
 /// Ubuntu CD Image Automatic Signing Key (2012), 8439 38DF 228D 22F7 B374 2BC0 D94A A3F0 EFE2 1092
 const SIGNING_KEY: &[u8] = include_bytes!("cdimage.gpg");
-const UNVERIFIED: &str = "Ubuntu's download didn't match what Ubuntu signed, so it wasn't used.";
-const UNPACKED: &str = "Ubuntu couldn't be unpacked.";
+
+fn unverified() -> String {
+    t!(L10N, "software-ubuntu-unverified")
+}
+
+fn unpacked() -> String {
+    t!(L10N, "software-ubuntu-not-unpacked")
+}
 const CHUNK: usize = 1 << 20;
 
 /// The newest point release of the base system for `architecture` that the checksums list, and its SHA-256.
@@ -66,11 +74,11 @@ pub fn unpack(destination: &Path, task: Task) -> Result<(), String> {
     let signature = http::bytes(&format!("{RELEASES}/SHA256SUMS.gpg"))?;
     match openpgp::signed_by(SIGNING_KEY, &signature, &sums) {
         Some(true) => {}
-        Some(false) => return Err(UNVERIFIED.into()),
-        None => return Err("Ubuntu's download couldn't be checked.".into()),
+        Some(false) => return Err(unverified()),
+        None => return Err(t!(L10N, "software-ubuntu-unchecked")),
     }
     let (name, digest) = newest(&String::from_utf8_lossy(&sums), package::here())
-        .ok_or("Ubuntu isn't made for this computer's processor.")?;
+        .ok_or_else(|| t!(L10N, "software-ubuntu-no-processor"))?;
     fs::create_dir_all(destination).map_err(|error| error.to_string())?;
     let archive = destination.with_extension("tar.gz");
     http::download(&format!("{RELEASES}/{name}"), &archive, None, task)?;
@@ -78,7 +86,7 @@ pub fn unpack(destination: &Path, task: Task) -> Result<(), String> {
         if found == digest {
             extract(&archive, destination, task)
         } else {
-            Err(UNVERIFIED.into())
+            Err(unverified())
         }
     });
     let _ = fs::remove_file(&archive);
@@ -108,7 +116,7 @@ fn extract(archive: &Path, destination: &Path, task: Task) -> Result<(), String>
     let mut buffer = vec![0u8; CHUNK];
     let fed = loop {
         if task.cancel.is_cancelled() {
-            break Err(CANCELLED.to_owned());
+            break Err(cancelled());
         }
         match decoder.read(&mut buffer) {
             Ok(0) => break Ok(()),
@@ -117,7 +125,7 @@ fn extract(archive: &Path, destination: &Path, task: Task) -> Result<(), String>
                     break Err(error.to_string());
                 }
             }
-            Err(_) => break Err(UNPACKED.to_owned()),
+            Err(_) => break Err(unpacked()),
         }
         let position = decoder.get_mut().stream_position().unwrap_or(0);
         task.progress(Stage::Preparing, Some(position as f32 / size as f32));
@@ -128,10 +136,7 @@ fn extract(archive: &Path, destination: &Path, task: Task) -> Result<(), String>
     }
     let status = tar.wait().map_err(|error| error.to_string())?;
     fed?;
-    status
-        .success()
-        .then_some(())
-        .ok_or_else(|| UNPACKED.into())
+    status.success().then_some(()).ok_or_else(unpacked)
 }
 
 #[cfg(test)]

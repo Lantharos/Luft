@@ -4,13 +4,16 @@ use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+use luft_i18n::t;
+
 use super::bundle::{self, Bundle};
 use super::declaration::Declaration;
 use super::library::{self, AppImage, IconSize};
 use crate::apps::menu::{self, refresh_icons, refresh_menus, remove_icons, slug};
 use crate::apps::{chromium, startup};
+use crate::l10n::L10N;
 use crate::progress::Stage;
-use crate::task::{CANCELLED, Task};
+use crate::task::{Task, cancelled};
 
 const GENERATED_NAMESPACE: &str = "org.appimage";
 const MAX_APP_ID: usize = 255;
@@ -180,7 +183,7 @@ pub fn copy(source: &Path, destination: &Path, task: Task) -> Result<(), String>
         if task.cancel.is_cancelled() {
             drop(output);
             let _ = fs::remove_file(destination);
-            return Err(CANCELLED.into());
+            return Err(cancelled());
         }
         let read = input.read(&mut buffer).map_err(failed)?;
         if read == 0 {
@@ -196,7 +199,7 @@ pub fn copy(source: &Path, destination: &Path, task: Task) -> Result<(), String>
 fn claim(id: &str, executable: &Path) -> Result<(), String> {
     library::owns_entry(id, executable)
         .then_some(())
-        .ok_or_else(|| "Another app already uses this name in the app menu.".into())
+        .ok_or_else(|| t!(L10N, "software-name-taken"))
 }
 
 pub fn integrate(id: &str, executable: &Path, bundle: &Bundle) -> Result<(), String> {

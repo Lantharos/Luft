@@ -4,20 +4,31 @@ use std::path::Path;
 use std::sync::OnceLock;
 use std::time::Duration;
 
+use luft_i18n::t;
 use luft_tls::Agents;
 use ureq::Agent;
 
-use crate::task::{CANCELLED, Task};
+use crate::l10n::L10N;
+use crate::task::{Task, cancelled};
 
 const USER_AGENT: &str = "Luft Software (https://github.com/Lantharos)";
-pub const OFFLINE: &str = "You're offline, or the server couldn't be reached.";
-pub const MISSING: &str = "That isn't available any more.";
-const STOPPED: &str = "The download stopped before it finished.";
+
+pub fn offline() -> String {
+    t!(L10N, "software-offline")
+}
+
+pub fn missing() -> String {
+    t!(L10N, "software-missing")
+}
+
+fn stopped() -> String {
+    t!(L10N, "software-download-stopped")
+}
 
 pub fn failure(error: ureq::Error) -> String {
     match error {
-        ureq::Error::StatusCode(404 | 410) => MISSING.into(),
-        _ => OFFLINE.into(),
+        ureq::Error::StatusCode(404 | 410) => missing(),
+        _ => offline(),
     }
 }
 
@@ -51,7 +62,7 @@ pub fn bytes(url: &str) -> Result<Vec<u8>, String> {
         .map_err(failure)?
         .into_body()
         .read_to_vec()
-        .map_err(|_| OFFLINE.to_string())
+        .map_err(|_| offline())
 }
 
 pub fn read(response: ureq::http::Response<ureq::Body>) -> Result<String, String> {
@@ -60,7 +71,7 @@ pub fn read(response: ureq::http::Response<ureq::Body>) -> Result<String, String
         .into_body()
         .into_reader()
         .read_to_string(&mut body)
-        .map_err(|_| OFFLINE.to_string())?;
+        .map_err(|_| offline())?;
     Ok(body)
 }
 
@@ -111,9 +122,9 @@ fn write(
     let mut received = 0u64;
     loop {
         if task.cancel.is_cancelled() {
-            return Err(CANCELLED.into());
+            return Err(cancelled());
         }
-        let read = body.read(&mut buffer).map_err(|_| STOPPED.to_string())?;
+        let read = body.read(&mut buffer).map_err(|_| stopped())?;
         if read == 0 {
             break;
         }
@@ -123,7 +134,7 @@ fn write(
         task.downloaded(received, total);
     }
     if promised.is_some_and(|promised| received < promised) {
-        return Err(STOPPED.into());
+        return Err(stopped());
     }
     file.flush().map_err(|error| error.to_string())
 }

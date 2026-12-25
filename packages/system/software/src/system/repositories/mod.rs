@@ -5,10 +5,12 @@ mod script;
 use std::collections::BTreeMap;
 use std::fs;
 
+use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::http;
+use crate::l10n::L10N;
 pub use known::KNOWN;
 pub use package::{bundled, desktop_entry};
 
@@ -142,9 +144,7 @@ fn copr(project: &str) -> Result<(String, String), String> {
     let (owner, name) = project
         .split_once('/')
         .filter(|(owner, name)| !owner.is_empty() && !name.is_empty() && !name.contains('/'))
-        .ok_or_else(|| {
-            format!("{project} isn't a COPR project. Name one as copr:owner/project.")
-        })?;
+        .ok_or_else(|| t!(L10N, "software-source-not-copr", project = project))?;
     let release = release();
     let url = match owner.strip_prefix('@') {
         Some(group) => format!(
@@ -200,9 +200,7 @@ pub fn fetch_keys(mut draft: Draft) -> Result<Draft, String> {
             continue;
         }
         if !address.starts_with("https://") {
-            return Err(format!(
-                "The key at {address} can't be fetched securely, so this source can't be checked."
-            ));
+            return Err(t!(L10N, "software-source-insecure-key", address = address));
         }
         let key = http::text(&fill_in(&address))?;
         draft.keys.insert(address, key);
@@ -226,13 +224,14 @@ pub fn fetch(source: &str) -> Result<Draft, String> {
             .trim_end_matches(".repo");
         (source.to_owned(), file_name(stem))
     } else if source.starts_with("http://") {
-        return Err("Software sources have to be fetched over HTTPS.".to_owned());
+        return Err(t!(L10N, "software-source-insecure"));
     } else {
         let names: Vec<&str> = KNOWN.iter().map(|known| known.name).collect();
-        return Err(format!(
-            "{source} isn't a software source Luft knows. Give the address of its .repo file, \
-             copr:owner/project, or one of {}.",
-            names.join(", ")
+        return Err(t!(
+            L10N,
+            "software-source-unknown",
+            source = source,
+            known = names.join(", ")
         ));
     };
     let text = http::text(&url)?;

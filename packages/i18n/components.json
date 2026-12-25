@@ -68,6 +68,7 @@
 	{"name": "disks-systems", "bundle": "disks", "mask": "apps/system/disks/locales/*/systems.ftl", "sources": ["apps/system/disks/src/lib/dialogs/moving", "apps/system/disks/src/lib/dialogs/systems", "apps/system/disks/src/lib/luft.ts", "apps/system/disks/src/lib/moving.ts", "apps/system/disks/src/lib/systems.ts", "apps/system/disks/src/lib/state/systems.svelte.ts"]},
 	{"name": "disks-desktop", "bundle": "disks-desktop", "mask": "apps/system/disks/desktop/locales/*/desktop.ftl", "sources": ["apps/system/disks/desktop/src"]},
 	{"name": "luft-disks", "bundle": "luft-disks", "mask": "packages/system/disks/locales/*/disks.ftl", "sources": ["packages/system/disks/src"]},
+	{"name": "luft-software", "bundle": "luft-software", "mask": "packages/system/software/locales/*/software.ftl", "sources": ["packages/system/software/src"]},
 	{"name": "luft-organization", "bundle": "luft-organization", "mask": "packages/organization/locales/*/organization.ftl", "sources": ["packages/organization/src"]},
 	{"name": "site", "bundle": "site", "mask": "web/site/locales/*/site.ftl", "sources": ["web/site/src/layouts", "web/site/src/components/site", "web/site/src/views/NotFound.astro", "web/site/src/data/nav.ts"]},
 	{"name": "site-home", "bundle": "site", "mask": "web/site/locales/*/home.ftl", "sources": ["web/site/src/components/home", "web/site/src/views/Home.astro", "web/site/src/data/apps.ts", "web/site/src/data/faq.ts"]},

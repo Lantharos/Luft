@@ -1,7 +1,9 @@
+use luft_i18n::t;
 use serde::Deserialize;
 
 use super::super::elf;
-use crate::http::{self, OFFLINE};
+use crate::http::{self, offline};
+use crate::l10n::L10N;
 
 const GITHUB_API: &str = "https://api.github.com/repos";
 const SECURE_SCHEME: &str = "https://";
@@ -46,7 +48,7 @@ pub fn secure(url: &str) -> Result<&str, String> {
     url.get(..SECURE_SCHEME.len())
         .is_some_and(|scheme| scheme.eq_ignore_ascii_case(SECURE_SCHEME))
         .then_some(url)
-        .ok_or_else(|| "This app's updates aren't offered over a secure connection.".into())
+        .ok_or_else(|| t!(L10N, "software-appimage-update-insecure"))
 }
 
 pub fn source(path: &std::path::Path) -> Option<Source> {
@@ -72,14 +74,13 @@ fn release(owner: &str, repo: &str, tag: &str) -> Result<Release, String> {
     };
     let body = http::text(&url)?;
     if url.ends_with("per_page=20") {
-        let releases: Vec<Release> =
-            serde_json::from_str(&body).map_err(|_| OFFLINE.to_string())?;
+        let releases: Vec<Release> = serde_json::from_str(&body).map_err(|_| offline())?;
         releases
             .into_iter()
             .find(|release| !release.draft)
-            .ok_or_else(|| "No releases were found.".into())
+            .ok_or_else(|| t!(L10N, "software-appimage-update-no-releases"))
     } else {
-        serde_json::from_str(&body).map_err(|_| OFFLINE.to_string())
+        serde_json::from_str(&body).map_err(|_| offline())
     }
 }
 
@@ -115,7 +116,7 @@ pub fn control_file(source: Source) -> Result<Control, String> {
                 .assets
                 .iter()
                 .find(|asset| pattern.matches(&asset.name))
-                .ok_or("The latest release doesn't include this AppImage.")?;
+                .ok_or_else(|| t!(L10N, "software-appimage-update-not-included"))?;
             let tag = release.tag_name.trim_start_matches('v');
             let version = if tag.chars().any(|character| character.is_ascii_digit()) {
                 Some(tag.to_owned())

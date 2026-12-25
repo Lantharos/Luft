@@ -1,8 +1,10 @@
 use std::path::{Path, PathBuf};
 
+use luft_i18n::t;
 use serde::Deserialize;
 
 use crate::apps::flatpak::Permissions;
+use crate::l10n::L10N;
 
 const MANIFEST: &str = "App.toml";
 const RESOURCES: &str = "resources";
@@ -233,43 +235,49 @@ impl Declaration {
                 .reason
                 .map(|reason| reason.trim().to_owned())
                 .filter(|reason| !reason.is_empty() && !reason.contains('\n'))
-                .ok_or("An app that asks to run unsandboxed has to say why.")?;
+                .ok_or_else(|| t!(L10N, "software-declaration-no-reason"))?;
             return Ok(Self {
                 unsandboxed: Some(reason),
                 ..Self::default()
             });
         }
         if table.reason.is_some() {
-            return Err("A reason only goes with unsandboxed = true.".into());
+            return Err(t!(L10N, "software-declaration-stray-reason"));
         }
         if let Some(place) = table
             .filesystems
             .iter()
             .find(|place| !FILESYSTEMS.contains(&place.strip_suffix(READ_ONLY).unwrap_or(place)))
         {
-            return Err(format!("{place} isn't a folder an app can ask for."));
+            return Err(t!(
+                L10N,
+                "software-declaration-folder",
+                folder = place.as_str()
+            ));
         }
         if let Some(device) = table
             .devices
             .iter()
             .find(|device| !DEVICES.contains(&device.as_str()))
         {
-            return Err(format!("{device} isn't a device an app can ask for."));
+            return Err(t!(
+                L10N,
+                "software-declaration-device",
+                device = device.as_str()
+            ));
         }
         if let Some(name) = table.talk.iter().find(|name| !callable(name)) {
-            return Err(format!("{name} isn't a name an app can be given."));
+            return Err(t!(L10N, "software-declaration-talk", name = name.as_str()));
         }
         if let Some(name) = table.own.iter().find(|name| !ownable(name)) {
-            return Err(format!("{name} isn't a name an app can own."));
+            return Err(t!(L10N, "software-declaration-own", name = name.as_str()));
         }
         if let Some(windows) = table
             .windows
             .as_deref()
             .filter(|windows| *windows != CAPTURE)
         {
-            return Err(format!(
-                "{windows} isn't something an app can do with windows."
-            ));
+            return Err(t!(L10N, "software-declaration-windows", access = windows));
         }
         Ok(Self {
             network: table.network.unwrap_or(true),

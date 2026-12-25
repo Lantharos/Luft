@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use luft_software::http::{self, OFFLINE};
+use luft_software::http::{self, offline};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use specta::Type;
@@ -75,7 +75,7 @@ fn post<T: serde::de::DeserializeOwned>(path: &str, body: &serde_json::Value) ->
         .content_type("application/json")
         .send(body.to_string())
         .map_err(http::failure)?;
-    serde_json::from_str(&http::read(response)?).map_err(|_| OFFLINE.to_owned())
+    serde_json::from_str(&http::read(response)?).map_err(|_| offline())
 }
 
 /// Asks schelf.store for a code to approve this computer's sign-in with.
@@ -107,7 +107,7 @@ pub fn poll(interval_ms: u64) -> Result<SignIn, String> {
     )?;
     if let Some(token) = token.access_token {
         *waiting() = None;
-        let account = session::whose(&token)?.ok_or(OFFLINE)?;
+        let account = session::whose(&token)?.ok_or_else(offline)?;
         session::keep(&token, &account)?;
         return Ok(SignIn::Approved { account });
     }

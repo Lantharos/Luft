@@ -1,11 +1,13 @@
 use std::path::{Path, PathBuf};
 
+use luft_i18n::t;
 use serde::Serialize;
 
 use super::elf;
 use super::integrate::{CHROMIUM, SANDBOX, VERSION};
 use crate::apps::desktop::DesktopEntry;
 use crate::apps::menu::{self, applications};
+use crate::l10n::L10N;
 
 const ICON_FOLDERS: [u32; 13] = [16, 22, 24, 32, 36, 48, 64, 72, 96, 128, 192, 256, 512];
 const SCALABLE: &str = "scalable";
@@ -158,6 +160,5 @@ pub fn list() -> Vec<AppImage> {
 }
 
 pub fn find(id: &str) -> Result<AppImage, String> {
-    read(&applications().join(format!("{id}.desktop")))
-        .ok_or_else(|| "That AppImage isn't installed any more.".into())
+    read(&applications().join(format!("{id}.desktop"))).ok_or_else(|| t!(L10N, "software-app-gone"))
 }

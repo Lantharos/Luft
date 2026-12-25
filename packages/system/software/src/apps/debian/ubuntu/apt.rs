@@ -4,11 +4,16 @@ use std::os::unix::process::CommandExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use super::setup;
-use crate::progress::Stage;
-use crate::task::{CANCELLED, Task};
+use luft_i18n::t;
 
-pub const UNAVAILABLE: &str = "Ubuntu couldn't start.";
+use super::setup;
+use crate::l10n::L10N;
+use crate::progress::Stage;
+use crate::task::{Task, cancelled};
+
+pub fn unavailable() -> String {
+    t!(L10N, "software-ubuntu-not-started")
+}
 /// Not standard error, which dpkg would close for the packages' scripts
 const STATUS_FD: i32 = 3;
 
@@ -36,7 +41,7 @@ fn apt_get(tree: &Path, options: &[&str], arguments: &[&str]) -> Command {
 pub fn quietly(arguments: &[&str]) -> Result<(), String> {
     let output = apt_get(&super::tree(), &[], arguments)
         .output()
-        .map_err(|_| UNAVAILABLE.to_owned())?;
+        .map_err(|_| unavailable())?;
     if output.status.success() {
         Ok(())
     } else {
@@ -103,7 +108,7 @@ fn follow_through(mut command: Command, working: Stage, task: Task) -> Result<()
     let spawned = command.spawn();
     drop(command);
     drop(input);
-    let mut child = spawned.map_err(|_| UNAVAILABLE.to_owned())?;
+    let mut child = spawned.map_err(|_| unavailable())?;
     let pid = child.id() as libc::pid_t;
     let finished = task.cancel.while_running(
         move || unsafe {
@@ -118,10 +123,10 @@ fn follow_through(mut command: Command, working: Stage, task: Task) -> Result<()
         None => {
             let _ = child.kill();
             let _ = child.wait();
-            Err(CANCELLED.into())
+            Err(cancelled())
         }
         Some(Ok((status, _))) if status.success() => Ok(()),
-        Some(_) if task.cancel.is_cancelled() => Err(CANCELLED.into()),
+        Some(_) if task.cancel.is_cancelled() => Err(cancelled()),
         Some(Ok((_, messages))) => Err(friendly(&messages)),
         Some(Err(error)) => Err(error.to_string()),
     }
@@ -163,18 +168,18 @@ pub fn friendly(messages: &str) -> String {
         .unwrap_or_default();
     let lowered = messages.to_lowercase();
     if lowered.contains("unmet dependencies") || lowered.contains("but it is not installable") {
-        "It needs software that Ubuntu doesn't have, so it can't be installed here.".into()
+        t!(L10N, "software-ubuntu-lacks")
     } else if lowered.contains("temporary failure resolving")
         || lowered.contains("could not resolve")
         || lowered.contains("failed to fetch")
     {
-        "Couldn't reach Ubuntu's software sources. Check your connection and try again.".into()
+        t!(L10N, "software-ubuntu-unreachable")
     } else if lowered.contains("no space left")
         || lowered.contains("you don't have enough free space")
     {
-        "There isn't enough free space on this computer.".into()
+        t!(L10N, "software-no-space")
     } else if message.is_empty() {
-        "Something went wrong.".into()
+        t!(L10N, "software-failed")
     } else {
         message.to_owned()
     }

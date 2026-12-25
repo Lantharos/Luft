@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use luft_app::{Commands, Empty, Events};
 use luft_software::progress::Progress;
-use luft_software::task::{CANCELLED, Cancel, Task};
+use luft_software::task::{Cancel, Task, cancelled};
 use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -294,7 +294,7 @@ impl Queue {
                     entries.remove(position);
                     self.notify(Notice::Finished {
                         id,
-                        error: Some(CANCELLED.into()),
+                        error: Some(cancelled()),
                     });
                     None
                 }

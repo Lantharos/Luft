@@ -1,10 +1,12 @@
 use std::collections::HashMap;
 use std::process::{Command, Stdio};
 
+use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use super::{repositories, rpm_version};
+use crate::l10n::L10N;
 
 #[derive(Serialize, Deserialize, Clone, Debug, Type)]
 #[serde(rename = "PackageSummary", rename_all = "camelCase")]
@@ -44,8 +46,7 @@ fn friendly(messages: &str) -> String {
         || lowered.contains("failed to download")
         || lowered.contains("unable to connect")
     {
-        return "Couldn't reach Fedora's software sources. Check your connection and try again."
-            .to_owned();
+        return t!(L10N, "software-fedora-unreachable");
     }
     messages
         .lines()
@@ -58,7 +59,7 @@ fn friendly(messages: &str) -> String {
                 .trim()
                 .to_owned()
         })
-        .unwrap_or_else(|| "Something went wrong.".to_owned())
+        .unwrap_or_else(|| t!(L10N, "software-failed"))
 }
 
 /// Runs `dnf repoquery` over the newest packages of `repositories` with `arguments`, or

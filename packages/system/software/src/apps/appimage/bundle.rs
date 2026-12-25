@@ -4,6 +4,7 @@ use std::io::{BufReader, Read};
 use std::path::{Component, Path, PathBuf};
 
 use backhand::{FilesystemReader, InnerNode, Node, SquashfsFileReader};
+use luft_i18n::t;
 
 use super::declaration::{self, Declaration};
 use super::elf;
@@ -12,6 +13,7 @@ use super::library::IconSize;
 use super::sabine::SabineApp;
 use crate::apps::chromium;
 use crate::apps::desktop::DesktopEntry;
+use crate::l10n::L10N;
 
 const MAX_LINKS: usize = 8;
 const MAX_FILE_BYTES: u64 = 16 << 20;
@@ -169,7 +171,7 @@ fn image_kind(bytes: &[u8]) -> Option<(&'static str, IconSize)> {
 }
 
 fn unreadable() -> String {
-    "This file isn't an AppImage this computer can open.".to_string()
+    t!(L10N, "software-appimage-unknown")
 }
 
 fn open(path: &Path) -> Result<FilesystemReader<'static>, String> {
@@ -198,7 +200,7 @@ pub fn read(path: &Path) -> Result<Bundle, String> {
     let contents = Contents::new(&filesystem);
     let desktop = contents
         .desktop_file()
-        .ok_or("This AppImage doesn't say how to start it.")?;
+        .ok_or_else(|| t!(L10N, "software-appimage-no-start"))?;
     let entry_text =
         String::from_utf8_lossy(&contents.read(&desktop).ok_or_else(unreadable)?).into_owned();
     let entry = DesktopEntry::parse(&entry_text);
@@ -216,7 +218,7 @@ pub fn read(path: &Path) -> Result<Bundle, String> {
         .as_deref()
         .map(|manifest| {
             Declaration::read(manifest)
-                .map_err(|error| format!("What it asks of its sandbox can't be read: {error}"))
+                .map_err(|error| t!(L10N, "software-declaration-unreadable", error = error))
         })
         .transpose()?;
     let sabine = declaration.is_some();

@@ -1,6 +1,7 @@
 use futures_util::{Stream, StreamExt};
 use luft_dbus::service::{Service, get};
 use luft_dbus::{self as dbus, failed};
+use luft_i18n::t;
 use luft_variant::{Channel, Variant};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -8,8 +9,9 @@ use zbus::fdo::DBusProxy;
 use zbus::names::BusName;
 use zbus::{MessageStream, OwnedVariant};
 
+use crate::l10n::L10N;
 use crate::progress::{Progress, Stage};
-use crate::task::{CANCELLED, Task};
+use crate::task::{Task, cancelled};
 
 const UPDATER: Service = Service {
     name: "com.lantharos.Updater1",
@@ -18,7 +20,10 @@ const UPDATER: Service = Service {
 };
 const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
 const DOWNLOADED: &str = "Downloaded";
-const STOPPED: &str = "The update service stopped unexpectedly.";
+
+fn stopped() -> String {
+    t!(L10N, "software-updater-stopped")
+}
 
 type Changes = std::collections::HashMap<String, OwnedVariant>;
 
@@ -60,10 +65,10 @@ pub struct UpdatePolicy {
 
 /// When the update service looks for updates by itself, and what it does with them.
 pub async fn policy() -> Result<UpdatePolicy, String> {
-    let properties = UPDATER.read().await?.ok_or(STOPPED)?;
+    let properties = UPDATER.read().await?.ok_or_else(stopped)?;
     let schedule = get::<String>(&properties, "Schedule")
         .and_then(|name| Schedule::named(&name))
-        .ok_or(STOPPED)?;
+        .ok_or_else(stopped)?;
     Ok(UpdatePolicy {
         schedule,
         download: get(&properties, "DownloadAutomatically").unwrap_or(true),
@@ -146,7 +151,7 @@ async fn collect(
                 let (error,): (String,) = body.deserialize().map_err(failed)?;
                 return match (error.is_empty(), task.cancel.is_cancelled()) {
                     (true, _) => Ok(()),
-                    (false, true) => Err(CANCELLED.into()),
+                    (false, true) => Err(cancelled()),
                     (false, false) => Err(error),
                 };
             }
@@ -167,7 +172,7 @@ async fn collect(
             _ => {}
         }
     }
-    Err(STOPPED.into())
+    Err(stopped())
 }
 
 async fn cancellable(
@@ -186,7 +191,7 @@ async fn cancellable(
             collect(signals, size, task),
         )
         .await
-        .unwrap_or_else(|| Err(CANCELLED.into()))
+        .unwrap_or_else(|| Err(cancelled()))
 }
 
 pub async fn download(size: Option<u64>, task: Task<'_>) -> Result<(), String> {

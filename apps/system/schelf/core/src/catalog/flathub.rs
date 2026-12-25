@@ -1,7 +1,7 @@
 use std::marker::PhantomData;
 use std::time::Duration;
 
-use luft_software::http::{self, MISSING, OFFLINE};
+use luft_software::http::{self, missing, offline};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::value::RawValue;
@@ -59,7 +59,7 @@ fn answer<S>(text: String) -> Result<Flathub<S>, String> {
             json,
             shape: PhantomData,
         })
-        .map_err(|_| OFFLINE.to_string())
+        .map_err(|_| offline())
 }
 
 fn cached<S>(
@@ -74,7 +74,7 @@ fn cached<S>(
             entry.store(&text);
             Ok(answer)
         }
-        Err(error) if error == MISSING => Err(error),
+        Err(error) if error == missing() => Err(error),
         Err(error) => entry.stale().map_or(Err(error), answer),
     }
 }
@@ -84,7 +84,7 @@ fn segment(text: &str) -> Result<&str, String> {
         && text
             .chars()
             .all(|character| character.is_ascii_alphanumeric() || "._-".contains(character));
-    valid.then_some(text).ok_or_else(|| MISSING.to_owned())
+    valid.then_some(text).ok_or_else(missing)
 }
 
 fn get<S>(path: String) -> Result<Flathub<S>, String> {

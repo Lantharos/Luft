@@ -8,7 +8,10 @@ mod ubuntu;
 
 use std::path::Path;
 
+use luft_i18n::t;
+
 use crate::apps::operand::operand;
+use crate::l10n::L10N;
 use crate::progress::Stage;
 use crate::task::Task;
 
@@ -52,9 +55,10 @@ fn record(package: &str, name: Option<&str>) -> Result<DebApp, String> {
 pub fn install(file: &Path, task: Task) -> Result<DebApp, String> {
     let deb = package::inspect(file)?;
     if !package::runs_here(&deb.architecture) {
-        return Err(format!(
-            "This package is made for {} computers, not this one.",
-            deb.architecture
+        return Err(t!(
+            L10N,
+            "software-package-other-computer",
+            architecture = deb.architecture
         ));
     }
     ubuntu::ready(task)?;

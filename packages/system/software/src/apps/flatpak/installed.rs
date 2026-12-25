@@ -3,7 +3,7 @@ use std::process::Command;
 
 use serde::Serialize;
 
-use super::{Installation, columns, plain_numbers, size};
+use super::{Installation, columns, not_installed, plain_numbers, size};
 
 const LIST_COLUMNS: &str =
     "--columns=application:f,ref:f,origin:f,installation:f,name:f,version:f,size:f,options:f";
@@ -53,7 +53,7 @@ pub fn installed() -> Result<Vec<Installed>, String> {
     let output = plain_numbers(&mut Command::new("flatpak"))
         .args(["list", LIST_COLUMNS])
         .output()
-        .map_err(|_| "Flatpak isn't installed.".to_string())?;
+        .map_err(|_| not_installed())?;
     Ok(String::from_utf8_lossy(&output.stdout)
         .lines()
         .filter_map(parse)

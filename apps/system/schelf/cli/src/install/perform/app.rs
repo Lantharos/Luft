@@ -90,7 +90,7 @@ async fn follow(
         Some(result) => result,
         None => {
             let _ = proxy.cancel(id).await;
-            Err(luft_software::task::CANCELLED.to_owned())
+            Err(luft_software::task::cancelled())
         }
     }
 }

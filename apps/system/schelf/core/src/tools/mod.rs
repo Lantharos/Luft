@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use luft_i18n::t;
-use luft_software::http::MISSING;
+use luft_software::http::missing;
 use luft_software::progress::Stage;
 use luft_software::task::Task;
 use schelf_publish::tools::{self as names, File, Handle, Release, STORE_TOOL, ToolIndex};
@@ -73,7 +73,7 @@ fn index(path: &str, session: Option<&str>) -> Result<Option<ToolIndex>, String>
         Ok(bytes) => serde_json::from_slice(&bytes)
             .map(Some)
             .map_err(|error| error.to_string()),
-        Err(error) if error == MISSING => Ok(None),
+        Err(error) if error == missing() => Ok(None),
         Err(error) => Err(error),
     }
 }

@@ -3,6 +3,9 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use luft_i18n::t;
+
+use crate::l10n::L10N;
 use crate::progress::{Progress, Report, Stage};
 
 const LOCK: &str = "luft/software.lock";
@@ -89,7 +92,7 @@ pub struct Exclusive {
 fn lock_file() -> Result<File, String> {
     let path: PathBuf = dirs::runtime_dir()
         .or_else(dirs::cache_dir)
-        .ok_or("There's no folder to keep the software lock in.")?
+        .ok_or_else(|| t!(L10N, "software-no-lock-folder"))?
         .join(LOCK);
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder).map_err(|error| error.to_string())?;
@@ -120,7 +123,7 @@ impl Task<'_> {
                 Err(TryLockError::Error(error)) => return Err(error.to_string()),
             }
             if self.cancel.is_cancelled() {
-                return Err(CANCELLED.into());
+                return Err(cancelled());
             }
             self.progress(Stage::Waiting, None);
             std::thread::sleep(LOCK_RETRY);
@@ -128,4 +131,6 @@ impl Task<'_> {
     }
 }
 
-pub const CANCELLED: &str = "The operation was cancelled.";
+pub fn cancelled() -> String {
+    t!(L10N, "software-cancelled")
+}

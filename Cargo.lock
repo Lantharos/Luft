@@ -7314,6 +7314,7 @@ dependencies = [
  "libc",
  "liblzma",
  "luft-dbus",
+ "luft-i18n",
  "luft-identity",
  "luft-tls",
  "luft-variant",

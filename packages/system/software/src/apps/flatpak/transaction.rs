@@ -2,11 +2,14 @@ use std::io::Read;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use super::{Installation, app_id, command, is_installed, query};
+use luft_i18n::t;
+
+use super::{Installation, app_id, command, is_installed, not_installed, query};
 use crate::apps::operand::operand;
 use crate::apps::startup;
+use crate::l10n::L10N;
 use crate::progress::Stage;
-use crate::task::{CANCELLED, Task};
+use crate::task::{Task, cancelled};
 
 const VERBS: [(&str, Stage); 3] = [
     ("Installing", Stage::Installing),
@@ -146,10 +149,16 @@ fn run_as(command: &mut Command, stage: Option<Stage>, task: Task) -> Result<(),
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .map_err(|_| "Flatpak isn't installed.".to_string())?;
+        .map_err(|_| not_installed())?;
     let pid = child.id() as libc::pid_t;
-    let mut stdout = child.stdout.take().ok_or("Flatpak didn't start.")?;
-    let mut stderr = child.stderr.take().ok_or("Flatpak didn't start.")?;
+    let mut stdout = child
+        .stdout
+        .take()
+        .ok_or_else(|| t!(L10N, "software-flatpak-not-started"))?;
+    let mut stderr = child
+        .stderr
+        .take()
+        .ok_or_else(|| t!(L10N, "software-flatpak-not-started"))?;
     let errors = std::thread::spawn(move || {
         let mut text = String::new();
         let _ = stderr.read_to_string(&mut text);
@@ -170,10 +179,10 @@ fn run_as(command: &mut Command, stage: Option<Stage>, task: Task) -> Result<(),
         None => {
             let _ = child.kill();
             let _ = child.wait();
-            Err(CANCELLED.into())
+            Err(cancelled())
         }
         Some(Ok(status)) if status.success() => Ok(()),
-        Some(_) if task.cancel.is_cancelled() => Err(CANCELLED.into()),
+        Some(_) if task.cancel.is_cancelled() => Err(cancelled()),
         Some(_) => Err(friendly(&errors)),
     }
 }
@@ -231,15 +240,15 @@ pub(super) fn friendly(stderr: &str) -> String {
         || lowered.contains("unable to connect")
         || lowered.contains("timeout")
     {
-        "Couldn't reach the app source. Check your connection and try again.".into()
+        t!(L10N, "software-flatpak-unreachable")
     } else if lowered.contains("not authorized") || lowered.contains("authentication") {
-        "Permission to change the system's apps wasn't given.".into()
+        t!(L10N, "software-flatpak-refused")
     } else if lowered.contains("no remote refs found") || lowered.contains("nothing matches") {
-        "That isn't available from this source.".into()
+        t!(L10N, "software-flatpak-not-offered")
     } else if lowered.contains("not enough space") || lowered.contains("no space left") {
-        "There isn't enough free space on this computer.".into()
+        t!(L10N, "software-no-space")
     } else if message.is_empty() {
-        "Something went wrong.".into()
+        t!(L10N, "software-failed")
     } else {
         message.to_owned()
     }

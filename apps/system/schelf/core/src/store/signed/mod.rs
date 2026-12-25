@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
 use luft_i18n::t;
-use luft_software::http::{self, MISSING, OFFLINE};
+use luft_software::http::{self, missing, offline};
 
 use super::DOWNLOADS;
 use crate::catalog::cache;
@@ -148,7 +148,7 @@ fn get(url: &str, tag: Option<&str>, session: Option<&str>) -> Result<Answer, St
                 .with_config()
                 .limit(64 * 1024 * 1024)
                 .read_to_vec()
-                .map_err(|_| OFFLINE.to_string())?;
+                .map_err(|_| offline())?;
             Ok(Answer::Changed { body, tag })
         }
         Err(error) => Err(refused(error)),
@@ -158,7 +158,7 @@ fn get(url: &str, tag: Option<&str>, session: Option<&str>) -> Result<Answer, St
 fn bytes(url: &str, session: Option<&str>) -> Result<Vec<u8>, String> {
     match get(url, None, session)? {
         Answer::Changed { body, .. } => Ok(body),
-        Answer::Same => Err(OFFLINE.into()),
+        Answer::Same => Err(offline()),
     }
 }
 
@@ -215,9 +215,9 @@ fn load<T>(
         Ok(Some(fresh)) => Ok(fresh),
         Ok(None) => {
             cached.touch();
-            held(OFFLINE.to_owned())
+            held(offline())
         }
-        Err(error) if error == MISSING || error == no_access() || error == session_ended() => {
+        Err(error) if error == missing() || error == no_access() || error == session_ended() => {
             Err(error)
         }
         Err(error) => held(error),

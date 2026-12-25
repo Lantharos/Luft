@@ -1,13 +1,14 @@
 use std::process::Command;
 
+use luft_i18n::t;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use super::config::Config;
+use crate::l10n::L10N;
 
 const REGISTRY_TRANSPORT: &str = "registry";
 const REGISTRY: &str = "docker://";
-const UNREACHABLE: &str = "Couldn't reach the update server. Check your connection and try again.";
 const NOT_PUBLISHED: [&str; 2] = ["manifest unknown", "name unknown"];
 
 enum Failure {
@@ -19,7 +20,7 @@ enum Failure {
 impl From<Failure> for String {
     fn from(failure: Failure) -> Self {
         match failure {
-            Failure::NotPublished | Failure::Unreachable => UNREACHABLE.into(),
+            Failure::NotPublished | Failure::Unreachable => t!(L10N, "software-update-unreachable"),
             Failure::Unreadable(error) => error,
         }
     }

@@ -154,7 +154,13 @@ pub async fn quietly(machine: &Run, command: Command) -> Result<i32> {
 
 pub async fn copy_in(machine: &Run, source: File, path: String, mode: u32) -> Result<()> {
     let (mut reader, mut writer) = ask(machine, Request::Write { path, mode }).await?;
-    stream(source, &mut writer).await?;
+    if let Err(error) = stream(source, &mut writer).await {
+        let _ = writer.shutdown().await;
+        return Err(match receive(&mut reader).await {
+            Ok((Frame::Error, data)) => refused(&data),
+            _ => error,
+        });
+    }
     match receive(&mut reader).await? {
         (Frame::End, _) => Ok(()),
         (_, data) => Err(refused(&data)),

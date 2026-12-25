@@ -198,14 +198,20 @@ fn write_file(path: &str, mut reader: impl Read, writer: &Writer) -> io::Result<
         Ok(file) => file,
         Err(error) => return writer.failed(&error),
     };
-    loop {
-        match read_frame(&mut reader)? {
-            (Frame::Data, data) => file.write_all(&data)?,
-            (Frame::End, _) => break,
-            _ => return Err(io::Error::other("unexpected frame")),
+    let written = (|| {
+        loop {
+            match read_frame(&mut reader)? {
+                (Frame::Data, data) => file.write_all(&data)?,
+                (Frame::End, _) => return file.sync_all(),
+                _ => return Err(io::Error::other("unexpected frame")),
+            }
         }
+    })();
+    if let Err(error) = written {
+        drop(file);
+        let _ = fs::remove_file(&partial);
+        return writer.failed(&error);
     }
-    file.sync_all()?;
     drop(file);
     match fs::rename(&partial, &path) {
         Ok(()) => writer.done(),

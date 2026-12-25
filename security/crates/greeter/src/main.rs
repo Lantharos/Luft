@@ -26,6 +26,7 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
+    luft_dbus::panics::report();
     if std::env::args().nth(1).as_deref() == Some(wallpaper::ENCODE_FLAG) {
         return wallpaper::encode_standard_input();
     }

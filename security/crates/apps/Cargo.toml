@@ -12,11 +12,9 @@ anyhow.workspace = true
 aya.workspace = true
 futures-util = { workspace = true, features = ["std"] }
 inotify = { workspace = true, features = ["stream"] }
+luft-dbus.workspace = true
 luft-policy = { workspace = true, features = ["follow"] }
 tokio = { workspace = true, features = ["macros", "net", "rt", "signal"] }
-
-[dev-dependencies]
-tempfile.workspace = true
 
 [lints]
 workspace = true

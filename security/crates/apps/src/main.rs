@@ -69,6 +69,7 @@ fn follow(guard: &mut Option<Guard>, policy: &Policy) -> anyhow::Result<()> {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> anyhow::Result<()> {
+    luft_dbus::panics::report();
     let mut policy = Follow::start()?;
     let watched = Inotify::init()?;
     let accounts = watched

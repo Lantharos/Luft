@@ -5,6 +5,7 @@ mod suspend;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
+    luft_dbus::panics::report();
     let result = match std::env::args().nth(1).as_deref() {
         Some("suspend") => suspend::run(),
         _ => Err(anyhow::anyhow!("Usage: luft-sleep suspend")),

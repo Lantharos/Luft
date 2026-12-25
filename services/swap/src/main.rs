@@ -18,6 +18,7 @@ use wake::Wake;
 const RETRY_AFTER: Duration = Duration::from_secs(60);
 
 fn main() -> ExitCode {
+    luft_dbus::panics::report();
     let directory = Path::new(place::DIRECTORY);
     let result = match std::env::args().nth(1).as_deref() {
         Some("prepare") => place::prepare(directory),

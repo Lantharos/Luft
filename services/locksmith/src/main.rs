@@ -26,6 +26,7 @@ const PRINTERS_UNIT: &str = "locksmith-printers.service";
 type Step = (&'static str, fn(&Policy) -> Result<()>);
 
 fn main() -> ExitCode {
+    luft_dbus::panics::report();
     let policy = Policy::load();
     let steps: Vec<Step> = if std::env::args().nth(1).as_deref() == Some(PRINTERS) {
         vec![("printers", printers::apply)]

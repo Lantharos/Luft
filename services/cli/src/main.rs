@@ -52,6 +52,7 @@ fn run(cli: Cli) -> Outcome {
 }
 
 fn main() -> ExitCode {
+    luft_dbus::panics::report();
     let cli = Cli::parse();
     let json = cli.json;
     match run(cli) {

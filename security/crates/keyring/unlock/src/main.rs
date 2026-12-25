@@ -60,6 +60,7 @@ fn activated_listener() -> Option<std::os::unix::net::UnixListener> {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
+    luft_dbus::panics::report();
     let options = match Options::parse() {
         Ok(options) => options,
         Err(message) => {

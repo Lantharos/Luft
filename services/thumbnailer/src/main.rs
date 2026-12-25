@@ -47,6 +47,7 @@ fn run(request: &Request) -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
+    luft_dbus::panics::report();
     let Some(request) = Request::parse(std::env::args_os().skip(1)) else {
         eprintln!("Usage: luft-thumbnailer -s SIZE [--video | --cover] INPUT OUTPUT");
         return ExitCode::from(2);

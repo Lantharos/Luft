@@ -17,6 +17,7 @@ gstreamer-app.workspace = true
 gstreamer-video.workspace = true
 image = { workspace = true, features = ["jpeg", "webp"] }
 lofty.workspace = true
+luft-dbus.workspace = true
 luft-software.workspace = true
 memmap2.workspace = true
 resvg.workspace = true

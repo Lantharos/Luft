@@ -97,7 +97,7 @@ fn mount_with(target: &str, mapping: &str, unlock: impl FnOnce() -> Result<()>) 
     unlock()?;
     let mounted = mount_mapping(target, mapping);
     if let Err(error) = mounted {
-        Tool::new("cryptsetup").args(["close", mapping]).status()?;
+        release(mapping)?;
         return Err(error);
     }
     Ok(())
@@ -120,10 +120,39 @@ fn close(target: &str, mapping: &str) -> Result<()> {
     if blocks::mount_at(target).is_some() {
         Tool::new("umount").arg(target).status()?;
     }
-    if Path::new("/dev/mapper").join(mapping).try_exists()? {
-        Tool::new("cryptsetup").args(["close", mapping]).status()?;
+    if opened(mapping)? {
+        release(mapping)?;
     }
     Ok(())
+}
+
+fn opened(mapping: &str) -> Result<bool> {
+    Ok(Path::new("/dev/mapper").join(mapping).try_exists()?)
+}
+
+fn release(mapping: &str) -> Result<()> {
+    Tool::new("cryptsetup")
+        .args(["close", "--deferred", mapping])
+        .status()
+}
+
+/// Takes back a home that something still held when its owner signed out, unless it's gone by now.
+fn take_back(image: &Path, mapping: &str) -> Result<bool> {
+    let kept = Tool::new("cryptsetup")
+        .args(["close", "--cancel-deferred", mapping])
+        .status();
+    if !opened(mapping)? {
+        return Ok(false);
+    }
+    kept?;
+    let node = blocks::kernel_name(&Path::new("/dev/mapper").join(mapping))
+        .context("Missing home volume")?;
+    let held = blocks::slaves(&node);
+    ensure!(
+        held.len() == 1 && blocks::backing_file(&held[0]).as_deref() == Some(image),
+        "Different home volume already open"
+    );
+    Ok(true)
 }
 
 pub(super) fn home(id: &str) -> (String, String) {
@@ -152,17 +181,21 @@ fn open_image(
             && file.mode() & 0o077 == 0,
         "Expected a private home image"
     );
+    let Credential { factor, keys } = credential;
+    if opened(mapping)? {
+        if let Some(phrase) = home_recovery {
+            account::verify_recovery(image, phrase)?;
+        } else {
+            account::verify_credential(image, id, factor, &keys.home)?;
+        }
+        if take_back(image, mapping)? {
+            return mount_with(target, mapping, || Ok(()));
+        }
+    }
     if let Some(phrase) = home_recovery {
         mount_with(target, mapping, || account::recover(image, mapping, phrase))
     } else {
-        mount(
-            image,
-            id,
-            mapping,
-            target,
-            credential.factor,
-            &credential.keys.home,
-        )
+        mount(image, id, mapping, target, factor, &keys.home)
     }
 }
 

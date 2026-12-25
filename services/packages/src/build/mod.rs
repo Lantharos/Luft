@@ -361,11 +361,11 @@ fn attempt(
     Ok(Some(build))
 }
 
-fn make_private() -> io::Result<()> {
+fn separate_mounts() -> io::Result<()> {
     if unsafe { libc::unshare(libc::CLONE_NEWNS) } != 0 {
         return Err(io::Error::last_os_error());
     }
-    let flags = libc::MS_REC | libc::MS_PRIVATE;
+    let flags = libc::MS_REC | libc::MS_SLAVE;
     let changed = unsafe {
         libc::mount(
             std::ptr::null(),
@@ -387,7 +387,7 @@ pub fn isolated<T: Send + 'static>(work: impl FnOnce() -> Result<T> + Send + 'st
     std::thread::Builder::new()
         .name("system-packages".to_owned())
         .spawn(move || {
-            make_private().context("Setting up a private mount namespace")?;
+            separate_mounts().context("Setting up a private mount namespace")?;
             work()
         })?
         .join()

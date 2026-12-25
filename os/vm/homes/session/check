@@ -275,7 +275,10 @@ printf 'enabled\npassword-login\naccount owner\n' >/var/lib/remoted/choices
 printf '[Service]\nExecCondition=\n' >/run/systemd/system/getty@.service.d/zz-check.conf
 systemctl daemon-reload
 systemctl start sshd.service
-/usr/libexec/login-others open
+others() {
+    grep -qw luft.fingerprint /proc/cmdline || /usr/libexec/login-others "$1"
+}
+others open
 left() {
     local folder total=0
     for folder; do total=$((total + $(stat -f -c '%a * %S >> 20' "$folder"))); done
@@ -334,7 +337,6 @@ RULE
         [[ $expired != *fingerprint* && $expired == *password* ]]
         echo "Expired fingerprint requires password"
         echo "Enrolled startup fingerprint"
-        /usr/libexec/login-password-check prepare
     else
         if grep -qw luft.install-owner /proc/cmdline; then
             rules=/etc/luft/policy.d/99-session.toml
@@ -384,7 +386,10 @@ echo logout >/run/login-finish
 udevadm wait --removed --timeout=30 "${homes[@]}"
 if mountpoint -q /var/home/owner || compgen -G '/dev/mapper/luft-home-*'; then false; fi
 echo 'Home locked after logout'
-/usr/libexec/login-others locked
+others locked
+if grep -qw luft.trusted-vm /proc/cmdline && ! grep -Eq 'luft.(fingerprint|recover)' /proc/cmdline; then
+    /usr/libexec/login-password-check prepare
+fi
 if grep -qw luft.enroll-key /proc/cmdline; then
     echo 'Security key enrolled'
 else

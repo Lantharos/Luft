@@ -8,5 +8,5 @@ Type=oneshot
 ExecStart=/usr/libexec/login-check
 StandardOutput=journal+console
 StandardError=journal+console
-TimeoutStartSec=4min
+TimeoutStartSec=15min
 TimeoutStopSec=5

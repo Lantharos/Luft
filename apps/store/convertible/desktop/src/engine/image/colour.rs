@@ -82,8 +82,16 @@ fn convert(image: &mut DynamicImage, profile: &[u8]) -> Result<(), CmsError> {
     }
 }
 
+pub fn components(profile: &[u8]) -> Option<u8> {
+    match profile.get(SPACE)? {
+        b"GRAY" => Some(1),
+        b"RGB " => Some(3),
+        _ => None,
+    }
+}
+
 pub fn describes(profile: &[u8], image: &DynamicImage) -> bool {
-    image.color().has_color() && profile.get(SPACE) == Some(b"RGB ")
+    image.color().has_color() && components(profile) == Some(3)
 }
 
 pub fn to_srgb(mut image: DynamicImage, profile: Option<&[u8]>) -> DynamicImage {

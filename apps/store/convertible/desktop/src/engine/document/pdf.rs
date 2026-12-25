@@ -251,8 +251,6 @@ fn references(object: &Object, found: &mut Vec<ObjectId>) {
     }
 }
 
-/// A document with one page of `source`, taking over only what that page and
-/// the catalog lead to, never another page.
 fn single_page(source: &Document, page: ObjectId, pages: &HashSet<ObjectId>) -> Result<Document> {
     let tree = source
         .catalog()
@@ -331,6 +329,7 @@ pub fn split(job: &Job, progress: &Progress) -> Result<()> {
 
 struct Picture {
     stream: Stream,
+    profile: Option<Stream>,
     width: u32,
     height: u32,
     orientation: Orientation,
@@ -369,13 +368,19 @@ fn picture(path: &Path, job: &Job) -> Result<Picture> {
     if source.id == "jpeg" && unedited {
         let bytes = fs::read(path)?;
         let (width, height) = decode::dimensions(path).ok_or_else(|| Failure::damaged("jpeg"))?;
+        let components = jpeg::components(&bytes);
         let dictionary = dictionary! {
             "Type" => "XObject", "Subtype" => "Image", "Width" => width as i64, "Height" => height as i64,
-            "ColorSpace" => color_space(jpeg::components(&bytes)), "BitsPerComponent" => 8, "Filter" => "DCTDecode",
+            "ColorSpace" => color_space(components), "BitsPerComponent" => 8, "Filter" => "DCTDecode",
         };
         let orientation = jpeg::exif(&bytes)
             .and_then(Orientation::from_exif_chunk)
             .unwrap_or(Orientation::NoTransforms);
+        let profile = components.and_then(|count| {
+            jpeg::profile(&bytes)
+                .filter(|profile| colour::components(profile) == Some(count))
+                .map(|profile| Stream::new(dictionary! { "N" => i64::from(count) }, profile))
+        });
         let bytes = if job.options.keep_metadata {
             bytes
         } else {
@@ -383,6 +388,7 @@ fn picture(path: &Path, job: &Job) -> Result<Picture> {
         };
         return Ok(Picture {
             stream: Stream::new(dictionary, bytes),
+            profile,
             width,
             height,
             orientation,
@@ -401,6 +407,7 @@ fn picture(path: &Path, job: &Job) -> Result<Picture> {
     stream.compress().map_err(Failure::damaged)?;
     Ok(Picture {
         stream,
+        profile: None,
         width,
         height,
         orientation: Orientation::NoTransforms,
@@ -446,7 +453,12 @@ fn image_document(paths: &[PathBuf], job: &Job, first_id: u32) -> Result<Documen
     let tree = document.new_object_id();
     let mut kids = Vec::with_capacity(paths.len());
     for path in paths {
-        let picture = picture(path, job)?;
+        let mut picture = picture(path, job)?;
+        if let Some(profile) = picture.profile.take() {
+            let profile = document.add_object(profile);
+            let space: Vec<Object> = vec!["ICCBased".into(), profile.into()];
+            picture.stream.dict.set("ColorSpace", space);
+        }
         let (width, height) = picture.displayed();
         let (page, area) = page_box(job, width, height);
         let [a, b, c, d, e, f] = picture.placed(area);

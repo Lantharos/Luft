@@ -14,6 +14,7 @@ const COMMENT: u8 = 0xFE;
 const FRAMES: [u8; 3] = [0xC0, 0xC1, 0xC2];
 const EXIF_PREFIX: &[u8] = b"Exif\0\0";
 const PROFILE_PREFIX: &[u8] = b"ICC_PROFILE\0";
+const PROFILE_COUNT: usize = 2;
 const HEADER: usize = 4;
 const COMPONENTS: usize = 9;
 
@@ -50,6 +51,22 @@ pub fn exif(bytes: &[u8]) -> Option<&[u8]> {
         .take_while(|(marker, _)| *marker != START_OF_SCAN)
         .filter(|(marker, _)| *marker == EXIF)
         .find_map(|(_, segment)| segment.get(HEADER..)?.strip_prefix(EXIF_PREFIX))
+}
+
+pub fn profile(bytes: &[u8]) -> Option<Vec<u8>> {
+    let mut parts: Vec<&[u8]> = segments(bytes)
+        .take_while(|(marker, _)| *marker != START_OF_SCAN)
+        .filter(|(marker, _)| *marker == PROFILE)
+        .filter_map(|(_, segment)| segment.get(HEADER..)?.strip_prefix(PROFILE_PREFIX))
+        .collect();
+    parts.sort_by_key(|part| part.first().copied());
+    let profile: Vec<u8> = parts
+        .into_iter()
+        .filter_map(|part| part.get(PROFILE_COUNT..))
+        .flatten()
+        .copied()
+        .collect();
+    (!profile.is_empty()).then_some(profile)
 }
 
 pub fn components(bytes: &[u8]) -> Option<u8> {

@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use std::process::Command;
 
 use anyhow::{Context, bail};
+use luft_dbus::panics;
 use serde_json::Value;
 
 pub const COREDUMP: &str = "fc2e22bc6ee647b6b90729ab34a250b1";
@@ -15,7 +16,7 @@ pub const TIME: &str = "__REALTIME_TIMESTAMP";
 const CRASH_FIELDS: &str = "MESSAGE,MESSAGE_ID,_BOOT_ID,_PID,_UID,_EXE,_SYSTEMD_CGROUP,\
 COREDUMP_EXE,COREDUMP_PID,COREDUMP_UID,COREDUMP_SIGNAL_NAME,COREDUMP_TIMESTAMP,COREDUMP_CGROUP,\
 COREDUMP_CONTAINER_CMDLINE,COREDUMP_PACKAGE_JSON,COREDUMP_PROC_MAPS,\
-LUFT_PANIC_MESSAGE,LUFT_PANIC_LOCATION,LUFT_PANIC_PROGRAM,LUFT_PANIC_BUILD_ID,LUFT_PANIC_FRAMES";
+LUFT_PANIC_MESSAGE,LUFT_PANIC_LOCATION,LUFT_PANIC_PROGRAM,LUFT_PANIC_BUILD_ID,LUFT_PANIC_FRAMES,LUFT_SCRIPT_ERROR";
 
 pub struct Entry(HashMap<String, String>);
 
@@ -75,7 +76,7 @@ fn read(arguments: &[String]) -> anyhow::Result<Vec<Entry>> {
         .collect())
 }
 
-/// Core dumps and panics after `cursor`, or since this start of the
+/// Core dumps, panics and script errors after `cursor`, or since this start of the
 /// computer when nothing was read before.
 pub fn crashes(cursor: Option<&str>) -> anyhow::Result<Vec<Entry>> {
     let mut arguments = vec![format!("--output-fields={CRASH_FIELDS}")];
@@ -84,7 +85,8 @@ pub fn crashes(cursor: Option<&str>) -> anyhow::Result<Vec<Entry>> {
         |cursor| format!("--after-cursor={cursor}"),
     ));
     arguments.push(format!("MESSAGE_ID={COREDUMP}"));
-    arguments.push(format!("MESSAGE_ID={}", luft_dbus::panics::MESSAGE_ID));
+    arguments.push(format!("MESSAGE_ID={}", panics::MESSAGE_ID));
+    arguments.push(format!("MESSAGE_ID={}", panics::SCRIPT_MESSAGE_ID));
     read(&arguments)
 }
 
@@ -96,15 +98,4 @@ pub fn end() -> anyhow::Result<Option<String>> {
             .and_then(|entry| entry.get(CURSOR))
             .map(str::to_owned),
     )
-}
-
-/// The uncaught errors and unhandled promise rejections Kestrel marked in
-/// the journal for one of its processes.
-pub fn script_errors(boot: &str, pid: u64) -> anyhow::Result<Vec<Entry>> {
-    read(&[
-        "--output-fields=MESSAGE".into(),
-        format!("_BOOT_ID={boot}"),
-        format!("_PID={pid}"),
-        "KESTREL_SCRIPT_ERROR=1".into(),
-    ])
 }

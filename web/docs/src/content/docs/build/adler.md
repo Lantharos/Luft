@@ -150,7 +150,7 @@ Keep the popup mounted for `fluidCloseMs` after setting the target to false. Can
 - `open` opens a link or file in the app picked for it.
 - `run` starts a program on its own, so it stays open when the app that started it ends. `spawn` starts a helper that belongs to the app.
 - `after` and `every` run timers.
-- An error in a handler, effect or timer is logged with its stack, and the app keeps running.
+- An error in a handler, effect or timer is logged with its stack, and the app keeps running. A program can pass a function to `report_script_errors` to get each of them too, once for every place they come from.
 - Rust code publishes topics through feeds, which scripts read with `feed`, and `post` sends a value back to Rust.
 - From Rust, `installed_apps()` lists the apps shown in menus with their icon name and icon file, `find_app` and `find_icon` look one up, `default_app` gives the app picked for a file type or link and `app_in_category` one of a kind, such as `Calculator`, and `data_folders()` gives the folders desktop entries and icons are read from, to watch for apps that come and go.
 - `Image::styled_svg` draws an SVG with an extra style sheet on top of its own, such as one that recolours parts of a symbolic icon by class.

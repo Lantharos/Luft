@@ -1,4 +1,4 @@
-//! Panics of Luft's programs, kept in the journal in the shape Luft's crash
+//! Panics and uncaught script errors of Luft's programs, kept in the journal in the shape Luft's crash
 //! collector reads, which it is told about right away. See
 //! [Crash reports](https://docs.luft.computer/inside/security/crash-reports/).
 
@@ -13,11 +13,13 @@ use std::sync::Once;
 pub use frames::build_id;
 
 pub const MESSAGE_ID: &str = "00e5f8b8beb646d9a16444f1f70152be";
+pub const SCRIPT_MESSAGE_ID: &str = "7d0c4a5be1f24d3f9b8a6c2e5f913047";
 
 const COLLECTOR: &str = "/run/crashd/poke";
 const DEVELOPMENT_COLLECTOR: &str = "LUFT_CRASH_COLLECTOR_POKE";
 const INSTALLED: &str = "/usr/";
 const LONGEST_MESSAGE: usize = 2048;
+const LONGEST_SCRIPT_ERROR: usize = 16 * 1024;
 
 /// Records every panic of this program for Luft's crash reports, then lets
 /// the hook that was there before print it as usual.
@@ -59,6 +61,22 @@ fn record(info: &PanicHookInfo<'_>) {
         ("LUFT_PANIC_PROGRAM", &program.to_string_lossy()),
         ("LUFT_PANIC_BUILD_ID", &stack.build),
         ("LUFT_PANIC_FRAMES", &stack.frames),
+    ]);
+    tell_collector();
+}
+
+/// Records an error this program's script didn't catch, its message followed
+/// by V8's stack, for Luft's crash reports.
+pub fn script_failed(error: &str) {
+    let error: String = error.chars().take(LONGEST_SCRIPT_ERROR).collect();
+    let program = std::env::current_exe().unwrap_or_default();
+    journal::send(&[
+        ("MESSAGE", &format!("Uncaught script error: {error}")),
+        ("PRIORITY", "3"),
+        ("MESSAGE_ID", SCRIPT_MESSAGE_ID),
+        ("LUFT_SCRIPT_ERROR", &error),
+        ("LUFT_PANIC_PROGRAM", &program.to_string_lossy()),
+        ("LUFT_PANIC_BUILD_ID", &frames::program_build()),
     ]);
     tell_collector();
 }

@@ -143,12 +143,13 @@ Keep the popup mounted for `fluidCloseMs` after setting the target to false. Can
 ## Apps and data
 
 - `apps()` reads desktop entries, `app(id)` one of them, and `appRunning(program)` the app whose entry runs a program file.
-- `launch` starts an app, with files for apps whose `opensFiles` is set, and marks it as starting.
+- `launch` starts an app, with files for apps whose `opensFiles` is set, and marks it as starting. An app with `Terminal=true` opens in Luft's Terminal, or in another installed one when Luft's isn't there.
+- Programs started with `launch`, `open` and `run` get the person's environment from their systemd, not the shell's.
 - `open` opens a link or file in the app picked for it.
 - `run` starts a program on its own, so it stays open when the app that started it ends. `spawn` starts a helper that belongs to the app.
 - `after` and `every` run timers.
 - An error in a handler, effect or timer is logged with its stack, and the app keeps running.
 - Rust code publishes topics through feeds, which scripts read with `feed`, and `post` sends a value back to Rust.
-- From Rust, `installed_apps()` lists the apps shown in menus with their icon name and icon file, `find_app` and `find_icon` look one up, and `data_folders()` gives the folders desktop entries and icons are read from, to watch for apps that come and go.
+- From Rust, `installed_apps()` lists the apps shown in menus with their icon name and icon file, `find_app` and `find_icon` look one up, `default_app` gives the app picked for a file type or link and `app_in_category` one of a kind, such as `Calculator`, and `data_folders()` gives the folders desktop entries and icons are read from, to watch for apps that come and go.
 - `Image::styled_svg` draws an SVG with an extra style sheet on top of its own, such as one that recolours parts of a symbolic icon by class.
 - Windows of Steam games, whose app id is `steam_app_<id>`, get the game's name and icon from the Steam library. These are saved as a desktop entry so other apps find them too.

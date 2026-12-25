@@ -124,15 +124,33 @@ if [[ ! -e /var/lib/luft-login-package ]]; then
     echo login-probe >"$state/packages"
     cat >"$build/build.json" <<'JSON'
 {
-    "requested":["login-probe"], "left_out":{}, "enabled":[], "placed":[], "tmpfiles":[],
-    "declared":{"paths":[],"users":[],"groups":[]}, "udev_rules":false, "libraries":true,
+    "requested":["login-probe"], "left_out":{}, "enabled":["login-probe.service","login-probe-dynamic.service"],
+    "placed":[
+        {"path":"/etc/missing","user":"root","group":"root","mode":33188},
+        {"path":"/etc/login-probe","user":"root","group":"root","mode":33188},
+        {"path":"/etc/profile.d/login-probe.sh","user":"root","group":"root","mode":33188},
+        {"path":"/etc/cron.daily/login-probe","user":"root","group":"root","mode":33261},
+        {"path":"/etc/NetworkManager/conf.d/login-probe.conf","user":"root","group":"root","mode":33188}
+    ], "tmpfiles":[],
+    "declared":{"paths":["/var/lib/login-probe","/var/lib/login-probe-dynamic"],"users":[],"groups":[]},
+    "udev_rules":false, "libraries":true,
     "selinux_modules":[], "privileges":[],
     "packages":[{"name":"login-probe","version":"1","arch":"noarch","summary":"Session probe",
-        "requested":true,"units":[],"apps":[],"commands":[],"origin":"fedora","plain":true}]
+        "requested":true,"units":["login-probe.service","login-probe-dynamic.service"],"apps":[],"commands":[],"origin":"fedora","plain":true}]
 }
 JSON
     grep -E '^(ID|VERSION_ID)=' /usr/lib/os-release >/run/extension/usr/lib/extension-release.d/extension-release.luft-system-packages
     echo mounted >/run/extension/opt/login-probe
+    factory=/run/extension/usr/share/factory/etc
+    mkdir -p "$factory"/{profile.d,cron.daily,NetworkManager/conf.d} /run/extension/usr/lib/systemd/system
+    for file in login-probe profile.d/login-probe.sh cron.daily/login-probe NetworkManager/conf.d/login-probe.conf; do
+        echo "# packaged" >"$factory/$file"
+    done
+    chmod 755 "$factory/cron.daily/login-probe"
+    printf '[Service]\nStateDirectory=login-probe\nExecStart=/usr/bin/touch /var/lib/login-probe/started\n' \
+        >/run/extension/usr/lib/systemd/system/login-probe.service
+    printf '[Service]\nDynamicUser=yes\nStateDirectory=login-probe-dynamic\nExecStart=/usr/bin/touch /var/lib/login-probe-dynamic/started\n' \
+        >/run/extension/usr/lib/systemd/system/login-probe-dynamic.service
     setfiles -F -r /run/extension /etc/selinux/targeted/contexts/files/file_contexts /run/extension
     mkfs.erofs "$build/luft-system-packages.raw" /run/extension
     umount /run/packages
@@ -187,6 +205,9 @@ if ! grep -Eq 'luft.(trusted-vm|enroll|use)' /proc/cmdline; then
     usermod -p not-a-password owner
     id stranger &>/dev/null || useradd -M -u 1500 stranger
 fi
+mkdir -p /run/sealed
+mount -t overlay -o ro,lowerdir=/etc/profile.d:/run/sealed composefs /etc/profile.d
+scripts=(/etc/profile.d/*)
 echo "Starting sign-in services"
 systemctl start trustd-login.socket trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
 if grep -qw luft.monument /proc/cmdline; then
@@ -216,6 +237,19 @@ for path in /etc/NetworkManager/system-connections /var/lib/NetworkManager /var/
     [[ $(findmnt -no SOURCE "$path") == /dev/mapper/luft-machine\[* ]]
     matchpathcon -V "$path"
 done
+for file in login-probe profile.d/login-probe.sh cron.daily/login-probe NetworkManager/conf.d/login-probe.conf; do
+    grep -Fx '# packaged' "/etc/$file"
+    matchpathcon -V "/etc/$file"
+done
+[[ -x /etc/cron.daily/login-probe ]]
+ls "${scripts[@]}" >/dev/null
+journalctl -b -t packager -g 'Adding /etc/missing' -n 1 --no-pager
+timeout 30 bash -c "until [[ -e /var/lib/login-probe/started && -e /var/lib/login-probe-dynamic/started ]]; do sleep 0.2; done"
+systemctl stop luft-system-packages-withdraw.service
+if compgen -G '/etc/*/login-probe*' || findmnt -S luft-system-packages; then exit 1; fi
+ls "${scripts[@]}" >/dev/null
+mountpoint /etc/NetworkManager/system-connections
+echo "Packages kept their configuration"
 [[ $(stat -c %u /var/home/owner) == 1000 ]]
 matchpathcon -V /var/home/owner /var/lib/luft/system-packages /var/cache/luft/system-packages
 if [[ $altered == 1 ]]; then

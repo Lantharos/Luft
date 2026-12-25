@@ -218,7 +218,11 @@
 		"/etc/yum.repos.d": "Keeps dnf's own folders for an administrator's repositories",
 		"/etc/distro.repos.d": "Keeps dnf's own folders for an administrator's repositories"
 	},
-	"services/packages/src/activation/system.rs": {
+	"services/packages/src/activation/defaults.rs": {
+		"/etc": "Shows the packages' configuration on top of the signed system's from memory after sign-in, and takes it away before an update is put in place",
+		"/etc/selinux/targeted/contexts/files/file_contexts": "Reads which SELinux labels that configuration gets"
+	},
+	"services/packages/src/activation/libraries.rs": {
 		"/etc/ld.so.cache": "Uses the signed cache at startup and mounts the merged library index from memory after sign-in"
 	},
 	"services/packages/src/build/accounts.rs": {

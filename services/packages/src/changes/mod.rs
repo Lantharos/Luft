@@ -7,8 +7,8 @@ use std::sync::Arc;
 use anyhow::{Context, Result};
 use serde_json::json;
 
-use crate::activation::linked;
 use crate::activation::request::{self, Request};
+use crate::activation::{self, linked};
 use crate::build::{self, CACHE, Gate, Plan};
 use crate::repositories;
 use crate::state::deployment;
@@ -384,11 +384,21 @@ pub fn list() -> Result<String> {
         .as_ref()
         .map(|build| &build.packages[..])
         .unwrap_or_default();
+    let left_out = merged.as_ref().map_or_else(
+        || {
+            let problem = activation::problem();
+            requested
+                .iter()
+                .filter_map(|name| Some((name.clone(), problem.clone()?)))
+                .collect()
+        },
+        |build| build.left_out.clone(),
+    );
     Ok(json!({
         "requested": requested,
         "packages": packages,
         "services": merged.as_ref().map(|build| &build.enabled[..]).unwrap_or_default(),
-        "leftOut": merged.as_ref().map(|build| build.left_out.clone()).unwrap_or_default(),
+        "leftOut": left_out,
         "pending": merged.map(|build| build.requested).unwrap_or_default() != requested,
         "repositories": repositories::list(),
     })

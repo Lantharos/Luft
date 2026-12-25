@@ -65,9 +65,22 @@ The first check asks for the administrator before any of the packages runs, the 
 
 The build carries `ID=luft` and the version, but what really ties a build to its version is a link made at every start. Before `systemd-sysext.service`, `luft-system-packages-link.service` links the build for the running version's composefs digest into `/run/extensions`, or queues a rebuild when there's none for the current list. After the merge, `luft-system-packages-settle.service` runs `systemd-sysusers`, copies `/etc` and `/var` defaults that aren't there, runs `ldconfig` and reloads udev rules when needed, and starts the services that are turned on. They're started by hand because systemd merges extensions after the start's targets are queued, so merged links pull nothing in by themselves. `Upholds=` would, but it also restarts a service someone stopped.
 
-In the [account volume VM](/inside/security/encrypting/#account-volumes), the early link and settle units stay off. The first successful login attaches `/var/lib/luft/system-packages` and `/var/cache/luft/system-packages` from the encrypted machine volume. When packages are requested, `luft-system-packages-unlock.service` runs the same build selection, refreshes the system extensions, installs defaults, creates temporary files and starts enabled units. The signed image supplies the initial library cache and hardware database. For packages with libraries, Luft builds a new cache in memory and mounts it read-only over the signed cache. The package library index disappears at shutdown. A missing build queues a rebuild for the running image. Configuration and data a package writes elsewhere need protection of their own.
-
 Installing at runtime builds, then has the activation service link the build, run `systemd-sysext refresh`, settle, and start or stop what changed. Merging puts a new `/usr` in place, and programs already watching `/usr/share/applications`, such as Kestrel's app list, keep watching the old one. So settling links the packages' menu entries into `/run/luft-system-packages/share/applications`, which the session adds to `XDG_DATA_DIRS`. That folder is there from startup and anyone can read it, so every app's GIO watches it: a new app turns up in Gust and Schelf as soon as it's in, an updated one is linked anew so its entry is read again, and a removed one leaves. Icons need no export, since Kestrel looks at `/usr/share/icons` and `/usr/share/pixmaps` again whenever the apps change. Luft's own programs that keep running from the old `/usr` are still told apart from others, as [Who an app is](/inside/security/identity/#telling-them-apart) describes. When anything after the build fails, the previous build, or none, is put back. A service that can't start yet, such as PostgreSQL's before its database is set up, is the exception: that's logged and the packages stay.
+
+In the [account volume VM](/inside/security/encrypting/#account-volumes), the early link and settle units stay off. The first successful login attaches `/var/lib/luft/system-packages` and `/var/cache/luft/system-packages` from the encrypted machine volume. When packages are requested, two units take over from there:
+
+- `luft-system-packages-unlock.service` does what a session needs before it starts, and signing in waits for it, for a minute at most. It runs the same build selection, merges the extension, and brings in users, groups, configuration, the library cache and SELinux policy.
+- `luft-system-packages-start.service` runs next to the starting session. It has systemd read the packages' units, applies their udev rules, creates temporary files and starts the services that are turned on. When the other one ran out of time, it finishes that first.
+
+Neither decides whether someone can sign in. A step that fails is logged and the others still run. When the extension itself can't be merged, the session starts without the packages, and Schelf shows why next to each one. A missing build queues a rebuild for the running image.
+
+The signed image supplies the library cache and hardware database at startup. For packages with libraries, a cache that covers both is made once for each build, kept with it, and mounted read-only from memory over the signed one.
+
+### Configuration in signed folders
+
+Folders of `/etc` such as `profile.d`, `cron.daily` and `sysconfig` always come from the signed image and are read-only, so the packages' files can't be copied into them. Instead they're copied to `/run/luft/system-packages/etc`, labelled, and shown on top of the image's folder with a read-only overlay in which the image's files win. A folder the image doesn't have gets an empty one to mount on. Files in `/etc/pki/tls` other than certificates are left out.
+
+Shutting down with an update waiting merges `/etc` into the new version's. `luft-system-packages-withdraw.service` takes the overlays and empty folders away before that, so nothing of the packages ends up in it.
 
 ## Removing
 

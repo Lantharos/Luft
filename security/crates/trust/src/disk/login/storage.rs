@@ -259,9 +259,17 @@ pub(super) fn attach_storage() -> Result<()> {
     attach_all(PRIVATE, diagnostics)
 }
 
-pub(super) fn activate() -> Result<()> {
+fn start(arguments: &[&str]) {
+    if let Err(error) = Tool::new("systemctl").args(arguments).status() {
+        eprintln!("Something didn't start after sign-in: {error:#}");
+    }
+}
+
+pub(super) fn activate() {
     if systemd() {
         let mut units = vec![
+            "start",
+            "--no-block",
             "NetworkManager.service",
             "trustd-diagnostics.service",
             "systemd-journal-flush.service",
@@ -273,15 +281,9 @@ pub(super) fn activate() -> Result<()> {
                 units.push(optional);
             }
         }
-        Tool::new("systemctl")
-            .args(["--no-block", "start"])
-            .args(units)
-            .status()?;
+        start(&units);
     }
-    if Path::new(STATE).join("packages").try_exists()? {
-        Tool::new("systemctl")
-            .args(["start", "luft-system-packages-unlock.service"])
-            .status()?;
+    if Path::new(STATE).join("packages").exists() {
+        start(&["start", "luft-system-packages-unlock.service"]);
     }
-    Ok(())
 }

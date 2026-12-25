@@ -8844,6 +8844,7 @@ dependencies = [
  "luft-dbus-macros",
  "luft-identity",
  "luft-policy",
+ "luft-storage",
  "luft-store-seal",
  "luft-unpack",
  "rustix",

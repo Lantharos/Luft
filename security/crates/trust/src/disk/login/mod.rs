@@ -460,11 +460,7 @@ fn open_with(
             Ok(())
         },
     )?;
-    if let Err(error) = storage::activate() {
-        unbind(&account.target())?;
-        home::lock_home(&account.id)?;
-        return Err(error);
-    }
+    storage::activate();
     Ok(())
 }
 

@@ -158,7 +158,8 @@ pub async fn calendar(hub: &Hub, id: &str, reach: &Reach) -> Result<()> {
     let auth = reach.auth.clone();
     let now = Utc::now();
     let fresh: Option<Objects> = if graph {
-        blocking(move || graph::sync(&auth, &remote, &cached, now, now - BEHIND, now + AHEAD)).await?
+        blocking(move || graph::sync(&auth, &remote, &cached, now, now - BEHIND, now + AHEAD))
+            .await?
     } else {
         let collection = Url::parse(&remote)?;
         blocking(move || caldav::sync(&collection, &auth, &cached, now - BEHIND)).await?

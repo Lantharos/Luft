@@ -335,7 +335,12 @@ mod tests {
 
     #[test]
     fn follows_a_calendar_to_its_newest_link() {
-        let quiet = asked(|_| vec![(200, json!({"value": [], "@odata.deltaLink": "later"}).to_string())]);
+        let quiet = asked(|_| {
+            vec![(
+                200,
+                json!({"value": [], "@odata.deltaLink": "later"}).to_string(),
+            )]
+        });
         assert_eq!(quiet, Some((false, "later".to_owned())));
 
         let changed = asked(|server| {

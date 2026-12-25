@@ -87,7 +87,11 @@ pub fn sync(
             }
         }
     }
-    Ok(Some(Objects { tag, until: None, objects: kept }))
+    Ok(Some(Objects {
+        tag,
+        until: None,
+        objects: kept,
+    }))
 }
 
 fn file_name(uid: &str) -> String {

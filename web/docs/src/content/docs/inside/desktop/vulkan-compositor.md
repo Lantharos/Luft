@@ -104,6 +104,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - On the main display, Kestrel gives each full-screen app or game a temporary workspace beside its desktop. The desktop keeps its number and its place, even when empty. Kestrel moves the window and its dialogs together and animates the window bounds while the desktop slides. Windows on other displays stay in place.
 - Maximizing reveals the larger layout at its native scale. When a focused app repeatedly updates the same rectangular part of its window, Kestrel can use that region as the starting point for a full-screen video transition. It uses the window bounds for games and when it cannot identify a likely player.
 - Window styling: squircle corners, an outline and a soft shadow. Windows grow in when they open, fade out when they close, fly to their taskbar button when minimized, and lift slightly with a deeper shadow while being dragged (shadow only with reduced motion). Maximized windows, fullscreen windows and tiles without gaps have square corners.
+- Dialogs stay above the window they belong to, named through `xdg_toplevel` or `WM_TRANSIENT_FOR`. While a modal one is open, marked through `xdg-dialog-v1` or `_NET_WM_STATE_MODAL`, clicking in that window focuses the dialog instead, though a title bar drawn by Roof still moves the two together. The window is dimmed too, which `/org/gnome/mutter/attach-modal-dialogs` turns off.
 - Snapping: dragging a window to the left or right edge fills that half of the screen, to a corner a quarter, and to the top the whole screen, with a glass preview. `/org/gnome/mutter/edge-tiling` turns this off.
 - Title bars drawn by the shell for windows that ask through `xdg-decoration`. Such windows, and windows that draw nothing outside their window geometry, can be resized from 8px past their edges.
 - `kestrel_window_v1` keeps a window out of the window list, so out of the taskbar and the window switcher, and keeps it above other windows, as palettes, launchers and tray popups need. Destroying the window state object undoes both. From version 2 it tells apps that Kestrel resizes their windows from just outside their edges.
@@ -113,6 +114,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - Windows come forward through `xdg-activation-v1` only with a token made for the latest key press or click; otherwise they ask for attention. The shell can always give the keyboard to one of its own layer surfaces this way, as the taskbar does for an alert without a window.
   - An app launched with a token that names it counts as starting until a window of it appears or 15 seconds pass.
   - Meanwhile the pointer shows it's busy.
+  - X11 apps pass their token on in `_NET_STARTUP_ID`. The first window of an X11 app started another way comes forward as long as nothing was clicked or typed since the app connected.
 - Text input through `zwp_text_input_v3`, input methods through `zwp_input_method_v2`, and on-screen keyboards through `zwp_virtual_keyboard_v1`.
   - Each seat has one primary input method. IBus uses the desktop seat. Roof’s on-screen keyboard, dictation and character picker can insert text there without taking the keyboard grab from IBus. The automation seat has its own focus and input method.
   - With version 2 of `zwp_text_input_v3`, the app with keyboard focus can ask Roof to show or hide the keyboard for its active text field. Roof shows it after touch input or when the on-screen keyboard is enabled in Accessibility. While locked, only the lock screen can ask.
@@ -121,7 +123,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - Apps such as virtual machines can take every shortcut through `zwp_keyboard_shortcuts_inhibit_manager_v1` once the person allows it. Super+Escape gives the shortcuts back.
 - X11 apps through Xwayland:
   - Xwayland starts when the first one connects and stops ten seconds after the last one leaves.
-  - X11 windows share focus, stacking and the clipboard with Wayland windows. If an X11 selection owner disappears or stops sending data for 15 seconds, Kestrel ends the transfer.
+  - X11 windows share focus, stacking and the clipboard with Wayland windows. Clipboard contents of any size are passed on in pieces as they arrive. If either side disappears or stops for 15 seconds, Kestrel ends the transfer.
   - They draw at the highest display scale, with the fonts and cursor from Settings passed on through XSETTINGS and the `Xft` and `Xcursor` resources, which follow Settings as it changes. Windows that set no cursor of their own show the theme's arrow.
   - Kestrel merges `~/.Xresources` with the desktop font and cursor settings. It publishes the accessibility bus address on the root window and keeps GTK input methods, modules, contrast and font changes in sync through XSETTINGS.
   - X11 apps can use IBus through XIM. Kestrel starts the XIM server alongside Xwayland and closes both when the last app leaves.
@@ -149,7 +151,7 @@ These protocols are for the shell's own surfaces:
   - The installed Roof shell can place the screenshot tool over the lock screen for the current lock. Only area and display captures are available there.
   - If the lock screen stops, its outputs stay a solid colour until a new one takes over.
   - `kestrel_lock_manager_v1` shows the session behind the lock surfaces, so they can fade away before unlocking. From version 2 it says `abandoned` when the session is locked with no lock screen, and says it straight away to a manager bound while that's so.
-- The window list through `ext_foreign_toplevel_list_v1`. Each window carries its desktop entry as its app id: X11 windows are matched by `StartupWMClass`, class name or sandbox, and Steam games show as `steam_app_<id>`.
+- The window list through `ext_foreign_toplevel_list_v1`. Each window carries its desktop entry as its app id: X11 windows are matched by `StartupWMClass`, class name or the sandbox of the process that opened their connection, and Steam games show as `steam_app_<id>`.
 - `kestrel_toplevel_control_v1` activates, minimizes and closes windows. It also:
   - keeps windows on top
   - reports the usable area on each display and the size and position during a move or resize, including character columns and rows for X11 apps with a size grid

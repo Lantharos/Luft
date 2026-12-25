@@ -57,6 +57,7 @@ Each output keeps up to 16 MiB of unused filter images for up to eight frames. K
 
 Kestrel reads saved preferences from dconf. For settings you haven’t changed or have reset, it uses the installed schema defaults, including Luft’s desktop overrides. That keeps window glass in the same colour scheme as apps on first sign-in.
 
+- Kestrel drives one graphics card: the one a display is connected to when it starts, and among several of those the one the firmware started with. Displays on another card stay dark.
 - Every connected display gets its own output, placed left to right, at its preferred mode and a default scale picked from its size and pixel density. Displays plugged in or removed later come and go while Kestrel runs.
 - The following are remembered for each set of connected displays, and come back when that set does:
   - arrangements, modes, custom modes and scales

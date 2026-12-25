@@ -54,6 +54,7 @@ function encodeStrokes(change: Change): Uint8Array {
 	return bytes;
 }
 
+/** Gives whether all of the journal could be read, which a record cut off by a power cut or a full disk stops. */
 function replayJournal(document: PageDocument, bytes: Uint8Array) {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	let at = 0;
@@ -83,6 +84,7 @@ function replayJournal(document: PageDocument, bytes: Uint8Array) {
 		}
 		at = end;
 	}
+	return at === bytes.length;
 }
 
 function encodePage(document: PageDocument): Uint8Array {
@@ -138,9 +140,10 @@ export class PageStore {
 		const store = new PageStore(folder, pageId);
 		const [page, journal] = await Promise.all([readFile(`${store.base}.page`), readFile(`${store.base}.journal`)]);
 		readPage(store.document, page);
-		replayJournal(store.document, journal);
+		const whole = replayJournal(store.document, journal);
 		store.journalSize = journal.length;
 		store.compactedRevision = journal.length ? -1 : store.document.revision;
+		if (!whole) await store.compact();
 		return store;
 	}
 

@@ -3,6 +3,7 @@ use chrono::{DateTime, NaiveDateTime, Utc};
 use luft_calendar::types::NewEvent;
 use rrule::Tz;
 use serde::Deserialize;
+use serde::de::IgnoredAny;
 use serde_json::{Value, json};
 use url::Url;
 
@@ -12,7 +13,9 @@ use crate::store::{Data, Instance, Object, Objects};
 
 const GRAPH: &str = "https://graph.microsoft.com/v1.0";
 const IN_UTC: (&str, &str) = ("Prefer", "outlook.timezone=\"UTC\"");
+const PAGES: (&str, &str) = ("Prefer", "odata.maxpagesize=250");
 const JSON: (&str, &str) = ("Content-Type", "application/json");
+const FOLLOWED_FOR: chrono::Duration = chrono::Duration::days(7);
 const FIELDS: &str = "id,subject,start,end,isAllDay,location,onlineMeeting,isReminderOn,reminderMinutesBeforeStart,isCancelled";
 
 #[derive(Deserialize)]
@@ -31,6 +34,15 @@ struct Page<T> {
     value: Vec<T>,
     #[serde(rename = "@odata.nextLink")]
     next: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Round {
+    value: Vec<IgnoredAny>,
+    #[serde(rename = "@odata.nextLink")]
+    next: Option<String>,
+    #[serde(rename = "@odata.deltaLink")]
+    link: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -152,24 +164,74 @@ fn object(event: Event) -> Option<Object> {
     Some(Object::new(event.id, None, Data::Instance(instance)))
 }
 
-/// Every occurrence from `from` to `to` in one of someone's Outlook calendars, as Microsoft works them out.
+fn view(calendar: &str, call: &str, from: DateTime<Utc>, to: DateTime<Utc>) -> Result<Url> {
+    let mut url = Url::parse(&format!("{GRAPH}/me/calendars/{calendar}/{call}"))?;
+    url.query_pairs_mut()
+        .append_pair("startDateTime", &from.to_rfc3339())
+        .append_pair("endDateTime", &to.to_rfc3339());
+    Ok(url)
+}
+
+/// What changed in a calendar since a link was made, and the link for the next time. There's nothing
+/// when Microsoft forgot the link or can't follow the calendar.
+fn changes(first: Url, auth: &Auth) -> Result<Option<(bool, String)>> {
+    let mut url = first;
+    let mut changed = false;
+    loop {
+        let answer = send("GET", &url, auth, &[PAGES], None)?;
+        if matches!(answer.status, 400 | 404 | 405 | 410 | 501) {
+            return Ok(None);
+        }
+        let answer = answer.successful("looking for changed events")?;
+        let round: Round =
+            serde_json::from_str(&answer.body).context("Microsoft's answer couldn't be read")?;
+        changed |= !round.value.is_empty();
+        match (round.next, round.link) {
+            (Some(next), _) => url = Url::parse(&next)?,
+            (None, link) => return Ok(link.map(|link| (changed, link))),
+        }
+    }
+}
+
+/// Every occurrence from `from` to `to` in one of someone's Outlook calendars, as Microsoft works them out,
+/// or nothing if they're the ones already known.
 pub fn sync(
     auth: &Auth,
     calendar: &str,
+    cached: &Objects,
+    now: DateTime<Utc>,
     from: DateTime<Utc>,
     to: DateTime<Utc>,
-) -> Result<Objects> {
-    let mut url = Url::parse(&format!("{GRAPH}/me/calendars/{calendar}/calendarView"))?;
+) -> Result<Option<Objects>> {
+    let followed = match (&cached.tag, cached.until) {
+        (Some(link), Some(until)) if now.timestamp_millis() < until => {
+            changes(Url::parse(link)?, auth)?.map(|(changed, link)| (changed, link, until))
+        }
+        _ => None,
+    };
+    let (tag, until) = match followed {
+        Some((false, ..)) => return Ok(None),
+        Some((true, link, until)) => (Some(link), Some(until)),
+        None => match changes(view(calendar, "calendarView/delta", from, to)?, auth)? {
+            Some((_, link)) => (Some(link), Some((now + FOLLOWED_FOR).timestamp_millis())),
+            None => (None, None),
+        },
+    };
+    let mut url = view(calendar, "calendarView", from, to)?;
     url.query_pairs_mut()
-        .append_pair("startDateTime", &from.to_rfc3339())
-        .append_pair("endDateTime", &to.to_rfc3339())
         .append_pair("$top", "250")
         .append_pair("$select", FIELDS);
     let events = pages::<Event>(url, auth, "reading events")?;
-    Ok(Objects {
-        tag: None,
-        objects: events.into_iter().filter_map(object).collect(),
-    })
+    let mut objects: Vec<Object> = events.into_iter().filter_map(object).collect();
+    objects.sort_unstable_by(|one, other| one.href.cmp(&other.href));
+    if tag.is_none() && cached.tag.is_none() && cached.holds_the_same(&objects) {
+        return Ok(None);
+    }
+    Ok(Some(Objects {
+        tag,
+        until,
+        objects,
+    }))
 }
 
 fn moment(milliseconds: i64, all_day: bool) -> Value {
@@ -235,4 +297,54 @@ pub fn delete(auth: &Auth, event: &str) -> Result<()> {
     let url = event_url(event)?;
     send("DELETE", &url, auth, &[], None)?.successful("removing the event")?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::TcpListener;
+    use std::thread;
+
+    use super::*;
+
+    fn answering(answers: Vec<(u16, String)>, listener: TcpListener) {
+        thread::spawn(move || {
+            for (status, body) in answers {
+                let (mut stream, _) = listener.accept().unwrap();
+                for line in BufReader::new(&stream).lines() {
+                    if line.unwrap().is_empty() {
+                        break;
+                    }
+                }
+                write!(
+                    stream,
+                    "HTTP/1.1 {status} Answer\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                )
+                .unwrap();
+            }
+        });
+    }
+
+    fn asked(answers: impl FnOnce(&str) -> Vec<(u16, String)>) -> Option<(bool, String)> {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let server = format!("http://{}", listener.local_addr().unwrap());
+        answering(answers(&server), listener);
+        changes(Url::parse(&server).unwrap(), &Auth::None).unwrap()
+    }
+
+    #[test]
+    fn follows_a_calendar_to_its_newest_link() {
+        let quiet = asked(|_| vec![(200, json!({"value": [], "@odata.deltaLink": "later"}).to_string())]);
+        assert_eq!(quiet, Some((false, "later".to_owned())));
+
+        let changed = asked(|server| {
+            let first = json!({"value": [{"id": "a", "@removed": {"reason": "deleted"}}], "@odata.nextLink": server});
+            let last = json!({"value": [], "@odata.deltaLink": "later"});
+            vec![(200, first.to_string()), (200, last.to_string())]
+        });
+        assert_eq!(changed, Some((true, "later".to_owned())));
+
+        assert_eq!(asked(|_| vec![(410, "{}".to_owned())]), None);
+    }
 }

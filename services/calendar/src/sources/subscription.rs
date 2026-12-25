@@ -82,6 +82,7 @@ pub fn fetch(url: &Url, tag: Option<&str>) -> Result<Option<Fetched>> {
         color: calendar.text("X-APPLE-CALENDAR-COLOR"),
         objects: Objects {
             tag: answer.etag,
+            until: None,
             objects: split(&calendar),
         },
     }))

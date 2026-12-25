@@ -3,7 +3,7 @@ use std::fs;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use serde::Serialize;
 
 use crate::bootc;
@@ -48,6 +48,14 @@ fn key(id: &str) -> Option<u128> {
     u128::from_str_radix(id.get(..KEY_DIGITS)?, 16).ok()
 }
 
+/// The object in a line of `image-objects`, which puts the algorithm in front of the digest.
+fn listed(line: &str) -> Result<u128> {
+    line.rsplit(':')
+        .next()
+        .and_then(key)
+        .with_context(|| format!("bootc listed an object as {line}"))
+}
+
 struct Versions {
     running: Option<String>,
     images: HashMap<String, Holder>,
@@ -71,10 +79,10 @@ impl Versions {
                 continue;
             };
             versions.images.insert(verity.to_owned(), holder);
-            let listed = bootc::image_objects(verity)?;
-            let ids = String::from_utf8_lossy(&listed);
-            for id in std::iter::once(verity).chain(ids.lines()).filter_map(key) {
-                versions.objects.entry(id).or_insert(holder);
+            let objects = bootc::image_objects(verity)?;
+            let objects = String::from_utf8_lossy(&objects);
+            for line in std::iter::once(verity).chain(objects.lines()) {
+                versions.objects.entry(listed(line)?).or_insert(holder);
             }
         }
         for record in entries(Path::new(REPOSITORY)).filter(|entry| name(entry) != OBJECTS) {
@@ -160,4 +168,18 @@ pub fn measure() -> Result<Space> {
         space.add(versions.image(name(&deployment)), allocated(&deployment));
     }
     Ok(space)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn listed_objects_match_the_folders_they_are_kept_in() {
+        let line = "sha512:4f0a3c1d9be27788a1c25d6e0f93b47a5c8e1f2036d9ab7450ef1c8d3b6a92e7";
+        assert_eq!(
+            listed(line).unwrap(),
+            key("4f0a3c1d9be27788a1c25d6e0f93b47a5c8e1f2036d9ab74").unwrap()
+        );
+    }
 }

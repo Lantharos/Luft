@@ -1,10 +1,10 @@
 [Unit]
-Description=Tell about Windows' Fast Startup once
+Description=Offer to change what gets in Luft's way in Windows, once
 After=luft-session.target graphical-session.target
 PartOf=graphical-session.target
-ConditionPathExists=!%S/luft/windows-notice
 ConditionPathExists=|/run/neighbor/hibernated
 ConditionPathExists=|!%S/luft/windows-checked
+ConditionPathExists=|!%S/luft/windows-clock
 
 [Service]
 Type=exec

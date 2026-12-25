@@ -8,7 +8,7 @@ transform = "serbian-cyrillic-to-latin"
 
 [[areas]]
 name = "Desktop settings and portals"
-files = ["services/settings/locales/{lang}/settings.ftl", "services/portal/locales/{lang}/portal.ftl"]
+files = ["services/settings/locales/{lang}/settings.ftl", "services/portal/locales/{lang}/portal.ftl", "services/windows/locales/{lang}/neighbor.ftl"]
 
 [[areas]]
 name = "Taskbar and Start"

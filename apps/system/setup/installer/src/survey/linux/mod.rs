@@ -201,7 +201,7 @@ fn describe(found: Found, parts: &[Part], smallest_root: u64) -> (LinuxSystem, O
         networks: old.networks.len(),
         drives: drives.iter().map(|entry| entry.file.clone()).collect(),
         packages: old.packages.len(),
-        keeps_old: layout == Layout::Subvolumes,
+        keeps_old: found.subvolume.is_some(),
         startup: plan.as_ref().map(|plan| {
             if plan.boot.is_some() {
                 StartupPartition::Boot

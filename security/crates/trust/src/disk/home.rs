@@ -1,4 +1,5 @@
 use std::fs::{self, File};
+use std::os::fd::AsRawFd;
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::Path;
 
@@ -16,6 +17,7 @@ use crate::system::secrets::secret::Secret;
 pub(super) const STATE: &str = "/run/trustd/machine";
 pub(super) const MACHINE: &str = "luft-machine";
 const OPTIONS: &str = "nosuid,nodev,noatime,compress=zstd:1";
+const SET_DIRECT_IO: libc::c_ulong = 0x4C08;
 
 pub(super) fn create_locked(
     directory: &Path,
@@ -76,19 +78,6 @@ pub(super) fn create_locked(
 pub(super) struct Credential<'a> {
     pub factor: &'a str,
     pub keys: &'a account::DiskKeys,
-}
-
-fn mount(
-    device: &Path,
-    account_id: &str,
-    mapping: &str,
-    target: &str,
-    factor: &str,
-    key: &Secret,
-) -> Result<()> {
-    mount_with(target, mapping, || {
-        account::unlock(device, account_id, mapping, factor, key)
-    })
 }
 
 fn mount_with(target: &str, mapping: &str, unlock: impl FnOnce() -> Result<()>) -> Result<()> {
@@ -159,6 +148,18 @@ pub(super) fn home(id: &str) -> (String, String) {
     (format!("/run/trustd/homes/{id}"), format!("luft-home-{id}"))
 }
 
+/// Keeps what's read and written in a home out of memory a second time, as part of its image.
+fn skip_image_cache(mapping: &str) -> Result<()> {
+    let node = blocks::kernel_name(&Path::new("/dev/mapper").join(mapping))
+        .context("Missing home volume")?;
+    let held = blocks::slaves(&node);
+    let device = File::open(Path::new("/dev").join(held.first().context("Missing home image")?))?;
+    if unsafe { libc::ioctl(device.as_raw_fd(), SET_DIRECT_IO as _, 1) } != 0 {
+        return Err(std::io::Error::last_os_error().into());
+    }
+    Ok(())
+}
+
 fn open_image(
     image: &Path,
     id: &str,
@@ -192,11 +193,17 @@ fn open_image(
             return mount_with(target, mapping, || Ok(()));
         }
     }
-    if let Some(phrase) = home_recovery {
-        mount_with(target, mapping, || account::recover(image, mapping, phrase))
-    } else {
-        mount(image, id, mapping, target, factor, &keys.home)
-    }
+    mount_with(target, mapping, || {
+        if let Some(phrase) = home_recovery {
+            account::recover(image, mapping, phrase)?;
+        } else {
+            account::unlock(image, id, mapping, factor, &keys.home)?;
+        }
+        if let Err(error) = skip_image_cache(mapping) {
+            eprintln!("A home is kept in memory twice: {error:#}");
+        }
+        Ok(())
+    })
 }
 
 pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
@@ -278,14 +285,15 @@ pub(super) fn with_home(
             let access = recovery.context("Enter your personal recovery key")?;
             mount_with(STATE, MACHINE, || access.open(device, MACHINE))?;
         } else {
-            mount(
-                device,
-                id,
-                MACHINE,
-                STATE,
-                credential.factor,
-                &credential.keys.machine,
-            )?;
+            mount_with(STATE, MACHINE, || {
+                account::unlock(
+                    device,
+                    id,
+                    MACHINE,
+                    credential.factor,
+                    &credential.keys.machine,
+                )
+            })?;
         }
     }
     let (target, mapping) = home(id);

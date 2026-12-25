@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { TABS, type SectionSource } from './characterGroups.js';
 
 const SOURCE = process.argv[2] ?? 'https://www.unicode.org/Public/UCD/latest/ucd';
-const OUTPUT = join(import.meta.dir, '../../engine/data/characters.json');
+const OUTPUT = join(import.meta.dir, '../../data/characters.json');
 const HIDDEN = /^(C|M|Z)/;
 const DEPRECATED = new Set([0x2329, 0x232A]);
 const WORD_BASE = 0x80;

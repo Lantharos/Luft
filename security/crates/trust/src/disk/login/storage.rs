@@ -243,6 +243,13 @@ const DIAGNOSTICS: &[Mount] = &[
     dir(REPORTS, 0o700),
 ];
 
+pub(super) fn settings() -> impl Iterator<Item = &'static str> {
+    PRIVATE
+        .iter()
+        .map(|spec| spec.target)
+        .filter(|target| target.starts_with("/etc/"))
+}
+
 fn systemd() -> bool {
     Path::new("/run/systemd/system").is_dir()
 }

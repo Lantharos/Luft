@@ -254,7 +254,7 @@ fn post(app: &App, form: &[(&str, &str)]) -> Result<TokenResponse, Denied> {
             "Signing in didn't finish: {}",
             reason.lines().next().unwrap_or_default()
         );
-        return Err(if answer.status().is_client_error() {
+        return Err(if matches!(answer.status().as_u16(), 400 | 401) {
             Denied::Refused(words)
         } else {
             Denied::Unreachable(words)

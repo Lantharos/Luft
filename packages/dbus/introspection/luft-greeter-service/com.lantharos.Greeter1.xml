@@ -12,9 +12,6 @@
     <method name="SetNumLock">
       <arg name="on" type="b" direction="in"/>
     </method>
-    <method name="SetSignInMethod">
-      <arg name="method" type="s" direction="in"/>
-    </method>
     <method name="SetStyle">
       <arg name="style" type="s" direction="in"/>
       <arg name="schedule" type="s" direction="in"/>

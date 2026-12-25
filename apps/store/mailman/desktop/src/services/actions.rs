@@ -136,6 +136,13 @@ fn move_to(state: &MailmanState, messages: Vec<Located>, roles: &[Role]) -> Resu
     relocate(state, moves)
 }
 
+fn outside(messages: Vec<Located>, roles: &[Role]) -> Vec<Located> {
+    messages
+        .into_iter()
+        .filter(|located| located.role.is_none_or(|role| !roles.contains(&role)))
+        .collect()
+}
+
 pub fn act(state: &MailmanState, request: Request) -> Result<Undo, String> {
     let messages = targets(state, &request)?;
     let ids: Vec<i64> = messages.iter().map(|located| located.id).collect();
@@ -143,12 +150,6 @@ pub fn act(state: &MailmanState, request: Request) -> Result<Undo, String> {
         messages
             .into_iter()
             .filter(|located| located.role == Some(Role::Inbox))
-            .collect::<Vec<_>>()
-    };
-    let outside_trash = |messages: Vec<Located>| {
-        messages
-            .into_iter()
-            .filter(|located| located.role != Some(Role::Trash))
             .collect::<Vec<_>>()
     };
     match request.action {
@@ -164,15 +165,16 @@ pub fn act(state: &MailmanState, request: Request) -> Result<Undo, String> {
             if others.is_empty() {
                 return destroy(state, trashed);
             }
-            move_to(state, outside_trash(others), &[Role::Trash])
+            move_to(state, others, &[Role::Trash])
         }
-        Action::Spam => move_to(state, outside_trash(messages), &[Role::Junk]),
+        Action::Spam => move_to(
+            state,
+            outside(messages, &[Role::Trash, Role::Sent, Role::Drafts]),
+            &[Role::Junk],
+        ),
         Action::Inbox => move_to(
             state,
-            messages
-                .into_iter()
-                .filter(|located| located.role != Some(Role::Sent))
-                .collect(),
+            outside(messages, &[Role::Sent, Role::Drafts]),
             &[Role::Inbox],
         ),
         Action::DeleteForever => destroy(state, messages),

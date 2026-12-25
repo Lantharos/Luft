@@ -25,6 +25,7 @@ fn replace(path: &Path, bytes: &[u8], keep: impl Fn(&File) -> std::io::Result<()
     file.write_all(bytes)?;
     keep(&file)?;
     fs::rename(&temporary, path)?;
+    keep(&File::open(folder)?)?;
     Ok(())
 }
 

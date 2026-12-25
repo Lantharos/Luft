@@ -52,7 +52,7 @@ fn subscribed(id: &str, url: &str) -> Known {
     }
 }
 
-fn contents(path: &Path) -> Objects {
+fn cached(path: &Path) -> Objects {
     files::read::<Objects>(path)
         .unwrap_or_else(|error| {
             eprintln!("{error:#}");
@@ -61,13 +61,28 @@ fn contents(path: &Path) -> Objects {
         .parsed()
 }
 
+/// A calendar that's only on this computer. While its events can't be read,
+/// nothing is written over them.
+fn kept(paths: &Paths, id: &str) -> Calendar {
+    match files::read::<Objects>(&paths.kept(id)) {
+        Ok(objects) => Calendar::new(local(id), objects.parsed()),
+        Err(error) => {
+            eprintln!("{error:#}");
+            let mut unread = Calendar::new(local(id), Objects::default());
+            unread.known.writable = false;
+            unread.problem = Some(format!("Its events couldn't be read: {error:#}"));
+            unread
+        }
+    }
+}
+
 /// Everything kept on disk, so calendars show right away, also offline.
 fn load(paths: &Paths) -> Result<State> {
     let settings: Settings = files::read(&paths.settings)?;
     let known: Vec<Known> = files::read(&paths.known()).unwrap_or_default();
     let mut calendars: Vec<Calendar> = iter::once(ids::LOCAL)
         .chain(settings.added.iter().map(String::as_str))
-        .map(|id| Calendar::new(local(id), contents(&paths.kept(id))))
+        .map(|id| kept(paths, id))
         .collect();
     for known in known {
         let wanted = match &known.origin {
@@ -79,7 +94,7 @@ fn load(paths: &Paths) -> Result<State> {
             Origin::Local => false,
         };
         if wanted {
-            let objects = contents(&paths.contents(&known.id));
+            let objects = cached(&paths.contents(&known.id));
             calendars.push(Calendar::new(known, objects));
         }
     }
@@ -101,11 +116,15 @@ fn load(paths: &Paths) -> Result<State> {
     })
 }
 
+fn save(paths: &Paths, settings: &Settings) -> Result<()> {
+    files::write_through(&paths.settings, &serde_json::to_vec(settings)?)
+}
+
 impl Hub {
     pub fn new(paths: Paths, reaching: Reaching) -> Result<Self> {
         let mut state = load(&paths)?;
         if state.claim_colors() {
-            files::write(&paths.settings, &state.settings)?;
+            save(&paths, &state.settings)?;
         }
         Ok(Self {
             state: Mutex::new(state),
@@ -136,15 +155,20 @@ impl Hub {
         self.forced.swap(false, Ordering::Relaxed)
     }
 
-    pub fn save_settings(&self, state: &State) {
-        if let Err(error) = files::write(&self.paths.settings, &state.settings) {
-            eprintln!("Couldn't save the calendar settings: {error:#}");
-        }
+    /// Makes `change` to what people chose, unless it can't be saved.
+    pub fn choose(&self, state: &mut State, change: impl FnOnce(&mut Settings)) -> Result<()> {
+        let mut settings = state.settings.clone();
+        change(&mut settings);
+        save(&self.paths, &settings)?;
+        state.settings = settings;
+        Ok(())
     }
 
     pub fn save_known(&self, state: &mut State) {
-        if state.claim_colors() {
-            self.save_settings(state);
+        if state.claim_colors()
+            && let Err(error) = save(&self.paths, &state.settings)
+        {
+            eprintln!("Couldn't save the calendar settings: {error:#}");
         }
         let known: Vec<&Known> = state
             .calendars
@@ -172,25 +196,26 @@ impl Hub {
     }
 
     /// Adds a calendar that's only on this computer and returns its id.
-    pub fn add_local(&self, title: &str, color: String) -> String {
+    pub fn add_local(&self, title: &str, color: String) -> Result<String> {
         let id = ids::random();
         let mut state = self.state();
+        self.choose(&mut state, |settings| {
+            settings.added.push(id.clone());
+            settings.choices.insert(
+                id.clone(),
+                Choice {
+                    title: Some(title.to_owned()),
+                    color: Some(color),
+                    hidden: false,
+                },
+            );
+        })?;
         state
             .calendars
             .push(Calendar::new(local(&id), Objects::default()));
-        state.settings.added.push(id.clone());
-        state.settings.choices.insert(
-            id.clone(),
-            Choice {
-                title: Some(title.to_owned()),
-                color: Some(color),
-                hidden: false,
-            },
-        );
-        self.save_settings(&state);
         drop(state);
         self.changed();
-        id
+        Ok(id)
     }
 
     /// Puts `new` in place of what a calendar holds at `href`. What's kept on

@@ -20,7 +20,7 @@ pub struct Subscription {
     pub url: String,
 }
 
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Settings {
     #[serde(default)]
     pub choices: BTreeMap<String, Choice>,

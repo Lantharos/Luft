@@ -48,7 +48,10 @@ async fn events_on_this_computer_outlast_a_restart() {
 #[tokio::test]
 async fn an_added_calendar_outlasts_a_restart_with_its_events() {
     let desk = Desk::with(&[]).await;
-    let climbing = desk.hub.add_local("Climbing", "#30a46c".to_owned());
+    let climbing = desk
+        .hub
+        .add_local("Climbing", "#30a46c".to_owned())
+        .unwrap();
     let bouldering = new_event(&climbing, "Bouldering", at("20261103T180000"));
     writes::create(&desk.hub, bouldering).await.unwrap();
     let walk = new_event(ids::LOCAL, "Walk", at("20261102T180000"));
@@ -101,4 +104,21 @@ async fn an_event_that_looks_different_by_now_is_left_alone() {
         refusal(desk.delete(&saved, Scope::All).await),
         Error::Gone(_)
     ));
+}
+
+#[tokio::test]
+async fn events_that_cannot_be_read_are_never_written_over() {
+    let desk = Desk::with(&[]).await;
+    let lunch = new_event(ids::LOCAL, "Lunch", at("20261102T120000"));
+    writes::create(&desk.hub, lunch.clone()).await.unwrap();
+    let file = desk.hub.paths.kept(ids::LOCAL);
+    let whole = std::fs::read(&file).unwrap();
+    let torn = &whole[..whole.len() / 2];
+    std::fs::write(&file, torn).unwrap();
+
+    let again = desk.restarted();
+    let refused = writes::create(&again.hub, lunch).await;
+    assert!(matches!(refusal(refused), Error::ReadOnly(_)));
+    assert!(again.hub.state().infos()[0].problem.is_some());
+    assert_eq!(std::fs::read(&file).unwrap(), torn);
 }

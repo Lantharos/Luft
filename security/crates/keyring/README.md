@@ -17,12 +17,12 @@ How secrets are encrypted, unlocked and what that protects against is in [Luft K
 
 ## Testing
 
-Run from `kestrel/keyring`:
+Run from `security/crates/keyring`:
 
 | Command | Covers |
 | --- | --- |
 | `cargo test -p luft-keyring -p luft-keyring-vault -p luft-keyring-unlock` | Vault format, and TPM sealing, PIN lockout and chip-held keys against `swtpm` |
-| `python3 tools/session/session.py ../../target/debug/luft-keyring` | The daemon installed as on Luft, setgid to a group of its own, in a user namespace with a private bus and a scratch home: items, app access from sandboxed apps and from programs of yours, portal, SSH agent |
+| `python3 tools/session/session.py ../../../target/debug/luft-keyring` | The daemon installed as on Luft, setgid to a group of its own, in a user namespace with a private bus and a scratch home: items, app access from sandboxed apps and from programs of yours, portal, SSH agent |
 | `tools/vm/build.sh`, then `tools/vm/run.sh tpm`, `gone` or `none` | Sign-in with a password or a fingerprint, switching to the password while the reader waits, lock screen, `sudo`, Secure Boot changes and PINs in a VM of `localhost/luft-system:45` with a stand-in fingerprint reader: with a software TPM, after the TPM is removed, and without one |
 
 Its D-Bus interfaces are in [D-Bus interfaces](https://docs.luft.computer/build/dbus/#keyring), and the SSH agent and GnuPG for people in [Keyring](https://docs.luft.computer/files/keyring/).

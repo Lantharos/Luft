@@ -16,7 +16,7 @@ setup="useradd -m desk && useradd -m -G wheel ada \
 
 start_stage
 if from_this_tree; then
-  bun "$luft/os/image/parts/components/install.ts" "$stage/root" security services/locksmith services/kiosk kestrel/greeter
+  bun "$luft/os/image/parts/components/install.ts" "$stage/root" security services/locksmith services/kiosk security/crates/greeter
   setup="semodule -i /usr/share/selinux/packages/luft/luft-greeter.cil /usr/share/selinux/packages/luft/luft-sign-in.cil && $setup"
 fi
 place 755 "$here/check.sh" /usr/libexec/kiosk-check

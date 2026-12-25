@@ -8,7 +8,7 @@ source "$luft/os/vm/check.sh" "${LUFT_PACKAGES_VM:-$luft/target/vm/packages}"
 image_name="${LUFT_IMAGE_NAME:-localhost/luft}"
 serial="$vm/serial.log"
 data="$luft/services/packages/data"
-greeter="$luft/kestrel/greeter/data"
+greeter="$luft/security/crates/greeter/data"
 built="$luft/target/release"
 
 (cd "$luft" && cargo build --release --quiet -p packager -p luft-greeter-service)

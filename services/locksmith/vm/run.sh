@@ -13,7 +13,7 @@ setup="useradd -m -u 1000 mara && useradd -m checker \
 
 start_stage
 if from_this_tree; then
-  bun "$luft/os/image/parts/components/install.ts" "$stage/root" services/locksmith kestrel/greeter security
+  bun "$luft/os/image/parts/components/install.ts" "$stage/root" services/locksmith security/crates/greeter security
   setup="semodule -i /usr/share/selinux/packages/luft/luft-greeter.cil && $setup"
 fi
 place 755 "$here/check.sh" /usr/libexec/locksmith-check

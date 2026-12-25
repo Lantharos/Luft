@@ -56,7 +56,7 @@ The play button next to each kind plays it once, so you can hear it before choos
 - Luft keeps its own copy of the file, so it goes on working if you move or delete the original.
 - A sound can be up to 10 seconds long. Luft tells you if a file is longer than that, or if it can't play it.
 - The switches for each kind still apply: a sound you've replaced stays quiet when its kind is off.
-- Your **Sign-in** sound plays when your desktop appears. The login screen itself stays with Luft's sounds, because it runs before you've signed in and can't reach your files.
+- Your **Sign-in** sound plays when your desktop appears. The login screen itself is silent.
 
 To replace many sounds at once, choose **Use a folder of sounds**. Luft looks in the folder, and in a `stereo` folder inside it, for audio files named after a sound, and uses each one it can play. Every sound the folder doesn't have goes back to Luft's. **Reset All** undoes it. These are the names:
 

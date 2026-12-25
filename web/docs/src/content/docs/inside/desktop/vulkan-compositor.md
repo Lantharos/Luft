@@ -262,7 +262,7 @@ kestrel-screencast --window 4f2a remote --confined
 - **A screenshot without a target** puts every display at its place, at the largest scale among them, and prints each display's name, position and size.
 - **`screenshot --settled`** of a window waits until it stops redrawing, for up to two seconds.
 - **`screenshot --quick`** compresses lightly, for a picture that is read once and thrown away.
-- **A screenshot into a folder** takes every target given at once and saves each as `<n>.png` in the order given, printing its number and size.
+- **A screenshot into a folder** takes every target given at once and saves each as `<n>.png` in the order given, printing its number and size. With `--cursor-metadata`, the pointer goes into `<n>-pointer.png` where it’s over a target, and its position and size follow on the same line.
 - **`stream`** prints the PipeWire node id, its serial, the size and the mapping id. It then sends a frame each time the picture changes, up to 60 a second, as DMA-BUFs when the consumer takes them and in shared memory otherwise.
 - **`record`** streams the same way for a recording, which doesn't count as sharing the screen.
 - **`remote`** prints `ready`, then takes a device mask byte and a socket for each EIS connection on its standard input. A byte without a socket waits until Kestrel has handled everything sent so far and prints `synced`. With `--confined` it prints `dropped held` or `dropped elsewhere` when Kestrel drops input.
@@ -342,7 +342,7 @@ Quick settings and the calendar share a popup when both buttons use the same anc
 
 When a popup or overlay closes, Adler destroys its Wayland surface and stops drawing. It keeps up to 32 MiB of Vulkan buffers for reuse. A matching panel can take those buffers once the compositor releases them. Adler paints the new contents before showing the panel. Up to 8 MiB of textures can also stay on the GPU while the app still holds the images.
 
-Roof makes a small copy of the wallpaper when it reads the desktop colours. Task View uses that copy for the workspace strip, so opening the overview never has to decode the full wallpaper.
+Roof makes a small copy of the wallpaper, takes the desktop colours from it and keeps it in `~/.cache/roof/wallpaper` until the wallpaper changes. Task View uses that copy for the workspace strip, so opening the overview never has to decode the full wallpaper.
 
 ### Finding apps and windows
 

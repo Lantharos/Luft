@@ -22,14 +22,12 @@ pub struct Status {
     pub title: String,
     pub progress: Progress,
     pub note: String,
-    pub detail: Option<String>,
 }
 
 struct Lines {
     title: f32,
     bar: f32,
     note: f32,
-    detail: f32,
 }
 
 fn lines(layout: &Layout) -> Lines {
@@ -39,14 +37,13 @@ fn lines(layout: &Layout) -> Lines {
         title,
         bar: title + 22.0 * scale,
         note: title + 52.0 * scale,
-        detail: title + 76.0 * scale,
     }
 }
 
 pub fn bounds(layout: &Layout) -> Rect {
     let lines = lines(layout);
     let top = lines.title - TITLE_SIZE * layout.scale * 1.4;
-    let bottom = lines.detail + NOTE_SIZE * layout.scale * 0.6;
+    let bottom = lines.note + NOTE_SIZE * layout.scale * 0.6;
     Rect {
         x: 0,
         y: top as i32,
@@ -127,14 +124,4 @@ pub fn draw(pixmap: &mut PixmapMut, layout: &Layout, view: Transform, status: &S
         NOTE_SIZE * scale,
         0.6 * alpha,
     );
-    if let Some(detail) = &status.detail {
-        text::centered(
-            pixmap,
-            view,
-            detail,
-            at(lines.detail),
-            NOTE_SIZE * scale,
-            0.4 * alpha,
-        );
-    }
 }

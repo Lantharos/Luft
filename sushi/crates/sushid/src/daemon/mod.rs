@@ -28,7 +28,7 @@ use crate::screen::firmware::Firmware;
 use crate::screen::{Content, Fader, Look, Screen};
 use crate::signals::{Switch, VtSignals};
 use crate::takeover::Takeover;
-use crate::unlock::{Answered, Typed, Unlock};
+use crate::unlock::{Answered, Unlock};
 
 const STARTING_FROM_STICK: &str = "Starting Luft from the USB stick";
 const FRAME: Duration = Duration::from_micros(16_667);
@@ -356,7 +356,7 @@ impl Daemon {
             return;
         };
         unlock.set_caps_lock(terminal.caps_lock());
-        if let Typed::Answered = unlock.type_keys(terminal, &mut self.answered, now) {
+        if unlock.type_keys(terminal, &mut self.answered, now) {
             self.close_prompt();
         }
     }
@@ -384,7 +384,6 @@ impl Daemon {
                 self.draw();
                 if let Some(screen) = &mut self.screen {
                     screen.finish_waking(true);
-                    screen.share_logo_placement();
                     screen.release_master();
                 }
                 if let Some(terminal) = &self.terminal {
@@ -401,7 +400,6 @@ impl Daemon {
                     .as_ref()
                     .is_none_or(|screen| screen.display().replaced());
                 if replaced || since.elapsed() > WAIT_LIMIT {
-                    let _ = std::fs::remove_file(control::LOGO_PLACEMENT);
                     if let Some(screen) = self.screen.take() {
                         eprintln!(
                             "{} after {} ms",

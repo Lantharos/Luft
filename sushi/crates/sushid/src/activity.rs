@@ -16,13 +16,11 @@ pub struct Activity {
 fn title(mode: Mode, destination: &str) -> Option<String> {
     match mode {
         Mode::Boot | Mode::Shutdown => None,
-        Mode::Updates => Some("Installing updates".to_owned()),
         Mode::Upgrade => Some(
             system::name().map_or("Upgrading your system".to_owned(), |name| {
                 format!("Upgrading {name}")
             }),
         ),
-        Mode::Firmware => Some("Updating firmware".to_owned()),
         Mode::Moving => Some(format!("Moving Luft to {destination}")),
         Mode::Erasing => Some("Erasing this computer".to_owned()),
     }
@@ -99,7 +97,6 @@ impl Activity {
                 None => Progress::Waiting(now),
             },
             note,
-            detail: None,
         };
         Some((status, alpha))
     }

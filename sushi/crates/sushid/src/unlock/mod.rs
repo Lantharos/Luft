@@ -21,12 +21,6 @@ pub struct Unlock {
     pub prompt: Prompt,
 }
 
-pub enum Typed {
-    Nothing,
-    Changed,
-    Answered,
-}
-
 #[derive(Default)]
 pub struct Answered {
     last: Option<(String, Ask)>,
@@ -154,10 +148,10 @@ impl Unlock {
         terminal: &mut Terminal,
         answered: &mut Answered,
         now: f32,
-    ) -> Typed {
+    ) -> bool {
         let keys = terminal.keys();
         if keys.is_empty() {
-            return Typed::Nothing;
+            return false;
         }
         let only_a_key = self.ask.wants_only_a_recovery_key();
         for key in keys {
@@ -181,7 +175,7 @@ impl Unlock {
                 Key::Escape if self.ask.can_go_back() => {
                     let _ = self.request.cancel();
                     self.secret.clear();
-                    return Typed::Answered;
+                    return true;
                 }
                 Key::Enter if !self.ready_to_answer() => {
                     self.incomplete = true;
@@ -194,13 +188,13 @@ impl Unlock {
                     let _ = self.request.answer(&self.secret);
                     self.secret.clear();
                     answered.record(&self.request, &self.ask);
-                    return Typed::Answered;
+                    return true;
                 }
                 _ => {}
             }
         }
         self.rejected &= self.secret.characters() == 0;
         self.refresh();
-        Typed::Changed
+        false
     }
 }

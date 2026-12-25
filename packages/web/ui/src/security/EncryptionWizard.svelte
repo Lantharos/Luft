@@ -23,7 +23,6 @@
 		descriptions: Partial<Record<EncryptionStep, string>>;
 		check: () => Promise<EncryptionCheck[]>;
 		blocked: boolean;
-		advice?: string;
 		recoveryKey: () => Promise<string>;
 		onsave: (key: string) => Promise<boolean>;
 		onprint: (key: string) => Promise<boolean>;
@@ -43,7 +42,6 @@
 		descriptions,
 		check,
 		blocked,
-		advice,
 		recoveryKey,
 		onsave,
 		onprint,
@@ -116,9 +114,6 @@
 					</li>
 				{/each}
 			</ul>
-			{#if advice && !blocked}
-				<p class="text-[13px] leading-relaxed text-[var(--text-muted)]">{advice}</p>
-			{/if}
 		{:else if !error}
 			<p class="flex items-center gap-2 text-[13px] text-[var(--text-muted)]"><Spinner size={14} />{t('ui-encryption-checking')}</p>
 		{/if}

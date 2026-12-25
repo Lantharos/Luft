@@ -25,13 +25,3 @@ export const Role = Object.fromEntries(
 		return [name, { duration: Duration[duration as DurationName], curve: points, easing: `cubic-bezier(${points.join(', ')})` }];
 	})
 ) as Readonly<Record<keyof typeof tokens.role, RoleToken>>;
-
-export function rubberband(overshoot: number, dimension: number): number {
-	const { rubberband: c } = tokens.gesture;
-	return Math.sign(overshoot) * (1 - 1 / ((Math.abs(overshoot) * c) / dimension + 1)) * dimension;
-}
-
-export function projection(velocity: number): number {
-	const { deceleration } = tokens.gesture;
-	return ((velocity / 1000) * deceleration) / (1 - deceleration);
-}

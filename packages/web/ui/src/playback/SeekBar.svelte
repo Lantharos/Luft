@@ -14,10 +14,9 @@
 		label?: string;
 		preview?: Snippet<[number]>;
 		onseek: (time: number) => void;
-		onscrub?: (scrubbing: boolean) => void;
 	}
 
-	let { time, duration, buffered = 0, label, preview, onseek, onscrub }: Props = $props();
+	let { time, duration, buffered = 0, label, preview, onseek }: Props = $props();
 
 	let track = $state<HTMLDivElement>();
 	let hover = $state<number | null>(null);
@@ -41,7 +40,6 @@
 	function pointerDown(event: PointerEvent) {
 		if (!length || event.button !== 0) return;
 		track!.setPointerCapture(event.pointerId);
-		onscrub?.(true);
 		seek(pointerFraction(event) * length);
 	}
 
@@ -53,7 +51,6 @@
 	function pointerUp() {
 		if (draft === null) return;
 		draft = null;
-		onscrub?.(false);
 	}
 
 	function keydown(event: KeyboardEvent) {

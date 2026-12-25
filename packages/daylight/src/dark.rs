@@ -3,8 +3,6 @@ use std::time::Duration;
 use crate::clock::{Window, hours, is_between};
 use crate::sun::Daylight;
 
-const DAY_MICROSECONDS: i64 = 24 * 60 * 60 * 1_000_000;
-
 pub enum Schedule {
     Custom(Window),
     Sunset { unlocated: Window },
@@ -45,20 +43,6 @@ impl Plan {
             Self::Window(window) => is_between(hours(now), window.from, window.to),
             Self::Always(dark) => *dark,
         }
-    }
-
-    pub fn passed_change(&self, evaluated_at: &glib::DateTime, now: &glib::DateTime) -> bool {
-        let elapsed = now.difference(evaluated_at).as_microseconds();
-        if elapsed >= DAY_MICROSECONDS {
-            return true;
-        }
-        let Self::Window(window) = self else {
-            return false;
-        };
-        let (before, after) = (hours(evaluated_at), hours(now));
-        elapsed > 0
-            && before != after
-            && (is_between(window.from, before, after) || is_between(window.to, before, after))
     }
 
     pub fn next_change(&self, now: &glib::DateTime) -> Duration {

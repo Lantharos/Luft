@@ -21,7 +21,7 @@ export { default as ConfirmDialog } from './dialogs/ConfirmDialog.svelte';
 export { default as Dialog } from './dialogs/Dialog.svelte';
 export { default as DialogWindow } from './dialogs/DialogWindow.svelte';
 
-export { Curve, Gesture, motionPreference, projection, Role, rubberband, Spring, SpringValue, type SpringToken } from './motion';
+export { Curve, Gesture, motionPreference, Role, Spring, SpringValue, type SpringToken } from './motion';
 
 export { default as AppIcon } from './media/AppIcon.svelte';
 export { default as Avatar } from './media/Avatar.svelte';
@@ -84,7 +84,7 @@ export { default as Toast } from './notices/Toast.svelte';
 export { Toasts, type ToastAction, type ToastMessage } from './notices/toasts.svelte';
 
 export { errorText } from './text/errors';
-export { ago, bytes, date, dateTime, duration, longDateTime, longDuration, memoryBytes, month, plural, relativeDay, time, watts, weekdayTime } from './text/format';
+export { ago, bytes, date, dateTime, duration, longDateTime, longDuration, memoryBytes, month, relativeDay, time, watts, weekdayTime } from './text/format';
 export { renderMarkdown } from './text/markdown';
 export { default as RemoteImagesNotice } from './text/RemoteImagesNotice.svelte';
 export { basename, fileUri, fileUrlPath, isInside, join, parent, pathsFromUriList } from './text/paths';

@@ -98,10 +98,6 @@ export function memoryBytes(value: number) {
 	return scaled(value, 1024);
 }
 
-export function plural(count: number, singular: string, pluralForm = `${singular}s`) {
-	return `${numberFormatter(0).format(count)} ${count === 1 ? singular : pluralForm}`;
-}
-
 export function ago(unixSeconds: number) {
 	let delta = unixSeconds - Date.now() / 1000;
 	if (Math.abs(delta) < 45) return t('ui-time-just-now');

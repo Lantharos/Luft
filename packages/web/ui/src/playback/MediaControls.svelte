@@ -19,7 +19,6 @@
 		class?: ClassValue;
 		preview?: Snippet<[number]>;
 		children?: Snippet;
-		onscrub?: (scrubbing: boolean) => void;
 	}
 
 	let {
@@ -31,8 +30,7 @@
 		buffered = 0,
 		class: className,
 		preview,
-		children,
-		onscrub
+		children
 	}: Props = $props();
 </script>
 
@@ -52,7 +50,7 @@
 	</button>
 	<span class="time">{formatClock(currentTime)}</span>
 	<div class="min-w-0 flex-1">
-		<SeekBar time={currentTime} {duration} {buffered} {preview} {onscrub} onseek={(time) => (currentTime = time)} />
+		<SeekBar time={currentTime} {duration} {buffered} {preview} onseek={(time) => (currentTime = time)} />
 	</div>
 	<span class="time">{formatClock(duration)}</span>
 	<VolumeControl bind:volume bind:muted />

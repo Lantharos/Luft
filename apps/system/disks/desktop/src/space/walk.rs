@@ -40,7 +40,7 @@ impl Shared {
     }
 
     fn crosses_into(&self, path: &Path, metadata: &Metadata, dev: u64) -> bool {
-        metadata.dev() != dev && (!self.mounts.same_filesystem(path) || !self.first_sight(metadata))
+        metadata.dev() != dev && (!self.mounts.same_drive(path) || !self.first_sight(metadata))
     }
 }
 

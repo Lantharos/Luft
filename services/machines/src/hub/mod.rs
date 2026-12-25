@@ -6,6 +6,7 @@ pub mod creating;
 mod drives;
 pub mod grants;
 mod launching;
+pub mod leaving;
 pub mod lifecycle;
 pub mod saving;
 pub mod thumbnails;

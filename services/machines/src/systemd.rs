@@ -35,6 +35,11 @@ pub trait Manager {
 
     fn subscribe(&self) -> zbus::Result<()>;
 
+    /// What the user's systemd is doing, such as `running`, or `stopping` once
+    /// the session ends.
+    #[zbus(property(emits_changed_signal = "false"))]
+    fn system_state(&self) -> zbus::Result<String>;
+
     #[zbus(signal)]
     fn unit_removed(&self, name: &str, unit: OwnedObjectPath) -> zbus::Result<()>;
 }

@@ -22,7 +22,7 @@ use tokio::signal::unix::{SignalKind, signal};
 
 use bus::{Machines, NAME, PATH};
 use host::Host;
-use hub::{Hub, thumbnails};
+use hub::{Hub, leaving, thumbnails};
 use paths::Paths;
 
 const EXIT_WHEN_IDLE_FOR: Duration = Duration::from_secs(30);
@@ -70,7 +70,7 @@ async fn serve() -> Result<()> {
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;
     tokio::select! {
-        _ = terminate.recv() => {}
+        _ = terminate.recv() => leaving::session_ended(&hub).await,
         _ = interrupt.recv() => {}
         () = until_idle(&hub, &idle) => {}
     }

@@ -69,7 +69,8 @@ fn quota(processors: Option<u32>) -> u64 {
 
 /// Starts a program that puts itself in the background, such as QEMU with
 /// `-daemonize`, inside `luft-machine-<id>.scope` from its first page on,
-/// so all the memory it takes counts against the machine.
+/// so all the memory it takes counts against the machine. The scope outlives
+/// the service, also when the session ends and both have to stop.
 pub async fn daemonize_in_scope(id: &str, share: &Share, argv: &[String]) -> Result<()> {
     let mut command: Vec<String> = [
         "systemd-run",
@@ -80,6 +81,7 @@ pub async fn daemonize_in_scope(id: &str, share: &Share, argv: &[String]) -> Res
         "--slice=app.slice",
         "--description=A Luft virtual machine",
         "--property=Delegate=yes",
+        "--property=Before=luft-machines.service",
     ]
     .map(str::to_owned)
     .into();

@@ -22,6 +22,10 @@ fn mounted(folder: &CStr) -> bool {
         && unsafe { info.assume_init() }.stx_attributes & libc::STATX_ATTR_MOUNT_ROOT as u64 != 0
 }
 
+fn settled() -> bool {
+    Path::new(SETTLED).exists()
+}
+
 fn account(handle: &Handle) -> Option<&libc::passwd> {
     let name = CString::new(handle.user()?).ok()?;
     storage::entry(handle, &name)
@@ -34,7 +38,9 @@ pub(super) fn home(handle: &Handle) -> c_int {
         Ok(None) => return system(handle),
         Err(status) => return status,
     }
-    if account(handle).is_some_and(|account| mounted(unsafe { CStr::from_ptr(account.pw_dir) })) {
+    if settled()
+        && account(handle).is_some_and(|account| mounted(unsafe { CStr::from_ptr(account.pw_dir) }))
+    {
         return PAM_IGNORE;
     }
     handle.tell(
@@ -48,7 +54,7 @@ pub(super) fn home(handle: &Handle) -> c_int {
 /// have written into the account files.
 pub(super) fn system(handle: &Handle) -> c_int {
     let locked = match storage::installed() {
-        Ok(installed) => installed && !Path::new(SETTLED).exists(),
+        Ok(installed) => installed && !settled(),
         Err(status) => return status,
     };
     if !locked || account(handle).is_none() {

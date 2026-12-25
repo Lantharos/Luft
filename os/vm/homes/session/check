@@ -213,7 +213,7 @@ if ! grep -Eq 'luft.(trusted-vm|enroll|use)' /proc/cmdline; then
     groupadd -rf probes
     usermod -aG probes owner
     usermod -p not-a-password owner
-    id stranger &>/dev/null || useradd -M -u 1500 stranger
+    id stranger &>/dev/null || useradd -M -d /proc -u 1500 stranger
     echo root:planted-password | chpasswd
 fi
 mkdir -p /run/sealed

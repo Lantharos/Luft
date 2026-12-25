@@ -54,6 +54,11 @@ static void check_planted(void) {
     pam_end(handle, status);
     assert(status == PAM_AUTH_ERR);
     puts("Planted root password refused");
+    assert(pam_start("sshd", "stranger", &conversation, &handle) == PAM_SUCCESS);
+    status = pam_acct_mgmt(handle, 0);
+    pam_end(handle, status);
+    assert(status == PAM_AUTH_ERR);
+    puts("Planted account refused");
 }
 
 int main(int argc, char **argv) {

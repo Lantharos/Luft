@@ -67,7 +67,7 @@ Changes show right away and go to the calendar's account at the same time, so yo
 
 Everything else an event has, such as its guests, description and other reminders, stays as it was. Changing or deleting an event with guests lets them know, the way your calendar's service does.
 
-Pick another calendar to move an event there. Events with guests can't move to another account, and Outlook also keeps events with attachments or an online meeting where they are.
+Pick another calendar to move an event there. Events with guests can only move within their account, and stay where they are on Google and Outlook. Outlook also keeps events with attachments or an online meeting.
 
 For an event someone else invited you to, you can set the reminder or delete it from your calendar; the rest is up to them. Subscriptions and calendars shared with you to look at can't be changed.
 

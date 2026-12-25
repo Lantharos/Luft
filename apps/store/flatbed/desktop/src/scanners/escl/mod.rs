@@ -2,6 +2,7 @@ mod capabilities;
 mod pinned;
 
 use std::io::Read;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
@@ -25,6 +26,29 @@ const PAGE_ARRIVES_WITHIN: Duration = Duration::from_secs(1800);
 const PAGE_STALLS_AFTER: Duration = Duration::from_secs(60);
 const CANCEL_CHECK_EVERY: Duration = Duration::from_millis(100);
 const LARGEST_PAGE: u64 = 1 << 30;
+
+/// Asks a running scan to stop. A scanner can keep a request for a page
+/// open for minutes, so its job is deleted over a second connection.
+#[derive(Default)]
+pub struct Cancel {
+    pub asked: AtomicBool,
+    job: Mutex<Option<(Agent, String)>>,
+}
+
+impl Cancel {
+    pub fn ask(&self) {
+        self.asked.store(true, Ordering::Relaxed);
+        if let Some((agent, job)) = self.job.lock().expect("scan job lock").clone() {
+            thread::spawn(move || {
+                let _ = agent.delete(&job).call();
+            });
+        }
+    }
+
+    fn started(&self, agent: &Agent, job: &str) {
+        *self.job.lock().expect("scan job lock") = Some((agent.clone(), job.to_owned()));
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Endpoint {
@@ -133,7 +157,7 @@ pub fn scan(
     feed: Feed,
     colour: bool,
     dpi: u32,
-    cancel: &AtomicBool,
+    cancel: &Cancel,
     progress: &mut dyn Progress,
 ) -> Result<(), ScanError> {
     let capabilities = capabilities(endpoint, pin).map_err(ScanError::Failed)?;
@@ -168,9 +192,14 @@ pub fn scan(
         .and_then(path_on_scanner)
         .ok_or_else(|| failed("The scanner didn't say where the scan is"))?;
     let job = format!("{}{location}", endpoint.origin());
-    let result = documents(&agent, &job, feed, dpi, cancel, progress);
-    if cancel.load(Ordering::Relaxed) || result.is_err() {
+    cancel.started(&agent, &job);
+    let result = documents(&agent, &job, feed, dpi, &cancel.asked, progress);
+    let cancelled = cancel.asked.load(Ordering::Relaxed);
+    if cancelled || result.is_err() {
         let _ = agent.delete(&job).call();
+    }
+    if cancelled {
+        return Err(ScanError::Cancelled);
     }
     result
 }
@@ -214,7 +243,9 @@ fn documents(
                     .limit(LARGEST_PAGE)
                     .reader();
                 let bytes = receive(reader, cancel, progress)?;
-                progress.page_encoded(bytes, dpi as f32);
+                progress
+                    .page_encoded(bytes, dpi as f32)
+                    .map_err(ScanError::Failed)?;
                 pages += 1;
                 if feed == Feed::Glass {
                     return Ok(());

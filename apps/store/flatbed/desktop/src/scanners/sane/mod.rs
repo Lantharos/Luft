@@ -199,6 +199,7 @@ fn receive(
 ) -> Result<Result<(), ScanError>, String> {
     let mut page: Option<Assembly> = None;
     let mut shown = Instant::now();
+    let mut lost = None;
     loop {
         match wire::receive(&mut helper.output).map_err(|error| error.to_string())? {
             Frame::Reply(Reply::Page {
@@ -230,13 +231,22 @@ fn receive(
                 }
             }
             Frame::Reply(Reply::PageDone) => {
-                if let Some(page) = page.take() {
+                if let Some(page) = page.take()
+                    && lost.is_none()
+                {
                     let dpi = page.dpi;
-                    progress.page_pixels(page.finish(), dpi);
+                    let kept = page
+                        .finish()
+                        .ok_or_else(|| "The scanner sent an empty page".to_string())
+                        .and_then(|pixels| progress.page_pixels(pixels, dpi));
+                    if let Err(error) = kept {
+                        ask(&Request::Cancel)?;
+                        lost = Some(ScanError::Failed(error));
+                    }
                 }
             }
-            Frame::Reply(Reply::Done) => return Ok(Ok(())),
-            Frame::Reply(Reply::Failed(error)) => return Ok(Err(error)),
+            Frame::Reply(Reply::Done) => return Ok(lost.map_or(Ok(()), Err)),
+            Frame::Reply(Reply::Failed(error)) => return Ok(Err(lost.unwrap_or(error))),
             Frame::Reply(Reply::Devices(_)) => {}
         }
     }

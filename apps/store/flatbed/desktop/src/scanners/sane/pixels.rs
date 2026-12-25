@@ -71,9 +71,10 @@ impl Assembly {
         }
     }
 
-    pub fn finish(self) -> RgbImage {
-        let rows = self.rows().max(1);
-        RgbImage::from_fn(self.width, rows, |x, y| image::Rgb(self.pixel(y, x)))
+    /// The page, or `None` when the scanner sent not one line of it.
+    pub fn finish(self) -> Option<RgbImage> {
+        let rows = self.rows();
+        (rows > 0).then(|| RgbImage::from_fn(self.width, rows, |x, y| image::Rgb(self.pixel(y, x))))
     }
 
     pub fn preview(&self) -> Option<Vec<u8>> {

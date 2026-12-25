@@ -330,11 +330,8 @@ fn start_kept_version() -> Result<()> {
 }
 
 pub fn apply() -> Result<()> {
-    if let Err(error) = check_staged() {
-        eprintln!("Discarding incompatible staged update before applying: {error:#}");
-    }
-    bootc(&["upgrade", "--from-downloaded"])?;
-    check_staged()
+    check_staged()?;
+    bootc(&["upgrade", "--from-downloaded"]).map(drop)
 }
 
 fn pipe() -> Result<(File, OwnedFd)> {

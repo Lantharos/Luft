@@ -1,6 +1,6 @@
 //! Luft's crash reports service in each session. It takes the reports of
 //! the person's crashes and the system's from the collector, asks through
-//! Kestrel or follows the person's choice, and sends the agreed ones when
+//! Roof or follows the person's choice, and sends the agreed ones when
 //! the connection allows.
 
 mod bus;

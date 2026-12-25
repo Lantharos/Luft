@@ -38,7 +38,7 @@ pub struct Reports {
     pub service: Arc<Service>,
 }
 
-/// Tells Kestrel and Settings what changed.
+/// Tells Roof and Settings what changed.
 pub async fn announce(connection: &Connection) -> zbus::Result<()> {
     let reports = connection
         .object_server()

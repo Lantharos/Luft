@@ -64,7 +64,9 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
   - displays turned off
   - variable refresh, set through `wlr-output-management`
 
-  A mode the display refuses falls back to the one it had.
+  New settings are saved, and the app that asked hears they worked, once every display has shown a picture with them. If one refuses, or takes longer than five seconds, all of them go back to how they were.
+- When a display refuses a mode, Kestrel goes back to the one it had, or tries the next best. It leaves that mode alone until a display is plugged in or removed or somebody picks it again. A display that takes no mode at all stays off while the others keep running.
+- A cursor, colour correction or overlay plane the display refuses is drawn into the picture instead. When the display is only busy, Kestrel sends the same picture again after a few milliseconds.
 - Kestrel and Adler prefer hardware rendering on the display’s GPU. When Venus omits the DRM device identity, they match the display to the guest’s virtio GPU only if there is one such GPU and one matching render node. When Venus shares buffers with Virgl, Kestrel offers EGL clients only the formats both can share. This lets clients keep ten-bit colour by choosing a supported channel order.
 - Kestrel draws directly into a display buffer when its layout supports rendering. If the display can only show a layout the GPU can copy into, Kestrel keeps a render image for that display and copies the changed region on the GPU.
 - Only what changed is drawn, and each display shows its next frame on its own refresh.

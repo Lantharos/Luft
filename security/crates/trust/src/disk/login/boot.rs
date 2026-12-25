@@ -86,6 +86,17 @@ const USRLOCAL_SUBDIRS: &[&str] = &[
     "bin", "etc", "games", "include", "lib", "lib64", "libexec", "sbin", "share", "src",
 ];
 
+fn holds_accounts(part: &str) -> bool {
+    blocks::partition_type(part).as_deref() == Some(STATE_TYPE)
+        || match luks::read(&blocks::device(part), None, 0) {
+            Ok(header) => header.is_some_and(|header| header.has(account::TOKEN)),
+            Err(error) => {
+                eprintln!("Could not read the encryption of {part}: {error:#}");
+                false
+            }
+        }
+}
+
 fn split() -> Result<bool> {
     let Some(root) = blocks::mount_at(ROOT) else {
         return Ok(false);
@@ -111,12 +122,7 @@ fn split() -> Result<bool> {
             if part == part_name {
                 continue;
             }
-            ensure!(
-                blocks::partition_type(&part).as_deref() != Some(STATE_TYPE)
-                    && !luks::read(&blocks::device(&part), None, 0)?
-                        .is_some_and(|header| header.has(account::TOKEN)),
-                "Missing account storage marker"
-            );
+            ensure!(!holds_accounts(&part), "Missing account storage marker");
         }
     }
     Ok(false)

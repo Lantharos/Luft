@@ -237,7 +237,7 @@ fn unlock_key(target: &Target, record: &Record, typed: &Secret) -> Result<Secret
 
 fn encrypted(target: &Target) -> Result<(luks::Header, Record)> {
     let header = luks::read(&target.device, None, target.size())?
-        .context(Unsupported("It isn't encrypted.".to_owned()))?;
+        .context(Unsupported("It doesn't have LUKS2 encryption.".to_owned()))?;
     if header.reencrypting.is_some() {
         bail!(Busy);
     }

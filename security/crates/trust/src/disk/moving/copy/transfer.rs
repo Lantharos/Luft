@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use super::clones::Placed;
 use super::compare::Comparer;
+use super::deep::Deep;
 use super::{BLOCK, parallel};
 use crate::paths;
 
@@ -155,7 +156,7 @@ impl Transfer {
 
     /// The receipts are on the disk before the first file is emptied, and only once everything
     /// they speak of is.
-    pub fn release(&mut self, root: &Path, copies: &[Copy<'_>]) -> Result<()> {
+    pub fn release(&mut self, root: &Path, deep: &Deep, copies: &[Copy<'_>]) -> Result<()> {
         if copies.is_empty() {
             return Ok(());
         }
@@ -172,8 +173,8 @@ impl Transfer {
             .map(|(index, digest)| {
                 let copy = &copies[index];
                 Ok(Receipt {
-                    path: copy
-                        .from
+                    path: deep
+                        .real(copy.from)
                         .strip_prefix(root)?
                         .as_os_str()
                         .as_bytes()

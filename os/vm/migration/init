@@ -9,6 +9,16 @@ mount -t devtmpfs dev /dev
 exec >/dev/console 2>&1
 trap 'echo "Guest failed at $LINENO"; sleep 0.2; echo b >/proc/sysrq-trigger' ERR
 for module in dm_crypt loop erofs overlay fat vfat nls_iso8859_1; do insmod "/$module.ko"; done
+deep() {
+    local name _
+    printf -v name '%0100d' 0
+    cd "$1"
+    for _ in {1..45}; do
+        "$2" "$name"
+        cd "$name"
+    done
+}
+
 mkdir -p /run/cryptsetup /run/greetd /run/luft-sign-in
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
 echo 'guest:x:1001:1001:Guest:/var/home/guest:/bin/bash' >>/etc/passwd
@@ -53,6 +63,9 @@ if grep -qw journal /proc/cmdline; then
     btrfs subvolume create "$previous/project/nested"
     echo nested >"$previous/project/nested/document"
     btrfs subvolume snapshot "$previous/project" "$previous/snapshot"
+    deep "$previous" mkdir
+    echo deep >bottom
+    cd /
     chown -R 1000:1000 "$previous"
     chmod 4755 "$previous/program"
     chmod 2750 "$previous/Documents"
@@ -299,6 +312,9 @@ copied="/run/trustd/homes/$owner/home"
 grep -qx private "$copied/Documents/link"
 [[ -u "$copied/program" && -g "$copied/Documents" ]]
 [[ "$(getcap "$copied/capable")" == *cap_net_raw=ep ]]
+deep "$copied" true
+grep -qx deep bottom
+cd /
 grep -qx nested "$copied/project/nested/document"
 [[ -d "$copied/snapshot/nested" && ! -e "$copied/snapshot/nested/document" ]]
 read -r flags _ <<<"$(lsattr "$copied/locked")"

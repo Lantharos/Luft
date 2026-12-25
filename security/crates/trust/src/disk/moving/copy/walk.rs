@@ -86,6 +86,8 @@ impl<'a> Walk<'a> {
         fresh: bool,
         subvolume: bool,
     ) -> Result<()> {
+        let from = self.engine.deep.reach(from)?;
+        let to = self.engine.deep.reach(to)?;
         let flags = Flags::of(&File::open(&from)?)?;
         if !fresh {
             file::reopen_dir(&to)?;
@@ -131,7 +133,7 @@ impl<'a> Walk<'a> {
             let fresh = target == Target::Absent;
             return self.folder(from, to, meta, fresh, subvolume || parent.subvolume);
         }
-        if let Some(receipt) = self.completed.remove(&from) {
+        if let Some(receipt) = self.completed.remove(&*self.engine.deep.real(&from)) {
             receipt.resume(&from, &meta, &to)?;
             self.engine.clones.learn(&to, &receipt.shared);
             self.engine.progress.add(ENTRY + receipt.allocated);

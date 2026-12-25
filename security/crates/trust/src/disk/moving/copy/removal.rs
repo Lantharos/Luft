@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 
+use super::deep::Deep;
 use super::{Progress, REMOVED, file};
 
 fn delete(child: &Path) -> Result<()> {
@@ -28,8 +29,10 @@ fn children(folder: &Path) -> Result<Vec<(PathBuf, bool)>> {
 
 /// Deletes a tree, also what's locked against changes in it.
 pub fn remove(tree: &Path, progress: &Progress) -> Result<()> {
-    file::open_dir(tree)?;
-    for (child, folder) in children(tree)? {
+    let deep = Deep::default();
+    let reached = deep.reach(tree.to_owned())?;
+    file::open_dir(&reached)?;
+    for (child, folder) in children(&reached)? {
         if folder {
             remove(&child, progress)?;
         } else {

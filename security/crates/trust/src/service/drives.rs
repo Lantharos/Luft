@@ -31,6 +31,7 @@ struct Worker {
     stop: Arc<AtomicBool>,
     wake: Arc<Notify>,
     progress: Option<Progress>,
+    again: bool,
 }
 
 #[derive(Clone, Default)]
@@ -39,7 +40,8 @@ struct Workers(Arc<SyncMutex<HashMap<String, Worker>>>);
 impl Workers {
     fn claim(&self, uuid: &str) -> Option<(Arc<AtomicBool>, Arc<Notify>)> {
         let mut workers = self.0.lock().expect("workers lock");
-        if workers.contains_key(uuid) {
+        if let Some(worker) = workers.get_mut(uuid) {
+            worker.again = worker.stop.load(Ordering::Relaxed);
             return None;
         }
         let stop = Arc::new(AtomicBool::new(false));
@@ -50,6 +52,7 @@ impl Workers {
                 stop: stop.clone(),
                 wake: wake.clone(),
                 progress: None,
+                again: false,
             },
         );
         Some((stop, wake))
@@ -61,12 +64,15 @@ impl Workers {
         }
     }
 
-    fn release(&self, uuid: &str) {
-        self.0.lock().expect("workers lock").remove(uuid);
+    /// Lets go of a drive, and tells whether someone resumed it while its worker was stopping.
+    fn release(&self, uuid: &str) -> bool {
+        let worker = self.0.lock().expect("workers lock").remove(uuid);
+        worker.is_some_and(|worker| worker.again)
     }
 
     fn stop(&self, uuid: &str) {
-        if let Some(worker) = self.0.lock().expect("workers lock").get(uuid) {
+        if let Some(worker) = self.0.lock().expect("workers lock").get_mut(uuid) {
+            worker.again = false;
             worker.stop.store(true, Ordering::Relaxed);
             worker.wake.notify_waiters();
         }
@@ -285,7 +291,13 @@ fn start_worker(drives: InterfaceRef<Drives>, record: Record) {
         battery.abort();
         drop(sender);
         let _ = forward.await;
-        workers.release(&uuid);
+        if workers.release(&uuid) {
+            let waiting = tokio::task::spawn_blocking(drives::ready).await;
+            let resumed = waiting.unwrap_or_default().into_iter();
+            for record in resumed.filter(|record| record.uuid == uuid) {
+                start_worker(drives.clone(), record);
+            }
+        }
         announce(&drives).await;
     });
 }

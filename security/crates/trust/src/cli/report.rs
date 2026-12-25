@@ -1,4 +1,5 @@
 use crate::anticheat::Readiness;
+use crate::cli::reported::{self, Disk};
 use crate::disk::unlock::generations;
 use crate::keys::mok;
 use crate::service::status;
@@ -54,7 +55,18 @@ pub fn status() {
         yes_no(status.startup.installed),
         yes_no(status.startup.measured)
     );
-    match &status.disk {
+    let disk = if rustix::process::geteuid().is_root() {
+        status.disk.map(|disk| Disk {
+            device: disk.device,
+            encrypted: disk.encrypted,
+            unlock: disk.unlock.into_iter().map(str::to_owned).collect(),
+            recovery_key_stored: disk.recovery_key_stored,
+            tpm_refused: disk.tpm_refused,
+        })
+    } else {
+        reported::disk().ok()
+    };
+    match disk {
         Some(disk) => {
             println!(
                 "Disk               {} {}",

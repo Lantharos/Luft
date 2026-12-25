@@ -12,9 +12,12 @@ exec >/dev/console 2>&1
 trap 'echo "Login VM preparation failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
 for module in dm_crypt loop erofs overlay; do insmod "/$module.ko"; done
 if grep -qw install /proc/cmdline; then
-    kind=b23cae22-dcd5-4f2d-80ad-61e815236589
-    if grep -qw luft.plain /proc/cmdline; then kind=4f68bce3-e8cd-4db1-96e7-fbcaf984b709; fi
-    printf 'label: gpt\nsize=64M,type=uefi\nsize=12G,type=4f68bce3-e8cd-4db1-96e7-fbcaf984b709\ntype=%s\n' "$kind" | sfdisk /dev/vda
+    system=4f68bce3-e8cd-4db1-96e7-fbcaf984b709
+    if grep -qw luft.migration-gate /proc/cmdline; then
+        printf 'label: gpt\n1: size=64M,type=uefi\n3: size=24G,type=%s\n2: type=%s\n' "$system" "$system" | sfdisk /dev/vda
+    else
+        printf 'label: gpt\nsize=64M,type=uefi\nsize=12G,type=%s\ntype=b23cae22-dcd5-4f2d-80ad-61e815236589\n' "$system" | sfdisk /dev/vda
+    fi
     mkfs.ext4 -q /dev/vda2
     mount /dev/vda2 /target
     tar -xpf /dev/vdb -C /target
@@ -33,6 +36,7 @@ mkdir -p proc sys dev run etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/luft-login-check.service etc/systemd/system/multi-user.target.wants/
 if [[ ! -d etc/authselect/custom/luft ]]; then chroot /target /usr/libexec/login-passwords; fi
 chroot /target /usr/sbin/setfiles -F /etc/selinux/targeted/contexts/files/file_contexts /
+if grep -qw luft.migration-gate /proc/cmdline; then chroot /target /usr/bin/chcon -t install_exec_t /usr/libexec/luft-stage; fi
 mount --bind usr usr
 mount -o remount,bind,ro usr
 for path in dev proc sys; do mount --move "/$path" "$path"; done

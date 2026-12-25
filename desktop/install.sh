@@ -56,14 +56,10 @@ cc -O2 -shared -fPIC -Wall -Wextra \
   -lpam -o "$work/pam_luft_authenticate.so"
 install -Dm755 "$work/pam_luft_authenticate.so" "$destdir/usr/lib64/security/pam_luft_authenticate.so"
 
-# Fonts, sounds, dconf, emoji & character data
+# Fonts, sounds, emoji & character data
 install -Dm644 "$desktop"/data/fonts/*.{otf,ttf,txt} -t "$destdir/usr/share/fonts/luft"
 install -d "$destdir/usr/share/sounds"
 cp -a "$desktop/data/sounds/luft" "$destdir/usr/share/sounds/luft"
-
-dconf compile "$work/luft.dconf" "$desktop/data/dconf/defaults"
-install -Dm644 "$work/luft.dconf" "$destdir/usr/share/luft/dconf/luft"
-install -Dm644 "$desktop/data/dconf/defaults/desktop" "$destdir/usr/share/luft/dconf/defaults.ini"
 
 install -Dm644 "$desktop/data/characters.json" "$destdir/usr/share/luft/characters.json"
 for icon in computer phone send server terminal web; do
@@ -77,7 +73,7 @@ if [[ ! -d "$cldr/annotations" ]]; then
 fi
 bun "$desktop/tools/unicode/annotationData.ts" \
   "$cldr" "$desktop/data/emoji.json" "$desktop/data/characters.json" \
-  "$work/emoji-annotations" "$work/emoji-annotations.d"
+  "$work/emoji-annotations"
 install -d "$destdir/usr/share/luft"
 rm -rf "$destdir/usr/share/luft/emoji-annotations"
 cp -a "$work/emoji-annotations" "$destdir/usr/share/luft/emoji-annotations"

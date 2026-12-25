@@ -63,6 +63,11 @@ import-done = { $count ->
     [one] , one left out
    *[other] , { $skipped } left out
 }
+# $count is how many were added without repeating
+import-once = { $count ->
+    [one] One repeats in a way Reminders can't follow, so it comes once
+   *[other] { $count } repeat in a way Reminders can't follow, so they come once
+}
 export = Export
 export-note = Every open reminder, as a file calendar apps can read
 export-button = Export .ics
@@ -155,6 +160,8 @@ edit-when-placeholder = tuesday 3pm
 kind-reminder = Reminder
 kind-birthday = Birthday
 kind-goal = Goal
+# $repeat is how often it comes back, such as “Every weekday”
+repeat-until = { $repeat } until { $date }
 repeat-none = Once
 repeat-daily = Daily
 repeat-weekly = Weekly

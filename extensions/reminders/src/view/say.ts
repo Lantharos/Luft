@@ -56,6 +56,11 @@ function everyUnit({ t }: Extension<Granted>, repeat: Repeat): string {
 
 /** How often it repeats, in words. */
 export function repeatText(extension: Extension<Granted>, repeat: Repeat, when: When | null): string {
+  const text = everyText(extension, repeat, when);
+  return repeat.until ? extension.t('repeat-until', { repeat: text, date: longDayYear.format(noonOf(repeat.until)) }) : text;
+}
+
+function everyText(extension: Extension<Granted>, repeat: Repeat, when: When | null): string {
   const { t } = extension;
   const list = new Intl.ListFormat(undefined, { type: 'conjunction' });
   if (repeat.weekdays?.length === 5 && !repeat.weekdays.some(day => day === 0 || day === 6)) return t('repeat-working-days');

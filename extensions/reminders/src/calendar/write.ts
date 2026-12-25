@@ -11,12 +11,13 @@ function dated(name: string, { day, time }: When): string {
   return time ? `${name}:${compactDay(day)}T${time.replace(':', '')}00` : `${name};VALUE=DATE:${compactDay(day)}`;
 }
 
-function rule({ unit, every, weekdays, nth, date }: Repeat): string {
+function rule({ unit, every, weekdays, nth, date, until }: Repeat, when: When | null): string {
   const parts = [`FREQ=${FREQUENCIES[unit]}`];
   if (every > 1) parts.push(`INTERVAL=${every}`);
   if (weekdays?.length) parts.push(`BYDAY=${weekdays.map(weekday => WEEKDAY_CODES[weekday]).join(',')}`);
   if (nth) parts.push(`BYDAY=${nth.week}${WEEKDAY_CODES[nth.weekday]}`);
   if (unit === 'month' && date) parts.push(`BYMONTHDAY=${date}`);
+  if (until) parts.push(`UNTIL=${compactDay(until)}${when?.time ? 'T235959' : ''}`);
   return `RRULE:${parts.join(';')}`;
 }
 
@@ -31,7 +32,7 @@ function component(reminder: Reminder, now: number): string[] {
     `SUMMARY:${escaped(title)}`,
     `X-LUFT-KIND:${kind}`,
     ...when ? [dated(name === 'VEVENT' ? 'DTSTART' : 'DUE', when)] : [],
-    ...repeat ? [rule(repeat)] : [],
+    ...repeat ? [rule(repeat, when)] : [],
     ...headsUp ? ['BEGIN:VALARM', 'ACTION:DISPLAY', `TRIGGER:-P${headsUp}D`, `DESCRIPTION:${escaped(title)}`, 'END:VALARM'] : [],
     `END:${name}`,
   ];

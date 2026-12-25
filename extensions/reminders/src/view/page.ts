@@ -36,9 +36,9 @@ export class SettingsPage {
     const { t, pickFiles, readText, deleteFile } = this.extension;
     const [path] = await pickFiles({ title: t('import-title'), kind: 'calendars' });
     if (!path) return;
-    const { found, skipped } = await this.reminders.import(readText(path)!);
+    const { found, skipped, once } = await this.reminders.import(readText(path)!);
     deleteFile(path);
-    this.say(t('import-done', { count: found.length, skipped }));
+    this.say([t('import-done', { count: found.length, skipped }), ...once ? [t('import-once', { count: once })] : []].join('. '));
   }
 
   private async exportFile(): Promise<void> {

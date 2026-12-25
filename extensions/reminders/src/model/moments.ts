@@ -28,7 +28,10 @@ export const warnAt = (when: When, headsUp: number, rules: Rules) => instantOf(a
 /** When an occurrence starts to matter: its heads-up, or else the moment it's due. */
 const startOf = (when: When, reminder: Reminder, rules: Rules) => (reminder.headsUp ? warnAt(when, reminder.headsUp, rules) : dueAt(when, rules));
 
-const nextOccurrence = ({ repeat, when }: Reminder): When | null => (repeat && when ? { day: following(repeat, when.day), time: when.time } : null);
+function nextOccurrence({ repeat, when }: Reminder): When | null {
+  const day = repeat && when ? following(repeat, when.day) : null;
+  return day ? { day, time: when!.time } : null;
+}
 
 function afterRinging(reminder: Reminder, last: number, rules: Rules): Moment | null {
   if (reminder.kind === 'goal') {
@@ -72,10 +75,9 @@ export function rolled(reminder: Reminder, now: number, rules: Rules): Reminder 
 /** The reminder after people pressed Done: finished, or moved to the next occurrence still ahead. */
 export function completed(reminder: Reminder, now: number, rules: Rules): Reminder {
   const fresh = { rung: null, snoozedUntil: null, warned: false, updatedAt: now };
-  if (!reminder.repeat || !reminder.when) return { ...reminder, ...fresh, doneAt: now };
-  let when = nextOccurrence(reminder)!;
-  while (dueAt(when, rules) <= now) when = nextOccurrence({ ...reminder, when })!;
-  return { ...reminder, ...fresh, when };
+  let when = nextOccurrence(reminder);
+  while (when && dueAt(when, rules) <= now) when = nextOccurrence({ ...reminder, when });
+  return when ? { ...reminder, ...fresh, when } : { ...reminder, ...fresh, doneAt: now };
 }
 
 /** The reminder right after it rang. */

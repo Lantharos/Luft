@@ -59,6 +59,7 @@ pub enum Admission {
     Administrator,
     StartupUnavailable,
     Denied,
+    Failed(String),
 }
 
 #[derive(Serialize, Deserialize)]

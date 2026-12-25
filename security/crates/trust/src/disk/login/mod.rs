@@ -319,14 +319,19 @@ pub fn serve() -> Result<()> {
             let key = Secret::new(credential.expose().to_vec());
             drop(credential);
             let recovery = recovery.map(|v| Secret::new(v.expose().to_vec()));
-            open_with(
+            let opened = open_with(
                 &user,
                 authenticator.as_deref().unwrap_or_default(),
                 &key,
                 recovery.as_ref(),
                 derived.map(|v| Secret::new(v.expose().to_vec())).as_ref(),
                 None,
-            )?;
+            );
+            if let Err(error) = opened {
+                let failed = wire::Admission::Failed(error.to_string());
+                wire::write(&mut std::io::stdout().lock(), &failed)?;
+                return Err(error);
+            }
         }
         Session::Close { uid } => close(uid)?,
     }

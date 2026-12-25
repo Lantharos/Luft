@@ -28,10 +28,11 @@ unsafe extern "C" {
 }
 
 fn request(message: Session) -> io::Result<()> {
-    if exchange(message)? != Admission::Ready {
-        return Err(io::ErrorKind::PermissionDenied.into());
+    match exchange(message)? {
+        Admission::Ready => Ok(()),
+        Admission::Failed(reason) => Err(io::Error::other(reason)),
+        _ => Err(io::ErrorKind::PermissionDenied.into()),
     }
-    Ok(())
 }
 
 fn active_displays() -> Vec<File> {
@@ -364,7 +365,7 @@ pub(super) fn remember(handle: &Handle) -> c_int {
     PAM_IGNORE
 }
 
-fn session(handle: &Handle, opening: bool) -> c_int {
+fn with_login(handle: &Handle, action: impl FnOnce(&mut Login) -> c_int) -> c_int {
     let mut data = ptr::null();
     let status = unsafe { pam_get_data(handle.0, STORAGE.as_ptr(), &raw mut data) };
     if status != PAM_SUCCESS || data.is_null() {
@@ -374,15 +375,33 @@ fn session(handle: &Handle, opening: bool) -> c_int {
         };
     }
     let login = unsafe { &mut *data.cast_mut().cast::<Login>() };
-    let result = if opening {
-        if handle.user().as_deref() != Some(&login.user) {
-            return PAM_SESSION_ERR;
+    if handle.user().as_deref() != Some(&login.user) {
+        return PAM_SESSION_ERR;
+    }
+    action(login)
+}
+
+pub(super) fn open(handle: &Handle) -> c_int {
+    with_login(handle, |login| match login.open() {
+        Ok(()) => PAM_SUCCESS,
+        Err(error) => {
+            eprintln!("pam_luft_sign_in: {error}");
+            handle.tell(&format!("Your files couldn't be opened: {error}"), true);
+            super::PAM_AUTH_ERR
         }
-        login.open()
+    })
+}
+
+fn opened(login: &mut Login) -> c_int {
+    if login.lease.is_some() {
+        PAM_SUCCESS
     } else {
-        login.close()
-    };
-    match result {
+        PAM_SESSION_ERR
+    }
+}
+
+fn close(login: &mut Login) -> c_int {
+    match login.close() {
         Ok(()) => PAM_SUCCESS,
         Err(error) => {
             eprintln!("pam_luft_sign_in: {error}");
@@ -398,7 +417,7 @@ pub extern "C" fn pam_sm_open_session(
     _: c_int,
     _: *const *const c_char,
 ) -> c_int {
-    catch_unwind(AssertUnwindSafe(|| session(&Handle(pamh), true))).unwrap_or(PAM_SESSION_ERR)
+    catch_unwind(AssertUnwindSafe(|| with_login(&Handle(pamh), opened))).unwrap_or(PAM_SESSION_ERR)
 }
 
 #[unsafe(no_mangle)]
@@ -408,5 +427,5 @@ pub extern "C" fn pam_sm_close_session(
     _: c_int,
     _: *const *const c_char,
 ) -> c_int {
-    catch_unwind(AssertUnwindSafe(|| session(&Handle(pamh), false))).unwrap_or(PAM_SESSION_ERR)
+    catch_unwind(AssertUnwindSafe(|| with_login(&Handle(pamh), close))).unwrap_or(PAM_SESSION_ERR)
 }

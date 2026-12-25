@@ -172,7 +172,7 @@ fn take(handle: &Handle, name: &CStr) -> Option<Secret> {
 pub(super) fn startup(handle: &Handle) -> c_int {
     let user = match enabled(handle) {
         Ok(Some(user)) => user,
-        Ok(None) => return PAM_IGNORE,
+        Ok(None) => return locked::system(handle),
         Err(status) => return status,
     };
     let activation = match exchange(Session::Startup {

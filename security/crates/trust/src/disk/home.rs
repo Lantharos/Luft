@@ -3,6 +3,7 @@ use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
+use rustix::fs::{IFlags, ioctl_setflags};
 
 use super::encryption;
 use super::unlock::{account, startup};
@@ -14,6 +15,7 @@ use crate::system::secrets::secret::Secret;
 
 pub(super) const STATE: &str = "/run/trustd/machine";
 pub(super) const MACHINE: &str = "luft-machine";
+const OPTIONS: &str = "nosuid,nodev,noatime,compress=zstd:1";
 
 pub(super) fn create_locked(
     directory: &Path,
@@ -41,6 +43,7 @@ pub(super) fn create_locked(
         .mode(0o600)
         .open(&pending)?;
     let build = || -> Result<()> {
+        ioctl_setflags(&file, IFlags::NOCOW)?;
         file.set_len(bytes)?;
         if let Some(phrase) = recovery {
             encryption::initialize(&pending, phrase)?;
@@ -102,7 +105,7 @@ fn mount_with(target: &str, mapping: &str, unlock: impl FnOnce() -> Result<()>) 
 
 fn mount_mapping(target: &str, mapping: &str) -> Result<()> {
     Tool::new("mount")
-        .args(["-t", "btrfs", "-o", "nosuid,nodev"])
+        .args(["-t", "btrfs", "-o", OPTIONS])
         .arg(format!("/dev/mapper/{mapping}"))
         .arg(target)
         .status()

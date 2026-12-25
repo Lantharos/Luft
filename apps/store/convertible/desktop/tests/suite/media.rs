@@ -171,6 +171,26 @@ fn video_becomes_an_animated_gif() {
 }
 
 #[test]
+fn a_gif_lasts_as_long_as_its_video() {
+    let folder = tempdir().unwrap();
+    let source = folder.path().join("three.mkv");
+    produce(&format!(
+        "videotestsrc num-buffers=90 ! video/x-raw,width=64,height=48,framerate=30/1 \
+         ! vp8enc deadline=1 ! matroskamux ! filesink location={}",
+        source.display(),
+    ));
+    let output = run(&job(&[&source], folder.path(), "three.gif", "gif")).unwrap();
+    let milliseconds: f64 = convertible_lib::engine::image::decode::gif_frames(&output)
+        .unwrap()
+        .map(|frame| {
+            let (numerator, denominator) = frame.unwrap().delay().numer_denom_ms();
+            f64::from(numerator) / f64::from(denominator)
+        })
+        .sum();
+    assert!(close(milliseconds, 3000.0, 70.0), "lasts {milliseconds} ms");
+}
+
+#[test]
 fn target_size_is_kept_for_video() {
     let folder = tempdir().unwrap();
     let source = fixture("clip.webm");

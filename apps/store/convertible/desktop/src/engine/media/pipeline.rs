@@ -160,6 +160,10 @@ pub fn run(
             route_pad(&routes, &pipeline, pad);
         }
     });
+    parser.connect_no_more_pads({
+        let routes = routes.clone();
+        move |_| release_unused(&routes)
+    });
     pipeline
         .set_state(gst::State::Playing)
         .map_err(|_| Failure::damaged("pipeline"))?;
@@ -181,6 +185,19 @@ pub fn run(
         .map_err(|_| Failure::damaged("pipeline"))?;
     result?;
     gif_sink::finish()
+}
+
+fn release_unused(routes: &Mutex<Vec<Route>>) {
+    for route in routes
+        .lock()
+        .expect("the route list isn't poisoned")
+        .iter()
+        .filter(|route| !route.taken)
+    {
+        if let Some(pad) = route.target.static_pad("sink") {
+            pad.send_event(gst::event::Eos::new());
+        }
+    }
 }
 
 fn seek(

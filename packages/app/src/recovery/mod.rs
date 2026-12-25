@@ -180,7 +180,10 @@ impl Sheet<'_> {
             .truncate(true)
             .mode(0o600)
             .open(&path)
-            .and_then(|mut file| file.write_all(self.text().as_bytes()))
+            .and_then(|mut file| {
+                file.write_all(self.text().as_bytes())?;
+                file.sync_all()
+            })
             .map_err(failed)?;
         Ok(Some(path))
     }

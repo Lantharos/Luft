@@ -85,7 +85,9 @@ pub fn change(
             let home = retirement::authorized(user, &admin)?;
             Tool::new("userdel").args(["--", user]).status()?;
             super::identity::keep()?;
-            if operation == "delete" {
+            if operation == "delete"
+                && let Some(home) = home
+            {
                 retirement::erase(&home)?;
             }
             Ok(())

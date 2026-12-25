@@ -48,17 +48,23 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
     })
 }
 
-/// Removes an account that an administrator who is signed in asked to, and says which home it had.
-pub(super) fn authorized(user: &str, admin: &Account) -> Result<String> {
+/// Removes an account that an administrator who is signed in asked to, and says which home it had,
+/// when that's certain.
+pub(super) fn authorized(user: &str, admin: &Account) -> Result<Option<String>> {
     let _lock = layout::wait_claim()?;
+    ensure!(admin.active()?, "Different active administrator required");
+    let (uid, _) = local(user)?;
+    if !Path::new(DIRECTORY).join(uid.to_string()).try_exists()? {
+        return kept::unfinished(user, uid);
+    }
     let owner = Account::named(user)?;
     ensure!(
-        admin.id != owner.id && admin.active()?,
+        admin.id != owner.id,
         "Different active administrator required"
     );
     let id = owner.id.clone();
     archive(owner, &device()?)?;
-    Ok(id)
+    Ok(Some(id))
 }
 
 fn archive(owner: Account, partition: &Path) -> Result<()> {

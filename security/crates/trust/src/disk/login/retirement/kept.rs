@@ -60,6 +60,23 @@ impl Account {
     }
 }
 
+/// The home of `user`, who is only left in the system's list of people because removing the
+/// account stopped at its last step. It's only named when no earlier account had the same name.
+pub(super) fn unfinished(user: &str, uid: u32) -> Result<Option<String>> {
+    ensure!(
+        provision::adding()?.as_deref() != Some(user),
+        "Finish account changes first"
+    );
+    let mut ids = Vec::new();
+    identity::visit(&archive(), |former| {
+        if former.user == user && former.uid == uid {
+            ids.push(former.id);
+        }
+    })?;
+    ensure!(!ids.is_empty(), "Different registered home");
+    Ok(if ids.len() == 1 { ids.pop() } else { None })
+}
+
 /// The account a kept home belonged to, after undoing what's left of an attempt to bring it back.
 fn former(partition: &Path, id: &str) -> Result<Account> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");

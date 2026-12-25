@@ -135,33 +135,29 @@ impl Input {
     }
 
     pub fn keysym(&self, keysym: u32, pressed: bool) {
-        let press = if pressed {
+        if pressed {
             let press = self
                 .inner
                 .borrow()
                 .keys
                 .as_ref()
                 .and_then(|keys| keys.press(keysym));
-            if let Some(press) = press {
-                self.inner.borrow_mut().pressed.insert(keysym, press);
+            let Some(press) = press else {
+                return;
+            };
+            for &modifier in &press.holding {
+                self.key(modifier, true);
             }
-            press
+            self.key(press.key, true);
+            self.inner.borrow_mut().pressed.insert(keysym, press);
         } else {
-            self.inner.borrow_mut().pressed.remove(&keysym)
-        };
-        let Some(Press { key, shift }) = press else {
-            return;
-        };
-        match (shift, pressed) {
-            (Some(shift), true) => {
-                self.key(shift, true);
-                self.key(key, true);
+            let Some(press) = self.inner.borrow_mut().pressed.remove(&keysym) else {
+                return;
+            };
+            self.key(press.key, false);
+            for &modifier in press.holding.iter().rev() {
+                self.key(modifier, false);
             }
-            (Some(shift), false) => {
-                self.key(key, false);
-                self.key(shift, false);
-            }
-            (None, _) => self.key(key, pressed),
         }
     }
 
@@ -287,6 +283,11 @@ impl Inner {
                         self.keys = Keys::read(keymap);
                     }
                     self.devices.push(added.device);
+                }
+                EiEvent::KeyboardModifiers(modifiers) => {
+                    if let Some(keys) = &mut self.keys {
+                        keys.use_layout(modifiers.group);
+                    }
                 }
                 EiEvent::DeviceResumed(resumed) => {
                     self.sequence += 1;

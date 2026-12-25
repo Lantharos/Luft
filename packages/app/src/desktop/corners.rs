@@ -1,7 +1,8 @@
 use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
-use zbus::{OwnedVariant, Proxy};
+
+use super::Values;
 
 pub const CORNERS_CHANGED: AppEvent<Corners> = AppEvent::new("appearance.corners");
 
@@ -17,19 +18,9 @@ pub enum Corners {
 }
 
 impl Corners {
-    pub async fn read(proxy: &Proxy<'_>) -> Self {
-        let rounded = super::read(proxy, KESTREL, ROUNDED)
-            .await
-            .and_then(|value: OwnedVariant| bool::try_from(value).ok())
-            .unwrap_or(true);
+    pub fn from(values: &Values) -> Self {
+        let rounded = values.get::<bool>(KESTREL, ROUNDED).unwrap_or(true);
         if rounded { Self::Rounded } else { Self::Square }
-    }
-
-    pub async fn current() -> Self {
-        match super::proxy().await {
-            Ok(proxy) => Self::read(&proxy).await,
-            Err(_) => Self::default(),
-        }
     }
 }
 

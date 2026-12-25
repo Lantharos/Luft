@@ -1,7 +1,8 @@
 use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
-use zbus::{OwnedVariant, Proxy};
+
+use super::Values;
 
 pub const TYPOGRAPHY_CHANGED: AppEvent<Typography> = AppEvent::new("appearance.typography");
 
@@ -59,28 +60,17 @@ impl Default for Typography {
     }
 }
 
-async fn text(proxy: &Proxy<'_>, key: &str) -> Option<String> {
-    let value = super::read(proxy, INTERFACE, key).await?;
-    let description = String::try_from(value).ok()?;
+fn text(values: &Values, key: &str) -> Option<String> {
+    let description = values.get::<String>(INTERFACE, key)?;
     Some(family(&description)).filter(|family| !family.is_empty())
 }
 
 impl Typography {
-    pub async fn read(proxy: &Proxy<'_>) -> Self {
+    pub fn from(values: &Values) -> Self {
         Self {
-            interface: text(proxy, INTERFACE_FONT).await,
-            monospace: text(proxy, MONOSPACE_FONT).await,
-            text_scale: super::read(proxy, INTERFACE, TEXT_SCALE)
-                .await
-                .and_then(|value: OwnedVariant| f64::try_from(value).ok())
-                .unwrap_or(1.0),
-        }
-    }
-
-    pub async fn current() -> Self {
-        match super::proxy().await {
-            Ok(proxy) => Self::read(&proxy).await,
-            Err(_) => Self::default(),
+            interface: text(values, INTERFACE_FONT),
+            monospace: text(values, MONOSPACE_FONT),
+            text_scale: values.get::<f64>(INTERFACE, TEXT_SCALE).unwrap_or(1.0),
         }
     }
 }

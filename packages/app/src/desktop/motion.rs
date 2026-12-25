@@ -1,7 +1,8 @@
 use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
-use zbus::{OwnedVariant, Proxy};
+
+use super::Values;
 
 pub const MOTION_CHANGED: AppEvent<Motion> = AppEvent::new("appearance.motion");
 
@@ -20,26 +21,13 @@ pub enum Motion {
 }
 
 impl Motion {
-    pub async fn read(proxy: &Proxy<'_>) -> Self {
-        let animations = super::read(proxy, INTERFACE, ANIMATIONS)
-            .await
-            .and_then(|value: OwnedVariant| bool::try_from(value).ok())
-            .unwrap_or(true);
-        let reduced = super::read(proxy, APPEARANCE, REDUCED_MOTION)
-            .await
-            .and_then(|value: OwnedVariant| u32::try_from(value).ok())
-            == Some(1);
+    pub fn from(values: &Values) -> Self {
+        let animations = values.get::<bool>(INTERFACE, ANIMATIONS).unwrap_or(true);
+        let reduced = values.get::<u32>(APPEARANCE, REDUCED_MOTION) == Some(1);
         match (animations, reduced) {
             (false, _) => Self::Off,
             (true, true) => Self::Reduced,
             (true, false) => Self::Full,
-        }
-    }
-
-    pub async fn current() -> Self {
-        match super::proxy().await {
-            Ok(proxy) => Self::read(&proxy).await,
-            Err(_) => Self::default(),
         }
     }
 }

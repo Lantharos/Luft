@@ -1,7 +1,8 @@
 use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
-use zbus::{OwnedVariant, Proxy};
+
+use super::Values;
 
 pub const LINES_CHANGED: AppEvent<Lines> = AppEvent::new("appearance.lines");
 
@@ -19,21 +20,12 @@ pub enum Lines {
 }
 
 impl Lines {
-    pub async fn read(proxy: &Proxy<'_>) -> Self {
-        let style = super::read(proxy, KESTREL, LINES)
-            .await
-            .and_then(|value: OwnedVariant| String::try_from(value).ok());
+    pub fn from(values: &Values) -> Self {
+        let style = values.get::<String>(KESTREL, LINES);
         match style.as_deref() {
             Some("lines") => Self::Rule,
             Some("scanlines") => Self::Scanlines,
             _ => Self::None,
-        }
-    }
-
-    pub async fn current() -> Self {
-        match super::proxy().await {
-            Ok(proxy) => Self::read(&proxy).await,
-            Err(_) => Self::default(),
         }
     }
 }

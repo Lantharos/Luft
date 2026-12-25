@@ -21,6 +21,10 @@ typedef struct {
 	__u32 val;
 } kuid_t;
 
+struct task_struct {
+	kuid_t loginuid;
+} CORE;
+
 struct qstr {
 	const unsigned char *name;
 } CORE;
@@ -86,6 +90,7 @@ static long (*bpf_probe_read_kernel)(void *dst, __u32 size, const void *src) = (
 static long (*bpf_probe_read_kernel_str)(void *dst, __u32 size, const void *src) =
 	(void *)BPF_FUNC_probe_read_kernel_str;
 static __u64 (*bpf_get_current_uid_gid)(void) = (void *)BPF_FUNC_get_current_uid_gid;
+static __u64 (*bpf_get_current_task)(void) = (void *)BPF_FUNC_get_current_task;
 
 #define READ(destination, source)                                                                  \
 	bpf_probe_read_kernel(&(destination), sizeof(destination), __builtin_preserve_access_index(&(source)))
@@ -149,15 +154,25 @@ struct runner {
 	__u32 confined;
 };
 
+static __always_inline __u32 confinement(__u32 uid)
+{
+	__u32 *bits = bpf_map_lookup_elem(&confined, &uid);
+	return bits ? *bits : 0;
+}
+
+/* A program is held to the user ID it runs under and to the account that signed in, which it
+ * keeps under the IDs that account can take on in a user namespace. */
 static __always_inline int identify(struct runner *runner)
 {
 	__u32 uid = bpf_get_current_uid_gid();
 	if (uid == 0)
 		return 0;
-	__u32 *bits = bpf_map_lookup_elem(&confined, &uid);
-	runner->confined = bits ? *bits : 0;
+	kuid_t account = {};
+	READ(account, ((struct task_struct *)bpf_get_current_task())->loginuid);
+	runner->confined = confinement(uid) | confinement(account.val);
 	runner->mask = EVERYONE | runner->confined;
-	return runner->confined || !bpf_map_lookup_elem(&administrators, &uid);
+	return runner->confined || !(bpf_map_lookup_elem(&administrators, &uid) ||
+				     bpf_map_lookup_elem(&administrators, &account.val));
 }
 
 static __always_inline int app_blocked(const char *name, struct runner *runner)

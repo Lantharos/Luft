@@ -169,12 +169,8 @@
       <summary>Power button</summary>
     </key>
     <key name="suspend" type="as">
-      <default>['XF86Sleep']</default>
+      <default>['XF86Sleep', 'XF86Suspend', 'XF86Hibernate']</default>
       <summary>Suspend button</summary>
-    </key>
-    <key name="hibernate" type="as">
-      <default>['XF86Suspend', 'XF86Hibernate']</default>
-      <summary>Hibernate button</summary>
     </key>
     <key name="magnifier" type="as">
       <default>['&lt;Alt&gt;&lt;Super&gt;8']</default>

@@ -25,10 +25,6 @@
                       hidden="true"
                       description="Suspend button"/>
 
-	<KeyListEntry name="hibernate"
-                      hidden="true"
-                      description="Hibernate button"/>
-
 	<KeyListEntry name="keyboard-brightness-up"
                       description="Brighten the keyboard"/>
 

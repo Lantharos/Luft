@@ -310,7 +310,6 @@ settings-power-suspend-battery = Sleep on battery
 settings-power-button = Power button
 # What pressing the power button does
 settings-power-button-suspend = Sleep
-settings-power-button-hibernate = Hibernate
 settings-power-button-ask = Ask what to do
 settings-power-button-nothing = Do nothing
 

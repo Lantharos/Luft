@@ -12,7 +12,7 @@ use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 use tokio::sync::OnceCell;
 use zbus::message::Type;
-use zbus::{Connection, MatchRule, MessageStream};
+use zbus::{MatchRule, MessageStream};
 
 const POWER_CHANGED: AppEvent<PowerState> = AppEvent::new("power.changed");
 
@@ -27,7 +27,6 @@ struct PowerState {
     devices: Vec<battery::PowerDevice>,
     keyboard: Option<keyboard::Keyboard>,
     profiles: Option<profiles::Profiles>,
-    can_hibernate: bool,
 }
 
 #[derive(Deserialize, specta::Type)]
@@ -46,20 +45,6 @@ struct KeyboardBrightness {
     level: i32,
 }
 
-async fn can_hibernate(connection: &Connection) -> bool {
-    connection
-        .call_method(
-            Some("org.freedesktop.login1"),
-            "/org/freedesktop/login1",
-            Some("org.freedesktop.login1.Manager"),
-            "CanHibernate",
-            &(),
-        )
-        .await
-        .and_then(|reply| reply.body().deserialize::<String>())
-        .is_ok_and(|answer| matches!(answer.as_str(), "yes" | "challenge"))
-}
-
 pub async fn has_battery() -> bool {
     match dbus::system().await {
         Ok(connection) => battery::present(connection).await,
@@ -75,7 +60,6 @@ async fn read() -> Result<PowerState, String> {
         devices,
         keyboard: keyboard::read(connection).await.ok().flatten(),
         profiles: profiles::read(connection).await.ok(),
-        can_hibernate: can_hibernate(connection).await,
     })
 }
 

@@ -143,7 +143,6 @@ impl Power {
                 Ok(())
             }
             Action::Suspend => self.login.suspend(false).await,
-            Action::Hibernate => self.login.hibernate(false).await,
             Action::Shutdown => self.login.power_off(false).await,
             Action::Interactive => self.session_manager.shutdown().await,
             Action::Logout => self.session_manager.logout(FORCED_LOGOUT).await,
@@ -173,7 +172,6 @@ impl Power {
     pub async fn warn_about_sleep(&mut self) {
         let (summary, body) = match self.schedule.action {
             Action::Logout => (t!(L10N, "idle-sign-out-title"), t!(L10N, "idle-sign-out")),
-            Action::Hibernate => (t!(L10N, "idle-hibernate-title"), t!(L10N, "idle-hibernate")),
             _ => (t!(L10N, "idle-sleep-title"), t!(L10N, "idle-sleep")),
         };
         let shown = Notification {

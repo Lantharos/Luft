@@ -18,7 +18,7 @@
 	interface Joining {
 		ssid?: string;
 		security?: Security;
-		replace?: boolean;
+		saved?: string;
 		problem?: string;
 	}
 

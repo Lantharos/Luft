@@ -178,7 +178,7 @@ export const commands = {
 	}, options?: CallOptions) => invoke<null>("apps_folder_remove", params, options),
 	appsFullAccessAsk: (params: {
 		app: string,
-		token: string | null,
+		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("apps_full_access_ask", params, options),
 	appsFullAccessRevoke: (params: {
 		app: string,
@@ -459,6 +459,7 @@ export const commands = {
 		password?: string,
 		hidden?: boolean,
 		enterprise?: Enterprise | null,
+		/**  The saved connection to give the new password, when there is one. */
 		saved?: string | null,
 	}, options?: CallOptions) => invoke<null>("network_join", params, options),
 	networkOpen: (options?: CallOptions) => invoke<Network>("network_open", {}, options),
@@ -1974,7 +1975,6 @@ export type PowerState = {
 	devices: PowerDevice[],
 	keyboard: Keyboard | null,
 	profiles: Profiles | null,
-	canHibernate: boolean,
 };
 
 export type PrintJob = {

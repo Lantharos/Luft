@@ -122,7 +122,6 @@ impl<R: Read + Seek> Subtitles<R> {
             }
             return Ok(());
         };
-        // Cues that start together may share one entry
         self.ebml.go(current.data + relative)?;
         loop {
             let element = self.ebml.next()?;

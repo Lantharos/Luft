@@ -14,7 +14,6 @@ use ureq::config::Config;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const HTTP_TIMEOUT: Duration = Duration::from_secs(30);
-// Often enough that routers don't forget a connection that waits for new mail
 const KEEPALIVE: TcpKeepalive = TcpKeepalive::new()
     .with_time(Duration::from_secs(4 * 60))
     .with_interval(Duration::from_secs(15))

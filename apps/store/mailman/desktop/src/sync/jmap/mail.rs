@@ -212,7 +212,6 @@ impl JmapRemote {
             None => Vec::new(),
         };
         let ids = ids(&query["ids"]);
-        // A server may hand out less than was asked for, and then says how much
         let most = query["limit"].as_u64().map_or(limit, |most| most as usize);
         Ok(Some(Page {
             more: !ids.is_empty() && ids.len() >= most,

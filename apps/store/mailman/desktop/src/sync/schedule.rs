@@ -103,7 +103,6 @@ fn follow(engine: &Engine) -> Result<(), Errno> {
             return Err(error);
         }
         let _ = read(changes, &mut count);
-        // The clock jumps when the computer wakes up
         if read(&clock, &mut count) == Err(Errno::CANCELED) {
             engine.refresh();
         }

@@ -71,7 +71,6 @@
 		document.documentElement.dataset.scheme = appearance.scheme;
 	});
 
-
 	onMount(() => {
 		const stops = [
 			events.mailmanChanged(scheduleRefresh),

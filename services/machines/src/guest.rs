@@ -1,5 +1,6 @@
 //! Talking to the guest agent inside a machine over vsock.
 
+use std::io::{self, ErrorKind};
 use std::os::fd::{FromRawFd, IntoRawFd, OwnedFd};
 use std::sync::Arc;
 
@@ -152,14 +153,22 @@ pub async fn quietly(machine: &Run, command: Command) -> Result<i32> {
     .await
 }
 
+/// Whether sending failed because the guest agent had already closed.
+fn hung_up(error: &anyhow::Error) -> bool {
+    error.downcast_ref::<io::Error>().is_some_and(|error| {
+        matches!(
+            error.kind(),
+            ErrorKind::BrokenPipe | ErrorKind::ConnectionReset
+        )
+    })
+}
+
 pub async fn copy_in(machine: &Run, source: File, path: String, mode: u32) -> Result<()> {
     let (mut reader, mut writer) = ask(machine, Request::Write { path, mode }).await?;
-    if let Err(error) = stream(source, &mut writer).await {
-        let _ = writer.shutdown().await;
-        return Err(match receive(&mut reader).await {
-            Ok((Frame::Error, data)) => refused(&data),
-            _ => error,
-        });
+    if let Err(error) = stream(source, &mut writer).await
+        && !hung_up(&error)
+    {
+        return Err(error);
     }
     match receive(&mut reader).await? {
         (Frame::End, _) => Ok(()),

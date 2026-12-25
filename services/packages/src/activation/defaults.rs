@@ -63,7 +63,7 @@ fn copy(entry: &Placed, target: &Path) -> Result<bool> {
     Ok(true)
 }
 
-/// Where a path of a package really is, such as `/etc/init.d`'s files in `/etc/rc.d/init.d`.
+/// Where a path of a package really is on this computer, whose folders may be links.
 fn located(path: &str) -> PathBuf {
     let path = Path::new(path);
     path.parent()

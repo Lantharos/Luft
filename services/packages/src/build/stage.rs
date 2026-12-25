@@ -1,16 +1,17 @@
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Read;
 use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use anyhow::{Result, bail};
+use anyhow::Result;
 use walkdir::WalkDir;
 
 use super::resolve::Refused;
 use super::resolve::checks::{Place, place};
 use super::resolve::rpm::{File, Rpm};
+use super::root::links::Links;
 use super::units;
 use crate::state::manifest::Placed;
 use luft_command::run;
@@ -33,9 +34,10 @@ pub struct Layout<'a> {
 
 impl Layout<'_> {
     /// What installing the packages made or changed under `top`, as paths in the root that are
-    /// still there.
+    /// still there and don't lead through a link that came later.
     pub fn changed(&self, top: &str) -> Result<BTreeSet<PathBuf>> {
         let mut found = BTreeSet::new();
+        let mut links = Links::of(self.root)?;
         for layer in self.layers {
             let start = layer.join(top);
             if start.symlink_metadata().is_err() {
@@ -43,7 +45,10 @@ impl Layout<'_> {
             }
             for entry in WalkDir::new(&start).min_depth(1) {
                 let path = entry?.path().strip_prefix(layer)?.to_path_buf();
-                if self.root.join(&path).symlink_metadata().is_ok() {
+                let folder = Path::new("/").join(path.parent().unwrap_or(Path::new("")));
+                if self.root.join(&path).symlink_metadata().is_ok()
+                    && links.folder(&folder)? == folder
+                {
                     found.insert(path);
                 }
             }
@@ -54,10 +59,6 @@ impl Layout<'_> {
 
 fn relative(path: &str) -> &str {
     path.trim_start_matches('/')
-}
-
-fn is_dir(file: &File) -> bool {
-    file.mode & KIND == DIRECTORY
 }
 
 fn same_content(left: &Path, right: &Path) -> Result<bool> {
@@ -95,7 +96,7 @@ fn fate(layout: &Layout, rpm: &Rpm, file: &File) -> Result<Fate> {
     let Ok(base) = fs::symlink_metadata(layout.lower.join(path)) else {
         return Ok(Fate::New);
     };
-    let shared = match (base.is_dir(), is_dir(file)) {
+    let shared = match (base.is_dir(), file.is_dir()) {
         (true, true) => true,
         (false, false) => same_content(&layout.lower.join(path), &layout.root.join(path))?,
         _ => false,
@@ -138,22 +139,6 @@ pub fn mirror_folder(root: &Path, stage: &Path, path: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Refuses paths that reach their place through a link out of the build root, which copying
-/// would follow into the computer's own files.
-fn stay_inside<'a>(root: &Path, paths: impl IntoIterator<Item = &'a str>) -> Result<()> {
-    let inside = root.canonicalize()?;
-    let mut checked = HashSet::new();
-    for path in paths {
-        let Some(parent) = Path::new(path).parent() else {
-            continue;
-        };
-        if checked.insert(parent) && !root.join(parent).canonicalize()?.starts_with(&inside) {
-            bail!("/{path} is behind a link that leads out of the packages' own files.");
-        }
-    }
-    Ok(())
-}
-
 pub fn copy_files(from: &Path, into: &Path, paths: &[&str]) -> Result<()> {
     for chunk in paths.chunks(512) {
         run(Command::new("cp")
@@ -180,7 +165,7 @@ pub fn merged(layout: &Layout, rpms: &[Rpm]) -> Result<()> {
             }
             if let Fate::New = fate(layout, rpm, file)? {
                 let path = relative(&file.path);
-                if is_dir(file) {
+                if file.is_dir() {
                     folders.push(path)
                 } else {
                     files.push(path)
@@ -188,7 +173,6 @@ pub fn merged(layout: &Layout, rpms: &[Rpm]) -> Result<()> {
             }
         }
     }
-    stay_inside(layout.root, files.iter().chain(&folders).copied())?;
     for parent in files.iter().filter_map(|path| Path::new(path).parent()) {
         mirror_folder(layout.root, layout.stage, parent)?;
     }
@@ -228,7 +212,6 @@ pub fn placed(layout: &Layout, rpms: &[Rpm]) -> Result<Vec<Placed>> {
                 continue;
             };
             if let Fate::New = fate(layout, rpm, file)? {
-                stay_inside(layout.root, [relative(&file.path)])?;
                 entries.push(Placed {
                     path: file.path.clone(),
                     user: file.user.clone(),

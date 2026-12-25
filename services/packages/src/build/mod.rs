@@ -28,6 +28,7 @@ pub use resolve::download::provider;
 use resolve::rpm::Rpm;
 use resolve::{Choices, Installed, NotAdding, Refused, rpm};
 use root::kept::{self, Kept};
+use root::links::Links;
 use root::workspace::{Folders, Workspace};
 use stage::Layout;
 
@@ -239,7 +240,7 @@ fn attempt(
         Some(kept) => installed_from(&root, &kept.build)?,
         None => Vec::new(),
     };
-    let rpms = resolve::resolve(
+    let mut rpms = resolve::resolve(
         &root,
         &os.version_id,
         requested,
@@ -274,6 +275,10 @@ fn attempt(
         .filter(|rpm| !there.contains(&(rpm.name.as_str(), rpm.arch.as_str())))
         .collect();
     install::install(&root, &os.version_id, &rpms_folder, &adding)?;
+    Links::of(&root)?.locate(&mut rpms)?;
+    if let Some(refused) = checks::check(&rpms, &base).into_iter().next() {
+        return Err(refused.into());
+    }
     let accounts = accounts::collect(&root, &seeded)?;
     let layers: Vec<PathBuf> = std::iter::once(upper.clone())
         .chain(kept_layers.iter().rev().cloned())

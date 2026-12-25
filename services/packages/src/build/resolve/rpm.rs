@@ -13,6 +13,8 @@ const NO_FILES: &str = "(contains no files)";
 
 /// RPMFILE_GHOST: the package claims the path, but its scriptlets or the program make it.
 const GHOST: u32 = 1 << 6;
+const DIRECTORY: u32 = 0o040000;
+const KIND: u32 = 0o170000;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct File {
@@ -22,6 +24,12 @@ pub struct File {
     pub mode: u32,
     pub ghost: bool,
     pub capabilities: bool,
+}
+
+impl File {
+    pub fn is_dir(&self) -> bool {
+        self.mode & KIND == DIRECTORY
+    }
 }
 
 #[derive(Clone, Debug)]

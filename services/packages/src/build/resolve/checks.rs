@@ -4,11 +4,11 @@ use std::path::{Component, Path};
 use super::Refused;
 use super::rpm::Rpm;
 
-const KERNEL_MODULES: [&str; 2] = ["/usr/lib/modules/", "/lib/modules/"];
+const KERNEL_MODULES: &str = "/usr/lib/modules/";
 const MERGED: [&str; 2] = ["/usr/", "/opt/"];
 const PLACED: [&str; 2] = ["/etc/", "/var/"];
 const RUNTIME: [&str; 4] = ["/run/", "/var/run/", "/var/lock/", "/tmp/"];
-const BY_HAND: [&str; 1] = ["/usr/local/"];
+const BY_HAND: [&str; 2] = ["/usr/local/", "/var/usrlocal/"];
 
 pub enum Place {
     Merged,
@@ -16,23 +16,30 @@ pub enum Place {
     Runtime,
 }
 
+fn inside(path: &str, prefixes: &[&str]) -> bool {
+    prefixes
+        .iter()
+        .any(|prefix| path.starts_with(prefix) || path == prefix.trim_end_matches('/'))
+}
+
+/// Whether a path is in `/usr/local` or the folder it leads to, where only an administrator
+/// puts something.
+pub fn by_hand(path: &str) -> bool {
+    inside(path, &BY_HAND)
+}
+
 pub fn place(path: &str) -> Option<Place> {
-    let inside = |prefixes: &[&str]| {
-        prefixes
-            .iter()
-            .any(|prefix| path.starts_with(prefix) || path == prefix.trim_end_matches('/'))
-    };
-    if inside(&BY_HAND)
+    if by_hand(path)
         || Path::new(path)
             .components()
             .any(|part| part == Component::ParentDir)
     {
         None
-    } else if inside(&RUNTIME) {
+    } else if inside(path, &RUNTIME) {
         Some(Place::Runtime)
-    } else if inside(&MERGED) {
+    } else if inside(path, &MERGED) {
         Some(Place::Merged)
-    } else if inside(&PLACED) {
+    } else if inside(path, &PLACED) {
         Some(Place::Placed)
     } else {
         None
@@ -52,10 +59,7 @@ fn refusal(rpm: &Rpm, base: &BTreeSet<String>) -> Option<Refused> {
             "These packages need a newer {name} than this version of Luft has. \
              Try again after the next update."
         )
-    } else if KERNEL_MODULES.iter().any(|prefix| has(prefix))
-        || name.starts_with("kmod-")
-        || name.starts_with("akmod-")
-    {
+    } else if has(KERNEL_MODULES) || name.starts_with("kmod-") || name.starts_with("akmod-") {
         format!(
             "{name} adds drivers to the kernel. With Secure Boot, the kernel only loads drivers \
              signed with a key the computer trusts, and they can't be signed on the computer, \

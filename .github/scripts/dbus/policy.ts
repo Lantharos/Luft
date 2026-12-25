@@ -21,7 +21,7 @@ export function policyProblems(files: string[], truths: Map<string, Truth>): str
 				problems.push(`${where}: ${name} isn't an interface anything serves`);
 				continue;
 			}
-			const member = rule.send_member && truth.definition.members.get(rule.send_member);
+			const member = rule.send_member ? truth.definition.members.get(rule.send_member) : undefined;
 			if (rule.send_member && member?.kind !== 'method') problems.push(`${where}: ${name}.${rule.send_member} isn't a method in ${truth.source}`);
 		}
 	}

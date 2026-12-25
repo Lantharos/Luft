@@ -64,7 +64,7 @@ const PALETTE: Backdrop = Backdrop {
 };
 ```
 
-`GlassShell` leaves out the glass's own tint over Maris, which already is the whole surface, keeps it over Luca, where it keeps text readable, and lightens it to about a third over Rina, as Rina shell glass keeps 35% of its surface's own background, so the glass stays clear. A window whose sidebar comes and goes, such as one that hides it for a single opened file, sets `followSidebar` on `GlassShell`, which gives the window the regions of whichever layout it shows. How the materials are drawn is in [The compositor](/inside/desktop/compositor/#glass).
+`GlassShell` leaves out the glass's own tint over Maris, which already is the whole surface, keeps it over Luca, where it keeps text readable, and lightens it to about a third over Rina, as Rina shell glass keeps 35% of its surface's own background, so the glass stays clear. A window whose sidebar comes and goes, such as one that hides it for a single opened file, sets `followSidebar` on `GlassShell`, which gives the window the regions of whichever layout it shows. How the materials are drawn is in [The compositor](/inside/desktop/vulkan-compositor/#what-apps-get).
 
 ## The page
 

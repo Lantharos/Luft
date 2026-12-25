@@ -291,12 +291,12 @@ settings-appearance-glass-material = Material
 settings-appearance-glass-blurs = Glass blurs only the wallpaper
 settings-appearance-glass-power-saver = Wallpaper only in power saver
 settings-appearance-glass-frost = Frost
-# How Gust looks: a panel next to the taskbar, or a palette, a search bar in the middle of the screen
+# How Start looks: a panel next to the taskbar, or a palette, a search bar in the middle of the screen
 settings-gust-look = Look
 settings-gust-look-panel = Panel
 settings-gust-look-palette = Palette
 settings-gust-pin-new-apps = Pin new apps
-settings-gust-button = Show the Gust button
+settings-gust-button = Show the Start button
 # Followed by a list of search engines
 settings-gust-web = Search the web with
 settings-taskbar-shown = Show the taskbar
@@ -355,9 +355,9 @@ settings-taskbar-preview = Taskbar preview
 settings-gust-look-pinned-description = Your pinned apps and folders next to the taskbar
 settings-gust-look-grid-description = Every app in the middle of the screen, sorted into categories
 settings-gust-pin-new-apps-description = Apps you install show up with your pinned apps
-settings-gust-button-description = Super opens Gust either way
+settings-gust-button-description = Super opens Start either way
 settings-taskbar-hidden = Hidden
-settings-taskbar-hidden-description = The clock and status icons stay in a corner, and Super opens Gust
+settings-taskbar-hidden-description = The clock and status icons stay in a corner, and Super opens Start
 settings-taskbar-presets = Layouts
 settings-taskbar-preset-classic = Classic
 settings-taskbar-preset-centered = Centered dock
@@ -365,7 +365,7 @@ settings-taskbar-preset-mac = macOS-like
 settings-taskbar-preset-side = Side dock
 settings-taskbar-island = Island with { $parts }
 settings-taskbar-island-move = Drag to move this island
-settings-taskbar-element-gust = Gust
+settings-taskbar-element-gust = Start
 settings-taskbar-element-dock = Apps
 settings-taskbar-element-tray = Tray
 settings-taskbar-element-status = Network, sound and battery

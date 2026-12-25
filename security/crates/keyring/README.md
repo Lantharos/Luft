@@ -17,7 +17,7 @@ How secrets are encrypted, unlocked and what that protects against is in [Luft K
 
 ## Testing
 
-Run from `kestrel/keyring`:
+Run from `security/crates/keyring`:
 
 | Command | Covers |
 | --- | --- |

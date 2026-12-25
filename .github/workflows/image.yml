@@ -85,6 +85,7 @@ jobs:
       stable-released: ${{ steps.version.outputs.stable-released }}
       base: ${{ steps.parts.outputs.base }}
       store: ${{ steps.parts.outputs.store }}
+      upstream: ${{ steps.parts.outputs.upstream }}
       parts: ${{ steps.parts.outputs.parts }}
       signed: ${{ steps.parts.outputs.signed }}
       system-apps: ${{ steps.parts.outputs.system-apps }}
@@ -118,9 +119,11 @@ jobs:
           skopeo copy --retry-times 3 --digestfile "$RUNNER_TEMP/base" "docker://$fedora" "docker://$CACHE:fedora-bootc-${fedora#*@sha256:}"
           base="$CACHE@$(<"$RUNNER_TEMP/base")"
           store="$(os/image/build.sh store)"
+          upstream="$(LUFT_BASE="$base" os/image/build.sh upstream)"
           {
             echo "LUFT_BASE=$base"
             echo "LUFT_STORE=$store"
+            echo "LUFT_UPSTREAM=$upstream"
           } >> "$GITHUB_ENV"
           last="$(git tag --list "v$MAJOR.*" | sed -nE "s/^v$MAJOR\.([0-9]+)$/\1/p" | sort -n | tail -n 1)"
           target="$MAJOR.$(( ${last:--1} + 1 ))"
@@ -159,6 +162,7 @@ jobs:
           {
             echo "base=$LUFT_BASE"
             echo "store=$LUFT_STORE"
+            echo "upstream=$LUFT_UPSTREAM"
             echo "parts=$(jq -c '[.[] | select(.signing == "unsigned" and .name != "store" and (.name | startswith("app-") | not)) | .name]' <<<"$missing")"
             echo "signed=$(jq -c '[.[] | select(.signing == "signed") | .name]' <<<"$missing")"
             echo "system-apps=$shards"
@@ -362,6 +366,31 @@ jobs:
 
       - uses: ./.github/actions/registry
 
+      - name: Look for the workspace's Cargo downloads
+        id: cargo
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/luft-cache/cargo/registry/cache
+            ${{ runner.temp }}/luft-cache/cargo/git/db/*
+            !${{ runner.temp }}/luft-cache/cargo/git/db/luft-*
+          key: luft-cargo-workspace-${{ hashFiles('Cargo.lock') }}
+          lookup-only: true
+
+      - name: Download the workspace's crates
+        if: steps.cargo.outputs.cache-hit != 'true'
+        run: CARGO_HOME="$RUNNER_TEMP/luft-cache/cargo" cargo fetch --locked
+
+      - name: Keep the workspace's Cargo downloads
+        if: github.ref_type != 'tag' && steps.cargo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/luft-cache/cargo/registry/cache
+            ${{ runner.temp }}/luft-cache/cargo/git/db/*
+            !${{ runner.temp }}/luft-cache/cargo/git/db/luft-*
+          key: luft-cargo-workspace-${{ hashFiles('Cargo.lock') }}
+
       - name: Build and cache the shared builder stage
         run: os/image/build.sh builder --cache-from "$CACHE" --cache-to "$CACHE"
 
@@ -384,6 +413,7 @@ jobs:
       releases: ${{ steps.releases.outputs.releases }}
     env:
       LUFT_BASE: ${{ needs.plan.outputs.base }}
+      LUFT_UPSTREAM: ${{ needs.plan.outputs.upstream }}
       LUFT_SECUREBOOT_CERT: os/image/keys/luft-secureboot.crt
       LUFT_SECUREBOOT_NEXT_CERT: os/image/keys/luft-secureboot-next.crt
     steps:
@@ -431,6 +461,7 @@ jobs:
     env:
       LUFT_BASE: ${{ needs.plan.outputs.base }}
       LUFT_STORE: ${{ needs.plan.outputs.store }}
+      LUFT_UPSTREAM: ${{ needs.plan.outputs.upstream }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -439,7 +470,7 @@ jobs:
           parts: ${{ matrix.part }}
           cache: ${{ contains(fromJSON('["desktop-stack","desktop","services","assets","upstream"]'), matrix.part) && matrix.part || '' }}
           key: ${{ fromJSON(needs.plan.outputs.keys)[matrix.part] }}
-          cargo: ${{ contains(fromJSON('["desktop-stack","desktop","services","assets"]'), matrix.part) && 'true' || 'false' }}
+          cargo: ${{ matrix.part == 'desktop-stack' && 'stack' || contains(fromJSON('["desktop","services","assets"]'), matrix.part) && 'workspace' || '' }}
 
   system-apps:
     name: System apps (${{ matrix.shard.index }})
@@ -468,7 +499,7 @@ jobs:
           parts: ${{ matrix.shard.parts }}
           cache: apps-${{ matrix.shard.index }}
           key: ${{ matrix.shard.key }}
-          cargo: "true"
+          cargo: workspace
 
   signed-parts:
     name: Signed part
@@ -503,7 +534,7 @@ jobs:
           parts: ${{ matrix.part }}
           cache: ${{ matrix.part == 'boot' && 'boot' || '' }}
           key: ${{ fromJSON(needs.plan.outputs.keys)[matrix.part] }}
-          cargo: ${{ matrix.part == 'boot' && 'true' || 'false' }}
+          cargo: ${{ matrix.part == 'boot' && 'workspace' || '' }}
 
       - name: Forget the signing keys
         if: always()
@@ -529,6 +560,7 @@ jobs:
     env:
       LUFT_BASE: ${{ needs.plan.outputs.base }}
       LUFT_STORE: ${{ needs.store-part.outputs.store }}
+      LUFT_UPSTREAM: ${{ needs.plan.outputs.upstream }}
       STORE_RELEASES: ${{ needs.store-part.outputs.releases }}
       VERSION: ${{ needs.plan.outputs.version }}
       RELEASE_NOTES: ${{ needs.plan.outputs.notes }}
@@ -570,6 +602,28 @@ jobs:
       - name: Forget the signing keys
         if: always()
         run: rm -rf "$LUFT_KEYS"
+
+      - name: Publish the QEMU packages the image leaves out
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          part="$LUFT_IMAGE_STATE/parts/upstream"
+          address="$(sed -n 's/^baseurl=//p' "$part/stage/usr/share/dnf5/repos.d/luft-qemu.repo")"
+          if ! curl -sfI -o /dev/null "$address/repodata/repomd.xml"; then
+            copy() {
+              aws s3 cp "$part/qemu" "s3://$R2_BUCKET/${address#"$DOWNLOADS"/}" --recursive --exclude "*" --include "$1" \
+                --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+            }
+            copy "*.rpm"
+            copy "repodata/*.xml.*"
+            copy "repodata/repomd.xml"
+          fi
 
       - name: Compare packages, services and image sizes
         id: inventory

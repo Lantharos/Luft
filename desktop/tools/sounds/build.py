@@ -9,7 +9,7 @@ from dsp import RATE, finish, loudness, normalize, true_peak_db
 from sounds import SOUNDS
 from takes import TAKES, render
 
-THEME = Path(__file__).resolve().parents[2] / "engine/data/sounds/luft/stereo"
+THEME = Path(__file__).resolve().parents[2] / "data/sounds/luft/stereo"
 FLOOR = 150
 TICK_FADE = 0.02
 CEILING_DB = -1.0

@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+work="$PWD/target/desktop-stack-src"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target/desktop-stack}"
 # shellcheck source=desktop/versions.env
 source desktop/versions.env

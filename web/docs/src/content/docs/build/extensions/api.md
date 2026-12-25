@@ -307,7 +307,7 @@ Shaders on windows, on whole displays and on the taskbar and panels, for extensi
 | `addWindowShader(options)` | A window's own pixels | A texture for each window |
 | `addWindowTransition(options)` | A window while it opens or closes | Nothing in between |
 | `addDesktopFilter(options)` | A whole display, after everything else | A pass over the display each frame something changes |
-| `addSurfaceOverlay(options)` | The taskbar, Quick Settings, Gust or notifications, over what they show | A little shader |
+| `addSurfaceOverlay(options)` | The taskbar, Quick Settings, Start or notifications, over what they show | A little shader |
 
 Every option list takes a `label`, the effect's name for the notification when Roof has to turn it off, and these:
 
@@ -373,7 +373,7 @@ if (ext.peers.handles('com.lantharos.Soundscapes', 'play')) await ext.peers.requ
 
 ## search
 
-`search.addProvider({ title, search(query) })` adds results to Gust. `search` returns, or resolves to, results with `title`, `description?`, `icon?` and `activate()`. Gust shows the first five under `title` and drops answers to queries that are no longer typed.
+`search.addProvider({ title, search(query) })` adds results to Start. `search` returns, or resolves to, results with `title`, `description?`, `icon?` and `activate()`. Start shows the first five under `title` and drops answers to queries that are no longer typed.
 
 ## notifications
 
@@ -472,7 +472,7 @@ reminders.onChanged(() => own.update({ events: dated() }));
 
 A player has `id`, `app`, `appName`, `title`, `artist`, `album`, `artwork` (a file views can show, or `null` until it's fetched), `playing`, `length` in seconds, `canGoNext`, `canGoPrevious`, `canSeek`, `position()` resolving to seconds, `seek(seconds)`, `playPause()`, `next()`, `previous()` and `raise()`.
 
-`condition` is `clear`, `clouds`, `fog`, `drizzle`, `rain`, `snow` or `storm`, in degrees Celsius, millimetres and kilometres an hour. `sunrise` and `sunset` are today's there and `nextSunrise` tomorrow's, in milliseconds since 1970, `hours` the coming hours from the one the report was made in, each with `time`, `condition`, `temperature` and `daytime`, `days` the week from today, each with `time`, `condition`, `high` and `low`, and `season` is `spring`, `summer`, `autumn` or `winter` by the date and the side of the equator. Weather is asked of Luft's own site, luft.computer, which passes the question on to Open-Meteo. All that's sent is the position rounded to a tenth of a degree, about ten kilometres: no account, no identifier and no cookies, and the site keeps no record of who asked.
+`condition` is `clear`, `clouds`, `fog`, `drizzle`, `rain`, `snow` or `storm`, in degrees Celsius, millimetres and kilometres an hour. `sunrise` and `sunset` are today's there and `nextSunrise` tomorrow's, in milliseconds since 1970, `hours` the coming hours from the one the report was made in, each with `time`, `condition`, `temperature` and `daytime`, `days` the week from today, each with `time`, `condition`, `high` and `low`, today's for the rest of the day, and `season` is `spring`, `summer`, `autumn` or `winter` by the date and the side of the equator. Weather is asked of Luft's own site, luft.computer, which gets the forecast from the [Norwegian Meteorological Institute](https://api.met.no) (CC BY 4.0). All that's sent is the position rounded to a tenth of a degree, about ten kilometres: no account, no identifier and no cookies, and the site keeps no record of who asked.
 
 ## Icons
 

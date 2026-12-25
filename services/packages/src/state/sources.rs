@@ -62,7 +62,7 @@ impl Sources {
     /// Whether everything in `build` still comes from somewhere it can be built from again.
     pub fn cover(&self, build: &Build) -> bool {
         build.packages.iter().all(|package| match &package.origin {
-            Origin::Fedora => true,
+            Origin::Fedora | Origin::Luft => true,
             Origin::Repository(file) => self.repositories.contains(file),
             Origin::File => self.files.contains_key(&package.name),
         })

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { KAOMOJI } from './kaomoji.ts';
 
-const [cldr, emojiPath, charactersPath, output, depfile] = process.argv.slice(2);
+const [cldr, emojiPath, charactersPath, output] = process.argv.slice(2);
 const FOLDERS = ['annotations', 'annotationsDerived'];
 const ANNOTATION = /<annotation cp="([^"]+)"( type="tts")?>([^<]+)<\/annotation>/g;
 const INHERITED = '↑↑↑';
@@ -11,7 +11,7 @@ const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>
 
 type Annotation = [keywords: string | null, ...names: string[]];
 
-if (!depfile) throw new Error('A CLDR folder, emoji.json, characters.json, an output folder and a depfile are required');
+if (!output) throw new Error('A CLDR folder, emoji.json, characters.json and an output folder are required');
 
 function unescape(text: string): string {
   return text.includes('&') ? text.replace(/&(amp|lt|gt|quot|apos);/g, entity => ENTITIES[entity]) : text;
@@ -30,13 +30,11 @@ async function catalogTexts(): Promise<Set<string>> {
 }
 
 const wanted = await catalogTexts();
-const sources: string[] = [];
 const locales = new Map<string, Map<string, Annotation>>();
 
 for (const folder of FOLDERS) {
   for (const file of (await readdir(join(cldr, folder))).filter(name => name.endsWith('.xml')).sort()) {
     const path = join(cldr, folder, file);
-    sources.push(path);
     const locale = file.slice(0, -'.xml'.length);
     const annotations = locales.get(locale) ?? new Map<string, Annotation>();
     locales.set(locale, annotations);
@@ -57,5 +55,3 @@ await mkdir(output);
 for (const [locale, annotations] of locales) {
   if (annotations.size) await writeFile(join(output, `${locale}.json`), JSON.stringify(Object.fromEntries(annotations)));
 }
-const inputs = [...sources, emojiPath, charactersPath, join(import.meta.dir, '../../ui/src/surfaces/emoji/catalog/kaomoji.ts')];
-await writeFile(depfile, `${output}: ${inputs.map(input => input.replaceAll(' ', '\\ ')).join(' ')}\n`);

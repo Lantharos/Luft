@@ -48,7 +48,7 @@ import openRunde from '@luft/web/fonts/OpenRunde-Regular.woff2?url';
 <link rel="preload" href={openRunde} as="font" type="font/woff2" crossorigin />
 ```
 
-To cut them again from `kestrel/engine/data/fonts` after a font update, with fontTools:
+To cut them again from `desktop/data/fonts` after a font update, with fontTools:
 
 ```sh
 pyftsubset OpenRunde-Regular.otf --flavor=woff2 --output-file=OpenRunde-Regular.woff2 \

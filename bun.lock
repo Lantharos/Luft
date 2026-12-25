@@ -5,6 +5,13 @@
     "": {
       "name": "luft",
     },
+    ".github/scripts": {
+      "name": "@luft/ci-scripts",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "typescript": "7.1.2",
+      },
+    },
     "apps/icons": {
       "name": "@luft/app-icons",
       "devDependencies": {
@@ -571,6 +578,7 @@
         "@fluent/bundle": "^0.19.1",
         "@luft/i18n": "workspace:*",
         "@luft/web": "workspace:*",
+        "@photostructure/tz-lookup": "^11.8.0",
         "@tailwindcss/vite": "^4.3.5",
         "astro": "^7.5.2",
         "sharp": "^0.35.6",
@@ -942,6 +950,8 @@
 
     "@luft/app-icons": ["@luft/app-icons@workspace:apps/icons"],
 
+    "@luft/ci-scripts": ["@luft/ci-scripts@workspace:.github/scripts"],
+
     "@luft/docs": ["@luft/docs@workspace:web/docs"],
 
     "@luft/extension-api": ["@luft/extension-api@workspace:packages/extension-api"],
@@ -1021,6 +1031,8 @@
     "@pagefind/windows-arm64": ["@pagefind/windows-arm64@1.6.0", "", { "os": "win32", "cpu": "arm64" }, "sha512-wUrniW3REr7VWJHz6xE6F/p/AQgHDFpGZiY9sbWT71KfEijDE5Jnc37V8zc7cilV9h/QkwJGXoEP2+ZLwDmhtw=="],
 
     "@pagefind/windows-x64": ["@pagefind/windows-x64@1.6.0", "", { "os": "win32", "cpu": "x64" }, "sha512-cUA2+yXfbymdJllyMjY5YTBwuOgh0/H53Pn5fYKjDnDjk154Ft4U5RVj3TenWySPL/jG6zJfARUWSlyUyXHlZw=="],
+
+    "@photostructure/tz-lookup": ["@photostructure/tz-lookup@11.8.0", "", {}, "sha512-RvTkAjjWAfgvoaHVXugwi9XOw4rwyrL8wuqox4PwRLW9FZwpmPhNUY31MgY7k5avK6sbD9S7i1/rUtM4A310/g=="],
 
     "@poppinss/colors": ["@poppinss/colors@4.1.6", "", { "dependencies": { "kleur": "^4.1.5" } }, "sha512-H9xkIdFswbS8n1d6vmRd8+c10t2Qe+rZITbbDHHkQixH5+2x1FDGmi/0K+WgWiqQFKPSlIYB7jlH6Kpfn6Fleg=="],
 

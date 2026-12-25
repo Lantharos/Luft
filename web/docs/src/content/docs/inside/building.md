@@ -87,7 +87,7 @@ os/image/build.sh stage PART FOLDER  # what one folder installs into its part
 os/iso/build.sh                      # the USB stick, in os/iso/state
 ```
 
-The first build downloads Fedora packages, the desktop sources and the web runtime, and takes about an hour. Later builds only remake the parts whose sources changed, and the web runtime when a newer CEF build comes out: the image ships the CEF build Sabine would install, which `os/image/build.sh cef` prints and `LUFT_CEF` pins. Without signing keys, builds make throwaway ones.
+The first build downloads Fedora packages, the desktop sources and the web runtime, and takes about an hour. Later builds only remake the parts whose sources changed, and the web runtime when `os/image/parts/cef.lock` changes. That file pins the CEF build the image ships and its checksum, which the CEF workflow moves to the newest one Sabine would install. Without signing keys, builds make throwaway ones.
 
 ### The parts
 
@@ -98,7 +98,7 @@ The first build downloads Fedora packages, the desktop sources and the web runti
 | `desktop-stack`, `desktop`, `boot`, `services` | Luft's own programs, as in the table above |
 | `twemoji` | The Twemoji colour font |
 | `assets` | Luft's cursors and what the FIDO Alliance says about each model of security key |
-| `upstream` | bootc, IBus, xdg-desktop-portal, virglrenderer and QEMU rebuilt from Fedora's sources with the patches in `os/image/patches`, and Zypak |
+| `upstream` | bootc, IBus, xdg-desktop-portal, virglrenderer, libusbmuxd and QEMU rebuilt from Fedora's sources with the patches in `os/image/patches`, each in a stage of its own so that a changed patch only rebuilds its package, and Zypak |
 | `rclone` | A private cloud drive helper built from Fedora’s signed rclone source and its vendored dependencies |
 | `runtime` | Sabine and the web runtime the apps share |
 | `helium` | The Helium browser |

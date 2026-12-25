@@ -30,7 +30,7 @@
   <interface name="com.lantharos.Packages1">
     <!-- JSON: {"requested": [names], "packages": [{"name", "version", "arch", "summary",
          "requested", "units", "apps": [desktop entries], "commands": [names in /usr/bin],
-         "origin": "fedora", "file" or {"repository": file}, "plain"}] merged now,
+         "origin": "fedora", "luft", "file" or {"repository": file}, "plain"}] merged now,
          dependencies included, "services": [units turned on], "leftOut": {name: why} for
          requested packages the merged build couldn't have, "pending": true when the merged
          set isn't the requested one yet, "repositories": [{"file", "sources": [{"id", "name",

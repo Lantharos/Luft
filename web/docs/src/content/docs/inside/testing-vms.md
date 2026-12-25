@@ -3,11 +3,11 @@ title: Testing apps, services and VMs
 description: Type checks, the Rust workspace, D-Bus interface checks, virtual machines and what CI runs.
 ---
 
-Kestrel's own [test sessions](/inside/testing/) cover the desktop. Everything else is checked with the tools of its language, and anything that needs a real computer runs in a virtual machine.
+A [nested desktop](/inside/testing/#trying-the-desktop) covers the desktop. Everything else is checked with the tools of its language, and anything that needs a real computer runs in a virtual machine.
 
 ## Apps and packages
 
-From an app's folder, `bun run check` type-checks its interface. In `kestrel/ui` it also runs the unit tests, and in `kestrel/tools` it checks the checks and stand-ins against the shell's own types, so renaming something a check uses fails there.
+From an app's folder, `bun run check` type-checks its interface.
 
 An app's interface calls its Rust side through `src/lib/bindings.ts`, which Sabine writes from the commands and events the app registers. `sabine bindings` rewrites it after a change on the Rust side, and `sabine dev` does so by itself. Shared crates with page code of their own, such as `luft-network`, `luft-app` and `luft-fingerprint`, name their bindings file under `[package.metadata.bindings]` in their `Cargo.toml` and rewrite it with their `bindings` example:
 
@@ -19,11 +19,11 @@ Their types also land in the bindings of every app that uses them, so run `sabin
 
 Every Rust crate belongs to one Cargo workspace at the repository's root, with one `Cargo.lock` and the versions of shared dependencies in its `Cargo.toml`. `cargo clippy --all-targets` and `cargo test --workspace --no-fail-fast` there check them all, and `-p NAME` picks one. SushiBoot and the VM's display loader only build for UEFI, so they have no tests and get Clippy for `x86_64-unknown-uefi`; the rollback check below covers SushiBoot's boot counting. Some tests only pass as root, as CI runs them, so a few failures on your own account can be expected.
 
-Services test their own logic with `cargo test`, often against a stand-in server, such as `services/accounts` with token exchange and conflict names. Their path through the desktop is a headless group, such as `apps:cloud` for cloud drives against a local `rclone serve webdav` or `system:crashReports` against a stand-in for the crash inbox, and a headless session runs a private CUPS with three printers for the printing pages and the printing panel, one of which `system:printing` drives page by page.
+Services test their own logic with `cargo test`, often against a stand-in server, such as `services/accounts` with token exchange and conflict names.
 
 ## Desktop integration
 
-Run `.github/scripts/desktop.sh` from the Luft checkout. It fetches the Kestrel, Adler and Roof commits in `desktop/versions.env` into a temporary directory and builds against the local extension API. Both workspaces must resolve `luft-identity` at `IDENTITY_REV`. The check runs that revision’s identity tests, the Kestrel and Roof workspace tests, and Roof’s type and translation checks.
+Run `.github/scripts/desktop.sh` from the Luft checkout. It fetches the Kestrel, Adler and Roof commits in `desktop/versions.env` into `target/desktop-stack-src` and builds against the local extension API. Both workspaces must resolve `luft-identity` at `IDENTITY_REV`. The check runs that revision’s identity tests, the Kestrel and Roof workspace tests, and Roof’s type and translation checks.
 
 ## D-Bus interfaces
 
@@ -78,7 +78,7 @@ Checks of single parts live in a `vm` folder next to their code and share `os/vm
 | --- | --- | --- |
 | `apps/system/setup/installer/vm/run.sh` | Installing onto a whole drive, beside a kept partition and beside Windows, encryption and the recovery key, and setup on the installed drives | up to 30 min |
 | `apps/system/setup/installer/vm/newest/run.sh` | Installing a newer Luft than the stick's from a registry on this computer, with the stick as its cache: online, signed with another key, with the network gone partway and offline, and the installed drives starting | up to 40 min |
-| `kestrel/keyring/tools/vm/build.sh`, then `run.sh tpm`, `gone`, `none` | Signing in with a password or a fingerprint, the lock screen, `sudo`, PINs and resealing, with a TPM, after it's gone and without one | 3 min each |
+| `security/crates/keyring/tools/vm/build.sh`, then `run.sh tpm`, `gone`, `none` | Signing in with a password or a fingerprint, the lock screen, `sudo`, PINs and resealing, with a TPM, after it's gone and without one | 3 min each |
 | `packages/shelter/vm/run.sh` | Other programs of the same account can't read the keyring, and the unlock service refuses them | 1 min |
 | `security/vm/encryption/run.sh` | On an installed drive with Secure Boot and a TPM, a policy that requires encryption has Luft encrypt itself from the next restart, unlocked by the TPM | 20 min |
 | `security/vm/firewall/run.sh` | Network types, per-app and per-program decisions, extension ports, other tables kept, across a restart | 3 min |

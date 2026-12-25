@@ -25,6 +25,7 @@ NetworkManager-cloud-setup
 nfs-utils
 nvme-cli
 os-prober
+passim
 policycoreutils-python-utils
 python3-boto3
 python3-botocore

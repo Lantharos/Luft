@@ -10,9 +10,9 @@ home-look = Take a look
 home-desktop-alt = The Luft desktop with Rover, Settings and Terminal open over a misty forest
 home-intro = Luft is a complete system for your PC, built on Fedora. It has its own desktop, its own apps and a core that keeps itself in one piece, so you can get on with your day.
 
-home-gust-heading = Gust knows where everything is.
-home-gust-text = Type a few letters and Gust finds apps, settings, files and even the words inside them. It does sums and unit conversions, and turns on dark style or Wi-Fi when you ask.
-home-gust-alt = Gust searching for dark, with the dark style action and matching settings
+home-gust-heading = Start knows where everything is.
+home-gust-text = Type a few letters and Start finds apps, settings, files and even the words inside them. It does sums and unit conversions, and turns on dark style or Wi-Fi when you ask.
+home-gust-alt = Start searching for dark, with the dark style action and matching settings
 
 home-essentials-heading = The essentials, one click away.
 home-essentials-text = Quick settings are tiles you arrange yourself. Notifications group by app, with replies, media controls and a calendar right next to them.
@@ -27,7 +27,7 @@ home-all-windows-alt = Every window and desktop at a glance
 
 home-motion-heading = It moves like it means it.
 home-motion-text = Everything in Luft moves on springs, so it can change its mind halfway without a jolt. Swipes follow your fingers and land where you meant, and apps open quickly, even the first time.
-home-motion-clip = Gust, quick settings, every window at a glance and the board, opening and closing in Luft
+home-motion-clip = Start, quick settings, every window at a glance and the board, opening and closing in Luft
 
 home-wallpapers-heading = Pick a photo. Luft does the rest.
 home-wallpapers-text = { $count ->
@@ -79,8 +79,8 @@ home-security-updates = Updates that can’t break it
 home-security-updates-text = Updates arrive in the background and switch over at the next restart, all at once. The version before is always one choice away.
 home-security-secure-boot = Secure Boot stays on
 home-security-secure-boot-text = Every step of startup is signed, from the USB stick to the desktop, so there’s nothing to turn off in the firmware.
-home-security-encryption = Encrypted, without the typing
-home-security-encryption-text = Turn on encryption with a click. With a TPM, the disk unlocks by itself, and only for the system that belongs to it.
+home-security-encryption = Encrypted from the start
+home-security-encryption-text = Every account’s files are encrypted and open with that person’s password. With a TPM, Luft can also check how the computer started.
 home-security-keyring = One keyring
 home-security-keyring-text = Passwords, sign-ins, SSH keys and GnuPG are kept in one place, unlocked when you sign in.
 
@@ -100,7 +100,7 @@ home-questions-heading = Questions
 home-question-cost = Does it cost anything?
 home-question-cost-answer = No. Luft is free and open source, and so are its apps.
 home-question-hardware = Will it run on my computer?
-home-question-hardware-answer = If it is a 64-bit PC with UEFI from the last ten years or so, very likely. Luft needs at least 32 GB of space. A TPM is optional and lets an encrypted disk unlock by itself. Computers with NVIDIA graphics get NVIDIA’s own driver, set up while installing.
+home-question-hardware-answer = If it is a 64-bit PC with UEFI from the last ten years or so, very likely. Luft needs at least 32 GB of space. A TPM is optional and lets Luft check how the computer started. Computers with NVIDIA graphics get NVIDIA’s own driver, set up while installing.
 home-question-windows = Can I keep Windows?
 home-question-windows-answer = Yes. Luft can live next to Windows and you choose which one starts. Meet Luft makes room with Windows’ own tools, so it works with BitLocker on, and it can take everything back out if you change your mind.
 home-question-try = Can I try it before installing?

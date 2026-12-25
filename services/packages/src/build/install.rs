@@ -27,17 +27,17 @@ const CAPABILITIES: [&str; 7] = [
 ];
 const NARROWING: &str = "setpcap";
 
-fn fedora_keys(root: &Path, release: &str) -> Result<Vec<PathBuf>> {
-    let prefix = format!("RPM-GPG-KEY-fedora-{release}-");
-    let fedora: Vec<PathBuf> = fs::read_dir(root.join(KEYS))?
+fn vendor_keys(root: &Path, vendor: &str) -> Result<Vec<PathBuf>> {
+    let prefix = format!("RPM-GPG-KEY-{vendor}-");
+    let keys: Vec<PathBuf> = fs::read_dir(root.join(KEYS))?
         .flatten()
         .filter(|entry| entry.file_name().as_bytes().starts_with(prefix.as_bytes()))
         .map(|entry| Path::new("/").join(KEYS).join(entry.file_name()))
         .collect();
-    if fedora.is_empty() {
-        bail!("This system has no keys to check Fedora's packages with.");
+    if keys.is_empty() {
+        bail!("This system has no keys to check packages from {vendor} with.");
     }
-    Ok(fedora)
+    Ok(keys)
 }
 
 /// A command run with the build root as its whole filesystem: no network, no other processes,
@@ -142,7 +142,7 @@ pub fn rebuild_policy(root: &Path, packages: &Path) -> Result<()> {
 }
 
 /// Installs the packages into the build root. Those from Fedora must carry a valid signature
-/// from Fedora's keys, and those from an added repository one from the keys it was added
+/// from Fedora's keys, Luft's own one from Luft's, and those from an added repository one from the keys it was added
 /// with. Package files installed by themselves come after them, checked against their digests
 /// like dnf does with a local file. Scriptlets run there too, so files they make for the
 /// package, such as libvirt's default network, can be taken along; nothing else they change
@@ -162,9 +162,16 @@ pub fn install(root: &Path, release: &str, packages: &Path, rpms: &[&Rpm]) -> Re
             .filter(|rpm| rpm.origin == *origin)
             .collect()
     };
-    let mut keys = fedora_keys(root, release)?;
+    let mut keys = vendor_keys(root, &format!("fedora-{release}"))?;
     verify(root, packages, &keys, &from(&Origin::Fedora))
         .context("A package from Fedora isn't signed with Fedora's keys.")?;
+    let ours = from(&Origin::Luft);
+    if !ours.is_empty() {
+        let source = vendor_keys(root, "luft")?;
+        verify(root, packages, &source, &ours)
+            .context("A package from Luft isn't signed with Luft's keys.")?;
+        keys.extend(source);
+    }
     let added: BTreeSet<&String> = signed
         .iter()
         .filter_map(|rpm| match &rpm.origin {

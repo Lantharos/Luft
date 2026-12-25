@@ -24,6 +24,7 @@ const PACKAGES: Service = Service {
 #[serde(rename_all = "camelCase")]
 pub enum Origin {
     Fedora,
+    Luft,
     Repository(String),
     File,
 }
@@ -92,6 +93,7 @@ impl SystemPackages {
     pub fn origin_of(&self, origin: &Origin) -> String {
         match origin {
             Origin::Fedora => "Fedora".to_owned(),
+            Origin::Luft => "Luft".to_owned(),
             Origin::File => "Package file".to_owned(),
             Origin::Repository(file) => self
                 .repositories

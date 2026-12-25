@@ -1,52 +1,35 @@
 ---
 title: Desktop icons
-description: How Kestrel draws icons on the desktop, places them in a grid or freely, keeps up with files and drives, and moves files when they're dragged.
+description: How Roof draws icons on the desktop, places them in a grid or freely, keeps up with files and drives, and moves files when they're dragged.
 sidebar:
   order: 7.2
 ---
 
-Desktop icons live in Kestrel, in `kestrel/ui/src/desktop/icons`. Their settings are in `com.lantharos.luft.desktop`, and [Icons on the desktop](/desktop/desktop-icons/) says how to use them.
+Desktop icons are part of [Roof](https://github.com/Lantharos/Roof). Their settings are in `com.lantharos.luft.desktop`, and [Icons on the desktop](/desktop/desktop-icons/) says how to use them.
 
-| Folder | Holds |
+| In Roof | Holds |
 | --- | --- |
-| `model` | The placement model: grid and free arrangement, and the places remembered per display |
-| `sources` | The Desktop folder, drives and network locations, the home folder and the trash, as entries |
-| `view` | The layer of icons, selection, the rubber band, keyboard focus and dragging |
-| `actions` | Opening, file operations, the clipboard and the right-click menus |
-
-## Turned off, it costs nothing
-
-With `icons` off, Kestrel only watches that one key. Turning it on creates the layer, starts watching the Desktop folder, the volume monitor and the trash, and turning it off again destroys all of it.
+| `crates/desktop/shell/app/home` | The desktop layer of each display, the icons, their placement, selection and menus |
+| `crates/system/extensions/src/ops/home` | Listing the Desktop folder, drives and network locations |
+| `crates/desktop/shell/src/feeds/floor` | Copying and moving dropped and pasted files, and what a right-click menu offers |
 
 ## The layer
 
-The icons sit in one reactive actor that spans the stage, in the desktop layer above the wallpaper and below every window. While a live wallpaper plays, its window is a desktop window, so the layer moves into the window group just above it, as extension layers below windows do. The layer is hidden in the overview and on a board, and takes the desktop's right-click menu over from the wallpaper, adding its own entries in front.
+Every display has a layer surface below the windows, with the icons and the desktop's right-click menu on it. It's gone while the screen is locked or a board is shown.
 
-Each icon is a fixed-size actor placed with `set_position`, so nothing is laid out again when icons change: an icon whose entry changed gets new artwork, one that moved glides to its new place, and the rest are left alone. Pictures are decoded through glycin, in its sandbox, two at a time, at the icon's size; a file with a valid thumbnail in the shared thumbnail cache, as Rover makes them, uses that instead.
+The list holds your home folder and the trash, then what's in the Desktop folder, drives mounted in `/run/media` and network locations mounted by GVfs. Those folders are watched, and with `icons` off nothing in them is listed or watched. A file shows the symbol of its content type, or its thumbnail when the shared thumbnail cache has a valid one.
 
 ## Placement
 
-Everything on the desktop is an item with a span of columns and rows, one by one for an icon. Each display's work area is a grid of cells half the pitch of the [widget](/inside/desktop/widgets/) grid, starting where it starts, so four icon cells fill a small widget's cell with its gaps, which can differ across and down. The icon size only changes the picture inside a cell.
+Each icon takes a cell that follows the icon size, 86 × 80, 98 × 92 or 114 × 108 logical pixels. Cells under [widgets](/inside/desktop/widgets/) are skipped.
 
-- **Grid** snaps each item's saved place to the nearest free cell. Items with no place yet fill cells column by column on the main display first, from the right in right-to-left languages, and move on to the next display when one is full. An item bigger than one cell takes every cell it covers. A drop keeps every other item in its cell and gives the dropped ones the free cells nearest where they were let go. Choosing a sort forgets every place, so everything fills in that order.
-- **Free** puts each item where it was left, as pixels from the top corner of its display's work area. Items with no place yet take the first cell nothing covers, and are remembered there so they don't move when other files come and go. A drop that would cover another item moves to the nearest spot along the edges of what's in the way.
+- **Grid** snaps each saved place to the nearest free cell. Items with no place fill cells column by column, on the main display first and then the next.
+- **Free** leaves an item where it was put, and moves it to the nearest free cell only when it would cover another item or a widget.
 
-Places are kept in `places` as JSON, from a display's connector and resolution to its items. A display at a resolution it has no places for borrows them from the same connector at another resolution, scaled. Switching from the grid to free placement first remembers where the grid had everything.
-
-The model knows nothing about icons beyond their span. Its layout also takes the rectangles that [widgets](/inside/desktop/widgets/) cover: the grid skips the cells under them, and free placement settles new items and saved places that would land on one the same way as a drop onto another item.
-
-## Keeping up with files
-
-The Desktop folder is watched with one file monitor. Changes are collected and handled together once they stop for 120 ms, or after 600 ms at most; each changed name is looked up again, and more than 64 at once read the whole folder again instead. Drives follow the volume monitor, at most once per main loop pass, and UDisks decides which to leave out: EFI, BIOS boot, Microsoft reserved, Windows recovery and swap partitions, anything that isn't a filesystem (such as a locked LUKS or BitLocker container), devices UDisks marks to ignore, filesystems mounted at Luft's own root, `/boot`, `/efi`, `/sysroot`, `/var`, `/etc` or `/usr`, and unnamed internal partitions under 2 GB. An unnamed NTFS partition is called Windows. `LUFT_SYSTEM_ROOT` moves Luft's root for test sessions, as it does for Disks.
+Places are kept in `places` as JSON, from a display's connector and resolution to its items. A display at a resolution with no places borrows them from the same connector at another one, scaled.
 
 ## Dragging
 
-A drag starts as a real Wayland drag from the shell, through `meta_dnd_start_shell_drag()` in Kestrel's Mutter. It offers the selected files as `text/uri-list`, `x-special/gnome-copied-files` and through the document portal, the same way copying them does, so Rover, other Wayland apps and X11 apps take them as they would from another app, copying or moving as they choose. Kestrel draws the dragged icons itself and follows the drag's position, and `shell-drag-end` says how it ended.
+A drag from the desktop is an ordinary file drag, so other apps take the files as they would from another app. Dropping icons elsewhere on the desktop places them there. Files from other apps are copied into the Desktop folder and set down where they were dropped.
 
-Over Kestrel's own actors the drag arrives like any file drag from an app: the desktop takes it on folders, drives, the home folder and the trash, or as a new place, and apps on the taskbar open the files. Files dropped within one filesystem move, and between filesystems they are copied; holding Ctrl copies. Folders from an app's drag get a symbolic link in the Desktop folder instead. Icons with no local path, such as the trash, can't be handed to apps, so they move with a pointer grab inside the shell instead of a Wayland drag. Either way, dropped icons are set down where they were let go before they take their new place, so they never slide back from where they started.
-
-## How icons look
-
-Kestrel draws every icon itself, from one set of light surfaces and soft folds: files as a page with a folded corner and their kind's symbol, folders with a back, a sheet and a front flap in the accent colour or the colour picked in Rover, the home folder as a house, the trash as a bin that shows when something is in it, internal drives as a disk, removable ones as a USB stick, discs and network locations as a disc and a globe. Pictures show their thumbnail. Labels take dark ink where the wallpaper under them is light and light ink where it's dark, from the same samples of the wallpaper the taskbar picks its ink from.
-
-Cut and copy put the files on the clipboard with `x-special/gnome-copied-files` beside the URI list, so Rover and other file managers know whether to move or copy them.
+Desktop files dropped on a folder or your home folder move into it, and on a drive or network location they're copied. Files from other apps are copied. Dropping on the trash trashes them. A name that's taken gets a number after it, and a copy or move that fails says why in a notification.

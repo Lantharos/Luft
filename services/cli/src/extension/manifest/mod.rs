@@ -1,5 +1,5 @@
 //! `extension.toml`, held to the rules Roof reads it by
-//! (`kestrel/ui/src/extensions/runtime/manifest.ts`), with the same words for
+//! (`roof/crates/system/extensions/app/runtime/manifest.ts`), with the same words for
 //! what's wrong, so `luft extension check` refuses exactly what Roof would.
 
 use serde::Serialize;

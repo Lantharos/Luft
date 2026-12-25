@@ -22,7 +22,6 @@ await build({
   format: 'esm',
   platform: 'neutral',
   target: 'es2022',
-  external: ['gi:*'],
   logLevel: 'warning',
   plugins: [toml],
 });

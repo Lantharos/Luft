@@ -18,6 +18,7 @@ use crate::state::{builds, load, remove_folder};
 const PERSIST: &str = "var/lib/dnf";
 const PACKAGES: &str = "packages";
 const FEDORA: &str = "/usr/share/dnf5/repos.d";
+const LUFT: &str = "luft-";
 
 /// Offers the build root the repositories that were added, with their keys, at the same paths
 /// they have on the computer.
@@ -248,6 +249,8 @@ pub fn download(
             Origin::File
         } else if let Some(file) = owners.get(&repository) {
             Origin::Repository(file.clone())
+        } else if repository.starts_with(LUFT) {
+            Origin::Luft
         } else {
             Origin::Fedora
         };

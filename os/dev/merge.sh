@@ -107,7 +107,7 @@ apply() {
   echo "$parts from $commit is laid over /usr."
   settle "$state/units"
   turn_on_developer_tools
-  [[ " $parts " != *" kestrel "* ]] || echo "Log out and back in to run this Kestrel."
+  [[ " $parts " != *" desktop-stack "* ]] || echo "Log out and back in to run this desktop."
 }
 
 reset() {
@@ -122,7 +122,7 @@ reset() {
   echo "Luft runs its signed image as it is again."
   settle "$units"
   rm "$units"
-  [[ " $parts " != *" kestrel "* ]] || echo "Log out and back in to run its Kestrel."
+  [[ " $parts " != *" desktop-stack "* ]] || echo "Log out and back in to run its desktop."
 }
 
 case "${1:-}" in

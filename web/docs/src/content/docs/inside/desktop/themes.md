@@ -15,7 +15,7 @@ A theme saves the appearance of the desktop as GSettings values. See [Appearance
 | --- | --- |
 | `org.gnome.desktop.interface` | `color-scheme`, the three font keys, `cursor-theme` |
 | `org.gnome.desktop.background` | `picture-uri`, `picture-uri-dark`, `picture-options` |
-| `com.lantharos.luft` | live wallpapers, wallpaper focus, shuffle folder and interval, dark schedule, accent, pure black, corners, the taskbar's arrangement, style, look and size, Gust's look, app icon style and tint, `theme-apps`, and the lock screen's material and layout |
+| `com.lantharos.luft` | live wallpapers, wallpaper focus, shuffle folder and interval, dark schedule, accent, pure black, corners, the taskbar's arrangement, style, look and size, Start's look, app icon style and tint, `theme-apps`, and the lock screen's material and layout |
 | `com.lantharos.luft.glass` | every material, `blurs` and `rina-frost` |
 | `com.lantharos.luft.desktop` | `icons`, `arrangement`, `sort`, `size` |
 

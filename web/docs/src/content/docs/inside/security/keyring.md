@@ -9,7 +9,7 @@ Luft Keyring keeps passwords, tokens and keys for the Secret Service, the Secret
 
 ## The vault
 
-Everything is in one file, `~/.local/share/luft-keyring/vault`, encrypted with XChaCha20-Poly1305 under a random master key, item names included. The master key is wrapped twice:
+Everything is in one file, `~/.local/share/luft-keyring/vault`, encrypted with XChaCha20-Poly1305 under a random master key, item names included. The master key is wrapped:
 
 - by your password, with Argon2id at 64 MiB and three passes, which always works
 - with a TPM 2.0, by a key sealed to PCR 7 and PCR 15, optionally with a PIN

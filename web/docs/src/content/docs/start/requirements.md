@@ -34,7 +34,7 @@ asks:
 | | What it adds |
 | --- | --- |
 | Secure Boot | A signed startup from the firmware to the system, and games with anti-cheat. Luft starts with Secure Boot on or off |
-| TPM 2.0 | An encrypted disk that unlocks by itself and a keyring that unlocks when you sign in. Without one, an encrypted disk asks for a passphrase at every start |
+| TPM 2.0 | [Trusted startup](/system/security/#device-encryption), which only lets your files open when the computer started the way it should, and a fingerprint that unlocks your keyring too. Your files are encrypted without one too, and open with your password |
 | Fingerprint reader | Signing in, unlocking and confirming it's you with a finger |
 | An internet connection | Not needed to install from the universal stick, which carries everything. Meet Luft needs one unless you give it an ISO |
 

@@ -47,7 +47,7 @@ download-needs-space-value = 32 GB or more
 download-needs-graphics = Graphics
 download-needs-graphics-value = Intel, AMD or NVIDIA, with NVIDIA’s own driver when it’s there
 download-needs-security-chip = Security chip
-download-needs-security-chip-value = TPM 2.0, optional. It unlocks an encrypted disk by itself
+download-needs-security-chip-value = TPM 2.0, optional. It lets Luft check how the computer started
 download-needs-usb = USB stick
 download-needs-usb-value = 4 GB or more, if you use one
 

@@ -432,7 +432,7 @@ pub enum MachinesAction {
         machine: String,
         app: String,
     },
-    /// Show a Windows machine's apps as windows of the desktop, listed in Gust
+    /// Show a Windows machine's apps as windows of the desktop, listed in Start
     Seamless {
         machine: String,
         switch: Switch,

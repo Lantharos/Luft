@@ -24,7 +24,6 @@ symbols="$2"
 "$luft/desktop/stack/checkout.sh" "$work"
 (
   cd "$work/kestrel"
-  unset RUSTC_WRAPPER
   cargo build --workspace --release --locked
   stage_programs usr/bin kestrel
   stage_programs usr/libexec kestrel-screencast

@@ -4,6 +4,7 @@ import { formatSize, iso, meet } from '../../data/downloads';
 import { localize } from '../../i18n/pages';
 
 const { locale, t } = localize(Astro);
+const nightly = t('download-nightly', { nightly: iso.nightly }).replace('<a ', '<a data-astro-prefetch="false" ');
 const sized = (size: number | null) => (size ? ` · ${formatSize(size, locale)}` : '');
 ---
 
@@ -27,15 +28,15 @@ const sized = (size: number | null) => (size ? ` · ${formatSize(size, locale)}`
 		<h2 class="text-3xl font-semibold tracking-tight">ISO</h2>
 		<p class="mt-4 max-w-md text-lede text-ink-soft text-pretty">{t('download-iso-text')}</p>
 		<div class="mt-8">
-			<a class="button button-primary only-other" href={iso.href}>{t('download-iso')}<span data-iso-size></span></a>
-			<a class="button button-quiet only-meet" href={iso.href}>{t('download-iso')}<span data-iso-size></span></a>
+			<a class="button button-primary only-other" href={iso.href} data-astro-prefetch="false">{t('download-iso')}<span data-iso-size></span></a>
+			<a class="button button-quiet only-meet" href={iso.href} data-astro-prefetch="false">{t('download-iso')}<span data-iso-size></span></a>
 		</div>
 		<p class="mt-5 text-sm text-ink-muted">
-			<span class="font-mono" data-iso-name></span><a class="link" href={iso.checksum}>{t('download-checksum')}</a> · <a class="link" href={iso.signature}>{t('download-signature')}</a>
+			<span class="font-mono" data-iso-name></span><a class="link" href={iso.checksum} data-astro-prefetch="false">{t('download-checksum')}</a> · <a class="link" href={iso.signature}>{t('download-signature')}</a>
 		</p>
 		<div>
 			<Checksum />
-			<p class="mt-8 hidden max-w-md text-sm text-ink-muted [&_a]:link" data-nightly set:html={t('download-nightly', { nightly: iso.nightly })} />
+			<p class="mt-8 hidden max-w-md text-sm text-ink-muted [&_a]:link" data-nightly set:html={nightly} />
 		</div>
 	</div>
 </section>

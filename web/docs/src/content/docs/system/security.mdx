@@ -79,7 +79,7 @@ With trusted startup on, choose **Fingerprint at startup** and enter your passwo
 
 ### Computers with one encrypted system partition
 
-On these computers the disk has one recovery key. Save it to a USB drive, print it, or write it down; when you write it down, Luft asks for three of the words to check you have them. Keep it somewhere other than this computer. If you skipped it, Settings, under Privacy and security, **Device encryption**, can encrypt Luft later with **Turn on**. Your files stay where they are: Luft makes room, starts encrypting when you restart, and then encrypts in the background while you use the computer. Keep it plugged in until it's done. Encryption can't be turned off again.
+On these computers the disk has one recovery key. Save it to a USB drive, print it, or write it down; when you write it down, Luft asks for three of the words to check you have them. Keep it somewhere other than this computer. If you skipped it, Settings, under Privacy and security, **Device encryption**, can encrypt Luft later with **Turn on**. Your files stay where they are: Luft makes room, starts encrypting when you restart, and then encrypts in the background while you use the computer. Keep it plugged in until it's done. Encryption can't be turned off again. Such a computer moves to encrypting each account on its own with an update, as [Moving to encrypted homes](/system/updates/#moving-to-encrypted-homes) describes.
 
 With a TPM, the disk unlocks by itself when the computer started the way it should. Install Luft links it before the first start; if the computer measures its startup differently than expected, the first start asks once for the recovery key you just saved, and unlocks by itself from then on. An optional PIN of 6 to 20 digits adds something only you know. Without a TPM, a passphrase is asked at every start.
 
@@ -164,6 +164,8 @@ The connection is protected against quantum computers, so the other device needs
 The first time a device connects, SSH shows a fingerprint and asks whether to trust it. Compare it with the ones under **This computer's keys**. If it doesn't match any of them, something between the two devices is pretending to be your computer, so don't go on.
 
 Every time someone signs in over SSH, a notification says so, with the account and the other device's address, even during Do Not Disturb. **Signed in now** lists who's connected, and **Disconnect** ends a connection right away. Turning remote login off disconnects everyone.
+
+When [each person's home is encrypted](#device-encryption), the computer only goes online once someone has signed in on it after it started, and your keys are in your own home. So after every restart, sign in at the computer once before you connect. Signing out closes your home again, unless something of yours keeps running, while locking the screen doesn't.
 
 The page also chooses which accounts can sign in. Each one adds its own keys while signed in to it. Two more switches are there for when they're really needed, each with a warning and an administrator's password:
 

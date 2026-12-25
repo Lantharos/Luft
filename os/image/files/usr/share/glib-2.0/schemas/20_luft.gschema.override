@@ -11,9 +11,6 @@ gtk-enable-primary-paste=false
 cursor-theme='Plume'
 icon-theme='Mochi'
 
-[org.gnome.desktop.screensaver]
-restart-enabled=true
-
 [org.gnome.desktop.privacy]
 remove-old-trash-files=true
 remove-old-temp-files=true
@@ -31,6 +28,9 @@ wallpaper-focus-dark=(0.5, 0.5)
 
 [org.freedesktop.ibus.panel.emoji]
 hotkey=@as []
+
+[org.gnome.desktop.wm.preferences]
+button-layout=':minimize,maximize,close'
 
 [org.gnome.desktop.wm.keybindings]
 close=['<Alt>F4', '<Super>q']

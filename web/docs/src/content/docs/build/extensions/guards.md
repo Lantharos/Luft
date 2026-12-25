@@ -16,7 +16,7 @@ Wherever an extension [runs](/build/extensions/how-extensions-run/), inside Roof
 
 ## Sounds for keys and clicks
 
-`input-sounds` lets an extension sound like a keyboard without learning anything about typing. The extension hands over sound files and levels, and Roof does the rest in the compositor: an event filter ahead of Mutter's own sorts each press as `key`, `space`, `enter`, `backspace` or `click`, and plays one of the extension's files for it. No JavaScript runs for a press, and there's no signal, callback or value an extension could read one from.
+`input-sounds` lets an extension sound like a keyboard without learning anything about typing. The extension hands over sound files and levels, and Kestrel does the rest: as it reads each press, it sorts it as `key`, `space`, `enter`, `backspace` or `click`, and plays one of the extension's files for it. No JavaScript runs for a press, and there's no signal, callback or value an extension could read one from.
 
 Nothing plays while the desktop isn't active or locking, while a Roof prompt with a password character has the keyboard, or while an app's field says its text is hidden, through `text-input-v3`'s password purpose or its sensitive and hidden hints. That last one depends on the app: a terminal asking for a password and X11 apps don't say, so keys sound there, and Keystrokes says so on its page. The extension still learns nothing.
 

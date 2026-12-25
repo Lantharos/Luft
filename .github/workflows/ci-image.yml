@@ -6,8 +6,6 @@ on:
     paths:
       - .github/ci/**
       - .github/workflows/ci-image.yml
-      - os/image/packages/build.txt
-      - os/image/packages/runtime.txt
       - os/versions.env
   schedule:
     - cron: "0 3 * * 1"
@@ -23,16 +21,11 @@ permissions:
 
 jobs:
   build:
-    name: ${{ matrix.image }}
+    name: ghcr.io/lantharos/luft-ci
     runs-on: ubuntu-26.04
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - image: ghcr.io/lantharos/luft-ci
-            containerfile: .github/ci/Containerfile
-            context: .github/ci
+    env:
+      IMAGE: ghcr.io/lantharos/luft-ci
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -41,16 +34,9 @@ jobs:
       - uses: ./.github/actions/versions
 
       - name: Build
-        env:
-          IMAGE: ${{ matrix.image }}
-          CONTAINERFILE: ${{ matrix.containerfile }}
-          CONTEXT: ${{ matrix.context }}
         run: >-
           podman build --pull=always --label org.opencontainers.image.source=https://github.com/Lantharos/Luft
-          --build-arg "FEDORA=$FEDORA" --build-arg "BUN_VERSION=$BUN_VERSION" --build-arg "BUN_SHA256=$BUN_SHA256"
-          --file "$CONTAINERFILE" --tag "$IMAGE:latest" "$CONTEXT"
+          --build-arg "FEDORA=$FEDORA" --file .github/ci/Containerfile --tag "$IMAGE:latest" .github/ci
 
       - name: Publish
-        env:
-          IMAGE: ${{ matrix.image }}
         run: podman push "$IMAGE:latest"

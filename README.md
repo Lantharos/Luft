@@ -9,16 +9,16 @@ Luft is an operating system for PCs, built on Fedora. It has its own desktop, it
 
 ## What makes it different
 
-- **Its own desktop.** Built on Kestrel, Roof and Adler: a taskbar, Gust with search across apps, settings and the text of your files, quick settings, snap layouts, and a board where windows sit side by side on an endless canvas. Its colors come from your wallpaper, and the apps follow.
+- **Its own desktop.** Built on Kestrel, Roof and Adler: a taskbar, Start with search across apps, settings and the text of your files, quick settings, snap layouts, and a board where windows sit side by side on an endless canvas. Its colors come from your wallpaper, and the apps follow.
 - **Its own apps.** Settings, Rover for files, Magpie for photos, videos, music and PDFs, Mailman for mail, Draft for text and code, Terminal for the command line, Schelf for everything else from Flathub and AppImages.
 - **Updates you don't think about.** The system updates as a whole at the next restart. If a new version doesn't start, Luft goes back to the one that did.
-- **A startup you can trust.** Secure Boot can stay on, the disk unlocks with the TPM, a keyring keeps your passwords and keys, and new USB devices wait while the screen is locked.
+- **A startup you can trust.** Secure Boot can stay on, every account's files are encrypted and open with that person's password, a keyring keeps your passwords and keys, and new USB devices wait while the screen is locked.
 - **Easy to try.** Meet Luft gets a Windows or Linux PC ready without a USB stick, and Luft installs next to Windows or in place of another Linux, keeping your files.
 
 <p>
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="web/docs/src/assets/shots/gust-panel-light.webp">
-    <img src="web/docs/src/assets/shots/gust-panel.webp" alt="Gust" width="49%">
+    <img src="web/docs/src/assets/shots/gust-panel.webp" alt="Start" width="49%">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="web/docs/src/assets/shots/quick-settings-light.webp">
@@ -32,7 +32,7 @@ Luft is an operating system for PCs, built on Fedora. It has its own desktop, it
 - **[docs.luft.computer](https://docs.luft.computer)** covers trying it, installing it and everything after.
 - **[get.luft.computer](https://get.luft.computer/nightly/latest.json)** hosts the files themselves, each with a `.sha256` next to it. `nightly/latest.json` names the newest ISO.
 
-Luft needs a 64-bit PC with UEFI. A TPM 2.0 is optional and lets an encrypted disk unlock without a password.
+Luft needs a 64-bit PC with UEFI. A TPM 2.0 is optional and lets Luft check how the computer started.
 
 ## Status
 

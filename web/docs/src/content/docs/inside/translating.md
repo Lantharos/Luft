@@ -10,7 +10,7 @@ Luft speaks English, Albanian, Bosnian, Bulgarian, Catalan, Croatian, Czech, Dan
 Translating needs no programming and no copy of the repository. It happens on [Babblebird](https://babblebird.dev):
 
 1. Sign in at babblebird.dev and open Luft.
-2. Pick your language, then an area, such as Gust and quick settings or one part of Settings.
+2. Pick your language, then an area, such as Start and quick settings or one part of Settings.
 3. Translate string by string. Babblebird checks each translation, shows the glossary's agreed term for every word it knows, and offers earlier translations of similar strings.
 
 Babblebird collects the changes into one pull request, and they reach the nightly builds once it's merged. Serbian is translated in Cyrillic only: Babblebird writes the Latin script version from it.
@@ -46,11 +46,10 @@ Comments above a message say where it appears, and what it means when the Englis
 `LUFT_LOCALE` sets the language everywhere, along with the formats of dates, numbers and units, and nothing changes it while it's set. Set to `en-XA`, it shows English with accented letters and every vowel doubled, about a third longer, which shows clipped text and strings that are still written into the code:
 
 ```sh
-LUFT_LOCALE=sq kestrel/tools/session.sh nested
-LUFT_LOCALE=en-XA kestrel/tools/session.sh capture --only system:translations
+LUFT_LOCALE=en-XA cargo run -- sh -c roof
 ```
 
-The desktop and every app opened from it use that language. [Building Luft](/inside/building/) covers setting up a session.
+Run from the Kestrel checkout, this opens a [nested desktop](/inside/testing/#trying-the-desktop) that uses the language, as does every app opened from it.
 
 ## How a language is picked
 
@@ -70,7 +69,7 @@ Message IDs are stable and name what the message is for, starting with its featu
 | Where | How |
 | --- | --- |
 | Svelte apps | `import { t, i18n } from '@luft/i18n'`, then `t('id', { count })`. `t` is reactive. Use `i18n.formats` as the locale of every `Intl` formatter |
-| Kestrel | `t`, `bindText(label, id)` and `localized(actor, apply)` from `kestrel/ui/src/shared/i18n`. Widgets that live all session use `bindText` or `localized` so they follow a change of language, and `formatsLocale()` is the locale for `Intl` |
+| Kestrel | An `i18n::Localizer` that includes each language's file from `crates/kestrel/locales` |
 | Website | `const { t } = localize(Astro)` from `web/site/src/i18n/pages`, then `t('id')`. A message with a link holds the `<a>` itself, with its address as a variable, and goes into the page with `set:html` |
 | Roof | `t('id', { count })` from Roof's `app/i18n`. Text that stays on screen reads it in a function child, `{() => t('id')}`, or another reactive scope, so it follows a change of language, and `formats()` is the locale for `Intl`. Each part's `main.rs` names its files with `localizer!("../../locales", ["taskbar", "shell"])`, and its Rust code uses `t!(crate::L10N, "id")` |
 | Rust | `static L10N: Localizer = luft_i18n::localizer!("locales", ["desktop"]);` once per crate, then `t!(L10N, "id", count = n)` |
@@ -89,13 +88,13 @@ New strings go into the English file only; translators add the rest.
 
 Roof keeps its messages in its own repository, in `locales/<tag>/<area>.ftl`, with one file per area of the shell such as `taskbar`, `start`, `quick-settings`, `lock` or `prompt`, and its message IDs are the same as Luft's for the same text. Babblebird shows them as areas of the Luft project, named in Luft's `babblebird.toml` with `repo = "Lantharos/Roof"`, and sends their translations back to Roof. `bun run check` in Roof runs its own checker with the same rules, and its exceptions go in `tools/i18n/allowed.txt`.
 
-Builds give each language its own file: apps load one chunk per language on demand, with English filling the gaps, and Kestrel compiles one file per language into its resources and reads only the one in use.
+Builds give each language its own file: apps load one chunk per language on demand, with English filling the gaps, and Roof loads only the language in use and English.
 
 ## Adding a language
 
 1. Add it to `LANGUAGES` in `packages/i18n/src/locales.ts`, which Settings offers, sorted by the language's own name with English first; to `LOCALES` in `packages/i18n/rust/locales.rs`; and to the `localizer!` macro in `packages/i18n/rust/lib.rs`.
 2. Add its locales, with the country each is spoken in, to `LOCALES` in `apps/system/setup/src/lib/regional/languages.ts` for Install Luft, and to `FORMATS` in `apps/system/settings/src/lib/panels/system/language/region/formats.ts`.
-3. Add its file to the outputs of `kestrel-locales` in `kestrel/engine/ui/meson.build` and to `kestrel/engine/ui/kestrel.gresource.xml`.
+3. In Kestrel, add its files to `crates/kestrel/locales` and to the `Localizer` that reads them.
 4. Add its CEF locale to `languages` in `os/image/parts/stages/runtime.sh` if CEF ships one.
 5. Create its folder with an empty file for every component, and its glossary and style file in `packages/i18n/glossary`. In Roof, create `locales/<tag>` with an empty file for every area.
 

@@ -125,6 +125,16 @@ keep_network_profiles_private() {
   chmod 600 /usr/lib/NetworkManager/system-connections/*.nmconnection
 }
 
+seed_the_boot_loader_beside_the_start() {
+  local unit=/usr/lib/systemd/system/systemd-boot-random-seed.service
+  sed -i 's/^Before=sysinit.target shutdown.target$/Before=shutdown.target/' "$unit"
+  grep -q '^Before=shutdown.target$' "$unit" || { echo "$unit is no longer ordered before sysinit.target alone" >&2; exit 1; }
+}
+
+make_watched_folders() {
+  install -d -m 0755 /etc/polkit-1/actions /etc/NetworkManager/VPN /etc/gdm /etc/nvme
+}
+
 make_efi_mountpoint() {
   install -d -m 0755 /efi
 }
@@ -158,6 +168,8 @@ leave_out_other_languages
 refresh_caches
 let_line_out_play_beside_headphones
 keep_network_profiles_private
+seed_the_boot_loader_beside_the_start
+make_watched_folders
 make_efi_mountpoint
 leave_greetd_config_to_the_greeter
 clean_build_state

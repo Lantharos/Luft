@@ -499,6 +499,7 @@ settings-remote-login = Remote login
 settings-remote-login-off = Off
 settings-remote-login-on-home = On for devices on home networks
 settings-remote-login-on-everywhere = On for devices on every network
+settings-remote-login-after-start = After this computer starts, sign in on it once before you connect.
 settings-remote-login-turn-on-title = Turn on remote login?
 settings-remote-login-turn-on-description = Anyone with a key you add can then control this computer from another device, as you. At first only your account can sign in, and only with a key.
 settings-remote-login-addresses = Addresses

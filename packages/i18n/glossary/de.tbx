@@ -379,12 +379,12 @@
       <termEntry id="29">
         <langSet xml:lang="en">
           <tig>
-            <term>Gust</term>
+            <term>Start</term>
           </tig>
         </langSet>
         <langSet xml:lang="de">
           <tig>
-            <term>Gust</term>
+            <term>Start</term>
             <note from="translator">What Super and the Luft mark open: a panel next to the taskbar or a search bar; a name, kept as is</note>
           </tig>
         </langSet>

@@ -30,6 +30,7 @@ const current = languages.find(({ tag }) => tag === locale)!;
 				<li>
 					<a
 						href={href}
+						data-astro-prefetch="hover"
 						hreflang={tag}
 						lang={tag}
 						aria-current={tag === locale ? 'true' : undefined}

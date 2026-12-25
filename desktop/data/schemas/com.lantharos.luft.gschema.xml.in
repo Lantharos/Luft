@@ -231,15 +231,15 @@
     </key>
     <key name="gust-layout" type="s">
       <default>'{"items":["net.imput.helium.desktop","com.lantharos.rover.desktop","com.lantharos.mailman.desktop","com.lantharos.draft.desktop","com.lantharos.magpie.desktop","com.lantharos.terminal.desktop","com.lantharos.schelf.desktop","com.lantharos.settings.desktop"],"folders":{}}'</default>
-      <summary>Apps pinned to Gust, in order, and their folders</summary>
+      <summary>Apps pinned to Start, in order, and their folders</summary>
     </key>
     <key name="gust-pin-new-apps" type="b">
       <default>true</default>
-      <summary>Pin apps to Gust when they are installed</summary>
+      <summary>Pin apps to Start when they are installed</summary>
     </key>
     <key name="gust-known-apps" type="as">
       <default>[]</default>
-      <summary>Apps Gust has already seen, so it pins only the ones installed after them</summary>
+      <summary>Apps Start has already seen, so it pins only the ones installed after them</summary>
     </key>
     <key name="quick-tile-order" type="as">
       <default>[]</default>
@@ -523,17 +523,17 @@
     </key>
     <key name="gust-look" enum="com.lantharos.luft.GustLook">
       <default>'panel'</default>
-      <summary>How Gust looks</summary>
+      <summary>How Start looks</summary>
       <description>
-        'panel' opens Gust next to the taskbar, with its search, pinned
+        'panel' opens Start next to the taskbar, with its search, pinned
         apps and folders. 'palette' opens it in the middle of the screen,
-        with every app until you type. Super and the Gust button open it
+        with every app until you type. Super and the Start button open it
         either way.
       </description>
     </key>
     <key name="search-web-engine" enum="com.lantharos.luft.WebSearch">
       <default>'duckduckgo'</default>
-      <summary>Where Gust looks up the web</summary>
+      <summary>Where Start looks up the web</summary>
     </key>
     <key name="online-lookups" type="b">
       <default>true</default>
@@ -564,9 +564,9 @@
     </key>
     <key name="taskbar-gust-button" type="b">
       <default>true</default>
-      <summary>Show the Gust button</summary>
+      <summary>Show the Start button</summary>
       <description>
-        When disabled, Super still opens Gust.
+        When disabled, Super still opens Start.
       </description>
     </key>
     <key name="taskbar-arrangement" type="a(sas)">
@@ -598,7 +598,7 @@
       <description>
         'bar' runs along the whole edge. 'floating' leaves a margin
         around the taskbar and rounds its ends. 'separate' floats the
-        Gust button and apps, and the status icons and clock, as two
+        Start button and apps, and the status icons and clock, as two
         pieces of their own with nothing between them.
       </description>
     </key>
@@ -615,7 +615,7 @@
       <summary>When the taskbar hides itself</summary>
       <description>
         'always' keeps the taskbar hidden until the pointer reaches its
-        edge or Gust opens. 'windows' hides it only while a window
+        edge or Start opens. 'windows' hides it only while a window
         touches it. While the taskbar hides itself, windows can use the
         whole screen.
       </description>
@@ -625,7 +625,7 @@
       <summary>Show pinned apps on the taskbar</summary>
       <description>
         When disabled, the taskbar shows only apps that are running, and
-        Gust lists pinned apps along with the others.
+        Start lists pinned apps along with the others.
       </description>
     </key>
     <key name="taskbar-displays" enum="com.lantharos.luft.TaskbarDisplays">
@@ -647,7 +647,7 @@
       <description>
         When disabled, everything is square: windows even when they float,
         Kestrel's taskbar, panels and menus, such as Quick Settings and
-        Gust, and the Luft apps along with their controls. Apps that draw
+        Start, and the Luft apps along with their controls. Apps that draw
         their own corners, such as GTK and Chromium apps, are told to draw
         them square. Maximized, tiled and fullscreen windows are always
         square.
@@ -764,9 +764,9 @@
     </key>
     <key name="toggle-gust" type="as">
       <default>[]</default>
-      <summary>Open Gust</summary>
+      <summary>Open Start</summary>
       <description>
-        Opens Gust, in addition to tapping Super.
+        Opens Start, in addition to tapping Super.
       </description>
     </key>
     <key name="toggle-quick-settings" type="as">

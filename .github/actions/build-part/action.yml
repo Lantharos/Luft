@@ -6,14 +6,14 @@ inputs:
     description: The parts, as os/image/build.sh plan names them, separated by spaces
     required: true
   cache:
-    description: The name the compiler caches are kept under (empty skips sccache/ccache)
+    description: The name the compiler caches are kept under (empty skips sccache)
     default: ""
   key:
     description: What the parts are built from, which names their compiler caches
     default: ""
   cargo:
-    description: Whether to cache Cargo's downloaded crates and git repos across runs
-    default: "false"
+    description: Which cache of Cargo's downloaded crates and git repos to use, workspace or stack (empty for none)
+    default: ""
 
 runs:
   using: composite
@@ -27,22 +27,21 @@ runs:
       run: echo "LUFT_IMAGE_CACHE=$RUNNER_TEMP/luft-cache" >> "$GITHUB_ENV"
 
     - name: Restore the Cargo download cache
-      if: inputs.cargo == 'true'
+      if: inputs.cargo != ''
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ${{ runner.temp }}/luft-cache/cargo/registry/cache
-          ${{ runner.temp }}/luft-cache/cargo/git/db
-        key: luft-cargo-${{ hashFiles('Cargo.lock') }}
-        restore-keys: luft-cargo-
+          ${{ runner.temp }}/luft-cache/cargo/git/db/*
+          !${{ runner.temp }}/luft-cache/cargo/git/db/luft-*
+        key: luft-cargo-${{ inputs.cargo }}-${{ hashFiles(inputs.cargo == 'stack' && 'desktop/versions.env' || 'Cargo.lock') }}
+        restore-keys: luft-cargo-${{ inputs.cargo }}-
 
     - name: Restore the compiler caches
       if: inputs.cache != ''
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: |
-          ${{ runner.temp }}/luft-cache/sccache
-          ${{ runner.temp }}/luft-cache/ccache
+        path: ${{ runner.temp }}/luft-cache/sccache
         key: luft-${{ inputs.cache }}-${{ inputs.key }}
         restore-keys: luft-${{ inputs.cache }}-
 
@@ -55,20 +54,19 @@ runs:
         os/image/build.sh part "${parts[@]}" --cache-from "$CACHE" --cache-to "$CACHE"
 
     - name: Keep the Cargo download cache
-      if: always() && github.ref_type != 'tag' && inputs.cargo == 'true'
+      if: always() && github.ref_type != 'tag' && inputs.cargo == 'stack'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       continue-on-error: true
       with:
         path: |
           ${{ runner.temp }}/luft-cache/cargo/registry/cache
-          ${{ runner.temp }}/luft-cache/cargo/git/db
-        key: luft-cargo-${{ hashFiles('Cargo.lock') }}
+          ${{ runner.temp }}/luft-cache/cargo/git/db/*
+          !${{ runner.temp }}/luft-cache/cargo/git/db/luft-*
+        key: luft-cargo-stack-${{ hashFiles('desktop/versions.env') }}
 
     - name: Keep the compiler caches
       if: always() && github.ref_type != 'tag' && inputs.cache != ''
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: |
-          ${{ runner.temp }}/luft-cache/sccache
-          ${{ runner.temp }}/luft-cache/ccache
+        path: ${{ runner.temp }}/luft-cache/sccache
         key: luft-${{ inputs.cache }}-${{ inputs.key }}

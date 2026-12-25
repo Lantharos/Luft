@@ -83,7 +83,21 @@ const CONFIGURATION: &[&str] = &[
 ];
 
 const USRLOCAL_SUBDIRS: &[&str] = &[
-    "bin", "etc", "games", "include", "lib", "lib64", "libexec", "sbin", "share", "src",
+    "bin",
+    "etc",
+    "games",
+    "include",
+    "lib",
+    "lib64",
+    "libexec",
+    "sbin",
+    "share",
+    "share/accountsservice",
+    "share/accountsservice/interfaces",
+    "share/polkit-1",
+    "share/polkit-1/actions",
+    "share/polkit-1/rules.d",
+    "src",
 ];
 
 fn split() -> Result<bool> {

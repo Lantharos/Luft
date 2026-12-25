@@ -53,7 +53,7 @@ The keyring keeps its master key wrapped by each of these secrets in its vault h
 
 ## The login and lock screens
 
-`com.lantharos.SignIn1.Ways(uid)` says how an account signs in, best first: security key, smart card, fingerprint, then password. Anyone may ask, and the login screen asks for everyone listed as soon as it shows them, so it opens on the right way without showing the password first. It opens on the way used last unless that was the password, and on the best way otherwise. While fprintd gets the reader ready, the prompt says so in the fingerprint's place.
+`com.lantharos.SignIn1.Ways(uid)` says how an account signs in, best first: security key, smart card, fingerprint, then password. Only root, the login screen and the account itself may ask. The login screen asks for everyone listed as soon as it shows them, so it opens on the right way without showing the password first. It opens on the way used last unless that was the password, and on the best way otherwise. While fprintd gets the reader ready, the prompt says so in the fingerprint's place.
 
 greetd's rules ask the login screen which way to use through `pam_luft_authenticate.so`, then run `pam_luft_sign_in.so`, which signs in with the key or card, turns password sign-in back on with the recovery key, or decides whether the password may be checked. The lock screen asks `luft-authenticate` for the `security-key`, `smart-card` or `lock-screen` rules, which do the same.
 

@@ -10,6 +10,7 @@ RUN dnf install --assumeyes --setopt=install_weak_deps=False \
       glycin-loaders bubblewrap dbus-daemon \
       google-noto-color-emoji-fonts google-noto-sans-cjk-vf-fonts \
       fontconfig-devel wayland-devel libxkbcommon-devel libdrm-devel \
+      libinput-devel libseat-devel mesa-libgbm-devel libicu-devel \
       pam-devel systemd-devel libseccomp-devel tpm2-tss-devel sqlite-devel \
       onnxruntime-devel vulkan-headers vulkan-loader-devel glslc spirv-headers-devel swtpm mingw64-gcc && \
     dnf clean all

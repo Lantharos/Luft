@@ -6,7 +6,8 @@
 
     Ways(uid): how an account signs in, best first, from "security-key", "smart-card",
     "fingerprint" and "password". Password is listed last, and only while the account keeps it on or
-    has nothing else. Anyone may ask, so the login screen can open on the right way.
+    has nothing else. Only root, the login screen and the account itself may ask, so the login screen can
+    open on the right way.
 
     Present(): the accounts whose enrolled security key is plugged in or whose enrolled smart card
     is in a reader, among what the policy lets them sign in with. Keys are asked without a touch.

@@ -2,7 +2,6 @@
 set -euo pipefail
 
 out="$1"
-release="$2"
 work="$(mktemp -d)"
 export GNUPGHOME="$work/gnupg"
 
@@ -66,7 +65,7 @@ mkdir -p "$out/usr/share/luft-check/repo" "$out/usr/share/pki/rpm-gpg" "$out/usr
 rpmsign --quiet --define '_gpg_name Luft check' --addsign "$work"/build/RPMS/noarch/*.rpm
 cp "$work"/build/RPMS/noarch/*.rpm "$out/usr/share/luft-check/repo/"
 createrepo_c --quiet "$out/usr/share/luft-check/repo"
-key="$out/usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-$release-luft-check"
+key="$out/usr/share/pki/rpm-gpg/RPM-GPG-KEY-luft-check"
 gpg --armor --export 'Luft check' > "$key"
 printf '[luft-check]\nname=Packages whose scriptlets make programs with more rights\nbaseurl=file:///usr/share/luft-check/repo\ngpgcheck=1\ngpgkey=file:///usr/share/pki/rpm-gpg/%s\n' \
   "${key##*/}" > "$out/usr/share/dnf5/repos.d/luft-check.repo"

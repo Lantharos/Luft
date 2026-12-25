@@ -69,6 +69,8 @@ An encrypted disk normally unlocks by itself with the TPM. It asks for the recov
 
 Type the 12 words of the recovery key you saved, in order. The first four letters of each word are enough: the rest fills in, and Space or Tab goes to the next word. If one of the words isn't right, it says so before trying. An older recovery key of 64 letters in groups of eight works too when you type it exactly as you saved it, dashes included, and Settings then offers to replace it with one of 12 words. Once the desktop is up, Settings, under Privacy and security, says the computer starts differently now when its Secure Boot keys changed. If you made the change, confirm it there with your password so the disk unlocks by itself next time. If you didn't, leave it: the disk keeps asking for the recovery key, and someone may have changed how your computer starts. With Secure Boot off, Settings offers to link the TPM again instead.
 
+During the upgrade to encrypted homes, have this key at hand: see [Moving to encrypted homes](/system/updates/#moving-to-encrypted-homes).
+
 ## The screen stays dark from a USB stick
 
 Hold <kbd>Esc</kbd> while the stick starts and choose **Luft with basic graphics**. It uses the firmware's screen, which is slower but enough to install. Installing picks the right graphics driver for the computer.

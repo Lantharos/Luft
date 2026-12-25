@@ -23,7 +23,7 @@ bun run preview            # the build, served by wrangler as Cloudflare will
 
 The build reads Wayland protocols from a sibling `kestrel` checkout when present. Otherwise it downloads the Kestrel revision pinned in `desktop/versions.env` and reads the protocols from that archive.
 
-Screenshots come from `kestrel/tools/session.sh capture`. Put them in `src/assets/shots` as WebP; the build makes AVIF and WebP in every size the page needs. `<Shot name="gust-panel" />` shows `gust-panel.webp`, and `gust-panel-light.webp` in the light style.
+Take screenshots of a nested desktop with `peek run`, and put them in `src/assets/shots` as WebP; the build makes AVIF and WebP in every size the page needs. `<Shot name="gust-panel" />` shows `gust-panel.webp`, and `gust-panel-light.webp` in the light style.
 
 ## Deploy
 

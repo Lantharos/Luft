@@ -9,7 +9,7 @@ Apps and scripts can open Settings and Keyboards at a specific page with a link,
 
 | Link | Opens |
 | --- | --- |
-| `luft-settings:<page>` | A page: `network`, `bluetooth`, `display`, `sound`, `power`, `input`, `desktop`, `notifications`, `extensions`, `accessibility`, `apps`, `privacy`, `security`, `accounts`, `language`, `system` |
+| `luft-settings:<page>` | A page: `network`, `bluetooth`, `post`, `display`, `sound`, `power`, `input`, `pen`, `printers`, `windows`, `extensions`, `accessibility`, `privacy`, `security`, `apps`, `accounts`, `language`, `system` |
 | `luft-settings:appearance` | Appearance |
 | `luft-settings:network/wifi` | Wi-Fi |
 | `luft-settings:network/ethernet` | Ethernet |
@@ -22,7 +22,7 @@ Apps and scripts can open Settings and Keyboards at a specific page with a link,
 | `luft-settings:appearance/wallpaper` | Wallpaper and collections |
 | `luft-settings:appearance/colors` | Light and dark styles, accent and corners |
 | `luft-settings:appearance/taskbar` | Taskbar |
-| `luft-settings:appearance/taskbar/gust` | Gust |
+| `luft-settings:appearance/taskbar/gust` | Start |
 | `luft-settings:appearance/taskbar/more` | More taskbar options |
 | `luft-settings:appearance/glass` | Glass |
 | `luft-settings:appearance/icons` | App icons |
@@ -33,8 +33,10 @@ Apps and scripts can open Settings and Keyboards at a specific page with a link,
 | `luft-settings:appearance/lock` | Lock screen |
 | `luft-settings:appearance/fonts` | All fonts |
 | `luft-settings:appearance/cursors` | Get cursors |
+| `luft-settings:privacy/sharing` | Screen sharing |
 | `luft-settings:security/encryption` | Device encryption |
 | `luft-settings:security/keyring` | Passwords and keys |
+| `luft-settings:security/remote-login` | Remote login |
 | `luft-settings:accounts/login` | The login screen |
 | `luft-settings:accounts/add` | Adding an account |
 | `luft-settings:system/update-settings` | Update settings |

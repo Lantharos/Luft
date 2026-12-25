@@ -31,7 +31,7 @@ describe('placing elements that are missing', () => {
     expect(completeArrangement(DEFAULT_ARRANGEMENT, ['media/now-playing'])[1].elements).toEqual(['media/now-playing', 'tray', 'status', 'clock']);
   });
 
-  test('puts Gust back in front of the dock wherever the dock went', () => {
+  test('puts Start back in front of the dock wherever the dock went', () => {
     expect(completeArrangement([{ spot: 'left-center', elements: ['dock'] }], ['gust'])).toEqual([{ spot: 'left-center', elements: ['gust', 'dock'] }]);
   });
 
@@ -53,7 +53,7 @@ describe('editing', () => {
     ]);
   });
 
-  test('moving Gust onto a free spot gives it an island of its own', () => {
+  test('moving Start onto a free spot gives it an island of its own', () => {
     const moved = moveElement(DEFAULT_ARRANGEMENT, 'gust', 'bottom-start');
     expect(moved).toContainEqual({ spot: 'bottom-start', elements: ['gust'] });
     expect(moved).toContainEqual({ spot: 'bottom-center', elements: ['dock'] });

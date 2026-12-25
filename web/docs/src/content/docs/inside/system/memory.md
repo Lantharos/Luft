@@ -62,4 +62,4 @@ systemd-oomd can't take part: it can't tell which app is in front, and its prefe
 
 ## Testing
 
-`cargo test -p luft-swap` covers growing and shrinking, which drives count as encrypted and the swap header, and `cargo test -p luft-settings memory` covers growth, the order and protection. The headless group `system:memory` runs Kestrel's side against a stand-in cgroup tree in `LUFT_CGROUP_ROOT` and a stand-in user manager: the protection following focus and fullscreen, the order while Kestrel hangs, the warning over a fullscreen game and the notices naming the game rather than Steam. `os/vm/check.py memory` runs all of it on an installed, encrypted VM with little memory.
+`cargo test -p luft-swap` covers growing and shrinking, which drives count as encrypted and the swap header, and `cargo test -p luft-settings memory` covers growth, the order and protection. `os/vm/check.py memory` runs all of it on an installed, encrypted VM with little memory.

@@ -83,7 +83,7 @@ Switching to `known-only` trusts every device connected at that moment. Any othe
 
 The kernel's command line is part of the signed startup image, the same on every computer, so it can't hold `usbcore.authorized_default=0` for only the computers that chose `known-only`. Instead, `portguard-early` runs in the startup image right after the system disk is open and mounted, before the switch to the installed system. In `known-only` it sets every bus, and buses that appear later, to hold new devices, and disconnects every device that is neither built in nor trusted where it is, hubs before what's plugged into them; in `no-drives` it holds new parts and disconnects drives. What is plugged in from then on waits until portguard starts.
 
-Until the disk is open, every device works, because the list of trusted devices is on the encrypted disk and the startup image has no other place to keep it that an attacker couldn't change. A device plugged in that early only reaches the prompt for the disk's passphrase or recovery key, and is disconnected before anything else runs.
+Until the system partition is mounted, every device works, because the list of trusted devices is kept there and the startup image has nowhere else to keep it. That partition [isn't encrypted](/inside/security/encrypting/): USB protection's mode and lists, the firewall's open ports and the remote login choices are all on it, so someone who takes the drive out can change them.
 
 ### Thunderbolt
 

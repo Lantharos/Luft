@@ -72,7 +72,7 @@ const enable: Enable<'quick-settings' | 'notifications'> = hello => {
 export default enable;
 ```
 
-Bundle it into the single `extension.js`, for example with `bun build src/extension.ts --outfile extension.js --target browser --format esm --external 'gi:*'`.
+Bundle it into the single `extension.js`, for example with `bun build src/extension.ts --outfile extension.js --target browser --format esm`.
 
 ## Translations
 

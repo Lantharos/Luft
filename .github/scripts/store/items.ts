@@ -26,10 +26,9 @@ function versionIn(manifest: string) {
 function tool(folder: string, { project, tool: name, platforms }: SchelfToml): Item {
   const [publisher, slug] = project!.split('/');
   const manifest = join(folder, 'Cargo.toml');
-  const { floor } = versionIn(manifest);
+  const floor = versionIn(manifest);
   return { name: name!, folder, kind: 'tool', id: `${publisher}.${slug}`, index: `tools/${publisher}/${name}`, manifest, floor, platforms: platforms!.join(' ') };
 }
-
 
 function item(folder: string): Item {
   const schelf = toml<SchelfToml>(join(folder, 'schelf.toml'));

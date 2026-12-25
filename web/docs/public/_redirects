@@ -11,7 +11,8 @@
 /developers/desktop/dbus/ /build/dbus/ 301
 /developers/desktop/easel/ /build/file-formats/easel/ 301
 /developers/desktop/file-formats/ /build/file-formats/heft/ 301
-/developers/desktop/compositor/ /inside/desktop/compositor/ 301
+/developers/desktop/compositor/ /inside/desktop/vulkan-compositor/ 301
+/inside/desktop/compositor/ /inside/desktop/vulkan-compositor/ 301
 /developers/desktop/kestrel/ /inside/desktop/kestrel/ 301
 /developers/desktop/desktop-icons/ /inside/desktop/desktop-icons/ 301
 /developers/desktop/widgets/ /inside/desktop/widgets/ 301
@@ -50,3 +51,4 @@
 /extensions/guards/ /build/extensions/guards/ 301
 /extensions/how-extensions-run/ /build/extensions/how-extensions-run/ 301
 /extensions/manifest/ /build/extensions/manifest/ 301
+/desktop/gust/ /desktop/start/ 301

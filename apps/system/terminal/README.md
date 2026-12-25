@@ -23,7 +23,7 @@ The interface only runs inside the native window. Installing registers it as a t
 
 When Terminal is already running, these open a new tab in the existing window.
 
-Terminal starts your login shell with `TERM=xterm-256color` and `COLORTERM=truecolor`. For bash, zsh and fish it adds prompt hooks without touching your configuration files.
+Terminal starts your login shell with `TERM=xterm-256color` and `COLORTERM=truecolor`. For bash and zsh it adds prompt hooks without touching your configuration files.
 
 ## License
 

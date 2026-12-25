@@ -1,3 +1,7 @@
+mod space;
+pub use space::share as share_space;
+pub(super) use space::spare;
+
 use std::fs::{self, File};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::Path;
@@ -18,7 +22,6 @@ pub(super) const MACHINE: &str = "luft-machine";
 pub(super) fn create_locked(
     directory: &Path,
     id: &str,
-    size_mib: u64,
     recovery: Option<&Secret>,
     password: &account::SlotKey,
 ) -> Result<()> {
@@ -28,10 +31,6 @@ pub(super) fn create_locked(
         parent.is_dir() && parent.uid() == 0 && parent.mode() & 0o077 == 0,
         "Home images need a private system directory"
     );
-    let bytes = size_mib
-        .checked_mul(1 << 20)
-        .context("Home size too large")?;
-    ensure!(size_mib >= 256, "Home image too small");
     let path = directory.join(format!("{id}.home"));
     let pending = directory.join(format!("{id}.partial"));
     ensure!(!path.try_exists()?, "Home already exists");
@@ -41,7 +40,7 @@ pub(super) fn create_locked(
         .mode(0o600)
         .open(&pending)?;
     let build = || -> Result<()> {
-        file.set_len(bytes)?;
+        file.set_len(space::Space::at(directory)?.size)?;
         if let Some(phrase) = recovery {
             encryption::initialize(&pending, phrase)?;
             account::enroll_locked(&pending, id, phrase, password)?;

@@ -9,7 +9,7 @@ A fresh personal installation boots to Monument from the public system image. Si
 
 ## Encrypting while installing
 
-On a whole drive, in free space or alongside Windows, the installer creates the public Btrfs partition after the startup partitions and puts the LUKS2 data partition last. It reserves at least 4 GiB of the data partition outside the first home’s maximum size. The installer registers the owner, provisions both volumes with the account password and an optional personal recovery key, and opens the home before copying files. It closes both volumes before restart. The first sign-in uses the account password and opens setup without automatic login.
+On a whole drive, in free space or alongside Windows, the installer creates the public Btrfs partition after the startup partitions and puts the LUKS2 data partition last. The installer registers the owner, provisions both volumes with the account password and an optional personal recovery key, and opens the home before copying files. It closes both volumes before restart. The first sign-in uses the account password and opens setup without automatic login.
 
 Replacing a Linux system while keeping its files next to Luft can't be encrypted while installing, since those files stay on the same unencrypted partition.
 
@@ -24,6 +24,12 @@ An account has a UUID independent of its name and numeric user ID. A `luft-accou
 Machine storage contains system package images and a root-only `homes` directory. Each home is a sparse LUKS2 image with its own volume key, Btrfs file system and optional recovery key. Without a key, installation generates no phrase and allocates no recovery slots. If the owner chooses recovery, they keep one 12-word phrase. Trustd derives a separate credential for that account’s slot on the shared volume. The phrase also opens that person’s home. It cannot recover another person’s home. For storage, trustd processes the password once with Argon2id v1.3, using 256 MiB, three passes, four lanes and the random account UUID as salt. HKDF-SHA256 derives separate 32-byte keys for machine and home storage. Only these derived keys go into the account slots, which use PBKDF2-SHA256 with 1,000 iterations. The local PAM password check and Keyring are independent of this operation. Entering the password directly into cryptsetup will not open an account slot.
 
 `trustctl encryption open-session` reads the password once and mounts the machine volume under `/run/trustd/machine` and the requested home under `/run/trustd/homes`. If the first home fails to open, it closes the machine volume again. After the last session using a home ends, `close-session` releases that home. Other accounts can keep using the shared volume.
+
+### Sharing the free space
+
+Homes and the system’s own data share the machine volume. A home image has the size of the whole volume but only takes up what is stored in it, so its file system is what decides how much a person can still save. While a home is open, `trustd-space.service` keeps that file system as large as what the home stores plus its share of the space left on the volume. Homes that are open at the same time get equal shares, and a closed home leaves its share to the others. 4 GiB stay free for the system. On a volume under 64 GiB, it’s a sixteenth of it.
+
+What an app or the low space warning reads as free is therefore space that exists. When a home gets smaller, blocks past its new end move first, one Btrfs chunk at a time with pauses in between, so signing in and unlocking the screen never wait for all of them. The service sleeps until a home is opened or closed, and otherwise looks again after 10 seconds to 5 minutes, sooner the less space is left.
 
 ### Preparing an existing drive
 
@@ -57,15 +63,15 @@ Before mounting the new public system, `release` reads the published partition e
 
 ### Registering a home
 
-Install Luft runs `trustctl encryption provision-home NAME --initialize PARTITION --size-mib SIZE`. It supplies the optional phrase on the first line and the password on the second. The initial machine slot uses the owner’s password-derived credential in both cases.
+Install Luft runs `trustctl encryption provision-home NAME --initialize PARTITION`. It supplies the optional phrase on the first line and the password on the second. The initial machine slot uses the owner’s password-derived credential in both cases.
 
 For manual enrollment on a new disk, `trustctl encryption initialize-machine PARTITION` uses the first person’s recovery phrase for a temporary slot. It checks that the partition has Luft’s machine type, immediately follows the system partition and has no recognized disk signatures. It creates a LUKS2 volume with a Btrfs file system.
 
-For the first account, `trustctl encryption provision-home NAME --size-mib SIZE` reads the same personal phrase and the password on separate lines. Trustd assigns an account UUID and creates the private volume. It verifies both the home and the account’s dedicated recovery slot on the shared volume before removing the temporary slot. The LUKS volume key stays internal. The encrypted volume keeps the pending UUID, account and reserved slot so an interrupted operation can resume.
+For the first account, `trustctl encryption provision-home NAME` reads the same personal phrase and the password on separate lines. Trustd assigns an account UUID and creates the private volume. It verifies both the home and the account’s dedicated recovery slot on the shared volume before removing the temporary slot. The LUKS volume key stays internal. The encrypted volume keeps the pending UUID, account and reserved slot so an interrupted operation can resume.
 
 To add someone else, use `--authorize EXISTING_NAME` and supply the existing account’s recovery phrase before the new person’s phrase and password. The accounts have independent recovery slots.
 
-For offline conversion, `trustctl encryption import-accounts --size-mib SIZE NAME ...` reads the previous disk key followed by one distinct personal phrase per account. The initial list must match every home on the old volume. The public `luft-importing` marker blocks ordinary startup until all accounts have been imported. After interruption, provide the same names, size and phrases in the same order. The first account authorizes the subsequent imports. Existing account passwords stay with their owners.
+For offline conversion, `trustctl encryption import-accounts NAME ...` reads the previous disk key followed by one distinct personal phrase per account. The initial list must match every home on the old volume. The public `luft-importing` marker blocks ordinary startup until all accounts have been imported. After interruption, provide the same names and phrases in the same order. The first account authorizes the subsequent imports. Existing account passwords stay with their owners.
 
 The first time that person signs in, Monument asks for their personal recovery phrase and account password. The phrase lets trustd read the imported verifier on machine storage. PAM checks the password and account policy before trustd opens the home, installs the password slots and generates a fresh yescrypt verifier. The service removes the public activation record after both new slots are committed. A restart before that point asks for the same phrase again. Later sign-ins use the normal account password.
 

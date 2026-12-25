@@ -275,6 +275,7 @@ pub(super) fn activate() {
             "systemd-journal-flush.service",
             "crashd.socket",
             "trustd-accounts.service",
+            "trustd-space.service",
         ];
         for optional in ["bluetooth.service", "cups.socket"] {
             if Path::new("/usr/lib/systemd/system").join(optional).exists() {

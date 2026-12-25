@@ -94,7 +94,7 @@ pub(super) fn forget(owner: &Account) -> Result<()> {
 
 pub(super) fn change(owner: &Account, password: &Secret, enable: bool) -> Result<()> {
     owner.confirm(password)?;
-    let _lock = layout::claim()?;
+    let _lock = layout::wait_claim()?;
     let partition = device()?;
     ensure!(
         owner.trusted_startup && owner.active()?,

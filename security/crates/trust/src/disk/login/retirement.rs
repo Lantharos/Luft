@@ -24,7 +24,7 @@ pub(super) fn has_process(owned: impl Fn(u32) -> bool) -> bool {
 }
 
 pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Result<()> {
-    let _lock = layout::claim()?;
+    let _lock = layout::wait_claim()?;
     let partition = device()?;
     let (uid, _) = local(user)?;
     let owner = Account::read(uid)?;
@@ -45,7 +45,7 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
 }
 
 pub(super) fn authorized(user: &str, admin: &Account) -> Result<()> {
-    let _lock = layout::claim()?;
+    let _lock = layout::wait_claim()?;
     let owner = Account::named(user)?;
     ensure!(
         admin.id != owner.id && admin.active()?,

@@ -15,7 +15,7 @@ use crate::system::secrets::secret::Secret;
 
 const IMPORT: &str = "/sysroot/luft-importing";
 
-pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> Result<()> {
+pub fn import_accounts(users: &[String], phrases: &[Secret]) -> Result<()> {
     ensure!(
         crate::disk::in_initrd()?
             && (1..=15).contains(&users.len())
@@ -38,7 +38,7 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
     }
     let partition = device()?;
     let progress = Path::new(IMPORT);
-    let plan = serde_json::to_vec(&(users, size_mib))?;
+    let plan = serde_json::to_vec(users)?;
     let header = startup::metadata(&partition)?;
     let pending = progress.try_exists()?;
     let complete = !pending && !header.has(luks::RECOVERY);
@@ -89,7 +89,6 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
         ensure!(!complete, "Incomplete account import");
         enroll(
             user,
-            size_mib,
             if index == 0 {
                 Sponsor::Initial(Some(&phrases[0]))
             } else {

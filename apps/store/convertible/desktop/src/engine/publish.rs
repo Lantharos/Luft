@@ -8,6 +8,7 @@ use std::time::SystemTime;
 use gio::prelude::*;
 
 use super::error::{Failure, Result};
+use super::formats;
 use super::job::{Conflict, Job};
 
 fn c_path(path: &Path) -> io::Result<CString> {
@@ -38,14 +39,15 @@ fn rename_without_replacing(from: &Path, to: &Path) -> io::Result<()> {
     Err(error)
 }
 
-pub fn numbered(path: &Path, number: u32) -> PathBuf {
+pub fn numbered(path: &Path, number: u32, folder: bool) -> PathBuf {
     let name = path
         .file_name()
         .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
-    let (stem, rest) = match name.find('.') {
-        Some(0) | None => (name.as_str(), ""),
-        Some(dot) => name.split_at(dot),
+    let stem = match folder {
+        true => 0,
+        false => formats::file_stem(path, formats::detect(path)).len(),
     };
+    let (stem, rest) = name.split_at(if stem == 0 { name.len() } else { stem });
     path.with_file_name(format!("{stem} ({number}){rest}"))
 }
 
@@ -71,15 +73,17 @@ fn replace(from: &Path, to: &Path) -> io::Result<()> {
 const MAX_NAMES: u32 = 10_000;
 
 fn final_path(job: &Job) -> PathBuf {
-    if job.temp.is_dir() {
-        job.destination.with_extension("")
-    } else {
-        job.destination.clone()
+    let extension = formats::extension_for(&job.format);
+    let name = job.destination.file_name().and_then(|name| name.to_str());
+    match name.and_then(|name| name.strip_suffix(extension)?.strip_suffix('.')) {
+        Some(folder) if job.temp.is_dir() => job.destination.with_file_name(folder),
+        _ => job.destination.clone(),
     }
 }
 
 fn move_into_place(job: &Job) -> Result<PathBuf> {
     let destination = final_path(job);
+    let folder = job.temp.is_dir();
     if job.conflict == Conflict::Replace {
         replace(&job.temp, &destination)?;
         return Ok(destination);
@@ -88,7 +92,7 @@ fn move_into_place(job: &Job) -> Result<PathBuf> {
         let target = if number == 0 {
             destination.clone()
         } else {
-            numbered(&destination, number)
+            numbered(&destination, number, folder)
         };
         match rename_without_replacing(&job.temp, &target) {
             Ok(()) => return Ok(target),

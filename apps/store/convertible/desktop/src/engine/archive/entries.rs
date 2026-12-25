@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File, Metadata};
 use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::os::unix::fs::{PermissionsExt, symlink};
@@ -8,6 +8,7 @@ use std::time::SystemTime;
 use gio::prelude::*;
 
 use crate::engine::error::{Failure, Result};
+use crate::engine::publish::numbered;
 use crate::l10n::L10N;
 use luft_i18n::t;
 
@@ -165,17 +166,22 @@ pub fn input_size(inputs: &[PathBuf]) -> u64 {
 }
 
 pub fn visit_paths(inputs: &[PathBuf], visit: &mut Visit<'_>) -> Result<()> {
+    let mut taken = BTreeSet::new();
     for input in inputs {
-        let root = input.parent().unwrap_or(Path::new(""));
+        let name = PathBuf::from(input.file_name().unwrap_or_default());
+        let folder = input.is_dir();
+        let top = std::iter::once(name.clone())
+            .chain((1..).map(|number| numbered(&name, number, folder)))
+            .find(|name| taken.insert(name.clone()))
+            .expect("a free name");
         for item in walkdir::WalkDir::new(input).follow_links(false) {
             let item = item.map_err(|error| {
                 Failure::new(t!(L10N, "failure-file", detail = error.to_string()))
             })?;
-            let relative = item
-                .path()
-                .strip_prefix(root)
-                .unwrap_or(item.path())
-                .to_path_buf();
+            let relative = match item.depth() {
+                0 => top.clone(),
+                _ => top.join(item.path().strip_prefix(input).unwrap_or(item.path())),
+            };
             let metadata = if item.depth() == 0 {
                 fs::metadata(item.path())?
             } else {

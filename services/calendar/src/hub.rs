@@ -164,8 +164,11 @@ impl Hub {
         }
     }
 
-    pub fn forget_contents(&self, calendar: &str) {
-        files::remove(&self.paths.contents(calendar));
+    /// Drops the calendars that are `gone` from their accounts, with what's cached of them.
+    pub fn forget(&self, state: &mut State, gone: impl Fn(&Calendar) -> bool) {
+        for calendar in state.calendars.extract_if(.., |calendar| gone(calendar)) {
+            files::remove(&self.paths.contents(calendar.id()));
+        }
     }
 
     /// Adds a calendar that's only on this computer and returns its id.

@@ -61,21 +61,13 @@ async fn accounts(hub: &Arc<Hub>) {
             .map(|account| (account.id.clone(), account.name.clone()))
             .collect();
         let present: HashSet<&str> = accounts.iter().map(|account| account.id.as_str()).collect();
-        let gone: Vec<String> = state
-            .calendars
-            .iter()
-            .filter(|calendar| {
-                calendar
-                    .account()
-                    .is_some_and(|account| !present.contains(account))
-            })
-            .map(|calendar| calendar.id().to_owned())
-            .collect();
-        if !gone.is_empty() {
-            state
-                .calendars
-                .retain(|calendar| !gone.iter().any(|id| id == calendar.id()));
-            gone.iter().for_each(|id| hub.forget_contents(id));
+        let before = state.calendars.len();
+        hub.forget(&mut state, |calendar| {
+            calendar
+                .account()
+                .is_some_and(|account| !present.contains(account))
+        });
+        if state.calendars.len() < before {
             hub.save_known(&mut state);
         }
     }
@@ -185,8 +177,8 @@ pub async fn sync_account(hub: &Hub, account: &str) -> Result<()> {
     let ids: Vec<String> = offered.iter().map(|known| known.id.clone()).collect();
     {
         let mut state = hub.state();
-        state.calendars.retain(|calendar| {
-            calendar.account() != Some(account) || ids.contains(&calendar.known.id)
+        hub.forget(&mut state, |calendar| {
+            calendar.account() == Some(account) && !ids.contains(&calendar.known.id)
         });
         for known in offered {
             match state.get_mut(&known.id) {

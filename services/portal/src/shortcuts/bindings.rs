@@ -20,6 +20,8 @@ use crate::desk::Desk;
 pub enum Phase {
     Pressed,
     Released,
+    /// A held shortcut cut short, as by locking. It carries no time.
+    Cancelled,
 }
 
 pub struct Heard {
@@ -147,6 +149,7 @@ impl Dispatch<KestrelShortcutV1, u64> for State {
                 (Phase::Pressed, time, Some(state.token(serial, handle)))
             }
             kestrel_shortcut_v1::Event::Released { time } => (Phase::Released, time, None),
+            kestrel_shortcut_v1::Event::Cancelled => (Phase::Cancelled, 0, None),
             _ => return,
         };
         state.heard.push_back(Heard {

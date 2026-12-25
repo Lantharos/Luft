@@ -46,6 +46,7 @@ struct Held {
     grab: u64,
     id: String,
     canonical: String,
+    pressed: Option<u32>,
     _grab: Grab,
 }
 
@@ -330,6 +331,11 @@ impl GlobalShortcutsPortal {
         let Some(session) = sessions.get_mut(handle) else {
             return;
         };
+        let cut_short: Vec<(String, u32)> = session
+            .held
+            .iter()
+            .filter_map(|held| Some((held.id.clone(), held.pressed?)))
+            .collect();
         session.held = session
             .ids
             .iter()
@@ -346,15 +352,24 @@ impl GlobalShortcutsPortal {
                     grab,
                     id: id.clone(),
                     canonical: canonical(accelerator),
+                    pressed: None,
                     _grab: held,
                 }
             })
             .collect();
+        drop(sessions);
+        for (id, pressed) in cut_short {
+            self.deactivate(handle, &id, pressed);
+        }
+    }
+
+    fn deactivate(&self, handle: &str, id: &str, pressed: u32) {
+        let parameters = (as_path(handle), id, u64::from(pressed), Results::new());
+        self.emit("Deactivated", parameters.to_variant());
     }
 
     fn forget(&self, handle: &str) {
         self.sessions.borrow_mut().remove(handle);
-        self.grab_again();
     }
 
     fn grab_again(&self) {
@@ -372,27 +387,31 @@ impl GlobalShortcutsPortal {
     fn trigger(&self, heard: Heard) {
         let signal = match heard.phase {
             Phase::Pressed => "Activated",
-            Phase::Released => "Deactivated",
+            Phase::Released | Phase::Cancelled => "Deactivated",
         };
-        let fired: Vec<(String, String)> = self
-            .sessions
-            .borrow()
-            .iter()
-            .flat_map(|(handle, session)| {
-                session
-                    .held
-                    .iter()
-                    .filter(|held| held.grab == heard.grab)
-                    .map(|held| (handle.clone(), held.id.clone()))
-            })
-            .collect();
+        let mut fired: Vec<(String, String, u32)> = Vec::new();
+        for (handle, session) in self.sessions.borrow_mut().iter_mut() {
+            for held in session
+                .held
+                .iter_mut()
+                .filter(|held| held.grab == heard.grab)
+            {
+                let pressed = held.pressed.take();
+                let time = match heard.phase {
+                    Phase::Pressed => *held.pressed.insert(heard.time),
+                    Phase::Released => heard.time,
+                    Phase::Cancelled => pressed.unwrap_or_default(),
+                };
+                fired.push((handle.clone(), held.id.clone(), time));
+            }
+        }
         let options: Results = heard
             .token
             .map(|token| ("activation_token".to_owned(), token.to_variant()))
             .into_iter()
             .collect();
-        for (handle, id) in fired {
-            let time = u64::from(heard.time);
+        for (handle, id, time) in fired {
+            let time = u64::from(time);
             self.emit(signal, (as_path(&handle), id, time, &options).to_variant());
         }
     }

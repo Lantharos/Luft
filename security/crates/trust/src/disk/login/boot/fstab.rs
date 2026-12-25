@@ -12,6 +12,7 @@ const TYPES: &[&str] = &[
 ];
 const OPTIONS: &[&str] = &["bind", "rbind", "move", "remount"];
 const PREFIXES: &[&str] = &["x-initrd.", "lowerdir=", "upperdir=", "workdir="];
+const SEPARATORS: [char; 2] = [' ', '\t'];
 
 fn decoded(field: &str) -> Option<String> {
     let mut bytes = Vec::with_capacity(field.len());
@@ -46,7 +47,14 @@ fn linked(folder: &Path, system: &Path) -> bool {
 }
 
 fn allowed(line: &str, system: &Path) -> bool {
-    let fields: Option<Vec<String>> = line.split_whitespace().map(decoded).collect();
+    if line.contains(|letter: char| letter.is_whitespace() && !SEPARATORS.contains(&letter)) {
+        return false;
+    }
+    let fields: Option<Vec<String>> = line
+        .split(SEPARATORS)
+        .filter(|field| !field.is_empty())
+        .map(decoded)
+        .collect();
     let Some([_, folder, kind, rest @ ..]) = fields.as_deref() else {
         return false;
     };
@@ -67,7 +75,7 @@ fn corrected(table: &[u8], allowed: impl Fn(&str) -> bool) -> Option<Vec<u8>> {
     let mut kept = Vec::with_capacity(table.len());
     let mut changed = false;
     for line in table.split_inclusive(|byte| *byte == b'\n') {
-        let text = str::from_utf8(line).map(str::trim);
+        let text = str::from_utf8(line).map(|line| line.trim_matches([' ', '\t', '\n']));
         if !text.is_ok_and(|line| line.is_empty() || line.starts_with('#') || allowed(line)) {
             eprintln!(
                 "Left out of /etc/fstab: {}",
@@ -129,6 +137,8 @@ mod tests {
             "/mnt/run.sh /mnt/data fuse3.bash defaults 0 0",
             "UUID=1 /mnt/data ext4 ro,x-initrd.mount 0 0",
             "UUID=1 /mnt/data",
+            "/evil\u{2003}/mnt/data\u{2003}ext4 /etc ext4 defaults",
+            "\u{a0}# /etc ext4 defaults",
         ] {
             assert_eq!(correct(refused), Some(format!("# {refused}")), "{refused}");
         }

@@ -7,7 +7,7 @@ use serde::Serialize;
 use specta::Type;
 
 use crate::APP_ID;
-use crate::accounts::{Account, Credentials, Provider, oauth_providers};
+use crate::accounts::{Account, Credentials, google_available};
 use crate::services::cache;
 use crate::services::notify::Notifier;
 use crate::store::{Identity, Mailbox, Settings, Store};
@@ -30,7 +30,7 @@ pub struct AppState {
     identities: Vec<Identity>,
     mailboxes: Vec<Mailbox>,
     settings: Settings,
-    oauth: Vec<Provider>,
+    google: bool,
     #[serde(flatten)]
     appearance: Appearance,
 }
@@ -105,7 +105,7 @@ impl MailmanState {
             identities: self.store.identities()?,
             mailboxes: self.store.mailboxes(None)?,
             settings: self.store.settings(),
-            oauth: oauth_providers(),
+            google: google_available(),
             appearance,
         })
     }

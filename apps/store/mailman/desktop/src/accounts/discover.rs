@@ -5,18 +5,10 @@ use hickory_resolver::proto::rr::RData;
 use serde::Serialize;
 use specta::Type;
 
-use super::oauth::Provider;
 use crate::protocols::net::{Security, Server};
 
 const TIMEOUT: Duration = Duration::from_secs(6);
 const GOOGLE_DOMAINS: [&str; 2] = ["gmail.com", "googlemail.com"];
-const MICROSOFT_DOMAINS: [&str; 5] = [
-    "outlook.com",
-    "hotmail.com",
-    "live.com",
-    "msn.com",
-    "office365.com",
-];
 
 #[derive(Serialize, Default, Type)]
 #[serde(rename_all = "camelCase")]
@@ -24,25 +16,18 @@ pub struct Discovery {
     pub imap: Option<Server>,
     pub smtp: Option<Server>,
     pub jmap: Option<String>,
-    pub oauth: Option<Provider>,
+    pub google: bool,
     pub username: String,
 }
 
-fn provider_for(host: &str) -> Option<Provider> {
+fn is_google(host: &str) -> bool {
     let host = host.to_ascii_lowercase();
-    let within = |domains: &[&str]| {
-        domains.iter().any(|domain| {
+    ["gmail.com", "google.com", "googlemail.com"]
+        .iter()
+        .any(|domain| {
             host.strip_suffix(domain)
                 .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
         })
-    };
-    if within(&["gmail.com", "google.com", "googlemail.com"]) {
-        Some(Provider::Google)
-    } else if within(&["office365.com", "outlook.com", "hotmail.com"]) {
-        Some(Provider::Microsoft)
-    } else {
-        None
-    }
 }
 
 fn agent() -> ureq::Agent {
@@ -98,7 +83,7 @@ fn from_ispdb(xml: &str, email: &str) -> Option<Discovery> {
     let (imap, username, oauth) = server("incomingServer", "imap")?;
     let (smtp, _, _) = server("outgoingServer", "smtp")?;
     Some(Discovery {
-        oauth: oauth.then(|| provider_for(&imap.host)).flatten(),
+        google: oauth && is_google(&imap.host),
         imap: Some(imap),
         smtp: Some(smtp),
         jmap: None,
@@ -222,7 +207,7 @@ fn from_srv(dns: &Dns, domain: &str, email: &str) -> Option<Discovery> {
         imap,
         smtp,
         jmap,
-        oauth: None,
+        google: false,
         username: email.to_owned(),
     })
 }
@@ -234,7 +219,7 @@ fn from_dns(agent: &ureq::Agent, domain: &str, email: &str) -> Option<Discovery>
     }
     let mx = dns.mx(domain)?;
     let mut found = autoconfig(agent, &registrable(&mx), email)?;
-    found.oauth = found.oauth.or_else(|| provider_for(&mx));
+    found.google |= is_google(&mx);
     Some(found)
 }
 
@@ -249,8 +234,7 @@ pub fn discover(email: &str) -> Discovery {
         };
     }
     let agent = agent();
-    let known =
-        GOOGLE_DOMAINS.contains(&domain.as_str()) || MICROSOFT_DOMAINS.contains(&domain.as_str());
+    let known = GOOGLE_DOMAINS.contains(&domain.as_str());
     let found = std::thread::scope(|scope| {
         let dns = (!known).then(|| scope.spawn(|| from_dns(&agent, &domain, &email)));
         autoconfig(&agent, &domain, &email)

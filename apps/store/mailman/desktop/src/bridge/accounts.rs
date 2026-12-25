@@ -3,7 +3,7 @@ use luft_i18n::t;
 use sabine::SabineWindow;
 
 use super::params::*;
-use crate::accounts::{Account, Login, Secret, discover, oauth_sign_in};
+use crate::accounts::{Account, Login, Secret, discover, google_sign_in};
 use crate::l10n::L10N;
 use crate::services::cache;
 use crate::state::MailmanState;
@@ -33,8 +33,8 @@ fn sign_in(
             email: None,
             name: None,
         }),
-        NewSecret::OAuth { provider } => {
-            let tokens = oauth_sign_in(provider, Some(email), token)?;
+        NewSecret::Google => {
+            let tokens = google_sign_in(Some(email), token)?;
             let refresh = tokens
                 .refresh
                 .ok_or_else(|| t!(L10N, "mailman-error-no-refresh"))?;
@@ -73,7 +73,7 @@ fn add(state: &MailmanState, request: NewAccount) -> Result<Account, String> {
         name = signed_in.name.unwrap_or_default();
     }
     let mut config = request.config;
-    if config.oauth.is_some() {
+    if config.google {
         config.username = email.clone();
     }
     let candidate = Account {

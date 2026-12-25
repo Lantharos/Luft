@@ -4,7 +4,7 @@ mailman-settings-title = Settings
 mailman-settings-done = Done
 mailman-settings-accounts = Accounts
 mailman-settings-add-account = Add an account…
-mailman-settings-add-account-description = Gmail, Outlook, Fastmail, iCloud or any IMAP or JMAP server
+mailman-settings-add-account-description = Gmail, Fastmail, iCloud or any IMAP or JMAP server
 mailman-settings-inbox = Inbox
 mailman-settings-screener = Screener
 mailman-settings-screener-description = New senders wait until you let them in
@@ -26,8 +26,7 @@ mailman-settings-delete-template = Delete { $name }
 ## An account in Settings
 
 mailman-account-name = Account name
-# $provider is Google or Microsoft
-mailman-account-oauth = Signed in with { $provider }
+mailman-account-google = Signed in with Google
 mailman-account-imap = IMAP and SMTP
 mailman-account-keep = Keep
 mailman-account-remove = Remove
@@ -65,8 +64,7 @@ mailman-add-email = Email address
 mailman-add-email-placeholder = you@example.com
 mailman-add-invalid-email = Enter your full email address
 mailman-add-password-missing = Enter the password or app password for this account
-# $provider is Google or Microsoft
-mailman-add-oauth = Your browser opens so you can sign in with { $provider }. Mailman never sees your password.
+mailman-add-google = Your browser opens so you can sign in with Google. Mailman never sees your password.
 mailman-add-use-password = Use an app password instead
 mailman-add-password = Password
 mailman-add-password-placeholder = Password or app password
@@ -81,7 +79,7 @@ mailman-add-looking-up = Looking up
 mailman-add-waiting = Waiting for sign-in
 mailman-add-connecting = Connecting
 mailman-add-continue = Continue
-mailman-add-continue-with = Continue with { $provider }
+mailman-add-continue-google = Continue with Google
 mailman-add-add = Add account
 # $email is the new account's address
 mailman-add-ready = { $email } is ready

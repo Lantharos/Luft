@@ -21,9 +21,8 @@ mailman-signed-in-page = You're signed in. You can close this tab and go back to
 
 ## Signing in
 
-mailman-error-no-provider = This account has no sign-in provider
 mailman-error-no-password = The keyring has no password for this account
-mailman-error-provider-not-set-up = Signing in with this provider isn't set up
+mailman-error-google-not-set-up = Signing in with Google isn't set up
 mailman-error-no-code = The sign-in page didn't return a code
 mailman-error-sign-in-timeout = Signing in took too long
 mailman-error-no-refresh = The provider didn't allow staying signed in

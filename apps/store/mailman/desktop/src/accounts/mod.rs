@@ -9,15 +9,11 @@ use crate::protocols::net::{Security, Server};
 
 pub use credentials::{Credentials, Secret};
 pub use discover::discover;
-pub use oauth::{Provider, available as oauth_providers, sign_in as oauth_sign_in};
+pub use oauth::{available as google_available, sign_in as google_sign_in};
 
-const SENDS_ONLY_OWN_ADDRESSES: [&str; 10] = [
+const SENDS_ONLY_OWN_ADDRESSES: [&str; 6] = [
     "gmail.com",
     "googlemail.com",
-    "office365.com",
-    "outlook.com",
-    "hotmail.com",
-    "live.com",
     "icloud.com",
     "me.com",
     "yahoo.com",
@@ -36,7 +32,8 @@ pub enum Protocol {
 pub struct AccountConfig {
     pub protocol: Protocol,
     pub username: String,
-    pub oauth: Option<Provider>,
+    #[serde(default)]
+    pub google: bool,
 }
 
 #[derive(Clone, Debug, Serialize, Type)]
@@ -65,7 +62,7 @@ impl AccountConfig {
             Protocol::Jmap { .. } => server_allows,
             Protocol::Imap { smtp, .. } => {
                 let host = smtp.host.to_ascii_lowercase();
-                self.oauth.is_none()
+                !self.google
                     && !SENDS_ONLY_OWN_ADDRESSES
                         .iter()
                         .any(|domain| host.ends_with(domain))

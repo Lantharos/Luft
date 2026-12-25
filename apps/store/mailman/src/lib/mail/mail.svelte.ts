@@ -1,5 +1,5 @@
 import { commands } from '#lib/bindings.js';
-import type { Account, AppState, Counts, Identity, Mailbox, Provider, Settings, SyncStatus } from '#lib/bindings.js';
+import type { Account, AppState, Counts, Identity, Mailbox, Settings, SyncStatus } from '#lib/bindings.js';
 
 const CHECK_FEEDBACK = 700;
 const EMPTY_COUNTS: Counts = { inbox: 0, screener: 0, later: 0, drafts: 0, newsletter: 0, receipt: 0, notification: 0, mailboxes: [] };
@@ -10,7 +10,7 @@ class MailState {
 	mailboxes = $state<Mailbox[]>([]);
 	counts = $state<Counts>(EMPTY_COUNTS);
 	settings = $state<Settings>({ screener: true, bundles: true, notifications: true, undoSeconds: 10, darkMail: true });
-	oauth = $state<Provider[]>([]);
+	google = $state(false);
 	status = $state<Record<number, SyncStatus>>({});
 	ready = $state(false);
 	syncing = $derived(Object.values(this.status).some((status) => status.state === 'syncing'));
@@ -26,7 +26,7 @@ class MailState {
 		this.identities = state.identities;
 		this.mailboxes = state.mailboxes;
 		this.settings = state.settings;
-		this.oauth = state.oauth;
+		this.google = state.google;
 		this.ready = true;
 		void this.refresh();
 	}

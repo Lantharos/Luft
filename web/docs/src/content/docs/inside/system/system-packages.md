@@ -88,7 +88,7 @@ Merging puts a new `/usr` in place, and programs already watching `/usr/share/ap
 
 ### Freeing space
 
-Nothing deletes a build directly. A replaced one moves to `retired`, and a cleanup before each build, after each change and with the metadata timer deletes what can't be in use: unfinished builds, and retired ones that weren't mounted since the start. Programs that started from a build keep opening its files until the restart, so what it alone needs is freed after that. Then every object no remaining image names goes. The folder `objects/new` is there while objects may be left over, so a cleanup that was cut off is finished by the next one, and one with nothing to do only looks at a few folders.
+Nothing deletes a build directly. A replaced one moves to `retired`, and a cleanup before each build, after each change and with the metadata timer deletes what can't be in use: unfinished builds, and retired ones that weren't mounted since the start. Programs that started from a build keep opening its files until the restart, so what it alone needs is freed after that. Then every object no remaining image names goes. The folder `objects/new` is there while objects may be left over, so a cleanup that was cut off is finished by the next one, and one with nothing to do only looks at a few folders. One that fails, as when a retired image can't be read, is logged and holds back no change.
 
 ### Damage
 

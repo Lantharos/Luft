@@ -71,7 +71,7 @@ Luft's own wallpapers sit in one folder per group in `/usr/share/backgrounds/luf
 
 ## Motion
 
-The motion tokens live in `packages/web/motion/tokens.json`. Roof reads them when it's built, and `@luft/ui` turns them into CSS; after changing them, `bun run generate` in `packages/web/motion` updates both. The rules behind them:
+The motion tokens live in `packages/web/motion/tokens.json`, and `@luft/ui` turns them into CSS; after changing them, run `bun run generate` in `packages/web/motion`. Roof's springs come from [Adler](/build/adler/), which keeps the same values of its own, so change both together. The rules behind them:
 
 - Anything that moves and can be interrupted, or follows a gesture, uses a spring, so it can change direction mid-way without a jump.
 - Opacity and colour use short timed fades. Short fades on small things are linear.
@@ -81,25 +81,19 @@ A spring is given by its duration, how long it takes to come visually close to i
 
 ### In Roof
 
-`ease()` takes the tokens directly:
+An element whose place, size on screen, rotation or opacity changes moves there on a spring by itself, and picks up its current speed when it's changed again half-way, so something closed while opening turns around smoothly. It takes `snappy` unless it names another spring:
 
-```ts
-import { Curve, Duration, Spring } from '../shared/motion/motion.js';
+```tsx
+const card = tw("starting:opacity-0 starting:translate-y-12 ease-arrive");
 
-actor.ease({translation_y: 0, spring: Spring.snappy});
-actor.ease({opacity: 255, duration: Duration.standard, curve: Curve.decelerate});
-actor.ease({translation_x: target, spring: Spring.smooth, velocity: releaseSpeed});
+<view class={card} />
+<view style={() => ({ y: open() ? 0 : -height(), settle: "smooth", settleDuration: 180 })} />
 ```
 
-- `spring` runs a native spring, `Shell.SpringTransition`, that computes its position at every frame's own time, with no JavaScript per frame.
-- A new `ease()` on a property with a running spring starts from the current position with the current speed, so something closed half-way through opening turns around smoothly.
-- `velocity` is the starting speed in the property's units per second, such as a finger's at release. A spring keeps a property inside its range, so opacity thrown toward 0 rests at 0.
-- The shell adds three springs of its own: `press` (140 ms) for going down under a pointer or finger, `release` (260 ms, bounce 0.3) for springing back, and `arrive` (320 ms, bounce 0.35) for the small overshoot of something that appears, such as a notification banner.
-- `pressable(button, actor)` squeezes `actor` while `button` is held, as deep as the apps' presses in `Feedback` but rounded to whole device pixels, and springs it back on release. `liftIcon()` does the same for app icons on the taskbar, which also lift away from the screen edge under the pointer.
-- `moveRows(container, change)` runs `change` and slides every row that moved to its new place, using only translation. `stagger(surface, direction)` brings a surface's content in a beat after the surface itself, part by part, with the timing in `Feedback`.
-- Work that follows a window opening or closing, such as refreshing the taskbar, waits for the motion to end through `afterMotion()`.
-
-The theme's stylesheets have the durations as `$motion-tap`, `$motion-quick`, `$motion-standard` and `$motion-large`.
+- `settle` picks the spring: `snappy`, `smooth`, `thrown`, `release`, `arrive` or `follow`, which moves at once. In classes these are `ease-smooth`, `ease-thrown` and so on. `settleDuration` overrides how long it takes, in milliseconds, and `delay` holds it back.
+- `starting:` is what a new element comes from.
+- `hover:`, `active:`, `group-hover:` and `group-active:` move a part of a button while it's hovered or pressed. `release` (260 ms, bounce 0.3) springs it back, and `arrive` (320 ms, bounce 0.35) gives something that appears, such as a notification banner, a small overshoot.
+- `motion()` from `@lantharos/adler` is `full`, `reduced` or `off`, and `after()` with `fluidCloseMs` waits for a popup to close.
 
 ### In the apps
 
@@ -139,4 +133,4 @@ The Svelte transitions `dialog`, `panel`, `rise`, `fade`, `toast` and `menu` mak
 
 ### Reduced motion
 
-Settings has two choices: Animations off changes everything at once, and Reduce motion keeps animation but takes out the movement. Roof reads them from `enable-animations` and `reduced-motion` in GNOME's interface settings, and its settings portal reports either as reduced motion to other apps. Luft's apps see `data-motion="off"` or `data-motion="reduced"` on the root element, also when only the browser engine reports `prefers-reduced-motion`, and `motionPreference()` returns `full`, `reduced` or `off`. Under reduced motion the shared styles keep only colour and opacity transitions, the presets, lists and pages only fade, presses and stretches stay still, and `SpringValue` changes at once unless it settles a gesture. In Roof, `stillMotion()` is true for either choice: presses don't squeeze, rows and the taskbar's focus change place at once, banners and panel content only fade, and windows open in place.
+Settings has two choices: Animations off changes everything at once, and Reduce motion keeps animation but takes out the movement. Roof reads them from `enable-animations` and `reduced-motion` in GNOME's interface settings, and its settings portal reports either as reduced motion to other apps. Luft's apps see `data-motion="off"` or `data-motion="reduced"` on the root element, also when only the browser engine reports `prefers-reduced-motion`, and `motionPreference()` returns `full`, `reduced` or `off`. Under reduced motion the shared styles keep only colour and opacity transitions, the presets, lists and pages only fade, presses and stretches stay still, and `SpringValue` changes at once unless it settles a gesture. In Roof, popups open and resize at once with either choice, and with animations off every element changes at once.

@@ -251,26 +251,68 @@ impl Space {
     }
 }
 
+/// How many bytes more than `free` it takes to move homes one after another. Each is deleted
+/// once its copy is complete, and leaves only its larger metadata behind.
+fn short(homes: &[Space], free: u64) -> u64 {
+    let mut short = 0;
+    loop {
+        let batch = batch(free + short);
+        let mut grown = 0;
+        let mut most = 0;
+        for home in homes {
+            let needed = grown + (home.whole() + RESERVE).min(home.least(batch));
+            most = most.max(needed + needed / 32);
+            grown += home.metadata();
+        }
+        if most <= free + short {
+            return short;
+        }
+        short = most - free;
+    }
+}
+
 /// How many bytes to free so that `homes` can be moved into encrypted volumes of their own on
-/// the file system they're on, after it has shrunk by `leaving` bytes. They are moved one after
-/// another, and each is deleted once its copy is complete. `0` means that they fit.
-pub fn missing(homes: &[PathBuf], leaving: u64) -> io::Result<u64> {
+/// the file system they're on, after it has shrunk by `leaving` bytes and got back `returning`.
+/// `0` means that they fit.
+pub fn missing(homes: &[PathBuf], leaving: u64, returning: u64) -> io::Result<u64> {
     let Some(first) = homes.first() else {
         return Ok(0);
     };
     let stats = rustix::fs::statvfs(first)?;
-    let free = (stats.f_frsize * stats.f_bavail).saturating_sub(leaving);
+    let free = stats.f_frsize * stats.f_bavail + returning;
     let volume = (stats.f_frsize * stats.f_blocks).saturating_sub(leaving);
     let shared = Shared::read(File::open(first)?)?;
-    let mut grown = 0;
-    let mut missing = 0;
-    for home in homes {
-        let space = Space::of(home, &shared)?;
-        let needed = grown + (space.whole() + RESERVE).min(space.least(batch(free)));
-        missing = missing
-            .max((needed + needed / 32).saturating_sub(free))
-            .max(space.whole().saturating_sub(volume));
-        grown += space.metadata();
+    let homes = homes
+        .iter()
+        .map(|home| Space::of(home, &shared))
+        .collect::<io::Result<Vec<_>>>()?;
+    let larger = homes
+        .iter()
+        .map(|home| home.whole().saturating_sub(volume))
+        .fold(leaving.saturating_sub(free), u64::max);
+    Ok(larger + short(&homes, free + larger - leaving))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn homes_fit_once_the_missing_space_is_free() {
+        let home = |kept, largest| Space {
+            entries: 1_000_000,
+            data: 600 * GIB,
+            stored: 400 * GIB,
+            kept,
+            largest,
+            metadata: GIB,
+            extents: 2_000_000,
+        };
+        let homes = [home(180 * GIB, 30 * GIB), home(20 * GIB, 2 * GIB)];
+        let free = 2 * GIB;
+        let enough = free + short(&homes, free);
+        assert_eq!(short(&homes, enough), 0);
+        assert!(homes[0].least(batch(enough)) < enough);
+        assert!((220 * GIB..240 * GIB).contains(&enough));
     }
-    Ok(missing)
 }

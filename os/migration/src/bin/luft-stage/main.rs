@@ -1,6 +1,7 @@
 mod accounts;
 mod nightly;
 mod people;
+mod room;
 mod sign_in;
 
 use std::fs::{self, File};

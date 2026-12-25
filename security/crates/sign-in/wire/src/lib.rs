@@ -27,6 +27,8 @@ pub enum Preparation {
     Ready,
     WrongKey,
     Power,
+    /// How many gigabytes have to be freed first.
+    Space(u64),
     Failed,
 }
 

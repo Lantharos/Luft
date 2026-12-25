@@ -215,6 +215,16 @@ fn prepare(user: &str, key: Secret) -> Result<Preparation> {
         key
     };
     let args = nightly::running()?;
+    let header = if drive.plain {
+        luft_meet::resize::LUKS_HEADER_ROOM
+    } else {
+        0
+    };
+    let missing = super::room::missing(people.keys(), (args.space_mib << 20) + header)?;
+    if missing > 0 {
+        eprintln!("{missing} GB more have to be free before the homes can move");
+        return Ok(Preparation::Space(missing));
+    }
     luft_migration::offline::ensure_idle(&drive.efi)?;
     let staged = gate.join("staged");
     let image = args.mount.join("public.img");

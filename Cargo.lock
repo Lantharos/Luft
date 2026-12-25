@@ -6971,6 +6971,7 @@ dependencies = [
  "crc32fast",
  "hmac",
  "libc",
+ "luft-extents",
  "luft-identity",
  "luft-meet",
  "luft-recovery-key",

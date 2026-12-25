@@ -240,7 +240,7 @@ mod tests {
 
     #[test]
     fn leaves_script_frames_alone() {
-        let frame = "vfunc_repaint@resource:///com/lantharos/luft/kestrel.js:18240:70";
+        let frame = "title@<anonymous>:1:88";
         assert_eq!(scrub(frame), frame);
     }
 }

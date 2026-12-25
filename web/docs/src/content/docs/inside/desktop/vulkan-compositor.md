@@ -59,7 +59,7 @@ Each output keeps up to 16 MiB of unused filter images for up to eight frames. K
 
 Kestrel reads saved preferences from dconf. For settings you haven’t changed or have reset, it uses the installed schema defaults, including Luft’s desktop overrides. That keeps window glass in the same colour scheme as apps on first sign-in.
 
-- Every connected display gets its own output, placed left to right, at its preferred mode and a default scale picked from its size and pixel density. Displays plugged in or removed later come and go while Kestrel runs.
+- Every connected display gets its own output, placed left to right, at its preferred mode and a default scale picked from its size and pixel density. Displays plugged in or removed later come and go while Kestrel runs. A panel that didn't ask for a certain display moves to another one when its own goes away, or waits for the next one when none is left.
 - The following are remembered for each set of connected displays, and come back when that set does:
   - arrangements, modes, custom modes and scales
   - rotations
@@ -184,7 +184,7 @@ These protocols are for the shell's own surfaces:
   - If the lock screen stops, its outputs stay a solid colour until a new one takes over.
   - `kestrel_lock_manager_v1` shows the session behind the lock surfaces, so they can fade away before unlocking. From version 2 it says `abandoned` when the session is locked with no lock screen, and says it straight away to a manager bound while that's so. From version 5 it says `locked` with whether the session is locked, when a manager binds and each time that changes. USB protection follows that, so it stays on when the guard or the lock screen starts again.
 - The window list through `ext_foreign_toplevel_list_v1`. Each window carries its desktop entry as its app id: X11 windows are matched by `StartupWMClass`, class name or the sandbox of the process that opened their connection, and Steam games show as `steam_app_<id>`.
-- `kestrel_toplevel_control_v1` activates, minimizes and closes windows. It also:
+- `kestrel_toplevel_control_v1` activates, minimizes, maximizes and closes windows. It also:
   - keeps windows on top
   - reports the usable area on each display and the size and position during a move or resize, including character columns and rows for X11 apps with a size grid
   - lets Roof place a window in a [snap layout](/windows/snap-layouts/) or [tile](/windows/tiling/), return it to its floating position, or park it when it scrolls out of view
@@ -203,7 +203,7 @@ These protocols are for the shell's own surfaces:
   - Shortcuts can repeat and work on the lock screen.
   - Each press says which output the pointer is on.
 - `kestrel_activation_v1` hands out tokens for processes the app in front started, and says which apps are starting. From version 3 it asks the shell to `reopen` apps whose windows a crash took.
-- `kestrel_color_manager_v1` warms every display to a temperature, at once or over a given time, and says each display's colour mode. The newest manager wins, and the displays go back to neutral when it's gone.
+- `kestrel_color_manager_v1` warms every display to a temperature, at once or over a given time. The newest manager wins, and the displays go back to neutral when it's gone.
 - `kestrel_display_hold_v1` lets Roof try an arrangement of the displays. While Roof holds one, Kestrel applies arrangements without saving them. `keep` saves the current one, and letting go, also when Roof stops, brings back the one from before. Roof keeps its hold for 20 seconds while it asks, and the login screen only gets an arrangement that was kept.
 - `kestrel_display_power_v1` turns the displays off and on, and says when they turn on again because of input.
 - `kestrel_input_mode_v1` reports the pointing device, tablet mode, keyboard availability, direct input displays and automatic rotation. Version 7 also tells Roof which display received a hot corner activation.
@@ -301,9 +301,9 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 
 | Part | Does |
 | --- | --- |
-| `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops unexpectedly, unless it stopped three times within a minute. `roof --greeter` runs the login screen instead |
+| `roof` | Starts every part, and IBus for input methods, and starts a part again when it stops, unless that keeps happening within a minute. `roof --greeter` runs the login screen instead |
 | `desktop/wallpaper` | Still, live, shuffled and conditional wallpapers, and the [accent and palette](#colours) taken from it |
-| `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, the dialog confirming signing out, restarting or powering off, app alerts, and the dialog for a window that stopped responding, which waits a minute for fullscreen windows and games. Plays the bell and notification sounds, keeping notifications quiet while the screen is shared or a fullscreen game has the focus, and leaving out the default sound when the app plays its own within half a second. A power button press that wakes the displays does nothing else, and brightness is kept for each display and colour mode. Reopens apps a crash took. The [screenshot tool](/desktop/screenshots/) on <kbd>Print</kbd>, with the recording indicator on the taskbar |
+| `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, the dialog confirming signing out, restarting or powering off, app alerts, and the dialog for a window that stopped responding, which waits a minute for fullscreen windows and games. Plays the bell and notification sounds, keeping notifications quiet while the screen is shared or a fullscreen game has the focus, and leaving out the default sound when the app plays its own within half a second. A power button press that wakes the displays does nothing else, and brightness is kept for each display. Reopens apps a crash took. The [screenshot tool](/desktop/screenshots/) on <kbd>Print</kbd>, with the recording indicator on the taskbar |
 | `desktop/keyboard` | The on-screen keyboard |
 | `security/monument` | The lock screen on every display, and with `--greeter` the login screen |
 | `security/guard` | Dims at half the idle time, turns the displays off at the idle time and locks after the grace period, turns them off again 30 seconds after the screen locks or when the computer sleeps without locking, locks again when the lock screen is gone from a locked session or when something asks for it while the last one is still fading away, answers `org.gnome.ScreenSaver`, serves `com.lantharos.Roof.*` for activation and luft-portal's pickers and dialogs, asks whether apps may record windows, use a drive, know the location or take connections from other devices, is Geoclue's agent and polkit's agent for the session, and asks for what Luft Keyring and luft-pinentry need through the [prompt interfaces](/inside/desktop/prompts/). It tells USB protection whenever the screen locks or unlocks, and says once when new devices have to wait because it wasn't believed |

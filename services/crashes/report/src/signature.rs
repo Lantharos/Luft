@@ -9,7 +9,7 @@ const TOP_FRAMES: usize = 5;
 const TOP_SCRIPT_FRAMES: usize = 3;
 const BUILD_PREFIX: usize = 12;
 const SIGNATURE_LENGTH: usize = 32;
-const HANDLERS: [&str; 2] = ["dump_gjs_stack_on_signal_handler", "__restore_rt"];
+const HANDLER: &str = "__restore_rt";
 const C_LIBRARY: &str = "libc.so";
 const ABORTING_MODULES: [&str; 4] = [C_LIBRARY, "libglib-2.0.so", "libstdc++.so", "libgcc_s.so"];
 const ABORTING_SIGNALS: [&str; 2] = ["SIGABRT", "SIGTRAP"];
@@ -36,12 +36,7 @@ fn is_in(frame: &Frame, modules: &[&str]) -> bool {
 pub fn meaningful<'a>(frames: &'a [Frame], signal: Option<&str>) -> &'a [Frame] {
     let handled = frames
         .iter()
-        .position(|frame| {
-            frame
-                .function
-                .as_deref()
-                .is_some_and(|name| HANDLERS.contains(&name))
-        })
+        .position(|frame| frame.function.as_deref() == Some(HANDLER))
         .map_or(0, |handler| {
             let after = handler + 1;
             after
@@ -103,13 +98,7 @@ fn parts(failure: &Failure<'_>) -> Vec<String> {
         Kind::Script => {
             parts.push("script".into());
             parts.push(error_type(failure.message.unwrap_or("")).into());
-            parts.extend(
-                failure
-                    .script
-                    .iter()
-                    .take(TOP_SCRIPT_FRAMES)
-                    .map(|frame| without_column(frame).to_owned()),
-            );
+            parts.extend(failure.script.iter().take(TOP_SCRIPT_FRAMES).cloned());
         }
         Kind::Panic if failure.location.is_some_and(|place| !place.is_empty()) => {
             parts.push("panic".into());
@@ -167,11 +156,7 @@ mod tests {
         vec![
             frame("libc.so.6", "0xefacc", None),
             frame("libc.so.6", "0x93f4e", None),
-            frame(
-                "kestrel",
-                handler_offset,
-                Some("dump_gjs_stack_on_signal_handler"),
-            ),
+            frame("libc.so.6", handler_offset, Some("__restore_rt")),
             frame("libc.so.6", "0x94070", None),
             frame("libc.so.6", "0x7b43f", None),
             frame("libglib-2.0.so.0", "0xb41bb", None),

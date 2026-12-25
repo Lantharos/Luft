@@ -4,15 +4,15 @@
 use std::path::Path;
 
 use luft_crash_report::{Crash, Details, Kind, Scrubber, program_name, report};
+use luft_dbus::panics::SCRIPT_MESSAGE_ID;
 use luft_identity::program;
 
 use crate::accounts::Owner;
 use crate::journal::{COREDUMP, Entry, TIME};
-use crate::scripts;
+use crate::scripts::ScriptError;
 use crate::spool::Panicked;
 use crate::stack;
 
-const SHELL: &str = "kestrel";
 const MICROSECONDS: u64 = 1_000_000;
 
 pub struct Reading<'a> {
@@ -58,23 +58,15 @@ impl Reading<'_> {
             );
         }
         let crashed = entry.number("COREDUMP_TIMESTAMP")?;
-        let name = program_name(program);
-        let script = (name == SHELL)
-            .then(|| scripts::last_before(boot, pid, crashed))
-            .flatten();
         let details = Details {
             build: this_start.then(|| stack::build_id(program)).flatten(),
-            kind: if script.is_some() {
-                Kind::Script
-            } else {
-                Kind::Signal
-            },
+            kind: Kind::Signal,
             signal: entry.get("COREDUMP_SIGNAL_NAME").map(str::to_owned),
             location: None,
-            message: script.as_ref().map(|error| error.message.clone()),
-            script: script.map(|error| error.frames).unwrap_or_default(),
+            message: None,
+            script: Vec::new(),
             frames,
-            program: name,
+            program: program_name(program),
         };
         let owner = Owner::of(entry.number("COREDUMP_UID")?);
         Some((
@@ -86,10 +78,11 @@ impl Reading<'_> {
         ))
     }
 
-    /// A panic, of the program the journal saw send it, or when the program
-    /// was gone before the journal looked, the one it named, as long as its
-    /// build ID matches the file's.
-    fn panic(&mut self, entry: &Entry) -> Option<(Owner, Crash)> {
+    /// The program and build behind an entry one of Luft's programs wrote:
+    /// the program the journal saw send it, or when the program was gone
+    /// before the journal looked, the one it named, as long as its build ID
+    /// matches the file's.
+    fn writer<'e>(&self, entry: &'e Entry) -> Option<(&'e Path, Option<&'e str>)> {
         let program = Path::new(
             entry
                 .get("_EXE")
@@ -98,15 +91,18 @@ impl Reading<'_> {
         if !self.counts(program, entry.get("_SYSTEMD_CGROUP"), false) {
             return None;
         }
-        let boot = entry.get("_BOOT_ID")?;
         let build = entry
             .get("LUFT_PANIC_BUILD_ID")
             .filter(|build| *build != "-");
-        if boot == self.boot && stack::build_id(program).as_deref() != build {
-            return None;
-        }
+        let this_start = entry.get("_BOOT_ID")? == self.boot;
+        (!this_start || stack::build_id(program).as_deref() == build).then_some((program, build))
+    }
+
+    fn panic(&mut self, entry: &Entry) -> Option<(Owner, Crash)> {
+        let (program, build) = self.writer(entry)?;
         let at = entry.number(TIME)? / MICROSECONDS;
-        self.panicked.add(boot, entry.number("_PID")?, at);
+        self.panicked
+            .add(entry.get("_BOOT_ID")?, entry.number("_PID")?, at);
         let details = Details {
             program: program_name(program),
             build: build.map(str::to_owned),
@@ -129,11 +125,33 @@ impl Reading<'_> {
         ))
     }
 
+    fn script(&self, entry: &Entry) -> Option<(Owner, Crash)> {
+        let (program, build) = self.writer(entry)?;
+        let error = ScriptError::parse(entry.get("LUFT_SCRIPT_ERROR")?);
+        let details = Details {
+            program: program_name(program),
+            build: build.map(str::to_owned),
+            kind: Kind::Script,
+            signal: None,
+            message: Some(error.message),
+            location: None,
+            frames: Vec::new(),
+            script: error.frames,
+        };
+        Some((
+            Owner::of(entry.number("_UID")?),
+            Crash {
+                at: entry.number(TIME)? / MICROSECONDS,
+                report: report(details, self.scrubber),
+            },
+        ))
+    }
+
     pub fn read(&mut self, entry: &Entry) -> Option<(Owner, Crash)> {
-        if entry.get("MESSAGE_ID") == Some(COREDUMP) {
-            self.core_dump(entry)
-        } else {
-            self.panic(entry)
+        match entry.get("MESSAGE_ID")? {
+            COREDUMP => self.core_dump(entry),
+            SCRIPT_MESSAGE_ID => self.script(entry),
+            _ => self.panic(entry),
         }
     }
 }

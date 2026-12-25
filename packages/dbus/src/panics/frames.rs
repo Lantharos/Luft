@@ -132,6 +132,18 @@ fn return_addresses() -> Vec<usize> {
         .collect()
 }
 
+/// The build ID of this program.
+pub fn program_build() -> String {
+    build_of(&loaded())
+}
+
+fn build_of(modules: &[Module]) -> String {
+    modules
+        .first()
+        .map(|program| program.build.clone())
+        .unwrap_or_default()
+}
+
 pub fn current() -> Stack {
     let modules = loaded();
     let frames = return_addresses()
@@ -150,10 +162,7 @@ pub fn current() -> Stack {
         .collect::<Vec<_>>()
         .join("\n");
     Stack {
-        build: modules
-            .first()
-            .map(|program| program.build.clone())
-            .unwrap_or_default(),
+        build: build_of(&modules),
         frames,
     }
 }

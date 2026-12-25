@@ -84,7 +84,7 @@ The one place Luft writes into `/etc` itself is settling system packages: config
 
 When apps ask for more memory than the computer has, the app in front keeps its memory, apps in the background give theirs up first, and only a stuck desktop makes Luft close one. [Memory and swap](/inside/system/memory/) has the details.
 
-- Every app Kestrel starts gets its own systemd scope, so its memory counts against it and the whole app closes together. Apps start through `kestrel-app-start`, which joins the launch's group and takes back Kestrel's file limit and memory protection before the app runs, so Kestrel never has to copy itself to start one.
+- Every app Roof starts gets its own systemd scope in `app.slice`, so its memory counts against it, the whole app closes together, and it stays open when Roof restarts. The new process gives up Roof's memory protection and waits for its scope before the app's program runs.
 - `luft-swap` swaps to files on the encrypted drive behind zswap, starting at 4 GB and growing with demand up to the size of memory.
 - `luft-settings` protects the focused or fullscreen app with `MemoryLow`, and closes apps only when Kestrel stops drawing while waiting on memory: one that keeps growing first, then the biggest in the background, and the app in front only after a warning about it was shown.
 - Kestrel keeps 640 MB that is never reclaimed and up to 1 GB reclaimed last; the session services keep 32 MB each. If the kernel has to pick, apps score 200, Kestrel −900 and the session services −800.

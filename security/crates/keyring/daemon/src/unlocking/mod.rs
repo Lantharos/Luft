@@ -15,6 +15,7 @@ use zeroize::Zeroizing;
 
 pub use ask::Why;
 pub use authenticate::{Mode, Outcome, authenticate, available as can_authenticate};
+pub use prints::enrolled as has_fingerprint;
 
 use crate::daemon::Daemon;
 use crate::requester::Requester;
@@ -24,7 +25,7 @@ const REATTACH_DELAY: Duration = Duration::from_secs(3);
 const PROMPT_COOLDOWN: Duration = Duration::from_secs(30);
 
 impl Daemon {
-    pub async fn start_unlocking(self: &Arc<Self>) {
+    pub fn start_unlocking(self: &Arc<Self>) {
         if !link::available() {
             return;
         }
@@ -55,7 +56,8 @@ impl Daemon {
                 tokio::time::sleep(REATTACH_DELAY).await;
             }
         });
-        self.refresh_chip().await;
+        let daemon = self.clone();
+        tokio::spawn(async move { daemon.refresh_chip().await });
     }
 
     async fn receive(self: Arc<Self>, unlock: Unlock) {
@@ -178,7 +180,9 @@ impl Daemon {
     async fn open_with_chip_key(&self, chip_key: &Secret) -> Result<(), Error> {
         let mut keyring = self.keyring.lock().await;
         let wrap = keyring.chip_wrap().ok_or(Error::WrongKey)?;
-        let key = wrap.open(chip_key.expose())?;
+        let key = wrap
+            .open(chip_key.expose())
+            .inspect_err(|_| self.reseal.store(true, Ordering::Relaxed))?;
         keyring.install(key)
     }
 
@@ -253,8 +257,6 @@ impl Daemon {
             _ => None,
         };
         *self.chip.lock().await = status;
-        self.fingerprints
-            .store(prints::enrolled().await, Ordering::Relaxed);
         self.changed.notify_one();
     }
 

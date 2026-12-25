@@ -1,10 +1,10 @@
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 
 use tokio::sync::Notify;
 use tokio::task::JoinHandle;
 
 use super::authenticate::{self, Mode, Outcome};
+use super::prints;
 use crate::daemon::Daemon;
 use crate::prompter::Request as Prompt;
 
@@ -20,7 +20,7 @@ impl Daemon {
         if self.screen_is_locked() {
             return false;
         }
-        let fingerprint = self.fingerprints.load(Ordering::Relaxed);
+        let fingerprint = prints::enrolled().await;
         let touched = Arc::new(Notify::new());
         let watcher = fingerprint.then(|| watch_fingerprint(touched.clone()));
         let handle = self.prompter.handle();

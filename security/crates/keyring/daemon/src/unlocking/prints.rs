@@ -1,10 +1,18 @@
-use zbus::Connection;
+use std::time::Duration;
+
 use zbus::OwnedObjectPath;
 
 const FPRINTD: &str = "net.reactivated.Fprint";
+const ANSWER_TIMEOUT: Duration = Duration::from_secs(3);
 
 pub async fn enrolled() -> bool {
-    let Ok(system) = Connection::system().await else {
+    tokio::time::timeout(ANSWER_TIMEOUT, ask())
+        .await
+        .unwrap_or(false)
+}
+
+async fn ask() -> bool {
+    let Ok(system) = luft_dbus::system().await else {
         return false;
     };
     let devices = system

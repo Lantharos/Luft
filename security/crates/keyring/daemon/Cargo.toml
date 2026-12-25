@@ -18,6 +18,7 @@ futures-util.workspace = true
 getrandom.workspace = true
 hkdf.workspace = true
 libc.workspace = true
+luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
 luft-identity.workspace = true
 luft-shelter.workspace = true

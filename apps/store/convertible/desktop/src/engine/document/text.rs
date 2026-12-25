@@ -51,7 +51,6 @@ pub fn html_to_markdown(html: &str) -> Result<String> {
     htmd::convert(html).map_err(Failure::damaged)
 }
 
-/// Backslashes what would be read as Markdown or HTML inside a line.
 pub fn escape_inline(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut characters = text.chars().peekable();
@@ -75,7 +74,6 @@ pub fn escape_inline(text: &str) -> String {
     out
 }
 
-/// Backslashes what would make a line a heading, list, quote or rule.
 pub fn escape_start(line: &str) -> Cow<'_, str> {
     if line.starts_with(['#', '-', '+', '=', '>']) {
         return Cow::Owned(format!("\\{line}"));

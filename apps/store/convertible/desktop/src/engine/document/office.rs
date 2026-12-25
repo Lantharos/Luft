@@ -85,7 +85,6 @@ struct Builder {
 }
 
 impl Builder {
-    /// Adds the text read so far, which the parser hands over in pieces.
     fn take_text(&mut self) {
         let text = escape_inline(&std::mem::take(&mut self.raw));
         self.paragraph.text.push_str(&wrapped(&text, &self.run));
@@ -114,7 +113,7 @@ impl Builder {
             if index > 0 {
                 self.out.push('\n');
             }
-            self.out.push_str(&escape_start(line));
+            self.out.push_str(&escape_start(line.trim_start()));
         }
         self.out.push_str(if paragraph.prefix.ends_with("- ") {
             "\n"

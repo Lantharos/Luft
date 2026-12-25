@@ -193,10 +193,18 @@ pub fn act(state: &MailmanState, request: Request) -> Result<Undo, String> {
             .map(|_| Undo::default()),
         Action::Unsnooze => state.store.snooze(&ids, None).map(|_| Undo::default()),
         Action::Move { mailbox } => {
-            let moves = messages
+            let folder = state
+                .store
+                .mailbox(mailbox)?
+                .ok_or_else(|| t!(L10N, "mailman-error-folder-missing"))?;
+            let moves: Vec<_> = messages
                 .into_iter()
+                .filter(|located| located.account == folder.account)
                 .map(|located| (located, mailbox))
                 .collect();
+            if moves.is_empty() {
+                return Err(t!(L10N, "mailman-error-other-account"));
+            }
             relocate(state, moves)
         }
         Action::Restore { moves } => {

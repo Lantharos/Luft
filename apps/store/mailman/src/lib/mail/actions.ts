@@ -62,6 +62,14 @@ export function move(kind: Mover, threads: number[], message = MOVED[kind](threa
 	void undoable({ action: kind }, threads, message);
 }
 
+/** The folders these conversations can go to: the ones of the account they're all in. */
+export function foldersFor(threads: number[]) {
+	const accounts = new Set(list.rows.filter((row) => threads.includes(row.thread)).map((row) => row.account));
+	if (!accounts.size && reader.latest && reader.thread !== null && threads.includes(reader.thread)) accounts.add(reader.latest.account);
+	const [account] = accounts;
+	return accounts.size === 1 ? mail.folders(account) : [];
+}
+
 export function moveTo(mailbox: number, threads: number[]) {
 	if (!threads.length) return;
 	const name = mail.mailboxes.find((candidate) => candidate.id === mailbox)?.name;

@@ -64,9 +64,7 @@ export function shellCommands(shell: Shell): Command[] {
 	const folders = mail.mailboxes
 		.filter((mailbox) => mailbox.selectable && !mailbox.role)
 		.map((mailbox) => ({ id: `go-mailbox:${mailbox.id}`, title: t('mailman-command-go', { folder: mailbox.name }), run: () => navigate(`mailbox:${mailbox.id}`) }));
-	const moves = mail.mailboxes
-		.filter((mailbox) => mailbox.selectable && !mailbox.role)
-		.map((mailbox) => ({ id: `move-${mailbox.id}`, title: t('mailman-command-move', { folder: mailbox.name }), run: onThreads((threads) => actions.moveTo(mailbox.id, threads)) }));
+	const moves = actions.foldersFor(targets()).map((mailbox) => ({ id: `move-${mailbox.id}`, title: t('mailman-command-move', { folder: mailbox.name }), run: onThreads((threads) => actions.moveTo(mailbox.id, threads)) }));
 	const starred = (threads: number[]) => threads.every((thread) => list.rows.find((row) => row.thread === thread)?.flagged);
 	return [
 		{ id: 'compose', title: t('mailman-command-compose'), keys: 'C', run: () => composer.start() },

@@ -47,6 +47,7 @@ mailman-error-no-drafts = This account has no Drafts folder
 mailman-error-no-sent = This account has no Sent folder
 mailman-error-folder-gone = This folder is gone
 mailman-error-folder-missing = That folder no longer exists
+mailman-error-other-account = That folder belongs to another account
 mailman-error-message-gone = That message is gone
 mailman-error-this-message-gone = This message is gone
 mailman-error-message-unreadable = This message can't be read

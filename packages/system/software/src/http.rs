@@ -31,6 +31,7 @@ pub fn agent(url: &str) -> &'static Agent {
                     .https_only(true)
                     .timeout_connect(Some(Duration::from_secs(15)))
                     .timeout_recv_response(Some(Duration::from_secs(30)))
+                    .timeout_per_read(Some(Duration::from_secs(30)))
                     .tls_config(tls)
                     .build()
                     .into()
@@ -79,8 +80,20 @@ pub fn download(
     )
 }
 
-/// Writes the body of `response` to `destination`, as `download` does.
+/// Writes the body of `response` to `destination`, as `download` does, leaving nothing there
+/// when it doesn't all arrive.
 pub fn save(
+    response: ureq::http::Response<ureq::Body>,
+    destination: &Path,
+    size: Option<u64>,
+    task: Task,
+) -> Result<(), String> {
+    write(response, destination, size, task).inspect_err(|_| {
+        let _ = std::fs::remove_file(destination);
+    })
+}
+
+fn write(
     response: ureq::http::Response<ureq::Body>,
     destination: &Path,
     size: Option<u64>,
@@ -98,8 +111,6 @@ pub fn save(
     let mut received = 0u64;
     loop {
         if task.cancel.is_cancelled() {
-            drop(file);
-            let _ = std::fs::remove_file(destination);
             return Err(CANCELLED.into());
         }
         let read = body.read(&mut buffer).map_err(|_| STOPPED.to_string())?;
@@ -112,8 +123,6 @@ pub fn save(
         task.downloaded(received, total);
     }
     if promised.is_some_and(|promised| received < promised) {
-        drop(file);
-        let _ = std::fs::remove_file(destination);
         return Err(STOPPED.into());
     }
     file.flush().map_err(|error| error.to_string())

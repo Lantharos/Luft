@@ -1,5 +1,5 @@
 [Unit]
-Description=Install the apps Luft comes with
+Description=Install, set up and update apps after signing in
 After=luft-session.target graphical-session.target
 PartOf=graphical-session.target
 ConditionUser=!@system
@@ -7,8 +7,10 @@ ConditionUser=!@system
 [Service]
 Type=oneshot
 TimeoutStartSec=1h
-ExecStart=/usr/libexec/luft-launch /usr/lib/sabine/com.lantharos.schelf/schelf --preinstall
+Slice=background.slice
+ExecStart=/usr/libexec/luft-launch /usr/lib/sabine/com.lantharos.schelf/schelf --sign-in
 Nice=10
+IOSchedulingClass=idle
 NoNewPrivileges=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
 RestrictRealtime=yes
@@ -20,6 +22,3 @@ SystemCallFilter=~@clock @cpu-emulation @debug @module @obsolete @raw-io @reboot
 ProtectClock=yes
 ProtectHostname=yes
 CapabilityBoundingSet=
-
-[Install]
-WantedBy=luft-session.target

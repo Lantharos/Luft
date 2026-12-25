@@ -19,15 +19,10 @@ const SEEDS: &str = "/usr/share/luft/preinstall";
 
 pub fn run(command: &str) -> Option<i32> {
     let result = match command {
-        "--preinstall" => preinstall(),
+        "--sign-in" => sign_in(),
         "--update-apps" => update_apps(false),
         "--update-apps-with-luft" => update_apps(true),
-        "--update-drivers" => update_drivers(),
         "--check-revocations" => store::check_revocations(),
-        "--integrate-apps" => {
-            integrate_apps();
-            Ok(())
-        }
         _ => return None,
     };
     Some(match result {
@@ -37,6 +32,17 @@ pub fn run(command: &str) -> Option<i32> {
             1
         }
     })
+}
+
+/// What a sign-in may need, one step after the other: the apps Luft comes with, the launchers
+/// of installed apps, the graphics driver for apps, and the updates that go with a new Luft.
+fn sign_in() -> Result<(), String> {
+    let mut failures = Vec::new();
+    failures.extend(preinstall().err());
+    integrate_apps();
+    failures.extend(update_drivers().err());
+    failures.extend(update_apps(true).err());
+    finish(failures)
 }
 
 fn unwatched<T>(work: impl FnOnce(Task) -> Result<T, String>) -> Result<T, String> {

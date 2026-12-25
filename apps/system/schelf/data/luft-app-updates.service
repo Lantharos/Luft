@@ -1,6 +1,6 @@
 [Unit]
 Description=Update apps
-After=luft-preinstall.service
+After=luft-sign-in.service
 ConditionUser=!@system
 
 [Service]

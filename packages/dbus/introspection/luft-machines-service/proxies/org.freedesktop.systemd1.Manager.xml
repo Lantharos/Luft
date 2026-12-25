@@ -35,5 +35,6 @@
       <arg type="s"/>
       <arg type="o"/>
     </signal>
+    <property name="SystemState" type="s" access="read"/>
   </interface>
 </node>

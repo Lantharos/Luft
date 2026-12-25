@@ -5,7 +5,7 @@
 	import EnterpriseFields from '../connection/settings/EnterpriseFields.svelte';
 	import { newEnterprise } from '../connection/profile';
 	import { checkEnterprise, minimumPassword, type Errors } from '../connection/validate';
-	import { needsPassword, type Security } from '@luft/network';
+	import { needsPassword, waitForPerson, type Security } from '@luft/network';
 	import { commands, events } from '#lib/bindings.js';
 
 	interface Props {
@@ -55,15 +55,18 @@
 		busy = true;
 		error = '';
 		try {
-			await commands.networkJoin({
-				device,
-				ssid: name.trim(),
-				security: choice,
-				password: needsPassword(choice) || corporate ? password : '',
-				hidden,
-				saved,
-				enterprise: corporate ? $state.snapshot(enterprise) : undefined
-			});
+			await commands.networkJoin(
+				{
+					device,
+					ssid: name.trim(),
+					security: choice,
+					password: needsPassword(choice) || corporate ? password : '',
+					hidden,
+					saved,
+					enterprise: corporate ? $state.snapshot(enterprise) : undefined
+				},
+				waitForPerson
+			);
 		} catch {
 			error = t('settings-network-join-failed');
 			busy = false;

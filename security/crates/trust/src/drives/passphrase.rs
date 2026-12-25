@@ -14,7 +14,7 @@ fn encrypted(device: &str) -> Result<(Target, Header)> {
     let target = Target::find(device)?;
     target.require_apart_from_luft()?;
     let header = luks::read(&target.device, None, target.size())?
-        .context(Unsupported("It isn't encrypted.".to_owned()))?;
+        .context(Unsupported("It doesn't have LUKS2 encryption.".to_owned()))?;
     Ok((target, header))
 }
 

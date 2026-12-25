@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::fs::{self, File};
 use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
@@ -237,6 +238,60 @@ fn save(document: &mut Document, path: &Path) -> Result<()> {
     Ok(())
 }
 
+fn references(object: &Object, found: &mut Vec<ObjectId>) {
+    match object {
+        Object::Reference(id) => found.push(*id),
+        Object::Array(items) => items.iter().for_each(|item| references(item, found)),
+        Object::Dictionary(entries) => entries.iter().for_each(|(_, item)| references(item, found)),
+        Object::Stream(stream) => stream
+            .dict
+            .iter()
+            .for_each(|(_, item)| references(item, found)),
+        _ => {}
+    }
+}
+
+/// A document with one page of `source`, taking over only what that page and
+/// the catalog lead to, never another page.
+fn single_page(source: &Document, page: ObjectId, pages: &HashSet<ObjectId>) -> Result<Document> {
+    let tree = source
+        .catalog()
+        .and_then(|catalog| catalog.get(b"Pages"))
+        .and_then(Object::as_reference)
+        .map_err(Failure::damaged)?;
+    let mut document = Document::with_version(source.version.clone());
+    document.trailer = source.trailer.clone();
+    let mut wanted = Vec::new();
+    source
+        .trailer
+        .iter()
+        .for_each(|(_, item)| references(item, &mut wanted));
+    while let Some(id) = wanted.pop() {
+        if document.objects.contains_key(&id) || (id != page && pages.contains(&id)) {
+            continue;
+        }
+        let object = if id == tree {
+            let kids = vec![Object::Reference(page)];
+            Object::Dictionary(dictionary! { "Type" => "Pages", "Kids" => kids, "Count" => 1 })
+        } else {
+            let Some(mut object) = source.objects.get(&id).cloned() else {
+                continue;
+            };
+            if id == page {
+                object
+                    .as_dict_mut()
+                    .map_err(Failure::damaged)?
+                    .set("Parent", tree);
+            }
+            object
+        };
+        references(&object, &mut wanted);
+        document.max_id = document.max_id.max(id.0);
+        document.objects.insert(id, object);
+    }
+    Ok(document)
+}
+
 fn keep_pages(document: &mut Document, keep: &[u32]) {
     let pages: Vec<u32> = document
         .get_pages()
@@ -248,8 +303,9 @@ fn keep_pages(document: &mut Document, keep: &[u32]) {
 }
 
 pub fn split(job: &Job, progress: &Progress) -> Result<()> {
-    let source = load_pdf(&job.inputs[0])?;
-    let count = source.get_pages().len() as u32;
+    let mut source = load_pdf(&job.inputs[0])?;
+    let pages = source.get_pages();
+    let count = pages.len() as u32;
     let chosen = parse_pages(&job.options.pages, count)?;
     if !job.options.split {
         let mut document = source;
@@ -259,9 +315,11 @@ pub fn split(job: &Job, progress: &Progress) -> Result<()> {
     fs::create_dir_all(&job.temp)?;
     let width = count.to_string().len();
     let stem = formats::file_stem(&job.inputs[0], formats::by_id("pdf"));
+    let every: Vec<ObjectId> = pages.values().copied().collect();
+    inherit_attributes(&mut source, &every);
+    let every: HashSet<ObjectId> = every.into_iter().collect();
     for (index, page) in chosen.iter().enumerate() {
-        let mut document = source.clone();
-        keep_pages(&mut document, std::slice::from_ref(page));
+        let mut document = single_page(&source, pages[page], &every)?;
         save(
             &mut document,
             &job.temp.join(format!("{stem} {page:0width$}.pdf")),

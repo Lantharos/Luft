@@ -48,7 +48,7 @@ impl Matcher {
             .then(|| {
                 RegexBuilder::new(&regex::escape(text))
                     .case_insensitive(true)
-                    .unicode(false)
+                    .unicode(!text.is_ascii())
                     .build()
             })
             .transpose()

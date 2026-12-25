@@ -37,6 +37,7 @@ impl<E: Sync> Library<E> {
     /// and says whether a download started.
     pub fn install(&self, entry: &'static Entry<E>) -> Result<bool> {
         self.store.remove_unlisted(self.catalog.models())?;
+        self.store.want(entry)?;
         let changed = self.changed.clone();
         let started = self.downloads.start(
             entry,

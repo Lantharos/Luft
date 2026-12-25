@@ -5,6 +5,8 @@ use anyhow::{Context, Result};
 
 use crate::catalog::Entry;
 
+const REMOVED: &str = "removed";
+
 /// Downloaded models, each in a folder of its own under
 /// `~/.local/share/<service>/models`.
 pub struct Store {
@@ -53,11 +55,28 @@ impl Store {
         Ok(())
     }
 
+    /// Whether the person removed this model and hasn't asked for it since.
+    pub fn removed<E>(&self, entry: &Entry<E>) -> bool {
+        self.folder(entry).join(REMOVED).exists()
+    }
+
     pub fn remove<E>(&self, entry: &Entry<E>) -> Result<()> {
-        match fs::remove_dir_all(self.folder(entry)) {
-            Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
-            _ => Ok(()),
-        }
+        let folder = self.folder(entry);
+        gone(fs::remove_dir_all(&folder))?;
+        fs::create_dir_all(&folder)?;
+        fs::write(folder.join(REMOVED), [])?;
+        Ok(())
+    }
+
+    pub fn want<E>(&self, entry: &Entry<E>) -> Result<()> {
+        gone(fs::remove_file(self.folder(entry).join(REMOVED)))
+    }
+}
+
+fn gone(removal: std::io::Result<()>) -> Result<()> {
+    match removal {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
+        _ => Ok(()),
     }
 }
 

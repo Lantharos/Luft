@@ -55,7 +55,8 @@ pub fn locale() -> Option<String> {
         .find(|value| !value.is_empty())
 }
 
-pub fn watch(changed: impl Fn() + Send + 'static) -> std::io::Result<()> {
+/// Calls `changed` with whether it was dictation's own settings that did.
+pub fn watch(changed: impl Fn(bool) + Send + 'static) -> std::io::Result<()> {
     std::thread::Builder::new()
         .name("preferences".into())
         .spawn(move || {
@@ -68,7 +69,7 @@ pub fn watch(changed: impl Fn() + Send + 'static) -> std::io::Result<()> {
                         .filter_map(|(schema, key)| {
                             let settings = settings(schema)?;
                             let changed = changed.clone();
-                            settings.connect_changed(key, move |_, _| changed());
+                            settings.connect_changed(key, move |_, _| changed(schema == DICTATION));
                             Some(settings)
                         })
                         .collect();

@@ -52,7 +52,9 @@ impl Hub {
         })
     }
 
-    pub fn follow_settings(&self) {
+    /// Downloads the model dictation needs. One the person removed only
+    /// comes back once they `asked` for dictation to be set up differently.
+    pub fn follow_settings(&self, asked: bool) {
         if !preferences::read().enabled {
             return;
         }
@@ -64,6 +66,7 @@ impl Hub {
         }
         if self.processor.runs(plan.engine)
             && !self.models.store.installed(plan.model)
+            && (asked || !self.models.store.removed(plan.model))
             && let Err(error) = self.models.install(plan.model)
         {
             eprintln!("Couldn't download {}: {error:#}", plan.model.id);

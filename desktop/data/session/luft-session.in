@@ -19,7 +19,13 @@ fi
 
 if [ -z "$KESTREL_LOGIN_SHELL" ]; then
   export KESTREL_LOGIN_SHELL=1
-  exec "${SHELL:-/bin/sh}" -l -c 'exec "$0" "$@"' "$0" "$@"
+  if [ -x "$SHELL" ]; then
+    case "${SHELL##*/}" in
+      sh | bash | zsh | dash | ksh) exec "$SHELL" -l -c 'exec "$0" "$@"' "$0" "$@" ;;
+      fish) exec "$SHELL" -l -c 'exec $argv' "$0" "$@" ;;
+    esac
+  fi
+  exec /bin/sh -l -c 'exec "$0" "$@"' "$0" "$@"
 fi
 unset KESTREL_LOGIN_SHELL
 

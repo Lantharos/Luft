@@ -1,7 +1,7 @@
 use anyhow::{Result, bail};
 
 use crate::disk::SystemDisk;
-use crate::disk::unlock::{keys, luks, seal};
+use crate::disk::unlock::{keys, luks, renewal, seal};
 use crate::errors::Unsupported;
 use crate::system::firmware::tpm;
 use crate::system::secrets::secret::Secret;
@@ -22,21 +22,19 @@ pub fn set_up_tpm_unlock(typed: &Secret, pin: &Secret) -> Result<Option<Secret>>
     let (disk, header) = encrypted_disk()?;
     let device = disk.device();
     let key = keys::unlock_key(&device, None, typed)?;
-    let mut created = None;
-    if !header.has(luks::RECOVERY) {
-        let recovery = keys::generate_recovery_key()?;
-        let slot = keys::add_keyslot(&device, &key, &recovery, &header)?;
-        keys::add_recovery_token(&device, slot)?;
-        created = Some(recovery);
+    if header.has(luks::RECOVERY) {
+        if keys::is_recovery_key(&key) && !keys::has_escrow() && tpm::detect().usable {
+            keys::escrow(&key)?;
+        }
+        seal::enroll(&device, &key, pin)?;
+        return Ok(None);
     }
-    let recovery = created
-        .clone()
-        .or_else(|| keys::is_recovery_key(&key).then(|| key.clone()));
-    if let Some(recovery) = recovery.filter(|_| !keys::has_escrow() && tpm::detect().usable) {
-        keys::escrow(&recovery)?;
+    let recovery = renewal::renew(&disk, &key, &header)?;
+    if let Err(error) = seal::enroll(&device, &key, pin) {
+        renewal::take_back(&disk)?;
+        return Err(error);
     }
-    seal::enroll(&device, &key, pin)?;
-    Ok(created)
+    Ok(Some(recovery))
 }
 
 pub fn remove_tpm_unlock(typed: &Secret) -> Result<()> {
@@ -76,14 +74,6 @@ pub fn recovery_key_works(typed: &Secret) -> Result<bool> {
 
 pub fn replace_recovery_key(typed: &Secret) -> Result<Secret> {
     let (disk, header) = encrypted_disk()?;
-    let device = disk.device();
-    let key = keys::unlock_key(&device, None, typed)?;
-    let recovery = keys::generate_recovery_key()?;
-    let slot = keys::add_keyslot(&device, &key, &recovery, &header)?;
-    keys::remove_tokens(&device, &header, luks::RECOVERY)?;
-    keys::add_recovery_token(&device, slot)?;
-    if tpm::detect().usable {
-        keys::escrow(&recovery)?;
-    }
-    Ok(recovery)
+    let key = keys::unlock_key(&disk.device(), None, typed)?;
+    renewal::renew(&disk, &key, &header)
 }

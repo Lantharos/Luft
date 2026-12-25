@@ -1,8 +1,12 @@
+mod header;
+
 use std::collections::BTreeMap;
 use std::path::Path;
 
 use anyhow::{Context, Result};
 use serde::Deserialize;
+
+use header::Encryption;
 
 use crate::disk::SystemDisk;
 use crate::disk::unlock::keys;
@@ -166,27 +170,20 @@ fn progress(segments: &BTreeMap<String, Segment>, direction: Direction, device_s
     }
 }
 
+/// The UUID of a volume in the older LUKS1 format, which only opens and changes passphrases here.
+pub fn older(device: &Path) -> Result<Option<String>> {
+    Ok(match header::read(device)? {
+        Some(Encryption::Luks1 { uuid }) => Some(uuid),
+        _ => None,
+    })
+}
+
 pub fn read(device: &Path, detached: Option<&Path>, device_size: u64) -> Result<Option<Header>> {
-    let with_header = |tool: Tool| match detached {
-        Some(header) => tool.arg("--header").arg(header),
-        None => tool,
-    };
-    let source = detached.unwrap_or(device);
-    if !Tool::new("cryptsetup")
-        .args(["isLuks", "--type", "luks2"])
-        .arg(source)
-        .succeeds()
-    {
+    let Some(Encryption::Luks2 { uuid, metadata }) = header::read(detached.unwrap_or(device))?
+    else {
         return Ok(None);
-    }
-    let json = with_header(Tool::new("cryptsetup").args(["luksDump", "--dump-json-metadata"]))
-        .arg(device)
-        .output()?;
-    let metadata: Metadata = serde_json::from_str(&json)?;
-    let uuid = Tool::new("cryptsetup")
-        .arg("luksUUID")
-        .arg(source)
-        .output()?;
+    };
+    let metadata: Metadata = serde_json::from_slice(&metadata)?;
     let reencrypting = metadata.keyslots.values().find_map(|slot| {
         (slot.kind == "reencrypt").then_some(match slot.mode.as_deref() {
             Some("decrypt") => Direction::Decrypt,
@@ -195,7 +192,7 @@ pub fn read(device: &Path, detached: Option<&Path>, device_size: u64) -> Result<
         })
     });
     Ok(Some(Header {
-        uuid: uuid.trim().to_owned(),
+        uuid,
         keyslots: metadata
             .keyslots
             .iter()

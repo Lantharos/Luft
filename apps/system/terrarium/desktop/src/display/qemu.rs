@@ -309,7 +309,7 @@ impl Dmabufs {
             height: backing_height,
             fourcc,
             modifier,
-            y_inverted: !y0_top,
+            y_inverted: y0_top,
         }));
     }
 }

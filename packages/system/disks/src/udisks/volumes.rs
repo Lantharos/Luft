@@ -8,7 +8,7 @@ use specta::Type;
 use zbus::OwnedVariant;
 
 use super::mounts::overview_first;
-use super::snapshot::{Job, Jobs};
+use super::snapshot::{Drive, Job, Jobs};
 use super::system::Usage;
 use super::{BLOCK, ENCRYPTED, FILESYSTEM, PARTITION, SWAP, TABLE, bytes_text};
 
@@ -52,6 +52,24 @@ pub struct Volume {
     pub encryption: Option<Encryption>,
     pub startup: Option<Startup>,
     pub job: Option<Job>,
+}
+
+impl Volume {
+    /// Whether its partition is of the type `kind`, however that's written.
+    pub fn typed(&self, kind: &str) -> bool {
+        self.partition_type
+            .as_deref()
+            .is_some_and(|own| own.eq_ignore_ascii_case(kind))
+    }
+}
+
+impl Drive {
+    pub fn volumes(&self) -> impl Iterator<Item = &Volume> {
+        self.segments.iter().filter_map(|segment| match segment {
+            Segment::Volume(volume) => Some(volume.as_ref()),
+            Segment::Free { .. } => None,
+        })
+    }
 }
 
 #[derive(Serialize, Type)]

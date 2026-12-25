@@ -5,7 +5,7 @@ use std::path::Path;
 use luft_app::dbus::{self, objects};
 use luft_disks::mounting;
 use luft_disks::udisks::snapshot::{self, Drive, Kind};
-use luft_disks::udisks::volumes::{Segment, Volume};
+use luft_disks::udisks::volumes::Volume;
 use luft_disks::udisks::{self, FILESYSTEM, Options, ROOT, SERVICE};
 use luft_organization::{Enrollment, STICK_ENROLLMENT};
 use tokio::sync::Mutex;
@@ -20,17 +20,10 @@ const FILE_SYSTEM: &str = "filesystem";
 /// only once, however often UDisks reports changes.
 static SEEN: Mutex<BTreeMap<String, Option<Stick>>> = Mutex::const_new(BTreeMap::new());
 
-fn volumes(drive: &Drive) -> impl Iterator<Item = &Volume> {
-    drive.segments.iter().filter_map(|segment| match segment {
-        Segment::Volume(volume) => Some(volume.as_ref()),
-        Segment::Free { .. } => None,
-    })
-}
-
 fn plugged_in(drive: &Drive) -> bool {
     (drive.removable || matches!(drive.kind, Kind::Usb | Kind::Card))
         && !drive.system
-        && !volumes(drive).any(|volume| {
+        && !drive.volumes().any(|volume| {
             volume
                 .mount_points
                 .iter()
@@ -71,7 +64,7 @@ pub async fn find() -> Result<Option<Stick>, String> {
         .drives
         .iter()
         .filter(|drive| plugged_in(drive))
-        .flat_map(volumes)
+        .flat_map(Drive::volumes)
         .filter(|volume| volume.usage == FILE_SYSTEM)
         .collect();
     let mut seen = SEEN.lock().await;

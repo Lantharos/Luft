@@ -6,7 +6,7 @@ use super::facts::{EarlierLuft, Facts, OldSystem, OtherStartup};
 use super::{Kind, Part, Role, Startup, System, names};
 use crate::L10N;
 use crate::udisks::snapshot::{Drive, Snapshot};
-use crate::udisks::volumes::{Segment, Volume};
+use crate::udisks::volumes::Volume;
 
 const ESP: &str = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b";
 const XBOOTLDR: &str = "bc13c2ff-59e6-4262-a352-b275fd6f7172";
@@ -20,30 +20,16 @@ const WINDOWS_STARTUP: &str = "windows";
 const GRUB_STARTUP: &str = "grub";
 const FILESYSTEM: &str = "filesystem";
 
-fn volumes(drive: &Drive) -> impl Iterator<Item = &Volume> {
-    drive.segments.iter().filter_map(|segment| match segment {
-        Segment::Volume(volume) => Some(volume.as_ref()),
-        Segment::Free { .. } => None,
-    })
-}
-
-fn typed(volume: &Volume, kind: &str) -> bool {
-    volume
-        .partition_type
-        .as_deref()
-        .is_some_and(|own| own.eq_ignore_ascii_case(kind))
-}
-
 fn uuid(volume: &Volume) -> String {
     volume.partition_uuid.to_ascii_lowercase()
 }
 
 fn removable(volume: &Volume) -> bool {
-    !volume.in_use_by_system() && !typed(volume, ESP) && !typed(volume, XBOOTLDR)
+    !volume.in_use_by_system() && !volume.typed(ESP) && !volume.typed(XBOOTLDR)
 }
 
 fn holds_windows(volume: &Volume) -> bool {
-    typed(volume, BASIC_DATA) && (volume.fs_type == NTFS || volume.fs_type == BITLOCKER)
+    volume.typed(BASIC_DATA) && (volume.fs_type == NTFS || volume.fs_type == BITLOCKER)
 }
 
 fn inner(volume: &Volume) -> &Volume {
@@ -106,7 +92,7 @@ fn named<'a>(snapshot: &'a Snapshot, uuids: &[String]) -> Vec<(&'a Drive, &'a Vo
     snapshot
         .drives
         .iter()
-        .flat_map(|drive| volumes(drive).map(move |volume| (drive, volume)))
+        .flat_map(|drive| drive.volumes().map(move |volume| (drive, volume)))
         .filter(|(_, volume)| {
             uuids
                 .iter()
@@ -168,7 +154,8 @@ fn windows_on<'a>(
     named: &HashSet<String>,
     store_read: bool,
 ) -> WindowsDrive<'a> {
-    let candidates: Vec<&Volume> = volumes(drive)
+    let candidates: Vec<&Volume> = drive
+        .volumes()
         .filter(|volume| removable(volume) && !taken.contains(&uuid(volume)))
         .collect();
     let mut main: Vec<&Volume> = candidates
@@ -187,13 +174,13 @@ fn windows_on<'a>(
     let markers: Vec<&Volume> = candidates
         .iter()
         .copied()
-        .filter(|volume| typed(volume, RESERVED) || typed(volume, WINDOWS_RECOVERY))
+        .filter(|volume| volume.typed(RESERVED) || volume.typed(WINDOWS_RECOVERY))
         .collect();
     if main.is_empty() && !store_read && !markers.is_empty() {
         let locked: Vec<&Volume> = candidates
             .iter()
             .copied()
-            .filter(|volume| typed(volume, BASIC_DATA) && volume.fs_type == BITLOCKER)
+            .filter(|volume| volume.typed(BASIC_DATA) && volume.fs_type == BITLOCKER)
             .collect();
         if locked.len() == 1 {
             main = locked;
@@ -205,7 +192,7 @@ fn windows_on<'a>(
             .map(|volume| {
                 part(
                     volume,
-                    if typed(volume, RESERVED) {
+                    if volume.typed(RESERVED) {
                         Role::Reserved
                     } else {
                         Role::Recovery

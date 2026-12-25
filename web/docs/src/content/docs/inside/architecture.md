@@ -31,18 +31,18 @@ firmware → shim (signed by Microsoft) → SushiBoot (Luft's key)
 
 ## Kestrel and Roof
 
-[Kestrel](https://github.com/Lantharos/Kestrel) is Luft’s Wayland compositor. [Roof](https://github.com/Lantharos/Roof) draws the desktop, lock screen and login screen with [Adler](/build/adler/). The Luft image pins all three revisions in `kestrel/engine/desktop.env`.
+[Kestrel](https://github.com/Lantharos/Kestrel) is Luft’s Wayland compositor. [Roof](https://github.com/Lantharos/Roof) draws the desktop, lock screen and login screen with [Adler](/build/adler/). The Luft image pins all three revisions in `desktop/versions.env`.
 
 | Part in Luft | What it does |
 | --- | --- |
-| `kestrel/engine/data` | Installs the session entry points, user units and portal preferences |
-| `kestrel/wrapper`, `kestrel/session` | Start Kestrel, keep its display open and manage the session |
-| `kestrel/settings` | Manages system settings, power, printing and time zones |
-| `kestrel/greeter`, `kestrel/search`, `kestrel/post` | Provide the login service, file index and Post |
-| `kestrel/keyring` | Keeps secrets and requests credentials through Roof |
-| `kestrel/watchdog` | Checks compositor health and handles graphics failures |
+| `desktop` | Installs the session entry points, user units and portal preferences, and keeps Kestrel's display open across restarts (`desktop/wrapper`) |
+| `services/session` | Manages the session: what runs in it, logging out and going idle |
+| `services/settings` | Manages system settings, power, printing and time zones |
+| `security/crates/greeter`, `services/search`, `services/post` | Provide the login service, file index and Post |
+| `security/crates/keyring` | Keeps secrets and requests credentials through Roof |
+| `services/watchdog` | Checks compositor health and handles graphics failures |
 
-The session identifies as `Kestrel:GNOME`. Desktop portals prefer `luft-portal`, with `kestrel-portal` handling additional interfaces. [Rover](/apps/rover/) provides file dialogs and Luft Keyring provides secrets. See [the session](/inside/desktop/kestrel/) for startup and crash recovery and [the Vulkan compositor](/inside/desktop/vulkan-compositor/) for rendering and window management.
+The session identifies as `Luft:GNOME`. Desktop portals come from `luft-portal`. [Rover](/apps/rover/) provides file dialogs and Luft Keyring provides secrets. See [the session](/inside/desktop/kestrel/) for startup and crash recovery and [the Vulkan compositor](/inside/desktop/vulkan-compositor/) for rendering and window management.
 
 ## The apps
 
@@ -52,7 +52,7 @@ Luft's apps are built with [Sabine](https://github.com/Lantharos/Sabine): a Svel
 | --- | --- |
 | `packages/web/ui` (`@luft/ui`) | Design tokens, Open Runde and Maple Mono, window chrome, controls, dialogs, the command palette, motion presets and date, size and path formatting |
 | `packages/app` (`luft-app`) | The native window with its blurred sidebar, single-instance activation, Kestrel's palette, D-Bus, portals, settings files and folder watching |
-| `packages/web/motion` | Motion tokens shared by Kestrel and the apps |
+| `packages/web/motion` | Motion tokens for the apps, matching the springs in Adler |
 | `packages/dbus` | D-Bus connections, service properties and named errors |
 | `packages/system/software` | System updates, system packages and Fedora's catalog, Flatpak and AppImages, shared by Settings and Schelf |
 | `packages/system/*` | What Settings and the other apps share for the system: drives, networking, accounts, fingerprints, trustd, Windows on the same computer, choosing the image, and Meet Luft's plans |

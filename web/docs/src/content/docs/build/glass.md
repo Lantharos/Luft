@@ -33,4 +33,4 @@ With the Wayland protocol, use one glass pane and leave space inside the surface
 
 For a menu that opens at the pointer, call `set_point_drop` with the same arguments and a final `tip` coordinate. Measure it along the same axis as the centre. The drop narrows toward that point on the far edge of the gap.
 
-How each material is drawn, and what it costs, is in [The compositor](/inside/desktop/compositor/#glass).
+How each material is drawn, and what it costs, is in [The Vulkan compositor](/inside/desktop/vulkan-compositor/#what-apps-get).

@@ -5,7 +5,7 @@ sidebar:
   order: 7.6
 ---
 
-Kestrel's own compositor, in [Lantharos/Kestrel](https://github.com/Lantharos/Kestrel), is written in Rust, draws everything with Vulkan and speaks Wayland to apps and to the shell. The shell on top of it is [Roof](https://github.com/Lantharos/Roof), built with [Adler](/build/adler/). [The Mutter compositor](/inside/desktop/compositor/) covers the earlier desktop.
+Kestrel's own compositor, in [Lantharos/Kestrel](https://github.com/Lantharos/Kestrel), is written in Rust, draws everything with Vulkan and speaks Wayland to apps and to the shell. The shell on top of it is [Roof](https://github.com/Lantharos/Roof), built with [Adler](/build/adler/).
 
 ## Running it
 
@@ -90,6 +90,21 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
   - Steam, Lutris or Heroic started it, or its desktop entry lists it under games.
 
   Settings can make it follow every fullscreen window instead.
+
+## Palm rejection
+
+libinput ignores a pen's touchscreen while the pen is near it, but the pens of most 2-in-1s only count as near while almost touching the glass. They leave whenever they lift between strokes, and the hand landing a moment later would tap whatever is under it. So the input thread keeps a short pen session for touches on the pen's own screen:
+
+| Since the pen left | A touch that starts... | Is |
+| --- | --- | --- |
+| Under 1.5 s, or the pen is near | where the side of the hand rests | Held 80 ms, then dropped unless a second finger joins it |
+| Under 1.5 s | within 20 mm of that area | Held up to 150 ms, then let through as a tap, a drag or a still press, or dropped while it creeps |
+| 1.5 s to 4.5 s | where the side of the hand rests | Held 450 ms, then let through unless the pen came back |
+| Any time in the session | 10 to 70 mm from a held touch, within 80 ms of it | Held with it up to 500 ms, and both let through once both move 6 mm, so a pan or pinch works right after a stroke |
+| Any time in the session | otherwise within 50 mm of another touch the filter is holding or dropped | Dropped, along with any held touch near it |
+| After 4.5 s, on another screen, or anywhere else | | Let through at once |
+
+The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm above it to 95 mm below, ahead meaning towards the writing hand's side, which `hand` in `com.lantharos.luft.pen` sets.
 
 ## What apps get
 

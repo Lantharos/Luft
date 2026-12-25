@@ -11,8 +11,8 @@ Read [How Luft fits together](/inside/architecture/) to find where a change belo
 
 ## Making a change
 
-- **Keep the style of the code around you.** Each language has its formatter: `cargo fmt` and `cargo clippy` for Rust, and `bun run check` for the apps and Kestrel's interface.
-- **Test it the way the repository does.** Kestrel changes go through `kestrel/tools/session.sh capture`, apps through their own checks, and anything touching disks, startup or installing goes through the VMs in `os/vm`, never through loop devices or mounts on your own machine.
+- **Keep the style of the code around you.** Each language has its formatter: `cargo fmt` and `cargo clippy` for Rust, and `bun run check` for the apps' and Roof's TypeScript.
+- **Test it the way the repository does.** Kestrel and Roof changes go through their tests and a nested desktop, apps through their own checks, and anything touching disks, startup or installing goes through the VMs in `os/vm`, never through loop devices or mounts on your own machine.
 - **Keep people's data safe.** Anything that erases asks first, and anything that can fail halfway can be finished or undone.
 - **Write state where every version sees it.** Services keep what they write in `/var/lib`, never `/etc` ([Where state lives](/inside/architecture/#where-state-lives)).
 - **Write commits as sentences**, in the imperative, saying what the change does: *Show newly installed apps within a quarter second*. Sign them.
@@ -26,10 +26,6 @@ Every version has a changelog with only its own changes, grouped into Desktop, o
 
 Put `#[introspect]` from `luft-dbus-macros` right above every zbus `#[interface]` and `#[proxy]`. `cargo test` then checks that `packages/dbus/introspection` holds what the interface exports or the proxy calls; after changing one, run `LUFT_DBUS_UPDATE=1 cargo test -p CRATE introspection` and commit the result. Name errors the way [D-Bus interfaces](/build/dbus/#errors) describes.
 
-## Mutter patches
-
-Every patch in `kestrel/compositor` carries an `Upstream-Status` trailer saying whether it's upstream, forwardable or Luft's own ([The compositor](/inside/desktop/compositor/#upstream)).
-
 ## New apps and extensions
 
 A new app goes in `apps/store` and a new extension in `extensions`, each with a `schelf.toml` that has `listing = "store/"`, `licence = "GPL-3.0-or-later"` and `repository = "Lantharos/Luft"`. `store/listing.toml` holds its `name`, `summary`, `description`, search `keywords`, `categories` (the first is its primary one), `homepage`, `support`, `brand_color` and `listed = true`, with its `icon` and the `screenshots` (at least 640 pixels on each side) in `store/`, in the order the store shows them. Each nightly publishes it to [schelf.store](https://schelf.store), and the store page becomes exactly what these files say. Apps that update from the store say `provider = "schelf"` under `[updates]` in `App.toml`, and its `[sandbox]` table says what they need.
@@ -40,11 +36,11 @@ The version in `App.toml` or `extension.toml` is the lowest the next release can
 
 ## The extension API
 
-Version 1 grows in place: add to it, never take away or change what's there. When a change can't keep old extensions working, copy `kestrel/ui/src/extensions/api/v1` to `v2`, change the copy, add it to `API_VERSIONS` in `api/versions.ts` and its types beside `v1.d.ts` in `packages/extension-api`, and keep `v1` working, so extensions keep targeting the version they were written for.
+Version 1 grows in place: add to it, never take away or change what's there. When a change can't keep old extensions working, copy `crates/system/extensions/app/api/v1` in Roof to `v2`, change the copy, add it to `API_VERSIONS` in `api/versions.ts` and its types beside `v1.d.ts` in `packages/extension-api`, and keep `v1` working, so extensions keep targeting the version they were written for.
 
 ## Licences
 
-Luft is licensed under the GNU General Public License, version 3 or later. Kestrel's engine and the Mutter patches stay GPL-2.0-or-later, as in GNOME Shell and Mutter. Open Runde and Maple Mono are under the SIL Open Font License. Contributions are accepted under the same licences.
+Luft and [Roof](https://github.com/Lantharos/Roof) are licensed under the GNU General Public License, version 3 or later. [Kestrel](https://github.com/Lantharos/Kestrel) and [Adler](https://github.com/Lantharos/Adler) are licensed under either the MIT license or the Apache License 2.0. Open Runde and Maple Mono are under the SIL Open Font License. Contributions are accepted under the same licences.
 
 ## This site
 

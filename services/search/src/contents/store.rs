@@ -2,7 +2,9 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use rusqlite::types::ToSql;
-use rusqlite::{Connection, OptionalExtension, Transaction, params, params_from_iter};
+use rusqlite::{
+    Connection, InterruptHandle, OptionalExtension, Transaction, params, params_from_iter,
+};
 
 pub const FILE: &str = "contents-3.sqlite";
 const SPARE_PAGES: i64 = 4096;
@@ -67,6 +69,10 @@ impl Store {
         let connection = Connection::open(path)?;
         connection.execute_batch(SCHEMA)?;
         Ok(Self { connection })
+    }
+
+    pub fn interrupt_handle(&self) -> InterruptHandle {
+        self.connection.get_interrupt_handle()
     }
 
     pub fn known(&self) -> rusqlite::Result<HashMap<String, Known>> {

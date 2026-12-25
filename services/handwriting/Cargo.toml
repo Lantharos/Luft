@@ -16,7 +16,6 @@ measure = []
 
 [dependencies]
 anyhow.workspace = true
-libc.workspace = true
 luft-dbus = { workspace = true, features = ["service"] }
 luft-dbus-macros.workspace = true
 luft-handwriting.workspace = true

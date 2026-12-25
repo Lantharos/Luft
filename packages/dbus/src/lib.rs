@@ -6,6 +6,7 @@ pub mod objects;
 pub mod panics;
 pub mod polkit;
 pub mod power;
+pub mod priority;
 pub mod runtime;
 pub mod secrets;
 pub mod service;

@@ -25,7 +25,7 @@ When setup is pending, `luft-setup.target` runs Install Luft with the wallpaper,
 | --- | --- |
 | `luft-session-manager` | `org.gnome.SessionManager` for apps and the shell: inhibitors, registered apps, logging out, restarting and shutting down once Kestrel has asked, idle presence, and `org.freedesktop.ScreenSaver` for players and browsers |
 | `luft-settings` | Starts after the compositor and watches its health and memory pressure |
-| `luft-search` | Indexes the names and text of files in your home folder for Gust, at idle priority |
+| `luft-search` | Indexes the names and text of files in your home folder for Gust. Indexing runs at idle priority, searching doesn't |
 | `luft-portal` | Settings, shortcuts, inhibitors, screen sharing, screenshots, remote desktop and app dialogs |
 | `kestrel-portal` | Email, dynamic launchers and lockdown |
 | `luft-greeter-service` | `com.lantharos.Greeter1` on the system bus, the login screen's settings |

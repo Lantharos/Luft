@@ -8,7 +8,7 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::{Arc, RwLock};
 use std::thread;
 
 use futures_util::StreamExt;
@@ -70,11 +70,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         names: names.clone(),
         wake: wake.clone(),
     };
-    let search = Search {
-        names,
-        store: Arc::new(Mutex::new(Store::open(&database)?)),
-        wake: wake.clone(),
-    };
+    let search = Search::new(names, Store::open(&database)?, wake.clone());
     tokio::spawn(async move {
         if let Err(error) = power::follow(&wake).await {
             wake.power(false);
@@ -85,6 +81,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     thread::Builder::new()
         .name("indexer".into())
         .spawn(move || {
+            luft_dbus::priority::idle_current_thread();
             let _ = result.send(indexer.run());
         })?;
 

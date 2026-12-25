@@ -1,8 +1,10 @@
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use luft_dbus_macros::introspect;
+use rusqlite::InterruptHandle;
 use tokio::sync::Semaphore;
 use zbus::{fdo, interface};
 
@@ -16,8 +18,22 @@ static NAME_SEARCH: Semaphore = Semaphore::const_new(1);
 
 pub struct Search {
     pub names: Shared,
-    pub store: Arc<Mutex<Store>>,
+    store: Arc<Mutex<Store>>,
+    interrupt: InterruptHandle,
+    newest_text: Arc<AtomicU64>,
     pub wake: Wake,
+}
+
+impl Search {
+    pub fn new(names: Shared, store: Store, wake: Wake) -> Self {
+        Self {
+            names,
+            interrupt: store.interrupt_handle(),
+            store: Arc::new(Mutex::new(store)),
+            newest_text: Arc::default(),
+            wake,
+        }
+    }
 }
 
 fn now() -> i64 {
@@ -45,17 +61,27 @@ impl Search {
 
     async fn find_text(&self, query: String, limit: u32) -> fdo::Result<Vec<(String, String)>> {
         let store = self.store.clone();
+        let newest = self.newest_text.clone();
+        let asked = newest.fetch_add(1, Ordering::SeqCst) + 1;
+        self.interrupt.interrupt();
         let found = tokio::task::spawn_blocking(move || {
-            let mut found = store
-                .lock()
-                .unwrap()
-                .search(&words(&query), limit.min(MOST_RESULTS) as usize)?;
-            found.retain(|(path, _)| Path::new(path).exists());
-            Ok::<_, rusqlite::Error>(found)
+            let store = store.lock().unwrap();
+            let superseded = || newest.load(Ordering::SeqCst) != asked;
+            if superseded() {
+                return Ok(Vec::new());
+            }
+            match store.search(&words(&query), limit.min(MOST_RESULTS) as usize) {
+                Ok(mut found) => {
+                    found.retain(|(path, _)| Path::new(path).exists());
+                    Ok(found)
+                }
+                Err(_) if superseded() => Ok(Vec::new()),
+                Err(error) => Err(error),
+            }
         })
         .await
         .map_err(|error| fdo::Error::Failed(error.to_string()))?;
-        found.map_err(|error| fdo::Error::Failed(error.to_string()))
+        found.map_err(|error: rusqlite::Error| fdo::Error::Failed(error.to_string()))
     }
 
     fn refresh(&self) {

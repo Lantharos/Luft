@@ -175,7 +175,6 @@ ui-encryption-checking = Checking
 ## Security keys
 
 ui-security-key-add-title = Add a security key
-ui-security-key-add-title-open = Add a security key…
 ui-security-key-plug-in = Plug in your security key.
 ui-security-key-enter-pin = Enter your security key’s PIN.
 ui-security-key-choose-pin = Your key has no PIN yet. Choose one, at least 4 characters.

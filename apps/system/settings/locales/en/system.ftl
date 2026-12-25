@@ -101,6 +101,7 @@ settings-users-keys = Security keys and smart cards
 settings-users-keys-key = Security key
 settings-users-keys-card = Smart card
 settings-users-keys-add-card = Add a smart card
+settings-users-keys-add-key-open = Add a security key…
 settings-users-keys-add-card-open = Add a smart card…
 settings-users-keys-remove-key = Remove security key
 settings-users-keys-remove-card = Remove smart card

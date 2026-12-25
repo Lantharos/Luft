@@ -93,7 +93,7 @@
 		<div class="mt-auto flex flex-wrap gap-2">
 			<button type="button" class="button" disabled={!allows('security-key')} onclick={() => (adding = 'key')}>
 				{#if !allows('security-key')}<Lock size={13} />{/if}
-				{t('ui-security-key-add-title-open')}
+				{t('settings-users-keys-add-key-open')}
 			</button>
 			<button type="button" class="button" disabled={!allows('smart-card')} onclick={() => (adding = 'card')}>
 				{#if !allows('smart-card')}<Lock size={13} />{/if}

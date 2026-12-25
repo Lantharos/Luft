@@ -9,6 +9,8 @@ use luft_machines::guest::{Frame, header, parse_header};
 use luft_machines::seamless::{FromGuest, FromHost};
 use smithay_client_toolkit::reexports::calloop::channel::{self, Channel};
 
+const CHUNK: usize = 64 * 1024;
+
 pub struct Guest {
     stream: UnixStream,
 }
@@ -53,10 +55,11 @@ impl Guest {
     pub fn say(&mut self, message: &FromHost) {
         let mut line = serde_json::to_vec(message).expect("messages always serialize");
         line.push(b'\n');
-        let sent = self
-            .stream
-            .write_all(&header(Frame::Data, line.len()))
-            .and_then(|()| self.stream.write_all(&line));
+        let sent = line.chunks(CHUNK).try_for_each(|chunk| {
+            self.stream
+                .write_all(&header(Frame::Data, chunk.len()))
+                .and_then(|()| self.stream.write_all(chunk))
+        });
         if let Err(error) = sent {
             eprintln!("The guest can't be reached: {error}");
             std::process::exit(1);

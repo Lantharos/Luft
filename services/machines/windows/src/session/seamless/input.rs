@@ -20,10 +20,11 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 use windows::Win32::UI::WindowsAndMessaging::{
     GA_ROOT, GetAncestor, GetForegroundWindow, GetShellWindow, GetWindowRect,
     GetWindowThreadProcessId, HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT, HTCAPTION, HTCLOSE, HTLEFT,
-    HTMAXBUTTON, HTMINBUTTON, HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT, HWND_TOP, IsIconic,
-    PostMessageW, SC_CLOSE, SMTO_ABORTIFHUNG, SW_RESTORE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
-    SWP_NOZORDER, SendMessageTimeoutW, SetForegroundWindow, SetWindowPos, ShowWindow, WM_NCHITTEST,
-    WM_SYSCOMMAND, WindowFromPoint, XBUTTON1, XBUTTON2,
+    HTMAXBUTTON, HTMINBUTTON, HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT, HWND_TOP, IsHungAppWindow,
+    IsIconic, PostMessageW, SC_CLOSE, SMTO_ABORTIFHUNG, SW_RESTORE, SWP_ASYNCWINDOWPOS,
+    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SendMessageTimeoutW, SetForegroundWindow,
+    SetWindowPos, ShowWindowAsync, WM_NCHITTEST, WM_NULL, WM_SYSCOMMAND, WindowFromPoint, XBUTTON1,
+    XBUTTON2,
 };
 
 use super::say;
@@ -31,6 +32,7 @@ use super::tracker::{self, screen};
 use crate::session::window::{handle, id};
 
 const HIT_TEST_WITHIN_MS: u32 = 100;
+const ANSWERS_WITHIN_MS: u32 = 100;
 const MODIFIERS: [u16; 4] = [0x1D, 0x2A, 0x36, 0x38];
 const MODIFIER_SETTLES_IN: Duration = Duration::from_millis(10);
 
@@ -71,13 +73,34 @@ fn on_screen(id: u64, x: f64, y: f64) -> Option<POINT> {
     })
 }
 
+/// Whether a window's app still takes messages.
+fn answers(window: HWND) -> bool {
+    // SAFETY: an empty message with no result to fill.
+    let answered = unsafe {
+        SendMessageTimeoutW(
+            window,
+            WM_NULL,
+            WPARAM(0),
+            LPARAM(0),
+            SMTO_ABORTIFHUNG,
+            ANSWERS_WITHIN_MS,
+            None,
+        )
+    };
+    answered.0 != 0
+}
+
 /// Puts a window above the others at a point without activating it, so the
 /// pointer reaches it there though another window covers it on the machine.
-fn uncover(window: HWND, point: POINT) {
+/// Returns whether the pointer can go there.
+fn uncover(window: HWND, point: POINT) -> bool {
     // SAFETY: plain calls on window handles.
     unsafe {
         let under = GetAncestor(WindowFromPoint(point), GA_ROOT);
         if under != window && tracker::surface(id(under)).is_none_or(|surface| !surface.popup) {
+            if !answers(window) {
+                return false;
+            }
             let _ = SetWindowPos(
                 window,
                 Some(HWND_TOP),
@@ -89,13 +112,16 @@ fn uncover(window: HWND, point: POINT) {
             );
         }
     }
+    true
 }
 
 pub fn pointer(id: u64, x: f64, y: f64) {
     let Some(point) = on_screen(id, x, y) else {
         return;
     };
-    uncover(handle(id), point);
+    if !uncover(handle(id), point) {
+        return;
+    }
     let (width, height) = screen();
     let scale = |at: i32, size: u32| (at.clamp(0, size as i32 - 1) * 65535) / (size as i32 - 1);
     send(&[mouse(
@@ -247,7 +273,7 @@ pub fn resize(id: u64, width: u32, height: u32) {
             y - (surface.y - outer.top),
             width + extra_width,
             height + extra_height,
-            SWP_NOZORDER | SWP_NOACTIVATE,
+            SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS,
         );
     }
 }
@@ -276,7 +302,9 @@ fn bring_forward(window: HWND) {
         }
         let theirs = GetWindowThreadProcessId(front, None);
         let ours = GetCurrentThreadId();
-        let attached = theirs != 0 && AttachThreadInput(ours, theirs, true).as_bool();
+        let attached = theirs != 0
+            && !IsHungAppWindow(front).as_bool()
+            && AttachThreadInput(ours, theirs, true).as_bool();
         let _ = SetForegroundWindow(window);
         if attached {
             let _ = AttachThreadInput(ours, theirs, false);
@@ -289,7 +317,7 @@ pub fn focus(id: u64) {
     // SAFETY: plain calls on a window handle.
     unsafe {
         if IsIconic(window).as_bool() {
-            let _ = ShowWindow(window, SW_RESTORE);
+            let _ = ShowWindowAsync(window, SW_RESTORE);
         }
     }
     bring_forward(window);

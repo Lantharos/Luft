@@ -6,10 +6,12 @@ use futures_util::stream::FuturesUnordered;
 use luft_cups::drivers::DeviceId;
 use luft_dbus_macros::introspect;
 use tokio::sync::Notify;
+use zbus::fdo::{DBusProxy, NameOwnerChangedStream};
 use zbus::{Connection, OwnedObjectPath, proxy};
 
 use super::discovery::Queue;
 
+const AVAHI: &str = "org.freedesktop.Avahi";
 const SERVICE: &str = "_ipp._tcp";
 const UNSPECIFIED: i32 = -1;
 const DEFAULT_RESOURCE: &str = "ipp/print";
@@ -160,9 +162,26 @@ impl Announcements {
         None
     }
 
-    /// Follows Avahi for as long as the system bus is there. Every signal is taken off the bus
-    /// while printers resolve, since a full queue would keep the answers from arriving.
+    /// Follows Avahi for as long as the system bus is there, starting over
+    /// whenever it is restarted.
     pub async fn follow(&self, system: &Connection) -> zbus::Result<()> {
+        let mut owners = DBusProxy::new(system)
+            .await?
+            .receive_name_owner_changed_with_args(&[(0, AVAHI)])
+            .await?;
+        loop {
+            tokio::select! {
+                result = self.browse(system) => return result,
+                () = appeared(&mut owners) => {}
+            }
+            self.printers().clear();
+            self.changed.notify_one();
+        }
+    }
+
+    /// Follows one run of Avahi. Every signal is taken off the bus
+    /// while printers resolve, since a full queue would keep the answers from arriving.
+    async fn browse(&self, system: &Connection) -> zbus::Result<()> {
         let avahi = AvahiProxy::new(system).await?;
         let path = avahi
             .service_browser_prepare(UNSPECIFIED, UNSPECIFIED, SERVICE, "", 0)
@@ -203,6 +222,15 @@ impl Announcements {
             }
         }
     }
+}
+
+async fn appeared(owners: &mut NameOwnerChangedStream) {
+    while let Some(signal) = owners.next().await {
+        if signal.args().is_ok_and(|args| args.new_owner.is_some()) {
+            return;
+        }
+    }
+    std::future::pending().await
 }
 
 fn text(record: &[Vec<u8>], key: &str) -> Option<String> {

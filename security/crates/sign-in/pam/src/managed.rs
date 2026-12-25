@@ -2,7 +2,7 @@ use std::ffi::c_int;
 
 use luft_sign_in_wire::{Admission, Secret, Session, exchange};
 
-use super::{PAM_AUTH_ERR, PAM_CONV_ERR, PAM_SERVICE_ERR, handle::Handle, migration};
+use super::{PAM_AUTH_ERR, PAM_CONV_ERR, PAM_SERVICE_ERR, handle::Handle, recovery};
 
 pub(super) fn apply(
     handle: &Handle,
@@ -23,10 +23,7 @@ pub(super) fn apply(
             Admission::Ready => return Ok(None),
             Admission::Machine => return phrase.map(Some).ok_or(PAM_SERVICE_ERR),
             Admission::CreateRecovery => {
-                phrase = Some(
-                    migration::save_personal_key(handle, migration::MANAGED)
-                        .map_err(|_| PAM_CONV_ERR)?,
-                );
+                phrase = Some(recovery::save(handle, "luft-managed")?);
                 continue;
             }
             Admission::ConfirmRecovery => {

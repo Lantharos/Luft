@@ -1,6 +1,7 @@
 mod handle;
 mod managed;
 mod migration;
+mod recovery;
 mod service;
 mod storage;
 

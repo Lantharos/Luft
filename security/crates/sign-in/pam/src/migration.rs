@@ -7,10 +7,9 @@ use std::time::Duration;
 
 use luft_sign_in_wire::{self as wire, Migration, Preparation, Secret};
 use sha2::{Digest, Sha256};
-use zeroize::Zeroizing;
 
 use super::handle::{Handle, PamHandle};
-use super::{PAM_AUTH_ERR, PAM_CONV_ERR, PAM_IGNORE, PAM_SERVICE_ERR};
+use super::{PAM_AUTH_ERR, PAM_CONV_ERR, PAM_IGNORE, PAM_SERVICE_ERR, recovery};
 
 #[link(name = "pam")]
 unsafe extern "C" {
@@ -22,15 +21,18 @@ unsafe extern "C" {
 }
 
 const FAILED: &str = "luft-migration:failed";
-const UPGRADE: &str = "luft-migration";
-pub(super) const MANAGED: &str = "luft-managed";
 
 /// Why the upgrade stops.
-pub(super) enum Stop {
+enum Stop {
     /// Something stands in its way, and they sign in without it.
     Later,
-    Closed,
-    Refused,
+    Denied(c_int),
+}
+
+impl From<c_int> for Stop {
+    fn from(code: c_int) -> Self {
+        Self::Denied(code)
+    }
 }
 
 fn send(request: &Migration) -> io::Result<UnixStream> {
@@ -48,12 +50,12 @@ fn exchange(request: Migration) -> io::Result<Preparation> {
 }
 
 fn ask(handle: &Handle, question: &str, visible: bool) -> Result<Vec<u8>, Stop> {
-    handle.ask(question, visible).ok_or(Stop::Closed)
+    Ok(handle.ask(question, visible).ok_or(PAM_CONV_ERR)?)
 }
 
 fn proceed(handle: &Handle, screen: &str) -> Result<(), Stop> {
     if ask(handle, screen, true)? != b"continue" {
-        return Err(Stop::Closed);
+        return Err(PAM_CONV_ERR.into());
     }
     Ok(())
 }
@@ -69,7 +71,7 @@ fn ask_or_postpone(handle: &Handle, question: &str, visible: bool) -> Result<Vec
 
 fn retry(handle: &Handle, obstacle: &str) -> Result<(), Stop> {
     if ask_or_postpone(handle, obstacle, true)? != b"retry" {
-        return Err(Stop::Closed);
+        return Err(PAM_CONV_ERR.into());
     }
     Ok(())
 }
@@ -84,7 +86,7 @@ fn enroll(
         if matches!(state, Ok(Preparation::Personal)) {
             let key = match confirmed.take() {
                 Some(key) => key,
-                None => save_personal_key(handle, UPGRADE)?,
+                None => recovery::save(handle, "luft-migration")?,
             };
             let digest = Sha256::digest(key.expose()).into();
             *confirmed = Some(key);
@@ -101,26 +103,6 @@ fn enroll(
         }
         retry(handle, FAILED)?;
     }
-}
-
-pub(super) fn save_personal_key(handle: &Handle, purpose: &str) -> Result<Secret, Stop> {
-    let words = Zeroizing::new(luft_recovery_key::generate().map_err(|_| Stop::Refused)?);
-    let question = Zeroizing::new(format!(
-        "{purpose}:save:{}",
-        std::str::from_utf8(&words).map_err(|_| Stop::Refused)?
-    ));
-    proceed(handle, &question)?;
-    let mut prompt = "Confirm personal recovery key: ";
-    for _ in 0..5 {
-        let answer = Zeroizing::new(ask(handle, prompt, false)?);
-        if let luft_recovery_key::Reading::Key(typed) = luft_recovery_key::read(&answer)
-            && Zeroizing::new(typed) == words
-        {
-            return Ok(Secret::new(words.to_vec()));
-        }
-        prompt = "Check personal recovery key: ";
-    }
-    Err(Stop::Refused)
 }
 
 /// Prepares the upgrade with whoever signs in. Nobody gets to the desktop
@@ -143,7 +125,7 @@ fn upgrade(handle: &Handle, user: &str, administrator: bool) -> Stop {
             (
                 "luft-migration:encrypt",
                 "Your personal recovery key: ",
-                "Check personal recovery key: ",
+                recovery::CHECK,
             )
         } else {
             confirmed = None;
@@ -179,7 +161,7 @@ fn upgrade(handle: &Handle, user: &str, administrator: bool) -> Stop {
         }
         Ok(())
     };
-    prepare().err().unwrap_or(Stop::Refused)
+    prepare().err().unwrap_or(Stop::Denied(PAM_AUTH_ERR))
 }
 
 fn gate(handle: &Handle) -> c_int {
@@ -202,8 +184,7 @@ fn gate(handle: &Handle) -> c_int {
             let _ = send(&Migration::Later);
             PAM_IGNORE
         }
-        Stop::Closed => PAM_CONV_ERR,
-        Stop::Refused => PAM_AUTH_ERR,
+        Stop::Denied(code) => code,
     }
 }
 

@@ -98,12 +98,38 @@ pub async fn signals(
 /// Waits for the next change, then for the burst it starts to quiet down,
 /// so a refresh follows a flurry of changes once. False once the changes end.
 pub async fn settle<S: Stream + Unpin>(changes: &mut S) -> bool {
-    if changes.next().await.is_none() {
-        return false;
+    Settling::new(changes).settle().await
+}
+
+/// Changes to [`settle`] in a `select!`: a change that was seen when the wait
+/// is dropped counts for the next one.
+pub struct Settling<S> {
+    changes: S,
+    deadline: Option<Instant>,
+}
+
+impl<S: Stream + Unpin> Settling<S> {
+    pub fn new(changes: S) -> Self {
+        Self {
+            changes,
+            deadline: None,
+        }
     }
-    let deadline = Instant::now() + MAX_DELAY;
-    while let Ok(Some(_)) =
-        timeout_at((Instant::now() + SETTLE).min(deadline), changes.next()).await
-    {}
-    true
+
+    pub async fn settle(&mut self) -> bool {
+        let deadline = match self.deadline {
+            Some(deadline) => deadline,
+            None => {
+                if self.changes.next().await.is_none() {
+                    return false;
+                }
+                *self.deadline.insert(Instant::now() + MAX_DELAY)
+            }
+        };
+        while let Ok(Some(_)) =
+            timeout_at((Instant::now() + SETTLE).min(deadline), self.changes.next()).await
+        {}
+        self.deadline = None;
+        true
+    }
 }

@@ -11,7 +11,7 @@ mod store;
 use std::sync::Arc;
 use std::time::Instant;
 
-use luft_dbus::objects::settle;
+use luft_dbus::objects::Settling;
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::Mutex;
 use zbus::Connection;
@@ -41,9 +41,11 @@ async fn relayout(connection: &Connection, firewall: &Mutex<Firewall>) -> Option
 async fn main() -> anyhow::Result<()> {
     luft_dbus::panics::report();
     let connection = Connection::system().await?;
-    let mut changes = network::changes(&connection)
-        .await
-        .map_err(anyhow::Error::msg)?;
+    let mut changes = Settling::new(
+        network::changes(&connection)
+            .await
+            .map_err(anyhow::Error::msg)?,
+    );
     let layout = network::read(&connection).await.unwrap_or_else(|error| {
         eprintln!("Couldn't read the networks yet: {error}");
         Default::default()
@@ -62,7 +64,7 @@ async fn main() -> anyhow::Result<()> {
     loop {
         let deadline = firewall.lock().await.deadline();
         let followed = tokio::select! {
-            changed = settle(&mut changes) => {
+            changed = changes.settle() => {
                 if !changed {
                     break;
                 }

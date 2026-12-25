@@ -41,6 +41,10 @@
 	"os/migration/src/startup/mod.rs": {
 		"/etc/initrd-release": "Checks that the offline service is running in the startup image"
 	},
+	"packages/identity/src/accounts.rs": {
+		"/etc/group": "Reads who is in the administrators' group",
+		"/etc/passwd": "Reads the accounts of the administrators' group and of the accounts named"
+	},
 	"packages/system/storage/src/lib.rs": {
 		"/etc": "Names the settings that come from the signed system on a computer with encrypted homes",
 		"/etc/pki/tls/certs": "Names the one folder below them that stays writable"
@@ -110,10 +114,6 @@
 	},
 	"packages/system/software/src/system/repositories/script.rs": {
 		"/etc/yum.repos.d/": "Finds the repository files a package's scriptlets write"
-	},
-	"security/crates/apps/src/accounts.rs": {
-		"/etc/group": "Reads who is in the administrators' group",
-		"/etc/passwd": "Reads the accounts of the administrators' group and the confined accounts"
 	},
 	"security/crates/apps/src/main.rs": {
 		"/etc": "Follows the administrators' group in /etc/group"
@@ -187,9 +187,6 @@
 	},
 	"services/kiosk/src/browser.rs": {
 		"/etc/chromium/policies/managed": "Shows a web kiosk's account its own browser policy in place of the system's"
-	},
-	"services/kiosk/src/escape/mod.rs": {
-		"/etc/group": "Reads who the administrators are, whose keys and cards open a kiosk's way out"
 	},
 	"services/kiosk/src/reset.rs": {
 		"/etc/skel": "Copies the files a new account starts with into the kiosk's home when it starts over"

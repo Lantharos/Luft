@@ -174,21 +174,12 @@ pub enum Destination {
     Replace(Box<linux::Plan>),
 }
 
-impl Destination {
-    pub fn drive(&self) -> &str {
-        match self {
-            Self::Partitions(plan) => &plan.drive,
-            Self::Replace(plan) => &plan.root.drive,
-        }
-    }
-}
-
 pub struct Job<'a> {
     pub image: &'a Image,
     pub destination: Destination,
     pub target: &'a Path,
     pub answers: &'a Answers,
-    pub windows: Option<Windows>,
+    pub windows: Vec<Windows>,
     pub meet: Option<Handoff>,
     pub protection: Option<Protection>,
     pub box_code: Option<Code>,
@@ -276,10 +267,10 @@ fn first_account(
                 .as_deref()
                 .with_context(|| t!(L10N, "installer-no-data"))?;
             deployment.create_private(mounted.root(), state, &account)?;
-            if let Some(windows) = &job.windows
-                && let Err(error) = windows.bring_bluetooth(deployment)
-            {
-                eprintln!("Bluetooth devices from Windows weren't brought over: {error:#}");
+            for windows in &job.windows {
+                if let Err(error) = windows.bring_bluetooth(deployment) {
+                    eprintln!("Bluetooth devices from Windows weren't brought over: {error:#}");
+                }
             }
             let moving_box = job
                 .meet
@@ -305,7 +296,7 @@ fn first_account(
 
 fn install(job: &Job, report: &impl Fn(Status)) -> Result<()> {
     report(Status::at(Stage::Preparing, 0.0));
-    if let Some(windows) = &job.windows {
+    for windows in &job.windows {
         windows.change();
     }
     let (mounted, kept) = prepare(job)?;

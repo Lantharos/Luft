@@ -268,10 +268,10 @@ impl Installer {
                 survey::take(&config, handoff.as_ref(), &scratch).map_err(anyhow::Error::msg)?;
             let destination = plan::resolve(&survey, &request.target)?;
             let windows = match destination {
-                Destination::Partitions(_) => {
-                    Windows::chosen(&survey, destination.drive(), request.windows)
+                Destination::Partitions(ref plan) => {
+                    Windows::staying(&survey, plan, request.windows)
                 }
-                Destination::Replace(_) => None,
+                Destination::Replace(_) => Vec::new(),
             };
             Ok((destination, windows))
         })

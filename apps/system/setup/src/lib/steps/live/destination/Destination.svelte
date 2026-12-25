@@ -17,6 +17,7 @@
 	import MovingBox from './MovingBox.svelte';
 	import Replace from './Replace.svelte';
 	import WholeDrive from './WholeDrive.svelte';
+	import WindowsOptions from './WindowsOptions.svelte';
 	import { begin } from '../begin.js';
 	import ConfirmInstall from '../ConfirmInstall.svelte';
 	import { whyNotReplaced, windowsName } from './explain.js';
@@ -180,7 +181,10 @@
 	{:else if view === 'custom'}
 		<Custom selected={freeSpace} onselect={(key) => (freeSpace = key)} />
 	{/if}
-	{#if view !== 'alongside' && view !== 'replace' && install.startError}
+	{#if target && target.kind !== 'replace'}
+		<WindowsOptions windows={install.windowsStaying(target)} />
+	{/if}
+	{#if install.startError}
 		<p class="mt-4 text-[13.5px] text-[var(--danger)]">{install.startError}</p>
 	{/if}
 	{#snippet actions()}

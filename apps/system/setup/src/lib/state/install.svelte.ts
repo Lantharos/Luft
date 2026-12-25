@@ -12,6 +12,7 @@ import {
 	type Survey,
 	type Target,
 	type WindowsChoices,
+	type WindowsVolume,
 } from '#lib/bindings.js';
 import { NO_HARDWARE, WAIT_FOR_PERSON } from '#lib/bridge/system.js';
 import { organization } from './organization.svelte.js';
@@ -147,6 +148,14 @@ class InstallState {
 
 	needsProtectionStep(target: Target) {
 		return target.kind === 'replace' && !this.forSomeoneElse && !this.systems.find((system) => system.id === target.system)?.keepsOld;
+	}
+
+	/** Every Windows that stays on the computer and can be changed, on any drive. */
+	windowsStaying(target: Exclude<Target, { kind: 'replace' }>) {
+		return (this.survey?.drives ?? [])
+			.filter((drive) => drive.blocked !== 'read-only' && !(target.kind === 'whole' && drive.block === target.drive))
+			.map((drive) => drive.windows)
+			.filter((windows): windows is WindowsVolume => !!windows && (!windows.blocked || windows.blocked === 'full'));
 	}
 
 	drive(block: string): Drive | null {

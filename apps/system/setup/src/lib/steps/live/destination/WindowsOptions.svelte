@@ -5,7 +5,7 @@
 	import { install } from '#lib/state/install.svelte.js';
 
 	interface Props {
-		windows: WindowsVolume;
+		windows: WindowsVolume[];
 	}
 
 	interface Option {
@@ -16,28 +16,29 @@
 
 	let { windows }: Props = $props();
 
+	let bluetooth = $derived(windows.reduce((count, { bluetooth }) => count + bluetooth, 0));
 	let options = $derived(
 		[
-			windows.fastStartup && {
+			windows.some(({ fastStartup }) => fastStartup) && {
 				key: 'fastStartupOff',
 				title: t('setup-windows-fast-startup'),
 				description: t('setup-windows-fast-startup-description')
 			},
-			!windows.universalClock && {
+			windows.some(({ universalClock }) => !universalClock) && {
 				key: 'universalClock',
 				title: t('setup-windows-clock')
 			},
-			windows.bluetooth > 0 && {
+			bluetooth > 0 && {
 				key: 'bluetooth',
 				title: t('setup-windows-bluetooth'),
-				description: t('setup-windows-bluetooth-description', { count: windows.bluetooth })
+				description: t('setup-windows-bluetooth-description', { count: bluetooth })
 			}
 		].filter((option): option is Option => !!option)
 	);
 </script>
 
 {#if options.length > 0}
-	<div class="flex flex-col gap-4">
+	<div class="mt-6 flex flex-col gap-4">
 		{#each options as option (option.key)}
 			<div class="flex items-center gap-4">
 				<div class="flex min-w-0 flex-1 flex-col gap-0.5">

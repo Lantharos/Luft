@@ -133,17 +133,14 @@ fn check_staged() -> Result<()> {
     };
     let config = slot_config(&host, "staged");
     let problem = if !storage::supported(config.as_ref())? {
-        Some(anyhow!(storage::INCOMPATIBLE))
+        storage::INCOMPATIBLE
     } else if older_than_running(&host, config.as_ref()) {
-        Some(anyhow!(OLDER))
+        OLDER
     } else {
-        storage::check_staged_accounts(Some(staged)).err()
+        return Ok(());
     };
-    if let Some(error) = problem {
-        bootc(&["delete-deployment", staged])?;
-        return Err(error);
-    }
-    Ok(())
+    bootc(&["delete-deployment", staged])?;
+    bail!(problem)
 }
 
 pub fn status(waiting: Option<Channel>) -> Result<String> {

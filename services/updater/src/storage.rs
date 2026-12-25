@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use luft_identity::accounts::database;
 use serde_json::Value;
 use zeroize::Zeroizing;
@@ -30,7 +30,10 @@ pub const INCOMPATIBLE: &str = "This version of Luft cannot open the storage on 
 
 #[derive(PartialEq)]
 struct Person<'a> {
-    identity: &'a str,
+    uid: u32,
+    gid: &'a str,
+    home: &'a str,
+    shell: &'a str,
     password: &'a str,
     groups: BTreeSet<(&'a str, &'a str)>,
 }
@@ -53,17 +56,19 @@ impl Accounts {
     fn people(&self) -> Result<BTreeMap<&str, Person<'_>>> {
         let mut people = BTreeMap::new();
         for line in self.passwd.lines() {
-            let (name, identity) = line.split_once(':').context("Invalid local account")?;
-            let uid: u32 = identity
-                .split(':')
-                .nth(1)
-                .context("Missing user ID")?
-                .parse()?;
+            let fields: Vec<&str> = line.split(':').collect();
+            let [name, _, uid, gid, _, home, shell] = fields[..] else {
+                bail!("Invalid local account");
+            };
+            let uid: u32 = uid.parse()?;
             if uid < 1000 || uid == 65534 {
                 continue;
             }
             let person = Person {
-                identity,
+                uid,
+                gid,
+                home,
+                shell,
                 password: self
                     .shadow
                     .lines()
@@ -91,33 +96,22 @@ impl Accounts {
     }
 }
 
-fn check_deployment_accounts(digest: Option<&str>, missing: &str, mismatch: &str) -> Result<()> {
+/// Whether everyone here can sign in to the version kept to go back to. Its `/etc` is its own,
+/// unlike a staged version's, which gets the running one's accounts at shutdown.
+pub fn check_accounts(rollback: Option<&str>) -> Result<()> {
     if !Path::new(MARKER).try_exists()? {
         return Ok(());
     }
-    let digest = digest.context(missing.to_owned())?;
+    let digest = rollback.context("Missing rollback deployment")?;
     ensure!(
         !digest.is_empty() && digest.bytes().all(|c| c.is_ascii_hexdigit()),
         "Invalid deployment"
     );
     let previous = Accounts::read(&Path::new(DEPLOYMENTS).join(digest).join("etc"))?;
     let current = Accounts::read(Path::new("/etc"))?;
-    ensure!(current.people()? == previous.people()?, "{mismatch}");
+    ensure!(
+        current.people()? == previous.people()?,
+        "The earlier version has different sign-in details. Rolling back could lock you out."
+    );
     Ok(())
-}
-
-pub fn check_accounts(rollback: Option<&str>) -> Result<()> {
-    check_deployment_accounts(
-        rollback,
-        "Missing rollback deployment",
-        "The earlier version has different sign-in details. Rolling back could lock you out.",
-    )
-}
-
-pub fn check_staged_accounts(staged: Option<&str>) -> Result<()> {
-    check_deployment_accounts(
-        staged,
-        "Missing staged deployment",
-        "The prepared update has different sign-in details. Applying it could lock you out.",
-    )
 }

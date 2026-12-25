@@ -15,7 +15,7 @@ Every computer gets the same ISO, which starts the standard image and carries th
 {"name": "luft-1.1.iso", "version": "1.1", "size": 2147483648, "sha256": "…"}
 ```
 
-Meet Luft takes the name and size from it, and the checksum from the ISO's signed `.sha256`; when the two checksums disagree, it refuses the download. Both files are signed, and [Keys, signatures and the build](/inside/security/keys/) says with what and how old builds are kept out. Meet Luft remembers the copied build by its checksum in `LiveOS\iso.sha256`, which is how it knows a newer one is out.
+Meet Luft takes the name and size from it, and the checksum from the ISO's signed `.sha256`; when the two checksums disagree, it refuses the download. An ISO being downloaded for a USB stick stays when the connection drops or Meet Luft closes, and the next try carries on from it. Both files are signed, and [Keys, signatures and the build](/inside/security/keys/) says with what and how old builds are kept out. Meet Luft remembers the copied build by its checksum in `LiveOS\iso.sha256`, which is how it knows a newer one is out.
 
 On Windows, the live system is unpacked from the ISO under temporary names as it downloads, and only takes their place once the whole ISO matched its checksum. If an update of the copied build stops halfway, Meet Luft won't restart into Luft until it finishes.
 

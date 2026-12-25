@@ -72,7 +72,7 @@
 			events.roverDirectory(({ path, changes }) => {
 				if (changes) manager.applyChanges(path, changes);
 				else void manager.refreshListing(path);
-				vcs.refresh();
+				vcs.folderChanged(path);
 			}),
 			sabineEvents.singleInstance((activation) => void openActivation(manager, activation))
 		];

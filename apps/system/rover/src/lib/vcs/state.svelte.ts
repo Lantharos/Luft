@@ -1,5 +1,5 @@
 import { t } from '@luft/i18n';
-import { errorText } from '@luft/ui';
+import { errorText, isInside } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import type { VcsFileStatus, VcsProject, VcsStatusEvent } from '#lib/bindings.js';
 import { settings } from '#lib/state/settings.svelte.js';
@@ -74,6 +74,10 @@ export class VcsState {
 	refresh = () => {
 		if (this.project) this.#schedule(this.project.root);
 		else if (this.#path) void this.open(this.#path);
+	};
+
+	folderChanged = (path: string) => {
+		if (isInside(path, this.project?.root ?? this.#path)) this.refresh();
 	};
 
 	receive = (event: VcsStatusEvent) => {

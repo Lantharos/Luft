@@ -1,4 +1,5 @@
-import type { FileEntry, SortBy, TrashItem } from '#lib/bindings.js';
+import type { Changes, FileEntry, SortBy, TrashItem } from '#lib/bindings.js';
+import { settings } from '#lib/state/settings.svelte.js';
 
 const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
 
@@ -25,6 +26,13 @@ export function sortedEntries(items: FileEntry[], sortBy: SortBy, sortAsc: boole
 		if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
 		return compare(a, b) * direction || collator.compare(a.path, b.path);
 	});
+}
+
+export function withChanges(entries: FileEntry[], { present, gone }: Changes) {
+	const changed = new Map(entries.map((entry) => [entry.path, entry]));
+	for (const path of gone) changed.delete(path);
+	for (const entry of present) if (settings.value.showHidden || !entry.isHidden) changed.set(entry.path, entry);
+	return [...changed.values()];
 }
 
 export function visibleEntries(items: FileEntry[], query: string, shows: ((entry: FileEntry) => boolean) | null) {

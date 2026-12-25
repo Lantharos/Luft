@@ -351,10 +351,10 @@ export const commands = {
 	vcsTrust: (params: {
 		root: string,
 	}, options?: CallOptions) => invoke<null>("vcs_trust", params, options),
-	watchDirectory: (params: {
+	watchDirectories: (params: {
 		viewer: number,
-		path: string,
-	}, options?: CallOptions) => invoke<null>("watch_directory", params, options),
+		paths: string[],
+	}, options?: CallOptions) => invoke<null>("watch_directories", params, options),
 };
 
 export const events = {

@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import { t } from '@luft/i18n';
 import { appearance, basename, errorText, parent } from '@luft/ui';
@@ -16,7 +17,7 @@ import { FileActions } from './actions';
 import { CloudState } from './places/cloud.svelte';
 import { DrivesState } from './places/drives.svelte';
 import { NetworkState, type DeviceEntry, type NetworkEntry } from './places/network.svelte';
-import { sortedEntries, visibleEntries } from './listing/entries';
+import { sortedEntries, visibleEntries, withChanges } from './listing/entries';
 import { groupEntries } from './listing/groups';
 import { DelayedLoading } from './listing/loading.svelte';
 import { viewModeForPath } from './listing/view-modes';
@@ -113,6 +114,7 @@ export class FileManager {
 	#capture: () => ViewMemory | null = () => null;
 	#recalling: ViewMemory | null = null;
 	#viewer: number;
+	#beside: string[] = [];
 
 	constructor(viewer: number) {
 		this.#viewer = viewer;
@@ -230,7 +232,7 @@ export class FileManager {
 			const listing = await commands.listDirectory({ path, showHidden: settings.value.showHidden });
 			if (!this.loading.isCurrent(token)) return;
 			this.#showListing(listing.path, listing.entries, listing.writable);
-			void commands.watchDirectory({ viewer: this.#viewer, path: listing.path });
+			void tick().then(this.#watch);
 		} catch (caught) {
 			if (!this.loading.isCurrent(token)) return;
 			this.#showListing(path, [], false);
@@ -262,19 +264,20 @@ export class FileManager {
 		for (const selected of this.selection) if (!present.has(selected)) this.selection.delete(selected);
 	}
 
-	applyChanges = (path: string, { present, gone }: Changes) => {
+	applyChanges = (path: string, changes: Changes) => {
 		if (this.view !== 'home' || this.currentPath !== path || this.loading.active) return;
-		const entries = new Map(this.entries.map((entry) => [entry.path, entry]));
-		for (const removed of gone) {
-			entries.delete(removed);
-			this.selection.delete(removed);
-		}
-		for (const entry of present) {
-			if (settings.value.showHidden || !entry.isHidden) entries.set(entry.path, entry);
-		}
-		this.entries = [...entries.values()];
+		for (const removed of changes.gone) this.selection.delete(removed);
+		this.entries = withChanges(this.entries, changes);
 		this.cloud.follow(path);
 	};
+
+	/** Follows changes in the folders shown beside the current one as well. */
+	watchBeside = (paths: string[]) => {
+		this.#beside = paths;
+		return this.#watch();
+	};
+
+	#watch = () => commands.watchDirectories({ viewer: this.#viewer, paths: [this.currentPath, ...this.#beside] });
 
 	loadTrash = async () => {
 		const token = this.loading.start();

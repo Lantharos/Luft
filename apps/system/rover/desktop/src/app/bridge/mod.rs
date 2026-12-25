@@ -36,9 +36,12 @@ fn register_files(window: SabineWindow, state: &RoverState) -> SabineWindow {
             entries::list_directory(path, show_hidden)
         })
         .with(
-            "watch_directory",
+            "watch_directories",
             state,
-            |state, Watching { viewer, path }| state.watcher.watch(viewer, path),
+            |state, Watching { viewer, paths }| {
+                state.watcher.watch(viewer, paths);
+                Ok(())
+            },
         )
         .command("list_folders", |Path { path }| {
             confinement::check(&path)?;

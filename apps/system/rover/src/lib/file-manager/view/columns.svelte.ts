@@ -1,10 +1,10 @@
 import { isInside } from '@luft/ui';
 import { SvelteMap } from 'svelte/reactivity';
 import { commands } from '#lib/bindings.js';
-import type { FileEntry } from '#lib/bindings.js';
+import type { DirectoryChanged, FileEntry } from '#lib/bindings.js';
 import { settings } from '#lib/state/settings.svelte.js';
 import { pathSegments } from '#lib/utils/paths.js';
-import { sortedEntries } from '../listing/entries';
+import { sortedEntries, withChanges } from '../listing/entries';
 import type { FileManager } from '../manager.svelte';
 
 export type FolderColumnModel = {
@@ -14,8 +14,11 @@ export type FolderColumnModel = {
 };
 
 export class ColumnsData {
+	#manager: FileManager;
 	#listings = new SvelteMap<string, FileEntry[]>();
-	#requested = new Set<string>();
+	/** The last listing asked for of each folder in the strip. */
+	#listed = new Map<string, number>();
+	#turn = 0;
 	#hidden = settings.value.showHidden;
 
 	root: string;
@@ -23,6 +26,7 @@ export class ColumnsData {
 	columns: FolderColumnModel[];
 
 	constructor(manager: FileManager) {
+		this.#manager = manager;
 		this.root = $derived(isInside(manager.currentPath, manager.homePath) ? manager.homePath : '/');
 		this.preview = $derived.by(() => {
 			if (manager.selection.size !== 1) return null;
@@ -48,23 +52,44 @@ export class ColumnsData {
 		return listing ? sortedEntries(listing, settings.value.sortBy, settings.value.sortAsc) : [];
 	}
 
-	load = (paths: string[]) => {
+	/** Lists the folders that are new in the strip once changes in them are followed, and lets go of those that left. */
+	follow = async (columns: FolderColumnModel[]) => {
 		if (this.#hidden !== settings.value.showHidden) this.#forget();
-		for (const path of paths) {
-			if (this.#requested.has(path)) continue;
-			this.#requested.add(path);
-			void this.#fetch(path).then((entries) => this.#listings.set(path, entries));
-		}
+		const shown = new Set(columns.map((column) => column.path));
+		for (const path of this.#listed.keys()) if (!shown.has(path)) this.#drop(path);
+		const beside = columns.filter((column) => !column.current).map((column) => column.path);
+		await this.#manager.watchBeside(beside);
+		for (const path of beside) if (!this.#listed.has(path)) void this.#fetch(path);
 	};
+
+	/** Keeps the current folder's entries for when it stands beside another. */
+	keep = (path: string, entries: FileEntry[]) => {
+		this.#listed.set(path, ++this.#turn);
+		this.#listings.set(path, entries);
+	};
+
+	receive = ({ path, changes }: DirectoryChanged) => {
+		if (path === this.#manager.currentPath || !this.#listed.has(path)) return;
+		const listing = this.#listings.get(path);
+		if (changes && listing) this.#listings.set(path, withChanges(listing, changes));
+		else void this.#fetch(path);
+	};
+
+	#drop(path: string) {
+		this.#listed.delete(path);
+		this.#listings.delete(path);
+	}
 
 	#forget() {
 		this.#hidden = settings.value.showHidden;
-		this.#requested.clear();
+		this.#listed.clear();
 		this.#listings.clear();
 	}
 
 	async #fetch(path: string) {
+		const turn = ++this.#turn;
+		this.#listed.set(path, turn);
 		const listing = await commands.listDirectory({ path, showHidden: settings.value.showHidden }).catch(() => null);
-		return listing?.entries ?? [];
+		if (this.#listed.get(path) === turn) this.#listings.set(path, listing?.entries ?? []);
 	}
 }

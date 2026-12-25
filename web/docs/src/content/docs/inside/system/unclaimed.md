@@ -14,7 +14,7 @@ Installing [for someone else](/start/for-someone-else/) and [erasing](/system/er
 | Phase | Marker | Setup shows |
 | --- | --- | --- |
 | `handover` | `unclaimed` says `installer` | Secure Boot's code again if the blue screen was missed, then **Ready for its owner** |
-| `unclaimed` | `unclaimed` says `owner` | The welcome, language, network, account and recovery key |
+| `unclaimed` | `unclaimed` says `owner`, and on a second line the account being made | The welcome, language, network, account and recovery key |
 | `first-boot` | `first-boot` names the account | Fingerprints and the last screen, as after [any install](/inside/system/installing/#the-first-start) |
 
 With no account to sign in, greetd's `initial_session` runs `luft-session --setup-only` as `luft-setup`: setup mode and nothing after it, so the session ends instead of opening a desktop if setup ever stops. `luft-setup` is a system account without a password that the installer adds to `/etc/passwd` when it leaves a computer unclaimed and deletes when the owner's account exists. A polkit rule lets it do what setup needs, which is why it only exists in between. The installer answers its setup calls only in these two phases.
@@ -35,9 +35,9 @@ When the owner continues from **Protect your files**, setup calls the installer'
 
 1. has trustd's `ClaimSystemDisk` change the disk's keys (below),
 2. writes the language, keyboard, time zone and computer name, creates the account, and makes the Wi-Fi networks joined during setup everyone's, on the running system, with the code that does the same to a new system while installing,
-3. writes `first-boot` and an `initial_session` for the account, removes `unclaimed`, deletes `luft-setup` and restarts greetd, so the owner's own session carries on with setup.
+3. writes `first-boot`, removes `unclaimed`, writes an `initial_session` for the account, deletes `luft-setup` and restarts greetd, so the owner's own session carries on with setup.
 
-`Claim` carries the account and settings itself, since the installer exits when it's idle and the owner may take a while over the recovery key. A power cut before step 3 leaves the computer unclaimed, and `Claim` can be called again: trustd accepts the recovery key in place of the temporary one once the keys are changed.
+`Claim` carries the account and settings itself, since the installer exits when it's idle and the owner may take a while over the recovery key. A power cut or an error before `unclaimed` is gone leaves the computer unclaimed, and `Claim` can be called again: trustd accepts the recovery key in place of the temporary one once the keys are changed. Before it makes the account, the installer notes its name in `unclaimed`, and the next `Claim` starts by deleting that account with its home folder and keyring handoff, so the owner can take the same name again or another one. If the power goes right after `unclaimed` is removed, `installer-expire-setup.service` writes the owner's `initial_session` at the next start.
 
 `ClaimSystemDisk`, which only root may call, adds the recovery key and the passphrase with the temporary key, then removes the temporary key's keyslot and token, the label, and every TPM keyslot made for it. That alone would leave the volume key as it was, and whoever installed the computer could have copied it. So it then starts `cryptsetup reencrypt` on the open disk, which gives the volume a new key and rewrites every block with it:
 

@@ -1,4 +1,3 @@
-use std::ffi::CString;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -34,6 +33,7 @@ use crate::install::windows::Windows;
 use crate::install::{self, Account, Answers, Destination, Job, Stage, Status};
 use crate::options::Options;
 use crate::phase::Phase;
+use crate::system::accounts::uid_of;
 use crate::unclaimed::{self, erase};
 use crate::{first_boot, meet, phase, survey};
 
@@ -127,12 +127,6 @@ impl Installer {
             .map_err(|_| Error::Failed(t!(L10N, "installer-stopped")))?
             .map_err(Error::from)
     }
-}
-
-fn uid_of(user: &str) -> Option<u32> {
-    let name = CString::new(user).ok()?;
-    let entry = unsafe { libc::getpwnam(name.as_ptr()) };
-    (!entry.is_null()).then(|| unsafe { (*entry).pw_uid })
 }
 
 fn parsed(regional: &str) -> Result<Regional, Error> {
@@ -456,8 +450,13 @@ impl Installer {
             return Err(Error::not_authorized());
         }
         let regional = parsed(&regional)?;
-        account.check()?;
         let _activity = self.idle.hold();
+        let state_dir = self.options.state_dir.clone();
+        let account = Self::blocking(move || {
+            unclaimed::prepare(&state_dir, &account)?;
+            Ok(account)
+        })
+        .await?;
         luft_trust::call::<_, ()>(
             &TRUST,
             "ClaimSystemDisk",

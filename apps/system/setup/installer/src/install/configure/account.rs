@@ -10,7 +10,7 @@ use super::setup_account;
 use crate::L10N;
 use crate::system::command::Tool;
 
-const HOMES: &str = "/var/home";
+pub const HOMES: &str = "/var/home";
 
 pub struct Account {
     pub name: String,

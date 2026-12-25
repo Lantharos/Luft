@@ -1,5 +1,9 @@
 use std::path::{Path, PathBuf};
 
+use anyhow::Result;
+
+use crate::system::files::write;
+
 const LIVE_ARGUMENT: &str = "rd.live.image";
 const PENDING: &str = "first-boot";
 const UNCLAIMED: &str = "unclaimed";
@@ -44,6 +48,23 @@ fn noted(marker: PathBuf) -> Option<String> {
 
 pub fn pending_user(state_dir: &Path) -> Option<String> {
     noted(marker(state_dir))
+}
+
+/// Notes that the owner's account is being made, under `user`, until the
+/// computer is claimed.
+pub fn note_claim(state_dir: &Path, user: &str) -> Result<()> {
+    write(
+        &unclaimed_marker(state_dir),
+        &format!("{WAITING_FOR_OWNER}\n{user}\n"),
+    )
+}
+
+/// The account an unfinished claim was making.
+pub fn unfinished_claim(state_dir: &Path) -> Option<String> {
+    noted(unclaimed_marker(state_dir))?
+        .lines()
+        .nth(1)
+        .map(str::to_owned)
 }
 
 pub fn detect(state_dir: &Path) -> Phase {

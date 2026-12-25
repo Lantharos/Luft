@@ -1,3 +1,4 @@
+pub mod accounts;
 pub mod command;
 pub mod files;
 pub mod greetd;

@@ -11,10 +11,14 @@ const MARKER: &str = "lib/installer/first-boot";
 const UNCLAIMED: &str = "lib/installer/unclaimed";
 
 pub fn prepare(deployment: &Deployment, user: &str) -> Result<()> {
+    sign_in(deployment, user)?;
+    first_boot(deployment, user)
+}
+
+pub fn sign_in(deployment: &Deployment, user: &str) -> Result<()> {
     let initial_session = deployment.var(greetd::INITIAL_SESSION);
     greetd::sign_in_at_start(&initial_session, user)?;
-    deployment.relabel(&[folder_of(initial_session)])?;
-    first_boot(deployment, user)
+    deployment.relabel(&[folder_of(initial_session)])
 }
 
 pub fn first_boot(deployment: &Deployment, user: &str) -> Result<()> {

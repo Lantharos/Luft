@@ -28,7 +28,7 @@ It emits `Changed` whenever calendars or events change. Each occurrence of a rep
 | --- | --- |
 | On this computer | A calendar kept in `~/.local/share/luft-calendar/local.json` |
 | iCloud, Nextcloud, Google and any CalDAV server | CalDAV: the account's principal, its calendar home and each calendar in it; then the collection's sync token or ctag, the ETags of what changed, and the changed objects fetched 100 at a time |
-| OneDrive | Microsoft Graph, through `calendarView` in UTC, read again only when the calendar's delta link reports a change. The link is made anew every week, or as soon as Microsoft forgets it, so the range of days moves on |
+| OneDrive | Microsoft Graph, through `calendarView` in UTC |
 | Subscriptions | `https://` and `webcal://` addresses, fetched with their ETag |
 
 Account credentials stay in `luft-accounts`. The calendar service asks it through `com.lantharos.Accounts1.Calendars`, which admits only `/usr/libexec/luft-calendar` and hands the password or a fresh access token over a pipe, never in a message on the bus. Each account chooses what it's used for, files, calendars or both, and an iCloud account needs an app-specific password for calendars, kept in its keyring entry beside the Apple Account sign-in.

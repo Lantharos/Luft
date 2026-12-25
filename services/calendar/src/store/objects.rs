@@ -18,7 +18,7 @@ pub struct Instance {
     pub alerts: Vec<i64>,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Data {
     Ics { text: String },
@@ -78,22 +78,14 @@ impl Object {
 }
 
 /// Everything a calendar holds, and the tag that tells whether it changed
-/// where it came from, which is good until a time for some services.
+/// where it came from.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Objects {
     pub tag: Option<String>,
-    pub until: Option<i64>,
     pub objects: Vec<Object>,
 }
 
 impl Objects {
-    pub fn holds_the_same(&self, objects: &[Object]) -> bool {
-        self.objects.len() == objects.len()
-            && self.objects.iter().zip(objects).all(|(one, other)| {
-                (&one.href, &one.etag, &one.data) == (&other.href, &other.etag, &other.data)
-            })
-    }
-
     pub fn parsed(mut self) -> Self {
         self.objects.iter_mut().for_each(Object::parse);
         self

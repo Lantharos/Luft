@@ -68,7 +68,7 @@ pub fn keep(
     fs::create_dir_all(&folder)?;
     let path = folder.join(file_name(url));
     forget(&path)?;
-    let partial = beside(&path, PARTIAL);
+    let partial = beside(&path, &format!(".{}{PARTIAL}", format_checksum(checksum)));
     forget_other_partials(&folder, &partial)?;
     fetch(agent, url, checksum, &partial, progress)?;
     fs::rename(&partial, &path)?;

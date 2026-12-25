@@ -1,7 +1,7 @@
 [Unit]
 Description=Add the printers Luft's policy hands out
-Wants=network-online.target
-After=network-online.target cups.socket
+Wants=NetworkManager-wait-online.service
+After=NetworkManager-wait-online.service cups.socket
 
 [Service]
 Type=oneshot

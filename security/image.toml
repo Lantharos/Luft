@@ -29,6 +29,7 @@ part = "boot"
 "/usr/lib/systemd/system/bolt.service.d/luft.conf" = "data/trust/bolt.conf"
 "/usr/lib/systemd/system/cups.service.d/luft.conf" = "data/trust/cups.conf"
 "/usr/lib/systemd/system/cups.socket.d/luft.conf" = "data/trust/cups.conf"
+"/usr/lib/systemd/system/locksmith-printers.service.d/luft.conf" = "data/trust/cups.conf"
 "/usr/lib/systemd/system/sshd.service.d/remoted.conf" = "data/remote-login/sshd.service.conf"
 "/usr/lib/systemd/system/sshd-keygen.target.d/luft.conf" = "data/remote-login/sshd-keygen.target.conf"
 "/etc/ssh/sshd_config.d/05-luft.conf" = { from = "data/remote-login/05-luft.conf", mode = "600" }

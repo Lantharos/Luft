@@ -108,7 +108,7 @@ pub fn poll(interval_ms: u64) -> Result<SignIn, String> {
     if let Some(token) = token.access_token {
         *waiting() = None;
         let account = session::whose(&token)?.ok_or_else(offline)?;
-        session::keep(&token, &account)?;
+        super::signed_in(&token, &account)?;
         return Ok(SignIn::Approved { account });
     }
     match token.error.as_deref() {

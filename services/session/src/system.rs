@@ -72,7 +72,11 @@ pub async fn perform(system: &Connection, action: Power) -> zbus::Result<()> {
 pub async fn reboot_to_firmware(system: &Connection) -> zbus::Result<()> {
     let login = LoginProxy::new(system).await?;
     login.set_reboot_to_firmware_setup(true).await?;
-    login.reboot(true).await
+    let restarted = login.reboot(true).await;
+    if restarted.is_err() {
+        login.set_reboot_to_firmware_setup(false).await?;
+    }
+    restarted
 }
 
 pub async fn stop_session(session: &Connection) -> zbus::Result<()> {

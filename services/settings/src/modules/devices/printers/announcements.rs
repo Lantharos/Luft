@@ -101,6 +101,7 @@ pub struct Printer {
 struct Announced {
     seen: HashSet<Instance>,
     untried: Vec<Instance>,
+    resolving: bool,
     printer: Option<Printer>,
 }
 
@@ -127,15 +128,18 @@ impl Announcements {
 
     fn add(&self, name: &str, instance: Instance) -> bool {
         let mut printers = self.printers();
-        let resolve = !printers.contains_key(name);
         let announced = printers.entry(name.to_owned()).or_default();
         announced.seen.insert(instance);
         if announced.printer.is_some() {
             self.changed.notify_one();
-        } else if !resolve {
-            announced.untried.push(instance);
+            return false;
         }
-        resolve
+        if announced.resolving {
+            announced.untried.push(instance);
+            return false;
+        }
+        announced.resolving = true;
+        true
     }
 
     fn remove(&self, name: &str, instance: Instance) {
@@ -155,7 +159,9 @@ impl Announcements {
         let mut printers = self.printers();
         let announced = printers.get_mut(name)?;
         if printer.is_none() {
-            return announced.untried.pop();
+            let next = announced.untried.pop();
+            announced.resolving = next.is_some();
+            return next;
         }
         announced.printer = printer;
         self.changed.notify_one();
@@ -163,7 +169,7 @@ impl Announcements {
     }
 
     /// Follows Avahi for as long as the system bus is there, starting over
-    /// whenever it is restarted.
+    /// whenever it is started again.
     pub async fn follow(&self, system: &Connection) -> zbus::Result<()> {
         let mut owners = DBusProxy::new(system)
             .await?
@@ -171,7 +177,10 @@ impl Announcements {
             .await?;
         loop {
             tokio::select! {
-                result = self.browse(system) => return result,
+                Err(error) = self.browse(system) => {
+                    eprintln!("Printers on the network won't show up: {error}");
+                    appeared(&mut owners).await;
+                }
                 () = appeared(&mut owners) => {}
             }
             self.printers().clear();

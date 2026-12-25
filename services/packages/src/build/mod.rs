@@ -141,12 +141,12 @@ impl Gate {
 }
 
 /// A build of the system packages in `requested` for the deployment `digest`, with its image
-/// at `image` and what's in its files in the store.
-/// Nothing is built when the newest packages are the versions `newer_than` already has. The
-/// packages in `needed` fail the build when they can't be in it; anything else that can't
-/// is left out. With `keep`, for the running system, the build root is kept, and a change
-/// that only adds packages installs them over the one kept before. With `check`, after the
-/// drive was damaged, everything is installed anew and every object the build needs is read.
+/// at `image` and what's in its files in the store. Nothing is built when the newest packages
+/// are the versions `newer_than` already has. The packages in `needed` fail the build when
+/// they can't be in it; anything else that can't is left out. With `keep`, for the running
+/// system, the build root is kept, and a change that only adds packages installs them over the
+/// one kept before. With `check`, after the drive was damaged, everything is installed anew
+/// and every object the build needs is read.
 pub struct Plan<'a> {
     pub digest: &'a str,
     pub requested: &'a Requested,

@@ -33,7 +33,7 @@ use crate::qemu::run::Run;
 /// What a sleeping machine, a snapshot or a sleeping copy had running: its
 /// memory, what it was saved on, and whether its guest agent answered.
 pub const SLEEP: &str = "sleep.state";
-pub const SLEEP_SETUP: &str = "sleep.toml";
+pub const SLEEP_SETUP: &str = "sleep-setup.toml";
 pub const SLEEP_READY: &str = "sleep.ready";
 pub const SLEEP_PARTIAL: &str = "sleep.partial";
 /// The drive of a machine that starts fresh every time, while it runs.

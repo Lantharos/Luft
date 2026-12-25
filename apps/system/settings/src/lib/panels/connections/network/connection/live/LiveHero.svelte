@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ShieldAlert from '@luft/symbols/icons/shield-alert';
 	import { t } from '@luft/i18n';
-	import { Spinner } from '@luft/ui';
+	import { errorText, Spinner } from '@luft/ui';
 	import Hero from '#lib/components/tiles/Hero.svelte';
 	import { linkLabel } from '../../describe';
 	import PresharedKeyDialog from '../../vpn/PresharedKeyDialog.svelte';
@@ -17,11 +17,15 @@
 
 	let busy = $state(false);
 	let addingKey = $state(false);
+	let problem = $state('');
 
 	async function run(action: () => Promise<unknown>) {
 		busy = true;
+		problem = '';
 		try {
 			await action();
+		} catch (reason) {
+			problem = errorText(reason);
 		} finally {
 			busy = false;
 		}
@@ -38,6 +42,9 @@
 			<button type="button" class="button" disabled={busy} onclick={() => run(live.disconnect)}>{t('settings-network-disconnect')}</button>
 		{/if}
 	</div>
+	{#if problem}
+		<p class="text-[13px] text-[var(--danger)]">{problem}</p>
+	{/if}
 	{#if live.details && live.state === 'connected'}
 		<PathDiagram details={live.details} />
 	{/if}

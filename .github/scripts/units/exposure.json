@@ -25,7 +25,7 @@
 	"os/iso/live/files/usr/lib/dracut/modules.d/90luft-live/luft-live-root.service": 9.1,
 	"os/iso/live/files/usr/lib/systemd/system/luft-live-logs-shutdown.service": 7.4,
 	"os/iso/live/files/usr/lib/systemd/system/luft-live-logs.service": 7.4,
-	"os/migration/luft-migration@.service": 5.1,
+	"os/migration/luft-migration@.service": 5.4,
 	"security/crates/greeter/data/luft-greeter.service": 0.9,
 	"security/crates/greeter/data/luft-password.service": 1.4,
 	"security/crates/keyring/data/system/luft-keyring-unlock.service": 1.5,

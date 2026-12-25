@@ -29,7 +29,10 @@
 		"/etc/NetworkManager/system-connections": "Reads the live system's Wi-Fi networks, to hand them to the installed one as NetworkManager's own configuration"
 	},
 	"os/migration/src/bin/luft-stage/accounts.rs": {
-		"/etc": "Reads local accounts and groups to populate the staged deployment"
+		"/etc": "Reads local accounts, groups and the computer's settings to populate the staged deployment"
+	},
+	"os/migration/src/bin/luft-stage/people.rs": {
+		"/etc": "Reads who has a home that moves"
 	},
 	"os/migration/src/bin/luft-stage/main.rs": {
 		"/etc": "Confirms the running deployment belongs to the encrypted volume",

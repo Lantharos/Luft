@@ -32,6 +32,14 @@ fn role(role: Option<&str>) -> Option<Role> {
     Role::parse(role?)
 }
 
+fn refused(failure: &Value) -> Failure {
+    Failure::Refused(
+        failure["description"]
+            .as_str()
+            .map_or_else(|| t!(L10N, "mailman-error-change-refused"), str::to_owned),
+    )
+}
+
 impl JmapRemote {
     pub fn connect(session: &str, login: &Login) -> Result<Self, SignInError> {
         Ok(Self {
@@ -81,11 +89,7 @@ impl JmapRemote {
             .as_object()
             .and_then(|failed| failed.values().next())
         {
-            Some(failure) => Err(Failure::Refused(
-                failure["description"]
-                    .as_str()
-                    .map_or_else(|| t!(L10N, "mailman-error-change-refused"), str::to_owned),
-            )),
+            Some(failure) => Err(refused(failure)),
             None => Ok(()),
         }
     }
@@ -114,15 +118,21 @@ impl JmapRemote {
     }
 
     fn destroy(&self, ids: &[String]) -> Result<(), Failure> {
-        self.client
-            .call(
-                &[CORE, MAIL],
-                vec![(
-                    "Email/set",
-                    json!({ "accountId": self.client.account, "destroy": ids }),
-                )],
-            )
-            .map(drop)
+        let responses = self.client.call(
+            &[CORE, MAIL],
+            vec![(
+                "Email/set",
+                json!({ "accountId": self.client.account, "destroy": ids }),
+            )],
+        )?;
+        match responses[0]["notDestroyed"].as_object().and_then(|failed| {
+            failed
+                .values()
+                .find(|failure| failure["type"] != "notFound")
+        }) {
+            Some(failure) => Err(refused(failure)),
+            None => Ok(()),
+        }
     }
 }
 

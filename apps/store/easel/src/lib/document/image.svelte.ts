@@ -140,7 +140,7 @@ export class ImageDocument {
 		const before = layerState(layer);
 		applyState(layer, { ...before, ...change });
 		this.invalidate();
-		if (merge && last instanceof StateChange && last.layer === layer && last.label === label && this.history.position === this.history.entries.length) {
+		if (merge && !this.history.sealed && last instanceof StateChange && last.layer === layer && last.label === label && this.history.position === this.history.entries.length) {
 			last.after = layerState(layer);
 			return;
 		}

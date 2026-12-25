@@ -24,7 +24,10 @@ pub fn run_app() -> ! {
     let state = EaselState::new();
     luft_app::run(
         &state.events,
-        |window| bridge::register(WINDOW.apply(window), &state),
+        |window| {
+            let window = luft_app::page_closes(WINDOW.apply(window), &state.events);
+            bridge::register(window, &state)
+        },
         |_| {},
     )
 }

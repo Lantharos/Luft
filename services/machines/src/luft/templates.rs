@@ -19,7 +19,7 @@ use crate::qemu::run::{Run, Saving};
 use crate::qemu::setup::Setup;
 
 const DESCRIBED: &str = "template.toml";
-const READY_WITHIN: Duration = Duration::from_secs(300);
+const DESKTOP_WITHIN: Duration = Duration::from_secs(600);
 
 fn folder(hub: &Hub, key: &str) -> PathBuf {
     hub.paths.templates().join(key)
@@ -108,17 +108,19 @@ async fn capture(
     )
     .await?;
     let captured = async {
-        if tokio::time::timeout(READY_WITHIN, run.wait_ready())
-            .await
-            .is_err()
-        {
-            return Ok(false);
-        }
-        let signed_in = sign_in::sign_in(&run, &base.account).await;
-        if !signed_in.unwrap_or_else(|error| {
-            eprintln!("signing in to {key}: {error:#}");
-            false
-        }) {
+        let desktop = async {
+            run.wait_ready().await?;
+            sign_in::sign_in(&run, &base.account).await
+        };
+        let up = match tokio::time::timeout(DESKTOP_WITHIN, desktop).await {
+            Ok(Ok(up)) => up,
+            Ok(Err(error)) => {
+                eprintln!("signing in to {key}: {error:#}");
+                false
+            }
+            Err(_) => false,
+        };
+        if !up {
             return Ok(false);
         }
         run.stop().await?;

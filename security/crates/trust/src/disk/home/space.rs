@@ -187,15 +187,23 @@ fn settle() -> Result<Option<Duration>> {
 }
 
 /// Shares what is left on the machine volume between the open homes, whenever one is opened or
-/// closed and as the volume fills up.
+/// closed, when swap grows or shrinks and as the volume fills up.
 pub fn share() -> Result<()> {
-    let mounts = File::open("/proc/self/mountinfo")?;
+    let changes = [
+        File::open("/proc/self/mountinfo")?,
+        File::open("/proc/swaps")?,
+    ];
     loop {
         let wait = settle().unwrap_or_else(|error| {
             eprintln!("Couldn't adjust the homes to the space that's left: {error:#}");
             Some(LATEST)
         });
         let wait = wait.map(Timespec::try_from).transpose()?;
-        poll(&mut [PollFd::new(&mounts, PollFlags::PRI)], wait.as_ref())?;
+        poll(
+            &mut changes
+                .each_ref()
+                .map(|file| PollFd::new(file, PollFlags::PRI)),
+            wait.as_ref(),
+        )?;
     }
 }

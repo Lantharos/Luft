@@ -121,9 +121,12 @@ export class NetworkState {
 	}
 
 	#pathFor(uri: string) {
-		const location = this.locations.find((candidate) => uri.startsWith(candidate.uri.replace(/\/+$/, '')));
+		const base = (location: NetworkLocation) => location.uri.replace(/\/+$/, '');
+		const location = this.locations
+			.filter((candidate) => uri === base(candidate) || uri.startsWith(`${base(candidate)}/`))
+			.sort((a, b) => base(b).length - base(a).length)[0];
 		if (!location) return null;
-		const rest = uri.slice(location.uri.replace(/\/+$/, '').length).split('/').filter(Boolean).map(decodeURIComponent);
+		const rest = uri.slice(base(location).length).split('/').filter(Boolean).map(decodeURIComponent);
 		return [location.path.replace(/\/+$/, ''), ...rest].join('/');
 	}
 

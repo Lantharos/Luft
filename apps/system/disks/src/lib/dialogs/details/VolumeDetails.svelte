@@ -4,7 +4,7 @@
 	import type { Drive, Volume } from '#lib/bindings.js';
 	import { openFolder } from '#lib/bridge/index.js';
 	import { filesystemName, folderName, inner, volumeName } from '#lib/format.js';
-	import { explorable, typeName } from '#lib/partitions/types.js';
+	import { explorable, isLuftStorage, typeName } from '#lib/partitions/types.js';
 	import { disks } from '#lib/state/disks.svelte.js';
 	import Facts from './Facts.svelte';
 	import UsageLine from './UsageLine.svelte';
@@ -19,14 +19,14 @@
 
 	let contents = $derived(inner(volume));
 	let mounted = $derived(contents.mountPoints.length > 0);
-	let luft = $derived(disks.holdsLuft(volume));
+	let holds = $derived(contentsHeld());
 	let mountedAt = $derived({ label: t('disks-details-mounted-at'), value: contents.mountPoints.map(folderName).join(', '), open: () => void openFolder(contents.mountPoints[0]) });
 	let facts = $derived(
 		[
 			{ label: t('disks-details-format'), value: volume.encryption ? encryption() : filesystemName(volume) },
 			{ label: t('disks-details-size'), value: bytes(volume.size) },
-			luft && { label: t('disks-details-holds'), value: t('disks-details-holds-luft') },
-			mounted && !luft && mountedAt,
+			holds !== null && { label: t('disks-details-holds'), value: holds },
+			mounted && holds === null && mountedAt,
 			contents.startup && { label: t('disks-details-startup'), value: t('disks-details-startup-mounts', { folder: contents.startup.directory }) }
 		].filter((fact) => fact !== false && fact !== null)
 	);
@@ -38,10 +38,18 @@
 			volume.partitionType && { label: t('disks-details-partition-type'), value: typeName(volume.partitionType) ?? '' },
 			volume.partitionName && { label: t('disks-details-partition-name'), value: volume.partitionName },
 			volume.number !== null && { label: t('disks-details-partition'), value: t('disks-details-partition-number', { number: volume.number, device: drive.device }) },
-			luft && mountedAt
+			holds !== null && mounted && mountedAt
 		].filter((fact) => fact !== false && fact !== '' && fact !== null)
 	);
 	let more = $state(false);
+
+	function contentsHeld() {
+		if (disks.holdsLuft(volume)) {
+			const apart = drive.segments.some((segment) => segment.kind === 'volume' && segment.system && isLuftStorage(segment.partitionType));
+			return apart ? t('disks-details-holds-system') : t('disks-details-holds-luft');
+		}
+		return volume.system && isLuftStorage(volume.partitionType) ? t('disks-details-holds-files') : null;
+	}
 
 	function encryption() {
 		return volume.encryption?.cleartext ? t('disks-details-encrypted', { filesystem: filesystemName(contents) }) : t('disks-details-locked');

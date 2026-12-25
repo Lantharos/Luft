@@ -1,5 +1,6 @@
 import { t } from '@luft/i18n';
 import type { Support } from '#lib/bindings.js';
+import { isLuftStorage } from '#lib/partitions/types.js';
 import { alignUp, end, MiB, type Layout, type Part } from './model';
 
 const OFFLINE_SHRINK = 2;
@@ -46,7 +47,7 @@ export function neighbours(layout: Layout, part: Part) {
 function resizing(part: Part, support: (filesystem: string) => Support | undefined) {
 	if (part.pending || (part.replaced && !part.filesystem)) return { grow: true, shrink: true, smallest: smallestFor(part.filesystem) };
 	if (!part.usage) return { grow: true, shrink: true, smallest: MiB };
-	if (part.usage !== 'filesystem' || (part.encrypted && !part.system)) return { grow: false, shrink: false, smallest: part.size };
+	if (part.usage !== 'filesystem' || (part.encrypted && !part.system) || isLuftStorage(part.type)) return { grow: false, shrink: false, smallest: part.size };
 	const flags = support(part.filesystem)?.resize ?? 0;
 	const [grows, shrinks] = part.system ? [ONLINE_GROW, ONLINE_SHRINK] : [ONLINE_GROW | OFFLINE_GROW, ONLINE_SHRINK | OFFLINE_SHRINK];
 	const known = part.used !== null;

@@ -116,7 +116,8 @@ fn drive(objects: &Objects, block: Object, jobs: &Jobs, usage: &system::Usage) -
     };
     let (vendor, model) = (text("Vendor"), text("Model"));
     let kind = info.map_or(Kind::Image, |drive| kind_of(objects, drive));
-    let segments = volumes::map(objects, &block, size, jobs, usage);
+    let mut segments = volumes::map(objects, &block, size, jobs, usage);
+    room::claim_storage(&mut segments);
     let system = segments.iter().any(Segment::system);
     Some(Drive {
         id: drive.clone().unwrap_or_else(|| block.path.to_owned()),

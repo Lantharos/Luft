@@ -5,6 +5,7 @@ use super::volumes::{Segment, Volume};
 
 const ROOTS: [&str; 2] = ["/sysroot", "/"];
 const STARTUP_TYPE: &str = "bc13c2ff-59e6-4262-a352-b275fd6f7172";
+const STORAGE_TYPE: &str = "b23cae22-dcd5-4f2d-80ad-61e815236589";
 
 #[derive(Serialize, Clone, Debug, PartialEq, Eq, Type)]
 #[serde(
@@ -39,11 +40,31 @@ fn is_root(volume: &Volume) -> bool {
         .any(|point| ROOTS.contains(&point.as_str()))
 }
 
-fn is_startup(segment: &Segment) -> bool {
-    matches!(segment, Segment::Volume(volume) if volume
+fn typed(volume: &Volume, wanted: &str) -> bool {
+    volume
         .partition_type
         .as_deref()
-        .is_some_and(|kind| kind.eq_ignore_ascii_case(STARTUP_TYPE)))
+        .is_some_and(|kind| kind.eq_ignore_ascii_case(wanted))
+}
+
+fn is_startup(segment: &Segment) -> bool {
+    matches!(segment, Segment::Volume(volume) if typed(volume, STARTUP_TYPE))
+}
+
+fn root(segments: &[Segment]) -> Option<usize> {
+    segments
+        .iter()
+        .position(|segment| matches!(segment, Segment::Volume(volume) if is_root(volume)))
+}
+
+/// Luft keeps everyone's files in the partition right after its own.
+pub fn claim_storage(segments: &mut [Segment]) {
+    if let Some(root) = root(segments)
+        && let Some(Segment::Volume(next)) = segments.get_mut(root + 1)
+        && typed(next, STORAGE_TYPE)
+    {
+        next.system = true;
+    }
 }
 
 fn blocks(segments: &[Segment]) -> Vec<String> {
@@ -57,10 +78,7 @@ fn blocks(segments: &[Segment]) -> Vec<String> {
 }
 
 pub fn rooms(segments: &[Segment]) -> Vec<Room> {
-    let Some(root) = segments
-        .iter()
-        .position(|segment| matches!(segment, Segment::Volume(volume) if is_root(volume)))
-    else {
+    let Some(root) = root(segments) else {
         return Vec::new();
     };
     let front = if root > 0 && is_startup(&segments[root - 1]) {
@@ -165,5 +183,19 @@ mod tests {
             }]
         );
         assert!(rooms(&[free(0), volume("data", "", "")]).is_empty());
+    }
+
+    #[test]
+    fn the_storage_right_after_luft_is_its_own() {
+        let mut segments = [
+            volume("other-luft", "", ""),
+            volume("other-storage", STORAGE_TYPE, ""),
+            volume("luft", "", "/sysroot"),
+            volume("storage", STORAGE_TYPE, "/var/lib/bluetooth"),
+            volume("data", "", "/var/mnt/data"),
+        ];
+        claim_storage(&mut segments);
+        let system: Vec<bool> = segments.iter().map(Segment::system).collect();
+        assert_eq!(system, [false, false, false, true, false]);
     }
 }

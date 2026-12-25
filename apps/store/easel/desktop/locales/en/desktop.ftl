@@ -18,6 +18,8 @@ easel-error-tiles-short = The picture's data ends early
 easel-error-not-tiles = This isn't picture data Easel can read
 easel-error-not-document = This isn't an Easel document
 easel-error-document-too-large = This document is too large to save
+# $size is the largest width or height in pixels
+easel-error-export-too-large = This format holds up to { $size } pixels on each side
 easel-error-empty-board = The board is empty
 # $name is the file name inside the document
 easel-error-bad-name = Easel can't keep { $name } in a document

@@ -3,8 +3,10 @@ mod page;
 
 use std::collections::VecDeque;
 use std::fs;
+use std::io::ErrorKind;
 use std::path::PathBuf;
 use std::sync::{Arc, Condvar, LazyLock, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use image::RgbImage;
 use sabine::AppEvent;
@@ -18,6 +20,7 @@ pub use ocr::{Word, languages as reading_languages, read as read_page};
 pub use page::{Kind, Page, PageView, Source, decode};
 
 pub const CHANGED: AppEvent<DocumentView> = AppEvent::new("document.changed");
+pub const UNSAVED: AppEvent<String> = AppEvent::new("document.unsaved");
 
 const KEPT_SOURCES: usize = 3;
 
@@ -50,12 +53,26 @@ fn lock() -> std::sync::MutexGuard<'static, Document> {
     DOCUMENT.lock().expect("document lock")
 }
 
+fn set_aside(error: impl std::fmt::Display) {
+    let seconds = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs());
+    let aside = folder().with_file_name(format!("document-{seconds}"));
+    eprintln!(
+        "flatbed: couldn't read the document, keeping it in {}: {error}",
+        aside.display()
+    );
+    fs::rename(folder(), aside).expect("the unreadable document moves aside");
+}
+
 pub fn restore() {
-    if let Some(document) = fs::read(manifest())
-        .ok()
-        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
-    {
-        *lock() = document;
+    match fs::read(manifest()) {
+        Ok(bytes) => match serde_json::from_slice(&bytes) {
+            Ok(document) => *lock() = document,
+            Err(error) => set_aside(error),
+        },
+        Err(error) if error.kind() == ErrorKind::NotFound => {}
+        Err(error) => set_aside(error),
     }
     let _ = fs::create_dir_all(folder());
     for page in &lock().pages {
@@ -81,8 +98,11 @@ pub fn view() -> DocumentView {
 }
 
 fn changed(document: &Document) {
-    if let Ok(bytes) = serde_json::to_vec(document) {
-        let _ = luft_app::files::replace(&manifest(), &bytes);
+    let kept = serde_json::to_vec(document)
+        .map_err(std::io::Error::other)
+        .and_then(|bytes| luft_app::files::replace(&manifest(), &bytes));
+    if let Err(error) = kept {
+        EVENTS.emit(UNSAVED, error.to_string());
     }
     let folder = folder();
     EVENTS.emit(
@@ -151,28 +171,48 @@ pub fn add(source: Source, origin: Origin, dpi: Option<f32>) -> Result<String, S
     Ok(id)
 }
 
-static DEVELOP: (Mutex<VecDeque<String>>, Condvar) = (Mutex::new(VecDeque::new()), Condvar::new());
+#[derive(Default)]
+struct Developing {
+    queued: VecDeque<String>,
+    busy: bool,
+}
+
+static DEVELOP: LazyLock<(Mutex<Developing>, Condvar)> = LazyLock::new(Default::default);
 
 fn develop_later(ids: impl IntoIterator<Item = String>) {
-    let mut queue = DEVELOP.0.lock().expect("develop queue");
+    let mut develop = DEVELOP.0.lock().expect("develop queue");
     for id in ids {
-        if !queue.contains(&id) {
-            queue.push_back(id);
+        if !develop.queued.contains(&id) {
+            develop.queued.push_back(id);
         }
     }
-    DEVELOP.1.notify_one();
+    DEVELOP.1.notify_all();
+}
+
+pub fn wait_until_developed() {
+    let develop = DEVELOP.0.lock().expect("develop queue");
+    drop(
+        DEVELOP
+            .1
+            .wait_while(develop, |develop| {
+                develop.busy || !develop.queued.is_empty()
+            })
+            .expect("develop queue"),
+    );
 }
 
 fn develop_queued() {
     loop {
         let id = {
-            let mut queue = DEVELOP.0.lock().expect("develop queue");
-            loop {
-                match queue.pop_front() {
-                    Some(id) => break id,
-                    None => queue = DEVELOP.1.wait(queue).expect("develop queue"),
-                }
-            }
+            let mut develop = DEVELOP.0.lock().expect("develop queue");
+            develop.busy = false;
+            DEVELOP.1.notify_all();
+            let mut develop = DEVELOP
+                .1
+                .wait_while(develop, |develop| develop.queued.is_empty())
+                .expect("develop queue");
+            develop.busy = true;
+            develop.queued.pop_front().expect("a queued page")
         };
         let (page, mode, version) = {
             let mut document = lock();
@@ -231,6 +271,7 @@ pub fn remove(id: &str) {
     document.pages.retain(|page| {
         let gone = page.id == id;
         if gone {
+            ocr::forget(&page.id);
             page.remove_files(&folder);
         }
         !gone
@@ -252,6 +293,7 @@ pub fn clear() {
     let mut document = lock();
     let folder = folder();
     for page in document.pages.drain(..) {
+        ocr::forget(&page.id);
         page.remove_files(&folder);
     }
     SOURCES.lock().expect("sources lock").clear();

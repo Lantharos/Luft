@@ -1,7 +1,8 @@
 mod pdf;
 mod text;
 
-use std::fs;
+use std::fs::{self, File};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use image::codecs::png::PngEncoder;
@@ -58,11 +59,11 @@ pub struct Saved {
 }
 
 pub async fn save(request: Save) -> Result<Option<Saved>, String> {
-    let (pages, mode, _) = document::snapshot();
-    if pages.is_empty() {
+    let (asked, ..) = document::snapshot();
+    if asked.is_empty() {
         return Ok(None);
     }
-    let one_file = request.format == Format::Pdf || pages.len() == 1;
+    let one_file = request.format == Format::Pdf || asked.len() == 1;
     let target = if one_file {
         choose_file(&request).await?
     } else {
@@ -72,13 +73,21 @@ pub async fn save(request: Save) -> Result<Option<Saved>, String> {
         return Ok(None);
     };
     let paper = settings::current().paper;
-    tokio::task::spawn_blocking(move || match request.format {
-        Format::Pdf => save_pdf(&target, &request.name, &pages, paper, request.searchable),
-        format => save_pictures(&target, &request.name, &pages, mode, format),
+    tokio::task::spawn_blocking(move || {
+        document::wait_until_developed();
+        let (mut pages, mode, _) = document::snapshot();
+        pages.retain(|page| asked.iter().any(|asked| asked.id == page.id));
+        if pages.is_empty() {
+            return Ok(None);
+        }
+        match request.format {
+            Format::Pdf => save_pdf(&target, &request.name, &pages, paper, request.searchable),
+            format => save_pictures(&target, &request.name, &pages, mode, format),
+        }
+        .map(Some)
     })
     .await
     .map_err(|error| error.to_string())?
-    .map(Some)
 }
 
 async fn choose_file(request: &Save) -> Result<Option<PathBuf>, String> {
@@ -165,6 +174,21 @@ fn picture(cleaned: &Cleaned, format: Format) -> Result<Vec<u8>, String> {
     Ok(out)
 }
 
+fn free_names(folder: &Path, name: &str, count: usize, extension: &str) -> Vec<PathBuf> {
+    let set = |stem: &str| -> Vec<PathBuf> {
+        (1..=count)
+            .map(|number| folder.join(format!("{stem} {number}.{extension}")))
+            .collect()
+    };
+    let mut paths = set(name);
+    let mut copy = 2;
+    while paths.iter().any(|path| path.symlink_metadata().is_ok()) {
+        paths = set(&format!("{name} ({copy})"));
+        copy += 1;
+    }
+    paths
+}
+
 fn save_pictures(
     target: &Path,
     name: &str,
@@ -172,25 +196,60 @@ fn save_pictures(
     mode: Mode,
     format: Format,
 ) -> Result<Saved, String> {
-    let mut files = Vec::with_capacity(pages.len());
-    for (index, page) in pages.iter().enumerate() {
+    let several = target.is_dir();
+    let paths = if several {
+        free_names(target, name, pages.len(), format.extension())
+    } else {
+        vec![target.to_path_buf()]
+    };
+    let mut created = Vec::with_capacity(paths.len());
+    let result = pages.iter().zip(&paths).try_for_each(|(page, path)| {
         let source = document::source_of(page)?;
         let cleaned = imaging::develop(&source, &page.quad, page.turns, page.origin, mode);
-        let path: PathBuf = if pages.len() == 1 {
-            target.to_path_buf()
+        let bytes = picture(&cleaned, format)?;
+        if several {
+            create(path, &bytes, &mut created)
         } else {
-            target.join(format!("{name} {}.{}", index + 1, format.extension()))
-        };
-        fs::write(&path, picture(&cleaned, format)?).map_err(|error| error.to_string())?;
-        files.push(path.to_string_lossy().into_owned());
-        progress(index + 1, pages.len());
+            fs::write(path, bytes)
+        }
+        .map_err(|error| error.to_string())?;
+        progress(created.len().max(1), pages.len());
+        Ok(())
+    });
+    if result.is_err() {
+        for path in created {
+            let _ = fs::remove_file(path);
+        }
     }
-    Ok(Saved {
+    result.map(|()| Saved {
         path: target.to_string_lossy().into_owned(),
-        files,
+        files: paths
+            .iter()
+            .map(|path| path.to_string_lossy().into_owned())
+            .collect(),
     })
+}
+
+fn create<'a>(path: &'a Path, bytes: &[u8], created: &mut Vec<&'a Path>) -> io::Result<()> {
+    let mut file = File::create_new(path)?;
+    created.push(path);
+    file.write_all(bytes)
 }
 
 pub fn declare(window: SabineWindow) -> SabineWindow {
     window.bridge_event(&PROGRESS)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_set_of_pictures_never_takes_the_name_of_an_earlier_one() {
+        let folder = tempfile::tempdir().unwrap();
+        fs::write(folder.path().join("Scan 2.jpg"), b"earlier").unwrap();
+        let names = free_names(folder.path(), "Scan", 3, "jpg");
+        assert_eq!(names[0], folder.path().join("Scan (2) 1.jpg"));
+        assert_eq!(names[2], folder.path().join("Scan (2) 3.jpg"));
+    }
 }

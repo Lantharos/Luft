@@ -52,6 +52,8 @@ pub fn quantize(rgba: &[u8], width: u32, height: u32) -> Result<Quantized> {
 
 pub struct Writer<W: Write> {
     encoder: Encoder<W>,
+    asked_ms: f64,
+    written: u64,
 }
 
 impl<W: Write> Writer<W> {
@@ -60,15 +62,25 @@ impl<W: Write> Writer<W> {
         encoder
             .set_repeat(Repeat::Infinite)
             .map_err(Failure::damaged)?;
-        Ok(Self { encoder })
+        Ok(Self {
+            encoder,
+            asked_ms: 0.0,
+            written: 0,
+        })
     }
 
-    pub fn push(&mut self, rgba: &[u8], width: u16, height: u16, delay_ms: u32) -> Result<()> {
+    pub fn push(&mut self, rgba: &[u8], width: u16, height: u16, delay_ms: f64) -> Result<()> {
+        self.asked_ms += delay_ms;
+        let due = (self.asked_ms / 10.0).round() as u64;
+        let delay = due
+            .saturating_sub(self.written)
+            .clamp(1, u64::from(u16::MAX));
+        self.written += delay;
         let quantized = quantize(rgba, u32::from(width), u32::from(height))?;
         let frame = Frame {
             width,
             height,
-            delay: (delay_ms / 10).clamp(1, u32::from(u16::MAX)) as u16,
+            delay: delay as u16,
             buffer: Cow::Owned(quantized.indices),
             palette: Some(quantized.palette),
             transparent: quantized.transparent,
@@ -83,6 +95,6 @@ pub fn still(image: &DynamicImage) -> Result<Vec<u8>> {
     let rgba = image.to_rgba8();
     let (width, height) = (rgba.width() as u16, rgba.height() as u16);
     let mut out = Vec::new();
-    Writer::new(&mut out, width, height)?.push(&rgba, width, height, 0)?;
+    Writer::new(&mut out, width, height)?.push(&rgba, width, height, 0.0)?;
     Ok(out)
 }

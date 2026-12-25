@@ -6,6 +6,7 @@ use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
 use zip::ZipArchive;
 
+use super::text::{escape_inline, escape_start};
 use crate::engine::error::{Failure, Result};
 
 const MAX_XML: u64 = 256 << 20;
@@ -62,10 +63,7 @@ fn table_markdown(rows: &[Vec<String>]) -> String {
     let mut out = String::new();
     for (index, row) in rows.iter().enumerate() {
         let cells: Vec<String> = (0..columns)
-            .map(|column| {
-                row.get(column)
-                    .map_or(String::new(), |cell| cell.replace('|', "\\|"))
-            })
+            .map(|column| row.get(column).cloned().unwrap_or_default())
             .collect();
         out.push_str(&format!("| {} |\n", cells.join(" | ")));
         if index == 0 {
@@ -80,12 +78,18 @@ fn table_markdown(rows: &[Vec<String>]) -> String {
 struct Builder {
     out: String,
     paragraph: Paragraph,
+    raw: String,
     run: Run,
     rows: Vec<Vec<String>>,
     in_table: u32,
 }
 
 impl Builder {
+    fn take_text(&mut self) {
+        let text = escape_inline(&std::mem::take(&mut self.raw));
+        self.paragraph.text.push_str(&wrapped(&text, &self.run));
+    }
+
     fn finish_paragraph(&mut self) {
         let paragraph = std::mem::take(&mut self.paragraph);
         if self.in_table > 0 {
@@ -105,7 +109,12 @@ impl Builder {
             return;
         }
         self.out.push_str(&paragraph.prefix);
-        self.out.push_str(paragraph.text.trim_end());
+        for (index, line) in paragraph.text.trim_end().split('\n').enumerate() {
+            if index > 0 {
+                self.out.push('\n');
+            }
+            self.out.push_str(&escape_start(line.trim_start()));
+        }
         self.out.push_str(if paragraph.prefix.ends_with("- ") {
             "\n"
         } else {
@@ -163,21 +172,15 @@ pub fn docx_to_markdown(path: &Path) -> Result<String> {
                 }
                 _ => {}
             },
-            Event::Text(text) if in_text => {
-                let decoded = text.xml10_content();
-                builder
-                    .paragraph
-                    .text
-                    .push_str(&wrapped(&decoded, &builder.run));
-            }
+            Event::Text(text) if in_text => builder.raw.push_str(&text.xml10_content()),
             Event::GeneralRef(reference) if in_text => {
-                builder
-                    .paragraph
-                    .text
-                    .push_str(&named_reference(&reference));
+                builder.raw.push_str(&named_reference(&reference));
             }
             Event::End(element) => match element.name().as_ref() {
-                "w:t" => in_text = false,
+                "w:t" => {
+                    in_text = false;
+                    builder.take_text();
+                }
                 "w:r" => builder.run = Run::default(),
                 "w:p" => builder.finish_paragraph(),
                 "w:tbl" => builder.finish_table(),
@@ -240,22 +243,20 @@ pub fn odt_to_markdown(path: &Path) -> Result<String> {
                 _ => {}
             },
             Event::Empty(element) => match element.name().as_ref() {
-                "text:line-break" => builder.paragraph.text.push_str("  \n"),
-                "text:s" => builder.paragraph.text.push(' '),
-                "text:tab" => builder.paragraph.text.push('\t'),
+                "text:line-break" => builder.raw.push_str("  \n"),
+                "text:s" => builder.raw.push(' '),
+                "text:tab" => builder.raw.push('\t'),
                 _ => {}
             },
-            Event::Text(text) if in_body => {
-                builder.paragraph.text.push_str(&text.xml10_content());
-            }
+            Event::Text(text) if in_body => builder.raw.push_str(&text.xml10_content()),
             Event::GeneralRef(reference) if in_body => {
-                builder
-                    .paragraph
-                    .text
-                    .push_str(&named_reference(&reference));
+                builder.raw.push_str(&named_reference(&reference));
             }
             Event::End(element) => match element.name().as_ref() {
-                "text:p" | "text:h" => builder.finish_paragraph(),
+                "text:p" | "text:h" => {
+                    builder.take_text();
+                    builder.finish_paragraph();
+                }
                 "text:list" => depth -= 1,
                 "table:table" => builder.finish_table(),
                 _ => {}

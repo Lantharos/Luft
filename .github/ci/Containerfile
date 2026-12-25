@@ -8,6 +8,7 @@ RUN dnf install --assumeyes --setopt=install_weak_deps=False \
       gstreamer1-devel gstreamer1-plugins-base-devel gstreamer1-plugins-good gstreamer1-plugins-bad-free pipewire-devel pulseaudio-libs-devel \
       pipewire pipewire-utils pipewire-pulseaudio wireplumber \
       glycin-loaders bubblewrap dbus-daemon \
+      google-noto-color-emoji-fonts google-noto-sans-cjk-vf-fonts \
       fontconfig-devel wayland-devel libxkbcommon-devel libdrm-devel \
       pam-devel systemd-devel libseccomp-devel tpm2-tss-devel sqlite-devel \
       onnxruntime-devel vulkan-headers vulkan-loader-devel glslc spirv-headers-devel swtpm mingw64-gcc && \

@@ -4,6 +4,7 @@ use gstreamer as gst;
 use gstreamer::prelude::*;
 use gstreamer_app::AppSink;
 use gstreamer_video as gst_video;
+use gstreamer_video::VideoOrientationMethod;
 use gstreamer_video::prelude::*;
 use image::{DynamicImage, RgbImage};
 
@@ -41,6 +42,8 @@ pub fn grab(source: &Path, time: f64) -> Result<DynamicImage> {
         .map_err(Failure::damaged)?;
     let decoder = element("decodebin")?;
     let convert = element("videoconvert")?;
+    let upright = element("videoflip")?;
+    upright.set_property("video-direction", VideoOrientationMethod::Auto);
     let caps = gst::Caps::builder("video/x-raw")
         .field("format", "RGB")
         .build();
@@ -51,10 +54,10 @@ pub fn grab(source: &Path, time: f64) -> Result<DynamicImage> {
         .build();
     let tail: &gst::Element = sink.upcast_ref();
     pipeline
-        .add_many([&file, &decoder, &convert, tail])
+        .add_many([&file, &decoder, &convert, &upright, tail])
         .map_err(Failure::damaged)?;
     file.link(&decoder).map_err(Failure::damaged)?;
-    convert.link(tail).map_err(Failure::damaged)?;
+    gst::Element::link_many([&convert, &upright, tail]).map_err(Failure::damaged)?;
     let head = convert
         .static_pad("sink")
         .expect("videoconvert has a sink pad");

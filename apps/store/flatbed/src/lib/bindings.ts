@@ -74,6 +74,7 @@ export const events = {
 	appearancePosture: (callback: (payload: Posture) => void) => listen<Posture>("appearance.posture", callback),
 	appearanceTypography: (callback: (payload: Typography) => void) => listen<Typography>("appearance.typography", callback),
 	documentChanged: (callback: (payload: DocumentView) => void) => listen<DocumentView>("document.changed", callback),
+	documentUnsaved: (callback: (payload: string) => void) => listen<string>("document.unsaved", callback),
 	kestrelPalette: (callback: (payload: Palette) => void) => listen<Palette>("kestrel.palette", callback),
 	saveProgress: (callback: (payload: number) => void) => listen<number>("save.progress", callback),
 	scanFinished: (callback: (payload: ScanError | null) => void) => listen<ScanError | null>("scan.finished", callback),

@@ -6,7 +6,6 @@ pub mod sane;
 mod searching;
 
 use std::net::IpAddr;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use image::RgbImage;
@@ -119,7 +118,7 @@ impl Entry {
 }
 
 static SCANNERS: Mutex<Vec<Entry>> = Mutex::new(Vec::new());
-static JOB: Mutex<Option<Arc<AtomicBool>>> = Mutex::new(None);
+static JOB: Mutex<Option<Arc<escl::Cancel>>> = Mutex::new(None);
 
 pub fn start() {
     discovery::start();
@@ -339,17 +338,15 @@ pub fn add_address(address: &str) -> Result<(), String> {
 
 pub trait Progress {
     fn preview(&mut self, jpeg: &[u8]);
-    fn page_encoded(&mut self, bytes: Vec<u8>, dpi: f32);
-    fn page_pixels(&mut self, pixels: RgbImage, dpi: f32);
+    fn page_encoded(&mut self, bytes: Vec<u8>, dpi: f32) -> Result<(), String>;
+    fn page_pixels(&mut self, pixels: RgbImage, dpi: f32) -> Result<(), String>;
 }
 
 struct Delivery;
 
 impl Delivery {
-    fn add(&self, source: Source, dpi: f32) {
-        if let Err(error) = document::add(source, Origin::Scanner, Some(dpi)) {
-            eprintln!("flatbed: couldn't add a scanned page: {error}");
-        }
+    fn add(&self, source: Source, dpi: f32) -> Result<(), String> {
+        document::add(source, Origin::Scanner, Some(dpi)).map(drop)
     }
 }
 
@@ -358,17 +355,17 @@ impl Progress for Delivery {
         EVENTS.emit_bytes(PREVIEW, jpeg);
     }
 
-    fn page_encoded(&mut self, bytes: Vec<u8>, dpi: f32) {
+    fn page_encoded(&mut self, bytes: Vec<u8>, dpi: f32) -> Result<(), String> {
         let kind = if bytes.starts_with(b"\x89PNG") {
             Kind::Png
         } else {
             Kind::Jpeg
         };
-        self.add(Source::Encoded { bytes, kind }, dpi);
+        self.add(Source::Encoded { bytes, kind }, dpi)
     }
 
-    fn page_pixels(&mut self, pixels: RgbImage, dpi: f32) {
-        self.add(Source::Pixels(pixels), dpi);
+    fn page_pixels(&mut self, pixels: RgbImage, dpi: f32) -> Result<(), String> {
+        self.add(Source::Pixels(pixels), dpi)
     }
 }
 
@@ -381,7 +378,7 @@ pub fn scan(id: &str, feed: Feed) -> Result<(), String> {
         .find(|entry| entry.scanner.id == id)
         .map(|entry| entry.backend.clone())
         .ok_or("That scanner is gone")?;
-    let cancel = Arc::new(AtomicBool::new(false));
+    let cancel = Arc::new(escl::Cancel::default());
     {
         let mut job = JOB.lock().expect("job lock");
         if job.is_some() {
@@ -414,7 +411,7 @@ pub fn scan(id: &str, feed: Feed) -> Result<(), String> {
                     )
                 }
                 Backend::Sane(device) => {
-                    sane::scan(&device, feed, colour, dpi, &cancel, &mut delivery)
+                    sane::scan(&device, feed, colour, dpi, &cancel.asked, &mut delivery)
                 }
             };
             JOB.lock().expect("job lock").take();
@@ -426,7 +423,7 @@ pub fn scan(id: &str, feed: Feed) -> Result<(), String> {
 
 pub fn cancel() {
     if let Some(cancel) = JOB.lock().expect("job lock").as_ref() {
-        cancel.store(true, Ordering::Relaxed);
+        cancel.ask();
         sane::cancel();
     }
 }

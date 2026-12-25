@@ -16,6 +16,7 @@ fast_image_resize = { workspace = true, features = ["image", "rayon"] }
 flate2 = { workspace = true, features = ["zlib-rs"] }
 image = { workspace = true, features = ["jpeg", "png", "webp", "tiff", "bmp", "gif", "rayon"] }
 imageproc.workspace = true
+jpeg-decoder.workspace = true
 jpeg-encoder = { workspace = true, features = ["simd"] }
 libc.workspace = true
 libloading.workspace = true
@@ -33,6 +34,9 @@ sha2.workspace = true
 specta.workspace = true
 tokio = { workspace = true, features = ["rt"] }
 ureq.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true

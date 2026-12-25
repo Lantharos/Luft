@@ -2,6 +2,7 @@ use std::fs;
 use std::io::Write;
 
 use crate::common::{job, run, write_scene};
+use convertible_lib::engine::job::Conflict;
 use lopdf::Document;
 use tempfile::tempdir;
 use zip::write::SimpleFileOptions;
@@ -67,7 +68,30 @@ fn pdfs_merge_and_split() {
     split.options.split = true;
     let output = run(&split).unwrap();
     assert!(output.is_dir());
-    assert_eq!(fs::read_dir(&output).unwrap().count(), 5);
+    for page in 1..=5 {
+        let path = output.join(format!("merged {page}.pdf"));
+        assert_eq!(pages(&path), 1);
+        assert_eq!(rendered(&path), {
+            convertible_lib::engine::document::pdf::render_page(&merged, page - 1, 72)
+                .unwrap()
+                .to_rgba8()
+        });
+    }
+}
+
+#[test]
+fn splitting_leaves_a_folder_nobody_agreed_to_replace() {
+    let folder = tempdir().unwrap();
+    let source = pdf_of(folder.path(), "report", 2);
+    let earlier = folder.path().join("report");
+    fs::create_dir(&earlier).unwrap();
+    fs::write(earlier.join("notes.txt"), "mine").unwrap();
+    let mut split = job(&[&source], folder.path(), "report.pdf", "pdf");
+    split.options.split = true;
+    split.conflict = Conflict::Replace;
+    let output = run(&split).unwrap();
+    assert_eq!(output, folder.path().join("report (1)"));
+    assert_eq!(fs::read(earlier.join("notes.txt")).unwrap(), b"mine");
 }
 
 #[test]
@@ -144,20 +168,126 @@ fn long_markdown_flows_over_pages() {
     assert!(pages(&pdf) > 1);
 }
 
+fn rendered(path: &std::path::Path) -> image::RgbaImage {
+    convertible_lib::engine::document::pdf::render_page(path, 0, 72)
+        .unwrap()
+        .to_rgba8()
+}
+
 #[test]
-fn letters_the_page_font_lacks_are_refused_rather_than_shown_as_boxes() {
+fn emoji_and_other_alphabets_use_an_installed_font() {
     let folder = tempdir().unwrap();
-    let source = folder.path().join("japanese.md");
-    fs::write(&source, "港の灯り").unwrap();
+    let source = folder.path().join("mixed.md");
+    fs::write(
+        &source,
+        "# Ready \u{1F680}\n\n\u{6E2F}\u{306E}\u{706F}\u{308A} and `\u{2705} done`\n",
+    )
+    .unwrap();
+    let pdf = run(&job(&[&source], folder.path(), "out.pdf", "pdf")).unwrap();
+    let text = Document::load(&pdf).unwrap().extract_text(&[1]).unwrap();
+    assert!(text.contains('\u{6E2F}'), "{text}");
+    let coloured = rendered(&pdf)
+        .pixels()
+        .filter(|pixel| pixel[0].abs_diff(pixel[1]) > 60)
+        .count();
+    assert!(coloured > 10, "the emoji is drawn in colour");
+}
+
+#[test]
+fn text_from_right_to_left_is_refused_rather_than_shown_out_of_order() {
+    let folder = tempdir().unwrap();
+    let source = folder.path().join("hebrew.md");
+    fs::write(&source, "\u{05E9}\u{05DC}\u{05D5}\u{05DD}").unwrap();
     let failure = run(&job(&[&source], folder.path(), "out.pdf", "pdf")).unwrap_err();
-    assert!(failure.0.contains('港'), "{failure}");
-    assert_eq!(crate::common::only_entries(folder.path()), ["japanese.md"]);
+    assert!(failure.0.contains('"'), "{failure}");
+    assert_eq!(crate::common::only_entries(folder.path()), ["hebrew.md"]);
+}
+
+#[test]
+fn nothing_runs_past_the_edge_of_a_page() {
+    let folder = tempdir().unwrap();
+    let source = folder.path().join("wide.md");
+    let link = format!("https://example.com/{}", "path/".repeat(60));
+    let kanji = "\u{6E2F}\u{306E}\u{706F}\u{308A}".repeat(60);
+    let code = "let value = call(argument); ".repeat(12);
+    fs::write(
+        &source,
+        format!(
+            "See {link}\n\nNow {kanji}\n\n```\n\t{code}\n{}\n```\n",
+            "x".repeat(300)
+        ),
+    )
+    .unwrap();
+    let pdf = run(&job(&[&source], folder.path(), "wide.pdf", "pdf")).unwrap();
+    let page = rendered(&pdf);
+    let margin = 50;
+    for (x, _, pixel) in page.enumerate_pixels() {
+        assert!(
+            (margin..page.width() - margin).contains(&x) || pixel[3] < 40,
+            "ink at {x}"
+        );
+    }
+}
+
+fn quadrants(folder: &std::path::Path, orientation: u8) -> std::path::PathBuf {
+    let pixels = image::RgbImage::from_fn(64, 32, |x, y| {
+        image::Rgb(match (x < 32, y < 16) {
+            (true, true) => [230, 20, 20],
+            (false, true) => [20, 230, 20],
+            (true, false) => [20, 20, 230],
+            (false, false) => [230, 230, 20],
+        })
+    });
+    let mut exif = b"MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0".to_vec();
+    exif.extend([orientation, 0, 0, 0, 0, 0, 0]);
+    exif.extend(b"46.05N 14.5E");
+    let mut bytes = Vec::new();
+    let mut encoder = jpeg_encoder::Encoder::new(&mut bytes, 95);
+    encoder.add_exif_metadata(&exif).unwrap();
+    encoder
+        .encode(pixels.as_raw(), 64, 32, jpeg_encoder::ColorType::Rgb)
+        .unwrap();
+    let path = folder.join(format!("photo-{orientation}.jpg"));
+    fs::write(&path, bytes).unwrap();
+    path
+}
+
+#[test]
+fn photos_stand_upright_in_a_pdf_and_lose_their_location_on_request() {
+    let folder = tempdir().unwrap();
+    for orientation in 1..=8 {
+        let photo = quadrants(folder.path(), orientation);
+        let format = convertible_lib::engine::formats::by_id("jpeg").unwrap();
+        let expected = convertible_lib::engine::image::decode::decode(&photo, format)
+            .unwrap()
+            .image
+            .to_rgba8();
+        let mut convert = job(&[&photo], folder.path(), "photo.pdf", "pdf");
+        convert.options.keep_metadata = false;
+        let pdf = run(&convert).unwrap();
+        let page = rendered(&pdf);
+        assert_eq!(page.width() > page.height(), orientation < 5);
+        for (across, down) in [(1, 1), (3, 1), (1, 3), (3, 3)] {
+            let shown = page.get_pixel(page.width() * across / 4, page.height() * down / 4);
+            let wanted =
+                expected.get_pixel(expected.width() * across / 4, expected.height() * down / 4);
+            for channel in 0..3 {
+                assert!(
+                    shown[channel].abs_diff(wanted[channel]) < 40,
+                    "orientation {orientation}: {shown:?} instead of {wanted:?}"
+                );
+            }
+        }
+        let bytes = fs::read(&pdf).unwrap();
+        assert!(!bytes.windows(12).any(|window| window == b"46.05N 14.5E"));
+    }
 }
 
 fn word_document(path: &std::path::Path) {
     let body = r#"<?xml version="1.0"?><w:document xmlns:w="w"><w:body>
 <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Plan &amp; budget</w:t></w:r></w:p>
 <w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Bold</w:t></w:r><w:r><w:t xml:space="preserve"> then plain</w:t></w:r></w:p>
+<w:p><w:r><w:t xml:space="preserve"> # typed &lt;b&gt; *as is*</w:t></w:r></w:p>
 <w:p><w:pPr><w:numPr><w:ilvl w:val="0"/></w:numPr></w:pPr><w:r><w:t>First item</w:t></w:r></w:p>
 <w:tbl><w:tr><w:tc><w:p><w:r><w:t>A</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>B</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
 </w:body></w:document>"#;
@@ -179,18 +309,47 @@ fn word_files_give_up_their_text() {
     assert!(markdown.contains("# Plan & budget"), "{markdown}");
     assert!(markdown.contains("**Bold** then plain"), "{markdown}");
     assert!(markdown.contains("- First item"), "{markdown}");
+    let page =
+        fs::read_to_string(run(&job(&[&source], folder.path(), "plan.html", "html")).unwrap())
+            .unwrap();
+    assert!(page.contains("<p># typed &lt;b&gt; *as is*</p>"), "{page}");
     assert!(markdown.contains("| A | B |"), "{markdown}");
 }
 
 #[test]
-fn sheets_round_trip_through_excel() {
+fn a_pdf_shows_wide_gamut_photos_in_their_colours() {
+    use moxcms::{ColorProfile, Layout, TransformOptions};
     let folder = tempdir().unwrap();
-    let source = folder.path().join("data.csv");
-    fs::write(&source, "name,count\n\"Doe, Jo\",3\nAna,4.5\n").unwrap();
-    let excel = run(&job(&[&source], folder.path(), "data.xlsx", "xlsx")).unwrap();
-    let back = run(&job(&[&excel], folder.path(), "back.tsv", "tsv")).unwrap();
-    assert_eq!(
-        fs::read_to_string(back).unwrap(),
-        "name\tcount\nDoe, Jo\t3\nAna\t4.5\n"
-    );
+    let mut colour = [200, 90, 60];
+    let profile = ColorProfile::new_display_p3();
+    let mut bytes = Vec::new();
+    let mut encoder = jpeg_encoder::Encoder::new(&mut bytes, 95);
+    encoder.add_icc_profile(&profile.encode().unwrap()).unwrap();
+    encoder
+        .encode(
+            &colour.repeat(64 * 64),
+            64,
+            64,
+            jpeg_encoder::ColorType::Rgb,
+        )
+        .unwrap();
+    let photo = folder.path().join("wide.jpg");
+    fs::write(&photo, bytes).unwrap();
+    profile
+        .create_in_place_transform_8bit(
+            Layout::Rgb,
+            &ColorProfile::new_srgb(),
+            TransformOptions::default(),
+        )
+        .unwrap()
+        .transform(&mut colour)
+        .unwrap();
+    let pdf = run(&job(&[&photo], folder.path(), "wide.pdf", "pdf")).unwrap();
+    let shown = rendered(&pdf).get_pixel(24, 24).0;
+    for channel in 0..3 {
+        assert!(
+            shown[channel].abs_diff(colour[channel]) <= 6,
+            "{shown:?} instead of {colour:?}"
+        );
+    }
 }

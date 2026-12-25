@@ -1,10 +1,11 @@
 use std::fs;
 
-use crate::common::{fixture, installed, job, run};
+use crate::common::{difference, fixture, installed, job, run};
 use convertible_lib::engine::capabilities;
 use convertible_lib::engine::job::{Audio, Range};
 use convertible_lib::engine::media::{frame, probe};
 use gstreamer as gst;
+use gstreamer::prelude::*;
 use lofty::config::WriteOptions;
 use lofty::file::TaggedFileExt;
 use lofty::picture::{MimeType, Picture, PictureType};
@@ -170,6 +171,26 @@ fn video_becomes_an_animated_gif() {
 }
 
 #[test]
+fn a_gif_lasts_as_long_as_its_video() {
+    let folder = tempdir().unwrap();
+    let source = folder.path().join("three.mkv");
+    produce(&format!(
+        "videotestsrc num-buffers=90 ! video/x-raw,width=64,height=48,framerate=30/1 \
+         ! vp8enc deadline=1 ! matroskamux ! filesink location={}",
+        source.display(),
+    ));
+    let output = run(&job(&[&source], folder.path(), "three.gif", "gif")).unwrap();
+    let milliseconds: f64 = convertible_lib::engine::image::decode::gif_frames(&output)
+        .unwrap()
+        .map(|frame| {
+            let (numerator, denominator) = frame.unwrap().delay().numer_denom_ms();
+            f64::from(numerator) / f64::from(denominator)
+        })
+        .sum();
+    assert!(close(milliseconds, 3000.0, 70.0), "lasts {milliseconds} ms");
+}
+
+#[test]
 fn target_size_is_kept_for_video() {
     let folder = tempdir().unwrap();
     let source = fixture("clip.webm");
@@ -192,4 +213,83 @@ fn rotation_swaps_the_frame() {
     let info = probe::discover(&run(&turn).unwrap()).unwrap();
     let video = info.video.unwrap();
     assert_eq!((video.width, video.height), (120, 160));
+}
+
+fn produce(description: &str) {
+    gst::init().unwrap();
+    let pipeline = gst::parse::launch(description).unwrap();
+    pipeline.set_state(gst::State::Playing).unwrap();
+    let ended = pipeline.bus().unwrap().timed_pop_filtered(
+        gst::ClockTime::from_seconds(20),
+        &[gst::MessageType::Eos, gst::MessageType::Error],
+    );
+    pipeline.set_state(gst::State::Null).unwrap();
+    assert_eq!(ended.unwrap().type_(), gst::MessageType::Eos);
+}
+
+#[test]
+fn a_video_with_subtitles_can_be_trimmed() {
+    let folder = tempdir().unwrap();
+    let subtitles = folder.path().join("words.srt");
+    fs::write(
+        &subtitles,
+        "1\n00:00:00,200 --> 00:00:00,900\nHello\n\n2\n00:00:01,200 --> 00:00:01,800\nAgain\n",
+    )
+    .unwrap();
+    let source = folder.path().join("talk.mkv");
+    produce(&format!(
+        "matroskamux name=mux ! filesink location={} \
+         videotestsrc num-buffers=60 ! video/x-raw,width=160,height=120,framerate=30/1 ! vp8enc deadline=1 ! queue ! mux. \
+         filesrc location={} ! subparse ! queue ! mux.",
+        source.display(),
+        subtitles.display(),
+    ));
+    let mut cut = job(&[&source], folder.path(), "cut.mkv", "mkv");
+    cut.edits.trim = Some(Range {
+        start: 0.5,
+        end: 1.5,
+    });
+    let info = probe::discover(&run(&cut).unwrap()).unwrap();
+    assert!(close(info.duration, 1.0, 0.2), "lasts {}", info.duration);
+}
+
+#[test]
+fn a_video_filmed_upright_stays_upright() {
+    let folder = tempdir().unwrap();
+    let source = folder.path().join("phone.mkv");
+    produce(&format!(
+        "videotestsrc num-buffers=10 ! video/x-raw,width=160,height=120,framerate=10/1 \
+         ! taginject tags=image-orientation=rotate-90 ! vp8enc deadline=1 ! matroskamux \
+         ! filesink location={}",
+        source.display(),
+    ));
+    let first = frame::grab(&source, 0.0).unwrap().to_rgba8();
+    assert_eq!(first.dimensions(), (120, 160));
+    let corner = first.get_pixel(110, 5);
+    assert!(corner.0[..3].iter().all(|channel| *channel > 150));
+
+    for (name, id) in [
+        ("copied.mkv", "mkv"),
+        ("encoded.webm", "webm"),
+        ("moving.gif", "gif"),
+    ] {
+        let mut convert = job(&[&source], folder.path(), name, id);
+        convert.options.keep_metadata = false;
+        if id == "webm" {
+            convert.options.video_codec = Some("vp9".to_owned());
+            convert.edits.rotate = 180;
+        }
+        let output = run(&convert).unwrap();
+        let mut shown = if id == "gif" {
+            image::open(&output).unwrap().to_rgba8()
+        } else {
+            let video = probe::discover(&output).unwrap().video.unwrap();
+            assert_eq!((video.width, video.height), (120, 160), "{name}");
+            frame::grab(&output, 0.0).unwrap().to_rgba8()
+        };
+        if id == "webm" {
+            shown = image::imageops::rotate180(&shown);
+        }
+        assert!(difference(&first, &shown) < 12.0, "{name}");
+    }
 }

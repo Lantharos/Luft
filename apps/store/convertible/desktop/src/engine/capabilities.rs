@@ -43,6 +43,7 @@ fn image_encodes(id: &str) -> bool {
     let settings = Settings {
         quality: 50,
         lossless: false,
+        profile: None,
     };
     encode::encode(&sample, id, &settings).is_ok_and(|bytes| !bytes.is_empty())
 }

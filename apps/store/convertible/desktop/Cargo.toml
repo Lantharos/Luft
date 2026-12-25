@@ -13,8 +13,11 @@ name = "convertible_lib"
 [dependencies]
 bzip2.workspace = true
 calamine.workspace = true
+chardetng.workspace = true
 csv.workspace = true
 dirs.workspace = true
+encoding_rs.workspace = true
+encoding_rs_io.workspace = true
 fast_image_resize = { workspace = true, features = ["image"] }
 flate2 = { workspace = true, features = ["default"] }
 gif.workspace = true
@@ -23,7 +26,7 @@ glycin = { workspace = true, features = ["tokio"] }
 gstreamer = { workspace = true, features = ["v1_24"] }
 gstreamer-app.workspace = true
 gstreamer-pbutils.workspace = true
-gstreamer-video.workspace = true
+gstreamer-video = { workspace = true, features = ["v1_24"] }
 hayro.workspace = true
 htmd.workspace = true
 image = { workspace = true, features = ["bmp", "dds", "exr", "ff", "gif", "hdr", "ico", "jpeg", "pnm", "qoi", "rayon", "tga", "tiff", "webp"] }
@@ -40,16 +43,17 @@ lofty.workspace = true
 lopdf.workspace = true
 luft-app = { workspace = true, features = ["settings"] }
 luft-i18n.workspace = true
+moxcms.workspace = true
 parking_lot.workspace = true
 pulldown-cmark.workspace = true
 quick-xml.workspace = true
 rayon.workspace = true
 resvg.workspace = true
 rust_xlsxwriter = { workspace = true, features = ["constant_memory"] }
+rustybuzz.workspace = true
 sabine.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-skrifa.workspace = true
 sevenz-rust2 = { workspace = true, features = ["compress", "util"] }
 specta.workspace = true
 tar.workspace = true
@@ -63,6 +67,7 @@ zip = { workspace = true, features = ["bzip2", "lzma", "zstd"] }
 zstd.workspace = true
 
 [dev-dependencies]
+skrifa.workspace = true
 tempfile.workspace = true
 
 [lints]

@@ -34,6 +34,7 @@ class Flatbed {
 		this.pickSource(state.settings.scanner);
 		const stops = [
 			events.documentChanged((document) => (this.document = document)),
+			events.documentUnsaved((reason) => this.toasts.show(t('pages-unsaved', { reason }), { failed: true })),
 			events.scannersChanged((scanners) => {
 				this.scanners = scanners;
 				if (this.source === CAMERA || !scanners.some((scanner) => scanner.id === this.source)) this.pickSource(this.settings.scanner);

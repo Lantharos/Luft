@@ -5,7 +5,8 @@ use convertible_lib::engine::capabilities;
 use convertible_lib::engine::formats;
 use convertible_lib::engine::image::decode;
 use convertible_lib::engine::job::{Mark, Rect};
-use image::{GenericImageView, ImageFormat, ImageReader};
+use image::{GenericImageView, ImageEncoder, ImageFormat, ImageReader};
+use moxcms::{ColorProfile, Layout, TransformOptions};
 use tempfile::tempdir;
 
 fn decoded(path: &std::path::Path, id: &str) -> image::DynamicImage {
@@ -203,6 +204,67 @@ fn metadata_follows_the_choice_and_orientation_is_baked_in() {
             .any(|window| window == b"camera-serial-12345"),
         "camera details can hold what the marks hide"
     );
+}
+
+fn wide_gamut_picture(folder: &std::path::Path) -> std::path::PathBuf {
+    let path = folder.join("wide.png");
+    let mut encoder = image::codecs::png::PngEncoder::new(fs::File::create(&path).unwrap());
+    encoder
+        .set_icc_profile(ColorProfile::new_display_p3().encode().unwrap())
+        .unwrap();
+    image::RgbImage::from_pixel(256, 256, image::Rgb(WIDE))
+        .write_with_encoder(encoder)
+        .unwrap();
+    path
+}
+
+const WIDE: [u8; 3] = [200, 90, 60];
+
+#[test]
+fn wide_gamut_pictures_keep_their_colours() {
+    let found = capabilities::detect();
+    let folder = tempdir().unwrap();
+    let source = wide_gamut_picture(folder.path());
+    let mut shown = WIDE;
+    ColorProfile::new_display_p3()
+        .create_in_place_transform_8bit(
+            Layout::Rgb,
+            &ColorProfile::new_srgb(),
+            TransformOptions::default(),
+        )
+        .unwrap()
+        .transform(&mut shown)
+        .unwrap();
+    assert!(shown[0].abs_diff(WIDE[0]) > 10);
+    let assert_shown = |image: &image::DynamicImage, name: &str| {
+        let pixel = image.to_rgb8().get_pixel(32, 32).0;
+        for channel in 0..3 {
+            assert!(
+                pixel[channel].abs_diff(shown[channel]) <= 6,
+                "{name}: {pixel:?} instead of {shown:?}"
+            );
+        }
+    };
+
+    for id in ["bmp", "avif", "heic", "jxl"] {
+        if !installed(&found, id) {
+            continue;
+        }
+        let output = run(&job(&[&source], folder.path(), &format!("out.{id}"), id)).unwrap();
+        assert_shown(&decoded(&output, id), id);
+    }
+
+    let tiff = run(&job(&[&source], folder.path(), "out.tiff", "tiff")).unwrap();
+    let tiff = decode::decode(&tiff, formats::by_id("tiff").unwrap()).unwrap();
+    assert!(tiff.metadata.icc.is_some());
+    assert_eq!(tiff.image.to_rgb8().get_pixel(0, 0).0, WIDE);
+
+    let mut strip = job(&[&source], folder.path(), "stripped.png", "png");
+    strip.options.keep_metadata = false;
+    let output = run(&strip).unwrap();
+    let stripped = decode::decode(&output, formats::by_id("png").unwrap()).unwrap();
+    assert!(stripped.metadata.icc.is_none());
+    assert_shown(&stripped.image, "png without metadata");
 }
 
 #[test]

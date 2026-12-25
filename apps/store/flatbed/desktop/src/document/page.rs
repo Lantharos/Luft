@@ -9,6 +9,7 @@ use jpeg_encoder::{ColorType, Encoder};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+use super::ocr;
 use crate::imaging::{self, Cleaned, Mode, Origin, Quad};
 
 const PAGE_QUALITY: u8 = 88;
@@ -210,6 +211,7 @@ impl Page {
     pub fn remove_files(&self, folder: &Path) {
         let _ = fs::remove_file(self.source_path(folder));
         self.remove_developed(folder);
+        ocr::remove_readings(folder, &self.id, None);
     }
 }
 

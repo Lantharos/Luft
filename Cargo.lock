@@ -1833,8 +1833,11 @@ version = "0.1.0"
 dependencies = [
  "bzip2",
  "calamine",
+ "chardetng",
  "csv",
  "dirs",
+ "encoding_rs",
+ "encoding_rs_io",
  "fast_image_resize",
  "flate2",
  "gif",
@@ -1860,12 +1863,14 @@ dependencies = [
  "lopdf",
  "luft-app",
  "luft-i18n",
+ "moxcms",
  "parking_lot 0.13.0",
  "pulldown-cmark",
  "quick-xml 0.42.0",
  "rayon",
  "resvg 0.51.0",
  "rust_xlsxwriter",
+ "rustybuzz",
  "sabine",
  "serde",
  "serde_json",
@@ -2870,6 +2875,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "encoding_rs_io"
+version = "0.1.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fba3fe847045ecff794b9c138293a80db914678c453ad63fbf0c6a9eb6e00b22"
+dependencies = [
+ "encoding_rs",
+]
+
+[[package]]
 name = "endi"
 version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3199,6 +3213,7 @@ dependencies = [
  "flate2",
  "image",
  "imageproc",
+ "jpeg-decoder",
  "jpeg-encoder",
  "libc",
  "libloading 0.9.1",
@@ -3214,6 +3229,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "specta",
+ "tempfile",
  "tokio",
  "ureq",
 ]
@@ -5572,6 +5588,15 @@ checksum = "a1cd2b3c7d559deea925c21c9ec750b70fccb124d77d9d66bdaad54796a61be2"
 dependencies = [
  "getrandom 0.4.4",
  "libc",
+]
+
+[[package]]
+name = "jpeg-decoder"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00810f1d8b74be64b13dbf3db89ac67740615d6c891f0e7b6179326533011a07"
+dependencies = [
+ "rayon",
 ]
 
 [[package]]

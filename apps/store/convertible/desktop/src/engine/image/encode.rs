@@ -4,6 +4,7 @@ use glycin::{Creator, MemoryFormat, MimeType};
 use image::codecs::bmp::BmpEncoder;
 use image::codecs::ico::{IcoEncoder, IcoFrame};
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
+use image::codecs::tiff::TiffEncoder;
 use image::{DynamicImage, ExtendedColorType, GenericImageView, ImageEncoder, ImageFormat};
 use img_parts::{Bytes, DynImage, ImageEXIF, ImageICC};
 use jpeg_encoder::{ColorType as JpegColor, Encoder as JpegEncoder};
@@ -11,12 +12,16 @@ use jpeg_encoder::{ColorType as JpegColor, Encoder as JpegEncoder};
 use super::decode::{Metadata, glycin_block_on};
 use super::{edit, gif};
 use crate::engine::error::{Failure, Result};
+use crate::engine::formats;
+use crate::l10n::L10N;
+use luft_i18n::t;
 
 const ICON_SIZES: [u32; 5] = [16, 32, 48, 128, 256];
 
-pub struct Settings {
+pub struct Settings<'a> {
     pub quality: u8,
     pub lossless: bool,
+    pub profile: Option<&'a [u8]>,
 }
 
 pub const fn is_lossy(id: &str) -> bool {
@@ -26,7 +31,32 @@ pub const fn is_lossy(id: &str) -> bool {
     )
 }
 
-pub fn encode(image: &DynamicImage, id: &str, settings: &Settings) -> Result<Vec<u8>> {
+pub const fn holds_profile(id: &str) -> bool {
+    matches!(
+        id.as_bytes(),
+        b"jpeg" | b"png" | b"webp" | b"tiff" | b"avif" | b"heic"
+    )
+}
+
+fn largest_side(id: &str) -> Option<u32> {
+    match id {
+        "jpeg" | "gif" => Some(u32::from(u16::MAX)),
+        "webp" => Some(16383),
+        _ => None,
+    }
+}
+
+pub fn encode(image: &DynamicImage, id: &str, settings: &Settings<'_>) -> Result<Vec<u8>> {
+    if let Some(side) = largest_side(id)
+        && image.width().max(image.height()) > side
+    {
+        return Err(Failure::new(t!(
+            L10N,
+            "failure-too-large",
+            format = formats::by_id(id).map_or(id, |format| format.label),
+            side = side.to_string()
+        )));
+    }
     match id {
         "png" => png(image),
         "jpeg" => jpeg(image, settings.quality),
@@ -35,13 +65,13 @@ pub fn encode(image: &DynamicImage, id: &str, settings: &Settings) -> Result<Vec
         "avif" => creator(image, MimeType::AVIF, settings),
         "heic" => creator(image, MimeType::HEIC, settings),
         "jxl" => creator(
-            &DynamicImage::ImageRgb8(image.to_rgb8()),
+            &DynamicImage::ImageRgb8(flattened(image)),
             MimeType::JXL,
             settings,
         ),
         "ico" => ico(image),
         "bmp" => bmp(image),
-        "tiff" => written(image, ImageFormat::Tiff),
+        "tiff" => tiff(image, settings.profile),
         "tga" => written(
             &DynamicImage::ImageRgba8(image.to_rgba8()),
             ImageFormat::Tga,
@@ -50,13 +80,13 @@ pub fn encode(image: &DynamicImage, id: &str, settings: &Settings) -> Result<Vec
             &DynamicImage::ImageRgba8(image.to_rgba8()),
             ImageFormat::Qoi,
         ),
-        "pnm" => written(&DynamicImage::ImageRgb8(image.to_rgb8()), ImageFormat::Pnm),
+        "pnm" => written(&DynamicImage::ImageRgb8(flattened(image)), ImageFormat::Pnm),
         "exr" => written(
             &DynamicImage::ImageRgba32F(image.to_rgba32f()),
             ImageFormat::OpenExr,
         ),
         "hdr" => written(
-            &DynamicImage::ImageRgb32F(image.to_rgb32f()),
+            &DynamicImage::ImageRgb32F(flattened_float(image)),
             ImageFormat::Hdr,
         ),
         _ => Err(Failure::unsupported("", id)),
@@ -66,6 +96,21 @@ pub fn encode(image: &DynamicImage, id: &str, settings: &Settings) -> Result<Vec
 fn written(image: &DynamicImage, format: ImageFormat) -> Result<Vec<u8>> {
     let mut out = Cursor::new(Vec::new());
     image.write_to(&mut out, format).map_err(Failure::damaged)?;
+    Ok(out.into_inner())
+}
+
+fn tiff(image: &DynamicImage, profile: Option<&[u8]>) -> Result<Vec<u8>> {
+    let Some(profile) = profile else {
+        return written(image, ImageFormat::Tiff);
+    };
+    let mut out = Cursor::new(Vec::new());
+    let mut encoder = TiffEncoder::new(&mut out);
+    encoder
+        .set_icc_profile(profile.to_vec())
+        .map_err(Failure::damaged)?;
+    image
+        .write_with_encoder(encoder)
+        .map_err(Failure::damaged)?;
     Ok(out.into_inner())
 }
 
@@ -102,7 +147,7 @@ fn jpeg(image: &DynamicImage, quality: u8) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-fn flattened(image: &DynamicImage) -> image::RgbImage {
+pub fn flattened(image: &DynamicImage) -> image::RgbImage {
     if !image.color().has_alpha() {
         return image.to_rgb8();
     }
@@ -118,7 +163,21 @@ fn flattened(image: &DynamicImage) -> image::RgbImage {
     flat
 }
 
-fn webp(image: &DynamicImage, settings: &Settings) -> Result<Vec<u8>> {
+fn flattened_float(image: &DynamicImage) -> image::Rgb32FImage {
+    if !image.color().has_alpha() {
+        return image.to_rgb32f();
+    }
+    let source = image.to_rgba32f();
+    let mut flat = image::Rgb32FImage::new(source.width(), source.height());
+    for (target, pixel) in flat.pixels_mut().zip(source.pixels()) {
+        for channel in 0..3 {
+            target[channel] = pixel[channel] * pixel[3] + (1.0 - pixel[3]);
+        }
+    }
+    flat
+}
+
+fn webp(image: &DynamicImage, settings: &Settings<'_>) -> Result<Vec<u8>> {
     let rgba = image.to_rgba8();
     let encoder = webp::Encoder::from_rgba(&rgba, rgba.width(), rgba.height());
     let encoded = if settings.lossless {
@@ -178,7 +237,7 @@ fn ico(image: &DynamicImage) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-fn creator(image: &DynamicImage, mime: MimeType, settings: &Settings) -> Result<Vec<u8>> {
+fn creator(image: &DynamicImage, mime: MimeType, settings: &Settings<'_>) -> Result<Vec<u8>> {
     let (width, height) = image.dimensions();
     let (format, bytes) = if image.color().has_alpha() {
         (MemoryFormat::R8g8b8a8, image.to_rgba8().into_raw())
@@ -194,6 +253,8 @@ fn creator(image: &DynamicImage, mime: MimeType, settings: &Settings) -> Result<
         let mut creator = Creator::new(mime).await.map_err(Failure::damaged)?;
         creator
             .add_frame(width, height, format, bytes)
+            .map_err(Failure::damaged)?
+            .set_color_icc_profile(settings.profile.map(<[u8]>::to_vec))
             .map_err(Failure::damaged)?;
         let _ = creator.set_encoding_quality(quality);
         let encoded = creator.create().await.map_err(Failure::damaged)?;

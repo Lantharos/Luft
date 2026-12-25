@@ -88,6 +88,14 @@ pub fn read(page: &Page) -> Result<Option<Vec<Word>>, String> {
 }
 
 fn keep(folder: &Path, page: &Page, languages: &[String], words: &[Word]) {
+    let document = super::lock();
+    if !document
+        .pages
+        .iter()
+        .any(|kept| (&kept.id, kept.shape) == (&page.id, page.shape))
+    {
+        return;
+    }
     let reading = Reading {
         languages: languages.to_vec(),
         words: words.to_vec(),
@@ -95,11 +103,14 @@ fn keep(folder: &Path, page: &Page, languages: &[String], words: &[Word]) {
     if let Ok(bytes) = serde_json::to_vec(&reading) {
         let _ = fs::write(reading_path(folder, page), bytes);
     }
-    let older = format!("{}-words-", page.id);
-    let current = reading_path(folder, page);
+    remove_readings(folder, &page.id, Some(&reading_path(folder, page)));
+}
+
+pub fn remove_readings(folder: &Path, id: &str, except: Option<&Path>) {
+    let readings = format!("{id}-words-");
     for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
         let name = entry.file_name();
-        if name.to_string_lossy().starts_with(&older) && entry.path() != current {
+        if name.to_string_lossy().starts_with(&readings) && Some(entry.path().as_path()) != except {
             let _ = fs::remove_file(entry.path());
         }
     }
@@ -122,6 +133,14 @@ pub fn queue(page: &Page) {
     queue.retain(|queued| queued.id != page.id);
     queue.push_back(page.clone());
     QUEUE.1.notify_one();
+}
+
+pub fn forget(id: &str) {
+    QUEUE
+        .0
+        .lock()
+        .expect("reading queue")
+        .retain(|queued| queued.id != id);
 }
 
 fn read_queued() {

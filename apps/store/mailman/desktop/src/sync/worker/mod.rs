@@ -105,6 +105,7 @@ pub fn spawn(account: Account, shared: Shared) -> (Queue, Option<JoinHandle<()>>
         synced: None,
         retry_at: None,
         retry: FIRST_RETRY,
+        deferred: VecDeque::new(),
     };
     let thread = std::thread::Builder::new()
         .name(format!("account-{}", worker.account.id))
@@ -144,6 +145,7 @@ struct Worker {
     synced: Option<Instant>,
     retry_at: Option<Instant>,
     retry: Duration,
+    deferred: VecDeque<Job>,
 }
 
 fn order(mailbox: &Mailbox) -> u8 {
@@ -163,6 +165,8 @@ impl Worker {
         loop {
             let job = if self.arrived.try_recv().is_ok() {
                 Job::Arrived
+            } else if let Some(job) = self.deferred.pop_front() {
+                job
             } else if !self.prefetch.is_empty() || !self.backfill.is_empty() {
                 match self.queued.try_recv() {
                     Ok(job) => job,
@@ -315,10 +319,24 @@ impl Worker {
             if self.arrived.try_recv().is_ok() {
                 self.sync_arrivals()?;
             }
+            self.run_waiting()?;
         }
         self.synced = Some(Instant::now());
         self.shared.schedule.changed();
         self.shared.store.optimize()
+    }
+
+    /// What the person is waiting for doesn't queue behind the other folders.
+    fn run_waiting(&mut self) -> Result<(), String> {
+        while let Ok(job) = self.queued.try_recv() {
+            match job {
+                Job::Send(outgoing) => self.send(&outgoing),
+                Job::Flush => self.flush(Kept::Later)?,
+                Job::Mailbox(id) => self.sync_one(id)?,
+                later => self.deferred.push_back(later),
+            }
+        }
+        Ok(())
     }
 
     fn sync_arrivals(&mut self) -> Result<(), String> {

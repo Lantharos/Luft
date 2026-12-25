@@ -20,6 +20,8 @@ part = "boot"
 "/usr/lib/systemd/system/systemd-journal-flush.service.d/luft.conf" = "data/trust/journal.conf"
 "/usr/lib/systemd/system/ldconfig.service.d/luft.conf" = "data/trust/image-cache.conf"
 "/usr/lib/systemd/system/systemd-hwdb-update.service.d/luft.conf" = "data/trust/image-cache.conf"
+"/usr/lib/systemd/system/atomic-update-ca-trust.service.d/luft.conf" = "data/trust/certificates/refresh.conf"
+"/usr/libexec/luft-refresh-certificates" = { from = "data/trust/certificates/refresh.sh", mode = "755" }
 "/usr/lib/systemd/system/crashd.service.d/luft.conf" = "data/trust/crashes.conf"
 "/usr/lib/systemd/system/crashd.socket.d/luft.conf" = "data/trust/crashes.conf"
 "/usr/lib/systemd/system/NetworkManager.service.d/luft.conf" = "data/trust/network.conf"

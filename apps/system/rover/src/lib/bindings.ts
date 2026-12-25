@@ -863,14 +863,10 @@ export type TrashContents = {
 };
 
 export type TrashItem = {
-	id: string,
-	name: string,
 	originalPath: string,
 	trashPath: string,
-	deletedAt: number,
-	size: number,
-	isDir: boolean,
-};
+	deletedAt: number | null,
+} & FileEntry;
 
 export type TrashLocation = {
 	name: string,

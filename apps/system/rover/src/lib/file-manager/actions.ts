@@ -75,7 +75,6 @@ export class FileActions {
 
 	deleteForever = async (ids: string[]) => {
 		await commands.deletePermanently({ ids }, LONG_WORK).catch(this.#manager.notify);
-		await this.#manager.loadTrash();
 	};
 
 	deleteItems = async (paths: string[]) => {
@@ -101,7 +100,6 @@ export class FileActions {
 		this.#hideEntries(paths);
 		try {
 			await commands.moveToTrash({ paths }, LONG_WORK);
-			if (manager.view === 'trash') await manager.loadTrash();
 		} catch (caught) {
 			manager.entries = previous;
 			manager.notify(caught);
@@ -111,12 +109,10 @@ export class FileActions {
 	restoreTrash = async (ids: string[]) => {
 		if (ids.length === 0) return;
 		await commands.restoreFromTrash({ ids }, LONG_WORK).catch(this.#manager.notify);
-		await this.#manager.loadTrash();
 	};
 
 	emptyTrash = async (trashPath: string | null) => {
 		await commands.emptyTrash({ trashPath }, LONG_WORK).catch(this.#manager.notify);
-		if (this.#manager.view === 'trash') await this.#manager.loadTrash();
 	};
 
 	#offer(operation: 'copy' | 'cut') {

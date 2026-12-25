@@ -11,6 +11,7 @@
 	import ForeignDriveNote from '#lib/components/drives/ForeignDriveNote.svelte';
 	import ChooserBar from '#lib/components/shell/ChooserBar.svelte';
 	import FileContextMenu from '#lib/components/shell/FileContextMenu.svelte';
+	import TrashContextMenu from '#lib/components/shell/TrashContextMenu.svelte';
 	import OperationDock from '#lib/components/shell/OperationDock.svelte';
 	import StatusBar from '#lib/components/shell/StatusBar.svelte';
 	import PlaceMenu from '#lib/components/sidebar/PlaceMenu.svelte';
@@ -158,7 +159,11 @@
 
 		{#if manager.contextMenu && !chooser}
 			{#key manager.contextMenu}
-				<FileContextMenu menu={manager.contextMenu} {manager} {view} {vcs} />
+				{#if manager.view === 'trash'}
+					<TrashContextMenu menu={manager.contextMenu} {manager} {view} />
+				{:else}
+					<FileContextMenu menu={manager.contextMenu} {manager} {view} {vcs} />
+				{/if}
 			{/key}
 		{/if}
 		{#if manager.placeMenu && !chooser}

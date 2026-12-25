@@ -125,10 +125,10 @@ pub(super) fn trash_for(path: &Path) -> Result<TrashTarget, String> {
     })
 }
 
-pub(super) fn parse_trashinfo(path: &Path, trash: &Path) -> Option<(String, i64)> {
+pub(super) fn parse_trashinfo(path: &Path, trash: &Path) -> Option<(String, Option<i64>)> {
     let content = fs::read_to_string(path).ok()?;
     let mut original_path = None;
-    let mut deleted_at = 0;
+    let mut deleted_at = None;
     for line in content.lines() {
         if let Some(value) = line.strip_prefix("Path=") {
             let recorded =
@@ -144,7 +144,7 @@ pub(super) fn parse_trashinfo(path: &Path, trash: &Path) -> Option<(String, i64)
             deleted_at = date
                 .and_local_timezone(Local)
                 .earliest()
-                .map_or(0, |date| date.timestamp());
+                .map(|date| date.timestamp());
         }
     }
     Some((original_path?, deleted_at))

@@ -509,6 +509,7 @@ rover-list-reset-columns = Reset columns
 rover-list-resize = Resize { $column }
 # A column in Recent that shows where each file is.
 rover-list-location = Location
+rover-list-deleted = Deleted
 rover-cloud-unreachable = Connect to the internet to open files that aren’t kept on this device
 
 ## Details of one item

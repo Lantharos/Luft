@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use luft_i18n::t;
 use serde::Serialize;
 
+use super::entries::{FileEntry, file_entry};
 use super::operations::{OperationPhase, OperationType, OperationsQueue};
 use super::privileged::{self, remove_or_defer};
 use crate::files::text::first_name;
@@ -27,13 +28,11 @@ use specta::Type;
 #[derive(Debug, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct TrashItem {
-    pub id: String,
-    pub name: String,
+    #[serde(flatten)]
+    pub entry: FileEntry,
     pub original_path: String,
     pub trash_path: String,
-    pub deleted_at: i64,
-    pub size: u64,
-    pub is_dir: bool,
+    pub deleted_at: Option<i64>,
 }
 
 #[derive(Debug, Serialize, Type)]
@@ -54,7 +53,7 @@ pub fn list_trash() -> Result<TrashContents, String> {
         items.extend(
             entries
                 .flatten()
-                .map(|entry| trash_item(trash, &location.path, &entry)),
+                .filter_map(|entry| trash_item(trash, &location.path, &entry.path())),
         );
         if items.len() > count {
             locations.push(location);
@@ -149,6 +148,7 @@ pub fn delete_items(paths: Vec<String>, queue: &OperationsQueue) -> Result<(), S
 }
 
 pub fn delete_permanently(ids: Vec<String>, queue: &OperationsQueue) -> Result<(), String> {
+    let locations = trash_locations()?;
     let items = ids
         .iter()
         .map(|id| Located::find(id, &locations))
@@ -183,7 +183,6 @@ pub fn empty_trash(trash_path: Option<String>, queue: &OperationsQueue) -> Resul
 /// rest, and answers the first thing that went wrong.
 fn remove_for_good(items: Vec<Located>, queue: &OperationsQueue) -> Result<(), String> {
     let id = queue.start(OperationType::Delete, OperationPhase::Deleting, items.len());
-    let locations = trash_locations()?;
     let mut denied = Vec::new();
     let mut notes = Vec::new();
     let mut failed = Ok(());
@@ -278,11 +277,11 @@ impl Located {
             .any(|location| Path::new(&location.path) == trash)
         {
             return Err(t!(L10N, "rover-trash-outside", item = id));
+        }
         Ok(Self::named(trash.to_path_buf(), name))
     }
 
     fn named(trash: PathBuf, name: &OsStr) -> Self {
-        }
         let mut info_name = name.to_os_string();
         info_name.push(".trashinfo");
         Self {
@@ -310,37 +309,15 @@ impl Located {
     }
 }
 
-fn trash_item(trash: &Path, trash_path: &str, entry: &fs::DirEntry) -> TrashItem {
-    let name = entry.file_name().to_string_lossy().into_owned();
-    let path = entry.path();
-    let metadata = entry.metadata().ok();
-    let is_dir = metadata.as_ref().is_some_and(fs::Metadata::is_dir);
-    let size = if is_dir {
-        dir_size(&path)
-    } else {
-        metadata.map_or(0, |metadata| metadata.len())
-    };
-    let info = trash.join("info").join(format!("{name}.trashinfo"));
+fn trash_item(trash: &Path, trash_path: &str, path: &Path) -> Option<TrashItem> {
+    let entry = file_entry(path).ok()?;
+    let info = Located::named(trash.to_path_buf(), path.file_name()?).info;
     let (original_path, deleted_at) =
-        parse_trashinfo(&info, trash).unwrap_or_else(|| (path.to_string_lossy().into_owned(), 0));
-
-    TrashItem {
-        id: path.to_string_lossy().into_owned(),
-        name,
+        parse_trashinfo(&info, trash).unwrap_or_else(|| (entry.path.clone(), None));
+    Some(TrashItem {
+        entry,
         original_path,
         trash_path: trash_path.to_string(),
         deleted_at,
-        size,
-        is_dir,
-    }
-}
-
-fn dir_size(path: &Path) -> u64 {
-    walkdir::WalkDir::new(path)
-        .into_iter()
-        .flatten()
-        .filter_map(|entry| entry.metadata().ok())
-        .filter(walkdir::Metadata::is_file)
-        .map(|metadata| metadata.len())
-        .sum()
+    })
 }

@@ -4,7 +4,7 @@
 	import { EmptyState, fade } from '@luft/ui';
 	import type { FileEntry } from '#lib/bindings.js';
 	import LoadingRows from '#lib/components/pane/LoadingRows.svelte';
-	import TrashPane from '#lib/components/pane/TrashPane.svelte';
+	import TrashBar from '#lib/components/pane/TrashBar.svelte';
 	import ColumnsView from '#lib/components/views/ColumnsView.svelte';
 	import GridView from '#lib/components/views/GridView.svelte';
 	import ListView from '#lib/components/views/list/ListView.svelte';
@@ -15,8 +15,8 @@
 	const context = entryContext();
 	const { manager, view, drag } = context;
 
-	let mode = $derived(manager.view === 'recent' ? 'list' : manager.viewMode);
-	let listingKey = $derived(`${manager.view}:${mode === 'columns' ? '' : manager.currentPath}`);
+	let mode = $derived(manager.shownMode);
+	let listingKey = $derived(`${manager.view}:${mode === 'columns' ? '' : manager.view === 'trash' ? manager.trash.location : manager.currentPath}`);
 	let empty = $derived(
 		manager.error || (manager.displayEntries.length === 0 && !manager.draft && !manager.loading.active) ? emptyStateFor(context) : null
 	);
@@ -58,31 +58,28 @@
 	ondragover={(event) => (context.chooser ? event.preventDefault() : drag.overEntry(event, undefined, paneKey))}
 	ondrop={(event) => !context.chooser && manager.view === 'home' && drag.drop(event, manager.currentPath)}
 >
-	{#if manager.view === 'trash'}
-		<div class="pane-layer">
-			<TrashPane {manager} />
+	{#key mode}
+		<div class="pane-layer" in:fade out:fade>
+			{#if manager.view === 'trash' && manager.trash.items.length > 0}
+				<TrashBar {manager} />
+			{/if}
+			{#if empty}
+				<EmptyState {...empty} />
+			{:else if manager.loading.skeleton}
+				<LoadingRows />
+			{:else}
+				{#key listingKey}
+					{#if mode === 'grid'}
+						<GridView />
+					{:else if mode === 'columns'}
+						<ColumnsView />
+					{:else}
+						<ListView />
+					{/if}
+				{/key}
+			{/if}
 		</div>
-	{:else}
-		{#key mode}
-			<div class="pane-layer" in:fade out:fade>
-				{#if empty}
-					<EmptyState {...empty} />
-				{:else if manager.loading.skeleton}
-					<LoadingRows />
-				{:else}
-					{#key listingKey}
-						{#if mode === 'grid'}
-							<GridView />
-						{:else if mode === 'columns'}
-							<ColumnsView />
-						{:else}
-							<ListView />
-						{/if}
-					{/key}
-				{/if}
-			</div>
-		{/key}
-	{/if}
+	{/key}
 </section>
 
 <style>

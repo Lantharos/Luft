@@ -11,19 +11,19 @@
 	interface Props {
 		manager: FileManager;
 		columns: ListColumns;
-		recent: boolean;
 		onmenu: (event: MouseEvent) => void;
 	}
 
-	let { manager, columns, recent, onmenu }: Props = $props();
+	let { manager, columns, onmenu }: Props = $props();
 
 	const DRAG_THRESHOLD = 4;
+	let sortable = $derived(manager.view === 'home');
 	let moving = $state<{ id: ListColumnId; offset: number } | null>(null);
 	let movedJustNow = false;
 
 	function sort(by: SortBy) {
 		if (movedJustNow) return (movedJustNow = false);
-		if (!recent) manager.setSortBy(by);
+		if (sortable) manager.setSortBy(by);
 	}
 
 	function follow(node: HTMLElement, pointerId: number, onmove: (event: PointerEvent) => void, onend: () => void) {
@@ -85,7 +85,7 @@
 </script>
 
 {#snippet direction(by: SortBy)}
-	{#if !recent && settings.value.sortBy === by}
+	{#if sortable && settings.value.sortBy === by}
 		{#if settings.value.sortAsc}
 			<ChevronUp size={13} />
 		{:else}
@@ -102,9 +102,9 @@
 	onpointerdowncapture={() => (movedJustNow = false)}
 >
 	<button
-		class={['list-heading', !recent && settings.value.sortBy === 'name' && 'is-active']}
+		class={['list-heading', sortable && settings.value.sortBy === 'name' && 'is-active']}
 		type="button"
-		aria-disabled={recent}
+		aria-disabled={!sortable}
 		onclick={() => sort('name')}
 	>
 		<span class="truncate">{t('rover-sort-name')}</span>
@@ -115,12 +115,12 @@
 			class={[
 				'list-heading',
 				`list-${column.id}`,
-				!recent && settings.value.sortBy === COLUMN_SORT[column.id] && 'is-active',
+				sortable && settings.value.sortBy === COLUMN_SORT[column.id] && 'is-active',
 				moving?.id === column.id && 'is-moving'
 			]}
 			style:translate={moving?.id === column.id ? `${moving.offset}px 0` : undefined}
 			type="button"
-			aria-disabled={recent}
+			aria-disabled={!sortable}
 			data-column={column.id}
 			onpointerdown={(event) => startMove(event, column.id)}
 			onclick={() => sort(COLUMN_SORT[column.id])}
@@ -129,11 +129,11 @@
 				class="list-resize"
 				role="separator"
 				aria-orientation="vertical"
-				aria-label={t('rover-list-resize', { column: columnLabel(column.id, recent) })}
+				aria-label={t('rover-list-resize', { column: columnLabel(column.id, manager.view) })}
 
 				onpointerdown={(event) => startResize(event, column.id, column.width)}
 			></span>
-			<span class="truncate">{columnLabel(column.id, recent)}</span>
+			<span class="truncate">{columnLabel(column.id, manager.view)}</span>
 			{@render direction(COLUMN_SORT[column.id])}
 		</button>
 	{/each}

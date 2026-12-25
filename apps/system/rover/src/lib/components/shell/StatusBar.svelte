@@ -13,7 +13,7 @@
 
 	let { manager, vcs }: Props = $props();
 
-	let count = $derived(manager.view === 'trash' ? manager.trash.items.length : manager.displayEntries.length);
+	let count = $derived(manager.displayEntries.length);
 	let selectedSize = $derived(
 		manager.selection.size === 0 ? 0 : manager.selectedEntries.reduce((total, entry) => total + (entry.isDir ? 0 : entry.size), 0)
 	);

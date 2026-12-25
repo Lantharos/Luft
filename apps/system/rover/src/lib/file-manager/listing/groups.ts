@@ -2,6 +2,7 @@ import { t } from '@luft/i18n';
 import { month } from '@luft/ui';
 import type { FileEntry, GroupBy } from '#lib/bindings.js';
 import { fileKind, type FileKind } from '#lib/utils/kinds.js';
+import { dateOf } from './entries';
 
 export type Section = { key: string; label: string; count: number };
 export type Grouped = { entries: FileEntry[]; sections: Section[] | null };
@@ -57,16 +58,16 @@ function dateBucket(oldestFirst: boolean) {
 		[today - 30 * DAY_MS, 'month', t('rover-group-month')]
 	];
 	return (entry: FileEntry) => {
-		if (entry.modified === null) return { key: 'unknown', label: t('rover-group-no-date'), rank: Infinity };
-
-		const time = entry.modified * 1000;
+		const seconds = dateOf(entry);
+		if (seconds === null) return { key: 'unknown', label: t('rover-group-no-date'), rank: Infinity };
+		const time = seconds * 1000;
 		const recently = recent.find(([start]) => time >= start);
 		if (recently) return { key: recently[1], label: recently[2], rank: recently[0] * direction };
 		const date = new Date(time);
 		const year = date.getFullYear();
 		if (year === thisYear) {
 			const start = new Date(year, date.getMonth(), 1).getTime();
-			return { key: `month-${date.getMonth()}`, label: month(entry.modified), rank: start * direction };
+			return { key: `month-${date.getMonth()}`, label: month(seconds), rank: start * direction };
 		}
 		return { key: `year-${year}`, label: String(year), rank: new Date(year, 0, 1).getTime() * direction };
 	};

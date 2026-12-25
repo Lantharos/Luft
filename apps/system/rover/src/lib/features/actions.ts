@@ -7,7 +7,9 @@ import { isPrintable } from '#lib/utils/kinds.js';
 import { dialogs } from './dialogs.svelte';
 import { search } from './search.svelte';
 
+/** The files an action works on, which what's in the trash isn't until it's restored. */
 export function selection(manager: FileManager) {
+	if (manager.view === 'trash') return [];
 	return manager.displayEntries.filter((entry) => manager.selection.has(entry.path));
 }
 

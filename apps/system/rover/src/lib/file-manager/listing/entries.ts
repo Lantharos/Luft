@@ -1,5 +1,4 @@
-import type { FileEntry, SortBy } from '#lib/bindings.js';
-
+import type { FileEntry, SortBy, TrashItem } from '#lib/bindings.js';
 
 const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
 
@@ -9,6 +8,15 @@ const comparators: Record<SortBy, (a: FileEntry, b: FileEntry) => number> = {
 	date: (a, b) => (a.modified ?? 0) - (b.modified ?? 0),
 	type: (a, b) => collator.compare(a.extension ?? '', b.extension ?? '') || collator.compare(a.name, b.name)
 };
+
+export function isTrashed(entry: FileEntry): entry is TrashItem {
+	return 'deletedAt' in entry;
+}
+
+/** When an entry changed, or was deleted once it's in the trash. */
+export function dateOf(entry: FileEntry) {
+	return isTrashed(entry) ? entry.deletedAt : entry.modified;
+}
 
 export function sortedEntries(items: FileEntry[], sortBy: SortBy, sortAsc: boolean) {
 	const compare = comparators[sortBy];

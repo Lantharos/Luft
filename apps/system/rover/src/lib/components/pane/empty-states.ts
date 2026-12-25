@@ -5,6 +5,7 @@ import FolderOpen from '@luft/symbols/icons/folder-open';
 import FolderX from '@luft/symbols/icons/folder-x';
 import Lock from '@luft/symbols/icons/lock';
 import Search from '@luft/symbols/icons/search';
+import Trash from '@luft/symbols/icons/trash';
 import type { EmptyAction, EmptyStateProps } from '@luft/ui';
 import type { EntryContext } from '#lib/file-manager/view/entry-props.js';
 
@@ -31,6 +32,7 @@ export function emptyStateFor({ manager, chooser }: EntryContext): EmptyStatePro
 		};
 	}
 	if (manager.view === 'recent') return { icon: Clock, title: t('rover-empty-recent-title'), message: t('rover-empty-recent-message') };
+	if (manager.view === 'trash') return { icon: Trash, title: t('rover-trash-empty') };
 	if (chooser && !chooser.canMakeFolder) return { icon: FolderOpen, title: t('rover-empty-folder-title') };
 	return { icon: FolderOpen, title: t('rover-empty-folder-title'), action: { label: t('rover-new-folder'), run: () => manager.startCreate('folder') } };
 

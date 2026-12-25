@@ -82,17 +82,19 @@ export class FileManager {
 	operations = $state.raw<Operation[]>([]);
 	arrival = $state.raw<Arrival | null>(null);
 
-	grouping = $derived(this.view === 'recent' || this.viewMode === 'list' ? settings.value.groupBy : 'none');
-	#listed = $derived(this.view === 'home' && this.cloud.documentEntries.length > 0 ? [...this.entries, ...this.cloud.documentEntries] : this.entries);
+	shownMode = $derived<ViewMode>(this.view === 'home' ? this.viewMode : 'list');
+	grouping = $derived(this.shownMode === 'list' ? settings.value.groupBy : 'none');
+	#listed = $derived.by(() => {
+		if (this.view === 'trash') return this.trash.items;
+		if (this.view === 'recent') return this.entries;
+		const documents = this.cloud.documentEntries;
+		return sortedEntries(documents.length > 0 ? [...this.entries, ...documents] : this.entries, settings.value.sortBy, settings.value.sortAsc);
+	});
 	#grouped = $derived(
 		groupEntries(
-			visibleEntries(
-				this.view === 'recent' ? this.entries : sortedEntries(this.#listed, settings.value.sortBy, settings.value.sortAsc),
-				this.searchQuery,
-				this.entryFilter
-			),
+			visibleEntries(this.#listed, this.searchQuery, this.entryFilter),
 			this.grouping,
-			this.view !== 'recent' && settings.value.sortBy === 'date' && settings.value.sortAsc
+			this.view === 'home' && settings.value.sortBy === 'date' && settings.value.sortAsc
 		)
 	);
 	displayEntries = $derived(this.#grouped.entries);
@@ -149,7 +151,7 @@ export class FileManager {
 	async #settle(settled: Operation[]) {
 		for (const operation of settled.filter((operation) => this.#offeringApps.delete(operation.id) && operation.status === 'Completed'))
 			for (const path of operation.created) void api.offerApp(path).catch(this.notify);
-		await this.refreshListing(this.currentPath);
+		await (this.view === 'trash' ? this.#refreshTrash() : this.refreshListing(this.currentPath));
 		const present = new Set(this.entries.map((entry) => entry.path));
 		const created = settled
 			.filter((operation) => this.#selectingWhenDone.delete(operation.id))
@@ -245,9 +247,20 @@ export class FileManager {
 		this.entries = listing.entries;
 		this.writable = listing.writable;
 		this.cloud.follow(path);
-		const present = new Set(listing.entries.map((entry) => entry.path));
-		for (const selected of this.selection) if (!present.has(selected)) this.selection.delete(selected);
+		this.#keepSelected(listing.entries);
 	};
+
+	async #refreshTrash() {
+		const contents = await commands.listTrash().catch(() => null);
+		if (!contents || this.view !== 'trash' || this.loading.active) return;
+		this.trash.contents = contents;
+		this.#keepSelected(this.trash.items);
+	}
+
+	#keepSelected(entries: FileEntry[]) {
+		const present = new Set(entries.map((entry) => entry.path));
+		for (const selected of this.selection) if (!present.has(selected)) this.selection.delete(selected);
+	}
 
 	applyChanges = (path: string, { present, gone }: Changes) => {
 		if (this.view !== 'home' || this.currentPath !== path || this.loading.active) return;
@@ -271,6 +284,7 @@ export class FileManager {
 			if (!this.loading.isCurrent(token)) return;
 			this.trash.contents = trash;
 			this.selection.clear();
+			this.#arrive('');
 		} catch (caught) {
 			if (!this.loading.isCurrent(token)) return;
 			this.trash.clear();
@@ -523,7 +537,7 @@ export class FileManager {
 
 	#remember() {
 		this.#recalling = null;
-		if (this.view !== 'trash') this.tabs.remember(this.#capture());
+		this.tabs.remember(this.#capture());
 	}
 
 	#arrive(from: string) {
@@ -552,7 +566,7 @@ export class FileManager {
 	}
 
 	async #restore(entry: TabHistoryEntry) {
-		this.#recalling = entry.view === 'trash' ? null : (entry.memory ?? null);
+		this.#recalling = entry.memory ?? null;
 		if (entry.view === 'home') return this.loadDirectory(entry.path);
 		this.currentPath = entry.path;
 		await this.#enterView(entry.view);

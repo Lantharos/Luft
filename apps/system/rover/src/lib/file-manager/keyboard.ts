@@ -33,7 +33,7 @@ export function handleKeydown(event: KeyboardEvent, context: KeyboardContext) {
 		return;
 	}
 	if (event.key === 'F2') {
-		if (chooser) return;
+		if (chooser || manager.view === 'trash') return;
 		if (manager.selection.size > 1) tools.rename(manager, tools.selection(manager));
 		else startRename(event, manager);
 		return;
@@ -77,7 +77,7 @@ function handleShortcut(event: KeyboardEvent, manager: FileManager, key: string)
 		c: manager.actions.copy,
 		x: manager.actions.cut,
 		v: manager.actions.paste,
-		a: () => manager.replaceSelection(manager.view === 'trash' ? manager.trash.items.map((item) => item.id) : manager.displayEntries.map((entry) => entry.path)),
+		a: () => manager.replaceSelection(manager.displayEntries.map((entry) => entry.path)),
 		p: () => tools.printFiles(manager, tools.selection(manager)),
 		t: () => manager.openTab(),
 		w: () => manager.closeTab(manager.tabs.activeId)

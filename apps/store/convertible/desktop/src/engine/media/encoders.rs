@@ -68,6 +68,10 @@ pub const fn container_audio(format: &str) -> &'static [&'static str] {
     }
 }
 
+pub fn holds_orientation(format: &str) -> bool {
+    format != "avi"
+}
+
 const fn crf(quality: u8, best: u32, worst: u32) -> u32 {
     let quality = quality as u32;
     worst - (worst - best) * quality / 100

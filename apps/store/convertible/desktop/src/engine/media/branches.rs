@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use gstreamer as gst;
 use gstreamer::prelude::*;
+use gstreamer::tags::ImageOrientation;
 
 use super::filters;
 use super::plan::{AudioPlan, Plan, VideoPlan};
@@ -82,7 +83,7 @@ fn mux_output(
     tail: &gst::Element,
     mux: &gst::Element,
     video: bool,
-    keep_tags: bool,
+    keep: Keep,
 ) -> Result<()> {
     let queue = unbounded_queue()?;
     pipeline.add(&queue).map_err(Failure::damaged)?;
@@ -93,19 +94,41 @@ fn mux_output(
         .expect("a queue has a source pad")
         .link(&pad)
         .map_err(Failure::damaged)?;
-    if !keep_tags {
-        drop_tags(&queue);
-    }
+    filter_tags(&queue, keep);
     Ok(())
 }
 
-fn drop_tags(element: &gst::Element) {
+#[derive(Clone, Copy)]
+struct Keep {
+    tags: bool,
+    orientation: bool,
+}
+
+fn filter_tags(element: &gst::Element, keep: Keep) {
     let pad = element.static_pad("src").expect("a queue has a source pad");
-    pad.add_probe(gst::PadProbeType::EVENT_DOWNSTREAM, |_, info| {
-        match info.event() {
-            Some(event) if event.type_() == gst::EventType::Tag => gst::PadProbeReturn::Drop,
-            _ => gst::PadProbeReturn::Ok,
+    pad.add_probe(gst::PadProbeType::EVENT_DOWNSTREAM, move |_, info| {
+        let Some(gst::EventView::Tag(event)) = info.event().map(|event| event.view()) else {
+            return gst::PadProbeReturn::Ok;
+        };
+        let orientation = event
+            .tag()
+            .get::<ImageOrientation>()
+            .filter(|_| keep.orientation);
+        let mut tags = if keep.tags {
+            event.tag_owned()
+        } else {
+            gst::TagList::new()
+        };
+        let kept = tags.make_mut();
+        kept.remove::<ImageOrientation>();
+        if let Some(orientation) = orientation {
+            kept.add::<ImageOrientation>(&orientation.get(), gst::TagMergeMode::Replace);
         }
+        if tags.n_tags() == 0 {
+            return gst::PadProbeReturn::Drop;
+        }
+        info.data = Some(gst::PadProbeData::Event(gst::event::Tag::new(tags)));
+        gst::PadProbeReturn::Ok
     });
 }
 
@@ -140,9 +163,13 @@ impl Build<'_> {
         self.job.options.keep_metadata && !audio_file
     }
 
-    fn sink_target(&self, tail: &gst::Element, video: bool) -> Result<()> {
+    fn sink_target(&self, tail: &gst::Element, video: bool, copied: bool) -> Result<()> {
+        let keep = Keep {
+            tags: self.keeps_tags(),
+            orientation: copied,
+        };
         match &self.mux {
-            Some(mux) => mux_output(&self.pipeline, tail, mux, video, self.keeps_tags()),
+            Some(mux) => mux_output(&self.pipeline, tail, mux, video, keep),
             None => {
                 let sink = self
                     .pipeline
@@ -156,7 +183,7 @@ impl Build<'_> {
     fn copy_route(&mut self, video: bool) -> Result<()> {
         let queue = element("queue")?;
         self.pipeline.add(&queue).map_err(Failure::damaged)?;
-        self.sink_target(&queue, video)?;
+        self.sink_target(&queue, video, true)?;
         watch_position(&queue, &self.position);
         self.routes.push(Route {
             video,
@@ -191,7 +218,7 @@ impl Build<'_> {
         }
         let last = tail.last().expect("the encoder is in the tail").clone();
         let head = self.video_chain(tail)?;
-        self.sink_target(&last, true)?;
+        self.sink_target(&last, true, false)?;
         watch_position(&encoder, &self.position);
         let entry = entry_for(&self.pipeline, &head)?;
         self.routes.push(Route {
@@ -245,10 +272,14 @@ impl Build<'_> {
         let head = chain[0].clone();
         watch_position(&chain[1], &self.position);
         add_chain(&self.pipeline, &chain)?;
-        if !self.keeps_tags() {
-            drop_tags(&head);
-        }
-        self.sink_target(&tail, false)?;
+        filter_tags(
+            &head,
+            Keep {
+                tags: self.keeps_tags(),
+                orientation: false,
+            },
+        );
+        self.sink_target(&tail, false, false)?;
         let entry = entry_for(&self.pipeline, &head)?;
         self.routes.push(Route {
             video: false,

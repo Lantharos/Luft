@@ -1,6 +1,6 @@
 use std::fs;
 
-use crate::common::{fixture, installed, job, run};
+use crate::common::{difference, fixture, installed, job, run};
 use convertible_lib::engine::capabilities;
 use convertible_lib::engine::job::{Audio, Range};
 use convertible_lib::engine::media::{frame, probe};
@@ -231,4 +231,45 @@ fn a_video_with_subtitles_can_be_trimmed() {
     });
     let info = probe::discover(&run(&cut).unwrap()).unwrap();
     assert!(close(info.duration, 1.0, 0.2), "lasts {}", info.duration);
+}
+
+#[test]
+fn a_video_filmed_upright_stays_upright() {
+    let folder = tempdir().unwrap();
+    let source = folder.path().join("phone.mkv");
+    produce(&format!(
+        "videotestsrc num-buffers=10 ! video/x-raw,width=160,height=120,framerate=10/1 \
+         ! taginject tags=image-orientation=rotate-90 ! vp8enc deadline=1 ! matroskamux \
+         ! filesink location={}",
+        source.display(),
+    ));
+    let first = frame::grab(&source, 0.0).unwrap().to_rgba8();
+    assert_eq!(first.dimensions(), (120, 160));
+    let corner = first.get_pixel(110, 5);
+    assert!(corner.0[..3].iter().all(|channel| *channel > 150));
+
+    for (name, id) in [
+        ("copied.mkv", "mkv"),
+        ("encoded.webm", "webm"),
+        ("moving.gif", "gif"),
+    ] {
+        let mut convert = job(&[&source], folder.path(), name, id);
+        convert.options.keep_metadata = false;
+        if id == "webm" {
+            convert.options.video_codec = Some("vp9".to_owned());
+            convert.edits.rotate = 180;
+        }
+        let output = run(&convert).unwrap();
+        let mut shown = if id == "gif" {
+            image::open(&output).unwrap().to_rgba8()
+        } else {
+            let video = probe::discover(&output).unwrap().video.unwrap();
+            assert_eq!((video.width, video.height), (120, 160), "{name}");
+            frame::grab(&output, 0.0).unwrap().to_rgba8()
+        };
+        if id == "webm" {
+            shown = image::imageops::rotate180(&shown);
+        }
+        assert!(difference(&first, &shown) < 12.0, "{name}");
+    }
 }

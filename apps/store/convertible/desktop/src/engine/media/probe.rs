@@ -3,6 +3,7 @@ use std::path::Path;
 use gstreamer as gst;
 use gstreamer_pbutils::prelude::*;
 use gstreamer_pbutils::{Discoverer, DiscovererAudioInfo, DiscovererVideoInfo};
+use gstreamer_video::VideoOrientationMethod;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -17,6 +18,8 @@ pub struct VideoStream {
     pub width: u32,
     pub height: u32,
     pub frame_rate: f64,
+    #[serde(skip)]
+    pub orientation: Option<VideoOrientationMethod>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
@@ -69,6 +72,16 @@ fn codec_id(caps: &gst::CapsRef) -> String {
     .to_owned()
 }
 
+fn swaps_sides(orientation: VideoOrientationMethod) -> bool {
+    matches!(
+        orientation,
+        VideoOrientationMethod::_90r
+            | VideoOrientationMethod::_90l
+            | VideoOrientationMethod::UlLr
+            | VideoOrientationMethod::UrLl
+    )
+}
+
 pub fn discover(path: &Path) -> Result<MediaInfo> {
     gst::init().map_err(Failure::damaged)?;
     let discoverer = Discoverer::new(gst::ClockTime::from_seconds(DISCOVER_TIMEOUT_SECONDS))
@@ -80,14 +93,24 @@ pub fn discover(path: &Path) -> Result<MediaInfo> {
             .downcast_ref::<DiscovererVideoInfo>()
             .expect("a video stream is listed as video");
         let rate = details.framerate();
+        let orientation = stream
+            .tags()
+            .and_then(|tags| VideoOrientationMethod::from_tag(&tags))
+            .filter(|orientation| *orientation != VideoOrientationMethod::Identity);
+        let (width, height) = if orientation.is_some_and(swaps_sides) {
+            (details.height(), details.width())
+        } else {
+            (details.width(), details.height())
+        };
         VideoStream {
             codec: stream
                 .caps()
                 .as_ref()
                 .map_or_else(String::new, |caps| codec_id(caps)),
-            width: details.width(),
-            height: details.height(),
+            width,
+            height,
             frame_rate: f64::from(rate.numer()) / f64::from(rate.denom().max(1)),
+            orientation,
         }
     });
     let audio = info

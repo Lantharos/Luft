@@ -23,7 +23,7 @@ glycin = { workspace = true, features = ["tokio"] }
 gstreamer = { workspace = true, features = ["v1_24"] }
 gstreamer-app.workspace = true
 gstreamer-pbutils.workspace = true
-gstreamer-video.workspace = true
+gstreamer-video = { workspace = true, features = ["v1_24"] }
 hayro.workspace = true
 htmd.workspace = true
 image = { workspace = true, features = ["bmp", "dds", "exr", "ff", "gif", "hdr", "ico", "jpeg", "pnm", "qoi", "rayon", "tga", "tiff", "webp"] }

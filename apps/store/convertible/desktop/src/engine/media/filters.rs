@@ -22,6 +22,16 @@ fn threaded(factory: &str) -> Result<gst::Element> {
     Ok(element)
 }
 
+fn upright(info: &MediaInfo) -> Result<Option<gst::Element>> {
+    let orientation = info.video.as_ref().and_then(|stream| stream.orientation);
+    let Some(orientation) = orientation else {
+        return Ok(None);
+    };
+    let element = element("videoflip")?;
+    element.set_property("video-direction", orientation);
+    Ok(Some(element))
+}
+
 fn flip(job: &Job) -> Result<Option<gst::Element>> {
     let edits = &job.edits;
     let rotation = edits.rotate % 360;
@@ -139,6 +149,7 @@ fn rate(job: &Job) -> Result<Vec<gst::Element>> {
 
 pub fn video(job: &Job, info: &MediaInfo) -> Result<Vec<gst::Element>> {
     let mut chain = vec![threaded("videoconvert")?];
+    chain.extend(upright(info)?);
     chain.extend(flip(job)?);
     if !job.edits.marks.is_empty() {
         let caps = gst::Caps::builder("video/x-raw")

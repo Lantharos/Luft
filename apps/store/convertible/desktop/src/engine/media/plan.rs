@@ -63,7 +63,11 @@ fn plan_video(job: &Job, info: &MediaInfo, hardware: bool) -> Result<VideoPlan> 
         return Ok(VideoPlan::Gif);
     }
     let codecs = encoders::container_codecs(&job.format);
-    if job.options.copy_streams && !wants_new_frames(job) && codecs.contains(&stream.codec.as_str())
+    let keeps_upright = stream.orientation.is_none() || encoders::holds_orientation(&job.format);
+    if job.options.copy_streams
+        && !wants_new_frames(job)
+        && keeps_upright
+        && codecs.contains(&stream.codec.as_str())
     {
         return Ok(VideoPlan::Copy);
     }

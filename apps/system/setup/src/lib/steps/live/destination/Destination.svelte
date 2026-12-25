@@ -91,6 +91,7 @@
 
 	function choose() {
 		if (!target) return;
+		flow.restore(['protect']);
 		if (!install.needsProtectionStep(target)) {
 			confirming = true;
 			return;

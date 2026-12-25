@@ -23,6 +23,8 @@ const QUICKEST: Duration = Duration::from_secs(10);
     default_path = "/org/freedesktop/systemd1"
 )]
 pub trait Systemd {
+    fn start_unit(&self, name: &str, mode: &str) -> zbus::Result<OwnedObjectPath>;
+
     fn restart_unit(&self, name: &str, mode: &str) -> zbus::Result<OwnedObjectPath>;
 
     fn reload(&self) -> zbus::Result<()>;

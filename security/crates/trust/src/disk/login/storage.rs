@@ -8,7 +8,7 @@ use anyhow::{Result, ensure};
 use rustix::fs::{AtFlags, CWD, StatxAttributes, StatxFlags, statx};
 use rustix::mount::mount_bind;
 
-use super::home;
+use super::{home, identity, layout, startup};
 use crate::drives;
 use crate::system::host::blocks;
 use crate::system::host::command::Tool;
@@ -319,4 +319,24 @@ pub(super) fn activate() {
     if Path::new(STATE).join("packages").exists() {
         start(&["luft-system-packages-unlock.service"]);
     }
+}
+
+pub fn open_for_kiosk() -> Result<()> {
+    let _lock = layout::wait_claim()?;
+    let partition = super::device()?;
+    if home::machine_mounted(&partition)? {
+        return Ok(());
+    }
+    ensure!(
+        startup::verified(&partition)?,
+        "This computer's storage opens when someone signs in"
+    );
+    home::mount_prepared()?;
+    let attached = identity::settle().and_then(|_| attach_storage());
+    if attached.is_err() {
+        Tool::new("umount").arg(home::STATE).status()?;
+        return attached;
+    }
+    activate();
+    Ok(())
 }

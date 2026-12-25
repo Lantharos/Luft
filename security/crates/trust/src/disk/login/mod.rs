@@ -13,6 +13,7 @@ pub mod manage;
 mod provision;
 mod storage;
 pub use provision::{initialize_machine, provision, require_trusted_startup};
+pub use storage::open_for_kiosk;
 pub mod password;
 pub mod recovery;
 mod registration;

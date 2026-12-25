@@ -166,6 +166,8 @@ enum EncryptionAction {
     #[command(hide = true)]
     Session,
     #[command(hide = true)]
+    OpenForKiosk,
+    #[command(hide = true)]
     KeepAccounts,
     #[command(hide = true)]
     ShareSpace,
@@ -452,6 +454,7 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         EncryptionAction::PrepareStartup => disk::login::prepare_startup(),
         EncryptionAction::ProtectStartup => disk::login::boot::protect(),
         EncryptionAction::Session => disk::login::serve(),
+        EncryptionAction::OpenForKiosk => disk::login::open_for_kiosk(),
         EncryptionAction::KeepAccounts => disk::login::keep_accounts(),
         EncryptionAction::ShareSpace => disk::home::share_space(),
         EncryptionAction::ChangeLogin => disk::login::password::serve(),

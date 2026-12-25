@@ -122,7 +122,13 @@ fn enabled(handle: &Handle) -> Result<Option<String>, c_int> {
         return Ok(None);
     }
     let user = handle.user().ok_or(PAM_SERVICE_ERR)?;
-    Ok((user != "greetd").then_some(user))
+    let name = CString::new(user.as_str()).map_err(|_| PAM_SERVICE_ERR)?;
+    let system = entry(handle, &name).is_some_and(|entry| (1..1000).contains(&entry.pw_uid));
+    Ok((!system).then_some(user))
+}
+
+fn entry<'a>(handle: &'a Handle, name: &CStr) -> Option<&'a libc::passwd> {
+    unsafe { pam_modutil_getpwnam(handle.0, name.as_ptr()).as_ref() }
 }
 
 const MANAGED: &CStr = c"luft-managed-encryption";
@@ -210,7 +216,7 @@ fn personal(handle: &Handle) -> Result<Option<String>, c_int> {
         return Ok(None);
     };
     let name = CString::new(user.as_str()).map_err(|_| PAM_SERVICE_ERR)?;
-    let Some(entry) = (unsafe { pam_modutil_getpwnam(handle.0, name.as_ptr()).as_ref() }) else {
+    let Some(entry) = entry(handle, &name) else {
         return Ok(None);
     };
     Ok((entry.pw_uid >= 1000 && entry.pw_uid != 65534).then_some(user))
@@ -302,7 +308,7 @@ pub(super) fn remember(handle: &Handle) -> c_int {
     let Ok(name) = CString::new(user.as_str()) else {
         return PAM_SERVICE_ERR;
     };
-    let Some(entry) = (unsafe { pam_modutil_getpwnam(handle.0, name.as_ptr()).as_ref() }) else {
+    let Some(entry) = entry(handle, &name) else {
         return PAM_SERVICE_ERR;
     };
     let mut item = ptr::null();

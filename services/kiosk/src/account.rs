@@ -43,13 +43,14 @@ impl Account {
     }
 }
 
-/// The kiosk's account, made with a home and no password when it doesn't exist yet.
+/// The kiosk's account, made with a home and no password when it doesn't exist yet. A system
+/// account's home stays outside the encrypted ones, which only open for someone who signs in.
 pub async fn ensure(name: &str) -> Result<Account> {
     if let Some(account) = Account::named(name) {
         return Ok(account);
     }
     let status = Command::new("useradd")
-        .args(["--create-home", "--comment", "Kiosk", "--"])
+        .args(["--system", "--create-home", "--comment", "Kiosk", "--"])
         .arg(name)
         .status()
         .await

@@ -5,6 +5,13 @@
     "": {
       "name": "luft",
     },
+    ".github/scripts": {
+      "name": "@luft/ci-scripts",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "typescript": "7.1.2",
+      },
+    },
     "apps/icons": {
       "name": "@luft/app-icons",
       "devDependencies": {
@@ -942,6 +949,8 @@
     "@lezer/yaml": ["@lezer/yaml@1.1.0", "", { "dependencies": { "@lezer/common": "^1.2.0", "@lezer/highlight": "^1.0.0", "@lezer/lr": "^1.4.0" } }, "sha512-BQYEPmT/2aOJM5mJ0dwDmGp33CyQb9XBAEh389zSnsvO/4WgPx1HGNqz5ZwP8hYkZaDNf757XyHIjAf2gUu49w=="],
 
     "@luft/app-icons": ["@luft/app-icons@workspace:apps/icons"],
+
+    "@luft/ci-scripts": ["@luft/ci-scripts@workspace:.github/scripts"],
 
     "@luft/docs": ["@luft/docs@workspace:web/docs"],
 

@@ -612,6 +612,7 @@ export type IconPaint = {
 export type Launch = {
 	paths: string[],
 	reveal: boolean,
+	properties: boolean,
 };
 
 export type Lines = "none" | "lines" | "scanlines";

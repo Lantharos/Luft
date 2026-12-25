@@ -8,7 +8,7 @@ use zbus::message::Header;
 use zbus::{Connection, interface};
 
 use super::activation;
-use super::launch_args::REVEAL;
+use super::launch_args::{PROPERTIES, REVEAL};
 use super::{install_dbus_service, serve_dbus};
 
 const BUS_NAME: &str = "org.freedesktop.FileManager1";
@@ -27,7 +27,7 @@ impl FileManager {
         #[zbus(header)] header: Header<'_>,
     ) {
         let token = token(startup_id, connection, &header).await;
-        open_in_rover(&uris, token.as_deref());
+        open_in_rover(&[REVEAL], &uris, token.as_deref());
     }
 
     async fn show_folders(
@@ -38,7 +38,7 @@ impl FileManager {
         #[zbus(header)] header: Header<'_>,
     ) {
         let token = token(startup_id, connection, &header).await;
-        open_in_rover(&uris, token.as_deref());
+        open_in_rover(&[REVEAL], &uris, token.as_deref());
     }
 
     async fn show_item_properties(
@@ -49,7 +49,7 @@ impl FileManager {
         #[zbus(header)] header: Header<'_>,
     ) {
         let token = token(startup_id, connection, &header).await;
-        open_in_rover(&uris, token.as_deref());
+        open_in_rover(&[REVEAL, PROPERTIES], &uris, token.as_deref());
     }
 }
 
@@ -67,7 +67,7 @@ async fn token(startup_id: String, connection: &Connection, header: &Header<'_>)
     activation::token_for(connection, pid).await
 }
 
-fn open_in_rover(uris: &[String], token: Option<&str>) {
+fn open_in_rover(flags: &[&str], uris: &[String], token: Option<&str>) {
     let paths: Vec<_> = uris
         .iter()
         .filter_map(|uri| Url::parse(uri).ok()?.to_file_path().ok())
@@ -79,7 +79,7 @@ fn open_in_rover(uris: &[String], token: Option<&str>) {
         return;
     };
     let mut command = Command::new(exe);
-    command.arg(REVEAL).args(paths);
+    command.args(flags).args(paths);
     if let Some(token) = token {
         command.env("XDG_ACTIVATION_TOKEN", token);
     }

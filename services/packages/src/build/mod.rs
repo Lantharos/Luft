@@ -264,7 +264,12 @@ fn attempt(
 
     step(Step::Building);
     let made_before = state::footprint()?;
-    let seeded = accounts::seed(&root, made_before.users(), made_before.groups())?;
+    let seeded = accounts::seed(
+        &root,
+        made_before.users(),
+        made_before.groups(),
+        kept.map_or("", |kept| &kept.accounts),
+    )?;
     let policy_before = selinux::before(&tree, &root)?;
     let there: HashSet<(&str, &str)> = installed
         .iter()
@@ -279,7 +284,9 @@ fn attempt(
     if let Some(refused) = checks::check(&rpms, &base).into_iter().next() {
         return Err(refused.into());
     }
-    let accounts = accounts::collect(&root, &seeded)?;
+    let made = accounts::collect(&root, &seeded)?;
+    accounts::renumber(&root, &upper, &made)?;
+    let accounts = accounts::sysusers(&made, &seeded);
     let layers: Vec<PathBuf> = std::iter::once(upper.clone())
         .chain(kept_layers.iter().rev().cloned())
         .collect();
@@ -294,7 +301,7 @@ fn attempt(
     let placed = stage::placed(&layout, &rpms)?;
     made::made(&layout, &rpms)?;
     made::alternatives(&layout)?;
-    accounts::settle(&stage_folder, &accounts, &seeded)?;
+    accounts::declare(&stage_folder, &accounts)?;
     let selinux_modules = selinux::ship(&policy_before, &root, &stage_folder, || {
         install::rebuild_policy(&root, &rpms_folder)
     })?;
@@ -355,7 +362,7 @@ fn attempt(
     image(&root, &stage_folder, plan.image)?;
     if plan.keep {
         work.unmount()?;
-        kept::keep(plan.digest, &upper, kept, &build, plan.sources)?;
+        kept::keep(plan.digest, &upper, kept, &build, &accounts, plan.sources)?;
     }
     Ok(Some(build))
 }

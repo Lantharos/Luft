@@ -1,13 +1,17 @@
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt, lchown};
 use std::path::Path;
 
 use anyhow::{Context, Result};
+use rustix::fs::{XattrFlags, lgetxattr, lsetxattr};
+use rustix::io::Errno;
 use walkdir::WalkDir;
 
 const SYSUSERS: &str = "usr/lib/sysusers.d/00-luft-system-packages.conf";
 const HELD: &str = "luft-held-";
+const CAPABILITIES: &str = "security.capability";
+const LARGEST_CAPABILITIES: usize = 24;
 
 /// A line of /etc/passwd or /etc/group.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -55,27 +59,59 @@ fn id_of(entries: &[Entry], name: &str) -> Option<u32> {
         .map(Entry::id)
 }
 
+/// The users (`u`) or groups (`g`) a build declares, with their IDs.
+fn declared(accounts: &str, kind: &str) -> BTreeMap<String, u32> {
+    accounts
+        .lines()
+        .filter_map(|line| {
+            let mut fields = line.split_whitespace();
+            let (found, name, id) = (fields.next()?, fields.next()?, fields.next()?);
+            let id = id.split(':').next()?.parse().ok()?;
+            (found == kind).then(|| (name.to_owned(), id))
+        })
+        .collect()
+}
+
+/// Whether the computer has all the users and groups a build declares, with the same IDs.
+pub fn agree(accounts: &str) -> bool {
+    [("u", "/etc/passwd"), ("g", "/etc/group")]
+        .into_iter()
+        .all(|(kind, path)| {
+            load(Path::new(path)).is_ok_and(|computer| {
+                declared(accounts, kind)
+                    .iter()
+                    .all(|(name, id)| id_of(&computer, name) == Some(*id))
+            })
+        })
+}
+
 /// One of /etc/passwd and /etc/group as the build root gets it: the ones earlier system
 /// packages made are renamed, so the packages make them again and the build learns they're
-/// still wanted, while their IDs stay taken.
+/// still wanted, while their IDs stay taken. Those of the kept build whose packages are in the
+/// root already keep their names.
 pub struct Database {
     computer: Vec<Entry>,
     seeded: Vec<Entry>,
+    kept: BTreeMap<String, u32>,
 }
 
 impl Database {
-    pub fn new(computer: Vec<Entry>, made: &BTreeSet<String>) -> Self {
+    pub fn new(computer: Vec<Entry>, made: &BTreeSet<String>, kept: BTreeMap<String, u32>) -> Self {
         let seeded = computer
             .iter()
             .map(|entry| {
                 let mut entry = entry.clone();
-                if made.contains(entry.name()) {
+                if made.contains(entry.name()) && !kept.contains_key(entry.name()) {
                     entry.fields[0] = format!("{HELD}{}", entry.id());
                 }
                 entry
             })
             .collect();
-        Self { computer, seeded }
+        Self {
+            computer,
+            seeded,
+            kept,
+        }
     }
 
     /// What the packages added, with the ID each has on the computer when an earlier build
@@ -100,6 +136,36 @@ impl Database {
         (added, moved)
     }
 
+    /// Who the packages put into the groups they or the kept build's made, as member and group.
+    fn joined(&self, after: &[Entry]) -> Vec<(String, String)> {
+        let members = |group: &Entry| -> Vec<String> {
+            group
+                .field(3)
+                .split(',')
+                .filter(|member| !member.is_empty())
+                .map(str::to_owned)
+                .collect()
+        };
+        let mut joined = Vec::new();
+        for group in after {
+            let before = self
+                .seeded
+                .iter()
+                .find(|entry| entry.name() == group.name());
+            if before.is_some() && !self.kept.contains_key(group.name()) {
+                continue;
+            }
+            let there = before.map(members).unwrap_or_default();
+            joined.extend(
+                members(group)
+                    .into_iter()
+                    .filter(|member| !there.contains(member))
+                    .map(|member| (member, group.name().to_owned())),
+            );
+        }
+        joined
+    }
+
     fn name_of(&self, id: u32) -> Option<&str> {
         self.computer
             .iter()
@@ -122,13 +188,20 @@ fn write(root: &Path, name: &str, lines: impl Iterator<Item = String>) -> Result
 pub struct Seeded {
     users: Database,
     groups: Database,
+    kept: BTreeSet<String>,
 }
 
 /// Gives the build root the computer's users and groups, without their passwords, so what the
-/// packages' scriptlets add gets IDs that are free on the computer.
-pub fn seed(root: &Path, users: &BTreeSet<String>, groups: &BTreeSet<String>) -> Result<Seeded> {
-    let users = Database::new(load(Path::new("/etc/passwd"))?, users);
-    let groups = Database::new(load(Path::new("/etc/group"))?, groups);
+/// packages' scriptlets add gets IDs that are free on the computer. `kept` is what the build it
+/// goes on from declares.
+pub fn seed(
+    root: &Path,
+    users: &BTreeSet<String>,
+    groups: &BTreeSet<String>,
+    kept: &str,
+) -> Result<Seeded> {
+    let users = Database::new(load(Path::new("/etc/passwd"))?, users, declared(kept, "u"));
+    let groups = Database::new(load(Path::new("/etc/group"))?, groups, declared(kept, "g"));
     write(root, "passwd", users.seeded.iter().map(Entry::line))?;
     write(root, "group", groups.seeded.iter().map(Entry::line))?;
     write(
@@ -147,19 +220,26 @@ pub fn seed(root: &Path, users: &BTreeSet<String>, groups: &BTreeSet<String>) ->
             .iter()
             .map(|group| format!("{}:!*::", group.name())),
     )?;
-    Ok(Seeded { users, groups })
+    Ok(Seeded {
+        users,
+        groups,
+        kept: kept.lines().map(str::to_owned).collect(),
+    })
 }
 
 /// The users and groups the packages made, with the IDs they get on the computer.
 pub struct Made {
     users: Vec<Entry>,
     groups: Vec<Entry>,
+    members: Vec<(String, String)>,
     uids: HashMap<u32, u32>,
     gids: HashMap<u32, u32>,
 }
 
 pub fn collect(root: &Path, seeded: &Seeded) -> Result<Made> {
-    let (groups, gids) = seeded.groups.added(load(&root.join("etc/group"))?);
+    let groups = load(&root.join("etc/group"))?;
+    let members = seeded.groups.joined(&groups);
+    let (groups, gids) = seeded.groups.added(groups);
     let (mut users, uids) = seeded.users.added(load(&root.join("etc/passwd"))?);
     for user in &mut users {
         if let Some(gid) = user.fields[3].parse().ok().and_then(|gid| gids.get(&gid)) {
@@ -169,6 +249,7 @@ pub fn collect(root: &Path, seeded: &Seeded) -> Result<Made> {
     Ok(Made {
         users,
         groups,
+        members,
         uids,
         gids,
     })
@@ -182,10 +263,12 @@ fn quoted(text: &str) -> String {
     }
 }
 
+/// What the packages of the build made, the kept ones included, as lines of sysusers.d in the
+/// same order however the build came about.
 pub fn sysusers(made: &Made, seeded: &Seeded) -> String {
-    let mut text = String::new();
+    let mut lines = seeded.kept.clone();
     for group in &made.groups {
-        text.push_str(&format!("g {} {}\n", group.name(), group.id()));
+        lines.insert(format!("g {} {}", group.name(), group.id()));
     }
     for user in &made.users {
         let gid: u32 = user.field(3).parse().unwrap_or_default();
@@ -196,8 +279,8 @@ pub fn sysusers(made: &Made, seeded: &Seeded) -> String {
             .map(Entry::name)
             .or_else(|| seeded.groups.name_of(gid))
             .map_or_else(|| gid.to_string(), str::to_owned);
-        text.push_str(&format!(
-            "u {} {}:{group} {} {} {}\n",
+        lines.insert(format!(
+            "u {} {}:{group} {} {} {}",
             user.name(),
             user.id(),
             quoted(user.field(4)),
@@ -205,33 +288,45 @@ pub fn sysusers(made: &Made, seeded: &Seeded) -> String {
             quoted(user.field(6)),
         ));
     }
-    for group in &made.groups {
-        for member in group
-            .field(3)
-            .split(',')
-            .filter(|member| !member.is_empty())
-        {
-            text.push_str(&format!("m {member} {}\n", group.name()));
-        }
+    for (member, group) in &made.members {
+        lines.insert(format!("m {member} {group}"));
     }
-    text
+    lines.into_iter().map(|line| line + "\n").collect()
 }
 
 /// Declares what the packages made with sysusers.d, so the computer makes the same users and
-/// groups with the same IDs, and moves the files the build owns to those IDs.
-pub fn settle(stage: &Path, made: &Made, seeded: &Seeded) -> Result<()> {
-    let text = sysusers(made, seeded);
-    if !text.is_empty() {
-        let path = stage.join(SYSUSERS);
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        fs::write(&path, text)?;
+/// groups with the same IDs.
+pub fn declare(stage: &Path, accounts: &str) -> Result<()> {
+    if accounts.is_empty() {
+        return Ok(());
     }
+    let path = stage.join(SYSUSERS);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(path, accounts).context("Declaring the packages' users and groups")
+}
+
+fn capabilities(path: &Path) -> Result<Option<Vec<u8>>> {
+    let mut found = vec![0; LARGEST_CAPABILITIES];
+    match lgetxattr(path, CAPABILITIES, &mut found) {
+        Ok(length) => {
+            found.truncate(length);
+            Ok(Some(found))
+        }
+        Err(Errno::NODATA) => Ok(None),
+        Err(error) => Err(error).with_context(|| format!("Reading {}", path.display())),
+    }
+}
+
+/// Moves the files in `upper`, what installing the packages changed in `root`, to the IDs their
+/// owners have on the computer. A new owner takes away special modes and capabilities, so they're
+/// given back.
+pub fn renumber(root: &Path, upper: &Path, made: &Made) -> Result<()> {
     if made.uids.is_empty() && made.gids.is_empty() {
         return Ok(());
     }
-    for entry in WalkDir::new(stage) {
+    for entry in WalkDir::new(upper) {
         let entry = entry?;
         let metadata = entry.path().symlink_metadata()?;
         let (uid, gid) = (
@@ -241,12 +336,16 @@ pub fn settle(stage: &Path, made: &Made, seeded: &Seeded) -> Result<()> {
         if uid.is_none() && gid.is_none() {
             continue;
         }
-        lchown(entry.path(), uid.copied(), gid.copied())?;
-        if !metadata.is_symlink() {
-            fs::set_permissions(
-                entry.path(),
-                fs::Permissions::from_mode(metadata.mode() & 0o7777),
-            )?;
+        let path = root.join(entry.path().strip_prefix(upper)?);
+        if metadata.is_symlink() {
+            lchown(&path, uid.copied(), gid.copied())?;
+            continue;
+        }
+        let capabilities = capabilities(&path)?;
+        lchown(&path, uid.copied(), gid.copied())?;
+        fs::set_permissions(&path, fs::Permissions::from_mode(metadata.mode() & 0o7777))?;
+        if let Some(capabilities) = capabilities {
+            lsetxattr(&path, CAPABILITIES, &capabilities, XattrFlags::empty())?;
         }
     }
     Ok(())
@@ -256,16 +355,22 @@ pub fn settle(stage: &Path, made: &Made, seeded: &Seeded) -> Result<()> {
 mod tests {
     use super::*;
 
-    fn database(text: &str, made: &[&str]) -> Database {
+    fn database(text: &str, made: &[&str], kept: &str, kind: &str) -> Database {
         Database::new(
             read(text),
             &made.iter().map(|name| (*name).to_owned()).collect(),
+            declared(kept, kind),
         )
     }
 
     #[test]
     fn a_group_made_again_keeps_the_id_it_has_on_the_computer() {
-        let groups = database("wheel:x:10:kristof\ndocker:x:975:kristof\n", &["docker"]);
+        let groups = database(
+            "wheel:x:10:kristof\ndocker:x:975:kristof\n",
+            &["docker"],
+            "",
+            "g",
+        );
         assert_eq!(groups.seeded[1].name(), "luft-held-975");
         let (added, moved) = groups.added(read(
             "wheel:x:10:kristof\nluft-held-975:x:975:\ndocker:x:974:\nonepassword:x:973:\n",
@@ -279,22 +384,44 @@ mod tests {
     }
 
     #[test]
-    fn declares_users_with_their_group_and_members() {
-        let seeded = Seeded {
-            users: database("root:x:0:0:root:/root:/bin/bash\n", &[]),
-            groups: database("root:x:0:\n", &[]),
+    fn going_on_from_a_build_declares_the_same_as_building_it_all() {
+        let passwd = "root:x:0:0:root:/root:/bin/bash\nqemu:x:107:107:Emulator:/:/sbin/nologin\n";
+        let group = "root:x:0:\nqemu:x:107:\ndocker:x:975:kristof\n";
+        let accounts =
+            "g docker 975\ng qemu 107\nu qemu 107:qemu \"Emulator\" \"/\" \"/sbin/nologin\"\n";
+        let build = |kept: &str, passwd_after: &str, group_after: &str| {
+            let seeded = Seeded {
+                users: database(passwd, &["qemu"], kept, "u"),
+                groups: database(group, &["qemu", "docker"], kept, "g"),
+                kept: kept.lines().map(str::to_owned).collect(),
+            };
+            let groups = read(group_after);
+            let members = seeded.groups.joined(&groups);
+            let made = Made {
+                users: seeded.users.added(read(passwd_after)).0,
+                groups: seeded.groups.added(groups).0,
+                members,
+                uids: HashMap::new(),
+                gids: HashMap::new(),
+            };
+            sysusers(&made, &seeded)
         };
-        let made = Made {
-            users: read("dockremap:x:972:971:Docker remap:/:/sbin/nologin\n"),
-            groups: read("dockremap:x:971:\nonepassword:x:973:dockremap\n"),
-            uids: HashMap::new(),
-            gids: HashMap::new(),
-        };
+        let onto = build(
+            accounts,
+            &format!("{passwd}tss:x:59:59:TPM:/:/sbin/nologin\n"),
+            "root:x:0:\nqemu:x:107:\ndocker:x:975:kristof,qemu\ntss:x:59:\n",
+        );
+        let anew = build(
+            "",
+            "root:x:0:0:root:/root:/bin/bash\nluft-held-107:x:107:107::/:\ntss:x:59:59:TPM:/:/sbin/nologin\nqemu:x:972:107:Emulator:/:/sbin/nologin\n",
+            "root:x:0:\nluft-held-107:x:107:\nluft-held-975:x:975:kristof\ntss:x:59:\ndocker:x:974:qemu\nqemu:x:973:\n",
+        );
+        assert_eq!(onto, anew);
         assert_eq!(
-            sysusers(&made, &seeded),
-            "g dockremap 971\ng onepassword 973\n\
-             u dockremap 972:dockremap \"Docker remap\" \"/\" \"/sbin/nologin\"\n\
-             m dockremap onepassword\n"
+            onto,
+            "g docker 975\ng qemu 107\ng tss 59\nm qemu docker\n\
+             u qemu 107:qemu \"Emulator\" \"/\" \"/sbin/nologin\"\n\
+             u tss 59:tss \"TPM\" \"/\" \"/sbin/nologin\"\n"
         );
     }
 }

@@ -40,7 +40,9 @@ When someone opens a package's page in Schelf, or `schelf install` asks to confi
 
 The running system's build root, what installing its packages changed over the system, is kept in `/var/cache/luft/system-packages/kept`. A change for the same version that only adds packages mounts it as a layer under a new writable one and installs only the new packages into it, checked as in step 4: dnf resolves against the packages already there, and staging, the checks for administrators and the image cover the whole set, as they would building from nothing. Each such change adds a layer.
 
-The build starts from the system alone when anything it can't tell for sure might differ: the build in place isn't the one the root made, the version or the sources changed, packages are removed, the transaction would upgrade, replace or remove one that's there, an update runs, the packages made users or groups, whose IDs come from the computer's accounts at the time, or there are eight layers. A removal is always built from nothing because files scriptlets make belong to no package, and only a fresh root shows which ones the remaining packages make.
+Files of users and groups the packages made get the IDs these have on the computer before the root is kept, with their special modes and file capabilities. Going on from it, those accounts are there already, and the sysusers.d file has them together with what the new packages add.
+
+The build starts from the system alone when anything it can't tell for sure might differ: the build in place isn't the one the root made, the version or the sources changed, packages are removed, the transaction would upgrade, replace or remove one that's there, an update runs, a user or group the packages made is missing on the computer or has another ID there, or the last build made the eighth layer, which isn't kept. A removal is always built from nothing because files scriptlets make belong to no package, and only a fresh root shows which ones the remaining packages make.
 
 Extensions are merged without `nosuid`, so setuid and setgid helpers such as Chromium's sandbox or 1Password's work.
 

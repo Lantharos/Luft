@@ -228,6 +228,7 @@ fi
 owner=$(< /state/owner)
 [[ ! -e /dev/mapper/luft-machine ]]
 mount -o remount,bind,ro /sysroot
+rm /etc/initrd-release
 detach_storage() {
     umount /var/lib/luft/system-packages
     umount /var/cache/luft/system-packages
@@ -241,13 +242,10 @@ detach_storage() {
 }
 if echo owner-password | trustctl encryption login owner; then exit 1; fi
 [[ ! -e /dev/mapper/luft-machine ]]
-if grep -qw activate /proc/cmdline; then
-    echo "wheel:x:10:owner" >/etc/group
-    if password-test sessions activate; then exit 1; fi
-    [[ ! -e /dev/mapper/luft-machine ]]
-    echo "wheel:x:10:" >/etc/group
-fi
+echo "wheel:x:10:owner" >/etc/group
 password-test sessions activate
+grep -qx "wheel:x:10:" /etc/group
+echo "Took the planted administrator out again"
 [[ ! -e /dev/mapper/luft-home-$owner ]]
 detach_storage
 umount /run/trustd/machine

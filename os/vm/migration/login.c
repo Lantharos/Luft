@@ -12,6 +12,7 @@ static const char *activation;
 struct credentials {
     const char *password;
     unsigned prompts;
+    const char *mistyped;
 };
 
 static int respond(int count, const struct pam_message **messages,
@@ -25,12 +26,17 @@ static int respond(int count, const struct pam_message **messages,
         return PAM_SUCCESS;
     }
     credentials->prompts++;
-    *responses = calloc(1, sizeof **responses);
     const char *reply = credentials->password;
     if (activation && credentials->prompts == 1) {
         assert(!strncmp(messages[0]->msg, "Recovery key:", 13));
         reply = activation;
+    } else if (credentials->mistyped) {
+        reply = credentials->mistyped;
+        credentials->mistyped = NULL;
     }
+    if (!reply)
+        return PAM_CONV_ERR;
+    *responses = calloc(1, sizeof **responses);
     (*responses)->resp = strdup(reply);
     return PAM_SUCCESS;
 }
@@ -42,8 +48,8 @@ static pam_handle_t *start(const char *service, struct credentials *credentials)
     int status = pam_authenticate(handle, 0);
     if (status != PAM_SUCCESS)
         fprintf(stderr, "%s: %s\n", service, pam_strerror(handle, status));
-    assert(credentials->prompts == 1 || (activation && credentials->prompts == 2));
-    if (status == PAM_AUTH_ERR) {
+    assert(credentials->prompts == 1 || activation);
+    if (status == PAM_AUTH_ERR || !credentials->password) {
         pam_end(handle, status);
         return NULL;
     }
@@ -69,45 +75,45 @@ int main(int argc, char **argv) {
     assert(getpid() != 1 && access("/bin/relocate", X_OK) == 0);
     if (argc == 2 && !strcmp(argv[1], "activate")) {
         activation = "legal winner thank year wave sausage worth useful legal winner thank yellow";
-        struct credentials refused = {"owner-password", 0};
-        assert(!start("greetd", &refused));
+        struct credentials refused = {"owner-password", 0, NULL};
+        assert(!start("greetd", &refused) && refused.prompts == 1);
         assert(access("/dev/mapper/luft-machine", F_OK) == -1);
         activation = "letter advice cage absurd amount doctor acoustic avoid letter advice cage above";
-        struct credentials wrong = {"wrong-password", 0};
-        assert(!start("greetd", &wrong));
+        struct credentials leaving = {NULL, 0, "wrong-password"};
+        assert(!start("greetd", &leaving) && leaving.prompts == 3);
         assert(access("/dev/mapper/luft-machine", F_OK) == -1);
-        struct credentials owner = {"owner-password", 0};
+        struct credentials owner = {"owner-password", 0, "wrong-password"};
         pam_handle_t *session = login(&owner);
-        assert(owner.prompts == 2);
+        assert(owner.prompts == 3);
         assert(access("/var/home/owner/document", R_OK) == 0);
         logout(session);
         puts("Account activated in the greeter");
         return 0;
     }
     if (argc == 2 && !strcmp(argv[1], "recovered")) {
-        struct credentials previous = {"replacement-password", 0};
+        struct credentials previous = {"replacement-password", 0, NULL};
         assert(!start("greetd", &previous));
-        struct credentials recovered = {"recovered-password", 0};
+        struct credentials recovered = {"recovered-password", 0, NULL};
         pam_handle_t *session = login(&recovered);
         assert(access("/var/home/owner/document", R_OK) == 0);
         logout(session);
         return 0;
     }
     if (argc == 2 && !strcmp(argv[1], "changed")) {
-        struct credentials replacement = {"replacement-password", 0};
+        struct credentials replacement = {"replacement-password", 0, NULL};
         pam_handle_t *session = login(&replacement);
         assert(access("/var/home/owner/document", R_OK) == 0);
         logout(session);
         return 0;
     }
-    struct credentials wrong = {"wrong-password", 0};
+    struct credentials wrong = {"wrong-password", 0, NULL};
     assert(!start("greetd", &wrong));
-    struct credentials restricted = {"owner-password", 0};
+    struct credentials restricted = {"owner-password", 0, NULL};
     pam_handle_t *denied = start("denied", &restricted);
     assert(denied && pam_acct_mgmt(denied, 0) != PAM_SUCCESS);
     pam_end(denied, PAM_PERM_DENIED);
     assert(access("/dev/mapper/luft-machine", F_OK) == -1);
-    struct credentials first = {"owner-password", 0}, second = first;
+    struct credentials first = {"owner-password", 0, NULL}, second = first;
     pam_handle_t *session = login(&first);
     pam_handle_t *another = login(&second);
     logout(session);

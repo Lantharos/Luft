@@ -173,6 +173,9 @@ pub fn protect() -> Result<()> {
     }
     with_image(configuration::apply)?;
     distrust_public()?;
+    for target in storage::LOCAL {
+        folder(Path::new(&target[1..]))?;
+    }
     volatile(
         "log",
         MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,

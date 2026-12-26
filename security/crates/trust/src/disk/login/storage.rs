@@ -29,7 +29,7 @@ const CARRIED: [&str; 4] = [
 ];
 const LOCAL_PROGRAMS: &str = "/var/usrlocal";
 /// What administrators keep outside homes. Nothing in here from before storage opened is taken over.
-const LOCAL: [&str; 3] = [LOCAL_PROGRAMS, "/var/srv", "/var/lib/containers"];
+pub(super) const LOCAL: [&str; 3] = [LOCAL_PROGRAMS, "/var/srv", "/var/lib/containers"];
 const SERVICE_TEMPORARY: &str = "systemd-private-";
 
 struct Mount {

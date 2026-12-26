@@ -6,7 +6,7 @@ pub mod full_access;
 pub mod sources;
 mod store;
 mod store_tools;
-mod system;
+pub mod system;
 
 use luft_software::apps::flatpak::Installation;
 use serde::{Deserialize, Serialize};

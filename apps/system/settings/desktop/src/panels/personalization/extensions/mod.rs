@@ -6,6 +6,7 @@ use std::sync::Once;
 
 use futures_util::StreamExt;
 use luft_app::{Commands, Empty, Events, dbus};
+use luft_software::system::packager;
 use sabine::{AppEvent, SabineWindow};
 use serde::Deserialize;
 use zbus::{Proxy, Variant};
@@ -159,6 +160,9 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .bridge_event(&CHANGED)
         .bridge_event(&PAGE_CHANGED)
         .with_async("extensions", events, extensions)
+        .command("extensions_can_be_added", |Empty {}| {
+            Ok::<_, String>(packager().is_ok())
+        })
         .command_async("extensions_enable", |target| request("Enable", target))
         .command_async("extensions_disable", |target| request("Disable", target))
         .command_async("extensions_remove", |target| request("Remove", target))

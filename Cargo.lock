@@ -7385,6 +7385,7 @@ dependencies = [
  "luft-dbus",
  "luft-i18n",
  "luft-identity",
+ "luft-storage",
  "luft-tls",
  "luft-variant",
  "memmap2",

@@ -1,7 +1,9 @@
 use luft_dbus::runtime::block_on;
+use luft_software::system::packager;
 use luft_software::system::system_packages::{self, SystemPackages};
 
 use super::{InstalledApp, PackageService, Source};
+use crate::host;
 
 fn app(name: &str, packages: &SystemPackages) -> InstalledApp {
     let merged = packages.package(name);
@@ -44,6 +46,11 @@ fn app(name: &str, packages: &SystemPackages) -> InstalledApp {
         services,
         listing: None,
     }
+}
+
+/// Why this computer can't have system packages or extensions, if it runs Luft and can't.
+pub fn unavailable() -> Option<String> {
+    host::luft().then(packager)?.err()
 }
 
 pub fn installed() -> Vec<InstalledApp> {

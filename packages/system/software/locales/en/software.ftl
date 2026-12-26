@@ -84,6 +84,7 @@ software-package-not-text = { $file } isn't text.
 # $file is a file inside the package
 software-package-file-unreadable = { $file } couldn't be read from the package.
 software-packages-stopped = The system packages service stopped unexpectedly.
+software-needs-encrypted-volume = This computer doesn't have the encrypted volume Luft keeps packages and extensions on.
 # Where a system package came from, next to names such as Fedora
 software-origin-file = Package file
 software-fedora-unreachable = Couldn't reach Fedora's software sources. Check your connection and try again.

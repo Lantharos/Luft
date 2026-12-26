@@ -9,6 +9,7 @@
 	let { extension }: { extension: Extension } = $props();
 
 	let allowed = $derived(policy.current?.extensions.unreviewed ?? true);
+	let offered = $derived(allowed && extensions.canBeAdded);
 	let asking = $state<Unreviewed | null>(null);
 	let busy = $state(false);
 	let error = $state('');
@@ -30,9 +31,9 @@
 {/snippet}
 
 {#if extension.origin === 'own' && extensions.developerTools}
-	<Section title={t('settings-extensions-inside')} description={t('settings-extensions-inside-description')}>
-		<Row title={t('settings-extensions-copy')} description={t('settings-extensions-copy-description')} locked={!allowed} onclick={allowed ? () => (asking = 'copy') : undefined} />
-		<Row title={t('settings-extensions-folder')} description={t('settings-extensions-folder-description')} locked={!allowed} onclick={allowed ? () => (asking = 'folder') : undefined} />
+	<Section title={t('settings-extensions-inside')} description={t(extensions.canBeAdded ? 'settings-extensions-inside-description' : 'settings-extensions-inside-needs-volume')}>
+		<Row title={t('settings-extensions-copy')} description={t('settings-extensions-copy-description')} locked={!allowed} disabled={!extensions.canBeAdded} onclick={offered ? () => (asking = 'copy') : undefined} />
+		<Row title={t('settings-extensions-folder')} description={t('settings-extensions-folder-description')} locked={!allowed} disabled={!extensions.canBeAdded} onclick={offered ? () => (asking = 'folder') : undefined} />
 	</Section>
 {:else if extension.origin === 'copy' || extension.origin === 'folder'}
 	<Section title={t('settings-extensions-inside')}>

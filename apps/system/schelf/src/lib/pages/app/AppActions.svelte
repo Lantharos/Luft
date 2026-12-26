@@ -13,6 +13,7 @@
 	import { catalogKey } from '#lib/catalog/types.js';
 	import { library } from '#lib/state/library.svelte.js';
 	import { operations } from '#lib/state/operations.svelte.js';
+	import { packages } from '#lib/state/packages.svelte.js';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import { askedByUpdate, storeJob, updateJob } from '#lib/app/jobs.js';
 	import { sandboxLacks } from '#lib/app/extensionAccess.js';
@@ -38,7 +39,8 @@
 	const operation = $derived((installed && operations.forKey(installed.key)) || (listingKey && operations.forKey(listingKey)) || null);
 	const active = $derived(operation && operation.state !== 'failed' ? operation : null);
 	const update = $derived(installed ? library.update(installed.key) : null);
-	const systemPackage = $derived(listing?.origin === 'fedora' && !installed && policy.installs(listing.origin) ? (listing.package ?? listing.id) : null);
+	const unavailable = $derived(listing?.origin === 'fedora' || listing?.kind === 'extension' ? packages.unavailable : null);
+	const systemPackage = $derived(listing?.origin === 'fedora' && !installed && !unavailable && policy.installs(listing.origin) ? (listing.package ?? listing.id) : null);
 
 	$effect(() => {
 		if (systemPackage) commands.systemPackagesPrepare({ packages: [systemPackage] }).catch(() => {});
@@ -96,6 +98,8 @@
 			{/if}
 		{:else if listing && !policy.installs(listing.origin)}
 			<Managed app={listing.origin !== 'fedora'} />
+		{:else if unavailable}
+			<p class="max-w-[320px] text-right text-[13px] text-[var(--text-muted)]">{unavailable}</p>
 		{:else if listing && (listing.origin !== 'schelf' || store?.installer)}
 			<button type="button" class="button primary large" onclick={install}>{t('app-install')}</button>
 		{:else if store?.needsLuft}

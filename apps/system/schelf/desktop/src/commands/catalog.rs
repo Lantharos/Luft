@@ -1,8 +1,9 @@
-use luft_app::{Commands, block_on};
+use luft_app::{Commands, Empty, block_on};
 use luft_software::system::catalog::Repositories;
 use luft_software::system::system_packages;
 use sabine::SabineWindow;
 use schelf_core::catalog::{fedora, flathub, packages};
+use schelf_core::library;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -62,6 +63,9 @@ pub fn register(window: SabineWindow) -> SabineWindow {
         .command("fedora_details", fedora_details)
         .command("packages_search", |Query { query }| {
             packages::search(&query)
+        })
+        .command("packages_unavailable", |Empty {}| {
+            Ok::<_, String>(library::system::unavailable())
         })
         .command("system_packages_prepare", |Packages { packages }| {
             block_on(system_packages::prepare(&packages))

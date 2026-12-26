@@ -226,6 +226,7 @@ export const commands = {
 	packagesSearch: (params: {
 		query: string,
 	}, options?: CallOptions) => invoke<PackageSummary[]>("packages_search", params, options),
+	packagesUnavailable: (options?: CallOptions) => invoke<string | null>("packages_unavailable", {}, options),
 	policy: (options?: CallOptions) => invoke<Policy>("policy", {}, options),
 	policyAllows: (params: {
 		job: Job,

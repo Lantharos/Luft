@@ -8,6 +8,7 @@
 	import { library } from '#lib/state/library.svelte.js';
 	import { navigation } from '#lib/state/navigation.svelte.js';
 	import { operations } from '#lib/state/operations.svelte.js';
+	import { packages as system } from '#lib/state/packages.svelte.js';
 	import { policy } from '#lib/state/policy.svelte.js';
 
 	let { query, found = $bindable(null) }: { query: string; found?: number | null } = $props();
@@ -53,7 +54,7 @@
 	<section class="flex flex-col gap-2">
 		<div class="flex flex-col gap-0.5 px-1.5">
 			<h2 class="text-[17px] font-semibold">{t('search-packages')}</h2>
-			<p class="text-[13px] text-[var(--text-muted)]">{t('search-packages-description')}</p>
+			<p class="text-[13px] text-[var(--text-muted)]">{system.unavailable ?? t('search-packages-description')}</p>
 		</div>
 		{#if packages === null}
 			<div class="flex flex-col gap-1" aria-busy="true">
@@ -80,7 +81,7 @@
 							<span class="px-3 text-[13px] text-[var(--text-muted)]">{t('search-installed')}</span>
 						{:else if !policy.installs('fedora')}
 							<span class="px-3"><Managed /></span>
-						{:else}
+						{:else if !system.unavailable}
 							<button type="button" class="button" onclick={() => install(found)}>{t('search-install')}</button>
 						{/if}
 					</div>

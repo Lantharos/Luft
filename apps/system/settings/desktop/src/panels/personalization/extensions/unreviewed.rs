@@ -1,17 +1,12 @@
 use std::fs::OpenOptions;
 use std::os::unix::fs::OpenOptionsExt;
 
-use luft_app::dbus::{self, service::Service};
+use luft_app::dbus;
+use luft_software::system::packager;
 use serde::Deserialize;
 use zbus::Fd;
 
 use super::{ExtensionTarget, request};
-
-const PACKAGES: Service = Service {
-    name: "com.lantharos.Packages1",
-    path: "/com/lantharos/Packages1",
-    interface: "com.lantharos.Packages1",
-};
 
 #[derive(Deserialize, specta::Type)]
 pub struct UnreviewedExtension {
@@ -23,7 +18,7 @@ async fn ask<B>(method: &str, id: String, body: &B) -> Result<(), String>
 where
     B: serde::Serialize + zbus::DynamicType,
 {
-    PACKAGES
+    packager()?
         .change::<_, ()>(method, body)
         .await
         .map_err(|error| dbus::explain(&error))?;

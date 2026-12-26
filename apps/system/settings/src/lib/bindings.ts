@@ -330,6 +330,7 @@ export const commands = {
 		control: string,
 		value: ExtensionSettingValue,
 	}, options?: CallOptions) => invoke<null>("extensions_act", params, options),
+	extensionsCanBeAdded: (options?: CallOptions) => invoke<boolean>("extensions_can_be_added", {}, options),
 	extensionsDisable: (params: {
 		id: string,
 	}, options?: CallOptions) => invoke<null>("extensions_disable", params, options),

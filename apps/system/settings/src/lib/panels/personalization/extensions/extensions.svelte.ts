@@ -8,6 +8,8 @@ const WAIT_FOR_PERMISSION = { timeoutMs: 300_000 };
 class Extensions {
 	list = $state<Extension[] | null>(null);
 	unavailable = $state(false);
+	/** Whether this computer has the encrypted volume that extensions from schelf.store are kept on. */
+	canBeAdded = $state(true);
 	developerTools = $state(false);
 	pages = $state<Record<string, PageSection[]>>({});
 	#watching = false;
@@ -26,6 +28,7 @@ class Extensions {
 			});
 		}
 		void this.readDeveloperTools();
+		void commands.extensionsCanBeAdded().then((can) => (this.canBeAdded = can));
 		try {
 			this.list = await commands.extensions();
 		} catch {

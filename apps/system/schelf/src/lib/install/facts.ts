@@ -1,5 +1,6 @@
 import type { Component } from 'svelte';
 import Box from '@luft/symbols/icons/box';
+import CircleAlert from '@luft/symbols/icons/circle-alert';
 import CircleHelp from '@luft/symbols/icons/circle-help';
 import Cpu from '@luft/symbols/icons/cpu';
 import Eye from '@luft/symbols/icons/eye';
@@ -18,6 +19,7 @@ import { bytes } from '@luft/ui';
 import { describe } from '#lib/app/permissions.js';
 import type { OpenedFile } from '#lib/bindings.js';
 import type { FileInstall } from '#lib/files/install.svelte.js';
+import { packages } from '#lib/state/packages.svelte.js';
 
 export interface Fact {
 	icon: Component;
@@ -37,6 +39,7 @@ function version({ existing, versionChange }: FileInstall): Fact[] {
 
 function trust(file: OpenedFile, install: FileInstall): Fact[] {
 	if (file.kind === 'package') {
+		if (packages.unavailable) return [{ icon: CircleAlert, text: packages.unavailable, warning: true }];
 		const facts: Fact[] = [];
 		if (install.source && install.sourceName)
 			facts.push({ icon: RefreshCw, text: t(install.source.added ? 'install-from-source' : 'install-adds-source', { source: install.sourceName }) });

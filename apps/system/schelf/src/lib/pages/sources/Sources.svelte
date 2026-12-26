@@ -7,6 +7,7 @@
 	import { SLOW } from '#lib/bridge/index.js';
 	import { library } from '#lib/state/library.svelte.js';
 	import { operations } from '#lib/state/operations.svelte.js';
+	import { packages } from '#lib/state/packages.svelte.js';
 	import { policy } from '#lib/state/policy.svelte.js';
 
 	let sources = $state<AddedSource[] | null>(null);
@@ -78,28 +79,30 @@
 <div class="h-full overflow-y-auto">
 	<div class="mx-auto flex w-full max-w-[760px] flex-col gap-7 px-8 pt-2 pb-10">
 		<p class="px-2 text-[14px] text-[var(--text-soft)]">
-			{t('sources-intro')}
+			{packages.unavailable ?? t('sources-intro')}
 		</p>
 
-		<Section title={t('sources-add-title')} description={t('sources-add-description')}>
-			<Row title={t('sources-source')} locked={!policy.addsSources}>
-				<div class="flex items-center gap-2">
-					<div class="w-[320px]">
-						<TextField
-							bind:value={address}
-							label={t('sources-source')}
-							placeholder="docker"
-							disabled={checking}
-							onkeydown={(event) => event.key === 'Enter' && check()}
-						/>
+		{#if !packages.unavailable}
+			<Section title={t('sources-add-title')} description={t('sources-add-description')}>
+				<Row title={t('sources-source')} locked={!policy.addsSources}>
+					<div class="flex items-center gap-2">
+						<div class="w-[320px]">
+							<TextField
+								bind:value={address}
+								label={t('sources-source')}
+								placeholder="docker"
+								disabled={checking}
+								onkeydown={(event) => event.key === 'Enter' && check()}
+							/>
+						</div>
+						<button type="button" class="button primary" disabled={!address.trim() || checking} onclick={check}>{#if checking}<Spinner />{t('sources-checking')}{:else}{t('sources-add')}{/if}</button>
 					</div>
-					<button type="button" class="button primary" disabled={!address.trim() || checking} onclick={check}>{#if checking}<Spinner />{t('sources-checking')}{:else}{t('sources-add')}{/if}</button>
-				</div>
-			</Row>
-			<Row title={t('sources-other')} description={t('sources-other-description')}>
-				<button type="button" class="button" onclick={() => (explaining = true)}>{t('sources-show')}</button>
-			</Row>
-		</Section>
+				</Row>
+				<Row title={t('sources-other')} description={t('sources-other-description')}>
+					<button type="button" class="button" onclick={() => (explaining = true)}>{t('sources-show')}</button>
+				</Row>
+			</Section>
+		{/if}
 		{#if error}
 			<p class="-mt-4 px-2 text-[13px] text-[var(--danger)]">{error}</p>
 		{/if}

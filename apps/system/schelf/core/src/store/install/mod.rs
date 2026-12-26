@@ -8,6 +8,7 @@ use luft_dbus::runtime::block_on;
 use luft_i18n::t;
 use luft_software::apps::{appimage, flatpak};
 use luft_software::progress::Stage;
+use luft_software::system::packager;
 use luft_software::task::{Exclusive, Task};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -325,6 +326,9 @@ pub fn fetch(id: &str, consent: &Consent, reason: Reason, task: Task) -> Result<
         };
     if updating && installed.is_some_and(|installed| installed.is(&listing, &offer)) {
         return Ok(Fetched::default());
+    }
+    if offer.format == Format::LuftExtension {
+        packager()?;
     }
     agreed(&listing, offer.release, consent)?;
     refuse_pulled(&listing, offer.release)?;

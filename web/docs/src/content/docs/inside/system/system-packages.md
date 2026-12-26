@@ -120,7 +120,7 @@ Services in `/usr/local/lib/systemd/system`, and those of other system extension
 
 systemd reaches its targets before the volume opens, when it can't see units in `/usr/local` yet. After the first sign-in, `luft-system-packages-start.service` makes the accounts in `/usr/local/lib/sysusers.d`, has systemd read its units again and starts what the `.wants` and `.requires` folders of reached targets link to.
 
-An extension with files of its own in `/usr/local` replaces the image's link to `/var/usrlocal` with a folder. Luft then mounts an overlay there that shows the extension's files and the administrator's together, and what's installed goes to the administrator's.
+An extension with files of its own in `/usr/local` replaces the image's link to `/var/usrlocal` with a folder. Luft then mounts an overlay there that shows the extension's files and the administrator's together, and what's installed goes to the administrator's. An extension that `systemd-sysext refresh` adds while someone is signed in hides the administrator's programs until the next start.
 
 ## Removing
 

@@ -220,7 +220,7 @@ fn stopped() -> Result<()> {
     writable()?;
     ensure!(
         Command::new("/usr/bin/btrfs")
-            .args(["filesystem", "resize", "max", ROOT])
+            .args(["filesystem", "resize", "--enqueue", "max", ROOT])
             .status()?
             .success(),
         "Cannot give the file system its room back"

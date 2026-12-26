@@ -114,6 +114,8 @@ Shutting down with an update waiting merges `/etc` into the new version's. `luft
 
 The folders packages keep in `/var/lib`, `/var/cache`, `/var/log`, `/var/spool` and `/var/opt` are on the encrypted machine volume, mounted at their usual paths before the services start. These are the folders among those noted in `footprint.json` ([below](#removing)) that a package brings, that tmpfiles.d or a unit's `StateDirectory=` and its kind make, or that are named after a package or service that runs. The folder of a service with `DynamicUser=` is mounted in `/var/lib/private`, where systemd keeps it. What a service writes anywhere else in `/var` isn't encrypted.
 
+The folder on the public partition only holds the place, so someone with the drive could swap it, or one it's in, for a link to have the service write somewhere else. When the encrypted volume has that folder, the link is removed, even from a folder locked with `chattr`, and the encrypted folder is mounted as usual. When it doesn't, the link may be the administrator's: it stays, nothing is made for it on the encrypted volume, and the journal says that the folder isn't encrypted.
+
 ### Services from elsewhere
 
 Services in `/usr/local/lib/systemd/system`, and those of other system extensions, such as a game's anti-cheat, get their folders on the encrypted volume the same way. So do the folders listed in `/usr/local/etc/luft/encrypted-folders`. If one has files on the public partition and none on the encrypted volume yet, as after an installation, they move over before the service starts. That's skipped when they would take the space Luft keeps free.

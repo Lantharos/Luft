@@ -18,13 +18,12 @@ use crate::keyring;
 use crate::rules::Rules;
 use crate::store::{Person, Store};
 use crate::watch::Watches;
-use crate::ways::{self, Ways};
+use crate::ways;
 pub use error::Error;
 
 pub const NAME: &str = "com.lantharos.SignIn1";
 pub const PATH: &str = "/com/lantharos/SignIn1";
 const ENROLL: &str = "com.lantharos.sign-in.enroll";
-const PASSWORD_OFF: &str = "com.lantharos.sign-in.password-off";
 const INSTALLER: &str = "com.lantharos.Installer1";
 const ROOT: u32 = 0;
 
@@ -187,26 +186,18 @@ impl SignIn {
         }
     }
 
-    /// Removes what `remove` picks, and turns password sign-in back on when
-    /// nothing else would be left.
     async fn remove(
         &self,
-        connection: &Connection,
-        header: &Header<'_>,
+        uid: u32,
         id: &str,
         remove: impl FnOnce(&mut Person) + Send + 'static,
     ) -> Result<(), Error> {
-        let (uid, name) = caller(connection, header).await?;
         let _changing = self.changing.lock().await;
-        let fingerprint = ways::has_fingerprints(&name);
         let target = id.to_owned();
         let update = move || {
             Store::system().change(uid, |person| {
                 person.unlocks_storage.retain(|key| key != &target);
                 remove(person);
-                if !Ways::of(person, fingerprint).has_another() {
-                    person.password = true;
-                }
             })
         };
         if Store::system()
@@ -244,7 +235,9 @@ impl SignIn {
         let locked = ways::locked(uid);
         let fingerprint =
             ways::user_name(uid).is_some_and(|name| rules.can_use_fingerprint(uid, &name, locked));
-        Ok(Ways::of(&rules.login(&person, locked), fingerprint).names())
+        Ok(rules
+            .ways(&rules.login(&person, locked), fingerprint)
+            .names())
     }
 
     /// The accounts whose enrolled security key or smart card is at the computer now. Only
@@ -264,25 +257,15 @@ impl SignIn {
     /// The caller's security keys, with whether taking each out locks and
     /// whether it counts (`counts`), must be added again to count (`add-again`)
     /// or doesn't count under the organization's policy (`refused`), and
-    /// smart cards, whether they sign in with a password, and whether they
-    /// could turn it off.
+    /// smart cards.
     async fn methods(
         &self,
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
-    ) -> Result<(Vec<EnrolledKey>, Vec<Enrolled>, bool, bool), Error> {
+    ) -> Result<(Vec<EnrolledKey>, Vec<Enrolled>), Error> {
         let _activity = self.idle.hold();
-        let (uid, name) = caller(connection, &header).await?;
-        let person = Store::system().person(uid)?;
-        let rules = Rules::signing_in();
-        let ways = rules.ways(&person, ways::has_fingerprints(&name));
-        let (keys, cards) = listed(&person, &rules);
-        Ok((
-            keys,
-            cards,
-            person.password || !rules.password_can_go_off(),
-            ways.has_another() && rules.password_can_go_off(),
-        ))
+        let (uid, _) = caller(connection, &header).await?;
+        Ok(listed(&Store::system().person(uid)?, &Rules::signing_in()))
     }
 
     /// Whether a key that can sign in is plugged in, whether it has a PIN,
@@ -337,7 +320,7 @@ impl SignIn {
         polkit::authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
         let remove_id = id.clone();
-        self.remove(connection, &header, &id, move |person| {
+        self.remove(uid, &id, move |person| {
             person.keys.retain(|key| key.id != remove_id)
         })
         .await?;
@@ -424,39 +407,10 @@ impl SignIn {
         polkit::authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
         let remove_id = id.clone();
-        self.remove(connection, &header, &id, move |person| {
+        self.remove(uid, &id, move |person| {
             person.cards.retain(|card| card.id != remove_id)
         })
         .await?;
-        Ok(Self::changed(&emitter, uid).await?)
-    }
-
-    /// Turns signing in with the password on or off. It only goes off while
-    /// a security key, card or fingerprint can sign in instead.
-    async fn set_password_sign_in(
-        &self,
-        #[zbus(connection)] connection: &Connection,
-        #[zbus(header)] header: Header<'_>,
-        #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
-        allowed: bool,
-    ) -> Result<(), Error> {
-        let _activity = self.idle.hold();
-        let rules = Rules::signing_in();
-        if !allowed && !rules.password_can_go_off() {
-            return Err(Error::managed());
-        }
-        polkit::authorize(connection, &header, PASSWORD_OFF).await?;
-        let (uid, name) = caller(connection, &header).await?;
-        let _changing = self.changing.lock().await;
-        let store = Store::system();
-        if !allowed
-            && !rules
-                .ways(&store.person(uid)?, ways::has_fingerprints(&name))
-                .has_another()
-        {
-            return Err(Error::NothingElse);
-        }
-        store.change(uid, |person| person.password = allowed)?;
         Ok(Self::changed(&emitter, uid).await?)
     }
 

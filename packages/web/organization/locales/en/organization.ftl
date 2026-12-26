@@ -38,7 +38,6 @@ organization-managed-crash-reports-always = Crash reports are always sent
 organization-managed-crash-reports-never = Crash reports are never sent
 # $ways lists how people sign in, such as "a security key or a smart card"
 organization-managed-sign-in-ways = People sign in with { $ways }
-organization-managed-password-stays = Nobody can turn off their password
 organization-managed-security-keys = Only security keys the organization chose can be added
 organization-managed-key-attestation = Security keys must prove who made them
 organization-managed-card-issuers = Only the organization’s smart cards can be added

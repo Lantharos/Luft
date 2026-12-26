@@ -118,17 +118,9 @@ settings-users-keys-standing-refused = Your organization doesn’t accept this k
 settings-users-keys-add-again = Add again
 settings-users-keys-remove-key-title = Remove this security key?
 settings-users-keys-remove-card-title = Remove this smart card?
-# Shown when removing a key or card while password sign-in is off
-settings-users-keys-remove-last = If it’s the last way you sign in besides your password, password sign-in turns back on.
 settings-users-keys-insert-card = Insert your smart card into the reader.
 settings-users-keys-card-pin = Enter your card’s PIN.
 settings-users-keys-card-added = Your smart card can now sign in and unlock. Taking it out locks the screen.
-# Switch that turns signing in with the password on and off
-settings-users-keys-password = Sign in with your password
-settings-users-keys-password-needs-another = Add a security key, smart card or fingerprint to turn this off
-settings-users-keys-password-off-title = Stop signing in with your password?
-settings-users-keys-password-off-description = You’ll sign in and unlock with your security key, smart card or fingerprint. If you lose them, enter your recovery key at the login screen to turn the password back on.
-settings-users-keys-password-off = Turn off
 
 ## Login screen
 

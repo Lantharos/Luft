@@ -716,9 +716,6 @@ export const commands = {
 		id: string,
 		lock: boolean,
 	}, options?: CallOptions) => invoke<SignInChange>("sign_in_set_key_lock", params, options),
-	signInSetPassword: (params: {
-		allowed: boolean,
-	}, options?: CallOptions) => invoke<SignInChange>("sign_in_set_password", params, options),
 	soundCustomChoose: (params: {
 		name: string,
 	}, options?: CallOptions) => invoke<null>("sound_custom_choose", params, options),
@@ -2246,14 +2243,11 @@ export type SignInKey = {
 export type SignInMethods = {
 	securityKeys: SignInKey[],
 	smartCards: SignInEnrolled[],
-	password: boolean,
-	canTurnOffPassword: boolean,
 };
 
 export type SignInPolicy = {
 	/**  The only ways anyone signs in, or all of them when left out. */
 	ways: SignInWay[] | null,
-	"password-off": boolean,
 	/**  The AAGUIDs of the only models of security key that may be added. */
 	"security-keys": string[] | null,
 	/**
@@ -2274,7 +2268,7 @@ export type SignInPolicy = {
 };
 
 /**  Why adding or changing failed, for the page to say in its own words. */
-export type SignInRefusal = "not-authorized" | "no-key" | "no-card" | "wrong-pin" | "blocked" | "pin-too-simple" | "timed-out" | "already-enrolled" | "nothing-else" | "key-not-allowed" | "key-unverified" | "key-compromised" | "managed" | "failed";
+export type SignInRefusal = "not-authorized" | "no-key" | "no-card" | "wrong-pin" | "blocked" | "pin-too-simple" | "timed-out" | "already-enrolled" | "key-not-allowed" | "key-unverified" | "key-compromised" | "managed" | "failed";
 
 export type SignInWay = "security-key" | "smart-card" | "fingerprint" | "password";
 

@@ -4,7 +4,6 @@ mod card;
 mod fido;
 mod keyring;
 mod present;
-mod recovery;
 mod rules;
 mod sessions;
 mod store;
@@ -27,7 +26,6 @@ use watch::Watches;
 
 const IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 const LISTEN_FD: i32 = 3;
-const ALLOW_PASSWORD: &str = "allow-password";
 
 fn main() -> anyhow::Result<()> {
     luft_dbus::panics::report();
@@ -37,16 +35,6 @@ fn main() -> anyhow::Result<()> {
         Some("retire-account") => {
             let uid = arguments.next().context("Missing account UID")?.parse()?;
             store::Store::system().change(uid, |person| *person = store::Person::default())?;
-            Ok(())
-        }
-        Some(ALLOW_PASSWORD) => {
-            let user = arguments
-                .next()
-                .context("Name the account to sign in with its password again")?;
-            let uid =
-                ways::uid_of(&user).with_context(|| format!("There's no account called {user}"))?;
-            store::Store::system().change(uid, |person| person.password = true)?;
-            println!("{user} can sign in with their password again.");
             Ok(())
         }
         Some(argument) => bail!("Unknown argument {argument}"),

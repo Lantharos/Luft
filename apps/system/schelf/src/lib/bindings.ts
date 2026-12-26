@@ -995,7 +995,6 @@ export type SignIn = { state: "waiting"; intervalMs: number } | { state: "approv
 export type SignInPolicy = {
 	/**  The only ways anyone signs in, or all of them when left out. */
 	ways: SignInWay[] | null,
-	"password-off": boolean,
 	/**  The AAGUIDs of the only models of security key that may be added. */
 	"security-keys": string[] | null,
 	/**

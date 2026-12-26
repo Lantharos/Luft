@@ -51,8 +51,6 @@ struct SignInKey {
 struct SignInMethods {
     security_keys: Vec<SignInKey>,
     smart_cards: Vec<SignInEnrolled>,
-    password: bool,
-    can_turn_off_password: bool,
 }
 
 #[derive(Serialize, Type)]
@@ -77,11 +75,6 @@ struct KeyLock {
     lock: bool,
 }
 
-#[derive(Deserialize, Type)]
-struct PasswordSignIn {
-    allowed: bool,
-}
-
 async fn call<R: for<'d> DynamicDeserialize<'d>>(
     method: &str,
     body: &(impl Serialize + DynamicType),
@@ -101,10 +94,9 @@ async fn change<R: for<'d> DynamicDeserialize<'d>>(
 }
 
 async fn methods(Empty {}: Empty) -> Result<SignInMethods, String> {
-    let (keys, cards, password, can_turn_off_password): (ListedKeys, Listed, bool, bool) =
-        call("Methods", &())
-            .await
-            .map_err(|error| explain(&error))?;
+    let (keys, cards): (ListedKeys, Listed) = call("Methods", &())
+        .await
+        .map_err(|error| explain(&error))?;
     Ok(SignInMethods {
         security_keys: keys
             .into_iter()
@@ -119,8 +111,6 @@ async fn methods(Empty {}: Empty) -> Result<SignInMethods, String> {
             .into_iter()
             .map(|(id, name)| SignInEnrolled { id, name })
             .collect(),
-        password,
-        can_turn_off_password,
     })
 }
 
@@ -151,10 +141,4 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command_async("sign_in_remove_card", |SignInId { id }| async move {
             change::<()>("RemoveSmartCard", &id).await
         })
-        .command_async(
-            "sign_in_set_password",
-            |PasswordSignIn { allowed }| async move {
-                change::<()>("SetPasswordSignIn", &allowed).await
-            },
-        )
 }

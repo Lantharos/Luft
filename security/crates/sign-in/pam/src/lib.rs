@@ -26,16 +26,13 @@ const FINGERPRINT_CHOSEN: &CStr = c"luft-sign-in-fingerprint-chosen";
 
 const KEY_PIN: &str = "Security key PIN: ";
 const CARD_PIN: &str = "Smart card PIN: ";
-const RECOVERY_KEY: &str = "Recovery key: ";
 const PLUG_IN_KEY: &str = "Plug in your security key";
 const TOUCH_KEY: &str = "Touch your security key";
 const INSERT_CARD: &str = "Insert your smart card";
-const PASSWORD_BACK: &str = "Password sign-in is back on";
 const PASSWORD_OFF: &str = "Password sign-in is turned off";
 const WRONG_PIN: &str = "Wrong PIN";
 const BLOCKED: &str = "The PIN is blocked";
 const NOT_ENROLLED: &str = "This isn't set up for this account";
-const WRONG_RECOVERY_KEY: &str = "That isn't this computer's recovery key";
 const NOT_HERE: &str = "Security keys and smart cards only work at the computer itself";
 const FINGERPRINT: &str = "fingerprint";
 
@@ -79,7 +76,6 @@ fn method(name: &[u8]) -> Option<Mode> {
         b"verified" => Mode::Verified,
         b"security-key" => Mode::Way(Way::SecurityKey),
         b"smart-card" => Mode::Way(Way::SmartCard),
-        b"recovery-key" => Mode::Way(Way::RecoveryKey),
         b"confirm" => Mode::Confirm,
         b"confirm-plugged" => Mode::ConfirmPlugged,
         b"unless-fingerprint" => Mode::UnlessFingerprint,
@@ -95,11 +91,10 @@ fn confirming_way(name: &str) -> Option<Way> {
     }
 }
 
-fn question(question: Question) -> (&'static str, bool) {
+fn question(question: Question) -> &'static str {
     match question {
-        Question::KeyPin => (KEY_PIN, false),
-        Question::CardPin => (CARD_PIN, false),
-        Question::RecoveryKey => (RECOVERY_KEY, false),
+        Question::KeyPin => KEY_PIN,
+        Question::CardPin => CARD_PIN,
     }
 }
 
@@ -116,13 +111,8 @@ fn explain(handle: &Handle, problem: &Problem) {
         Problem::WrongPin { .. } => WRONG_PIN,
         Problem::Blocked => BLOCKED,
         Problem::NothingEnrolled | Problem::NotEnrolledHere => NOT_ENROLLED,
-        Problem::WrongRecoveryKey if storage::installed() == Ok(true) => {
-            "That isn't your personal recovery key"
-        }
-        Problem::WrongRecoveryKey => WRONG_RECOVERY_KEY,
         Problem::NotHere => NOT_HERE,
         Problem::TimedOut => return,
-        Problem::Failed(reason) if reason == "Password sign-in is disabled by policy" => reason,
         Problem::Failed(reason) => {
             eprintln!("pam_luft_sign_in: {reason}");
             return;
@@ -133,10 +123,7 @@ fn explain(handle: &Handle, problem: &Problem) {
 
 fn converse(handle: &Handle, request: &Request) -> Option<Reply> {
     service::converse(request, handle.has_data(METHOD), |reply| match reply {
-        Reply::Ask(asked) => {
-            let (text, visible) = question(*asked);
-            handle.ask(text, visible)
-        }
+        Reply::Ask(asked) => handle.ask(question(*asked), false),
         Reply::Tell(told) => handle.tell(notice(*told), false).then(Vec::new),
         _ => Some(Vec::new()),
     })
@@ -158,10 +145,6 @@ fn verify(handle: &Handle, user: &str, way: Way) -> c_int {
                 return PAM_SERVICE_ERR;
             }
             PAM_SUCCESS
-        }
-        Some(Reply::PasswordBack) => {
-            handle.tell(PASSWORD_BACK, false);
-            PAM_IGNORE
         }
         Some(Reply::Refused(problem)) => refused(handle, &problem),
         _ => PAM_AUTH_ERR,
@@ -213,9 +196,8 @@ fn choose(handle: &Handle, user: &str) -> c_int {
     confirming_way(&chosen).map_or(PAM_IGNORE, |way| confirm(handle, user, Some(way)))
 }
 
-/// Lets the password decide only while it may: someone who turned it off,
-/// or whose organization did, signs in another way, unless nothing else is
-/// left.
+/// Lets the password decide only while it may: where the organization leaves
+/// it out, people sign in another way, unless nothing else is left.
 fn password(handle: &Handle, user: &str, confirming: bool) -> c_int {
     if service::password_allowed(user, confirming) {
         PAM_IGNORE
@@ -277,7 +259,6 @@ fn authenticate(handle: &Handle, mode: Mode) -> c_int {
             }
             Some("security-key") => Mode::Way(Way::SecurityKey),
             Some("smart-card") => Mode::Way(Way::SmartCard),
-            Some("recovery-key") => Mode::Way(Way::RecoveryKey),
             _ if storage::has_recovery(handle) => return PAM_IGNORE,
             _ => Mode::Password { confirming: false },
         },

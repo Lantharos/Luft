@@ -183,7 +183,7 @@ sudo systemctl daemon-reload
 sudo systemctl start my-server
 ```
 
-What the service stores in its `StateDirectory=`, or in a folder of `/var/lib`, `/var/cache` or `/var/log` with its name, is encrypted from the next start on. For any other folder in `/var`, add its path to `/usr/local/etc/luft/encrypted-folders`, one per line, and restart. An account the service needs goes into a file in `/usr/local/lib/sysusers.d`. To give it a group Luft already has, such as `dialout`, put `SupplementaryGroups=dialout` in the service.
+What the service stores in its `StateDirectory=`, or in a folder of `/var/lib`, `/var/cache` or `/var/log` with its name, is encrypted from the next start on. For any other folder in `/var`, add its path to `/usr/local/etc/luft/encrypted-folders`, one per line, and restart. A folder you replaced with a link, for example to a bigger drive, stays that way, and what's behind the link isn't encrypted. The folder of a `StateDirectory=` can't be a link, since systemd doesn't start the service then. Once a folder is encrypted, a link in its place is removed at the next start. An account the service needs goes into a file in `/usr/local/lib/sysusers.d`. To give it a group Luft already has, such as `dialout`, put `SupplementaryGroups=dialout` in the service.
 
 ## App names and icons
 

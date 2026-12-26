@@ -100,7 +100,6 @@ send = "never"         # "always" or "never"
 
 [sign-in]
 ways = ["smart-card", "security-key"]   # the only ways people sign in: "security-key", "smart-card", "fingerprint", "password"
-password-off = false                    # nobody turns off their password
 security-keys = ["cb69481e-8ff7-4039-93ec-0a2729a154a8"]  # only these models of security key, by AAGUID
 key-attestation = true                  # keys prove their model with their maker's certificate
 key-attestation-roots = ["""
@@ -187,7 +186,7 @@ file-picker = "documents"
 
 Keep Wi-Fi passwords and connection keyfiles in a file of their own that only root can read, such as `50-networks.toml` with mode `600`. The computer still applies it, and the rest of the policy stays readable to the people using the computer.
 
-Keys that only take something away, such as everything under `firewall`, `accounts`, `remote-login`, `devices` and `screen-capture`, `software`'s two switches, `extensions.unreviewed` and `sign-in.password-off`, are on unless a file turns them off; turning one on again has nothing to lock.
+Keys that only take something away, such as everything under `firewall`, `accounts`, `remote-login`, `devices` and `screen-capture`, `software`'s two switches and `extensions.unreviewed`, are on unless a file turns them off; turning one on again has nothing to lock.
 
 Pages in `settings.hidden` are named as in Settings' links, such as `bluetooth`, `privacy`, `network/vpn` or `security/remote-login`. Apps are named by their app ID, which is the name of their launcher without `.desktop`.
 
@@ -211,7 +210,7 @@ Pages in `settings.hidden` are named as in Settings' links, such as `bluetooth`,
 | `remote-login` | Remote login, or signing in to it with a password, is off and stays off |
 | `nearby-sharing` | Who can find the computer in Post |
 | `crash-reports` | Reports are always or never sent, and nobody is asked |
-| `sign-in` | Only the listed ways sign anyone in, and Settings only adds those. A person who has none of them yet still signs in with their password until they add one, so nobody is locked out. Keys and cards the policy doesn't allow stop counting, including ones added earlier. With `password-off = false`, nobody can turn off their password. |
+| `sign-in` | Only the listed ways sign anyone in, and Settings only adds those. A person who has none of them yet still signs in with their password until they add one, so nobody is locked out. Keys and cards the policy doesn't allow stop counting, including ones added earlier. |
 | `sign-in.key-attestation` | A security key is only added once it proves its model: its maker's certificate, listed for that model by the FIDO Alliance, or one of `key-attestation-roots`, must vouch for it. Models the FIDO Alliance reports as revoked or broken into are refused, also when they're reported after the key was added. Keys added before this was on stop counting until they're added again, and Settings says so beside them. |
 | `sign-in.taken-out` | Taking out the smart card someone signed in with, or a key whose **Lock when this key is taken out** is on, locks their sessions or signs them out |
 | `sign-in.administrators` | Administrator prompts and `sudo` only take these ways. An administrator who has none of them yet still confirms with their password until they add one. |

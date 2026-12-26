@@ -90,7 +90,6 @@ function signIn({ 'sign-in': signIn }: Policy): string[] {
 	const taken = signIn['taken-out'];
 	return [
 		...(signIn.ways ? [t('organization-managed-sign-in-ways', { ways: ways(signIn.ways) })] : []),
-		...when(!signIn['password-off'], 'organization-managed-password-stays'),
 		...when(signIn['security-keys'] != null, 'organization-managed-security-keys'),
 		...when(signIn['key-attestation'], 'organization-managed-key-attestation'),
 		...when(signIn['card-issuers'] != null, 'organization-managed-card-issuers'),

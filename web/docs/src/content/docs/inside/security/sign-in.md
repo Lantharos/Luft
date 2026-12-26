@@ -1,6 +1,6 @@
 ---
 title: Security keys and smart cards
-description: How Luft signs people in and confirms administrators with FIDO2 security keys and smart cards, keeps what they enrolled, unlocks the keyring with them, and lets the password be turned off without locking anyone out.
+description: How Luft signs people in and confirms administrators with FIDO2 security keys and smart cards, keeps what they enrolled, and unlocks the keyring with them.
 sidebar:
   order: 2.7
 ---
@@ -40,7 +40,7 @@ The Metadata Service blob comes in with every image build. A weekly workflow kee
 
 ## What's kept
 
-Everything enrolled is in `/var/lib/luft-sign-in/users/UID.json`, which only root can read or change, never in the home folder: each key's credential ID, public key and `hmac-secret` salt, the SHA-256 of the certificate it proved its model with when the policy asked, each card's certificate and its keyring wrap, whether the person signs in with their password, and the USB identity of each key or reader. `/var/lib/luft-sign-in/devices` lists those identities for USB protection. A person with nothing enrolled and the password on has no file at all.
+Everything enrolled is in `/var/lib/luft-sign-in/users/UID.json`, which only root can read or change, never in the home folder: each key's credential ID, public key and `hmac-secret` salt, the SHA-256 of the certificate it proved its model with when the policy asked, each card's certificate and its keyring wrap, and the USB identity of each key or reader. `/var/lib/luft-sign-in/devices` lists those identities for USB protection. A person with nothing enrolled has no file at all.
 
 ## Unlocking Luft Keyring
 
@@ -55,7 +55,7 @@ The keyring keeps its master key wrapped by each of these secrets in its vault h
 
 `com.lantharos.SignIn1.Ways(uid)` says how an account signs in, best first: security key, smart card, fingerprint, then password. Only root, the login screen and the account itself may ask. The login screen asks for everyone listed as soon as it shows them, so it opens on the right way without showing the password first. It opens on the way used last unless that was the password, and on the best way otherwise. While fprintd gets the reader ready, the prompt says so in the fingerprint's place.
 
-greetd's rules ask the login screen which way to use through `pam_luft_authenticate.so`, then run `pam_luft_sign_in.so`, which signs in with the key or card, turns password sign-in back on with the recovery key, or decides whether the password may be checked. The lock screen asks `luft-authenticate` for the `security-key`, `smart-card` or `lock-screen` rules, which do the same.
+greetd's rules ask the login screen which way to use through `pam_luft_authenticate.so`, then run `pam_luft_sign_in.so`, which signs in with the key or card, or decides whether the password may be checked. The lock screen asks `luft-authenticate` for the `security-key`, `smart-card` or `lock-screen` rules, which do the same.
 
 ## Taking it out locks
 
@@ -70,21 +70,13 @@ polkit and `sudo` run their own PAM rules, which Luft replaces, `/usr/lib/pam.d/
 - polkit's rules start with `pam_luft_sign_in.so confirm`, which asks `luft-sign-in` the ways the administrator may use from where the request comes, and, when there's more than one, asks `Confirm with (security-key/smart-card/fingerprint/password): `. Roof's prompt answers it with the way the person chose, and runs the fingerprint's rules beside the password's, as the lock screen does. A key or card is checked right there; `unless-fingerprint` skips `pam_fprintd.so` for every way but the fingerprint, and then the password.
 - `sudo` can't show a choice, so `confirm-plugged` uses a key or enrolled card that's plugged in already: it asks for the PIN, then says to touch the key. An empty PIN goes on to the fingerprint and the password. With nothing plugged in it goes on too, unless neither may confirm, and then it waits for a key or card.
 
-Both end with `pam_luft_sign_in.so password` before `password-auth`, so a person who turned the password off is never asked for it. The recovery key isn't offered here: it turns the password back on, which only the login screen does, before anything of the person's runs, and Rescue does.
+Both end with `pam_luft_sign_in.so password` before `password-auth`, so nobody is asked for a password their organization leaves out.
 
-Keys and cards count only for someone at the computer. The service takes the process that connected, polkit's helper or `sudo`, from the socket, and asks logind which session it belongs to: one on a seat, in front and not remote counts. Programs the user manager starts, the desktop and its terminals among them, belong to no session; like polkit, the service counts them for the person's graphical session, but only while none of that person's sessions is remote or without a seat, since something started over SSH could run there too. Over SSH, only the password confirms, and only while it's on; the fingerprint reader refuses remote sessions by itself.
+Keys and cards count only for someone at the computer. The service takes the process that connected, polkit's helper or `sudo`, from the socket, and asks logind which session it belongs to: one on a seat, in front and not remote counts. Programs the user manager starts, the desktop and its terminals among them, belong to no session; like polkit, the service counts them for the person's graphical session, but only while none of that person's sessions is remote or without a seat, since something started over SSH could run there too. Over SSH, only the password confirms, and only while the organization allows it; the fingerprint reader refuses remote sessions by itself.
 
 ## Adding a key during the first start
 
 Adding a key or card asks polkit (`com.lantharos.sign-in.enroll`) to confirm it's the caller. During the first start the person just chose their password, so Install Luft asks its installer service instead, which only answers for the account setup is pending for, signed in at the computer, outside a sandbox, while setup is open. The installer then calls `AddSecurityKeyFor(uid, pin)`, which `luft-sign-in` answers only for the program that owns `com.lantharos.Installer1`, a name only root may take.
-
-## Turning off the password
-
-Where homes are encrypted, the password always stays on. Elsewhere it stays allowed unless the person turned it off and a security key, a smart card or a fingerprint in `/var/lib/fprint` can sign them in. This is checked at every sign-in, so removing the last of them, even a fingerprint removed with `fprintd-delete`, brings the password back by itself. Turning it off asks polkit (`com.lantharos.sign-in.password-off`) to confirm it's the person, and is refused while nothing else is enrolled. When the service can't answer, the password stays allowed.
-
-The same goes for administrator prompts and `sudo`. Roof's own confirmations and text consoles, which only exist with Developer tools on, still take the password.
-
-A lost key or card has two ways back, both needing what already opens the computer. At the login screen, **Lost your key?** turns password sign-in back on after trustd checks the recovery key. With separate encrypted homes, trustd checks the selected account’s personal recovery slot. On a single encrypted system volume, it checks the disk’s recovery key. From Rescue, which asks for the recovery key itself, `/usr/libexec/luft-sign-in allow-password NAME` does the same.
 
 ## USB protection
 
@@ -92,7 +84,7 @@ While nobody is signed in or the screen is locked, [USB protection](/system/secu
 
 ## An organization's rules
 
-An organization's [policy](/organizations/policy/#keys) can narrow all of this: which ways sign anyone in and which confirm administrators, which models of key and whose cards may be added, whether keys must [prove their model](#proving-the-model-of-key), whether the password can be turned off, and whether taking out a card signs out instead of locking. The service reads the policy at every request, and what the policy leaves out stops counting at once, keys and cards added earlier included. The rule that the password comes back when nothing else is left holds here too, so a person who hasn't added the key or card their organization asks for yet still gets in with their password, and adds one. [How policy is enforced](/inside/organizations/policy/#signing-in) has the details.
+An organization's [policy](/organizations/policy/#keys) can narrow all of this: which ways sign anyone in and which confirm administrators, which models of key and whose cards may be added, whether keys must [prove their model](#proving-the-model-of-key), and whether taking out a card signs out instead of locking. The service reads the policy at every request, and what the policy leaves out stops counting at once, keys and cards added earlier included. A password the policy leaves out still counts while a person has no other way in, so someone who hasn't added the key or card their organization asks for yet gets in with it, and adds one. This is checked at every sign-in, so removing the last key, card or fingerprint, even one removed with `fprintd-delete`, brings the password back by itself. When the service can't answer, the password stays allowed too. Roof's own confirmations and text consoles, which only exist with Developer tools on, always take the password. [How policy is enforced](/inside/organizations/policy/#signing-in) has the details.
 
 ## Testing
 

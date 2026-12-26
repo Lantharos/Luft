@@ -118,8 +118,8 @@ def enroll():
     check(card_inserted(), "the card in the emulated reader is found")
     card = sign_in_service("AddSmartCard", "(s)", (CARD_PIN,))[0]
     check(bool(card), "the emulated smart card is enrolled with its PIN")
-    keys, cards, password, can_turn_off = sign_in_service("Methods")
-    check(len(keys) == 1 and len(cards) == 1 and password and not can_turn_off, "Settings would list both, and keep the password on for the encrypted home")
+    keys, cards = sign_in_service("Methods")
+    check(len(keys) == 1 and len(cards) == 1, "Settings would list both")
     check(ways() == ["security-key", "smart-card", "password"], "the login screen learns the ways, best first")
 
 

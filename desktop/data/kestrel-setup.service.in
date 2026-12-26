@@ -18,6 +18,7 @@ LockPersonality=yes
 RestrictSUIDSGID=yes
 ExecStart=@bindir@/kestrel --native @bindir@/luft-session --desktop --setup
 Environment=GSETTINGS_SCHEMA_DIR=@schemadir@
+Environment=KESTREL_SESSION_DIR=%t/luft/setup
 UnsetEnvironment=@unsafe_environment@
 ExecStopPost=-systemctl --user unset-environment WAYLAND_DISPLAY
 Restart=no

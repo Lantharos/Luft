@@ -222,17 +222,22 @@ fn attach_temporary() -> Result<()> {
     if same(&backing.metadata()?, &fs::symlink_metadata(TEMPORARY)?) {
         return Ok(());
     }
+    let mut services = Vec::new();
     for entry in fs::read_dir(TEMPORARY)? {
         let name = entry?.file_name();
         if name
             .to_str()
             .is_some_and(|name| name.starts_with(SERVICE_TEMPORARY))
         {
-            temporary(&backing.join(&name).join("tmp"))?;
+            services.push(name);
         }
     }
     mount_bind(&backing, TEMPORARY)?;
-    relabel(&[PathBuf::from(TEMPORARY)])
+    relabel(&[PathBuf::from(TEMPORARY)])?;
+    for name in services {
+        temporary(&Path::new(TEMPORARY).join(name).join("tmp"))?;
+    }
+    Ok(())
 }
 
 fn attach_folder(target: &str) -> Result<()> {

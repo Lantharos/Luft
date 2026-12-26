@@ -9,12 +9,11 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from control import DEFAULT_VM, PASSWORD, Machine, MachineError
+from control import DEFAULT_VM, PASSWORD, LockedError, Machine, MachineError
 from memory import memory
 
 HERE = Path(__file__).resolve().parent
 USER = os.environ.get("VM_USER", "luft")
-GREETER = "pgrep -u greetd -x kestrel"
 SESSION_UNITS = "luft-session.target kestrel.service luft-settings.service"
 INCIDENTS = "/var/lib/luft-watchdog/incidents"
 SETTINGS = "luft-vm-settings"
@@ -113,6 +112,8 @@ class Check:
     def restarted(self, previous: str) -> bool:
         try:
             return self.boot_id() != previous
+        except LockedError:
+            return True
         except MachineError:
             return False
 
@@ -138,20 +139,30 @@ class Check:
             raise MachineError("Luft didn't start through SushiBoot")
         self.log("Secure Boot is on and SushiBoot started Luft")
 
-    def greeter_up(self) -> bool:
-        if self.succeeds("systemctl is-failed --quiet greetd"):
-            raise MachineError("greetd failed")
-        return self.succeeds(f"systemctl is-active greetd && {GREETER}")
+    def console_up(self) -> bool:
+        try:
+            return self.shell("true", 15)[0] == 0
+        except LockedError:
+            return True
+        except MachineError:
+            return False
 
-    def wait_for_greeter(self, seconds: float = 600):
-        self.wait("the login screen is up", self.greeter_up, seconds)
-        self.steady("the login screen", GREETER)
+    def signed_in(self) -> bool:
+        try:
+            if self.shell(f"loginctl show-user {USER}", 15)[0] == 0:
+                return True
+        except LockedError:
+            pass
+        except MachineError:
+            return False
+        self.wake()
+        self.machine.type(PASSWORD + "\n")
+        return False
 
     def sign_in(self):
-        self.wake()
-        self.screenshot("login-screen")
-        self.machine.type(PASSWORD + "\n")
-        self.log(f"typed {USER}'s password")
+        self.wait(f"{USER} is signed in at the login screen", self.signed_in, 600, every=SETTLE)
+        if self.output("journalctl -b -o cat -t luft-greeter | grep -c 'kestrel: running on'") != "1":
+            raise MachineError("the login screen started more than once")
         states = f"systemctl --user --machine={USER}@ is-active {SESSION_UNITS}"
         desktop = f'pgrep -u {USER} -x kestrel >/dev/null && test "$({states} | sort -u)" = active'
         self.wait("the desktop is up", lambda: self.succeeds(desktop), 300)
@@ -226,9 +237,8 @@ def verify_boot(out: Path):
 def session(check: Check, _: argparse.Namespace):
     check.start("first")
     check.enroll_key()
-    check.wait_for_greeter()
-    check.secure_boot()
     check.sign_in()
+    check.secure_boot()
     capture_permissions(check)
     check.open_settings()
     check.collect(verify=True)
@@ -276,7 +286,6 @@ def runs_from_before(check: Check, pid: str, path: str) -> bool:
 def packages(check: Check, _: argparse.Namespace):
     check.start("first")
     check.enroll_key()
-    check.wait_for_greeter()
     check.sign_in()
     started = check.output("date '+%Y-%m-%d %H:%M:%S'")
     check.wait("the network is up", lambda: check.succeeds("nm-online --quiet --timeout=5"), 300)
@@ -311,7 +320,7 @@ TRUST_DISK = f"busctl get-property {TRUST} Disk"
 def encryption(check: Check, _: argparse.Namespace):
     check.start("installed")
     check.enroll_key()
-    check.wait_for_greeter()
+    check.sign_in()
     check.secure_boot()
     if check.succeeds("lsblk -nro FSTYPE | grep -qx crypto_LUKS"):
         raise MachineError("Luft was installed encrypted, so there's nothing for the policy to turn on")
@@ -321,7 +330,7 @@ def encryption(check: Check, _: argparse.Namespace):
         raise MachineError("calling off encryption the policy requires wasn't refused as managed")
     check.log("calling encryption off is refused, since the policy requires it")
     check.restart(lambda: check.output("systemd-run --on-active=1 systemctl reboot"))
-    check.wait_for_greeter()
+    check.sign_in()
     check.wait("Luft's partition is encrypted, unlocked by the TPM without anyone typing",
                lambda: check.succeeds("lsblk -nro FSTYPE | grep -qx crypto_LUKS"), 600)
 
@@ -345,26 +354,27 @@ def rollback(check: Check, arguments: argparse.Namespace):
     subprocess.run([str(HERE / "updates.sh")], env=os.environ | {"LUFT_VM": str(check.vm)}, check=True)
     check.start("installed", " ".join(f"{check.vm / name}.img:ro" for name in ("update", "broken")))
     check.enroll_key()
-    check.wait_for_greeter()
+    check.sign_in()
     check.secure_boot()
     switch(check, "update")
-    check.wait_for_greeter()
+    check.sign_in()
     check.wait("the update is marked as good", lambda: "+" not in boot_entries(check) and
                check.succeeds("systemctl is-active boot-complete.target systemd-bless-boot.service"), 120)
     good = booted_image(check)
     check.log(f"the update started and counts as good: {boot_entries(check)}")
     switch(check, "broken")
-    broken = "bootc status --format=json | jq -e '.status.booted.image.image.image | test(\"broken\")'"
     for attempt in range(1, 4):
-        if not check.succeeds(broken):
-            raise MachineError(f"try {attempt} didn't start the broken version")
-        check.wait(f"try {attempt} gives up on the login screen",
-                   lambda: check.succeeds("systemctl is-failed --quiet greetd"), arguments.broken_seconds, every=2)
-        check.log(f"try {attempt}: no login screen, restarting: {boot_entries(check)}")
-        check.restart(lambda: check.machine.qmp("system_reset"))
-    check.wait_for_greeter()
+        check.wait(f"try {attempt} starts", check.console_up, 600)
+        time.sleep(arguments.broken_seconds)
+        check.log(f"try {attempt}: gave the login screen {arguments.broken_seconds:.0f} seconds, restarting")
+        check.machine.qmp("system_reset")
+        time.sleep(SETTLE)
+    check.sign_in()
     if (booted := booted_image(check)) != good:
         raise MachineError(f"after three failed tries the computer started {booted}, not {good}")
+    for boot in range(-3, 0):
+        if not check.succeeds(f"journalctl -b {boot} -o cat -u greetd | grep -q \"Failed with result\""):
+            raise MachineError(f"the login screen didn't fail in start {boot}")
     if not check.succeeds("bootc status --format=json | jq -e '.status.rollbackQueued | not'"):
         raise MachineError("the version that worked isn't the default again")
     check.log("went back to the version that worked and made it the default")
@@ -379,23 +389,18 @@ def desktop_rollback(check: Check, _: argparse.Namespace):
     subprocess.run([str(HERE / "updates.sh")], env=os.environ | {"LUFT_VM": str(check.vm)}, check=True)
     check.start("installed", f"{check.vm / 'crashing'}.img:ro")
     check.enroll_key()
-    check.wait_for_greeter()
-    check.secure_boot()
     check.sign_in()
+    check.secure_boot()
     good = booted_image(check)
     verity = check.output(BOOTED_VERITY)
     check.wait("the desktop counts as holding on this version",
                lambda: check.succeeds(f"grep -qx {verity} {HELD}"), 600, every=15)
     switch(check, "crashing")
-    check.wait_for_greeter()
-    previous = check.boot_id()
-    check.wake()
-    check.machine.type(PASSWORD + "\n")
-    check.log(f"typed {USER}'s password on the version whose desktop crashes")
-    check.wait("the computer goes back and starts again", lambda: check.restarted(previous), 600)
-    check.wait_for_greeter()
-    if (booted := booted_image(check)) != good:
-        raise MachineError(f"after the desktop kept crashing the computer started {booted}, not {good}")
+    check.wait("the computer goes back after its desktop kept crashing",
+               lambda: check.signed_in() and booted_image(check) == good, 900, every=SETTLE)
+    check.sign_in()
+    if not check.succeeds("journalctl -b -1 -o cat | grep -q kestrel-crash"):
+        raise MachineError("the version whose desktop crashes never started")
     if not check.succeeds("bootc status --format=json | jq -e '.status.rollbackQueued | not'"):
         raise MachineError("the version that worked isn't the default again")
     if check.succeeds("test -e /var/lib/trustd/desktop-went-back"):
@@ -412,7 +417,7 @@ def main():
     parser.add_argument("--minutes", type=int, default=40, help="switch the VM off after this long")
     scenarios = parser.add_subparsers(dest="scenario", required=True)
     scenarios.add_parser(
-        "session", help="add Luft's key, wait for the login screen, sign in, check the desktop and open Settings")
+        "session", help="add Luft's key, sign in, check the desktop and open Settings")
     scenarios.add_parser(
         "packages", help="sign in, open Settings, install a system package, and check that Settings and Kestrel are "
                          "still recognised as Luft's own programs")

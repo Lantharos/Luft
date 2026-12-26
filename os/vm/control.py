@@ -28,10 +28,15 @@ KEYS = {
 }
 NOISE = re.compile(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[0-9;?]*[A-Za-z]|\r")
 PROMPT = r"[#$\u203a] $"
+LOCKED = "Someone has to sign in at the computer first."
 FINISHED = re.compile(r"\nLUFT-BEGIN\n(.*?)\n*LUFT-END (\d+)\n", re.DOTALL)
 
 
 class MachineError(Exception):
+    pass
+
+
+class LockedError(MachineError):
     pass
 
 
@@ -160,7 +165,9 @@ class Machine:
                 connection.sendall(b"root\n")
                 listen("Password: $", 10)
                 connection.sendall(PASSWORD.encode() + b"\n")
-                listen(PROMPT, 20)
+                answer = listen(f"{PROMPT}|{re.escape(LOCKED)}", 20)
+                if answer and answer[0] == LOCKED:
+                    raise LockedError(LOCKED)
             received = ""
             line = f"printf '\\n%s%s\\n' LUFT- BEGIN; {command}; printf '\\nLUFT-%s %s\\n' END $?\n"
             connection.sendall(line.encode())

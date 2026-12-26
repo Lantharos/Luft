@@ -19,7 +19,7 @@ On a fresh desktop, each output waits for a background surface covering it. If t
 
 Kestrel first tries to present a composited frame without allowing a modeset. A driver that requires a modeset can still interrupt the picture when the display configuration changes.
 
-When setup is pending, `luft-setup.target` runs Install Luft with the wallpaper, keyboard and permission prompts. Closing Install Luft ends the setup session. A normal sign-in starts `luft-session.target`. Kestrel passes the display addresses to the session, which imports them into systemd and D-Bus before launching Roof.
+When setup is pending, `luft-setup.target` runs Install Luft with the wallpaper, keyboard and permission prompts. Closing Install Luft ends the setup session. Kestrel notes setup's windows in `$XDG_RUNTIME_DIR/luft/setup`, apart from the [desktop's](#bringing-apps-back), which would otherwise open Install Luft again. A normal sign-in starts `luft-session.target`. Kestrel passes the display addresses to the session, which imports them into systemd and D-Bus before launching Roof.
 
 | Service | Role |
 | --- | --- |

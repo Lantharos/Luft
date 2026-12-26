@@ -212,11 +212,11 @@ part_exists() {
 }
 
 publish_part() {
-  local digest
+  local digest status=0
   digest="$(mktemp)"
-  podman push "${retries[@]}" --quiet --digestfile "$digest" "$1"
-  cosign sign --yes "${1%:*}@$(<"$digest")"
+  { podman push "${retries[@]}" --quiet --digestfile "$digest" "$1" && cosign sign --yes "${1%:*}@$(<"$digest")"; } || status=$?
   rm "$digest"
+  return "$status"
 }
 
 pull_part() {

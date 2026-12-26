@@ -50,7 +50,7 @@ While chunks move, Btrfs refuses to change its size, take another device or turn
 
 ## Builds next to apps
 
-Room for another metadata chunk doesn't mean that Btrfs takes it. Before a write, Btrfs sets aside the most metadata it could need, about 640 KiB for a small new file, and releases it once the file is stored. What's set aside may go beyond the metadata chunks by only a 64th of the space that no chunk has taken. Parallel builds that write thousands of small files use that up within seconds, even while a quarter of the metadata is still empty. From then on, everything that writes to the volume waits in one queue, and an app that saves a file waits behind the builds. The drive can look idle meanwhile.
+Room for another metadata chunk doesn't mean that Btrfs takes it. Before a write, Btrfs sets aside the most metadata it could need, about 640 KiB for a small new file, and releases it once the file is stored. What's set aside may go beyond the metadata chunks by less than 1% of the space that no chunk has taken. Parallel builds that write thousands of small files use that up within seconds, even while a quarter of the metadata is still empty. From then on, everything that writes to the volume waits in one queue, and an app that saves a file waits behind the builds. The drive can look idle meanwhile.
 
 Btrfs would only add a chunk after a whole round of storing files released nothing, and every write that gets its turn starts that over. So while the queue moves, however slowly, a chunk is only added once the existing ones are completely full. With 16 builders at full speed in the VM above, threads waited in 35% of the looks, although nearly 5 GiB were left to allocate.
 
@@ -62,21 +62,34 @@ The queue belongs to one file system. Each home has its own, so builds in one ho
 | In the same home | 0.8 ms | 26 ms | 114 ms, 2.4 s at worst |
 | In another home | 0.2 ms | 0.3 ms | 5 ms |
 
-No setting changes this in the same home:
+None of the settings we tried ends this in the same home:
 
 - `metadata_ratio` can force a chunk, but the kernel gives an empty one back soon after. Builds would fill it anyway: metadata with 3 GiB more room made no clear difference. The kernel's own switch for it, `force_chunk_alloc`, isn't part of Fedora's kernel.
 - Shorter `commit` intervals, writing files back sooner and more `thread_pool` threads made no difference. `flushoncommit` made saving slower.
-- Turning off the write throttling of a home's loop device, with `mq-deadline` as its scheduler, makes builds faster and halves the wait. Next to large files, reading in the same home then takes several times as long, so it stays as it is.
+- Turning off the write throttling of a home's loop device, with `mq-deadline` as its scheduler, makes builds faster and shortens the wait. Next to large files, reading in the same home then takes several times as long, so it stays as it is.
 
 What does help is to keep builds in a file system of their own, or to run fewer at once. With 4 builders, hardly anything waited.
 
 ## One volume inside another
 
-A home is an image on the machine volume, so making a file last takes a flush of both file systems. That took 54 ms instead of 18 in the same VM. Builds ran about a third slower than on a single file system, and saving without a flush took as long.
+A home is an image on the machine volume, so making a file last takes a flush of both file systems. That took 54 ms instead of 18 in the same VM. Builds ran about a third slower than on a single file system. With no builds running, saving without a flush took as long as on one.
 
-When memory is short, the kernel can forget which parts of an image changed. The next flush then reads the list of all its extents to find the holes. Saving in that home waits for it, and so does every flush in the other open homes. In the VM with 4 GB of memory, that happened in 4 of 9 runs of 40 seconds and took 5 to 7 seconds each time. On SSDs, trustd therefore formats the machine volume without Btrfs's `no-holes` feature, which records holes as they are made and skips that search. In the same runs, no file then took longer than 0.4 seconds to save.
+When memory is short, the kernel can forget which parts of an image changed. The next flush then reads the list of all its extents to find the holes, about 2,500 blocks for half a million extents. Saving in that home waits for it, and so does every flush in the other open homes. On SSDs, trustd therefore formats the machine volume without Btrfs's `no-holes` feature, which records holes as they are made and skips that search.
 
-This also leaves out the block group tree, so opening the volume reads one more block per chunk, about 0.1 seconds per terabyte on a fast SSD. On a hard drive it would be around 7 seconds, so hard drives keep `no-holes`. A volume that already has the feature can't lose it, which includes the machine volume of a computer that was upgraded from a single Btrfs partition.
+In a VM with little memory left and an image of half a million extents, an app saved files next to 16 builders, in 9 runs of 40 seconds each way:
+
+| | With `no-holes` | Without |
+| --- | --- | --- |
+| Runs that froze for 3 seconds or more | 8 | 0 |
+| Slowest save in the same home | 7.0 s | 0.8 s |
+| Slowest flush in another home | 6.5 s | 0.6 s |
+| Files the builders wrote each second | 3,100 | 5,300 |
+
+A read took about 2 ms there. An NVMe drive needs 0.1 to 0.3 ms, so the same image should hold everything up for less than a second, and a larger or more scattered one for longer. With enough memory, nothing froze and both formats were equally fast.
+
+Without `no-holes`, Btrfs also leaves out the block group tree, so opening the volume reads one more block for each chunk: 975 instead of 68 for 920 GB of data. At every start, that adds an estimated 0.1 to 0.3 seconds on an NVMe drive, but around 7 seconds on a hard drive. Hard drives therefore keep `no-holes` and can still freeze this way, for longer than an SSD would.
+
+A volume that already has the feature can't lose it, which includes the machine volume of a computer that was upgraded from a single Btrfs partition.
 
 ## Looking at it
 

@@ -35,6 +35,7 @@ if grep -qw luft.migration-gate /proc/cmdline; then
     if grep -qw install /proc/cmdline; then mkfs.btrfs -q "$source"; fi
     mount "$source" /sysroot
     chcon --reference=/ /sysroot
+    rm -rf /var/lib/luft-migration
     mkdir -p /sysroot/state/os/default/var/home/{owner,guest}
     for person in owner guest; do chown "$person:" "/sysroot/state/os/default/var/home/$person"; done
     mount -o remount,bind,ro /sysroot

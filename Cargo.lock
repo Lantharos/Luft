@@ -6703,6 +6703,7 @@ dependencies = [
  "luft-dbus",
  "luft-dbus-macros",
  "luft-policy",
+ "luft-sessions",
  "luft-sign-in-wire",
  "nix 0.31.4",
  "seccompiler",
@@ -7259,6 +7260,10 @@ dependencies = [
  "tokio",
  "zbus 6.7.0",
 ]
+
+[[package]]
+name = "luft-sessions"
+version = "0.1.0"
 
 [[package]]
 name = "luft-settings"

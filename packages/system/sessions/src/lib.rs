@@ -1,23 +1,27 @@
-mod desktop;
-mod executables;
+//! The desktops someone can sign in to, from the `wayland-sessions` entries
+//! installed on the system.
+
+mod command;
+mod entry;
 
 use std::collections::HashSet;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use desktop::DesktopEntry;
+use entry::DesktopEntry;
 
 const DEFAULT_DATA_DIRS: &str = "/usr/local/share:/usr/share";
 const SESSIONS_DIRECTORY: &str = "wayland-sessions";
 const PREFERRED: &str = "luft";
 
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Session {
     pub id: String,
     pub name: String,
+    /// The names for `XDG_CURRENT_DESKTOP`, with colons between them.
+    pub desktop_names: String,
     exec: String,
-    desktop_names: String,
 }
 
 impl Session {
@@ -28,11 +32,11 @@ impl Session {
         }
         if entry
             .get("TryExec")
-            .is_some_and(|program| !executables::exists(program))
+            .is_some_and(|program| !command::exists(program))
         {
             return None;
         }
-        let exec = executables::without_field_codes(entry.get("Exec")?);
+        let exec = command::without_field_codes(entry.get("Exec")?);
         let desktop_names = entry
             .get("DesktopNames")
             .unwrap_or_default()
@@ -52,29 +56,26 @@ impl Session {
         })
     }
 
-    pub fn command(&self) -> String {
-        self.launch(&self.desktop_names)
-    }
-
-    pub(super) fn kiosk_command(&self) -> String {
-        self.launch(&format!("Luft-Kiosk:{} LUFT_KIOSK=1", self.desktop_names))
-    }
-
     /// Luft's own session reads the person's profile by itself, others get it from a login shell.
-    fn launch(&self, environment: &str) -> String {
-        let command = if self.id == PREFERRED {
-            self.exec.clone()
-        } else {
-            let quoted = self.exec.replace('\'', r"'\''");
-            format!("/bin/sh -l -c 'exec {quoted}'")
-        };
-        format!(
-            "env XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP={} XDG_CURRENT_DESKTOP={environment} {command}",
-            self.id
-        )
+    pub fn command(&self) -> String {
+        if self.id == PREFERRED {
+            return self.exec.clone();
+        }
+        let quoted = self.exec.replace('\'', r"'\''");
+        format!("/bin/sh -l -c 'exec {quoted}'")
+    }
+
+    pub fn environment(&self) -> [String; 3] {
+        [
+            "XDG_SESSION_TYPE=wayland".to_owned(),
+            format!("XDG_SESSION_DESKTOP={}", self.id),
+            format!("XDG_CURRENT_DESKTOP={}", self.desktop_names),
+        ]
     }
 }
 
+/// Every session installed. An entry in an earlier data folder replaces the
+/// ones with the same name in later folders.
 pub fn discover() -> Vec<Session> {
     let mut seen = HashSet::new();
     let mut sessions = Vec::new();
@@ -89,6 +90,7 @@ pub fn discover() -> Vec<Session> {
     sessions
 }
 
+/// The session named `default`, otherwise Luft's, otherwise the first one.
 pub fn preferred<'a>(sessions: &'a [Session], default: &str) -> Option<&'a Session> {
     [default, PREFERRED]
         .iter()
@@ -145,11 +147,8 @@ Exec=/usr/bin/luft-session --safe
 ";
         let session = Session::parse("luft", text).unwrap();
         assert_eq!(session.name, "Luft");
-        assert_eq!(
-            session.command(),
-            "env XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=luft \
-             XDG_CURRENT_DESKTOP=Luft:GNOME /usr/bin/luft-session --wayland 100%"
-        );
+        assert_eq!(session.command(), "/usr/bin/luft-session --wayland 100%");
+        assert_eq!(session.desktop_names, "Luft:GNOME");
     }
 
     #[test]
@@ -157,8 +156,7 @@ Exec=/usr/bin/luft-session --safe
         let text = "[Desktop Entry]\nName=Sway\nExec=sway --config '/etc/my sway'\n";
         assert_eq!(
             Session::parse("sway", text).unwrap().command(),
-            "env XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=sway XDG_CURRENT_DESKTOP=sway \
-             /bin/sh -l -c 'exec sway --config '\\''/etc/my sway'\\'''"
+            r"/bin/sh -l -c 'exec sway --config '\''/etc/my sway'\'''"
         );
     }
 

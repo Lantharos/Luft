@@ -6,7 +6,7 @@ use crate::system::procfile::ProcFile;
 use crate::tasks::process::Stat;
 use crate::tasks::process_ids;
 
-/// Every process, found without listing `/proc` again: the kernel hands out process IDs in order and says which came last.
+/// Every process but the kernel's own.
 pub struct Processes {
     load: Option<ProcFile>,
     newest: u32,
@@ -45,7 +45,7 @@ impl Processes {
         waiting
     }
 
-    /// A process gets its ID shortly before it can be found, so the IDs given out before the last look are tried twice.
+    /// Adds the processes started since the last look. A process gets its ID shortly before it can be found, so each ID is tried twice.
     fn find(&mut self) {
         let newest = self
             .load

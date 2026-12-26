@@ -18,6 +18,7 @@ mod registration;
 mod retirement;
 pub use retirement::retire;
 pub mod transition;
+pub mod upgrade;
 
 use std::ffi::CString;
 use std::fs::{self, File};

@@ -7,8 +7,7 @@ use crate::disk::SystemDisk;
 use crate::disk::requests::{self, ENCRYPT};
 use crate::system::firmware::efi;
 use crate::system::host::command::Tool;
-use crate::system::secrets::creds::{self, Protection};
-use crate::system::secrets::scratch::Scratch;
+use crate::system::secrets::creds;
 use crate::system::secrets::secret::Secret;
 use crate::system::secrets::{keyring, passbox};
 
@@ -54,18 +53,11 @@ impl Keys {
 }
 
 pub fn sealed_key() -> Option<Secret> {
-    let sealed = efi::luft_variable(SEALED_KEY)?;
-    let scratch = Scratch::empty().ok()?;
-    let path = scratch.write("sealed", &Secret::new(sealed)).ok()?;
-    creds::unseal(SEALED_KEY, &path).ok()
+    creds::kept_for_startup(SEALED_KEY)
 }
 
 pub fn seal_for_startup(recovery_key: &Secret) -> Result<()> {
-    let scratch = Scratch::empty()?;
-    let path = scratch.directory().join("sealed");
-    creds::seal(SEALED_KEY, recovery_key, Protection::SignedStartup, &path)?;
-    efi::set_luft_variable(SEALED_KEY, Some(&std::fs::read(path)?))?;
-    Ok(())
+    creds::keep_for_startup(SEALED_KEY, recovery_key)
 }
 
 pub fn forget_sealed_key() -> std::io::Result<()> {

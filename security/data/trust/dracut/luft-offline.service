@@ -1,7 +1,7 @@
 [Unit]
 Description=Complete the encrypted home upgrade
 DefaultDependencies=no
-After=systemd-udev-trigger.service sushi.service
+After=systemd-udev-trigger.service sushi.service tpm2.target systemd-pcrphase-initrd.service luft-added-files.service
 Before=cryptsetup-pre.target systemd-cryptsetup@root.service initrd-root-device.target sysroot.mount trustd-encrypt.service trustd-move.service trustd-move-drive.service trustd-erase.service trustd-unclaimed.service
 ConditionPathExists=/sys/firmware/efi/efivars/LoaderDevicePartUUID-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
 OnFailure=emergency.target

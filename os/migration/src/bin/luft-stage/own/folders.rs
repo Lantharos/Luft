@@ -27,10 +27,10 @@ const LUFTS: [&str; 13] = [
 ];
 const LUFTS_NAMES: [&str; 3] = ["kestrel", "luft", "remoted"];
 
-/// The folders in `/var` that `system` makes for itself and its services.
-fn named(system: &Path) -> Result<BTreeSet<PathBuf>> {
+/// The folders in `/var` that the system in `image` makes for itself and its services.
+fn named(image: &Path) -> Result<BTreeSet<PathBuf>> {
     let mut paths = BTreeSet::new();
-    for file in entries(&system.join("usr/lib/tmpfiles.d"))? {
+    for file in entries(&image.join("usr/lib/tmpfiles.d"))? {
         let text = String::from_utf8_lossy(&fs::read(file)?).into_owned();
         let named = text
             .lines()
@@ -41,7 +41,7 @@ fn named(system: &Path) -> Result<BTreeSet<PathBuf>> {
                 .map(PathBuf::from),
         );
     }
-    for file in entries(&system.join("usr/lib/systemd/system"))? {
+    for file in entries(&image.join("usr/lib/systemd/system"))? {
         if file.extension().is_none_or(|kind| kind != "service") || !file.is_file() {
             continue;
         }
@@ -62,8 +62,8 @@ fn named(system: &Path) -> Result<BTreeSet<PathBuf>> {
 }
 
 /// The folders in `var` that someone, or a program they installed by hand, made there.
-fn found(var: &Path, image: &Path, system: &Path) -> Result<Vec<PathBuf>> {
-    let mut known = named(system)?;
+fn found(var: &Path, image: &Path) -> Result<Vec<PathBuf>> {
+    let mut known = named(image)?;
     known.extend(LUFTS.map(PathBuf::from));
     known.extend(
         from_packages(var)?
@@ -89,7 +89,7 @@ fn found(var: &Path, image: &Path, system: &Path) -> Result<Vec<PathBuf>> {
 
 /// Adds the folders to the list of those the new system takes from the encrypted volume.
 pub(super) fn carry(image: &Path, var: &Path) -> Result<()> {
-    let found = found(var, image, Path::new("/"))?;
+    let found = found(var, image)?;
     if found.is_empty() {
         return Ok(());
     }
@@ -116,7 +116,7 @@ mod tests {
 
     #[test]
     fn finds_folders_the_system_has_no_name_for() {
-        let [var, image, system] = [(); 3].map(|()| tempfile::tempdir().unwrap());
+        let [var, image] = [(); 2].map(|()| tempfile::tempdir().unwrap());
         let write = |root: &Path, path: &str, text: &str| {
             fs::create_dir_all(root.join(path).parent().unwrap()).unwrap();
             fs::write(root.join(path), text).unwrap();
@@ -143,17 +143,17 @@ mod tests {
         );
         fs::create_dir_all(image.path().join("var/lib/colord")).unwrap();
         write(
-            system.path(),
+            image.path(),
             "usr/lib/tmpfiles.d/chrony.conf",
             "d /var/lib/chrony/dumps 0750 - - -\n",
         );
         write(
-            system.path(),
+            image.path(),
             "usr/lib/systemd/system/upower.service",
             "[Service]\nStateDirectory=upower:power\n",
         );
         assert_eq!(
-            found(var.path(), image.path(), system.path()).unwrap(),
+            found(var.path(), image.path()).unwrap(),
             ["/var/www", "/var/lib/my-server", "/var/lib/private/notes"].map(PathBuf::from)
         );
     }

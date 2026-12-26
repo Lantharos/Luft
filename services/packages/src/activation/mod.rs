@@ -270,12 +270,17 @@ pub fn start() -> Result<()> {
     } else {
         prepare_session()
     };
-    let mut results = vec![prepared, local::prepare(), system::reload_units()];
-    if let Some(build) = merged() {
+    let build = merged();
+    let mut results = vec![
+        prepared,
+        local::prepare(build.as_ref()),
+        system::reload_units(),
+    ];
+    if let Some(build) = &build {
         results.extend([
-            system::announce_devices(&build),
-            system::create_tmpfiles(&build),
-            units::queue_enabled(&build),
+            system::announce_devices(build),
+            system::create_tmpfiles(build),
+            units::queue_enabled(build),
         ]);
     }
     results.push(local::start());

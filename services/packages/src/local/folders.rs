@@ -12,7 +12,7 @@ use crate::activation::folders::{Service, attach, dynamic, encrypted};
 use crate::activation::mounts;
 use crate::build::declared;
 use crate::state::footprint::remove;
-use crate::state::manifest::Declared;
+use crate::state::manifest::{Build, Declared};
 use crate::store::{flush, space::Space};
 use luft_command::{all, run, text};
 
@@ -85,8 +85,9 @@ fn take_over(path: &Path) -> Result<()> {
     remove(path)
 }
 
-/// Keeps what these services store in `/var` on the encrypted volume.
-pub fn keep() -> Result<()> {
+/// Keeps what these services store in `/var` on the encrypted volume. What `packages` store is
+/// already there.
+pub fn keep(packages: Option<&Build>) -> Result<()> {
     let mut results = Vec::new();
     let mut folders = match fs::read_to_string(KEPT_FOLDERS) {
         Err(error) if error.kind() == ErrorKind::NotFound => BTreeSet::new(),
@@ -97,6 +98,12 @@ pub fn keep() -> Result<()> {
             Ok(mut found) => folders.append(&mut found),
             Err(error) => results.push(Err(error)),
         }
+    }
+    if let Some(build) = packages {
+        folders.retain(|path| {
+            path.to_str()
+                .is_none_or(|path| !build.declared.paths.contains(path))
+        });
     }
     let mounted: BTreeSet<PathBuf> = mounts::all()?
         .into_iter()

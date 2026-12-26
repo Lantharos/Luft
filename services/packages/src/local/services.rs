@@ -2,14 +2,18 @@ use std::collections::BTreeSet;
 use std::ffi::OsString;
 use std::fs;
 use std::io::ErrorKind;
+use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::Result;
+use rustix::fs::CWD;
+use rustix::mount::{OpenTreeFlags, open_tree};
 
 use crate::activation::units;
 
 const UNITS: &str = "/usr/local/lib/systemd/system";
+const SYSTEM: &str = "usr/lib/systemd/system";
 const PULLING_IN: [&str; 2] = [".wants", ".requires"];
 
 fn names(folder: &Path) -> Result<Vec<OsString>> {
@@ -21,11 +25,23 @@ fn names(folder: &Path) -> Result<Vec<OsString>> {
     }
 }
 
-/// The files of the services in `/usr/local`.
+/// The files of the services in `/usr/local`, and of those that extensions merged over Luft's.
 pub fn files() -> Result<Vec<PathBuf>> {
+    let flags = OpenTreeFlags::OPEN_TREE_CLONE | OpenTreeFlags::OPEN_TREE_CLOEXEC;
+    let image = open_tree(CWD, "/", flags)?;
+    let lufts: BTreeSet<_> =
+        names(&Path::new("/proc/self/fd").join(format!("{}/{SYSTEM}", image.as_raw_fd())))?
+            .into_iter()
+            .collect();
+    let extensions = Path::new("/").join(SYSTEM);
+    let added = names(&extensions)?
+        .into_iter()
+        .filter(|name| !lufts.contains(name))
+        .map(|name| extensions.join(name));
     Ok(names(Path::new(UNITS))?
         .into_iter()
         .map(|name| Path::new(UNITS).join(name))
+        .chain(added)
         .filter(|path| path.extension().is_some_and(|kind| kind == "service"))
         .collect())
 }

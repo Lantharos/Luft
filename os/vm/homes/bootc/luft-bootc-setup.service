@@ -9,4 +9,4 @@ ExecStart=/install
 ExecStopPost=/usr/bin/systemctl poweroff --no-block
 StandardOutput=journal+console
 StandardError=journal+console
-TimeoutStartSec=15min
+TimeoutStartSec=infinity

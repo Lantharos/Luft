@@ -1,14 +1,15 @@
 use std::collections::BTreeSet;
 use std::fs;
 use std::io::ErrorKind;
+use std::os::unix::fs::DirBuilderExt;
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use luft_storage::KEPT_FOLDERS;
 
 use super::services;
-use crate::activation::folders::{Service, attach, dynamic, encrypted};
+use crate::activation::folders::{DYNAMIC, Service, attach, dynamic, encrypted};
 use crate::activation::mounts;
 use crate::build::declared;
 use crate::state::footprint::remove;
@@ -59,12 +60,32 @@ fn of_service(file: &Path) -> Result<BTreeSet<PathBuf>> {
         .collect())
 }
 
-/// Moves what a service stored before its folder was kept on the encrypted volume over there.
+/// Makes the folders that `path` is in, here and on the encrypted volume. Only systemd may look
+/// into the one with the data of services that run as a user of their own each time.
+fn make_parents(path: &Path) -> Result<()> {
+    let parent = path.parent().context("Folders are in /var")?;
+    let mode = if parent.ends_with(DYNAMIC) {
+        0o700
+    } else {
+        0o755
+    };
+    for folder in [parent.to_owned(), encrypted(parent)] {
+        fs::DirBuilder::new()
+            .recursive(true)
+            .mode(mode)
+            .create(folder)?;
+    }
+    Ok(())
+}
+
+/// Moves what a service stored before its folder was kept on the encrypted volume over there. A
+/// link on the public partition could lead anywhere, so only a real folder counts.
 fn take_over(path: &Path) -> Result<()> {
     let target = encrypted(path);
     if target.exists() || !filled(path) {
         return Ok(());
     }
+    ensure!(path.canonicalize()? == path, "It's behind a link");
     let size = text(
         Command::new("du")
             .args(["--summarize", "--block-size=1"])
@@ -78,7 +99,6 @@ fn take_over(path: &Path) -> Result<()> {
     )?;
     let partial = target.with_added_extension("new");
     remove(&partial)?;
-    fs::create_dir_all(target.parent().context("Folders are in /var")?)?;
     run(Command::new("cp").arg("--archive").arg(path).arg(&partial))?;
     flush()?;
     fs::rename(&partial, &target)?;
@@ -110,8 +130,11 @@ pub fn keep(packages: Option<&Build>) -> Result<()> {
         .map(|mount| mount.target)
         .collect();
     let mut attached = Vec::new();
-    for path in &folders - &mounted {
-        let kept = take_over(&path).and_then(|()| attach(&path));
+    folders.retain(|path| !mounted.iter().any(|mount| mount.starts_with(path)));
+    for path in folders {
+        let kept = make_parents(&path)
+            .and_then(|()| take_over(&path))
+            .and_then(|()| attach(&path));
         match kept.with_context(|| format!("Keeping {} encrypted", path.display())) {
             Ok(()) => attached.push(path),
             Err(error) => results.push(Err(error)),

@@ -23,7 +23,7 @@ const SHARED: [&str; 5] = [
     "/var/opt",
 ];
 const FOLDER_LINES: [char; 5] = ['d', 'D', 'v', 'q', 'Q'];
-const DYNAMIC: &str = "private";
+pub const DYNAMIC: &str = "private";
 
 /// Whether a path is below one of the folders of /var that keep what services store.
 fn stored(path: &str) -> bool {

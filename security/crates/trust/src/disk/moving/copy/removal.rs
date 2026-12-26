@@ -27,8 +27,8 @@ fn children(folder: &Path) -> Result<Vec<(PathBuf, bool)>> {
         .collect()
 }
 
-/// Deletes a tree, also what's locked against changes in it.
-pub fn remove(tree: &Path, progress: &Progress) -> Result<()> {
+/// Deletes everything in a folder, also what's locked against changes.
+pub fn empty(tree: &Path, progress: &Progress) -> Result<()> {
     let deep = Deep::default();
     let reached = deep.reach(tree.to_owned())?;
     file::open_dir(&reached)?;
@@ -40,5 +40,11 @@ pub fn remove(tree: &Path, progress: &Progress) -> Result<()> {
         }
         progress.add(REMOVED);
     }
+    Ok(())
+}
+
+/// Deletes a tree, also what's locked against changes in it.
+pub fn remove(tree: &Path, progress: &Progress) -> Result<()> {
+    empty(tree, progress)?;
     fs::remove_dir(tree).with_context(|| format!("{} couldn't be deleted", tree.display()))
 }

@@ -52,7 +52,7 @@ async fn wipe(drive: &str, erased: &AtomicBool) -> Result<()> {
         .map_err(failed)
 }
 
-async fn create(drive: &str, part: &Part, temporary: bool) -> Result<String> {
+async fn create(drive: &str, part: &Part) -> Result<String> {
     let (offset, size, kind, name) = (
         part.offset,
         part.size,
@@ -60,7 +60,7 @@ async fn create(drive: &str, part: &Part, temporary: bool) -> Result<String> {
         part.role.name(),
     );
     let mut format = quiet();
-    let filesystem = if part.role == Role::State || (temporary && part.role == Role::Root) {
+    let filesystem = if part.role == Role::State {
         "empty"
     } else {
         let (filesystem, label) = part.role.filesystem();
@@ -91,12 +91,7 @@ async fn describe(role: Role, block: &str) -> Result<Created> {
     })
 }
 
-pub async fn apply(
-    plan: &Plan,
-    parts: &[Part],
-    temporary: bool,
-    erased: &AtomicBool,
-) -> Result<Vec<Created>> {
+pub async fn apply(plan: &Plan, parts: &[Part], erased: &AtomicBool) -> Result<Vec<Created>> {
     if plan.wipe {
         wipe(&plan.drive, erased).await?;
     }
@@ -108,7 +103,7 @@ pub async fn apply(
     }
     let mut created = Vec::with_capacity(parts.len());
     for part in parts {
-        let block = create(&plan.drive, part, temporary).await?;
+        let block = create(&plan.drive, part).await?;
         created.push(describe(part.role, &block).await?);
     }
     Ok(created)

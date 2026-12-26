@@ -1,9 +1,9 @@
 [Unit]
 Description=Protect the sign-in environment
 DefaultDependencies=no
-After=bootc-root-setup.service
+After=bootc-root-setup.service trustd-unclaimed.service
 Before=initrd-root-fs.target initrd-parse-etc.service trustd-machine.service
-Requires=bootc-root-setup.service
+Requires=bootc-root-setup.service trustd-unclaimed.service
 OnFailure=emergency.target
 OnFailureJobMode=isolate
 

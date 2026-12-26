@@ -257,10 +257,6 @@ enum EncryptionAction {
     Format {
         partition: PathBuf,
     },
-    /// Encrypt an empty partition for a computer that waits for its owner, with a temporary key the partition carries itself, and open it
-    FormatUnclaimed {
-        partition: PathBuf,
-    },
     /// Let the TPM unlock the partition once Luft is installed, with the recovery key on stdin, keeping trustd's state in STATE
     Seal {
         partition: PathBuf,
@@ -279,12 +275,12 @@ enum SystemDiskAction {
     StartEncrypting,
     /// The step at startup that copies Luft onto the drive Disks asked it to move to, before the system uses its files
     Move,
-    /// The step at startup that opens a partition that still carries its temporary key
-    OpenUnclaimed,
-    /// Erase this computer at the next restart, with what it starts with afterwards prepared in luft-next-start/erase
+    /// Erase everything people keep on this computer at the next restart, and leave it to its next owner
     Erase,
-    /// The step at startup that erases this computer once Settings asked for it
-    EraseNow,
+    /// The step at startup that starts a computer without an owner as if it had just been installed
+    Renew,
+    /// Leave a computer that was installed for someone else to its owner from the next start
+    LeaveToOwner,
 }
 
 impl Command {
@@ -353,12 +349,6 @@ fn follow_up() {
     }
     if let Err(error) = disk::unlock::keys::note_older_kind() {
         eprintln!("Couldn't tell what kind of recovery key this computer keeps: {error:#}");
-    }
-    if let Err(error) = disk::unclaimed::seal_when_possible() {
-        eprintln!("Couldn't seal the disk's temporary key to the TPM: {error:#}");
-    }
-    if let Err(error) = disk::unclaimed::follow_up() {
-        eprintln!("Couldn't forget the recovery key of a finished takeover: {error:#}");
     }
     if let Err(error) = disk::unlock::luks::ensure_flags() {
         eprintln!("Couldn't update the encrypted disk's flags: {error:#}");
@@ -555,10 +545,6 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             println!("{}", opened.display());
             Ok(())
         }
-        EncryptionAction::FormatUnclaimed { partition } => {
-            println!("{}", disk::unclaimed::format(&partition)?.display());
-            Ok(())
-        }
         EncryptionAction::Seal { partition, state } => {
             disk::encryption::seal(&partition, &ask::piped(1)?[0], &state)
         }
@@ -576,8 +562,8 @@ fn system_disk(action: SystemDiskAction) -> Result<()> {
         SystemDiskAction::OpenHalves => disk::layout::open_in_initrd(),
         SystemDiskAction::StartEncrypting => disk::encrypting::open_in_initrd(),
         SystemDiskAction::Move => disk::moving::copy_at_start(),
-        SystemDiskAction::OpenUnclaimed => disk::unclaimed::open_in_initrd(),
-        SystemDiskAction::Erase => disk::erasing::request(),
-        SystemDiskAction::EraseNow => disk::erasing::erase_at_start(),
+        SystemDiskAction::Erase => disk::unclaimed::erase(),
+        SystemDiskAction::Renew => disk::unclaimed::renew(),
+        SystemDiskAction::LeaveToOwner => disk::unclaimed::leave_to_owner(),
     }
 }

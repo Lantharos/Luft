@@ -12,7 +12,7 @@ use super::{boot, storage};
 use crate::disk::home;
 use crate::system::host::{blocks, uuid};
 
-pub(super) const DIRECTORY: &str = "/var/lib/luft-accounts";
+pub(in crate::disk) const DIRECTORY: &str = "/var/lib/luft-accounts";
 pub(super) const PRIVATE: &str = "/run/trustd/machine/accounts";
 
 #[derive(Clone, Serialize, Deserialize, PartialEq)]

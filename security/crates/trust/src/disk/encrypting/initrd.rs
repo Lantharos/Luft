@@ -5,8 +5,7 @@ use anyhow::{Context, Result};
 use super::request::{self, Request};
 use crate::disk::ROOT_PARTITION;
 use crate::disk::layout::TopLevel;
-use crate::disk::rekey;
-use crate::disk::unlock::luks::{self, Direction};
+use crate::disk::unlock::luks;
 use crate::drives::work;
 use crate::system::host::blocks;
 use crate::system::host::command::Tool;
@@ -59,9 +58,6 @@ pub fn open_in_initrd() -> Result<()> {
     let partition = std::fs::canonicalize(ROOT_PARTITION)?;
     match luks::read(&partition, None, work::size_of(&partition))? {
         None => start_encrypting(&partition),
-        Some(header) if header.reencrypting == Some(Direction::NewKey) => {
-            rekey::open_at_start(&partition)
-        }
         Some(header) if header.reencrypting.is_some() => match request::sealed_key() {
             Some(key) => {
                 luks::attach_root(&partition, &key, true)?;

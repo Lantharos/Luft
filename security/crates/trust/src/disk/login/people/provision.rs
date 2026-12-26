@@ -9,7 +9,7 @@ use crate::disk::login::account::{Account, DIRECTORY, PRIVATE, local};
 use crate::disk::login::credentials::activation;
 use crate::disk::login::partition::{MARKER, device};
 use crate::disk::unlock::{account, keys, luks, startup};
-use crate::disk::{encryption, home, layout};
+use crate::disk::{encryption, home, layout, unclaimed};
 use crate::paths;
 use crate::system::host::{blocks, command::Tool, uuid};
 use crate::system::secrets::secret::Secret;
@@ -275,6 +275,9 @@ pub(in crate::disk::login) fn enroll(
             && blocks::mount_at(&format!("/var/home/{user}")).is_none(),
         "Sign out first"
     );
+    if matches!(sponsor, Sponsor::New(_)) {
+        unclaimed::start_over(&partition)?;
+    }
     let published = Path::new(DIRECTORY).join(uid.to_string()).try_exists()?;
     let first = if let Sponsor::New(path) = sponsor {
         ensure!(!published, "Account already registered");

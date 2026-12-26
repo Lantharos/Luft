@@ -1,0 +1,18 @@
+[Unit]
+Description=Make the account that sets up a computer without an owner
+After=local-fs.target
+Before=display-manager.service greetd.service
+ConditionPathExists=/run/trustd/unclaimed
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/installer prepare-setup
+SELinuxContext=system_u:system_r:install_t:s0
+SyslogIdentifier=installer
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

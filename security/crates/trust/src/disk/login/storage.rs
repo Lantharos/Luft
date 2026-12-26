@@ -18,6 +18,7 @@ const CACHE: &str = "/var/cache/luft/system-packages";
 
 const REPORTS: &str = "/var/lib/crashd";
 const TEMPORARY: &str = "/var/tmp";
+const SWAP: &str = "/var/swap";
 const CARRIED: [&str; 4] = [
     "/var/lib/extensions",
     "/var/lib/luft/dev-layer",
@@ -310,7 +311,7 @@ const PRIVATE: &[Mount] = &[
 ];
 
 const OPTIONAL: &[Mount] = &[
-    dir("/var/swap", 0o700),
+    dir(SWAP, 0o700),
     dir(drives::FOLDER, 0o700),
     dir("/var/log/journal", 0o755),
     dir("/var/lib/systemd/coredump", 0o755),
@@ -322,6 +323,27 @@ pub(super) fn settings() -> impl Iterator<Item = &'static str> {
         .iter()
         .map(|spec| spec.target)
         .filter(|target| target.starts_with("/etc/"))
+}
+
+/// What a computer without an owner keeps in memory: everything its owner's encrypted storage will
+/// hold, which has to be empty on the drive until then.
+pub(in crate::disk) fn in_memory() -> impl Iterator<Item = (&'static str, String)> {
+    PRIVATE
+        .iter()
+        .chain(OPTIONAL)
+        .filter(|spec| spec.target != SWAP)
+        .map(|spec| {
+            let group = spec.group.map_or("root".into(), CStr::to_string_lossy);
+            let line = |path: &str, mode: u32| format!("d {path} {mode:04o} root {group} -\n");
+            let children = spec
+                .children
+                .iter()
+                .map(|(child, mode)| line(&format!("{}/{child}", spec.target), *mode));
+            let rules = std::iter::once(line(spec.target, spec.mode))
+                .chain(children)
+                .collect();
+            (spec.target, rules)
+        })
 }
 
 fn systemd() -> bool {

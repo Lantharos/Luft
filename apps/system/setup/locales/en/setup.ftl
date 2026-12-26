@@ -186,8 +186,6 @@ setup-protect-close = Close
 setup-protect-skip = Don’t encrypt
 # Button, verb: installs Luft encrypted
 setup-protect-encrypt = Encrypt
-# Shown instead of setup-protect-keep-safe when the computer's owner sets it up and it can't unlock by itself
-setup-protect-owner-passphrase = Keep this recovery key safe, away from this computer, and choose a passphrase. The computer asks for the passphrase every time it starts.
 # Button label while the computer becomes its owner's
 setup-protect-claiming = Getting ready
 

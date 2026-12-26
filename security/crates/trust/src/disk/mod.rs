@@ -1,23 +1,19 @@
 pub mod encrypting;
 pub mod encryption;
-pub mod erasing;
 pub mod home;
 pub mod layout;
 pub mod login;
 pub mod moving;
-pub mod rekey;
 mod requests;
 mod splash;
 pub mod unclaimed;
 pub mod unlock;
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
 
 use anyhow::{Context, Result};
 use luft_meet::resize::Change;
 
-use crate::drives::reencrypt::Progress;
 use crate::system::firmware::tpm::Tpm;
 use crate::system::host::blocks::{self, Mount};
 use crate::system::host::journal;
@@ -87,8 +83,6 @@ pub struct DiskStatus {
     pub kept_homes: Vec<login::people::Kept>,
     pub encryption_compliant: bool,
     pub encrypting: Option<encrypting::Encrypting>,
-    pub getting_new_key: bool,
-    pub temporary_key: bool,
     pub can_encrypt: bool,
     pub tpm_unlocks: bool,
     pub unlock: Vec<&'static str>,
@@ -129,19 +123,6 @@ pub fn encrypted() -> bool {
     })
 }
 
-pub fn changing_keys() -> bool {
-    encrypting::underway() || rekey::underway()
-}
-
-pub fn change_keys(on_battery: &AtomicBool, report: &mut impl FnMut(Progress)) -> Result<bool> {
-    let stop = AtomicBool::default();
-    if rekey::underway() {
-        rekey::run(&stop, report)
-    } else {
-        encrypting::run(&stop, on_battery, report)
-    }
-}
-
 pub fn status(tpm: &Tpm) -> Option<DiskStatus> {
     let disk = SystemDisk::find().ok()?;
     let private_homes = login::installed();
@@ -157,9 +138,6 @@ pub fn status(tpm: &Tpm) -> Option<DiskStatus> {
     };
     let encrypting = encrypting::state(&disk, header.as_ref());
     let encrypted = header.is_some() && encrypting.is_none();
-    let temporary_key = header
-        .as_ref()
-        .is_some_and(|header| header.has(unclaimed::temporary::TOKEN));
     let trusted = private_homes
         && header
             .as_ref()
@@ -176,7 +154,6 @@ pub fn status(tpm: &Tpm) -> Option<DiskStatus> {
     let rules = luft_policy::Policy::load().encryption;
     let encryption_compliant = !rules.needs_encryption()
         || (encrypted
-            && !temporary_key
             && (!rules.needs_recovery() || complete)
             && (!rules.trusted_startup_required || trusted));
     Some(DiskStatus {
@@ -187,8 +164,6 @@ pub fn status(tpm: &Tpm) -> Option<DiskStatus> {
         device: device.display().to_string(),
         encrypted,
         encrypting,
-        getting_new_key: rekey::state(header.as_ref()),
-        temporary_key,
         can_encrypt: encrypting::possible(&disk),
         tpm_unlocks: keys::unavailable_reason(tpm).is_none(),
         unlock: match &header {

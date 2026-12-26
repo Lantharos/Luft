@@ -19,8 +19,6 @@ export const commands = {
 	installerClaim: (params: {
 		regional: Regional,
 		account: Account,
-		recoveryKey: string,
-		passphrase: string,
 	}, options?: CallOptions) => invoke<null>("installer_claim", params, options),
 	installerConfigure: (params: {
 		locale: string,
@@ -888,7 +886,6 @@ export type TrustState = {
 	key: SigningKey,
 	keyAvailable: boolean,
 	tpm: boolean,
-	tpmUnlocks: boolean,
 	sealed: boolean,
 };
 

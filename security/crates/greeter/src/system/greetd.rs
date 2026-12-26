@@ -3,6 +3,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use luft_policy::{KIOSK_LEFT, Policy};
+use luft_storage::unclaimed::WaitingFor;
 use luft_storage::{encrypted_homes, trusted_home};
 use toml_edit::{DocumentMut, Item, Table, TomlError, value};
 
@@ -68,6 +69,9 @@ impl Greetd {
         {
             return None;
         }
+        if WaitingFor::running().is_some() {
+            return self.kept_session();
+        }
         let policy = Policy::load();
         if let Some((account, _)) = policy.kiosk.running()
             && !Path::new(KIOSK_LEFT).exists()
@@ -82,6 +86,10 @@ impl Greetd {
         if encrypted_homes() || !policy.accounts.automatic_sign_in {
             return None;
         }
+        self.kept_session()
+    }
+
+    fn kept_session(&self) -> Option<Login> {
         let text = match fs::read_to_string(&self.initial_session) {
             Ok(text) => text,
             Err(error) if error.kind() == io::ErrorKind::NotFound => return None,

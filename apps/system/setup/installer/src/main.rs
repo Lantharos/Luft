@@ -21,6 +21,7 @@ fn main() -> ExitCode {
     let options = options::Options::parse();
     let result = match options.command {
         Some(Command::ExpireSetup) => first_boot::expire(&options.state_dir),
+        Some(Command::PrepareSetup) => unclaimed::prepare_setup(),
         None => service::run(options),
     };
     match result {

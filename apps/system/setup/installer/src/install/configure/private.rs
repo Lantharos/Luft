@@ -56,6 +56,6 @@ impl Deployment {
             self.root.join("sysroot/luft-accounts"),
             self.var("lib/luft-accounts"),
         ])?;
-        account.populate(self, false)
+        account.populate(self)
     }
 }

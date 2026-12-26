@@ -27,15 +27,13 @@ use crate::L10N;
 use crate::config::Config;
 use crate::first_boot::fingerprint::Enrolling;
 use crate::install::configure::regional;
-use crate::install::drive::encryption::Protection;
 use crate::install::drive::plan;
 use crate::install::windows::Windows;
 use crate::install::{self, Account, Answers, Destination, Job, Stage, Status};
 use crate::options::Options;
 use crate::phase::Phase;
 use crate::system::accounts::uid_of;
-use crate::unclaimed::{self, erase};
-use crate::{first_boot, meet, phase, survey};
+use crate::{first_boot, meet, phase, survey, unclaimed};
 
 mod first_start;
 mod installing;
@@ -59,6 +57,7 @@ pub struct Installer {
     status: Arc<Mutex<Status>>,
     answers: Arc<Answers>,
     started: Arc<AtomicBool>,
+    claiming: tokio::sync::Mutex<()>,
     /// Whether an install since setup started erased what the computer started before.
     erased: Arc<AtomicBool>,
     meet: Option<Handoff>,
@@ -77,6 +76,7 @@ impl Installer {
             status: Arc::new(Mutex::new(Status::idle())),
             answers: Arc::default(),
             started: Arc::default(),
+            claiming: tokio::sync::Mutex::default(),
             erased: Arc::default(),
             box_code: Arc::default(),
             enrollment: tokio::sync::Mutex::default(),
@@ -288,9 +288,8 @@ impl Installer {
         self.hand_over(connection, &header).await
     }
 
-    /// Makes the computer its owner's: the account and regional settings given
-    /// here, and the disk's keys in place of the temporary one. The owner's
-    /// session then starts in place of setup's.
+    /// Makes the computer its owner's, with the account and regional settings given here, and
+    /// restarts it for them to sign in.
     #[allow(clippy::too_many_arguments)]
     async fn claim(
         &self,
@@ -299,7 +298,6 @@ impl Installer {
         full_name: String,
         password: String,
         recovery_key: String,
-        passphrase: String,
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
@@ -309,7 +307,6 @@ impl Installer {
             full_name,
             password,
             recovery_key,
-            passphrase,
             connection,
             &header,
         )

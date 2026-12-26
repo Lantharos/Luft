@@ -5,10 +5,13 @@ use crate::disk::unlock::startup;
 use anyhow::{Context, Result, ensure};
 use luft_meet::resize::{ROOT_TYPE, STATE_TYPE};
 
+use super::account::DIRECTORY;
 use super::credentials::fingerprint;
 use crate::system::host::{blocks, command::Tool};
 
+pub(in crate::disk) const ACCOUNTS: &str = "luft-accounts";
 pub(super) const MARKER: &str = "/sysroot/luft-accounts";
+pub(in crate::disk) const RECORDS: [&str; 2] = [MARKER, DIRECTORY];
 
 pub(crate) fn installed() -> bool {
     Path::new(MARKER).exists()
@@ -58,7 +61,7 @@ pub(super) fn check_type(device: &Path, expected: &str) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn adjacent(system: &Path) -> Result<PathBuf> {
+pub(in crate::disk) fn adjacent(system: &Path) -> Result<PathBuf> {
     adjacent_with(system, true)
 }
 

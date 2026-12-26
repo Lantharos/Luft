@@ -151,11 +151,7 @@ fn finish(disk: &SystemDisk, keys: &Keys) -> Result<()> {
     Ok(())
 }
 
-pub fn run(
-    stop: &AtomicBool,
-    on_battery: &AtomicBool,
-    report: &mut impl FnMut(Progress),
-) -> Result<bool> {
+pub fn run(on_battery: &AtomicBool, report: &mut impl FnMut(Progress)) -> Result<bool> {
     let disk = SystemDisk::find()?;
     let (Some(header), Some(request)) = (disk.header()?, requested_for(&disk)) else {
         return Ok(true);
@@ -169,7 +165,14 @@ pub fn run(
             .is_some_and(|header| header.reencrypting.is_some()))
     };
     if header.reencrypting.is_some()
-        && !reencrypt::run(&device, None, keys.first(), stop, on_battery, report)?
+        && !reencrypt::run(
+            &device,
+            None,
+            keys.first(),
+            &AtomicBool::default(),
+            on_battery,
+            report,
+        )?
         && reencrypting()?
     {
         return Ok(false);

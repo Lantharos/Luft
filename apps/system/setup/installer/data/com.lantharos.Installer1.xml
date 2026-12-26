@@ -50,8 +50,8 @@
          Starts right away; the Windows choices apply to the Windows on that drive. With encryption, Luft's partition
          is encrypted with the recovery key from trustd's GenerateRecoveryKey, and the passphrase too when the TPM
          can't unlock it; replacing a system while keeping its files can't be encrypted. For someone else,
-         the install needs no account, Luft's partition is encrypted with a temporary key it carries
-         itself, and the new system starts in the "handover" phase. -->
+         the install needs no account, leaves the partition for people's homes empty and starts in the
+         "handover" phase; it can't replace another system. -->
     <method name="Install">
       <arg name="request" type="s" direction="in"/>
     </method>
@@ -80,23 +80,20 @@
     </method>
     <!-- Only the account setup is pending for: stops signing in automatically. -->
     <method name="FinishFirstBoot"/>
-    <!-- In the "handover" phase: makes the next start the owner's ("unclaimed"), and forgets the machine ID,
-         SSH host keys and stored secrets this start made, so the owner's first start makes the computer's own. -->
+    <!-- In the "handover" phase: makes the next start the owner's ("unclaimed"). -->
     <method name="LeaveToOwner"/>
-    <!-- In the "unclaimed" phase: has trustd's ClaimSystemDisk replace the disk's temporary key with the recovery
-         key, and the passphrase when the TPM can't unlock it, then writes the regional settings (JSON as for
-         Configure) and creates the account on this system. The owner's session then starts in place of
-         setup's, in the "first-boot" phase. -->
+    <!-- In the "unclaimed" phase: encrypts the partition for people's homes, creates the account with its home
+         there and writes the regional settings (JSON as for Configure). The recovery key may be "" unless the
+         policy requires one. The computer then restarts, and signing in goes on with the "first-boot" phase. -->
     <method name="Claim">
       <arg name="regional" type="s" direction="in"/>
       <arg name="name" type="s" direction="in"/>
       <arg name="full_name" type="s" direction="in"/>
       <arg name="password" type="s" direction="in"/>
       <arg name="recovery_key" type="s" direction="in"/>
-      <arg name="passphrase" type="s" direction="in"/>
     </method>
-    <!-- Restarts to erase the computer: every account, file, app and setting goes, the disk gets a new
-         temporary key in place of all its keys, and Luft starts in the "unclaimed" phase. -->
+    <!-- Restarts to erase the computer: the keys of the partition with everyone's homes are destroyed, every
+         account, file, app and setting goes, and Luft starts in the "unclaimed" phase. -->
     <method name="Erase"/>
     <!-- Only for the account setup is pending for, while its setup window is open: makes one of the
          computer's Wi-Fi or wired networks "home" or "public" in the firewall, without the password

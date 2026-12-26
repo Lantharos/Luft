@@ -29,9 +29,3 @@ pub fn make_home(root: &Path, var: &Path) -> Result<PathBuf> {
     Tool::new("chmod").arg("0700").arg(&home).run()?;
     Ok(home)
 }
-
-pub fn remove() -> Result<()> {
-    Tool::new("userdel")
-        .args(["--force", "--remove", NAME])
-        .run()
-}

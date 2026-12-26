@@ -22,7 +22,7 @@ const STEPS: Record<Phase, Step[]> = {
 	live: LIVE,
 	installed: LIVE,
 	handover: ['secure-boot', 'handed-over'],
-	unclaimed: ['welcome', 'region', 'early', 'network', 'account', 'protect'],
+	unclaimed: ['welcome', 'region', 'early', 'network', 'account'],
 	'first-boot': ['network-type', 'secure-boot', 'fingerprint', 'ready']
 };
 const WHILE_INSTALLING: Step[] = ['account', 'finishing'];

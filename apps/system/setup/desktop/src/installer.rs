@@ -203,20 +203,9 @@ async fn leave_to_owner(Empty {}: Empty) -> Result<(), String> {
 struct Claim {
     regional: Regional,
     account: Account,
-    #[specta(type = String)]
-    recovery_key: Zeroizing<String>,
-    #[specta(type = String)]
-    passphrase: Zeroizing<String>,
 }
 
-async fn claim(
-    Claim {
-        regional,
-        account,
-        recovery_key,
-        passphrase,
-    }: Claim,
-) -> Result<(), String> {
+async fn claim(Claim { regional, account }: Claim) -> Result<(), String> {
     if let Err(error) = luft_network::store_secrets_system_wide().await {
         eprintln!("Saved networks weren't readied for the owner's account: {error}");
     }
@@ -227,8 +216,7 @@ async fn claim(
             account.name,
             account.full_name,
             account.password.as_str(),
-            recovery_key.as_str(),
-            passphrase.as_str(),
+            account.recovery_key.as_str(),
         ),
     )
     .await

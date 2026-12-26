@@ -1,5 +1,5 @@
 [Unit]
-Description=Start encrypting Luft's partition, or open it while it's being encrypted or getting a new key
+Description=Start encrypting Luft's partition, or open it while it's being encrypted
 DefaultDependencies=no
 ConditionPathExists=|/sys/firmware/efi/efivars/EncryptingSystemDisk-b6a4c1e2-3f5d-4c8a-9e71-2d0f6a8b5c3e
 ConditionPathExists=|/sys/firmware/efi/efivars/EncryptingSystemDiskKey-b6a4c1e2-3f5d-4c8a-9e71-2d0f6a8b5c3e

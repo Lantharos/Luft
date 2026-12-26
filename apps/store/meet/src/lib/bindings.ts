@@ -83,7 +83,7 @@ export type Belongings = {
 	account: ChosenAccount,
 };
 
-export type Blocked = "busy" | "passphrase" | "apart" | "unreadable";
+export type Blocked = "accounts" | "busy" | "passphrase" | "apart" | "unreadable";
 
 export type Change = { change: "grow" } | { change: "shrink"; bytes: number } | { change: "trim"; bytes: number };
 

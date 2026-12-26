@@ -1,0 +1,23 @@
+[Unit]
+Description=Start the services of encrypted system packages and extensions
+ConditionPathIsMountPoint=/var/lib/luft/system-packages
+ConditionPathExists=|/var/lib/luft/system-packages/packages
+ConditionPathExists=|/var/lib/luft/dev-layer/release
+ConditionDirectoryNotEmpty=|/var/lib/extensions
+After=luft-system-packages-unlock.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/packager start
+SyslogIdentifier=packager
+UMask=0022
+IPAddressDeny=any
+CapabilityBoundingSet=CAP_AUDIT_WRITE CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_FSETID CAP_KILL CAP_LINUX_IMMUTABLE CAP_MAC_ADMIN CAP_MKNOD CAP_SETFCAP CAP_SETGID CAP_SETUID CAP_SYS_ADMIN
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=mnt
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @debug @module @obsolete @raw-io @reboot @swap

@@ -1,6 +1,4 @@
-use std::fs;
-use std::path::Path;
-
+use super::stage::Tree;
 use crate::state::manifest::Declared;
 
 const CREATING_TMPFILES: &str = "fFdDvqQpLcbC";
@@ -12,21 +10,12 @@ const UNIT_DIRECTORIES: [(&str, &str); 4] = [
     ("ConfigurationDirectory=", "/etc"),
 ];
 
-fn lines(directory: &Path, extension: &str) -> Vec<String> {
-    let Ok(entries) = fs::read_dir(directory) else {
-        return Vec::new();
-    };
-    entries
-        .flatten()
-        .filter(|entry| {
-            entry
-                .path()
-                .extension()
-                .is_some_and(|found| found == extension)
-        })
-        .filter_map(|entry| fs::read_to_string(entry.path()).ok())
-        .flat_map(|text| text.lines().map(str::to_owned).collect::<Vec<_>>())
+fn lines(tree: &Tree, folder: &str, extension: &str) -> Vec<String> {
+    tree.texts(folder, extension)
+        .iter()
+        .flat_map(|text| text.lines())
         .filter(|line| !line.trim_start().starts_with('#'))
+        .map(str::to_owned)
         .collect()
 }
 
@@ -98,20 +87,20 @@ pub fn conventional<'a>(names: impl IntoIterator<Item = &'a str>, declared: &mut
 }
 
 pub fn read(
-    stage: &Path,
+    tree: &Tree,
     placed: impl IntoIterator<Item = String>,
     names: impl IntoIterator<Item = String>,
 ) -> Declared {
     let mut declared = Declared::default();
     let names: Vec<String> = names.into_iter().collect();
     conventional(names.iter().map(String::as_str), &mut declared);
-    for line in lines(&stage.join("usr/lib/sysusers.d"), "conf") {
+    for line in lines(tree, "/usr/lib/sysusers.d", "conf") {
         sysusers(&line, &mut declared);
     }
-    for line in lines(&stage.join("usr/lib/tmpfiles.d"), "conf") {
+    for line in lines(tree, "/usr/lib/tmpfiles.d", "conf") {
         tmpfiles(&line, &mut declared);
     }
-    for line in lines(&stage.join("usr/lib/systemd/system"), "service") {
+    for line in lines(tree, "/usr/lib/systemd/system", "service") {
         unit(&line, &mut declared);
     }
     declared.paths.extend(placed);

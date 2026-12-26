@@ -221,6 +221,7 @@ luft-resize-drive-free-description = Give Luft the { $size } of free space next 
 # $drive is the name of a drive, like "Samsung SSD 990 PRO"
 luft-resize-drive-trim-description = Make Luft smaller and leave the space free on { $drive }.
 luft-resize-free-description = { $size } of free space next to Luft can go to it, and Windows can give it more.
+luft-resize-accounts = Luft keeps its size, because everyone’s encrypted files come right after it.
 luft-resize-passphrase = Luft’s drive opens only with a passphrase, and Luft can’t type it for itself while it moves.
 luft-resize-start-first = Start Luft once, so it can tell Meet Luft how full it is, then come back.
 luft-resize-apart = Another partition sits between Windows and Luft, so they can’t share their space.

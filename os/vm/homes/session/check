@@ -15,6 +15,11 @@ if ! cmp -s "$policy" /var/lib/luft-login-policy; then
     cp "$policy" /var/lib/luft-login-policy
 fi
 mkdir -p /var/home /sysroot /run/trustd
+extend() {
+    mkdir -p "$1/$2/usr/lib/extension-release.d"
+    echo ID=_any >"$1/$2/usr/lib/extension-release.d/extension-release.$2"
+    echo "$2" >"$1/$2/usr/lib/login-extension"
+}
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
 other_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
 if grep -qw luft.migration-gate /proc/cmdline; then
@@ -37,6 +42,7 @@ if grep -qw luft.migration-gate /proc/cmdline; then
     chcon --reference=/ /sysroot
     mkdir -p /sysroot/state/os/default/var/home/{owner,guest}
     mount -o remount,bind,ro /sysroot
+    semodule -i /usr/share/selinux/packages/luft/luft-migration.cil
     systemctl start luft-sign-in.socket
     /usr/libexec/luft-stage gate
     if grep -qw luft.monument /proc/cmdline; then
@@ -80,12 +86,12 @@ if [[ ! -e /var/lib/luft-accounts/1000 ]]; then
         id owner &>/dev/null || useradd -p '*' -M -d /var/home/owner -G wheel -u 1000 owner
         echo "Preparing home storage"
         printf '%s\n%s\n' "$recovery" owner-password |
-            trustctl encryption provision-home owner --size-mib 768 --initialize /dev/vda3
+            trustctl encryption provision-home owner --initialize /dev/vda3
     fi
     if grep -qw luft.trusted-vm /proc/cmdline; then
         useradd -p '*' -M -d /var/home/guest -u 1001 guest
         printf '%s\n%s\n%s\n' "$recovery" "$guest_key" guest-password |
-            trustctl encryption provision-home guest --size-mib 256 --authorize owner
+            trustctl encryption provision-home guest --authorize owner
         mkdir -p /etc/luft/policy.d
         printf '[encryption]\ntrusted-startup-required = true\n' >"$rules"
         /usr/libexec/login-policy --ignored --nocapture enroll_trusted_accounts
@@ -124,17 +130,40 @@ if [[ ! -e /var/lib/luft-login-package ]]; then
     echo login-probe >"$state/packages"
     cat >"$build/build.json" <<'JSON'
 {
-    "requested":["login-probe"], "left_out":{}, "enabled":[], "placed":[], "tmpfiles":[],
-    "declared":{"paths":[],"users":[],"groups":[]}, "udev_rules":false, "libraries":true,
-    "selinux_modules":[], "privileges":[],
+    "requested":["login-probe"], "left_out":{}, "enabled":["login-probe.service","login-probe-dynamic.service"],
+    "placed":[
+        {"path":"/etc/missing","user":"root","group":"root","mode":33188},
+        {"path":"/etc/login-probe","user":"root","group":"root","mode":33188},
+        {"path":"/etc/profile.d/login-probe.sh","user":"root","group":"root","mode":33188},
+        {"path":"/etc/cron.daily/login-probe","user":"root","group":"root","mode":33261},
+        {"path":"/etc/NetworkManager/conf.d/login-probe.conf","user":"root","group":"root","mode":33188}
+    ], "tmpfiles":[],
+    "declared":{"paths":["/var/lib/login-probe","/var/lib/login-probe-dynamic"],"users":[],"groups":[]},
+    "udev_rules":false, "libraries":true,
+    "selinux_modules":[], "privileges":[], "size":8,
     "packages":[{"name":"login-probe","version":"1","arch":"noarch","summary":"Session probe",
-        "requested":true,"units":[],"apps":[],"commands":[],"origin":"fedora","plain":true}]
+        "requested":true,"units":["login-probe.service","login-probe-dynamic.service"],"apps":[],"commands":[],"origin":"fedora","plain":true}]
 }
 JSON
     grep -E '^(ID|VERSION_ID)=' /usr/lib/os-release >/run/extension/usr/lib/extension-release.d/extension-release.luft-system-packages
     echo mounted >/run/extension/opt/login-probe
+    factory=/run/extension/usr/share/factory/etc
+    mkdir -p "$factory"/{profile.d,cron.daily,NetworkManager/conf.d} /run/extension/usr/lib/systemd/system
+    for file in login-probe profile.d/login-probe.sh cron.daily/login-probe NetworkManager/conf.d/login-probe.conf; do
+        echo "# packaged" >"$factory/$file"
+    done
+    chmod 755 "$factory/cron.daily/login-probe"
+    printf '[Service]\nStateDirectory=login-probe\nExecStart=/usr/bin/touch /var/lib/login-probe/started\n' \
+        >/run/extension/usr/lib/systemd/system/login-probe.service
+    printf '[Service]\nDynamicUser=yes\nStateDirectory=login-probe-dynamic\nExecStart=/usr/bin/touch /var/lib/login-probe-dynamic/started\n' \
+        >/run/extension/usr/lib/systemd/system/login-probe-dynamic.service
+    mkdir -p /run/packages/state/os/default/var/lib/login-probe
+    echo kept >/run/packages/state/os/default/var/lib/login-probe/key
     setfiles -F -r /run/extension /etc/selinux/targeted/contexts/files/file_contexts /run/extension
-    mkfs.erofs "$build/luft-system-packages.raw" /run/extension
+    mkcomposefs --digest-store="$state/objects" /run/extension "$build/image"
+    extend /run/packages/state/os/default/var/lib/extensions own
+    own=/run/packages/state/os/default/var/lib/extensions/own
+    setfiles -F -r "$own" /etc/selinux/targeted/contexts/files/file_contexts "$own"
     umount /run/packages
     cryptsetup close packages
     touch /var/lib/luft-login-package
@@ -178,6 +207,24 @@ if grep -qw luft.trusted-vm /proc/cmdline; then
     echo "Startup policy unavailable at the greeter"
 fi
 grep -Fq 'owner:*:' /etc/shadow
+altered=0
+if ! grep -Eq 'luft.(trusted-vm|enroll|use)' /proc/cmdline; then
+    altered=1
+    rm -f /run/trustd/accounts-settled
+    groupadd -rf probes
+    usermod -aG probes owner
+    usermod -p not-a-password owner
+    id stranger &>/dev/null || useradd -M -u 1500 stranger
+fi
+mkdir -p /run/sealed
+mount -t overlay -o ro,lowerdir=/etc/profile.d:/run/sealed composefs /etc/profile.d
+scripts=(/etc/profile.d/*)
+for folder in extensions luft/dev-layer; do
+    mkdir -p "/var/lib/$folder"
+    mount -t tmpfs -o mode=755 tmpfs "/var/lib/$folder"
+done
+extend /var/lib/extensions planted
+mount -o remount,ro /var/lib/extensions
 echo "Starting sign-in services"
 systemctl start trustd-login.socket trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
 if grep -qw luft.monument /proc/cmdline; then
@@ -197,6 +244,8 @@ result=$(</run/check-result)
 echo "Session result: $result"
 [[ $result == unlocked ]]
 grep -qx mounted /opt/login-probe
+grep -qx own /usr/lib/login-extension
+matchpathcon -V /var/lib/extensions /var/lib/luft/dev-layer
 findmnt -rn -o FSTYPE --mountpoint /etc/ld.so.cache | grep -Fx tmpfs
 ldconfig -p >/dev/null
 matchpathcon -V /etc/ld.so.cache
@@ -207,8 +256,74 @@ for path in /etc/NetworkManager/system-connections /var/lib/NetworkManager /var/
     [[ $(findmnt -no SOURCE "$path") == /dev/mapper/luft-machine\[* ]]
     matchpathcon -V "$path"
 done
+for file in login-probe profile.d/login-probe.sh cron.daily/login-probe NetworkManager/conf.d/login-probe.conf; do
+    grep -Fx '# packaged' "/etc/$file"
+    matchpathcon -V "/etc/$file"
+done
+[[ -x /etc/cron.daily/login-probe ]]
+ls "${scripts[@]}" >/dev/null
+journalctl -b -t packager -g 'Adding /etc/missing' -n 1 --no-pager
+machine=/run/trustd/machine/state/os/default/var/lib
+timeout 30 bash -c "until [[ -e $machine/login-probe/started && -e $machine/private/login-probe-dynamic/started ]]; do sleep 0.2; done"
+[[ $(</var/lib/login-probe/key) == kept ]]
+matchpathcon -V /var/lib/login-probe
+systemctl stop luft-system-packages-withdraw.service
+if compgen -G '/etc/*/login-probe*' || findmnt -rno TARGET -S luft-system-packages | grep ^/etc/; then exit 1; fi
+ls "${scripts[@]}" >/dev/null
+mountpoint /etc/NetworkManager/system-connections
+echo "Packages kept their configuration and state"
+if [[ $altered == 1 ]]; then
+    state=/var/lib/luft/system-packages
+    systemctl stop luft-system-packages-unlock.service
+    rm /run/extensions/luft-system-packages
+    cp -a "$state/builds/login-vm" "$state/whole"
+    head -c 100000 /dev/urandom >"$state/broken"
+    mv "$state/broken" "$state/builds/login-vm/image"
+    if systemctl start luft-system-packages-unlock.service; then exit 1; fi
+    [[ ! -e /opt/login-probe && ! -e $state/builds/login-vm ]]
+    grep -qx own /usr/lib/login-extension
+    mv "$state/whole" "$state/builds/login-vm"
+    echo "A broken build only left the packages out"
+fi
 [[ $(stat -c %u /var/home/owner) == 1000 ]]
 matchpathcon -V /var/home/owner /var/lib/luft/system-packages /var/cache/luft/system-packages
+if [[ $altered == 1 ]]; then
+    [[ $(id -nG owner) == "owner wheel" ]]
+    if id stranger; then exit 1; fi
+    grep -Fq 'owner:*:' /etc/shadow
+    matchpathcon -V /etc/passwd /etc/shadow /etc/group
+    [[ $(stat -c %a /etc/shadow) == 0 ]]
+    saved=/run/trustd/machine/accounts/.databases
+    usermod -aG probes owner
+    timeout 15 bash -c "until grep -Eq 'probes:x:[0-9]+:owner' $saved; do sleep 0.2; done"
+    gpasswd -d owner probes
+    timeout 15 bash -c "while grep -Eq 'probes:x:[0-9]+:owner' $saved; do sleep 0.2; done"
+    echo "Accounts restored, then kept"
+fi
+mkdir -p /var/lib/remoted /run/systemd/system/getty@.service.d
+printf 'enabled\npassword-login\naccount owner\n' >/var/lib/remoted/choices
+printf '[Service]\nExecCondition=\n' >/run/systemd/system/getty@.service.d/zz-check.conf
+systemctl daemon-reload
+systemctl start sshd.service
+others() {
+    grep -qw luft.fingerprint /proc/cmdline || /usr/libexec/login-others "$1"
+}
+others open
+left() {
+    local folder total=0
+    for folder; do total=$((total + $(stat -f -c '%a * %S >> 20' "$folder"))); done
+    echo "$total"
+}
+export -f left
+shared() {
+    timeout 45 bash -c 'until (( $(left "$@") < $(left /run/trustd/machine) )); do sleep 0.2; done' shared "$@"
+}
+shared /var/home/owner
+fallocate -l 3G /run/trustd/machine/filled
+sync -f /run/trustd/machine
+shared /var/home/owner
+rm /run/trustd/machine/filled
+echo "Home follows the space that is left"
 if grep -qw luft.recover /proc/cmdline; then
     [[ $(cryptsetup luksDump --dump-json-metadata /dev/vda3 | sha256sum) == "$policy" ]]
     if echo guest-recovered | trustctl encryption login guest; then exit 1; fi
@@ -252,7 +367,6 @@ RULE
         [[ $expired != *fingerprint* && $expired == *password* ]]
         echo "Expired fingerprint requires password"
         echo "Enrolled startup fingerprint"
-        /usr/libexec/login-password-check prepare
     else
         if grep -qw luft.install-owner /proc/cmdline; then
             rules=/etc/luft/policy.d/99-session.toml
@@ -279,6 +393,7 @@ RULE
         manage request owner owner-password "" ""
         echo second-password | trustctl encryption login second
         runuser -u second -- test -f "/run/luft-recovery-request/$uid"
+        shared /var/home/{owner,second}
         trustctl encryption logout "$uid"
         manage retire second owner-password "" ""
         [[ ! -e /run/luft-recovery-request/$uid ]]
@@ -301,6 +416,10 @@ echo logout >/run/login-finish
 udevadm wait --removed --timeout=30 "${homes[@]}"
 if mountpoint -q /var/home/owner || compgen -G '/dev/mapper/luft-home-*'; then false; fi
 echo 'Home locked after logout'
+others locked
+if grep -qw luft.trusted-vm /proc/cmdline && ! grep -Eq 'luft.(fingerprint|recover)' /proc/cmdline; then
+    /usr/libexec/login-password-check prepare
+fi
 if grep -qw luft.enroll-key /proc/cmdline; then
     echo 'Security key enrolled'
 else

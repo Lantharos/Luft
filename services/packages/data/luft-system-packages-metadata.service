@@ -1,6 +1,9 @@
 [Unit]
-ConditionPathExists=/var/lib/luft/system-packages/packages
-Description=Bring the metadata of the system packages' repositories up to date
+Description=Free what system packages no longer need and bring their metadata up to date
+ConditionPathIsMountPoint=/var/lib/luft/system-packages
+ConditionPathExists=|/var/lib/luft/system-packages/packages
+ConditionPathExists=|/var/lib/luft/system-packages/retired
+ConditionPathExists=|/var/lib/luft/system-packages/objects/new
 Wants=network-online.target
 After=network-online.target dbus.service
 

@@ -1,49 +1,83 @@
-use std::collections::{BTreeMap, BTreeSet, HashSet};
-use std::fs;
+mod labels;
+mod made;
+pub mod tree;
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fs::{self, Metadata};
 use std::io::Read;
-use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use anyhow::{Result, bail};
+use anyhow::Result;
 use walkdir::WalkDir;
 
 use super::resolve::Refused;
 use super::resolve::checks::{Place, place};
 use super::resolve::rpm::{File, Rpm};
+use super::root::links::Links;
 use super::units;
 use crate::state::manifest::Placed;
+pub use labels::labels;
 use luft_command::run;
+pub use made::{alternatives, made};
+pub use tree::{Content, Entry, Kind, Tree};
 
-const FACTORY: &str = "usr/share/factory";
+const FACTORY: &str = "/usr/share/factory";
 const DIRECTORY: u32 = 0o040000;
+const REGULAR: u32 = 0o100000;
+const LINK: u32 = 0o120000;
 const KIND: u32 = 0o170000;
+const PLACED: [u32; 3] = [DIRECTORY, REGULAR, LINK];
 const PRESET: &str = "usr/lib/systemd/system-preset/98-luft-system-packages.preset";
 const ENABLING: [&str; 3] = [".wants", ".requires", ".upholds"];
 const SOURCES: [&str; 2] = ["/etc/yum.repos.d/", "/etc/pki/rpm-gpg/"];
 
 /// The folders of a build: `lower` is Luft's own system, `root` the same with the packages
-/// installed over it and `layers` only what installing them changed.
+/// installed over it, `layers` only what installing them changed, the newest first, and `files`
+/// what the packages say about each of theirs.
 pub struct Layout<'a> {
     pub lower: &'a Path,
     pub root: &'a Path,
     pub layers: &'a [PathBuf],
-    pub stage: &'a Path,
+    pub files: HashMap<&'a Path, &'a File>,
+}
+
+/// The files of the packages by their paths.
+pub fn files(rpms: &[Rpm]) -> HashMap<&Path, &File> {
+    rpms.iter()
+        .flat_map(|rpm| &rpm.files)
+        .map(|file| (Path::new(&file.path), file))
+        .collect()
 }
 
 impl Layout<'_> {
-    /// What installing the packages made or changed under `top`, as paths in the root that are
-    /// still there.
+    /// The digest a package names for the file at `path`, when the file still has the size and
+    /// time the package gave it.
+    fn packaged(&self, path: &Path, metadata: &Metadata) -> Option<String> {
+        let file = self.files.get(path)?;
+        let as_packaged = file.size == metadata.len()
+            && file.modified == metadata.mtime()
+            && metadata.mtime_nsec() == 0;
+        as_packaged.then(|| file.digest.clone())?
+    }
+
+    /// What installing the packages made or changed under `top`, as absolute paths that
+    /// are still there and don't lead through a link that came later.
     pub fn changed(&self, top: &str) -> Result<BTreeSet<PathBuf>> {
         let mut found = BTreeSet::new();
+        let mut links = Links::of(self.root)?;
         for layer in self.layers {
-            let start = layer.join(top);
+            let start = inside(layer, Path::new(top));
             if start.symlink_metadata().is_err() {
                 continue;
             }
             for entry in WalkDir::new(&start).min_depth(1) {
-                let path = entry?.path().strip_prefix(layer)?.to_path_buf();
-                if self.root.join(&path).symlink_metadata().is_ok() {
+                let path = Path::new("/").join(entry?.path().strip_prefix(layer)?);
+                let folder = path.parent().unwrap_or(&path);
+                if inside(self.root, &path).symlink_metadata().is_ok()
+                    && links.folder(folder)? == folder
+                {
                     found.insert(path);
                 }
             }
@@ -52,12 +86,9 @@ impl Layout<'_> {
     }
 }
 
-fn relative(path: &str) -> &str {
-    path.trim_start_matches('/')
-}
-
-fn is_dir(file: &File) -> bool {
-    file.mode & KIND == DIRECTORY
+/// Where the absolute `path` of a system is in the folder that holds it.
+pub fn inside(system: &Path, path: &Path) -> PathBuf {
+    system.join(path.strip_prefix("/").unwrap_or(path))
 }
 
 fn same_content(left: &Path, right: &Path) -> Result<bool> {
@@ -91,13 +122,14 @@ enum Fate {
 }
 
 fn fate(layout: &Layout, rpm: &Rpm, file: &File) -> Result<Fate> {
-    let path = relative(&file.path);
-    let Ok(base) = fs::symlink_metadata(layout.lower.join(path)) else {
+    let path = Path::new(&file.path);
+    let own = inside(layout.lower, path);
+    let Ok(base) = fs::symlink_metadata(&own) else {
         return Ok(Fate::New);
     };
-    let shared = match (base.is_dir(), is_dir(file)) {
+    let shared = match (base.is_dir(), file.is_dir()) {
         (true, true) => true,
-        (false, false) => same_content(&layout.lower.join(path), &layout.root.join(path))?,
+        (false, false) => same_content(&own, &inside(layout.root, path))?,
         _ => false,
     };
     if !shared {
@@ -113,110 +145,45 @@ fn fate(layout: &Layout, rpm: &Rpm, file: &File) -> Result<Fate> {
     Ok(Fate::Shared)
 }
 
-fn copy_attributes(from: &Path, to: &Path) -> Result<()> {
-    let metadata = fs::symlink_metadata(from)?;
-    fs::set_permissions(to, fs::Permissions::from_mode(metadata.mode() & 0o7777))?;
-    std::os::unix::fs::lchown(to, Some(metadata.uid()), Some(metadata.gid()))?;
-    Ok(())
-}
-
-/// Makes `path` and its parents in `stage` with the attributes they have in `root`, since the
-/// topmost layer decides a merged folder's owner and mode.
-pub fn mirror_folder(root: &Path, stage: &Path, path: &Path) -> Result<()> {
-    let mut built = PathBuf::new();
-    for part in path.components() {
-        built.push(part);
-        let target = stage.join(&built);
-        if !target.exists() {
-            fs::create_dir(&target)?;
-            match root.join(&built).symlink_metadata() {
-                Ok(_) => copy_attributes(&root.join(&built), &target)?,
-                Err(_) => fs::set_permissions(&target, fs::Permissions::from_mode(0o755))?,
-            }
-        }
-    }
-    Ok(())
-}
-
-/// Refuses paths that reach their place through a link out of the build root, which copying
-/// would follow into the computer's own files.
-fn stay_inside<'a>(root: &Path, paths: impl IntoIterator<Item = &'a str>) -> Result<()> {
-    let inside = root.canonicalize()?;
-    let mut checked = HashSet::new();
-    for path in paths {
-        let Some(parent) = Path::new(path).parent() else {
-            continue;
-        };
-        if checked.insert(parent) && !root.join(parent).canonicalize()?.starts_with(&inside) {
-            bail!("/{path} is behind a link that leads out of the packages' own files.");
-        }
-    }
-    Ok(())
-}
-
-pub fn copy_files(from: &Path, into: &Path, paths: &[&str]) -> Result<()> {
-    for chunk in paths.chunks(512) {
-        run(Command::new("cp")
-            .args([
-                "--archive",
-                "--no-dereference",
-                "--parents",
-                "--target-directory",
-            ])
-            .arg(into)
-            .arg("--")
-            .args(chunk)
-            .current_dir(from))?;
-    }
-    Ok(())
-}
-
-pub fn merged(layout: &Layout, rpms: &[Rpm]) -> Result<()> {
-    let (mut files, mut folders) = (Vec::new(), Vec::new());
+pub fn merged(tree: &mut Tree, layout: &Layout, rpms: &[Rpm]) -> Result<()> {
     for rpm in rpms {
         for file in &rpm.files {
             if file.ghost || !matches!(place(&file.path), Some(Place::Merged)) {
                 continue;
             }
             if let Fate::New = fate(layout, rpm, file)? {
-                let path = relative(&file.path);
-                if is_dir(file) {
-                    folders.push(path)
+                let path = Path::new(&file.path);
+                if file.is_dir() {
+                    tree.folder(path, path)?;
                 } else {
-                    files.push(path)
+                    tree.add(path, path)?;
                 }
             }
         }
-    }
-    stay_inside(layout.root, files.iter().chain(&folders).copied())?;
-    for parent in files.iter().filter_map(|path| Path::new(path).parent()) {
-        mirror_folder(layout.root, layout.stage, parent)?;
-    }
-    copy_files(layout.root, layout.stage, &files)?;
-    for folder in folders {
-        mirror_folder(layout.root, layout.stage, Path::new(folder))?;
     }
     Ok(())
 }
 
 /// The mode a file has in the build root. A ghost only counts when the package's scriptlets
-/// made it.
+/// made it, and a pipe or a socket never, since programs make those for themselves.
 fn made_mode(layout: &Layout, file: &File) -> Option<u32> {
-    if !file.ghost {
-        return Some(file.mode);
-    }
-    fs::symlink_metadata(layout.root.join(relative(&file.path)))
-        .ok()
-        .map(|metadata| metadata.mode())
+    let mode = if file.ghost {
+        inside(layout.root, Path::new(&file.path))
+            .symlink_metadata()
+            .ok()?
+            .mode()
+    } else {
+        file.mode
+    };
+    PLACED.contains(&(mode & KIND)).then_some(mode)
 }
 
 /// Configuration and state go into the factory folder, to be copied to /etc and /var when
 /// they aren't there, like installing the package would have. Repositories and their keys are
 /// left out: they're added on their own, with a confirmation.
-pub fn placed(layout: &Layout, rpms: &[Rpm]) -> Result<Vec<Placed>> {
-    let factory = layout.stage.join(FACTORY);
-    mirror_folder(layout.root, layout.stage, Path::new(FACTORY))?;
-    let (mut entries, mut files) = (Vec::new(), Vec::new());
+pub fn placed(tree: &mut Tree, layout: &Layout, rpms: &[Rpm]) -> Result<Vec<Placed>> {
+    let factory = Path::new(FACTORY);
+    let mut entries = Vec::new();
     for rpm in rpms {
         for file in &rpm.files {
             if !matches!(place(&file.path), Some(Place::Placed))
@@ -228,22 +195,21 @@ pub fn placed(layout: &Layout, rpms: &[Rpm]) -> Result<Vec<Placed>> {
                 continue;
             };
             if let Fate::New = fate(layout, rpm, file)? {
-                stay_inside(layout.root, [relative(&file.path)])?;
                 entries.push(Placed {
                     path: file.path.clone(),
                     user: file.user.clone(),
                     group: file.group.clone(),
                     mode,
                 });
+                let path = Path::new(&file.path);
                 if mode & KIND == DIRECTORY {
-                    fs::create_dir_all(factory.join(relative(&file.path)))?;
+                    tree.folder(path, &inside(factory, path))?;
                 } else {
-                    files.push(relative(&file.path));
+                    tree.add(path, &inside(factory, path))?;
                 }
             }
         }
     }
-    copy_files(layout.root, &factory, &files)?;
     entries.sort_by(|left, right| left.path.cmp(&right.path));
     Ok(entries)
 }
@@ -253,7 +219,12 @@ pub struct Enabled {
     pub enabled: Vec<String>,
 }
 
-pub fn enable(layout: &Layout, rpms: &[Rpm], requested: &BTreeSet<String>) -> Result<Enabled> {
+pub fn enable(
+    tree: &mut Tree,
+    layout: &Layout,
+    rpms: &[Rpm],
+    requested: &BTreeSet<String>,
+) -> Result<Enabled> {
     let mut units = BTreeMap::new();
     let mut installable = BTreeMap::new();
     for rpm in rpms {
@@ -266,7 +237,7 @@ pub fn enable(layout: &Layout, rpms: &[Rpm], requested: &BTreeSet<String>) -> Re
         let startable: Vec<String> = names
             .iter()
             .filter(|name| {
-                fs::read_to_string(layout.root.join(relative(units::SYSTEM_UNITS)).join(name))
+                fs::read_to_string(inside(layout.root, Path::new(units::SYSTEM_UNITS)).join(name))
                     .is_ok_and(|text| units::installable(&text, name))
             })
             .cloned()
@@ -293,26 +264,21 @@ pub fn enable(layout: &Layout, rpms: &[Rpm], requested: &BTreeSet<String>) -> Re
     }
     Ok(Enabled {
         units,
-        enabled: harvest_links(layout)?,
+        enabled: harvest_links(tree, layout)?,
     })
 }
 
 /// Moves the links `systemctl preset` made in /etc into the extension's /usr, so turning the
 /// services on goes away with it.
-fn harvest_links(layout: &Layout) -> Result<Vec<String>> {
-    const MADE: &str = "etc/systemd/system";
+fn harvest_links(tree: &mut Tree, layout: &Layout) -> Result<Vec<String>> {
+    const MADE: &str = "/etc/systemd/system";
     let mut enabled = Vec::new();
-    for changed in layout.changed(MADE)? {
-        let link = layout.root.join(&changed);
-        if !link.is_symlink() {
+    for link in layout.changed(MADE)? {
+        if !inside(layout.root, &link).is_symlink() {
             continue;
         }
-        let path = changed.strip_prefix(MADE)?;
-        let target = layout.stage.join(relative(units::SYSTEM_UNITS)).join(path);
-        let folder =
-            Path::new(relative(units::SYSTEM_UNITS)).join(path.parent().unwrap_or(Path::new("")));
-        mirror_folder(layout.root, layout.stage, &folder)?;
-        symlink(fs::read_link(&link)?, &target)?;
+        let path = link.strip_prefix(MADE)?;
+        tree.add(&link, &Path::new(units::SYSTEM_UNITS).join(path))?;
         let enabling = path
             .parent()
             .and_then(|parent| parent.to_str())
@@ -324,4 +290,39 @@ fn harvest_links(layout: &Layout) -> Result<Vec<String>> {
     enabled.sort();
     enabled.dedup();
     Ok(enabled)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::build::resolve::rpm::sample;
+
+    #[test]
+    fn a_file_changed_since_it_was_installed_has_no_known_digest() {
+        let scratch = tempfile::tempdir().unwrap();
+        let file = scratch.path().join("a");
+        fs::write(&file, "packaged").unwrap();
+        let at = |seconds| std::time::UNIX_EPOCH + std::time::Duration::from_secs(seconds);
+        let opened = fs::File::options().write(true).open(&file).unwrap();
+        opened.set_modified(at(1789603200)).unwrap();
+        let mut rpm = sample("a", &["/usr/bin/a"]);
+        let file_of = rpm.files.remove(0);
+        rpm.files.push(File {
+            size: 8,
+            modified: 1789603200,
+            digest: Some("d".repeat(64)),
+            ..file_of
+        });
+        let rpms = [rpm];
+        let layout = Layout {
+            lower: Path::new("/nothing"),
+            root: scratch.path(),
+            layers: &[],
+            files: files(&rpms),
+        };
+        let known = || layout.packaged(Path::new("/usr/bin/a"), &file.metadata().unwrap());
+        assert_eq!(known(), Some("d".repeat(64)));
+        fs::write(&file, "scripted").unwrap();
+        assert_eq!(known(), None);
+    }
 }

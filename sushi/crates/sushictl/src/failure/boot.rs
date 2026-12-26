@@ -1,7 +1,9 @@
 use std::fs::File;
 use std::io;
+use std::path::Path;
 
 use rustix::fs::{IFlags, ioctl_getflags, ioctl_setflags};
+use sushi::ipc::control::NO_PREVIOUS;
 use sushi::scene::firmware::{self, LOADER_VARIABLES, LUFT_VARIABLES};
 
 const VARIABLES: &str = "/sys/firmware/efi/efivars";
@@ -18,6 +20,9 @@ fn variable(name: &str, vendor: &str) -> Option<Vec<u8>> {
 }
 
 pub fn previous_version() -> Option<String> {
+    if Path::new(NO_PREVIOUS).exists() {
+        return None;
+    }
     variable("LuftBootPrevious", LUFT_VARIABLES)
         .map(|data| String::from_utf8_lossy(&data).into_owned())
 }

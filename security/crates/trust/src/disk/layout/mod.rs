@@ -106,7 +106,9 @@ pub fn continue_at_start() -> Result<()> {
 
 fn carry_on() -> Result<()> {
     if super::login::installed() {
-        return Ok(());
+        let_people_in();
+        requests::windows::refuse()?;
+        return requests::meet::clear_up();
     }
     if let Err(error) = super::moving::at_start() {
         eprintln!("Luft couldn't take back an unfinished move: {error:#}");

@@ -1,37 +1,80 @@
 use std::fs;
 use std::io::ErrorKind;
-use std::os::unix::fs::{PermissionsExt, symlink};
+use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 
-use super::selinux;
-use crate::state::manifest::{Build, Placed};
-use crate::state::{IMAGE, NAME};
-use luft_command::{run, text};
+use super::{MOUNTS, defaults, folders, libraries, mounts, selinux};
+use crate::state::NAME;
+use crate::state::builds::{self, IMAGE, listed, make_private, retired};
+use crate::state::footprint::Footprint;
+use crate::state::manifest::Build;
+use crate::store::objects;
+use luft_command::{all, run};
 
 const EXTENSIONS: &str = "/run/extensions";
-const FACTORY: &str = "/usr/share/factory";
 
 fn link_path() -> PathBuf {
-    Path::new(EXTENSIONS).join(format!("{NAME}.raw"))
+    Path::new(EXTENSIONS).join(NAME)
 }
 
-/// The folder of the build that's linked for merging, if any.
+/// Where the build that's linked for merging is mounted, if any.
+pub fn mounted() -> Option<PathBuf> {
+    fs::read_link(link_path()).ok()
+}
+
+/// The folder of the build that's linked for merging, if any. It's found by its image's number,
+/// so it's the one that's really mounted, whatever its folder was named since.
 pub fn linked() -> Option<PathBuf> {
-    let target = fs::read_link(link_path()).ok()?;
-    target.parent().map(Path::to_path_buf)
+    let mount = mounted()?;
+    let number = mount.file_name()?;
+    let folders = listed(&builds::builds()).ok()?;
+    folders
+        .into_iter()
+        .chain([retired().join(number)])
+        .find(|folder| builds::number(folder).is_ok_and(|found| *number == *found))
 }
 
-pub fn link(build: Option<&Path>) -> Result<()> {
+/// The build that's linked for merging, if any.
+pub fn merged() -> Option<Build> {
+    linked().and_then(|folder| builds::load(&folder))
+}
+
+/// Mounts the build in `folder` beside any other and links it for merging. One that can't be
+/// mounted leaves nothing in the folder of mounts, where it would count as used.
+pub fn attach(folder: &Path) -> Result<()> {
+    make_private(Path::new(MOUNTS))?;
+    let target = Path::new(MOUNTS).join(builds::number(folder)?);
+    let there = mounts::all()?.iter().any(|mount| mount.target == target);
+    if !there {
+        fs::create_dir_all(&target)?;
+        if let Err(error) = mounts::build(&folder.join(IMAGE), &objects(), &target) {
+            fs::remove_dir(&target)?;
+            return Err(error);
+        }
+    }
+    link(Some(&target))
+}
+
+/// Unmounts every build but the one at `mount`, once the merged system no longer needs them.
+pub fn detach_others(mount: Option<&Path>) -> Result<()> {
+    mounts::all()?
+        .into_iter()
+        .map(|there| there.target)
+        .filter(|there| there.starts_with(MOUNTS) && Some(there.as_path()) != mount)
+        .try_for_each(|there| mounts::detach(&there))
+}
+
+pub fn link(mount: Option<&Path>) -> Result<()> {
     let link = link_path();
-    match build {
-        Some(build) => {
+    match mount {
+        Some(mount) => {
             fs::create_dir_all(EXTENSIONS)?;
-            let partial = link.with_extension("new");
+            let partial = Path::new(MOUNTS).join("link");
             let _ = fs::remove_file(&partial);
-            symlink(build.join(IMAGE), &partial)?;
+            symlink(mount, &partial)?;
             fs::rename(&partial, &link)?;
         }
         None => match fs::remove_file(&link) {
@@ -46,127 +89,42 @@ pub fn refresh() -> Result<()> {
     run(Command::new("systemd-sysext").arg("refresh")).map(drop)
 }
 
-fn id(database: &str, name: &str) -> Result<u32> {
-    let entry = text(Command::new("getent").args([database, name]))?;
-    entry
-        .split(':')
-        .nth(2)
-        .and_then(|id| id.trim().parse().ok())
-        .with_context(|| format!("Looking up {name}"))
+/// Merges the packages without having systemd read its units again, which takes as long as the
+/// rest and is left for [`reload_units`].
+pub fn merge() -> Result<()> {
+    run(Command::new("systemd-sysext").args(["refresh", "--no-reload"])).map(drop)
 }
 
-fn place(entry: &Placed) -> Result<bool> {
-    let target = Path::new(&entry.path);
-    if fs::symlink_metadata(target).is_ok() {
-        return Ok(false);
-    }
-    if let Some(parent) = target.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    let source = Path::new(FACTORY).join(entry.path.trim_start_matches('/'));
-    let metadata =
-        fs::symlink_metadata(&source).with_context(|| format!("Reading {}", source.display()))?;
-    if metadata.is_symlink() {
-        symlink(fs::read_link(&source)?, target)?;
-    } else if metadata.is_dir() {
-        fs::create_dir(target)?;
-    } else {
-        fs::copy(&source, target)?;
-    }
-    if !metadata.is_symlink() {
-        fs::set_permissions(target, fs::Permissions::from_mode(entry.mode & 0o7777))?;
-    }
-    let user = id("passwd", &entry.user)?;
-    let group = id("group", &entry.group)?;
-    std::os::unix::fs::lchown(target, Some(user), Some(group))?;
-    Ok(true)
+pub fn reload_units() -> Result<()> {
+    run(Command::new("systemctl").arg("daemon-reload")).map(drop)
 }
 
-/// Copies the configuration and state folders the packages bring into /etc and /var where they
-/// aren't yet, like a package manager installing them would.
-fn place_defaults(build: &Build) -> Result<()> {
-    let mut placed = Vec::new();
-    for entry in &build.placed {
-        if place(entry).with_context(|| format!("Adding {}", entry.path))? {
-            placed.push(entry.path.as_str());
-        }
+/// Brings in what the merged packages need besides their files: users and groups, folders for
+/// their state, configuration in /etc, the library cache and SELinux policy.
+pub fn settle(build: &Build, footprint: &Footprint) -> Result<()> {
+    let declared = &build.declared;
+    let mut results = Vec::new();
+    if !declared.users.is_empty() || !declared.groups.is_empty() {
+        results.push(run(&mut Command::new("systemd-sysusers")).map(drop));
     }
-    if !placed.is_empty() {
-        run(Command::new("restorecon").arg("-F").args(&placed))?;
-    }
-    Ok(())
-}
-
-const CACHE_DIR: &str = "/run/luft/system-packages";
-
-fn cache_mounted() -> bool {
-    fs::read_to_string("/proc/self/mountinfo")
-        .ok()
-        .is_some_and(|table| {
-            table.lines().any(|line| {
-                line.split_once(" - ").is_some_and(|(before, after)| {
-                    before.split(' ').nth(4) == Some("/etc/ld.so.cache")
-                        && after.starts_with("tmpfs ")
-                })
-            })
-        })
-}
-
-fn cache_libraries() -> Result<()> {
-    if !Path::new("/sysroot/luft-accounts").try_exists()? {
-        return run(&mut Command::new("ldconfig")).map(drop);
-    }
-    let target = Path::new("/etc/ld.so.cache");
-    fs::create_dir_all(CACHE_DIR)?;
-    fs::set_permissions(CACHE_DIR, fs::Permissions::from_mode(0o755))?;
-    let next = Path::new(CACHE_DIR).join("ld.so.cache.next");
-    let active = Path::new(CACHE_DIR).join("ld.so.cache");
-    let _ = fs::remove_file(&next);
-    run(Command::new("ldconfig").args(["-X", "-C"]).arg(&next))?;
-    run(Command::new("chcon")
-        .arg("--reference=/etc/ld.so.cache")
-        .arg(&next))?;
-    fs::rename(&next, &active)?;
-    while cache_mounted() {
-        run(Command::new("umount").arg("--lazy").arg(target))?;
-    }
-    run(Command::new("mount")
-        .args(["-o", "bind,ro"])
-        .arg(&active)
-        .arg(target))
-    .map(drop)
-}
-
-fn uncache_libraries() -> Result<()> {
-    if !Path::new("/sysroot/luft-accounts").try_exists()? {
-        return run(&mut Command::new("ldconfig")).map(drop);
-    }
-    let target = Path::new("/etc/ld.so.cache");
-    while cache_mounted() {
-        run(Command::new("umount").arg("--lazy").arg(target))?;
-    }
-    let _ = fs::remove_file(Path::new(CACHE_DIR).join("ld.so.cache"));
-    Ok(())
-}
-
-/// Brings in what the merged packages need besides their files: users and groups, configuration
-/// in /etc, the library cache and udev rules.
-pub fn settle(build: &Build) -> Result<()> {
-    if !build.declared.users.is_empty() || !build.declared.groups.is_empty() {
-        run(&mut Command::new("systemd-sysusers"))?;
-    }
-    place_defaults(build)?;
+    results.push(folders::keep_private(build, footprint));
+    results.push(defaults::place(build));
     if build.libraries {
-        cache_libraries()?;
-    }
-    if build.udev_rules {
-        run(Command::new("udevadm").args(["control", "--reload"]))?;
-        run(Command::new("udevadm").args(["trigger", "--action=change"]))?;
+        results.push(libraries::cache());
     }
     if !build.selinux_modules.is_empty() {
-        selinux::load_shipped()?;
+        results.push(selinux::load_shipped());
     }
-    Ok(())
+    all(results)
+}
+
+/// Has the packages' udev rules apply to the devices that are there already.
+pub fn announce_devices(build: &Build) -> Result<()> {
+    if !build.udev_rules {
+        return Ok(());
+    }
+    run(Command::new("udevadm").args(["control", "--reload"]))?;
+    run(Command::new("udevadm").args(["trigger", "--action=change"])).map(drop)
 }
 
 pub fn create_tmpfiles(build: &Build) -> Result<()> {
@@ -193,7 +151,7 @@ pub fn create_tmpfiles(build: &Build) -> Result<()> {
 pub fn after_removal(old: Option<&Build>, new: Option<&Build>) -> Result<()> {
     let had = |check: fn(&Build) -> bool| old.is_some_and(check) && !new.is_some_and(check);
     if had(|build| build.libraries) {
-        uncache_libraries()?;
+        libraries::uncache()?;
     }
     if had(|build| build.udev_rules) {
         run(Command::new("udevadm").args(["control", "--reload"]))?;

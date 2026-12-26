@@ -53,6 +53,12 @@ pub fn slaves(name: &str) -> Vec<String> {
         .collect()
 }
 
+pub fn backing_file(name: &str) -> Option<PathBuf> {
+    std::fs::read_to_string(class(name).join("loop/backing_file"))
+        .ok()
+        .map(|path| path.trim_end_matches('\n').into())
+}
+
 pub fn holders(name: &str) -> Vec<String> {
     std::fs::read_dir(class(name).join("holders"))
         .into_iter()

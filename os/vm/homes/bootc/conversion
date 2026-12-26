@@ -19,7 +19,9 @@ prepare_conversion() {
     echo owner:owner-password | chpasswd --crypt-method YESCRYPT
     mkdir -p /data/state/os/default/var/home/owner
     chown 1000:1000 /data/state/os/default/var/home/owner
-    /stage.sh /data 20480 "$image" "$(< /archive-digest)" ghcr.io/lantharos/luft:1 /luft-stage
+    install -d -m 700 -o 963 -g 963 /data/state/os/default/var/lib/crashd
+    install -m 600 -o 963 -g 963 /dev/null /data/state/os/default/var/lib/crashd/report
+    /stage.sh /data 20480 "oci-archive:$image" ghcr.io/lantharos/luft:1 /luft-stage
     dd if=/data/startup.img of=/dev/vdc1 bs=4M conv=fsync status=none
     rm /data/startup.img
     mount /dev/vdc1 /run/esp

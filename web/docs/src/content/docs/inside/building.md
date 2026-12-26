@@ -71,7 +71,7 @@ os/dev/layer.sh reset                    # back to the signed image
 
 Run it on Luft itself, from a clone of this repository; Luft already has the Git and Podman it needs. The first `apply` downloads the base and sets up the builder, which takes a while and around 8 GB of space; later ones only rebuild what changed. It asks for your password to lay the build over `/usr`, refreshes the system's caches, labels everything for SELinux with the installed policy, restarts the system services the build replaces, and reloads D-Bus. Log out and back in to run a new Kestrel or a new session service.
 
-The build stays across restarts. When Luft updates, the next start takes it off and says so, since a build made for the previous version would hide the update's own files; run `apply` again to put it back on the new version. It goes over [system packages](/system/system-packages/) the same way, and both stay merged.
+The build stays across restarts. It's kept on the encrypted storage, so it goes over `/usr` at the first sign-in after a start: the login screen and the services that run before it are the signed image's until then. When Luft updates, the next sign-in takes it off and says so, since a build made for the previous version would hide the update's own files; run `apply` again to put it back on the new version. It goes over [system packages](/system/system-packages/) the same way, and both stay merged.
 
 Some things only change with a new image: SELinux policy, Fedora packages the build needs that the image doesn't have, files in `/etc`, and whatever runs before the disk is unlocked, such as Sushi and SushiBoot. `apply` refuses builds that need libraries or typelibs the installed image lacks, and names the files in `/etc` that differ.
 

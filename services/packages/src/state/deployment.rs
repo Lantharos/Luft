@@ -42,6 +42,11 @@ fn versions(answer: &[u8]) -> Option<Vec<String>> {
     (!versions.is_empty()).then_some(versions)
 }
 
+/// The digest of the running system, which has to be a sealed one.
+pub fn running() -> Result<String> {
+    booted().context("System packages need a sealed Luft system.")
+}
+
 /// The digest of the running system, from the command line the startup image was sealed with.
 pub fn booted() -> Option<String> {
     let command_line = fs::read_to_string("/proc/cmdline").ok()?;

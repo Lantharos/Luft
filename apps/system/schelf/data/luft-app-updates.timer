@@ -1,6 +1,7 @@
 [Unit]
 Description=Update apps every few hours
-ConditionUser=!@system
+ConditionUser=|!@system
+ConditionGroup=|luft-kiosk
 
 [Timer]
 OnStartupSec=5min

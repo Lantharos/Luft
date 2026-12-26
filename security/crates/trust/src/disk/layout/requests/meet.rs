@@ -7,6 +7,7 @@ use luft_meet::{Folder, Handoff};
 use super::super::journal::Journal;
 use super::super::parts::drive::{self, Part};
 use super::super::plan::{Span, Step};
+use super::super::steps;
 use crate::paths;
 use crate::system::host::beneath::remove_beneath;
 use crate::system::host::command::Tool;
@@ -81,6 +82,21 @@ pub fn plan() -> Result<Option<Journal>> {
 
 pub fn forget() {
     let _ = std::fs::remove_file(paths::state(RECORD));
+}
+
+pub fn clear_up() -> Result<()> {
+    let planned = plan();
+    if let Ok(Some(journal)) = &planned {
+        for step in &journal.steps {
+            if !matches!(step, Step::Grow { .. })
+                && let Err(error) = steps::run(&journal.drive, step, None)
+            {
+                eprintln!("Something of Meet Luft's stays: {error:#}");
+            }
+        }
+    }
+    forget();
+    planned.map(drop)
 }
 
 struct Opened(std::path::PathBuf);

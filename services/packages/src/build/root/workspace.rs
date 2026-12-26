@@ -7,20 +7,19 @@ use anyhow::{Context, Result, bail};
 use super::super::DNF_CACHE;
 use super::super::resolve::download;
 use crate::state::sources::Sources;
-use crate::state::{self, deployment};
+use crate::state::{deployment, remove_folder};
 use luft_command::run;
 
 /// The folders of a mounted build root: the system it's for, what installing changes over it,
-/// the two together, the extension being staged and the downloaded packages.
+/// the two together and the downloaded packages.
 pub struct Folders {
     pub tree: PathBuf,
     pub upper: PathBuf,
     pub root: PathBuf,
-    pub stage: PathBuf,
     pub store: PathBuf,
 }
 
-const WORK: &str = "/var/cache/luft/system-packages/build";
+pub const WORK: &str = "/var/cache/luft/system-packages/build";
 
 /// The folder a build is made in, with what it mounted there, which goes away with it.
 pub struct Workspace {
@@ -30,7 +29,7 @@ pub struct Workspace {
 
 impl Workspace {
     pub fn new() -> Result<Self> {
-        state::remove_folder(Path::new(WORK))?;
+        remove_folder(Path::new(WORK))?;
         fs::create_dir(WORK).context("Making a folder to build in")?;
         Ok(Self {
             path: PathBuf::from(WORK),
@@ -39,7 +38,8 @@ impl Workspace {
     }
 
     /// Mounts the system `digest` with `layers`, oldest first, and a writable layer over it,
-    /// with dnf's cache and the added sources in it.
+    /// with dnf's cache and the added sources in it. Every layer has whole files at their own
+    /// paths, so what a build takes along can be cloned from there.
     pub fn mount(
         &mut self,
         digest: &str,
@@ -52,7 +52,6 @@ impl Workspace {
             self.folder("overlay")?,
             self.folder("root")?,
         );
-        let stage = self.folder("stage")?;
         deployment::mount(digest, &tree)?;
         self.mounted(&tree);
         let lower: Vec<String> = layers
@@ -64,7 +63,7 @@ impl Workspace {
         run(Command::new("mount")
             .args(["-t", "overlay", "overlay", "-o"])
             .arg(format!(
-                "lowerdir={},upperdir={},workdir={}",
+                "metacopy=off,redirect_dir=off,lowerdir={},upperdir={},workdir={}",
                 lower.join(":"),
                 upper.display(),
                 overlay.display()
@@ -84,7 +83,6 @@ impl Workspace {
             tree,
             upper,
             root,
-            stage,
             store: self.path.join("store"),
         })
     }

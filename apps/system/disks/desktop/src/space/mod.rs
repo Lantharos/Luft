@@ -18,7 +18,7 @@ use serde::Serialize;
 
 use crate::events::SPACE_UPDATE;
 pub use luft::sysroot;
-use luft::{Part, Versions};
+use luft::{Measures, Part};
 pub use reclaim::Cleanup;
 use reclaim::{Places, Reclaim};
 use specta::Type;
@@ -39,7 +39,7 @@ struct Scan {
     unreadable: Arc<AtomicU64>,
     focus: Arc<Mutex<Vec<String>>>,
     places: Option<Arc<Places>>,
-    luft: Option<Arc<Versions>>,
+    luft: Option<Arc<Measures>>,
     started: Instant,
     took: Arc<Mutex<Option<Duration>>>,
 }
@@ -79,7 +79,7 @@ impl Scan {
             parts: self
                 .luft
                 .as_ref()
-                .map(|versions| luft::parts(&self.root, versions)),
+                .map(|measures| luft::parts(&self.root, measures)),
         }
     }
 
@@ -153,16 +153,16 @@ impl Explorer {
     }
 
     /// Measures Luft's own drive by its parts: the state folder, walked like any other, and
-    /// Luft's versions, which the updater measures.
+    /// Luft's versions and the system packages, which services measure.
     pub fn start_luft(&self, events: &Events) -> Result<SpaceUpdate, String> {
-        self.measure(events, &luft::state(), Some(Versions::measure()))
+        self.measure(events, &luft::state(), Some(Measures::start()))
     }
 
     fn measure(
         &self,
         events: &Events,
         path: &Path,
-        luft: Option<Arc<Versions>>,
+        luft: Option<Arc<Measures>>,
     ) -> Result<SpaceUpdate, String> {
         self.stop();
         let path = path.canonicalize().map_err(|error| error.to_string())?;

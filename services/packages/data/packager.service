@@ -1,6 +1,5 @@
 [Unit]
-ConditionPathExists=|!/sysroot/luft-accounts
-ConditionPathIsMountPoint=|/var/lib/luft/system-packages
+ConditionPathIsMountPoint=/var/lib/luft/system-packages
 Description=Luft system packages
 Wants=luft-system-packages-activate.socket
 After=luft-system-packages-activate.socket

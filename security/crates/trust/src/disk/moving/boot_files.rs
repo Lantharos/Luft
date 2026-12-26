@@ -155,7 +155,7 @@ pub fn add_trial_entry(esp: &Path, name: &str) -> Result<()> {
         ])
         .status()
         .context("The firmware didn't take a start entry for the new drive")?;
-    entry::start_next(&label)
+    entry::start_label_next(&label)
 }
 
 fn starts_luft(option: &LoadOption, esp: &str) -> bool {
@@ -166,7 +166,7 @@ fn forget_entries(doomed: impl Fn(&LoadOption) -> bool) -> Result<()> {
     options::all()
         .iter()
         .filter(|option| doomed(option))
-        .try_for_each(|option| entry::delete(&format!("{:04X}", option.number)))
+        .try_for_each(entry::delete)
 }
 
 pub fn forget_entries_on(esp: &str) -> Result<()> {

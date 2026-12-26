@@ -4,12 +4,13 @@ use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 
 use super::{generator, mask};
+use crate::disk::login;
 use crate::errors::Unsupported;
 use crate::paths;
 use crate::system::host::uuid;
 
-const FOLDER: &str = "/var/lib/trustd/drives";
-const CHANGING: &str = "/var/lib/trustd/changing";
+pub const FOLDER: &str = "/var/lib/trustd/drives";
+const CHANGING: &str = "/run/trustd/changing";
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
@@ -61,7 +62,7 @@ impl Record {
     }
 
     pub fn load(id: &str) -> Option<Self> {
-        if !uuid::is_uuid(id) {
+        if !uuid::is_uuid(id) || !login::stored(FOLDER) {
             return None;
         }
         let record: Self = serde_json::from_str(&std::fs::read_to_string(file(id)).ok()?).ok()?;
@@ -81,10 +82,18 @@ impl Record {
     }
 
     pub fn save(&self) -> Result<()> {
+        ensure!(
+            login::stored(FOLDER),
+            Unsupported("Sign in to this computer first.".to_owned())
+        );
         let before = Self::load(&self.uuid);
         paths::ensure_private(FOLDER)?;
         paths::write_private(&self.file(), serde_json::to_string(self)?.as_bytes())?;
         generator::changed(before.as_ref(), Some(self));
+        self.mark()
+    }
+
+    pub fn mark(&self) -> Result<()> {
         let marker = Path::new(CHANGING).join(&self.uuid);
         if self.change.is_some() {
             paths::ensure_private(CHANGING)?;
@@ -128,13 +137,6 @@ impl Record {
     pub fn mask(&self) -> Result<()> {
         match &self.partuuid {
             Some(partuuid) => mask::mask(partuuid, &self.uuid),
-            None => Ok(()),
-        }
-    }
-
-    pub fn mask_until_restart(&self) -> Result<()> {
-        match &self.partuuid {
-            Some(partuuid) => mask::mask_until_restart(partuuid, &self.uuid),
             None => Ok(()),
         }
     }

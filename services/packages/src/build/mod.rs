@@ -1,19 +1,17 @@
 mod accounts;
 pub mod declared;
 mod install;
-mod made;
 mod plain;
 mod resolve;
 pub mod root;
 pub mod selinux;
-mod stage;
+pub mod stage;
 mod units;
 
 use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use anyhow::{Context, Result, anyhow};
 
@@ -22,20 +20,22 @@ use crate::state::manifest::{Build, Package};
 use crate::state::requested::Requested;
 use crate::state::sources::Sources;
 use crate::state::{self, NAME};
-use luft_command::run;
+use crate::store::objects::{self, Copy};
+use crate::store::{self, image, space};
 use resolve::checks::{self, Place};
 pub use resolve::download::provider;
 use resolve::rpm::Rpm;
 use resolve::{Choices, Installed, NotAdding, Refused, rpm};
 use root::kept::{self, Kept};
+use root::links::Links;
 use root::workspace::{Folders, Workspace};
-use stage::Layout;
+use stage::{Layout, Tree};
 
 pub const CACHE: &str = "/var/cache/luft/system-packages";
 const DNF_CACHE: &str = "/var/cache/luft/system-packages/dnf";
 const DNF_STATE: &str = "/var/cache/luft/system-packages/dnf-state";
 const LIBRARY_CACHE: &str = "/etc/ld.so.cache";
-const RELEASE: &str = "usr/lib/extension-release.d";
+const RELEASE: &str = "/usr/lib/extension-release.d/extension-release.";
 
 struct OsRelease {
     id: String,
@@ -56,54 +56,20 @@ fn os_release(tree: &Path) -> Result<OsRelease> {
     })
 }
 
-fn release(stage: &Path, os: &OsRelease) -> Result<()> {
-    let folder = stage.join(RELEASE);
-    fs::create_dir_all(&folder)?;
-    fs::write(
-        folder.join(format!("extension-release.{NAME}")),
+fn release(tree: &mut Tree, os: &OsRelease) -> Result<()> {
+    tree.write(
+        Path::new(&format!("{RELEASE}{NAME}")),
         format!(
             "ID={}\nVERSION_ID={}\nEXTENSION_RELOAD_MANAGER=1\n",
             os.id, os.version_id
         ),
-    )?;
-    Ok(())
-}
-
-/// Makes the image with the labels the policy in `root` gives its files, which may have types
-/// the running policy doesn't.
-fn image(root: &Path, stage: &Path, at: &Path) -> Result<()> {
-    let contexts = root.join(selinux::FILE_CONTEXTS);
-    run(Command::new("mkfs.erofs")
-        .args(["--quiet", "-zlz4hc"])
-        .arg(format!("--file-contexts={}", contexts.display()))
-        .arg(at)
-        .arg(stage))
-    .context("Making the extension image")?;
-    fs::File::open(at)?
-        .sync_all()
-        .context("Writing the extension image to the drive")
-}
-
-fn entries(folder: &Path, extension: &str) -> Vec<String> {
-    let mut names: Vec<String> = fs::read_dir(folder)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|entry| {
-            entry
-                .path()
-                .extension()
-                .is_some_and(|found| found == extension)
-        })
-        .filter_map(|entry| entry.file_name().into_string().ok())
-        .collect();
-    names.sort();
-    names
+    )
 }
 
 /// Downloads what building `requested` for `digest` will, over the kept root when the build
 /// could go on from it, so the build that follows finds every package in dnf's cache.
 pub fn prepare(digest: &str, requested: &Requested, sources: &Sources) -> Result<()> {
+    space::check(0)?;
     let kept = kept::usable(digest, requested, sources);
     let mut work = Workspace::new()?;
     let folders = work.mount(
@@ -174,11 +140,13 @@ impl Gate {
     }
 }
 
-/// A build of the system packages in `requested` for the deployment `digest` into `image`.
-/// Nothing is built when the newest packages are the versions `newer_than` already has. The
-/// packages in `needed` fail the build when they can't be in it; anything else that can't
-/// is left out. With `keep`, for the running system, the build root is kept, and a change
-/// that only adds packages installs them over the one kept before.
+/// A build of the system packages in `requested` for the deployment `digest`, with its image
+/// at `image` and what's in its files in the store. Nothing is built when the newest packages
+/// are the versions `newer_than` already has. The packages in `needed` fail the build when
+/// they can't be in it; anything else that can't is left out. With `keep`, for the running
+/// system, the build root is kept, and a change that only adds packages installs them over the
+/// one kept before. With `check`, after the drive was damaged, everything is installed anew
+/// and every object the build needs is read.
 pub struct Plan<'a> {
     pub digest: &'a str,
     pub requested: &'a Requested,
@@ -188,14 +156,22 @@ pub struct Plan<'a> {
     pub gate: Option<&'a Gate>,
     pub needed: &'a [String],
     pub keep: bool,
+    pub check: bool,
+}
+
+/// A finished build, and the files of its kept root that take up space a second time.
+pub struct Built {
+    pub build: Build,
+    pub copies: Vec<Copy>,
 }
 
 /// Builds the plan from Fedora's repositories for the deployment's version and the sources,
 /// against the packages it has, leaving out what can't be built and trying again.
-pub fn build(plan: &Plan, step: &dyn Fn(Step)) -> Result<Option<Build>> {
+pub fn build(plan: &Plan, step: &dyn Fn(Step)) -> Result<Option<Built>> {
+    space::check(0)?;
     let mut choices = Choices::needing(plan.needed);
     let mut escalated = false;
-    let mut kept = (plan.keep && plan.newer_than.is_none())
+    let mut kept = (plan.keep && !plan.check && plan.newer_than.is_none())
         .then(|| kept::usable(plan.digest, plan.requested, plan.sources))
         .flatten();
     loop {
@@ -220,26 +196,25 @@ fn attempt(
     choices: &mut Choices,
     escalated: &mut bool,
     step: &dyn Fn(Step),
-) -> Result<Option<Build>> {
+) -> Result<Option<Built>> {
     let requested = plan.requested;
     let kept_layers = kept.map_or(&[][..], |kept| &kept.layers[..]);
     let mut work = Workspace::new()?;
     let Folders {
-        tree,
+        tree: system,
         upper,
         root,
-        stage: stage_folder,
         store,
     } = work.mount(plan.digest, kept_layers, plan.sources)?;
     let rpms_folder = store.join("packages");
-    let os = os_release(&tree)?;
+    let os = os_release(&system)?;
     step(Step::Downloading);
-    let base: BTreeSet<String> = rpm::installed(&tree)?.into_iter().collect();
+    let base: BTreeSet<String> = rpm::installed(&system)?.into_iter().collect();
     let installed = match kept {
         Some(kept) => installed_from(&root, &kept.build)?,
         None => Vec::new(),
     };
-    let rpms = resolve::resolve(
+    let mut rpms = resolve::resolve(
         &root,
         &os.version_id,
         requested,
@@ -263,8 +238,13 @@ fn attempt(
 
     step(Step::Building);
     let made_before = state::footprint()?;
-    let seeded = accounts::seed(&root, made_before.users(), made_before.groups())?;
-    let policy_before = selinux::before(&tree, &root)?;
+    let seeded = accounts::seed(
+        &root,
+        made_before.users(),
+        made_before.groups(),
+        kept.map_or("", |kept| &kept.accounts),
+    )?;
+    let policy_before = selinux::before(&system, &root)?;
     let there: HashSet<(&str, &str)> = installed
         .iter()
         .map(|rpm| (rpm.name.as_str(), rpm.arch.as_str()))
@@ -273,27 +253,39 @@ fn attempt(
         .iter()
         .filter(|rpm| !there.contains(&(rpm.name.as_str(), rpm.arch.as_str())))
         .collect();
+    space::check(adding.iter().map(|rpm| rpm.size).sum()).inspect_err(|_| {
+        if let Err(error) = tidy() {
+            eprintln!("Making room again: {error:#}");
+        }
+    })?;
     install::install(&root, &os.version_id, &rpms_folder, &adding)?;
-    let accounts = accounts::collect(&root, &seeded)?;
+    Links::of(&root)?.locate(&mut rpms)?;
+    if let Some(refused) = checks::check(&rpms, &base).into_iter().next() {
+        return Err(refused.into());
+    }
+    let made = accounts::collect(&root, &seeded)?;
+    accounts::renumber(&root, &upper, &made)?;
+    let accounts = accounts::sysusers(&made, &seeded);
     let layers: Vec<PathBuf> = std::iter::once(upper.clone())
         .chain(kept_layers.iter().rev().cloned())
         .collect();
     let layout = Layout {
-        lower: &tree,
+        lower: &system,
         root: &root,
         layers: &layers,
-        stage: &stage_folder,
+        files: stage::files(&rpms),
     };
-    let enabled = stage::enable(&layout, &rpms, requested)?;
-    stage::merged(&layout, &rpms)?;
-    let placed = stage::placed(&layout, &rpms)?;
-    made::made(&layout, &rpms)?;
-    made::alternatives(&layout)?;
-    accounts::settle(&stage_folder, &accounts, &seeded)?;
-    let selinux_modules = selinux::ship(&policy_before, &root, &stage_folder, || {
+    let mut tree = Tree::of(&layout)?;
+    let enabled = stage::enable(&mut tree, &layout, &rpms, requested)?;
+    stage::merged(&mut tree, &layout, &rpms)?;
+    let placed = stage::placed(&mut tree, &layout, &rpms)?;
+    stage::made(&mut tree, &layout, &rpms)?;
+    stage::alternatives(&mut tree, &layout);
+    accounts::declare(&mut tree, &accounts)?;
+    let selinux_modules = selinux::ship(&mut tree, &policy_before, &root, || {
         install::rebuild_policy(&root, &rpms_folder)
     })?;
-    release(&stage_folder, &os)?;
+    release(&mut tree, &os)?;
     let names = rpms
         .iter()
         .map(|rpm| rpm.name.clone())
@@ -308,7 +300,7 @@ fn attempt(
         .any(|entry| entry.path.starts_with("/etc/ld.so.conf.d/"));
     let cache = libraries.then(|| LIBRARY_CACHE.to_owned());
     let declared = declared::read(
-        &stage_folder,
+        &tree,
         placed
             .iter()
             .map(|entry| entry.path.clone())
@@ -316,7 +308,7 @@ fn attempt(
             .chain(cache),
         names,
     );
-    let privileges = plain::privileges(&stage_folder, &declared, &selinux_modules)?;
+    let privileges = plain::privileges(&tree, &declared, &selinux_modules);
     if let Some(gate) = plan.gate {
         gate.pass(plain::same(gate.current.as_ref(), &privileges), escalated)?;
     }
@@ -339,27 +331,44 @@ fn attempt(
             })
             .collect(),
         enabled: enabled.enabled,
-        tmpfiles: entries(&stage_folder.join("usr/lib/tmpfiles.d"), "conf"),
-        udev_rules: !entries(&stage_folder.join("usr/lib/udev/rules.d"), "rules").is_empty(),
+        tmpfiles: tree.names("/usr/lib/tmpfiles.d", "conf"),
+        udev_rules: !tree.names("/usr/lib/udev/rules.d", "rules").is_empty(),
         libraries,
         selinux_modules,
         placed,
         declared,
         privileges,
+        size: tree.size(),
     };
-    image(&root, &stage_folder, plan.image)?;
+    let labels = stage::labels(&tree, &root.join(selinux::FILE_CONTEXTS))?;
+    let stored = objects::store(&tree, plan.check)?;
+    let description = image::describe(&tree, &labels, &stored.digests)?;
     if plan.keep {
         work.unmount()?;
-        kept::keep(plan.digest, &upper, kept, &build, plan.sources)?;
+    } else {
+        drop(work);
     }
-    Ok(Some(build))
+    store::flush()?;
+    image::make(&description, plan.image)?;
+    let mut copies = Vec::new();
+    if plan.keep
+        && let Some(into) = kept::keep(plan.digest, &upper, kept, &build, &accounts, plan.sources)?
+    {
+        copies.extend(
+            stored
+                .copies
+                .into_iter()
+                .filter_map(|copy| copy.moved(&upper, &into)),
+        );
+    }
+    Ok(Some(Built { build, copies }))
 }
 
-fn make_private() -> io::Result<()> {
+fn separate_mounts() -> io::Result<()> {
     if unsafe { libc::unshare(libc::CLONE_NEWNS) } != 0 {
         return Err(io::Error::last_os_error());
     }
-    let flags = libc::MS_REC | libc::MS_PRIVATE;
+    let flags = libc::MS_REC | libc::MS_SLAVE;
     let changed = unsafe {
         libc::mount(
             std::ptr::null(),
@@ -381,7 +390,7 @@ pub fn isolated<T: Send + 'static>(work: impl FnOnce() -> Result<T> + Send + 'st
     std::thread::Builder::new()
         .name("system-packages".to_owned())
         .spawn(move || {
-            make_private().context("Setting up a private mount namespace")?;
+            separate_mounts().context("Setting up a private mount namespace")?;
             work()
         })?
         .join()

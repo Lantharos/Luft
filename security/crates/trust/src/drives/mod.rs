@@ -9,18 +9,24 @@ mod target;
 mod unlocking;
 pub mod work;
 
+use std::path::Path;
+
 use anyhow::{Context, Result, bail};
 
+use crate::disk::login;
 use crate::disk::unlock::keys::{self, SHORTEST_PASSPHRASE};
 use crate::disk::unlock::luks;
 use crate::errors::{Busy, NeedsKey, Unsupported};
+use crate::paths;
 use crate::system::host::command::Tool;
 use crate::system::host::uuid;
 use crate::system::secrets::secret::Secret;
 use hold::Hold;
-pub use record::{Change, Record};
+pub use record::{Change, FOLDER, Record};
 use room::Room;
 use target::Target;
+
+const RESTORED: &str = "/run/trustd/drives-restored";
 
 pub struct Check {
     pub id: &'static str,
@@ -109,7 +115,7 @@ pub fn check(device: &str, on_battery: bool) -> Result<Assessment> {
     })
 }
 
-pub fn reprobe(device: &std::path::Path) {
+pub fn reprobe(device: &Path) {
     let _ = Tool::new("udevadm")
         .args(["trigger", "--action=change", "--settle"])
         .arg(device)
@@ -237,7 +243,7 @@ fn unlock_key(target: &Target, record: &Record, typed: &Secret) -> Result<Secret
 
 fn encrypted(target: &Target) -> Result<(luks::Header, Record)> {
     let header = luks::read(&target.device, None, target.size())?
-        .context(Unsupported("It isn't encrypted.".to_owned()))?;
+        .context(Unsupported("It doesn't have LUKS2 encryption.".to_owned()))?;
     if header.reencrypting.is_some() {
         bail!(Busy);
     }
@@ -406,6 +412,27 @@ pub fn pause(uuid: &str) -> Result<()> {
     ))?;
     record.paused = true;
     record.save()
+}
+
+pub fn restore() -> Result<()> {
+    if Path::new(RESTORED).exists() || !login::stored(FOLDER) {
+        return Ok(());
+    }
+    let records = Record::all();
+    for record in &records {
+        record.mark()?;
+        if record.change == Some(Change::Decrypt) {
+            record.mask()?;
+        }
+        if record.present() {
+            reprobe(&record.device());
+        }
+    }
+    if login::installed() {
+        generator::start(&records)?;
+    }
+    paths::write_private(Path::new(RESTORED), b"")?;
+    Ok(())
 }
 
 pub fn ready() -> Vec<Record> {

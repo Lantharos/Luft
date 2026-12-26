@@ -29,7 +29,10 @@
 		"/etc/NetworkManager/system-connections": "Reads the live system's Wi-Fi networks, to hand them to the installed one as NetworkManager's own configuration"
 	},
 	"os/migration/src/bin/luft-stage/accounts.rs": {
-		"/etc": "Reads local accounts and groups to populate the staged deployment"
+		"/etc": "Reads local accounts, groups and the computer's settings to populate the staged deployment"
+	},
+	"os/migration/src/bin/luft-stage/people.rs": {
+		"/etc": "Reads who has a home that moves"
 	},
 	"os/migration/src/bin/luft-stage/main.rs": {
 		"/etc": "Confirms the running deployment belongs to the encrypted volume",
@@ -40,6 +43,10 @@
 	},
 	"os/migration/src/startup/mod.rs": {
 		"/etc/initrd-release": "Checks that the offline service is running in the startup image"
+	},
+	"packages/system/storage/src/lib.rs": {
+		"/etc": "Names the settings that come from the signed system on a computer with encrypted homes",
+		"/etc/pki/tls/certs": "Names the one folder below them that stays writable"
 	},
 	"packages/system/variant/src/policy.rs": {
 		"/etc/containers/policy.json": "Reads which signatures updates require, to hold the newest image to the same"
@@ -115,14 +122,19 @@
 		"/etc/ssh/ssh_host_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint",
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint"
 	},
-	"security/crates/trust/src/disk/login/boot.rs": {
-		"/etc/{name}": "Reports a rejected path when mounting configuration from the verified deployment",
-		"/etc/fstab": "Validates user-added mount entries against unsafe targets and options during startup"
+	"security/crates/trust/src/disk/login/boot/configuration.rs": {
+		"/etc/{name}": "Reports a rejected path when mounting configuration from the verified deployment"
 	},
-	"security/crates/trust/src/disk/login/identity.rs": {
-		"/etc": "Compares local account records with the private registration before attaching a home"
+	"security/crates/trust/src/disk/login/boot/fstab.rs": {
+		"/etc/fstab": "Turns user-added mount entries that reach into the system into comments during startup"
+	},
+	"security/crates/trust/src/disk/login/identity/databases.rs": {
+		"/etc": "Keeps the copy of the accounts in encrypted storage current, and puts them back when they changed while it was locked",
+		"/etc/.pwd.lock": "Takes the lock account tools take before changing the account files",
+		"/etc/{name}": "Reports which account file was put back"
 	},
 	"security/crates/trust/src/disk/login/storage.rs": {
+		"/etc/": "Finds the private folders that an update must not carry over",
 		"/etc/NetworkManager/system-connections": "Mounts the encrypted connection directory at the path NetworkManager reads"
 	},
 	"security/crates/trust/src/disk/mod.rs": {
@@ -209,7 +221,11 @@
 		"/etc/yum.repos.d": "Keeps dnf's own folders for an administrator's repositories",
 		"/etc/distro.repos.d": "Keeps dnf's own folders for an administrator's repositories"
 	},
-	"services/packages/src/activation/system.rs": {
+	"services/packages/src/activation/defaults.rs": {
+		"/etc": "Shows the packages' configuration on top of the signed system's from memory after sign-in, and takes it away before an update is put in place",
+		"/etc/selinux/targeted/contexts/files/file_contexts": "Reads which SELinux labels that configuration gets"
+	},
+	"services/packages/src/activation/libraries.rs": {
 		"/etc/ld.so.cache": "Uses the signed cache at startup and mounts the merged library index from memory after sign-in"
 	},
 	"services/packages/src/build/accounts.rs": {
@@ -220,11 +236,8 @@
 		"/etc": "Names where packages keep their configuration",
 		"/etc/": "Names where packages keep their configuration"
 	},
-	"services/packages/src/build/made.rs": {
-		"/etc/alternatives/": "Reads which program the build root chose, to link packages straight at it"
-	},
 	"services/packages/src/build/mod.rs": {
-		"/etc/ld.so.cache": "Made again at every start from the merged packages, as installing them would, and put back as it was without them",
+		"/etc/ld.so.cache": "Names the library index that is mounted over the signed one for as long as packages bring libraries",
 		"/etc/ld.so.conf.d/": "Tells whether packages bring libraries"
 	},
 	"services/packages/src/build/plain.rs": {
@@ -233,9 +246,16 @@
 	"services/packages/src/build/resolve/checks.rs": {
 		"/etc/": "Sorts package files by where they go"
 	},
-	"services/packages/src/build/stage.rs": {
+	"services/packages/src/build/selinux.rs": {
+		"/etc/selinux/targeted/policy": "Names where a policy rebuilt in the build root is, which the extension ships and settling loads"
+	},
+	"services/packages/src/build/stage/made.rs": {
+		"/etc/alternatives/": "Reads which program the build root chose, to link packages straight at it"
+	},
+	"services/packages/src/build/stage/mod.rs": {
 		"/etc/yum.repos.d/": "Leaves the repository files packages bring out of the extension",
-		"/etc/pki/rpm-gpg/": "Leaves the keys packages bring out of the extension"
+		"/etc/pki/rpm-gpg/": "Leaves the keys packages bring out of the extension",
+		"/etc/systemd/system": "Finds which services systemctl turned on in the build root, to turn them on in the extension"
 	},
 	"services/packages/src/state/image.rs": {
 		"/etc/": "Tells which configuration belongs to Luft itself, so removing packages leaves it alone"

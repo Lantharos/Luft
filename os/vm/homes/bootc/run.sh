@@ -53,7 +53,6 @@ if [[ -n ${MIGRATION_UKI:-} || ${OFFLINE:-0} == 1 ]]; then
     if [[ -n ${MIGRATION_UKI:-} ]]; then
         install -m644 "$MIGRATION_UKI" "$root/migration.efi"
     fi
-    sha256sum "$media/$id.oci" | cut -d' ' -f1 >"$root/archive-digest"
 fi
 for tool in bash grep mount umount cp tar insmod mkdir ln mkfs.ext4 switch_root; do
     cp -L "$(command -v "$tool")" "$root/bin/$tool"

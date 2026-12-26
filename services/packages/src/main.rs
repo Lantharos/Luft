@@ -5,6 +5,7 @@ mod extensions;
 mod repositories;
 mod service;
 mod state;
+mod store;
 
 use std::process::ExitCode;
 
@@ -14,8 +15,8 @@ fn main() -> ExitCode {
         None => service::run(),
         Some("activate") => activation::serve(),
         Some("unlock") => activation::unlock(),
-        Some("link") => activation::link(),
-        Some("settle") => activation::settle(),
+        Some("start") => activation::start(),
+        Some("withdraw") => activation::withdraw(),
         Some(other) => Err(anyhow::anyhow!("Unknown command {other}")),
     };
     match result {

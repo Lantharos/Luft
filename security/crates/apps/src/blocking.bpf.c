@@ -7,6 +7,7 @@
 
 #define EPERM 1
 #define PROT_EXEC 0x4
+#define FMODE_BACKING (1 << 24)
 #define DEPTH 32
 #define NAME 60
 #define MISSING 0xffffffff
@@ -50,7 +51,15 @@ struct path {
 } CORE;
 
 struct file {
+	unsigned int f_mode;
 	struct path f_path;
+} CORE;
+
+/* What a mapping of a file on an overlay holds: `file` is the one in the layer below, and
+ * `user_path` where it was opened. */
+struct backing_file {
+	struct file file;
+	struct path user_path;
 } CORE;
 
 struct linux_binprm {
@@ -291,8 +300,13 @@ static __always_inline int checked(struct file *file)
 	struct runner runner;
 	if (!file || !identify(&runner))
 		return 0;
+	unsigned int mode = 0;
+	READ(mode, file->f_mode);
 	struct dentry *dentry = 0;
-	READ(dentry, file->f_path.dentry);
+	if (mode & FMODE_BACKING)
+		READ(dentry, ((struct backing_file *)file)->user_path.dentry);
+	else
+		READ(dentry, file->f_path.dentry);
 	if (!dentry)
 		return 0;
 	if (held_to_system(&runner) && regular(dentry) && !from_system(dentry))

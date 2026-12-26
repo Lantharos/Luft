@@ -20,7 +20,7 @@ podman run --rm --network host --security-opt label=disable --volume "$here:/che
   /check/scriptlets.sh /out
 place 755 "$here/check.sh" /usr/libexec/luft-system-packages-check
 place 644 "$here/luft-system-packages-check.service" /usr/lib/systemd/system/luft-system-packages-check.service
-build_check_image "$base" "$image_name-system-packages-check" "systemctl enable luft-system-packages-check.service"
+build_check_image "$base" "$image_name-system-packages-check" "dnf install -y --quiet gjs && systemctl enable luft-system-packages-check.service"
 make_check_disk "$image_name-system-packages-check"
 
 rm -f "$serial"

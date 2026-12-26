@@ -1,4 +1,4 @@
-use luft_meet::resize::{ROOT_NAME, ROOT_TYPE, SPACE, STARTUP_TYPE, Space, VENDOR};
+use luft_meet::resize::{ROOT_NAME, ROOT_TYPE, SPACE, STARTUP_TYPE, STATE_TYPE, Space, VENDOR};
 
 use super::luks::{self, Encryption};
 
@@ -20,6 +20,7 @@ pub struct Luft {
     pub root: Span,
     pub partition: String,
     pub startup: Option<Span>,
+    pub accounts: Option<Span>,
     pub encryption: Option<Encryption>,
     pub allocated: Option<u64>,
 }
@@ -29,17 +30,28 @@ impl Luft {
         match self.startup {
             Some(startup) => Span {
                 offset: startup.offset,
-                size: self.root.end() - startup.offset,
+                size: self.end() - startup.offset,
             },
-            None => self.root,
+            None => Span {
+                offset: self.root.offset,
+                size: self.size(),
+            },
         }
+    }
+
+    pub fn end(&self) -> u64 {
+        self.accounts.unwrap_or(self.root).end()
+    }
+
+    pub fn size(&self) -> u64 {
+        self.end() - self.root.offset
     }
 
     pub fn partitions<'a>(
         &self,
         partitions: &'a [MSFT_Partition],
     ) -> impl Iterator<Item = &'a MSFT_Partition> {
-        let spans = [Some(self.root), self.startup];
+        let spans = [Some(self.root), self.startup, self.accounts];
         let disk = self.disk.Number;
         partitions.iter().filter(move |partition| {
             partition.DiskNumber == disk
@@ -81,6 +93,7 @@ fn on_disk(disk: MSFT_Disk) -> Option<Luft> {
     let mut raw = RawDisk::open(disk.Number, disk.LogicalSectorSize).ok()?;
     let entries = raw.entries().ok()?;
     let (root_type, startup_type) = (guid_bytes(ROOT_TYPE)?, guid_bytes(STARTUP_TYPE)?);
+    let accounts_type = guid_bytes(STATE_TYPE)?;
     let entry = entries
         .iter()
         .find(|entry| entry.kind == root_type && entry.name == ROOT_NAME)?;
@@ -90,13 +103,20 @@ fn on_disk(disk: MSFT_Disk) -> Option<Luft> {
         .filter(|other| other.kind == startup_type)
         .map(|other| span(other, raw.sector))
         .find(|startup| startup.end() == root.offset);
+    let accounts = entries
+        .iter()
+        .filter(|other| other.kind == accounts_type)
+        .map(|other| span(other, raw.sector))
+        .find(|accounts| accounts.offset == root.end());
     let encryption = luks::read(&mut raw, root.offset)?;
     let partition = guid_text(&entry.guid);
     Some(Luft {
         allocated: match encryption {
+            _ if accounts.is_some() => None,
             Some(_) => reported(&partition),
             None => allocated(&mut raw, root),
         },
+        accounts,
         encryption,
         partition,
         root,

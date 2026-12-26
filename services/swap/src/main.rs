@@ -39,12 +39,20 @@ fn run(directory: &Path) -> Result<()> {
         eprintln!("Swapping to compressed memory, since the drive isn't encrypted");
         return Ok(());
     }
-    system::turn_on_zswap();
+    let mut compressed = zram::used()?.is_some();
+    if !compressed {
+        system::turn_on_zswap();
+    }
     let mut swaps = Swaps::open(directory, place::is_btrfs(directory)?)?;
     let mut plan = Plan::default();
     let wake = Wake::on_pressure().context("couldn't follow memory pressure")?;
     loop {
         let reading = read(directory, &swaps)?;
+        if compressed && !reading.files.is_empty() && fits_in_memory(&reading)? {
+            zram::stop()?;
+            system::turn_on_zswap();
+            compressed = false;
+        }
         match plan.next(&reading, Instant::now()) {
             Step::Add { index, size } => match swaps.add(index, size) {
                 Ok(()) => eprintln!("Swapping to {} GiB more", gigabytes(size)),
@@ -63,6 +71,10 @@ fn run(directory: &Path) -> Result<()> {
             Step::Wait => wake.wait(reading.check_again()),
         }
     }
+}
+
+fn fits_in_memory(reading: &Reading) -> Result<bool> {
+    Ok(zram::used()?.is_none_or(|used| used < reading.available))
 }
 
 fn read(directory: &Path, swaps: &Swaps) -> Result<Reading> {

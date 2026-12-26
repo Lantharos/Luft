@@ -8,6 +8,7 @@ part = "services"
 "/usr/share/dbus-1/system-services/" = ["data/com.lantharos.Kiosk1.service"]
 "/usr/share/dbus-1/interfaces/" = ["data/com.lantharos.Kiosk1.xml"]
 "/usr/lib/systemd/system/" = ["data/luft-kiosk.service"]
+"/usr/lib/sysusers.d/luft-kiosk.conf" = "data/luft-kiosk.sysusers"
 "/usr/share/polkit-1/actions/" = ["data/com.lantharos.kiosk.policy"]
 
 [enable]

@@ -1,6 +1,7 @@
 use crate::system::firmware::efi;
 
 const BOOT_CURRENT: &str = "BootCurrent";
+const BOOT_ORDER: &str = "BootOrder";
 const MEDIA: u8 = 4;
 const HARD_DRIVE: u8 = 1;
 const FILE_PATH: u8 = 4;
@@ -113,6 +114,16 @@ pub fn all() -> Vec<LoadOption> {
 
 pub fn current() -> Option<u16> {
     u16_at(&efi::global_variable(BOOT_CURRENT)?, 0)
+}
+
+pub fn order() -> Vec<u16> {
+    efi::global_variable(BOOT_ORDER)
+        .unwrap_or_default()
+        .as_chunks()
+        .0
+        .iter()
+        .map(|number| u16::from_le_bytes(*number))
+        .collect()
 }
 
 #[cfg(test)]

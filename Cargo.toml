@@ -66,6 +66,7 @@ members = [
     "packages/system/calendar",
     "packages/system/cups",
     "packages/system/disks",
+    "packages/system/extents",
     "packages/system/fido",
     "packages/system/fingerprint",
     "packages/system/handwriting",
@@ -80,6 +81,7 @@ members = [
     "packages/system/signature",
     "packages/system/software",
     "packages/system/speech",
+    "packages/system/storage",
     "packages/system/store-seal",
     "packages/system/trust",
     "packages/system/variant",
@@ -183,6 +185,7 @@ default-members = [
     "packages/system/calendar",
     "packages/system/cups",
     "packages/system/disks",
+    "packages/system/extents",
     "packages/system/fido",
     "packages/system/fingerprint",
     "packages/system/handwriting",
@@ -197,6 +200,7 @@ default-members = [
     "packages/system/signature",
     "packages/system/software",
     "packages/system/speech",
+    "packages/system/storage",
     "packages/system/store-seal",
     "packages/system/trust",
     "packages/system/variant",
@@ -258,6 +262,7 @@ luft-atomic = { path = "packages/atomic" }
 luft-dbus = { path = "packages/dbus" }
 luft-dbus-macros = { path = "packages/dbus/macros" }
 luft-disks = { path = "packages/system/disks" }
+luft-extents = { path = "packages/system/extents" }
 luft-files = { path = "services/files" }
 luft-fido = { path = "packages/system/fido" }
 luft-fingerprint = { path = "packages/system/fingerprint" }
@@ -284,6 +289,7 @@ luft-language = { path = "packages/system/language" }
 luft-machines = { path = "packages/system/machines" }
 luft-models = { path = "packages/system/models" }
 luft-speech = { path = "packages/system/speech" }
+luft-storage = { path = "packages/system/storage" }
 luft-store-seal = { path = "packages/system/store-seal" }
 luft-tls = { path = "packages/tls" }
 luft-trust = { path = "packages/system/trust" }

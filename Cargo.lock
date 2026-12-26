@@ -6635,12 +6635,21 @@ dependencies = [
  "libc",
  "luft-dbus",
  "luft-i18n",
+ "luft-storage",
  "luft-trust",
  "serde",
  "serde_json",
  "specta",
  "tokio",
  "zbus 6.7.0",
+]
+
+[[package]]
+name = "luft-extents"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "rustix",
 ]
 
 [[package]]
@@ -7011,6 +7020,7 @@ dependencies = [
  "crc32fast",
  "hmac",
  "libc",
+ "luft-extents",
  "luft-identity",
  "luft-meet",
  "luft-recovery-key",
@@ -7419,6 +7429,10 @@ dependencies = [
  "tokio",
  "zbus 6.7.0",
 ]
+
+[[package]]
+name = "luft-storage"
+version = "0.1.0"
 
 [[package]]
 name = "luft-store-seal"
@@ -8895,6 +8909,7 @@ dependencies = [
  "luft-dbus-macros",
  "luft-identity",
  "luft-policy",
+ "luft-storage",
  "luft-store-seal",
  "luft-unpack",
  "rustix",
@@ -12622,11 +12637,13 @@ dependencies = [
  "luft-dbus",
  "luft-dbus-macros",
  "luft-disks",
+ "luft-extents",
  "luft-identity",
  "luft-meet",
  "luft-policy",
  "luft-recovery-key",
  "luft-sign-in-wire",
+ "luft-storage",
  "luft-variant",
  "rustix",
  "serde",

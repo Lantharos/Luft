@@ -104,14 +104,34 @@ pub(super) fn read(journal: &Path) -> Result<Option<Vec<u8>>> {
     Ok(Some(bytes))
 }
 
+fn split(bytes: &[u8]) -> Result<(&str, &[u8])> {
+    let end = bytes
+        .iter()
+        .position(|b| *b == b'\n')
+        .context("Invalid enrollment")?;
+    Ok((std::str::from_utf8(&bytes[..end])?, &bytes[end + 1..]))
+}
+
 impl Ticket {
-    pub fn unlock(bytes: &[u8]) -> Result<(Self, Words, Option<Words>)> {
-        let end = bytes
-            .iter()
-            .position(|b| *b == b'\n')
+    /// Reads what was requested before anyone has shown that it's authentic.
+    pub fn peek(bytes: &[u8]) -> Result<Self> {
+        let (admin, data) = split(bytes)?;
+        let payload = data
+            .len()
+            .checked_sub(TAG_SIZE)
             .context("Invalid enrollment")?;
-        let (admin, data) = (&bytes[..end], &bytes[end + 1..]);
-        let admin = std::str::from_utf8(admin)?;
+        let mut ticket: Self = serde_json::from_slice(&data[..payload])?;
+        ticket.admin = admin.to_owned();
+        Ok(ticket)
+    }
+
+    /// Whether the drive wasn't encrypted before.
+    pub fn encrypts(&self) -> bool {
+        !self.admin.is_empty()
+    }
+
+    pub fn unlock(bytes: &[u8]) -> Result<(Self, Words, Option<Words>)> {
+        let (admin, data) = split(bytes)?;
         let admin = (!admin.is_empty()).then_some(admin);
         if let Some(name) = admin {
             validate_admin(name)?;

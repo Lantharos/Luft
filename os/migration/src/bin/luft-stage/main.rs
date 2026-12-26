@@ -1,23 +1,23 @@
 mod accounts;
+mod download;
 mod nightly;
 mod people;
+mod room;
+mod settings;
 mod sign_in;
 
 use std::fmt;
 use std::fs::{self, File};
-use std::io::Read;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, ensure};
 use clap::Parser;
-use luft_variant::policy;
-use serde_json::Value;
-use sha2::{Digest, Sha256};
+
+use download::Download;
 
 const REPOSITORY: &str = "ghcr.io/lantharos/luft";
-const POLICY: &str = include_str!("../../../../image/files/etc/containers/policy.json");
 const STAGE: &str = include_str!("../../../stage.sh");
 
 #[derive(Parser)]
@@ -61,6 +61,10 @@ enum Obstacle {
     Update,
     Offline,
     Space(u64),
+    /// The recovery key is of a kind the new layout can't use.
+    OlderKey,
+    /// Something about the drive or the accounts has to change first.
+    Unsupported,
 }
 
 impl fmt::Display for Obstacle {
@@ -69,88 +73,10 @@ impl fmt::Display for Obstacle {
             Self::Update => f.write_str("Restart to finish the pending update first"),
             Self::Offline => f.write_str("Not connected to the internet"),
             Self::Space(gigabytes) => write!(f, "{gigabytes} GB more have to be free"),
+            Self::OlderKey => f.write_str("Replace the older recovery key first"),
+            Self::Unsupported => f.write_str("This computer can't be upgraded as it is"),
         }
     }
-}
-
-/// Whether NetworkManager found out that the internet can't be reached from
-/// here, or only through a page to sign in at first.
-fn offline() -> Result<bool> {
-    let output = Command::new("/usr/bin/busctl")
-        .args([
-            "call",
-            "org.freedesktop.NetworkManager",
-            "/org/freedesktop/NetworkManager",
-            "org.freedesktop.NetworkManager",
-            "CheckConnectivity",
-        ])
-        .output()?;
-    Ok(matches!(
-        output.stdout.as_slice(),
-        b"u 1\n" | b"u 2\n" | b"u 3\n"
-    ))
-}
-
-fn fetch(args: &Args, work: &Path) -> Result<PathBuf> {
-    let hash = args
-        .digest
-        .strip_prefix("sha256:")
-        .context("Expected a SHA-256 manifest digest")?;
-    ensure!(
-        hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()),
-        "Invalid manifest digest"
-    );
-    let source = format!("{REPOSITORY}@{}", args.digest);
-    let rules = policy::strict(&serde_json::from_str(POLICY)?, REPOSITORY)?;
-    let policy = work.join("policy.json");
-    fs::write(&policy, serde_json::to_vec(&rules)?)?;
-    let output = work.join("system.oci");
-    let destination = format!(
-        "oci-archive:{}",
-        output.to_str().context("Invalid archive path")?
-    );
-    let digest = work.join("manifest");
-    let status = Command::new("/usr/bin/skopeo")
-        .stdin(Stdio::null())
-        .arg("--policy")
-        .arg(policy)
-        .args([
-            "copy",
-            "--preserve-digests",
-            "--remove-signatures",
-            "--digestfile",
-        ])
-        .arg(&digest)
-        .arg(format!("docker://{source}"))
-        .arg(&destination)
-        .status()?;
-    if !status.success() && offline()? {
-        bail!(Obstacle::Offline);
-    }
-    ensure!(
-        status.success() && fs::read_to_string(digest)?.trim() == args.digest,
-        "Could not verify the selected Luft image"
-    );
-    let inspect = Command::new("/usr/bin/skopeo")
-        .args(["inspect", "--config"])
-        .arg(destination)
-        .output()?;
-    ensure!(
-        inspect.status.success(),
-        "Cannot inspect the verified system"
-    );
-    let config: Value = serde_json::from_slice(&inspect.stdout)?;
-    let layouts = config
-        .pointer("/config/Labels/com.lantharos.storage-layouts")
-        .and_then(Value::as_str)
-        .context("Missing storage support label")?;
-    ensure!(
-        layouts
-            .split_ascii_whitespace()
-            .any(|name| name == "account-v2"),
-        "The selected system cannot open encrypted homes"
-    );
-    Ok(output)
 }
 
 fn check_mount(mount: &Path) -> Result<()> {
@@ -287,10 +213,10 @@ fn main() -> Result<()> {
             target,
         } => return reflink(&source, offset, length, &target),
     };
-    stage(args)
+    stage(args, &mut |_| Ok(()))
 }
 
-fn stage(args: Args) -> Result<()> {
+fn stage(args: Args, progress: &mut dyn FnMut(u8) -> Result<()>) -> Result<()> {
     ensure!(
         (20 * 1024..=999999).contains(&args.space_mib)
             && (1..=128).contains(&args.tag.len())
@@ -313,30 +239,20 @@ fn stage(args: Args) -> Result<()> {
     let work = tempfile::Builder::new()
         .prefix(".luft-stage-")
         .tempdir_in(&mount)?;
-    let archive = fetch(&args, work.path())?;
+    let download = Download::open(&mount, &args.digest)?;
+    download.fetch(&args, work.path(), progress)?;
     let profiles = network_profiles(&mount, work.path())?;
-    let mut hash = Sha256::new();
-    let mut file = File::open(&archive)?;
-    let mut buffer = vec![0; 1024 * 1024];
-    loop {
-        let bytes = file.read(&mut buffer)?;
-        if bytes == 0 {
-            break;
-        }
-        hash.update(&buffer[..bytes]);
-    }
-    let digest = luft_meet::resize::deployment_sha256(&hash.finalize().into());
     let status = Command::new("/usr/bin/bash")
         .stdin(Stdio::null())
         .args(["-c", STAGE, "luft-stage"])
         .arg(&mount)
         .arg(args.space_mib.to_string())
-        .arg(archive)
-        .arg(digest)
+        .arg(download.reference())
         .arg(format!("{REPOSITORY}:{}", args.tag))
         .arg(std::env::current_exe()?)
         .status()?;
     ensure!(status.success(), "Could not prepare the public deployment");
+    download.remove()?;
     fs::rename(work.path().join("NetworkManager"), &profiles)?;
     File::open(profiles.parent().unwrap())?.sync_all()?;
     Ok(())

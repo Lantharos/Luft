@@ -1,7 +1,8 @@
 [Unit]
 Description=Update apps when a new version of Luft is ready
 PartOf=graphical-session.target
-ConditionUser=!@system
+ConditionUser=|!@system
+ConditionGroup=|luft-kiosk
 
 [Path]
 PathChanged=/var/lib/updater/staged

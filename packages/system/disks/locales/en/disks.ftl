@@ -13,6 +13,7 @@ luft-disks-partition-gone = This partition is gone
 
 luft-disks-mount-full-path = Use a full folder path, such as /mnt/data
 luft-disks-mount-system-folder = The system keeps its own files there. Choose another folder, such as /mnt/data
+luft-disks-mount-drive-folder = Choose a folder in /mnt or /media, such as /mnt/data
 luft-disks-mount-no-identifier = This volume has no identifier to mount it by
 
 ## Resizing

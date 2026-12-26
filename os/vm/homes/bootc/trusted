@@ -10,7 +10,7 @@ mokutil --sb-state | grep -F 'SecureBoot enabled'
 home='letter advice cage absurd amount doctor acoustic avoid letter advice cage above'
 echo "$home" | trustctl encryption require-trusted-startup /dev/vda3
 printf '%s\n%s\n' "$home" owner-password |
-    trustctl encryption provision-home owner --size-mib 8192
+    trustctl encryption provision-home owner
 status=0
 printf %s owner-password | cryptsetup open --disable-external-tokens --test-passphrase --key-file - /dev/vda3 || status=$?
 [[ $status == 2 ]]

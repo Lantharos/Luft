@@ -13,6 +13,7 @@ btrfs-progs
 bubblewrap
 c2esp
 colord
+composefs
 cryptsetup
 cups
 cups-filters
@@ -79,6 +80,7 @@ libicu
 libinput
 librsvg2
 libseat
+libselinux-utils
 libsoup3
 libva-intel-media-driver
 libva-utils

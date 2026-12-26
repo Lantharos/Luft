@@ -22,9 +22,11 @@ luft-dbus-macros.workspace = true
 luft-policy = { workspace = true, features = ["follow"] }
 luft-identity.workspace = true
 luft-disks.workspace = true
+luft-extents.workspace = true
 luft-meet.workspace = true
 luft-recovery-key.workspace = true
 luft-sign-in-wire.workspace = true
+luft-storage.workspace = true
 luft-variant.workspace = true
 rustix = { workspace = true, features = ["event", "fs", "mount", "process", "stdio", "termios"] }
 tempfile.workspace = true

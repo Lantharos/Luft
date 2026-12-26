@@ -58,18 +58,28 @@ impl Failures {
 }
 
 impl Account {
-    fn failures(&self) -> Result<PathBuf> {
+    fn failures(&self, remote: bool) -> Result<PathBuf> {
         let dir = Path::new(if self.trusted_startup {
             PRIVATE
         } else {
             DIRECTORY
         });
         private_dir(dir)?;
-        Ok(dir.join(format!("{}.failures", self.id)))
+        let kind = if remote {
+            "remote-failures"
+        } else {
+            "failures"
+        };
+        Ok(dir.join(format!("{}.{kind}", self.id)))
     }
 
     pub(in crate::disk::login) fn clear_failures(&self) -> Result<()> {
-        let file = self.failures()?;
+        self.clear(false)?;
+        self.clear(true)
+    }
+
+    fn clear(&self, remote: bool) -> Result<()> {
+        let file = self.failures(remote)?;
         if file.try_exists()? {
             fs::remove_file(&file)?;
             File::open(file.parent().unwrap())?.sync_all()?;
@@ -78,8 +88,12 @@ impl Account {
     }
 }
 
-fn attempt(owner: &Account, check: impl FnOnce() -> Result<Admission>) -> Result<Admission> {
-    let file = owner.failures()?;
+fn attempt(
+    owner: &Account,
+    remote: bool,
+    check: impl FnOnce() -> Result<Admission>,
+) -> Result<Admission> {
+    let file = owner.failures(remote)?;
     let previous = if file.try_exists()? {
         let input = File::options()
             .read(true)
@@ -105,7 +119,7 @@ fn attempt(owner: &Account, check: impl FnOnce() -> Result<Admission>) -> Result
         paths::write_private(&file, &serde_json::to_vec(&state)?)?;
         File::open(file.parent().unwrap())?.sync_all()?;
     } else if previous > 0 {
-        owner.clear_failures()?;
+        owner.clear(remote)?;
     }
     Ok(result)
 }
@@ -124,6 +138,7 @@ pub(in crate::disk::login) fn authenticate(
     user: &str,
     password: &Secret,
     recovery: Option<&Secret>,
+    remote: bool,
 ) -> Result<Admission> {
     let _lock = layout::wait_claim()?;
     let owner = Account::named(user)?;
@@ -134,7 +149,7 @@ pub(in crate::disk::login) fn authenticate(
         return home::with_access(&partition, &access, || {
             policy::resume(&partition)?;
             let current = Account::named(user)?;
-            attempt(&current, || verify(&current, password))
+            attempt(&current, remote, || verify(&current, password))
         });
     }
     if owner.pending(DIRECTORY)? {
@@ -144,7 +159,7 @@ pub(in crate::disk::login) fn authenticate(
         ensure!(startup::verified(&partition)?, "Recovery required");
         home::mount_prepared()?;
     }
-    attempt(&owner, || {
+    attempt(&owner, remote, || {
         if mounted || owner.trusted_startup {
             return verify(&owner, password);
         }

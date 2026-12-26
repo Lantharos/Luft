@@ -264,6 +264,17 @@ fn open_slot(device: &Path, mapping: &str, id: u32, password: &Secret) -> Result
         .status()
 }
 
+pub(crate) fn verify_credential(
+    device: &Path,
+    account: &str,
+    factor: &str,
+    password: &Secret,
+) -> Result<()> {
+    Enrollment::for_factor(&header(device, account)?, account, factor)?
+        .matching(device, password)
+        .map(|_| ())
+}
+
 pub(crate) fn verify_recovery(device: &Path, typed: &Secret) -> Result<u32> {
     let metadata = luks::read(device, None, 0)?.context("Missing machine volume")?;
     ensure!(

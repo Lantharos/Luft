@@ -12,6 +12,10 @@ booted() {
   tr ' ' '\n' </proc/cmdline | sed -n 's/^composefs\.digest=[^:]*://p'
 }
 
+clear_layer() {
+  find "$layer_state" -mindepth 1 -delete
+}
+
 link() {
   if [[ "$(field LUFT_DEV_DEPLOYMENT "$layer_state/release")" == "$(booted)" ]]; then
     mkdir -p /run/extensions
@@ -19,7 +23,7 @@ link() {
     return
   fi
   install -m644 "$layer_state/release" "$dropped"
-  rm -rf "$layer_state"
+  clear_layer
   echo "Took off the development build of $(field LUFT_DEV_COMMIT "$dropped"), made for another version of Luft"
 }
 

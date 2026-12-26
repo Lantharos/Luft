@@ -1,0 +1,35 @@
+[Unit]
+Description=Share the free space of encrypted storage between open homes
+Documentation=https://docs.luft.computer/inside/security/encrypting/
+After=run-trustd-machine.mount
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/trustctl encryption share-space
+Restart=on-failure
+TimerSlackNSec=5s
+UMask=0077
+LimitCORE=0
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/run/trustd
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=CAP_SYS_ADMIN
+IPAddressDeny=any

@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::fs::{self, File};
 use std::path::Path;
 
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 
 use super::{
     Account, DIRECTORY, PRIVATE, device, home, local,
@@ -15,7 +15,24 @@ use crate::system::secrets::secret::Secret;
 
 const IMPORT: &str = "/sysroot/luft-importing";
 
-pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> Result<()> {
+/// What the previous version built from the system packages and downloaded for them, which
+/// the new one builds again from their list.
+const BUILT: [&str; 2] = [
+    "lib/luft/system-packages/builds",
+    "cache/luft/system-packages",
+];
+
+/// How many homes move before the one of `user`, and how many do in all.
+pub(super) fn moved(user: &str) -> Result<(u64, u64)> {
+    let users: Vec<String> = serde_json::from_slice(&fs::read(IMPORT)?)?;
+    let before = users.iter().position(|importing| importing == user);
+    Ok((
+        before.context("Unexpected account")? as u64,
+        users.len() as u64,
+    ))
+}
+
+pub fn import_accounts(users: &[String], phrases: &[Secret]) -> Result<()> {
     ensure!(
         crate::disk::in_initrd()?
             && (1..=15).contains(&users.len())
@@ -33,15 +50,12 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
         );
     }
     let mut ids = BTreeSet::new();
-    let mut importing = Vec::with_capacity(users.len());
     for user in users {
-        let uid = local(user)?.0;
-        ensure!(ids.insert(uid), "Duplicate account");
-        importing.push((user.clone(), uid));
+        ensure!(ids.insert(local(user)?.0), "Duplicate account");
     }
     let partition = device()?;
     let progress = Path::new(IMPORT);
-    let plan = serde_json::to_vec(&(users, size_mib))?;
+    let plan = serde_json::to_vec(users)?;
     let header = startup::metadata(&partition)?;
     let pending = progress.try_exists()?;
     let complete = !pending && !header.has(luks::RECOVERY);
@@ -53,18 +67,25 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
     } else if !complete {
         let access = account::Access::initial(&partition, &phrases[0])?;
         home::with_access(&partition, &access, || {
-            let homes = Path::new(home::STATE).join("state/os/default/var/home");
-            let folders = fs::read_dir(homes)?
+            let var = Path::new(home::STATE).join("state/os/default/var");
+            let folders = fs::read_dir(var.join("home"))?
                 .map(|entry| Ok(entry?.file_name()))
                 .collect::<Result<BTreeSet<_>>>()?;
             ensure!(
-                folders == users.iter().map(std::ffi::OsString::from).collect(),
-                "Include every home in this migration"
+                users
+                    .iter()
+                    .all(|user| folders.contains(std::ffi::OsStr::new(user))),
+                "Expected a home for every account"
             );
             ensure!(
                 header.keyslots.len() == 1 && header.has(luks::RECOVERY),
                 "Complete machine conversion before importing"
             );
+            for built in BUILT.map(|folder| var.join(folder)) {
+                if built.try_exists()? {
+                    fs::remove_dir_all(built)?;
+                }
+            }
             paths::write_private(progress, &plan)?;
             File::open("/sysroot")?.sync_all()?;
             Ok(())
@@ -77,7 +98,7 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
             let owner = Account::named(user)?;
             let access = owner.access(&partition, personal)?;
             let finished = home::with_access(&partition, &access, || {
-                owner.verify_enrollment(&importing)?;
+                owner.verify()?;
                 ensure!(
                     owner.pending(PRIVATE)? && owner.pending(DIRECTORY)?,
                     "Expected an imported account"
@@ -92,7 +113,6 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
         ensure!(!complete, "Incomplete account import");
         enroll(
             user,
-            size_mib,
             if index == 0 {
                 Sponsor::Initial(Some(&phrases[0]))
             } else {
@@ -100,7 +120,6 @@ pub fn import_accounts(users: &[String], size_mib: u64, phrases: &[Secret]) -> R
             },
             personal,
             None,
-            &importing,
         )?;
     }
     ensure!(

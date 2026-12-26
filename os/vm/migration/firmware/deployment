@@ -8,7 +8,7 @@ import_owner() {
     mount --bind /sysroot/state/os/default/var/lib /var/lib
     home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
     printf '%s\n%s\n' "$recovery" "$home_key" |
-        trustctl encryption import-accounts --size-mib 4096 owner
+        trustctl encryption import-accounts owner
     setfiles -F /file_contexts /sysroot/luft-accounts /var/lib/luft-accounts
     getfattr --only-values -n security.selinux /sysroot/luft-accounts | grep -aq ':default_t:'
     getfattr --only-values -n security.selinux /var/lib/luft-accounts/1000 | grep -aq ':var_lib_t:'

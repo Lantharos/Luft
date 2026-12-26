@@ -244,6 +244,7 @@ impl Packages {
         if luft_identity::caller::uid(connection, &header).await? != Some(0) {
             return Err(Error::not_authorized());
         }
+        self.blocking(changes::clean).await?;
         if luft_dbus::network::metered(connection).await {
             return Ok(());
         }

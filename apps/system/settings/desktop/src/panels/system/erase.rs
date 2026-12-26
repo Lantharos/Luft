@@ -1,7 +1,9 @@
+use futures_util::future::join;
 use luft_app::dbus::service::{Service, absent, get};
 use luft_app::dbus::{error_message, error_name, failed};
 use luft_app::{Commands, Empty};
 use luft_i18n::t;
+use luft_trust::{TRUST, group};
 use sabine::SabineWindow;
 
 use crate::L10N;
@@ -14,11 +16,14 @@ const INSTALLER: Service = Service {
 const INSTALLED: &str = "installed";
 
 async fn erasable(Empty {}: Empty) -> Result<bool, String> {
-    Ok(INSTALLER
-        .read()
-        .await?
-        .and_then(|properties| get::<String>(&properties, "Phase"))
-        .is_some_and(|phase| phase == INSTALLED))
+    let (installer, trust) = join(INSTALLER.read(), TRUST.read()).await;
+    let private_homes = trust?
+        .and_then(|properties| get(&group(&properties, "Disk"), "PrivateHomes"))
+        .unwrap_or(false);
+    Ok(!private_homes
+        && installer?
+            .and_then(|properties| get::<String>(&properties, "Phase"))
+            .is_some_and(|phase| phase == INSTALLED))
 }
 
 async fn erase(Empty {}: Empty) -> Result<(), String> {

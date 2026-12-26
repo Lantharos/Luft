@@ -3,33 +3,26 @@ set -euo pipefail
 umask 077
 export PATH=/usr/sbin:/usr/bin
 
-[[ $EUID == 0 && $# == 6 ]] || {
-    echo 'Usage: stage.sh MOUNT SIZE_MIB OCI_ARCHIVE ARCHIVE_SHA256 TARGET_IMAGE STAGER' >&2
+[[ $EUID == 0 && $# == 5 ]] || {
+    echo 'Usage: stage.sh MOUNT SIZE_MIB SOURCE TARGET_IMAGE STAGER' >&2
     exit 1
 }
 state=$(realpath -e "$1")
 size=$2
-archive=$(realpath -e "$3")
-digest=$4
-target=$5
-stager=$6
-[[ $size =~ ^[1-9][0-9]{3,6}$ && $digest =~ ^[0-9a-f]{64}$ ]]
-[[ $target == ghcr.io/lantharos/luft:* && $archive != *:* ]]
-[[ -f "$archive" && $(stat -c %u "$archive") == 0 ]]
-[[ $(stat -c %u "$state") == 0 && -z $(find "$state" "$archive" -maxdepth 0 -perm /022 -print -quit) ]]
+source=$3
+target=$4
+stager=$5
+[[ $size =~ ^[1-9][0-9]{3,6}$ ]]
+[[ $target == ghcr.io/lantharos/luft:* && $source =~ ^oci(-archive)?:(/[^:]+)$ ]]
+for path in "$state" "${BASH_REMATCH[2]}"; do
+    [[ $(stat -c %u "$path") == 0 && -z $(find "$path" -maxdepth 0 -perm /022 -print -quit) ]]
+done
 [[ $(findmnt -nro FSTYPE,FSROOT --mountpoint "$state") == 'btrfs /' ]]
-source=$(findmnt -nro SOURCE --mountpoint "$state")
-[[ $(lsblk -ndro TYPE "$source") =~ ^(crypt|part)$ ]]
+device=$(findmnt -nro SOURCE --mountpoint "$state")
+[[ $(lsblk -ndro TYPE "$device") =~ ^(crypt|part)$ ]]
 for output in "$state/public.img" "$state/startup.img"; do
     [[ ! -e "$output" && ! -L "$output" ]]
 done
-verify() {
-    [[ $(sha256sum -- "$archive") == "$digest  $archive" ]] || {
-        echo 'Image archive does not match the authorized digest' >&2
-        exit 1
-    }
-}
-verify
 work=$(mktemp -d "$state/.staging.XXXXXXXX")
 root="$work/root"
 image="$work/disk"
@@ -50,11 +43,11 @@ disk=$(losetup --find --show --partscan "$image")
 udevadm wait --timeout=30 "${disk}p1" "${disk}p2"
 mkfs.vfat -F32 -n EFI "${disk}p1"
 mkfs.btrfs -q -K -L luft "${disk}p2"
-mount -o compress=zstd:1,noatime "${disk}p2" "$root"
+mount -o compress=zstd:1,noatime,nobarrier "${disk}p2" "$root"
 uuid=$(blkid -s UUID -o value "${disk}p2")
 [[ -n "$uuid" ]]
 bootc install to-filesystem --composefs-backend --skip-fetch-check --skip-finalize \
-    --source-imgref="oci-archive:$archive" --target-imgref="$target" \
+    --source-imgref="$source" --target-imgref="$target" \
     --root-mount-spec="UUID=$uuid" "$root"
 "$stager" accounts "$state" "$root"
 umount "$root"

@@ -7,7 +7,7 @@ grep -qw luft.migration-vm /proc/cmdline
 mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev
 exec >/dev/console 2>&1
-trap 'echo "Guest failed at $LINENO"; echo b >/proc/sysrq-trigger' ERR
+trap 'echo "Guest failed at $LINENO"; sleep 0.2; echo b >/proc/sysrq-trigger' ERR
 for module in dm_crypt loop erofs overlay fat vfat nls_iso8859_1; do insmod "/$module.ko"; done
 mkdir -p /run/cryptsetup /run/greetd /run/luft-sign-in
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
@@ -25,11 +25,13 @@ if grep -qw journal /proc/cmdline; then
     printf %s "$recovery" | cryptsetup luksAddKey --key-file - --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 /dev/vda2 /run/startup-key
     printf %s "$recovery" | cryptsetup open /dev/vda2 old --key-file -
     mkfs.btrfs -q /dev/mapper/old
-    mount /dev/mapper/old /data
+    mount -o compress=zstd:1,noatime /dev/mapper/old /data
     mkdir -p /tmp/extension/opt
     echo installed >/tmp/extension/opt/application
     mkdir -p /data/state/os/default/var/lib/luft/system-packages
     mkfs.erofs /data/state/os/default/var/lib/luft/system-packages/packages.raw /tmp/extension
+    mkdir -p /data/state/os/default/var/{lib/luft/system-packages/builds/old,cache/luft/system-packages/dnf}
+    echo unbound >/data/state/os/default/var/lib/luft/system-packages/packages
     previous=/data/state/os/default/var/home/owner
     mkdir -p "$previous/../guest"
     echo private >"$previous/../guest/document"
@@ -40,8 +42,22 @@ if grep -qw journal /proc/cmdline; then
     ln -s ../document "$previous/Documents/link"
     dd if=/dev/urandom of="$previous/sparse" bs=4096 seek=8192 count=1
     dd if=/dev/urandom of="$previous/large" bs=1M count=24
-    (cd "$previous" && sha256sum large >/state/large)
+    printf end >>"$previous/large"
+    cp --reflink=always "$previous/large" "$previous/Documents/twin"
+    printf '%4194304s' >"$previous/compressible"
+    echo incompressible >"$previous/incompressible"
+    echo transient >"$previous/transient"
+    echo locked >"$previous/locked"
+    cp /bin/sync "$previous/program"
+    cp /bin/sync "$previous/capable"
+    (cd "$previous" && sha256sum large Documents/twin compressible program capable >/state/large)
     chown -R 1000:1000 "$previous"
+    chmod 4755 "$previous/program"
+    chmod 2750 "$previous/Documents"
+    setcap cap_net_raw=ep "$previous/capable"
+    chattr +m "$previous/incompressible"
+    chattr +d "$previous/transient"
+    chattr +i "$previous/locked"
     mkdir /data/staged
     mount -t tmpfs tmpfs /data/staged
     target=/data/staged/state/deploy/image/etc
@@ -126,7 +142,27 @@ mkdir -p /sysroot/state/os/default/var/lib /var/lib
 mount --bind /sysroot/state/os/default/var/lib /var/lib
 guest_key="zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong"
 home_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
+stop_encrypting() {
+    local process name key value
+    while kill -0 "$1" 2>/dev/null; do
+        for process in /proc/[0-9]*; do
+            read -r name 2>/dev/null <"$process/comm" || continue
+            [[ $name == cryptsetup ]] || continue
+            while read -r key value; do
+                if [[ $key == write_bytes: ]] && ((value > 128 << 20)); then
+                    kill -9 "${process#/proc/}"
+                    return
+                fi
+            done 2>/dev/null <"$process/io" || continue
+        done
+    done
+}
 if grep -qw import /proc/cmdline; then
+    trustctl encryption convert-machine "$(< /state/machine-id)" --resume <<<"$recovery" &
+    converting=$!
+    stop_encrypting "$converting"
+    if wait "$converting"; then exit 1; fi
+    echo "Interrupted the key change halfway"
     echo "$recovery" | trustctl encryption convert-machine "$(< /state/machine-id)" --resume
     status=0
     printf %s startup-passphrase | cryptsetup open --test-passphrase --key-file - /dev/vda3 || status=$?
@@ -144,11 +180,11 @@ mount /dev/mapper/luft-machine /run/trustd/machine
 previous=/run/trustd/machine/state/os/default/var/home/owner
 if grep -qw import /proc/cmdline; then
     printf '%s\n%s\n%s\n' "$recovery" "$home_key" "$guest_key" |
-        interrupt "$previous/large" trustctl encryption import-accounts --size-mib 256 owner guest
+        interrupt "$previous/large" trustctl encryption import-accounts owner guest
     exit 1
 fi
 if grep -qw activate /proc/cmdline; then
-    cmp -n $((24 << 20)) /dev/zero "$previous/large"
+    cmp -n $(((24 << 20) + 3)) /dev/zero "$previous/large"
 else
     [[ -s /state/owner && -s /run/trustd/machine/accounts/$(< /state/owner).changing ]]
 fi
@@ -161,7 +197,7 @@ grep -Fx "$(grep '^/dev/vda1 ' /state/before)" /run/after
 if grep -qw activate /proc/cmdline; then
     [[ -f /sysroot/luft-importing ]]
     printf '%s\n%s\n%s\n' "$recovery" "$home_key" "$guest_key" |
-        trustctl encryption import-accounts --size-mib 256 owner guest >/run/imported
+        trustctl encryption import-accounts owner guest >/run/imported
     [[ ! -e /sysroot/luft-importing ]]
     { read -r first; read -r second; } </run/imported
     echo "$first" >/state/owner
@@ -222,6 +258,19 @@ grep -qx private /var/home/guest/document
 echo network >/etc/NetworkManager/system-connections/test
 echo fingerprint >/var/lib/fprint/sample
 if echo "$home_key" | trustctl encryption retire-home --authorize owner guest "$other"; then exit 1; fi
+unshare --mount --propagation private sleep infinity &
+holder=$!
+while [[ /proc/$holder/ns/mnt -ef /proc/self/ns/mnt ]]; do sleep 0.1; done
+trustctl encryption logout 1001
+dmsetup mknodes
+[[ -e /dev/mapper/luft-home-$other && ! -e /var/home/guest/document ]]
+if echo owner-password | trustctl encryption login guest; then exit 1; fi
+[[ ! -e /var/home/guest/document ]]
+echo guest-password | trustctl encryption login guest
+grep -qx private /var/home/guest/document
+kill "$holder"
+wait "$holder" || true
+echo "Opened a home that was still held"
 trustctl encryption logout 1001
 [[ ! -e /dev/mapper/luft-home-$other ]]
 detach_storage
@@ -243,9 +292,20 @@ echo owner-password | trustctl encryption open-session /dev/vda3 "$owner"
 read -r expected _ </state/check
 [[ "$(sha256sum /run/trustd/machine/content)" == "$expected  /run/trustd/machine/content" ]]
 [[ ! -e /run/trustd/machine/state/os/default/var/home/owner ]]
+grep -qx unbound /run/trustd/machine/state/os/default/var/lib/luft/system-packages/packages
+[[ ! -e /run/trustd/machine/state/os/default/var/lib/luft/system-packages/builds ]]
+[[ ! -e /run/trustd/machine/state/os/default/var/cache/luft/system-packages/dnf ]]
 copied="/run/trustd/homes/$owner/home"
 [[ "$copied/document" -ef "$copied/Documents/linked" && -L "$copied/Documents/link" ]]
 grep -qx private "$copied/Documents/link"
+[[ -u "$copied/program" && -g "$copied/Documents" ]]
+[[ "$(getcap "$copied/capable")" == *cap_net_raw=ep ]]
+read -r flags _ <<<"$(lsattr "$copied/locked")"
+[[ $flags == *i* ]]
+read -r flags _ <<<"$(lsattr "$copied/transient")"
+[[ $flags == *d* ]]
+[[ $(filefrag -v "$copied/compressible") == *encoded* ]]
+[[ $(btrfs filesystem du --raw "$copied/Documents/twin" | tail -1) =~ ^\ *[0-9]+\ +0\  ]]
 trustctl encryption close-session "$owner"
 umount /run/trustd/machine
 cryptsetup close luft-machine

@@ -111,12 +111,7 @@ impl Swaps {
 
     pub fn remove(&mut self, index: u32) -> Result<()> {
         let path = self.path(index);
-        let name = CString::new(path.as_os_str().as_bytes())?;
-        // SAFETY: name is a valid NUL-terminated string that outlives the call.
-        if unsafe { libc::swapoff(name.as_ptr()) } != 0 {
-            return Err(io::Error::last_os_error())
-                .context("the kernel couldn't stop swapping to it");
-        }
+        swap_off(&path)?;
         self.files.retain(|&(file, _)| file != index);
         fs::remove_file(&path)?;
         Ok(())
@@ -129,6 +124,15 @@ pub fn swap_on(target: &Path, priority: u32) -> Result<()> {
     // SAFETY: path is a valid NUL-terminated string that outlives the call.
     if unsafe { libc::swapon(path.as_ptr(), flags) } != 0 {
         return Err(io::Error::last_os_error()).context("the kernel didn't take it as swap");
+    }
+    Ok(())
+}
+
+pub fn swap_off(target: &Path) -> Result<()> {
+    let path = CString::new(target.as_os_str().as_bytes())?;
+    // SAFETY: path is a valid NUL-terminated string that outlives the call.
+    if unsafe { libc::swapoff(path.as_ptr()) } != 0 {
+        return Err(io::Error::last_os_error()).context("the kernel couldn't stop swapping to it");
     }
     Ok(())
 }

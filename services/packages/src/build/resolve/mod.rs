@@ -8,6 +8,7 @@ use std::path::Path;
 
 use anyhow::{Result, bail};
 
+use super::root::links::Links;
 use crate::state::requested::Requested;
 use crate::state::sources::Sources;
 use rpm::Rpm;
@@ -138,6 +139,7 @@ pub fn resolve(
             .map(|(rpm, origin)| Rpm { origin, ..rpm })
             .chain(kept.iter().cloned())
             .collect();
+        Links::of(root)?.locate(&mut rpms)?;
         rpms.sort_by(|left, right| left.name.cmp(&right.name));
         for name in &wanted {
             if !rpms.iter().any(|rpm| rpm.answers(name)) {

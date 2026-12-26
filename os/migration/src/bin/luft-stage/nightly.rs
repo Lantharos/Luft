@@ -1,5 +1,5 @@
 use std::path::PathBuf;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, bail, ensure};
 use luft_variant::Channel;
@@ -10,6 +10,7 @@ use super::{Args, Obstacle, REPOSITORY};
 pub(super) fn running() -> Result<Args> {
     let output = Command::new("/usr/bin/bootc")
         .args(["status", "--format=json"])
+        .stderr(Stdio::inherit())
         .output()?;
     ensure!(
         output.status.success(),

@@ -35,6 +35,7 @@ pub struct Report {
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum Blocked {
+    Accounts,
     Busy,
     Passphrase,
     Apart,

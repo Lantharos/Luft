@@ -10,11 +10,14 @@ use super::rekey;
 use super::unlock::keys::{self, SHORTEST_PASSPHRASE};
 use super::unlock::{luks, seal};
 use crate::errors::{Unsupported, WrongKey};
+use crate::paths;
 use crate::system::secrets::secret::Secret;
 
 pub use initrd::open_in_initrd;
 
 const MAPPING: &str = "luft-installing";
+const WAITING: &str = "/var/lib/installer/unclaimed";
+const OWNER_KEY: &str = "owner-key";
 
 pub fn format(partition: &Path) -> Result<PathBuf> {
     let key = temporary::format(partition)?;
@@ -41,6 +44,22 @@ pub fn seal_when_possible() -> Result<()> {
     Ok(())
 }
 
+/// The recovery key an unfinished takeover already gave the disk.
+pub fn owner_key() -> Option<Secret> {
+    Path::new(WAITING)
+        .exists()
+        .then(|| std::fs::read(paths::state(OWNER_KEY)).ok())?
+        .map(Secret::new)
+}
+
+pub fn follow_up() -> Result<()> {
+    let kept = paths::state(OWNER_KEY);
+    if kept.exists() && !Path::new(WAITING).exists() {
+        std::fs::remove_file(kept)?;
+    }
+    Ok(())
+}
+
 fn hand_over(
     device: &Path,
     header: &luks::Header,
@@ -48,9 +67,15 @@ fn hand_over(
     recovery_key: &Secret,
     passphrase: &Secret,
 ) -> Result<()> {
-    let slot = keys::add_keyslot(device, temporary_key, recovery_key, header)?;
-    keys::add_recovery_token(device, slot)?;
+    paths::ensure_private(paths::STATE)?;
+    paths::write_private(&paths::state(OWNER_KEY), recovery_key.bytes())?;
     let read = || luks::read(device, None, 0)?.context("The disk lost its encryption");
+    keys::remove_tokens(device, header, luks::RECOVERY)?;
+    for slot in header.passphrase_slots() {
+        keys::remove_slot(device, header, slot)?;
+    }
+    let slot = keys::add_keyslot(device, temporary_key, recovery_key, &read()?)?;
+    keys::add_recovery_token(device, slot)?;
     if !passphrase.is_empty() {
         keys::add_keyslot(device, recovery_key, passphrase, &read()?)?;
     }
@@ -72,12 +97,21 @@ pub fn claim(recovery_key: &Secret, passphrase: &Secret) -> Result<()> {
     let header = disk
         .header()?
         .context(Unsupported("The disk isn't encrypted.".to_owned()))?;
-    match temporary::key(&header) {
-        Some(temporary_key) => {
-            hand_over(&device, &header, &temporary_key, &recovery_key, passphrase)?;
+    let opens = |key: &Secret| keys::opens(&device, None, key);
+    if let Some(temporary_key) = temporary::key(&header).filter(opens) {
+        hand_over(&device, &header, &temporary_key, &recovery_key, passphrase)?;
+    } else {
+        if !opens(&recovery_key) {
+            bail!(WrongKey);
         }
-        None if keys::opens(&device, None, &recovery_key) => {}
-        None => bail!(WrongKey),
+        if !passphrase.is_empty() && !opens(passphrase) {
+            bail!(Unsupported(
+                "Enter the passphrase you chose before the restart.".to_owned()
+            ));
+        }
+        if header.has(temporary::TOKEN) {
+            temporary::remove(&device, &header)?;
+        }
     }
     if tpm {
         keys::escrow(&recovery_key)?;

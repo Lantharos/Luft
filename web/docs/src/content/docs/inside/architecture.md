@@ -74,7 +74,7 @@ So anything a service writes to `/etc` belongs to one version only. Going back l
 - A stock tool that only reads its configuration from `/etc` gets its view at runtime: from a file in `/run`, from a generator in `/usr/lib/systemd/system-generators` that reads the state in `/var`, or from a drop-in in `/usr` that points it at `/var`. trustd's drives and remote login's choices both reach systemd through generators this way.
 - `/etc` is for configuration an administrator chooses for this computer through the system's own tools: the host name, the time zone, network connections, users and groups. Those are meant to merge into each new version.
 
-The one place Luft writes into `/etc` itself is settling system packages: configuration files that packages bring are copied there when they're missing, at every start, so a version that lacks them gets them back.
+The one place Luft writes into `/etc` itself is settling system packages: configuration files that packages bring are copied there when they're missing, at every start, so a version that lacks them gets them back. Where the signed image decides about a folder of `/etc`, the packages' files are [shown on top of it](/inside/system/system-packages/#configuration-in-signed-folders) instead.
 
 `/etc/passwd` and `/etc/group` belong to the computer, and systemd-sysusers gives a new system group the next free ID there. Image files carry a group's ID, not its name, so a group that owns files in the image has a fixed ID from 290 up, the bottom of the range Fedora hands out from the top: `luft-keyring` is 290. The image build stops when one comes out different.
 

@@ -64,14 +64,16 @@ if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
     cargo build -p luft-migration --bin luft-stage
     install -s target/debug/luft-stage "$usr/libexec/"
     install -m644 os/migration/luft-migration{.socket,@.service} "$units/"
+    install -Dm644 os/migration/luft-migration.cil "$usr/share/selinux/packages/luft/luft-migration.cil"
 fi
 gcc -O2 -Wall -Wextra -Werror "$here/passwords.c" -lpam -o "$usr/libexec/login-password-check"
 install -m755 "$here/check" "$usr/libexec/login-check"
 install -m755 "$here/greeter.py" "$usr/libexec/login-greeter"
+install -m755 "$here/logins.py" "$usr/libexec/login-others"
 install -m755 "$here/probe" "$usr/libexec/login-probe"
 install -m644 "$here/login-check.toml" "$usr/libexec/"
 install -Dm644 security/data/sign-in/luft-sign-in.cil "$usr/share/selinux/packages/luft/luft-sign-in.cil"
-install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-{password,login}* services/packages/data/*.service "$units/"
+install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-{password,login,accounts,space,storage}* services/packages/data/*.service "$units/"
 install -m644 security/data/trust/lock-home.conf "$units/user-runtime-dir@.service.d/luft-home.conf"
 install -s target/debug/trustctl "$usr/bin/"
 if [[ ${INSTALLER:-0} == 1 || ${TRUSTED:-0} == 1 ]]; then
@@ -120,8 +122,8 @@ done
 unset DRIVES SECOND ISO SHARE SERIAL
 disk=$id
 if [[ ${PLAINTEXT:-0} == 1 ]]; then [[ ${MIGRATION_GATE:-0} == 1 ]]; disk+=-plain; fi
-export LUFT_VM="$work" INITRD="$scratch/initrd" DISK="$work/$disk.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=360
-export APPEND="console=ttyS0 panic=1 quiet luft.login-vm composefs.digest=sha256:login-vm selinux=1 enforcing=1 audit=1 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.journald.forward_to_console=1 systemd.show_status=0"
+export LUFT_VM="$work" INITRD="$scratch/initrd" DISK="$work/$disk.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT="${TIMEOUT:-360}"
+export APPEND="console=ttyS0 panic=1 quiet luft.login-vm composefs.digest=sha256:login-vm selinux=1 enforcing=1 audit=1 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.mask=boot.mount systemd.mask=boot.automount systemd.journald.forward_to_console=1 systemd.show_status=0"
 if [[ ${TRUSTED:-0} == 1 ]]; then
     export TPM=2 APPEND="$APPEND luft.trusted-vm"
 fi
@@ -131,7 +133,7 @@ if [[ ! -f "$DISK" ]]; then
         trap 'podman rm "$container" >/dev/null' EXIT
         podman export -o "$scratch/system.tar" "$container"
     )
-    truncate -s 18G "$DISK"
+    if [[ ${MIGRATION_GATE:-0} == 1 ]]; then truncate -s 38G "$DISK"; else truncate -s 18G "$DISK"; fi
     export DRIVES="$scratch/system.tar:ro" APPEND="$APPEND install"
     if [[ ${INSTALLER:-0} == 1 ]]; then APPEND+=" luft.install-owner"; fi
 fi

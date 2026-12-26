@@ -13,6 +13,21 @@ fn splash(command: Command) -> bool {
     control::send(&command, Duration::from_millis(250)).is_ok_and(|reply| reply == "ok")
 }
 
+/// Keeps the upgrade on the splash until the restart, or gives up the screen when it fails.
+pub(super) fn show<T>(upgrade: impl FnOnce() -> Result<T>) -> Result<T> {
+    splash(Command::Show(Mode::Upgrade));
+    let result = upgrade();
+    if result.is_err() {
+        splash(Command::Show(Mode::Boot));
+    }
+    result
+}
+
+/// Says that a step without a length of its own is running.
+pub(super) fn waiting() {
+    splash(Command::Progress(None));
+}
+
 pub fn run(boot: &Path, action: Action, observer: impl FnMut(Stage) -> Result<()>) -> Result<()> {
     with_key(boot, action, &offline::credential()?, observer)
 }
@@ -32,6 +47,7 @@ pub(super) fn with_key(
     let mut clearing = 0;
     let result = offline::run(boot, action, recovery, |stage| {
         let (step, done, total) = match stage {
+            Stage::Fingerprinting { done, total } => ("fingerprinting", done, total),
             Stage::Prepared {
                 moving: copy,
                 clearing: clear,

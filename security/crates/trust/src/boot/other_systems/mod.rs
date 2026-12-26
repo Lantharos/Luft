@@ -219,7 +219,7 @@ pub fn remove(folders: &[(String, String)], partitions: &[String]) -> Result<()>
         )));
     }
     for option in doomed {
-        entry::delete(&format!("{:04X}", option.number))?;
+        entry::delete(option)?;
     }
 
     let mut removed_shim_list = false;

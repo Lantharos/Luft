@@ -4,11 +4,11 @@ use std::os::fd::{AsFd, AsRawFd, BorrowedFd};
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
-use drm::control::{Device as ControlDevice, framebuffer};
+use drm::control::{Device as ControlDevice, connector, framebuffer};
 use drm::{ClientCapability, Device};
 use sushi_scene::Monitor;
 
-use super::boot;
+use super::{boot, identity};
 
 const DRM_IOCTL_MODE_CLOSEFB: libc::c_ulong = 0xC008_64D0;
 const SYSFS: &str = "/sys/class/drm";
@@ -76,6 +76,14 @@ impl Card {
 
     fn device(&self) -> PathBuf {
         Path::new(SYSFS).join(self.name()).join("device")
+    }
+
+    pub fn identity(&self, connector: &connector::Info) -> String {
+        let name = connector.to_string();
+        let edid = Path::new(SYSFS)
+            .join(format!("{}-{name}", self.name()))
+            .join("edid");
+        identity::identity(&name, &std::fs::read(edid).unwrap_or_default())
     }
 
     pub fn driver(&self) -> Option<String> {

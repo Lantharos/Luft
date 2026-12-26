@@ -1,4 +1,5 @@
 mod deployment;
+mod entries;
 mod layout;
 pub mod offline;
 mod progress;
@@ -8,7 +9,10 @@ pub use progress::run;
 
 use std::fs::File;
 use std::io::{Seek, SeekFrom};
+use std::ops::Range;
 use std::os::unix::fs::FileExt;
+use std::sync::mpsc;
+use std::thread;
 
 use anyhow::{Context, Result, ensure};
 use hmac::{Hmac, KeyInit, Mac};
@@ -23,6 +27,7 @@ use offline::Partition;
 const BLOCK: u64 = 8 << 20;
 const SECTOR: u64 = 4096;
 const TAG_SIZE: usize = 32;
+const WORKERS: usize = 8;
 
 fn request_mac(recovery: &[u8], request: &[u8]) -> Result<Hmac<Sha256>> {
     mac(
@@ -52,14 +57,47 @@ fn aligned(storage: &mut [u8], size: usize) -> &mut [u8] {
     &mut storage[offset..offset + size]
 }
 
-fn blocks(length: u64) -> impl DoubleEndedIterator<Item = (u64, usize)> {
-    (0..length.div_ceil(BLOCK)).map(move |i| {
-        let offset = i * BLOCK;
-        (offset, (length - offset).min(BLOCK) as usize)
+fn block(length: u64, index: u64) -> (u64, usize) {
+    let offset = index * BLOCK;
+    (offset, (length - offset).min(BLOCK) as usize)
+}
+
+fn blocks(length: u64) -> impl Iterator<Item = (u64, usize)> {
+    (0..length.div_ceil(BLOCK)).map(move |index| block(length, index))
+}
+
+/// Works on blocks at the same time, in no particular order, and reports each finished one.
+fn at_once<T: Send>(
+    range: Range<u64>,
+    work: impl Fn(u64, &mut [u8]) -> Result<T> + Sync,
+    mut done: impl FnMut(u64, T) -> Result<()>,
+) -> Result<()> {
+    let workers = thread::available_parallelism()?.get().min(WORKERS) as u64;
+    let (finished, results) = mpsc::sync_channel(WORKERS);
+    thread::scope(|scope| {
+        for worker in 0..workers {
+            let (range, work, finished) = (range.clone(), &work, finished.clone());
+            scope.spawn(move || {
+                let mut storage = vec![0; (BLOCK + SECTOR) as usize];
+                let buffer = aligned(&mut storage, BLOCK as usize);
+                for index in (range.start + worker..range.end).step_by(workers as usize) {
+                    let result = work(index, buffer);
+                    let failed = result.is_err();
+                    if finished.send((index, result)).is_err() || failed {
+                        return;
+                    }
+                }
+            });
+        }
+        drop(finished);
+        results
+            .into_iter()
+            .try_for_each(|(index, result)| done(index, result?))
     })
 }
 
 pub enum Stage {
+    Fingerprinting { done: u64, total: u64 },
     Prepared { moving: u64, clearing: u64 },
     Checking { done: u64, total: u64 },
     Verifying { done: u64, total: u64 },
@@ -124,17 +162,37 @@ impl Relocation {
         })
     }
 
-    fn prepare(&self, disk: &File, recovery: &[u8]) -> Result<Vec<u8>> {
+    fn prepare(
+        &self,
+        disk: &File,
+        recovery: &[u8],
+        progress: &mut impl FnMut(Stage) -> Result<()>,
+    ) -> Result<Vec<u8>> {
         self.layout.check_original(disk)?;
-        let mut storage = vec![0; (BLOCK + SECTOR) as usize];
-        let buffer = aligned(&mut storage, BLOCK as usize);
+        let mut hashes = vec![[0; 32]; usize::try_from(self.length.div_ceil(BLOCK))?];
+        let mut done = 0;
+        at_once(
+            0..hashes.len() as u64,
+            |index, buffer| {
+                let (offset, size) = block(self.length, index);
+                let bytes = &mut buffer[..size];
+                disk.read_exact_at(bytes, self.layout.start + offset)
+                    .with_context(|| format!("Reading original blocks at {offset}"))?;
+                Ok(Sha256::digest(&*bytes).into())
+            },
+            |index, hash| {
+                hashes[index as usize] = hash;
+                done += block(self.length, index).1 as u64;
+                progress(Stage::Fingerprinting {
+                    done,
+                    total: self.length,
+                })
+            },
+        )?;
         let mut record = Vec::new();
         record.extend_from_slice(&u32::try_from(self.prefix.len())?.to_le_bytes());
         record.extend_from_slice(&self.prefix);
-        for (offset, size) in blocks(self.length) {
-            disk.read_exact_at(&mut buffer[..size], self.layout.start + offset)?;
-            record.extend_from_slice(&Sha256::digest(&buffer[..size]));
-        }
+        record.extend_from_slice(hashes.as_flattened());
         let tag = authenticate(recovery, &record)?.finalize().into_bytes();
         record.extend_from_slice(&tag);
         Ok(record)
@@ -176,63 +234,82 @@ impl Relocation {
             moving: self.length,
             clearing: if copying { self.shift } else { 0 },
         })?;
-        let mut storage = vec![0; (BLOCK + SECTOR) as usize];
-        let buffer = aligned(&mut storage, BLOCK as usize);
-        let mut durable_from = self.length;
-        for ((offset, size), hash) in blocks(self.length).rev().zip(hashes.rchunks_exact(32)) {
-            let source = self.layout.start + offset;
-            let target = source + self.shift;
-            let bytes = &mut buffer[..size];
-            let already_copied = if fresh && copying {
-                false
-            } else {
-                disk.read_exact_at(bytes, target)
-                    .with_context(|| format!("Reading relocated blocks at {target}"))?;
-                &Sha256::digest(&*bytes)[..] == hash
-            };
-            if !already_copied {
-                ensure!(copying, "Relocated data changed at {target}");
-                disk.read_exact_at(bytes, source)
-                    .with_context(|| format!("Reading original blocks at {source}"))?;
-                ensure!(
-                    &Sha256::digest(&*bytes)[..] == hash,
-                    "No intact copy at {offset}"
-                );
-                if offset + self.shift < durable_from {
-                    disk.sync_data()
-                        .context("Flushing overlapping relocation")?;
-                    durable_from = offset + size as u64;
-                }
-                disk.write_all_at(bytes, target)
-                    .with_context(|| format!("Writing relocated blocks at {target}"))?;
-                disk.read_exact_at(bytes, target)
-                    .with_context(|| format!("Verifying relocated blocks at {target}"))?;
-                ensure!(
-                    &Sha256::digest(&*bytes)[..] == hash,
-                    "Copy failed at {target}"
-                );
-            }
-            if offset == 0 {
-                disk.sync_data().context("Flushing relocated partition")?;
-            }
-            progress(Stage::Moving {
-                done: self.length - offset,
-                total: self.length,
-            })?;
+        let hashes = hashes.as_chunks::<32>().0;
+        let mut done = 0;
+        let mut end = hashes.len() as u64;
+        while end > 0 {
+            let start = end.saturating_sub(self.shift / BLOCK);
+            at_once(
+                start..end,
+                |index, buffer| {
+                    let (offset, size) = block(self.length, index);
+                    let hash = &hashes[index as usize];
+                    self.copy(disk, offset, &mut buffer[..size], hash, copying, fresh)?;
+                    Ok(size as u64)
+                },
+                |_, size| {
+                    done += size;
+                    progress(Stage::Moving {
+                        done,
+                        total: self.length,
+                    })
+                },
+            )?;
+            disk.sync_data().context("Flushing relocated blocks")?;
+            end = start;
         }
         if copying {
-            self.clear_front(disk, buffer, &mut progress)?;
+            self.clear_front(disk, &mut progress)?;
         }
         self.layout.commit(disk, progress)
+    }
+
+    /// Moves one block unless an earlier attempt already did. Only blocks whose copies are durable
+    /// may have been overwritten by then, so everything copied at the same time has to fit into
+    /// `shift`.
+    fn copy(
+        &self,
+        disk: &File,
+        offset: u64,
+        bytes: &mut [u8],
+        hash: &[u8; 32],
+        copying: bool,
+        fresh: bool,
+    ) -> Result<()> {
+        let source = self.layout.start + offset;
+        let target = source + self.shift;
+        if !fresh || !copying {
+            disk.read_exact_at(bytes, target)
+                .with_context(|| format!("Reading relocated blocks at {target}"))?;
+            if Sha256::digest(&*bytes)[..] == hash[..] {
+                return Ok(());
+            }
+        }
+        ensure!(copying, "Relocated data changed at {target}");
+        disk.read_exact_at(bytes, source)
+            .with_context(|| format!("Reading original blocks at {source}"))?;
+        ensure!(
+            Sha256::digest(&*bytes)[..] == hash[..],
+            "No intact copy at {offset}"
+        );
+        disk.write_all_at(bytes, target)
+            .with_context(|| format!("Writing relocated blocks at {target}"))?;
+        disk.read_exact_at(bytes, target)
+            .with_context(|| format!("Verifying relocated blocks at {target}"))?;
+        ensure!(
+            Sha256::digest(&*bytes)[..] == hash[..],
+            "Copy failed at {target}"
+        );
+        Ok(())
     }
 
     fn clear_front(
         &self,
         disk: &File,
-        buffer: &mut [u8],
         progress: &mut impl FnMut(Stage) -> Result<()>,
     ) -> Result<()> {
-        buffer.fill(0);
+        let mut storage = vec![0; (BLOCK + SECTOR) as usize];
+        let buffer = aligned(&mut storage, BLOCK as usize);
         let mut done = 0;
         while done < self.shift {
             let size = BLOCK.min(self.shift - done);

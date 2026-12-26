@@ -59,6 +59,12 @@ pub fn active_files() -> io::Result<Vec<Active>> {
         .collect())
 }
 
+pub fn used(target: &str) -> io::Result<Option<u64>> {
+    Ok(parse_swaps(&fs::read_to_string("/proc/swaps")?)
+        .into_iter()
+        .find_map(|(path, _, used)| (path == target).then_some(used)))
+}
+
 fn parse_swaps(swaps: &str) -> Vec<(&str, u64, u64)> {
     swaps
         .lines()

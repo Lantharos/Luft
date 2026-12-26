@@ -48,6 +48,11 @@ def login(boot, other_phrase=False, user="owner"):
                 assert reply["type"] == "success", reply
                 exchange(connection, type="cancel_session")
                 return
+            elif gate and user == "newcomer" and reply["auth_message"] == "luft-migration:unsupported":
+                reply = exchange(connection, type="post_auth_message_response", response="later")
+                assert reply["type"] == "success", reply
+                exchange(connection, type="cancel_session")
+                return
             elif gate and reply["auth_message"] == "luft-migration:encrypt":
                 assert "luft.plain" in boot and user == "owner" and prompts == 1
                 reply = exchange(connection, type="post_auth_message_response", response="continue")
@@ -109,6 +114,7 @@ try:
         os.execl("/usr/bin/sleep", "sleep", "infinity")
     boot = open("/proc/cmdline").read().split()
     if "luft.migration-gate" in boot:
+        login(boot, user="newcomer")
         login(boot, user="guest")
     if "luft.recover" in boot:
         login(boot, other_phrase=True)

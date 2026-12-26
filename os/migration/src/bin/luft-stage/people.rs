@@ -4,11 +4,12 @@ use std::io::{ErrorKind, Write};
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use luft_identity::accounts::database;
 use luft_sign_in_wire::{GATE, Preparation};
 use tempfile::NamedTempFile;
 
+use super::Obstacle;
 use super::sign_in::ROOT;
 
 pub(super) const HOMES: &str = "state/os/default/var/home";
@@ -114,11 +115,10 @@ pub(super) fn keys() -> Result<Keys> {
 pub(super) fn register(user: &str, key: Option<[u8; 32]>) -> Result<Preparation> {
     let lock = File::open(GATE)?;
     lock.try_lock()?;
+    if !running()?.iter().any(|person| person.name == user) {
+        bail!(Obstacle::Unsupported);
+    }
     if let Some(digest) = key {
-        ensure!(
-            running()?.iter().any(|person| person.name == user),
-            "Invalid account"
-        );
         let path = record(user);
         if path.try_exists()? {
             if fs::read(path)? != digest {

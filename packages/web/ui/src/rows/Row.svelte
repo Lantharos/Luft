@@ -11,13 +11,12 @@
 		disabled?: boolean;
 		locked?: boolean;
 		truncate?: boolean;
-		expanded?: boolean;
 		onclick?: () => void;
 		children?: Snippet;
 		below?: Snippet;
 	}
 
-	let { title, description, icon: Icon, disabled = false, locked = false, truncate = false, expanded, onclick, children, below }: Props = $props();
+	let { title, description, icon: Icon, disabled = false, locked = false, truncate = false, onclick, children, below }: Props = $props();
 
 	const id = $props.id();
 </script>
@@ -39,7 +38,7 @@
 			<div class="trailing" class:locked inert={locked}>{@render children()}</div>
 		{/if}
 		{#if onclick}
-			<ChevronRight size={15} class="shrink-0 text-[var(--text-muted)] transition-transform duration-200 {expanded ? 'rotate-90' : ''}" />
+			<ChevronRight size={15} class="shrink-0 text-[var(--text-muted)]" />
 		{/if}
 	</div>
 {/snippet}
@@ -52,7 +51,6 @@
 				class="opens"
 				aria-label={title}
 				aria-describedby={description ? `${id}-description` : undefined}
-				aria-expanded={expanded}
 				{disabled}
 				{onclick}
 			></button>

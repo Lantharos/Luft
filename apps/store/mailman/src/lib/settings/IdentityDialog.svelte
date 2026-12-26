@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { TextField } from '@luft/ui';
+	import { Dialog, TextField } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { Identity } from '#lib/bindings.js';
 	import { signatureHtml } from '#lib/compose/html.js';
@@ -48,45 +48,35 @@
 	}
 </script>
 
-<div class="editor">
-	<div class="grid grid-cols-2 gap-3">
-		<TextField bind:value={name} label={t('mailman-identity-name')} showLabel />
-		<TextField bind:value={address} label={t('mailman-identity-address')} showLabel disabled={fixed} placeholder={t('mailman-add-email-placeholder')} invalid={!!address.trim() && !ADDRESS.test(address.trim())} />
-	</div>
-	<TextField bind:value={replyTo} label={t('mailman-identity-reply-to')} showLabel placeholder={t('mailman-identity-reply-to-placeholder')} invalid={!!replyTo.trim() && !ADDRESS.test(replyTo.trim())} />
-	<label class="flex flex-col gap-1.5">
-		<span class="px-1 text-[13px] text-[var(--text-soft)]">{t('mailman-identity-signature')}</span>
-		<textarea bind:value={signature} rows="3" class="signature-field" placeholder={t('mailman-identity-signature-placeholder')}></textarea>
-	</label>
-	{#if preview}
-		<div class="preview" aria-label={t('mailman-identity-preview')}>
-			<p>{t('mailman-identity-your-message')}</p>
-			<div class="signature">{@html preview}</div>
+<Dialog title={identity.id === 0 ? t('mailman-identity-add-title') : identity.address} {onclose}>
+	<div class="flex flex-col gap-3">
+		<div class="grid grid-cols-2 gap-3">
+			<TextField bind:value={name} label={t('mailman-identity-name')} showLabel />
+			<TextField bind:value={address} label={t('mailman-identity-address')} showLabel disabled={fixed} placeholder={t('mailman-add-email-placeholder')} invalid={!!address.trim() && !ADDRESS.test(address.trim())} />
 		</div>
-	{/if}
-	<div class="flex gap-2">
-		<button type="button" class="button primary" disabled={!valid || saving} onclick={() => void save()}>{t('mailman-identity-save')}</button>
-		<button type="button" class="button" onclick={onclose}>{t('mailman-identity-cancel')}</button>
-		<span class="flex-1"></span>
-		{#if identity.id !== 0 && !identity.preferred}
-			<button type="button" class="button" onclick={() => void save(true)}>{t('mailman-identity-make-default')}</button>
-		{/if}
-		{#if removable}
-			<button type="button" class="button danger" onclick={() => void remove()}>{t('mailman-identity-remove')}</button>
+		<TextField bind:value={replyTo} label={t('mailman-identity-reply-to')} showLabel placeholder={t('mailman-identity-reply-to-placeholder')} invalid={!!replyTo.trim() && !ADDRESS.test(replyTo.trim())} />
+		<label class="flex flex-col gap-1.5">
+			<span class="px-1 text-[13px] text-[var(--text-soft)]">{t('mailman-identity-signature')}</span>
+			<textarea bind:value={signature} rows="3" class="signature-field" placeholder={t('mailman-identity-signature-placeholder')}></textarea>
+		</label>
+		{#if preview}
+			<div class="preview" aria-label={t('mailman-identity-preview')}>
+				<p>{t('mailman-identity-your-message')}</p>
+				<div class="signature">{@html preview}</div>
+			</div>
 		{/if}
 	</div>
-</div>
+	{#snippet actions()}
+		{#if removable}
+			<button type="button" class="button danger mr-auto" onclick={() => void remove()}>{t('mailman-identity-remove')}</button>
+			<button type="button" class="button" disabled={!valid || saving} onclick={() => void save(true)}>{t('mailman-identity-make-default')}</button>
+		{/if}
+		<button type="button" class="button" onclick={onclose}>{t('mailman-identity-cancel')}</button>
+		<button type="button" class="button primary" disabled={!valid || saving} onclick={() => void save()}>{t('mailman-identity-save')}</button>
+	{/snippet}
+</Dialog>
 
 <style>
-	.editor {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		border-radius: 18px;
-		background: var(--surface);
-		padding: 14px;
-	}
-
 	.signature-field {
 		resize: none;
 		border-radius: 16px;
@@ -107,7 +97,7 @@
 		flex-direction: column;
 		gap: 10px;
 		border-radius: 16px;
-		background: var(--popover);
+		background: var(--surface);
 		padding: 14px 16px;
 		font-size: 14px;
 		line-height: 1.55;

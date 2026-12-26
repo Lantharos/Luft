@@ -31,7 +31,7 @@ A file or folder you pick in a file dialog, drop on a window, paste, open with t
 
 The desktop portal and the sandbox's launcher hand such files over through the document portal, at a path below `$XDG_RUNTIME_DIR/doc` that the sandbox shows the app its own share of. GTK, Qt and Electron apps are set up to use the portal's file chooser.
 
-A drag or a copy from Rover, Luft's other apps or Kestrel also offers the document portal's file transfer, as it does for a Flatpak. GTK 3 and 4, Qt 6.12 and later, and Chromium 151 and later look for it in a sandbox. Only when the app asks does the source register the files with the portal and hand the app a key, which works once and is traded for the files. Files you can change arrive writable. Toolkits that don't look for it get only paths, which they can't open.
+A drag or a copy from Rover or another of Luft's apps also offers the document portal's file transfer, as it does for a Flatpak. GTK 3 and 4, Qt 6.12 and later, and Chromium 151 and later look for it in a sandbox. Only when the app asks does the source register the files with the portal and hand the app a key, which works once and is traded for the files. Files you can change arrive writable. Toolkits that don't look for it get only paths, which they can't open.
 
 Luft's own Sabine apps run outside a sandbox but hold themselves to their declaration, so the portals hand them real paths. Each path the app can't open itself is brought within reach through the document portal: `luft_app::portal::FileChooser` does this for file dialogs, Sabine for folders picked with `files.chooseFolder()`, for drops and for what `app.takeOpenUrls` returns, and `luft_app::Activation::paths_within_reach` for apps that read their command line. A folder always goes through the portal, since nothing shows whether the app may change it.
 
@@ -39,7 +39,7 @@ Luft's own Sabine apps run outside a sandbox but hold themselves to their declar
 
 The app reaches the session bus through `xdg-dbus-proxy`, which lets it reach the portals, notifications, the Secret Service, tray icons, the names it declared, and names under its own app ID. The sandbox's `.flatpak-info` lists those names as Flatpak's does, so the Secret portal leaves the app to the Secret Service and its passwords land in Luft Keyring.
 
-The proxy allows reads of Roof's palette, `Play` on `com.lantharos.Roof.Sounds`, `RequestAccess` on `com.lantharos.Roof.WindowCapture` and the Send sheet. An app hands the sheet open files rather than paths, and Kestrel holds it to what a person could have asked for: only while one of the app's windows is in front, one sheet at a time, five a minute, at most 32 regular files and 2 GB. The app never learns which devices or apps the person could pick.
+The proxy allows reads of Roof's palette, `Play` on `com.lantharos.Roof.Sounds`, `RequestAccess` on `com.lantharos.Roof.WindowCapture` and the Send sheet. An app hands the sheet open files rather than paths, and Roof holds it to what a person could have asked for: only while one of the app's windows is in front, one sheet at a time, five a minute, at most 32 regular files and 2 GB. The app never learns which devices or apps the person could pick.
 
 Wayland comes through a socket Kestrel tags with the app ID. The app also gets PipeWire and the graphics card.
 

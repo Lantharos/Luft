@@ -33,7 +33,7 @@ Your events show in the [notification center](/desktop/notifications/#the-calend
 
 ## Calendars on this computer
 
-You don't need an account. **Personal** is there from the start, and **New calendar** under **Calendars** in Settings adds more, such as one for work and one for training. Their events stay on this computer and work offline, repeats and reminders included. To delete a calendar you added, open it in Settings and choose **Delete calendar**; its events go with it.
+You don't need an account. **Personal** is there from the start, and **New calendar…** under **Calendars** in Settings adds more, such as one for work and one for training. Their events stay on this computer and work offline, repeats and reminders included. To delete a calendar you added, open it in Settings and choose **Delete calendar**; its events go with it.
 
 ## Calendars from accounts
 
@@ -52,7 +52,7 @@ iCloud calendars need an app-specific password, which Apple keeps apart from you
 
 ## Subscriptions
 
-Holidays, sports fixtures and anything else published as a calendar address can be followed without an account. Choose **Subscribe to a calendar** under **Calendars** in Settings, or **Calendar subscription** when adding an account, and paste an address that starts with `https://` or `webcal://`. Subscriptions are read-only and are checked again every hour.
+Holidays, sports fixtures and anything else published as a calendar address can be followed without an account. Choose **Subscribe to a calendar…** under **Calendars** in Settings, or **Calendar subscription** when adding an account, and paste an address that starts with `https://` or `webcal://`. Subscriptions are read-only and are checked again every hour.
 
 ## Adding and editing events
 

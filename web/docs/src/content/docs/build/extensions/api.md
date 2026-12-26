@@ -307,7 +307,7 @@ Shaders on windows, on whole displays and on the taskbar and panels, for extensi
 | `addWindowShader(options)` | A window's own pixels | A texture for each window |
 | `addWindowTransition(options)` | A window while it opens or closes | Nothing in between |
 | `addDesktopFilter(options)` | A whole display, after everything else | A pass over the display each frame something changes |
-| `addSurfaceOverlay(options)` | The taskbar, Quick Settings, Start or notifications, over what they show | A little shader |
+| `addSurfaceOverlay(options)` | The taskbar, Quick settings, Start or notifications, over what they show | A little shader |
 
 Every option list takes a `label`, the effect's name for the notification when Roof has to turn it off, and these:
 

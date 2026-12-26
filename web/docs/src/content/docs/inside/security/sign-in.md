@@ -67,7 +67,7 @@ What each person last signed in or unlocked with is kept in `/run/luft-sign-in/s
 
 polkit and `sudo` run their own PAM rules, which Luft replaces, `/usr/lib/pam.d/polkit-1` and `/etc/pam.d/sudo`. Neither unlocks the keyring, so a key confirms without its `hmac-secret` and a card without opening its wrap.
 
-- polkit's rules start with `pam_luft_sign_in.so confirm`, which asks `luft-sign-in` the ways the administrator may use from where the request comes, and, when there's more than one, asks `Confirm with (security-key/smart-card/fingerprint/password): `. Kestrel's prompt answers it with the way the person chose, and runs the fingerprint's rules beside the password's, as the lock screen does. A key or card is checked right there; `unless-fingerprint` skips `pam_fprintd.so` for every way but the fingerprint, and then the password.
+- polkit's rules start with `pam_luft_sign_in.so confirm`, which asks `luft-sign-in` the ways the administrator may use from where the request comes, and, when there's more than one, asks `Confirm with (security-key/smart-card/fingerprint/password): `. Roof's prompt answers it with the way the person chose, and runs the fingerprint's rules beside the password's, as the lock screen does. A key or card is checked right there; `unless-fingerprint` skips `pam_fprintd.so` for every way but the fingerprint, and then the password.
 - `sudo` can't show a choice, so `confirm-plugged` uses a key or enrolled card that's plugged in already: it asks for the PIN, then says to touch the key. An empty PIN goes on to the fingerprint and the password. With nothing plugged in it goes on too, unless neither may confirm, and then it waits for a key or card.
 
 Both end with `pam_luft_sign_in.so password` before `password-auth`, so a person who turned the password off is never asked for it. The recovery key isn't offered here: it turns the password back on, which only the login screen does, before anything of the person's runs, and Rescue does.
@@ -82,7 +82,7 @@ Adding a key or card asks polkit (`com.lantharos.sign-in.enroll`) to confirm it'
 
 The password stays allowed unless the person turned it off and a security key, a smart card or a fingerprint in `/var/lib/fprint` can sign them in. This is checked at every sign-in, so removing the last of them, even a fingerprint removed with `fprintd-delete`, brings the password back by itself. Turning it off asks polkit (`com.lantharos.sign-in.password-off`) to confirm it's the person, and is refused while nothing else is enrolled. When the service can't answer, the password stays allowed.
 
-The same goes for administrator prompts and `sudo`. Kestrel's own confirmations and text consoles, which only exist with Developer tools on, still take the password.
+The same goes for administrator prompts and `sudo`. Roof's own confirmations and text consoles, which only exist with Developer tools on, still take the password.
 
 A lost key or card has two ways back, both needing what already opens the computer. At the login screen, **Lost your key?** turns password sign-in back on after trustd checks the recovery key. With separate encrypted homes, trustd checks the selected account’s personal recovery slot. On a single encrypted system volume, it checks the disk’s recovery key. From Rescue, which asks for the recovery key itself, `/usr/libexec/luft-sign-in allow-password NAME` does the same.
 

@@ -374,7 +374,7 @@ Hold <kbd>Super</kbd> and press <kbd>P</kbd> to cycle through display layouts. R
 
 Settings and the taskbar share Roof’s view of the displays. Kestrel matches touchscreens and pen displays to their connectors. A direct input display can use the touch taskbar independently, while mirrored displays keep the regular one. Settings sends a layout with the primary display first. Kestrel checks the serial, saves the choice for that set of displays and tells Roof when it changes.
 
-Settings uses the same backlight and DDC/CI controls as the brightness keys and Quick Settings. Roof owns the hardware connections and sends changes to Settings.
+Settings uses the same backlight and DDC/CI controls as the brightness keys and Quick settings. Roof owns the hardware connections and sends changes to Settings.
 
 Quick settings shows brightness for displays with a controllable backlight or DDC/CI. The slider adjusts them together. Open its arrow for a slider per display. Airplane mode appears when there are radios to switch off, and Auto-rotate appears on devices with an accelerometer. Right-click quick settings to add the Screenshot tile. When you drag a tile, Adler draws it over the other controls, all the way to the rounded edge of the panel.
 

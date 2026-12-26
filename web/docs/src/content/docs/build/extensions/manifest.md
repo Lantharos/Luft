@@ -21,7 +21,7 @@ sidebar:
 | `[helper]` | `path` names a program in the folder that the API can start. `turned-off` is an optional list of arguments it runs with once when people turn the extension off or remove it, so it can undo what it changed outside its folder |
 | `[network]` | `hosts` names the hosts it connects to, such as `["api.example.com"]`. `listen` names the ports its helper takes connections on from other devices, such as `[{ port = 53317, protocol = "tcp" }, { port = 53317, protocol = "udp" }]` |
 | `[[settings]]` | Settings people change in Settings → Extensions, see below |
-| `[[shortcuts]]` | Keyboard shortcuts people can change in Settings → Keyboard, see below |
+| `[[shortcuts]]` | Keyboard shortcuts people can change in Settings → Devices → **Keyboard shortcuts**, see below |
 
 ## Permissions
 
@@ -152,7 +152,7 @@ The page Settings shows for an extension lists these settings while it runs; tur
 
 ## Shortcuts
 
-Each `[[shortcuts]]` table is a keyboard shortcut that works anywhere but the lock screen while the extension runs. People see and change it in Settings → Keyboard → Shortcuts, under Extensions.
+Each `[[shortcuts]]` table is a keyboard shortcut that works anywhere but the lock screen while the extension runs. People see and change it in Settings → Devices → **Keyboard shortcuts**, under Extensions.
 
 | Field | Means |
 | --- | --- |

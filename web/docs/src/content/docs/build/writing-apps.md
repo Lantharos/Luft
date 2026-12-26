@@ -34,7 +34,7 @@ pub fn run_app() -> ! {
 - `sidebar_width` must match the page's `--sidebar-width`, and is `0` for a window without a sidebar.
 - `backdrop` says what the glass is for and which material it would like, see [Glass](#glass).
 - With `single_instance` set, launching the app again focuses the running window and sends the new arguments as a `singleInstance.activate` event, which bridge commands take as an `Activation`, the same type `Activation::current_process()` gives for the app's own launch.
-- `run` watches Kestrel's palette and the desktop's fonts for the page. The last closure runs at the same point, for the app's own watchers.
+- `run` watches Roof's palette and the desktop's fonts for the page. The last closure runs at the same point, for the app's own watchers.
 
 Bridge commands go through the `Commands` trait, for handlers that return `Result<T, String>`:
 

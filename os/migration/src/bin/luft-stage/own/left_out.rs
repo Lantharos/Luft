@@ -13,8 +13,9 @@ use crate::settings::FILES;
 const SETTINGS: &str = "/etc";
 /// What system packages bring to `/etc`, as they came.
 const DEFAULTS: &str = "/usr/share/factory/etc";
-/// What an earlier version of Luft had in `/etc`, or the computer makes there.
-const LEFTOVERS: [&str; 4] = ["colord", "nvidia", "passim.conf", "plymouth"];
+/// The drives, which come along on their own, and what an earlier version of Luft had in `/etc` or
+/// the computer makes there.
+const UNNAMED: [&str; 5] = ["colord", "fstab", "nvidia", "passim.conf", "plymouth"];
 const LOCAL: &str = "/usr/local";
 /// What's read from `/usr/local` while the computer starts, before the encrypted volume is open.
 const TOO_EARLY: [&str; 9] = [
@@ -118,7 +119,7 @@ fn added(
         let shown = Path::new(SETTINGS).join(name);
         if name.starts_with('.')
             || name.ends_with('-')
-            || LEFTOVERS.contains(&name)
+            || UNNAMED.contains(&name)
             || FILES.iter().any(|file| Path::new(file).starts_with(name))
             || protected(&shown).is_some()
             || image.join(name).symlink_metadata().is_ok()
@@ -208,6 +209,7 @@ mod tests {
             ("mosquitto/acl", "default"),
             ("cups/own.conf", "own"),
             ("hostname", "computer"),
+            ("fstab", "drives"),
         ] {
             fs::write(settings.path().join(name), text).unwrap();
         }

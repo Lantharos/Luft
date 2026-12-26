@@ -1,5 +1,5 @@
 use std::collections::BTreeSet;
-use std::fs;
+use std::fs::{self, File};
 use std::io::ErrorKind;
 use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
@@ -7,6 +7,7 @@ use std::process::Command;
 
 use anyhow::{Context, Result, ensure};
 use luft_storage::MACHINE;
+use rustix::fs::{IFlags, ioctl_getflags, ioctl_setflags};
 use rustix::mount::mount_bind;
 
 use super::{defaults, mounts};
@@ -170,9 +171,22 @@ pub fn free_of_links(path: &Path) -> Result<bool> {
             return Ok(false);
         }
         eprintln!("Removing the link to {leads} that was put in place of {link}");
-        fs::remove_file(folder).with_context(|| format!("Removing {link}"))?;
+        remove_link(folder).with_context(|| format!("Removing {link}"))?;
     }
     Ok(true)
+}
+
+/// Removes a link, also from a folder that was locked with `chattr` so the link would stay.
+fn remove_link(link: &Path) -> Result<()> {
+    match fs::remove_file(link) {
+        Err(error) if error.kind() == ErrorKind::PermissionDenied => {
+            let folder = File::open(link.parent().context("Links are in a folder")?)?;
+            let locks = IFlags::IMMUTABLE | IFlags::APPEND;
+            ioctl_setflags(&folder, ioctl_getflags(&folder)? - locks)?;
+            Ok(fs::remove_file(link)?)
+        }
+        removed => Ok(removed?),
+    }
 }
 
 /// Makes the folders that `path` is in, here and on the encrypted volume. Only systemd may look

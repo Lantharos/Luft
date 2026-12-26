@@ -17,6 +17,8 @@ use rustix::mount::{OpenTreeFlags, open_tree};
 
 const VAR: &str = "state/os/default/var";
 const BROUGHT: &str = ".luft-stage-brought-along";
+/// What a file someone already had in `/usr/local` ends with, once one from `/etc` is in its place.
+const REPLACED: &str = "before-upgrade";
 const FOOTPRINT: &str = "lib/luft/system-packages/footprint.json";
 
 /// The running system's own files, without what's mounted or merged over them.
@@ -71,11 +73,21 @@ impl Brought {
         })
     }
 
-    /// Where a file below `/var` goes, once it's noted.
-    fn place(&mut self, file: &Path) -> Result<PathBuf> {
+    fn note(&mut self, file: &Path) -> Result<()> {
         writeln!(self.record, "{}", file.display())?;
+        Ok(self.record.sync_data()?)
+    }
+
+    /// Where a file below `/var` goes, once it's noted for good. One that's there is kept beside it.
+    fn place(&mut self, file: &Path) -> Result<PathBuf> {
         let target = self.var.join(file);
-        fs::create_dir_all(target.parent().context("Expected a file in a folder")?)?;
+        if target.symlink_metadata().is_ok() {
+            self.note(&file.with_added_extension(REPLACED))?;
+            fs::rename(&target, target.with_added_extension(REPLACED))?;
+        } else {
+            self.note(file)?;
+            fs::create_dir_all(target.parent().context("Expected a file in a folder")?)?;
+        }
         Ok(target)
     }
 }
@@ -86,11 +98,17 @@ pub(super) fn brought(state: &Path) -> io::Result<bool> {
 }
 
 /// Deletes what an upgrade that didn't happen brought along, which may have been turned off or
-/// deleted in the running system since.
+/// deleted in the running system since, and puts back what was there before.
 pub(super) fn take_back(state: &Path) -> Result<()> {
     let record = state.join(BROUGHT);
     for file in fs::read_to_string(&record)?.lines() {
-        match fs::remove_file(state.join(VAR).join(file)) {
+        let file = state.join(VAR).join(file);
+        let undone = if file.extension().is_some_and(|kind| kind == REPLACED) {
+            fs::rename(&file, file.with_extension(""))
+        } else {
+            fs::remove_file(&file)
+        };
+        match undone {
             Err(error) if error.kind() != ErrorKind::NotFound => return Err(error.into()),
             _ => (),
         }

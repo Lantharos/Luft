@@ -208,7 +208,7 @@ impl Services {
             let target = brought.place(&units.join(file))?;
             ensure!(
                 Command::new("/usr/bin/cp")
-                    .args(["-aT", "--remove-destination"])
+                    .arg("-aT")
                     .arg(etc.join("systemd/system").join(file))
                     .arg(&target)
                     .status()?
@@ -276,6 +276,7 @@ mod tests {
         }
         write(&units.join("cups.service"), "own version");
         write(&units.join("notes.service"), "[Service]\nUser=notes\n");
+        write(&local.join("notes.service"), "as installed");
         write(
             &units.join("notes.service.d/more.conf"),
             "[Service]\nNice=5\n",
@@ -328,7 +329,11 @@ mod tests {
 
         take_back(state.path()).unwrap();
         assert_eq!(turned_on(&local), ["own.service"]);
-        assert!(!local.join("notes.service").exists());
+        assert_eq!(
+            fs::read_to_string(local.join("notes.service")).unwrap(),
+            "as installed"
+        );
+        assert!(!local.join("notes.service.d/more.conf").exists());
         assert!(!brought.var.join(ACCOUNTS).exists());
     }
 }

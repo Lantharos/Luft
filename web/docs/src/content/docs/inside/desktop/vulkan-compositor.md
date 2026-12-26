@@ -71,6 +71,7 @@ Kestrel reads saved preferences from dconf. For settings you haven’t changed o
 - When a display refuses a mode, Kestrel goes back to the one it had, or tries the next best. It leaves that mode alone until a display is plugged in or removed or somebody picks it again. A display that takes no mode at all stays off while the others keep running. When that leaves none on, Kestrel tries them again each time the displays wake or the session comes back.
 - A cursor, colour correction or overlay plane the display refuses is drawn into the picture instead. When the display is only busy, Kestrel sends the same picture again after a few milliseconds.
 - Kestrel and Adler prefer hardware rendering on the display’s GPU. When Venus omits the DRM device identity, they match the display to the guest’s virtio GPU only if there is one such GPU and one matching render node. When Venus shares buffers with Virgl, Kestrel offers EGL clients only the formats both can share. This lets clients keep ten-bit colour by choosing a supported channel order.
+- On a computer whose graphics card has no usable Vulkan driver, such as a virtual machine without 3D graphics, Kestrel and Adler draw on the processor with Mesa's Lavapipe. Kestrel then draws straight into the display driver's own buffers and tells the display which part changed. The graphics card always goes first, and Kestrel names the one it uses in its log. `VK_DRIVER_FILES` picks another driver for a test.
 - Kestrel draws directly into a display buffer when its layout supports rendering. If the display can only show a layout the GPU can copy into, Kestrel keeps a render image for that display and copies the changed region on the GPU.
 - Only what changed is drawn, and each display shows its next frame on its own refresh. Kestrel leaves out windows, glass and wallpaper that something opaque covers, and a window behind one with rounded corners unless it shows in a corner. A window with see-through pixels counts where its opaque region says so.
 - A surface nobody can see leaves its display. Commits it holds back with `wp_fifo_v1` or `wp_commit_timing_v1` still go through, ten times a second, and its frame callbacks wait until it shows again.
@@ -122,6 +123,9 @@ The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm ab
 - Surfaces with shared-memory and dmabuf buffers, explicit and implicit sync, subsurfaces, viewports, fractional scale, buffer transforms and content types.
   - A window and its synchronized subsurfaces appear in the same frame, once the GPU has finished drawing all of them.
   - A buffer that a newer one replaces before it is shown goes straight back to the app.
+  - Dmabufs stored bottom row first show upright when the app sets `y_invert`. Interlaced ones are refused.
+  - Video in NV12, in dmabufs and in shared memory, turns into RGB while it's drawn. `wp_color_representation_manager_v1` says which matrix, range and chroma position it uses: BT.601, BT.709 or BT.2020, limited or full. Without it, pictures under 720 lines count as BT.601 and taller ones as BT.709, both in limited range. NV12 dmabufs without a tiled layout are only offered where the graphics driver reads both planes from one tightly packed buffer.
+  - Kestrel checks a dmabuf's planes, rows and size before it hands them to the graphics driver, and refuses one that holds less than its picture needs.
 - xdg-shell windows and popups. Popups keep 8px from the edges of the display their anchor is on and move in step with the frame that resizes them. Reactive ones are placed again when their window or display changes. The click that dismisses a popup goes no further. A popup can take the keyboard when it answers its app's latest key press, click, tap or shortcut, or when its app is under the pointer or has the focus.
 - Dialogs shown by another program, such as the file chooser, sit over the app's window through `zxdg_exporter_v2` and `zxdg_importer_v2`. When the app's window closes, the dialog's program is told and the dialog stays open on its own.
 - Pointer, keyboard, touch, and touchpad swipes, pinches and holds. Also cursor shapes, pointer locking, confining, relative motion and warping, and whether scrolling is reversed.
@@ -421,6 +425,8 @@ Roof reads PNG, JPEG, WebP and SVG pictures itself and hands every other format,
 ### Live wallpapers
 
 Kestrel sends frame callbacks to a live wallpaper only while some part of a display's work area is visible behind the windows. It asks for one with each new frame of the video, so a video at 30 frames a second draws 30 times a second on any display. Once all displays are covered, playback stops advancing. After ten seconds without a frame callback, `roof-live` releases the decoder and waits for a callback to resume.
+
+The video reaches Kestrel in NV12, as decoders put it out, and Kestrel turns it into RGB as it draws it. CUDA and VA scale frames larger than the display down first. Without them, `roof-live` sends the frames in their own size.
 
 ### Colours
 

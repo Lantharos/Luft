@@ -16,6 +16,9 @@ for patch in "$patches"/*.patch; do
   if git -C "$source" apply --check "$patch" 2>/dev/null; then
     applying=$((applying + 1))
     rows+="| ${patch##*/} | applies |"$'\n'
+  elif git -C "$source" apply --check --reverse "$patch" 2>/dev/null; then
+    rows+="| ${patch##*/} | already upstream |"$'\n'
+    echo "::warning::$package: ${patch##*/} is already upstream" >&2
   else
     rows+="| ${patch##*/} | conflicts |"$'\n'
     echo "::warning::$package: ${patch##*/} conflicts with upstream" >&2

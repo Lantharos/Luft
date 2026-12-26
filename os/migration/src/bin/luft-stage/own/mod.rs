@@ -13,21 +13,40 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use rustix::fs::CWD;
-use rustix::mount::{OpenTreeFlags, open_tree};
+use rustix::mount::{
+    FsMountFlags, FsOpenFlags, MountAttrFlags, OpenTreeFlags, fsconfig_create, fsconfig_set_flag,
+    fsconfig_set_string, fsmount, fsopen, open_tree,
+};
 
 const VAR: &str = "state/os/default/var";
 const BROUGHT: &str = ".luft-stage-brought-along";
 /// What a file someone already had in `/usr/local` ends with, once one from `/etc` is in its place.
 const REPLACED: &str = "before-upgrade";
 const FOOTPRINT: &str = "lib/luft/system-packages/footprint.json";
+const BUILDS: &str = "lib/luft/system-packages/builds";
+const PACKAGES: &str = "luft-system-packages.raw";
 
-/// The running system's own files, without what's mounted or merged over them.
+/// Files that are only looked at: the running system's own, without what's mounted or merged over
+/// them, or those of a build of its system packages.
 struct Image(OwnedFd);
 
 impl Image {
     fn open() -> Result<Self> {
         let flags = OpenTreeFlags::OPEN_TREE_CLONE | OpenTreeFlags::OPEN_TREE_CLOEXEC;
         Ok(Self(open_tree(CWD, "/", flags)?))
+    }
+
+    fn packages(file: &Path) -> Result<Self> {
+        let packages = fsopen("erofs", FsOpenFlags::FSOPEN_CLOEXEC)?;
+        fsconfig_set_string(&packages, "source", file)?;
+        fsconfig_set_flag(&packages, "ro")?;
+        fsconfig_create(&packages)?;
+        let attributes = MountAttrFlags::MOUNT_ATTR_RDONLY
+            | MountAttrFlags::MOUNT_ATTR_NOSUID
+            | MountAttrFlags::MOUNT_ATTR_NODEV
+            | MountAttrFlags::MOUNT_ATTR_NOEXEC;
+        let flags = FsMountFlags::FSMOUNT_CLOEXEC;
+        Ok(Self(fsmount(&packages, flags, attributes)?))
     }
 
     fn path(&self) -> PathBuf {
@@ -57,6 +76,23 @@ fn from_packages(var: &Path) -> Result<BTreeSet<PathBuf>> {
         Err(error) if error.kind() == ErrorKind::NotFound => BTreeSet::new(),
         record => serde_json::from_slice::<Footprint>(&record?)?.paths,
     })
+}
+
+/// The system packages the computer had, which aren't merged while an upgrade is prepared. One that
+/// can't be read only leaves more for the list of what stays behind.
+fn package_builds(var: &Path) -> Result<Vec<Image>> {
+    let mut builds = Vec::new();
+    for build in entries(&var.join(BUILDS))? {
+        let image = build.join(PACKAGES);
+        if build.extension().is_some() || !image.is_file() {
+            continue;
+        }
+        match Image::packages(&image) {
+            Ok(image) => builds.push(image),
+            Err(error) => eprintln!("Cannot read {}: {error:#}", image.display()),
+        }
+    }
+    Ok(builds)
 }
 
 /// The files that preparing the upgrade adds to the running system's `/var`.

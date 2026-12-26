@@ -1,17 +1,18 @@
 use std::collections::BTreeSet;
 use std::fs;
 use std::io;
+use std::iter;
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 
 use super::services::Services;
-use super::{Image, entries, from_packages};
+use super::{Image, entries, from_packages, package_builds};
 use crate::settings::FILES;
 
 const SETTINGS: &str = "/etc";
 /// What system packages bring to `/etc`, as they came.
-const DEFAULTS: &str = "/usr/share/factory/etc";
+const DEFAULTS: &str = "usr/share/factory/etc";
 /// Accounts, drives and networks, which come along on their own, what the computer makes itself,
 /// and what an earlier version of Luft had in `/etc`.
 const UNNAMED: [&str; 23] = [
@@ -57,11 +58,15 @@ const TOO_EARLY: [&str; 10] = [
     "share/polkit-1",
 ];
 
-fn changed(path: &Path, original: &Path) -> io::Result<bool> {
-    let info = original.symlink_metadata()?;
-    Ok(!info.is_file()
-        || info.len() != path.symlink_metadata()?.len()
-        || fs::read(path)? != fs::read(original)?)
+fn changed(path: &Path, originals: &[PathBuf]) -> io::Result<bool> {
+    let size = path.symlink_metadata()?.len();
+    for original in originals {
+        let info = original.symlink_metadata()?;
+        if info.is_file() && info.len() == size && fs::read(path)? == fs::read(original)? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 fn holds_files(path: &Path) -> io::Result<bool> {
@@ -90,7 +95,7 @@ fn unnamed(inside: &Path) -> bool {
 struct Settings<'a> {
     folder: &'a Path,
     image: &'a Path,
-    defaults: &'a Path,
+    defaults: &'a [PathBuf],
     /// What system packages brought.
     packages: &'a BTreeSet<PathBuf>,
     services: &'a Services,
@@ -105,24 +110,26 @@ impl Settings<'_> {
             return Ok(());
         }
         let shown = Path::new(SETTINGS).join(inside);
-        let original = [self.image, self.defaults]
+        let originals: Vec<_> = iter::once(self.image)
+            .chain(self.defaults.iter().map(PathBuf::as_path))
             .map(|folder| folder.join(inside))
-            .into_iter()
-            .find(|original| original.symlink_metadata().is_ok());
+            .filter(|original| original.symlink_metadata().is_ok())
+            .collect();
         let packaged = self.packages.contains(&shown);
         let info = path.symlink_metadata()?;
         let theirs = if info.is_dir() {
-            let carried = FILES.iter().any(|file| Path::new(file).starts_with(inside));
-            if original.is_some() || packaged || carried {
+            let carried = FILES.iter().any(|file| Path::new(file).starts_with(inside))
+                || unit.is_some_and(|unit| self.services.bring_from(unit));
+            if !originals.is_empty() || packaged || carried {
                 return entries(path)?
                     .iter()
                     .try_for_each(|entry| self.search(entry, found));
             }
             holds_files(path)?
         } else {
-            match original {
-                Some(original) => info.is_file() && changed(path, &original)?,
-                None => !packaged && (info.is_file() || unit.is_some()),
+            match &originals[..] {
+                [] => !packaged && (info.is_file() || unit.is_some()),
+                _ => info.is_file() && changed(path, &originals)?,
             }
         };
         if theirs {
@@ -138,10 +145,15 @@ pub(in super::super) fn list() -> Result<Vec<String>> {
     let system = Image::open()?;
     let folder = Path::new(SETTINGS);
     let var = Path::new("/var");
+    let packages = package_builds(var)?;
+    let defaults: Vec<_> = packages
+        .iter()
+        .map(|build| build.path().join(DEFAULTS))
+        .collect();
     let settings = Settings {
         folder,
         image: &system.path().join("etc"),
-        defaults: Path::new(DEFAULTS),
+        defaults: &defaults,
         packages: &from_packages(var)?,
         services: &Services::find(folder, &system.path(), &system.path().join("etc"), var)?,
     };
@@ -168,7 +180,7 @@ mod tests {
 
     #[test]
     fn finds_what_someone_added_or_changed() {
-        let [settings, image, defaults] = [(); 3].map(|()| tempfile::tempdir().unwrap());
+        let [settings, image, defaults, earlier] = [(); 4].map(|()| tempfile::tempdir().unwrap());
         let write = |folder: &tempfile::TempDir, files: &[(&str, &str)]| {
             for (name, text) in files {
                 let path = folder.path().join(name);
@@ -192,6 +204,7 @@ mod tests {
                 ("mosquitto/mosquitto.conf", "default"),
             ],
         );
+        write(&earlier, &[("mosquitto/acl", "earlier default")]);
         write(
             &settings,
             &[
@@ -205,6 +218,8 @@ mod tests {
                 ("my-server/keys/one", "own"),
                 ("my-server/config", "own"),
                 ("systemd/system/notes.service", "[Service]"),
+                ("systemd/system/printer.target.wants/notes.service", ""),
+                ("systemd/system/printer.target.wants/other.service", ""),
                 ("passwd", "root\nmira"),
                 ("passwd-", "root"),
                 ("X11/xorg.conf.d/00-keyboard.conf", "de"),
@@ -217,11 +232,13 @@ mod tests {
         let link = settings.path().join("systemd/system/cups.service");
         std::os::unix::fs::symlink("/dev/null", link).unwrap();
         let mut services = Services::default();
-        services.files.insert("notes.service".into());
+        services
+            .files
+            .extend(["notes.service", "printer.target.wants/notes.service"].map(PathBuf::from));
         let settings = Settings {
             folder: settings.path(),
             image: image.path(),
-            defaults: defaults.path(),
+            defaults: &[earlier.path().into(), defaults.path().into()],
             packages: &["/etc/docker", "/etc/udev/rules.d/70-package.rules"]
                 .map(PathBuf::from)
                 .into(),
@@ -240,6 +257,7 @@ mod tests {
                 "/etc/ssh/ssh_host_ed25519_key",
                 "/etc/sudoers",
                 "/etc/systemd/system/cups.service",
+                "/etc/systemd/system/printer.target.wants/other.service",
                 "/etc/udev/rules.d/60-own.rules",
             ]
         );

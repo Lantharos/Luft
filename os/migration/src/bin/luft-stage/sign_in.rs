@@ -192,15 +192,16 @@ pub(super) fn serve() -> Result<()> {
 /// The staged system holds the accounts and services as they were, and those can change once
 /// someone signs in, so it's made again the next time.
 fn postpone() -> Result<()> {
+    match fs::remove_file(Path::new(wire::GATE).join(STAGED)) {
+        Err(error) if error.kind() != ErrorKind::NotFound => return Err(error.into()),
+        _ => (),
+    }
     let state = Path::new(ROOT);
     if own::brought(state)? {
         writable()?;
         own::take_back(state)?;
     }
-    match fs::remove_file(Path::new(wire::GATE).join(STAGED)) {
-        Err(error) if error.kind() != ErrorKind::NotFound => Err(error.into()),
-        _ => Ok(()),
-    }
+    Ok(())
 }
 
 fn writable() -> Result<()> {

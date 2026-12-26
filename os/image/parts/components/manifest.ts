@@ -12,6 +12,7 @@ type Raw = {
   cargo?: { profile?: string; target?: string };
   programs?: Table;
   files?: Table;
+  generated?: Record<string, string>;
   links?: Record<string, string>;
   enable?: { system?: string[]; user?: string[] };
 };
@@ -25,6 +26,7 @@ export type Component = {
   cargo: { profile: string; target?: string };
   programs: Install[];
   files: Install[];
+  generated: Record<string, string>;
   links: Record<string, string>;
   enable: { system: string[]; user: string[] };
 };
@@ -50,6 +52,7 @@ export function parseManifest(dir: string, text: string): Component {
     cargo: { profile: raw.cargo?.profile ?? 'release', target: raw.cargo?.target },
     programs: entries(raw.programs, '755'),
     files: entries(raw.files, '644'),
+    generated: raw.generated ?? {},
     links: raw.links ?? {},
     enable: { system: raw.enable?.system ?? [], user: raw.enable?.user ?? [] },
   };

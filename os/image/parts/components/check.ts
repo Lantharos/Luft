@@ -59,9 +59,9 @@ function outsideReads(part: string) {
 
 function missingFiles() {
   return components(tree).flatMap((component) =>
-    component.files.flatMap((entry) => {
-      const matches = [...new Bun.Glob(entry.from).scanSync({ cwd: join(root, component.dir) })];
-      return matches.length > 0 ? [] : [`${component.dir}/${MANIFEST} installs ${entry.from}, which doesn't exist`];
+    [...component.files.map((entry) => entry.from), ...Object.values(component.generated)].flatMap((from) => {
+      const matches = [...new Bun.Glob(from).scanSync({ cwd: join(root, component.dir) })];
+      return matches.length > 0 ? [] : [`${component.dir}/${MANIFEST} installs ${from}, which doesn't exist`];
     }),
   );
 }

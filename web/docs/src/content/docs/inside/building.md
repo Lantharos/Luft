@@ -140,6 +140,9 @@ profile = "release-abort"
 "/usr/lib/systemd/system/" = ["data/updater.service", "data/systemd/*.service"]
 "/usr/lib/dracut/modules.d/90trustd/" = [{ from = "data/dracut/module-setup.sh", mode = "755" }]
 
+[generated]
+"/usr/share/luft/settings-pages/" = "pages.ts"
+
 [links]
 "/usr/bin/sch" = "schelf"
 
@@ -150,6 +153,7 @@ user = ["neighbor-notice.service"]
 
 - `part` is `desktop-stack`, `desktop`, `boot`, `services`, `assets`, or `app-NAME` for an app, which gets a part of its own. A new part also needs a stage of its own in `os/image/parts/Containerfile`.
 - `programs` are built from the folder's crates and installed with mode 755, `files` with mode 644. A destination ending in `/` is a folder. `@libexecdir@`, `@bindir@` and `@pamdir@` in installed files become their paths.
+- `generated` scripts are run with Bun and the path of an empty folder. The files they write there are installed with mode 644.
 - `enable` turns units on by default through a preset.
 - Apps install their programs and desktop files through Sabine, so their `image.toml` only lists units, portals and D-Bus services.
 

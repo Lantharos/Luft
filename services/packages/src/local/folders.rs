@@ -79,10 +79,20 @@ fn make_parents(path: &Path) -> Result<()> {
 }
 
 /// Moves what a service stored before its folder was kept on the encrypted volume over there. A
-/// link on the public partition could lead anywhere, so only a real folder counts.
+/// link on the public partition could lead anywhere, so only a real folder counts. The original has
+/// another name by the time the copy has its own, so a start that was cut short is finished by the
+/// next one.
 fn take_over(path: &Path) -> Result<()> {
     let target = encrypted(path);
-    if target.exists() || !filled(path) {
+    let original = path.with_added_extension("moving");
+    if target.exists() {
+        delete_original(&original);
+        return Ok(());
+    }
+    if original.exists() {
+        fs::rename(&original, path)?;
+    }
+    if !filled(path) {
         return Ok(());
     }
     ensure!(path.canonicalize()? == path, "It's behind a link");
@@ -101,15 +111,21 @@ fn take_over(path: &Path) -> Result<()> {
     remove(&partial)?;
     run(Command::new("cp").arg("--archive").arg(path).arg(&partial))?;
     flush()?;
+    fs::rename(path, &original)?;
+    fs::File::open(path.parent().context("Folders are in /var")?)?.sync_all()?;
     fs::rename(&partial, &target)?;
     flush()?;
-    if let Err(error) = remove(path) {
+    delete_original(&original);
+    Ok(())
+}
+
+fn delete_original(original: &Path) {
+    if let Err(error) = remove(original) {
         eprintln!(
             "Some of {} stays behind unencrypted: {error:#}",
-            path.display()
+            original.display()
         );
     }
-    Ok(())
 }
 
 /// Keeps what these services store in `/var` on the encrypted volume. What `packages` store is

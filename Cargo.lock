@@ -7444,6 +7444,9 @@ dependencies = [
 [[package]]
 name = "luft-storage"
 version = "0.1.0"
+dependencies = [
+ "rustix",
+]
 
 [[package]]
 name = "luft-store-seal"
@@ -7463,6 +7466,7 @@ dependencies = [
  "anyhow",
  "libc",
  "luft-dbus",
+ "luft-storage",
  "rustix",
  "tempfile",
 ]

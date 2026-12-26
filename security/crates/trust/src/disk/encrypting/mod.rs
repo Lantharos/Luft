@@ -77,7 +77,7 @@ fn checked(recovery_key: &Secret, passphrase: &Secret, on_battery: bool) -> Resu
 
 fn resize(top: &Path, size: &str) -> Result<()> {
     Tool::new("btrfs")
-        .args(["filesystem", "resize", size])
+        .args(["filesystem", "resize", "--enqueue", size])
         .arg(top)
         .unhurried()
         .status()

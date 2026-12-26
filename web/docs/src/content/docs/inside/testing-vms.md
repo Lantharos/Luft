@@ -142,6 +142,12 @@ The Image workflow checks the signed candidates by digest. It installs the stand
 
 Run `check.py rollback` and `check.py desktop-rollback` by hand. The rollback and no-display checks seal images of their own, which need the system before sealing and the signing keys the nightly keeps to its build.
 
+## Room for metadata
+
+`KERNEL=/path/to/vmlinuz os/vm/room/run.sh` checks that Btrfs [keeps room for its metadata](/inside/system/storage/), with a kernel matching the host's installed modules. The guest fills a 48 GiB volume with files, deletes some of them so that every data chunk is partly empty and none of the drive is left to allocate, then builds up metadata. It mounts the volume again, starts trustd's `share-space`, times small files on their own and next to a steady load like image builds, and counts threads waiting for metadata. At the end it mounts the volume once more and opens a home, and checks that both are looked after.
+
+`run.sh off` does the same without trustd, to show what happens then: files are refused and threads wait. `run.sh full` starts with no room for metadata at all and checks that trustd gets going once some files are deleted. The files hold only zeros, which QEMU doesn't store, so the drive takes about 1 GB of `$TMPDIR`.
+
 ## Single-drive migration
 
 Run `KERNEL=/path/to/vmlinuz os/vm/migration/run.sh` with a kernel matching the host's installed modules. The script builds an initramfs and boots it eleven times with KVM, one disposable disk and no TPM. Set `SECTOR_SIZE=4096` for a disk with 4 KiB logical and physical sectors. It needs the Fedora tools for LUKS, Btrfs, FAT, ext4 and EROFS.

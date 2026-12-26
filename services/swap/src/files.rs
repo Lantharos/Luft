@@ -4,8 +4,10 @@ use std::io;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{FileExt, MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use anyhow::{Context, Result};
+use luft_storage::btrfs::Volume;
 use rustix::fs::{FallocateFlags, IFlags, fallocate, ioctl_setflags};
 
 use crate::plan::File;
@@ -14,6 +16,7 @@ use crate::system::Active;
 const SWAP_FLAG_PREFER: i32 = 0x8000;
 const SWAP_FLAG_DISCARD: i32 = 0x10000;
 const HIGHEST_PRIORITY: u32 = 0x7fff;
+const LONGEST_TIDYING: Duration = Duration::from_mins(1);
 const HEADER_VERSION: u32 = 1;
 const MAGIC: &[u8] = b"SWAPSPACE2";
 
@@ -106,6 +109,9 @@ impl Swaps {
     }
 
     fn activate(&self, index: u32) -> Result<()> {
+        if self.btrfs {
+            Volume::at(&self.directory)?.wait(LONGEST_TIDYING)?;
+        }
         swap_on(&self.path(index), HIGHEST_PRIORITY.saturating_sub(index))
     }
 

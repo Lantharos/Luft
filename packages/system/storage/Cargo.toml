@@ -1,11 +1,14 @@
 [package]
 name = "luft-storage"
 version = "0.1.0"
-description = "What a computer with encrypted homes keeps where, shared by trustd, the packager and Disks"
+description = "What a computer with encrypted homes keeps where and how its Btrfs volumes are looked after, shared by trustd, the packager, swap and Disks"
 authors = ["Kristof"]
 license.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+
+[dependencies]
+rustix = { workspace = true, features = ["event", "fs"] }
 
 [lints]
 workspace = true

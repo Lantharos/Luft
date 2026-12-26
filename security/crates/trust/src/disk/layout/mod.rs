@@ -8,8 +8,11 @@ mod requests;
 mod steps;
 mod top_level;
 
+use std::path::Path;
+
 use anyhow::{Context, Result, bail, ensure};
 use luft_meet::resize::{Change, Request, needed};
+use luft_storage::btrfs::Volume;
 
 use super::{SystemDisk, encrypting};
 use crate::errors::{Busy, Unsupported};
@@ -102,6 +105,9 @@ fn let_people_in() {
 pub fn continue_at_start() -> Result<()> {
     let carried_on = carry_on();
     let_people_in();
+    if let Err(error) = Volume::at(Path::new(btrfs::MOUNTED)).and_then(|volume| volume.tidy()) {
+        eprintln!("Couldn't have Btrfs tidy up Luft's file system: {error:#}");
+    }
     carried_on
 }
 

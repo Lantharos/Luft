@@ -248,7 +248,7 @@ fn the_old_system_luft_kept_comes_with_its_boot_loader() {
     let mut facts = facts(vec![loader("EFI/fedora", GRUB_STARTUP, &[3])]);
     facts.old_system = Some(OldSystem {
         name: "Fedora Linux 42".to_owned(),
-        size: 40 * GIB,
+        size: Some(40 * GIB),
         subvolume: Some("old-system".to_owned()),
         partitions: vec![uuid_of(3)],
         startups: vec!["EFI/fedora".to_owned()],

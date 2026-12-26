@@ -12643,6 +12643,7 @@ dependencies = [
  "getrandom 0.4.4",
  "hkdf",
  "libc",
+ "luft-atomic",
  "luft-dbus",
  "luft-dbus-macros",
  "luft-disks",

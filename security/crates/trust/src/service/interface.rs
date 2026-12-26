@@ -43,6 +43,7 @@ pub struct Trust {
     pub(super) encryption: Encryption,
     pub(super) resizing: Resizing,
     busy: Arc<Mutex<()>>,
+    measuring: Mutex<()>,
     snapshot: SyncMutex<Option<(Instant, Arc<Status>)>>,
 }
 
@@ -53,6 +54,7 @@ impl Trust {
             encryption: Encryption::default(),
             resizing: Resizing::default(),
             busy: Arc::default(),
+            measuring: Mutex::default(),
             snapshot: SyncMutex::default(),
         }
     }
@@ -469,6 +471,19 @@ impl Trust {
             other_systems::remove(&folders, &partitions)
         })
         .await
+    }
+
+    async fn old_system_size(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> Result<u64, Error> {
+        polkit::authorize(connection, &header, CHECK).await?;
+        let _activity = self.idle.hold();
+        let _measuring = self.measuring.lock().await;
+        Ok(tokio::task::spawn_blocking(old_system::size)
+            .await
+            .map_err(|_| Error::Failed("The old system couldn't be measured.".to_owned()))??)
     }
 
     async fn remove_old_system(

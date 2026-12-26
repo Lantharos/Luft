@@ -5,6 +5,7 @@ import { invoke, listen, type CallOptions } from "@lantharos/sabine";
 export const commands = {
 	about: (options?: CallOptions) => invoke<About>("about", {}, options),
 	aboutFirmwareRestart: (options?: CallOptions) => invoke<null>("about_firmware_restart", {}, options),
+	aboutMeasureOldSystem: (options?: CallOptions) => invoke<number>("about_measure_old_system", {}, options),
 	aboutOpenDisks: (params: {
 		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("about_open_disks", params, options),
@@ -1834,7 +1835,7 @@ export type OtherSystem = {
 	id: string,
 	kind: SystemKind,
 	name: string,
-	size: number,
+	size: number | null,
 };
 
 export type Outcome<T> = ({ done: T }) & { wrongKey?: never } | ({ wrongKey: string }) & { done?: never };

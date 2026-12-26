@@ -156,6 +156,11 @@
       <arg name="folders" type="a(ss)" direction="in"/>
       <arg name="partitions" type="as" direction="in"/>
     </method>
+    <!-- The bytes the old system that Install Luft kept takes on the drive. The first call adds them up, which can
+         take minutes on a hard drive. -->
+    <method name="OldSystemSize">
+      <arg name="size" type="t" direction="out"/>
+    </method>
     <!-- Deletes the old system that Install Luft kept when it replaced it, as /var/lib/installer/old-system.json
          records, then that record. -->
     <method name="RemoveOldSystem"/>

@@ -7,6 +7,8 @@ mod remove;
 use serde::Serialize;
 use specta::Type;
 
+use luft_trust::TRUST;
+
 use crate::udisks::{self, snapshot};
 
 pub use facts::Facts;
@@ -52,6 +54,13 @@ pub struct Startup {
     pub entries: Vec<String>,
 }
 
+/// The files of the system Luft replaced, with their size once they were measured.
+#[derive(Serialize, Clone, Debug, Type)]
+#[serde(rename = "KeptFiles")]
+pub struct Kept {
+    pub size: Option<u64>,
+}
+
 #[derive(Serialize, Clone, Debug, Type)]
 #[serde(rename = "OtherSystem", rename_all = "camelCase")]
 pub struct System {
@@ -61,7 +70,7 @@ pub struct System {
     pub drive: String,
     pub size: u64,
     pub parts: Vec<Part>,
-    pub kept: Option<u64>,
+    pub kept: Option<Kept>,
     pub startups: Vec<Startup>,
     pub bitlocker: bool,
     pub files: Option<String>,
@@ -72,4 +81,9 @@ pub async fn find() -> Result<Vec<System>, String> {
     let facts = Facts::gather().await;
     let snapshot = snapshot::build(&udisks::objects().await?);
     Ok(detect::systems(&snapshot, &facts))
+}
+
+/// Adds up what the system Luft replaced takes, which [`find`] then knows.
+pub async fn measure_old_system() -> Result<u64, String> {
+    luft_trust::call(&TRUST, "OldSystemSize", &()).await
 }

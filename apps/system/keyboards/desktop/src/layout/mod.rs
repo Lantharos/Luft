@@ -20,7 +20,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use tokio::task::spawn_blocking;
 
-use crate::compose::{Reloader, sequences, system};
+use crate::compose::{sequences, system};
 use crate::l10n::L10N;
 use crate::{paths, sources};
 use compile::Keys;
@@ -107,7 +107,7 @@ fn describe(Describe { keysym, text }: Describe) -> Result<Symbol, String> {
         .ok_or_else(|| t!(L10N, "keyboards-untypeable"))
 }
 
-pub fn import_path(path: &Path, reloader: &Reloader) -> Result<Layout, String> {
+pub fn import_path(path: &Path) -> Result<Layout, String> {
     let bytes = fs::read(path).map_err(|error| error.to_string())?;
     let file_name = path
         .file_stem()
@@ -133,21 +133,18 @@ pub fn import_path(path: &Path, reloader: &Reloader) -> Result<Layout, String> {
     } else {
         name
     };
-    store::create(
-        Draft {
-            name,
-            base: None,
-            keys,
-            short: String::new(),
-            language: String::new(),
-            dead,
-            options: Options::default(),
-        },
-        reloader,
-    )
+    store::create(Draft {
+        name,
+        base: None,
+        keys,
+        short: String::new(),
+        language: String::new(),
+        dead,
+        options: Options::default(),
+    })
 }
 
-async fn import(reloader: Reloader, Empty {}: Empty) -> Result<Option<Layout>, String> {
+async fn import(Empty {}: Empty) -> Result<Option<Layout>, String> {
     let title = t!(L10N, "keyboards-layout-import");
     let name = t!(L10N, "keyboards-layout-files");
     let chosen = portal::open_file(
@@ -161,7 +158,7 @@ async fn import(reloader: Reloader, Empty {}: Empty) -> Result<Option<Layout>, S
     let Some(path) = chosen.as_deref().and_then(portal::uri_path) else {
         return Ok(None);
     };
-    spawn_blocking(move || import_path(&path, &reloader))
+    spawn_blocking(move || import_path(&path))
         .await
         .map_err(|error| error.to_string())?
         .map(Some)
@@ -209,7 +206,7 @@ async fn export(Export { id, format }: Export) -> Result<bool, String> {
     Ok(true)
 }
 
-pub fn register(window: SabineWindow, reloader: &Reloader) -> SabineWindow {
+pub fn register(window: SabineWindow) -> SabineWindow {
     let tester = Tester::start();
     window
         .command(
@@ -222,19 +219,13 @@ pub fn register(window: SabineWindow, reloader: &Reloader) -> SabineWindow {
         )
         .command("layout_open", |Id { id }| store::open(&id))
         .command("layout_view", |Id { id }| store::view(&id))
-        .with(
-            "layout_create",
-            reloader,
-            |reloader, Create { name, from }| store::create_from(&name, from, reloader),
-        )
-        .with("layout_save", reloader, |reloader, layout: Layout| {
-            store::save(&layout, reloader)
+        .command("layout_create", |Create { name, from }| {
+            store::create_from(&name, from)
         })
-        .with("layout_delete", reloader, |reloader, Id { id }| {
-            store::remove(&id, reloader)
-        })
+        .command("layout_save", |layout: Layout| store::save(&layout))
+        .command("layout_delete", |Id { id }| store::remove(&id))
         .command("layout_use", |Id { id }| sources::add("xkb", &id))
-        .with_async("layout_import", reloader, import)
+        .command_async("layout_import", import)
         .command_async("layout_export", export)
         .command("layout_describe", describe)
         .command("layout_specials", |Empty {}| {

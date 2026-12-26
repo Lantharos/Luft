@@ -14,8 +14,7 @@ name = "keyboards_lib"
 dirs.workspace = true
 futures-util.workspace = true
 gio.workspace = true
-libc.workspace = true
-luft-app = { workspace = true, features = ["ibus", "watch"] }
+luft-app = { workspace = true, features = ["ibus"] }
 luft-dbus-macros.workspace = true
 luft-i18n.workspace = true
 roxmltree.workspace = true
@@ -23,7 +22,7 @@ sabine.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 specta.workspace = true
-tokio = { workspace = true, features = ["fs", "macros", "rt", "sync", "time"] }
+tokio = { workspace = true, features = ["fs", "rt", "sync"] }
 toml.workspace = true
 xkbcommon.workspace = true
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }

@@ -1,5 +1,4 @@
 pub mod definition;
-mod host;
 mod import;
 mod preview;
 mod store;
@@ -17,7 +16,6 @@ use tokio::task::spawn_blocking;
 use crate::l10n::L10N;
 use crate::sources;
 use definition::Method;
-pub use host::SERVE_FLAG;
 use preview::Preview;
 pub use store::{ENGINE_PREFIX, SavedMethod, Summary, engine_name, list};
 
@@ -86,9 +84,6 @@ async fn export(Id { id }: Id) -> Result<bool, String> {
 }
 
 pub fn register(window: SabineWindow) -> SabineWindow {
-    if let Err(error) = host::refresh(&store::list()) {
-        eprintln!("Keyboards couldn't start its input methods: {error}");
-    }
     let preview = Preview::default();
     window
         .command("methods_list", |Empty {}| -> Result<Vec<Summary>, String> {

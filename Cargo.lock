@@ -5867,7 +5867,6 @@ dependencies = [
  "dirs",
  "futures-util",
  "gio",
- "libc",
  "luft-app",
  "luft-dbus-macros",
  "luft-i18n",

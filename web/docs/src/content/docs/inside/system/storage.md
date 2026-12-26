@@ -42,7 +42,7 @@ In a VM with a 48 GiB volume, no room left and 64% of its data chunks in use, a 
 | 99% took under | 79 ms | 19 ms |
 | Written to the drive | 15.6 GiB | 10.7 GiB |
 
-Getting out of that state moved 2.2 GiB once, within 20 seconds, and the slowest small file took 128 ms meanwhile. In eight minutes of heavier builds that wrote 90 GiB, it moved 4.2 GiB in all and then stopped. That's little enough that it isn't put off on battery: moving a few gigabytes takes seconds, and apps that hang wouldn't wait for the charger.
+Getting out of that state moved 2.2 GiB once, within 20 seconds, and the slowest small file took 128 ms meanwhile. In eight minutes of heavier builds that wrote 90 GiB, it moved 4.2 GiB in all and then stopped. That's little enough that it isn't put off on battery: moving that much takes seconds on an SSD and a minute or two on a hard drive, and apps that hang wouldn't wait for the charger.
 
 A balance on a timer, as btrfsmaintenance does, was the alternative. It runs whether or not there's a need, moves chunks up to a fixed limit, and can come days after the room ran out.
 

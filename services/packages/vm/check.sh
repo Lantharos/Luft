@@ -8,6 +8,7 @@ ID=com.example.Clock
 FOLDER=/home/mara/.local/share/luft/extensions/$ID
 UNREVIEWED=/var/lib/luft/unreviewed-extensions/1000
 RULE=/run/polkit-1/rules.d/50-packager-check.rules
+STATE=/var/lib/luft/system-packages
 
 report() { echo "packager-check: $*" > /dev/ttyS0; }
 fail() {
@@ -17,6 +18,12 @@ fail() {
   exit 1
 }
 pass() { report "PASS $*"; }
+
+# The check signs nobody in, so the folder stands in for the one of the machine volume.
+attach() {
+  mkdir -p "$STATE"
+  mount --bind "$STATE" "$STATE" || fail "the folder for the packages couldn't be attached"
+}
 
 developer_tools() {
   systemctl stop luft-greeter.service
@@ -84,6 +91,7 @@ anyone_takes_it_back() {
   pass "taking a copy and an approval back needs no password"
 }
 
+attach
 extension
 asks_every_time
 copies_beyond_reach

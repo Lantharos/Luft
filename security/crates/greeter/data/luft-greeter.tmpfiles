@@ -3,4 +3,5 @@ d /var/lib/luft-greeter/shared 0755 root greetd -
 d /var/lib/luft-greeter/users 0750 root greetd -
 d /var/lib/luft-greeter/display 0750 root greetd -
 d /var/cache/luft-greeter 0700 greetd greetd -
+d /var/lib/greetd/.cache 0700 greetd greetd -
 L /var/lib/greetd/.cache/roof-monument - - - - /var/cache/luft-greeter

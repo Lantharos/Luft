@@ -43,8 +43,15 @@ fn unsigned(errors: &[u8]) -> bool {
         .any(|refusal| errors.contains(refusal))
 }
 
+/// Bootc with mounts of its own, so that several can run at once.
+fn command(arguments: &[&str]) -> Command {
+    let mut command = Command::new("unshare");
+    command.args(["--mount", BOOTC]).args(arguments);
+    command
+}
+
 fn bootc(arguments: &[&str]) -> Result<Vec<u8>> {
-    run(Command::new(BOOTC).args(arguments))
+    run(&mut command(arguments))
 }
 
 pub fn host() -> Result<Value> {
@@ -443,9 +450,8 @@ impl Fetch {
     fn start(arguments: &[&str], switching: bool) -> Result<Self> {
         let (events, writer) = pipe()?;
         let source = writer.as_raw_fd();
-        let mut command = Command::new(BOOTC);
+        let mut command = command(arguments);
         command
-            .args(arguments)
             .arg("--quiet")
             .arg(format!("--progress-fd={PROGRESS_FD}"))
             .stdin(Stdio::null())

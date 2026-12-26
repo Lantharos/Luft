@@ -129,6 +129,11 @@ pub fn keep(
     Ok(Some(into))
 }
 
+/// Gives the kept root's space back, which only makes the next change take longer.
+pub fn forget() -> Result<()> {
+    remove_folder(&folder())
+}
+
 /// Forgets the kept root, when it was made for a system that's no longer running.
 pub fn prune(booted: Option<&str>) -> Result<()> {
     let stamp: Option<Stamp> = fs::read(folder().join(STAMP))
@@ -136,6 +141,6 @@ pub fn prune(booted: Option<&str>) -> Result<()> {
         .and_then(|text| serde_json::from_slice(&text).ok());
     match stamp {
         Some(stamp) if Some(stamp.digest.as_str()) == booted => Ok(()),
-        _ => remove_folder(&folder()),
+        _ => forget(),
     }
 }

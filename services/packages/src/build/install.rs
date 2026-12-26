@@ -6,6 +6,7 @@ use std::process::Command;
 
 use anyhow::{Context, Result, bail};
 
+use super::pieces;
 use super::resolve::rpm::Rpm;
 use super::selinux;
 use crate::repositories;
@@ -112,13 +113,20 @@ fn verify(root: &Path, packages: &Path, keys: &[PathBuf], rpms: &[&Rpm]) -> Resu
     checked.map(drop)
 }
 
-fn transaction(root: &Path, packages: &Path, level: &str, rpms: &[&Rpm]) -> Result<()> {
+fn transaction(
+    root: &Path,
+    packages: &Path,
+    level: &str,
+    rpms: &[&Rpm],
+    alone: bool,
+) -> Result<()> {
     if rpms.is_empty() {
         return Ok(());
     }
     run(sandboxed(root, packages)
         .args(["rpm", "--install", "--define"])
         .arg(format!("_pkgverify_level {level}"))
+        .args((!alone).then_some("--nodeps"))
         .args(in_sandbox(rpms)))
     .context("Installing the packages")
     .map(drop)
@@ -141,20 +149,21 @@ pub fn rebuild_policy(root: &Path, packages: &Path) -> Result<()> {
         .map(drop)
 }
 
-/// Installs the packages into the build root. Those from Fedora must carry a valid signature
-/// from Fedora's keys, Luft's own one from Luft's, and those from an added repository one from the keys it was added
-/// with. Package files installed by themselves come after them, checked against their digests
-/// like dnf does with a local file. Scriptlets run there too, so files they make for the
-/// package, such as libvirt's default network, can be taken along; nothing else they change
-/// leaves the build root.
-pub fn install(root: &Path, release: &str, packages: &Path, rpms: &[&Rpm]) -> Result<()> {
+/// The packages that need a signature, and the package files installed by themselves.
+fn by_check<'a>(rpms: &[&'a Rpm]) -> (Vec<&'a Rpm>, Vec<&'a Rpm>) {
+    rpms.iter()
+        .copied()
+        .partition(|rpm| rpm.origin != Origin::File)
+}
+
+/// Checks where the packages come from and has the build root trust those keys. Those from
+/// Fedora must carry a valid signature from Fedora's keys, Luft's own one from Luft's, and
+/// those from an added repository one from the keys it was added with.
+pub fn check(root: &Path, release: &str, packages: &Path, rpms: &[&Rpm]) -> Result<()> {
     if rpms.is_empty() {
         return Ok(());
     }
-    let (files, signed): (Vec<&Rpm>, Vec<&Rpm>) = rpms
-        .iter()
-        .copied()
-        .partition(|rpm| rpm.origin == Origin::File);
+    let (signed, _) = by_check(rpms);
     let from = |origin: &Origin| -> Vec<&Rpm> {
         signed
             .iter()
@@ -194,8 +203,37 @@ pub fn install(root: &Path, release: &str, packages: &Path, rpms: &[&Rpm]) -> Re
     }
     run(sandboxed(root, packages)
         .args(["rpmkeys", "--import"])
-        .args(keys))?;
+        .args(keys))
+    .map(drop)
+}
+
+/// Installs the checked packages into the build root, which `upper` is the writable layer of.
+/// Package files installed by themselves come last, checked against their digests like dnf does
+/// with a local file. Scriptlets run there too, so files they make for the package, such as
+/// libvirt's default network, can be taken along; nothing else they change leaves the build
+/// root. With `piece`, they go in that many bytes at a time, and give back the space of what's
+/// stored already in between.
+pub fn install(
+    root: &Path,
+    upper: &Path,
+    packages: &Path,
+    rpms: &[&Rpm],
+    piece: Option<u64>,
+) -> Result<()> {
+    if rpms.is_empty() {
+        return Ok(());
+    }
     make_local_folders(root)?;
-    transaction(root, packages, "all", &signed)?;
-    transaction(root, packages, "digest", &files)
+    let (signed, files) = by_check(rpms);
+    for (level, rpms) in [("all", signed), ("digest", files)] {
+        let Some(piece) = piece else {
+            transaction(root, packages, level, &rpms, true)?;
+            continue;
+        };
+        for some in pieces::split(&rpms, piece)? {
+            transaction(root, packages, level, &some, false)?;
+            pieces::give_back(root, upper, &some)?;
+        }
+    }
+    Ok(())
 }

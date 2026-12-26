@@ -16,17 +16,39 @@ fn shown(bytes: u64) -> String {
     }
 }
 
-/// Refuses to go on when writing `needed` bytes would use up what homes leave free for the
-/// system, since open homes can't be saved to once the volume is full.
-pub fn check(needed: u64) -> Result<()> {
-    let volume = statvfs(STATE)?;
-    let free = volume.f_bavail * volume.f_frsize;
-    let wanted = reserve(volume.f_blocks * volume.f_frsize) + needed;
-    if free < wanted {
-        bail!(
-            "There isn't enough free space for this. Make {} free and try again.",
-            shown(wanted - free)
-        );
+/// The free space on the volume, and how much of it a build has to leave alone.
+#[derive(Clone, Copy)]
+pub struct Space {
+    free: u64,
+    left: u64,
+    /// How much may be installed at a time when what's installed gives its space back.
+    pub piece: u64,
+}
+
+impl Space {
+    /// What homes leave free for the system stays free, since open homes can't be saved to once
+    /// the volume is full. A build that makes room in the end may use half of it on the way.
+    pub fn now(makes_room: bool) -> Result<Self> {
+        let volume = statvfs(STATE)?;
+        let reserve = reserve(volume.f_blocks * volume.f_frsize);
+        Ok(Self {
+            free: volume.f_bavail * volume.f_frsize,
+            left: if makes_room { reserve / 2 } else { reserve },
+            piece: reserve / 8,
+        })
     }
-    Ok(())
+
+    pub fn fits(&self, needed: u64) -> bool {
+        self.free >= self.left + needed
+    }
+
+    pub fn check(&self, needed: u64) -> Result<()> {
+        if !self.fits(needed) {
+            bail!(
+                "There isn't enough free space for this. Make {} free and try again.",
+                shown(self.left + needed - self.free)
+            );
+        }
+        Ok(())
+    }
 }

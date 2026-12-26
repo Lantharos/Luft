@@ -28,6 +28,7 @@ pub fn install_file(package: File, report: Report) -> Result<Afterwards> {
             requested,
             sources,
             copies,
+            makes_room: false,
         }),
         Err(error) => {
             sources::discard(std::slice::from_ref(&name))?;
@@ -80,5 +81,6 @@ pub fn remove_repository(file: &str, report: Report) -> Result<Afterwards> {
         requested,
         sources,
         copies,
+        makes_room: true,
     })
 }

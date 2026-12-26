@@ -162,8 +162,7 @@
 	},
 	"security/data/remote-login/sshd-keygen-mldsa44-ed25519.service": {
 		"/etc/ssh": "Makes the post-quantum host key next to the ones sshd-keygen makes",
-		"/etc/ssh/ssh_host_mldsa44_ed25519_key": "Makes the post-quantum host key next to the ones sshd-keygen makes",
-		"/etc/ssh/ssh_host_mldsa44_ed25519_key.pub": "Labels the public half of the post-quantum host key for SELinux"
+		"/etc/ssh/ssh_host_mldsa44_ed25519_key": "Makes the post-quantum host key next to the ones sshd-keygen makes"
 	},
 	"security/data/trust/certificates/refresh.sh": {
 		"/etc/pki/ca-trust": "Brings the certificate store ca-certificates keeps there in line with the image after an update",

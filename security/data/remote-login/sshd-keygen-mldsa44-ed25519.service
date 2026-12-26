@@ -5,7 +5,6 @@ ConditionFileNotEmpty=!/etc/ssh/ssh_host_mldsa44_ed25519_key
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/ssh-keygen -q -t mldsa44-ed25519 -C "" -N "" -f /etc/ssh/ssh_host_mldsa44_ed25519_key
-ExecStartPost=/usr/sbin/restorecon /etc/ssh/ssh_host_mldsa44_ed25519_key /etc/ssh/ssh_host_mldsa44_ed25519_key.pub
 UMask=0077
 ProtectSystem=strict
 ReadWritePaths=/etc/ssh
@@ -30,4 +29,4 @@ MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
-CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_FOWNER CAP_MAC_ADMIN
+CapabilityBoundingSet=CAP_DAC_OVERRIDE

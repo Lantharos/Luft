@@ -30,6 +30,11 @@ stage_fingerprint_reader() {
   place 644 "$luft/os/vm/fingerprint/luft-vm-fingerprint.service" /usr/lib/systemd/system/luft-vm-fingerprint.service
 }
 
+stage_empty_login_screen() {
+  place 644 "$luft/os/vm/login-screen/greetd.toml" /usr/share/luft-vm/greetd.toml
+  place 644 "$luft/os/vm/login-screen/greetd.service.conf" /usr/lib/systemd/system/greetd.service.d/vm-check.conf
+}
+
 build_check_image() {
   local base="$1" tag="$2" setup="$3"
   printf 'kargs = ["console=ttyS0,115200"]\n' | install -Dm644 /dev/stdin "$stage/root/usr/lib/bootc/kargs.d/90-check.toml"

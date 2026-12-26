@@ -7,6 +7,7 @@ luft="$(cd "$here/../../.." && pwd)"
 source "$luft/os/vm/check.sh" "${LUFT_SIGN_IN_VM:-$luft/target/vm/sign-in}"
 image_name="${LUFT_IMAGE_NAME:-localhost/luft}"
 base="${LUFT_SYSTEM:-$image_name-system:45}"
+tools="$image_name-sign-in-tools"
 serial="$vm/serial.log"
 card_pin=12345678
 
@@ -20,7 +21,8 @@ setup="semodule -i /usr/share/selinux/packages/luft/*.cil && dnf install -y -q p
   && systemctl enable sign-in-check.service luft-sign-in.socket pcscd.socket portguard.service \
   && mkdir -p /var/roothome"
 
-"$here/card.sh" "$vm/card" "$card_pin"
+podman build --quiet --tag "$tools" --build-arg "FEDORA=$FEDORA" "$here" >/dev/null
+"$here/card.sh" "$tools" "$vm/card" "$card_pin"
 "$here/attestation.sh" "$vm/attestation"
 start_stage
 if from_this_tree; then
@@ -43,16 +45,19 @@ place 644 "$here/guest/sign-in-authenticator.service" /usr/lib/systemd/system/si
 place 644 "$here/guest/49-sign-in-check.rules" /etc/polkit-1/rules.d/49-sign-in-check.rules
 place 644 "$here/guest/sign-in-check-remote.pam" /etc/pam.d/sign-in-check-remote
 place 440 "$here/guest/sudoers" /etc/sudoers.d/sign-in-check
-printf '[terminal]\nvt = 7\n\n[default_session]\ncommand = "/usr/bin/sleep infinity"\nuser = "greetd"\n' |
-  install -Dm644 /dev/stdin "$stage/root/etc/greetd/config.toml"
+stage_empty_login_screen
 build_check_image "$base" "$image_name-sign-in-check" "$setup"
 make_check_disk "$image_name-sign-in-check"
 
 rm -f "$serial"
 python3 "$here/plug.py" "$vm" "$serial" "$vm/card" &
 plugging=$!
-DISK="$vm/disk.qcow2" TPM=0 NETWORK=0 HEADLESS=1 MEMORY=4096 SERIAL="$serial" TIMEOUT=1200 LUFT_VM="$vm" \
-  "$luft/os/vm/qemu.sh" \
+sockets="$XDG_RUNTIME_DIR/luft-vm"
+mkdir -p "$sockets"
+podman run --rm --init --network none --security-opt label=disable --device /dev/kvm \
+  --volume "$luft/os/vm:$luft/os/vm:ro" --volume "$vm:$vm" --volume "$sockets:$sockets" --env XDG_RUNTIME_DIR \
+  --env DISK="$vm/disk.qcow2" --env TPM=0 --env NETWORK=0 --env HEADLESS=1 --env MEMORY=4096 --env SERIAL="$serial" \
+  --env TIMEOUT=1200 --env LUFT_VM="$vm" "$tools" "$luft/os/vm/qemu.sh" \
   -device "piix3-usb-uhci,id=check" \
   -device "usb-ccid,bus=check.0,port=2,id=reader" \
   -device "ccid-card-emulated,backend=certificates,db=sql:$vm/card,cert1=authentication,cert2=signing,cert3=encryption,id=card,bus=reader.0" || true

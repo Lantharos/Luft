@@ -16,12 +16,11 @@ require_signed_by_keys "$base"
 
 start_stage
 stage_fingerprint_reader
-for script in "$keyring"/tools/vm/guest/*.py "$keyring"/tools/vm/guest/greeter.sh "$keyring"/tools/session/prompter.py; do
+for script in "$keyring"/tools/vm/guest/*.py "$keyring"/tools/session/prompter.py; do
   place 755 "$script" "/usr/libexec/keyring-check/$(basename "$script")"
 done
 place 644 "$keyring/tools/vm/guest/keyring-check.service" /usr/lib/systemd/system/keyring-check.service
-printf '[terminal]\nvt = 7\n\n[default_session]\ncommand = "/usr/libexec/keyring-check/greeter.sh"\nuser = "greetd"\n' |
-  install -Dm644 /dev/stdin "$stage/root/etc/greetd/config.toml"
+stage_empty_login_screen
 build_check_image "$base" "$image_name-keyring-check" "systemctl enable keyring-check.service luft-vm-fingerprint.service && \
   systemctl mask fprintd.service && install -Dm755 \"\$(readlink -f /usr/bin/python3)\" $settings"
 make_check_disk "$image_name-keyring-check"

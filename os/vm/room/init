@@ -59,7 +59,7 @@ if ! grep -qw off /proc/cmdline; then
     echo "Tidies up again after it was mounted again"
     other=5d1c7a52-9a0d-4a5b-b2a4-3f0f6a1c9e10
     truncate -s 40G "$machine/homes/$home.home"
-    mkfs.btrfs -q --nodiscard -U "$other" "$machine/homes/$home.home"
+    mkfs.btrfs -q --nodiscard -b 8G -U "$other" "$machine/homes/$home.home"
     mount -t btrfs -o loop,nosuid,nodev,noatime "$machine/homes/$home.home" "/run/trustd/homes/$home"
     tidied "$other"
     echo "Tidies up a home that was opened"

@@ -1,8 +1,8 @@
 use std::fs::{self, File};
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
-use std::thread;
 use std::time::{Duration, Instant};
+use std::{iter, thread};
 
 use anyhow::{Context, Result};
 use luft_storage::btrfs::Volume;
@@ -198,9 +198,14 @@ pub(in crate::disk) fn fill() -> Result<()> {
 /// Has the machine volume and every open home keep room for their metadata to grow.
 fn tidy() -> Result<()> {
     let _working = layout::wait_claim()?;
-    Volume::at(Path::new(STATE))?.tidy()?;
-    for home in Home::opened()? {
-        Volume::at(Path::new(&home.path))?.tidy()?;
+    let homes = Home::opened()?.into_iter().map(|home| home.path);
+    for path in iter::once(STATE.to_owned()).chain(homes) {
+        let volume = Volume::at(Path::new(&path))?;
+        if volume.needs_tidying()? {
+            volume
+                .tidy()
+                .with_context(|| format!("Btrfs didn't start on {path}"))?;
+        }
     }
     Ok(())
 }
@@ -216,14 +221,13 @@ pub fn share() -> Result<()> {
         eprintln!("Couldn't use all of the encrypted partition: {error:#}");
     }
     loop {
-        let tidied = tidy().inspect_err(|error| {
+        if let Err(error) = tidy() {
             eprintln!("Couldn't have Btrfs tidy up the open volumes: {error:#}");
-        });
+        }
         let wait = settle().unwrap_or_else(|error| {
             eprintln!("Couldn't adjust the homes to the space that's left: {error:#}");
             Some(LATEST)
         });
-        let wait = wait.or(tidied.is_err().then_some(LATEST));
         let wait = wait.map(Timespec::try_from).transpose()?;
         poll(
             &mut changes

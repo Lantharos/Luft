@@ -1,6 +1,6 @@
 use std::fmt::Write as _;
 use std::fs::{self, File};
-use std::io::{self, ErrorKind, Read, Seek};
+use std::io::{self, Read, Seek};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -11,6 +11,7 @@ use rustix::ioctl::{Updater, ioctl, opcode};
 const MIB: u64 = 1 << 20;
 const LARGEST_CHUNK: u64 = 1 << 30;
 const METADATA_TO_MOVE: u64 = 40 * MIB;
+const CHUNKS_TO_KEEP: u64 = 10;
 
 #[repr(C)]
 struct Information {
@@ -18,6 +19,10 @@ struct Information {
     devices: u64,
     uuid: [u8; 16],
     rest: [u8; 992],
+}
+
+fn chunk(size: u64) -> u64 {
+    LARGEST_CHUNK.min(size / 10)
 }
 
 /// A mounted Btrfs volume.
@@ -58,24 +63,16 @@ impl Volume {
 
     /// Has Btrfs move data out of half-empty chunks until the volume is unmounted, whenever less
     /// than ten chunks are left that metadata could grow into.
-    ///
-    /// Linux begins with it only after more than a chunk of data was deleted than written, which
-    /// may never happen, so two chunks that were only set aside are deleted here.
     pub fn tidy(&self) -> io::Result<()> {
-        let data = self.kernel.join("allocation/data");
-        let periodic = data.join("periodic_reclaim");
-        if fs::read_to_string(&periodic)? != "0\n" {
+        let size = self.size()?;
+        let chunk = chunk(size);
+        if self.unallocated(size)? < chunk && !self.can_move()? {
             return Ok(());
         }
-        if !self.can_move()? {
-            return Err(io::Error::new(
-                ErrorKind::StorageFull,
-                "too little metadata is left to move anything",
-            ));
-        }
-        let spare = self.set_aside()?;
+        let data = self.kernel.join("allocation/data");
+        let spare = self.set_aside(2 * chunk)?;
         fs::write(data.join("dynamic_reclaim"), "1")?;
-        fs::write(&periodic, "1")?;
+        fs::write(data.join("periodic_reclaim"), "1")?;
         if spare.is_some() {
             drop(spare);
             syncfs(&self.root)?;
@@ -83,9 +80,14 @@ impl Volume {
         Ok(())
     }
 
-    fn size(&self) -> io::Result<u64> {
-        let stats = fstatvfs(&self.root)?;
-        Ok(stats.f_blocks * stats.f_frsize)
+    /// Whether less than ten chunks are left and [`tidy`](Self::tidy) didn't run since the volume
+    /// was mounted.
+    pub fn needs_tidying(&self) -> io::Result<bool> {
+        if self.allocation("data/periodic_reclaim")? != 0 {
+            return Ok(false);
+        }
+        let size = self.size()?;
+        Ok(self.unallocated(size)? < CHUNKS_TO_KEEP * chunk(size))
     }
 
     fn allocation(&self, name: &str) -> io::Result<u64> {
@@ -95,20 +97,29 @@ impl Volume {
             .map_err(io::Error::other)
     }
 
-    /// Moving a chunk takes metadata itself. Linux stops trying once that failed.
-    fn can_move(&self) -> io::Result<bool> {
-        let mut unallocated = self.size()?;
-        for kind in ["data", "metadata", "system"] {
-            unallocated -= self.allocation(&format!("{kind}/disk_total"))?;
-        }
-        let metadata = self.allocation("metadata/total_bytes")?;
-        let taken = self.allocation("metadata/bytes_used")? + self.allocation("global_rsv_size")?;
-        Ok(unallocated >= LARGEST_CHUNK || metadata >= taken + METADATA_TO_MOVE)
+    /// The size of all drives together, of which `statvfs` only counts one copy.
+    fn size(&self) -> io::Result<u64> {
+        let stats = fstatvfs(&self.root)?;
+        let copies = self.allocation("data/disk_total")? / self.allocation("data/total_bytes")?;
+        Ok(stats.f_blocks * stats.f_frsize * copies)
     }
 
-    fn set_aside(&self) -> io::Result<Option<File>> {
+    fn unallocated(&self, size: u64) -> io::Result<u64> {
+        ["data", "metadata", "system"]
+            .iter()
+            .try_fold(size, |left, kind| {
+                Ok(left.saturating_sub(self.allocation(&format!("{kind}/disk_total"))?))
+            })
+    }
+
+    /// Whether the metadata has room for moving a chunk. Linux gives up once that failed.
+    fn can_move(&self) -> io::Result<bool> {
+        let taken = self.allocation("metadata/bytes_used")? + self.allocation("global_rsv_size")?;
+        Ok(self.allocation("metadata/total_bytes")? >= taken + METADATA_TO_MOVE)
+    }
+
+    fn set_aside(&self, size: u64) -> io::Result<Option<File>> {
         let stats = fstatvfs(&self.root)?;
-        let size = 2 * LARGEST_CHUNK.min(self.size()? / 10);
         if stats.f_bavail * stats.f_frsize < 2 * size {
             return Ok(None);
         }

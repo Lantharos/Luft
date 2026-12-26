@@ -22,11 +22,13 @@ Metadata chunks are never moved. Packing them would take away the very room that
 
 ## Turning it on
 
-The kernel forgets both switches when a volume is unmounted, and Btrfs announces a mount with no event of its own. `trustd-system-disk.service` sets them on the system volume at every start, once any change to its size is done. `trustd-space.service`, which wakes when a volume is mounted, sets them on the machine volume and on each home as it opens.
+The kernel forgets both switches when a volume is unmounted, and Btrfs announces a mount with no event of its own. `trustd-space.service` wakes when a volume is mounted, and at least every 5 minutes while a home is open. It turns the switches on for the machine volume and the open homes once one of them has less than 10 chunks left. Until then the kernel would do nothing with them, so signing in on a drive with enough room costs no more than reading a few numbers. The system volume isn't looked at while it's in use, so `trustd-system-disk.service` turns them on at every start, once any change to its size is done.
 
-Up to Linux 7.4, the kernel only begins after a chunk's worth more data was deleted than written since the switch was turned on. A volume that slowly fills up never gets there, no matter how little room it has. trustd therefore sets two chunks aside in a file without a name, turns the switch on and deletes the file. That writes no data. It then carries on by itself for as long as moving a chunk gives one back. [Counting everything that's deleted](https://git.kernel.org/linus/9caa079fe66b1c06fd865ff4baa77e1e02370b33) fixes it in the kernel after that.
+Up to Linux 7.4, the kernel only begins after a chunk's worth more data was deleted than written since the switch was turned on. A volume that slowly fills up never gets there, no matter how little room it has. trustd therefore sets two chunks aside in a file without a name, turns the switch on and deletes the file. That writes no data.
 
-Moving a chunk takes metadata itself, and the kernel stops trying once that fails. So with less than 1 GiB left to hand out and less than 40 MiB of metadata free, trustd leaves the switches off. On the machine volume and in homes it looks again when a volume is opened or closed, and every 5 minutes at the latest. Deleting some files is enough for it to begin.
+After a pass that gives no chunk back, the kernel waits for as much deletion again. That happens when none of the chunks it picked can move, for example because they hold a swap file. [Counting everything that's deleted](https://git.kernel.org/linus/9caa079fe66b1c06fd865ff4baa77e1e02370b33) improves both in the kernel after 7.4.
+
+Moving a chunk takes metadata itself, and the kernel stops trying once that fails. With less than one chunk left and less than 40 MiB of metadata free, trustd therefore waits for the next look. Deleting some files is enough for it to begin.
 
 ## What it costs
 

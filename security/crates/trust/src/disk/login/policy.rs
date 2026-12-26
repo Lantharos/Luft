@@ -111,9 +111,11 @@ pub(super) fn enable(owner: Account, password: &Secret, phrase: &Secret) -> Resu
     let _lock = layout::wait_claim()?;
     let partition = device()?;
     ensure!(owner.active()?, "Sign in first");
+    let uid = owner.uid;
     let access = begin(owner, &partition, phrase)?;
     startup::enroll(&partition, &access)?;
-    resume(&partition)
+    resume(&partition)?;
+    Account::read(uid)?.keep_startup_key()
 }
 
 pub(super) fn begin(owner: Account, partition: &Path, phrase: &Secret) -> Result<account::Access> {

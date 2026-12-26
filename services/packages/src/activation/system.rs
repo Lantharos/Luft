@@ -7,6 +7,7 @@ use std::process::Command;
 use anyhow::Result;
 
 use super::{MOUNTS, defaults, folders, libraries, mounts, selinux};
+use crate::local::programs;
 use crate::state::NAME;
 use crate::state::builds::{self, IMAGE, listed, make_private, retired};
 use crate::state::footprint::Footprint;
@@ -85,14 +86,20 @@ pub fn link(mount: Option<&Path>) -> Result<()> {
     Ok(())
 }
 
+fn merge_again(arguments: &[&str]) -> Result<()> {
+    programs::uncover()?;
+    let merged = run(Command::new("systemd-sysext").args(arguments)).map(drop);
+    all([merged, programs::cover()])
+}
+
 pub fn refresh() -> Result<()> {
-    run(Command::new("systemd-sysext").arg("refresh")).map(drop)
+    merge_again(&["refresh"])
 }
 
 /// Merges the packages without having systemd read its units again, which takes as long as the
 /// rest and is left for [`reload_units`].
 pub fn merge() -> Result<()> {
-    run(Command::new("systemd-sysext").args(["refresh", "--no-reload"])).map(drop)
+    merge_again(&["refresh", "--no-reload"])
 }
 
 pub fn reload_units() -> Result<()> {

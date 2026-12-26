@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
 use luft_identity::accounts::database;
@@ -219,7 +219,8 @@ fn transfer(state: &Path, source: &Path, target: &Path) -> Result<()> {
     settings::carry(source, target, &people)
 }
 
-pub(super) fn register(state: &Path, root: &Path) -> Result<()> {
+/// Adds the people to the staged system and gives back where its settings are.
+pub(super) fn register(state: &Path, root: &Path) -> Result<PathBuf> {
     ensure!(
         root.canonicalize()? == root
             && root.starts_with(state)
@@ -238,7 +239,8 @@ pub(super) fn register(state: &Path, root: &Path) -> Result<()> {
     );
     let homes = state.join(HOMES);
     ensure!(homes.canonicalize()? == homes, "Unexpected home directory");
-    transfer(state, Path::new("/etc"), &target)
+    transfer(state, Path::new("/etc"), &target)?;
+    Ok(target)
 }
 
 #[cfg(test)]

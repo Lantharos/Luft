@@ -1,0 +1,1 @@
+(filecon "/usr/local/share/accountsservice(/.*)?" any (system_u object_r accountsd_share_t ((s0) (s0))))

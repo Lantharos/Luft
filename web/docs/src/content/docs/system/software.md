@@ -169,7 +169,21 @@ Install scripts work too. `dnf install` in a script, as in `sudo dnf install -y 
 
 ### Installing into /usr/local
 
-Programs you install by hand, or with an install script such as `curl … | sh`, go into `/usr/local`, as on any Linux. It's kept in `/var/usrlocal`, so they stay through every update and going back to an earlier version of Luft. Only an administrator can write there, and services installed there start with the computer.
+Programs you install by hand, or with an install script such as `curl … | sh`, go into `/usr/local`, as on any Linux. It's kept in `/var/usrlocal`, so they stay through every update and going back to an earlier version of Luft. Only an administrator can write there.
+
+When every account has its own encryption, `/usr/local`, `/srv` and the containers root runs are on the encrypted drive. They're there from the first sign-in after a restart, so what's in them isn't available on the login screen before that.
+
+A service of your own goes into `/usr/local/lib/systemd/system`, since `/etc/systemd` always comes from Luft. A link next to it has it start at the first sign-in after each restart, in place of `systemctl enable`:
+
+```sh
+sudo install -Dm644 -t /usr/local/lib/systemd/system my-server.service
+sudo mkdir -p /usr/local/lib/systemd/system/multi-user.target.wants
+sudo ln -s ../my-server.service /usr/local/lib/systemd/system/multi-user.target.wants/
+sudo systemctl daemon-reload
+sudo systemctl start my-server
+```
+
+What the service stores in its `StateDirectory=`, or in a folder of `/var/lib`, `/var/cache` or `/var/log` with its name, is encrypted from the next start on. For any other folder in `/var`, add its path to `/usr/local/etc/luft/encrypted-folders`, one per line, and restart. An account the service needs goes into a file in `/usr/local/lib/sysusers.d`.
 
 ## App names and icons
 

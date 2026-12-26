@@ -23,7 +23,7 @@ const SHARED: [&str; 5] = [
     "/var/opt",
 ];
 const FOLDER_LINES: [char; 5] = ['d', 'D', 'v', 'q', 'Q'];
-const DYNAMIC: &str = "private";
+pub const DYNAMIC: &str = "private";
 
 /// Whether a path is below one of the folders of /var that keep what services store.
 fn stored(path: &str) -> bool {
@@ -33,12 +33,12 @@ fn stored(path: &str) -> bool {
 }
 
 /// Where a folder of /var is on the encrypted volume.
-fn encrypted(path: &Path) -> PathBuf {
+pub fn encrypted(path: &Path) -> PathBuf {
     Path::new(MACHINE).join(path.strip_prefix("/").unwrap_or(path))
 }
 
 /// Where systemd keeps the folder of a service that runs as a user of its own each time.
-fn dynamic(path: &str) -> Option<PathBuf> {
+pub fn dynamic(path: &str) -> Option<PathBuf> {
     SHARED.iter().find_map(|shared| {
         let name = Path::new(path).strip_prefix(shared).ok()?;
         Some(Path::new(shared).join(DYNAMIC).join(name))
@@ -53,23 +53,25 @@ fn inside(folders: &BTreeSet<String>, root: &str) -> bool {
 
 /// What a service unit says about its folders.
 #[derive(Default)]
-struct Service {
-    folders: BTreeSet<String>,
-    dynamic: bool,
+pub struct Service {
+    pub folders: BTreeSet<String>,
+    pub dynamic: bool,
 }
 
-fn service(text: &str) -> Service {
-    let mut declared = Declared::default();
-    let mut dynamic = false;
-    for line in text.lines().map(str::trim) {
-        declared::unit(line, &mut declared);
-        if let Some(value) = line.strip_prefix("DynamicUser=") {
-            dynamic = matches!(value.trim(), "yes" | "true" | "on" | "1");
+impl Service {
+    pub fn read(text: &str) -> Self {
+        let mut declared = Declared::default();
+        let mut dynamic = false;
+        for line in text.lines().map(str::trim) {
+            declared::unit(line, &mut declared);
+            if let Some(value) = line.strip_prefix("DynamicUser=") {
+                dynamic = matches!(value.trim(), "yes" | "true" | "on" | "1");
+            }
         }
-    }
-    Service {
-        folders: declared.paths,
-        dynamic,
+        Self {
+            folders: declared.paths,
+            dynamic,
+        }
     }
 }
 
@@ -116,7 +118,7 @@ impl Folders {
         let mut names = Vec::new();
         for unit in services {
             let text = fs::read_to_string(Path::new("/usr/lib/systemd/system").join(unit));
-            let mut service = service(&text.unwrap_or_default());
+            let mut service = Service::read(&text.unwrap_or_default());
             if service.dynamic {
                 self.dynamic.append(&mut service.folders);
             } else {
@@ -145,20 +147,13 @@ fn make(path: &Path, mode: u32) -> Result<()> {
 }
 
 /// Keeps `path` on the encrypted volume, where it's made unless it's there.
-fn attach(path: &Path, build: &Build) -> Result<()> {
+pub fn attach(path: &Path) -> Result<()> {
     let source = encrypted(path);
     if fs::symlink_metadata(&source).is_err() {
         if let Some(parent) = source.parent() {
             fs::create_dir_all(parent)?;
         }
         make(&source, 0o711)?;
-        if let Some(entry) = build
-            .placed
-            .iter()
-            .find(|entry| Path::new(&entry.path) == path)
-        {
-            defaults::own(&source, entry)?;
-        }
     }
     ensure!(
         source.symlink_metadata()?.is_dir(),
@@ -172,6 +167,25 @@ fn attach(path: &Path, build: &Build) -> Result<()> {
         path.display()
     );
     mount_bind(&source, path).with_context(|| format!("Mounting {}", path.display()))
+}
+
+/// Gives a folder the packages bring its owner, when it's made on the encrypted volume.
+fn make_own(path: &Path, build: &Build) -> Result<()> {
+    let source = encrypted(path);
+    let entry = build
+        .placed
+        .iter()
+        .find(|entry| Path::new(&entry.path) == path);
+    if let Some(entry) = entry
+        && fs::symlink_metadata(&source).is_err()
+    {
+        if let Some(parent) = source.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        make(&source, 0o711)?;
+        defaults::own(&source, entry)?;
+    }
+    Ok(())
 }
 
 /// Keeps what the packages store in /var on the encrypted volume.
@@ -203,7 +217,7 @@ pub fn keep_private(build: &Build, footprint: &Footprint) -> Result<()> {
         if mounted.contains(&path) {
             continue;
         }
-        match attach(&path, build) {
+        match make_own(&path, build).and_then(|()| attach(&path)) {
             Ok(()) => attached.push(path),
             Err(error) => results.push(Err(error)),
         }

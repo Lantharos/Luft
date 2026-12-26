@@ -16,6 +16,8 @@ asks:
   - { ask: ram usage, to: performance }
   - { ask: gpu usage, to: performance }
   - { ask: network speed, to: performance }
+  - { ask: apps lag or freeze, to: waiting-for-drives }
+  - { ask: slow drive, to: waiting-for-drives }
 ---
 
 Barometer is the system monitor. Open it with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>, or from the right-click menu of the taskbar or the desktop.
@@ -45,6 +47,14 @@ An app that stopped answering is marked **Not responding**. Right-click an app o
 Live graphs for the processor, memory, each graphics card, drive and network connection, and the battery. NVIDIA graphics are read through NVIDIA's driver; AMD and Intel graphics where the kernel reports them.
 
 In its preferences you can change how often it updates and how much history the graphs keep, and choose Celsius or Fahrenheit, bits or bytes for network speed, and per-core or whole-processor use.
+
+### Waiting for drives
+
+A drive can look idle while apps hang on it. Each drive's page therefore shows two lines: how busy that drive is, and how much of the time something was **Waiting for drives**. **Everything at once** is the part of that time when nothing with work to do could go on, which is when the whole computer stutters.
+
+Below the graphs are the apps and services that waited in the last ten seconds, the most affected first. An app's figure is how much of that time it waited. Waiting is measured for the whole computer rather than for one drive, so with several drives, the busy one is usually the one they wait for.
+
+When a Btrfs drive has run out of room for its metadata, the records of where files are, every change waits, however idle the drive is. Barometer says so on that drive's page. This can happen while the drive still has free space.
 
 ## Keyboard shortcuts
 

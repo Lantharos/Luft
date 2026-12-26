@@ -1,14 +1,19 @@
+mod block_events;
+mod btrfs;
+mod space;
+
 use std::collections::{HashMap, HashSet};
-use std::ffi::CString;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use specta::Type;
 
-use super::block_events::BlockEvents;
 use super::hwmon::{self, Sensor};
 use super::procfile::{ProcFile, read_number, read_text, udev_property};
+use block_events::BlockEvents;
+use btrfs::Btrfs;
+use space::{DriveSpace, mounted_filesystems};
 
 const BLOCK: &str = "/sys/block";
 const SECTOR: u64 = 512;
@@ -59,14 +64,6 @@ pub struct DriveSample {
     space: Option<DriveSpace>,
 }
 
-#[derive(Serialize, Clone, Default, Type)]
-#[serde(rename_all = "camelCase")]
-struct DriveSpace {
-    used: u64,
-    size: u64,
-    mounts: Vec<String>,
-}
-
 #[derive(Clone, Copy, Default)]
 struct Counters {
     read: u64,
@@ -79,6 +76,7 @@ struct Drive {
     device: String,
     devices: HashSet<String>,
     sensor: Option<Sensor>,
+    btrfs: Option<Btrfs>,
     previous: Option<Counters>,
 }
 
@@ -236,27 +234,17 @@ impl Drive {
             device,
             devices,
             sensor: hwmon::device_sensor(&path.join("device"), &["Composite"]),
+            btrfs: None,
             previous: None,
         })
     }
 
-    fn space(&self, mounts: &HashMap<String, Vec<PathBuf>>) -> DriveSpace {
-        let mut space = DriveSpace::default();
-        for device in &self.devices {
-            let Some(points) = mounts.get(device) else {
-                continue;
-            };
-            if let Some((used, size)) = points.first().and_then(|point| filesystem_usage(point)) {
-                space.used += used;
-                space.size += size;
-            }
-            space.mounts.extend(
-                points
-                    .iter()
-                    .map(|point| point.to_string_lossy().into_owned()),
-            );
+    fn space(&mut self, mounts: &HashMap<String, Vec<PathBuf>>) -> DriveSpace {
+        let mut space = DriveSpace::measure(&self.devices, mounts);
+        match self.btrfs.as_mut().and_then(Btrfs::metadata_full) {
+            Some(full) => space.metadata_full = full,
+            None => self.btrfs = Btrfs::mounted_on(&self.devices),
         }
-        space.mounts.sort_by_key(|mount| mount.len());
         space
     }
 }
@@ -352,48 +340,4 @@ fn holders(path: &Path) -> Vec<String> {
         .flatten()
         .filter_map(|entry| entry.file_name().into_string().ok())
         .collect()
-}
-
-fn mounted_filesystems() -> HashMap<String, Vec<PathBuf>> {
-    let text = fs::read_to_string("/proc/self/mountinfo").unwrap_or_default();
-    let mut mounts: HashMap<String, Vec<PathBuf>> = HashMap::new();
-    for line in text.lines() {
-        let Some((head, tail)) = line.split_once(" - ") else {
-            continue;
-        };
-        let (Some(point), Some(source)) = (head.split(' ').nth(4), tail.split(' ').nth(1)) else {
-            continue;
-        };
-        if !source.starts_with("/dev/") {
-            continue;
-        }
-        let device = fs::canonicalize(source).unwrap_or_else(|_| PathBuf::from(source));
-        let Some(name) = device.file_name() else {
-            continue;
-        };
-        mounts
-            .entry(name.to_string_lossy().into_owned())
-            .or_default()
-            .push(PathBuf::from(unescape_mount(point)));
-    }
-    mounts
-}
-
-fn unescape_mount(point: &str) -> String {
-    point
-        .replace("\\040", " ")
-        .replace("\\011", "\t")
-        .replace("\\012", "\n")
-        .replace("\\134", "\\")
-}
-
-fn filesystem_usage(point: &Path) -> Option<(u64, u64)> {
-    let path = CString::new(point.as_os_str().as_encoded_bytes()).ok()?;
-    let mut stat: libc::statvfs = unsafe { std::mem::zeroed() };
-    if unsafe { libc::statvfs(path.as_ptr(), &mut stat) } != 0 {
-        return None;
-    }
-    let block = stat.f_frsize as u64;
-    let size = stat.f_blocks as u64 * block;
-    Some((size - stat.f_bfree as u64 * block, size))
 }

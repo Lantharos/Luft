@@ -4,12 +4,14 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use luft_app::Events;
 
 use super::{Control, Shared};
-use crate::events::{CATALOG, DEVICES, ENTRIES, PROCESSES, TICK};
+use crate::events::{CATALOG, DEVICES, ENTRIES, PROCESSES, TICK, WAITS};
 use crate::system::System;
+use crate::system::pressure::Waiting;
 use crate::tasks::groups::{self, EntrySampler};
-use crate::tasks::{Table, process_ids};
+use crate::tasks::{Table, WaitSampler, process_ids};
 
 const PAGE: &str = "processes";
+const DRIVE_PAGES: &str = "drive:";
 
 const WARM_UP: Duration = Duration::from_millis(300);
 
@@ -25,6 +27,7 @@ struct Sampler<'a> {
     system: System,
     table: Table,
     entries: EntrySampler,
+    waits: WaitSampler,
     last: Instant,
     next: Instant,
     warm_up: Option<Instant>,
@@ -38,6 +41,7 @@ pub(super) fn run(shared: &Shared, events: &Events, system: System) {
         system,
         table: Table::new(),
         entries: EntrySampler::new(),
+        waits: WaitSampler::default(),
         last: now,
         next: now + shared.control.lock().interval,
         warm_up: None,
@@ -84,6 +88,7 @@ impl Sampler<'_> {
 
     fn changed(&mut self, control: &Control) {
         self.next = self.last + control.interval;
+        self.waits(control, Waiting::default());
         if !shows_tasks(control) || !(control.entering || control.reset) {
             return;
         }
@@ -110,6 +115,7 @@ impl Sampler<'_> {
         let page = control.visible.then_some(control.page.as_str());
         let tick = self.system.sample(unix_time(), elapsed, page);
         self.tasks(control, true);
+        self.waits(control, tick.waiting);
         if control.visible {
             self.events.emit(TICK, &tick);
         }
@@ -119,6 +125,16 @@ impl Sampler<'_> {
             history.pop_front();
         }
         history.push_back(tick);
+    }
+
+    fn waits(&mut self, control: &Control, system: Waiting) {
+        if !(control.visible && control.page.starts_with(DRIVE_PAGES)) {
+            self.waits.close();
+            return;
+        }
+        let mut scopes = self.shared.scopes.lock();
+        let waits = self.waits.sample(&mut scopes, system);
+        self.events.emit(WAITS, &waits);
     }
 
     fn tasks(&mut self, control: &Control, emit: bool) {

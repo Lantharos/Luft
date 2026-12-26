@@ -5,5 +5,7 @@ pub mod groups;
 mod process;
 mod table;
 mod users;
+mod waits;
 
 pub use table::{Catalog, Table, process_ids};
+pub use waits::{Wait, WaitSampler};

@@ -277,6 +277,11 @@ barometer-drive-kind-raid = RAID array
 barometer-drive-kind-virtual = Virtual drive
 barometer-drive-activity = Activity
 barometer-drive-busy = Busy
+# How much of the time some app or service couldn't go on before a drive answered; also the title of the list of those that waited.
+barometer-drive-waiting = Waiting for drives
+# How much of the time everything that had something to do was waiting for a drive.
+barometer-drive-waiting-all = Everything at once { $share }
+barometer-drive-metadata-full = This drive has no room left to keep track of files, so saving anything takes long.
 barometer-drive-speed = Transfer speed
 barometer-drive-read = Read
 barometer-drive-write = Write

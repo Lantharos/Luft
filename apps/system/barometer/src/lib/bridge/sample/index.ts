@@ -1,4 +1,4 @@
-import type { AppInfo, Catalog, Details, Devices, Entry, Signal, Tick } from '#lib/bindings.js';
+import type { AppInfo, Catalog, Details, Devices, Entry, Signal, Tick, Wait } from '#lib/bindings.js';
 import { encode } from '../rows';
 import type { SystemBackend, View } from '../types';
 import { advance, apps, createProcesses } from './processes';
@@ -6,6 +6,7 @@ import { devices, tick } from './system';
 
 const PRELOADED = 240;
 const UNIT = 'cgroup:';
+const WAITERS = 4;
 
 let interval = 1000;
 let history = 60;
@@ -18,7 +19,8 @@ const listeners = {
 	tick: [] as ((tick: Tick) => void)[],
 	entries: [] as ((entries: Entry[]) => void)[],
 	catalog: [] as ((catalog: Catalog) => void)[],
-	processes: [] as ((rows: Float32Array) => void)[]
+	processes: [] as ((rows: Float32Array) => void)[],
+	waits: [] as ((waits: Wait[]) => void)[]
 };
 
 const start = Date.now() - PRELOADED * interval;
@@ -36,6 +38,12 @@ function step() {
 	if (!view.visible) return;
 	listeners.tick.forEach((listener) => listener(next));
 	if (view.page === 'processes') sendTasks();
+	if (view.page.startsWith('drive:')) sendWaits(next.waiting.some);
+}
+
+function sendWaits(waiting: number) {
+	const list = apps.slice(0, WAITERS).map((app, index) => ({ ...app, share: (waiting * (WAITERS - index)) / (WAITERS + 1) }));
+	listeners.waits.forEach((listener) => listener(list));
 }
 
 function shown() {
@@ -169,6 +177,7 @@ export const sample: SystemBackend = {
 	onTick: (callback) => void listeners.tick.push(callback),
 	onDevices: () => {},
 	onEntries: (callback) => void listeners.entries.push(callback),
+	onWaits: (callback) => void listeners.waits.push(callback),
 	onCatalog: (callback) => void listeners.catalog.push(callback),
 	onProcesses: (callback) => void listeners.processes.push(callback)
 };

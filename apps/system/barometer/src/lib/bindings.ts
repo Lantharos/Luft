@@ -63,6 +63,7 @@ export const events = {
 	barometerEntries: (callback: (payload: Entry[]) => void) => listen<Entry[]>("barometer.entries", callback),
 	barometerProcesses: (callback: (payload: Uint8Array) => void) => listen<Uint8Array>("barometer.processes", callback),
 	barometerTick: (callback: (payload: Tick) => void) => listen<Tick>("barometer.tick", callback),
+	barometerWaits: (callback: (payload: Wait[]) => void) => listen<Wait[]>("barometer.waits", callback),
 	kestrelPalette: (callback: (payload: Palette) => void) => listen<Palette>("kestrel.palette", callback),
 };
 
@@ -235,6 +236,7 @@ export type DriveSpace = {
 	used: number,
 	size: number,
 	mounts: string[],
+	metadataFull: boolean,
 };
 
 export type Entry = {
@@ -409,6 +411,7 @@ export type Tick = {
 	cpu: CpuSample,
 	memory: MemorySample,
 	gpus: GpuSample[],
+	waiting: Waiting,
 	drives: DriveSample[],
 	networks: NetworkSample[],
 	batteries: BatterySample[],
@@ -421,6 +424,20 @@ export type Typography = {
 };
 
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };
+
+/**  An app or service that waited for a drive in the last seconds. */
+export type Wait = {
+	key: string,
+	name: string,
+	icon: string | null,
+	share: number,
+};
+
+/**  How much of the time something waited for a drive, and how much of it everything that had work to do did. */
+export type Waiting = {
+	some: number,
+	full: number,
+};
 
 export type Window = {
 	pid: number,

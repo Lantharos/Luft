@@ -79,6 +79,7 @@ const temperature = new Walk(52, 44, 71, 2);
 const memory = new Walk(14.2 * GIB, 12 * GIB, 18 * GIB, 0.25 * GIB);
 const gpu = new Walk(22, 3, 70, 14);
 const vram = new Walk(3.1 * GIB, 2.4 * GIB, 4.2 * GIB, 0.08 * GIB);
+const waiting = new Walk(24, 6, 48, 12);
 const drives = [
 	[bursts(0.25, 180e6), bursts(0.2, 120e6)],
 	[bursts(0.05, 90e6), bursts(0.04, 60e6)],
@@ -101,6 +102,7 @@ export function tick(time: number, seconds: number, detailed: string | null): Ti
 	const used = memory.next();
 	const total = 32 * GIB;
 	const gpuUsage = gpu.next();
+	const some = waiting.next();
 	return {
 		time,
 		cpu: {
@@ -148,6 +150,7 @@ export function tick(time: number, seconds: number, detailed: string | null): Ti
 				fan: gpuUsage > 50 ? 38 : 0
 			}
 		],
+		waiting: { some, full: some * 0.6 },
 		drives: devices.drives.map((drive, index) => {
 			const [read, write] = drives[index].map((next) => next());
 			totals.drives[index][0] += read * seconds;
@@ -160,7 +163,7 @@ export function tick(time: number, seconds: number, detailed: string | null): Ti
 				readTotal: totals.drives[index][0],
 				writeTotal: totals.drives[index][1],
 				temperature: drive.kind === 'nvme' ? 41 : drive.kind === 'hdd' ? 36 : null,
-				space: detailed === drive.id ? { used: drive.size * 0.62, size: drive.size * 0.98, mounts: index === 0 ? ['/', '/home', '/boot', '/boot/efi'] : [`/mnt/${drive.name}`] } : undefined
+				space: detailed === drive.id ? { used: drive.size * 0.62, size: drive.size * 0.98, mounts: index === 0 ? ['/', '/home', '/boot', '/boot/efi'] : [`/mnt/${drive.name}`], metadataFull: false } : undefined
 			};
 		}),
 		networks: devices.networks.map((network, index) => {

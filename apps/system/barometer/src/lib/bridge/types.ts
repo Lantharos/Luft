@@ -1,4 +1,4 @@
-import type { AppState, Catalog, Entry, commands, Details, Devices, ListedProcess, Signal, Snapshot, Tick } from '#lib/bindings.js';
+import type { AppState, Catalog, Entry, commands, Details, Devices, ListedProcess, Signal, Snapshot, Tick, Wait } from '#lib/bindings.js';
 
 export type View = Parameters<typeof commands.monitorView>[0];
 export type SavedSettings = Parameters<typeof commands.settingsWrite>[0];
@@ -22,6 +22,7 @@ export interface SystemBackend {
 	onTick(callback: (tick: Tick) => void): void;
 	onDevices(callback: (devices: Devices) => void): void;
 	onEntries(callback: (entries: Entry[]) => void): void;
+	onWaits(callback: (waits: Wait[]) => void): void;
 	onCatalog(callback: (catalog: Catalog) => void): void;
 	onProcesses(callback: (rows: Float32Array) => void): void;
 }

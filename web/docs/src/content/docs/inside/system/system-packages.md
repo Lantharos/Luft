@@ -118,7 +118,7 @@ The folders packages keep in `/var/lib`, `/var/cache`, `/var/log`, `/var/spool` 
 
 Services in `/usr/local/lib/systemd/system`, and those of other system extensions, such as a game's anti-cheat, get their folders on the encrypted volume the same way. So do the folders listed in `/usr/local/etc/luft/encrypted-folders`. If one has files on the public partition and none on the encrypted volume yet, as after an installation, they move over before the service starts. That's skipped when they would take the space Luft keeps free.
 
-systemd reaches its targets before the volume opens, when it can't see units in `/usr/local` yet. After the first sign-in, `luft-system-packages-start.service` makes the accounts in `/usr/local/lib/sysusers.d`, has systemd read its units again and starts what the `.wants` and `.requires` folders of reached targets link to.
+systemd queues its targets before the volume opens, when it can't see units in `/usr/local` yet. After the first sign-in, `luft-system-packages-start.service` makes the accounts in `/usr/local/lib/sysusers.d`, has systemd read its units again and starts what the `.wants` and `.requires` folders link to, for targets that are reached or still being started.
 
 An extension with files of its own in `/usr/local` replaces the image's link to `/var/usrlocal` with a folder. Luft then mounts an overlay there that shows the extension's files and the administrator's together, and what's installed goes to the administrator's. An extension that `systemd-sysext refresh` adds while someone is signed in hides the administrator's programs until the next start.
 

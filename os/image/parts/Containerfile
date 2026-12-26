@@ -293,13 +293,28 @@ ARG APP
 COPY --from=apps-build /stage/${APP} /stage
 COPY --from=apps-build /out/${APP}/ /
 
+FROM ${BASE} AS nvidia-core-build
+ARG NVIDIA
+ARG GCC
+RUN --mount=type=cache,id=luft-tools,target=/var/cache/libdnf5,sharing=locked \
+    dnf install -y --setopt=install_weak_deps=False --setopt=keepcache=True "gcc-${GCC}" "gcc-c++-${GCC}" make patch || \
+    { echo "GCC ${GCC} couldn't be installed. If Fedora has replaced it since the build was planned, start the whole build again so it plans with the current version." >&2; exit 1; }
+COPY os/image/patches/nvidia/patches /src/os/image/patches/nvidia/patches
+COPY os/image/parts/stages/nvidia-core.sh /src/os/image/parts/stages/nvidia-core.sh
+RUN /src/os/image/parts/stages/nvidia-core.sh "${NVIDIA}" /out
+
+FROM scratch AS nvidia-core
+COPY --from=nvidia-core-build /out/ /
+
 FROM ${BASE} AS nvidia-build
 ARG BASE
+ARG NVIDIA
 COPY os/image/stages/rpmfusion.sh os/image/stages/koji.sh /src/os/image/stages/
 COPY os/image/parts/stages/nvidia.sh /src/os/image/parts/stages/nvidia.sh
+COPY --from=nvidia-core / /core
 RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
     : "built for ${BASE}" && \
-    /src/os/image/parts/stages/nvidia.sh build /out
+    /src/os/image/parts/stages/nvidia.sh build "${NVIDIA}" /core /out
 
 FROM ${BASE} AS nvidia-sign
 ARG BASE

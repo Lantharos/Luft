@@ -17,6 +17,8 @@ bootc_minimum="1.17.5-1.fc$FEDORA"
 
 # shellcheck source=os/image/throwaway-keys.sh
 source "$image/throwaway-keys.sh"
+# shellcheck source=os/image/versions.sh
+source "$image/versions.sh"
 
 bun_arguments=(--build-arg "BUN_VERSION=$BUN_VERSION" --build-arg "BUN_SHA256=$BUN_SHA256")
 
@@ -53,7 +55,9 @@ are built together, sharing one install of their dependencies and the Rust they 
 Each build fetches the Metadata Service's blob from Luft's copy on get.luft.computer once, into
 LUFT_IMAGE_CACHE, and makes the assets again when it changed. The Sabine CLI that builds the web
 runtime and the apps is kept in LUFT_PARTS too, named after a hash of its tag and Fedora's
-release, so a new Fedora image doesn't build it again. LUFT_REBUILD=1 makes every part again.
+release, so a new Fedora image doesn't build it again. The core of NVIDIA's kernel modules, built from
+NVIDIA's source with Luft's patches, is kept the same way, named after the driver, the patches and
+GCC's version. LUFT_REBUILD=1 makes every part again.
 Parts in a registry are signed without a key as they're pushed, as LUFT_PARTS_SIGNER (the
 workflow that builds them), and a part that isn't signed by it counts as missing. Compilers keep
 their caches in LUFT_IMAGE_CACHE (default ~/.cache/luft-image), shared by every checkout.
@@ -66,7 +70,8 @@ os/image/parts/cef.lock, which the CEF workflow moves to the newest one Sabine w
 prints the newest schelf.store release that's out, on any channel, of each app in
 os/image/parts/store/apps.toml as ID=VERSION=PART (LUFT_STORE, or empty for none);
 those apps ship from the store instead of being built into the image. upstream
-prints the newest versions Fedora has of the packages Luft rebuilds as NAME=VERSION (LUFT_UPSTREAM).
+prints the newest versions Fedora has of the packages Luft rebuilds and of GCC, and RPM Fusion of
+NVIDIA's driver, as NAME=VERSION (LUFT_UPSTREAM).
 
 The image says Luft is still early when os/versions.env sets EARLY=1, and that a
 stable version is out when LUFT_STABLE_RELEASED=1, which the nightly sets once
@@ -112,51 +117,6 @@ also_signed_by() {
     openssl x509 -in "$LUFT_SECUREBOOT_NEXT_CERT" -noout -fingerprint -sha256 | tr ' ' _
 }
 
-resolve_fido_metadata() {
-  mkdir -p "$cache/fido-metadata"
-  curl -fsSL --retry 5 -o "$cache/fido-metadata/blob.jwt" https://get.luft.computer/fido/blob.jwt
-  sha256sum "$cache/fido-metadata/blob.jwt" | cut -d' ' -f1
-}
-
-resolve_cef() {
-  cut -d' ' -f1 "$image/parts/cef.lock"
-}
-
-resolve_store() {
-  if [[ -n "${LUFT_STORE+set}" ]]; then
-    printf '%s' "$LUFT_STORE"
-    return
-  fi
-  podman run "${retries[@]}" --quiet --rm --security-opt label=disable --volume "$image/parts/store:/store:ro" \
-    "$BUN_IMAGE" /store/releases.ts resolve "$(sabine_tag)"
-}
-
-store_entries() {
-  tr ' ' '\n' <<<"$store" | sed '/^$/d'
-}
-
-store_replaces() {
-  store_entries | awk -F= 'NF == 3 {print $3}'
-}
-
-store_versions() {
-  store_entries | cut -d= -f1,2 | paste -sd,
-}
-
-resolve_base() {
-  local base="${LUFT_BASE:-quay.io/fedora/fedora-bootc:$FEDORA}" digest
-  if [[ "$base" == *@sha256:* ]]; then
-    echo "$base"
-    return
-  fi
-  digest="$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://$base")"
-  echo "${base%:*}@$digest"
-}
-
-sabine_tag() {
-  sed -n 's|^sabine = { git = "https://github.com/Lantharos/Sabine", tag = "\([^"]*\)" }$|\1|p' "$luft/Cargo.toml"
-}
-
 is_signed() {
   [[ " ${signed_parts[*]} " == *" $1 "* ]]
 }
@@ -173,49 +133,6 @@ part_names() {
   grep '^app-' <<<"$components"
 }
 
-pull_base() {
-  podman image exists "$base" || podman pull "${retries[@]}" --quiet "$base" >/dev/null
-}
-
-base_version() {
-  pull_base
-  podman run --rm --network none "$base" rpm -q --qf '%{VERSION}-%{RELEASE}' "$1"
-}
-
-resolve_upstream() {
-  if [[ -n "${LUFT_UPSTREAM:-}" ]]; then
-    echo "$LUFT_UPSTREAM"
-    return
-  fi
-  pull_base
-  local name version ibus="" portal="" virgl="" usbmuxd="" qemu="" rclone=""
-  while IFS='=' read -r name version; do
-    case "$name" in
-      ibus) ibus="$version" ;;
-      xdg-desktop-portal) portal="$version" ;;
-      virglrenderer) virgl="$version" ;;
-      libusbmuxd) usbmuxd="$version" ;;
-      qemu) qemu="$version" ;;
-      rclone) rclone="$version" ;;
-    esac
-  done < <(podman run --rm "$base" dnf repoquery --quiet --latest-limit 1 --arch "$(uname -m)" \
-    --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' ibus xdg-desktop-portal virglrenderer libusbmuxd qemu rclone)
-  [[ -n "$ibus" && -n "$portal" && -n "$virgl" && -n "$usbmuxd" && -n "$qemu" && -n "$rclone" ]] || {
-    echo "Failed to resolve upstream versions (ibus=$ibus portal=$portal virgl=$virgl usbmuxd=$usbmuxd qemu=$qemu rclone=$rclone)" >&2
-    return 1
-  }
-  echo "IBUS=$ibus PORTAL=$portal VIRGL=$virgl USBMUXD=$usbmuxd QEMU=$qemu RCLONE=$rclone"
-}
-
-resolve_rebuilds() {
-  [[ " $* " == *" upstream "* || " $* " == *" rclone "* ]] || return 0
-  upstream="$(resolve_upstream)"
-}
-
-bootc_version() {
-  { base_version bootc; echo; echo "$bootc_minimum"; } | sort -V | tail -1
-}
-
 app_folder() {
   (cd "$luft" && compgen -G "apps/*/$1")
 }
@@ -223,14 +140,15 @@ app_folder() {
 part_target() {
   case "$1" in
     app-*) echo "app APP=${1#app-}" ;;
-    upstream) echo "upstream BOOTC=$(bootc_version) ${upstream% RCLONE=*}" ;;
-    rclone) echo "rclone RCLONE=${upstream##*RCLONE=}" ;;
+    upstream) echo "upstream BOOTC=$(bootc_version) $(upstream_versions 'IBUS|PORTAL|VIRGL|USBMUXD|QEMU')" ;;
+    rclone) echo "rclone $(upstream_versions RCLONE)" ;;
     runtime) echo "runtime CEF=$cef" ;;
     store) echo "store STORE=$(store_versions)" ;;
     assets) echo "assets MDS=$fido_metadata" ;;
     sabine) echo "sabine BASE=fedora-bootc:$FEDORA" ;;
     boot) echo "$1 SIGNED_BY=$(signed_by)$(also_signed_by)" ;;
-    nvidia) echo "$1 SIGNED_BY=$(signed_by)" ;;
+    nvidia-core) echo "$1 BASE=fedora-bootc:$FEDORA $(upstream_versions 'GCC|NVIDIA')" ;;
+    nvidia) echo "$1 SIGNED_BY=$(signed_by) $(upstream_versions 'GCC|NVIDIA')" ;;
     *) echo "$1" ;;
   esac
 }
@@ -294,11 +212,11 @@ part_exists() {
 }
 
 publish_part() {
-  local digest
+  local digest status=0
   digest="$(mktemp)"
-  podman push "${retries[@]}" --quiet --digestfile "$digest" "$1"
-  cosign sign --yes "${1%:*}@$(<"$digest")"
+  { podman push "${retries[@]}" --quiet --digestfile "$digest" "$1" && cosign sign --yes "${1%:*}@$(<"$digest")"; } || status=$?
   rm "$digest"
+  return "$status"
 }
 
 pull_part() {
@@ -328,26 +246,35 @@ scratch_dir() {
   fi
 }
 
-prepare_sabine() {
-  local name
-  read -r name sabine <<<"$(part_refs sabine)"
-  if [[ -z "${LUFT_REBUILD:-}" ]] && part_exists "$sabine"; then
-    sabine="$(pull_part "$sabine")" || return
+prepare_shared() {
+  local name refs ref argument arguments options=()
+  refs="$(part_refs "$1")" || return
+  read -r name ref <<<"$refs"
+  if [[ -z "${LUFT_REBUILD:-}" ]] && part_exists "$ref"; then
+    pull_part "$ref"
     return
   fi
   cache_dirs
-  podman build "${retries[@]}" --layers --security-opt label=disable --file "$image/parts/Containerfile" --target sabine \
-    --build-context "cache=$cache" --build-arg "BASE=$base" --build-arg "SABINE=$(sabine_tag)" "${bun_arguments[@]}" \
-    "${podman_options[@]}" --tag "$sabine" "$luft" || return
-  [[ "$sabine" == localhost/* ]] || publish_part "$sabine"
+  read -ra arguments <<<"$(part_target "$name")"
+  for argument in "${arguments[@]:1}"; do
+    options+=(--build-arg "$argument")
+  done
+  podman build "${retries[@]}" --layers --security-opt label=disable --file "$image/parts/Containerfile" --target "$name" \
+    --build-context "cache=$cache" --build-arg "SABINE=$(sabine_tag)" "${options[@]}" --build-arg "BASE=$base" \
+    "${bun_arguments[@]}" "${podman_options[@]}" --tag "$ref" "$luft" >&2 || return
+  [[ "$ref" == localhost/* ]] || publish_part "$ref" >&2 || return
+  echo "$ref"
 }
 
 build_target() {
-  local work="$1" target="$2" ref="$3" sources="$4"
+  local work="$1" target="$2" ref="$3" sources="$4" core
   shift 4
   if [[ "$target" == runtime || "$target" == app ]]; then
-    [[ -n "${sabine:-}" ]] || prepare_sabine || return
+    [[ -n "${sabine:-}" ]] || sabine="$(prepare_shared sabine)" || return
     set -- "$@" --build-context "sabine=container-image://$sabine"
+  elif [[ "$target" == nvidia ]]; then
+    core="$(prepare_shared nvidia-core)" || return
+    set -- "$@" --build-context "nvidia-core=container-image://$core"
   fi
   [[ "$ref" == localhost/* ]] || set -- "$@" --label org.opencontainers.image.source=https://github.com/Lantharos/Luft
   cache_dirs "$cache/work/$work"
@@ -410,7 +337,7 @@ build_parts() {
   cache_dirs
   podman build "${retries[@]}" --layers --file "$image/parts/Containerfile" --target builder --build-arg "BASE=$base" \
     "${bun_arguments[@]}" "${podman_options[@]}" "$luft"
-  ! printf '%s\n' "${jobs[@]}" | grep -qE '(^| )(runtime|app-)' || prepare_sabine
+  ! printf '%s\n' "${jobs[@]}" | grep -qE '(^| )(runtime|app-)' || sabine="$(prepare_shared sabine)"
   for job in "${jobs[@]}"; do
     if ((running >= 3)); then
       wait -n || failed=1
@@ -608,7 +535,7 @@ case "${1:-luft}" in
   base) resolve_base ;;
   cef) resolve_cef ;;
   store) resolve_store ;;
-  upstream) base="$(resolve_base)"; resolve_upstream ;;
+  upstream) base="$(resolve_base)"; resolve_upstream nvidia ;;
   plan) base="$(resolve_base)"; cef="$(resolve_cef)"; store="$(resolve_store)"; fido_metadata="$(resolve_fido_metadata)"; snapshot_tree; plan "${@:2}" ;;
   builder)
     shift
@@ -623,7 +550,7 @@ case "${1:-luft}" in
     podman_options=("$@")
     base="$(resolve_base)"
     snapshot_tree
-    prepare_sabine
+    prepare_shared sabine
     ;;
   part)
     (($# >= 2)) || { usage >&2; exit 2; }

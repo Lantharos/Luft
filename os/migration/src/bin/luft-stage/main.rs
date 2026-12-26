@@ -212,7 +212,7 @@ fn main() -> Result<()> {
                 &root.join(login_screen::VAR),
             )?;
             login_screen::carry(&state, &root)?;
-            return own::carry(&next, &state.join(own::VAR));
+            return own::carry(&next, &state);
         }
         Stage::Reflink {
             source,

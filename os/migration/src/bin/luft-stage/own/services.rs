@@ -8,7 +8,7 @@ use std::process::Command;
 
 use anyhow::{Context, Result, ensure};
 
-use super::entries;
+use super::{Brought, entries};
 
 const LUFTS: &str = "usr/lib/systemd/system";
 const SYSTEM: &str = "etc/systemd/system";
@@ -184,12 +184,11 @@ impl Services {
         Ok(found)
     }
 
-    fn place(&self, etc: &Path, var: &Path) -> Result<()> {
-        let units = var.join(UNITS);
+    fn place(&self, etc: &Path, brought: &mut Brought) -> Result<()> {
+        let units = Path::new(UNITS);
         for file in &self.files {
-            let target = units.join(file);
             println!("Bringing {} along", file.display());
-            fs::create_dir_all(target.parent().context("Units are in a folder")?)?;
+            let target = brought.place(&units.join(file))?;
             ensure!(
                 Command::new("/usr/bin/cp")
                     .args(["-aT", "--remove-destination"])
@@ -202,19 +201,13 @@ impl Services {
         }
         for (link, unit) in &self.links {
             let link = units.join(link);
-            fs::create_dir_all(link.parent().context("Links are in a folder")?)?;
-            match symlink(Path::new("..").join(unit), link) {
-                Err(error) if error.kind() != io::ErrorKind::AlreadyExists => {
-                    return Err(error.into());
-                }
-                _ => (),
+            if brought.var.join(&link).symlink_metadata().is_err() {
+                symlink(Path::new("..").join(unit), brought.place(&link)?)?;
             }
         }
         if !self.accounts.is_empty() {
-            let file = var.join(ACCOUNTS);
-            fs::create_dir_all(file.parent().context("Accounts are in a folder")?)?;
             fs::write(
-                file,
+                brought.place(ACCOUNTS.as_ref())?,
                 self.accounts.iter().map(String::as_str).collect::<String>(),
             )?;
         }
@@ -222,19 +215,29 @@ impl Services {
     }
 }
 
-pub(super) fn carry(image: &Path, next: &Path, var: &Path) -> Result<()> {
+pub(super) fn carry(image: &Path, next: &Path, brought: &mut Brought) -> Result<()> {
     let etc = Path::new("/etc");
-    Services::find(etc, image, next, var)?.place(etc, var)
+    Services::find(etc, image, next, &brought.var)?.place(etc, brought)
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::take_back;
     use super::*;
 
     #[test]
     fn hand_written_services_go_on_from_usr_local() {
-        let [settings, image, var] = [(); 3].map(|()| tempfile::tempdir().unwrap());
+        let [settings, image, state] = [(); 3].map(|()| tempfile::tempdir().unwrap());
         let etc = settings.path();
+        let mut brought = Brought::begin(state.path()).unwrap();
+        let local = brought.var.join(UNITS);
+        let turned_on = |units: &Path| -> Vec<_> {
+            entries(&units.join("multi-user.target.wants"))
+                .unwrap()
+                .iter()
+                .map(|link| link.file_name().unwrap().to_owned())
+                .collect()
+        };
         let units = etc.join("systemd/system");
         fs::create_dir_all(units.join("multi-user.target.wants")).unwrap();
         fs::create_dir_all(units.join("notes.service.d")).unwrap();
@@ -246,13 +249,14 @@ mod tests {
                 "",
             );
         }
-        let turned_on = image.path().join(SYSTEM).join("multi-user.target.wants");
-        fs::create_dir_all(&turned_on).unwrap();
-        symlink(
-            "/usr/lib/systemd/system/cups.service",
-            turned_on.join("cups.service"),
-        )
-        .unwrap();
+        let lufts = image.path().join(SYSTEM).join("multi-user.target.wants");
+        for (links, unit) in [
+            (lufts, "/usr/lib/systemd/system/cups.service"),
+            (local.join("multi-user.target.wants"), "../own.service"),
+        ] {
+            fs::create_dir_all(&links).unwrap();
+            symlink(unit, links.join(Path::new(unit).file_name().unwrap())).unwrap();
+        }
         write(&units.join("cups.service"), "own version");
         write(&units.join("notes.service"), "[Service]\nUser=notes\n");
         write(
@@ -281,28 +285,30 @@ mod tests {
             .map(|(theirs, lufts)| (theirs.to_owned(), lufts.to_owned())),
         );
 
-        let services = Services::with(&accounts, etc, image.path(), var.path()).unwrap();
+        let services = Services::with(&accounts, etc, image.path(), &brought.var).unwrap();
         assert_eq!(
             services.files,
             ["notes.service", "notes.service.d/more.conf"]
                 .map(PathBuf::from)
                 .into()
         );
-        services.place(etc, var.path()).unwrap();
-        let local = var.path().join(UNITS);
+        services.place(etc, &mut brought).unwrap();
         assert_eq!(
             fs::read_to_string(local.join("multi-user.target.wants/notes.service")).unwrap(),
             "[Service]\nUser=notes\n"
         );
-        let started: Vec<_> = entries(&local.join("multi-user.target.wants"))
-            .unwrap()
-            .iter()
-            .map(|link| link.file_name().unwrap().to_owned())
-            .collect();
-        assert_eq!(started, ["notes.service", "sshd.service"]);
         assert_eq!(
-            fs::read_to_string(var.path().join(ACCOUNTS)).unwrap(),
+            turned_on(&local),
+            ["notes.service", "own.service", "sshd.service"]
+        );
+        assert_eq!(
+            fs::read_to_string(brought.var.join(ACCOUNTS)).unwrap(),
             "g notes 971\nu notes 970:971 \"Notes\" /var/lib/notes /sbin/nologin\n"
         );
+
+        take_back(state.path()).unwrap();
+        assert_eq!(turned_on(&local), ["own.service"]);
+        assert!(!local.join("notes.service").exists());
+        assert!(!brought.var.join(ACCOUNTS).exists());
     }
 }

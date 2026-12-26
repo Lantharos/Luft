@@ -6,16 +6,17 @@ pub(super) mod left_out;
 mod services;
 
 use std::collections::BTreeSet;
-use std::fs;
-use std::io::{self, ErrorKind};
+use std::fs::{self, File};
+use std::io::{self, ErrorKind, Write};
 use std::os::fd::{AsRawFd, OwnedFd};
 use std::path::{Path, PathBuf};
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use rustix::fs::CWD;
 use rustix::mount::{OpenTreeFlags, open_tree};
 
-pub(super) const VAR: &str = "state/os/default/var";
+const VAR: &str = "state/os/default/var";
+const BROUGHT: &str = ".luft-stage-brought-along";
 const FOOTPRINT: &str = "lib/luft/system-packages/footprint.json";
 
 /// The running system's own files, without what's mounted or merged over them.
@@ -56,10 +57,55 @@ fn from_packages(var: &Path) -> Result<BTreeSet<PathBuf>> {
     })
 }
 
+/// The files that preparing the upgrade adds to the running system's `/var`.
+struct Brought {
+    var: PathBuf,
+    record: File,
+}
+
+impl Brought {
+    fn begin(state: &Path) -> Result<Self> {
+        Ok(Self {
+            var: state.join(VAR),
+            record: File::create_new(state.join(BROUGHT))?,
+        })
+    }
+
+    /// Where a file below `/var` goes, once it's noted.
+    fn place(&mut self, file: &Path) -> Result<PathBuf> {
+        writeln!(self.record, "{}", file.display())?;
+        let target = self.var.join(file);
+        fs::create_dir_all(target.parent().context("Expected a file in a folder")?)?;
+        Ok(target)
+    }
+}
+
+/// Whether an upgrade was prepared on the volume at `state` and hasn't happened.
+pub(super) fn brought(state: &Path) -> io::Result<bool> {
+    state.join(BROUGHT).try_exists()
+}
+
+/// Deletes what an upgrade that didn't happen brought along, which may have been turned off or
+/// deleted in the running system since.
+pub(super) fn take_back(state: &Path) -> Result<()> {
+    let record = state.join(BROUGHT);
+    for file in fs::read_to_string(&record)?.lines() {
+        match fs::remove_file(state.join(VAR).join(file)) {
+            Err(error) if error.kind() != ErrorKind::NotFound => return Err(error.into()),
+            _ => (),
+        }
+    }
+    Ok(fs::remove_file(record)?)
+}
+
 /// Has the new system, whose settings are in `next`, find the services and folders again that come
-/// along on the encrypted volume, whose `/var` is `var`. The running system goes on as before.
-pub(super) fn carry(next: &Path, var: &Path) -> Result<()> {
+/// along on the encrypted volume, which is `state`. The running system goes on as before.
+pub(super) fn carry(next: &Path, state: &Path) -> Result<()> {
+    if brought(state)? {
+        take_back(state)?;
+    }
     let image = Image::open()?;
-    services::carry(&image.path(), next, var)?;
-    folders::carry(&image.path(), var)
+    let mut brought = Brought::begin(state)?;
+    services::carry(&image.path(), next, &mut brought)?;
+    folders::carry(&image.path(), &mut brought)
 }

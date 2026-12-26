@@ -2,10 +2,10 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use luft_storage::KEPT_FOLDERS;
 
-use super::{entries, from_packages};
+use super::{Brought, entries, from_packages};
 
 /// Where services keep folders named after themselves.
 const PARENTS: [&str; 3] = ["", "lib", "lib/private"];
@@ -88,8 +88,8 @@ fn found(var: &Path, image: &Path) -> Result<Vec<PathBuf>> {
 }
 
 /// Lists the folders for the new system, which takes them from the encrypted volume.
-pub(super) fn carry(image: &Path, var: &Path) -> Result<()> {
-    let found = found(var, image)?;
+pub(super) fn carry(image: &Path, brought: &mut Brought) -> Result<()> {
+    let found = found(&brought.var, image)?;
     if found.is_empty() {
         return Ok(());
     }
@@ -99,8 +99,7 @@ pub(super) fn carry(image: &Path, var: &Path) -> Result<()> {
         lines.push_str(folder);
         lines.push('\n');
     }
-    let list = var.join(Path::new(KEPT_FOLDERS).strip_prefix("/var")?);
-    fs::create_dir_all(list.parent().context("The list is in a folder")?)?;
+    let list = brought.place(Path::new(KEPT_FOLDERS).strip_prefix("/var")?)?;
     Ok(fs::write(list, lines)?)
 }
 

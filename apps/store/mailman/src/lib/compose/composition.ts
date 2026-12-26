@@ -2,6 +2,7 @@ import { t } from '@luft/i18n';
 import { longDateTime } from '@luft/ui';
 import type { Attached, Composition as Kept, ConversationMessage, Draft, Rendered, Reopened } from '#lib/bindings.js';
 import { mail } from '#lib/mail/mail.svelte.js';
+import { quotedText } from './editor/text';
 import { escapeHtml } from './html';
 import { ownIdentity } from './identity';
 
@@ -79,7 +80,7 @@ export function draftOf(composition: Composition, content: Content, sendAt: numb
 		subject,
 		html: content.html,
 		quote,
-		text: content.text,
+		text: [content.text, quote && quotedText(quote)].filter(Boolean).join('\n\n'),
 		attachments: [...composition.attachments.map(({ path, name }) => ({ path, name, cid: null })), ...content.inline],
 		inReplyTo,
 		references,

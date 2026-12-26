@@ -16,7 +16,7 @@ luft-dbus = { workspace = true, features = ["service"] }
 luft-dbus-macros.workspace = true
 luft-organization = { workspace = true, features = ["fetch"] }
 luft-trust.workspace = true
-tokio = { workspace = true, features = ["macros", "rt"] }
+tokio = { workspace = true, features = ["rt"] }
 zbus = { workspace = true, features = ["service", "tokio"] }
 
 [lints]

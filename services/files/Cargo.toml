@@ -18,9 +18,9 @@ luft-dbus-macros.workspace = true
 percent-encoding.workspace = true
 rustix = { workspace = true, features = ["fs", "process", "try_close"] }
 serde.workspace = true
-tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
 uzers.workspace = true
-zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
+zbus = { workspace = true, features = ["service", "tokio"] }
 
 [dev-dependencies]
 tempfile.workspace = true

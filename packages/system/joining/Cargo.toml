@@ -20,7 +20,7 @@ sabine.workspace = true
 serde.workspace = true
 specta.workspace = true
 tokio = { workspace = true, features = ["fs", "rt", "sync"] }
-zbus = { workspace = true, features = ["proxy", "tokio"] }
+zbus = { workspace = true, features = ["tokio"] }
 
 [lints]
 workspace = true

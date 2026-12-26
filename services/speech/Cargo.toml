@@ -31,7 +31,7 @@ ort = { workspace = true, features = ["api-24", "std"] }
 pipewire.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "signal", "sync", "time"] }
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
 
 [lints]

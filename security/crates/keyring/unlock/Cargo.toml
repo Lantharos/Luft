@@ -16,7 +16,7 @@ luft-shelter.workspace = true
 postcard.workspace = true
 serde.workspace = true
 sha2.workspace = true
-tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt", "signal", "sync", "time"] }
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt", "sync", "time"] }
 tss-esapi.workspace = true
 zeroize = { workspace = true, features = ["derive", "serde"] }
 

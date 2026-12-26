@@ -23,7 +23,7 @@ luft-dbus-macros.workspace = true
 luft-identity.workspace = true
 luft-shelter.workspace = true
 p256 = { workspace = true, features = ["ecdsa", "std"] }
-rustix = { workspace = true, features = ["fs", "mm", "net", "pipe", "process"] }
+rustix = { workspace = true, features = ["pipe"] }
 serde_json.workspace = true
 luft-keyring-vault.workspace = true
 luft-keyring-wire = { workspace = true, features = ["tokio"] }

@@ -2015,7 +2015,6 @@ name = "crashd"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "libc",
  "luft-crash-report",
  "luft-dbus",
  "luft-dbus-macros",
@@ -11971,7 +11970,6 @@ dependencies = [
  "serde_json",
  "sha2",
  "sushi-scene",
- "tiny-skia",
 ]
 
 [[package]]

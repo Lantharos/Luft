@@ -13,7 +13,7 @@ luft-dbus-macros.workspace = true
 luft-identity.workspace = true
 luft-variant.workspace = true
 serde_json.workspace = true
-tokio = { workspace = true, features = ["macros", "rt"] }
+tokio = { workspace = true, features = ["rt"] }
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
 
 [lints]

@@ -7,6 +7,9 @@ license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
 
+[features]
+simd = ["tiny-skia/simd", "tiny-skia/std"]
+
 [dependencies]
 ab_glyph = { workspace = true, features = ["libm"] }
 libm.workspace = true

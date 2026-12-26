@@ -25,7 +25,7 @@ specta.workspace = true
 tokio = { workspace = true, features = ["fs", "rt", "sync"] }
 toml.workspace = true
 xkbcommon.workspace = true
-zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
+zbus = { workspace = true, features = ["service", "tokio"] }
 
 [lints]
 workspace = true

@@ -8,13 +8,11 @@ license.workspace = true
 
 [dependencies]
 futures-util.workspace = true
-rustix = { workspace = true, features = ["fs", "mm", "net", "pipe", "process"] }
+rustix = { workspace = true, features = ["net"] }
 serde.workspace = true
 tokio = { workspace = true, features = [
   "fs",
   "io-util",
-  "macros",
-  "net",
   "rt",
   "rt-multi-thread",
   "signal",

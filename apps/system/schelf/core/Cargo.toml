@@ -31,7 +31,7 @@ sha2.workspace = true
 specta.workspace = true
 specta-typescript.workspace = true
 tar.workspace = true
-tokio = { workspace = true, features = ["macros", "rt", "sync"] }
+tokio = { workspace = true, features = ["rt", "sync"] }
 ureq.workspace = true
 zbus = { workspace = true, features = ["proxy", "tokio"] }
 zip.workspace = true

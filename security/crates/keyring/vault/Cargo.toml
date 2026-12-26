@@ -14,7 +14,7 @@ getrandom.workspace = true
 hkdf.workspace = true
 luft-keyring-wire.workspace = true
 rayon.workspace = true
-rustix = { workspace = true, features = ["fs", "mm", "net", "pipe", "process"] }
+rustix = { workspace = true, features = ["mm"] }
 serde.workspace = true
 sha2.workspace = true
 zeroize = { workspace = true, features = ["derive", "serde"] }

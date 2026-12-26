@@ -33,7 +33,7 @@ serde.workspace = true
 serde_json.workspace = true
 tar.workspace = true
 tempfile.workspace = true
-tokio = { workspace = true, features = ["io-std", "macros", "rt", "time"] }
+tokio = { workspace = true, features = ["io-std", "rt", "time"] }
 toml.workspace = true
 zbus = { workspace = true, features = ["proxy", "tokio"] }
 zstd.workspace = true

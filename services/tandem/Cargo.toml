@@ -12,7 +12,7 @@ rmcp = { workspace = true, features = ["server", "transport-io"] }
 clap = { workspace = true, features = ["wrap_help"] }
 luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
-rustix = { workspace = true, features = ["event", "fs", "pipe", "process", "stdio"] }
+rustix = { workspace = true, features = ["event", "fs", "pipe", "process"] }
 serde_json.workspace = true
 signal-hook.workspace = true
 zbus = { workspace = true, features = ["default-rt", "proxy"] }

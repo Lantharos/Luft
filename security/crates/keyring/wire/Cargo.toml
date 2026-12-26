@@ -12,7 +12,7 @@ tokio = ["dep:tokio"]
 [dependencies]
 postcard.workspace = true
 serde.workspace = true
-tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt", "signal", "sync", "time"], optional = true }
+tokio = { workspace = true, features = ["io-util"], optional = true }
 zeroize = { workspace = true, features = ["derive", "serde"] }
 
 [lints]

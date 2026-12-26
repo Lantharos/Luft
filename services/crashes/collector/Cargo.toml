@@ -9,7 +9,6 @@ rust-version.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-libc.workspace = true
 luft-crash-report.workspace = true
 luft-dbus = { workspace = true, features = ["service"] }
 luft-dbus-macros.workspace = true

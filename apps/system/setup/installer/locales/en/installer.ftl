@@ -62,6 +62,7 @@ installer-key-queue-failed = Luft's Secure Boot key couldn't be queued for the n
 
 ## Replacing a Linux system
 
+installer-replacing-for-owner = Luft can't replace a system for someone else and keep its accounts.
 installer-encryption-keeps-old = Luft can't be encrypted when it keeps the old system's files next to it.
 installer-leftovers-failed = What an earlier attempt left couldn't be cleared
 installer-default-failed = Luft couldn't be made the system that starts

@@ -43,7 +43,7 @@ install() {
     inst_simple "$moddir/trustd-encrypt.service" "$systemdsystemunitdir/trustd-encrypt.service"
     inst_simple "$moddir/trustd-move-drive.service" "$systemdsystemunitdir/trustd-move-drive.service"
     inst_simple "$moddir/trustd-unclaimed.service" "$systemdsystemunitdir/trustd-unclaimed.service"
-    inst_simple "$moddir/trustd-erase.service" "$systemdsystemunitdir/trustd-erase.service"
+    ln_r "$systemdsystemunitdir/trustd-unclaimed.service" "$systemdsystemunitdir/initrd-root-fs.target.requires/trustd-unclaimed.service"
     inst_multiple "$systemdsystemunitdir/systemd-pcrextend.socket" "$systemdsystemunitdir/systemd-pcrextend@.service" \
         "$systemdutildir/systemd-tpm2-setup" "$systemdsystemunitdir/systemd-tpm2-setup-early.service"
     inst_simple "$moddir/cryptsetup-after-pcrphase.conf" "$systemdsystemunitdir/systemd-cryptsetup@.service.d/trustd.conf"

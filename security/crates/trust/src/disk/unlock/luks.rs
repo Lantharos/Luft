@@ -65,8 +65,6 @@ pub struct Token {
     pub account: String,
     #[serde(default, rename = "luft-device")]
     pub device: String,
-    #[serde(default)]
-    pub key: String,
 }
 
 #[derive(Deserialize)]

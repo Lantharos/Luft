@@ -8,6 +8,7 @@ Type=dbus
 BusName=com.lantharos.Kiosk1
 ExecCondition=/usr/libexec/luft-kiosk --needed
 ExecStart=/usr/libexec/luft-kiosk
+TimeoutStartSec=3min
 ProtectSystem=true
 PrivateTmp=yes
 PrivateDevices=yes

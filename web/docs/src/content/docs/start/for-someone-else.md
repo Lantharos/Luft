@@ -23,7 +23,7 @@ Start from [the USB stick](/start/usb-stick/) as usual. After the note that Luft
 3. **Restart.** With Secure Boot on, Install Luft shows the code for [the blue screen](/start/first-start/#the-blue-screen) that comes after the restart. Type it there, so the owner never sees that screen.
 4. **Ready for its owner.** Luft starts once more and says the computer is ready. Choose **Shut down**.
 
-There's nothing to choose about encryption: the drive is always encrypted. Until its owner takes over, it opens with a temporary key, which a computer with a TPM and Secure Boot keeps sealed in its TPM, so the drive can't be read or changed outside that computer. Without them, the key stays on the drive, where it protects nothing yet, and there's nothing personal on the drive yet either.
+There's nothing to choose about encryption. The part of the drive for people's homes stays empty until its owner takes over, and is encrypted for them then.
 
 ## When its owner starts it
 
@@ -31,17 +31,16 @@ The first start welcomes the owner, and says which organization the computer bel
 
 1. Language, keyboard and time zone.
 2. Wi-Fi, if they like.
-3. Their name, a user name and a password.
-4. **Protect your files** shows the recovery key to keep somewhere other than this computer. Without a TPM and Secure Boot, they also choose a passphrase the computer asks for at every start.
+3. Their name, a user name and a password, with a recovery key if they like. The password encrypts their files.
+4. The computer restarts, and they sign in with that password.
 5. A fingerprint or a security key, when the computer has a fingerprint reader or a key is plugged in.
 
-From then on the temporary key no longer opens the drive. Whoever installed Luft could have copied what the drive was encrypted with, so Luft also encrypts the whole drive again with a new key nobody else has had. That happens in the background while the computer is used, survives restarts and power cuts, and Settings shows how far it is under **Privacy and security › Device encryption**.
+Until they've finished, every start begins from Luft as it was installed, so nothing anyone tried before stays on the computer. The keys to their files are made when they choose their password, and whoever installed Luft never had them.
 
 ## The same install on many computers
 
-A drive installed for someone else can be copied onto identical computers. Each one makes its own machine ID and SSH host keys the first time its owner starts it, and gets its own keys once the owner has set it up.
+A drive installed for someone else can be copied onto identical computers. You can copy it any time before its owner has set it up. Each computer makes its own machine ID, SSH host keys and encryption keys.
 
-- Copy the drive before its first restart. After that, on a computer with a TPM and Secure Boot, the temporary key is sealed in that computer's TPM and the drive opens nowhere else.
-- With Secure Boot on, each computer has to trust Luft's key itself, since that's kept in the computer and not on the drive. A computer that doesn't yet says *Verification failed: (0x1A) Security Violation*: choose **Enroll key from disk** as in [The firmware forgot its settings](/system/recovery/#the-firmware-forgot-its-settings).
+With Secure Boot on, each computer has to trust Luft's key itself, since that's kept in the computer and not on the drive. A computer that doesn't yet says *Verification failed: (0x1A) Security Violation*: choose **Enroll key from disk** as in [The firmware forgot its settings](/system/recovery/#the-firmware-forgot-its-settings).
 
 Before selling a computer or giving it away, [erase it](/system/erase/) and it starts like this again.

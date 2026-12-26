@@ -46,7 +46,8 @@
 	let hostnameError = $derived(hostname && !HOSTNAME.test(hostname) ? t('setup-account-computer-name-invalid') : '');
 	let fullNameError = $derived(/[:,\n]/.test(fullName) ? t('setup-account-full-name-invalid') : '');
 	let repeatError = $derived(repeated && repeated !== password ? t('setup-account-mismatch') : '');
-	let privateHome = $derived(flow.phase !== 'unclaimed' && !install.replacing);
+	let privateHome = $derived(!install.replacing);
+	let restarting = $state(false);
 	let lengthError = $derived(privateHome && password && ([...password].length < 8 || new TextEncoder().encode(password).length >= 512) ? t('setup-account-length') : '');
 	let named = $derived(Boolean(kept || (fullName.trim() && userName && !nameError && !fullNameError && hostname && !hostnameError)));
 	let ready = $derived(named && !lengthError && Boolean(password) && repeated === password);
@@ -71,11 +72,12 @@
 			}
 			if (phrase && !keptKey) return;
 			await install.createAccount(userName, fullName.trim(), password, hostname, phrase);
-			flow.next();
+			if (flow.phase === 'unclaimed') restarting = true;
+			else flow.next();
 		} catch (error) {
 			problem = String(error);
 		} finally {
-			saving = false;
+			saving = restarting;
 		}
 	}
 </script>
@@ -105,7 +107,7 @@
 			<p class="text-[13.5px] text-[var(--danger)]">{problem}</p>
 		{/if}
 		{#snippet actions()}
-			<button type="submit" class="button primary large px-6" disabled={!ready || saving}>{#if saving}<Spinner />{/if}{t(saving ? 'setup-saving' : 'setup-continue')}</button>
+			<button type="submit" class="button primary large px-6" disabled={!ready || saving}>{#if saving}<Spinner />{/if}{t(!saving ? 'setup-continue' : flow.phase === 'unclaimed' ? 'setup-protect-claiming' : 'setup-saving')}</button>
 		{/snippet}
 	</StepFrame>
 </form>

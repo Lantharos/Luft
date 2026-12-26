@@ -13,7 +13,7 @@ On a whole drive, in free space or alongside Windows, the installer creates the 
 
 Replacing a Linux system while keeping its files next to Luft can't be encrypted while installing, since those files stay on the same unencrypted partition.
 
-A computer installed for someone else is encrypted with a temporary key until its owner sets it up, and then gets a new volume key as well ([Computers waiting for their owner](/inside/system/unclaimed/)).
+On a computer installed for someone else, the data partition stays empty until its owner sets it up, and is made for them then ([Computers waiting for their owner](/inside/system/unclaimed/)).
 
 ## Account volumes
 
@@ -121,15 +121,19 @@ These names in `/etc` are fixed:
 
 | For | Names |
 | --- | --- |
-| Startup and services | `systemd`, `init.d`, `rc.d`, `tmpfiles.d`, `sysusers.d`, `binfmt.d`, `crypttab`, `sysconfig`, `anacrontab`, `crontab`, `cron.d`, `cron.hourly`, `cron.daily`, `cron.weekly`, `cron.monthly` |
-| The kernel and devices | `udev`, `modprobe.d`, `modules-load.d`, `sysctl.conf`, `sysctl.d`, `request-key.conf`, `request-key.d` |
-| Signing in and permissions | `pam.d`, `authselect`, `security`, `login.defs`, `nsswitch.conf`, `userdb`, `shells`, `sudo.conf`, `sudoers`, `sudoers.d`, `polkit-1`, `selinux`, `greetd`, `fprintd.conf`, `pam_pkcs11`, `credstore`, `credstore.encrypted`, `ssh/sshd_config`, `ssh/sshd_config.d` |
-| Certificates and cryptography | `crypto-policies`, `pki/tls`, `pki/rpm-gpg`, `p11-kit`, `pkcs11`, `reader.conf.d` |
-| Shells and sessions | `profile`, `profile.d`, `bashrc`, `environment`, `environment.d`, `xdg`, `dbus-1`, `fonts`, `wireplumber` |
-| Libraries and drivers | `ld.so.conf`, `ld.so.conf.d`, `ld.so.preload`, `ld.so.cache`, `egl`, `glvnd`, `vulkan` |
-| The rest | `NetworkManager`, `containers`, `extensions` |
+| Startup and services | `systemd`, `init.d`, `rc.d`, `tmpfiles.d`, `sysusers.d`, `binfmt.d`, `crypttab`, `sysconfig`, `anacrontab`, `crontab`, `cron.d`, `cron.hourly`, `cron.daily`, `cron.weekly`, `cron.monthly`, `logrotate.conf`, `logrotate.d` |
+| The kernel and devices | `udev`, `modprobe.d`, `modules-load.d`, `sysctl.conf`, `sysctl.d`, `request-key.conf`, `request-key.d`, `kmscon`, `mdadm`, `mdadm.conf`, `mdadm.conf.d`, `libblockdev`, `udisks2/modules.conf.d`, `udisks2/mount_options.conf`, `udisks2/udisks2.conf` |
+| Signing in and permissions | `pam.d`, `authselect`, `security`, `login.defs`, `nsswitch.conf`, `userdb`, `shells`, `sudo.conf`, `sudoers`, `sudoers.d`, `polkit-1`, `selinux`, `greetd`, `fprintd.conf`, `pam_pkcs11`, `credstore`, `credstore.encrypted`, `ssh/sshd_config`, `ssh/sshd_config.d`, `krb5.conf`, `krb5.conf.d`, `gss`, `default/useradd`, `skel` |
+| Certificates and cryptography | `crypto-policies`, `pki/tls`, `pki/rpm-gpg`, `p11-kit`, `pkcs11`, `reader.conf.d`, `default/pcscd`, `opensc.conf`, `opensc-x86_64.conf` |
+| Shells and sessions | `profile`, `profile.d`, `bashrc`, `bash_completion.d`, `csh.cshrc`, `csh.login`, `environment`, `environment.d`, `xdg`, `dbus-1`, `fonts`, `alsa`, `asound.conf`, `pipewire`, `pulse`, `wireplumber` |
+| Libraries and drivers | `ld.so.conf`, `ld.so.conf.d`, `ld.so.preload`, `ld.so.cache`, `egl`, `glvnd`, `vulkan`, `alternatives` |
+| The rest | `NetworkManager`, `ModemManager`, `wpa_supplicant`, `containers`, `extensions`, `rpm`, `dnf/dnf5-plugins`, `dnf/libdnf5-plugins`, `flatpak/installations.d`, `cups/cups-files.conf` |
 
 `/etc/NetworkManager/system-connections` stays yours and is kept on encrypted storage.
+
+Programs also run before anyone signs in, the login screen among them, and none of them has a home or an account that comes from the public partition. The login screen's home, `/var/lib/greetd`, is an empty folder in memory at each start, and so are root's home and the system's Flatpaks until the machine volume opens at the first sign-in. The login screen reads its settings from the system alone, and only the wallpapers it has already decoded are kept, in `/var/cache/luft-greeter`. System accounts in `/etc/passwd` get the names, home folders and shells the image gives them. They keep numbers handed out on this computer unless two accounts would share one.
+
+The policy an administrator put in `/etc/luft/policy.d` and what the computer keeps of its [organization](/organizations/overview/) in `/var/lib/luft-organization` are copied to machine storage and put back along with the accounts.
 
 [System extensions](https://www.freedesktop.org/software/systemd/man/latest/systemd-sysext.html) lie over `/usr`, so one on the public partition could replace the programs that take the password. The startup image therefore covers `/var/lib/extensions`, `/var/lib/extensions.mutable`, `/var/lib/confexts` and the folder of [development builds](/inside/building/#on-an-installed-luft) with empty read-only folders, and `/etc/extensions` is left out like other settings the image doesn’t have. At the first sign-in, `/var/lib/extensions` and the development builds come from the machine volume, and what’s in them is merged together with [system packages](/inside/system/system-packages/#merging-and-settling). `/var/lib/extensions.mutable` and `/var/lib/confexts` stay empty.
 
@@ -208,9 +212,9 @@ Old blocks are encrypted where they are. An SSD that keeps copies of blocks afte
 
 ## Requests for the next start
 
-Moving Luft to another drive, encrypting it in place and [erasing the computer](/inside/system/unclaimed/#erasing) happen in the startup image, where Luft's partition is already open. What they should do is kept in `luft-next-start` at the top of Luft's own file system, never in the firmware. On an encrypted Luft that puts the request inside the encryption, so only the running system can write one: another system started on the computer, or a firmware shell, can't make the next start copy Luft somewhere.
+Moving Luft to another drive and encrypting it in place happen in the startup image, where Luft's partition is already open. What they should do is kept in `luft-next-start` at the top of Luft's own file system, never in the firmware. On an encrypted Luft that puts the request inside the encryption, so only the running system can write one: another system started on the computer, or a firmware shell, can't make the next start copy Luft somewhere.
 
-Each request has a random ID, and an EFI variable (`MovingSystemDisk`, `EncryptingSystemDisk` or `ErasingSystemDisk`) holds the ID of the one that waits. A request only counts while its ID is the one in the variable, so one left on an earlier copy of Luft is never picked up. Whoever can write firmware variables can call a waiting request off or make it run again, and nothing more: the variable names no partition and holds no key.
+Each request has a random ID, and an EFI variable (`MovingSystemDisk` or `EncryptingSystemDisk`) holds the ID of the one that waits. A request only counts while its ID is the one in the variable, so one left on an earlier copy of Luft is never picked up. Whoever can write firmware variables can call a waiting request off or make it run again, and nothing more: the variable names no partition and holds no key.
 
 A request on an unencrypted disk is as trustworthy as the disk, and encrypting in place starts from exactly that: it protects what is written from then on, not against someone who changed the disk before.
 

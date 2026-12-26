@@ -32,4 +32,4 @@ SystemCallFilter=@system-service
 CapabilityBoundingSet=
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=multi-user.target trustd-storage.target

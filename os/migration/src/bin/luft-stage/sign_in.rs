@@ -10,6 +10,7 @@ use anyhow::{Context, Result, bail, ensure};
 use luft_meet::handoff::Role;
 use luft_migration::startup::REASON;
 use luft_sign_in_wire::{self as wire, Migration, Preparation, Secret};
+use luft_storage::unclaimed::WaitingFor;
 use rustix::fs::{Mode, OFlags, open, openat};
 use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
@@ -103,7 +104,9 @@ pub(super) fn gate() -> Result<()> {
 }
 
 fn close() -> Result<()> {
-    if Path::new(ROOT).join("luft-accounts").try_exists()? || !Path::new(ROOT).join(HOMES).is_dir()
+    if Path::new(ROOT).join("luft-accounts").try_exists()?
+        || WaitingFor::running().is_some()
+        || !Path::new(ROOT).join(HOMES).is_dir()
     {
         return Ok(());
     }

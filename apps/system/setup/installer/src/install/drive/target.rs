@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use luft_i18n::t;
 
-use super::encryption::{self, Opened, Protection};
+use super::encryption::Opened;
 use super::layout::Role;
 use super::partition::Created;
 use crate::L10N;
@@ -70,17 +70,9 @@ impl Mounted {
         drive_device: &str,
         parts: &[Created],
         skipped_esps: &[&str],
-        temporary: bool,
     ) -> Result<Self> {
         let system = find(parts, Role::Root).with_context(|| t!(L10N, "installer-no-root"))?;
         let esp = first_esp(drive_device, skipped_esps)?;
-        if temporary {
-            return Self::open_encrypted(
-                encryption::open(&Protection::Temporary, &system.device)?,
-                root,
-                esp,
-            );
-        }
         let mut mounted = Self::open(&system.device, "", root, &system.uuid, esp)?;
         mounted.state = find(parts, Role::State).map(|part| part.device.clone());
         Ok(mounted)

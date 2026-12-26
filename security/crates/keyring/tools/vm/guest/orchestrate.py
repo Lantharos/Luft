@@ -10,7 +10,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = "/var/lib/keyring-test"
-PASSWORD = "luft-vm"
+PASSWORD = "luft-vm1"
 person = pwd.getpwnam("luft")
 FINGER = "/run/luft-vm-fingerprint/finger"
 VERIFYING = "/run/luft-vm-fingerprint/verifying"

@@ -35,7 +35,6 @@ class InstallState {
 	user = $state('');
 	fullName = $state('');
 	hostname = $state('');
-	private password = '';
 	intent = $state<Intent | null>(null);
 	forSomeoneElse = $state(false);
 	replacing = $state<LinuxSystem | null>(null);
@@ -131,19 +130,13 @@ class InstallState {
 		this.user = name;
 		this.fullName = fullName;
 		this.hostname = hostname;
+		const account = { name, fullName, password, recoveryKey };
 		if (this.status?.phase === 'unclaimed') {
-			this.password = password;
+			await commands.installerClaim({ regional: this.regional(), account }, WAIT_FOR_PERSON);
 			return;
 		}
 		await this.configure();
-		await commands.installerAccount({ name, fullName, password, recoveryKey }, WAIT_FOR_PERSON);
-	}
-
-	claim(recoveryKey: string, passphrase: string) {
-		return commands.installerClaim(
-			{ regional: this.regional(), account: { name: this.user, fullName: this.fullName, password: this.password, recoveryKey: '' }, recoveryKey, passphrase },
-			WAIT_FOR_PERSON
-		);
+		await commands.installerAccount(account, WAIT_FOR_PERSON);
 	}
 
 	needsProtectionStep(target: Target) {

@@ -9,16 +9,14 @@ impl Installer {
         full_name: String,
         password: String,
         recovery_key: String,
-        passphrase: String,
         connection: &Connection,
         header: &Header<'_>,
     ) -> Result<(), Error> {
-        let (recovery_key, passphrase) = (Zeroizing::new(recovery_key), Zeroizing::new(passphrase));
         let account = Account {
             name,
             full_name,
             password: Zeroizing::new(password),
-            recovery_key: Zeroizing::default(),
+            recovery_key: Zeroizing::new(recovery_key),
         };
         self.setup_app_user(connection, header).await?;
         if phase::detect(&self.options.state_dir) != Phase::Unclaimed {
@@ -26,22 +24,10 @@ impl Installer {
         }
         let regional = parsed(&regional)?;
         let _activity = self.idle.hold();
-        let state_dir = self.options.state_dir.clone();
-        let account = Self::blocking(move || {
-            unclaimed::prepare(&state_dir, &account)?;
-            Ok(account)
-        })
-        .await?;
-        luft_trust::call::<_, ()>(
-            &TRUST,
-            "ClaimSystemDisk",
-            &(recovery_key.as_str(), passphrase.as_str()),
-        )
-        .await
-        .map_err(Error::Failed)?;
-        let state_dir = self.options.state_dir.clone();
-        Self::blocking(move || unclaimed::claim(&state_dir, &regional, &account)).await?;
-        self.soon(unclaimed::start_owner_session);
+        let _claiming = self.claiming.lock().await;
+        let scratch = self.scratch();
+        Self::blocking(move || unclaimed::claim(&regional, &account, &scratch)).await?;
+        self.soon(unclaimed::restart);
         Ok(())
     }
 
@@ -58,9 +44,8 @@ impl Installer {
             return Err(Error::not_authorized());
         }
         let _activity = self.idle.hold();
-        let scratch = self.scratch();
-        Self::blocking(move || erase::prepare(&scratch)).await?;
-        self.soon(erase::restart);
+        Self::blocking(unclaimed::erase).await?;
+        self.soon(unclaimed::restart);
         Ok(())
     }
 }

@@ -5,6 +5,7 @@ use std::time::Duration;
 use anyhow::{Context, Result};
 use luft_dbus_macros::introspect;
 use luft_policy::KIOSK_LEFT;
+use luft_storage::trusted_home;
 use tokio::sync::Mutex;
 use tokio::time::Instant;
 use zbus::{Connection, OwnedObjectPath, proxy};
@@ -23,8 +24,6 @@ const QUICKEST: Duration = Duration::from_secs(10);
     default_path = "/org/freedesktop/systemd1"
 )]
 pub trait Systemd {
-    fn start_unit(&self, name: &str, mode: &str) -> zbus::Result<OwnedObjectPath>;
-
     fn restart_unit(&self, name: &str, mode: &str) -> zbus::Result<OwnedObjectPath>;
 
     fn reload(&self) -> zbus::Result<()>;
@@ -58,15 +57,28 @@ impl Resets {
     }
 }
 
+async fn clear(account: &Account) -> Result<()> {
+    let (home, uid, gid) = (account.home.clone(), account.uid, account.gid);
+    tokio::task::spawn_blocking(move || home::reset(&home, Path::new(SKELETON), (uid, gid)))
+        .await?
+        .with_context(|| format!("Clearing {}", account.home.display()))
+}
+
+/// Has the kiosk's home start out clean before it signs in, once it's on this computer's own
+/// storage.
+pub async fn prepare(connection: &Connection, account: &Account) -> Result<()> {
+    if !trusted_home(&account.home) || logind::using(connection, account.uid).await? {
+        return Ok(());
+    }
+    clear(account).await
+}
+
 async fn reset(connection: &Connection, account: &Account) -> Result<()> {
     logind::end(connection, account.uid).await?;
     if left() {
         return Ok(());
     }
-    let (home, uid, gid) = (account.home.clone(), account.uid, account.gid);
-    tokio::task::spawn_blocking(move || home::reset(&home, Path::new(SKELETON), (uid, gid)))
-        .await?
-        .with_context(|| format!("Clearing {}", account.home.display()))?;
+    clear(account).await?;
     unlocked::lock(account.uid).await?;
     SystemdProxy::new(connection)
         .await?

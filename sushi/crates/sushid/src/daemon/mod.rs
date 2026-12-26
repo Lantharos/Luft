@@ -38,7 +38,7 @@ const WAIT_LIMIT: Duration = Duration::from_secs(30);
 
 enum Phase {
     Splash,
-    Leaving(Vec<UnixStream>),
+    Leaving,
     Waiting(Instant),
     Holding,
 }
@@ -185,7 +185,7 @@ impl Daemon {
             return Some(FRAME);
         }
         match &self.phase {
-            Phase::Leaving(_) => Some(FRAME),
+            Phase::Leaving => Some(FRAME),
             Phase::Splash if self.screen.is_none() => self.held.as_ref().map(|_| WATCH_INTERVAL),
             Phase::Splash => {
                 let prompt = shown_prompt(&self.unlock, &self.fading_prompt);
@@ -377,7 +377,7 @@ impl Daemon {
             screen.finish_waking(false);
         }
         match std::mem::replace(&mut self.phase, Phase::Holding) {
-            Phase::Leaving(pending)
+            Phase::Leaving
                 if !self.takeover.is_active()
                     && (self.look.settled(now) || self.screen.is_none()) =>
             {
@@ -390,7 +390,6 @@ impl Daemon {
                     terminal.clear();
                 }
                 let _ = std::fs::remove_file(control::PID_FILE);
-                pending.into_iter().for_each(|waiter| self.finish(waiter));
                 eprintln!("Released the display to the next program");
                 self.phase = Phase::Waiting(Instant::now());
             }
@@ -424,7 +423,7 @@ impl Daemon {
     fn draw(&mut self) {
         let now = self.now();
         self.drawn_at = now;
-        if self.away || !matches!(self.phase, Phase::Splash | Phase::Leaving(_)) {
+        if self.away || !matches!(self.phase, Phase::Splash | Phase::Leaving) {
             return;
         }
         let revealed = self.takeover.revealed(now);

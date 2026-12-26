@@ -12,6 +12,7 @@ use sushi::ipc::control::{self, Command, KeyEnrollment, Mode};
 
 const NOTICE_WAIT: Duration = Duration::from_secs(300);
 const DRIVER_WAIT: Duration = Duration::from_secs(20);
+const DISPLAY_WAIT: Duration = Duration::from_secs(5);
 
 #[derive(Parser)]
 #[command(name = "sushictl", version, about = "Control the Sushi boot splash")]
@@ -22,8 +23,10 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Action {
-    /// Fade the splash out and hand the display to the next program, keeping the last frame on screen
+    /// Start fading the splash out to hand the display to the next program, keeping the last frame on screen
     Deactivate,
+    /// Wait until the splash let go of the display
+    Wait,
     /// Close the splash and return to the text console
     Quit,
     /// Move the splash into another root file system, such as the installed system when the initramfs hands over to it
@@ -90,12 +93,23 @@ fn load_drivers() -> ExitCode {
     }
 }
 
+fn wait_for_display() -> ExitCode {
+    match control::wait_for_display(DISPLAY_WAIT) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("The splash still has the display: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> ExitCode {
     let command = match Cli::parse().command {
         Action::LoadDrivers => return load_drivers(),
         Action::Failure => return failure::run(),
         Action::CheckFiles => return failure::check_files(),
         Action::AskOnConsole => return console::run(),
+        Action::Wait => return wait_for_display(),
         Action::Deactivate => Command::Deactivate,
         Action::Quit => Command::Quit,
         Action::UpdateRoot { root } => Command::UpdateRoot(root),

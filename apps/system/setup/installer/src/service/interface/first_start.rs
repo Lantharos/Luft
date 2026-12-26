@@ -29,8 +29,7 @@ impl Installer {
             return Err(Error::not_authorized());
         }
         let _activity = self.idle.hold();
-        let (state_dir, scratch) = (self.options.state_dir.clone(), self.scratch());
-        Self::blocking(move || unclaimed::leave_to_owner(&state_dir, &scratch)).await
+        Self::blocking(unclaimed::leave_to_owner).await
     }
 
     pub(super) async fn keep_network_type(

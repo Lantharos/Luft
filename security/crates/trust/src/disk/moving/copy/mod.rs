@@ -59,8 +59,8 @@ fn free(volume: &Path) -> Result<u64> {
     Ok(stats.f_frsize * stats.f_bavail)
 }
 
-/// Frees what an interrupted copy wrote to the volume's image without getting to keep it.
-fn give_back(volume: &Path) -> Result<()> {
+/// Tells the drive or the image under a volume which space the volume doesn't use any more.
+pub fn give_back(volume: &Path) -> Result<()> {
     let everything = [0, u64::MAX, 0];
     let trimmed = unsafe {
         libc::ioctl(

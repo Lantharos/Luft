@@ -1,11 +1,16 @@
 use std::io::{self, BufRead, BufReader, Write};
+use std::mem::MaybeUninit;
 use std::os::unix::net::UnixStream;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::str::FromStr;
-use std::time::Duration;
+use std::time::{Duration, Instant};
+
+use rustix::event::{PollFd, PollFlags, Timespec, poll};
+use rustix::fs::inotify::{self, CreateFlags, WatchFlags};
 
 pub const RUNTIME_DIR: &str = "/run/sushi";
 pub const SOCKET: &str = "/run/sushi/control";
+/// Exists while the splash holds the display.
 pub const PID_FILE: &str = "/run/sushi/pid";
 pub const FAILURE: &str = "/run/sushi/failure";
 /// Exists while the versions in the boot menu can't start what's on the drive any more.
@@ -146,6 +151,26 @@ fn exchange(command: &Command, timeout: Option<Duration>) -> io::Result<String> 
     let mut reply = String::new();
     BufReader::new(stream).read_line(&mut reply)?;
     Ok(reply.trim_end().to_owned())
+}
+
+/// Waits until the splash let go of the display, or fails after `limit`.
+pub fn wait_for_display(limit: Duration) -> io::Result<()> {
+    let held = Path::new(PID_FILE);
+    if !held.exists() {
+        return Ok(());
+    }
+    let started = Instant::now();
+    let watch = inotify::init(CreateFlags::CLOEXEC)?;
+    inotify::add_watch(&watch, RUNTIME_DIR, WatchFlags::DELETE)?;
+    while held.exists() {
+        let left = Timespec::try_from(limit.saturating_sub(started.elapsed()))
+            .map_err(io::Error::other)?;
+        if poll(&mut [PollFd::new(&watch, PollFlags::IN)], Some(&left))? == 0 {
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        inotify::Reader::new(&watch, &mut [MaybeUninit::uninit(); 512]).next()?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

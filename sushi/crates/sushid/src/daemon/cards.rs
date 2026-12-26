@@ -83,7 +83,7 @@ impl Daemon {
                 CardEvent::Added(path) if !self.knows(&path) => self.card_added(&path),
                 CardEvent::Changed(path)
                     if self.shows(&path)
-                        && matches!(self.phase, Phase::Splash | Phase::Leaving(_)) =>
+                        && matches!(self.phase, Phase::Splash | Phase::Leaving) =>
                 {
                     if let Some(firmware) = &self.firmware {
                         self.screen = self
@@ -114,9 +114,7 @@ impl Daemon {
             return;
         };
         match self.phase {
-            Phase::Splash | Phase::Leaving(_)
-                if self.screen.is_none() || card.is_boot_display() =>
-            {
+            Phase::Splash | Phase::Leaving if self.screen.is_none() || card.is_boot_display() => {
                 match Display::take(card, &self.hints) {
                     Ok(display) => self.adopt(display),
                     Err(busy) => self.held = self.held.take().or(busy),

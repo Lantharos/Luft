@@ -45,8 +45,8 @@ impl Account {
 }
 
 /// The kiosk's account, made with a home and no password when it doesn't exist yet. A system
-/// account's home stays outside the encrypted ones, which only open for someone who signs in,
-/// and its group gets it the services that look after people's apps.
+/// account's home isn't encrypted on its own, which would open only for someone who signs in, and
+/// its group gets it the services that look after people's apps.
 pub async fn ensure(name: &str) -> Result<Account> {
     if let Some(account) = Account::named(name) {
         return Ok(account);

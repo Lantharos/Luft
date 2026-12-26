@@ -8,9 +8,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::{Context, Result, bail};
 use luft_i18n::t;
+use luft_installer_contract::Encryption;
 
 use super::configure::deployment::Deployment;
-use super::drive::encryption::{self, Protection};
+use super::drive::encryption::open as open_encrypted;
 use super::drive::layout::Role;
 use super::drive::target::Mounted;
 use crate::L10N;
@@ -71,7 +72,7 @@ fn startup_partition(plan: &Plan, erased: &AtomicBool) -> Result<()> {
 pub fn prepare(
     plan: &Plan,
     target: &Path,
-    protection: Option<&Protection>,
+    encryption: Option<&Encryption>,
     erased: &AtomicBool,
 ) -> Result<(Mounted, Kept)> {
     writable(&plan.root)?;
@@ -79,7 +80,7 @@ pub fn prepare(
     let startups = startups(plan, &target.with_extension("esp"))?;
     let esp = plan.esp.device.clone();
     if let Some(subvolume) = &plan.subvolume {
-        if protection.is_some() {
+        if encryption.is_some() {
             bail!(t!(L10N, "installer-encryption-keeps-old"));
         }
         let top = Opened::new(
@@ -120,14 +121,10 @@ pub fn prepare(
     };
     startup_partition(plan, erased)?;
     erased.store(true, Ordering::Relaxed);
-    let mounted = match protection {
-        Some(protection) => {
+    let mounted = match encryption {
+        Some(encryption) => {
             disks::erase(&plan.root, Role::Root)?;
-            Mounted::open_encrypted(
-                encryption::open(protection, &plan.root.device)?,
-                target,
-                esp,
-            )?
+            Mounted::open_encrypted(open_encrypted(encryption, &plan.root.device)?, target, esp)?
         }
         None => {
             disks::format(&plan.root, Role::Root)?;

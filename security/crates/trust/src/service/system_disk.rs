@@ -55,7 +55,7 @@ impl Encryption {
 }
 
 pub async fn continue_work(connection: &Connection) -> zbus::Result<()> {
-    if tokio::task::spawn_blocking(disk::changing_keys)
+    if tokio::task::spawn_blocking(disk::encrypting::underway)
         .await
         .unwrap_or(false)
     {
@@ -140,7 +140,7 @@ pub fn start(trust: InterfaceRef<Trust>) {
         loop {
             let (sender, unplugged) = (sender.clone(), on_battery.clone());
             let finished = tokio::task::spawn_blocking(move || {
-                disk::change_keys(&unplugged, &mut |update| {
+                disk::encrypting::run(&unplugged, &mut |update| {
                     let _ = sender.send(update);
                 })
             })

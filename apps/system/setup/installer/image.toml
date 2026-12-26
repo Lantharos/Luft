@@ -7,10 +7,10 @@ part = "services"
 "/usr/lib/installer/" = ["data/install.toml"]
 "/usr/share/dbus-1/system.d/" = ["data/com.lantharos.Installer1.conf"]
 "/usr/share/dbus-1/system-services/" = ["data/com.lantharos.Installer1.service"]
-"/usr/lib/systemd/system/" = ["data/installer.service", "data/installer-expire-setup.service"]
+"/usr/lib/systemd/system/" = ["data/installer.service", "data/installer-expire-setup.service", "data/installer-unclaimed.service"]
 "/usr/share/polkit-1/actions/" = ["data/com.lantharos.installer.policy"]
 "/usr/share/polkit-1/rules.d/" = ["data/50-luft-setup.rules"]
 "/usr/share/selinux/packages/luft/" = ["data/installer.cil"]
 
 [enable]
-system = ["installer-expire-setup.service"]
+system = ["installer-expire-setup.service", "installer-unclaimed.service"]

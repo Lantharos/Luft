@@ -10,7 +10,6 @@ rust-version.workspace = true
 [dependencies]
 anyhow.workspace = true
 futures-util.workspace = true
-getrandom.workspace = true
 clap.workspace = true
 composefs.workspace = true
 composefs-oci.workspace = true
@@ -20,12 +19,12 @@ luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
 luft-identity.workspace = true
 luft-installer-contract.workspace = true
-luft-keyring-vault.workspace = true
 luft-disks.workspace = true
 luft-i18n.workspace = true
 luft-meet.workspace = true
 luft-organization.workspace = true
 luft-recovery-key.workspace = true
+luft-storage.workspace = true
 luft-policy.workspace = true
 luft-trust.workspace = true
 luft-variant = { workspace = true, features = ["policy"] }

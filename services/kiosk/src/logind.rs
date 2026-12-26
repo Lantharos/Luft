@@ -49,6 +49,10 @@ async fn gone_within(manager: &ManagerProxy<'_>, uid: u32, time: Duration) -> Re
     Ok(tokio::time::timeout(time, waiting).await.unwrap_or(false))
 }
 
+pub async fn using(connection: &Connection, uid: u32) -> Result<bool> {
+    signed_in(&ManagerProxy::new(connection).await?, uid).await
+}
+
 /// Ends every session of `uid` and waits until none of its programs is left, killing those
 /// that don't stop in time.
 pub async fn end(connection: &Connection, uid: u32) -> Result<()> {

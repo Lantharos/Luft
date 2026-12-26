@@ -34,7 +34,10 @@ impl Daemon {
 
     fn handle(&mut self, command: Command, stream: UnixStream) {
         match command {
-            Command::Deactivate => self.deactivate(stream),
+            Command::Deactivate => {
+                self.deactivate();
+                reply(stream, "ok");
+            }
             Command::Quit => {
                 self.leave_to_text();
                 reply(stream, "ok");
@@ -89,10 +92,6 @@ impl Daemon {
         }
     }
 
-    pub(super) fn finish(&mut self, pending: UnixStream) {
-        reply(pending, "ok");
-    }
-
     fn show_notice(&mut self, shown: Shown) {
         let now = self.now();
         self.take_terminal();
@@ -123,32 +122,29 @@ impl Daemon {
     fn status(&self) -> &'static str {
         match self.phase {
             Phase::Splash => "showing",
-            Phase::Leaving(_) => "leaving",
+            Phase::Leaving => "leaving",
             Phase::Waiting(_) => "waiting",
             Phase::Holding => "holding",
         }
     }
 
-    fn deactivate(&mut self, pending: UnixStream) {
-        match &mut self.phase {
-            Phase::Splash => {
-                eprintln!("Handing the display over");
-                let now = self.now();
-                self.unlock = None;
-                self.requests_unread = true;
-                self.look.loader.fade_to(0.0, now);
-                self.look.prompt.fade_to(0.0, now);
-                self.phase = Phase::Leaving(vec![pending]);
-            }
-            Phase::Leaving(waiting) => waiting.push(pending),
-            Phase::Waiting(_) | Phase::Holding => self.finish(pending),
+    fn deactivate(&mut self) {
+        if !matches!(self.phase, Phase::Splash) {
+            return;
         }
+        eprintln!("Handing the display over");
+        let now = self.now();
+        self.unlock = None;
+        self.requests_unread = true;
+        self.look.loader.fade_to(0.0, now);
+        self.look.prompt.fade_to(0.0, now);
+        self.phase = Phase::Leaving;
     }
 
     pub(super) fn reclaim(&mut self) {
         match std::mem::replace(&mut self.phase, Phase::Splash) {
             Phase::Splash => return,
-            Phase::Leaving(pending) => pending.into_iter().for_each(|waiter| self.finish(waiter)),
+            Phase::Leaving => {}
             Phase::Waiting(_) | Phase::Holding => {
                 eprintln!("Taking the display back");
                 self.previous = None;

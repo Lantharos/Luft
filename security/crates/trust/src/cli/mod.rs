@@ -257,10 +257,6 @@ enum EncryptionAction {
     Format {
         partition: PathBuf,
     },
-    /// Encrypt an empty partition for a computer that waits for its owner, with a temporary key the partition carries itself, and open it
-    FormatUnclaimed {
-        partition: PathBuf,
-    },
     /// Let the TPM unlock the partition once Luft is installed, with the recovery key on stdin, keeping trustd's state in STATE
     Seal {
         partition: PathBuf,
@@ -279,12 +275,12 @@ enum SystemDiskAction {
     StartEncrypting,
     /// The step at startup that copies Luft onto the drive Disks asked it to move to, before the system uses its files
     Move,
-    /// The step at startup that opens a partition that still carries its temporary key
-    OpenUnclaimed,
-    /// Erase this computer at the next restart, with what it starts with afterwards prepared in luft-next-start/erase
+    /// Erase everything people keep on this computer at the next restart, and leave it to its next owner
     Erase,
-    /// The step at startup that erases this computer once Settings asked for it
-    EraseNow,
+    /// The step at startup that starts a computer without an owner as if it had just been installed
+    Renew,
+    /// Leave a computer that was installed for someone else to its owner from the next start
+    LeaveToOwner,
 }
 
 impl Command {
@@ -353,12 +349,6 @@ fn follow_up() {
     }
     if let Err(error) = disk::unlock::keys::note_older_kind() {
         eprintln!("Couldn't tell what kind of recovery key this computer keeps: {error:#}");
-    }
-    if let Err(error) = disk::unclaimed::seal_when_possible() {
-        eprintln!("Couldn't seal the disk's temporary key to the TPM: {error:#}");
-    }
-    if let Err(error) = disk::unclaimed::follow_up() {
-        eprintln!("Couldn't forget the recovery key of a finished takeover: {error:#}");
     }
     if let Err(error) = disk::unlock::luks::ensure_flags() {
         eprintln!("Couldn't update the encrypted disk's flags: {error:#}");
@@ -448,7 +438,7 @@ fn recovery_key(action: RecoveryAction) -> Result<()> {
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
         EncryptionAction::VerifyRelocation { partition, uuid } => {
-            disk::login::transition::verify(&partition, &uuid, &ask::piped(1)?[0])
+            disk::login::upgrade::transition::verify(&partition, &uuid, &ask::piped(1)?[0])
         }
         EncryptionAction::KeepUpgradeKeys { count } => {
             disk::login::upgrade::keep_keys(&ask::piped(count.into())?)
@@ -461,7 +451,7 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             space_mib,
             deployment_sha256,
             encrypt,
-        } => disk::login::transition::prepare(
+        } => disk::login::upgrade::transition::prepare(
             &partition,
             &uuid,
             space_mib,
@@ -470,35 +460,39 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             &ask::piped(1)?[0],
         ),
         EncryptionAction::ReleaseDeployment { partition, digest } => {
-            disk::login::transition::release(&partition, &digest, &ask::piped(1)?[0])
+            disk::login::upgrade::transition::release(&partition, &digest, &ask::piped(1)?[0])
         }
         EncryptionAction::ConvertMachine { uuid, resume } => {
-            disk::login::transition::rotate(&uuid, resume, &ask::piped(1)?[0])
+            disk::login::upgrade::transition::rotate(&uuid, resume, &ask::piped(1)?[0])
         }
         EncryptionAction::PrepareStartup => disk::login::prepare_startup(),
         EncryptionAction::ProtectStartup => disk::login::boot::protect(),
         EncryptionAction::Session => disk::login::serve(),
         EncryptionAction::OpenForKiosk => disk::login::open_for_kiosk(),
-        EncryptionAction::KeepAccounts => disk::login::keep_accounts(),
+        EncryptionAction::KeepAccounts => disk::login::people::keep_accounts(),
         EncryptionAction::ShareSpace => disk::home::share_space(),
-        EncryptionAction::ChangeLogin => disk::login::password::serve(),
+        EncryptionAction::ChangeLogin => disk::login::credentials::password::serve(),
         EncryptionAction::ImportAccounts { users } => {
             let phrases = ask::piped(users.len() + 1)?;
-            disk::login::import_accounts(&users, &phrases)
+            disk::login::upgrade::import_accounts(&users, &phrases)
         }
         EncryptionAction::ReplacePersonalKey { uid } => {
             let keys = ask::piped(2)?;
-            disk::login::recovery::replace(uid, &keys[0], &keys[1])
+            disk::login::credentials::recovery::replace(uid, &keys[0], &keys[1])
         }
         EncryptionAction::ResetLogin { user } => {
             let keys = ask::piped(2)?;
-            disk::login::password::reset(&user, &keys[0], &keys[1])
+            disk::login::credentials::password::reset(&user, &keys[0], &keys[1])
         }
         EncryptionAction::RequireTrustedStartup { device, authorize } => {
-            disk::login::require_trusted_startup(&device, authorize.as_deref(), &ask::piped(1)?[0])
+            disk::login::people::require_trusted_startup(
+                &device,
+                authorize.as_deref(),
+                &ask::piped(1)?[0],
+            )
         }
         EncryptionAction::InitializeMachine { partition } => {
-            disk::login::initialize_machine(&partition, &ask::piped(1)?[0])
+            disk::login::people::initialize_machine(&partition, &ask::piped(1)?[0])
         }
         EncryptionAction::ProvisionHome {
             initialize,
@@ -509,7 +503,7 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         } => {
             let prior = usize::from(import || authorize.is_some());
             let keys = ask::piped(prior + 1 + usize::from(!import))?;
-            let id = disk::login::provision(
+            let id = disk::login::people::provision(
                 &user,
                 authorize.as_deref().map(|name| (name, &keys[0])),
                 (import && authorize.is_none()).then_some(&keys[0]),
@@ -527,12 +521,12 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             user,
             account,
             authorize,
-        } => disk::login::retire(&user, &account, &authorize, &ask::piped(1)?[0]),
+        } => disk::login::people::retire(&user, &account, &authorize, &ask::piped(1)?[0]),
         EncryptionAction::Login {
             user,
             authenticator,
         } => match authenticator {
-            Some(id) => disk::login::devices::login(&user, &id),
+            Some(id) => disk::login::credentials::devices::login(&user, &id),
             None => disk::login::open(&user, &ask::piped(1)?[0]),
         },
         EncryptionAction::Logout { uid } => disk::login::close(uid),
@@ -549,10 +543,6 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             let given = ask::piped(2)?;
             let opened = disk::encryption::format(&partition, &given[0], &given[1])?;
             println!("{}", opened.display());
-            Ok(())
-        }
-        EncryptionAction::FormatUnclaimed { partition } => {
-            println!("{}", disk::unclaimed::format(&partition)?.display());
             Ok(())
         }
         EncryptionAction::Seal { partition, state } => {
@@ -572,8 +562,8 @@ fn system_disk(action: SystemDiskAction) -> Result<()> {
         SystemDiskAction::OpenHalves => disk::layout::open_in_initrd(),
         SystemDiskAction::StartEncrypting => disk::encrypting::open_in_initrd(),
         SystemDiskAction::Move => disk::moving::copy_at_start(),
-        SystemDiskAction::OpenUnclaimed => disk::unclaimed::open_in_initrd(),
-        SystemDiskAction::Erase => disk::erasing::request(),
-        SystemDiskAction::EraseNow => disk::erasing::erase_at_start(),
+        SystemDiskAction::Erase => disk::unclaimed::erase(),
+        SystemDiskAction::Renew => disk::unclaimed::renew(),
+        SystemDiskAction::LeaveToOwner => disk::unclaimed::leave_to_owner(),
     }
 }

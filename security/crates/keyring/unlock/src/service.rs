@@ -13,7 +13,6 @@ use tokio::io::AsyncReadExt;
 use tokio::net::UnixStream;
 use tokio::sync::mpsc;
 
-use crate::handoffs::Handoffs;
 use crate::peer::{Peer, Verifier};
 use crate::seals::Seals;
 use crate::slot::ChipSlot;
@@ -25,7 +24,6 @@ const CHIP_KEY_SIZE: usize = 32;
 pub struct Service {
     verifier: Verifier,
     seals: Seals,
-    handoffs: Handoffs,
     chip: ChipSlot,
     users: Mutex<HashMap<u32, User>>,
     attachments: AtomicU64,
@@ -61,7 +59,6 @@ impl Service {
     pub fn new(daemon: PathBuf, state: PathBuf, tcti: String) -> Self {
         Self {
             verifier: Verifier::new(daemon),
-            handoffs: Handoffs::new(state.clone()),
             seals: Seals::new(state),
             chip: ChipSlot::new(tcti),
             users: Mutex::default(),
@@ -140,7 +137,6 @@ impl Service {
         Status {
             chip: self.chip.state(),
             seal,
-            handoff: self.handoffs.waiting(user),
         }
     }
 
@@ -178,7 +174,6 @@ impl Service {
             .filter(fresh)
             .ok_or(Problem::NotAllowed)?;
         self.unseal(user, None)
-            .or_else(|problem| self.handoffs.key(user).ok_or(problem))
     }
 
     fn grant(&self, grant: Grant) {
@@ -208,15 +203,7 @@ impl Service {
                 .pending
                 .take()
                 .filter(|(_, at)| fresh(at))
-                .map(|(grant, _)| grant)
-                .or_else(|| {
-                    self.handoffs.waiting(user).then_some(Grant {
-                        user,
-                        password: None,
-                        token: None,
-                        reason: GrantReason::SignIn,
-                    })
-                });
+                .map(|(grant, _)| grant);
             if let Some(grant) = pending {
                 let _ = sender.send(Event::Unlock(entry.announce(grant)));
             }

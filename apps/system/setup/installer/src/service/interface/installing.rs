@@ -43,10 +43,7 @@ impl Installer {
             .transpose()
             .map_err(|error| Error::Failed(error.to_string()))?;
         let requirements = install::configure::organization::requirements(organization.as_ref());
-        let protection = match (request.for_someone_else, request.encryption.take()) {
-            (true, _) => Some(Protection::Temporary),
-            (false, encryption) => encryption.map(Protection::Owner),
-        };
+        let (for_someone_else, encryption) = (request.for_someone_else, request.encryption.take());
         let config = self.config.clone();
         let handoff = self.meet.clone();
         let scratch = self.options.target.with_extension("moving-box");
@@ -63,12 +60,14 @@ impl Installer {
             Ok((destination, windows))
         })
         .await?;
-        let private = matches!(destination, Destination::Partitions(_))
-            && !matches!(protection, Some(Protection::Temporary));
+        let private = matches!(destination, Destination::Partitions(_));
+        if for_someone_else && !private {
+            return Err(Error::Failed(t!(L10N, "installer-replacing-for-owner")));
+        }
         if requirements.needs_recovery() && !private {
             return Err(Error::Managed(t!(L10N, "installer-managed-layout")));
         }
-        if requirements.needs_encryption() && !private && protection.is_none() {
+        if requirements.needs_encryption() && !private && encryption.is_none() {
             return Err(Error::managed());
         }
         if requirements.trusted_startup_required {
@@ -102,7 +101,8 @@ impl Installer {
                     answers: &answers,
                     windows,
                     meet,
-                    protection,
+                    encryption,
+                    for_someone_else,
                     box_code: box_code.as_deref().and_then(|code| Code::parse(code)),
                     organization,
                     erased: &erased,

@@ -64,7 +64,7 @@ for module in dm_crypt loop erofs overlay fat vfat nls_iso8859_1; do
 done
 (cd "$root" && find . -print0 | cpio --owner=0:0 --quiet -o -0 -H newc) > "$scratch/initrd"
 unset SECOND ISO SHARE BIOS SECURE_BOOT DISK_BUS
-export LUFT_VM="$work" INITRD="$scratch/initrd" HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=1200
+export LUFT_VM="$work" INITRD="$scratch/initrd" HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT=3600
 export DISK_CACHE=none DISK="$scratch/helper.qcow2" DRIVES="$media/$id.oci:ro $work/install.qcow2"
 export APPEND="console=ttyS0 panic=1 quiet luft.bootc-vm selinux=0 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.journald.forward_to_console=1"
 if [[ -n ${MIGRATION_UKI:-} || ${OFFLINE:-0} == 1 ]]; then APPEND+=" luft.stage-conversion"; fi

@@ -9,6 +9,7 @@ use crate::system::command::Tool;
 const DEPLOYMENTS: &str = "state/deploy";
 const SHARED_VAR: &str = "state/os/default/var";
 const REPOSITORY: &str = "composefs";
+const RUNNING: &str = "composefs.digest=";
 const CONTEXTS: &str = "etc/selinux/targeted/contexts/files/file_contexts";
 
 pub struct Deployment {
@@ -26,16 +27,7 @@ pub(super) fn bind(source: &Path, target: &Path) -> Result<()> {
         .run()
 }
 
-pub fn installed(target: &Path) -> Result<Vec<PathBuf>> {
-    Ok(std::fs::read_dir(target.join(DEPLOYMENTS))
-        .with_context(|| t!(L10N, "installer-no-deployment"))?
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| path.is_dir())
-        .collect())
-}
-
-pub fn relabel_in(root: &Path, contexts: &Path, flags: &[&str], paths: &[PathBuf]) -> Result<()> {
+fn relabel_in(root: &Path, contexts: &Path, flags: &[&str], paths: &[PathBuf]) -> Result<()> {
     if paths.is_empty() || !contexts.exists() {
         return Ok(());
     }
@@ -56,7 +48,7 @@ impl Deployment {
         }
     }
 
-    pub fn image(target: &Path, state: &Path, at: &Path) -> Result<Self> {
+    fn image(target: &Path, state: &Path, at: &Path) -> Result<Self> {
         let id = state
             .file_name()
             .with_context(|| t!(L10N, "installer-deployment-unnamed"))?;
@@ -78,10 +70,27 @@ impl Deployment {
     }
 
     pub fn mount(target: &Path, at: &Path) -> Result<Self> {
-        let state = installed(target)?
-            .into_iter()
-            .next()
+        Self::mount_where(target, at, |_| true)
+    }
+
+    /// The running system the way it's on the drive, below what this start keeps in memory.
+    pub fn mount_running(target: &Path, at: &Path) -> Result<Self> {
+        let command_line = std::fs::read_to_string("/proc/cmdline")?;
+        let running = command_line
+            .split_whitespace()
+            .find_map(|argument| argument.strip_prefix(RUNNING)?.split_once(':'))
+            .map(|(_, digest)| digest)
             .with_context(|| t!(L10N, "installer-no-deployment"))?;
+        Self::mount_where(target, at, |name| name == running)
+    }
+
+    fn mount_where(target: &Path, at: &Path, wanted: impl Fn(&str) -> bool) -> Result<Self> {
+        let state = std::fs::read_dir(target.join(DEPLOYMENTS))
+            .with_context(|| t!(L10N, "installer-no-deployment"))?
+            .flatten()
+            .find(|entry| entry.path().is_dir() && entry.file_name().to_str().is_some_and(&wanted))
+            .with_context(|| t!(L10N, "installer-no-deployment"))?
+            .path();
         let deployment = Self::image(target, &state, at)?;
         bind(&state.join("etc"), &at.join("etc"))?;
         bind(&target.join(SHARED_VAR), &at.join("var"))?;
@@ -104,7 +113,7 @@ impl Deployment {
         self.set_contexts(&[], paths)
     }
 
-    pub fn contexts(&self) -> PathBuf {
+    fn contexts(&self) -> PathBuf {
         self.root.join(CONTEXTS)
     }
 

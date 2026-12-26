@@ -25,4 +25,6 @@ pub struct Options {
 pub enum Command {
     /// Counts this start toward first-run setup's limit, and ends setup once it's reached.
     ExpireSetup,
+    /// Makes the account that sets up a computer without an owner, before the login screen starts.
+    PrepareSetup,
 }

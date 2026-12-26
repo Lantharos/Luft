@@ -1,18 +1,25 @@
 [Unit]
-Description=Open Luft's partition with the temporary key it carries until its owner sets the computer up
+Description=Start a computer without an owner as if it had just been installed
 DefaultDependencies=no
-After=tpm2.target systemd-pcrphase-initrd.service luft-added-files.service
-Before=cryptsetup.target initrd-root-device.target sysroot.mount systemd-cryptsetup@root.service
+ConditionPathExists=/sysroot/sysroot/luft-unclaimed/waiting
+After=bootc-root-setup.service
+Before=initrd-root-fs.target initrd-parse-etc.service trustd-protect.service trustd-machine.service
+Requires=bootc-root-setup.service
+OnFailure=emergency.target
+OnFailureJobMode=isolate
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/bin/trustctl system-disk open-unclaimed
+ExecStart=/usr/bin/trustctl system-disk renew
 SyslogIdentifier=trustd
-KeyringMode=shared
 TimeoutSec=infinity
 NoNewPrivileges=yes
-RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_ALG
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
 RestrictRealtime=yes
 LockPersonality=yes
+MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @debug @module @obsolete @raw-io @reboot @swap
+IPAddressDeny=any

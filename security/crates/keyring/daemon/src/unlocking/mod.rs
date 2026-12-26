@@ -270,7 +270,7 @@ impl Daemon {
         };
         let wrapped = self.keyring.lock().await.has_chip_wrap();
         if status.chip != Chip::Ready {
-            if wrapped && status.seal.is_none() && !status.handoff {
+            if wrapped && status.seal.is_none() {
                 let _ = self.keyring.lock().await.set_chip_wrap(None);
             }
             return;

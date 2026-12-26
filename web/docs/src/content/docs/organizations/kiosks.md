@@ -81,4 +81,4 @@ A web kiosk's limits on the browser hold only for the kiosk. Everyone else who s
 
 The kiosk only starts by itself once the computer starts with the policy in place. A policy that adds or changes a kiosk on a running computer takes effect at the next start.
 
-The kiosk's home folder isn't encrypted, since it opens without a password. On a computer with encrypted homes, `account` can't be someone's own account, and the kiosk only has network by itself with [trusted startup](/system/security/#device-encryption). Without it, the network starts once someone signs in.
+On a computer with encrypted homes, `account` can't be someone's own account, and the kiosk only signs itself in with [trusted startup](/system/security/#device-encryption). Without it, the login screen shows instead.

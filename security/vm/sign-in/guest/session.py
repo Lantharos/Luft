@@ -83,17 +83,15 @@ def offered(output):
 
 
 def administrator():
-    """Asks for administrator rights the ways someone at the computer does, with the password off."""
+    """Asks for administrator rights the ways someone at the computer does."""
     status, output = converse(["pkexec", "/usr/bin/id", "-u"], answers(way="security-key", pin=KEY_PIN))
-    check(offered(output) == ["security-key", "smart-card"], "polkit offers the key and card, and not the turned-off password", output)
+    check(offered(output) == ["security-key", "smart-card", "password"], "polkit offers the key and card before the password", output)
     check(status == 0 and "Touch your security key" in output and "\n0" in output, "pkexec allows with the key's PIN and a touch", output)
     status, output = converse(["pkexec", "/usr/bin/id", "-u"], answers(way="smart-card", pin=CARD_PIN))
     check(status == 0 and "\n0" in output, "pkexec allows with the smart card's PIN", output)
     status, output = converse(["sudo", "-k", "/usr/bin/id", "-u"], answers(pin=KEY_PIN))
     check(status == 0 and "Touch your security key" in output and "\n0" in output, "sudo asks for the PIN, then a touch", output)
-    status, output = converse(["sudo", "-k", "/usr/bin/id", "-u"], answers(pin="", password="luft-vm"))
-    check(status != 0 and "Password sign-in is turned off" in output and "password for" not in output,
-          "sudo never takes the password while it's turned off")
+    check(asked_for("sign-in-remotely"), "a remote session runs beside this one")
     key = sign_in_service("Methods")[0][0]
     check(not key[2], "taking a key out doesn't lock unless chosen")
     sign_in_service("SetLockOnRemoval", "(sb)", (key[0], True))
@@ -109,6 +107,10 @@ def card_inserted():
     return False
 
 
+def ways():
+    return sign_in_service("Ways", "(u)", (os.getuid(),))[0]
+
+
 def enroll():
     check(unlocked_within(30), "signing in with the password unlocks the keyring")
     key = sign_in_service("AddSecurityKey", "(s)", (KEY_PIN,))[0]
@@ -117,10 +119,8 @@ def enroll():
     card = sign_in_service("AddSmartCard", "(s)", (CARD_PIN,))[0]
     check(bool(card), "the emulated smart card is enrolled with its PIN")
     keys, cards, password, can_turn_off = sign_in_service("Methods")
-    check(len(keys) == 1 and len(cards) == 1 and password and can_turn_off, "Settings would list both, with the password still on")
-    sign_in_service("SetPasswordSignIn", "(b)", (False,))
-    check(sign_in_service("Methods")[2] is False, "the password can be turned off")
-    check(sign_in_service("Ways", "(u)", (os.getuid(),))[0] == ["security-key", "smart-card"], "the login screen learns the ways, best first, without the password")
+    check(len(keys) == 1 and len(cards) == 1 and password and not can_turn_off, "Settings would list both, and keep the password on for the encrypted home")
+    check(ways() == ["security-key", "smart-card", "password"], "the login screen learns the ways, best first")
 
 
 PROVING = {
@@ -136,10 +136,6 @@ PROVING = {
 
 def standings():
     return [(key[2], key[3]) for key in sign_in_service("Methods")[0]]
-
-
-def ways():
-    return sign_in_service("Ways", "(u)", (os.getuid(),))[0]
 
 
 def add_proving():
@@ -176,15 +172,10 @@ def main():
     elif scenario == "administrator":
         administrator()
     elif scenario == "policy card":
-        check(sign_in_service("Ways", "(u)", (os.getuid(),))[0] == ["smart-card"], "the login screen only offers what the policy takes")
-        try:
-            sign_in_service("SetPasswordSignIn", "(b)", (False,))
-            check(False, "turning off the password is refused where the policy keeps it")
-        except GLib.Error as error:
-            check("Managed" in error.message, "turning off the password is refused as managed", error.message)
+        check(ways() == ["smart-card"], "the login screen only offers what the policy takes")
     else:
         check(True, "the session started")
-    with open(os.path.join(HOME, "result.json"), "w") as output:
+    with open(os.path.join(HOME, f"{scenario}.json"), "w") as output:
         json.dump(results, output)
 
 
@@ -192,5 +183,5 @@ try:
     main()
 except Exception as error:  # noqa: BLE001
     results.append((f"the probe stopped: {error}", False))
-    with open(os.path.join(HOME, "result.json"), "w") as output:
+    with open(os.path.join(HOME, f"{scenario}.json"), "w") as output:
         json.dump(results, output)

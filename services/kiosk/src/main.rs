@@ -10,9 +10,10 @@ mod unlocked;
 use std::process::ExitCode;
 use std::sync::{Arc, Mutex};
 
-use anyhow::Result;
+use anyhow::{Result, ensure};
 use futures_util::StreamExt;
 use luft_policy::{Follow, Policy};
+use tokio::process::Command;
 use tokio::signal::unix::{SignalKind, signal};
 use zbus::Connection;
 
@@ -29,20 +30,25 @@ fn needed(policy: &Policy) -> bool {
     policy.kiosk.running().is_some() || !policy.one_app.accounts.is_empty() || unlocked::any()
 }
 
-async fn prepare(connection: &Connection, name: &str) {
-    if let Err(error) = account::ensure(name).await {
-        eprintln!("{error:#}");
-    }
-    if let Err(error) = open_storage(connection).await {
-        eprintln!("Couldn't open this computer's storage for the kiosk: {error}");
-    }
+async fn prepare(connection: &Connection, name: &str) -> Result<()> {
+    let account = account::ensure(name).await?;
+    open_storage().await?;
+    reset::prepare(connection, &account).await
 }
 
-async fn open_storage(connection: &Connection) -> zbus::Result<()> {
-    SystemdProxy::new(connection)
-        .await?
-        .start_unit(STORAGE, "replace")
+/// Opens this computer's own storage, which holds the kiosk's home when homes are encrypted.
+async fn open_storage() -> Result<()> {
+    if !luft_storage::encrypted_homes() {
+        return Ok(());
+    }
+    let status = Command::new("systemctl")
+        .args(["start", STORAGE])
+        .status()
         .await?;
+    ensure!(
+        status.success(),
+        "This computer's storage didn't open: {status}"
+    );
     Ok(())
 }
 
@@ -52,8 +58,10 @@ async fn reload(connection: &Connection) -> zbus::Result<()> {
 
 /// Makes the kiosk's account and gives a web kiosk its browser policy.
 async fn apply(connection: &Connection, policy: &Policy) {
-    if let Some((name, _)) = policy.kiosk.running() {
-        prepare(connection, name).await;
+    if let Some((name, _)) = policy.kiosk.running()
+        && let Err(error) = prepare(connection, name).await
+    {
+        eprintln!("Couldn't get the kiosk ready: {error:#}");
     }
     match browser::apply(policy) {
         Ok(true) => {

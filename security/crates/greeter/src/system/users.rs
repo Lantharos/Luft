@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use nix::unistd::User;
 
@@ -13,6 +13,10 @@ pub fn is_regular(name: &str) -> bool {
 pub fn regular_uid(name: &str) -> Option<u32> {
     let user = User::from_name(name).ok()??;
     is_regular_account(&user).then(|| user.uid.as_raw())
+}
+
+pub fn home(name: &str) -> Option<PathBuf> {
+    Some(User::from_name(name).ok()??.dir)
 }
 
 fn is_regular_account(user: &User) -> bool {

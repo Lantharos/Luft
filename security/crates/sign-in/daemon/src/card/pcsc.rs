@@ -1,6 +1,8 @@
-use std::ffi::{CString, c_char, c_long, c_ulong, c_void};
+use std::ffi::{CStr, CString, c_char, c_long, c_ulong, c_void};
 use std::ptr;
+use std::slice;
 use std::sync::OnceLock;
+use std::time::Duration;
 
 use libloading::Library;
 
@@ -15,8 +17,12 @@ const STATE_CHANGED: c_ulong = 0x0002;
 const STATE_UNKNOWN: c_ulong = 0x0004;
 const STATE_EMPTY: c_ulong = 0x0010;
 const STATE_PRESENT: c_ulong = 0x0020;
+const STATE_IN_USE: c_ulong = 0x0100;
 const USB_CHANNEL: u32 = 0x0020;
 const INFINITE: c_ulong = 0xFFFF_FFFF;
+const TIMED_OUT: c_long = 0x8010_000A;
+/// The name pcscd reports readers coming and going under.
+const READERS: &CStr = c"\\\\?PnP?\\Notification";
 
 #[repr(C)]
 struct ReaderState {
@@ -26,6 +32,19 @@ struct ReaderState {
     event_state: c_ulong,
     atr_length: c_ulong,
     atr: [u8; 33],
+}
+
+impl ReaderState {
+    fn new(reader: &CStr, current_state: c_ulong) -> Self {
+        Self {
+            reader: reader.as_ptr(),
+            user_data: ptr::null_mut(),
+            current_state,
+            event_state: 0,
+            atr_length: 0,
+            atr: [0; 33],
+        }
+    }
 }
 
 #[allow(non_snake_case)]
@@ -83,6 +102,12 @@ pub struct Readers {
 
 unsafe impl Send for Readers {}
 unsafe impl Sync for Readers {}
+
+/// The readers and what was in them when [`Readers::seen`] looked.
+pub struct Seen {
+    names: Vec<String>,
+    states: Vec<(CString, c_ulong)>,
+}
 
 /// Where a USB reader sits, as pcscd's driver reports it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -176,19 +201,9 @@ impl Readers {
         let Ok(name) = CString::new(reader) else {
             return Change::ReaderGone;
         };
-        let mut state = ReaderState {
-            reader: name.as_ptr(),
-            user_data: ptr::null_mut(),
-            current_state: 0,
-            event_state: 0,
-            atr_length: 0,
-            atr: [0; 33],
-        };
+        let mut state = ReaderState::new(&name, 0);
         loop {
-            let status = unsafe {
-                (self.pcsc.SCardGetStatusChange)(self.context, INFINITE, &raw mut state, 1)
-            };
-            if status != 0 {
+            if self.status_change(slice::from_mut(&mut state), INFINITE) != 0 {
                 return if self.names().iter().any(|known| known == reader) {
                     Change::Stopped
                 } else {
@@ -203,6 +218,57 @@ impl Readers {
                 return Change::CardGone;
             }
             state.current_state = now & !STATE_CHANGED;
+        }
+    }
+
+    /// Notes what is in the readers now, for [`Readers::wait_for_change`].
+    pub fn seen(&self) -> Option<Seen> {
+        let names = self.names();
+        let watched: Vec<CString> = names
+            .iter()
+            .filter_map(|name| CString::new(name.as_str()).ok())
+            .chain([READERS.to_owned()])
+            .collect();
+        let mut states: Vec<ReaderState> = watched
+            .iter()
+            .map(|name| ReaderState::new(name, 0))
+            .collect();
+        if !matches!(self.status_change(&mut states, 0), 0 | TIMED_OUT) {
+            return None;
+        }
+        let states = states
+            .iter()
+            .map(|state| state.event_state & !(STATE_CHANGED | STATE_IN_USE))
+            .collect::<Vec<_>>();
+        Some(Seen {
+            names,
+            states: watched.into_iter().zip(states).collect(),
+        })
+    }
+
+    /// Waits until a card or reader came or went since `seen`, pcscd stops,
+    /// [`Readers::stop`] is called from elsewhere or `patience` runs out.
+    pub fn wait_for_change(&self, seen: &Seen, patience: Duration) {
+        if self.names() != seen.names {
+            return;
+        }
+        let mut states: Vec<ReaderState> = seen
+            .states
+            .iter()
+            .map(|(name, state)| ReaderState::new(name, *state))
+            .collect();
+        let patience = c_ulong::try_from(patience.as_millis()).unwrap_or(INFINITE);
+        self.status_change(&mut states, patience);
+    }
+
+    fn status_change(&self, states: &mut [ReaderState], patience: c_ulong) -> c_long {
+        unsafe {
+            (self.pcsc.SCardGetStatusChange)(
+                self.context,
+                patience,
+                states.as_mut_ptr(),
+                states.len() as c_ulong,
+            )
         }
     }
 

@@ -3,12 +3,12 @@ use std::fs::{self, DirBuilder, Metadata, Permissions};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt, chown};
 use std::path::{Path, PathBuf};
 
-use anyhow::{Result, ensure};
-
+use anyhow::{Context, Result, ensure};
 use rustix::fs::{AtFlags, CWD, StatxAttributes, StatxFlags, statx};
-use rustix::mount::mount_bind;
+use rustix::mount::{UnmountFlags, mount_bind, unmount};
 
-use super::{home, identity, layout, startup};
+use super::partition::installed;
+use crate::disk::home;
 use crate::drives;
 use crate::system::host::blocks;
 use crate::system::host::command::Tool;
@@ -17,8 +17,15 @@ const STATE: &str = "/var/lib/luft/system-packages";
 const CACHE: &str = "/var/cache/luft/system-packages";
 
 const REPORTS: &str = "/var/lib/crashd";
+const JOURNAL: &str = "/var/log/journal";
 const TEMPORARY: &str = "/var/tmp";
-const EXTENSIONS: [&str; 2] = ["/var/lib/extensions", "/var/lib/luft/dev-layer"];
+const SWAP: &str = "/var/swap";
+const CARRIED: [&str; 4] = [
+    "/var/lib/extensions",
+    "/var/lib/luft/dev-layer",
+    "/var/lib/flatpak",
+    "/var/roothome",
+];
 const SERVICE_TEMPORARY: &str = "systemd-private-";
 
 struct Mount {
@@ -89,7 +96,7 @@ fn folder(path: &Path, spec: &Mount, backing: bool) -> Result<()> {
     Ok(())
 }
 
-fn source(target: &str) -> std::path::PathBuf {
+pub(super) fn source(target: &str) -> PathBuf {
     Path::new(home::STATE)
         .join("state/os/default")
         .join(&target[1..])
@@ -122,11 +129,11 @@ fn attached(target: &str) -> Result<bool> {
 }
 
 pub(crate) fn stored(target: &str) -> bool {
-    !super::installed() || blocks::mount_at(target).is_some()
+    !installed() || blocks::mount_at(target).is_some()
 }
 
 pub(crate) fn host_secret() -> Option<PathBuf> {
-    super::installed().then(|| source("/var/lib/systemd/credential.secret"))
+    installed().then(|| source("/var/lib/systemd/credential.secret"))
 }
 
 fn check_empty(path: &Path, spec: &Mount) -> Result<()> {
@@ -191,6 +198,17 @@ fn attach(spec: &Mount, mounted: &mut Vec<&'static str>, labels: &mut Vec<PathBu
     prepare_children(spec, newly_mounted, labels)
 }
 
+pub(super) fn unbind(target: &str) -> Result<()> {
+    unmount(target, UnmountFlags::empty()).with_context(|| format!("Could not unmount {target}"))
+}
+
+pub(super) fn relabel(paths: &[PathBuf]) -> Result<()> {
+    if !paths.is_empty() && Path::new("/sys/fs/selinux/enforce").exists() {
+        Tool::new("restorecon").arg("-F").args(paths).status()?;
+    }
+    Ok(())
+}
+
 fn temporary(path: &Path) -> Result<()> {
     DirBuilder::new().mode(0o700).recursive(true).create(path)?;
     fs::set_permissions(path, Permissions::from_mode(0o1777))?;
@@ -213,18 +231,23 @@ fn attach_temporary() -> Result<()> {
         }
     }
     mount_bind(&backing, TEMPORARY)?;
-    super::relabel(&[PathBuf::from(TEMPORARY)])
+    relabel(&[PathBuf::from(TEMPORARY)])
 }
 
-fn attach_extensions(target: &str) -> Result<()> {
+fn attach_carried(target: &str) -> Result<()> {
     let backing = source(target);
     fs::create_dir_all(&backing)?;
-    fs::set_permissions(&backing, Permissions::from_mode(0o755))?;
-    if same(&backing.metadata()?, &fs::symlink_metadata(target)?) {
+    let shown = fs::symlink_metadata(target)?;
+    if same(&backing.metadata()?, &shown) {
         return Ok(());
     }
+    fs::set_permissions(&backing, shown.permissions())?;
+    Tool::new("cp")
+        .args(["--archive", "--update=none", "--no-target-directory"])
+        .args([Path::new(target), backing.as_path()])
+        .status()?;
     mount_bind(&backing, target)?;
-    super::relabel(&[PathBuf::from(target)])
+    relabel(&[PathBuf::from(target)])
 }
 
 fn attach_all(private: &[Mount], optional: &[Mount]) -> Result<()> {
@@ -239,11 +262,11 @@ fn attach_all(private: &[Mount], optional: &[Mount]) -> Result<()> {
                     eprintln!("Could not keep {} encrypted: {error:#}", spec.target);
                 }
             }
-            super::relabel(&labels)
+            relabel(&labels)
         });
     if result.is_err() {
         for target in mounted.into_iter().rev() {
-            super::unbind(target)?;
+            unbind(target)?;
         }
     }
     result
@@ -289,9 +312,9 @@ const PRIVATE: &[Mount] = &[
 ];
 
 const OPTIONAL: &[Mount] = &[
-    dir("/var/swap", 0o700),
+    dir(SWAP, 0o700),
     dir(drives::FOLDER, 0o700),
-    dir("/var/log/journal", 0o755),
+    dir(JOURNAL, 0o755),
     dir("/var/lib/systemd/coredump", 0o755),
     dir(REPORTS, 0o700),
 ];
@@ -301,6 +324,27 @@ pub(super) fn settings() -> impl Iterator<Item = &'static str> {
         .iter()
         .map(|spec| spec.target)
         .filter(|target| target.starts_with("/etc/"))
+}
+
+/// What a computer without an owner keeps in memory: everything its owner's encrypted storage will
+/// hold, which has to be empty on the drive until then.
+pub(in crate::disk) fn in_memory() -> impl Iterator<Item = (&'static str, String)> {
+    PRIVATE
+        .iter()
+        .chain(OPTIONAL)
+        .filter(|spec| ![SWAP, JOURNAL].contains(&spec.target))
+        .map(|spec| {
+            let group = spec.group.map_or("root".into(), CStr::to_string_lossy);
+            let line = |path: &str, mode: u32| format!("d {path} {mode:04o} root {group} -\n");
+            let children = spec
+                .children
+                .iter()
+                .map(|(child, mode)| line(&format!("{}/{child}", spec.target), *mode));
+            let rules = std::iter::once(line(spec.target, spec.mode))
+                .chain(children)
+                .collect();
+            (spec.target, rules)
+        })
 }
 
 fn systemd() -> bool {
@@ -316,9 +360,9 @@ pub(super) fn attach_storage() -> Result<()> {
     if let Err(error) = attach_temporary() {
         eprintln!("Temporary files stay in memory: {error:#}");
     }
-    for target in EXTENSIONS {
-        if let Err(error) = attach_extensions(target) {
-            eprintln!("Leaving out what {target} would add to the system: {error:#}");
+    for target in CARRIED {
+        if let Err(error) = attach_carried(target) {
+            eprintln!("Leaving out what storage keeps for {target}: {error:#}");
         }
     }
     Ok(())
@@ -335,24 +379,4 @@ pub(super) fn activate() {
         start(&["--no-block", "trustd-storage.target"]);
         start(&["luft-system-packages-unlock.service"]);
     }
-}
-
-pub fn open_for_kiosk() -> Result<()> {
-    let _lock = layout::wait_claim()?;
-    let partition = super::device()?;
-    let mounted = home::machine_mounted(&partition)?;
-    if !mounted {
-        ensure!(
-            startup::verified(&partition)?,
-            "This computer's storage opens when someone signs in"
-        );
-        home::mount_prepared()?;
-    }
-    let attached = identity::settle().and_then(|_| attach_storage());
-    if attached.is_err() && !mounted {
-        Tool::new("umount").arg(home::STATE).status()?;
-    }
-    attached?;
-    activate();
-    Ok(())
 }

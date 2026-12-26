@@ -20,7 +20,7 @@ async fn erasable(Empty {}: Empty) -> Result<bool, String> {
     let private_homes = trust?
         .and_then(|properties| get(&group(&properties, "Disk"), "PrivateHomes"))
         .unwrap_or(false);
-    Ok(!private_homes
+    Ok(private_homes
         && installer?
             .and_then(|properties| get::<String>(&properties, "Phase"))
             .is_some_and(|phase| phase == INSTALLED))

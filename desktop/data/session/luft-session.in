@@ -74,6 +74,7 @@ dbus-update-activation-environment --systemd --all
 
 run_until_stopped() {
   target="$1"
+  [ ! -e /run/sushi/pid ] || /usr/bin/sushictl wait
   systemctl --user start --wait "$target" &
   trap 'systemctl --user stop "$target"; exit' HUP INT TERM
   wait $!

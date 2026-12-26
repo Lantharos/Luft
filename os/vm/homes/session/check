@@ -36,6 +36,7 @@ if grep -qw luft.migration-gate /proc/cmdline; then
     mount "$source" /sysroot
     chcon --reference=/ /sysroot
     mkdir -p /sysroot/state/os/default/var/home/{owner,guest}
+    for person in owner guest; do chown "$person:" "/sysroot/state/os/default/var/home/$person"; done
     mount -o remount,bind,ro /sysroot
     semodule -i /usr/share/selinux/packages/luft/luft-migration.cil
     systemctl start luft-sign-in.socket

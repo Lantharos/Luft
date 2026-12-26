@@ -24,6 +24,7 @@ def login(boot, other_phrase=False, user="owner"):
         connection.connect(os.environ["GREETD_SOCK"])
         reply = exchange(connection, type="create_session", username=user)
         prompts = 0
+        renewed = None
         while reply["type"] == "auth_message":
             if reply["auth_message"].startswith("Sign in with ("):
                 if fingerprint:
@@ -38,7 +39,11 @@ def login(boot, other_phrase=False, user="owner"):
                 response = "continue"
             elif (gate or "luft.install-owner" in boot) and reply["auth_message"] == "Confirm personal recovery key: ":
                 response = saved
+            elif gate and user == "guest" and reply["auth_message"] == "luft-migration:waiting:owner" and not renewed:
+                renewed = saved
+                response = "new-key"
             elif gate and user == "guest" and reply["auth_message"] == "luft-migration:waiting:owner":
+                assert saved != renewed
                 reply = exchange(connection, type="post_auth_message_response", response="later")
                 assert reply["type"] == "success", reply
                 exchange(connection, type="cancel_session")

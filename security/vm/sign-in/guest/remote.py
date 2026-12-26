@@ -7,7 +7,7 @@ import sys
 from terminal import answers, converse
 
 KEY_PIN = "123456"
-PASSWORD = "luft-vm"
+PASSWORD = "luft-vm1"
 password_on = sys.argv[1] == "password-on"
 results = []
 

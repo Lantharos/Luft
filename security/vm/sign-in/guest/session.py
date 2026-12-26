@@ -91,7 +91,7 @@ def administrator():
     check(status == 0 and "\n0" in output, "pkexec allows with the smart card's PIN", output)
     status, output = converse(["sudo", "-k", "/usr/bin/id", "-u"], answers(pin=KEY_PIN))
     check(status == 0 and "Touch your security key" in output and "\n0" in output, "sudo asks for the PIN, then a touch", output)
-    status, output = converse(["sudo", "-k", "/usr/bin/id", "-u"], answers(pin="", password="luft-vm"))
+    status, output = converse(["sudo", "-k", "/usr/bin/id", "-u"], answers(pin="", password="luft-vm1"))
     check(status != 0 and "Password sign-in is turned off" in output and "password for" not in output,
           "sudo never takes the password while it's turned off")
     key = sign_in_service("Methods")[0][0]

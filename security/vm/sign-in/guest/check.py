@@ -12,7 +12,7 @@ import subprocess
 import time
 
 STATE = "/var/lib/sign-in-check"
-PASSWORD = "luft-vm"
+PASSWORD = "luft-vm1"
 KEY_PIN = "123456"
 CARD_PIN = "12345678"
 INSERT_CARD = "Insert your smart card"

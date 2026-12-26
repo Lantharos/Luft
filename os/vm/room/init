@@ -1,0 +1,70 @@
+#!/bin/bash
+set -eu
+export PATH=/bin
+mount -t proc proc /proc
+grep -qw luft.room-vm /proc/cmdline
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+exec >/dev/console 2>&1
+trap 'echo "Guest failed at $LINENO"; sleep 0.2; echo b >/proc/sysrq-trigger' ERR
+insmod /loop.ko
+machine=/run/trustd/machine
+home=0b9e1b5c-7c1c-4a55-8f0e-6f7d1f1f2a31
+allocation() { echo "/sys/fs/btrfs/$1/allocation"; }
+tidied() {
+    for _ in {1..100}; do
+        if [[ $(<"$(allocation "$1")/data/periodic_reclaim") == 1 ]]; then return; fi
+        sleep 0.2
+    done
+    return 1
+}
+mkdir -pm 700 $machine "/run/trustd/homes/$home"
+mkfs.btrfs -q -U "$home" /dev/vda
+volume=$(allocation "$home")
+open() { mount -t btrfs -o nosuid,nodev,noatime /dev/vda $machine; }
+open
+mkdir -m 700 $machine/homes
+load "$volume" $machine fill
+share=60
+if grep -qw full /proc/cmdline; then share=77; fi
+echo "Builds until ${share}% of the metadata is used"
+load "$volume" $machine crowd $share
+umount $machine
+open
+if ! grep -qw off /proc/cmdline; then
+    trustctl encryption share-space &
+fi
+if grep -qw full /proc/cmdline; then
+    for worker in {0..7}; do
+        sleep 2
+        if [[ $(<"$volume/data/periodic_reclaim") == 1 ]]; then break; fi
+        rm -r $machine/build-$worker-*
+        sync
+        mount -t tmpfs none /tmp
+        umount /tmp
+    done
+    [[ $worker != 0 ]]
+fi
+if ! grep -qw off /proc/cmdline; then tidied "$home"; fi
+echo "Nothing but the small files"
+load "$volume" $machine 80
+echo "Builds at a steady pace"
+load "$volume" $machine 200 8 8000
+if ! grep -qw off /proc/cmdline; then
+    [[ $(<"$volume/data/reclaim_count") -gt 0 ]]
+    [[ $(<"$volume/data/reclaim_errors") == 0 ]]
+    umount $machine
+    open
+    tidied "$home"
+    echo "Tidies up again after it was mounted again"
+    other=5d1c7a52-9a0d-4a5b-b2a4-3f0f6a1c9e10
+    truncate -s 40G "$machine/homes/$home.home"
+    mkfs.btrfs -q --nodiscard -U "$other" "$machine/homes/$home.home"
+    mount -t btrfs -o loop,nosuid,nodev,noatime "$machine/homes/$home.home" "/run/trustd/homes/$home"
+    tidied "$other"
+    echo "Tidies up a home that was opened"
+fi
+echo "Room checked"
+sleep 0.2
+echo o >/proc/sysrq-trigger
+sleep 5

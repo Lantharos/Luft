@@ -183,7 +183,7 @@ sudo systemctl daemon-reload
 sudo systemctl start my-server
 ```
 
-What the service stores in its `StateDirectory=`, or in a folder of `/var/lib`, `/var/cache` or `/var/log` with its name, is encrypted from the next start on. For any other folder in `/var`, add its path to `/usr/local/etc/luft/encrypted-folders`, one per line, and restart. An account the service needs goes into a file in `/usr/local/lib/sysusers.d`.
+What the service stores in its `StateDirectory=`, or in a folder of `/var/lib`, `/var/cache` or `/var/log` with its name, is encrypted from the next start on. For any other folder in `/var`, add its path to `/usr/local/etc/luft/encrypted-folders`, one per line, and restart. An account the service needs goes into a file in `/usr/local/lib/sysusers.d`. To give it a group Luft already has, such as `dialout`, put `SupplementaryGroups=dialout` in the service.
 
 ## App names and icons
 

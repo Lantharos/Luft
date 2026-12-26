@@ -14,6 +14,8 @@ use crate::system::host::{blocks, uuid};
 
 pub(in crate::disk) const DIRECTORY: &str = "/var/lib/luft-accounts";
 pub(super) const PRIVATE: &str = "/run/trustd/machine/accounts";
+pub(super) const PEOPLE: u32 = 1000;
+const NOBODY: u32 = 65534;
 
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
 pub(super) struct Account {
@@ -46,7 +48,18 @@ pub(super) fn mount_point(path: &Path) -> Result<()> {
     Ok(())
 }
 
+/// The numbers of a person's account.
 pub(super) fn local(user: &str) -> Result<(u32, u32)> {
+    let (uid, gid) = numbers(user)?;
+    ensure!(
+        uid >= PEOPLE && uid != NOBODY,
+        "Expected a personal account"
+    );
+    Ok((uid, gid))
+}
+
+/// The numbers of any account with a home among people's.
+pub(super) fn numbers(user: &str) -> Result<(u32, u32)> {
     ensure!(
         !user.is_empty()
             && !user.starts_with(['.', '-'])
@@ -70,10 +83,6 @@ pub(super) fn local(user: &str) -> Result<(u32, u32)> {
     };
     ensure!(status == 0 && !result.is_null(), "Unknown account");
     let entry = unsafe { pwd.assume_init() };
-    ensure!(
-        entry.pw_uid >= 1000 && entry.pw_uid != 65534,
-        "Expected a personal account"
-    );
     let directory = unsafe { std::ffi::CStr::from_ptr(entry.pw_dir) }.to_str()?;
     ensure!(
         directory == format!("/home/{user}") || directory == format!("/var/home/{user}"),

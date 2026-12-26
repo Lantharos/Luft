@@ -229,6 +229,16 @@ for folder in extensions luft/dev-layer; do
 done
 extend /var/lib/extensions planted
 mount -o remount,ro /var/lib/extensions
+if grep -qw luft.kiosk /proc/cmdline; then
+    systemctl restart luft-kiosk.service
+    [[ $(findmnt -no SOURCE /var/home/kiosk) == /dev/mapper/luft-machine\[* ]]
+    [[ $(stat -c '%U %a' /var/home/kiosk) == "kiosk 700" ]]
+    matchpathcon -V /var/home/kiosk
+    runuser -u kiosk -- touch /var/home/kiosk/written
+    systemctl restart luft-kiosk.service
+    [[ ! -e /var/home/kiosk/written ]]
+    echo "The kiosk has its home on encrypted storage"
+fi
 echo "Starting sign-in services"
 systemctl start trustd-login.socket trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
 if [[ $altered == 1 ]]; then /usr/libexec/login-password-check planted; fi
@@ -329,6 +339,10 @@ sync -f /run/trustd/machine
 shared /var/home/owner
 rm /run/trustd/machine/filled
 echo "Home follows the space that is left"
+if grep -qw luft.fingerprint /proc/cmdline; then
+    printf '[kiosk]\naccount = "kiosk"\napp = "org.example.Signage"\n' >/etc/luft/policy.d/20-kiosk.toml
+    timeout 15 bash -c 'until grep -Fq 20-kiosk.toml /run/trustd/machine/accounts/.databases; do sleep 0.2; done'
+fi
 if grep -qw luft.recover /proc/cmdline; then
     [[ $(cryptsetup luksDump --dump-json-metadata /dev/vda3 | sha256sum) == "$policy" ]]
     if echo guest-recovered | trustctl encryption login guest; then exit 1; fi

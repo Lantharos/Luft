@@ -47,6 +47,7 @@ install -Dm644 security/data/trust/bluetooth.conf "$units/bluetooth.service.d/lu
 install -Dm644 security/data/trust/bolt.conf "$units/bolt.service.d/luft.conf"
 install -Dm644 security/data/trust/cups.conf "$units/cups.service.d/luft.conf"
 install -Dm644 security/data/trust/cups.conf "$units/cups.socket.d/luft.conf"
+install -Dm644 services/organization/data/luft-organization.tmpfiles "$usr/lib/tmpfiles.d/luft-organization.conf"
 install -Dm644 security/data/trust/com.lantharos.trust.policy "$usr/share/polkit-1/actions/com.lantharos.trust.policy"
 install -m755 "$here/init" "$root/init"
 install -m755 os/image/stages/passwords.sh "$usr/libexec/login-passwords"
@@ -73,7 +74,7 @@ install -m755 "$here/logins.py" "$usr/libexec/login-others"
 install -m755 "$here/probe" "$usr/libexec/login-probe"
 install -m644 "$here/login-check.toml" "$usr/libexec/"
 install -Dm644 security/data/sign-in/luft-sign-in.cil "$usr/share/selinux/packages/luft/luft-sign-in.cil"
-install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-{password,login,accounts,space,startup-keys,storage}* services/packages/data/*.service "$units/"
+install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-{password,login,accounts,space,startup-keys,storage,kiosk}* services/packages/data/*.service "$units/"
 install -m644 security/data/trust/lock-home.conf "$units/user-runtime-dir@.service.d/luft-home.conf"
 install -s target/debug/trustctl "$usr/bin/"
 if [[ ${INSTALLER:-0} == 1 || ${TRUSTED:-0} == 1 ]]; then
@@ -220,6 +221,10 @@ if [[ ${TRUSTED:-0} == 1 ]]; then
     APPEND="$APPEND luft.fingerprint" os/vm/qemu.sh -no-reboot
     grep -aF 'Luft sign-in verified' "$work/serial.log" || { tail -36 "$work/serial.log"; exit 1; }
     cp "$work/serial.log" "$work/fingerprint.log"
+    APPEND="$APPEND luft.kiosk" os/vm/qemu.sh -no-reboot
+    grep -aF 'The kiosk has its home on encrypted storage' "$work/serial.log"
+    grep -aF 'Luft sign-in verified' "$work/serial.log" || { tail -36 "$work/serial.log"; exit 1; }
+    cp "$work/serial.log" "$work/kiosk.log"
     APPEND+=" luft.recover"
     os/vm/qemu.sh -no-reboot
     grep -aF 'TPM refused the changed startup' "$work/serial.log"

@@ -7,6 +7,7 @@
 	import ProgressButton from '#lib/components/ProgressButton.svelte';
 	import type { FileInstall } from '#lib/files/install.svelte.js';
 	import { opening } from '#lib/state/opening.svelte.js';
+	import { packages } from '#lib/state/packages.svelte.js';
 	import { allowance } from '#lib/state/policy.svelte.js';
 
 	interface Props {
@@ -62,7 +63,7 @@
 		const installed = existing || ((file.kind === 'package' || file.kind === 'deb') && file.installed);
 		if ((file.kind === 'deb' || file.kind === 'appFolder') && !file.runsHere) return [{ label: t('install-close'), run: close, primary: true }];
 		if (!installed) {
-			if (blocked) return [{ label: t('install-close'), run: close, primary: true }];
+			if (blocked || (file.kind === 'package' && packages.unavailable)) return [{ label: t('install-close'), run: close, primary: true }];
 			if (install.listed) return listedActions();
 			return [{ label: t(file.kind === 'flatpakRepo' ? 'install-add-source' : 'install-install'), run: () => install.install(), primary: true }];
 		}

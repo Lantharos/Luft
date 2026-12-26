@@ -145,6 +145,7 @@ settings-accessibility-flash-screen = Screen
 ## Extensions
 
 settings-extensions-none = No extensions are installed
+settings-extensions-needs-volume = Extensions from schelf.store need Luft's encrypted volume, which this computer doesn't have.
 settings-extensions-unavailable = Extensions can't be shown while the desktop isn't running.
 # Screen-reader label of the switch that turns an extension on; $name is the extension's name
 settings-extensions-on = Turn on { $name }
@@ -173,6 +174,7 @@ settings-extensions-unreviewed-managed = Your organization doesn't allow extensi
 settings-extensions-unreviewed-summary = { $note } · { $rest }
 settings-extensions-inside = Inside Luft
 settings-extensions-inside-description = Developer tools is on, so you can run this extension inside Luft even though nobody reviewed it.
+settings-extensions-inside-needs-volume = This computer doesn't have the encrypted volume Luft keeps what runs inside it on.
 settings-extensions-copy = Install a copy
 settings-extensions-copy-description = For an extension you trust. The copy keeps running as it is now
 settings-extensions-folder = Run from its folder

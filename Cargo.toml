@@ -78,6 +78,7 @@ members = [
     "packages/system/network",
     "packages/system/recovery-key",
     "packages/system/security-keys",
+    "packages/system/sessions",
     "packages/system/signature",
     "packages/system/software",
     "packages/system/speech",
@@ -197,6 +198,7 @@ default-members = [
     "packages/system/network",
     "packages/system/recovery-key",
     "packages/system/security-keys",
+    "packages/system/sessions",
     "packages/system/signature",
     "packages/system/software",
     "packages/system/speech",
@@ -282,6 +284,7 @@ luft-sandbox = { path = "apps/system/schelf/sandbox" }
 luft-shelter = { path = "packages/shelter" }
 luft-sign-in-certificates = { path = "security/crates/sign-in/certificates" }
 luft-sign-in-wire = { path = "security/crates/sign-in/wire" }
+luft-sessions = { path = "packages/system/sessions" }
 luft-signature = { path = "packages/system/signature" }
 luft-software = { path = "packages/system/software", default-features = false }
 luft-handwriting = { path = "packages/system/handwriting" }

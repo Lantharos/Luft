@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use anyhow::Context;
 use luft_dbus::idle::Idle;
+use luft_dbus::polkit;
 use luft_dbus_macros::introspect;
 use luft_i18n::t;
 use luft_installer_contract::{InstallPlan, Regional};
@@ -87,25 +88,12 @@ impl Installer {
         self.status.lock().expect("status lock").clone()
     }
 
-    async fn authorize(
-        &self,
-        connection: &Connection,
-        header: &Header<'_>,
-        action: &str,
-    ) -> Result<(), Error> {
-        if luft_dbus::polkit::is_authorized(connection, header, action).await? {
-            Ok(())
-        } else {
-            Err(Error::not_authorized())
-        }
-    }
-
     async fn setup_app_user(
         &self,
         connection: &Connection,
         header: &Header<'_>,
     ) -> Result<String, Error> {
-        self.authorize(connection, header, SET_UP).await?;
+        polkit::authorize(connection, header, SET_UP).await?;
         setup::setup_app_user(connection, header, &self.options.state_dir, uid_of).await
     }
 
@@ -385,7 +373,7 @@ impl Installer {
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
         match phase::detect(&self.options.state_dir) {
-            Phase::Live => self.authorize(connection, &header, INSTALL).await?,
+            Phase::Live => polkit::authorize(connection, &header, INSTALL).await?,
             Phase::Handover | Phase::Unclaimed | Phase::FirstBoot | Phase::Installed => {
                 self.setup_app_user(connection, &header).await?;
             }

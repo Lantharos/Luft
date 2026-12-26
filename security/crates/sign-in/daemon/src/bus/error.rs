@@ -27,6 +27,8 @@ impl Error {
     }
 }
 
+luft_dbus::denied!(Error::NotAuthorized);
+
 impl From<io::Error> for Error {
     fn from(error: io::Error) -> Self {
         eprintln!("Couldn't save how someone signs in: {error}");

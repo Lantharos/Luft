@@ -64,6 +64,9 @@
       <arg name="folders" type="a(ss)" direction="in"/>
       <arg name="partitions" type="as" direction="in"/>
     </method>
+    <method name="OldSystemSize">
+      <arg type="t" direction="out"/>
+    </method>
     <method name="RemoveOldSystem">
     </method>
     <method name="GrowSystem">

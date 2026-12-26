@@ -18,18 +18,14 @@ fn is_executable(path: &Path) -> bool {
 }
 
 pub fn without_field_codes(exec: &str) -> String {
-    exec.split_whitespace()
-        .filter(|argument| !is_field_code(argument))
-        .map(|argument| argument.replace("%%", "%"))
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
-fn is_field_code(argument: &str) -> bool {
-    let mut characters = argument.chars();
-    characters.next() == Some('%')
-        && characters
-            .next()
-            .is_some_and(|code| code.is_ascii_alphabetic())
-        && characters.next().is_none()
+    let mut plain = String::with_capacity(exec.len());
+    let mut characters = exec.chars();
+    while let Some(character) = characters.next() {
+        if character != '%' {
+            plain.push(character);
+        } else if characters.next() == Some('%') {
+            plain.push('%');
+        }
+    }
+    plain.split_whitespace().collect::<Vec<_>>().join(" ")
 }

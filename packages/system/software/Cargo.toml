@@ -11,7 +11,7 @@ rust-version.workspace = true
 default = ["system", "sabine"]
 image = ["dep:futures-util", "dep:luft-dbus", "dep:tokio", "dep:zbus"]
 sabine = ["dep:sabine-service"]
-system = ["image", "dep:luft-identity"]
+system = ["image", "dep:luft-identity", "dep:luft-storage"]
 
 [dependencies]
 backhand = { workspace = true, features = ["gzip", "lz4", "xz", "zstd"] }
@@ -27,6 +27,7 @@ memmap2.workspace = true
 liblzma.workspace = true
 luft-dbus = { workspace = true, optional = true }
 luft-identity = { workspace = true, optional = true }
+luft-storage = { workspace = true, optional = true }
 luft-variant.workspace = true
 rustix = { workspace = true, features = ["fs", "process"] }
 sabine-service = { workspace = true, optional = true }

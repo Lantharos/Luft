@@ -13,8 +13,7 @@
 			system.accounts > 1 && t('setup-replace-keeps-accounts', { count: system.accounts - 1 }),
 			system.networks > 0 && t('setup-replace-keeps-networks', { count: system.networks }),
 			system.drives.length > 0 && t('setup-replace-keeps-drives', { drives: new Intl.ListFormat(i18n.locale).format(system.drives) }),
-			system.hostname && t('setup-replace-keeps-hostname', { hostname: system.hostname }),
-			system.packages > 0 && t('setup-replace-keeps-packages', { count: system.packages })
+			system.hostname && t('setup-replace-keeps-hostname', { hostname: system.hostname })
 		].filter((line): line is string => !!line)
 	);
 
@@ -22,6 +21,7 @@
 		[
 			t(system.keepsOld ? 'setup-replace-keeps-old' : 'setup-replace-erases-system', { system: system.name }),
 			system.startup === 'boot' && t('setup-replace-clears-boot'),
+			system.packages > 0 && t('setup-replace-leaves-packages', { count: system.packages }),
 			t('setup-replace-apps')
 		].filter((line): line is string => !!line)
 	);

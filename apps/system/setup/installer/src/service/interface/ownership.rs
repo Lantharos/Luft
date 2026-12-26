@@ -53,7 +53,7 @@ impl Installer {
         if Policy::load().erase.allowed == Some(Erasing::NoOne) {
             return Err(Error::managed());
         }
-        self.authorize(connection, header, ERASE).await?;
+        polkit::authorize(connection, header, ERASE).await?;
         if phase::detect(&self.options.state_dir) != Phase::Installed {
             return Err(Error::not_authorized());
         }

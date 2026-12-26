@@ -2,6 +2,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use luft_dbus_macros::introspect;
+use luft_sessions::Session;
 use tokio::sync::Mutex;
 use tokio::task::spawn_blocking;
 use tokio::time::timeout;
@@ -18,7 +19,6 @@ use crate::store::{
     self, Config, Focus, LockLook, LockParts, SignInMethod, Store, Style, StyleChoice,
 };
 use crate::system::greetd::{Greetd, InitialSession};
-use crate::system::sessions::{self, Session};
 use crate::system::{accounts, consoles, users};
 use crate::wallpaper;
 
@@ -93,12 +93,11 @@ impl Greeter {
         {
             return Err(Error::NotSupported("Sign in to unlock your home".into()));
         }
-        let session = sessions::preferred(sessions, default_session)
+        let session = luft_sessions::preferred(sessions, default_session)
             .ok_or_else(|| Error::NotSupported("No sessions are installed".into()))?;
-        Ok(self.greetd.set_initial_session(Some(InitialSession {
-            user,
-            command: &session.command(),
-        }))?)
+        Ok(self
+            .greetd
+            .set_initial_session(Some(InitialSession { user, session }))?)
     }
 }
 
@@ -166,7 +165,7 @@ impl Greeter {
 
     #[zbus(property)]
     fn sessions(&self) -> Vec<(String, String)> {
-        sessions::discover()
+        luft_sessions::discover()
             .into_iter()
             .map(|session| (session.id, session.name))
             .collect()
@@ -404,7 +403,7 @@ impl Greeter {
         self.access
             .authorize(connection, &header, CONFIGURE)
             .await?;
-        let sessions = sessions::discover();
+        let sessions = luft_sessions::discover();
         if !session.is_empty() {
             session_named(&sessions, &session)?;
         }
@@ -441,7 +440,7 @@ impl Greeter {
             } else {
                 require_regular_user(&user)?;
                 let default_session = self.store.config().default_session;
-                self.start_automatically(&user, &sessions::discover(), &default_session)?;
+                self.start_automatically(&user, &luft_sessions::discover(), &default_session)?;
             }
         }
         Ok(self.automatic_login_changed(&emitter).await?)
@@ -457,7 +456,7 @@ impl Greeter {
     ) -> Result<(), Error> {
         let _active = self.idle.hold();
         self.access.authorize_greeter(connection, &header).await?;
-        let sessions = sessions::discover();
+        let sessions = luft_sessions::discover();
         let session = session_named(&sessions, &session)?;
         let sign_in_method = SignInMethod::parse(&sign_in_method)?;
         self.remember_user(&username, sign_in_method).await?;

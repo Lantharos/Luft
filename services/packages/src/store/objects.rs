@@ -85,7 +85,7 @@ fn side_by_side<T: Sync, R: Send>(
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Copy {
     pub file: PathBuf,
-    object: PathBuf,
+    pub object: PathBuf,
 }
 
 impl Copy {
@@ -117,10 +117,26 @@ impl Copy {
     }
 }
 
+/// The object of `digest`, if it's there with `size`.
+pub fn stored(digest: &str, size: u64) -> Option<PathBuf> {
+    let objects = Objects {
+        at: objects(),
+        check: false,
+    };
+    (size > INLINE && objects.there(digest, size)).then(|| objects.place(digest))
+}
+
 /// Has every file in `copies` use the blocks of its object, so what's in both takes the space
-/// of one.
+/// of one. A file with several names is one of them, and gets its time back only once.
 pub fn share(copies: &[Copy]) -> Result<()> {
-    side_by_side(copies, |copy| {
+    let mut files = HashSet::new();
+    let mut once = Vec::with_capacity(copies.len());
+    for copy in copies {
+        if files.insert(copy.file.symlink_metadata()?.ino()) {
+            once.push(copy);
+        }
+    }
+    side_by_side(&once, |copy| {
         copy.share()
             .with_context(|| format!("Sharing {}", copy.file.display()))
     })

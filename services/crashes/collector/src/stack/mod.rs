@@ -21,7 +21,7 @@ fn base_name(module: &str) -> String {
     )
 }
 
-/// `#3  0x00007f02bb298070 shell_app_dispose (libshell-51.so + 0x507aaf)`
+/// `#3  0x00007f02bb298070 radv_DestroyImage (libvulkan_radeon.so + 0x507aaf)`
 fn frame(line: &str, builds: &HashMap<String, String>) -> Option<Frame> {
     let line = line.trim_start().strip_prefix('#')?;
     let (_, rest) = line.split_once(char::is_whitespace)?;
@@ -127,7 +127,7 @@ mod tests {
 Module /usr/lib64/libc.so.6 from rpm glibc-2.44-1.fc45.x86_64
 Stack trace of thread 1177429:
 #0  0x00007f02bb2f3acc n/a (/usr/lib64/libc.so.6 + 0xefacc)
-#8  0x00007f02bc507aaf shell_app_dispose (libshell-51.so + 0x507aaf)
+#8  0x00007f02bc507aaf radv_DestroyImage (libvulkan_radeon.so + 0x507aaf)
 
 Stack trace of thread 1177439:
 #0  0x00007f02bb37379d n/a (/usr/lib64/libc.so.6 + 0x16f79d)
@@ -141,7 +141,7 @@ Stack trace of thread 1177439:
         assert_eq!(frames[0].module, "libc.so.6");
         assert_eq!(frames[0].build.as_deref(), Some("31cb74"));
         assert_eq!(frames[0].function, None);
-        assert_eq!(frames[1].function.as_deref(), Some("shell_app_dispose"));
+        assert_eq!(frames[1].function.as_deref(), Some("radv_DestroyImage"));
         assert_eq!(frames[1].offset, "0x507aaf");
     }
 }

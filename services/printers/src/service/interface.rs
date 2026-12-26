@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, Weak};
 use luft_cups::drivers::Fit;
 use luft_cups::{Cups, Queue};
 use luft_dbus::idle::Idle;
+use luft_dbus::polkit;
 use luft_dbus_macros::introspect;
 use tokio::sync::OnceCell;
 use zbus::message::Header;
@@ -54,16 +55,6 @@ impl Printers {
             })
             .collect())
     }
-
-    async fn allowed(&self, connection: &Connection, header: &Header<'_>) -> Result<(), Error> {
-        if luft_dbus::polkit::is_authorized(connection, header, MANAGE).await? {
-            Ok(())
-        } else {
-            Err(Error::NotAuthorized(
-                "You aren't allowed to change printers.".to_owned(),
-            ))
-        }
-    }
 }
 
 #[introspect]
@@ -109,7 +100,7 @@ impl Printers {
         #[zbus(header)] header: Header<'_>,
     ) -> Result<String, Error> {
         let _activity = self.idle.hold();
-        self.allowed(connection, &header).await?;
+        polkit::authorize(connection, &header, MANAGE).await?;
         let driver = if driver.is_empty() {
             queues::DRIVERLESS
         } else {
@@ -125,7 +116,7 @@ impl Printers {
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
-        self.allowed(connection, &header).await?;
+        polkit::authorize(connection, &header, MANAGE).await?;
         Ok(self.cups.delete(name).await?)
     }
 
@@ -137,7 +128,7 @@ impl Printers {
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
-        self.allowed(connection, &header).await?;
+        polkit::authorize(connection, &header, MANAGE).await?;
         let defaults: Vec<(String, &str)> = options
             .iter()
             .filter(|(option, _)| OPTIONS.contains(&option.as_str()))

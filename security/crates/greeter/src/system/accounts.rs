@@ -1,8 +1,7 @@
 use luft_dbus_macros::introspect;
+use luft_sessions::Session;
 use zbus::OwnedObjectPath;
 use zbus::{Connection, proxy};
-
-use super::sessions::Session;
 
 #[introspect]
 #[proxy(

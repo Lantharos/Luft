@@ -34,6 +34,7 @@ export function startupName(system: OtherSystem) {
 }
 
 export function summary(system: OtherSystem) {
+	if (system.kept?.size === null) return t('disks-system-summary-old-unmeasured');
 	const size = bytes(system.size);
 	if (system.kind === 'old-system') return t('disks-system-summary-old', { size });
 	if (system.kind === 'earlier-luft') return t('disks-system-summary-earlier-luft', { size });

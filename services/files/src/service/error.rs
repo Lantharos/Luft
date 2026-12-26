@@ -28,6 +28,8 @@ impl Error {
     }
 }
 
+luft_dbus::denied!(Error::not_authorized());
+
 fn reason(error: &io::Error) -> String {
     match error.raw_os_error().map(Errno::from_raw_os_error) {
         Some(Errno::EXIST) => "Something with that name is already there".to_owned(),

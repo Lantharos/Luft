@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use luft_dbus::idle::Idle;
+use luft_dbus::polkit;
 use luft_dbus_macros::introspect;
 use luft_policy::Policy;
 use remoted::choices::Choices;
@@ -38,18 +39,6 @@ async fn shut(connection: &Connection, choices: &mut Choices) -> Result<(), Erro
     let ended = sessions::end_all(connection).await.map_err(Error::from);
     let closed = firewall::close(connection).await.map_err(Error::from);
     saved.and(stopped).and(ended).and(closed)
-}
-
-async fn authorize(
-    connection: &Connection,
-    header: &Header<'_>,
-    action: &str,
-) -> Result<(), Error> {
-    if luft_dbus::polkit::is_authorized(connection, header, action).await? {
-        Ok(())
-    } else {
-        Err(Error::not_authorized())
-    }
 }
 
 async fn caller(connection: &Connection, header: &Header<'_>) -> Result<Option<Account>, Error> {
@@ -122,7 +111,7 @@ impl RemoteLogin {
     }
 
     async fn turn_on(&self, connection: &Connection, header: &Header<'_>) -> Result<(), Error> {
-        authorize(connection, header, CONFIGURE).await?;
+        polkit::authorize(connection, header, CONFIGURE).await?;
         if !Policy::load().remote_login.allowed {
             return Err(Error::managed());
         }
@@ -148,7 +137,7 @@ impl RemoteLogin {
     }
 
     async fn turn_off(&self, connection: &Connection, header: &Header<'_>) -> Result<(), Error> {
-        authorize(connection, header, RESTRICT).await?;
+        polkit::authorize(connection, header, RESTRICT).await?;
         shut(connection, &mut Choices::load()?).await
     }
 }
@@ -219,7 +208,7 @@ impl RemoteLogin {
         allowed: bool,
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
-        authorize(
+        polkit::authorize(
             connection,
             &header,
             if allowed { PASSWORDS } else { RESTRICT },
@@ -242,7 +231,7 @@ impl RemoteLogin {
         allowed: bool,
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
-        authorize(connection, &header, if allowed { PUBLIC } else { RESTRICT }).await?;
+        polkit::authorize(connection, &header, if allowed { PUBLIC } else { RESTRICT }).await?;
         let _changing = self.changing.lock().await;
         if !Choices::load()?.enabled {
             return Err(Error::Failed("Remote login is off".into()));
@@ -262,7 +251,7 @@ impl RemoteLogin {
         let _activity = self.idle.hold();
         let account = Account::by_name(account)
             .ok_or_else(|| Error::InvalidArgs(format!("{account} isn't a person's account")))?;
-        authorize(
+        polkit::authorize(
             connection,
             &header,
             if allowed { CONFIGURE } else { RESTRICT },

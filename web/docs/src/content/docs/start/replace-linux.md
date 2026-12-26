@@ -1,6 +1,6 @@
 ---
 title: Replacing another Linux
-description: Put Luft in place of a Linux system and keep your files, accounts, network and the packages you installed from Fedora.
+description: Put Luft in place of a Linux system and keep your files, accounts and network.
 sidebar:
   order: 6
 asks:
@@ -8,7 +8,7 @@ asks:
   - replace my linux
   - separate home partition
   - { ask: keep home folder, to: what-comes-along }
-  - { ask: arch linux pacman packages, to: what-comes-along }
+  - { ask: arch linux pacman packages, to: what-doesnt-work-on-such-a-computer }
   - { ask: old system still there, to: what-happens-to-the-old-system }
   - { ask: too full to replace, to: what-happens-to-the-old-system }
 ---
@@ -31,9 +31,12 @@ You can start from a [USB stick](/start/usb-stick/), or from the running system 
 | Network | Saved connections, Wi-Fi passwords included |
 | The computer | Its name and SSH host keys, so other machines still recognise it |
 | Other drives | Drives the old system mounted at startup are mounted again, under `/var/mnt` unless they were already under `/var` or `/home` |
-| Packages | Packages you installed with dnf from Fedora's own repositories are added again as [system packages](/system/system-packages/) once Luft is online after its first start |
 
 Because your home folder stays, so does everything in it: documents, app settings, Flatpak apps you installed for your own account, and your shell configuration.
+
+## What doesn't work on such a computer
+
+Luft keeps [system packages](/system/system-packages/) and extensions from schelf.store on an encrypted volume of its own, which a computer that kept its files doesn't have. They can't be added there, and the packages you had installed don't come along. Apps from Schelf work as anywhere else, and so do extensions in your own folder. To have everything, back up your files and install Luft on the whole drive.
 
 ## What happens to the old system
 

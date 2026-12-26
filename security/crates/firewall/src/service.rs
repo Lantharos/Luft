@@ -72,7 +72,7 @@ impl Service {
             ),
             None => (OPEN, format!("Close port {port}")),
         };
-        authorize(connection, header, action, &question).await?;
+        polkit::authorize_to(connection, header, action, &Details::message(&question)).await?;
         let mut firewall = self.firewall.lock().await;
         let mut ports = firewall.ports().clone();
         match networks {
@@ -80,28 +80,6 @@ impl Service {
             None => ports.remove(&port),
         };
         firewall.set_ports(ports).await.map_err(Error::Failed)
-    }
-}
-
-async fn authorize(
-    connection: &Connection,
-    header: &Header<'_>,
-    action: &str,
-    question: &str,
-) -> Result<(), Error> {
-    authorize_with(connection, header, action, Details::message(question)).await
-}
-
-async fn authorize_with(
-    connection: &Connection,
-    header: &Header<'_>,
-    action: &str,
-    details: Details<'_>,
-) -> Result<(), Error> {
-    if polkit::is_authorized_to(connection, header, action, &details).await? {
-        Ok(())
-    } else {
-        Err(Error::not_authorized())
     }
 }
 
@@ -249,7 +227,7 @@ impl Service {
                 )));
             }
         };
-        authorize(connection, &header, action, &question).await?;
+        polkit::authorize_to(connection, &header, action, &Details::message(&question)).await?;
         Ok(saved.classify(kind).await?)
     }
 
@@ -329,7 +307,7 @@ impl Service {
         if let Some(place) = chosen_in(connection, &header).await {
             details = details.with(CHOSEN_IN, place);
         }
-        authorize_with(connection, &header, action, details).await?;
+        polkit::authorize_to(connection, &header, action, &details).await?;
         let mut firewall = self.firewall.lock().await;
         if firewall.decisions().get(&owner).copied() != allowed {
             return Err(Error::Failed(
@@ -354,11 +332,13 @@ impl Service {
         id: &str,
     ) -> Result<(), Error> {
         let owner = (user(connection, &header).await?, identity(kind, id)?);
-        authorize(
+        polkit::authorize_to(
             connection,
             &header,
             RESTRICT,
-            &format!("Forget what the {kind} “{id}” is allowed on the network"),
+            &Details::message(&format!(
+                "Forget what the {kind} “{id}” is allowed on the network"
+            )),
         )
         .await?;
         self.firewall
@@ -409,14 +389,14 @@ impl Service {
         let new = self.firewall.lock().await.new_to(uid, &ports);
         if !new.is_empty() {
             let new: Vec<String> = new.iter().map(Port::to_string).collect();
-            authorize(
+            polkit::authorize_to(
                 connection,
                 &header,
                 APPS,
-                &format!(
+                &Details::message(&format!(
                     "Let other devices on home networks connect to Roof’s extensions on {}",
                     new.join(", ")
-                ),
+                )),
             )
             .await?;
         }

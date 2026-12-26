@@ -46,11 +46,7 @@ pub async fn approver(
             "Only Luft's Settings can let an extension nobody reviewed run inside Luft.".to_owned(),
         ));
     }
-    if !polkit::is_authorized_to(connection, header, UNREVIEWED, &Details::message(question))
-        .await?
-    {
-        return Err(Error::not_authorized());
-    }
+    polkit::authorize_to(connection, header, UNREVIEWED, &Details::message(question)).await?;
     luft_identity::caller::uid(connection, header)
         .await?
         .ok_or_else(Error::not_authorized)

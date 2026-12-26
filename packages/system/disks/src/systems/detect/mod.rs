@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use luft_i18n::t;
 
 use super::facts::{EarlierLuft, Facts, OldSystem, OtherStartup};
-use super::{Kind, Part, Role, Startup, System, names};
+use super::{Kept, Kind, Part, Role, Startup, System, names};
 use crate::L10N;
 use crate::udisks::snapshot::{Drive, Snapshot};
 use crate::udisks::volumes::Volume;
@@ -119,7 +119,10 @@ fn old_system(snapshot: &Snapshot, facts: &Facts, record: &OldSystem) -> Option<
         })
         .map(startup)
         .collect();
-    let kept = record.subvolume.as_ref().map(|_| record.size);
+    let kept = record
+        .subvolume
+        .as_ref()
+        .map(|_| Kept { size: record.size });
     if parts.is_empty() && kept.is_none() && startups.is_empty() {
         return None;
     }
@@ -130,7 +133,7 @@ fn old_system(snapshot: &Snapshot, facts: &Facts, record: &OldSystem) -> Option<
         drive: found
             .first()
             .map_or_else(|| system_drive(snapshot), |(drive, _)| drive.id.clone()),
-        size: kept.unwrap_or(0) + total(&parts),
+        size: kept.as_ref().and_then(|kept| kept.size).unwrap_or(0) + total(&parts),
         files: found.iter().find_map(|(_, volume)| files_of(volume)),
         folder: record.folder.clone(),
         bitlocker: false,

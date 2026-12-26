@@ -160,7 +160,7 @@ mod tests {
             frame("libc.so.6", "0x94070", None),
             frame("libc.so.6", "0x7b43f", None),
             frame("libglib-2.0.so.0", "0xb41bb", None),
-            frame("libshell-51.so", "0x507aaf", Some("shell_app_dispose")),
+            frame("libvulkan_radeon.so", "0x507aaf", Some("radv_DestroyImage")),
             frame("libgobject-2.0.so.0", "0x3b6d9", None),
         ]
     }
@@ -169,7 +169,7 @@ mod tests {
     fn leaves_out_the_frames_that_report_an_abort() {
         let stack = real_stack("0x42c0");
         let left = meaningful(&stack, Some("SIGABRT"));
-        assert_eq!(left[0].function.as_deref(), Some("shell_app_dispose"));
+        assert_eq!(left[0].function.as_deref(), Some("radv_DestroyImage"));
     }
 
     #[test]
@@ -183,11 +183,7 @@ mod tests {
     #[test]
     fn a_crash_in_another_place_is_another_crash() {
         let mut elsewhere = real_stack("0x42c0");
-        elsewhere[6] = frame(
-            "libshell-51.so",
-            "0x50a087",
-            Some("shell_app_system_finalize"),
-        );
+        elsewhere[6] = frame("libvulkan_radeon.so", "0x50a087", Some("radv_FreeMemory"));
         assert_ne!(aborted(&real_stack("0x42c0")), aborted(&elsewhere));
     }
 

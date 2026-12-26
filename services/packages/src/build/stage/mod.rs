@@ -55,11 +55,7 @@ impl Layout<'_> {
     /// The digest a package names for the file at `path`, when the file still has the size and
     /// time the package gave it.
     fn packaged(&self, path: &Path, metadata: &Metadata) -> Option<String> {
-        let file = self.files.get(path)?;
-        let as_packaged = file.size == metadata.len()
-            && file.modified == metadata.mtime()
-            && metadata.mtime_nsec() == 0;
-        as_packaged.then(|| file.digest.clone())?
+        self.files.get(path)?.digest_of(metadata).map(str::to_owned)
     }
 
     /// What installing the packages made or changed under `top`, as absolute paths that

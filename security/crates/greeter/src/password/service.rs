@@ -44,9 +44,7 @@ impl Passwords {
         new: OwnedFd,
     ) -> Result<(), Error> {
         let _active = self.idle.hold();
-        if !luft_dbus::polkit::is_authorized(connection, &header, CHANGE).await? {
-            return Err(Error::not_authorized());
-        }
+        luft_dbus::polkit::authorize(connection, &header, CHANGE).await?;
         let uid = access::caller_uid(connection, &header)
             .await
             .map_err(|_| Error::not_authorized())?;

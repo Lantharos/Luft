@@ -278,15 +278,15 @@ setup-replace-keeps-networks = { $count ->
 setup-replace-keeps-drives = { $drives }, mounted at startup as before
 # $hostname is the computer's network name
 setup-replace-keeps-hostname = The computer’s name, { $hostname }, and its SSH keys
-setup-replace-keeps-packages = { $count ->
-    [one] { $count } package you installed from Fedora, added again once Luft is online
-   *[other] { $count } packages you installed from Fedora, added again once Luft is online
-}
 # $system is the name of the Linux system being replaced. "old-system" is a folder name, keep it as it is
 setup-replace-keeps-old = { $system } stops starting. Its system files are kept as old-system until you remove them in Disks or Settings.
 # $system is the name of the Linux system being replaced
 setup-replace-erases-system = The system partition of { $system } is erased. Your files are on their own partition and stay as they are.
 setup-replace-clears-boot = Its /boot partition is cleared to hold Luft’s startup files.
+setup-replace-leaves-packages = { $count ->
+    [one] { $count } package you installed from Fedora doesn’t come along.
+   *[other] { $count } packages you installed from Fedora don’t come along.
+}
 setup-replace-apps = Apps installed in it don’t come along. Get them again from Schelf.
 
 setup-replace-blocked-encrypted = It’s encrypted, so replacing it while keeping your files isn’t supported yet.

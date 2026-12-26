@@ -3,7 +3,7 @@ use std::fs::File;
 
 use futures_util::future::{Either, select};
 use futures_util::{StreamExt, pin_mut};
-use luft_dbus::{self as dbus, failed, service::Service};
+use luft_dbus::{self as dbus, failed};
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 use zbus::DynamicType;
@@ -12,14 +12,9 @@ use zbus::Fd;
 use crate::apps::startup;
 use crate::l10n::L10N;
 use crate::progress::Stage;
+use crate::system::packager;
 use crate::system::repositories::{Described, Draft};
 use crate::task::Task;
-
-const PACKAGES: Service = Service {
-    name: "com.lantharos.Packages1",
-    path: "/com/lantharos/Packages1",
-    interface: "com.lantharos.Packages1",
-};
 
 /// Where a system package came from.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
@@ -108,8 +103,12 @@ impl SystemPackages {
     }
 }
 
+/// What was added to the system, which is nothing on a computer that can't have any.
 pub async fn list() -> Result<SystemPackages, String> {
-    let text: String = PACKAGES
+    let Ok(service) = packager() else {
+        return Ok(SystemPackages::default());
+    };
+    let text: String = service
         .proxy()
         .await?
         .call("List", &())
@@ -121,7 +120,7 @@ pub async fn list() -> Result<SystemPackages, String> {
 /// The package in Fedora or the added sources that provides `capability`, such as
 /// `libfoo.so.1()(64bit)` or `perl(Foo::Bar)`.
 pub async fn provider(capability: &str) -> Result<Option<String>, String> {
-    let package: String = PACKAGES
+    let package: String = packager()?
         .proxy()
         .await?
         .call("Provider", &(capability,))
@@ -144,10 +143,11 @@ async fn rebuild<B: Serialize + DynamicType>(
     body: &B,
     task: Task<'_>,
 ) -> Result<(), String> {
+    let service = packager()?;
     let connection = dbus::system().await?;
-    let signals = dbus::objects::signals(connection, PACKAGES.name, PACKAGES.path).await?;
+    let signals = dbus::objects::signals(connection, service.name, service.path).await?;
     task.progress(Stage::Preparing, None);
-    let call = PACKAGES.change::<_, ()>(method, body);
+    let call = service.change::<_, ()>(method, body);
     let steps = signals.for_each(|message| {
         if let Ok(message) = message
             && message
@@ -170,7 +170,7 @@ async fn rebuild<B: Serialize + DynamicType>(
 /// Has the service download what installing the packages would, while someone decides, so the
 /// install starts with everything in place. Returns at once, and never asks for a password.
 pub async fn prepare(names: &[String]) -> Result<(), String> {
-    PACKAGES
+    packager()?
         .proxy()
         .await?
         .call::<_, _, ()>("Prepare", &(names,))
@@ -193,7 +193,7 @@ pub async fn install_file(path: &str, task: Task<'_>) -> Result<(), String> {
 
 /// Has a service of the system packages start by itself, or never.
 pub async fn set_service(unit: &str, on: bool) -> Result<(), String> {
-    PACKAGES
+    packager()?
         .change::<_, ()>("SetService", &(unit, on))
         .await
         .map_err(|error| dbus::explain(&error))
@@ -202,7 +202,7 @@ pub async fn set_service(unit: &str, on: bool) -> Result<(), String> {
 /// Brings the system packages up to their newest versions now, rather than at the next check
 /// for updates.
 pub async fn update() -> Result<(), String> {
-    PACKAGES
+    packager()?
         .change::<_, ()>("Update", &())
         .await
         .map_err(|error| dbus::explain(&error))
@@ -215,7 +215,7 @@ pub async fn remove(names: &[String], task: Task<'_>) -> Result<(), String> {
 
 /// Checks a repository and its keys, so they can be shown before it's trusted.
 pub async fn describe(draft: &Draft) -> Result<Described, String> {
-    let text: String = PACKAGES
+    let text: String = packager()?
         .proxy()
         .await?
         .call(
@@ -229,7 +229,7 @@ pub async fn describe(draft: &Draft) -> Result<Described, String> {
 
 /// Adds a repository, so its packages can be system packages.
 pub async fn add_repository(draft: &Draft) -> Result<(), String> {
-    PACKAGES
+    packager()?
         .change::<_, ()>("AddRepository", &(&draft.file, &draft.text, &draft.keys))
         .await
         .map_err(|error| dbus::explain(&error))

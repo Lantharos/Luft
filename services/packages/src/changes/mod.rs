@@ -64,18 +64,11 @@ fn quiet() -> Report {
 }
 
 /// How a build for the running version is held to the change someone asked for.
+#[derive(Default)]
 struct Asked {
     gate: Option<Gate>,
     needed: Vec<String>,
-}
-
-impl Asked {
-    fn nothing() -> Self {
-        Self {
-            gate: None,
-            needed: Vec::new(),
-        }
-    }
+    makes_room: bool,
 }
 
 /// Frees what nothing uses any more, which is tried again later when it fails, as with an image
@@ -120,6 +113,7 @@ fn build_into(
             needed: &asked.needed,
             keep,
             check,
+            makes_room: asked.makes_room,
         };
         build::build(&plan, &*report)
     });
@@ -221,7 +215,7 @@ fn swap_in(digest: &str) -> Result<()> {
     builds::retire(&folder(digest, READY))
 }
 
-fn prepare_others(requested: &Requested, sources: &Sources) {
+fn prepare_others(requested: &Requested, sources: &Sources, makes_room: bool) {
     let booted = deployment::booted();
     let others = deployment::all().unwrap_or_default();
     for other in others
@@ -235,7 +229,11 @@ fn prepare_others(requested: &Requested, sources: &Sources) {
             if there.is_some() {
                 return Ok(());
             }
-            build_into(other, requested, sources, None, Asked::nothing(), &quiet())?;
+            let asked = Asked {
+                makes_room,
+                ..Asked::default()
+            };
+            build_into(other, requested, sources, None, asked, &quiet())?;
             swap_in(other)
         });
         if let Err(error) = prepared {
@@ -258,12 +256,13 @@ pub struct Afterwards {
     requested: Requested,
     sources: Sources,
     copies: Vec<Copy>,
+    makes_room: bool,
 }
 
 impl Afterwards {
     pub fn finish(self) -> Result<()> {
         share(&self.copies);
-        prepare_others(&self.requested, &self.sources);
+        prepare_others(&self.requested, &self.sources, self.makes_room);
         prune()
     }
 }
@@ -323,6 +322,7 @@ fn change_locked(
             escalate,
         }),
         needed: add.to_vec(),
+        makes_room: add.is_empty(),
     };
     let changed = requested::changed(current, add, remove).and_then(|next| {
         let copies = activate(&digest, &next, sources, asked, report)?;
@@ -368,6 +368,7 @@ pub fn change(
         requested,
         sources,
         copies,
+        makes_room: add.is_empty(),
     })
 }
 
@@ -383,7 +384,7 @@ pub fn rebuild() -> Result<()> {
     let digest = deployment::running()?;
     let mut copies = Vec::new();
     if matching(&digest, &requested, &sources)?.is_none() {
-        copies = activate(&digest, &requested, &sources, Asked::nothing(), &quiet())?;
+        copies = activate(&digest, &requested, &sources, Asked::default(), &quiet())?;
         builds::retire(&folder(&digest, READY))?;
     }
     Afterwards {
@@ -391,6 +392,7 @@ pub fn rebuild() -> Result<()> {
         requested,
         sources,
         copies,
+        makes_room: false,
     }
     .finish()
 }
@@ -406,7 +408,7 @@ fn refresh(digest: &str, requested: &Requested, sources: &Sources, running: bool
         requested,
         sources,
         current,
-        Asked::nothing(),
+        Asked::default(),
         &quiet(),
     )?
     else {

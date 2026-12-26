@@ -1,4 +1,4 @@
-use luft_disks::systems::{self, Kind, Role};
+use luft_disks::systems::{self, Kept, Kind, Role};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -10,7 +10,7 @@ pub struct OtherSystem {
     id: String,
     kind: Kind,
     name: String,
-    size: u64,
+    size: Option<u64>,
 }
 
 #[derive(Deserialize, Type)]
@@ -31,7 +31,10 @@ pub async fn list() -> Result<Vec<OtherSystem>, String> {
             id: system.id,
             kind: system.kind,
             name: system.name,
-            size: system.size,
+            size: match system.kept {
+                Some(Kept { size: None }) => None,
+                _ => Some(system.size),
+            },
         })
         .collect())
 }

@@ -51,12 +51,20 @@ macro_rules! errors {
             }
         }
 
+        $crate::denied!(Error::NotAuthorized(
+            "You aren't allowed to do this.".to_owned()
+        ));
+    };
+}
+
+/// Turns a refusal by polkit into the service's own `Error`, given as `$refused`.
+#[macro_export]
+macro_rules! denied {
+    ($refused:expr) => {
         impl From<$crate::polkit::Denied> for Error {
             fn from(denied: $crate::polkit::Denied) -> Self {
                 match denied {
-                    $crate::polkit::Denied::Refused => {
-                        Self::NotAuthorized("You aren't allowed to do this.".to_owned())
-                    }
+                    $crate::polkit::Denied::Refused => $refused,
                     $crate::polkit::Denied::Unanswered(error) => Self::ZBus(error),
                 }
             }

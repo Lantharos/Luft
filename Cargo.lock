@@ -6702,6 +6702,7 @@ dependencies = [
  "luft-dbus",
  "luft-dbus-macros",
  "luft-policy",
+ "luft-sessions",
  "luft-sign-in-wire",
  "nix 0.31.4",
  "seccompiler",
@@ -7260,6 +7261,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "luft-sessions"
+version = "0.1.0"
+
+[[package]]
 name = "luft-settings"
 version = "0.1.0"
 dependencies = [
@@ -7379,6 +7384,7 @@ dependencies = [
  "luft-dbus",
  "luft-i18n",
  "luft-identity",
+ "luft-storage",
  "luft-tls",
  "luft-variant",
  "memmap2",
@@ -12637,6 +12643,7 @@ dependencies = [
  "getrandom 0.4.4",
  "hkdf",
  "libc",
+ "luft-atomic",
  "luft-dbus",
  "luft-dbus-macros",
  "luft-disks",

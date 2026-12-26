@@ -10,13 +10,14 @@
 	import IdentityDialog from '#lib/dialogs/IdentityDialog.svelte';
 	import SaveDialog from '#lib/dialogs/SaveDialog.svelte';
 	import SettingsDialog from '#lib/dialogs/SettingsDialog.svelte';
+	import UnreadableDialog from '#lib/dialogs/UnreadableDialog.svelte';
 	import PageGrid from '#lib/pages/PageGrid.svelte';
 	import Header from '#lib/shell/Header.svelte';
 	import ScanBar from '#lib/shell/ScanBar.svelte';
 	import Sidebar from '#lib/shell/Sidebar.svelte';
 	import Welcome from '#lib/shell/Welcome.svelte';
 
-	type Open = { kind: 'camera' } | { kind: 'save' } | { kind: 'settings' } | { kind: 'add' } | { kind: 'clear' } | { kind: 'corners'; page: PageView };
+	type Open = { kind: 'camera' } | { kind: 'save' } | { kind: 'settings' } | { kind: 'add' } | { kind: 'clear' } | { kind: 'corners'; page: PageView } | { kind: 'unreadable'; folder: string };
 
 	let ready = $state(false);
 	let failure = $state('');
@@ -32,6 +33,7 @@
 				stop = flatbed.start(state);
 				await i18n.ready;
 				ready = true;
+				if (state.unreadable) open = { kind: 'unreadable', folder: state.unreadable };
 			} catch (error) {
 				failure = errorText(error);
 			}
@@ -91,6 +93,8 @@
 	<AddScannerDialog onclose={close} />
 {:else if open?.kind === 'corners'}
 	<CornersDialog page={open.page} onclose={close} />
+{:else if open?.kind === 'unreadable'}
+	<UnreadableDialog folder={open.folder} onclose={close} />
 {:else if open?.kind === 'clear'}
 	<ConfirmDialog
 		title={t('clear-title')}

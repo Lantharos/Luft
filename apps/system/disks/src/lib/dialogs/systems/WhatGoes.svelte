@@ -12,7 +12,7 @@
 
 	let lines = $derived([
 		...[...orderedParts(system)].reverse().map((part) => ({ key: part.block, name: partName(system, part), size: bytes(part.size) })),
-		...(system.kept === null ? [] : [{ key: 'kept', name: t('disks-system-files', { name: system.name }), size: bytes(system.kept) }]),
+		...(system.kept === null ? [] : [{ key: 'kept', name: t('disks-system-files', { name: system.name }), size: system.kept.size === null ? '' : bytes(system.kept.size) }]),
 		...(system.startups.length ? [{ key: 'startup', name: startupName(system), size: '' }] : [])
 	]);
 </script>

@@ -1,8 +1,7 @@
 import type { Attached } from '#lib/bindings.js';
 import type { Content } from '../composition';
 import { escapeHtml } from '../html';
-
-const BLOCKS = new Set(['P', 'DIV', 'LI', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'PRE', 'UL', 'OL', 'TR']);
+import { BLOCKS, toText } from './text';
 
 const LINE_RULES: [RegExp, () => void][] = [
 	[/^[-*]$/, () => document.execCommand('insertUnorderedList')],
@@ -80,36 +79,6 @@ export function applyShortcuts(editor: HTMLElement, event: InputEvent) {
 function firstText(block: Node): Node | null {
 	const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
 	return walker.nextNode();
-}
-
-function toText(root: Node): string {
-	let text = '';
-	const walk = (node: Node, prefix: string) => {
-		if (node.nodeType === Node.TEXT_NODE) {
-			text += (node as Text).data.replace(/\n/g, ' ');
-			return;
-		}
-		if (!(node instanceof HTMLElement)) return;
-		const tag = node.tagName;
-		if (tag === 'BR') {
-			text += `\n${prefix}`;
-			return;
-		}
-		if (tag === 'IMG') return;
-		const block = BLOCKS.has(tag);
-		const quote = tag === 'BLOCKQUOTE' ? `${prefix}> ` : prefix;
-		if (block && text && !text.endsWith('\n')) text += '\n';
-		if (block) text += quote;
-		if (tag === 'LI') text += node.parentElement?.tagName === 'OL' ? `${[...node.parentElement.children].indexOf(node) + 1}. ` : '- ';
-		node.childNodes.forEach((child) => walk(child, quote));
-		if (tag === 'A') {
-			const href = node.getAttribute('href') ?? '';
-			if (href && href !== node.textContent && !href.startsWith('mailto:')) text += ` <${href}>`;
-		}
-		if (block && !text.endsWith('\n')) text += '\n';
-	};
-	walk(root, '');
-	return text.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 export function extract(editor: HTMLElement): Content {

@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use luft_dbus::idle::Idle;
+use luft_dbus::polkit;
 use luft_dbus_macros::introspect;
 use luft_policy::Policy;
 use tokio::sync::{Semaphore, mpsc};
@@ -79,21 +80,9 @@ impl Packages {
         Ok(())
     }
 
-    async fn authorize(
-        connection: &Connection,
-        header: &Header<'_>,
-        action: &str,
-    ) -> Result<(), Error> {
-        if luft_dbus::polkit::is_authorized(connection, header, action).await? {
-            Ok(())
-        } else {
-            Err(Error::not_authorized())
-        }
-    }
-
     /// The account an extension call is for, once polkit allowed it.
     async fn extension_caller(connection: &Connection, header: &Header<'_>) -> Result<u32, Error> {
-        Self::authorize(connection, header, EXTENSIONS).await?;
+        polkit::authorize(connection, header, EXTENSIONS).await?;
         luft_identity::caller::uid(connection, header)
             .await?
             .ok_or_else(Error::not_authorized)
@@ -208,7 +197,7 @@ impl Packages {
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
         if luft_identity::caller::uid(connection, &header).await? != Some(0) {
-            Self::authorize(connection, &header, TOOLS).await?;
+            polkit::authorize(connection, &header, TOOLS).await?;
         }
         self.blocking(changes::update).await
     }
@@ -220,7 +209,7 @@ impl Packages {
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
         allowed(|policy| policy.software.system_packages)?;
-        Self::authorize(connection, &header, TOOLS).await?;
+        polkit::authorize(connection, &header, TOOLS).await?;
         if self.busy.load(Ordering::SeqCst) || luft_dbus::network::metered(connection).await {
             return Ok(());
         }
@@ -259,7 +248,7 @@ impl Packages {
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
         allowed(|policy| policy.software.system_packages)?;
-        Self::authorize(connection, &header, TOOLS).await?;
+        polkit::authorize(connection, &header, TOOLS).await?;
         self.change(
             &emitter,
             Some((connection, &header)),
@@ -276,7 +265,7 @@ impl Packages {
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
         allowed(|policy| policy.software.system_packages)?;
-        Self::authorize(connection, &header, CHANGE).await?;
+        polkit::authorize(connection, &header, CHANGE).await?;
         let package = File::from(std::os::fd::OwnedFd::from(package));
         self.change(&emitter, None, move |report, _| {
             changes::install_file(package, report)
@@ -291,7 +280,7 @@ impl Packages {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        Self::authorize(connection, &header, TOOLS).await?;
+        polkit::authorize(connection, &header, TOOLS).await?;
         self.change(
             &emitter,
             Some((connection, &header)),
@@ -307,7 +296,7 @@ impl Packages {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        Self::authorize(connection, &header, CHANGE).await?;
+        polkit::authorize(connection, &header, CHANGE).await?;
         self.blocking(move || changes::set_service(&unit, on)).await
     }
 
@@ -353,7 +342,7 @@ impl Packages {
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
         allowed(|policy| policy.software.package_sources)?;
-        Self::authorize(connection, &header, SOURCES).await?;
+        polkit::authorize(connection, &header, SOURCES).await?;
         self.blocking(move || changes::add_repository(&file, &text, &keys))
             .await
     }
@@ -442,7 +431,7 @@ impl Packages {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        Self::authorize(connection, &header, SOURCES).await?;
+        polkit::authorize(connection, &header, SOURCES).await?;
         self.change(&emitter, None, move |report, _| {
             changes::remove_repository(&file, report)
         })

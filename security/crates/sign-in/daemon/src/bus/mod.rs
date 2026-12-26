@@ -5,6 +5,7 @@ mod storage;
 use std::sync::Arc;
 
 use luft_dbus::idle::Idle;
+use luft_dbus::polkit;
 use luft_dbus_macros::introspect;
 use luft_policy::SignInWay;
 use tokio::sync::Mutex;
@@ -42,18 +43,6 @@ async fn caller(connection: &Connection, header: &Header<'_>) -> Result<(u32, St
         .ok_or(Error::NotAuthorized)?;
     let name = ways::user_name(uid).ok_or(Error::NotAuthorized)?;
     Ok((uid, name))
-}
-
-async fn authorize(
-    connection: &Connection,
-    header: &Header<'_>,
-    action: &str,
-) -> Result<(), Error> {
-    if luft_dbus::polkit::is_authorized(connection, header, action).await? {
-        Ok(())
-    } else {
-        Err(Error::NotAuthorized)
-    }
 }
 
 async fn from_installer(connection: &Connection, header: &Header<'_>) -> Result<(), Error> {
@@ -316,7 +305,7 @@ impl SignIn {
         pin: String,
     ) -> Result<String, Error> {
         let _activity = self.idle.hold();
-        authorize(connection, &header, ENROLL).await?;
+        polkit::authorize(connection, &header, ENROLL).await?;
         let (uid, name) = caller(connection, &header).await?;
         self.add_key(connection, &emitter, uid, name, pin).await
     }
@@ -345,7 +334,7 @@ impl SignIn {
         id: String,
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
-        authorize(connection, &header, ENROLL).await?;
+        polkit::authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
         let remove_id = id.clone();
         self.remove(connection, &header, &id, move |person| {
@@ -368,7 +357,7 @@ impl SignIn {
         lock: bool,
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
-        authorize(connection, &header, ENROLL).await?;
+        polkit::authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
         let _changing = self.changing.lock().await;
         let person = Store::system().change(uid, |person| {
@@ -404,7 +393,7 @@ impl SignIn {
         pin: String,
     ) -> Result<String, Error> {
         let _activity = self.idle.hold();
-        authorize(connection, &header, ENROLL).await?;
+        polkit::authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
         let _changing = self.changing.lock().await;
         let known = Store::system().person(uid)?.cards;
@@ -432,7 +421,7 @@ impl SignIn {
         id: String,
     ) -> Result<(), Error> {
         let _activity = self.idle.hold();
-        authorize(connection, &header, ENROLL).await?;
+        polkit::authorize(connection, &header, ENROLL).await?;
         let (uid, _) = caller(connection, &header).await?;
         let remove_id = id.clone();
         self.remove(connection, &header, &id, move |person| {
@@ -456,7 +445,7 @@ impl SignIn {
         if !allowed && !rules.password_can_go_off() {
             return Err(Error::managed());
         }
-        authorize(connection, &header, PASSWORD_OFF).await?;
+        polkit::authorize(connection, &header, PASSWORD_OFF).await?;
         let (uid, name) = caller(connection, &header).await?;
         let _changing = self.changing.lock().await;
         let store = Store::system();

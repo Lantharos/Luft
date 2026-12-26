@@ -19,6 +19,8 @@ impl Error {
     }
 }
 
+luft_dbus::denied!(Error::not_authorized());
+
 impl From<std::io::Error> for Error {
     fn from(error: std::io::Error) -> Self {
         Self::Failed(error.to_string())

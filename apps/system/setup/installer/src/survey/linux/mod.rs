@@ -17,7 +17,7 @@ use old::OldSystem;
 pub use volumes::Part;
 
 use crate::system::mount::{self, Mounted};
-use crate::system::{free_space, measure::Measuring};
+use crate::system::{free_space, size_of};
 
 pub const LUFT_SUBVOLUME: &str = "luft";
 
@@ -132,10 +132,7 @@ fn room(root: &Part, subvolume: Option<&str>, top: &Path) -> u64 {
     }
     let leftover = top.join(LUFT_SUBVOLUME);
     let given_back = if leftover.exists() {
-        Measuring::start(&leftover)
-            .ok()
-            .and_then(Measuring::size)
-            .unwrap_or(0)
+        size_of(&leftover)
     } else {
         0
     };

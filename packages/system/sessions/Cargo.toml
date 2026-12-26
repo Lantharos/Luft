@@ -1,0 +1,11 @@
+[package]
+name = "luft-sessions"
+version = "0.1.0"
+description = "The desktops someone can sign in to, shared by the login screen and its service"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true

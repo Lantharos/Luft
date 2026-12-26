@@ -74,6 +74,7 @@ export const commands = {
 	disksLuftGift: (params: {
 		offset: number,
 	}, options?: CallOptions) => invoke<LuftGift>("disks_luft_gift", params, options),
+	disksMeasureOldSystem: (options?: CallOptions) => invoke<number>("disks_measure_old_system", {}, options),
 	disksMount: (params: {
 		block: string,
 	}, options?: CallOptions) => invoke<string>("disks_mount", params, options),
@@ -364,6 +365,11 @@ export type Job = {
 	progress: number | null,
 };
 
+/**  The files of the system Luft replaced, with their size once they were measured. */
+export type KeptFiles = {
+	size: number | null,
+};
+
 export type LargeFile = {
 	path: string[],
 	size: number,
@@ -473,7 +479,7 @@ export type OtherSystem = {
 	drive: string,
 	size: number,
 	parts: SystemPart[],
-	kept: number | null,
+	kept: KeptFiles | null,
 	startups: SystemStartup[],
 	bitlocker: boolean,
 	files: string | null,

@@ -38,9 +38,7 @@ impl Files {
         work: impl FnOnce() -> Result<T, Error> + Send + 'static,
     ) -> Result<T, Error> {
         let _activity = self.idle.hold();
-        if !polkit::is_authorized_to(connection, header, action, &prompt.details()).await? {
-            return Err(Error::not_authorized());
-        }
+        polkit::authorize_to(connection, header, action, &prompt.details()).await?;
         tokio::task::spawn_blocking(work)
             .await
             .map_err(io::Error::other)?
@@ -99,20 +97,21 @@ impl Files {
                 |(source, _)| source,
                 |(source, target)| {
                     let moved = copy::move_to(&Place::find(source)?, &Place::find(target)?)?;
-                    if moved == Moved::Copied {
-                        copied.push((source.as_slice(), target.as_slice()));
+                    if let Moved::Copied(seen) = moved {
+                        copied.push((source.as_slice(), target.as_slice(), seen));
                     }
                     Ok(())
                 },
             );
-            let (originals, copies): (Vec<_>, Vec<_>) = copied.into_iter().unzip();
+            let copies: Vec<_> = copied.iter().map(|(_, target, _)| *target).collect();
             copy::keep(&copies)?;
-            each(
-                &originals,
-                |original| original,
-                |original| remove::remove(&Place::find(original)?),
-            )?;
-            moved
+            let mut stayed = Ok(());
+            for (original, _, seen) in copied {
+                let gone = Place::find(original).and_then(|place| copy::let_go(&place, seen));
+                stayed =
+                    stayed.and(gone.map_err(|error| Error::among(items.len(), original, &error)));
+            }
+            moved.and(stayed)
         })
         .await
     }

@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex as SyncMutex};
 
 use luft_dbus::idle::Idle;
+use luft_dbus::polkit;
 use luft_dbus_macros::introspect;
 use tokio::sync::{Mutex, Notify};
 use zbus::OwnedFd;
@@ -144,19 +145,6 @@ impl Drives {
             idle,
             busy: Arc::default(),
             workers: Workers::default(),
-        }
-    }
-
-    async fn authorize(
-        &self,
-        connection: &Connection,
-        header: &Header<'_>,
-        action: &str,
-    ) -> Result<(), Error> {
-        if luft_dbus::polkit::is_authorized(connection, header, action).await? {
-            Ok(())
-        } else {
-            Err(Error::not_authorized())
         }
     }
 
@@ -327,7 +315,7 @@ impl Drives {
         #[zbus(header)] header: Header<'_>,
         device: String,
     ) -> Result<(String, Vec<(String, bool, String)>, String), Error> {
-        self.authorize(connection, &header, CHECK).await?;
+        polkit::authorize(connection, &header, CHECK).await?;
         let _activity = self.idle.hold();
         let on_battery = luft_dbus::power::on_battery(connection).await;
         let assessment = tokio::task::spawn_blocking(move || drives::check(&device, on_battery))
@@ -353,7 +341,7 @@ impl Drives {
         passphrase: String,
         auto_unlock: bool,
     ) -> Result<String, Error> {
-        self.authorize(connection, &header, MANAGE).await?;
+        polkit::authorize(connection, &header, MANAGE).await?;
         let (recovery_key, passphrase) = (Secret::from(recovery_key), Secret::from(passphrase));
         let on_battery = luft_dbus::power::on_battery(connection).await;
         let record = self
@@ -373,7 +361,7 @@ impl Drives {
         device: String,
         unlock: String,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, MANAGE).await?;
+        polkit::authorize(connection, &header, MANAGE).await?;
         let unlock = Secret::from(unlock);
         let on_battery = luft_dbus::power::on_battery(connection).await;
         let record = self
@@ -392,7 +380,7 @@ impl Drives {
         recovery_key: String,
         auto_unlock: bool,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, MANAGE).await?;
+        polkit::authorize(connection, &header, MANAGE).await?;
         let (unlock, recovery_key) = (Secret::from(unlock), Secret::from(recovery_key));
         self.run(move || drives::set_up_unlocking(&device, &unlock, &recovery_key, auto_unlock))
             .await?;
@@ -407,7 +395,7 @@ impl Drives {
         uuid: String,
     ) -> Result<(), Error> {
         drive_id(&uuid)?;
-        self.authorize(connection, &header, MANAGE).await?;
+        polkit::authorize(connection, &header, MANAGE).await?;
         let paused = uuid.clone();
         self.run(move || drives::pause(&paused)).await?;
         self.workers.stop(&uuid);
@@ -423,7 +411,7 @@ impl Drives {
         unlock: String,
     ) -> Result<(), Error> {
         drive_id(&uuid)?;
-        self.authorize(connection, &header, MANAGE).await?;
+        polkit::authorize(connection, &header, MANAGE).await?;
         let unlock = Secret::from(unlock);
         let record = self.run(move || drives::resume(&uuid, &unlock)).await?;
         start_worker(connection.object_server().interface(PATH).await?, record);
@@ -437,7 +425,7 @@ impl Drives {
         uuid: String,
     ) -> Result<(), Error> {
         drive_id(&uuid)?;
-        self.authorize(connection, &header, UNLOCK).await?;
+        polkit::authorize(connection, &header, UNLOCK).await?;
         self.run(move || drives::unlock(&uuid)).await
     }
 
@@ -448,7 +436,7 @@ impl Drives {
         device: String,
         passphrase: OwnedFd,
     ) -> Result<String, Error> {
-        self.authorize(connection, &header, UNLOCK).await?;
+        polkit::authorize(connection, &header, UNLOCK).await?;
         let passphrase = typed(passphrase).await?;
         let opened = self
             .run(move || drives::passphrase::unlock(&device, &passphrase))
@@ -464,7 +452,7 @@ impl Drives {
         current: OwnedFd,
         new: OwnedFd,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, MANAGE).await?;
+        polkit::authorize(connection, &header, MANAGE).await?;
         let (current, new) = (typed(current).await?, typed(new).await?);
         self.run(move || drives::passphrase::change(&device, &current, &new))
             .await
@@ -477,7 +465,7 @@ impl Drives {
         uuid: String,
     ) -> Result<Shown, Error> {
         drive_id(&uuid)?;
-        self.authorize(connection, &header, RECOVERY_KEY).await?;
+        polkit::authorize(connection, &header, RECOVERY_KEY).await?;
         let _activity = self.idle.hold();
         let key = tokio::task::spawn_blocking(move || drives::recovery_key(&uuid))
             .await

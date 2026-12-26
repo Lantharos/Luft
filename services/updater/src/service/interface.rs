@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use luft_dbus::idle::Idle;
+use luft_dbus::polkit;
 use luft_dbus_macros::introspect;
 use luft_policy::Policy;
 use luft_variant::{Channel, Variant};
@@ -154,19 +155,6 @@ impl Updater {
         Ok(true)
     }
 
-    async fn authorize(
-        &self,
-        connection: &Connection,
-        header: &Header<'_>,
-        action: &str,
-    ) -> Result<(), Error> {
-        if luft_dbus::polkit::is_authorized(connection, header, action).await? {
-            Ok(())
-        } else {
-            Err(Error::not_authorized())
-        }
-    }
-
     async fn begin(
         &self,
         fetch: impl FnOnce() -> anyhow::Result<Fetch>,
@@ -262,7 +250,7 @@ impl Updater {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, SCHEDULE).await?;
+        polkit::authorize(connection, &header, SCHEDULE).await?;
         let every = Every::named(schedule)?;
         let requested = Schedule {
             every,
@@ -365,7 +353,7 @@ impl Updater {
         #[zbus(object_server)] server: &ObjectServer,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, DOWNLOAD).await?;
+        polkit::authorize(connection, &header, DOWNLOAD).await?;
         if Policy::load().updates.image.is_none() && self.waiting().await?.is_none() {
             return self
                 .begin(Fetch::upgrade, false, Change::Update, server, &emitter)
@@ -392,7 +380,7 @@ impl Updater {
         #[zbus(object_server)] server: &ObjectServer,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<bool, Error> {
-        self.authorize(connection, &header, CHANNEL).await?;
+        polkit::authorize(connection, &header, CHANNEL).await?;
         self.refuse_while_downloading()?;
         let channel = Channel::named(channel)
             .ok_or_else(|| Error::Failed(format!("“{channel}” isn't one of Luft's channels.")))?;
@@ -421,7 +409,7 @@ impl Updater {
         #[zbus(object_server)] server: &ObjectServer,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, VARIANT).await?;
+        polkit::authorize(connection, &header, VARIANT).await?;
         self.refuse_while_downloading()?;
         let named = Variant::named(variant);
         if named.name() != variant {
@@ -445,7 +433,7 @@ impl Updater {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, DOWNLOAD).await?;
+        polkit::authorize(connection, &header, DOWNLOAD).await?;
         if let Some(bootc) = self.fetching() {
             bootc.stop();
         }
@@ -457,7 +445,7 @@ impl Updater {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, DOWNLOAD).await?;
+        polkit::authorize(connection, &header, DOWNLOAD).await?;
         self.refuse_while_downloading()?;
         self.blocking(bootc::apply).await
     }
@@ -467,7 +455,7 @@ impl Updater {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, ROLLBACK).await?;
+        polkit::authorize(connection, &header, ROLLBACK).await?;
         self.refuse_while_downloading()?;
         self.blocking(bootc::rollback).await
     }

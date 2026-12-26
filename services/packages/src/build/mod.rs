@@ -1,6 +1,7 @@
 mod accounts;
 pub mod declared;
 mod install;
+mod pieces;
 mod plain;
 mod resolve;
 pub mod root;
@@ -21,7 +22,8 @@ use crate::state::requested::Requested;
 use crate::state::sources::Sources;
 use crate::state::{self, NAME};
 use crate::store::objects::{self, Copy};
-use crate::store::{self, image, space};
+use crate::store::space::Space;
+use crate::store::{self, image};
 use resolve::checks::{self, Place};
 pub use resolve::download::provider;
 use resolve::rpm::Rpm;
@@ -69,7 +71,7 @@ fn release(tree: &mut Tree, os: &OsRelease) -> Result<()> {
 /// Downloads what building `requested` for `digest` will, over the kept root when the build
 /// could go on from it, so the build that follows finds every package in dnf's cache.
 pub fn prepare(digest: &str, requested: &Requested, sources: &Sources) -> Result<()> {
-    space::check(0)?;
+    Space::now(false)?.check(0)?;
     let kept = kept::usable(digest, requested, sources);
     let mut work = Workspace::new()?;
     let folders = work.mount(
@@ -146,7 +148,8 @@ impl Gate {
 /// they can't be in it; anything else that can't is left out. With `keep`, for the running
 /// system, the build root is kept, and a change that only adds packages installs them over the
 /// one kept before. With `check`, after the drive was damaged, everything is installed anew
-/// and every object the build needs is read.
+/// and every object the build needs is read. With `makes_room`, as when packages are removed,
+/// the build may use some of the space homes leave free for the system while it's made.
 pub struct Plan<'a> {
     pub digest: &'a str,
     pub requested: &'a Requested,
@@ -157,6 +160,36 @@ pub struct Plan<'a> {
     pub needed: &'a [String],
     pub keep: bool,
     pub check: bool,
+    pub makes_room: bool,
+}
+
+/// The space on the volume, with what the kept root takes when `needed` bytes wouldn't fit
+/// beside it and this build doesn't go on from it.
+fn room(plan: &Plan, kept: Option<&Kept>, needed: u64) -> Result<Space> {
+    let space = Space::now(plan.makes_room)?;
+    if space.fits(needed) || kept.is_some() {
+        return Ok(space);
+    }
+    kept::forget()?;
+    store::flush()?;
+    Space::now(plan.makes_room)
+}
+
+/// How many bytes to install at a time, or nothing when there's room for all of `adding` at
+/// once.
+fn piece(plan: &Plan, kept: Option<&Kept>, root: &Path, adding: &[&Rpm]) -> Result<Option<u64>> {
+    let all = adding.iter().map(|rpm| rpm.size).sum();
+    let space = room(plan, kept, all)?;
+    if space.fits(all) {
+        return Ok(None);
+    }
+    if plan.check {
+        space.check(all)?;
+    }
+    let largest = adding.iter().map(|rpm| rpm.size).max().unwrap_or_default();
+    let needed = rpm::database_size(root)? + pieces::new(adding) + largest.max(space.piece);
+    space.check(needed.min(all))?;
+    Ok(Some(space.piece))
 }
 
 /// A finished build, and the files of its kept root that take up space a second time.
@@ -168,12 +201,12 @@ pub struct Built {
 /// Builds the plan from Fedora's repositories for the deployment's version and the sources,
 /// against the packages it has, leaving out what can't be built and trying again.
 pub fn build(plan: &Plan, step: &dyn Fn(Step)) -> Result<Option<Built>> {
-    space::check(0)?;
     let mut choices = Choices::needing(plan.needed);
     let mut escalated = false;
     let mut kept = (plan.keep && !plan.check && plan.newer_than.is_none())
         .then(|| kept::usable(plan.digest, plan.requested, plan.sources))
         .flatten();
+    room(plan, kept.as_ref(), 0)?.check(0)?;
     loop {
         let built = attempt(plan, kept.as_ref(), &mut choices, &mut escalated, step);
         let Err(error) = &built else {
@@ -253,12 +286,13 @@ fn attempt(
         .iter()
         .filter(|rpm| !there.contains(&(rpm.name.as_str(), rpm.arch.as_str())))
         .collect();
-    space::check(adding.iter().map(|rpm| rpm.size).sum()).inspect_err(|_| {
+    let piece = piece(plan, kept, &root, &adding).inspect_err(|_| {
         if let Err(error) = tidy() {
             eprintln!("Making room again: {error:#}");
         }
     })?;
-    install::install(&root, &os.version_id, &rpms_folder, &adding)?;
+    install::check(&root, &os.version_id, &rpms_folder, &adding)?;
+    install::install(&root, &upper, &rpms_folder, &adding, piece)?;
     Links::of(&root)?.locate(&mut rpms)?;
     if let Some(refused) = checks::check(&rpms, &base).into_iter().next() {
         return Err(refused.into());

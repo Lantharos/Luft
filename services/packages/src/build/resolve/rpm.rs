@@ -1,3 +1,5 @@
+use std::fs::Metadata;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -10,6 +12,7 @@ const QUERY: &str = "%{NAME}\\t%|EPOCH?{%{EPOCH}:}:{}|%{VERSION}-%{RELEASE}\\t%{
 [%{FILENAMES}\\t%{FILEUSERNAME}\\t%{FILEGROUPNAME}\\t%{FILEMODES}\\t%{FILEFLAGS}\\t\
 %{LONGFILESIZES}\\t%{FILEMTIMES}\\t%{FILEDIGESTS}\\t%{FILECAPS}\\n]";
 const NO_CAPABILITIES: [&str; 2] = ["", "(none)"];
+const DATABASE: &str = "usr/lib/sysimage/rpm";
 const NO_FILES: &str = "(contains no files)";
 
 /// RPMFILE_GHOST: the package claims the path, but its scriptlets or the program make it.
@@ -37,6 +40,14 @@ pub struct File {
 impl File {
     pub fn is_dir(&self) -> bool {
         self.mode & KIND == DIRECTORY
+    }
+
+    /// The digest the package names for the installed file `found` describes, when that still
+    /// has the size and time the package gave it.
+    pub fn digest_of(&self, found: &Metadata) -> Option<&str> {
+        let as_packaged =
+            self.size == found.len() && self.modified == found.mtime() && found.mtime_nsec() == 0;
+        as_packaged.then_some(self.digest.as_deref())?
     }
 }
 
@@ -210,6 +221,14 @@ pub fn installed(root: &Path) -> Result<Vec<String>> {
         "%{NAME}\\n",
     ]))?;
     Ok(output.lines().map(str::to_owned).collect())
+}
+
+/// What the package database of `root` takes, which a build root gets a copy of its own of with
+/// the first package.
+pub fn database_size(root: &Path) -> Result<u64> {
+    std::fs::read_dir(root.join(DATABASE))?
+        .map(|entry| Ok(entry?.metadata()?.len()))
+        .sum()
 }
 
 #[cfg(test)]

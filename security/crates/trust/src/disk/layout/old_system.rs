@@ -1,7 +1,8 @@
 use std::path::{Component, Path};
 
 use anyhow::{Context, Result, bail};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 
 use super::top_level::TopLevel;
 use crate::disk::SystemDisk;
@@ -12,9 +13,27 @@ use crate::system::host::command::Tool;
 const RECORD: &str = "/var/lib/installer/old-system.json";
 const SUBVOLUME_INODE: u64 = 256;
 
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 struct Record {
     subvolume: Option<String>,
+    size: Option<u64>,
+    #[serde(flatten)]
+    rest: Map<String, Value>,
+}
+
+impl Record {
+    fn load() -> Result<Self> {
+        let text = std::fs::read_to_string(RECORD)
+            .map_err(|_| Unsupported("There's no old system on this computer.".to_owned()))?;
+        serde_json::from_str(&text).context("The old system's record can't be read")
+    }
+
+    fn save(&self) -> Result<()> {
+        Ok(luft_atomic::replace(
+            Path::new(RECORD),
+            &serde_json::to_vec_pretty(self)?,
+        )?)
+    }
 }
 
 fn checked(subvolume: &str) -> Result<&Path> {
@@ -99,13 +118,48 @@ fn remove_subvolume(subvolume: &str) -> Result<()> {
 
 pub fn remove() -> Result<()> {
     let _working = super::claim()?;
-    let text = std::fs::read_to_string(RECORD)
-        .map_err(|_| Unsupported("There's no old system on this computer.".to_owned()))?;
-    let record: Record =
-        serde_json::from_str(&text).context("The old system's record can't be read")?;
-    if let Some(subvolume) = &record.subvolume {
+    if let Some(subvolume) = &Record::load()?.subvolume {
         remove_subvolume(subvolume)?;
     }
     std::fs::remove_file(RECORD)?;
     Ok(())
+}
+
+/// What the old system takes on the drive, added up once and kept in its record, since nothing
+/// changes it anymore.
+pub fn size() -> Result<u64> {
+    let record = Record::load()?;
+    if let Some(size) = record.size {
+        return Ok(size);
+    }
+    let Some(subvolume) = &record.subvolume else {
+        return Ok(0);
+    };
+    let subvolume = checked(subvolume)?;
+    let size = {
+        let top = TopLevel::look_for_long(&SystemDisk::find()?)?;
+        measure(&top.path().join(subvolume))?
+    };
+    if let Ok(_working) = super::claim()
+        && let Ok(record) = Record::load()
+    {
+        Record {
+            size: Some(size),
+            ..record
+        }
+        .save()?;
+    }
+    Ok(size)
+}
+
+fn measure(folder: &Path) -> Result<u64> {
+    Tool::new("ionice")
+        .args(["--class", "idle", "du", "--summarize", "--block-size=1"])
+        .arg(folder)
+        .unhurried()
+        .output()?
+        .split_whitespace()
+        .next()
+        .and_then(|size| size.parse().ok())
+        .context("The old system couldn't be measured")
 }

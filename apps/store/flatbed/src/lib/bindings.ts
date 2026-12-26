@@ -95,6 +95,7 @@ export type AppIcons = {
 
 export type AppState = {
 	document: DocumentView,
+	unreadable: string | null,
 	scanners: Scanner[],
 	searching: boolean,
 	settings: Settings,

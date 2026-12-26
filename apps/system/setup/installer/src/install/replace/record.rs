@@ -21,7 +21,6 @@ const NOT_THEIRS: [&str; 7] = [
 #[serde(rename_all = "camelCase")]
 pub struct OldSystem {
     pub name: String,
-    pub size: u64,
     pub subvolume: Option<String>,
     pub partitions: Vec<String>,
     pub startups: Vec<String>,

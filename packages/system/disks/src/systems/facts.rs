@@ -25,8 +25,7 @@ pub struct WindowsInstall {
 #[derive(Deserialize, Default)]
 pub struct OldSystem {
     pub name: String,
-    #[serde(default)]
-    pub size: u64,
+    pub size: Option<u64>,
     pub subvolume: Option<String>,
     #[serde(default)]
     pub partitions: Vec<String>,

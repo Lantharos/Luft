@@ -3,9 +3,10 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use luft_policy::{KIOSK_LEFT, Policy};
+use luft_sessions::Session;
 use toml_edit::{DocumentMut, Item, Table, TomlError, value};
 
-use super::{sessions, users};
+use super::users;
 use crate::files::{self, Readers, write_atomically};
 
 const DEFAULTS: &str = "/usr/lib/luft-greeter/greetd.toml";
@@ -14,7 +15,7 @@ const INITIAL_SESSION: &str = "initial_session";
 
 pub struct InitialSession<'a> {
     pub user: &'a str,
-    pub command: &'a str,
+    pub session: &'a Session,
 }
 
 struct Login {
@@ -40,12 +41,16 @@ impl Greetd {
     }
 
     pub fn set_initial_session(&self, session: Option<InitialSession>) -> io::Result<()> {
-        let Some(InitialSession { user, command }) = session else {
+        let Some(InitialSession { user, session }) = session else {
             return files::remove(&self.initial_session);
         };
         let mut document = DocumentMut::new();
         document["user"] = value(user);
-        document["command"] = value(command);
+        document["command"] = value(format!(
+            "env {} {}",
+            session.environment().join(" "),
+            session.command()
+        ));
         write_atomically(
             &self.initial_session,
             document.to_string().as_bytes(),
@@ -106,11 +111,16 @@ impl Greetd {
 
 /// The kiosk's account signed in by itself into Kestrel, which shows it only the kiosk.
 fn kiosk(account: &str) -> Option<Table> {
-    let sessions = sessions::discover();
-    let session = sessions::preferred(&sessions, "")?;
+    let sessions = luft_sessions::discover();
+    let mut session = luft_sessions::preferred(&sessions, "")?.clone();
+    session.desktop_names.insert_str(0, "Luft-Kiosk:");
     let mut table = Table::new();
     table["user"] = value(account);
-    table["command"] = value(session.kiosk_command());
+    table["command"] = value(format!(
+        "env {} LUFT_KIOSK=1 {}",
+        session.environment().join(" "),
+        session.command()
+    ));
     Some(table)
 }
 

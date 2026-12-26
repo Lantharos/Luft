@@ -19,6 +19,8 @@ impl Error {
     }
 }
 
+luft_dbus::denied!(Error::not_authorized());
+
 impl From<anyhow::Error> for Error {
     fn from(error: anyhow::Error) -> Self {
         eprintln!("{error:#}");

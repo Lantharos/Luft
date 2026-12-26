@@ -24,6 +24,8 @@ disks-system-part-earlier-luft = Luft’s earlier copy, with its files
 disks-system-startup-files = { $name } and its startup files
 disks-system-files = { $name }’s files
 disks-system-summary-old = Kept when Luft replaced it · { $size }
+# While its size is still being added up
+disks-system-summary-old-unmeasured = Kept when Luft replaced it
 disks-system-summary-earlier-luft = Left here when Luft moved to another drive · { $size }
 disks-system-summary-startup-only = Only its startup files are left
 disks-system-summary-bitlocker = Encrypted with BitLocker · { $size }

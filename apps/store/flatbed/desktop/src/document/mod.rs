@@ -4,8 +4,8 @@ mod page;
 use std::collections::VecDeque;
 use std::fs;
 use std::io::ErrorKind;
-use std::path::PathBuf;
-use std::sync::{Arc, Condvar, LazyLock, Mutex};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Condvar, LazyLock, Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use image::RgbImage;
@@ -39,6 +39,7 @@ pub struct Document {
 }
 
 static DOCUMENT: LazyLock<Mutex<Document>> = LazyLock::new(Default::default);
+static SET_ASIDE: OnceLock<PathBuf> = OnceLock::new();
 static SOURCES: Mutex<VecDeque<(String, Arc<RgbImage>)>> = Mutex::new(VecDeque::new());
 
 pub fn folder() -> PathBuf {
@@ -62,7 +63,13 @@ fn set_aside(error: impl std::fmt::Display) {
         "flatbed: couldn't read the document, keeping it in {}: {error}",
         aside.display()
     );
-    fs::rename(folder(), aside).expect("the unreadable document moves aside");
+    fs::rename(folder(), &aside).expect("the unreadable document moves aside");
+    let _ = SET_ASIDE.set(aside);
+}
+
+/// Where the pages of a document that couldn't be read at the start are kept.
+pub fn unreadable() -> Option<&'static Path> {
+    SET_ASIDE.get().map(PathBuf::as_path)
 }
 
 pub fn restore() {

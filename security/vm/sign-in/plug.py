@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Takes the emulated card reader out and puts it back when the guest asks."""
+"""Takes the emulated card reader out and puts it in when the guest asks."""
 import sys
 import time
 from pathlib import Path
@@ -33,10 +33,13 @@ for line in lines():
     if words[:1] == ["DONE"]:
         break
     machine = machine or Machine(vm)
-    if words == ["replug", "reader"]:
-        machine.qmp("device_del", {"id": "reader"})
-        time.sleep(2)
-        machine.qmp("device_add", READER)
-        machine.qmp("device_add", CARD)
+    if words[-1:] == ["reader"]:
+        if words[0] in ("replug", "unplug"):
+            machine.qmp("device_del", {"id": "reader"})
+        if words[0] == "replug":
+            time.sleep(2)
+        if words[0] in ("replug", "plug"):
+            machine.qmp("device_add", READER)
+            machine.qmp("device_add", CARD)
     elif words == ["remove", "card"]:
         machine.qmp("device_del", {"id": "card"})

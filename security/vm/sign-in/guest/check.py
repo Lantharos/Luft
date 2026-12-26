@@ -15,6 +15,7 @@ STATE = "/var/lib/sign-in-check"
 PASSWORD = "luft-vm"
 KEY_PIN = "123456"
 CARD_PIN = "12345678"
+INSERT_CARD = "Insert your smart card"
 METHOD_QUESTION = "Sign in with (fingerprint/security-key/smart-card/recovery-key/password): "
 ANSWERS = {"Security key PIN: ": KEY_PIN, "Smart card PIN: ": CARD_PIN, "Password: ": PASSWORD}
 READER = "08e6:4433"
@@ -60,8 +61,8 @@ def exchange(connection, message):
     return json.loads(connection.recv(size, socket.MSG_WAITALL))
 
 
-def sign_in(way, scenario, pins=None):
-    """Signs in through greetd as the login screen does, and runs the probe in the session."""
+def sign_in(way, scenario, pins=None, when=None):
+    """Signs in through greetd as the login screen does, and runs the probe in the session. `when` says what to do as a message shows."""
     answers = ANSWERS | (pins or {})
     with open(os.path.join(STATE, "scenario.json"), "w") as output:
         json.dump({"name": scenario}, output)
@@ -74,6 +75,8 @@ def sign_in(way, scenario, pins=None):
         while reply["type"] == "auth_message":
             messages.append(reply["auth_message"])
             text = reply["auth_message"]
+            if when and text in when:
+                when[text]()
             answer = way if text == METHOD_QUESTION else answers.get(text)
             reply = exchange(connection, {"type": "post_auth_message_response", "response": answer})
         if reply["type"] != "success":
@@ -185,10 +188,10 @@ def reader():
     return None, None
 
 
-def replug_reader():
-    """Plugs the reader in again while nobody is signed in, and says whether its card part connected."""
+def plug_reader(how="replug"):
+    """Plugs the reader in while nobody is signed in, and says whether its card part connected."""
     before, _ = reader()
-    report("replug reader")
+    report(f"{how} reader")
     for _ in range(150):
         time.sleep(0.2)
         number, part = reader()
@@ -197,6 +200,29 @@ def replug_reader():
     time.sleep(3)
     _, part = reader()
     return part is not None and read(f"{part}/authorized") == "1"
+
+
+def waiting_for_a_card():
+    """Signs in with the reader away: plugged in while Luft waits for it, and with pcscd stopping."""
+    report("unplug reader")
+    for _ in range(50):
+        time.sleep(0.2)
+        if reader() == (None, None):
+            break
+    signed_in, messages = sign_in("smart-card", "card reader plugged in later", when={INSERT_CARD: lambda: report("plug reader")})
+    check(signed_in and INSERT_CARD in messages, "a reader plugged in while Luft waits for the card signs in")
+    report("unplug reader")
+    time.sleep(3)
+    asked = []
+
+    def stop():
+        asked.append(time.monotonic())
+        systemctl("stop", "pcscd.socket", "pcscd.service")
+
+    signed_in, _ = sign_in("smart-card", "pcscd stopping", when={INSERT_CARD: stop})
+    check(not signed_in and asked and time.monotonic() - asked[0] < 10, "sign-in ends when pcscd stops while it waits for the card")
+    systemctl("start", "pcscd.socket")
+    check(plug_reader("plug"), "the reader connects again")
 
 
 def denials():
@@ -233,7 +259,7 @@ def issuer(name):
 
 def organization():
     """Signs in under an organization's rules: only the card, and only cards its authority issued."""
-    check(replug_reader(), "the card goes back in for the organization's rules")
+    check(plug_reader(), "the card goes back in for the organization's rules")
     decide('[sign-in]\nways = ["smart-card"]\npassword-off = false\n')
     signed_in, _ = sign_in("security-key", "policy key")
     check(not signed_in, "a security key doesn't sign in where the policy only takes smart cards")
@@ -289,13 +315,13 @@ def main():
     os.makedirs(STATE, exist_ok=True)
     be_model("maker")
     report("START")
-    check(not replug_reader(), "a card reader nobody enrolled waits while nobody is signed in")
+    check(not plug_reader(), "a card reader nobody enrolled waits while nobody is signed in")
     signed_in, _ = sign_in("password", "enrolling")
     check(signed_in, "the password signs in before anything else is enrolled")
     with open("/var/lib/luft-sign-in/devices") as devices:
         listed = devices.read()
     check(f"\t{READER}\t" in listed and "card-reader" in listed, "USB protection learns the enrolled card reader")
-    check(replug_reader(), "the enrolled card reader connects while nobody is signed in")
+    check(plug_reader(), "the enrolled card reader connects while nobody is signed in")
     signed_in, messages = sign_in("password", "password off")
     check(not signed_in and "Password sign-in is turned off" in messages, "the password no longer signs in once turned off")
     signed_in, messages = sign_in("security-key", "wrong key PIN", {"Security key PIN: ": "000000"})
@@ -308,6 +334,7 @@ def main():
     remotely(password_on=False)
     signed_in, _ = sign_in("smart-card", "smart card")
     check(signed_in, "the smart card signs in after its PIN")
+    waiting_for_a_card()
     subprocess.run(["/usr/libexec/luft-sign-in", "allow-password", "luft"], check=True)
     signed_in, _ = sign_in("password", "password again")
     check(signed_in, "allowing the password again from a root shell brings it back")

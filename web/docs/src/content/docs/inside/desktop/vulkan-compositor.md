@@ -151,7 +151,7 @@ The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm ab
 - Text input through `zwp_text_input_v3`, input methods through `zwp_input_method_v2`, and on-screen keyboards through `zwp_virtual_keyboard_v1`.
   - Kestrel composes dead keys, Compose sequences and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd> codes for the text fields apps announce, from `~/.XCompose` or the language's own table, so they type the same in every toolkit. Every other key goes straight to the app.
   - The keys go to IBus instead while one of its input methods is the current input source.
-  - Each seat has one primary input method. IBus uses the desktop seat. Roof’s on-screen keyboard, dictation and character picker can insert text there without taking the keyboard grab from IBus. In an app without text input, dictation and the picker press the characters on a virtual keyboard with a keymap made for them. The automation seat has its own focus and input method.
+  - Each seat has one primary input method. IBus uses the desktop seat. Roof’s on-screen keyboard, dictation and character picker can insert text there without taking the keyboard grab from IBus. In an app without text input, Kestrel types what dictation, the picker and extensions insert, with a keymap made for its characters. The automation seat has its own focus and input method.
   - With version 2 of `zwp_text_input_v3`, the app with keyboard focus can ask Roof to show or hide the keyboard for its active text field. Roof shows it after touch input or when the on-screen keyboard is enabled in Accessibility. While locked, only the lock screen can ask.
   - Candidate lists sit under the text cursor.
   - A floating window whose field the keyboard would cover slides up above it.
@@ -214,7 +214,7 @@ These protocols are for the shell's own surfaces:
 - `kestrel_color_manager_v1` warms every display to a temperature, at once or over a given time. The newest manager wins, and the displays go back to neutral when it's gone.
 - `kestrel_display_hold_v1` lets Roof try an arrangement of the displays. While Roof holds one, Kestrel applies arrangements without saving them. `keep` saves the current one, and letting go, also when Roof stops, brings back the one from before. Roof keeps its hold for 20 seconds while it asks, and the login screen only gets an arrangement that was kept.
 - `kestrel_display_power_v1` turns the displays off and on, and says when they turn on again because of input.
-- `kestrel_input_mode_v1` reports the pointing device, tablet mode, keyboard availability, direct input displays and automatic rotation. Version 7 also tells Roof which display received a hot corner activation.
+- `kestrel_input_mode_v1` reports the pointing device, tablet mode, keyboard availability, direct input displays and automatic rotation. Version 7 also tells Roof which display received a hot corner activation, and version 8 inserts text for dictation and the character picker.
 - `kestrel_shortcut_inhibit_prompter_v1` asks the person before an app takes every shortcut.
 - `kestrel_window_recordings_v1` reports every window recording made by a program other than the capture helper, with the app it belongs to, says when each ends, and stops one when asked.
 

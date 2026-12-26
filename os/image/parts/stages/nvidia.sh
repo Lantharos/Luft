@@ -20,6 +20,26 @@ built_modules() {
   find "$1" -name 'nvidia*.ko.xz' -printf '%P\n'
 }
 
+use_core() {
+  local driver="$1" core="$2/kernel-open" archive source binary
+  archive="/usr/share/nvidia-kmod-$driver/nvidia-kmod-$driver-$(uname -m).tar.xz"
+  source="$(mktemp -d /var/tmp/nvidia-kmod.XXXXXX)"
+  tar -xf "$archive" -C "$source"
+  diff -rq --exclude='*.o_binary' --exclude=.gitignore "$core" "$source/kernel-open" ||
+    { echo "NVIDIA's published source for driver $driver isn't the source RPM Fusion's package of it has" >&2; exit 1; }
+  while read -r binary; do
+    cp "$core/$binary" "$source/kernel-open/$binary"
+  done < <(find "$source/kernel-open" -name '*.o_binary' -printf '%P\n')
+  tar -C "$source" --use-compress-program='xz -0 -T0' -cf "$archive" .
+  rm -rf "$source"
+  echo '%_with_kmod_nvidia_open 1' >/etc/rpm/macros.nvidia-kmod
+}
+
+require_core() {
+  xz --decompress --stdout "/$extra/nvidia/$1.ko.xz" | grep --text --count '(build@luft.computer)' >/dev/null ||
+    { echo "$1 wasn't built from Luft's build of NVIDIA's source" >&2; exit 1; }
+}
+
 keep_unsigned_modules() {
   local out="$1" module modules
   mapfile -t modules < <(built_modules "/$extra")
@@ -47,12 +67,16 @@ keep_driver() {
 }
 
 build() {
-  local out="$1"
+  local driver="$1" core="$2" out="$3"
   use_rpmfusion
   install_kernel_devel
-  dnf install -y akmod-nvidia xorg-x11-drv-nvidia-cuda-libs
+  dnf install -y "xorg-x11-drv-nvidia-kmodsrc-$driver"
+  use_core "$driver" "$core"
+  dnf install -y "akmod-nvidia-$driver" xorg-x11-drv-nvidia-cuda-libs
   akmods --force --kernels "$kernel" --kmod nvidia
   keep_unsigned_modules "$out/modules"
+  require_core nvidia
+  require_core nvidia-modeset
   keep_driver "$out/rpms"
 }
 
@@ -70,7 +94,7 @@ sign() {
 }
 
 case "$1" in
-  build) build "$2" ;;
+  build) build "${@:2}" ;;
   kernel-devel) install_kernel_devel ;;
   sign) sign "${@:2}" ;;
 esac

@@ -33,6 +33,8 @@ jobs:
             repository: https://gitlab.com/qemu-project/qemu.git
           - package: ibus
             repository: https://github.com/ibus/ibus.git
+          - package: nvidia
+            repository: https://github.com/NVIDIA/open-gpu-kernel-modules.git
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

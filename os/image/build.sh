@@ -53,7 +53,9 @@ are built together, sharing one install of their dependencies and the Rust they 
 Each build fetches the Metadata Service's blob from Luft's copy on get.luft.computer once, into
 LUFT_IMAGE_CACHE, and makes the assets again when it changed. The Sabine CLI that builds the web
 runtime and the apps is kept in LUFT_PARTS too, named after a hash of its tag and Fedora's
-release, so a new Fedora image doesn't build it again. LUFT_REBUILD=1 makes every part again.
+release, so a new Fedora image doesn't build it again. The core of NVIDIA's kernel modules, built from
+NVIDIA's source with Luft's patches, is kept the same way, named after the driver, the patches and
+GCC's version. LUFT_REBUILD=1 makes every part again.
 Parts in a registry are signed without a key as they're pushed, as LUFT_PARTS_SIGNER (the
 workflow that builds them), and a part that isn't signed by it counts as missing. Compilers keep
 their caches in LUFT_IMAGE_CACHE (default ~/.cache/luft-image), shared by every checkout.
@@ -66,7 +68,8 @@ os/image/parts/cef.lock, which the CEF workflow moves to the newest one Sabine w
 prints the newest schelf.store release that's out, on any channel, of each app in
 os/image/parts/store/apps.toml as ID=VERSION=PART (LUFT_STORE, or empty for none);
 those apps ship from the store instead of being built into the image. upstream
-prints the newest versions Fedora has of the packages Luft rebuilds as NAME=VERSION (LUFT_UPSTREAM).
+prints the newest versions Fedora has of the packages Luft rebuilds and of GCC, and RPM Fusion of
+NVIDIA's driver, as NAME=VERSION (LUFT_UPSTREAM).
 
 The image says Luft is still early when os/versions.env sets EARLY=1, and that a
 stable version is out when LUFT_STABLE_RELEASED=1, which the nightly sets once
@@ -188,7 +191,11 @@ resolve_upstream() {
     return
   fi
   pull_base
-  local name version ibus="" portal="" virgl="" usbmuxd="" qemu="" rclone=""
+  local name version repo ibus="" portal="" virgl="" usbmuxd="" qemu="" rclone="" gcc="" nvidia="" rpmfusion=()
+  for repo in "nonfree-fedora-$FEDORA" "nonfree-fedora-updates-released-$FEDORA"; do
+    rpmfusion+=(--repofrompath="$repo,https://mirrors.rpmfusion.org" --setopt="$repo.baseurl="
+      --setopt="$repo.metalink=https://mirrors.rpmfusion.org/metalink?repo=$repo&arch=$(uname -m)")
+  done
   while IFS='=' read -r name version; do
     case "$name" in
       ibus) ibus="$version" ;;
@@ -197,18 +204,25 @@ resolve_upstream() {
       libusbmuxd) usbmuxd="$version" ;;
       qemu) qemu="$version" ;;
       rclone) rclone="$version" ;;
+      gcc) gcc="$version" ;;
+      akmod-nvidia) nvidia="${version%-*}" ;;
     esac
   done < <(podman run --rm "$base" dnf repoquery --quiet --latest-limit 1 --arch "$(uname -m)" \
-    --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' ibus xdg-desktop-portal virglrenderer libusbmuxd qemu rclone)
-  [[ -n "$ibus" && -n "$portal" && -n "$virgl" && -n "$usbmuxd" && -n "$qemu" && -n "$rclone" ]] || {
-    echo "Failed to resolve upstream versions (ibus=$ibus portal=$portal virgl=$virgl usbmuxd=$usbmuxd qemu=$qemu rclone=$rclone)" >&2
+    "${rpmfusion[@]}" --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' \
+    ibus xdg-desktop-portal virglrenderer libusbmuxd qemu rclone gcc akmod-nvidia)
+  [[ -n "$ibus" && -n "$portal" && -n "$virgl" && -n "$usbmuxd" && -n "$qemu" && -n "$rclone" && -n "$gcc" && -n "$nvidia" ]] || {
+    echo "Failed to resolve upstream versions (ibus=$ibus portal=$portal virgl=$virgl usbmuxd=$usbmuxd qemu=$qemu rclone=$rclone gcc=$gcc nvidia=$nvidia)" >&2
     return 1
   }
-  echo "IBUS=$ibus PORTAL=$portal VIRGL=$virgl USBMUXD=$usbmuxd QEMU=$qemu RCLONE=$rclone"
+  echo "IBUS=$ibus PORTAL=$portal VIRGL=$virgl USBMUXD=$usbmuxd QEMU=$qemu RCLONE=$rclone GCC=$gcc NVIDIA=$nvidia"
+}
+
+upstream_versions() {
+  tr ' ' '\n' <<<"$upstream" | grep -E "^($1)=" | paste -sd ' '
 }
 
 resolve_rebuilds() {
-  [[ " $* " == *" upstream "* || " $* " == *" rclone "* ]] || return 0
+  [[ " $* " == *" upstream "* || " $* " == *" rclone "* || " $* " == *" nvidia "* ]] || return 0
   upstream="$(resolve_upstream)"
 }
 
@@ -223,14 +237,15 @@ app_folder() {
 part_target() {
   case "$1" in
     app-*) echo "app APP=${1#app-}" ;;
-    upstream) echo "upstream BOOTC=$(bootc_version) ${upstream% RCLONE=*}" ;;
-    rclone) echo "rclone RCLONE=${upstream##*RCLONE=}" ;;
+    upstream) echo "upstream BOOTC=$(bootc_version) $(upstream_versions 'IBUS|PORTAL|VIRGL|USBMUXD|QEMU')" ;;
+    rclone) echo "rclone $(upstream_versions RCLONE)" ;;
     runtime) echo "runtime CEF=$cef" ;;
     store) echo "store STORE=$(store_versions)" ;;
     assets) echo "assets MDS=$fido_metadata" ;;
     sabine) echo "sabine BASE=fedora-bootc:$FEDORA" ;;
     boot) echo "$1 SIGNED_BY=$(signed_by)$(also_signed_by)" ;;
-    nvidia) echo "$1 SIGNED_BY=$(signed_by)" ;;
+    nvidia-core) echo "$1 BASE=fedora-bootc:$FEDORA $(upstream_versions 'GCC|NVIDIA')" ;;
+    nvidia) echo "$1 SIGNED_BY=$(signed_by) $(upstream_versions 'GCC|NVIDIA')" ;;
     *) echo "$1" ;;
   esac
 }
@@ -328,26 +343,35 @@ scratch_dir() {
   fi
 }
 
-prepare_sabine() {
-  local name
-  read -r name sabine <<<"$(part_refs sabine)"
-  if [[ -z "${LUFT_REBUILD:-}" ]] && part_exists "$sabine"; then
-    sabine="$(pull_part "$sabine")" || return
+prepare_shared() {
+  local name refs ref argument arguments options=()
+  refs="$(part_refs "$1")" || return
+  read -r name ref <<<"$refs"
+  if [[ -z "${LUFT_REBUILD:-}" ]] && part_exists "$ref"; then
+    pull_part "$ref"
     return
   fi
   cache_dirs
-  podman build "${retries[@]}" --layers --security-opt label=disable --file "$image/parts/Containerfile" --target sabine \
-    --build-context "cache=$cache" --build-arg "BASE=$base" --build-arg "SABINE=$(sabine_tag)" "${bun_arguments[@]}" \
-    "${podman_options[@]}" --tag "$sabine" "$luft" || return
-  [[ "$sabine" == localhost/* ]] || publish_part "$sabine"
+  read -ra arguments <<<"$(part_target "$name")"
+  for argument in "${arguments[@]:1}"; do
+    options+=(--build-arg "$argument")
+  done
+  podman build "${retries[@]}" --layers --security-opt label=disable --file "$image/parts/Containerfile" --target "$name" \
+    --build-context "cache=$cache" --build-arg "SABINE=$(sabine_tag)" "${options[@]}" --build-arg "BASE=$base" \
+    "${bun_arguments[@]}" "${podman_options[@]}" --tag "$ref" "$luft" >&2 || return
+  [[ "$ref" == localhost/* ]] || publish_part "$ref" >&2 || return
+  echo "$ref"
 }
 
 build_target() {
-  local work="$1" target="$2" ref="$3" sources="$4"
+  local work="$1" target="$2" ref="$3" sources="$4" core
   shift 4
   if [[ "$target" == runtime || "$target" == app ]]; then
-    [[ -n "${sabine:-}" ]] || prepare_sabine || return
+    [[ -n "${sabine:-}" ]] || sabine="$(prepare_shared sabine)" || return
     set -- "$@" --build-context "sabine=container-image://$sabine"
+  elif [[ "$target" == nvidia ]]; then
+    core="$(prepare_shared nvidia-core)" || return
+    set -- "$@" --build-context "nvidia-core=container-image://$core"
   fi
   [[ "$ref" == localhost/* ]] || set -- "$@" --label org.opencontainers.image.source=https://github.com/Lantharos/Luft
   cache_dirs "$cache/work/$work"
@@ -410,7 +434,7 @@ build_parts() {
   cache_dirs
   podman build "${retries[@]}" --layers --file "$image/parts/Containerfile" --target builder --build-arg "BASE=$base" \
     "${bun_arguments[@]}" "${podman_options[@]}" "$luft"
-  ! printf '%s\n' "${jobs[@]}" | grep -qE '(^| )(runtime|app-)' || prepare_sabine
+  ! printf '%s\n' "${jobs[@]}" | grep -qE '(^| )(runtime|app-)' || sabine="$(prepare_shared sabine)"
   for job in "${jobs[@]}"; do
     if ((running >= 3)); then
       wait -n || failed=1
@@ -623,7 +647,7 @@ case "${1:-luft}" in
     podman_options=("$@")
     base="$(resolve_base)"
     snapshot_tree
-    prepare_sabine
+    prepare_shared sabine
     ;;
   part)
     (($# >= 2)) || { usage >&2; exit 2; }

@@ -31,7 +31,7 @@ From the Luft checkout, build the compositor and shell and try them in a window 
 
 ```sh
 (cd ../kestrel && cargo build --workspace --locked)
-(cd ../roof && bun install --frozen-lockfile && cargo build --workspace --locked)
+(cd ../roof && bun install --frozen-lockfile && cargo build --workspace --locked && tools/link.sh)
 dbus-run-session -- ../kestrel/target/debug/kestrel ../roof/target/debug/roof
 ```
 

@@ -1,19 +1,19 @@
 //! The program file a process runs, and whether it is the one installed with
 //! the system's read-only image.
 
-use std::ffi::{CStr, CString, OsString};
+use std::ffi::{CStr, CString};
 use std::mem::MaybeUninit;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
-use std::os::unix::ffi::{OsStrExt, OsStringExt};
+use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 
 use super::replaced;
 
+const MOUNT_ROOT: u64 = libc::STATX_ATTR_MOUNT_ROOT as u64;
 const EXE: &CStr = c"exe";
 const ROOT: &str = "root";
 const DELETED: &[u8] = b" (deleted)";
 const IMAGE: &str = "/usr/";
-const LONGEST_PATH: usize = libc::PATH_MAX as usize;
 
 pub struct Running {
     pub path: PathBuf,
@@ -63,6 +63,23 @@ fn on_read_only_mount(fd: &OwnedFd) -> bool {
     measured && unsafe { mount.assume_init() }.f_flag & libc::ST_RDONLY != 0
 }
 
+/// Whether a file is mounted by itself. That can put one of the image's
+/// programs at another's path, and the programs that share a file, as the
+/// parts of Roof do, can't be told apart by the file.
+fn is_mounted_by_itself(fd: &OwnedFd) -> bool {
+    let mut status = MaybeUninit::<libc::statx>::uninit();
+    let read = unsafe {
+        libc::statx(
+            fd.as_raw_fd(),
+            c"".as_ptr(),
+            libc::AT_EMPTY_PATH,
+            0,
+            status.as_mut_ptr(),
+        )
+    } == 0;
+    !read || unsafe { status.assume_init() }.stx_attributes & MOUNT_ROOT != 0
+}
+
 fn is_image_file(fd: &OwnedFd, file: &libc::stat) -> bool {
     file.st_mode & libc::S_IFMT == libc::S_IFREG
         && file.st_uid == 0
@@ -81,31 +98,25 @@ fn open_path(directory: libc::c_int, path: &CStr, flags: libc::c_int) -> Option<
     (fd >= 0).then(|| unsafe { OwnedFd::from_raw_fd(fd) })
 }
 
-fn link(folder: &OwnedFd) -> Option<PathBuf> {
-    let mut target = vec![0u8; LONGEST_PATH];
-    let length = unsafe {
-        libc::readlinkat(
-            folder.as_raw_fd(),
-            EXE.as_ptr(),
-            target.as_mut_ptr().cast(),
-            target.len(),
-        )
-    };
-    let length = usize::try_from(length)
+/// The path a program file was opened at, unless it was deleted or replaced
+/// since.
+fn path_of(program: &OwnedFd) -> Option<PathBuf> {
+    std::fs::read_link(format!("/proc/self/fd/{}", program.as_raw_fd()))
         .ok()
-        .filter(|&length| length < target.len())?;
-    target.truncate(length);
-    (!target.ends_with(DELETED)).then(|| OsString::from_vec(target).into())
+        .filter(|path| !path.as_os_str().as_bytes().ends_with(DELETED))
 }
 
 /// The program the process behind a `/proc` folder runs, unless its file was
 /// deleted or replaced since it started.
 pub fn running(folder: &OwnedFd) -> Option<Running> {
-    let program = open_path(folder.as_raw_fd(), EXE, 0)?;
-    let path = link(folder)?;
+    program(open_path(folder.as_raw_fd(), EXE, 0)?)
+}
+
+fn program(program: OwnedFd) -> Option<Running> {
+    let path = path_of(&program)?;
     let file = status(&program)?;
     Some(Running {
-        in_image: is_image_file(&program, &file),
+        in_image: is_image_file(&program, &file) && !is_mounted_by_itself(&program),
         program,
         file,
         path,
@@ -149,11 +160,11 @@ fn is_installed_as(program: &OwnedFd, file: &libc::stat, installed: &Path) -> bo
 }
 
 /// Whether `program`, the program file of a process opened through its
-/// `exe`, is the image's file at `installed`.
-pub fn is_installed_file(program: &OwnedFd, installed: &Path) -> bool {
-    status(program).is_some_and(|file| {
-        is_image_file(program, &file) && is_installed_as(program, &file, installed)
-    })
+/// `exe`, runs from `installed` and is the image's file there.
+pub fn is_installed_file(program: OwnedFd, installed: &Path) -> bool {
+    self::program(program)
+        .and_then(|running| running.installed())
+        .is_some_and(|path| path == installed)
 }
 
 impl Running {

@@ -44,7 +44,7 @@ impl Verifier {
             .open("exe", libc::O_PATH)
             .ok_or("its program can't be read")?;
         check(
-            program::is_installed_file(&running, &self.daemon),
+            program::is_installed_file(running, &self.daemon),
             "it isn't the keyring program",
         )?;
 

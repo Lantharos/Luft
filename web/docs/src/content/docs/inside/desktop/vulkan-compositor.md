@@ -27,9 +27,10 @@ Kestrel picks the window when `WAYLAND_DISPLAY` is set and the console otherwise
 
 On the console, `KESTREL_LOG_PLANES=1` makes Kestrel log what each display's planes show whenever that changes: its mode, whether the primary plane shows the composited picture or a window's own buffer, how many overlay planes are in use, the cursor plane and whether the refresh is variable. It also logs which display's cursor plane the pointer is on each time that changes, how each display's colour is corrected (through its gamma ramp, colour matrix or a shader, the white point, and whether its colour profile calibrates it), and when a display goes to sleep.
 
-Roof builds against Adler checked out beside it:
+Roof builds against Adler checked out beside it, and `tools/link.sh` names its parts after a build:
 
 ```sh
+tools/link.sh
 PATH=$PWD/target/debug:$PATH kestrel sh -c "roof & gtk3-widget-factory"
 ```
 
@@ -333,6 +334,10 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 | `system/feeds` | What the Adler parts show from those settings and that state |
 
 Roof’s `daylight` process owns the Night Light interface in a desktop session. It sets a timer for the next change in warmth or dark style and follows clock changes, time zones and wake from sleep. During a gradual change it updates the target temperature once a minute and Kestrel eases between targets.
+
+The shell, the keyboard, the lock screen, the prompts and the extension service are one program, `parts`, installed under all five names. It runs the part it is named after, going by `/proc/self/exe` and never by the name it was started with, so the script engine is on the disk once and its code is in memory once, however many parts are open. Each part is still a process of its own.
+
+The shell follows the D-Bus on one thread, over one connection to each bus that all of it shares. Work on that thread never blocks: files and slow programs go to other threads, and a call that waits for a person or a device, such as sleeping behind a password or connecting headphones, gets a connection of its own. The names that sandboxed apps may talk to, for notifications and the tray, have their own connections too, because a sandbox that may reach one name of a connection reaches all of them.
 
 A crash report names a part as `roof-` and its name, such as `roof-shell`.
 

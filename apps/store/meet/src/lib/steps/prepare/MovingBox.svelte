@@ -71,7 +71,7 @@
 	{:else}
 		<div class="grid grid-cols-2 gap-x-8 gap-y-1">
 			{#each found.folders as folder (folder.kind)}
-				{@const name = t(NAMES[folder.kind])}
+				{const name = $derived(t(NAMES[folder.kind]))}
 				<div class="row">
 					<Checkbox label={name} checked={folders[folder.kind]} onchange={(next) => (folders[folder.kind] = next)}>
 						<span class="flex flex-col">

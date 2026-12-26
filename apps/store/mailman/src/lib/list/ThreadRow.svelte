@@ -34,10 +34,7 @@
 </script>
 
 <div
-	class="row"
-	class:selected
-	class:chosen
-	class:unread
+	class={['row', { selected, chosen, unread }]}
 	role="option"
 	aria-selected={selected || chosen}
 	tabindex="-1"

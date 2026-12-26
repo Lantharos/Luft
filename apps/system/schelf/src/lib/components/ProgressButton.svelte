@@ -12,7 +12,7 @@
 	$effect(() => operations.showInline(operation.id));
 </script>
 
-<div class="progress" class:large>
+<div class={['progress', { large }]}>
 	{#if value !== null}
 		<ProgressBar fraction={operation.progress?.fraction ?? null} label={operation.title} class="absolute inset-0 h-auto rounded-none bg-transparent [--progress-color:var(--accent-soft)]" />
 	{/if}

@@ -13,7 +13,7 @@
 
 <aside class="glass-sidebar drag-region p-(--sheet-inset)">
 	<nav class="hidden-scroll scroll-fade flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto" aria-label={t('barometer-views')} {@attach selectionPill()}>
-		<button type="button" class="nav-item" class:active={app.page === TASKS} aria-current={app.page === TASKS ? 'page' : undefined} onclick={() => app.open(TASKS)}>
+		<button type="button" class={['nav-item', { active: app.page === TASKS }]} aria-current={app.page === TASKS ? 'page' : undefined} onclick={() => app.open(TASKS)}>
 			<LayoutGrid size={18} />
 			<span class="truncate">{t('barometer-processes-title')}</span>
 		</button>

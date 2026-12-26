@@ -40,9 +40,7 @@
 <div class={['toast-region', className]} aria-live="polite">
 	{#each shown as item (item.id)}
 		<div
-			class="toast"
-			class:failed={item.failed}
-			class:plain={!item.action && !item.detail && !dismissible && !item.lasting}
+			class={['toast', { failed: item.failed, plain: !item.action && !item.detail && !dismissible && !item.lasting }]}
 			role="status"
 			onpointerenter={onhold}
 			onpointerleave={onrelease}
@@ -55,11 +53,11 @@
 				<span class="text-pretty">{item.message}</span>
 			</span>
 			{#if item.detail}
-				{@const detail = item.detail}
+				{const detail = $derived(item.detail)}
 				<button class="toast-action" type="button" onclick={() => (reading = detail)}>{t('ui-toast-details')}</button>
 			{/if}
 			{#if item.action}
-				{@const action = item.action}
+				{const action = $derived(item.action)}
 				<button class="toast-action" type="button" onclick={() => act(item, action.run)}>{action.label}</button>
 			{/if}
 			{#if dismissible || item.lasting}
@@ -72,7 +70,7 @@
 </div>
 
 {#if reading}
-	{@const detail = reading}
+	{const detail = $derived(reading)}
 	<Dialog title={detail.title} onclose={() => (reading = null)}>
 		<p class="font-mono text-[12.5px] leading-relaxed text-[var(--text-soft)] [overflow-wrap:anywhere]" data-selectable>{detail.text}</p>
 		{#snippet actions()}

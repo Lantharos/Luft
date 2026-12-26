@@ -32,7 +32,7 @@
 		{/if}
 		<span class="flex min-w-0 flex-col gap-0.5">
 			<span class="name truncate">{update.name}</span>
-			<span class="truncate text-[12.5px]" class:failed={operation?.state === 'failed'}>{detail}</span>
+			<span class={['truncate text-[12.5px]', { failed: operation?.state === 'failed' }]}>{detail}</span>
 		</span>
 	</button>
 	{#if active}

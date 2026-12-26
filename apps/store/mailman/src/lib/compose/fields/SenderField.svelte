@@ -87,7 +87,7 @@
 						<p class="truncate px-2.5 pt-1 pb-1 text-[12px] text-[var(--text-muted)]">{group.account.name || group.account.email}</p>
 					{/if}
 					{#each group.identities as candidate (candidate.id)}
-						{@const chosen = candidate.id === composition.identity && (!typing || isWildcard(candidate))}
+						{const chosen = $derived(candidate.id === composition.identity && (!typing || isWildcard(candidate)))}
 						<MenuItem checked={chosen} onclick={() => (close(), choose(candidate))}>
 							<span class="min-w-0 flex-1 truncate">{describe(candidate)}</span>
 							{#if candidate.name && candidate.name !== group.account.name}<span class="max-w-[40%] truncate text-[12px] text-[var(--text-muted)]">{candidate.name}</span>{/if}
@@ -95,7 +95,7 @@
 						</MenuItem>
 					{/each}
 					{#if group.account.customFrom}
-						{@const chosen = typing && group.account.id === composition.account && !!identity && !isWildcard(identity)}
+						{const chosen = $derived(typing && group.account.id === composition.account && !!identity && !isWildcard(identity))}
 						<MenuItem checked={chosen} onclick={() => (close(), another(group.account))}>
 							<span class="flex-1">{t('mailman-compose-another-address')}</span>
 							{#if chosen}<Check size={15} class="flex-none" />{/if}

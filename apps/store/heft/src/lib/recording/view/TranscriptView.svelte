@@ -24,7 +24,7 @@
 	<ol class="flex flex-col gap-0.5" bind:this={list}>
 		{#each said as line, index (line.start)}
 			<li>
-				<button type="button" class="line" class:playing={index === playing} onclick={() => player.seek(line.start)}>
+				<button type="button" class={['line', { playing: index === playing }]} onclick={() => player.seek(line.start)}>
 					<span class="time tabular-nums">{formatClock(line.start / 1000)}</span>
 					<span class="min-w-0 flex-1">{line.text}</span>
 				</button>

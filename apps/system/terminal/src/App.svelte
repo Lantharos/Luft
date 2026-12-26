@@ -82,7 +82,7 @@
 			<TabBar {workspace} />
 			<main class="tab-views">
 				{#each workspace.tabs as tab (tab.key)}
-					<div class="tab-view" class:is-hidden={tab !== workspace.active}>
+					<div class={['tab-view', { 'is-hidden': tab !== workspace.active }]}>
 						<LayoutView node={tab.root} {workspace} visible={tab === workspace.active} />
 					</div>
 				{/each}

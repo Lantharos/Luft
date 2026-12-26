@@ -41,7 +41,7 @@
 </Group>
 
 {#if forgetting}
-	{@const store = forgetting}
+	{const store = $derived(forgetting)}
 	<ConfirmDialog
 		title={t('settings-passwords-forget-title', { app: store.name })}
 		description={t('settings-passwords-forget-description', { app: store.name })}

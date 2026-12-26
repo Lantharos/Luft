@@ -28,7 +28,7 @@
 <Loaded resource={releases}>
 	{#snippet children(list)}
 		{#each project.channels as channel (channel.name)}
-			{@const live = liveOn(list, channel.name)}
+			{const live = $derived(liveOn(list, channel.name))}
 			<Section title={channelName(channel.name)}>
 				<Row title={live ? live.version : t('developer-nothing-yet')} description={facts(channel)} onclick={live ? () => show(live) : undefined}>
 					{#if channel.invite_only}

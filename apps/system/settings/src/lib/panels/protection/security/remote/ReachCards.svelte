@@ -25,7 +25,7 @@
 {#if remote.addresses.length || remote.sessions.length}
 	<Dash>
 		{#if remote.addresses.length}
-			{@const [first, ...rest] = remote.addresses}
+			{const [first, ...rest] = $derived(remote.addresses)}
 			<Card title={t('settings-remote-login-reachable')} icon={Network} span={3}>
 				<BigValue value={first} mono />
 				{#if rest.length}
@@ -52,7 +52,7 @@
 {/if}
 
 {#if disconnecting}
-	{@const session = disconnecting}
+	{const session = $derived(disconnecting)}
 	<ConfirmDialog
 		title={t('settings-remote-login-disconnect-title', { account: session.account, address: session.address })}
 		description={t('settings-remote-login-disconnect-description')}

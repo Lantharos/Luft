@@ -56,9 +56,9 @@
 {#if shown.length || waiting.length}
 	<Section title={t('settings-display-brightness')}>
 		{#each shown as monitor (monitor.connector)}
-			{@const control = brightness!.displays[monitor.connector]}
+			{const control = $derived(brightness!.displays[monitor.connector])}
 			{#if control.state === 'ready'}
-				{@const level = pending[monitor.connector] ?? control.level}
+				{const level = $derived(pending[monitor.connector] ?? control.level)}
 				<Row title={monitor.name}>
 					<span class="w-11 text-right tabular-nums">{percent(level)}</span>
 					{#snippet below()}

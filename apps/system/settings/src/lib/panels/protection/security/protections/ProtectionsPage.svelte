@@ -34,7 +34,7 @@
 <SubPage title={t('settings-security-protections')} {onclose}>
 	<Dash>
 		{#if security.trust}
-			{@const trust = security.trust}
+			{const trust = $derived(security.trust)}
 			{#if trust.secureBoot === 'on' && (trust.signingKey.state === 'enrolled' || !trust.signingKey.available)}
 				<StatusCard title={t('settings-security-secure-boot')} detail={t('settings-security-secure-boot-description')} icon={ShieldCheck} />
 			{:else if trust.secureBoot === 'on'}

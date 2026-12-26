@@ -15,12 +15,12 @@
 	let { title, icon: Icon, span = 3, alert = false, onclick, action, children }: Props = $props();
 </script>
 
-<div class="card" class:opens={onclick} style:--span={span}>
+<div class={['card', { opens: onclick }]} style:--span={span}>
 	{#if onclick}
 		<button type="button" class="hit" aria-label={title} {onclick}></button>
 	{/if}
 	{#if title || action}
-		<div class="caption" class:alert>
+		<div class={['caption', { alert }]}>
 			{#if Icon}<Icon size={15} />{/if}
 			<span class="flex-1 truncate">{title}</span>
 			{@render action?.()}

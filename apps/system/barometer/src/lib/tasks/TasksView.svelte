@@ -107,7 +107,7 @@
 <svelte:window onkeydown={shortcuts} />
 
 {#snippet actions(node: Node)}
-	{@const entry = node.kind === 'entry' && node.entry?.group === 'background' && isDesktopApp(node.entry.key) ? node.entry : null}
+	{const entry = $derived(node.kind === 'entry' && node.entry?.group === 'background' && isDesktopApp(node.entry.key) ? node.entry : null)}
 	{#if entry}
 		<span class="ml-auto flex flex-none gap-1.5" role="presentation" onpointerdown={(event) => event.stopPropagation()} ondblclick={(event) => event.stopPropagation()}>
 			<button type="button" class="button row-action" data-leaves onclick={() => tasks.open(entry.key)}>{t('barometer-open')}</button>

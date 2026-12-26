@@ -28,7 +28,7 @@
 {:else if app.dialog === 'pdf-page' && app.choosingPage}
 	<PdfPageDialog path={app.choosingPage.path} pages={app.choosingPage.pages} onopen={(page) => void app.openPdfPage(page)} onclose={() => app.closePageChoice()} />
 {:else if app.dialog === 'export' && screen.kind !== 'home'}
-	{@const areas = exportAreas(app)}
+	{const areas = $derived(exportAreas(app))}
 	<ExportDialog size={(area) => exportSize(app, area)} {areas} vector={screen.kind === 'board'} run={(choice) => runExport(app, choice)} onclose={close} />
 {:else if app.dialog === 'history' && screen.kind === 'editor'}
 	<HistoryDialog history={screen.editor.doc.history} onclose={close} />

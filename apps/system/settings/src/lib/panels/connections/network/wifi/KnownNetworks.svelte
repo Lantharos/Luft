@@ -70,7 +70,7 @@
 </SubPage>
 
 {#if forgetting}
-	{@const known = forgetting}
+	{const known = $derived(forgetting)}
 	<ConfirmDialog
 		title={t('settings-network-forget-title', { network: known.ssid })}
 		description={t('settings-network-forget-description')}

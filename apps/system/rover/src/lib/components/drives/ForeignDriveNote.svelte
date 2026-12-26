@@ -24,7 +24,7 @@
 </script>
 
 {#if drive && command}
-	{@const mountPoint = drive.mountPoint}
+	{const mountPoint = $derived(drive.mountPoint)}
 	<div class="drive-note" role="status">
 		<Lock size={16} class="flex-none text-[var(--text-muted)]" />
 		<p class="min-w-0 flex-1">

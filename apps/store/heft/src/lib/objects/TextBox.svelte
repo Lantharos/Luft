@@ -79,9 +79,7 @@
 
 <div
 	bind:this={element}
-	class="text-box"
-	class:ruled={object.line !== undefined}
-	class:editable
+	class={['text-box', { ruled: object.line !== undefined, editable }]}
 	style:left="{object.x * zoom}px"
 	style:top="{object.y * zoom}px"
 	style:width="{object.width}px"

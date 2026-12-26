@@ -114,8 +114,7 @@
 {#snippet disclosure(node: Node, label: string)}
 	<button
 		type="button"
-		class="disclosure"
-		class:open={node.expanded}
+		class={['disclosure', { open: node.expanded }]}
 		aria-label={label}
 		{@attach tooltip(label)}
 		onpointerdown={(event) => event.stopPropagation()}
@@ -127,8 +126,7 @@
 
 {#snippet heading(node: Node, at: number)}
 	<div
-		class="group-heading"
-		class:selected={node.key === selected}
+		class={['group-heading', { selected: node.key === selected }]}
 		role="row"
 		tabindex="-1"
 		aria-rowindex={at + 2}
@@ -145,12 +143,10 @@
 
 {#snippet row(node: Node, at: number)}
 	<div
-		class="table-grid task-row"
+		class={['table-grid task-row', { selected: node.key === selected, child: node.child }]}
 		aria-rowindex={at + 2}
 		aria-level={node.child ? 3 : 2}
 		aria-expanded={node.expanded}
-		class:selected={node.key === selected}
-		class:child={node.child}
 		role="row"
 		tabindex="-1"
 		aria-selected={node.key === selected}
@@ -173,13 +169,13 @@
 			{/if}
 			{#if node.working}<Spinner size={12} class="text-[var(--text-muted)]" />{/if}
 			{#if node.note}
-				<span class="note" class:alert={node.note === 'unresponsive'}>{notes()[node.note]}</span>
+				<span class={['note', { alert: node.note === 'unresponsive' }]}>{notes()[node.note]}</span>
 			{/if}
 			{@render actions?.(node)}
 		</span>
 		{#if node.kind !== 'window'}
 			{#each columns as column (column.id)}
-				<span class="cell" class:numeric={column.numeric}>{node.kind === 'process' || sharedByGroups(column) ? column.text(node.row) : ''}</span>
+				<span class={['cell', { numeric: column.numeric }]}>{node.kind === 'process' || sharedByGroups(column) ? column.text(node.row) : ''}</span>
 			{/each}
 		{/if}
 	</div>

@@ -62,7 +62,7 @@
 					<h2 class="text-[13px] font-semibold text-[var(--text-soft)]">{t('pack-title')}</h2>
 					<div class="flex flex-wrap gap-1.5">
 						{#each session.archiveTargets.slice(0, 3) as target (target.id)}
-							<button type="button" class="pack" class:chosen={session.pack === target.id} aria-pressed={session.pack === target.id} onclick={() => (session.pack = session.pack === target.id ? null : target.id)}>
+							<button type="button" class={['pack', { chosen: session.pack === target.id }]} aria-pressed={session.pack === target.id} onclick={() => (session.pack = session.pack === target.id ? null : target.id)}>
 								{target.label}
 							</button>
 						{/each}

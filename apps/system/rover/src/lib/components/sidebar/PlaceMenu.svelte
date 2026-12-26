@@ -81,17 +81,17 @@
 		{@render item(Plus, t('rover-place-open-in-new-tab'), openInTab)}
 	{/if}
 	{#if place.kind === 'drive' && place.drive.canUnmount}
-		{@const drive = place.drive}
+		{const drive = $derived(place.drive)}
 		{@render item(Eject, drive.isRemovable ? t('rover-drive-eject') : t('rover-drive-unmount'), () => manager.ejectDrive(drive), false, manager.drives.ejecting.has(drive.mountPoint))}
 	{/if}
 	{#if place.kind === 'drive' && manager.drives.manageable}
-		{@const drive = place.drive}
+		{const drive = $derived(place.drive)}
 		{@render item(HardDrive, t('rover-drive-manage'), () => api.manageDrive(drive.mountPoint).catch(manager.notify))}
 	{/if}
 	{#if place.kind === 'network'}
-		{@const entry = place.entry}
+		{const entry = $derived(place.entry)}
 		{#if entry.location}
-			{@const location = entry.location}
+			{const location = $derived(entry.location)}
 			{@render item(Eject, t('rover-network-disconnect'), () => manager.disconnectNetwork(location.uri))}
 		{/if}
 		{#if entry.saved}
@@ -103,11 +103,11 @@
 		{@render item(Globe, t('rover-connect-to-server'), () => dialogs.connect())}
 	{/if}
 	{#if place.kind === 'entry'}
-		{@const key = place.row.key}
+		{const key = $derived(place.row.key)}
 		{@render item(EyeOff, t('rover-menu-remove-from-sidebar'), () => sidebar.remove(key))}
 	{/if}
 	{#if place.kind === 'entry' && opensFolder && path}
-		{@const folder = path}
+		{const folder = $derived(path)}
 		{@render item(Palette, t('rover-menu-change-icon'), () => changeIcon(folder).catch(manager.notify))}
 	{/if}
 	{#if missing.length > 0}
@@ -121,7 +121,7 @@
 		{@render item(Trash2, t('rover-empty-trash'), emptyTrash, true, trash.count === 0)}
 	{/if}
 	{#if path}
-		{@const target = path}
+		{const target = $derived(path)}
 		<MenuSeparator />
 		{@render item(Info, t('rover-menu-properties'), () =>
  showPathProperties(manager, target))}

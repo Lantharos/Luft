@@ -58,7 +58,7 @@
 <svelte:window onkeydown={switchTab} />
 
 {#if editor}
-	{@const current = editor}
+	{const current = $derived(editor)}
 	<Page title={current.method.name} wide>
 		{#snippet actions()}
 			<UndoButtons target={current} />

@@ -31,7 +31,7 @@
 	{/if}
 	{#snippet actions()}
 		{#if failure?.package}
-			{@const name = failure.package}
+			{const name = $derived(failure.package)}
 			<button type="button" class="button" onclick={onclose}>{t('open-failed-cancel')}</button>
 			<button type="button" class="button primary" onclick={() => add(name)}>{t('open-failed-add', { name })}</button>
 		{:else}

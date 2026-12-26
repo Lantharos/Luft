@@ -16,7 +16,7 @@
 <dl class="facts">
 	{#each facts as fact (fact.label)}
 		<dt>{fact.label}</dt>
-		<dd class:mono={fact.mono} data-selectable>
+		<dd class={{ mono: fact.mono }} data-selectable>
 			{#if fact.open}
 				<button type="button" class="link" data-leaves onclick={fact.open}>{fact.value}</button>
 			{:else}

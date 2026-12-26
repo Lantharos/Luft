@@ -85,7 +85,7 @@
 	});
 </script>
 
-<button bind:this={trigger} type="button" class="trigger" class:open aria-haspopup="listbox" aria-expanded={open} aria-label={label} onclick={() => (open ? close() : show())}>
+<button bind:this={trigger} type="button" class={['trigger', { open }]} aria-haspopup="listbox" aria-expanded={open} aria-label={label} onclick={() => (open ? close() : show())}>
 	<span class="truncate" style:font-family={face(family)}>{family}</span>
 	<ChevronDown size={13} class="chevron" />
 </button>
@@ -109,8 +109,7 @@
 						type="button"
 						role="option"
 						aria-selected={name === family}
-						class="option"
-						class:highlighted={index === highlighted}
+						class={['option', { highlighted: index === highlighted }]}
 						onpointerenter={() => (highlighted = index)}
 						onclick={() => choose(name)}
 					>

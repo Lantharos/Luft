@@ -56,8 +56,7 @@
 						{#each section.fields as field, place (field)}
 							{#if item[field] || place === 0}
 								<span
-									class="field"
-									class:lead={place === 0 && section.fields.length > 1}
+									class={['field', { lead: place === 0 && section.fields.length > 1 }]}
 									contenteditable="plaintext-only"
 									role="textbox"
 									tabindex="0"

@@ -63,7 +63,7 @@
 
 <aside class="glass-sidebar drag-region gap-3 p-(--sheet-inset)">
 	<div class="flex flex-none items-center gap-2">
-		<button type="button" class="write" class:rail aria-label={rail ? t('mailman-sidebar-write') : undefined} onclick={() => void composer.start()} {@attach tooltip(t('mailman-sidebar-write-tooltip'))}>
+		<button type="button" class={['write', { rail }]} aria-label={rail ? t('mailman-sidebar-write') : undefined} onclick={() => void composer.start()} {@attach tooltip(t('mailman-sidebar-write-tooltip'))}>
 			<PenLine size={rail ? 18 : 16} />
 			{#if !rail}<span>{t('mailman-sidebar-write')}</span>{/if}
 		</button>
@@ -78,7 +78,7 @@
 			<SearchField bind:this={search} bind:value={query} label={t('mailman-sidebar-search')} variant="sidebar" onkeydown={searchKey} />
 		</div>
 	{/if}
-	<nav class="scroll-fade flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto" class:hidden-scroll={rail} {@attach selectionPill()}>
+	<nav class={['scroll-fade flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto', { 'hidden-scroll': rail }]} {@attach selectionPill()}>
 		{#if rail}
 			<NavItem label={t('mailman-sidebar-search')} icon={Search} active={list.searching} {rail} onclick={onsearch} />
 		{/if}
@@ -104,12 +104,12 @@
 			</div>
 		{/if}
 		{#each mail.accounts as account (account.id)}
-			{@const folders = mail.folders(account.id)}
+			{const folders = $derived(mail.folders(account.id))}
 			{#if folders.length}
 				<div class="flex flex-col gap-px">
 					{#if !rail}<p class="group truncate">{multiple ? account.email : t('mailman-sidebar-folders')}</p>{/if}
 					{#each folders as folder (folder.id)}
-						{@const view = mailboxView(folder)}
+						{const view = $derived(mailboxView(folder))}
 						<NavItem label={view.label()} icon={view.icon} active={list.view === view.id && !list.searching} count={mail.unreadIn(folder.id)} {rail} onclick={() => navigate(view.id)} />
 					{/each}
 				</div>

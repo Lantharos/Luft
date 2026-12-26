@@ -54,23 +54,23 @@
 </script>
 
 {#if dialog?.kind === 'details'}
-	{@const drive = live(dialog.drive)}
-	{@const volume = liveVolume(drive, dialog.volume)}
+	{const drive = $derived(live(dialog.drive))}
+	{const volume = $derived(liveVolume(drive, dialog.volume))}
 	{#if drive && volume}
 		<VolumeDetails {drive} {volume} onclose={dialogs.close} />
 	{/if}
 {:else if dialog?.kind === 'drive'}
 	<DriveDetails drive={live(dialog.drive) ?? dialog.drive} onclose={dialogs.close} />
 {:else if dialog?.kind === 'health'}
-	{@const drive = live(dialog.drive)}
+	{const drive = $derived(live(dialog.drive))}
 	{#if drive?.health}
 		<HealthDialog {drive} health={drive.health} onclose={dialogs.close} />
 	{/if}
 {:else if dialog?.kind === 'encrypt'}
 	<TurnOnDialog drive={dialog.drive} volume={dialog.volume} onclose={dialogs.close} />
 {:else if dialog?.kind === 'encryption'}
-	{@const drive = live(dialog.drive)}
-	{@const volume = liveVolume(drive, dialog.volume)}
+	{const drive = $derived(live(dialog.drive))}
+	{const volume = $derived(liveVolume(drive, dialog.volume))}
 	{#if drive && volume}
 		<EncryptionDialog {drive} {volume} onclose={dialogs.close} />
 	{/if}
@@ -83,7 +83,7 @@
 {:else if dialog?.kind === 'remove-system'}
 	<RemoveSystemDialog system={dialog.system} onclose={dialogs.close} />
 {:else if dialog?.kind === 'recovery-key'}
-	{@const { key, name, fresh } = dialog}
+	{const { key, name, fresh } = $derived(dialog)}
 	<RecoveryKeyDialog
 		{key}
 		{fresh}
@@ -123,7 +123,7 @@
 {:else if dialog?.kind === 'write-image'}
 	<WriteImageDialog image={dialog.image} onclose={dialogs.close} />
 {:else if dialog?.kind === 'delete'}
-	{@const { drive, volume } = dialog}
+	{const { drive, volume } = $derived(dialog)}
 	<ConfirmDialog
 		title={t('disks-delete-title', { name: volumeName(volume) })}
 		description={t('disks-delete-description', { size: bytes(volume.size), drive: drive.name })}
@@ -133,7 +133,7 @@
 		onclose={dialogs.close}
 	/>
 {:else if dialog?.kind === 'trash'}
-	{@const { path, name, size, folder } = dialog}
+	{const { path, name, size, folder } = $derived(dialog)}
 	<ConfirmDialog
 		title={t('disks-trash-title', { name })}
 		description={t('disks-trash-description', { kind: folder ? 'folder' : 'file', size: bytes(size) })}
@@ -143,15 +143,15 @@
 		onclose={dialogs.close}
 	/>
 {:else if dialog?.kind === 'clean'}
-	{@const { what, size, items } = dialog}
+	{const { what, size, items } = $derived(dialog)}
 	<ConfirmDialog title={t(CLEAN[what].title)} description={t(CLEAN[what].description, { size: bytes(size), count: items })} action={t(CLEAN[what].action)} danger run={() => space.clean(what)} onclose={dialogs.close} />
 {:else if dialog?.kind === 'restore'}
-	{@const { drive, block, target, image } = dialog}
-	{@const whole = block === drive.block}
-	{@const description = whole
+	{const { drive, block, target, image } = $derived(dialog)}
+	{const whole = $derived(block === drive.block)}
+	{const description = $derived(whole
 		? t('disks-restore-drive', { drive: drive.name, size: bytes(drive.size), image: bytes(image.size) })
-		: t('disks-restore-partition', { name: target, drive: drive.name, image: bytes(image.size) })}
-	{@const run = () => disks.run(block, () => commands.disksImageRestore({ block, path: image.path }, WAIT))}
+		: t('disks-restore-partition', { name: target, drive: drive.name, image: bytes(image.size) }))}
+	{const run = $derived(() => disks.run(block, () => commands.disksImageRestore({ block, path: image.path }, WAIT)))}
 	{#if live(drive)}
 		{#if whole && builtIn(drive)}
 			<EraseDriveDialog name={drive.name} title={t('disks-restore-title', { name: image.name })} {description} action={t('disks-restore-action')} {run} onclose={dialogs.close} />

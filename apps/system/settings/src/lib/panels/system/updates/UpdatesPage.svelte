@@ -35,7 +35,7 @@
 
 <SubPage title={t('settings-page-update-settings')} {onclose}>
 	{#if settings.preferences}
-		{@const preferences = settings.preferences}
+		{const preferences = $derived(settings.preferences)}
 		<OptionTiles
 			title={t('settings-updates-look')}
 			{options}
@@ -44,7 +44,7 @@
 			onchange={(schedule) => settings.change({ schedule })}
 		>
 			{#snippet visual(option)}
-				{@const Icon = ICONS[option.value]}
+				{const Icon = $derived(ICONS[option.value])}
 				<Icon size={26} />
 			{/snippet}
 		</OptionTiles>

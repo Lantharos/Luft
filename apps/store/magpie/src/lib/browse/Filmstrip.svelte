@@ -52,12 +52,11 @@
 	>
 		<div class="track" style:width="{length}px">
 			{#each visible as item, offset (item.path)}
-				{@const index = first + offset}
-				{@const thumbnail = thumbnails.source(item)}
+				{const index = $derived(first + offset)}
+				{const thumbnail = $derived(thumbnails.source(item))}
 				<button
 					type="button"
-					class="tile"
-					class:current={index === library.index}
+					class={['tile', { current: index === library.index }]}
 					style:transform="translateX({PADDING + index * PITCH}px)"
 					aria-label={item.name}
 					{@attach tooltip(item.name)}

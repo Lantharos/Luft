@@ -125,7 +125,7 @@
 		</Line>
 	{/if}
 	{#if request.asking && pending}
-		{@const action = pending}
+		{const action = $derived(pending)}
 		<KeyPrompt {request} onsubmit={() => keyed(action)} />
 	{/if}
 	{#if error}
@@ -141,7 +141,7 @@
 			<button type="button" class="button" disabled={working} onclick={resume}>{t('disks-action-resume')}</button>
 		{/if}
 		{#if request.asking && pending}
-			{@const action = pending}
+			{const action = $derived(pending)}
 			<button type="button" class="button" disabled={working || !request.key} onclick={() => keyed(action)}>{t('disks-continue')}</button>
 		{/if}
 		<button type="button" class="button primary" disabled={working} onclick={onclose}>{t('disks-done')}</button>

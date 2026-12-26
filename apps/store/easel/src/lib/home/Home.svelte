@@ -41,7 +41,7 @@
 					<h2 class="px-1 text-[15px] font-semibold">{t('easel-recent')}</h2>
 					<div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-5">
 						{#each recent.files as file (file.path)}
-							{@const url = previews.urls[file.path]}
+							{const url = $derived(previews.urls[file.path])}
 							<button type="button" class="recent" onclick={() => app.open(file.path)}>
 								<span class="thumb">
 									{#if url}<img src={url} alt="" draggable="false" />{:else}<ImageIcon size={22} />{/if}

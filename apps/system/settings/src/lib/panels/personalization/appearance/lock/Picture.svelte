@@ -32,13 +32,13 @@
 </script>
 
 <div class="grid grid-cols-3 gap-2">
-	<button type="button" class="button" class:primary={!selected} onclick={() => choose('desktop')}>
+	<button type="button" class={['button', { primary: !selected }]} onclick={() => choose('desktop')}>
 		<Monitor size={16} />{t('settings-lock-wallpaper')}
 	</button>
-	<button type="button" class="button" class:primary={!!selected && !selected.endsWith('/')} onclick={() => choose('picture')}>
+	<button type="button" class={['button', { primary: !!selected && !selected.endsWith('/') }]} onclick={() => choose('picture')}>
 		<Image size={16} />{t('settings-lock-photo')}
 	</button>
-	<button type="button" class="button" class:primary={selected.endsWith('/')} onclick={() => choose('folder')}>
+	<button type="button" class={['button', { primary: selected.endsWith('/') }]} onclick={() => choose('folder')}>
 		<Folder size={16} />{t('settings-lock-folder')}
 	</button>
 </div>

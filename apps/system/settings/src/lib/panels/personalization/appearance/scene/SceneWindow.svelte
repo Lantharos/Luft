@@ -10,7 +10,7 @@
 	let { glass, accent, back = false }: Props = $props();
 </script>
 
-<span class="window {glass}" class:back style:--action={accent}>
+<span class={['window', glass, { back }]} style:--action={accent}>
 	<span class="side"></span>
 	<span class="main"></span>
 	<span class="line wide"></span>

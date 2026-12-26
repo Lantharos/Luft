@@ -23,7 +23,7 @@
 {#if chosen.length}
 	<div class="grid grid-cols-4 gap-2">
 		{#each chosen as widget, index (index)}
-			{@const title = t(labels[widget])}
+			{const title = $derived(t(labels[widget]))}
 			<div class="flex flex-col items-center gap-1 rounded-[18px] bg-[var(--card)] px-1 pt-3 pb-1.5">
 				<span class="max-w-full truncate px-1 text-[13px] font-medium">{title}</span>
 				<div class="flex">

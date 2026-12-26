@@ -64,9 +64,7 @@
 				<div class="absolute inset-y-0 right-0 z-10 w-3" role="presentation" onpointerenter={() => (peeking = true)}></div>
 			{/if}
 			<aside
-				class="side-panel flex w-[280px] flex-none flex-col gap-4.5 border-l border-(--hairline) px-3.5 py-4"
-				class:tucked={!settings.panel}
-				class:peeking={!settings.panel && peeking}
+				class={['side-panel flex w-[280px] flex-none flex-col gap-4.5 border-l border-(--hairline) px-3.5 py-4', { tucked: !settings.panel, peeking: !settings.panel && peeking }]}
 				onpointerleave={() => (peeking = false)}
 			>
 				<ToolOptions {editor} />
@@ -80,7 +78,7 @@
 {#if editor.panel?.kind === 'filter'}
 	<FilterDialog {doc} kind={editor.panel.filter} onclose={() => (editor.panel = null)} />
 {:else if editor.panel}
-	{@const target = doc.layers.find((layer) => editor.panel && 'layer' in editor.panel && layer.id === editor.panel.layer)}
+	{const target = $derived(doc.layers.find((layer) => editor.panel && 'layer' in editor.panel && layer.id === editor.panel.layer))}
 	{#if target && editor.panel.kind === 'adjustment'}
 		<AdjustmentDialog {doc} layer={target} onclose={() => (editor.panel = null)} />
 	{:else if target}

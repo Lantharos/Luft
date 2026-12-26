@@ -231,7 +231,7 @@
 	}
 </script>
 
-<div class="player" class:playing={!paused}>
+<div class={['player', { playing: !paused }]}>
 	{#if problem}
 		<CantShow {item} message={problem} detail={t('magpie-video-another-app')} />
 	{:else}
@@ -270,7 +270,7 @@
 			</button>
 		{/if}
 		{#if clock.text}
-			<div class="cue" class:raised={!chrome.idle}>{clock.text}</div>
+			<div class={['cue', { raised: !chrome.idle }]}>{clock.text}</div>
 		{/if}
 		<div class="controls fade-idle">
 			<VideoControls

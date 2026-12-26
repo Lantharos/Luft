@@ -41,7 +41,7 @@
 	{:else}
 		<div class="list" role="radiogroup" aria-label={title}>
 			{#each options as option (option.value)}
-				<button type="button" role="radio" aria-checked={option.value === current} class="option" class:chosen={option.value === current} onclick={() => pick(option.value)}>
+				<button type="button" role="radio" aria-checked={option.value === current} class={['option', { chosen: option.value === current }]} onclick={() => pick(option.value)}>
 					<span class="flex-1 truncate">{option.label}</span>
 					{#if option.value === current}
 						<Check size={18} class="flex-none text-[var(--accent)]" />

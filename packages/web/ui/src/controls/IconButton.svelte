@@ -13,6 +13,6 @@
 	let { icon: Icon, label, disabled = false, large = false, onclick }: Props = $props();
 </script>
 
-<button type="button" class="icon-button" class:large aria-label={label} {@attach tooltip(label)} {disabled} {onclick}>
+<button type="button" class={['icon-button', { large }]} aria-label={label} {@attach tooltip(label)} {disabled} {onclick}>
 	<Icon size={large ? 22 : 18} />
 </button>

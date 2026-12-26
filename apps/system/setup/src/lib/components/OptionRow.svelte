@@ -12,7 +12,7 @@
 	let { icon: Icon, title, detail, selected, onclick }: Props = $props();
 </script>
 
-<button type="button" class="option" class:selected role="radio" aria-checked={selected} {onclick}>
+<button type="button" class={['option', { selected }]} role="radio" aria-checked={selected} {onclick}>
 	<span class="text-[var(--text-soft)]"><Icon size={22} /></span>
 	<span class="flex min-w-0 flex-1 flex-col text-left">
 		<span class="truncate text-[15px] font-medium">{title}</span>

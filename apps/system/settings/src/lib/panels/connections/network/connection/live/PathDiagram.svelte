@@ -27,7 +27,7 @@
 <div class="path">
 	{#each stops as stop, index (stop.label)}
 		{#if index}<span class="link"></span>{/if}
-		<div class="stop" class:here={index === 0}>
+		<div class={['stop', { here: index === 0 }]}>
 			<span class="disc"><stop.icon size={22} /></span>
 			<ValueChips title={stop.label} values={stop.addresses} shown={1} />
 			<span class="text-[12.5px] text-[var(--text-muted)]">{stop.label}</span>

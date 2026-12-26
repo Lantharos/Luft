@@ -21,7 +21,7 @@
 	let details = $derived([kind(key.kind), key.chip && t('settings-passwords-ssh-in-chip'), t('settings-passwords-ssh-added', { when: ago(key.added) })].filter(Boolean).join(' · '));
 </script>
 
-<div class="key" class:away={!key.loaded} style:--span={3}>
+<div class={['key', { away: !key.loaded }]} style:--span={3}>
 	<div class="flex items-start gap-3">
 		<FingerprintDots fingerprint={key.fingerprint} />
 		<span class="flex-1"></span>

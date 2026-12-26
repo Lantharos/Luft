@@ -23,8 +23,7 @@
 	<VirtualScroller class="min-h-0 flex-1" items={session.files} key={(file) => file.path} layout={LAYOUT} role="list" aria-label={t('list-files')}>
 		{#snippet children(file)}
 			<div
-				class="row"
-				class:chosen={session.selected === file.path}
+				class={['row', { chosen: session.selected === file.path }]}
 				role="button"
 				tabindex="0"
 				draggable="true"

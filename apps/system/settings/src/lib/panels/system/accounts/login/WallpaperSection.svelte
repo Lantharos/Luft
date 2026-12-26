@@ -42,7 +42,7 @@
 	onchange={pick}
 >
 	{#snippet visual(option)}
-		{@const Icon = option.value === 'own' ? UserRound : UsersRound}
+		{const Icon = $derived(option.value === 'own' ? UserRound : UsersRound)}
 		<Icon size={26} />
 	{/snippet}
 </OptionTiles>

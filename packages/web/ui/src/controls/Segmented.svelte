@@ -19,7 +19,7 @@
 	let index = $derived(Math.max(0, options.findIndex((option) => option.value === value)));
 </script>
 
-<div class="segmented" class:compact={item} role="radiogroup" aria-label={label} style:--count={options.length} style:--index={index}>
+<div class={['segmented', { compact: item }]} role="radiogroup" aria-label={label} style:--count={options.length} style:--index={index}>
 	<span class="indicator"></span>
 	{#each options as option (option.value)}
 		<button
@@ -28,7 +28,7 @@
 			aria-checked={option.value === value}
 			aria-label={item ? option.label : undefined}
 			{@attach tooltip(item ? option.label : '')}
-			class:active={option.value === value}
+			class={{ active: option.value === value }}
 			onclick={() => onchange(option.value)}
 		>
 			{#if item}

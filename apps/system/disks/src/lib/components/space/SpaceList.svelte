@@ -28,7 +28,7 @@
 			<button type="button" class="main" disabled={tile.kind !== 'dir'} onclick={() => onopen(tile)}>
 				<span class="icon" style:color={tile.kind === 'dir' || tile.kind === 'part' ? TONES[tile.tone] : undefined}>
 					{#if tile.part}
-						{@const Icon = PART_ICONS[tile.part]}
+						{const Icon = $derived(PART_ICONS[tile.part])}
 						<Icon size={18} />
 					{:else if tile.kind === 'dir'}
 						<Folder size={18} />

@@ -70,8 +70,8 @@
 		</ContextMenu>
 	{/if}
 	{#each manager.cloud.drives as drive (drive.account)}
-		{@const key = dropKey('sidebar', drive.path)}
-		{@const status = mark(drive)}
+		{const key = $derived(dropKey('sidebar', drive.path))}
+		{const status = $derived(mark(drive))}
 		<SidebarItem
 			icon={drive.state === 'offline' ? CloudOff : Cloud}
 			label={drive.name}

@@ -94,12 +94,10 @@
 <div class="arrangement" bind:clientWidth={width} style:height="{HEIGHT}px">
 	{#if width}
 		{#each items as item (item.id)}
-			{@const box = placement(item)}
+			{const box = $derived(placement(item))}
 			<button
 				type="button"
-				class="display"
-				class:selected={item.id === selected}
-				class:dragging={drag?.id === item.id && drag.moved}
+				class={['display', { selected: item.id === selected, dragging: drag?.id === item.id && drag.moved }]}
 				aria-label={item.primary ? t('settings-display-arrangement-main', { name: item.name }) : item.name}
 				aria-pressed={item.id === selected}
 				style:transform="translate({box.left}px, {box.top}px)"

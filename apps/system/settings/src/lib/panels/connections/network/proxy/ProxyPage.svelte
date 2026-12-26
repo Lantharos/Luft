@@ -105,7 +105,7 @@
 
 	<OptionTiles label={t('settings-network-proxy')} description={t('settings-network-proxy.description')} options={modes} value={mode} onchange={(next) => (mode = next)}>
 		{#snippet visual(option)}
-			{@const Icon = ICONS[option.value]}
+			{const Icon = $derived(ICONS[option.value])}
 			<Icon size={26} />
 		{/snippet}
 	</OptionTiles>

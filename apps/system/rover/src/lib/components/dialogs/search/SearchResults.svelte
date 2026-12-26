@@ -31,7 +31,7 @@
 <ol bind:this={list} class="flex flex-col" role="listbox" aria-label={t('rover-search-results-label')}>
 
 	{#each results as result, index (result.path)}
-		{@const Icon = KIND_ICONS[fileKind(result)]}
+		{const Icon = $derived(KIND_ICONS[fileKind(result)])}
 		<li role="option" aria-selected={index === highlighted}>
 			<button
 				type="button"

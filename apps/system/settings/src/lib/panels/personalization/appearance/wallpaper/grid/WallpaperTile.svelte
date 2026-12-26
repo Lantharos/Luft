@@ -40,7 +40,7 @@
 	});
 </script>
 
-<button bind:this={tile} type="button" class="tile" class:selected style:aspect-ratio={shape} aria-label={wallpaper.live ? t('settings-appearance-wallpaper-video', { name: wallpaper.name }) : wallpaper.name} aria-pressed={selected} onclick={onselect} oncontextmenu={menu}>
+<button bind:this={tile} type="button" class={['tile', { selected }]} style:aspect-ratio={shape} aria-label={wallpaper.live ? t('settings-appearance-wallpaper-video', { name: wallpaper.name }) : wallpaper.name} aria-pressed={selected} onclick={onselect} oncontextmenu={menu}>
 	{#if source}
 		<img src={source} alt="" decoding="async" style:object-position={objectPosition(focus ?? estimated ?? CENTER)} />
 	{/if}

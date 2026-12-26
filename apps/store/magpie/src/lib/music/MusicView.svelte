@@ -70,7 +70,7 @@
 
 <svelte:window bind:innerHeight={height} />
 
-<div class="music" class:listening role="presentation" onpointermove={chrome.wake} ondblclick={toggleListening}>
+<div class={['music', { listening }]} role="presentation" onpointermove={chrome.wake} ondblclick={toggleListening}>
 	{#if track}
 		<div class={['flex w-full flex-col items-center gap-7', listening ? 'max-w-[560px]' : 'max-w-[440px]']}>
 			<div bind:this={cover} class="shadow-[0_24px_60px_var(--shadow-soft)]" style:border-radius="14px">
@@ -80,7 +80,7 @@
 				<h2 class="title truncate font-semibold text-[var(--text)]" {@attach tooltip(trackTitle(track))}>{trackTitle(track)}</h2>
 				<p class="byline mt-1 truncate text-[var(--text-muted)]">{byline}</p>
 			</div>
-			<div class="controls flex w-full flex-col items-center gap-7" class:fade-idle={listening && player.playing}>
+			<div class={['controls flex w-full flex-col items-center gap-7', { 'fade-idle': listening && player.playing }]}>
 				<div class="w-full">
 					<SeekBar time={player.time} duration={player.duration} onseek={(time) => player.seek(time)} />
 					<div class="flex justify-between text-[12px] text-[var(--text-muted)] tabular-nums">
@@ -91,8 +91,7 @@
 				<div class="flex items-center gap-3">
 					<button
 						type="button"
-						class="icon-button"
-						class:on={player.shuffle}
+						class={['icon-button', { on: player.shuffle }]}
 						aria-label={t('magpie-music-shuffle')}
 						aria-pressed={player.shuffle}
 						onclick={() => player.setShuffle(!player.shuffle)}
@@ -111,8 +110,7 @@
 					</button>
 					<button
 						type="button"
-						class="icon-button"
-						class:on={player.repeat !== 'None'}
+						class={['icon-button', { on: player.repeat !== 'None' }]}
 						aria-label={repeatLabel}
 						onclick={() => player.cycleRepeat()}
 						{@attach tooltip(repeatLabel)}
@@ -124,8 +122,7 @@
 					<VolumeControl bind:volume={volume.level} bind:muted={volume.muted} />
 					<button
 						type="button"
-						class="icon-button"
-						class:on={visualizer.on}
+						class={['icon-button', { on: visualizer.on }]}
 						aria-label={t('magpie-music-visualizer')}
 						aria-pressed={visualizer.on}
 						onclick={() => visualizer.toggle()}

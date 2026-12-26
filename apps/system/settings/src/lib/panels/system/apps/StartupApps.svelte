@@ -43,7 +43,7 @@
 <Group title={t('settings-apps-startup')}>
 	<Dash>
 		{#each apps as app (app.id)}
-			<div class="startup" class:on={app.enabled} style:--span={2}>
+			<div class={['startup', { on: app.enabled }]} style:--span={2}>
 				<AppIcon icon={app.icon} id={app.id} size={30} />
 				<span class="min-w-0 flex-1 truncate text-[13.5px]">{app.name}</span>
 				{#if app.removable}

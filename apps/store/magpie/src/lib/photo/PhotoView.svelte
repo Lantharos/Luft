@@ -76,7 +76,7 @@
 	}
 </script>
 
-<div class="photo" class:zoomed={viewport.zoomed} {@attach measure} {@attach photoGestures(viewport, navigate)}>
+<div class={['photo', { zoomed: viewport.zoomed }]} {@attach measure} {@attach photoGestures(viewport, navigate)}>
 	{#if failed}
 		<CantShow {item} message={t('magpie-photo-cant-show')} />
 	{:else if source?.type === 'element'}

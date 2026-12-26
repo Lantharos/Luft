@@ -88,7 +88,7 @@
 </script>
 
 {#each shown as guide, index (index)}
-	{@const [x, y] = nearestToCenter(guide)}
+	{const [x, y] = $derived(nearestToCenter(guide))}
 	<div
 		class={['guide', guide.axis === 'x' ? 'vertical' : 'horizontal']}
 		style:left="{x}px"

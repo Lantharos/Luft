@@ -50,7 +50,7 @@
 {#if physical}
 	<OptionTiles title={t('settings-network-metered')} options={meteredOptions} value={profile.metered} onchange={(metered) => (profile.metered = metered)}>
 		{#snippet visual(option)}
-			{@const Icon = METERED_ICONS[option.value]}
+			{const Icon = $derived(METERED_ICONS[option.value])}
 			<Icon size={26} />
 		{/snippet}
 	</OptionTiles>

@@ -19,9 +19,9 @@
 
 <div class="choices" role="group" aria-label={label}>
 	{#each options as option (option.value)}
-		{@const picked = value.includes(option.value)}
-		{@const kept = picked && value.length <= least}
-		<button type="button" aria-pressed={picked} aria-disabled={kept} class:picked onclick={() => !kept && toggle(option.value)}>
+		{const picked = $derived(value.includes(option.value))}
+		{const kept = $derived(picked && value.length <= least)}
+		<button type="button" aria-pressed={picked} aria-disabled={kept} class={{ picked }} onclick={() => !kept && toggle(option.value)}>
 			{option.label}
 		</button>
 	{/each}

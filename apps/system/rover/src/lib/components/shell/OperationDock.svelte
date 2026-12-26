@@ -118,7 +118,7 @@
 {#if visible.length > 0}
 	<div class="pointer-events-none fixed bottom-4 right-4 z-40 flex w-[360px] max-w-[calc(100%-32px)] flex-col gap-2">
 		{#each visible as operation (operation.id)}
-			{@const Icon = icon(operation)}
+			{const Icon = $derived(icon(operation))}
 			<section
 				class="pointer-events-auto rounded-[18px] bg-[color-mix(in_oklab,var(--popover)_86%,transparent)] p-3 text-[13px] shadow-[0_20px_60px_var(--shadow-soft),inset_0_1px_0_var(--hairline)] backdrop-blur-2xl"
 				aria-label={t('rover-operation-label', { title: title(operation) })}
@@ -144,7 +144,7 @@
 				<div class="mt-2 flex items-center justify-between gap-3 text-[12px] text-[var(--text-muted)]">
 					<span class="min-w-0 truncate">{detail(operation)}</span>
 					{#if operation.full}
-						{@const folder = operation.full}
+						{const folder = $derived(operation.full)}
 						<button class="button shrink-0" type="button" onclick={() => exploreSpace(folder).catch(onerror)}>{t('rover-free-up-space')}</button>
 					{:else if operation.stoppable}
 						<div class="flex shrink-0 items-center gap-1">

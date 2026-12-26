@@ -69,7 +69,7 @@
 	});
 </script>
 
-<button type="button" class="capture" class:recording onclick={() => (recording = true)}>
+<button type="button" class={['capture', { recording }]} onclick={() => (recording = true)}>
 	{#if recording}
 		<span class="text-[13px] text-[var(--text-soft)]">{held.length ? `${held.join(' + ')} + …` : t('settings-shortcuts-press-keys')}</span>
 	{:else}

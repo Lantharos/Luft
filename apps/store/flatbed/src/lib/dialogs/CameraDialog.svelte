@@ -86,14 +86,14 @@
 
 <Dialog title={t('camera-title')} description={phase === 'live' ? t('camera-description') : undefined} wide {onclose}>
 	<div class="stage">
-		<div class="view" class:hidden={phase !== 'live'}>
+		<div class={['view', { hidden: phase !== 'live' }]}>
 			<canvas bind:this={canvas}></canvas>
 			{#if outline}
 				<svg viewBox="0 0 {size.width} {size.height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
 					<polygon points={outline} />
 				</svg>
 			{/if}
-			<div class="flash" class:on={flash}></div>
+			<div class={['flash', { on: flash }]}></div>
 		</div>
 		{#if phase === 'opening'}
 			<p class="note">{t('camera-opening')}</p>

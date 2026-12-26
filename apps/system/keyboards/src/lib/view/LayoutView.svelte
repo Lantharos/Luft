@@ -47,7 +47,7 @@
 <svelte:window onkeydown={(event) => key(event, true)} onkeyup={(event) => key(event, false)} onblur={() => viewer?.release()} />
 
 {#if viewer}
-	{@const current = viewer}
+	{const current = $derived(viewer)}
 	<Page title={current.layout.name}>
 		{#snippet actions()}
 			{#if custom}

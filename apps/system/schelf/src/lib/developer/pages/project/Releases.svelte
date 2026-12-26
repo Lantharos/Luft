@@ -19,7 +19,7 @@
 
 <Loaded resource={releases}>
 	{#snippet children(list)}
-		{@const visible = filter ? list.filter((release) => release.channel === filter) : list}
+		{const visible = $derived(filter ? list.filter((release) => release.channel === filter) : list)}
 		{#if channels.length > 1}
 			<div class="-mt-3 -mb-3 flex justify-end">
 				<Select label={t('developer-releases-channel')} {options} value={filter} onchange={(value) => (shown = value)} />

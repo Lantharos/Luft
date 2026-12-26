@@ -17,10 +17,10 @@
 	};
 </script>
 
-<span class="scene" class:light={!lock.dark} aria-hidden="true">
+<span class={['scene', { light: !lock.dark }]} aria-hidden="true">
 	<Glass picture={lock.picture} dark={lock.dark} {material} />
 	<span class="content">
-		<span class="clock" class:below={settings['lock-screen-date'] === 'below'} style={at(settings['lock-screen-clock-place'])} style:color={ink || undefined}>
+		<span class={['clock', { below: settings['lock-screen-date'] === 'below' }]} style={at(settings['lock-screen-clock-place'])} style:color={ink || undefined}>
 			<span class="date">{lock.now.toLocaleDateString(i18n.formats, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
 			<span class="time" style:font-family={faces[face].family} style:font-weight={faces[face].weight}
 				style:font-size="{size * (signIn ? 0.5 : 1)}cqh" style:letter-spacing="{faces[face].tracking}em">{lock.time(face, true)}</span>

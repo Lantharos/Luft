@@ -38,10 +38,9 @@
 </button>
 <button
 	type="button"
-	class="icon-button"
+	class={['icon-button', { active: chrome.details }]}
 	aria-label={t('magpie-photo-details')}
 	aria-pressed={chrome.details}
-	class:active={chrome.details}
 	onclick={() => (chrome.details = !chrome.details)}
 	{@attach tooltip(t('magpie-photo-details'))}
 >

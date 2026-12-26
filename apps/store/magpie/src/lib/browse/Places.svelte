@@ -21,11 +21,10 @@
 
 <nav class="flex flex-col gap-0.5" {@attach selectionPill()}>
 	{#each library.places as location (location.place)}
-		{@const Icon = ICONS[location.place]}
+		{const Icon = $derived(ICONS[location.place])}
 		<button
 			type="button"
-			class="nav-item"
-			class:active={library.folder === location.path}
+			class={['nav-item', { active: library.folder === location.path }]}
 			aria-current={library.folder === location.path ? 'page' : undefined}
 			onclick={() => library.browse(location.path)}
 		>

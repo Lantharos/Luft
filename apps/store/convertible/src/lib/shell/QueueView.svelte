@@ -47,7 +47,7 @@
 			<li class="row" draggable={Boolean(item.output)} ondragstart={item.output ? fileDragStart(item.output) : undefined}>
 				<span class="min-w-0 flex-1">
 					<span class="block truncate text-[13px]">{item.name}</span>
-					<span class="block truncate text-[12px]" class:failed={item.state === 'failed'}>{status(item)}</span>
+					<span class={['block truncate text-[12px]', { failed: item.state === 'failed' }]}>{status(item)}</span>
 					{#if item.state === 'running' || item.state === 'paused'}
 						<ProgressBar class="mt-1" fraction={item.fraction} label={t('queue-progress', { name: item.name })} />
 					{/if}

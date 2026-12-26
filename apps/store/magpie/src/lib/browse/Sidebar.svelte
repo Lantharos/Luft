@@ -40,7 +40,7 @@
 	});
 </script>
 
-<aside bind:this={aside} class="glass-sidebar sidebar" class:collapsed={!open} aria-hidden={!open} inert={!open}>
+<aside bind:this={aside} class={['glass-sidebar sidebar', { collapsed: !open }]} aria-hidden={!open} inert={!open}>
 	<div class="inner drag-region">
 		<div class="flex-none p-3">
 			<Places />

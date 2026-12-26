@@ -24,8 +24,8 @@
 
 <div class="bar" role="presentation" onpointerleave={() => (disks.hovered = null)}>
 	{#each drive.segments as segment (segmentKey(segment))}
-		{@const key = segmentKey(segment)}
-		{@const share = usedShare(segment)}
+		{const key = $derived(segmentKey(segment))}
+		{const share = $derived(usedShare(segment))}
 		<button
 			type="button"
 			tabindex="-1"

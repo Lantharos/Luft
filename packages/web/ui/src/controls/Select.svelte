@@ -67,8 +67,7 @@
 <button
 	bind:this={trigger}
 	type="button"
-	class="trigger"
-	class:open
+	class={['trigger', { open }]}
 	role="combobox"
 	aria-haspopup="listbox"
 	aria-expanded={open}
@@ -92,8 +91,7 @@
 				role="option"
 				tabindex="-1"
 				aria-selected={option.value === value}
-				class="option"
-				class:highlighted={index === highlighted}
+				class={['option', { highlighted: index === highlighted }]}
 				onpointerenter={() => (highlighted = index)}
 				onclick={() => choose(option)}
 			>

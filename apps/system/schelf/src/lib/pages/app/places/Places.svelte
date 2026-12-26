@@ -103,7 +103,7 @@
 		</div>
 		{#snippet actions()}
 			{#if running && app.desktop}
-				{@const desktop = app.desktop}
+				{const desktop = $derived(app.desktop)}
 				<button type="button" class="button" disabled={busy} onclick={() => restart(desktop)}>{t('app-restart-named', { name: app.name })}</button>
 			{/if}
 			<button type="button" class="button primary" onclick={() => (open = false)}>{t('app-done')}</button>

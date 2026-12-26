@@ -11,7 +11,7 @@
 <Dialog title={t('developer-checks-of', { version: release.version })} wide {onclose}>
 	<ul class="flex flex-col gap-3.5">
 		{#each byConcern(release.checks) as check (check.name)}
-			{@const Icon = CHECK_ICONS[check.status]}
+			{const Icon = $derived(CHECK_ICONS[check.status])}
 			<li class="flex items-start gap-3">
 				<Icon size={18} class="mt-0.5 flex-none text-[var(--text-soft)]" />
 				<span class="flex min-w-0 flex-1 flex-col gap-0.5">

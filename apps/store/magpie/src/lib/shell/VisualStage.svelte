@@ -32,8 +32,7 @@
 
 <div class="flex min-h-0 flex-1">
 	<div
-		class="relative min-w-0 flex-1 overflow-hidden"
-		class:with-strip={showStrip}
+		class={['relative min-w-0 flex-1 overflow-hidden', { 'with-strip': showStrip }]}
 		role="presentation"
 		onpointermove={chrome.wake}
 	>

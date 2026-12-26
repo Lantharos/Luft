@@ -17,8 +17,7 @@
 	type="button"
 	role={checked === undefined ? 'menuitem' : 'menuitemradio'}
 	aria-checked={checked}
-	class="menu-item"
-	class:danger
+	class={['menu-item', { danger }]}
 	data-leaves={leaves || undefined}
 	{disabled}
 	{onclick}

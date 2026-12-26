@@ -86,7 +86,7 @@
 		<ol class="candidates" aria-label={t('keyboards-try-candidates')}>
 			{#each shown.candidates as candidate, index (index)}
 				<li>
-					<button type="button" class="candidate" class:selected={index === shown.selected} onpointerdown={(event) => event.preventDefault()} onclick={() => pick(index)}>
+					<button type="button" class={['candidate', { selected: index === shown.selected }]} onpointerdown={(event) => event.preventDefault()} onclick={() => pick(index)}>
 						<span class="index">{index + 1}</span>
 						<span class="truncate">{candidate}</span>
 					</button>

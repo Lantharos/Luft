@@ -66,8 +66,7 @@
 	<div class="flex items-center gap-3">
 		<button
 			type="button"
-			class="mute"
-			class:muted={device.muted}
+			class={['mute', { muted: device.muted }]}
 			aria-pressed={device.muted}
 			aria-label={device.muted ? t('settings-sound-unmute', { name: device.description }) : t('settings-sound-mute', { name: device.description })}
 			onclick={() => commands.soundSetMute({ target: direction, index: device.index, muted: !device.muted })}

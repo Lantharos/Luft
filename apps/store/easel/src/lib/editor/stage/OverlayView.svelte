@@ -32,7 +32,7 @@
 
 <svg class="pointer-events-none absolute inset-0 size-full overflow-visible" aria-hidden="true">
 	{#if overlay?.kind === 'marquee'}
-		{@const rect = overlay.rect}
+		{const rect = $derived(overlay.rect)}
 		<g transform={view}>
 			{#if overlay.shape === 'ellipse'}
 				<ellipse class="ants" cx={rect.x + rect.width / 2} cy={rect.y + rect.height / 2} rx={rect.width / 2} ry={rect.height / 2} vector-effect="non-scaling-stroke" />
@@ -45,26 +45,26 @@
 			<polyline class="ants" points={overlay.points.join(' ')} vector-effect="non-scaling-stroke" />
 		</g>
 	{:else if overlay?.kind === 'line'}
-		{@const [x1, y1] = viewport.toScreen(...overlay.from)}
-		{@const [x2, y2] = viewport.toScreen(...overlay.to)}
+		{const [x1, y1] = $derived(viewport.toScreen(...overlay.from))}
+		{const [x2, y2] = $derived(viewport.toScreen(...overlay.to))}
 		<line class="guide" {x1} {y1} {x2} {y2} />
 		<circle class="handle" cx={x1} cy={y1} r="5" />
 		<circle class="handle" cx={x2} cy={y2} r="5" />
 	{:else if overlay?.kind === 'transform'}
-		{@const points = corners(overlay)}
+		{const points = $derived(corners(overlay))}
 		<polygon class="frame" points={points.map(([x, y]) => `${x},${y}`).join(' ')} />
 		{#each points as [x, y], index (index)}
 			<rect class="handle" x={x - 5} y={y - 5} width="10" height="10" rx="3" transform="rotate({tilt} {x} {y})" />
 		{/each}
 	{:else if overlay?.kind === 'point'}
-		{@const [x, y] = viewport.toScreen(overlay.x, overlay.y)}
+		{const [x, y] = $derived(viewport.toScreen(overlay.x, overlay.y))}
 		<path class="guide" d="M{x - 9} {y}H{x + 9}M{x} {y - 9}V{y + 9}" />
 		<circle class="guide" cx={x} cy={y} r="5" />
 	{:else if overlay?.kind === 'crop'}
-		{@const rect = overlay.rect}
-		{@const corner = 18 / viewport.scale}
-		{@const right = rect.x + rect.width}
-		{@const bottom = rect.y + rect.height}
+		{const rect = $derived(overlay.rect)}
+		{const corner = $derived(18 / viewport.scale)}
+		{const right = $derived(rect.x + rect.width)}
+		{const bottom = $derived(rect.y + rect.height)}
 		<g transform={view}>
 			<path class="shade" fill-rule="evenodd" d="M0 0h{width}v{height}h{-width}Z M{rect.x} {rect.y}v{rect.height}h{rect.width}v{-rect.height}Z" />
 			<rect class="frame" x={rect.x} y={rect.y} width={rect.width} height={rect.height} vector-effect="non-scaling-stroke" />
@@ -94,14 +94,14 @@
 		</g>
 	{/if}
 	{#if cursor}
-		{@const [x, y] = viewport.toScreen(cursor.x, cursor.y)}
+		{const [x, y] = $derived(viewport.toScreen(cursor.x, cursor.y))}
 		<circle class="cursor-ring" cx={x} cy={y} r={Math.max(1.5, cursor.radius * viewport.scale)} />
 		<circle class="cursor-ring inner" cx={x} cy={y} r={Math.max(1.5, cursor.radius * viewport.scale)} />
 	{/if}
 </svg>
 
 {#if overlay?.kind === 'loupe'}
-	{@const [x, y] = viewport.toScreen(overlay.x + 0.5, overlay.y + 0.5)}
+	{const [x, y] = $derived(viewport.toScreen(overlay.x + 0.5, overlay.y + 0.5))}
 	<Loupe {x} {y} width={viewport.width} pixels={overlay.pixels} color={overlay.color} />
 {/if}
 

@@ -25,8 +25,7 @@
 	aria-checked={checked}
 	aria-label={label}
 	{disabled}
-	class="switch"
-	class:on={checked}
+	class={['switch', { on: checked }]}
 	onclick={() => onchange(!checked)}
 >
 	<span class="knob" {@attach (knob) => void (stretch = new Stretch(knob))}></span>

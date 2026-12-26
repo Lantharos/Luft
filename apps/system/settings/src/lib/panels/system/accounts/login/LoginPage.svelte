@@ -71,7 +71,7 @@
 	{#if screen === null}
 		<p class="px-2 text-[14px] text-[var(--text-muted)]">{t('settings-login-unavailable')}</p>
 	{:else if screen}
-		{@const hidden = screen.hiddenUsers}
+		{const hidden = $derived(screen.hiddenUsers)}
 		<WallpaperSection
 			wallpaper={screen.sharedWallpaper}
 			{version}
@@ -86,7 +86,7 @@
 			</Row>
 			{#if screen.showUsers}
 				{#each people as user (user.userName)}
-					{@const shown = !hidden.includes(user.userName)}
+					{const shown = $derived(!hidden.includes(user.userName))}
 					<ItemRow title={displayName(user)} description={shown ? user.userName : t('settings-login-person-hidden')}>
 						{#snippet leading()}
 							<Avatar picture={user.picture} name={displayName(user)} size={36} />
@@ -117,7 +117,7 @@
 </SubPage>
 
 {#if confirming}
-	{@const person = confirming}
+	{const person = $derived(confirming)}
 	<ConfirmDialog
 		title={t('settings-login-automatic-title', { name: displayName(person) })}
 		description={t('settings-login-automatic-warning', { name: displayName(person) })}

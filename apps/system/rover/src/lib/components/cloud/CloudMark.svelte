@@ -22,7 +22,7 @@
 </script>
 
 {#if state}
-	{@const Icon = MARKS[state].icon}
+	{const Icon = $derived(MARKS[state].icon)}
 	<span class={['cloud-mark', `cloud-mark--${state}`, density === 'grid' && 'cloud-mark--grid']} aria-label={t(MARKS[state].label)} {@attach tooltip(t(MARKS[state].label))}>
 
 		<Icon size={density === 'grid' ? 15 : 14} class={state === 'syncing' ? 'animate-spin' : ''} />

@@ -28,10 +28,10 @@
 		onchange={(value) => settings.set('gust-look', value)}
 	>
 		{#snippet visual(option)}
-			{@const palette = option.value === 'palette'}
+			{const palette = $derived(option.value === 'palette')}
 			<span class="screen" aria-hidden="true">
 				{#if wallpaper.url}<img src={wallpaper.url} alt="" decoding="async" class="absolute inset-0 size-full object-cover" />{/if}
-				<span class="menu" class:palette>
+				<span class={['menu', { palette }]}>
 					<span class="search"></span>
 					{#each Array(palette ? 32 : 18) as _, index (index)}
 						<span class="app"></span>

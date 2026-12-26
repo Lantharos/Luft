@@ -86,7 +86,7 @@
 					{/if}
 					<ul class="flex flex-col gap-2.5" {@attach revealContents}>
 						{#each lines as line (line.text)}
-							<li class="line" class:warning={line.warning}><line.icon size={16} />{line.text}</li>
+							<li class={['line', { warning: line.warning }]}><line.icon size={16} />{line.text}</li>
 						{/each}
 					</ul>
 					{#if install.runError}

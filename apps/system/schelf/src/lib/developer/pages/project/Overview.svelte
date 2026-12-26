@@ -31,7 +31,7 @@
 
 <Section title={t('developer-overview-each-channel')}>
 	{#each project.channels as channel (channel.name)}
-		{@const live = liveOn(list, channel.name)}
+		{const live = $derived(liveOn(list, channel.name))}
 		{#if live}
 			<Row title={channelName(channel.name)} description={t('developer-overview-channel-live', { version: live.version, rollout: rolloutText(live) })} onclick={() => show(live)}>
 				{#if channel.invite_only}<span>{t('developer-invite-only')}</span>{/if}

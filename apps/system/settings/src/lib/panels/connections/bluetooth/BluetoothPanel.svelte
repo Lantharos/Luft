@@ -244,7 +244,7 @@
 {/if}
 
 {#if inspected}
-	{@const device = inspected}
+	{const device = $derived(inspected)}
 	<DeviceDialog
 		{device}
 		busy={Boolean(busy[device.path])}
@@ -256,7 +256,7 @@
 {/if}
 
 {#if forgetting}
-	{@const device = forgetting}
+	{const device = $derived(forgetting)}
 	<Dialog
 		title={t('settings-bluetooth-forget-confirm', { name: device.name })}
 		description={t('settings-bluetooth-forget-confirm.description')}

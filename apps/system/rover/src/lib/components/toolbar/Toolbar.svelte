@@ -90,7 +90,7 @@
 		{#if browsing}
 			<Segmented options={viewModes} value={manager.viewMode} label={t('rover-view')} onchange={manager.setViewMode}>
 				{#snippet item(option)}
-					{@const Icon = MODE_ICONS[option.value]}
+					{const Icon = $derived(MODE_ICONS[option.value])}
 					<Icon size={16} />
 				{/snippet}
 			</Segmented>

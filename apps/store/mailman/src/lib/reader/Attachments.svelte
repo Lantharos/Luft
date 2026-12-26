@@ -34,7 +34,7 @@
 {#if shown.length}
 	<div class="flex flex-wrap gap-2 pt-3">
 		{#each shown as attachment (attachment.index)}
-			{@const Icon = icon(attachment.mime)}
+			{const Icon = $derived(icon(attachment.mime))}
 			<div class="attachment">
 				<button type="button" class="open" data-leaves onclick={() => void api.openAttachment(source, attachment.index).catch(toasts.fail)}>
 					<Icon size={17} class="flex-none text-[var(--text-muted)]" />

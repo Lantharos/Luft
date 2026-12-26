@@ -53,7 +53,7 @@
 			{#if option.value === 'app' && chosen}
 				<AppIcon icon={chosen.icon} id={chosen.id} size={30} />
 			{:else}
-				{@const Icon = PRESS_ICONS[option.value]}
+				{const Icon = $derived(PRESS_ICONS[option.value])}
 				<Icon size={26} />
 			{/if}
 		{/snippet}

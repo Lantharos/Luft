@@ -28,7 +28,7 @@
 </div>
 
 {#if menu}
-	{@const { wallpaper, at } = menu}
+	{const { wallpaper, at } = $derived(menu)}
 	<ContextMenu {at} onclose={() => (menu = null)}>
 		<MenuItem
 			onclick={() => {

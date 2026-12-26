@@ -62,7 +62,7 @@
 </Group>
 
 {#if editing}
-	{@const key = editing}
+	{const key = $derived(editing)}
 	<ChoiceDialog
 		title={t(BUTTONS.find((button) => button.key === key)!.title)}
 		options={options(key)}

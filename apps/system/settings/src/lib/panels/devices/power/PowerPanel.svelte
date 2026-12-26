@@ -85,7 +85,7 @@
 {#if profiles && profileOptions.length > 1}
 	<OptionTiles title={t('settings-power-mode')} options={profileOptions} value={profiles.active} onchange={chooseProfile}>
 		{#snippet visual(option)}
-			{@const Icon = PROFILES.find((profile) => profile.value === option.value)!.icon}
+			{const Icon = $derived(PROFILES.find((profile) => profile.value === option.value)!.icon)}
 			<Icon size={26} />
 		{/snippet}
 	</OptionTiles>

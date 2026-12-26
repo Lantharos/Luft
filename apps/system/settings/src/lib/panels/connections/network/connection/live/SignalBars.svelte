@@ -6,7 +6,7 @@
 
 <span class="bars" aria-hidden="true">
 	{#each STEPS as step, index (step)}
-		<i class:lit={strength >= step} style:height="{30 + index * 23}%"></i>
+		<i class={{ lit: strength >= step }} style:height="{30 + index * 23}%"></i>
 	{/each}
 </span>
 

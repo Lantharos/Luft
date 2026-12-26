@@ -45,14 +45,14 @@
 	{#key app.menu}
 		<ContextMenu at={app.menu.at} onclose={close}>
 			{#if app.menu.kind === 'board'}
-				{@const { board } = app.menu}
+				{const { board } = $derived(app.menu)}
 				<MenuItem onclick={() => run(() => startRenaming(board))}>{t('board-rename')}</MenuItem>
 				<MenuItem onclick={() => run(() => exportBoard(board))}>{t('board-export')}</MenuItem>
 				<MenuItem onclick={() => run(importBoard)}>{t('board-import')}</MenuItem>
 				<MenuSeparator />
 				<MenuItem danger onclick={() => run(() => (app.removing = board))}>{t('board-remove')}</MenuItem>
 			{:else}
-				{@const { sound } = app.menu}
+				{const { sound } = $derived(app.menu)}
 				<MenuItem onclick={() => run(() => (app.editing = sound))}>{t('tile-edit')}</MenuItem>
 				<MenuItem danger onclick={() => run(() => app.removeSound(sound))}>{t('tile-remove')}</MenuItem>
 			{/if}
@@ -71,7 +71,7 @@
 {/if}
 
 {#if app.removing}
-	{@const board = app.removing}
+	{const board = $derived(app.removing)}
 	<ConfirmDialog
 		title={t('board-remove-title', { name: board.name })}
 		description={t('board-remove-detail', { count: board.sounds.length })}

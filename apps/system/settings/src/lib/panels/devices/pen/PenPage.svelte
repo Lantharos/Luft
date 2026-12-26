@@ -63,7 +63,7 @@
 		onchange={(hand) => pen.set('hand', hand)}
 	>
 		{#snippet visual(option)}
-			<span class:-scale-x-100={option.value === 'left'}><Hand size={26} /></span>
+			<span class={{ '-scale-x-100': option.value === 'left' }}><Hand size={26} /></span>
 		{/snippet}
 	</OptionTiles>
 

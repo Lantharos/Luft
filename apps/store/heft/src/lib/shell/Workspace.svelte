@@ -143,7 +143,7 @@
 				<Toolbar actions={pane.actions} zoom={pane.viewport.zoom} {books} ruled={pane.ruler.shown} side opens="right" />
 			</div>
 		{/if}
-		<div class="relative flex min-h-0 min-w-0 flex-1 gap-px" class:flex-col={width < height * 1.15} bind:clientWidth={width} bind:clientHeight={height}>
+		<div class={['relative flex min-h-0 min-w-0 flex-1 gap-px', { 'flex-col': width < height * 1.15 }]} bind:clientWidth={width} bind:clientHeight={height}>
 			<PaneView pane={main} active={second !== null && focused === 'main'} onfocus={() => (focused = 'main')} onquote={quoteFrom(main)} />
 			{#if second}
 				{#key second}

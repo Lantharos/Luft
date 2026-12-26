@@ -60,8 +60,7 @@
 <button
 	bind:this={trigger}
 	type="button"
-	class="trigger"
-	class:open
+	class={['trigger', { open }]}
 	aria-haspopup="dialog"
 	aria-expanded={open}
 	aria-label={t('settings-time-picker', { label, time: timeLabel(hour, minute) })}

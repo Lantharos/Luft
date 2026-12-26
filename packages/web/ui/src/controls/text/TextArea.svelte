@@ -15,7 +15,7 @@
 	let { value = $bindable(''), label, rows = 3, large = false, element = $bindable(), overlay, trailing, ...rest }: Props = $props();
 </script>
 
-<div class="text-area" class:large class:padded={trailing}>
+<div class={['text-area', { large, padded: trailing }]}>
 	{#if overlay}
 		<div class="text overlay" aria-hidden="true">{@render overlay()}</div>
 	{/if}

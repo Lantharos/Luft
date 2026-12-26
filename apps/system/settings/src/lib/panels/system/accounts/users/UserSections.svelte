@@ -55,7 +55,7 @@
 </script>
 
 {#if accounts}
-	{@const me = accounts.me}
+	{const me = $derived(accounts.me)}
 	<Dash>
 		<ProfileHero
 			{me}

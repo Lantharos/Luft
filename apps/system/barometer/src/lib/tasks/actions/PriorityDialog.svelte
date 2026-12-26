@@ -40,7 +40,7 @@
 	<div class="flex flex-col gap-4">
 		<div class="presets" role="radiogroup" aria-label={t('barometer-priority-presets')}>
 			{#each presets as preset (preset.value)}
-				<button type="button" role="radio" aria-checked={value === preset.value} class:active={value === preset.value} onclick={() => (value = preset.value)}>
+				<button type="button" role="radio" aria-checked={value === preset.value} class={{ active: value === preset.value }} onclick={() => (value = preset.value)}>
 					{preset.label}
 				</button>
 			{/each}

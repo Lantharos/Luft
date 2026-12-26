@@ -78,9 +78,9 @@
 
 <div bind:clientWidth={width} class="bar" role="presentation" onpointermove={follow} onpointerup={release} onpointercancel={release}>
 	{#each segments as segment, index (segment.key)}
-		{@const placed = fitted.placed[index]}
-		{@const part = segment.part}
-		{@const name = part ? part.title : t('disks-free-space')}
+		{const placed = $derived(fitted.placed[index])}
+		{const part = $derived(segment.part)}
+		{const name = $derived(part ? part.title : t('disks-free-space'))}
 		<button
 			type="button"
 			class={['segment', index === segments.length - 1 && 'last', !part && 'free', part?.pending && 'pending', index === chosen && 'chosen', index === chosen && movable && 'movable']}

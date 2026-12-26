@@ -67,7 +67,7 @@
 	{:else}
 	<ol class="flex flex-col gap-1 px-3 pt-2 pb-6">
 		{#each notebook.meta.pages as page, index (page.id)}
-			{@const section = sectionAt.get(page.id)}
+			{const section = $derived(sectionAt.get(page.id))}
 			{#if section}
 				<li class="section">
 					<button type="button" class="truncate" onclick={() => (naming = { page: page.id, section })}>{section.title}</button>
@@ -117,7 +117,7 @@
 {/if}
 
 {#if naming}
-	{@const section = naming.section}
+	{const section = $derived(naming.section)}
 	<NameDialog
 		title={section ? t('section-rename-title') : t('section-new-title')}
 		label={t('section-name')}

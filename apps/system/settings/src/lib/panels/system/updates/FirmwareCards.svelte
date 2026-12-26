@@ -25,7 +25,7 @@
 <Group title={t('settings-updates-firmware')}>
 	<Dash>
 		{#each devices as device (device.id)}
-			{@const installing = activity.running === 'firmware' && activity.target === device.id}
+			{const installing = $derived(activity.running === 'firmware' && activity.target === device.id)}
 			<Card title={device.vendor ? `${device.vendor} ${device.name}` : device.name} icon={CircuitBoard} span={3}>
 				<BigValue value={device.current ? `${device.current} → ${device.version}` : device.version} size="medium" />
 				<span class="truncate text-[13px] text-[var(--text-muted)]">

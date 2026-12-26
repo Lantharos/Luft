@@ -64,13 +64,13 @@
 
 <div bind:this={element} class="board" role="group" aria-label={t('keyboards-keyboard')}>
 	{#each shown as cap (cap.name)}
-		<div class="slot" class:enter={cap.enter} style={place(cap)}>
+		<div class={['slot', { enter: cap.enter }]} style={place(cap)}>
 			{#if cap.label && latchable(cap.name)}
-				<button type="button" class="modifier latch" class:pressed={board.pressed.has(cap.name)} aria-pressed={board.pressed.has(cap.name)} onclick={() => onlatch?.(cap.name)}
+				<button type="button" class={['modifier latch', { pressed: board.pressed.has(cap.name) }]} aria-pressed={board.pressed.has(cap.name)} onclick={() => onlatch?.(cap.name)}
 					>{label(cap.name, cap.label)}</button
 				>
 			{:else if cap.label}
-				<div class="modifier" class:pressed={board.pressed.has(cap.name)}>{label(cap.name, cap.label)}</div>
+				<div class={['modifier', { pressed: board.pressed.has(cap.name) }]}>{label(cap.name, cap.label)}</div>
 			{:else}
 				<KeyCap
 					levels={board.levels(cap.name)}
@@ -85,7 +85,7 @@
 		</div>
 	{/each}
 	{#if inspector && selected}
-		<div class="inspector" class:above={selected.y > LOWEST_ROW_BELOW} style={beside(selected)}>{@render inspector()}</div>
+		<div class={['inspector', { above: selected.y > LOWEST_ROW_BELOW }]} style={beside(selected)}>{@render inspector()}</div>
 	{/if}
 </div>
 

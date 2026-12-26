@@ -19,7 +19,7 @@
 	{#if built}
 		<Row title={t('app-provenance-built')} {description}>
 			{#if provenance.run}
-				{@const run = provenance.run}
+				{const run = $derived(provenance.run)}
 				<button type="button" class="button" data-leaves onclick={() => openUrl(run)}>{t('app-provenance-run')}</button>
 			{/if}
 		</Row>
@@ -27,7 +27,7 @@
 		<Row title={t('app-provenance-uploaded')} description={t('app-provenance-uploaded-description')} />
 	{/if}
 	{#if provenance.repository}
-		{@const repository = provenance.repository}
+		{const repository = $derived(provenance.repository)}
 		<Row title={t('app-provenance-source')} description={repository}>
 			<button type="button" class="button" data-leaves onclick={() => openUrl(`https://github.com/${repository}`)}>{t('app-visit')}</button>
 		</Row>

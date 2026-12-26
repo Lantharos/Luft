@@ -39,7 +39,7 @@
 </script>
 
 <div class="theme">
-	<button type="button" class="card" class:selected class:changed aria-pressed={selected} aria-label={theme.name} onclick={onapply}>
+	<button type="button" class={['card', { selected, changed }]} aria-pressed={selected} aria-label={theme.name} onclick={onapply}>
 		<DesktopScene {scene} accent={accentOf(scene, theme.wallpaperAccent)} {shape} />
 	</button>
 	<div class="flex items-center justify-between gap-1 pl-0.5">

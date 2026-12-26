@@ -68,7 +68,7 @@
 {/if}
 
 {#if removing}
-	{@const finger = removing}
+	{const finger = $derived(removing)}
 	<Dialog title={t('settings-users-fingerprint-remove-title')} description={t('settings-users-fingerprint-remove-description', { finger: fingerInSentence(finger) })} onclose={() => (removing = null)}>
 		{#snippet actions()}
 			<button type="button" class="button" onclick={() => (removing = null)}>{t('settings-users-cancel')}</button>

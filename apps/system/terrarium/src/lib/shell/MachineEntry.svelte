@@ -21,7 +21,7 @@
 	{#if off}
 		<span class="thumb blank"><Power size={14} /></span>
 	{:else}
-		<img class="thumb" class:asleep={machine.state === 'asleep'} src={picture} alt="" draggable="false" />
+		<img class={['thumb', { asleep: machine.state === 'asleep' }]} src={picture} alt="" draggable="false" />
 	{/if}
 	<span class="flex min-w-0 flex-1 flex-col gap-px">
 		<span class="truncate text-[14px]">{machine.name}</span>

@@ -172,7 +172,7 @@
 {:else if open?.kind === 'checkKey'}
 	<CheckKeyDialog stored={disk.recoveryKeyStored} onclose={close} onreplace={() => (open = { kind: 'replaceKey' })} />
 {:else if open?.kind === 'key'}
-	{@const { key, fresh } = open}
+	{const { key, fresh } = $derived(open)}
 	<RecoveryKeyDialog
 		{key}
 		{fresh}

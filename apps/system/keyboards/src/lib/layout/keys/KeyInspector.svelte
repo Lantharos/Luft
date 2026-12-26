@@ -71,8 +71,8 @@
 
 <div class="grid grid-cols-2 gap-1" role="group" aria-label={t('keyboards-inspector-label')}>
 	{#each ARRANGED as level (level)}
-		{@const symbol = levels[level]}
-		<div class="slot" class:current={editor.level === level} class:placing={editor.placing}>
+		{const symbol = $derived(levels[level])}
+		<div class={['slot', { current: editor.level === level, placing: editor.placing }]}>
 			<button
 				bind:this={slots[level]}
 				type="button"
@@ -83,7 +83,7 @@
 				onkeydown={(event) => void keydown(event, level)}
 			>
 				<span class="level">{levelShortNames()[level]}</span>
-				<span class="glyph" class:dead={symbol.kind === 'dead'} class:named={symbol.kind === 'function'}>{shown(symbol)}</span>
+				<span class={['glyph', { dead: symbol.kind === 'dead', named: symbol.kind === 'function' }]}>{shown(symbol)}</span>
 			</button>
 			{#if symbol.kind === 'dead' && editor.dead(symbol.keysym)}
 				<button type="button" class="edit" aria-label={t('keyboards-inspector-edit', { name: names[level] })} {@attach tooltip(t('keyboards-inspector-edit-dead'))} onclick={() => editDead(symbol)}><PenLine size={13} /></button>
@@ -93,7 +93,7 @@
 </div>
 
 {#if picking !== null && slots[picking]}
-	{@const level = picking}
+	{const level = $derived(picking)}
 	<SymbolPicker {editor} anchor={slots[level]} onpick={(symbol) => pick(level, symbol)} onclose={() => (picking = null)} />
 {/if}
 

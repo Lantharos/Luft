@@ -17,7 +17,7 @@
 	{:else}
 		<div class="menu">
 			{#each items as item, index (item)}
-				<div class="item" class:on={index === highlighted}>{item}</div>
+				<div class={['item', { on: index === highlighted }]}>{item}</div>
 			{/each}
 		</div>
 	{/if}

@@ -14,7 +14,7 @@
 	let name = $derived(person.realName || person.userName);
 </script>
 
-<button type="button" class="person" class:checked role="switch" aria-checked={checked} aria-label={label} style:--span={1} onclick={() => onchange(!checked)}>
+<button type="button" class={['person', { checked }]} role="switch" aria-checked={checked} aria-label={label} style:--span={1} onclick={() => onchange(!checked)}>
 	<span class="face"><Avatar picture={person.picture} {name} size={44} /></span>
 	<span class="max-w-full truncate">{name}</span>
 </button>

@@ -36,7 +36,7 @@
 	{/snippet}
 	<h1 class="@container ml-2 flex min-w-0 flex-1 items-center gap-2 text-[24px] font-semibold tracking-[-0.015em]">
 		{#if app.page && view && present}
-			{@const Icon = iconOf(view.panel, present)}
+			{const Icon = $derived(iconOf(view.panel, present))}
 			<button type="button" class="up grid flex-none place-items-center" aria-label={panelTitle} onclick={() => app.leavePages()}>
 				<span class="hidden @min-[310px]:block">{panelTitle}</span>
 				<span class="grid size-8 place-items-center @min-[310px]:hidden"><Icon size={21} /></span>

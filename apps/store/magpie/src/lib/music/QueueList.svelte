@@ -17,7 +17,7 @@
 
 <VirtualScroller bind:this={scroller} class="hidden-scroll scroll-fade min-h-0 flex-1" items={ordered} key={(entry) => `${entry.index}`} layout={LAYOUT}>
 	{#snippet children({ index, track })}
-		<button type="button" class="song" class:current={index === player.index} onclick={() => player.jump(index)}>
+		<button type="button" class={['song', { current: index === player.index }]} onclick={() => player.jump(index)}>
 			<Artwork art={track.art} size={36} radius={7} />
 			<span class="min-w-0 flex-1 text-left">
 				<span class="block truncate text-[13px] font-medium">{trackTitle(track)}</span>

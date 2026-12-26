@@ -25,7 +25,7 @@
 	let status = $derived(problem || (statusId && t(statusId)));
 </script>
 
-<div class="row" class:open>
+<div class={['row', { open }]}>
 	<button type="button" class="flex w-full items-center gap-3.5 px-4 py-3 text-left" onclick={onchoose}>
 		<Signal size={20} class="flex-none text-[var(--text-soft)]" />
 		<span class="min-w-0 flex-1 truncate text-[15px]">{network.ssid}</span>

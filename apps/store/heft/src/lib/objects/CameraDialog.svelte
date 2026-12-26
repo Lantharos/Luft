@@ -56,7 +56,7 @@
 
 <Dialog title={t('camera-title')} wide {onclose}>
 	<div class="stage">
-		<canvas bind:this={canvas} class:hidden={phase !== 'live'}></canvas>
+		<canvas bind:this={canvas} class={{ hidden: phase !== 'live' }}></canvas>
 		{#if phase === 'opening'}
 			<p class="note">{t('camera-opening')}</p>
 		{:else if phase === 'refused'}

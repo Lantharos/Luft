@@ -52,8 +52,7 @@
 <div class="flex flex-col gap-3">
 	<div
 		bind:this={track}
-		class="track"
-		class:dragging
+		class={['track', { dragging }]}
 		role="slider"
 		tabindex="0"
 		aria-label={t('ui-split-space')}

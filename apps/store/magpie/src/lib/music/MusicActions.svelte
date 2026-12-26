@@ -8,7 +8,7 @@
 <MoreMenu>
 	{#snippet children(close)}
 		{#each STYLES as style (style)}
-			{@const chosen = visualizer.on && visualizer.style === style}
+			{const chosen = $derived(visualizer.on && visualizer.style === style)}
 			<MenuItem checked={chosen} onclick={() => (close(), visualizer.choose(style))}>
 				<span class="flex-1">{styleName(style)}</span>
 				{#if chosen}<Check size={15} class="flex-none" />{/if}

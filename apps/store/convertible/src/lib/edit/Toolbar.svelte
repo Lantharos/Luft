@@ -41,8 +41,7 @@
 	{#each tools as tool (tool.id)}
 		<button
 			type="button"
-			class="icon-button"
-			class:chosen={editor.tool === tool.id}
+			class={['icon-button', { chosen: editor.tool === tool.id }]}
 			aria-label={tool.label}
 			aria-pressed={editor.tool === tool.id}
 			{@attach tooltip(`${tool.label}  ${tool.key}`)}
@@ -56,8 +55,7 @@
 			{#each COLORS as color (color)}
 				<button
 					type="button"
-					class="swatch"
-					class:chosen={editor.color === color}
+					class={['swatch', { chosen: editor.color === color }]}
 					style:background={color}
 					aria-label={t('edit-color', { color })}
 					aria-pressed={editor.color === color}

@@ -8,11 +8,10 @@
 <aside class="glass-sidebar drag-region gap-3 p-(--sheet-inset)">
 	<nav class="hidden-scroll scroll-fade flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto" aria-label={t('disks-drives')} {@attach selectionPill()}>
 		{#each disks.drives as drive (drive.id)}
-			{@const active = disks.drive?.id === drive.id}
+			{const active = $derived(disks.drive?.id === drive.id)}
 			<button
 				type="button"
-				class="nav-item tall"
-				class:active
+				class={['nav-item tall', { active }]}
 				aria-current={active ? 'page' : undefined}
 				onclick={() => disks.select(drive.id)}
 			>

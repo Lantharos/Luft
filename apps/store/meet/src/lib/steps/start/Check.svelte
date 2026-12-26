@@ -91,7 +91,7 @@
 	{:else}
 		<ul class="flex flex-col gap-1">
 			{#each findings as finding (finding.topic)}
-				{@const Icon = ICONS[finding.level]}
+				{const Icon = $derived(ICONS[finding.level])}
 				<li class="finding" data-level={finding.level}>
 					<span class="icon"><Icon size={19} /></span>
 					<span class="flex min-w-0 flex-col gap-0.5">

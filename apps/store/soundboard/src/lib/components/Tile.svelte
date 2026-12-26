@@ -54,9 +54,7 @@
 
 <button
 	type="button"
-	class="tile"
-	class:playing
-	class:arranging={arrangement.active}
+	class={['tile', { playing, arranging: arrangement.active }]}
 	style:--tile={color}
 	aria-pressed={playing}
 	onpointerdown={down}
@@ -75,7 +73,7 @@
 	<span class="name">{sound.name}</span>
 	{#if keys}<span class="keys">{keys}</span>{/if}
 	{#if playing}
-		<span class="progress" class:looping={sound.looping} style:animation-duration="{seconds}s"></span>
+		<span class={['progress', { looping: sound.looping }]} style:animation-duration="{seconds}s"></span>
 	{/if}
 </button>
 

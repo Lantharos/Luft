@@ -41,7 +41,7 @@
 	<div class="mx-auto flex w-full max-w-[820px] flex-col gap-7 px-8 pt-2 pb-10">
 		<Loaded resource={release}>
 			{#snippet children(release)}
-				{@const reasons = flagged(release)}
+				{const reasons = $derived(flagged(release))}
 				<Section>
 					<Row title={statusLabel(release.status)} description={release.next ?? undefined} icon={TONE_ICONS[statusTone(release.status)]} />
 					{#if release.status === 'in-review' && reasons.length}
@@ -71,7 +71,7 @@
 						description={release.commit ? t('developer-release-commit', { commit: release.commit.slice(0, 7) }) : undefined}
 					>
 						{#if release.run_url}
-							{@const run = release.run_url}
+							{const run = $derived(release.run_url)}
 							<button type="button" class="button" data-leaves onclick={() => openUrl(run)}>{t('developer-release-see-build')}</button>
 						{/if}
 					</Row>

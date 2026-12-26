@@ -75,7 +75,7 @@
 	}
 </script>
 
-<div class="objects" class:dark style:--zoom={zoom}>
+<div class={['objects', { dark }]} style:--zoom={zoom}>
 	{#each shown as object (object.id)}
 		{#if object.kind === 'text'}
 			<TextBox

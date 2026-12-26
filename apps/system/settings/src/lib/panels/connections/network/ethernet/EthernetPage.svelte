@@ -24,8 +24,8 @@
 
 <SubPage {title} {onclose}>
 	{#each wired as device (device.device)}
-		{@const name = connections.wiredTitle(device)}
-		{@const rows = device.details ? detailRows(device.details) : []}
+		{const name = $derived(connections.wiredTitle(device))}
+		{const rows = $derived(device.details ? detailRows(device.details) : [])}
 		<div class="flex flex-col gap-3">
 			<StateHero title={name} icon={device.phone ? Smartphone : EthernetPort} tint="connections" detail={connections.wiredSummary(device)}>
 				{#snippet trailing()}
@@ -49,7 +49,7 @@
 						</Row>
 					{/each}
 					{#if device.connection}
-						{@const path = device.connection}
+						{const path = $derived(device.connection)}
 						<Row title={t('settings-network-connection-settings')} onclick={() => onconfigure({ kind: 'wired', path, device: device.device }, name)} />
 					{/if}
 				</Section>

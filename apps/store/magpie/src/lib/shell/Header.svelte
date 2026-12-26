@@ -18,7 +18,7 @@
 	let { title, subtitle, overlay = false, actions }: Props = $props();
 </script>
 
-<header class="drag-region header" class:overlay class:fade-idle={overlay}>
+<header class={['drag-region header', { overlay, 'fade-idle': overlay }]}>
 	{#if chrome.mode === 'library'}
 		<button
 			type="button"

@@ -23,8 +23,7 @@
 		<button
 			type="button"
 			role="radio"
-			class="swatch"
-			class:selected={option.value === value}
+			class={['swatch', { selected: option.value === value }]}
 			aria-checked={option.value === value}
 			aria-label={option.label}
 			style:background={option.color}

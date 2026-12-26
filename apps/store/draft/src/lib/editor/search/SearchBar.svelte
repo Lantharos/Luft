@@ -106,7 +106,7 @@
 </script>
 
 {#snippet option(label: string, active: boolean, run: () => void, Icon: typeof Regex)}
-	<button type="button" class="search-option" class:active aria-label={label} aria-pressed={active} onclick={run} {@attach tooltip(label)}>
+	<button type="button" class={['search-option', { active }]} aria-label={label} aria-pressed={active} onclick={run} {@attach tooltip(label)}>
 		<Icon size={16} />
 	</button>
 {/snippet}
@@ -114,8 +114,7 @@
 <div class="search-bar" role="search">
 	<button
 		type="button"
-		class="icon-button search-expand"
-		class:open={replacing}
+		class={['icon-button search-expand', { open: replacing }]}
 		aria-label={replacing ? t('draft-search-hide-replace') : t('draft-search-show-replace')}
 		aria-expanded={replacing}
 		onclick={() => (replacing = !replacing)}
@@ -125,7 +124,7 @@
 	</button>
 	<div class="search-rows">
 		<div class="search-row">
-			<div class="search-field" class:invalid>
+			<div class={['search-field', { invalid }]}>
 				<input
 					bind:this={searchField}
 					bind:value={search}
@@ -140,7 +139,7 @@
 				{@render option(t('draft-search-whole-word'), wholeWord, () => toggle('wholeWord'), WholeWord)}
 				{@render option(t('draft-search-regex'), regexp, () => toggle('regexp'), Regex)}
 			</div>
-			<span class="search-summary" class:invalid aria-live="polite">{summary}</span>
+			<span class={['search-summary', { invalid }]} aria-live="polite">{summary}</span>
 			<button type="button" class="icon-button" aria-label={t('draft-search-previous')} onclick={() => findPrevious(view)} {@attach tooltip(t('draft-search-previous'))}>
 				<ArrowUp size={16} />
 			</button>

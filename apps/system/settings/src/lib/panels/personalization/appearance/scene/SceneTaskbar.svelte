@@ -35,15 +35,13 @@
 
 <div class="taskbar" style:--surface={paint.surface} style:--backdrop={paint.backdrop} style:--ink={paint.ink} style:--focused={paint.focused} style:--button="{button}px" style:--radius="{rounded ? radius : 0}px" style:--slot-radius="{rounded ? button * 0.3 : 0}px">
 	{#if laid.bar}
-		<span class="bar" class:floating={style === 'floating'} style:left={px(laid.bar.x)} style:top={px(laid.bar.y)} style:width={px(laid.bar.width)} style:height={px(laid.bar.height)}>
+		<span class={['bar', { floating: style === 'floating' }]} style:left={px(laid.bar.x)} style:top={px(laid.bar.y)} style:width={px(laid.bar.width)} style:height={px(laid.bar.height)}>
 			{#if look === 'gradient-blur'}<GradientBlur extended={style === 'bar'} edge={laid.bar.edge} />{/if}
 		</span>
 	{/if}
 	{#each laid.islands as island (island.elements.join(' '))}
 		<span
-			class="island"
-			class:separate={!laid.bar}
-			class:vertical={island.vertical}
+			class={['island', { separate: !laid.bar, vertical: island.vertical }]}
 			style:left={px(island.box.x)}
 			style:top={px(island.box.y)}
 			style:width={px(island.box.width)}
@@ -55,7 +53,7 @@
 					<span class="slot"><StartMark size={Math.round(button * 0.5)} /></span>
 				{:else if element === 'dock'}
 					{#each slots(island.vertical) as app, index (index)}
-						<span class="slot" class:focused={index === 0}>
+						<span class={['slot', { focused: index === 0 }]}>
 							{#if app}
 								<AppIcon icon={app.icon} id={app.id} size={icon} />
 							{:else}
@@ -64,7 +62,7 @@
 						</span>
 					{/each}
 				{:else if element === 'clock'}
-					<span class="clock" class:vertical={island.vertical}><span></span><span></span></span>
+					<span class={['clock', { vertical: island.vertical }]}><span></span><span></span></span>
 				{:else}
 					<span class={['status', element === 'tray' && 'tray']}><span></span><span></span>{#if element !== 'tray'}<span></span>{/if}</span>
 				{/if}

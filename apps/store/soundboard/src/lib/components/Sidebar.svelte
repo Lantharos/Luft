@@ -21,11 +21,10 @@
 	</div>
 	<nav class="hidden-scroll scroll-fade flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto" {@attach selectionPill()}>
 		{#each app.library.boards as board (board.id)}
-			{@const active = app.board?.id === board.id && !app.search}
+			{const active = $derived(app.board?.id === board.id && !app.search)}
 			<button
 				type="button"
-				class="nav-item"
-				class:active
+				class={['nav-item', { active }]}
 				aria-current={active ? 'page' : undefined}
 				onclick={() => {
 					app.boardId = board.id;

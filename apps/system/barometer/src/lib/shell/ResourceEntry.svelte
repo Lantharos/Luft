@@ -15,7 +15,7 @@
 	let summary = $derived(monitor.latest ? resource.summary(monitor.latest) : '');
 </script>
 
-<button type="button" class="nav-item tall entry" class:active aria-current={active ? 'page' : undefined} onclick={() => app.open(resource.id)}>
+<button type="button" class={['nav-item tall entry', { active }]} aria-current={active ? 'page' : undefined} onclick={() => app.open(resource.id)}>
 	<span class="text">
 		<span class="title">{resource.title}</span>
 		<span class="nav-detail summary">{summary}</span>

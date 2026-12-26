@@ -44,7 +44,7 @@
 
 <DialogWindow>
 	{#if shownState}
-		{@const shown = shownState.dialog}
+		{const shown = $derived(shownState.dialog)}
 		{#if install}
 			<DetailsDialog {install} onclose={close} />
 		{:else if shown.kind === 'consent'}

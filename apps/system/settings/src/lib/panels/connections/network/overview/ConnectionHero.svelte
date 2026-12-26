@@ -86,7 +86,7 @@
 			<button type="button" class="button" onclick={details}>{t('settings-network-details')}</button>
 		{/if}
 		{#if network.wifi}
-			{@const radio = network.wifi}
+			{const radio = $derived(network.wifi)}
 			<Switch label={t('settings-network-wifi')} checked={radio.enabled} disabled={!radio.hardwareEnabled} onchange={(enabled) => commands.networkSetWifi({ enabled })} />
 		{/if}
 	</div>

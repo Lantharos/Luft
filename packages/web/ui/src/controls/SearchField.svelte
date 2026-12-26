@@ -19,9 +19,9 @@
 	}
 </script>
 
-<label class="search {variant}" class:large data-no-drag>
+<label class={['search', variant, { large }]} data-no-drag>
 	<Search size={large ? 17 : 16} class="icon" />
-	<input bind:this={input} class:text-field={variant === 'field'} type="search" placeholder={label} aria-label={label} spellcheck="false" bind:value {onkeydown} />
+	<input bind:this={input} class={{ 'text-field': variant === 'field' }} type="search" placeholder={label} aria-label={label} spellcheck="false" bind:value {onkeydown} />
 </label>
 
 <style>

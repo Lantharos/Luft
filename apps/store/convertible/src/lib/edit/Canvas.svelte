@@ -215,8 +215,7 @@
 	<div class="relative">
 		<canvas
 			bind:this={canvas}
-			class="block touch-none rounded-[6px]"
-			class:crosshair={editor.tool !== 'move'}
+			class={['block touch-none rounded-[6px]', { crosshair: editor.tool !== 'move' }]}
 			aria-label={t('edit-canvas')}
 			onpointerdown={pointerdown}
 			onpointermove={pointermove}

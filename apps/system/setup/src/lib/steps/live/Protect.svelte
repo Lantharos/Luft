@@ -70,6 +70,6 @@
 </StepFrame>
 
 {#if confirming && install.target}
-	{@const encryption = confirming.encryption}
+	{const encryption = $derived(confirming.encryption)}
 	<ConfirmInstall target={install.target} onconfirm={() => start(encryption)} onclose={() => (confirming = null)} />
 {/if}

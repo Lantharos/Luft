@@ -15,7 +15,7 @@
 	let { family, divided, onopen, onuse, onremove }: Props = $props();
 </script>
 
-<div class="font-row" class:divided>
+<div class={['font-row', { divided }]}>
 	<button type="button" class="main" {@attach tooltip(t('settings-fonts-open', { family: family.name }))} onclick={onopen}>
 		<span class="name">{family.name}</span>
 		<span class="sample" style:font-family="'{family.name}', var(--font-sans)" aria-hidden="true">{t('settings-fonts-sample')}</span>

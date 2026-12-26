@@ -78,7 +78,7 @@
 {/if}
 
 {#if confirming && confirmation}
-	{@const mode = confirming}
+	{const mode = $derived(confirming)}
 	<ConfirmDialog
 		title={t(confirmation.title)}
 		description={t(confirmation.warning)}

@@ -25,7 +25,7 @@
 	}
 </script>
 
-<footer class="status-bar" class:hidden={!document && !workspace.notice}>
+<footer class={['status-bar', { hidden: !document && !workspace.notice }]}>
 	<span class="min-w-0 flex-1 truncate">
 		{#if workspace.notice}
 			<button type="button" class="status-notice" onclick={() => (workspace.notice = null)}>{workspace.notice}</button>

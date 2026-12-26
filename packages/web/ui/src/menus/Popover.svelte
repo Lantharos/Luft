@@ -43,10 +43,7 @@
 	{@attach topLayer}
 	{@attach place}
 	{@attach revealContents}
-	class="popover"
-	class:placed={placement}
-	class:above={placement?.above}
-	class:sideways={side}
+	class={['popover', { placed: placement, above: placement?.above, sideways: side }]}
 	{id}
 	{role}
 	aria-label={label}

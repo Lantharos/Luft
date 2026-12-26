@@ -186,7 +186,7 @@
 	{/if}
 	<div bind:this={content} class="virtual-content" style:height="{geometry.height}px">
 		{#each placed as { item, index } (key(item))}
-			{@const position = geometry.position(index)}
+			{const position = $derived(geometry.position(index))}
 			<div
 				class="virtual-item"
 				style:transform="translate3d({position.x}px, {position.y}px, 0)"

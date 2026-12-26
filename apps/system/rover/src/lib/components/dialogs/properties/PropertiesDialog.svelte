@@ -161,7 +161,7 @@
 
 	{#snippet actions()}
 		{#if drive}
-			{@const folder = drive.mountPoint}
+			{const folder = $derived(drive.mountPoint)}
 			<button class="button" type="button" onclick={() => exploreSpace(folder).then(onclose, (caught) => (error = errorText(caught)))}>{t('rover-free-up-space')}</button>
 		{/if}
 		<button class="button" type="button" onclick={onclose}>{t('rover-properties-done')}</button>

@@ -15,7 +15,7 @@
 
 <OptionTiles title={t('settings-lock-style')} {options} value={settings['lock-screen-clock']} onchange={(face) => lock.set('lock-screen-clock', face)}>
 	{#snippet visual(option)}
-		{@const face = faces[option.value]}
+		{const face = $derived(faces[option.value])}
 		<span class="sample" style:font-family={face.family} style:font-weight={face.weight} style:letter-spacing="{face.tracking}em"
 			style:font-size="{face.height * 0.77}px">{option.value === 'stacked' ? '10\n24' : '10:24'}</span>
 	{/snippet}

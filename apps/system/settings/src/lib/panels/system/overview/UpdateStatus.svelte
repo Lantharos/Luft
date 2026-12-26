@@ -40,7 +40,7 @@
 </script>
 
 <div class="status">
-	<span class="ring" class:good={Icon === Check}>
+	<span class={['ring', { good: Icon === Check }]}>
 		<Icon size={20} />
 	</span>
 	<div class="flex min-w-0 flex-col gap-0.5">
@@ -72,7 +72,7 @@
 			</button>
 		{/if}
 		{#if next?.notes}
-			{@const release = next}
+			{const release = $derived(next)}
 			<button type="button" class="plain-button" onclick={() => (notes = release)}>{t('settings-updates-see-new')}</button>
 		{/if}
 	</div>

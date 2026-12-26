@@ -24,11 +24,11 @@
 	}
 </script>
 
-<div class="model" class:flat>
+<div class={['model', { flat }]}>
 	<div class="flex items-center gap-3">
 		<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 			<span class="truncate text-[14.5px] font-medium">{model.name}</span>
-			<span class="truncate text-[12.5px]" class:text-[var(--danger)]={download?.problem} class:text-[var(--text-muted)]={!download?.problem}>{describe()}</span>
+			<span class={['truncate text-[12.5px]', { 'text-[var(--danger)]': download?.problem, 'text-[var(--text-muted)]': !download?.problem }]}>{describe()}</span>
 		</span>
 		{#if download}
 			{#if download.problem}

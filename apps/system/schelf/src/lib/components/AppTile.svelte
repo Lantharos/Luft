@@ -14,7 +14,7 @@
 	<AppArt icon={app.icon} source={app.kind === 'extension' ? 'extension' : null} size={52} />
 	<span class="text">
 		<span class="name">{app.name}</span>
-		<span class="summary" class:single={installed}>{app.summary}</span>
+		<span class={['summary', { single: installed }]}>{app.summary}</span>
 		{#if installed}
 			<span class="installed"><Check size={13} />{t('tile-installed')}</span>
 		{/if}

@@ -38,8 +38,8 @@
 		style:--compact-count={options.length === 4 ? 2 : Math.min(options.length, 3)}
 	>
 		{#each options as option (option.value)}
-			{@const selected = option.value === value}
-			<button type="button" role="radio" class="option" class:large class:selected aria-checked={selected} {disabled} onclick={() => onchange(option.value)}>
+			{const selected = $derived(option.value === value)}
+			<button type="button" role="radio" class={['option', { large, selected }]} aria-checked={selected} {disabled} onclick={() => onchange(option.value)}>
 				<span class="visual">{@render visual(option, selected)}</span>
 				<span class="label">{option.label}</span>
 			</button>

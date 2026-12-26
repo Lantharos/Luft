@@ -31,7 +31,7 @@
 	}
 </script>
 
-<div class="cell" class:problem data-index={index} {@attach problem ? tooltip(problem) : undefined}>
+<div class={['cell', { problem }]} data-index={index} {@attach problem ? tooltip(problem) : undefined}>
 	{#if readonly}
 		<span class="base">{pair.base}</span>
 		<ArrowRight size={14} class="flex-none text-[var(--text-muted)]" />

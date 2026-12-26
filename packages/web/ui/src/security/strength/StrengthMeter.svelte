@@ -7,7 +7,7 @@
 <div class="flex flex-col gap-1.5 px-1">
 	<div class="meter" aria-hidden="true">
 		{#each [1, 2, 3] as step (step)}
-			<span class:filled={strength.level >= step} data-level={strength.level}></span>
+			<span class={{ filled: strength.level >= step }} data-level={strength.level}></span>
 		{/each}
 	</div>
 	<p class="text-[12.5px] text-[var(--text-muted)]">{strength.label}</p>

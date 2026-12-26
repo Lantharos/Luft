@@ -121,7 +121,7 @@
 {/if}
 
 {#if removing}
-	{@const chosen = removing}
+	{const chosen = $derived(removing)}
 	<Dialog
 		title={chosen.kind === 'key' ? t('settings-users-keys-remove-key-title') : t('settings-users-keys-remove-card-title')}
 		description={methods?.password ? undefined : t('settings-users-keys-remove-last')}

@@ -48,12 +48,11 @@
 		{#if queue.items.length}
 			<button
 				type="button"
-				class="icon-button queue"
+				class={['icon-button queue', { busy: busy > 0 }]}
 				aria-label={t('header-queue', { count: busy })}
 				{@attach tooltip(t('header-queue', { count: busy }))}
 				aria-pressed={session.view === 'queue'}
 				style:--done={queue.fraction}
-				class:busy={busy > 0}
 				onclick={() => (session.view = session.view === 'queue' ? 'convert' : 'queue')}
 			>
 				<ListChecks size={18} />

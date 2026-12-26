@@ -29,8 +29,7 @@
 </script>
 
 <div
-	class="picture"
-	class:arranging
+	class={['picture', { arranging }]}
 	role="img"
 	style:left="{object.x * zoom}px"
 	style:top="{object.y * zoom}px"

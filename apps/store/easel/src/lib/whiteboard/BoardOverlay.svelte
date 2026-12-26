@@ -36,11 +36,11 @@
 
 <svg class="pointer-events-none absolute inset-0 size-full overflow-visible" aria-hidden="true">
 	{#if box && !whiteboard.editing}
-		{@const rect = screen(box.x, box.y, box.w, box.h)}
+		{const rect = $derived(screen(box.x, box.y, box.w, box.h))}
 		<rect class="frame" x={rect.x - 4} y={rect.y - 4} width={rect.width + 8} height={rect.height + 8} rx="6" />
 		{#if arrow}
 			{#each ends as [x, y], index (index)}
-				{@const point = screen(x, y)}
+				{const point = $derived(screen(x, y))}
 				<circle class="handle" cx={point.x} cy={point.y} r="6" />
 			{/each}
 		{:else}
@@ -48,7 +48,7 @@
 		{/if}
 	{/if}
 	{#if whiteboard.marquee}
-		{@const rect = screen(whiteboard.marquee.x, whiteboard.marquee.y, whiteboard.marquee.w, whiteboard.marquee.h)}
+		{const rect = $derived(screen(whiteboard.marquee.x, whiteboard.marquee.y, whiteboard.marquee.w, whiteboard.marquee.h))}
 		<rect class="marquee" {...rect} />
 	{/if}
 </svg>

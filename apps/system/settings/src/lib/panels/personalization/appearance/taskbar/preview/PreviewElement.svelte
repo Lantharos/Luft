@@ -28,14 +28,14 @@
 	let small = $derived(plate * 0.62);
 </script>
 
-<span class="element" class:vertical style:--button="{button}px">
+<span class={['element', { vertical }]} style:--button="{button}px">
 	{#if id === 'gust'}
 		<span class="slot">
 			<span class="gust"><StartMark size={gustSize} /></span>
 		</span>
 	{:else if id === 'dock'}
 		{#each shownApps as app, index (app.id)}
-			<span class="slot" class:focused={index === 0}>
+			<span class={['slot', { focused: index === 0 }]}>
 				<span class="icon"><AppIcon icon={app.icon} id={app.id} size={appIcon} /></span>
 				{#if index < RUNNING}
 					<span class="dot"></span>

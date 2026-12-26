@@ -103,7 +103,7 @@
 {:else}
 	<button type="button" class="collapsed" onclick={() => reader.toggle(message.id)}>
 		<Avatar picture={null} name={name} size={28} />
-		<span class="flex-none text-[13.5px] font-semibold" class:unseen={!message.seen}>{name}</span>
+		<span class={['flex-none text-[13.5px] font-semibold', { unseen: !message.seen }]}>{name}</span>
 		<span class="min-w-0 flex-1 truncate text-left text-[13px] text-[var(--text-muted)]">{message.snippet}</span>
 		<span class="flex-none text-[12.5px] text-[var(--text-muted)]">{relativeDay(message.date)}</span>
 	</button>

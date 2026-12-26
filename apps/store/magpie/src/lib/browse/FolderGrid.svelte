@@ -21,11 +21,10 @@
 
 <VirtualScroller bind:this={scroller} class="hidden-scroll scroll-fade min-h-0 flex-1" items={library.siblings} key={(item) => item.path} layout={LAYOUT}>
 	{#snippet children(item, index)}
-		{@const thumbnail = thumbnails.source(item)}
+		{const thumbnail = $derived(thumbnails.source(item))}
 		<button
 			type="button"
-			class="tile"
-			class:current={item.path === library.current?.path}
+			class={['tile', { current: item.path === library.current?.path }]}
 			aria-label={item.name}
 			aria-current={item.path === library.current?.path}
 			{@attach tooltip(item.name)}

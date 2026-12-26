@@ -43,7 +43,7 @@
 {#if manager.tabs.list.length > 1}
 	<div class="tab-strip" role="tablist" aria-label={t('rover-tabs')}>
 		{#each manager.tabs.list as tab (tab.id)}
-			{@const Icon = tabIcon(tab)}
+			{const Icon = $derived(tabIcon(tab))}
 			<div
 				class={['tab', manager.tabs.activeId === tab.id && 'is-active', drag.target?.key === tabDropKey(tab.id) && 'is-drop-target']}
 				role="presentation"

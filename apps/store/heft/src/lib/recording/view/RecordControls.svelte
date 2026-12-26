@@ -40,7 +40,7 @@
 
 {#if here}
 	<div class="recording" role="status" aria-label={t('record-recording', { time: formatClock(recorder.length / 1000) })}>
-		<span class="dot" class:paused={recorder.paused} style:--level={recorder.level}></span>
+		<span class={['dot', { paused: recorder.paused }]} style:--level={recorder.level}></span>
 		<span class="tabular-nums">{formatClock(recorder.length / 1000)}</span>
 		{#if recorder.paused}
 			<IconButton icon={Play} label={t('record-resume')} onclick={() => void recorder.resume()} />

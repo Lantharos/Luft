@@ -32,8 +32,7 @@
 
 {#if paint && glyph}
 	<span
-		class="glyph plated"
-		class:rim={paint.rim > 0}
+		class={['glyph plated', { rim: paint.rim > 0 }]}
 		style:width="{size}px"
 		style:height="{size}px"
 		style:--plate={paint.plate}

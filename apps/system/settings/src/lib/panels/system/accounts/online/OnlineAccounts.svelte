@@ -34,7 +34,7 @@
 	<Group title={t('settings-accounts-online')}>
 		<Dash>
 			{#if online.state === 'ready'}
-				{@const snapshot = online.snapshot}
+				{const snapshot = $derived(online.snapshot)}
 				{#each snapshot.accounts as account (account.id)}
 					<AccountCard {account} drive={snapshot.drives.find((drive) => drive.account === account.id)} onsigninagain={() => (again = account)} />
 				{/each}

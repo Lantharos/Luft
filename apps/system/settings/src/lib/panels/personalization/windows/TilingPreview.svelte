@@ -68,10 +68,7 @@
 	{/if}
 	{#each Array.from({ length: WINDOWS }, (_, index) => boxes[index]!) as window, index (index)}
 		<span
-			class="window"
-			class:squared
-			class:focused={index === 1}
-			class:hidden={!window.shown}
+			class={['window', { squared, focused: index === 1, hidden: !window.shown }]}
 			style:left={percent(window.x, WIDTH)}
 			style:top={percent(window.y, HEIGHT)}
 			style:width={percent(window.width, WIDTH)}

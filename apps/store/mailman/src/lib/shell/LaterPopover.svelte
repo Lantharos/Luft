@@ -14,7 +14,7 @@
 
 <Popover {anchor} label={t('mailman-later')} role="menu" align="end" minWidth={240} {onclose}>
 	{#each SNOOZES as moment (moment.id)}
-		{@const at = moment.at()}
+		{const at = $derived(moment.at())}
 		<button
 			type="button"
 			role="menuitem"

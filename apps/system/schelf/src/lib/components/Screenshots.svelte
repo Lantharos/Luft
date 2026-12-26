@@ -42,7 +42,7 @@
 {/if}
 
 {#if open !== null && shown[open]}
-	{@const shot = shown[open]}
+	{const shot = $derived(shown[open])}
 	<div class="lightbox" role="dialog" transition:fade aria-modal="true" aria-label={shot.caption ?? t('screenshots-one')}>
 		<button type="button" class="backdrop" aria-label={t('screenshots-close')} onclick={() => (open = null)}></button>
 		<figure>

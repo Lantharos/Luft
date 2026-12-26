@@ -18,12 +18,12 @@
 
 <div class="grid grid-cols-3 gap-2">
 	{#each parts as part (part)}
-		{@const label = t(labels[part])}
+		{const label = $derived(t(labels[part]))}
 		<div class="flex flex-col items-center gap-3 rounded-[18px] bg-[var(--card)] py-4" role="radiogroup" aria-label={label}>
 			<div class="grid w-3/4 grid-cols-3 gap-1">
 				{#each places as place (place)}
-					{@const active = current(part) === place}
-					{@const hint = t(labels[place])}
+					{const active = $derived(current(part) === place)}
+					{const hint = $derived(t(labels[place]))}
 					<button type="button" class="spot" role="radio" aria-label={hint} aria-checked={active}
 						onclick={() => move(part, place)} {@attach tooltip(hint)}>
 						{#if active}<span class="size-1.5 rounded-full bg-[var(--accent-text)]"></span>{/if}

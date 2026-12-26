@@ -12,7 +12,7 @@
 	let { label, description, selected, onclick, children }: Props = $props();
 </script>
 
-<button type="button" role="radio" class="card" class:selected aria-checked={selected} {onclick}>
+<button type="button" role="radio" class={['card', { selected }]} aria-checked={selected} {onclick}>
 	<span class="frame">{@render children()}</span>
 	<span class="label">{label}</span>
 	{#if description}

@@ -58,7 +58,7 @@
 	}
 </script>
 
-<div class="field" class:cell={position !== undefined}>
+<div class={['field', { cell: position !== undefined }]}>
 	<label class="label" for={id}>{position ? position + '.' : label}</label>
 	<div class="control">
 		<input
@@ -66,8 +66,7 @@
 			aria-label={label}
 			onpaste={paste}
 			{id}
-			class="text-field"
-			class:invalid={Boolean(error) || Boolean(position && !completed && value.length >= 4)}
+			class={['text-field', { invalid: Boolean(error) || Boolean(position && !completed && value.length >= 4) }]}
 			autocomplete="off"
 			autocapitalize="off"
 			spellcheck="false"

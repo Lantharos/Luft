@@ -95,9 +95,9 @@
 	{:else if details}
 		<dl class="flex flex-col">
 			{#each rows(details) as row (row.label)}
-				<div class="row" class:wrap={row.wrap}>
+				<div class={['row', { wrap: row.wrap }]}>
 					<dt>{row.label}</dt>
-					<dd class:font-mono={row.mono} class:mono={row.mono} data-selectable>{row.value}</dd>
+					<dd class={{ 'font-mono': row.mono, mono: row.mono }} data-selectable>{row.value}</dd>
 				</div>
 			{/each}
 		</dl>

@@ -21,9 +21,7 @@
 </script>
 
 <div
-	class="scene"
-	class:dark={scene.dark}
-	class:black={scene.dark && scene.pureBlack}
+	class={['scene', { dark: scene.dark, black: scene.dark && scene.pureBlack }]}
 	aria-hidden="true"
 	style:aspect-ratio={shape}
 	style:--corner={scene.rounded ? `${Math.max(4, 12 * scale * 1.4)}px` : '0'}

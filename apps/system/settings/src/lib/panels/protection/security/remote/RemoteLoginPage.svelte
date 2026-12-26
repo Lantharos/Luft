@@ -124,7 +124,7 @@
 {/if}
 
 {#if warning}
-	{@const chosen = warning}
+	{const chosen = $derived(warning)}
 	<ConfirmDialog
 		title={t(WARNINGS[chosen].title)}
 		description={t(WARNINGS[chosen].description)}

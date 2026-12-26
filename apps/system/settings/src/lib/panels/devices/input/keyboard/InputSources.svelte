@@ -67,10 +67,10 @@
 	{/snippet}
 	<Section description={t('settings-keyboard-sources-description')}>
 		{#each sources as [type, id], index (`${type}:${id}`)}
-			{@const source = known.get(`${type}:${id}`)}
+			{const source = $derived(known.get(`${type}:${id}`))}
 			<Row title={source?.name ?? id}>
 				{#if keyboardsInstalled && source?.link}
-					{@const link = source.link}
+					{const link = $derived(source.link)}
 					<IconButton icon={Pencil} label={t('settings-keyboard-source-edit')} onclick={() => void openKeyboards(link)} />
 				{/if}
 				<IconButton icon={ArrowUp} label={t('settings-keyboard-source-up')} disabled={index === 0} onclick={() => move(index, -1)} />

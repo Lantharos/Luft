@@ -32,7 +32,7 @@
 	</div>
 	<div class="flex flex-col gap-1" role="radiogroup" aria-label={t('setup-custom-free-label')}>
 		{#each install.freeSpaces as { drive, space } (`${drive.block}@${space.offset}`)}
-			{@const key = `${drive.block}@${space.offset}`}
+			{const key = $derived(`${drive.block}@${space.offset}`)}
 			<OptionRow
 				icon={Box}
 				title={t('setup-custom-free-space', { size: bytes(space.size) })}

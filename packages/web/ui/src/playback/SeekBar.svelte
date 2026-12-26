@@ -73,10 +73,8 @@
 	aria-valuenow={shown}
 	aria-valuetext={formatClock(shown)}
 	aria-disabled={!length}
-	class="seek"
+	class={['seek', { active: hover !== null || draft !== null, disabled: !length }]}
 	style:--thumb="{THUMB}px"
-	class:active={hover !== null || draft !== null}
-	class:disabled={!length}
 	onpointerdown={pointerDown}
 	onpointermove={pointerMove}
 	onpointerup={pointerUp}

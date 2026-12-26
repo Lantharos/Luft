@@ -51,11 +51,10 @@
 			<span></span>
 		{/each}
 		{#each { length }, index (index)}
-			{@const date = index + 1}
+			{const date = $derived(index + 1)}
 			<button
 				type="button"
-				class="date"
-				class:selected={shown.year === year && shown.month === month && date === day}
+				class={['date', { selected: shown.year === year && shown.month === month && date === day }]}
 				onclick={() => select(date)}
 			>
 				{date}

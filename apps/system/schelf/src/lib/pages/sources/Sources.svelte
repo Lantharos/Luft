@@ -112,7 +112,7 @@
 		{:else if sources.length}
 			<Section title={t('sources-added')}>
 				{#each sources as source (source.file)}
-					{@const operation = operations.forKey(key(source))}
+					{const operation = $derived(operations.forKey(key(source)))}
 					<Row
 						title={source.name}
 						description={operation?.state === 'failed' ? operation.error! : [source.url, source.packages.length ? t('sources-installed-from', { packages: source.packages.join(', ') }) : ''].filter(Boolean).join(' · ')}

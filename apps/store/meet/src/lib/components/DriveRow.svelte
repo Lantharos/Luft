@@ -14,7 +14,7 @@
 	let { icon: Icon = Usb, title, detail, selected, disabled = false, onclick }: Props = $props();
 </script>
 
-<button type="button" class="drive" class:selected role="radio" aria-checked={selected} {disabled} {onclick}>
+<button type="button" class={['drive', { selected }]} role="radio" aria-checked={selected} {disabled} {onclick}>
 	<span class="icon"><Icon size={20} /></span>
 	<span class="flex min-w-0 flex-1 flex-col text-left">
 		<span class="truncate text-[15px] font-medium">{title}</span>

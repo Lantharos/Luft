@@ -70,7 +70,7 @@
 {#each SOUND_GROUPS as group (group.title)}
 	<Section title={t(group.title)}>
 		{#each group.sounds as sound (sound.name)}
-			{@const file = custom[sound.name]}
+			{const file = $derived(custom[sound.name])}
 			<Row title={t(sound.title)} description={file ? basename(file) : t('settings-sound-default')} truncate below={problem?.where === sound.name ? failure : undefined}>
 				{#if file}
 					<IconButton icon={RotateCcw} label={t('settings-sound-reset', { sound: t(sound.title) })} onclick={() => reset(sound.name)} />

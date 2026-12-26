@@ -31,7 +31,7 @@
 		<AppArt icon={app.icon} desktop={app.desktop} source={app.source} size={40} />
 		<span class="flex min-w-0 flex-col gap-0.5">
 			<span class="truncate text-[14px] font-medium">{app.name}</span>
-			<span class="truncate text-[12.5px]" class:failed={operation?.state === 'failed'}>{detail}</span>
+			<span class={['truncate text-[12.5px]', { failed: operation?.state === 'failed' }]}>{detail}</span>
 		</span>
 	</button>
 	<div class="flex flex-none items-center gap-2">

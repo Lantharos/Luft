@@ -57,7 +57,7 @@
 		<Row title={t('app-license')}><span class="max-w-[320px] truncate" data-selectable>{license(details.license)}</span></Row>
 	{/if}
 	{#if details?.homepage}
-		{@const homepage = details.homepage}
+		{const homepage = $derived(details.homepage)}
 		<Row title={t('app-website')} description={new URL(homepage).host}>
 			<button type="button" class="button" data-leaves onclick={() => openUrl(homepage)}>{t('app-visit')}</button>
 		</Row>

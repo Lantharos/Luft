@@ -100,7 +100,7 @@
 		</Section>
 	{:else}
 		<Section description={t('settings-cursors-store-description')}>
-			<div class="results" class:loading>
+			<div class={['results', { loading }]}>
 				{#if result}
 					{#each result.items as item (item.id)}
 						<StoreItem {item} current={desktop.values['cursor-theme'] ?? ''} onuse={(theme) => desktop.set('cursor-theme', theme)} />

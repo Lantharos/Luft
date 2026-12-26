@@ -21,7 +21,7 @@
 	<span class="text">
 		<span class="label">{title}</span>
 		{#if value}
-			<span class="value" class:alert>{value}</span>
+			<span class={['value', { alert }]}>{value}</span>
 		{/if}
 	</span>
 	<ChevronRight size={14} class="chevron" />

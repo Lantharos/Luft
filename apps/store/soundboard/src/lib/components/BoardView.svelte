@@ -27,12 +27,12 @@
 	}
 </script>
 
-<main class="glass-content" class:dragging ondragover={dragged} ondragleave={() => (dragging = false)} ondrop={dropped}>
+<main class={['glass-content', { dragging }]} ondragover={dragged} ondragleave={() => (dragging = false)} ondrop={dropped}>
 	<TitleBar>
 		<div class="flex-1"><div class="w-[240px]"><SearchField bind:value={app.search} label={t('sounds-search')} /></div></div>
 		{#snippet actions()}
 			{#if arrangement.on || (app.sounds.length > 1 && !app.search)}
-				<button type="button" class="button" class:primary={arrangement.on} aria-pressed={arrangement.on} onclick={arrangement.toggle}>
+				<button type="button" class={['button', { primary: arrangement.on }]} aria-pressed={arrangement.on} onclick={arrangement.toggle}>
 					{#if arrangement.on}<Check size={16} />{t('sounds-arrange-done')}{:else}<Grip size={16} />{t('sounds-arrange')}{/if}
 				</button>
 			{/if}
@@ -46,11 +46,9 @@
 		{#if app.sounds.length}
 			<div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
 				{#each app.sounds as sound, index (sound.id)}
-					{@const lifted = arrangement.drag?.from === index}
+					{const lifted = $derived(arrangement.drag?.from === index)}
 					<div
-						class="slot"
-						class:lifted
-						class:sliding={arrangement.drag && (!lifted || arrangement.dropping)}
+						class={['slot', { lifted, sliding: arrangement.drag && (!lifted || arrangement.dropping) }]}
 						style:translate={arrangement.shift(index)}
 						animate:arrangement.settle
 					>

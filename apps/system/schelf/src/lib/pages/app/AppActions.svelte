@@ -107,7 +107,7 @@
 		{:else if store?.needsReview.length}
 			<p class="max-w-[320px] text-right text-[13px] text-[var(--text-muted)]">{t('app-needs-review', { needs: sandboxLacks(store.needsReview) })}</p>
 		{:else if store?.download}
-			{@const file = store.download}
+			{const file = $derived(store.download)}
 			<button type="button" class="button large" title={file.name} data-leaves onclick={() => openUrl(file.url)}>{t('app-download')}</button>
 		{/if}
 	</div>
@@ -132,7 +132,7 @@
 {/if}
 
 {#if reviewing}
-	{@const reviewed = reviewing}
+	{const reviewed = $derived(reviewing)}
 	<StoreConsent
 		asked={askedByUpdate(reviewed)}
 		updating

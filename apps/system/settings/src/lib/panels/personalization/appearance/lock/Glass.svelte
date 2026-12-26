@@ -3,7 +3,7 @@
 	let { picture, material, dark }: { picture: string | null; material: Material; dark: boolean } = $props();
 </script>
 
-<span class="glass {material}" class:light={!dark} aria-hidden="true">
+<span class={['glass', material, { light: !dark }]} aria-hidden="true">
 	{#if picture}
 		<img src={picture} alt="" decoding="async" />
 		{#if material === 'fluted'}

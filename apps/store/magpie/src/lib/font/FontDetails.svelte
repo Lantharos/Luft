@@ -35,7 +35,7 @@
 			<dd class="text-[13px] leading-relaxed break-words whitespace-pre-line text-[var(--text)]" data-selectable>{value}</dd>
 		{/each}
 		{#if face?.licenseUrl}
-			{@const url = face.licenseUrl}
+			{const url = $derived(face.licenseUrl)}
 			<dt></dt>
 			<dd><button type="button" class="plain-button -ml-3" data-leaves onclick={() => openUri(url)}>{t('magpie-font-read-license')}</button></dd>
 		{/if}

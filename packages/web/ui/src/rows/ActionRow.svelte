@@ -20,7 +20,7 @@
 		<span class="text">
 			<span class="title">{title}</span>
 			{#if description}
-				<span class="description" class:alert>{description}</span>
+				<span class={['description', { alert }]}>{description}</span>
 			{/if}
 		</span>
 		{#if trailing}

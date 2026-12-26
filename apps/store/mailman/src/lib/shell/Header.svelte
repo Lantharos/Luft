@@ -15,7 +15,7 @@
 </script>
 
 <header class="drag-region header">
-	<div class="flex min-w-0 flex-none items-center gap-1" style:width={width ? `${width}px` : undefined} class:flex-1={!width}>
+	<div class={['flex min-w-0 flex-none items-center gap-1', { 'flex-1': !width }]} style:width={width ? `${width}px` : undefined}>
 		{@render leading?.()}
 		<div class="min-w-0 px-2">
 			<h1 class="truncate text-[15px] font-semibold">{title}</h1>

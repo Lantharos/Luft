@@ -91,7 +91,7 @@
 <MoreButton title={t('settings-network-more')}>
 	<Section>
 		{#if network.airplane}
-			{@const airplane = network.airplane}
+			{const airplane = $derived(network.airplane)}
 			<Row title={t('settings-network-airplane')} icon={Plane} description={airplane.hardware ? t('settings-network-airplane-hardware') : undefined}>
 				<Switch label={t('settings-network-airplane')} checked={airplane.enabled || airplane.hardware} disabled={airplane.hardware} onchange={(enabled) => commands.networkSetAirplane({ enabled })} />
 			</Row>

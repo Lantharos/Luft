@@ -36,7 +36,7 @@
 	{#each who as person (person.shift)}
 		<span class="text-[var(--text-soft)]">{person.label}</span>
 		{#each rights as right (right.bit)}
-			{@const flag = right.bit << person.shift}
+			{const flag = $derived(right.bit << person.shift)}
 			<span class="grid place-items-center">
 				<Checkbox
 					label={t('rover-permissions-can', { who: person.name, right: right.name })}

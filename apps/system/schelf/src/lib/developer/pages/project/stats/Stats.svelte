@@ -30,8 +30,8 @@
 
 <Loaded resource={stats}>
 	{#snippet children(data)}
-		{@const busiest = Math.max(0, ...data.days.map((day) => day.installs))}
-		<div class="totals" class:opacity-60={stats.loading}>
+		{const busiest = $derived(Math.max(0, ...data.days.map((day) => day.installs)))}
+		<div class={['totals', { 'opacity-60': stats.loading }]}>
 			<p><span class="number">{count(data.total.installs)}</span><span class="label">{installs}</span></p>
 			<p><span class="number">{count(data.total.updates)}</span><span class="label">{t('developer-stats-updates')}</span></p>
 			<p><span class="number">{count(busiest)}</span><span class="label">{t('developer-stats-busiest')}</span></p>

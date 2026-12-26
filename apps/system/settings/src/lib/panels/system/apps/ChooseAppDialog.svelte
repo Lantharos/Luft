@@ -30,7 +30,7 @@
 	<SearchField label={t('settings-apps-search')} bind:value={query} />
 	<div class="list">
 		{#each shown as app (app.id)}
-			<button type="button" class="app" class:current={app.id === current} onclick={() => onchoose(app.id)}>
+			<button type="button" class={['app', { current: app.id === current }]} onclick={() => onchoose(app.id)}>
 				<AppIcon icon={app.icon} id={app.id} size={28} />
 				<span class="flex-1 truncate">{app.name}</span>
 				{#if app.id === current}<Check size={16} class="text-[var(--accent)]" />{/if}

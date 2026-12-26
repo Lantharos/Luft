@@ -26,7 +26,7 @@
 
 <fieldset>
 	<legend>{label}</legend>
-	<div class="words" class:invalid={Boolean(error)}>
+	<div class={['words', { invalid: Boolean(error) }]}>
 		{#each words as _, index (index)}
 			<WordField
 				bind:this={fields[index]}

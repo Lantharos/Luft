@@ -13,7 +13,7 @@
 
 <div class="flex items-center justify-between gap-4 rounded-[var(--radius-group)] bg-[var(--surface)] px-5 py-4">
 	<div class="flex min-w-0 flex-col gap-1">
-		<span class="text-[14px] font-semibold" class:text-[var(--danger)]={pulled}>
+		<span class={['text-[14px] font-semibold', { 'text-[var(--danger)]': pulled }]}>
 			{t(pulled ? 'app-pulled' : 'app-warning', { name })}
 		</span>
 		<p class="text-[13.5px] text-[var(--text-soft)]">

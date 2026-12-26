@@ -89,7 +89,7 @@
 			<button type="button" class="button" onclick={signOut}>{t('account-sign-out')}</button>
 			<button type="button" class="button primary" onclick={() => account.close()}>{t('account-done')}</button>
 		{:else if step.step === 'waiting'}
-			{@const page = step.approval.page}
+			{const page = $derived(step.approval.page)}
 			<button type="button" class="button" onclick={() => account.close()}>{t('account-cancel')}</button>
 			<button type="button" class="button primary" data-leaves onclick={() => openUrl(page)}>{t('account-open-page')}</button>
 		{:else}

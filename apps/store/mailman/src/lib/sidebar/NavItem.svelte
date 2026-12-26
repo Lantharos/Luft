@@ -19,18 +19,18 @@
 </script>
 
 {#if rail}
-	<button type="button" class="nav-item rail" class:active aria-label={count > 0 ? t('mailman-sidebar-folder-count', { folder: label, count: shownCount }) : label} aria-current={active ? 'page' : undefined} {onclick} {@attach tooltip(count > 0 ? t('mailman-sidebar-folder-count-tooltip', { folder: label, count: shownCount }) : label)}>
+	<button type="button" class={['nav-item rail', { active }]} aria-label={count > 0 ? t('mailman-sidebar-folder-count', { folder: label, count: shownCount }) : label} aria-current={active ? 'page' : undefined} {onclick} {@attach tooltip(count > 0 ? t('mailman-sidebar-folder-count-tooltip', { folder: label, count: shownCount }) : label)}>
 		<Icon size={18} />
 		{#if count > 0}
-			<span class="dot" class:strong></span>
+			<span class={['dot', { strong }]}></span>
 		{/if}
 	</button>
 {:else}
-	<button type="button" class="nav-item" class:active aria-current={active ? 'page' : undefined} {onclick}>
+	<button type="button" class={['nav-item', { active }]} aria-current={active ? 'page' : undefined} {onclick}>
 		<Icon size={18} />
 		<span class="min-w-0 flex-1 truncate">{label}</span>
 		{#if count > 0}
-			<span class="nav-count" class:strong>{shownCount}</span>
+			<span class={['nav-count', { strong }]}>{shownCount}</span>
 		{/if}
 	</button>
 {/if}

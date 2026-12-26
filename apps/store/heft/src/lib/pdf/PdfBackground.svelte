@@ -45,4 +45,4 @@
 	});
 </script>
 
-<canvas bind:this={canvas} class="absolute inset-0 size-full" class:invisible={!shown} aria-hidden="true"></canvas>
+<canvas bind:this={canvas} class={['absolute inset-0 size-full', { invisible: !shown }]} aria-hidden="true"></canvas>

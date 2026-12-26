@@ -11,7 +11,7 @@
 	let { title, icon: Icon, span = 3, children }: Props = $props();
 </script>
 
-<div class="control" class:plain={!Icon} style:--span={span}>
+<div class={['control', { plain: !Icon }]} style:--span={span}>
 	{#if Icon}<span class="glyph"><Icon size={16} /></span>{/if}
 	<span class="min-w-0 flex-1 truncate">{title}</span>
 	{@render children()}

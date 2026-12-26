@@ -13,7 +13,7 @@
 	let { title, icon: Icon, active = false, count, onclick, leading }: Props = $props();
 </script>
 
-<button type="button" class="nav-item" class:active aria-current={active ? 'page' : undefined} {onclick}>
+<button type="button" class={['nav-item', { active }]} aria-current={active ? 'page' : undefined} {onclick}>
 	{#if leading}
 		{@render leading()}
 	{:else if Icon}

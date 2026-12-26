@@ -83,10 +83,10 @@
 			{results.count === 0 ? t('terminal-search-none') : t('terminal-search-position', { index: results.index + 1, count: results.count })}
 		{/if}
 	</span>
-	<button type="button" class="search-toggle" class:is-on={caseSensitive} aria-pressed={caseSensitive} aria-label={t('terminal-search-match-case')} {@attach tooltip(t('terminal-search-match-case'))} onclick={() => (caseSensitive = !caseSensitive)}>
+	<button type="button" class={['search-toggle', { 'is-on': caseSensitive }]} aria-pressed={caseSensitive} aria-label={t('terminal-search-match-case')} {@attach tooltip(t('terminal-search-match-case'))} onclick={() => (caseSensitive = !caseSensitive)}>
 		<CaseSensitive size={16} />
 	</button>
-	<button type="button" class="search-toggle" class:is-on={regex} aria-pressed={regex} aria-label={t('terminal-search-regex')} {@attach tooltip(t('terminal-search-regex'))} onclick={() => (regex = !regex)}>
+	<button type="button" class={['search-toggle', { 'is-on': regex }]} aria-pressed={regex} aria-label={t('terminal-search-regex')} {@attach tooltip(t('terminal-search-regex'))} onclick={() => (regex = !regex)}>
 		<Regex size={15} />
 	</button>
 	<button type="button" class="search-toggle" aria-label={t('terminal-search-previous')} {@attach tooltip(t('terminal-search-previous'))} onclick={() => step(-1)}><ChevronUp size={16} /></button>

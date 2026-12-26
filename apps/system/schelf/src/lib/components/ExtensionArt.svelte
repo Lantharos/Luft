@@ -23,7 +23,7 @@
 	{#if pictured}
 		<img class="picture" src={art} alt="" loading="lazy" decoding="async" onerror={() => (artBroken = true)} />
 	{/if}
-	<span class="icon" class:corner={pictured}>
+	<span class={['icon', { corner: pictured }]}>
 		{#if icon && !iconBroken}
 			<img src={icon} alt="" loading="lazy" decoding="async" onerror={() => (iconBroken = true)} />
 		{:else}

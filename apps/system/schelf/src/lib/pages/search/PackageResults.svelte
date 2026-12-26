@@ -65,14 +65,14 @@
 		{:else}
 			<div class="flex flex-col gap-0.5">
 				{#each packages as found (found.package)}
-					{@const operation = operations.forKey(key(found))}
-					{@const installed = library.system(found.package)}
+					{const operation = $derived(operations.forKey(key(found)))}
+					{const installed = $derived(library.system(found.package))}
 					<div class="row">
 						<button type="button" class="main" disabled={!installed} onclick={() => open(found)}>
 							<AppArt icon={null} source="system" size={40} />
 							<span class="flex min-w-0 flex-col gap-0.5">
 								<span class="truncate text-[14px] font-medium text-[var(--text)]">{found.package}</span>
-								<span class="truncate text-[12.5px]" class:failed={operation?.state === 'failed'}>{operation?.state === 'failed' ? operation.error : found.summary}</span>
+								<span class={['truncate text-[12.5px]', { failed: operation?.state === 'failed' }]}>{operation?.state === 'failed' ? operation.error : found.summary}</span>
 							</span>
 						</button>
 						{#if operation && operation.state !== 'failed'}

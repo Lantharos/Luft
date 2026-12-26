@@ -39,7 +39,7 @@
 <Group title={t('settings-power-devices')}>
 	<Dash>
 		{#each devices as device (device.id)}
-			{@const kind = KINDS[device.kind]}
+			{const kind = $derived(KINDS[device.kind])}
 			<Card title={device.name ?? t(kind.label)} icon={kind.icon} span={2}>
 				{#snippet action()}
 					{#if device.charging}<BatteryCharging size={15} aria-label={t('settings-power-charging')} class="text-[var(--success)]" />{/if}

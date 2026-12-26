@@ -61,8 +61,7 @@
 	{@attach topLayer}
 	{@attach place}
 	{@attach revealContents}
-	class="menu-panel"
-	class:placed={placement}
+	class={['menu-panel', { placed: placement }]}
 	style:left="{placement?.left ?? at.x}px"
 	style:top="{placement?.top ?? at.y}px"
 	style:transform-origin={placement?.origin ?? 'top left'}

@@ -10,7 +10,7 @@
 
 <div class="dots" role="meter" aria-label={t('settings-sound-input-level')} aria-valuemin={0} aria-valuemax={1} aria-valuenow={level}>
 	{#each { length: DOTS }, dot (dot)}
-		<i class:lit={dot < lit}></i>
+		<i class={{ lit: dot < lit }}></i>
 	{/each}
 </div>
 

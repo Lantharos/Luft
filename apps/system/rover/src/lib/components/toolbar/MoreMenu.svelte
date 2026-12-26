@@ -75,7 +75,7 @@
 		{#if missing.length > 0}
 			<MenuSeparator />
 			{#each missing as place (place)}
-				{@const Icon = sidebar.placeArt(place, manager.userDirs).icon}
+				{const Icon = $derived(sidebar.placeArt(place, manager.userDirs).icon)}
 				<MenuItem onclick={() => run(() => sidebar.restore(place), close)}>
 					<Icon size={16} />
 					<span class="flex-1">{t('rover-more-show-place', { name: sidebar.placeLabel(place, manager.userDirs) })}</span>

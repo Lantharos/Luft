@@ -79,7 +79,7 @@
  description={lines.slice(1).join(' ')} onclose={cancel}>
 		{#snippet actions()}
 			{#each ask.choices.toReversed() as choice, index (choice)}
-				{@const value = ask.choices.length - 1 - index}
+				{const value = $derived(ask.choices.length - 1 - index)}
 				<button class={['button', value === 0 && 'primary']} type="button" onclick={() => reply({ choice: value })}>{choice}</button>
 			{/each}
 		{/snippet}

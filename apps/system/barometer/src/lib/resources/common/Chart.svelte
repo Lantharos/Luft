@@ -37,7 +37,7 @@
 			{/each}
 		</div>
 	</div>
-	<div class="plot" class:tall>
+	<div class={['plot', { tall }]}>
 		<Graph class="h-full w-full" {lines} {max} {floor} {binary} onscale={(value) => (top = value)} />
 		{#if scale}
 			<span class="scale">{scale(max ?? top)}</span>

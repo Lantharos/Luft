@@ -32,17 +32,17 @@
 </script>
 
 {#snippet glyph(index: number, place: string)}
-	{@const symbol = levels[index]}
+	{const symbol = $derived(levels[index])}
 	{#if symbol.kind !== 'empty'}
-		<span class="glyph {place} {emphasis(index)}" class:dead={symbol.kind === 'dead'} class:named={symbol.kind === 'function'}>{shown(symbol)}</span>
+		<span class={['glyph', place, emphasis(index), { dead: symbol.kind === 'dead', named: symbol.kind === 'function' }]}>{shown(symbol)}</span>
 	{/if}
 {/snippet}
 
-<button type="button" class="cap" class:selected class:pressed aria-pressed={selected} tabindex={selected ? 0 : -1} onclick={onselect} {onkeydown}>
+<button type="button" class={['cap', { selected, pressed }]} aria-pressed={selected} tabindex={selected ? 0 : -1} onclick={onselect} {onkeydown}>
 	{#if layer !== null && layered !== null}
-		{@const symbol = levels[layered]}
+		{const symbol = $derived(levels[layered])}
 		{#if symbol.kind !== 'empty'}
-			<span class="glyph single" class:inherited={layered !== layer} class:dead={symbol.kind === 'dead'} class:named={symbol.kind === 'function'}>{shown(symbol)}</span>
+			<span class={['glyph single', { inherited: layered !== layer, dead: symbol.kind === 'dead', named: symbol.kind === 'function' }]}>{shown(symbol)}</span>
 		{/if}
 	{:else}
 		{#if capital}

@@ -35,7 +35,7 @@
 	<SearchField label={t('settings-apps-search')} bind:value={query} />
 	<div class="flex h-80 flex-col gap-1 overflow-y-auto">
 		{#each shown as choice (choice.app.id)}
-			{@const { app } = choice}
+			{const { app } = $derived(choice)}
 			<div class="flex min-h-11 items-center gap-3">
 				<AppIcon icon={app.icon} id={app.id} size={28} />
 				<span class="flex-1 truncate">{app.name}</span>

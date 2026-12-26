@@ -9,7 +9,7 @@
 	let { value, unit, size = 'large', mono = false }: Props = $props();
 </script>
 
-<span class={['value', size]} class:font-mono={mono} data-selectable>
+<span class={['value', size, { 'font-mono': mono }]} data-selectable>
 	{value}{#if unit}<small>{unit}</small>{/if}
 </span>
 

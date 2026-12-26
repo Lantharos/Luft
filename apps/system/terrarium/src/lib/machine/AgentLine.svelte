@@ -22,7 +22,7 @@
 </script>
 
 <div class="agent">
-	<span class="pulse" class:idle={!machine.activity}></span>
+	<span class={['pulse', { idle: !machine.activity }]}></span>
 	<span class="font-medium">{agent}</span>
 	{#if machine.activity}
 		<code class="activity" data-selectable>{machine.activity}</code>

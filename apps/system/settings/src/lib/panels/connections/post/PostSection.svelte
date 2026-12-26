@@ -35,7 +35,7 @@
 	onchange={(chosen) => post.settings.set('visibility', chosen)}
 >
 	{#snippet visual(option)}
-		{@const Icon = ICONS[option.value]}
+		{const Icon = $derived(ICONS[option.value])}
 		<Icon size={26} />
 	{/snippet}
 </OptionTiles>

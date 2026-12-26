@@ -36,7 +36,7 @@
 {/if}
 
 {#if removing}
-	{@const key = removing}
+	{const key = $derived(removing)}
 	<ConfirmDialog
 		title={t('settings-remote-login-key-remove-title', { name: keyName(key) })}
 		description={t('settings-remote-login-key-remove-description')}

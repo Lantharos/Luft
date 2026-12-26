@@ -72,7 +72,7 @@
 </Row>
 
 {#if open && app.desktop}
-	{@const desktop = app.desktop}
+	{const desktop = $derived(app.desktop)}
 	<Row title={t('app-restart-title', { name: app.name })} description={t('app-restart-description')}>
 		<button type="button" class="button" disabled={busy} onclick={() => restart(desktop)}>{t('app-restart')}</button>
 	</Row>

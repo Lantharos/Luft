@@ -68,7 +68,7 @@
 {/if}
 
 {#if removing}
-	{@const key = removing}
+	{const key = $derived(removing)}
 	<ConfirmDialog
 		title={t('settings-passwords-ssh-remove-title', { name: label(key) })}
 		description={key.chip ? t('settings-passwords-ssh-remove-chip') : t('settings-passwords-ssh-remove-description')}

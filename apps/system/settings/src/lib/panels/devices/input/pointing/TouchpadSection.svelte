@@ -51,7 +51,7 @@
 	{#snippet action()}
 		<Switch label={t('settings-mouse-touchpad')} checked={!off} onchange={(on) => touchpad.set('send-events', on ? 'enabled' : 'disabled')} />
 	{/snippet}
-	<div class="flex flex-col gap-2 transition-opacity" class:opacity-45={off} inert={off}>
+	<div class={['flex flex-col gap-2 transition-opacity', { 'opacity-45': off }]} inert={off}>
 		<Dash>
 			<Card title={t('settings-mouse-speed')} icon={MousePointer}>
 				<SpeedSlider label={t('settings-mouse-touchpad-speed')} value={touchpad.values.speed ?? 0} disabled={off} onchange={(speed) => touchpad.set('speed', speed)} />

@@ -55,7 +55,7 @@
 			{#if picture && machine.state !== 'off' && machine.state !== 'preparing'}
 				<img class="picture" src={picture} alt="" draggable="false" />
 			{/if}
-			<div class="veil" class:clear={!picture}>
+			<div class={['veil', { clear: !picture }]}>
 				{#if machine.state === 'preparing'}
 					<div class="flex w-64 flex-col items-center gap-3">
 						<p>{stateLabel(machine)}</p>

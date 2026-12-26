@@ -20,7 +20,7 @@
 	let ratio = $derived(page.width && page.height ? `${page.width} / ${page.height}` : '1 / 1.414');
 </script>
 
-<figure class="card" class:lifted data-page={page.id}>
+<figure class={['card', { lifted }]} data-page={page.id}>
 	<button type="button" class="paper" style:aspect-ratio={ratio} aria-label={t('page-adjust', { number })} onclick={onopen}>
 		{#if page.thumbnail}
 			<img src={`${fileUrl(page.thumbnail)}?v=${page.version}`} alt="" draggable="false" />

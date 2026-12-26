@@ -93,13 +93,13 @@
 {:else if dialog?.kind === 'look'}
 	<FolderLookDialog entries={dialog.entries} onclose={dialogs.close} />
 {:else if dialog?.kind === 'empty-trash'}
-	{@const trashPath = dialog.trashPath}
+	{const trashPath = $derived(dialog.trashPath)}
 	<EmptyTrashDialog onconfirm={() => manager.actions.emptyTrash(trashPath).then(trash.refresh)} onclose={dialogs.close} />
 {:else if dialog?.kind === 'delete-forever'}
-	{@const ids = dialog.ids}
+	{const ids = $derived(dialog.ids)}
 	<DeleteForeverDialog count={ids.length} onconfirm={() => manager.actions.deleteForever(ids).then(trash.refresh)} onclose={dialogs.close} />
 {:else if dialog?.kind === 'delete-items'}
-	{@const paths = dialog.paths}
+	{const paths = $derived(dialog.paths)}
 	<DeleteForeverDialog count={paths.length} onconfirm={() => manager.actions.deleteItems(paths)} onclose={dialogs.close} />
 {:else if dialog?.kind === 'encrypt'}
 	<EncryptDialog entries={dialog.entries} notify={manager.notify} onclose={dialogs.close} />
@@ -108,7 +108,7 @@
 		<UnlockDialog request={dialog.request} onclose={dialogs.close} />
 	{/key}
 {:else if dialog?.kind === 'recovery-key'}
-	{@const { key, opens } = dialog}
+	{const { key, opens } = $derived(dialog)}
 	<RecoveryKeyDialog
 		{key}
 		title={t('rover-recovery-title')}

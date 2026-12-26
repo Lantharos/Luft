@@ -114,11 +114,11 @@
 	<ShortcutTiles {store} {binding} {onrecord} />
 
 	{#if info}
-		{@const current = info}
+		{const current = $derived(info)}
 		<Dash>
 			<Card title={t('settings-dictation-language')}>
 				<Select label={t('settings-dictation-language')} options={languages} value={settings.values.language ?? ''} onchange={(code) => settings.set('language', code)} />
-				<span class="text-[12.5px]" class:text-[var(--danger)]={!available} class:text-[var(--text-muted)]={available}>
+				<span class={['text-[12.5px]', { 'text-[var(--danger)]': !available, 'text-[var(--text-muted)]': available }]}>
 					{available ? t('settings-dictation-language-description') : t('settings-dictation-language-unavailable', { language: spoken?.name ?? '' })}
 				</span>
 			</Card>

@@ -105,7 +105,7 @@
 </SubPage>
 
 {#if revoking}
-	{@const entry = revoking}
+	{const entry = $derived(revoking)}
 	<ConfirmDialog
 		title={t('settings-sharing-revoke-title', { app: name(entry) })}
 		description={t(entry.active ? 'settings-sharing-revoke-active' : 'settings-sharing-revoke-description')}

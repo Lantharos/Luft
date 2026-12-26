@@ -122,7 +122,7 @@
 </div>
 
 {#if chooser.replacing}
-	{@const { paths, clashes } = chooser.replacing}
+	{const { paths, clashes } = $derived(chooser.replacing)}
 	<ReplaceDialog {clashes} onreplace={() => chooser.replace(paths)} onclose={keepEditing} />
 {/if}
 

@@ -30,8 +30,7 @@
 </div>
 <button
 	type="button"
-	class="icon-button"
-	class:on={documentState.fit === 'page-width'}
+	class={['icon-button', { on: documentState.fit === 'page-width' }]}
 	aria-label={t('magpie-document-fit-width')}
 	aria-pressed={documentState.fit === 'page-width'}
 	disabled={!documentState.viewer}
@@ -42,8 +41,7 @@
 </button>
 <button
 	type="button"
-	class="icon-button"
-	class:on={documentState.fit === 'page-fit'}
+	class={['icon-button', { on: documentState.fit === 'page-fit' }]}
 	aria-label={t('magpie-document-fit-page')}
 	aria-pressed={documentState.fit === 'page-fit'}
 	disabled={!documentState.viewer}

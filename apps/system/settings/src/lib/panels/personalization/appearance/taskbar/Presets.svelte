@@ -33,8 +33,8 @@
 
 <OptionTiles title={t('settings-taskbar-presets')} {options} value={current} onchange={onselect}>
 	{#snippet visual(preset)}
-		{@const { arrangement, style } = PRESETS[preset.value]}
-		{@const { islands, bar } = sketch(arrangement, style === 'bar')}
+		{const { arrangement, style } = $derived(PRESETS[preset.value])}
+		{const { islands, bar } = $derived(sketch(arrangement, style === 'bar'))}
 		<svg viewBox="0 0 {WIDTH} {HEIGHT}" width={WIDTH} height={HEIGHT} aria-hidden="true">
 			<rect fill="var(--control-hover)" width={WIDTH} height={HEIGHT} rx="6" />
 			{#if bar}

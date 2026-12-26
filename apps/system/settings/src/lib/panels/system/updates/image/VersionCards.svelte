@@ -28,7 +28,7 @@
 </script>
 
 {#if overview.previous && !overview.returning && !overview.switching}
-	{@const previous = overview.previous}
+	{const previous = $derived(overview.previous)}
 	<Card title={t('settings-updates-go-back-title')} icon={RotateCcw} span={3}>
 		{#if previous.version}
 			<BigValue value={versionLabel(previous.version)} size="medium" />
@@ -41,7 +41,7 @@
 {/if}
 
 {#if overview.offer && !overview.returning && !overview.switching}
-	{@const offer = overview.offer}
+	{const offer = $derived(overview.offer)}
 	<Card title={t(TITLES[offer.to])} icon={Microchip} span={3}>
 		<span class="text-[13px] leading-snug text-[var(--text-muted)]">{describe(offer)}</span>
 		{#if activity.running === 'switch'}

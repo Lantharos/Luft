@@ -92,7 +92,7 @@
 	{#each firewall.networks as network (network.connection)}
 		<OptionTiles title={network.name} options={types} value={network.networkType ?? 'public'} disabled={locked} onchange={(networkType) => classify(network, networkType)}>
 			{#snippet visual(option)}
-				{@const Icon = TYPE_ICONS[option.value]}
+				{const Icon = $derived(TYPE_ICONS[option.value])}
 				<Icon size={26} />
 			{/snippet}
 		</OptionTiles>

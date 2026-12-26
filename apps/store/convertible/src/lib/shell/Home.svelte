@@ -20,7 +20,7 @@
 	}
 </script>
 
-<section class="drop" class:over aria-label={t('home-drop')}>
+<section class={['drop', { over }]} aria-label={t('home-drop')}>
 	<svg class="mark" viewBox="0 0 96 96" aria-hidden="true">
 		<path d="M20 38a30 30 0 0 1 54-14l7-8 3 29-29-3 9-8a19 19 0 0 0-34 8z" />
 		<path class="second" d="M76 58a30 30 0 0 1-54 14l-7 8-3-29 29 3-9 8a19 19 0 0 0 34-8z" />

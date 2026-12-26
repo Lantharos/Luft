@@ -19,7 +19,7 @@
 	let { device, status, alert, busy, disabled, ontoggle, oninspect }: Props = $props();
 </script>
 
-<div class="tile" class:connected={device.connected}>
+<div class={['tile', { connected: device.connected }]}>
 	<button type="button" class="main" {disabled} onclick={ontoggle}>
 		<IconTile icon={KIND_ICONS[device.kind]} tint={device.connected ? 'connections' : 'system'} size={36} />
 		<span class="flex min-w-0 flex-col">

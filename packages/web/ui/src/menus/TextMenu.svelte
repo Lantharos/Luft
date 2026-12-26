@@ -37,10 +37,10 @@
 </script>
 
 {#if shown}
-	{@const context = shown.context}
+	{const context = $derived(shown.context)}
 	<ContextMenu at={context} onclose={() => (shown = null)}>
 		{#if context.misspelled}
-			{@const misspelled = context.misspelled}
+			{const misspelled = $derived(context.misspelled)}
 			{#each context.suggestions as word, index (index)}
 				<MenuItem onclick={() => choose(() => spellcheck.replace(word))}>
 					<span class="suggestion">{word}</span>

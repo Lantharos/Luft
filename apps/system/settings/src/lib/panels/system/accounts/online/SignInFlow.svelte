@@ -74,7 +74,7 @@
 		{t('settings-accounts-working', { provider: providerName })}
 	</div>
 {:else if step.step === 'browser'}
-	{@const url = step.url}
+	{const url = $derived(step.url)}
 	<p class="text-[14px] leading-relaxed text-[var(--text-soft)]">
 		{t('settings-accounts-finish-in-browser', { provider: providerName })}
 	</p>

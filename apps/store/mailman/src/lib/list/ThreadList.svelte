@@ -40,7 +40,7 @@
 				{#if item.kind === 'summary'}
 					<SummaryRow summary={item.summary} onopen={() => navigate(item.summary.view)} />
 				{:else}
-					{@const row = item.row}
+					{const row = $derived(item.row)}
 					<ThreadRow
 						{row}
 						selected={list.selected === row.thread}

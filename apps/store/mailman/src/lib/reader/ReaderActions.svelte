@@ -44,7 +44,7 @@
 	<button type="button" class="icon-button" data-later aria-label={t('mailman-list-later')} onclick={(event) => later(event.currentTarget)} {@attach tooltip(t('mailman-list-later-tooltip'))}>
 		<Clock size={18} />
 	</button>
-	<button type="button" class="icon-button" class:starred aria-label={starred ? t('mailman-actions-remove-star') : t('mailman-actions-star')} onclick={() => void actions.setStar(threads, !starred)} {@attach tooltip(t('mailman-actions-star-tooltip'))}>
+	<button type="button" class={['icon-button', { starred }]} aria-label={starred ? t('mailman-actions-remove-star') : t('mailman-actions-star')} onclick={() => void actions.setStar(threads, !starred)} {@attach tooltip(t('mailman-actions-star-tooltip'))}>
 		{#if starred}<Star size={18} />{:else}<StarOutline size={18} />{/if}
 	</button>
 	<button type="button" class="icon-button" aria-label={t('mailman-actions-mark-unread')} onclick={() => void actions.setRead(threads, false)} {@attach tooltip(t('mailman-actions-mark-unread-tooltip'))}>

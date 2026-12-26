@@ -15,11 +15,10 @@
 	<h2 class="nav-heading">{t('sources-title')}</h2>
 	<nav class="flex flex-col gap-0.5" data-no-drag {@attach selectionPill()}>
 		{#each flatbed.scanners as scanner (scanner.id)}
-			{@const Icon = scanner.connection === 'usb' ? Usb : Printer}
+			{const Icon = $derived(scanner.connection === 'usb' ? Usb : Printer)}
 			<button
 				type="button"
-				class="nav-item tall"
-				class:active={flatbed.source === scanner.id}
+				class={['nav-item tall', { active: flatbed.source === scanner.id }]}
 				aria-current={flatbed.source === scanner.id ? 'page' : undefined}
 				disabled={flatbed.scanning}
 				onclick={() => flatbed.choose(scanner.id)}
@@ -41,8 +40,7 @@
 		{/if}
 		<button
 			type="button"
-			class="nav-item tall"
-			class:active={flatbed.source === CAMERA}
+			class={['nav-item tall', { active: flatbed.source === CAMERA }]}
 			aria-current={flatbed.source === CAMERA ? 'page' : undefined}
 			disabled={flatbed.scanning}
 			onclick={() => flatbed.choose(CAMERA)}

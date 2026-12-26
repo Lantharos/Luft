@@ -82,9 +82,7 @@
 <div class="frame" style:aspect-ratio={shape} style:max-width="{Math.round(240 * shape)}px">
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div
-		class="preview"
-		class:movable
-		class:dragging
+		class={['preview', { movable, dragging }]}
 		role={movable ? 'application' : 'img'}
 		aria-label={movable ? t('settings-appearance-wallpaper-position') : t('settings-page-wallpaper')}
 		tabindex={movable ? 0 : -1}
@@ -102,7 +100,7 @@
 				alt=""
 				decoding="async"
 				draggable="false"
-				class:contain={!fill}
+				class={{ contain: !fill }}
 				style:object-position={objectPosition(position)}
 				onload={(event) => {
 					const image = event.currentTarget as HTMLImageElement;

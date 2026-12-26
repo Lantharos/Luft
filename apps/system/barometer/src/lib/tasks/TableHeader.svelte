@@ -16,7 +16,7 @@
 </script>
 
 {#snippet heading(id: string, label: string, numeric: boolean)}
-	<button type="button" class="heading" class:numeric class:active={sort.column === id} onclick={() => onsort(id)}>
+	<button type="button" class={['heading', { numeric, active: sort.column === id }]} onclick={() => onsort(id)}>
 		<span class="truncate">{label}</span>
 		{#if sort.column === id}
 			{#if sort.direction === 'ascending'}

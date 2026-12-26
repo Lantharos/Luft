@@ -31,7 +31,7 @@
 
 <Loaded resource={verification}>
 	{#snippet children(state)}
-		{@const current = state.current}
+		{const current = $derived(state.current)}
 		<Section>
 			<Row
 				title={t(state.verified ? 'developer-verification-verified' : 'developer-verification-unverified', { publisher: publisher.name })}

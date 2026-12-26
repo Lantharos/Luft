@@ -63,7 +63,7 @@
 		</div>
 	</nav>
 	{#if running}
-		{@const value = percent(running)}
+		{const value = $derived(percent(running))}
 		<div class="activity">
 			<div class="flex items-baseline justify-between gap-2">
 				<span class="truncate">{namedActivity(running)}</span>

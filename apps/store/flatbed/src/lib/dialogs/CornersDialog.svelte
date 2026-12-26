@@ -94,8 +94,7 @@
 			{#each points as [x, y], index (index)}
 				<button
 					type="button"
-					class="handle"
-					class:active={dragging === index}
+					class={['handle', { active: dragging === index }]}
 					style:left="{x}px"
 					style:top="{y}px"
 					aria-label={t(CORNERS[index])}

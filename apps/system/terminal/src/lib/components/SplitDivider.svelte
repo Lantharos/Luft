@@ -26,8 +26,7 @@
 </script>
 
 <div
-	class="split-divider"
-	class:is-dragging={dragging}
+	class={['split-divider', { 'is-dragging': dragging }]}
 	role="separator"
 	aria-orientation={node.direction === 'row' ? 'vertical' : 'horizontal'}
 	onpointerdown={start}

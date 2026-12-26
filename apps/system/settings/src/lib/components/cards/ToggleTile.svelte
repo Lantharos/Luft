@@ -17,7 +17,7 @@
 	let { title, description, icon: Icon, checked, disabled = false, locked = false, span = 3, onchange }: Props = $props();
 </script>
 
-<button type="button" class="toggle" class:on={checked} role="switch" aria-checked={checked} aria-label={title} disabled={disabled || locked} style:--span={span} onclick={() => onchange(!checked)}>
+<button type="button" class={['toggle', { on: checked }]} role="switch" aria-checked={checked} aria-label={title} disabled={disabled || locked} style:--span={span} onclick={() => onchange(!checked)}>
 	<span class="glyph"><Icon size={16} /></span>
 	<span class="flex min-w-0 flex-1 flex-col">
 		<span class="line-clamp-2 leading-snug">{title}</span>

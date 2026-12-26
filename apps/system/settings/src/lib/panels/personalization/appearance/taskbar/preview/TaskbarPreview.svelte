@@ -171,9 +171,7 @@
 </script>
 
 <div
-	class="screen"
-	class:empty={!wallpaper}
-	class:dragging={arranging.dragging}
+	class={['screen', { empty: !wallpaper, dragging: arranging.dragging }]}
 	role="application"
 	aria-label={t('settings-taskbar-preview')}
 	bind:this={screen}
@@ -201,8 +199,7 @@
 	{#if arranging.dragging}
 		{#each targets as target (target.spot)}
 			<span
-				class="target"
-				class:aimed={arranging.aimed === target.spot}
+				class={['target', { aimed: arranging.aimed === target.spot }]}
 				style:left="{target.x}px"
 				style:top="{target.y}px"
 				style:width="{target.width}px"
@@ -211,19 +208,16 @@
 		{/each}
 	{/if}
 
-	<div class="taskbar {edge}" class:gone={!shown} class:hides={autoHide === 'always' && !arranging.dragging}>
+	<div class={['taskbar', edge, { gone: !shown, hides: autoHide === 'always' && !arranging.dragging }]}>
 		{#if joined}
-			<div class="bar" class:floating={style === 'floating'} style:left="{bar.x}px" style:top="{bar.y}px" style:width="{bar.width}px" style:height="{bar.height}px">
+			<div class={['bar', { floating: style === 'floating' }]} style:left="{bar.x}px" style:top="{bar.y}px" style:width="{bar.width}px" style:height="{bar.height}px">
 				{#if look === 'gradient-blur'}<GradientBlur extended={style === 'bar'} edge={edge} />{/if}
 			</div>
 		{/if}
 		{#each islands as island (keyOf(island.elements))}
-			{@const vertical = isVerticalEdge(edgeOf(island.spot))}
+			{const vertical = $derived(isVerticalEdge(edgeOf(island.spot)))}
 			<div
-				class="island {edgeOf(island.spot)}"
-				class:separate={!joined}
-				class:vertical
-				class:lifted={dragged(island)}
+				class={['island', edgeOf(island.spot), { separate: !joined, vertical, lifted: dragged(island) }]}
 				data-spot={island.spot}
 				style:left="{island.box.x}px"
 				style:top="{island.box.y}px"
@@ -236,8 +230,7 @@
 				{#each island.elements as element (element)}
 					<button
 						type="button"
-						class="element"
-						class:ghost={arranging.grip && 'element' in arranging.grip && arranging.grip.element === element}
+						class={['element', { ghost: arranging.grip && 'element' in arranging.grip && arranging.grip.element === element }]}
 						data-element={element}
 						aria-label={label(element)}
 						{@attach tooltip(label(element))}
@@ -260,13 +253,13 @@
 	</div>
 
 	{#if arranging.grip && 'element' in arranging.grip}
-		{@const element = arranging.grip.element}
+		{const element = $derived(arranging.grip.element)}
 		<div class="carried island separate" style:left="{arranging.pointer.x - arranging.offset.x}px" style:top="{arranging.pointer.y - arranging.offset.y}px">
 			<PreviewElement id={element} vertical={false} {apps} button={metrics.button} icon={metrics.icon} plate={metrics.plate} />
 		</div>
 	{/if}
 
-	<div class="corner {edge}" class:vertical={mainVertical} class:shown={!shown} style:--surface={cornerPaint.surface} style:--backdrop={cornerPaint.backdrop} style:--ink={cornerPaint.ink}>
+	<div class={['corner', edge, { vertical: mainVertical, shown: !shown }]} style:--surface={cornerPaint.surface} style:--backdrop={cornerPaint.backdrop} style:--ink={cornerPaint.ink}>
 		{#if present('gust')}
 			<span class="pill round" aria-hidden="true">
 				<span class="gust"><StartMark size={13} /></span>

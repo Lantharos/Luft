@@ -71,14 +71,13 @@
 
 <div
 	{@attach topLayer}
-	class="overlay"
-	class:windowed={!!fitting}
+	class={['overlay', { windowed: !!fitting }]}
 	role="presentation"
 	onpointerdown={(event) => event.target === event.currentTarget && onclose()}
 	in:backdrop
 	out:backdrop
 >
-	<div bind:this={panel} class="dialog" class:wide role="dialog" aria-modal="true" aria-label={title} tabindex="-1" onkeydown={trap} {@attach revealContents} in:appear out:appear>
+	<div bind:this={panel} class={['dialog', { wide }]} role="dialog" aria-modal="true" aria-label={title} tabindex="-1" onkeydown={trap} {@attach revealContents} in:appear out:appear>
 		<div class={['flex flex-col gap-1.5', fitting && 'drag-region']}>
 			<h2 class="text-[17px] font-semibold">{title}</h2>
 			{#if description}

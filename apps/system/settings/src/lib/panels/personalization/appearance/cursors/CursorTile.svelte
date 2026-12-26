@@ -33,7 +33,7 @@
 </script>
 
 <div bind:this={tile} class="tile">
-	<button type="button" class="choice" class:selected aria-pressed={selected} aria-label={theme.title} onclick={onselect}>
+	<button type="button" class={['choice', { selected }]} aria-pressed={selected} aria-label={theme.title} onclick={onselect}>
 		<span class="preview">
 			{#if source}
 				<img src={source} alt="" decoding="async" />

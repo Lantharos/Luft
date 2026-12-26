@@ -31,18 +31,18 @@
 {:else if item.type === 'text'}
 	<p class="px-2 py-1 text-[13.5px] leading-snug text-[var(--text-soft)]">{item.text}</p>
 {:else if item.type === 'row'}
-	{@const action = item.action}
+	{const action = $derived(item.action)}
 	<Row title={item.title} description={item.description ?? undefined} onclick={action ? () => act(action) : undefined}>
 		{#if item.value}<RowValue text={item.value} />{/if}
 	</Row>
 {:else if item.type === 'switch'}
-	{@const action = item.action}
+	{const action = $derived(item.action)}
 	<Row title={item.title} description={item.description ?? undefined}>
 		<Switch label={item.title} checked={item.checked} onchange={(on) => act(action, on)} />
 	</Row>
 {:else if item.type === 'choice'}
-	{@const action = item.action}
-	{@const pictures = item.options.every((option) => option.image) ? item.options.map((option) => ({ ...option, image: option.image! })) : []}
+	{const action = $derived(item.action)}
+	{const pictures = $derived(item.options.every((option) => option.image) ? item.options.map((option) => ({ ...option, image: option.image! })) : [])}
 	<Row title={item.title} description={item.description ?? undefined}>
 		{#if !pictures.length && item.options.length <= SEGMENTS}
 			<Segmented label={item.title} options={item.options} value={item.value} onchange={(value) => act(action, value)} />
@@ -56,8 +56,8 @@
 		{/snippet}
 	</Row>
 {:else if item.type === 'slider'}
-	{@const action = item.action}
-	{@const span = item.max - item.min}
+	{const action = $derived(item.action)}
+	{const span = $derived(item.max - item.min)}
 	<Row title={item.title} description={item.description ?? undefined}>
 		{#snippet below()}
 			<Slider
@@ -72,12 +72,12 @@
 		{/snippet}
 	</Row>
 {:else if item.type === 'button'}
-	{@const action = item.action}
+	{const action = $derived(item.action)}
 	<Row title={item.title} description={item.description ?? undefined}>
-		<button type="button" class="button" class:danger={item.danger} onclick={() => act(action)}>{item.label}</button>
+		<button type="button" class={['button', { danger: item.danger }]} onclick={() => act(action)}>{item.label}</button>
 	</Row>
 {:else if item.type === 'entry'}
-	{@const action = item.action}
+	{const action = $derived(item.action)}
 	<Row title={item.title} description={item.description ?? undefined}>
 		{#snippet below()}
 			<div role="presentation" onfocusout={() => typed !== item.value && act(action, typed)}>
@@ -93,12 +93,12 @@
 {:else if item.type === 'preview'}
 	<img class="preview" src={fileUrl(item.image)} alt={item.description} decoding="async" />
 {:else if item.type === 'sprite'}
-	{@const action = item.action}
+	{const action = $derived(item.action)}
 	<div class="sprite-row">
 		<SpritePreview image={item.image} cell={item.cell} columns={item.columns} frames={item.frames} rate={item.rate} />
 		<Row title={item.title} description={item.description ?? undefined}>
 			{#each item.actions as button, number (number)}
-				<button type="button" class="button" class:danger={button.danger} onclick={() => act(button.action)}>{button.label}</button>
+				<button type="button" class={['button', { danger: button.danger }]} onclick={() => act(button.action)}>{button.label}</button>
 			{/each}
 			{#if action && item.checked !== null}
 				<Switch label={item.title} checked={item.checked} onchange={(on) => act(action, on)} />
@@ -108,7 +108,7 @@
 {:else if item.type === 'taskbar-place'}
 	<TaskbarPlace element={item.element} />
 {:else if item.type === 'page'}
-	{@const key = item.key}
+	{const key = $derived(item.key)}
 	{#if showing(extension, item)}
 		<Row title={item.title} onclick={() => (app.section = `${extension.id.toLowerCase()}/${key}`)}>
 			{#if item.value}<RowValue text={item.value} />{/if}
@@ -122,7 +122,7 @@
 	{#each item.items as row, index (index)}
 		<Row title={row.title} description={row.description ?? undefined}>
 			{#each row.actions as action, number (number)}
-				<button type="button" class="button" class:danger={action.danger} onclick={() => act(action.action)}>{action.label}</button>
+				<button type="button" class={['button', { danger: action.danger }]} onclick={() => act(action.action)}>{action.label}</button>
 			{/each}
 		</Row>
 	{:else}

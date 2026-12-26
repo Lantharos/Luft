@@ -37,11 +37,10 @@
 	</h2>
 	<div class="flex flex-wrap gap-1.5" role="radiogroup">
 		{#each shown as target (target.id)}
-			{@const unavailable = capabilities.missing(target.id)}
+			{const unavailable = $derived(capabilities.missing(target.id))}
 			<button
 				type="button"
-				class="chip"
-				class:chosen={chosen === target.id}
+				class={['chip', { chosen: chosen === target.id }]}
 				role="radio"
 				aria-checked={chosen === target.id}
 				disabled={unavailable}

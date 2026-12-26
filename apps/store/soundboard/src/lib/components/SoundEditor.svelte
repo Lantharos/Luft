@@ -97,8 +97,7 @@
 					{#each Object.entries(ICONS) as [name, Icon] (name)}
 						<button
 							type="button"
-							class="swatch"
-							class:chosen={draft.look.value === name}
+							class={['swatch', { chosen: draft.look.value === name }]}
 							aria-label={name}
 							aria-pressed={draft.look.value === name}
 							onclick={() => (draft.look = { kind: 'icon', value: name })}
@@ -118,8 +117,7 @@
 				{#each Object.entries(COLORS) as [name, color] (name)}
 					<button
 						type="button"
-						class="swatch"
-						class:chosen={draft.color === name}
+						class={['swatch', { chosen: draft.color === name }]}
 						style:background={color}
 						aria-label={name}
 						aria-pressed={draft.color === name}

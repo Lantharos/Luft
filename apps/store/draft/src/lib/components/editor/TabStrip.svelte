@@ -27,7 +27,7 @@
 
 <div class="hidden-scroll flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" role="tablist" aria-label={t('draft-tabs')}>
 	{#each workspace.documents as document (document.id)}
-		{@const active = document === workspace.active}
+		{const active = $derived(document === workspace.active)}
 		<div
 			class={['tab', active && 'is-active', dragged === document && 'is-dragged']}
 			role="presentation"

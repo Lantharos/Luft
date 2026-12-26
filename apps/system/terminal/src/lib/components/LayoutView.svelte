@@ -18,7 +18,7 @@
 {#if node.kind === 'pane'}
 	<TerminalPane session={node.session} {workspace} {visible} {split} />
 {:else}
-	<div class="split" class:column={node.direction === 'column'}>
+	<div class={['split', { column: node.direction === 'column' }]}>
 		<div class="split-part" style:flex-grow={node.ratio}>
 			<LayoutView node={node.first} {workspace} {visible} split />
 		</div>

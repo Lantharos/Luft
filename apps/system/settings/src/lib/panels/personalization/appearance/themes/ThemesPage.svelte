@@ -59,10 +59,10 @@
 {#if asking?.kind === 'save'}
 	<NameDialog title={t('settings-themes-save-as')} name="" onsave={(name) => themes.save(name)} onclose={() => (asking = null)} />
 {:else if asking?.kind === 'rename'}
-	{@const theme = asking.theme}
+	{const theme = $derived(asking.theme)}
 	<NameDialog title={t('settings-themes-rename')} name={theme.name} onsave={(name) => themes.rename(theme, name)} onclose={() => (asking = null)} />
 {:else if asking?.kind === 'delete'}
-	{@const theme = asking.theme}
+	{const theme = $derived(asking.theme)}
 	<ConfirmDialog
 		title={t('settings-themes-delete-title', { name: theme.name })}
 		description={t('settings-themes-delete-description')}

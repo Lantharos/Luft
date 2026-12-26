@@ -24,7 +24,7 @@
 
 <ol class="row-group">
 	{#each steps as step, index (step.key)}
-		{@const status = state(index)}
+		{const status = $derived(state(index))}
 		<li class={['step', status]}>
 			<span class="marker" aria-hidden="true">
 				{#if status === 'done'}

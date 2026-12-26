@@ -47,7 +47,7 @@
 {#if sides.length > 1}
 	<OptionTiles title={t('settings-printers-sides')} options={sides} value={printer.sidesDefault} onchange={(side) => onconfigure('sides', side)}>
 		{#snippet visual(option)}
-			{@const Icon = SIDE_ICONS[option.value]}
+			{const Icon = $derived(SIDE_ICONS[option.value])}
 			<Icon size={26} />
 		{/snippet}
 	</OptionTiles>

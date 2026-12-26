@@ -48,8 +48,7 @@
 	{#snippet children(pageNumber)}
 		<button
 			type="button"
-			class="thumbnail"
-			class:current={pageNumber === documentState.page}
+			class={['thumbnail', { current: pageNumber === documentState.page }]}
 			aria-label={t('magpie-document-page', { page: pageNumber })}
 			onclick={() => documentState.goTo(pageNumber)}
 		>

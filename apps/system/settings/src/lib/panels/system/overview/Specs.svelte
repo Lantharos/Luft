@@ -36,7 +36,7 @@
 		</Card>
 	{/if}
 	{#if about.storage}
-		{@const storage = about.storage}
+		{const storage = $derived(about.storage)}
 		<Card title={t('settings-about-storage')} icon={HardDrive} span={4}>
 			{#snippet action()}
 				{#if storage.manageable}

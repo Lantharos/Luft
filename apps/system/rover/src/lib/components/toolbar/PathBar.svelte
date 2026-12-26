@@ -157,7 +157,7 @@
 			onscroll={() => (clipped = (trail?.scrollLeft ?? 0) > 0)}
 		>
 			{#each crumbs as crumb, index (crumb.path || crumb.label)}
-				{@const accepts = acceptsDrops && Boolean(crumb.path) && drag.canDropOn(crumb.path)}
+				{const accepts = $derived(acceptsDrops && Boolean(crumb.path) && drag.canDropOn(crumb.path))}
 				{#if index > 0}
 					<ChevronRight size={12} class="flex-none text-[var(--text-muted)] opacity-55" />
 				{/if}

@@ -230,7 +230,7 @@
 		style:transform="translate({preview.x}px, {preview.y}px) scale({preview.scale}) translate({-viewport.x}px, {-viewport.y}px)"
 	>
 		{#each notebook.meta.pages.slice(range[0], range[1] + 1) as entry, offset (entry.id)}
-			{@const index = range[0] + offset}
+			{const index = $derived(range[0] + offset)}
 			<PageView
 				{notebook}
 				{entry}

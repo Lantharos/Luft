@@ -14,7 +14,7 @@
 </div>
 
 {#if editing}
-	{@const which = editing}
+	{const which = $derived(editing)}
 	<ColorDialog
 		title={t(which === 'primary' ? 'easel-color-primary' : 'easel-color-secondary')}
 		color={settings[which]}

@@ -31,8 +31,7 @@
 		{#each items as item (item.id)}
 			<button
 				type="button"
-				class="nav-item"
-				class:active={active(kind, item.id)}
+				class={['nav-item', { active: active(kind, item.id) }]}
 				aria-current={active(kind, item.id) ? 'page' : undefined}
 				onclick={() => app.select({ kind, id: item.id })}
 			>

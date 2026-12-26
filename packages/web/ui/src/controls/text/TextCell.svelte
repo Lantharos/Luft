@@ -16,10 +16,7 @@
 </script>
 
 <input
-	class={['text-cell', className]}
-	class:single
-	class:large
-	class:invalid
+	class={['text-cell', className, { single, large, invalid }]}
 	{value}
 	{placeholder}
 	spellcheck="false"

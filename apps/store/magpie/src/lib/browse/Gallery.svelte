@@ -33,7 +33,7 @@
 					<span class="name">{entry.folder.name}</span>
 				</button>
 			{:else}
-				{@const thumbnail = thumbnails.source(entry.item)}
+				{const thumbnail = $derived(thumbnails.source(entry.item))}
 				<button type="button" class="entry" draggable="true" ondragstart={fileDragStart(entry.item.path)} onclick={() => library.select(entry.item)}>
 					<span class="cover">
 						{#if thumbnail}

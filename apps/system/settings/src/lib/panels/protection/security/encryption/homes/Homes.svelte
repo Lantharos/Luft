@@ -26,9 +26,9 @@
 
 <Card title={t('settings-homes-title')} span={6}>
 	{#if accounts}
-		{@const me = accounts.me}
-		{@const hasKey = ready.includes(me.userName)}
-		{@const missing = accounts.others.filter((person) => !ready.includes(person.userName))}
+		{const me = $derived(accounts.me)}
+		{const hasKey = $derived(ready.includes(me.userName))}
+		{const missing = $derived(accounts.others.filter((person) => !ready.includes(person.userName)))}
 		<div class="flex items-center gap-2">
 			<span class="min-w-0 flex-1 truncate">{me.realName || me.userName}</span>
 			{#if available && !trusted && me.administrator && hasKey && !missing.length}

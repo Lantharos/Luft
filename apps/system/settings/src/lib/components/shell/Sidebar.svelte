@@ -45,8 +45,8 @@
 </script>
 
 {#snippet item(panel: Panel, title: string, detail: string | null, link: string, present: Hardware)}
-	{@const current = !detail && app.panel === link}
-	<button type="button" class="item" class:current aria-current={current ? 'page' : undefined} onclick={() => app.open(link)}>
+	{const current = $derived(!detail && app.panel === link)}
+	<button type="button" class={['item', { current }]} aria-current={current ? 'page' : undefined} onclick={() => app.open(link)}>
 		<IconTile icon={iconOf(panel, present)} tint={panel.tint} />
 		{#if detail}
 			<span class="flex min-w-0 flex-col">

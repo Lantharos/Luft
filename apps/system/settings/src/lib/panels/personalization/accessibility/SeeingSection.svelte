@@ -71,7 +71,7 @@
 
 <OptionTiles title={t('settings-accessibility-motion')} options={motions} value={motion} onchange={chooseMotion}>
 	{#snippet visual(option)}
-		{@const Icon = MOTION_ICONS[option.value]}
+		{const Icon = $derived(MOTION_ICONS[option.value])}
 		<Icon size={26} />
 	{/snippet}
 </OptionTiles>

@@ -49,8 +49,8 @@
 		<button type="button" class="button flex-none" onclick={() => (choosing = true)}>{t('settings-languages-choose')}</button>
 	</div>
 	{#each models as { model, use, remove } (use)}
-		{@const download = model!.download}
-		{@const fraction = download && download.total ? download.received / download.total : 0}
+		{const download = $derived(model!.download)}
+		{const fraction = $derived(download && download.total ? download.received / download.total : 0)}
 		<div class="mt-2 flex items-start justify-between gap-4">
 			<div class="min-w-0">
 				<p class="text-[13.5px]">{model!.name}</p>

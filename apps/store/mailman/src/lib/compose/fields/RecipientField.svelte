@@ -101,8 +101,7 @@
 					type="button"
 					role="option"
 					aria-selected={index === highlighted}
-					class="suggestion"
-					class:highlighted={index === highlighted}
+					class={['suggestion', { highlighted: index === highlighted }]}
 					onpointerdown={(event) => (event.preventDefault(), add(suggestion))}
 				>
 					<span class="truncate">{suggestion.name || suggestion.address}</span>

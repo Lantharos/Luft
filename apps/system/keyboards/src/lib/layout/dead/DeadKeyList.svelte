@@ -16,7 +16,7 @@
 </script>
 
 {#snippet item(keysym: string, symbol: string, name: string, problem: boolean)}
-	<button type="button" class="item" class:active={editor.chosenDead === keysym} aria-current={editor.chosenDead === keysym ? 'true' : undefined} onclick={() => (editor.chosenDead = keysym)}>
+	<button type="button" class={['item', { active: editor.chosenDead === keysym }]} aria-current={editor.chosenDead === keysym ? 'true' : undefined} onclick={() => (editor.chosenDead = keysym)}>
 		<span class="glyph">{symbol}</span>
 		<span class="min-w-0 flex-1 truncate">{name}</span>
 		{#if problem}

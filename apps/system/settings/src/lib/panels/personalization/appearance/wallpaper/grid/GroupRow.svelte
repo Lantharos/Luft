@@ -33,7 +33,7 @@
 <Row title={group.name} description={t('settings-appearance-wallpaper-count', { count: group.wallpapers.length })} onclick={onopen}>
 	<span class="stack" style:--shape={shape}>
 		{#each previewed as path, index (path)}
-			<span class="thumb" class:selected={holdsCurrent && index === 0} style:z-index={PREVIEWED - index}>
+			<span class={['thumb', { selected: holdsCurrent && index === 0 }]} style:z-index={PREVIEWED - index}>
 				{#if sources[path]}
 					<img src={sources[path]} alt="" decoding="async" />
 				{/if}

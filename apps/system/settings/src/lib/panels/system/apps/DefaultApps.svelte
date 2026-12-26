@@ -54,8 +54,8 @@
 <Group title={t('settings-apps-defaults')}>
 	<Dash>
 		{#each choosable as handler (handler.category)}
-			{@const category = CATEGORIES[handler.category]}
-			{@const current = handler.apps.find((app) => app.id === handler.current)}
+			{const category = $derived(CATEGORIES[handler.category])}
+			{const current = $derived(handler.apps.find((app) => app.id === handler.current))}
 			<Card title={t(category.title)} icon={category.icon} span={2} onclick={() => (choosing = handler)}>
 				<div class="flex min-w-0 items-center gap-2.5">
 					{#if current}
@@ -71,7 +71,7 @@
 </Group>
 
 {#if choosing}
-	{@const handler = choosing}
+	{const handler = $derived(choosing)}
 	<ChooseAppDialog
 		title={t(CATEGORIES[handler.category].title)}
 		offered={handler.apps}

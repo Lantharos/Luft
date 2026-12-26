@@ -111,7 +111,7 @@
 
 <article bind:this={container} class="markdown" data-selectable {@attach links}>
 	{#if heldBack && workspace.active}
-		{@const id = workspace.active.id}
+		{const id = $derived(workspace.active.id)}
 		<RemoteImagesNotice class="remote" onshow={() => showingRemote.add(id)} />
 	{/if}
 	{@html html}

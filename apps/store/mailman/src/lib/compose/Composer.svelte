@@ -102,7 +102,7 @@
 	}
 </script>
 
-<div bind:this={panel} class="composer" class:expanded={composer.expanded} role="dialog" aria-label={title} tabindex="-1" onkeydown={keydown} transition:rise>
+<div bind:this={panel} class={['composer', { expanded: composer.expanded }]} role="dialog" aria-label={title} tabindex="-1" onkeydown={keydown} transition:rise>
 	<div bind:this={surface} class="surface"></div>
 	<div bind:this={sheet} class="sheet">
 		<header class="flex h-12 flex-none items-center gap-1 pr-2 pl-5">
@@ -163,7 +163,7 @@
 					{#snippet trigger()}<ChevronDown size={13} />{/snippet}
 					{#snippet children(closeMenu)}
 						{#each SEND_LATER as moment (moment.id)}
-							{@const at = moment.at()}
+							{const at = $derived(moment.at())}
 							<MenuItem onclick={() => (closeMenu(), void composer.send(at))}>
 								<span class="flex-1">{moment.label()}</span><span class="text-[12px] text-[var(--text-muted)]">{weekdayTime(at)}</span>
 							</MenuItem>

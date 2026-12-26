@@ -19,7 +19,7 @@
 	<div class="flex items-center gap-4" role="radiogroup" aria-label={t('settings-mouse-primary-button')}>
 		<div class="mouse">
 			{#each sides as side (side.left)}
-				<button type="button" role="radio" class="half" class:chosen={side.left === left} aria-checked={side.left === left} aria-label={side.label} onclick={() => onchange(side.left)}></button>
+				<button type="button" role="radio" class={['half', { chosen: side.left === left }]} aria-checked={side.left === left} aria-label={side.label} onclick={() => onchange(side.left)}></button>
 			{/each}
 		</div>
 		<span class="text-[17px] font-semibold">{left ? sides[0].label : sides[1].label}</span>

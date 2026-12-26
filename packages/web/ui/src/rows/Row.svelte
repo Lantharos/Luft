@@ -31,11 +31,11 @@
 			{#if locked}
 				<span id="{id}-description" class="description managed"><Lock size={12} />{t('ui-row-managed')}</span>
 			{:else if description}
-				<span id="{id}-description" class="description" class:truncate data-selectable={!onclick || undefined}>{description}</span>
+				<span id="{id}-description" class={['description', { truncate }]} data-selectable={!onclick || undefined}>{description}</span>
 			{/if}
 		</div>
 		{#if children}
-			<div class="trailing" class:locked inert={locked}>{@render children()}</div>
+			<div class={['trailing', { locked }]} inert={locked}>{@render children()}</div>
 		{/if}
 		{#if onclick}
 			<ChevronRight size={15} class="shrink-0 text-[var(--text-muted)]" />
@@ -45,7 +45,7 @@
 
 {#if onclick}
 	<div class="group">
-		<div class="row interactive" class:attached={below} class:disabled>
+		<div class={['row interactive', { attached: below, disabled }]}>
 			<button
 				type="button"
 				class="opens"
@@ -61,7 +61,7 @@
 		{/if}
 	</div>
 {:else}
-	<div class="row" class:disabled>
+	<div class={['row', { disabled }]}>
 		{@render content()}
 		{#if below}
 			<div class="below">{@render below()}</div>

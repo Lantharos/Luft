@@ -92,7 +92,7 @@
 </Section>
 
 {#if removing}
-	{@const theme = removing}
+	{const theme = $derived(removing)}
 	<Dialog title={t('settings-cursors-remove-title', { theme: theme.title })} description={t('settings-cursors-remove-description')} onclose={() => (removing = null)}>
 		{#snippet actions()}
 			<button type="button" class="button" onclick={() => (removing = null)}>{t('settings-cursors-cancel')}</button>

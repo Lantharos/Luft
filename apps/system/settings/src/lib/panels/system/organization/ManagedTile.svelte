@@ -56,7 +56,7 @@
 		{/if}
 		{#snippet actions()}
 			{#if member?.name}
-				{@const organization = member.name}
+				{const organization = $derived(member.name)}
 				<button type="button" class="button" disabled={leaving} onclick={() => leave(organization)}>{#if leaving}<Spinner />{/if}{t('settings-about-leave', { organization })}</button>
 			{/if}
 			<button type="button" class="button primary" onclick={() => (showing = false)}>{t('settings-about-done')}</button>

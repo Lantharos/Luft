@@ -38,7 +38,7 @@
 {#each channels as channel (channel)}
 	<Loaded resource={reads.people(id, channel)}>
 		{#snippet children(access)}
-			{@const tokens = access.tokens.filter((token) => !token.revoked_at)}
+			{const tokens = $derived(access.tokens.filter((token) => !token.revoked_at))}
 			<Section title={channelName(channel)}>
 				{#each access.invites as invite (invite.id)}
 					<Row title={invite.email} description={t('developer-people-invited-by', { by: invite.invited_by, date: day(invite.created_at) })} truncate>
@@ -69,7 +69,7 @@
 {/if}
 
 {#if taking}
-	{@const shown = taking}
+	{const shown = $derived(taking)}
 	<ConfirmDialog
 		title={t(shown.token ? 'developer-people-revoke-title' : 'developer-people-remove-title', { name: shown.name })}
 		description={t(shown.token ? 'developer-people-revoke-description' : 'developer-people-remove-description')}

@@ -29,8 +29,7 @@
 				<h2 class="text-[13px] font-medium">{t('mic-title')}</h2>
 				<button
 					type="button"
-					class="mute"
-					class:muted={mix.microphoneMuted}
+					class={['mute', { muted: mix.microphoneMuted }]}
 					aria-pressed={mix.microphoneMuted}
 					aria-label={mix.microphoneMuted ? t('mic-unmute') : t('mic-mute')}
 					{@attach tooltip(mix.microphoneMuted ? t('mic-unmute') : t('mic-mute'))}

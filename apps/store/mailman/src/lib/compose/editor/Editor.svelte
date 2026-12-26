@@ -166,8 +166,7 @@
 	<div
 		bind:this={editor}
 		{@attach start}
-		class="editor"
-		class:empty
+		class={['editor', { empty }]}
 		contenteditable="true"
 		role="textbox"
 		aria-multiline="true"

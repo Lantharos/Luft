@@ -91,7 +91,7 @@
 		<defs>
 			<pattern id="ticks-{id}" width={millimetre * 10} height={RULER_DEPTH} patternUnits="userSpaceOnUse" x={RULER_LENGTH / 2}>
 				{#each Array.from({ length: 10 }, (_, index) => index) as index (index)}
-					{@const long = index === 0 ? 16 : index === 5 ? 11 : 7}
+					{const long = $derived(index === 0 ? 16 : index === 5 ? 11 : 7)}
 					<line x1={index * millimetre} x2={index * millimetre} y1="0" y2={long} />
 					<line x1={index * millimetre} x2={index * millimetre} y1={RULER_DEPTH} y2={RULER_DEPTH - long} />
 				{/each}

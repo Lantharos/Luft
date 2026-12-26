@@ -39,8 +39,8 @@
 	{#snippet actions()}
 		<button type="button" class="button" onclick={onclose}>{t('stopped-keep')}</button>
 		{#if power.battery}
-			<button type="button" class="button" class:primary={power.onBattery} onclick={() => void choose('charger')}>{t('stopped-charger')}</button>
+			<button type="button" class={['button', { primary: power.onBattery }]} onclick={() => void choose('charger')}>{t('stopped-charger')}</button>
 		{/if}
-		<button type="button" class="button" class:primary={!power.battery || !power.onBattery} onclick={() => void choose('now')}>{t('stopped-now')}</button>
+		<button type="button" class={['button', { primary: !power.battery || !power.onBattery }]} onclick={() => void choose('now')}>{t('stopped-now')}</button>
 	{/snippet}
 </Dialog>

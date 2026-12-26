@@ -54,9 +54,7 @@
 		<input
 			bind:this={input}
 			{id}
-			class="text-field"
-			class:invalid={shown}
-			class:padded={trailing}
+			class={['text-field', { invalid: shown, padded: trailing }]}
 			{type}
 			{placeholder}
 			{inputmode}

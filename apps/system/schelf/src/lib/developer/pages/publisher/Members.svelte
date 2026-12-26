@@ -89,7 +89,7 @@
 {/if}
 
 {#if revoking}
-	{@const invite = revoking}
+	{const invite = $derived(revoking)}
 	<ConfirmDialog
 		title={t('developer-members-take-back-title', { who: invitee(invite) })}
 		description={t('developer-members-take-back-description')}

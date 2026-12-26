@@ -52,8 +52,8 @@
 		<Ellipsis size={18} />
 	{/snippet}
 	{#snippet children(close)}
-		{@const act = (task: () => Promise<unknown>) => (close(), void machines.run(task))}
-		{@const ask = (open: () => void) => (close(), open())}
+		{const act = $derived((task: () => Promise<unknown>) => (close(), void machines.run(task)))}
+		{const ask = $derived((open: () => void) => (close(), open()))}
 		{#if stopped}
 			<MenuItem onclick={() => act(() => commands.start({ id }))}>{state === 'asleep' ? t('terrarium-wake') : t('terrarium-start')}</MenuItem>
 		{/if}

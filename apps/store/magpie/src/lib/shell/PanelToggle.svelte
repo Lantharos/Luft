@@ -19,7 +19,7 @@
 	}
 </script>
 
-<button type="button" class="icon-button" class:on={pressed} aria-label={label} aria-pressed={pressed} onclick={toggle} {@attach tooltip(label)}>
+<button type="button" class={['icon-button', { on: pressed }]} aria-label={label} aria-pressed={pressed} onclick={toggle} {@attach tooltip(label)}>
 	<Icon size={17} />
 </button>
 

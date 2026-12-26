@@ -115,11 +115,9 @@
 	aria-valuenow={current}
 	aria-valuetext={format?.(current)}
 	aria-disabled={disabled}
-	class="slider"
+	class={['slider', { dragging, disabled }]}
 	style:--thumb="{THUMB}px"
 	style:--fraction={fraction}
-	class:dragging
-	class:disabled
 	onpointerdown={pointerDown}
 	onpointermove={pointerMove}
 	onlostpointercapture={release}

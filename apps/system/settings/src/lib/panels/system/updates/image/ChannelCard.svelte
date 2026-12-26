@@ -75,7 +75,7 @@
 </Card>
 
 {#if confirming}
-	{@const channel = target}
+	{const channel = $derived(target)}
 	<ConfirmDialog
 		title={t(confirmation.title)}
 		description={t(confirmation.body)}

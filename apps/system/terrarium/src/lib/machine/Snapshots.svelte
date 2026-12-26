@@ -61,9 +61,9 @@
 	}
 </script>
 
-<div class="snapshots" class:all>
+<div class={['snapshots', { all }]}>
 	{#each shown as snapshot (snapshot.id)}
-		{@const picture = pictures.get(`${machine.id}/${snapshot.id}`)}
+		{const picture = $derived(pictures.get(`${machine.id}/${snapshot.id}`))}
 		<button type="button" class="snap" onclick={(event) => open(snapshot, event)} oncontextmenu={(event) => open(snapshot, event)} {@attach tooltip(dateTime(snapshot.created))}>
 			<span class="picture" style:background-image={picture ? `url("${picture}")` : undefined}></span>
 			<span class="name">{snapshot.name}</span>
@@ -86,7 +86,7 @@
 </div>
 
 {#if menu}
-	{@const { snapshot } = menu}
+	{const { snapshot } = $derived(menu)}
 	<ContextMenu at={menu.at} onclose={() => (menu = null)}>
 		<MenuItem onclick={() => ask({ kind: 'restore', machine, snapshot })}>{t('terrarium-restore')}</MenuItem>
 		<MenuItem danger onclick={() => ask({ kind: 'delete-snapshot', machine, snapshot })}>{t('terrarium-delete-snapshot')}</MenuItem>

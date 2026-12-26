@@ -120,12 +120,11 @@
 		</div>
 		<div bind:this={list} class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto" role="listbox" aria-label={label}>
 			{#each matches as item, index (key(item))}
-				{@const second = secondLine(item)}
+				{const second = $derived(secondLine(item))}
 				<button
 					type="button"
 					tabindex="-1"
-					class="option"
-					class:highlighted={index === highlighted}
+					class={['option', { highlighted: index === highlighted }]}
 					role="option"
 					aria-selected={key(item) === selected}
 					onpointerenter={() => (highlighted = index)}

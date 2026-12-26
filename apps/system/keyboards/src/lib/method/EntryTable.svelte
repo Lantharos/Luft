@@ -47,7 +47,7 @@
 
 <div class="flex flex-col gap-3">
 	{#if rows.length}
-		<div class="columns heading" class:context data-own-undo>
+		<div class={['columns heading', { context }]} data-own-undo>
 			{#if rows.length >= SEARCH_FROM}
 				<div class="search">
 					<SearchField label={t('keyboards-search')} bind:value={query} />
@@ -71,9 +71,7 @@
 		>
 			{#snippet children(row)}
 				<div
-					class="columns row"
-					class:context
-					class:repeated={repeated.has(row.uid)}
+					class={['columns row', { context, repeated: repeated.has(row.uid) }]}
 					data-uid={row.uid}
 					{@attach repeated.has(row.uid) ? tooltip(t('keyboards-entry-repeated')) : undefined}
 				>

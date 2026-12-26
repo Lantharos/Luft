@@ -55,8 +55,7 @@
 </script>
 
 <div
-	class="pane"
-	class:dimmed={split && !focused}
+	class={['pane', { dimmed: split && !focused }]}
 	role="presentation"
 	onpointerdown={() => workspace.focusSession(session)}
 	ondragover={drop.ondragover}
@@ -71,5 +70,5 @@
 	{#if workspace.searching === session}
 		<SearchBar {session} onclose={() => (workspace.searching = null)} />
 	{/if}
-	<div class="bell" class:flashing></div>
+	<div class={['bell', { flashing }]}></div>
 </div>

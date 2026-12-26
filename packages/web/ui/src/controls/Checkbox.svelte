@@ -22,7 +22,7 @@
 	class="checkbox"
 	onclick={() => onchange(!checked)}
 >
-	<span class="box" class:on={checked}>
+	<span class={['box', { on: checked }]}>
 		<Check class="mark" size={13} />
 	</span>
 	{#if children}

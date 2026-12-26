@@ -47,7 +47,7 @@
 </script>
 
 {#if joining}
-	{@const name = joining.name}
+	{const name = $derived(joining.name)}
 	<Dialog title={t('settings-about-join-title', { organization: name })} description={t('settings-about-join-decides', { organization: name })} {onclose}>
 		{#if decided.length}
 			<ul class="flex flex-col gap-2.5 text-[14px] text-[var(--text-soft)]">

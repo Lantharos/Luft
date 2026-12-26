@@ -15,7 +15,7 @@
 	let inset = $derived(Math.round(height / 11));
 </script>
 
-<span class="shape" class:low style:width="{width}px" style:height="{height}px" style:padding="{inset}px" style:border-radius="{Math.round(height * 0.28)}px" aria-hidden="true">
+<span class={['shape', { low }]} style:width="{width}px" style:height="{height}px" style:padding="{inset}px" style:border-radius="{Math.round(height * 0.28)}px" aria-hidden="true">
 	<i style:width="{battery.level}%" style:border-radius="{Math.round(height * 0.18)}px"></i>
 	<b style:height="{Math.round(height * 0.32)}px"></b>
 </span>

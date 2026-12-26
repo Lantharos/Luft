@@ -68,7 +68,7 @@
 		<Icon size={Math.round(Math.max(14, size * 0.46))} />
 	{/if}
 	{#if locked}
-		{@const Mark = locked === 'openVault' ? LockOpen : Lock}
+		{const Mark = $derived(locked === 'openVault' ? LockOpen : Lock)}
 		<span class="lock-mark" style:--mark-size="{mark + MARK_PLATE}px" role="img" aria-label={t(locked === 'openVault' ? 'rover-lock-mark-open' : 'rover-lock-mark')}>
 			<Mark size={mark} />
 		</span>

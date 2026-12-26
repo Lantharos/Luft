@@ -1,1 +1,2 @@
 d /etc/luft/policy.d 0755 root root -
+d /var/lib/luft-organization 0700 root root -

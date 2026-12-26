@@ -11,6 +11,7 @@ use luft_sign_in_wire::SETTLED;
 use rustix::fs::{FlockOperation, fcntl_lock, inotify};
 use serde::{Deserialize, Serialize};
 
+use super::policy::{FOLDERS, PolicyFiles};
 use super::restore::{Restore, passwords, rows};
 use crate::disk::login::account::{Account, PRIVATE};
 use crate::disk::login::people::{provision, retirement};
@@ -27,6 +28,7 @@ pub(super) struct Databases {
     pub(super) passwd: String,
     pub(super) shadow: String,
     pub(super) group: String,
+    pub(super) policy: PolicyFiles,
 }
 
 fn lock() -> Result<File> {
@@ -48,6 +50,7 @@ impl Databases {
             passwd: read("passwd")?,
             shadow: read("shadow")?,
             group: read("group")?,
+            policy: PolicyFiles::current()?,
         })
     }
 
@@ -127,6 +130,7 @@ pub(in crate::disk::login) fn settle() -> Result<bool> {
     }
     .databases();
     let changed = restored.replace(&current)?;
+    restored.policy.replace(&current.policy)?;
     if restored != saved {
         restored.save()?;
     }
@@ -149,25 +153,27 @@ pub(in crate::disk::login) fn record() -> Result<()> {
     Databases::current()?.save()
 }
 
-/// Saves the accounts each time the running system changes them.
+/// Saves the accounts and the policy each time the running system changes them.
 pub fn follow() -> Result<()> {
     let watcher = inotify::init(inotify::CreateFlags::CLOEXEC)?;
-    inotify::add_watch(
-        &watcher,
-        ETC,
-        inotify::WatchFlags::MOVED_TO | inotify::WatchFlags::CLOSE_WRITE,
-    )?;
+    let changes = inotify::WatchFlags::MOVED_TO | inotify::WatchFlags::CLOSE_WRITE;
+    let databases = inotify::add_watch(&watcher, ETC, changes)?;
+    for folder in FOLDERS {
+        inotify::add_watch(&watcher, folder, changes | inotify::WatchFlags::DELETE)?;
+    }
     let mut buffer = [MaybeUninit::uninit(); 4096];
     let mut events = inotify::Reader::new(&watcher, &mut buffer);
     loop {
         if let Err(error) = keep() {
             eprintln!("Couldn't keep the changed accounts: {error:#}");
         }
-        while events
-            .next()?
-            .file_name()
-            .is_some_and(|name| !FILES.contains(&name))
-        {}
+        loop {
+            let event = events.next()?;
+            let named = |name| event.wd() != databases || FILES.contains(&name);
+            if event.file_name().is_none_or(named) {
+                break;
+            }
+        }
     }
 }
 

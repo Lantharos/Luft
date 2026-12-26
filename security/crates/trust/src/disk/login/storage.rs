@@ -7,10 +7,8 @@ use anyhow::{Context, Result, ensure};
 use rustix::fs::{AtFlags, CWD, StatxAttributes, StatxFlags, statx};
 use rustix::mount::{UnmountFlags, mount_bind, unmount};
 
-use super::partition::{device, installed};
-use super::people::identity;
-use crate::disk::unlock::startup;
-use crate::disk::{home, layout};
+use super::partition::installed;
+use crate::disk::home;
 use crate::drives;
 use crate::system::host::blocks;
 use crate::system::host::command::Tool;
@@ -20,7 +18,12 @@ const CACHE: &str = "/var/cache/luft/system-packages";
 
 const REPORTS: &str = "/var/lib/crashd";
 const TEMPORARY: &str = "/var/tmp";
-const EXTENSIONS: [&str; 2] = ["/var/lib/extensions", "/var/lib/luft/dev-layer"];
+const CARRIED: [&str; 4] = [
+    "/var/lib/extensions",
+    "/var/lib/luft/dev-layer",
+    "/var/lib/flatpak",
+    "/var/roothome",
+];
 const SERVICE_TEMPORARY: &str = "systemd-private-";
 
 struct Mount {
@@ -91,7 +94,7 @@ fn folder(path: &Path, spec: &Mount, backing: bool) -> Result<()> {
     Ok(())
 }
 
-fn source(target: &str) -> std::path::PathBuf {
+pub(super) fn source(target: &str) -> PathBuf {
     Path::new(home::STATE)
         .join("state/os/default")
         .join(&target[1..])
@@ -229,13 +232,18 @@ fn attach_temporary() -> Result<()> {
     relabel(&[PathBuf::from(TEMPORARY)])
 }
 
-fn attach_extensions(target: &str) -> Result<()> {
+fn attach_carried(target: &str) -> Result<()> {
     let backing = source(target);
     fs::create_dir_all(&backing)?;
-    fs::set_permissions(&backing, Permissions::from_mode(0o755))?;
-    if same(&backing.metadata()?, &fs::symlink_metadata(target)?) {
+    let shown = fs::symlink_metadata(target)?;
+    if same(&backing.metadata()?, &shown) {
         return Ok(());
     }
+    fs::set_permissions(&backing, shown.permissions())?;
+    Tool::new("cp")
+        .args(["--archive", "--update=none", "--no-target-directory"])
+        .args([Path::new(target), backing.as_path()])
+        .status()?;
     mount_bind(&backing, target)?;
     relabel(&[PathBuf::from(target)])
 }
@@ -329,9 +337,9 @@ pub(super) fn attach_storage() -> Result<()> {
     if let Err(error) = attach_temporary() {
         eprintln!("Temporary files stay in memory: {error:#}");
     }
-    for target in EXTENSIONS {
-        if let Err(error) = attach_extensions(target) {
-            eprintln!("Leaving out what {target} would add to the system: {error:#}");
+    for target in CARRIED {
+        if let Err(error) = attach_carried(target) {
+            eprintln!("Leaving out what storage keeps for {target}: {error:#}");
         }
     }
     Ok(())
@@ -348,24 +356,4 @@ pub(super) fn activate() {
         start(&["--no-block", "trustd-storage.target"]);
         start(&["luft-system-packages-unlock.service"]);
     }
-}
-
-pub fn open_for_kiosk() -> Result<()> {
-    let _lock = layout::wait_claim()?;
-    let partition = device()?;
-    let mounted = home::machine_mounted(&partition)?;
-    if !mounted {
-        ensure!(
-            startup::verified(&partition)?,
-            "This computer's storage opens when someone signs in"
-        );
-        home::mount_prepared()?;
-    }
-    let attached = identity::settle().and_then(|_| attach_storage());
-    if attached.is_err() && !mounted {
-        Tool::new("umount").arg(home::STATE).status()?;
-    }
-    attached?;
-    activate();
-    Ok(())
 }

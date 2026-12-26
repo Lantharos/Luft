@@ -11,7 +11,7 @@ use rustix::mount::{
     open_tree,
 };
 
-use super::fstab;
+use super::{accounts, fstab};
 use crate::paths;
 use crate::system::host::command::Tool;
 
@@ -132,8 +132,8 @@ fn protect(name: &str, image: &Path, system: &Path) -> Result<()> {
     }
 }
 
-pub(super) fn apply(image: &Path) -> Result<()> {
-    let image = image.join("etc");
+pub(super) fn apply(deployment: &Path) -> Result<()> {
+    let image = deployment.join("etc");
     let system = Path::new("/sysroot/etc");
     ensure!(
         system.canonicalize()? == system && image.is_dir(),
@@ -142,5 +142,8 @@ pub(super) fn apply(image: &Path) -> Result<()> {
     for name in PROTECTED {
         protect(name, &image, system).with_context(|| format!("Could not protect /etc/{name}"))?;
     }
+    let accounts = system.join("passwd");
+    like_image(&image.join("passwd"), &accounts)?;
+    accounts::correct(&accounts, deployment)?;
     fstab::correct(&system.join("fstab"))
 }

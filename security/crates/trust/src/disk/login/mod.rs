@@ -1,6 +1,7 @@
 mod account;
 pub mod boot;
 pub mod credentials;
+mod kiosk;
 mod partition;
 pub mod people;
 mod requirements;
@@ -9,11 +10,11 @@ mod storage;
 pub mod upgrade;
 
 pub(super) use credentials::activation::volume_key;
+pub use kiosk::open_for_kiosk;
 pub(super) use partition::device;
 pub use partition::prepare_startup;
 pub(crate) use partition::{device_fast, installed};
 pub(crate) use requirements::policy::recovery_users;
 pub(crate) use session::populate;
 pub use session::{close, open, serve};
-pub use storage::open_for_kiosk;
 pub(crate) use storage::{host_secret, stored};

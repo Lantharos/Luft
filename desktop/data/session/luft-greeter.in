@@ -16,5 +16,7 @@ esac
 export XDG_DATA_DIRS
 export KESTREL_LOGIN_LAYOUT="/var/lib/luft-greeter/display/displays"
 export XDG_CONFIG_HOME="${XDG_RUNTIME_DIR:?}/luft-greeter"
+export DCONF_PROFILE="$XDG_RUNTIME_DIR/luft-greeter-dconf"
+echo user-db:user > "$DCONF_PROFILE"
 [ ! -e /run/sushi/pid ] || /usr/bin/sushictl wait
 exec systemd-cat --identifier=luft-greeter dbus-run-session -- @bindir@/kestrel --native @bindir@/roof --greeter

@@ -3,6 +3,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use luft_policy::{KIOSK_LEFT, Policy};
+use luft_storage::{encrypted_homes, trusted_home};
 use toml_edit::{DocumentMut, Item, Table, TomlError, value};
 
 use super::{sessions, users};
@@ -67,20 +68,18 @@ impl Greetd {
         {
             return None;
         }
-        let encrypted_homes = Path::new("/sysroot/luft-accounts")
-            .try_exists()
-            .unwrap_or(true);
         let policy = Policy::load();
         if let Some((account, _)) = policy.kiosk.running()
             && !Path::new(KIOSK_LEFT).exists()
-            && !(encrypted_homes && users::is_regular(account))
+            && !(encrypted_homes() && users::is_regular(account))
+            && users::home(account).is_some_and(|home| trusted_home(&home))
         {
             return kiosk(account).map(|session| Login {
                 session,
                 kiosk: true,
             });
         }
-        if encrypted_homes || !policy.accounts.automatic_sign_in {
+        if encrypted_homes() || !policy.accounts.automatic_sign_in {
             return None;
         }
         let text = match fs::read_to_string(&self.initial_session) {

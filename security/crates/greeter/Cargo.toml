@@ -17,6 +17,7 @@ luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
 luft-policy = { workspace = true, features = ["follow"] }
 luft-sign-in-wire.workspace = true
+luft-storage.workspace = true
 nix = { workspace = true, features = ["user"] }
 seccompiler.workspace = true
 serde.workspace = true

@@ -34,6 +34,18 @@ pub(super) fn private_dir(path: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Makes `path` an empty folder to mount a home on. Anything left there while it was locked is
+/// set aside.
+pub(super) fn mount_point(path: &Path) -> Result<()> {
+    if private_dir(path).is_err() || fs::read_dir(path)?.next().is_some() {
+        if path.symlink_metadata().is_ok() {
+            boot::set_aside(path)?;
+        }
+        fs::DirBuilder::new().mode(0o000).create(path)?;
+    }
+    Ok(())
+}
+
 pub(super) fn local(user: &str) -> Result<(u32, u32)> {
     ensure!(
         !user.is_empty()
@@ -123,23 +135,11 @@ impl Account {
         Ok(true)
     }
 
-    /// An empty folder to mount the home on. Anything left there while it was locked is set aside.
-    pub(super) fn mount_point(&self) -> Result<String> {
-        let target = self.target();
-        let path = Path::new(&target);
-        if private_dir(path).is_err() || fs::read_dir(path)?.next().is_some() {
-            if path.symlink_metadata().is_ok() {
-                boot::set_aside(path)?;
-            }
-            fs::DirBuilder::new().mode(0o000).create(path)?;
-        }
-        Ok(target)
-    }
-
     pub(super) fn publish(&self, mount: &str) -> Result<()> {
         let source = format!("{mount}/home");
         self.check_owner(Path::new(&source))?;
-        let target = self.mount_point()?;
+        let target = self.target();
+        mount_point(Path::new(&target))?;
         mount_bind(source.as_str(), target.as_str())?;
         if let Err(error) = storage::relabel(&[PathBuf::from(&target)]) {
             storage::unbind(&target)?;

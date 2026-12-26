@@ -1,1 +1,2 @@
 (filecon "/run/greetd(/.*)?" any (system_u object_r xdm_var_run_t ((s0) (s0))))
+(filecon "/var/cache/luft-greeter(/.*)?" any (system_u object_r xdm_var_lib_t ((s0) (s0))))

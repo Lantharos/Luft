@@ -1,3 +1,4 @@
+mod accounts;
 mod configuration;
 mod fstab;
 pub(super) use configuration::set_aside;
@@ -48,6 +49,9 @@ const UNSIGNED: [&str; 4] = [
 ];
 
 const LINGERING: &str = "lib/systemd/linger";
+const LOGIN_SCREEN: &str = "lib/greetd";
+const ROOT_HOME: &str = "roothome";
+const FLATPAKS: &str = "lib/flatpak";
 
 fn holds_accounts(part: &str) -> bool {
     blocks::partition_type(part).as_deref() == Some(STATE_TYPE)
@@ -157,11 +161,18 @@ pub fn protect() -> Result<()> {
             "mode=0755,size=4k",
         )?;
     }
-    volatile(
-        LINGERING,
-        MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
-        "mode=0755,size=64k",
-    )?;
+    for (name, options) in [
+        (LINGERING, "mode=0755,size=64k"),
+        (LOGIN_SCREEN, "mode=0700,size=128M"),
+        (ROOT_HOME, "mode=0700,size=16M"),
+        (FLATPAKS, "mode=0755,size=1M"),
+    ] {
+        volatile(
+            name,
+            MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
+            options,
+        )?;
+    }
     let usrlocal = volatile(
         "usrlocal",
         MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
@@ -181,8 +192,10 @@ pub fn protect() -> Result<()> {
     fs::create_dir_all("/run/tmpfiles.d")?;
     symlink("/dev/null", "/run/tmpfiles.d/luft-usr-local.conf")?;
     fs::write(
-        "/run/tmpfiles.d/luft-lingering.conf",
-        format!("z /var/{LINGERING}\n"),
+        "/run/tmpfiles.d/luft-volatile.conf",
+        [LINGERING, ROOT_HOME, FLATPAKS]
+            .map(|name| format!("z /var/{name}\n"))
+            .concat(),
     )?;
     let private: String = storage::settings()
         .map(|folder| format!("TemporaryFileSystem={folder}:mode=0700\n"))

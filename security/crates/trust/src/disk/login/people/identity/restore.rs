@@ -53,7 +53,7 @@ impl<'a> Row<'a> {
 }
 
 /// What the account databases were when they were last saved, against what's in `/etc` after a
-/// start. Root, everyone's own account and what groups they are in come from the saved copy;
+/// start. Root, everyone's own account, what groups they are in and the policy come from the saved copy;
 /// system accounts and groups, which services add on their own, from `/etc`.
 pub(super) struct Restore<'a> {
     pub(super) saved: &'a Databases,
@@ -108,6 +108,7 @@ impl Restore<'_> {
             passwd: text(passwd),
             shadow: text(self.shadow(&people, &gone)),
             group: text(self.group(&people, &gone)),
+            policy: self.saved.policy.clone(),
         }
     }
 
@@ -193,6 +194,7 @@ impl Restore<'_> {
 
 #[cfg(test)]
 mod tests {
+    use super::super::policy::PolicyFiles;
     use super::*;
 
     fn databases(passwd: &str, shadow: &str, group: &str) -> Databases {
@@ -202,6 +204,7 @@ mod tests {
             passwd,
             shadow,
             group,
+            policy: PolicyFiles::default(),
         }
     }
 

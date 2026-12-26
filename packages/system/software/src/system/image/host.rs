@@ -138,9 +138,7 @@ impl Host {
                 .unwrap_or_default(),
             image: entry.image,
         };
-        let booted = status
-            .booted
-            .ok_or_else(super::not_from_an_image)?;
+        let booted = status.booted.ok_or_else(super::not_from_an_image)?;
         Ok(Self {
             followed: spec.image,
             booted: deployment(booted),

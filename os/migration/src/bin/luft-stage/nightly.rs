@@ -1,13 +1,18 @@
-use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, bail, ensure};
 use luft_variant::Channel;
 use serde_json::Value;
 
-use super::{Args, Obstacle, REPOSITORY};
+use super::{Obstacle, REPOSITORY};
 
-pub(super) fn running() -> Result<Args> {
+/// The version that's running, which is also the one that moves to the new partition.
+pub(super) struct Running {
+    pub tag: String,
+    pub digest: String,
+}
+
+pub(super) fn running() -> Result<Running> {
     let output = Command::new("/usr/bin/bootc")
         .args(["status", "--format=json"])
         .stderr(Stdio::inherit())
@@ -41,10 +46,8 @@ pub(super) fn running() -> Result<Args> {
         .get("imageDigest")
         .and_then(Value::as_str)
         .context("Missing booted manifest digest")?;
-    Ok(Args {
-        mount: PathBuf::from("/sysroot"),
-        digest: digest.to_owned(),
+    Ok(Running {
         tag: tag.to_owned(),
-        space_mib: 20 * 1024,
+        digest: digest.to_owned(),
     })
 }

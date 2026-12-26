@@ -1,5 +1,6 @@
 mod accounts;
 mod download;
+mod left_out;
 mod nightly;
 mod people;
 mod room;
@@ -60,7 +61,6 @@ struct Args {
 enum Obstacle {
     Update,
     Offline,
-    Space(u64),
     /// The recovery key is of a kind the new layout can't use.
     OlderKey,
     /// Something about the drive or the accounts has to change first.
@@ -72,7 +72,6 @@ impl fmt::Display for Obstacle {
         match self {
             Self::Update => f.write_str("Restart to finish the pending update first"),
             Self::Offline => f.write_str("Not connected to the internet"),
-            Self::Space(gigabytes) => write!(f, "{gigabytes} GB more have to be free"),
             Self::OlderKey => f.write_str("Replace the older recovery key first"),
             Self::Unsupported => f.write_str("This computer can't be upgraded as it is"),
         }

@@ -22,6 +22,20 @@ const FILES: [&str; 14] = [
     "machine-info",
     "vconsole.conf",
 ];
+/// What services keep in `/var/lib` for the whole computer. Security keys and smart cards aren't
+/// here, because each has to be added to the encrypted home it opens.
+const STATE: [&str; 10] = [
+    "AccountsService",
+    "locksmith",
+    "luft-organization",
+    "luft/extensions",
+    "luft/sandboxed-extensions",
+    "luft/unreviewed-extensions",
+    "portguard",
+    "remoted",
+    "shield",
+    "updater/schedule.json",
+];
 const DRIVES: [&str; 4] = ["/mnt/", "/media/", "/run/media/", "/var/mnt/"];
 
 /// One at a time, because cp stops replacing files once it had to create a folder.
@@ -106,6 +120,11 @@ fn subordinate(contents: &str, people: &[Person]) -> String {
         })
         .map(|line| format!("{line}\n"))
         .collect()
+}
+
+/// Brings along what services remember, between two `/var/lib` folders.
+pub(super) fn carry_state(from: &Path, to: &Path) -> Result<()> {
+    copy(from, to, STATE)
 }
 
 /// Brings along what makes the computer the same one after the upgrade.

@@ -207,6 +207,10 @@ fn main() -> Result<()> {
         Stage::Gate => return sign_in::gate(),
         Stage::Accounts { state, root } => {
             accounts::register(&state, &root)?;
+            settings::carry_state(
+                &state.join(login_screen::VAR),
+                &root.join(login_screen::VAR),
+            )?;
             return login_screen::carry(&state, &root);
         }
         Stage::Reflink {

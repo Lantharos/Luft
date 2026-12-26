@@ -31,6 +31,9 @@
 	"os/migration/src/bin/luft-stage/accounts.rs": {
 		"/etc": "Reads local accounts, groups and the computer's settings to populate the staged deployment"
 	},
+	"os/migration/src/bin/luft-stage/left_out.rs": {
+		"/etc": "Compares settings with the image's own to name the ones the new system doesn't use"
+	},
 	"os/migration/src/bin/luft-stage/people.rs": {
 		"/etc": "Reads who has a home that moves"
 	},
@@ -43,6 +46,10 @@
 	},
 	"os/migration/src/startup/mod.rs": {
 		"/etc/initrd-release": "Checks that the offline service is running in the startup image"
+	},
+	"packages/system/storage/src/lib.rs": {
+		"/etc": "Names the settings that come from the signed system on a computer with encrypted homes",
+		"/etc/pki/tls/certs": "Names the one folder below them that stays writable"
 	},
 	"packages/system/variant/src/policy.rs": {
 		"/etc/containers/policy.json": "Reads which signatures updates require, to hold the newest image to the same"
@@ -118,14 +125,17 @@
 		"/etc/ssh/ssh_host_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint",
 		"/etc/ssh/ssh_host_mldsa44_ed25519_key.pub": "Reads the host key sshd-keygen made, to show its fingerprint"
 	},
-	"security/crates/trust/src/disk/login/boot.rs": {
-		"/etc/{name}": "Reports a rejected path when mounting configuration from the verified deployment",
-		"/etc/fstab": "Validates user-added mount entries against unsafe targets and options during startup"
+	"security/crates/trust/src/disk/login/boot/configuration.rs": {
+		"/etc/{name}": "Reports a rejected path when mounting configuration from the verified deployment"
+	},
+	"security/crates/trust/src/disk/login/boot/fstab.rs": {
+		"/etc/fstab": "Turns user-added mount entries that reach into the system into comments during startup"
 	},
 	"security/crates/trust/src/disk/login/identity.rs": {
 		"/etc": "Compares local account records with the private registration before attaching a home"
 	},
 	"security/crates/trust/src/disk/login/storage.rs": {
+		"/etc/": "Finds the private folders that an update must not carry over",
 		"/etc/NetworkManager/system-connections": "Mounts the encrypted connection directory at the path NetworkManager reads"
 	},
 	"security/crates/trust/src/disk/mod.rs": {

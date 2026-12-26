@@ -6,7 +6,7 @@ use anyhow::{Context, Result, ensure};
 use luft_identity::accounts::database;
 
 const GREETER: &str = "luft-greeter";
-const VAR: &str = "state/os/default/var/lib";
+pub(super) const VAR: &str = "state/os/default/var/lib";
 
 fn run(command: &mut Command) -> Result<()> {
     ensure!(

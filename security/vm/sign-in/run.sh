@@ -15,7 +15,7 @@ source "$luft/os/image/throwaway-keys.sh"
 use_signing_keys
 require_signed_by_keys "$base"
 
-setup="semodule -i /usr/share/selinux/packages/luft/luft-sign-in.cil && dnf install -y -q pcsc-lite pcsc-lite-ccid opensc python3-cryptography && dnf clean all \
+setup="semodule -i /usr/share/selinux/packages/luft/*.cil && dnf install -y -q pcsc-lite pcsc-lite-ccid opensc python3-cryptography && dnf clean all \
   && chgrp luft-keyring /usr/libexec/luft-keyring && chmod 2755 /usr/libexec/luft-keyring \
   && systemctl enable sign-in-check.service luft-sign-in.socket pcscd.socket portguard.service \
   && mkdir -p /var/roothome"

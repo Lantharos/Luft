@@ -25,7 +25,6 @@ MAKER_MODEL = "4c554654-0000-4000-8000-00000000000a"
 PAM_RHOST = 4
 REMOTE_HOST = b"192.0.2.7"
 person = pwd.getpwnam("luft")
-result_path = os.path.join(person.pw_dir, "result.json")
 tally = {"passed": 0, "failed": 0}
 
 
@@ -61,26 +60,28 @@ def exchange(connection, message):
     return json.loads(connection.recv(size, socket.MSG_WAITALL))
 
 
-def sign_in(way, scenario, pins=None, when=None):
-    """Signs in through greetd as the login screen does, and runs the probe in the session. `when` says what to do as a message shows."""
+def sign_in(way, scenario, pins=None, when=()):
+    """Signs in through greetd as the login screen does, and runs the probe in the session. `when` says what to do the first time a message shows."""
     answers = ANSWERS | (pins or {})
     with open(os.path.join(STATE, "scenario.json"), "w") as output:
         json.dump({"name": scenario}, output)
-    if os.path.exists(result_path):
-        os.remove(result_path)
+    result_path = os.path.join(person.pw_dir, f"{scenario}.json")
     messages = []
+    when = dict(when)
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
         connection.connect(greetd_socket())
         reply = exchange(connection, {"type": "create_session", "username": person.pw_name})
         while reply["type"] == "auth_message":
             messages.append(reply["auth_message"])
             text = reply["auth_message"]
-            if when and text in when:
-                when[text]()
+            act = when.pop(text, None)
+            if act:
+                act()
             answer = way if text == METHOD_QUESTION else answers.get(text)
             reply = exchange(connection, {"type": "post_auth_message_response", "response": answer})
         if reply["type"] != "success":
             exchange(connection, {"type": "cancel_session"})
+            report(f"{scenario} was refused: {messages} {reply}")
             return False, messages
         exchange(connection, {"type": "start_session", "cmd": ["/usr/libexec/sign-in-check/session.py"], "env": []})
     for _ in range(180):
@@ -117,15 +118,8 @@ def restart_service():
             return
 
 
-REQUESTS = {
-    "remove-card": lambda: report("remove card"),
-    "remove-key": lambda: systemctl("stop", "sign-in-authenticator.service"),
-    "restart-service": restart_service,
-}
-
-
-def remotely(password_on):
-    """Runs remote.py as the person in a session logind counts as remote, as SSH's are."""
+def remotely():
+    """Runs remote.py as the person in a session logind counts as remote, as SSH's are, while they're signed in at the computer too."""
     result = os.path.join(person.pw_dir, "remote.json")
     if os.path.exists(result):
         os.remove(result)
@@ -145,8 +139,7 @@ def remotely(password_on):
         os.initgroups(person.pw_name, person.pw_gid)
         os.setuid(person.pw_uid)
         os.chdir(person.pw_dir)
-        os.execve("/usr/libexec/sign-in-check/remote.py",
-                  ["remote.py", "password-on" if password_on else "password-off"], environment)
+        os.execve("/usr/libexec/sign-in-check/remote.py", ["remote.py"], environment)
     _, status = os.waitpid(child, 0)
     if not os.path.exists(result):
         check(False, f"the remote session ran (status {status})")
@@ -154,6 +147,14 @@ def remotely(password_on):
     with open(result) as file:
         for label, passed in json.load(file):
             check(passed, label)
+
+
+REQUESTS = {
+    "remove-card": lambda: report("remove card"),
+    "sign-in-remotely": remotely,
+    "remove-key": lambda: systemctl("stop", "sign-in-authenticator.service"),
+    "restart-service": restart_service,
+}
 
 
 def loginctl(*arguments):
@@ -260,7 +261,7 @@ def issuer(name):
 def organization():
     """Signs in under an organization's rules: only the card, and only cards its authority issued."""
     check(plug_reader(), "the card goes back in for the organization's rules")
-    decide('[sign-in]\nways = ["smart-card"]\npassword-off = false\n')
+    decide('[sign-in]\nways = ["smart-card"]\n')
     signed_in, _ = sign_in("security-key", "policy key")
     check(not signed_in, "a security key doesn't sign in where the policy only takes smart cards")
     signed_in, messages = sign_in("password", "policy password")
@@ -322,8 +323,6 @@ def main():
         listed = devices.read()
     check(f"\t{READER}\t" in listed and "card-reader" in listed, "USB protection learns the enrolled card reader")
     check(plug_reader(), "the enrolled card reader connects while nobody is signed in")
-    signed_in, messages = sign_in("password", "password off")
-    check(not signed_in and "Password sign-in is turned off" in messages, "the password no longer signs in once turned off")
     signed_in, messages = sign_in("security-key", "wrong key PIN", {"Security key PIN: ": "000000"})
     check(not signed_in and "Wrong PIN" in messages, "a wrong security key PIN is refused")
     signed_in, messages = sign_in("security-key", "security key")
@@ -331,14 +330,9 @@ def main():
     signed_in, _ = sign_in("security-key", "administrator")
     check(signed_in, "the key signs in to ask for administrator rights")
     systemctl("start", "sign-in-authenticator.service")
-    remotely(password_on=False)
     signed_in, _ = sign_in("smart-card", "smart card")
     check(signed_in, "the smart card signs in after its PIN")
     waiting_for_a_card()
-    subprocess.run(["/usr/libexec/luft-sign-in", "allow-password", "luft"], check=True)
-    signed_in, _ = sign_in("password", "password again")
-    check(signed_in, "allowing the password again from a root shell brings it back")
-    remotely(password_on=True)
     organization()
     proving()
     if tally["failed"]:

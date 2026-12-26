@@ -1,6 +1,7 @@
 use std::io;
 use std::os::fd::AsRawFd;
 use std::os::unix::net::UnixStream;
+use std::thread;
 use std::time::Duration;
 
 use luft_sign_in_wire::{Notice, Question, Reply, Request, Secret, read, write};
@@ -41,6 +42,27 @@ impl Conversation {
             Request::Answer(answer) => Ok(answer),
             _ => Err(io::Error::other("expected an answer")),
         }
+    }
+
+    /// Runs `wait`, and `stop` the moment the module hangs up, so nothing is
+    /// held for someone who gave up.
+    pub fn cancellable<T>(
+        &self,
+        stop: impl FnOnce() + Send,
+        wait: impl FnOnce() -> T,
+    ) -> io::Result<T> {
+        let (finished, finish) = io::pipe()?;
+        let fd = self.raw_fd();
+        Ok(thread::scope(|scope| {
+            scope.spawn(move || {
+                if hung_up(fd, finished.as_raw_fd(), -1) {
+                    stop();
+                }
+            });
+            let result = wait();
+            drop(finish);
+            result
+        }))
     }
 
     /// Whether the module hung up, because the person gave up or chose

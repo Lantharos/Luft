@@ -1,16 +1,15 @@
-use std::thread;
 use std::time::{Duration, Instant};
 
 use luft_sign_in_wire::{Notice, Problem, Question, Reply, Token};
 use zeroize::Zeroizing;
 
 use super::conversation::Conversation;
+use crate::card::pcsc::Readers;
 use crate::card::{self, Error, Found};
 use crate::rules::Rules;
 use crate::store::{SmartCard, Store};
 
 const PATIENCE: Duration = Duration::from_secs(120);
-const LOOK_EVERY: Duration = Duration::from_millis(500);
 
 pub fn problem(error: Error) -> Problem {
     match error {
@@ -30,6 +29,8 @@ fn find(
     let started = Instant::now();
     let mut asked = false;
     loop {
+        let readers = if wait { Readers::connect() } else { None };
+        let seen = readers.as_ref().and_then(Readers::seen);
         for found in card::inserted().unwrap_or_default() {
             if let Some(card) = cards
                 .iter()
@@ -47,10 +48,18 @@ fn find(
                 .tell(Notice::InsertCard)
                 .map_err(|_| Reply::Refused(Problem::TimedOut))?;
         }
-        if conversation.gone() || started.elapsed() > PATIENCE {
+        let left = PATIENCE.saturating_sub(started.elapsed());
+        if conversation.gone() || left.is_zero() {
             return Err(Reply::Refused(Problem::TimedOut));
         }
-        thread::sleep(LOOK_EVERY);
+        let (Some(readers), Some(seen)) = (readers, seen) else {
+            return Err(Reply::Refused(Problem::Failed(
+                "couldn't reach pcscd".into(),
+            )));
+        };
+        conversation
+            .cancellable(|| readers.stop(), || readers.wait_for_change(&seen, left))
+            .map_err(|error| Reply::Refused(Problem::Failed(error.to_string())))?;
     }
 }
 

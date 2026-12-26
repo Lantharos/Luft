@@ -1,12 +1,10 @@
 use std::io;
-use std::os::fd::AsRawFd;
 use std::path::Path;
-use std::thread;
 use std::time::{Duration, Instant};
 
 use luft_sign_in_wire::{Notice, Problem, Question, Reply, Token};
 
-use super::conversation::{Conversation, hung_up};
+use super::conversation::Conversation;
 use crate::card::random;
 use crate::fido::{self, Assertion, Device, Error};
 use crate::rules::Rules;
@@ -108,27 +106,6 @@ fn unwatched(error: io::Error) -> Reply {
     Reply::Refused(Problem::Failed(error.to_string()))
 }
 
-/// Runs `wait` while cancelling it on the key the moment the module hangs
-/// up, so a touch nobody gives doesn't hold the key.
-fn cancellable<T>(
-    conversation: &Conversation,
-    device: &Device,
-    wait: impl FnOnce() -> Result<T, Error>,
-) -> Result<T, Error> {
-    let (finished, finish) = io::pipe().map_err(|error| Error::Failed(error.to_string()))?;
-    let fd = conversation.raw_fd();
-    thread::scope(|scope| {
-        scope.spawn(move || {
-            if hung_up(fd, finished.as_raw_fd(), -1) {
-                device.cancel();
-            }
-        });
-        let result = wait();
-        drop(finish);
-        result
-    })
-}
-
 fn authenticate(
     conversation: &mut Conversation,
     plugged: &Plugged,
@@ -165,15 +142,19 @@ fn touch(
     }
     let challenge = random::<32>();
     let device = &plugged.device;
-    match cancellable(conversation, device, || {
-        device.assert(
-            fido::RELYING_PARTY,
-            &plugged.key.credential(),
-            &challenge,
-            salt,
-            pin,
-        )
-    }) {
+    let answer = conversation.cancellable(
+        || device.cancel(),
+        || {
+            device.assert(
+                fido::RELYING_PARTY,
+                &plugged.key.credential(),
+                &challenge,
+                salt,
+                pin,
+            )
+        },
+    );
+    match answer.map_err(unwatched)? {
         Ok(assertion) if assertion.verified => Ok(assertion),
         Ok(_) => Err(Reply::Refused(Problem::Failed(
             "the key's answer didn't check out".into(),

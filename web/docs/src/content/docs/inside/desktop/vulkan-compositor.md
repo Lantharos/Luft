@@ -215,7 +215,7 @@ These protocols are for the shell's own surfaces:
 - `kestrel_shortcut_manager_v1` binds shortcuts, including held modifiers alone such as Super. Version 3 lets the handler consume held modifiers, so typing or clicking while dictating works normally.
   - Shortcuts can repeat and work on the lock screen.
   - Each press says which output the pointer is on.
-- `kestrel_activation_v1` hands out tokens for processes the app in front started, and says which apps are starting. From version 3 it asks the shell to `reopen` apps whose windows a crash took.
+- `kestrel_activation_v1` hands out tokens for processes the app in front started, and says which apps are starting. It also asks the shell to `reopen` apps whose windows a restart or crash took, with the keys of the windows to bring back.
 - `kestrel_color_manager_v1` warms every display to a temperature, at once or over a given time. The newest manager wins, and the displays go back to neutral when it's gone.
 - `kestrel_display_hold_v1` lets Roof try an arrangement of the displays. While Roof holds one, Kestrel applies arrangements without saving them. `keep` saves the current one, and letting go, also when Roof stops, brings back the one from before. Roof keeps its hold for 20 seconds while it asks, and the login screen only gets an arrangement that was kept.
 - `kestrel_display_power_v1` turns the displays off and on, and says when they turn on again because of input.
@@ -225,11 +225,13 @@ These protocols are for the shell's own surfaces:
 
 ## Restoring windows at sign-in
 
-Kestrel saves the main windows' app IDs, positions, sizes, workspaces and window states to `$XDG_STATE_HOME/kestrel/session/windows.json`. It groups changes over half a second and writes them in the background. Window titles and process IDs stay out of this file.
+Kestrel saves the main windows' app IDs, positions, sizes, workspaces, window states and keys to `$XDG_STATE_HOME/kestrel/session/windows.json`. It groups changes over half a second and writes them in the background. Window titles and process IDs stay out of this file; windows of one process share a number instead.
+
+A window's key is the tag its app sets through `xdg_toplevel_tag_v1`. Kestrel never interprets it and ignores tags that are longer than 64 bytes or contain spaces or anything but printable ASCII.
 
 When you confirm sign-out, Roof tells Kestrel whether you're installing an update. After an ordinary sign-out or restart, your choice to reopen apps controls what comes back. After an update or a power loss, Luft reopens the apps from the last saved session even if that setting is off.
 
-At sign-in Roof opens each app once, leaving apps that start automatically to the session manager. As windows appear, Kestrel matches them by app ID, restores their placement and brings the previous window to the front.
+At sign-in Roof opens each app once, or once for each process that had windows with keys, leaving apps that start automatically to the session manager. Adler passes the keys to the app in [`SABINE_RESTORE_WINDOWS`](/build/writing-apps/#bringing-windows-back). As windows appear, Kestrel matches them by app ID and key, restores their placement and brings the previous window to the front. Windows that reached past the edge of the screen are moved fully onto it.
 
 ## Crash recovery
 
@@ -237,7 +239,7 @@ At sign-in Roof opens each app once, leaving apps that start automatically to th
 
 Most errors never get that far. Kestrel logs one that belongs to a single event or app and carries on. When the GPU was reset or a frame couldn't be drawn, it starts over on a new GPU device and uploads every window again. Only four failed frames in a row, or losing the seat, make it exit.
 
-Half a second after windows change, Kestrel writes where they are to `$XDG_RUNTIME_DIR/kestrel/<socket>/windows.json`: each window's process, app id, title, position, size, whether it's maximized, fullscreen, minimized, kept on top or snapped, and which one has the focus. After a restart it waits up to a minute for those processes to reconnect. A window from the same process and app, preferring the same title, takes the saved place before its first configure, then its stacking, state and the focus come back. Kestrel follows the waited-for processes through pidfds, so an app whose processes all end before its windows come back counts as lost straight away. Lost apps are handed to the first `kestrel_activation_v1` of version 3 to reopen once, or to the next one bound if that one is gone.
+Half a second after windows change, Kestrel writes where they are to `$XDG_RUNTIME_DIR/kestrel/<socket>/windows.json`: each window's process, app id, key, title, position, size, whether it's maximized, fullscreen, minimized, kept on top or snapped, and which one has the focus. After a restart it waits up to a minute for those processes to reconnect. A window from the same process and app, preferring the same key and then the same title, takes the saved place before its first configure, then its stacking, state and the focus come back. Kestrel follows the waited-for processes through pidfds, so an app whose processes all end before its windows come back counts as lost straight away. Lost apps are handed to the first `kestrel_activation_v1` to reopen with their keys, or to the next one bound if that one is gone.
 
 While the session is locked, a `locked` file sits beside the note. A Kestrel that starts again with it there comes up locked with no lock screen, so outputs stay a solid colour and nothing of the session shows. Every `kestrel_lock_manager_v1` hears `abandoned` whenever the lock screen is gone while the session stays locked, including one bound after a restart, and the guard starts the lock screen when it hears it.
 

@@ -67,6 +67,7 @@ if grep -qw journal /proc/cmdline; then
     echo deep >bottom
     cd /
     chown -R 1000:1000 "$previous"
+    chown 1001:1000 "$previous/../guest"
     chmod 4755 "$previous/program"
     chmod 2750 "$previous/Documents"
     setcap cap_net_raw=ep "$previous/capable"

@@ -331,6 +331,8 @@ Roof’s `daylight` process owns the Night Light interface in a desktop session.
 
 The shell, the keyboard, the lock screen, the prompts and the extension service are one program, `parts`, installed under all five names. It runs the part it is named after, going by `/proc/self/exe` and never by the name it was started with, so the script engine is on the disk once and its code is in memory once, however many parts are open. Each part is still a process of its own.
 
+The shell follows the D-Bus on one thread, over one connection to each bus that all of it shares. Work on that thread never blocks: files and slow programs go to other threads, and a call that waits for a person or a device, such as sleeping behind a password or connecting headphones, gets a connection of its own. The names that sandboxed apps may talk to, for notifications and the tray, have their own connections too, because a sandbox that may reach one name of a connection reaches all of them.
+
 A crash report names a part as `roof-` and its name, such as `roof-shell`.
 
 The emoji picker uses the first directory in `XDG_DATA_DIRS` that contains `luft/characters.json`. It reads translated names from `luft/emoji-annotations` in the same directory. A nested session can use a separate catalog by putting its data directory first in the search path.

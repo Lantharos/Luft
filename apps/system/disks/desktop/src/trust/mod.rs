@@ -20,7 +20,6 @@ pub struct Protection {
     available: bool,
     auto_unlock: String,
     drives: HashMap<String, DriveEncryption>,
-    can_resize: bool,
     can_move: bool,
     system_resize: String,
     resize_progress: f64,
@@ -91,7 +90,6 @@ pub async fn state() -> Result<Protection, String> {
     let disk = system_disk().await?;
     Ok(Protection {
         available: true,
-        can_resize: get(&disk, "CanResize").unwrap_or_default(),
         can_move: get(&disk, "CanMove").unwrap_or_default(),
         system_resize: get(&disk, "Resize").unwrap_or_default(),
         resize_progress: get(&disk, "ResizeProgress").unwrap_or_default(),

@@ -6,6 +6,7 @@ pub enum Error {
     NotAuthorized(String),
     InvalidArgs(String),
     WrongPassword(String),
+    Wait(String),
     TooWeak(String),
     Failed(String),
 }

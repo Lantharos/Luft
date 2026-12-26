@@ -1,4 +1,5 @@
 mod activation;
+pub(super) use activation::volume_key;
 pub mod boot;
 pub mod devices;
 mod fingerprint;
@@ -18,7 +19,7 @@ pub mod password;
 pub mod recovery;
 mod registration;
 mod retirement;
-pub use retirement::retire;
+pub use retirement::{Kept, kept, retire};
 pub mod transition;
 
 use std::ffi::CString;
@@ -242,15 +243,23 @@ impl Account {
         Ok(true)
     }
 
+    /// An empty folder to mount the home on. Anything left there while it was locked is set aside.
+    fn mount_point(&self) -> Result<String> {
+        let target = self.target();
+        let path = Path::new(&target);
+        if private_dir(path).is_err() || fs::read_dir(path)?.next().is_some() {
+            if path.symlink_metadata().is_ok() {
+                boot::set_aside(path)?;
+            }
+            fs::DirBuilder::new().mode(0o000).create(path)?;
+        }
+        Ok(target)
+    }
+
     fn publish(&self, mount: &str) -> Result<()> {
         let source = format!("{mount}/home");
         self.check_owner(Path::new(&source))?;
-        let target = self.target();
-        if !Path::new(&target).try_exists()? {
-            fs::DirBuilder::new().mode(0o000).create(&target)?;
-        }
-        private_dir(Path::new(&target))?;
-        ensure!(fs::read_dir(&target)?.next().is_none(), "Home is not empty");
+        let target = self.mount_point()?;
         mount_bind(source.as_str(), target.as_str())?;
         if let Err(error) = relabel(&[PathBuf::from(&target)]) {
             unbind(&target)?;
@@ -336,6 +345,7 @@ pub fn serve() -> Result<()> {
             }
         }
         Session::Close { uid } => close(uid)?,
+        Session::Release => home::lock_unused()?,
     }
     wire::write(&mut std::io::stdout().lock(), &wire::Admission::Ready)?;
     Ok(())
@@ -381,7 +391,7 @@ fn open_with(
     if account.active()? {
         return managed::check(&account);
     }
-    let partition = device()?;
+    let partition = device_fast()?;
     if account.trusted_startup && recovery.is_none() {
         ensure!(
             startup::verified(&partition)?,
@@ -461,6 +471,11 @@ fn open_with(
             }
             if let Err(error) = policy::notify(&account) {
                 eprintln!("Could not deliver recovery reminder: {error}");
+            }
+            if account.trusted_startup
+                && let Err(error) = account.keep_startup_key()
+            {
+                eprintln!("The TPM's keys can't follow a change to Secure Boot: {error:#}");
             }
             account.publish(mount)?;
             if let Err(error) = storage::attach_storage() {

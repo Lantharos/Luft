@@ -24,7 +24,7 @@
 
 	type Phase = 'confirm' | 'working' | 'failed' | 'done';
 
-	const request = new KeyRequest();
+	const request = new KeyRequest(true);
 
 	let phase = $state<Phase>('confirm');
 	let growStarted = $state(false);
@@ -37,7 +37,7 @@
 
 	let steps = $derived([...plannedSteps(system), ...(growStarted ? [growStep()] : [])]);
 	let drive = $derived(disks.drives.find((candidate) => candidate.id === (removed?.drive ?? system.drive)) ?? null);
-	let room = $derived(drive && removed?.free && !luftMoving(disks.protection) ? luftRoom(drive, removed.free.offset, disks.protection) : null);
+	let room = $derived(drive && removed?.free && !luftMoving(disks.protection) ? luftRoom(drive, removed.free.offset) : null);
 	let canOpen = $derived(Boolean(system.folder || system.files));
 	let holdsFiles = $derived(system.parts.length > 0 || system.kept !== null);
 	let title = $derived(

@@ -17,6 +17,7 @@ pub struct Tool {
     command: Command,
     input: Option<Secret>,
     limit: Option<Duration>,
+    tolerated: Option<i32>,
 }
 
 const OUTPUT_LIMIT: usize = 8 * 1024 * 1024;
@@ -114,11 +115,18 @@ impl Tool {
             command,
             input: None,
             limit: Some(USUAL_LIMIT),
+            tolerated: None,
         }
     }
 
     pub fn unhurried(mut self) -> Self {
         self.limit = None;
+        self
+    }
+
+    /// Counts this exit code as success too.
+    pub fn tolerating(mut self, code: i32) -> Self {
+        self.tolerated = Some(code);
         self
     }
 
@@ -177,7 +185,11 @@ impl Tool {
         }
         let status = child.wait()?;
         let (stdout, stderr) = result.with_context(|| format!("{name} failed"))?;
-        if !status.success() {
+        if !status.success()
+            && !status
+                .code()
+                .is_some_and(|code| self.tolerated == Some(code))
+        {
             let message = String::from_utf8_lossy(&stderr);
             bail!("{name} failed: {}", message.trim());
         }

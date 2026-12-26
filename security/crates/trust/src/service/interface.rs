@@ -189,7 +189,8 @@ impl Trust {
     ) -> Result<(), Error> {
         let action = match operation.as_str() {
             "create" | "remove" | "replace" | "fingerprint" | "forget-fingerprint" => OWN_HOME,
-            "add" | "reset" | "retire" | "request" | "enable" | "reseal" => ENCRYPTION,
+            "add" | "reset" | "retire" | "delete" | "erase" | "restore" | "request" | "enable"
+            | "reseal" => ENCRYPTION,
             _ => return Err(Error::Failed("Unknown account action.".to_owned())),
         };
         self.authorize(connection, &header, action).await?;

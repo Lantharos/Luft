@@ -17,6 +17,7 @@ use crate::system::secrets::secret::Secret;
 
 pub const SHORTEST_PASSPHRASE: usize = 8;
 const ESCROW: &str = "recovery-key.cred";
+const NEW_ESCROW: &str = "recovery-key-new.cred";
 const ESCROW_NAME: &str = "trustd.recovery-key";
 const OLDER_KIND: &str = "recovery-key-older-kind";
 const NEW_PIN_CREDENTIAL: &str = "cryptenroll.new-tpm2-pin";
@@ -67,6 +68,23 @@ pub fn escrow_is_older_kind() -> bool {
 
 pub fn escrow(key: &Secret) -> Result<()> {
     escrow_in(Path::new(paths::STATE), key)
+}
+
+/// Writes the copy of a new recovery key beside the one in use.
+pub fn prepare_escrow(key: &Secret) -> Result<()> {
+    paths::ensure_private(paths::STATE)?;
+    creds::seal(ESCROW_NAME, key, Protection::Tpm, &paths::state(NEW_ESCROW))
+}
+
+pub fn use_prepared_escrow() -> Result<()> {
+    std::fs::rename(paths::state(NEW_ESCROW), paths::state(ESCROW))?;
+    let _ = std::fs::remove_file(paths::state(OLDER_KIND));
+    std::fs::File::open(paths::STATE)?.sync_all()?;
+    Ok(())
+}
+
+pub fn discard_prepared_escrow() {
+    let _ = std::fs::remove_file(paths::state(NEW_ESCROW));
 }
 
 pub fn escrowed() -> Option<Secret> {

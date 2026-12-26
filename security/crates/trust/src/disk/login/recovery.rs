@@ -6,7 +6,7 @@ use anyhow::{Context, Result, ensure};
 use super::{Account, activation, devices, home, layout};
 use crate::disk::unlock::{
     account::{self, Authority, DiskKeys, RECOVERY_FACTOR, recovery},
-    keys,
+    keys, volume,
 };
 use crate::paths;
 use crate::system::secrets::secret::Secret;
@@ -34,17 +34,28 @@ impl Account {
         account::verify_recovery(&self.image(), phrase)?;
         paths::write_private(&root.join(".machine-access"), key.bytes())?;
         File::open(root)?.sync_all()?;
+        if self.trusted_startup {
+            self.keep_startup_key()?;
+        }
         super::policy::dismiss(self)?;
+        self.mark_ready()
+    }
+
+    pub(super) fn mark_ready(&self) -> Result<()> {
         paths::write_private(&self.ready_file(), b"")?;
         File::open(super::PRIVATE)?.sync_all()?;
         Ok(())
     }
 
-    fn machine_key(&self) -> Result<account::SlotKey> {
+    pub(super) fn machine_key(&self) -> Result<account::SlotKey> {
         let mount = home::home(&self.id).0;
         account::SlotKey::from_secret(Secret::new(fs::read(
             Path::new(&mount).join(".machine-access"),
         )?))
+    }
+
+    pub(super) fn keep_startup_key(&self) -> Result<()> {
+        volume::remember(&self.id, &self.machine_key()?)
     }
 
     pub(super) fn confirm(&self, password: &Secret) -> Result<()> {

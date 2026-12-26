@@ -20,7 +20,7 @@
 	{#if unlockable || trust.drives.available}
 		<Dash>
 			{#if unlockable && disk.privateHomes}
-				<Homes ready={disk.recoveryUsers} available={disk.tpmUnlocks} trusted={disk.unlock.includes('tpm')} />
+				<Homes ready={disk.recoveryUsers} kept={disk.keptHomes} available={disk.tpmUnlocks} trusted={disk.unlock.includes('tpm')} />
 			{:else if unlockable}
 				<UnlockCards {trust} />
 			{/if}

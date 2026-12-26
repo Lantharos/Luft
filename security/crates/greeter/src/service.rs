@@ -242,22 +242,6 @@ impl Greeter {
         Ok(())
     }
 
-    async fn set_sign_in_method(
-        &self,
-        #[zbus(connection)] connection: &Connection,
-        #[zbus(header)] header: Header<'_>,
-        method: String,
-    ) -> Result<(), Error> {
-        let _active = self.idle.hold();
-        self.access
-            .authorize(connection, &header, SET_APPEARANCE)
-            .await?;
-        let method = SignInMethod::parse(&method)?;
-        let uid = access::caller_uid(connection, &header).await?;
-        let _writing = self.writing.lock().await;
-        Ok(self.store.save_user_sign_in_method(uid, method)?)
-    }
-
     #[allow(clippy::too_many_arguments)]
     async fn set_style(
         &self,

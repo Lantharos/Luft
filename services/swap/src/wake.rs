@@ -20,7 +20,8 @@ impl Wake {
         Ok(Self(file))
     }
 
-    pub fn wait(&self, longest: Duration) {
+    /// Waits for memory pressure, `longest` at most, and answers whether it came.
+    pub fn wait(&self, longest: Duration) -> bool {
         let mut fds = [PollFd::from_borrowed_fd(self.0.as_fd(), PollFlags::PRI)];
         let timeout = Timespec {
             tv_sec: longest.as_secs() as i64,
@@ -30,5 +31,6 @@ impl Wake {
             eprintln!("Couldn't wait for memory pressure: {error}");
             std::thread::sleep(longest);
         }
+        fds[0].revents().contains(PollFlags::PRI)
     }
 }

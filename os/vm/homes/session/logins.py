@@ -67,6 +67,8 @@ if sys.argv[1] == "open":
     wait(DONE.exists, "sign-in")
     print("Signed in over SSH and on a console")
 else:
+    os.chown("/var/home/owner", 1000, 1000)
+    Path("/var/home/owner/.ssh").mkdir()
     refused = ssh("owner-password", "127.0.0.4")
     assert refused.returncode != 0 and LOCKED in refused.stderr, refused
     console()

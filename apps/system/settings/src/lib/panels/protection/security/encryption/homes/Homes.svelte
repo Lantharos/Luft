@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { errorText } from '@luft/ui';
-	import { commands, type Users } from '#lib/bindings.js';
+	import { bytes, errorText } from '@luft/ui';
+	import { commands, type KeptHome, type Users } from '#lib/bindings.js';
 	import Card from '#lib/components/cards/Card.svelte';
 	import Change from './Change.svelte';
 	import { policy } from '#lib/state/policy.svelte.js';
 
-	let { trusted, available, ready }: { ready: string[]; trusted: boolean; available: boolean } = $props();
+	let { trusted, available, ready, kept }: { ready: string[]; kept: KeptHome[]; trusted: boolean; available: boolean } = $props();
 	let required = $derived(trusted || policy.current?.encryption['trusted-startup-required'] || policy.current?.encryption['recovery-key-required']);
 	let accounts = $state<Users | null>(null);
 	let problem = $state('');
 	let requested = $state(false);
-	let request = $state<{ operation: 'fingerprint' | 'add' | 'retire' | 'reset' | 'reseal' | 'enable' | 'request' | 'create' | 'remove' | 'replace'; user: string } | null>(null);
+	let request = $state<{ operation: 'fingerprint' | 'add' | 'retire' | 'reset' | 'reseal' | 'enable' | 'request' | 'create' | 'remove' | 'replace' | 'restore' | 'erase'; user: string; home?: string } | null>(null);
 
 	async function load() {
 		try {
@@ -62,6 +62,15 @@
 						<button type="button" class="button" onclick={() => (request = { operation: 'reset', user: user.userName })}>{t('settings-homes-reset-open')}</button>
 					{/if}
 					<button type="button" class="button" onclick={() => (request = { operation: 'retire', user: user.userName })}>{t('settings-homes-retire-open')}</button>
+				</div>
+			{/each}
+			{#each kept as home (home.id)}
+				<div class="flex items-center gap-2">
+					<span class="min-w-0 flex-1 truncate">{home.user}<span class="ml-2 text-[var(--text-soft)]">{t('settings-homes-kept', { size: bytes(home.size) })}</span></span>
+					{#if policy.current?.accounts.add}
+						<button type="button" class="button" onclick={() => (request = { operation: 'restore', user: home.user, home: home.id })}>{t('settings-homes-restore-open')}</button>
+					{/if}
+					<button type="button" class="button danger" onclick={() => (request = { operation: 'erase', user: home.user, home: home.id })}>{t('settings-homes-erase-open')}</button>
 				</div>
 			{/each}
 			{#if policy.current?.accounts.add}

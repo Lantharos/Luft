@@ -2,10 +2,14 @@ use std::cell::Cell;
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::ptr;
 
+use luft_sign_in_wire::DELAY;
+
 const SERVICE: &CStr = c"luft-password";
 const SUCCESS: c_int = 0;
+const SERVICE_ERROR: c_int = 3;
 const SYSTEM_ERROR: c_int = 4;
 const BUFFER_ERROR: c_int = 5;
+const UNAVAILABLE: c_int = 9;
 const AUTHTOK_ERROR: c_int = 20;
 const CONVERSATION_ERROR: c_int = 19;
 const PROMPT_ECHO_OFF: c_int = 1;
@@ -44,6 +48,7 @@ unsafe extern "C" {
     ) -> c_int;
     fn pam_authenticate(handle: *mut Handle, flags: c_int) -> c_int;
     fn pam_chauthtok(handle: *mut Handle, flags: c_int) -> c_int;
+    fn pam_getenv(handle: *mut Handle, name: *const c_char) -> *const c_char;
     fn pam_end(handle: *mut Handle, status: c_int) -> c_int;
 }
 
@@ -78,8 +83,21 @@ extern "C" fn converse(
 pub enum Outcome {
     Changed,
     WrongPassword,
+    Wait(u32),
     Refused,
     Failed(c_int),
+}
+
+fn delay(handle: *mut Handle) -> Option<u32> {
+    let seconds = unsafe { pam_getenv(handle, DELAY.as_ptr()) };
+    if seconds.is_null() {
+        return None;
+    }
+    unsafe { CStr::from_ptr(seconds) }
+        .to_str()
+        .ok()?
+        .parse()
+        .ok()
 }
 
 pub fn change(uid: u32, user: &CStr, current: &CStr, new: &CStr) -> Outcome {
@@ -113,11 +131,12 @@ pub fn change(uid: u32, user: &CStr, current: &CStr, new: &CStr) -> Outcome {
     } else {
         authenticated
     };
+    let delay = delay(handle);
     unsafe { pam_end(handle, status) };
     match (authenticated, status) {
         (SUCCESS, SUCCESS) => Outcome::Changed,
         (SUCCESS, AUTHTOK_ERROR) => Outcome::Refused,
-        (SUCCESS, status) => Outcome::Failed(status),
-        _ => Outcome::WrongPassword,
+        (SUCCESS | SERVICE_ERROR | SYSTEM_ERROR | UNAVAILABLE, status) => Outcome::Failed(status),
+        _ => delay.map_or(Outcome::WrongPassword, Outcome::Wait),
     }
 }

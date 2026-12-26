@@ -5,10 +5,11 @@ sources = ["os/image/files/etc/containers/policy.json", "desktop/data/fonts/Open
 "/usr/libexec/" = ["luft-stage", "luft-migration"]
 
 [files]
-"/usr/lib/systemd/system/" = ["luft-migration.socket", "luft-migration@.service"]
+"/usr/lib/systemd/system/" = ["luft-migration.socket", "luft-migration@.service", "settings/luft-nightly-login.service"]
 "/usr/share/selinux/packages/luft/" = ["luft-migration.cil"]
 "/usr/lib/systemd/user/" = ["settings/luft-nightly-settings.service"]
 "/usr/libexec/" = [{ from = "settings/luft-nightly-settings", mode = "755" }]
 
 [enable]
+system = ["luft-nightly-login.service"]
 user = ["luft-nightly-settings.service"]

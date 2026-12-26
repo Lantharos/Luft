@@ -1246,6 +1246,7 @@ export type Disk = {
 	canEncrypt: boolean,
 	privateHomes: boolean,
 	recoveryUsers: string[],
+	keptHomes: KeptHome[],
 	encryptionCompliant: boolean,
 	tpmUnlocks: boolean,
 	unlock: UnlockMethod[],
@@ -1578,6 +1579,13 @@ export type Joining = {
 	text: string,
 };
 
+/**  The home of an account that was removed. */
+export type KeptHome = {
+	user: string,
+	id: string,
+	size: number,
+};
+
 export type KeyKind = "mldsa44-ed25519" | "ed25519" | "ecdsa";
 
 /**
@@ -1891,7 +1899,7 @@ export type Palette = {
 	appIcons: AppIcons,
 };
 
-export type PasswordOutcome = "changed" | "wrongPassword" | { tooWeak: Weakness };
+export type PasswordOutcome = "changed" | "wrongPassword" | ({ wait: number }) & { tooWeak?: never } | ({ tooWeak: Weakness }) & { wait?: never };
 
 export type Pause = "metered" | "battery";
 

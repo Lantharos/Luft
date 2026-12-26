@@ -73,7 +73,8 @@ mod tests {
         for text in [
             "NVRM: Xid (PCI:0000:01:00): 79, pid='<unknown>', name=<unknown>, GPU has fallen off the bus.",
             "NVRM: GPU 0000:01:00.0: GPU has fallen off the bus.",
-            "amdgpu 0000:03:00.0: amdgpu: GPU reset begin!",
+            "amdgpu 0000:03:00.0: amdgpu: GPU reset succeeded, trying to resume",
+            "xe 0000:00:02.0: [drm] Tile0: GT0: Timedout job: seqno=4294967169, lrc_seqno=4294967169, guc_id=2, flags=0x0 in kestrel [4242]",
             "i915 0000:00:02.0: [drm] GPU HANG: ecode 12:1:85dffffb",
             "[drm:amdgpu_job_timedout [amdgpu]] *ERROR* ring gfx timeout, signaled seq=1, emitted seq=3",
             "nvidia-modeset: ERROR: GPU:0: Idling display engine timed out",

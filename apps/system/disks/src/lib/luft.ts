@@ -1,11 +1,11 @@
 import type { Drive, LuftRoom, Protection, Volume } from './bindings';
 import { inner } from './format';
+import { isLuftStorage } from './partitions/types';
 
 const ROOTS = ['/sysroot', '/'];
 const MOVING = ['moving', 'finishing', 'paused'];
 
-export function luftRoom(drive: Drive, offset: number, protection: Protection): LuftRoom | null {
-	if (!protection.canResize) return null;
+export function luftRoom(drive: Drive, offset: number): LuftRoom | null {
 	return drive.luft.find((room) => room.offset === offset) ?? null;
 }
 
@@ -14,6 +14,11 @@ export function luftVolume(drive: Drive): Volume | null {
 		if (segment.kind === 'volume' && inner(segment).mountPoints.some((point) => ROOTS.includes(point))) return segment;
 	}
 	return null;
+}
+
+export function luftSize(drive: Drive) {
+	const storage = drive.segments.find((segment) => segment.kind === 'volume' && segment.system && isLuftStorage(segment.partitionType));
+	return (luftVolume(drive)?.size ?? 0) + (storage?.size ?? 0);
 }
 
 export function roomAfter(drive: Drive) {

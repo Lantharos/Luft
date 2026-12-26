@@ -141,7 +141,7 @@ pub fn add_trial_entry(esp: &Path, name: &str) -> Result<()> {
     let number = blocks::partition_number(&partition)
         .context("The new EFI system partition isn't a partition")?;
     let label = trial_label(name);
-    entry::remove(&label)?;
+    entry::remove(&label, &mut options::all())?;
     Tool::new("efibootmgr")
         .args(["--quiet", "--create-only", "--disk"])
         .arg(blocks::device(&disk))

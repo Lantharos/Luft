@@ -1,6 +1,6 @@
 [Unit]
 Description=What waits for this computer's encrypted storage
 Documentation=https://docs.luft.computer/inside/security/encrypting/
-Wants=NetworkManager.service bluetooth.service cups.socket
+Wants=NetworkManager.service bluetooth.service cups.socket locksmith-printers.service
 Wants=systemd-journal-flush.service crashd.socket trustd-diagnostics.service
-Wants=trustd-accounts.service trustd-space.service trustd-drives.service luft-swap.service
+Wants=trustd-accounts.service trustd-space.service trustd-drives.service trustd-startup-keys.service luft-swap.service

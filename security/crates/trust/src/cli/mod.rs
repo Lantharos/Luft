@@ -68,6 +68,8 @@ enum Command {
     AntiCheat,
     /// Catch up once per start on Luft's key, the startup files and the TPM's disk key
     FollowUp,
+    /// Let a start without Luft's key use the version the next start uses
+    FollowUpdate,
 }
 
 #[derive(Subcommand)]
@@ -118,6 +120,8 @@ enum TpmAction {
     Remove,
     /// Seal the disk key to the Secure Boot settings the next start measures
     BeforeRestart,
+    /// Bring the TPM's keys in line with how this computer started, once someone signed in
+    AfterSignIn,
 }
 
 #[derive(Subcommand)]
@@ -304,6 +308,7 @@ impl Cli {
                 }
                 Ok(())
             }
+            Command::FollowUpdate => startup::follow_update(),
             Command::FollowUp => {
                 follow_up();
                 Ok(())
@@ -408,6 +413,7 @@ fn tpm_unlock(action: TpmAction) -> Result<()> {
         }
         TpmAction::Remove => actions::remove_tpm_unlock(&ask::unlock_key()?),
         TpmAction::BeforeRestart => disk::unlock::seal::before_restart(),
+        TpmAction::AfterSignIn => disk::unlock::seal::follow_sign_in(),
     }
 }
 

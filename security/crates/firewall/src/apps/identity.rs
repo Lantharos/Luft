@@ -1,7 +1,8 @@
 use std::fmt;
 use std::path::Path;
 
-pub const UNIT_LEVEL: usize = 5;
+use luft_identity::unit::{UNIT_LEVEL, plain};
+
 const APP_SLICES: [&str; 2] = ["app.slice", "background.slice"];
 const FLATPAK: &str = "flatpak-";
 const DBUS: &str = "dbus-:";
@@ -76,11 +77,6 @@ fn program(pid: u32) -> Option<String> {
     }
     let comm = std::fs::read_to_string(format!("/proc/{pid}/comm")).ok()?;
     Some(comm.trim().to_owned()).filter(|name| !name.is_empty())
-}
-
-fn plain(name: &str) -> bool {
-    name.bytes()
-        .all(|byte| byte.is_ascii_alphanumeric() || b":_.\\@-".contains(&byte))
 }
 
 fn classify(path: &str, program: impl FnOnce() -> Option<String>) -> Origin {

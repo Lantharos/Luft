@@ -40,15 +40,11 @@ fn is_root(volume: &Volume) -> bool {
         .any(|point| ROOTS.contains(&point.as_str()))
 }
 
-fn typed(volume: &Volume, wanted: &str) -> bool {
-    volume
+fn typed(segment: &Segment, kind: &str) -> bool {
+    matches!(segment, Segment::Volume(volume) if volume
         .partition_type
         .as_deref()
-        .is_some_and(|kind| kind.eq_ignore_ascii_case(wanted))
-}
-
-fn is_startup(segment: &Segment) -> bool {
-    matches!(segment, Segment::Volume(volume) if typed(volume, STARTUP_TYPE))
+        .is_some_and(|own| own.eq_ignore_ascii_case(kind)))
 }
 
 fn root(segments: &[Segment]) -> Option<usize> {
@@ -60,10 +56,11 @@ fn root(segments: &[Segment]) -> Option<usize> {
 /// Luft keeps everyone's files in the partition right after its own.
 pub fn claim_storage(segments: &mut [Segment]) {
     if let Some(root) = root(segments)
-        && let Some(Segment::Volume(next)) = segments.get_mut(root + 1)
+        && let Some(next) = segments.get_mut(root + 1)
         && typed(next, STORAGE_TYPE)
+        && let Segment::Volume(storage) = next
     {
-        next.system = true;
+        storage.system = true;
     }
 }
 
@@ -81,20 +78,25 @@ pub fn rooms(segments: &[Segment]) -> Vec<Room> {
     let Some(root) = root(segments) else {
         return Vec::new();
     };
-    let front = if root > 0 && is_startup(&segments[root - 1]) {
+    let front = if root > 0 && typed(&segments[root - 1], STARTUP_TYPE) {
         root - 1
     } else {
         root
     };
+    let storage = segments
+        .get(root + 1)
+        .is_some_and(|next| typed(next, STORAGE_TYPE));
+    let back = root + usize::from(storage);
     segments
         .iter()
         .enumerate()
+        .filter(|(index, _)| !storage || *index > back)
         .filter_map(|(index, segment)| {
             let Segment::Free { offset, size } = segment else {
                 return None;
             };
             let (between, reach) = if index > root {
-                (blocks(&segments[root + 1..index]), Reach::After)
+                (blocks(&segments[back + 1..index]), Reach::After)
             } else {
                 (blocks(&segments[index + 1..front]), Reach::Before)
             };
@@ -197,5 +199,25 @@ mod tests {
         claim_storage(&mut segments);
         let system: Vec<bool> = segments.iter().map(Segment::system).collect();
         assert_eq!(system, [false, false, false, true, false]);
+    }
+
+    #[test]
+    fn encrypted_storage_only_grows_into_the_space_after_it() {
+        assert_eq!(
+            reaches(&[
+                free(0),
+                volume("luft", "", "/sysroot"),
+                volume("storage", STORAGE_TYPE, ""),
+                free(1),
+                volume("data", "", ""),
+                free(2),
+            ]),
+            [
+                Reach::After,
+                Reach::Apart {
+                    between: vec!["data".to_owned()]
+                }
+            ]
+        );
     }
 }

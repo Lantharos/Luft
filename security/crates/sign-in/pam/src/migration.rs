@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 
 use super::handle::{Handle, PamHandle};
 use super::{
-    Mode, PAM_AUTH_ERR, PAM_CONV_ERR, PAM_IGNORE, PAM_SERVICE_ERR, mode, recovery, storage,
+    Mode, PAM_AUTH_ERR, PAM_CONV_ERR, PAM_IGNORE, PAM_SERVICE_ERR, locked, mode, recovery, storage,
 };
 
 #[link(name = "pam")]
@@ -214,7 +214,7 @@ pub extern "C" fn pam_sm_acct_mgmt(
     let account = match mode(argc, argv) {
         Some(Mode::SignIn) => gate,
         Some(Mode::Storage) => storage::open,
-        Some(Mode::Home) => storage::home,
+        Some(Mode::Home) => locked::home,
         _ => return PAM_SERVICE_ERR,
     };
     catch_unwind(AssertUnwindSafe(|| account(&Handle(pamh)))).unwrap_or(PAM_SERVICE_ERR)

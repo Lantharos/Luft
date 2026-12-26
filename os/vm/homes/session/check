@@ -214,7 +214,8 @@ if ! grep -Eq 'luft.(trusted-vm|enroll|use)' /proc/cmdline; then
     groupadd -rf probes
     usermod -aG probes owner
     usermod -p not-a-password owner
-    id stranger &>/dev/null || useradd -M -u 1500 stranger
+    id stranger &>/dev/null || useradd -M -d /proc -u 1500 stranger
+    echo root:planted-password | chpasswd
 fi
 mkdir -p /run/sealed
 mount -t overlay -o ro,lowerdir=/etc/profile.d:/run/sealed composefs /etc/profile.d
@@ -227,6 +228,7 @@ extend /var/lib/extensions planted
 mount -o remount,ro /var/lib/extensions
 echo "Starting sign-in services"
 systemctl start trustd-login.socket trustd-password.socket luft-sign-in.socket luft-keyring-unlock.socket
+if [[ $altered == 1 ]]; then /usr/libexec/login-password-check planted; fi
 if grep -qw luft.monument /proc/cmdline; then
     systemctl start greetd.service
     exec /usr/libexec/login-display
@@ -353,6 +355,13 @@ RULE
         if manage add second owner-password "" second-password; then exit 1; fi
         manage replace owner "" "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about" owner-password
         manage replace owner "" "$recovery" owner-password
+        for key in /run/trustd/startup-keys/*; do
+            [[ $(stat -c '%u %a' "$key") == "0 600" ]]
+            cryptsetup open --test-passphrase --key-file "$key" /dev/vda3
+        done
+        trustctl tpm after-sign-in
+        [[ -s /run/trustd/machine/startup/tpm-sealed-to ]]
+        echo "The TPM's keys can follow the startup"
         mkdir -p /var/lib/fprint/owner/test/0
         printf 'virtual reader' >/var/lib/fprint/owner/test/0/1
         manage fingerprint owner owner-password "" ""
@@ -405,6 +414,25 @@ RULE
         manage retire second owner-password "" ""
         [[ ! -e /var/lib/luft-accounts/$uid ]]
         if id second; then exit 1; fi
+        kept() { grep -l '"user":"second","uid":'"$uid," /run/trustd/machine/retired/*-????????????; }
+        home=$(basename "$(kept)")
+        if manage restore "$home" owner-password "" second-password; then exit 1; fi
+        if id second; then exit 1; fi
+        manage restore "$home" owner-password "" reset-password
+        [[ $(id -u second) == "$uid" && -e /var/lib/luft-accounts/$uid && ! -e /run/trustd/machine/retired/$home ]]
+        echo reset-password | trustctl encryption login second
+        mountpoint -q /var/home/second
+        trustctl encryption logout "$uid"
+        manage reset second "" "$other_key" second-password
+        manage retire second owner-password "" ""
+        manage erase "$home" owner-password "" ""
+        [[ ! -e /run/trustd/machine/retired/$home && ! -e /run/trustd/machine/retired/$home.home ]]
+        manage add second owner-password "" second-password
+        home=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "/var/lib/luft-accounts/$(id -u second)")
+        manage delete second owner-password "" ""
+        if id second; then exit 1; fi
+        [[ ! -e /run/trustd/machine/retired/$home && ! -e /run/trustd/machine/retired/$home.home ]]
+        echo "Removed accounts restored and deleted"
         /usr/libexec/login-password-check
     fi
     echo "Account management verified"

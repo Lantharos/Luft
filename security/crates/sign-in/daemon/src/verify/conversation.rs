@@ -46,16 +46,31 @@ impl Conversation {
     /// Whether the module hung up, because the person gave up or chose
     /// another way.
     pub fn gone(&self) -> bool {
-        hung_up(self.raw_fd(), 0)
+        hung_up(self.raw_fd(), -1, 0)
     }
 }
 
-pub fn hung_up(fd: i32, timeout_ms: i32) -> bool {
-    let mut poll = libc::pollfd {
-        fd,
-        events: libc::POLLRDHUP,
-        revents: 0,
+/// Waits until the module hangs up or `other` is readable or closed, for
+/// `timeout_ms` at most or for good when that is -1. Answers whether the
+/// module hung up.
+pub fn hung_up(fd: i32, other: i32, timeout_ms: i32) -> bool {
+    let mut ready = [
+        libc::pollfd {
+            fd,
+            events: libc::POLLRDHUP,
+            revents: 0,
+        },
+        libc::pollfd {
+            fd: other,
+            events: libc::POLLIN,
+            revents: 0,
+        },
+    ];
+    let count = loop {
+        let count = unsafe { libc::poll(ready.as_mut_ptr(), 2, timeout_ms) };
+        if count >= 0 || io::Error::last_os_error().kind() != io::ErrorKind::Interrupted {
+            break count;
+        }
     };
-    let ready = unsafe { libc::poll(&raw mut poll, 1, timeout_ms) };
-    ready > 0 && poll.revents & (libc::POLLRDHUP | libc::POLLHUP | libc::POLLERR) != 0
+    count > 0 && ready[0].revents & (libc::POLLRDHUP | libc::POLLHUP | libc::POLLERR) != 0
 }

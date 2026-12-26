@@ -33,6 +33,16 @@ pub fn mount_at(target: &str) -> Option<Mount> {
     })
 }
 
+/// How many places something of `source` is mounted at.
+pub fn mounts_of(source: &Path) -> usize {
+    std::fs::read_to_string("/proc/self/mountinfo")
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|line| line.split_once(" - ")?.1.split(' ').nth(1))
+        .filter(|from| Path::new(from) == source)
+        .count()
+}
+
 pub fn kernel_name(device: &Path) -> Option<String> {
     std::fs::canonicalize(device)
         .ok()?

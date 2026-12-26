@@ -5,6 +5,7 @@ use anyhow::Result;
 use super::entry::{self, Entry};
 use super::esp::{self, Esp};
 use super::files::{self, SECOND_STAGE, SHIM};
+use super::options::{self, LoadOption};
 use super::{fallback, partition};
 use crate::disk::unlock::seal;
 use crate::keys::{self, mok};
@@ -39,18 +40,18 @@ fn needs_fallback() -> bool {
     mok::enrollment() != mok::Enrollment::Enrolled
 }
 
-fn place_fallback(esp: &Esp) -> Result<bool> {
+fn place_fallback(esp: &Esp, options: &mut Vec<LoadOption>) -> Result<bool> {
     let boot = partition::next_to(esp)?;
     if needs_fallback() {
         let changed = fallback::place(esp, &boot)?;
         if efi::booted_with_uefi() {
-            WITHOUT_KEY.ensure(esp)?;
+            WITHOUT_KEY.ensure(esp, options)?;
         }
         Ok(changed)
     } else {
         fallback::remove(esp, &boot);
         if efi::booted_with_uefi() {
-            entry::remove(WITHOUT_KEY.label)?;
+            entry::remove(WITHOUT_KEY.label, options)?;
         }
         Ok(false)
     }
@@ -80,10 +81,11 @@ pub fn place(esp: &Esp) -> Result<bool> {
     changed |= files::place_shim_after(boot_menu, &esp.file(FOLDER), SHIM)?;
     changed |= files::place_shim_after(boot_menu, &esp.file(REMOVABLE), REMOVABLE_SHIM)?;
     remove_systemd_boot(esp);
-    changed |= place_fallback(esp)?;
+    let mut options = options::all();
+    changed |= place_fallback(esp, &mut options)?;
     if efi::booted_with_uefi() {
-        LUFT.ensure(esp)?;
-        arrange_on(&entry::partition_of(esp)?)?;
+        LUFT.ensure(esp, &mut options)?;
+        arrange_on(&options, &entry::partition_of(esp)?)?;
     }
     Ok(changed)
 }
@@ -101,19 +103,20 @@ fn entries_in_order() -> [Entry; 2] {
     }
 }
 
-fn arrange_on(partition: &str) -> Result<()> {
-    entry::put_first(&entries_in_order(), partition)?;
+fn arrange_on(options: &[LoadOption], partition: &str) -> Result<()> {
+    entry::put_first(&entries_in_order(), options, partition)?;
     if waiting_for_key() == Some(mok::Enrollment::Pending) {
-        WITHOUT_KEY.start_next(partition)?;
+        WITHOUT_KEY.start_next(options, partition)?;
     }
     Ok(())
 }
 
 pub fn arrange() -> Result<()> {
-    if efi::booted_with_uefi()
-        && let Some(partition) = entry::first_partition(&entries_in_order())
-    {
-        arrange_on(&partition)?;
+    if efi::booted_with_uefi() {
+        let options = options::all();
+        if let Some(partition) = entry::first_partition(&entries_in_order(), &options) {
+            arrange_on(&options, &partition)?;
+        }
     }
     Ok(())
 }
@@ -125,7 +128,7 @@ pub fn install(esp: Option<&Path>) -> Result<()> {
     };
     place(&esp)?;
     if efi::booted_with_uefi() {
-        entries_in_order()[0].start_next(&entry::partition_of(&esp)?)?;
+        entries_in_order()[0].start_next(&options::all(), &entry::partition_of(&esp)?)?;
         arrange()?;
     }
     Ok(())
@@ -160,6 +163,15 @@ pub fn follow_up() -> Result<()> {
                 "Couldn't let the TPM unlock the disk for a start through the new boot menu: {error:#}"
             );
         }
+    }
+    Ok(())
+}
+
+/// Lets a start without Luft's key use the version a restart is about to start.
+pub fn follow_update() -> Result<()> {
+    if installed() && needs_fallback() {
+        let esp = esp::find()?;
+        fallback::place(&esp, &partition::next_to(&esp)?)?;
     }
     Ok(())
 }

@@ -17,6 +17,7 @@ const MARGIN_MOST: u64 = 20 * GIB;
 const WATCH_CLOSELY_BELOW: u64 = GROW_BELOW + GIB;
 const CLOSE_EVERY: Duration = Duration::from_secs(1);
 const CALM_EVERY: Duration = Duration::from_secs(10);
+const PRESSED_FOR: Duration = Duration::from_secs(30);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct File {
@@ -74,7 +75,6 @@ impl Reading {
     }
 
     fn next_file(&self) -> Option<Step> {
-        let total = self.total();
         let wanted = if self.files.is_empty() {
             BASELINE
         } else if self.free() < GROW_BELOW {
@@ -82,11 +82,7 @@ impl Reading {
         } else {
             return None;
         };
-        let size = wanted
-            .min(self.cap().saturating_sub(total))
-            .min(self.drive.room())
-            / GRANULE
-            * GRANULE;
+        let size = wanted.min(self.room_to_grow()) / GRANULE * GRANULE;
         let index = self.files.last().map_or(0, |file| file.index + 1);
         (size >= SMALLEST).then_some(Step::Add { index, size })
     }
@@ -107,8 +103,18 @@ impl Reading {
         self.available >= self.memory / CALM_SHARE
     }
 
-    pub fn check_again(&self) -> Duration {
-        if self.free() < WATCH_CLOSELY_BELOW {
+    fn room_to_grow(&self) -> u64 {
+        self.cap()
+            .saturating_sub(self.total())
+            .min(self.drive.room())
+    }
+
+    /// How long to wait for the next look, given how long ago tasks last waited on memory.
+    pub fn check_again(&self, pressed: Option<Duration>) -> Duration {
+        if self.free() < WATCH_CLOSELY_BELOW
+            && self.room_to_grow() >= SMALLEST
+            && pressed.is_some_and(|ago| ago < PRESSED_FOR)
+        {
             CLOSE_EVERY
         } else {
             CALM_EVERY

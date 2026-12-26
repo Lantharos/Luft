@@ -21,6 +21,30 @@ fn value<T: TryFrom<OwnedVariant>>(dict: &Dict, key: &str) -> Result<T> {
         .with_context(|| format!("trustd didn't report {key}."))
 }
 
+/// The system disk as trustd reads it, which needs root to read it directly.
+pub struct Disk {
+    pub device: String,
+    pub encrypted: bool,
+    pub unlock: Vec<String>,
+    pub recovery_key_stored: bool,
+    pub tpm_refused: bool,
+}
+
+pub fn disk() -> Result<Disk> {
+    luft_dbus::runtime::block_on(async {
+        let connection = Connection::system().await?;
+        let trust = Proxy::new(&connection, NAME, PATH, NAME).await?;
+        let disk: Dict = trust.get_property("Disk").await?;
+        Ok(Disk {
+            device: value(&disk, "Device")?,
+            encrypted: value(&disk, "Encrypted")?,
+            unlock: value(&disk, "Unlock")?,
+            recovery_key_stored: value(&disk, "RecoveryKeyStored")?,
+            tpm_refused: value(&disk, "TpmRefused")?,
+        })
+    })
+}
+
 pub fn anti_cheat() -> Result<AntiCheat> {
     luft_dbus::runtime::block_on(async {
         let connection = Connection::system().await?;

@@ -84,6 +84,14 @@ enum NewKeyState {
     Waiting,
 }
 
+/// The home of an account that was removed.
+#[derive(Serialize, Type)]
+struct KeptHome {
+    user: String,
+    id: String,
+    size: u64,
+}
+
 #[derive(Serialize, Default, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Disk {
@@ -96,6 +104,7 @@ pub struct Disk {
     can_encrypt: bool,
     private_homes: bool,
     recovery_users: Vec<String>,
+    kept_homes: Vec<KeptHome>,
     encryption_compliant: bool,
     tpm_unlocks: bool,
     unlock: Vec<UnlockMethod>,
@@ -207,6 +216,11 @@ fn disk(map: &Map) -> Disk {
         private_homes: flag(map, "PrivateHomes"),
         encryption_compliant: get::<bool>(map, "EncryptionCompliant").unwrap_or_default(),
         recovery_users: get::<Vec<String>>(map, "RecoveryUsers").unwrap_or_default(),
+        kept_homes: get::<Vec<(String, String, u64)>>(map, "KeptHomes")
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(user, id, size)| KeptHome { user, id, size })
+            .collect(),
         tpm_unlocks: flag(map, "TpmUnlocks"),
         unlock: get::<Vec<String>>(map, "Unlock")
             .unwrap_or_default()

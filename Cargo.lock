@@ -384,6 +384,7 @@ dependencies = [
  "futures-util",
  "inotify",
  "luft-dbus",
+ "luft-identity",
  "luft-policy",
  "tokio",
 ]
@@ -6702,6 +6703,7 @@ dependencies = [
  "luft-dbus",
  "luft-dbus-macros",
  "luft-policy",
+ "luft-sign-in-wire",
  "nix 0.31.4",
  "seccompiler",
  "serde",
@@ -6876,6 +6878,7 @@ dependencies = [
  "libloading 0.9.1",
  "luft-dbus",
  "luft-dbus-macros",
+ "luft-identity",
  "luft-policy",
  "rustix",
  "serde_json",

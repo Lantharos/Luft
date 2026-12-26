@@ -11,6 +11,7 @@ pub(crate) const SYSTEM_MOUNTS: &[&str] = &[
     "/usr",
     "/var",
     "/sysroot",
+    "/run/trustd/machine",
 ];
 
 pub struct Usage {

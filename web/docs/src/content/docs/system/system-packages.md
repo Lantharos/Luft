@@ -53,6 +53,37 @@ Some packages can't be system packages, and Schelf says why:
 
 Everything else that needs the system to be changed, such as files in `/boot` or the startup image, stays out too, and so do files in `/usr/local`, which is [yours](/system/software/#installing-into-usrlocal) to install into by hand.
 
+## Rules of your own
+
+When every account has its own encryption, the folders in `/etc` that decide how the system starts and who may do what always come from Luft. Files you add there are gone from view after a restart: `udev`, `modprobe.d`, `modules-load.d`, `sysctl.d`, `tmpfiles.d`, `systemd`, `cron.d` and the other `cron` folders, `polkit-1`, `pam.d`, `sudoers.d`, `profile.d`, `ssh/sshd_config.d` and [a few more](/inside/security/encrypting/#account-volumes).
+
+A device rule, kernel setting or service of your own goes into a small package instead. For a rule that opens a keyboard to your account, put `60-my-keyboard.rules` in a folder with this `my-rules.spec`:
+
+```text
+Name: my-rules
+Version: 1
+Release: 1
+Summary: Rules of my own
+License: MIT
+BuildArch: noarch
+
+%description
+Rules of my own.
+
+%install
+install -Dm644 -t %{buildroot}/usr/lib/udev/rules.d %{_sourcedir}/60-my-keyboard.rules
+
+%files
+/usr/lib/udev/rules.d/60-my-keyboard.rules
+```
+
+Then build it with Fedora's `rpm-build` package and add it:
+
+```sh
+rpmbuild -bb --define "_sourcedir $PWD" --define "_rpmdir $PWD" my-rules.spec
+dnf install ./noarch/my-rules-1-1.noarch.rpm
+```
+
 ## Passwords
 
 A package that only brings programs, which run with the rights of whoever starts them, installs and goes again without a password. Luft asks for an administrator's password when a change does more than that, which it finds out from the packages themselves before anything is added:

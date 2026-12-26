@@ -180,6 +180,7 @@ fn shrink_ext(target: &Target, size: u64) -> Result<()> {
         .args(["-f", "-p"])
         .arg(&target.device)
         .unhurried()
+        .tolerating(1)
         .status()
         .context("The file system needs repairing first.")?;
     Tool::new("resize2fs")

@@ -46,6 +46,7 @@ fn run(directory: &Path) -> Result<()> {
     let mut swaps = Swaps::open(directory, place::is_btrfs(directory)?)?;
     let mut plan = Plan::default();
     let wake = Wake::on_pressure().context("couldn't follow memory pressure")?;
+    let mut pressed: Option<Instant> = None;
     loop {
         let reading = read(directory, &swaps)?;
         if compressed && !reading.files.is_empty() && fits_in_memory(&reading)? {
@@ -68,7 +69,11 @@ fn run(directory: &Path) -> Result<()> {
                     wake.wait(RETRY_AFTER);
                 }
             },
-            Step::Wait => wake.wait(reading.check_again()),
+            Step::Wait => {
+                if wake.wait(reading.check_again(pressed.map(|at| at.elapsed()))) {
+                    pressed = Some(Instant::now());
+                }
+            }
         }
     }
 }

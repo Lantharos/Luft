@@ -1,6 +1,8 @@
 use anyhow::{Result, bail, ensure};
 
-use super::{Account, device, home, password, provision, recovery, require_trusted_startup};
+use super::{
+    Account, device, home, password, provision, recovery, require_trusted_startup, retirement,
+};
 use crate::disk::unlock::account;
 use crate::system::host::command::Tool;
 use crate::system::secrets::secret::Secret;
@@ -78,11 +80,28 @@ pub fn change(
     match operation {
         "add" => add(&admin, user, authorization, phrase, password),
         "reset" => password::reset(user, phrase, password),
-        "retire" => {
+        "retire" | "delete" => {
             admin.confirm(authorization)?;
-            super::retirement::authorized(user, &admin)?;
+            let home = retirement::authorized(user, &admin)?;
             Tool::new("userdel").args(["--", user]).status()?;
-            super::identity::keep()
+            super::identity::keep()?;
+            if operation == "delete"
+                && let Some(home) = home
+            {
+                retirement::erase(&home)?;
+            }
+            Ok(())
+        }
+        "erase" => {
+            admin.confirm(authorization)?;
+            retirement::erase(user)
+        }
+        "restore" => {
+            ensure!(
+                luft_policy::Policy::load().accounts.add,
+                luft_policy::MANAGED
+            );
+            retirement::restore(user, &admin.authorize(authorization)?, password)
         }
         "create" | "replace" => {
             ensure!(

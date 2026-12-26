@@ -14,7 +14,7 @@ pub const PAM_PROMPT_ECHO_ON: c_int = 2;
 pub const PAM_ERROR_MSG: c_int = 3;
 pub const PAM_TEXT_INFO: c_int = 4;
 
-type Cleanup = extern "C" fn(*mut PamHandle, *mut c_void, c_int);
+pub(super) type Cleanup = extern "C" fn(*mut PamHandle, *mut c_void, c_int);
 
 #[link(name = "pam")]
 unsafe extern "C" {
@@ -31,6 +31,7 @@ unsafe extern "C" {
         name: *const c_char,
         data: *mut *const c_void,
     ) -> c_int;
+    fn pam_putenv(pamh: *mut PamHandle, setting: *const c_char) -> c_int;
     fn pam_prompt(
         pamh: *mut PamHandle,
         style: c_int,
@@ -103,6 +104,14 @@ impl Handle {
         unsafe {
             pam_set_data(self.0, name.as_ptr(), name.as_ptr().cast_mut().cast(), None)
                 == PAM_SUCCESS
+        }
+    }
+
+    /// Leaves a setting for the program that asked, which can't read marks.
+    pub fn export(&self, name: &CStr, value: u64) {
+        let setting = [name.to_bytes(), b"=", value.to_string().as_bytes()].concat();
+        if let Ok(setting) = CString::new(setting) {
+            unsafe { pam_putenv(self.0, setting.as_ptr()) };
         }
     }
 

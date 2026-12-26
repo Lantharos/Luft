@@ -1,9 +1,10 @@
 use std::fs;
 use std::io;
-use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+use std::os::fd::{AsRawFd, OwnedFd};
 use std::path::Path;
 
-const DEV: &std::ffi::CStr = c"/dev";
+use super::nodes::{Nodes, owned};
+
 const HIDRAW: &str = "/sys/class/hidraw";
 
 /// The HID device behind `/dev/hidrawN`, whose name counts up with every
@@ -23,14 +24,6 @@ pub fn present(node: &str, plugged: &str) -> bool {
     device(node).as_deref() == Some(plugged)
 }
 
-fn owned(fd: i32) -> io::Result<OwnedFd> {
-    if fd < 0 {
-        Err(io::Error::last_os_error())
-    } else {
-        Ok(unsafe { OwnedFd::from_raw_fd(fd) })
-    }
-}
-
 /// Waits for a security key to be taken out, from the moment its device
 /// node goes away, until [`Unplug::stop`] is called from elsewhere.
 pub struct Unplug {
@@ -46,39 +39,10 @@ impl Unplug {
 
     /// Whether the key came out, rather than the wait being stopped.
     pub fn wait(&self, node: &str, plugged: &str) -> io::Result<bool> {
-        let events = owned(unsafe { libc::inotify_init1(libc::IN_CLOEXEC) })?;
-        if unsafe { libc::inotify_add_watch(events.as_raw_fd(), DEV.as_ptr(), libc::IN_DELETE) } < 0
-        {
-            return Err(io::Error::last_os_error());
-        }
-        let mut buffer = [0u8; 4096];
+        let nodes = Nodes::watch(libc::IN_DELETE)?;
         while present(node, plugged) {
-            let mut ready = [
-                libc::pollfd {
-                    fd: events.as_raw_fd(),
-                    events: libc::POLLIN,
-                    revents: 0,
-                },
-                libc::pollfd {
-                    fd: self.stopping.as_raw_fd(),
-                    events: libc::POLLIN,
-                    revents: 0,
-                },
-            ];
-            if unsafe { libc::poll(ready.as_mut_ptr(), 2, -1) } < 0 {
-                let error = io::Error::last_os_error();
-                if error.kind() == io::ErrorKind::Interrupted {
-                    continue;
-                }
-                return Err(error);
-            }
-            if ready[1].revents != 0 {
+            if nodes.wait(self.stopping.as_raw_fd(), libc::POLLIN, None)? {
                 return Ok(false);
-            }
-            if unsafe { libc::read(events.as_raw_fd(), buffer.as_mut_ptr().cast(), buffer.len()) }
-                < 0
-            {
-                return Err(io::Error::last_os_error());
             }
         }
         Ok(true)

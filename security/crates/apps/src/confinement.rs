@@ -1,9 +1,9 @@
 use std::collections::BTreeSet;
 use std::fs;
 
+use luft_identity::accounts;
 use luft_policy::{FilePicker, KIOSK_UNLOCKED, Policy, Shown};
 
-use crate::accounts;
 use crate::guard::{Blocked, KIOSK, ONE_APP};
 use crate::places;
 

@@ -10,7 +10,7 @@ use desktop::DesktopEntry;
 
 const DEFAULT_DATA_DIRS: &str = "/usr/local/share:/usr/share";
 const SESSIONS_DIRECTORY: &str = "wayland-sessions";
-const PREFERRED: &str = "kestrel";
+const PREFERRED: &str = "luft";
 
 #[derive(Debug, PartialEq)]
 pub struct Session {
@@ -60,10 +60,17 @@ impl Session {
         self.launch(&format!("Luft-Kiosk:{} LUFT_KIOSK=1", self.desktop_names))
     }
 
+    /// Luft's own session reads the person's profile by itself, others get it from a login shell.
     fn launch(&self, environment: &str) -> String {
+        let command = if self.id == PREFERRED {
+            self.exec.clone()
+        } else {
+            let quoted = self.exec.replace('\'', r"'\''");
+            format!("/bin/sh -l -c 'exec {quoted}'")
+        };
         format!(
-            "env XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP={} XDG_CURRENT_DESKTOP={environment} {}",
-            self.id, self.exec
+            "env XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP={} XDG_CURRENT_DESKTOP={environment} {command}",
+            self.id
         )
     }
 }
@@ -126,22 +133,32 @@ mod tests {
         let text = "\
 # A session
 [Desktop Entry]
-Name[de]=Kestrel Sitzung
-Name = Kestrel
+Name[de]=Luft Sitzung
+Name = Luft
 Exec=/usr/bin/luft-session --wayland %U 100%%
-DesktopNames=Kestrel;GNOME;
+DesktopNames=Luft;GNOME;
 Type=Application
 
 [Desktop Action Safe]
 Name=Safe mode
 Exec=/usr/bin/luft-session --safe
 ";
-        let session = Session::parse("kestrel", text).unwrap();
-        assert_eq!(session.name, "Kestrel");
+        let session = Session::parse("luft", text).unwrap();
+        assert_eq!(session.name, "Luft");
         assert_eq!(
             session.command(),
-            "env XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=kestrel \
-             XDG_CURRENT_DESKTOP=Kestrel:GNOME /usr/bin/luft-session --wayland 100%"
+            "env XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=luft \
+             XDG_CURRENT_DESKTOP=Luft:GNOME /usr/bin/luft-session --wayland 100%"
+        );
+    }
+
+    #[test]
+    fn other_desktops_start_from_a_login_shell() {
+        let text = "[Desktop Entry]\nName=Sway\nExec=sway --config '/etc/my sway'\n";
+        assert_eq!(
+            Session::parse("sway", text).unwrap().command(),
+            "env XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=sway XDG_CURRENT_DESKTOP=sway \
+             /bin/sh -l -c 'exec sway --config '\\''/etc/my sway'\\'''"
         );
     }
 

@@ -5,9 +5,9 @@ sidebar:
   order: 11.75
 ---
 
-An installed Luft changes the size and place of its own partition, because only the running system can resize its btrfs. Requests come from [Meet Luft](/inside/system/meet-luft/) on Windows and from [Disks](/apps/disks/) on Luft, and trustd carries them out at the next start. While people's encrypted homes have the partition after Luft's, trustd refuses all of it, and says so with `CanResize` and `CanMove` in its `Disk` state, so Disks offers none of it.
+An installed Luft changes the size and place of its own partition, because only the running system can resize its btrfs. Requests come from [Meet Luft](/inside/system/meet-luft/) on Windows and from [Disks](/apps/disks/) on Luft, and trustd carries them out at the next start.
 
-Where people's accounts are encrypted on their own, their partition follows Luft's directly, so Luft keeps its size. trustd clears a waiting `LuftResize` request at the next start, and Meet Luft counts both partitions as Luft, says why the size is fixed and removes both when Luft is removed.
+Where people's accounts are encrypted on their own, their partition follows Luft's directly, so Luft only grows at the end: `GrowSystem` extends that partition, its encryption and its btrfs in place while people keep working. It needs a password or recovery key that opens the volume, since the kernel doesn't give its key back. After a power cut, the volume takes up its whole partition at the next sign-in. Luft can't shrink or move there. trustd clears a waiting `LuftResize` request at the next start, and Meet Luft counts both partitions as Luft, says why the size is fixed and removes both when Luft is removed.
 
 Meet Luft recognises an installed Luft by a partition of the root type `4f68bce3-e8cd-4db1-96e7-fbcaf984b709` named *Luft*, and shows *Your Luft*. To tell how full it is, it reads the btrfs superblock. An encrypted Luft can't be read from Windows, so Luft reports its own use: at every start, `trustd-system-disk.service` writes `{"partition":"…","allocated":…}` to the UEFI variable `LuftSpace` whenever the value moved by a gigabyte or more.
 

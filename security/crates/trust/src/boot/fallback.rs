@@ -1,7 +1,6 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
-use sha2::{Digest, Sha256};
 
 use super::esp::Esp;
 use super::files::{self, SHIM};
@@ -15,7 +14,6 @@ const ENTRIES: &str = "loader/entries";
 const KERNEL: &str = "linux";
 const INITRD: &str = "initrd";
 const GRUB_CONFIG: &str = "grub.cfg";
-const SYSTEM_NAME_BYTES: usize = 8;
 pub const STARTED_WITHOUT_KEY: &str = "luft.started=without-key";
 const BOOT_MOUNT_OPTIONS: &str = "umask=0077,x-systemd.automount,x-systemd.idle-timeout=120";
 
@@ -70,16 +68,13 @@ fn grub_config(boot_uuid: &str, system: &str, command_line: &str, mounts: &str) 
     )
 }
 
-fn system_folder(kernel: &[u8], initrd: &[u8]) -> String {
-    let digest = Sha256::new()
-        .chain_update(kernel)
-        .chain_update(initrd)
-        .finalize();
-    let name: String = digest[..SYSTEM_NAME_BYTES]
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
-    format!("{FOLDER}/{name}")
+/// The folder of an image, named after the image, whose name carries its version's digest.
+fn system_folder(image: &Path) -> Result<String> {
+    let name = image
+        .file_stem()
+        .and_then(|name| name.to_str())
+        .context("The startup image has no name.")?;
+    Ok(format!("{FOLDER}/{name}"))
 }
 
 fn remove_other_systems(boot: &BootPartition, system: &Path) {
@@ -96,23 +91,31 @@ fn remove_other_systems(boot: &BootPartition, system: &Path) {
 }
 
 pub fn place(esp: &Esp, boot: &BootPartition) -> Result<bool> {
-    let mut image = PeFile::open(&default_image(boot)?)?;
+    let path = default_image(boot)?;
+    let system = system_folder(&path)?;
+    let copied = boot.file(&system);
+    let mut image = PeFile::open(&path)?;
     let command_line = String::from_utf8_lossy(&image.section(".cmdline")?)
         .trim_matches(char::from(0))
         .trim()
         .to_owned();
-    let kernel = image.section(".linux")?;
-    let initrd = image.section(".initrd")?;
-    let system = system_folder(&kernel, &initrd);
     let loaders = esp.file(FOLDER);
-    let mut changed =
-        files::write_folder_once(&boot.file(&system), &[(KERNEL, &kernel), (INITRD, &initrd)])?;
+    let mut changed = !copied.is_dir();
+    if changed {
+        files::write_folder(
+            &copied,
+            &[
+                (KERNEL, &image.section(".linux")?),
+                (INITRD, &image.section(".initrd")?),
+            ],
+        )?;
+    }
     changed |= files::place_shim_after(&files::grub()?, &loaders, SHIM)?;
     changed |= files::write_if_changed(
         &loaders.join(GRUB_CONFIG),
         grub_config(&boot.uuid, &system, &command_line, &boot_mounts(esp, boot)?).as_bytes(),
     )?;
-    remove_other_systems(boot, &boot.file(&system));
+    remove_other_systems(boot, &copied);
     Ok(changed)
 }
 

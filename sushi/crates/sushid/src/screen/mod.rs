@@ -5,9 +5,7 @@ use std::io;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use rustix::fs::{XattrFlags, getxattr, setxattr};
 use sushi::display::{Card, Display, ModeHints};
-use sushi::ipc::control;
 use sushi::scene::panels::failure;
 use sushi::scene::{
     FADE_SECONDS, Failure, Notice, Prompt, Rect, Scene, Status, Visuals, ease, is_shaking,
@@ -16,8 +14,6 @@ use sushi::scene::{
 use crossfade::Crossfade;
 use firmware::Firmware;
 
-const SELINUX_LABEL: &str = "security.selinux";
-const LOGIN_SCREEN_RUNTIME_TYPE: &str = "xdm_var_run_t";
 const MONITOR_WAKE_TIME: Duration = Duration::from_secs(2);
 
 #[derive(Clone, Copy, Debug)]
@@ -255,22 +251,6 @@ impl Screen {
         }
     }
 
-    pub fn share_logo_placement(&self) {
-        let placement = self.scenes.first().and_then(Scene::logo_area);
-        match placement {
-            Some(logo) => {
-                let _ = std::fs::write(
-                    control::LOGO_PLACEMENT,
-                    format!("{} {} {} {}\n", logo.x, logo.y, logo.width, logo.height),
-                );
-                let_login_screen_read(control::LOGO_PLACEMENT);
-            }
-            None => {
-                let _ = std::fs::remove_file(control::LOGO_PLACEMENT);
-            }
-        }
-    }
-
     pub fn release_master(&self) {
         self.display.release_master();
     }
@@ -282,25 +262,6 @@ impl Screen {
     pub fn into_parts(self) -> (Option<Scene>, Card) {
         (self.scenes.into_iter().next(), self.display.into_card())
     }
-}
-
-fn let_login_screen_read(path: &str) {
-    let mut label = [0u8; 256];
-    let Ok(length) = getxattr(path, SELINUX_LABEL, &mut label[..]) else {
-        return;
-    };
-    let label = String::from_utf8_lossy(&label[..length]);
-    let mut fields: Vec<&str> = label.trim_end_matches('\0').splitn(4, ':').collect();
-    if fields.len() < 3 {
-        return;
-    }
-    fields[2] = LOGIN_SCREEN_RUNTIME_TYPE;
-    let _ = setxattr(
-        path,
-        SELINUX_LABEL,
-        fields.join(":").as_bytes(),
-        XattrFlags::empty(),
-    );
 }
 
 fn damage(scene: &Scene, shown: &Shown, next: &Shown, now: f32) -> Vec<Rect> {

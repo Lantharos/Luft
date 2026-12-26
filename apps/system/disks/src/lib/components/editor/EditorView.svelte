@@ -29,7 +29,7 @@
 	let tones = $derived(new Map(layout.parts.map((part, index) => [part.key, TONES[index % TONES.length]])));
 	let part = $derived(layout.parts.find((candidate) => candidate.key === editor.selected) ?? null);
 	let gap = $derived(gaps(layout).find((candidate) => `free:${candidate.offset}` === editor.selected) ?? null);
-	let limits = $derived(part ? limitsOf(layout, part, (filesystem) => disks.support(filesystem), disks.protection.canResize) : null);
+	let limits = $derived(part ? limitsOf(layout, part, (filesystem) => disks.support(filesystem)) : null);
 	let reporting = $derived(editor.running || editor.outcome !== null);
 	let offset = $derived(anchor ? Math.max(0, Math.min(width - inspectorWidth, anchor.left + anchor.width / 2 - inspectorWidth / 2)) : 0);
 

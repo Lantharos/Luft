@@ -7,7 +7,6 @@ use std::time::Duration;
 pub const RUNTIME_DIR: &str = "/run/sushi";
 pub const SOCKET: &str = "/run/sushi/control";
 pub const PID_FILE: &str = "/run/sushi/pid";
-pub const LOGO_PLACEMENT: &str = "/run/sushi/logo";
 pub const FAILURE: &str = "/run/sushi/failure";
 /// Exists while the versions in the boot menu can't start what's on the drive any more.
 pub const NO_PREVIOUS: &str = "/run/luft-no-previous-version";
@@ -16,9 +15,7 @@ pub const NO_PREVIOUS: &str = "/run/luft-no-previous-version";
 pub enum Mode {
     Boot,
     Shutdown,
-    Updates,
     Upgrade,
-    Firmware,
     Moving,
     Erasing,
 }
@@ -28,9 +25,7 @@ impl Mode {
         match self {
             Self::Boot => "boot-up",
             Self::Shutdown => "shutdown",
-            Self::Updates => "updates",
             Self::Upgrade => "system-upgrade",
-            Self::Firmware => "firmware-upgrade",
             Self::Moving => "moving",
             Self::Erasing => "erasing",
         }
@@ -44,9 +39,7 @@ impl FromStr for Mode {
         Ok(match name {
             "boot-up" => Self::Boot,
             "shutdown" | "reboot" => Self::Shutdown,
-            "updates" => Self::Updates,
             "system-upgrade" => Self::Upgrade,
-            "firmware-upgrade" => Self::Firmware,
             "erasing" => Self::Erasing,
             _ => return Err(format!("{name} isn't something the splash can show")),
         })
@@ -166,7 +159,7 @@ mod tests {
             Command::Quit,
             Command::Status,
             Command::UpdateRoot("/sysroot".into()),
-            Command::Show(Mode::Updates),
+            Command::Show(Mode::Upgrade),
             Command::Show(Mode::Erasing),
             Command::KeyEnrollmentNotice(Some(KeyEnrollment {
                 code: "48217730".into(),

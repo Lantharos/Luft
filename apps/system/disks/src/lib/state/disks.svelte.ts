@@ -22,7 +22,7 @@ class Disks {
 	current = $state<string | null>(null);
 	hovered = $state<string | null>(null);
 	image = $state.raw<ImageProgress | null>(null);
-	protection = $state.raw<Protection>({ available: false, autoUnlock: '', drives: {}, canResize: false, canMove: false, systemResize: '', resizeProgress: 0, resizeDrive: '', resizeParts: [] });
+	protection = $state.raw<Protection>({ available: false, autoUnlock: '', drives: {}, canMove: false, systemResize: '', resizeProgress: 0, resizeDrive: '', resizeParts: [] });
 	loaded = $state(false);
 	sysroot = $state('');
 	readonly busy = new SvelteSet<string>();
@@ -142,7 +142,7 @@ class Disks {
 		this.select(drive.id);
 		const next = drive.luft.filter((room) => room.reach.kind !== 'apart');
 		const room = (next.length ? next : drive.luft).reduce<LuftRoom | null>((best, candidate) => (best && best.size >= candidate.size ? best : candidate), null);
-		if (room && this.protection.canResize) dialogs.open({ kind: 'give-luft', drive, offset: room.offset, size: room.size });
+		if (room) dialogs.open({ kind: 'give-luft', drive, offset: room.offset, size: room.size });
 	}
 
 	async #locate(activation: Activation) {

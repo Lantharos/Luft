@@ -90,12 +90,9 @@ impl Reservation {
         } else {
             self.old
         };
-        if metadata.keyslots.contains(&discard) {
-            ensure!(
-                enrollment.slots.contains(&discard)
-                    || (discard == self.spare && metadata.passphrase_slots().contains(&discard)),
-                "Another token owns the reserved slot"
-            );
+        let ours = enrollment.slots.contains(&discard)
+            || (discard == self.spare && metadata.passphrase_slots().contains(&discard));
+        if ours {
             keys::kill_slot(device, discard)?;
         }
         Ok(())

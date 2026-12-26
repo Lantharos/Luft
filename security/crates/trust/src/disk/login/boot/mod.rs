@@ -1,5 +1,6 @@
 mod configuration;
 mod fstab;
+pub(super) use configuration::set_aside;
 
 use std::ffi::CString;
 use std::fs;
@@ -42,6 +43,8 @@ const UNSIGNED: [&str; 4] = [
     "lib/confexts",
     "lib/luft/dev-layer",
 ];
+
+const LINGERING: &str = "lib/systemd/linger";
 
 fn holds_accounts(part: &str) -> bool {
     blocks::partition_type(part).as_deref() == Some(STATE_TYPE)
@@ -151,6 +154,11 @@ pub fn protect() -> Result<()> {
             "mode=0755,size=4k",
         )?;
     }
+    volatile(
+        LINGERING,
+        MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
+        "mode=0755,size=64k",
+    )?;
     let usrlocal = volatile(
         "usrlocal",
         MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
@@ -169,6 +177,10 @@ pub fn protect() -> Result<()> {
     .context("Could not lock /var/usrlocal read-only")?;
     fs::create_dir_all("/run/tmpfiles.d")?;
     symlink("/dev/null", "/run/tmpfiles.d/luft-usr-local.conf")?;
+    fs::write(
+        "/run/tmpfiles.d/luft-lingering.conf",
+        format!("z /var/{LINGERING}\n"),
+    )?;
     let private: String = storage::settings()
         .map(|folder| format!("TemporaryFileSystem={folder}:mode=0700\n"))
         .collect();

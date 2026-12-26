@@ -6,7 +6,7 @@
 	import { CANCELLED, WAIT } from '#lib/bridge/index.js';
 	import { KeyRequest } from '#lib/encryption.svelte.js';
 	import { inner } from '#lib/format.js';
-	import { luftVolume, roomAfter } from '#lib/luft.js';
+	import { luftSize, luftVolume, roomAfter } from '#lib/luft.js';
 	import { dialogs } from '../dialogs.svelte';
 	import KeyPrompt from '../encryption/KeyPrompt.svelte';
 
@@ -21,7 +21,7 @@
 
 	type Phase = 'loading' | 'confirm' | 'working' | 'key' | 'grown' | 'at-start' | 'failed';
 
-	const request = new KeyRequest();
+	const request = new KeyRequest(true);
 
 	let phase = $state<Phase>('loading');
 	let gift = $state.raw<LuftGift | null>(null);
@@ -159,7 +159,7 @@
 			<p class="text-[13px] leading-relaxed text-[var(--danger)]">{error}</p>
 		{/if}
 	{:else if phase === 'grown'}
-		<p class="text-[13.5px] leading-relaxed">{t('disks-give-has', { size: bytes(luft?.size ?? 0) })}</p>
+		<p class="text-[13.5px] leading-relaxed">{t('disks-give-has', { size: bytes(luftSize(drive)) })}</p>
 	{:else if phase === 'failed'}
 		<p class="text-[13px] leading-relaxed text-[var(--danger)]">{error}</p>
 	{/if}

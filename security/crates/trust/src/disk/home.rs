@@ -1,6 +1,6 @@
 mod space;
 pub use space::share as share_space;
-pub(super) use space::spare;
+pub(super) use space::{fill, spare};
 
 use std::fs::{self, File};
 use std::os::fd::AsRawFd;
@@ -242,6 +242,17 @@ pub(super) fn with_access<T>(
     access: &account::Access,
     action: impl FnOnce() -> Result<T>,
 ) -> Result<T> {
+    with_access_until(device, access, |_| true, action)
+}
+
+/// Does something on the machine volume, and locks it again when it was locked before and the
+/// result is `done` with it.
+pub(super) fn with_access_until<T>(
+    device: &Path,
+    access: &account::Access,
+    done: impl FnOnce(&T) -> bool,
+    action: impl FnOnce() -> Result<T>,
+) -> Result<T> {
     let existing = machine_mounted(device)?;
     let prepared = !existing && startup::ready(device)?;
     if prepared {
@@ -250,12 +261,24 @@ pub(super) fn with_access<T>(
         mount_with(STATE, MACHINE, || access.open(device, MACHINE))?;
     }
     let result = action();
+    if result.as_ref().is_ok_and(|value| !done(value)) {
+        return result;
+    }
     if prepared {
         Tool::new("umount").arg(STATE).status()?;
     } else if !existing {
         close(STATE, MACHINE)?;
     }
     result
+}
+
+/// Locks the machine volume again when nobody signed in after their password was right.
+pub(super) fn lock_unused() -> Result<()> {
+    let _lock = super::layout::wait_claim()?;
+    if blocks::mounts_of(&Path::new("/dev/mapper").join(MACHINE)) == 1 {
+        close(STATE, MACHINE)?;
+    }
+    Ok(())
 }
 
 pub(super) fn with_recovery<T>(

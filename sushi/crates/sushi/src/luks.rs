@@ -38,7 +38,6 @@ struct Token {
 pub struct Unlocking {
     pub tpm: bool,
     pub tpm_policy_keys: Vec<String>,
-    pub security_key: bool,
     pub recovery_key: bool,
     pub passphrase: bool,
 }
@@ -89,7 +88,6 @@ fn parse(json: &[u8]) -> Option<Unlocking> {
     Some(Unlocking {
         tpm: has("systemd-tpm2"),
         tpm_policy_keys,
-        security_key: has("systemd-fido2"),
         recovery_key: recovery_key || (being_encrypted && unclaimed),
         passphrase: unclaimed,
     })
@@ -108,7 +106,6 @@ mod tests {
             Some(Unlocking {
                 tpm: true,
                 tpm_policy_keys: Vec::new(),
-                security_key: false,
                 recovery_key: true,
                 passphrase: true,
             })
@@ -123,7 +120,6 @@ mod tests {
             Some(Unlocking {
                 tpm: false,
                 tpm_policy_keys: Vec::new(),
-                security_key: false,
                 recovery_key: true,
                 passphrase: true,
             })

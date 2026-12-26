@@ -1,3 +1,4 @@
+mod nodes;
 mod record;
 mod unplug;
 
@@ -11,6 +12,7 @@ use zbus::Connection;
 use crate::card::pcsc::{Change, Readers, reader_named};
 use crate::sessions;
 use crate::store::Store;
+pub use nodes::Nodes;
 pub use record::SignedIn;
 use unplug::Unplug;
 pub use unplug::device as key_device;

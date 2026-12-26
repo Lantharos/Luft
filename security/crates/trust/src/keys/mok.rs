@@ -199,7 +199,9 @@ pub fn follow_up() -> Result<()> {
         }
         (Enrollment::None, Some(request)) if request.code.is_some() => missed(request)?,
         (Enrollment::None, Some(_)) => {}
-        (Enrollment::None, None) => missed(Request::default())?,
+        (Enrollment::None, None) => {
+            ask_shim(Request::default(), Path::new(paths::STATE)).map(drop)?;
+        }
     }
     Ok(())
 }

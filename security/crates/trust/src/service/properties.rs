@@ -8,6 +8,7 @@ use crate::anticheat::Readiness;
 use crate::disk::DiskStatus;
 use crate::disk::encrypting::Encrypting;
 use crate::disk::layout::{Changing, Stage};
+use crate::disk::login::Kept;
 use crate::drives::reencrypt::Progress;
 use crate::keys::mok;
 use crate::system::firmware::tpm::Tpm;
@@ -120,6 +121,13 @@ fn resize(waiting: Option<Change>, changing: Option<&Changing>) -> &'static str 
     }
 }
 
+fn kept(homes: &[Kept]) -> Vec<(String, String, u64)> {
+    homes
+        .iter()
+        .map(|home| (home.user.clone(), home.id.clone(), home.size))
+        .collect()
+}
+
 pub fn disk(
     disk: Option<&DiskStatus>,
     running: Option<Option<Progress>>,
@@ -138,6 +146,7 @@ pub fn disk(
         ("PrivateHomes", disk.private_homes.into()),
         ("EncryptionCompliant", disk.encryption_compliant.into()),
         ("RecoveryUsers", disk.recovery_users.clone().into()),
+        ("KeptHomes", kept(&disk.kept_homes).into()),
         ("Encrypting", state.into()),
         ("Progress", progress.into()),
         ("Remaining", remaining.into()),
@@ -152,7 +161,6 @@ pub fn disk(
         ("OlderRecoveryKey", disk.older_recovery_key.into()),
         ("TpmRefused", disk.tpm_refused.into()),
         ("SecureBootChanged", disk.secure_boot_changed.into()),
-        ("CanResize", (!disk.private_homes).into()),
         ("Resize", resize(disk.resize, changing).into()),
         (
             "ResizeProgress",

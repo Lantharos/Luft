@@ -1,14 +1,15 @@
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 
-use anyhow::{Result, ensure};
+use anyhow::{Result, bail, ensure};
 use luft_sign_in_wire::Admission;
 
-use super::{Account, DIRECTORY, PRIVATE, device, registration, startup};
+use super::{Account, DIRECTORY, PRIVATE, device_fast, policy, registration, startup};
 use crate::disk::unlock::{
     account::{self, DiskKeys},
-    keys,
+    keys, luks,
 };
+use crate::errors::{NeedsKey, Unsupported, WrongKey};
 use crate::paths;
 use crate::system::secrets::secret::Secret;
 
@@ -62,7 +63,7 @@ impl Account {
             "Unexpected pending account policy"
         );
         if let Some(typed) = recovery {
-            return Ok(if self.access(&device()?, typed).is_ok() {
+            return Ok(if self.access(&device_fast()?, typed).is_ok() {
                 Admission::Ready
             } else {
                 Admission::Denied
@@ -71,9 +72,9 @@ impl Account {
         if pending {
             return Ok(Admission::Activate);
         }
-        let partition = device()?;
+        let partition = device_fast()?;
         let header = startup::metadata(&partition)?;
-        if self.trusted_startup || header.has(crate::disk::unlock::luks::TPM2) {
+        if self.trusted_startup || header.has(luks::TPM2) {
             if !startup::verified(&partition)? {
                 return Ok(Admission::Machine);
             }
@@ -92,4 +93,29 @@ impl Account {
 pub(super) fn personal(account: &Account, typed: &Secret) -> Result<DiskKeys> {
     let seed = DiskKeys::recovery_seed(&account.id, &keys::recovery_key(typed)?);
     DiskKeys::from_seed(&account.id, &seed, account::RECOVERY_FACTOR)
+}
+
+/// The key of the machine volume's slot that a password or recovery key opens, whoever it
+/// belongs to.
+pub(in crate::disk) fn volume_key(partition: &Path, typed: &Secret) -> Result<Secret> {
+    ensure!(!typed.is_empty(), NeedsKey);
+    let recovery = keys::is_recovery_key(typed);
+    if !recovery && startup::metadata(partition)?.has(luks::TPM2) {
+        bail!(Unsupported(
+            "Enter your recovery key. With trusted startup, passwords don't open the storage."
+                .to_owned()
+        ));
+    }
+    for account in policy::accounts()? {
+        let access = if recovery {
+            account.access(partition, typed).ok()
+        } else {
+            let machine = DiskKeys::password(&account.id, typed)?.machine;
+            account::Access::password(partition, &account.id, &machine)?
+        };
+        if let Some(access) = access {
+            return Ok(access.key().clone());
+        }
+    }
+    bail!(WrongKey)
 }

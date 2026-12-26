@@ -82,7 +82,7 @@ pub(super) fn added() -> Result<()> {
     Ok(())
 }
 
-fn forget(user: &str) -> Result<()> {
+pub(super) fn forget(user: &str) -> Result<()> {
     if let Ok((uid, _)) = local(user)
         && !Path::new(DIRECTORY).join(uid.to_string()).try_exists()?
     {
@@ -100,9 +100,31 @@ pub(super) fn pending_owner() -> Result<Option<Account>> {
     Ok(Some(plan.owner))
 }
 
+/// Forgets the plan of an account that was finished just before the computer went off.
+pub(super) fn settle(partition: &Path) -> Result<()> {
+    let intent = Path::new(PRIVATE).join(".provision");
+    if !intent.try_exists()? {
+        return Ok(());
+    }
+    let plan: Plan = serde_json::from_slice(&fs::read(&intent)?)?;
+    let uid = plan.owner.uid;
+    if plan.import
+        || !Path::new(DIRECTORY).join(uid.to_string()).try_exists()?
+        || startup::metadata(partition)?.has(luks::RECOVERY)
+    {
+        return Ok(());
+    }
+    ensure!(Account::read(uid)? == plan.owner, "Account changed");
+    plan.owner.verify()?;
+    fs::remove_file(intent)?;
+    File::open(PRIVATE)?.sync_all()?;
+    Ok(())
+}
+
 pub(super) fn discard_unpublished(partition: &Path, access: &account::Access) -> Result<()> {
     let _lock = layout::wait_claim()?;
     home::with_access(partition, access, || {
+        settle(partition)?;
         let intent = Path::new(PRIVATE).join(".provision");
         if !intent.try_exists()? {
             return adding()?.map_or(Ok(()), |user| forget(&user));

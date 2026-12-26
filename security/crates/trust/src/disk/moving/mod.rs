@@ -65,7 +65,7 @@ fn btrfs_uuid(disk: &SystemDisk) -> Option<String> {
 
 fn refused(disk: &SystemDisk) -> Option<String> {
     if super::login::installed() {
-        return Some("Moving encrypted accounts requires both partitions.".to_string());
+        return Some("Luft can't be moved to another drive yet on this computer.".to_string());
     }
     if encrypting::underway() {
         return Some("Luft is being encrypted. Move it once that's done.".to_owned());

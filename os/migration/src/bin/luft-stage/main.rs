@@ -1,5 +1,6 @@
 mod accounts;
 mod download;
+mod login_screen;
 mod nightly;
 mod people;
 mod room;
@@ -205,7 +206,10 @@ fn main() -> Result<()> {
         Stage::Prepare(args) => args,
         Stage::SignIn => return sign_in::serve(),
         Stage::Gate => return sign_in::gate(),
-        Stage::Accounts { state, root } => return accounts::register(&state, &root),
+        Stage::Accounts { state, root } => {
+            accounts::register(&state, &root)?;
+            return login_screen::carry(&state, &root);
+        }
         Stage::Reflink {
             source,
             offset,

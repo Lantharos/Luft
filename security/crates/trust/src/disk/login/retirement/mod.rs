@@ -1,3 +1,7 @@
+mod kept;
+pub use kept::{Kept, kept};
+pub(super) use kept::{erase, restore};
+
 use std::fs::{self, File};
 use std::path::Path;
 
@@ -44,14 +48,23 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
     })
 }
 
-pub(super) fn authorized(user: &str, admin: &Account) -> Result<()> {
+/// Removes an account that an administrator who is signed in asked to, and says which home it had,
+/// when that's certain.
+pub(super) fn authorized(user: &str, admin: &Account) -> Result<Option<String>> {
     let _lock = layout::wait_claim()?;
+    ensure!(admin.active()?, "Different active administrator required");
+    let (uid, _) = local(user)?;
+    if !Path::new(DIRECTORY).join(uid.to_string()).try_exists()? {
+        return kept::unfinished(user, uid);
+    }
     let owner = Account::named(user)?;
     ensure!(
-        admin.id != owner.id && admin.active()?,
+        admin.id != owner.id,
         "Different active administrator required"
     );
-    archive(owner, &device()?)
+    let id = owner.id.clone();
+    archive(owner, &device()?)?;
+    Ok(Some(id))
 }
 
 fn archive(owner: Account, partition: &Path) -> Result<()> {
@@ -67,6 +80,7 @@ fn archive(owner: Account, partition: &Path) -> Result<()> {
         "Sign out before retiring a home"
     );
 
+    super::provision::settle(partition)?;
     let header = startup::metadata(partition)?;
     ensure!(
         startup::required(&header)? == owner.trusted_startup
@@ -75,7 +89,7 @@ fn archive(owner: Account, partition: &Path) -> Result<()> {
             && !Path::new(PRIVATE).join(".provision").try_exists()?,
         "Finish the pending storage change first"
     );
-    let archive = Path::new(home::STATE).join("retired");
+    let archive = kept::archive();
     registration::directory(&archive)?;
     let record = Path::new(PRIVATE).join(id);
     let saved = archive.join(id);

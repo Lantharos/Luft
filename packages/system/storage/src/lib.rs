@@ -1,3 +1,5 @@
+pub mod btrfs;
+
 use std::path::{Component, Path};
 
 const MARKER: &str = "/sysroot/luft-accounts";

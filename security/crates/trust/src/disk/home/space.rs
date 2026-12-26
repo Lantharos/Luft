@@ -5,6 +5,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
+use luft_storage::btrfs::Volume;
 use luft_storage::reserve;
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::fs::{statvfs, syncfs};
@@ -175,6 +176,9 @@ fn settle() -> Result<Option<Duration>> {
             return Ok(Some(holds.clamp(SOONEST, LATEST)));
         };
         if written {
+            if Volume::at(Path::new(&home.path))?.busy()? {
+                return Ok(Some(SOONEST));
+            }
             home.resize(wanted)?;
             drop(working);
             thread::sleep(began.elapsed());
@@ -191,6 +195,16 @@ pub(in crate::disk) fn fill() -> Result<()> {
     btrfs::resize_at(STATE, 1, None)
 }
 
+/// Has the machine volume and every open home keep room for their metadata to grow.
+fn tidy() -> Result<()> {
+    let _working = layout::wait_claim()?;
+    Volume::at(Path::new(STATE))?.tidy()?;
+    for home in Home::opened()? {
+        Volume::at(Path::new(&home.path))?.tidy()?;
+    }
+    Ok(())
+}
+
 /// Shares what is left on the machine volume between the open homes, whenever one is opened or
 /// closed, when swap grows and as the volume fills up.
 pub fn share() -> Result<()> {
@@ -202,10 +216,14 @@ pub fn share() -> Result<()> {
         eprintln!("Couldn't use all of the encrypted partition: {error:#}");
     }
     loop {
+        let tidied = tidy().inspect_err(|error| {
+            eprintln!("Couldn't have Btrfs tidy up the open volumes: {error:#}");
+        });
         let wait = settle().unwrap_or_else(|error| {
             eprintln!("Couldn't adjust the homes to the space that's left: {error:#}");
             Some(LATEST)
         });
+        let wait = wait.or(tidied.is_err().then_some(LATEST));
         let wait = wait.map(Timespec::try_from).transpose()?;
         poll(
             &mut changes

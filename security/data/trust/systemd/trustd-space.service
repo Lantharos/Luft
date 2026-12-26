@@ -1,5 +1,5 @@
 [Unit]
-Description=Share the free space of encrypted storage between open homes
+Description=Tidy up encrypted storage and share its free space between open homes
 Documentation=https://docs.luft.computer/inside/security/encrypting/
 After=run-trustd-machine.mount
 
@@ -12,7 +12,7 @@ UMask=0077
 LimitCORE=0
 NoNewPrivileges=yes
 ProtectSystem=strict
-ReadWritePaths=/run/trustd
+ReadWritePaths=/run/trustd /sys/fs/btrfs
 ProtectHome=yes
 PrivateTmp=yes
 PrivateNetwork=yes

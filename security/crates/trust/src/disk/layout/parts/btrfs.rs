@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 
 use crate::system::host::command::Tool;
 
-const MOUNTED: &str = "/var";
+pub const MOUNTED: &str = "/var";
 const ALLOCATIONS: [&str; 3] = ["data", "metadata", "system"];
 
 pub struct Member {
@@ -58,14 +58,15 @@ pub fn member(device: &str) -> Result<Option<Member>> {
 
 pub fn add(device: &str) -> Result<()> {
     Tool::new("btrfs")
-        .args(["device", "add", "--force", device, MOUNTED])
+        .args(["device", "add", "--enqueue", "--force", device, MOUNTED])
+        .unhurried()
         .status()
         .with_context(|| format!("{device} couldn't join Luft's file system"))
 }
 
 pub fn remove(device: &str) -> Result<()> {
     Tool::new("btrfs")
-        .args(["device", "remove", device, MOUNTED])
+        .args(["device", "remove", "--enqueue", device, MOUNTED])
         .unhurried()
         .status()
         .with_context(|| format!("Luft's files couldn't move off {device}"))
@@ -78,7 +79,9 @@ pub fn resize(devid: u64, size: Option<u64>) -> Result<()> {
 pub fn resize_at(path: &str, devid: u64, size: Option<u64>) -> Result<()> {
     let size = size.map_or_else(|| "max".to_owned(), |size| size.to_string());
     Tool::new("btrfs")
-        .args(["filesystem", "resize", &format!("{devid}:{size}"), path])
+        .args(["filesystem", "resize", "--enqueue"])
+        .arg(format!("{devid}:{size}"))
+        .arg(path)
         .unhurried()
         .status()
         .context("Luft's file system couldn't change its size")

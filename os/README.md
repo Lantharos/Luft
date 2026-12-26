@@ -50,12 +50,13 @@ os/vm/disk.sh                   # install localhost/luft:45 (made by build.sh) o
 SECURE_BOOT=1 os/vm/qemu.sh     # start it with Secure Boot and a TPM (HEADLESS=1 for no window)
 ```
 
-The VM's account is `luft` with the password `luft-vm`, which is also root's on the serial console and the code for adding Luft's key on shim's blue screen at the first start. While it runs, `os/vm/control.py` takes screenshots, presses keys and runs commands:
+The VM's account is `luft` with the password `luft-vm1`, which is also root's on the serial console and the code for adding Luft's key on shim's blue screen at the first start. While it runs, `os/vm/control.py` takes screenshots, presses keys and runs commands:
 
 ```sh
 os/vm/control.py enroll               # add Luft's key on shim's blue screen
 os/vm/control.py screenshot login.png
-os/vm/control.py shell 'bootc status'
+os/vm/control.py type luft-vm1 && os/vm/control.py key ret
+os/vm/control.py shell 'bootc status'   # once someone has signed in
 ```
 
 To start the stick instead, with an empty `os/vm/state/target.qcow2` to install onto:

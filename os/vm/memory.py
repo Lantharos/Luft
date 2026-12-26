@@ -165,7 +165,6 @@ def growing_game_is_blamed(check, watch: Memory):
 def memory(check, user: str):
     check.start("installed")
     check.enroll_key()
-    check.wait_for_greeter()
     check.sign_in()
     watch = Memory(check, user)
     swap_is_set_up(check, watch)

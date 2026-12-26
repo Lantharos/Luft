@@ -28,7 +28,7 @@
 {#if calendars}
 	<Group title={t('settings-calendars')}>
 		{#snippet action()}
-			<HeadButton label={t('settings-calendars-new')} onclick={() => (creating = true)} />
+			<HeadButton label={t('settings-calendars-new-open')} onclick={() => (creating = true)} />
 			<HeadButton label={t('settings-calendars-subscribe')} icon={Link} onclick={() => (subscribing = true)} />
 		{/snippet}
 		<Section>

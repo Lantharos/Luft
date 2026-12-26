@@ -238,7 +238,7 @@ fn joined(command: &[u8]) -> String {
     text.trim_end_matches('\0').replace('\0', " ")
 }
 
-fn display_name(comm: &str, command: &[u8]) -> String {
+pub fn display_name(comm: &str, command: &[u8]) -> String {
     if comm.len() < COMM_LENGTH {
         return comm.to_owned();
     }

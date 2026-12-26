@@ -30,7 +30,7 @@ Barometer is the system monitor. Open it with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<
 - **Background** holds what you started or installed that has no window: apps that keep running after you close them, such as Mailman checking for new mail, extensions, and helpers like Flatpak's.
 - **System** holds Luft's own services, Kestrel and the rest of the system. It starts folded.
 
-An app's processor, memory and disk use count every process it started, read from the system's own accounting for the app, so memory several processes share is counted once. Services that work for several apps at once, such as the audio server and the portals, are listed on their own under System or Background rather than under any one app.
+An app's processor, memory and disk use count every process it started, read from the system's own accounting for the app, so memory several processes share is counted once. Something that belongs to no app, such as a command a script started or a container, goes by the name of the script, program or container. Services that work for several apps at once, such as the audio server and the portals, are listed on their own under System or Background rather than under any one app.
 
 Sorting by a column sorts within each group. The list button next to the search field shows every process in one list instead, and Barometer remembers which you chose. The columns, PID and user among them, are in the header's right-click menu. Search finds apps and processes by name, command or PID, and you can start typing anywhere in the list.
 

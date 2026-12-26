@@ -2,7 +2,8 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use super::desktop::{AppInfo, Apps, Unit};
+use super::desktop::{AppInfo, Apps, Unit, is_desktop_app};
+use super::windows::Windowed;
 use crate::tasks::process::{Stat, read_cgroup};
 
 const ANCESTORS: usize = 16;
@@ -16,6 +17,7 @@ pub struct Scopes {
     nearby: Vec<String>,
     apps: Apps,
     resolved: HashMap<String, Option<String>>,
+    windowed: HashMap<u32, String>,
 }
 
 impl Scopes {
@@ -41,6 +43,7 @@ impl Scopes {
             root,
             apps: Apps::default(),
             resolved: HashMap::new(),
+            windowed: HashMap::new(),
         }
     }
 
@@ -76,6 +79,20 @@ impl Scopes {
         self.apps.named(key, name);
     }
 
+    pub fn name_by_program(&mut self, key: &str, program: String) {
+        self.apps.named_by_program(key, program);
+    }
+
+    /// Takes over whose windows are open, which can tell apps apart whose scopes don't name them.
+    pub fn follow(&mut self, windowed: &Windowed) {
+        let owners = windowed.owners();
+        if owners != self.windowed {
+            self.windowed = owners;
+            self.resolved
+                .retain(|_, app| app.as_deref().is_some_and(is_desktop_app));
+        }
+    }
+
     pub fn keep<'a>(&mut self, cgroups: impl Iterator<Item = &'a str>) {
         let alive: HashSet<String> = cgroups
             .filter_map(|cgroup| relative(cgroup, &self.marker))
@@ -106,6 +123,9 @@ impl Scopes {
         {
             return Some(app);
         }
+        if let Some(app) = self.window_owner(name) {
+            return Some(app);
+        }
         if depth > 2 {
             return None;
         }
@@ -120,10 +140,22 @@ impl Scopes {
             return Some(app);
         }
         if unit.chromium() {
-            self.apps.resolve(&unit.id)
+            self.apps
+                .resolve(&unit.id)
+                .or_else(|| self.apps.sabine_host(&members(&self.path(name))))
         } else {
             (!unit.activated()).then(|| self.apps.pseudo(&unit.id))
         }
+    }
+
+    fn window_owner(&mut self, name: &str) -> Option<String> {
+        if self.windowed.is_empty() {
+            return None;
+        }
+        let owner = members(&self.path(name))
+            .iter()
+            .find_map(|pid| self.windowed.get(pid))?;
+        self.apps.listed(owner)
     }
 
     fn launcher(&mut self, name: &str, suffix: &str) -> Option<String> {
@@ -192,10 +224,23 @@ fn relative(cgroup: &str, marker: &str) -> Option<String> {
 }
 
 pub fn members(path: &Path) -> Vec<u32> {
-    fs::read_to_string(path.join("cgroup.procs"))
-        .unwrap_or_default()
+    let listed = fs::read_to_string(path.join("cgroup.procs")).unwrap_or_default();
+    let own: Vec<u32> = listed
         .lines()
         .filter_map(|line| line.parse().ok())
+        .collect();
+    if own.is_empty() {
+        nested_members(path)
+    } else {
+        own
+    }
+}
+
+/// The processes in the groups a service or container made inside its own.
+pub fn nested_members(path: &Path) -> Vec<u32> {
+    children(path)
+        .into_iter()
+        .flat_map(|child| members(&path.join(child)))
         .collect()
 }
 
@@ -210,7 +255,7 @@ fn ancestor_scope(pid: u32, name: &str, marker: &str) -> Option<String> {
     None
 }
 
-fn parent(pid: u32) -> Option<u32> {
+pub fn parent(pid: u32) -> Option<u32> {
     let stat = fs::read(format!("/proc/{pid}/stat")).ok()?;
     Some(Stat::parse(&stat)?.ppid).filter(|ppid| *ppid > 1)
 }

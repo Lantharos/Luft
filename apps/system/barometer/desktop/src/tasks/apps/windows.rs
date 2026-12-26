@@ -37,6 +37,12 @@ impl Windowed {
             .iter()
             .map(|(app, windows)| (app.as_str(), windows.as_slice()))
     }
+
+    pub fn owners(&self) -> HashMap<u32, String> {
+        self.apps()
+            .flat_map(|(app, windows)| windows.iter().map(|window| (window.pid, app.to_owned())))
+            .collect()
+    }
 }
 
 impl From<HashMap<String, Vec<(u32, String, bool)>>> for Windowed {

@@ -1,7 +1,8 @@
 use std::collections::HashSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::system::procfile::ProcFile;
+use crate::tasks::apps::nested_members;
 
 use super::Entry;
 
@@ -13,6 +14,7 @@ struct Counters {
 }
 
 pub struct Cgroup {
+    path: PathBuf,
     cpu: ProcFile,
     procs: ProcFile,
     memory: Option<ProcFile>,
@@ -26,6 +28,7 @@ impl Cgroup {
     pub fn open(path: &Path) -> Option<Self> {
         let file = |name: &str| ProcFile::open(path.join(name)).ok();
         Some(Self {
+            path: path.to_owned(),
             cpu: file("cpu.stat")?,
             procs: file("cgroup.procs")?,
             memory: file("memory.stat"),
@@ -37,10 +40,16 @@ impl Cgroup {
     }
 
     pub fn members(&mut self) -> Vec<u32> {
-        self.procs
+        let own: Vec<u32> = self
+            .procs
             .text()
             .map(|text| text.lines().filter_map(|line| line.parse().ok()).collect())
-            .unwrap_or_default()
+            .unwrap_or_default();
+        if own.is_empty() {
+            nested_members(&self.path)
+        } else {
+            own
+        }
     }
 
     pub fn add_to(&mut self, total: &mut Entry, elapsed: f64, disks: &HashSet<String>) {

@@ -141,6 +141,9 @@ impl Sampler<'_> {
         }
         let mut scopes = self.shared.scopes.lock();
         let windows = self.shared.windows.current();
+        if let Some(windowed) = windows.as_ref() {
+            scopes.follow(windowed);
+        }
         let groups::Sampled {
             mut entries,
             members,

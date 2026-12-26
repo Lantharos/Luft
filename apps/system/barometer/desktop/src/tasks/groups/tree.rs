@@ -5,11 +5,13 @@ use serde::Serialize;
 use specta::Type;
 
 use crate::system::procfile::unescape_hex;
-use crate::tasks::apps::{CGROUPS, Scopes, Unit, is_desktop_app, is_shared};
+use crate::tasks::apps::{CGROUPS, Scopes, Unit, is_desktop_app, is_shared, members, running};
 use crate::tasks::process::read_cgroup;
 
 const UNIT_KEY: &str = "cgroup:";
 const SYSTEMD: &str = "systemd";
+const RUN: &str = "run-";
+const MACHINE: &str = "machine-";
 const OWN: [&str; 6] = [
     "luft-",
     "kestrel",
@@ -103,12 +105,30 @@ fn place(scopes: &mut Scopes, path: String) -> Leaf {
     } else {
         Group::System
     };
-    let key = format!("{UNIT_KEY}{path}");
-    scopes.name(&key, name);
-    Leaf {
+    let leaf = Leaf {
+        key: format!("{UNIT_KEY}{path}"),
         path,
-        key,
         group: Some(group),
+    };
+    if scopes.info(&leaf.key).is_none() {
+        let program = (!own && passing(&leaf.path))
+            .then(|| running(&members(&leaf.absolute())))
+            .flatten();
+        match program {
+            Some(program) => scopes.name_by_program(&leaf.key, program),
+            None => scopes.name(&leaf.key, name),
+        }
+    }
+    leaf
+}
+
+/// Whether a group was made for one run of something, so its own name says nothing: scopes, commands run through systemd, and groups programs make themselves.
+fn passing(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or_default();
+    match name.rsplit_once('.') {
+        Some((stem, "scope")) => stem != "init" && !stem.starts_with(MACHINE),
+        Some((stem, _)) => stem.starts_with(RUN),
+        None => true,
     }
 }
 

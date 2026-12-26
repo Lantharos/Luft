@@ -2,6 +2,8 @@ binutils
 clang-devel
 cldr-emoji-annotation
 cmake
+cups-libs
+dbus-devel
 file
 fontconfig-devel
 gcc
@@ -11,6 +13,9 @@ glslc
 gstreamer1-devel
 gstreamer1-plugins-base-devel
 json-glib-devel
+libXdamage
+libXfixes
+libXrandr
 libdrm-devel
 libicu-devel
 libinput-devel

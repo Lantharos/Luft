@@ -234,7 +234,7 @@ Pages in `settings.hidden` are named as in Settings' links, such as `bluetooth`,
 
 ## Requiring trusted startup
 
-Set just `trusted-startup-required = true` under `[encryption]` to require all three protections. For computers without a TPM, use `recovery-key-required = true` alone. Both rules need individually encrypted homes. Install Luft asks the owner to save and check their key automatically. Choose a fresh personal installation. Replacing an existing system in place or setting up for someone else cannot meet these rules.
+Set just `trusted-startup-required = true` under `[encryption]` to require all three protections. For computers without a TPM, use `recovery-key-required = true` alone. Both rules need individually encrypted homes. Install Luft asks the owner to save and check their key automatically. Choose a fresh personal installation. Replacing an existing system in place cannot meet these rules.
 
 Before rolling out trusted startup, check Secure Boot and the TPM, start the signed Luft image and make sure every account has a recovery key. Retire unused accounts first. **An account without a key can hold up sign-in for everyone.** Each person who still needs a key creates one at their next sign-in. Once everyone is ready, an administrator signs in and confirms their personal key. Until then, new desktop sessions wait. Removing the requirement later leaves trusted startup and existing recovery keys in place.
 

@@ -63,7 +63,7 @@ While setup is pending, the installer also enrolls Luft's Secure Boot key, adds 
 
 ## For someone else
 
-With `"forSomeoneElse": true`, `Install` needs no account and writes none. Luft's partition is encrypted with a temporary key instead of the owner's, the Wi-Fi joined on the stick isn't carried over, and the new system starts in setup as the `luft-setup` account until its owner has made theirs. [Computers waiting for their owner](/inside/system/unclaimed/) follows it from there.
+With `"forSomeoneElse": true`, `Install` needs no account and writes none. The data partition stays empty, the Wi-Fi joined on the stick isn't carried over, and the new system starts in setup as the `luft-setup` account until its owner has made theirs. [Computers waiting for their owner](/inside/system/unclaimed/) follows it from there.
 
 ## Setup mode
 

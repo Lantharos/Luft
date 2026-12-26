@@ -23,7 +23,7 @@ const SHARED: [&str; 5] = [
     "/var/opt",
 ];
 const FOLDER_LINES: [char; 5] = ['d', 'D', 'v', 'q', 'Q'];
-pub const DYNAMIC: &str = "private";
+const DYNAMIC: &str = "private";
 
 /// Whether a path is below one of the folders of /var that keep what services store.
 fn stored(path: &str) -> bool {
@@ -146,15 +146,57 @@ fn make(path: &Path, mode: u32) -> Result<()> {
     }
 }
 
+pub fn is_folder(path: &Path) -> bool {
+    path.symlink_metadata().is_ok_and(|there| there.is_dir())
+}
+
+/// Whether no link leads from `path` to somewhere else. What the encrypted volume holds was
+/// mounted on a real folder while the computer ran, so a link in its place was put there from
+/// outside and goes. Any other may be an administrator's and stays, with nothing made for it on
+/// the encrypted volume, where the next start would take it for one from outside.
+pub fn free_of_links(path: &Path) -> Result<bool> {
+    let mut way: Vec<&Path> = path.ancestors().collect();
+    way.reverse();
+    for folder in way {
+        let Ok(leads) = fs::read_link(folder) else {
+            continue;
+        };
+        let (link, leads) = (folder.display(), leads.display());
+        if !is_folder(&encrypted(folder)) {
+            eprintln!(
+                "{link} is a link to {leads}, so {} isn't encrypted",
+                path.display()
+            );
+            return Ok(false);
+        }
+        eprintln!("Removing the link to {leads} that was put in place of {link}");
+        fs::remove_file(folder).with_context(|| format!("Removing {link}"))?;
+    }
+    Ok(true)
+}
+
+/// Makes the folders that `path` is in, here and on the encrypted volume. Only systemd may look
+/// into the one with the data of services that run as a user of their own each time.
+pub fn make_parents(path: &Path) -> Result<()> {
+    let parent = path.parent().context("Folders are in /var")?;
+    let mode = if parent.ends_with(DYNAMIC) {
+        0o700
+    } else {
+        0o755
+    };
+    for folder in [parent.to_owned(), encrypted(parent)] {
+        fs::DirBuilder::new()
+            .recursive(true)
+            .mode(mode)
+            .create(folder)?;
+    }
+    Ok(())
+}
+
 /// Keeps `path` on the encrypted volume, where it's made unless it's there.
 pub fn attach(path: &Path) -> Result<()> {
     let source = encrypted(path);
-    if fs::symlink_metadata(&source).is_err() {
-        if let Some(parent) = source.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        make(&source, 0o711)?;
-    }
+    make(&source, 0o711)?;
     ensure!(
         source.symlink_metadata()?.is_dir(),
         "{} isn't a folder",
@@ -179,9 +221,6 @@ fn make_own(path: &Path, build: &Build) -> Result<()> {
     if let Some(entry) = entry
         && fs::symlink_metadata(&source).is_err()
     {
-        if let Some(parent) = source.parent() {
-            fs::create_dir_all(parent)?;
-        }
         make(&source, 0o711)?;
         defaults::own(&source, entry)?;
     }
@@ -203,11 +242,6 @@ pub fn keep_private(build: &Build, footprint: &Footprint) -> Result<()> {
         }
         let path = if inside(&folders.dynamic, root) {
             let Some(path) = dynamic(root) else { continue };
-            if let Some(parent) = path.parent() {
-                for folder in [parent.to_owned(), encrypted(parent)] {
-                    results.push(make(&folder, 0o700));
-                }
-            }
             path
         } else if folders.hold(root) {
             root.into()
@@ -217,8 +251,17 @@ pub fn keep_private(build: &Build, footprint: &Footprint) -> Result<()> {
         if mounted.contains(&path) {
             continue;
         }
-        match make_own(&path, build).and_then(|()| attach(&path)) {
-            Ok(()) => attached.push(path),
+        let kept = free_of_links(&path).and_then(|free| {
+            if free {
+                make_parents(&path)?;
+                make_own(&path, build)?;
+                attach(&path)?;
+            }
+            Ok(free)
+        });
+        match kept {
+            Ok(true) => attached.push(path),
+            Ok(false) => {}
             Err(error) => results.push(Err(error)),
         }
     }

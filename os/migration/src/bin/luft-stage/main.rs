@@ -1,8 +1,8 @@
 mod accounts;
 mod download;
-mod left_out;
 mod login_screen;
 mod nightly;
+mod own;
 mod people;
 mod room;
 mod settings;
@@ -211,7 +211,8 @@ fn main() -> Result<()> {
                 &state.join(login_screen::VAR),
                 &root.join(login_screen::VAR),
             )?;
-            return login_screen::carry(&state, &root);
+            login_screen::carry(&state, &root)?;
+            return own::carry(&state.join(own::VAR));
         }
         Stage::Reflink {
             source,

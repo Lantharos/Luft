@@ -15,7 +15,7 @@ fail() {
 
 fetch() {
   curl -fsSL --retry 5 --output "$top/source.tar.gz" "$url" ||
-    fail "The source of NVIDIA's driver $driver couldn't be downloaded from $url. NVIDIA may not have published it yet."
+    fail "The source of NVIDIA's driver $driver couldn't be downloaded from $url. If its tag isn't at https://github.com/NVIDIA/open-gpu-kernel-modules/tags yet, run the build again once it is."
   tar -xzf "$top/source.tar.gz" -C "$top" --strip-components=1
 }
 
@@ -28,18 +28,18 @@ apply() {
   if try_patch --input="$file"; then
     patch --directory="$top" --strip=1 --fuzz=0 --force --input="$file"
   elif try_patch --reverse --input="$file"; then
-    fail "NVIDIA's driver $driver already has the change in $name, so the patch can go from os/image/patches/nvidia."
+    fail "NVIDIA's driver $driver already has the change in $name, so the patch can go. os/image/patches/nvidia/README.md says how."
   else
-    fail "$name in os/image/patches/nvidia doesn't apply to NVIDIA's driver $driver. Update it, or remove it if NVIDIA fixed the bug another way."
+    fail "$name in os/image/patches/nvidia doesn't apply to NVIDIA's driver $driver. Update it, or remove it as the README there says if NVIDIA fixed the bug another way."
   fi
 }
 
 fetch
-mkdir -p "$out"
-cp -r "$top/kernel-open" "$out/"
 for file in "$patches"/*.patch; do
   apply "$file"
 done
+mkdir -p "$out"
+cp -r "$top/kernel-open" "$out/"
 make -C "$top" -j"$(nproc)" NV_BUILD_USER=build NV_BUILD_HOST=luft.computer "${cores[@]}"
 for core in "${cores[@]}"; do
   cp -L "$top/$core" "$out/$core"

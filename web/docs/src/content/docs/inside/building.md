@@ -110,7 +110,16 @@ The first build downloads Fedora packages, the desktop sources and the web runti
 
 The apps that need building are built together: one `bun install`, the Rust they have in common compiled once, then each app in turn, a few at a time, before each becomes a part of its own. The Sabine CLI that builds them and the web runtime is kept as an image too, named after its tag and Fedora's release, so it's only built again when Luft moves to a new Sabine.
 
-NVIDIA's modules have two halves: a large core that doesn't depend on the kernel, and a thin layer around it that does. NVIDIA ships the core compiled. Luft compiles it from [NVIDIA's source](https://github.com/NVIDIA/open-gpu-kernel-modules) with the patches in `os/image/patches/nvidia`, and RPM Fusion's `akmod-nvidia` builds the layer around it for the image's kernel. The source follows the driver version in RPM Fusion's repository, so a new driver needs no change here. The build stops when NVIDIA hasn't published that version's source, when a patch doesn't apply to it, or when NVIDIA already has a patch's change and the patch can go. The core is kept as an image too, named after the driver version, the patches and GCC's version, so a new kernel doesn't compile it again. On a running system, `/proc/driver/nvidia/version` names `build@luft.computer` as the builder.
+NVIDIA's modules have two halves: a large core that doesn't depend on the kernel, and a thin layer around it that does. NVIDIA ships the core compiled. Luft compiles it from [NVIDIA's source](https://github.com/NVIDIA/open-gpu-kernel-modules) with the patches in `os/image/patches/nvidia`, and RPM Fusion's `akmod-nvidia` builds the layer around it for the image's kernel. The source follows the driver version in RPM Fusion's repository, so a new driver needs no change here. The core is kept as an image too, named after the driver version, the patches and GCC's version, so a new kernel doesn't compile it again. On a running system, `/proc/driver/nvidia/version` names `build@luft.computer` as the builder.
+
+The build stops when:
+
+- NVIDIA hasn't published that version's source. Build again once its tag is [on GitHub](https://github.com/NVIDIA/open-gpu-kernel-modules/tags).
+- a patch doesn't apply to it, or NVIDIA already has the change. The [patches' README](https://github.com/Lantharos/Luft/blob/main/os/image/patches/nvidia/README.md) says how to remove one.
+- the layer in NVIDIA's source isn't the one in RPM Fusion's package. Don't ship that driver until it's clear which copy changed.
+- RPM Fusion has replaced the driver, or Fedora GCC, since the build was planned. Start the whole workflow again: running only the failed jobs again keeps the old versions.
+
+The Image workflow publishes both images or neither, so each of these holds back the standard image too.
 
 Luft builds Sabine's Linux host with thread-safe initialization of C++ local statics. The host warms up Vulkan in the background while Chromium can already be drawing. Both paths must use the same device for each frame and its fences.
 

@@ -8,6 +8,19 @@ The image builds the core of NVIDIA's kernel modules from [NVIDIA's source](http
 
 The source always has the version of the driver in RPM Fusion's repository. A build stops when a patch doesn't apply to it, and says so when NVIDIA already has the change and the patch can go.
 
+## Removing a patch
+
+Delete the patch, its row above and its section in [UPSTREAM.md](UPSTREAM.md). The build of the core needs at least one patch, and without any there's no reason to compile it. When the last one goes, remove these too:
+
+- this folder and `parts/stages/nvidia-core.sh`
+- the two `nvidia-core` stages and the copy of `/core` in `parts/Containerfile`
+- `use_core`, `require_core` and their argument in `parts/stages/nvidia.sh`
+- `nvidia-core` and `GCC` in `build.sh`, and `gcc` in `versions.sh`
+- the `nvidia` row in `.github/workflows/upstream.yml`
+- what the documentation says about it, in `inside/building.md`, `inside/security/keys.md`, `system/nvidia.md` and `os/README.md`
+
+RPM Fusion's package then builds the modules around the core NVIDIA compiled.
+
 ## Upstream
 
 `keep-mapped-memory-listed.patch` is [NVIDIA/open-gpu-kernel-modules#1542](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1542) by Bruno Magalhães, which isn't merged yet. [UPSTREAM.md](UPSTREAM.md) has its description.

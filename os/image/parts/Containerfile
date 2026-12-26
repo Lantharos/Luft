@@ -297,7 +297,8 @@ FROM ${BASE} AS nvidia-core-build
 ARG NVIDIA
 ARG GCC
 RUN --mount=type=cache,id=luft-tools,target=/var/cache/libdnf5,sharing=locked \
-    dnf install -y --setopt=install_weak_deps=False --setopt=keepcache=True "gcc-${GCC}" "gcc-c++-${GCC}" make patch
+    dnf install -y --setopt=install_weak_deps=False --setopt=keepcache=True "gcc-${GCC}" "gcc-c++-${GCC}" make patch || \
+    { echo "GCC ${GCC} couldn't be installed. If Fedora has replaced it since the build was planned, start the whole build again so it plans with the current version." >&2; exit 1; }
 COPY os/image/patches/nvidia/patches /src/os/image/patches/nvidia/patches
 COPY os/image/parts/stages/nvidia-core.sh /src/os/image/parts/stages/nvidia-core.sh
 RUN /src/os/image/parts/stages/nvidia-core.sh "${NVIDIA}" /out

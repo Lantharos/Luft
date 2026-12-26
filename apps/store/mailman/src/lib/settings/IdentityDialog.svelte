@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { Dialog, TextField } from '@luft/ui';
+	import { Dialog, Switch, TextField } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { Identity } from '#lib/bindings.js';
 	import { signatureHtml } from '#lib/compose/html.js';
@@ -20,6 +20,7 @@
 	let address = $derived(identity.address);
 	let replyTo = $derived(identity.replyTo);
 	let signature = $derived(identity.signature);
+	let preferred = $derived(identity.preferred);
 	let saving = $state(false);
 
 	let fixed = $derived(identity.remote !== null);
@@ -27,7 +28,7 @@
 	let preview = $derived(signature.trim() ? signatureHtml(signature) : '');
 	let removable = $derived(identity.id !== 0 && !identity.preferred);
 
-	async function save(preferred = identity.preferred) {
+	async function save() {
 		if (!valid || saving) return;
 		saving = true;
 		try {
@@ -65,11 +66,16 @@
 				<div class="signature">{@html preview}</div>
 			</div>
 		{/if}
+		{#if !identity.preferred}
+			<div class="flex items-center justify-between gap-3 px-1">
+				<span class="text-[14px]">{t('mailman-identity-make-default')}</span>
+				<Switch checked={preferred} label={t('mailman-identity-make-default')} onchange={(on) => (preferred = on)} />
+			</div>
+		{/if}
 	</div>
 	{#snippet actions()}
 		{#if removable}
 			<button type="button" class="button danger mr-auto" onclick={() => void remove()}>{t('mailman-identity-remove')}</button>
-			<button type="button" class="button" disabled={!valid || saving} onclick={() => void save(true)}>{t('mailman-identity-make-default')}</button>
 		{/if}
 		<button type="button" class="button" onclick={onclose}>{t('mailman-identity-cancel')}</button>
 		<button type="button" class="button primary" disabled={!valid || saving} onclick={() => void save()}>{t('mailman-identity-save')}</button>

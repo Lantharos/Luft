@@ -12,8 +12,9 @@ auth       [success=ok ignore=ignore default=die]  @pamdir@/pam_luft_sign_in.so 
 -auth      optional    @pamdir@/pam_luft_keyring.so
 auth       include     postlogin
 
-account    required    pam_sepermit.so
-account    required    pam_nologin.so
+account    requisite   pam_sepermit.so
+account    requisite   pam_nologin.so
+account    requisite   pam_unix.so
 account    substack    system-auth
 account    [ignore=ignore default=die]  @pamdir@/pam_luft_sign_in.so
 

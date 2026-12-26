@@ -120,7 +120,10 @@ fn digest(key: &Secret) -> [u8; 32] {
 }
 
 fn forget(handle: &Handle, user: &str) -> Result<(), Stop> {
-    while exchange(handle, Migration::Forget(user.to_owned())).is_err() {
+    while !matches!(
+        exchange(handle, Migration::Forget(user.to_owned())),
+        Ok(Preparation::Personal | Preparation::Ready)
+    ) {
         retry(handle, FAILED)?;
     }
     Ok(())

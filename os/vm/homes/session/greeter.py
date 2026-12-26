@@ -50,6 +50,8 @@ def login(boot, other_phrase=False, user="owner"):
                 assert exchange(connection, type="cancel_session")["type"] == "success"
                 syslog.syslog("Migration cancelled")
                 return
+            elif gate and reply["auth_message"].startswith("luft-migration:settings:"):
+                response = "continue"
             elif gate and reply["auth_message"] == "luft-migration:prepare":
                 assert "luft.plain" not in boot
                 assert user == "owner"

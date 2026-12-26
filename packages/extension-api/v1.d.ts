@@ -805,7 +805,8 @@ export interface Layer extends Disposable {
   /**
    * Fills one of the layer's {@link LayerOptions.atlases} with up to 8 pictures from the extension's folders, PNG,
    * WebP, SVG, GIF or JPEG, each scaled to fit 128 pixels. Animated GIF and WebP keep up to 16 frames, 64 in all.
-   * Returns how many pictures it took.
+   * Returns how many pictures it takes. They're packed in the background, and the atlas keeps the pictures it had
+   * until then.
    */
   setPictures(atlas: string, paths: readonly string[]): number;
 }

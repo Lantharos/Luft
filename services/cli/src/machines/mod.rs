@@ -10,10 +10,10 @@ use std::io::IsTerminal;
 use std::os::fd::AsFd;
 use std::path::Path;
 
-use luft_machines::client;
 use luft_machines::types::{
     Action, Button, Change, Command, Kind, Machine, NewMachine, Origin, State,
 };
+use luft_machines::{client, input};
 
 pub use calls::{copy_out, failure, resolve, reviewed};
 
@@ -144,9 +144,12 @@ fn exec(machine: &str, command: Command) -> Outcome {
         } else {
             stdin.as_fd()
         };
-        reviewed(&id, Action::Run, &command.detail(), || {
-            client::run(&id, &command, input, stdout.as_fd(), stderr.as_fd())
-        })
+        reviewed(
+            &id,
+            Action::Run,
+            &command.detail(input::gives(input)?),
+            || client::run(&id, &command, input, stdout.as_fd(), stderr.as_fd()),
+        )
         .await
     })??;
     if code != 0 {

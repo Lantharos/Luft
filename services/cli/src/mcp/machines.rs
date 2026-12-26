@@ -2,12 +2,13 @@
 //! agent makes are its own to drive, and touching the person's machines
 //! waits for them to approve it on the screen.
 
-use std::io::{Read, Seek, SeekFrom};
+use std::fs::File;
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::os::fd::AsFd;
 
 use base64::Engine;
-use luft_machines::client;
 use luft_machines::types::{Action, Button, Command, Graphics, Kind, Limits, Memory, NewMachine};
+use luft_machines::{client, input};
 use serde_json::{Map, Value as Json, json};
 
 use super::tools::{Tool, text, to_json};
@@ -288,7 +289,7 @@ async fn create(arguments: &Map<String, Json>, agent: Option<String>) -> Outcome
 }
 
 /// The end of what a command wrote, saying how much before it was left out.
-fn read_back(mut file: std::fs::File) -> Outcome<String> {
+fn read_back(mut file: File) -> Outcome<String> {
     let left_out = file.metadata()?.len().saturating_sub(OUTPUT_KEPT);
     file.seek(SeekFrom::Start(left_out))?;
     let mut kept = Vec::new();
@@ -308,16 +309,22 @@ async fn run(id: &str, arguments: &Map<String, Json>) -> Outcome<Json> {
         cwd: optional(arguments, "cwd"),
         env: Vec::new(),
     };
-    let mut stdin = tempfile::tempfile()?;
-    std::io::Write::write_all(
-        &mut stdin,
-        optional(arguments, "stdin").unwrap_or_default().as_bytes(),
-    )?;
-    stdin.rewind()?;
+    let stdin = match optional(arguments, "stdin").filter(|input| !input.is_empty()) {
+        Some(input) => {
+            let mut file = tempfile::tempfile()?;
+            file.write_all(input.as_bytes())?;
+            file.rewind()?;
+            file
+        }
+        None => File::open("/dev/null")?,
+    };
     let (stdout, stderr) = (tempfile::tempfile()?, tempfile::tempfile()?);
-    let code = reviewed(id, Action::Run, &command.detail(), || {
-        client::run(id, &command, stdin.as_fd(), stdout.as_fd(), stderr.as_fd())
-    })
+    let code = reviewed(
+        id,
+        Action::Run,
+        &command.detail(input::gives(&stdin)?),
+        || client::run(id, &command, stdin.as_fd(), stdout.as_fd(), stderr.as_fd()),
+    )
     .await?;
     Ok(json!({ "exitCode": code, "stdout": read_back(stdout)?, "stderr": read_back(stderr)? }))
 }

@@ -213,9 +213,19 @@ impl Command {
         self.argv.join(" ")
     }
 
-    /// Everything about the command, for whoever approves it.
-    pub fn detail(&self) -> String {
-        serde_json::to_string(self).expect("commands always serialize")
+    /// Everything about the command and whether it gets `input`, for whoever approves it.
+    pub fn detail(&self, input: bool) -> String {
+        #[derive(Serialize)]
+        struct Detail<'a> {
+            #[serde(flatten)]
+            command: &'a Command,
+            input: bool,
+        }
+        let detail = Detail {
+            command: self,
+            input,
+        };
+        serde_json::to_string(&detail).expect("commands always serialize")
     }
 }
 

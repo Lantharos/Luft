@@ -315,7 +315,7 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 
 | Part | Does |
 | --- | --- |
-| `roof` | Starts every part, and IBus while the input sources hold an input method, and starts a part again whenever it stops: at once the first time, then after a wait that grows to at most 30 seconds while it keeps failing. `roof --greeter` runs the login screen instead |
+| `roof` | Starts every part except the recorder, and IBus while the input sources hold an input method, and starts a part again whenever it stops: at once the first time, then after a wait that grows to at most 30 seconds while it keeps failing. `roof --greeter` runs the login screen instead |
 | `desktop/wallpaper` | Still, live, shuffled and conditional wallpapers, and the [accent and palette](#colours) taken from it |
 | `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, the dialog confirming signing out, restarting or powering off, app alerts, and the dialog for a window that stopped responding, which waits a minute for fullscreen windows and games. Plays the bell and notification sounds, keeping notifications quiet while the screen is shared or a fullscreen game has the focus, and leaving out the default sound when the app plays its own within half a second. A power button press that wakes the displays does nothing else, and brightness is kept for each display. Reopens apps a crash took. The [screenshot tool](/desktop/screenshots/) on <kbd>Print</kbd>, with the recording indicator on the taskbar |
 | `desktop/keyboard` | The on-screen keyboard |
@@ -388,7 +388,7 @@ When a Wi-Fi network needs a password, NetworkManager asks Roof’s guard. The g
 
 ### Recording
 
-The screencast part serves `com.lantharos.Roof.Screencast` at `/com/lantharos/Roof/Screencast`, with `ScreencastArea`, `StopScreencast` and the `Error` signal. Only the shell may call it. The `output` option names the display an area's coordinates are on; without it, the area is in desktop coordinates.
+D-Bus starts the screencast part when a recording is wanted, as `luft-screencast.service`, and it quits 30 seconds after the last one. It serves `com.lantharos.Roof.Screencast` at `/com/lantharos/Roof/Screencast`, with `ScreencastArea`, `StopScreencast` and the `Error` signal. Only the shell may call it. The `output` option names the display an area's coordinates are on; without it, the area is in desktop coordinates.
 
 It streams the picture from `kestrel-screencast` into GStreamer, and encodes H.264 on the graphics card, through VA or NVENC, or with x264 when there's no encoder for it. VP8 comes last. An encoder that crashed is remembered and passed over. Recordings go into `~/Videos/Screencasts`. A file name template expands `%d` and `%t` to the date and time. Recording stops when the caller leaves the bus.
 

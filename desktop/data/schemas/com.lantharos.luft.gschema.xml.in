@@ -369,6 +369,14 @@
       <default>true</default>
       <summary>Whether only the background of see-through windows lets what's behind show, keeping text and icons solid</summary>
     </key>
+    <key name="x11-upscaled-apps" type="as">
+      <default>['XCalc', 'XClock', 'XEyes', 'Xmessage']</default>
+      <summary>X11 apps enlarged on scaled displays</summary>
+      <description>
+        Apps that can't scale themselves. Kestrel enlarges their windows, so
+        they have the right size but look less sharp.
+      </description>
+    </key>
     <key name="board" type="b">
       <default>true</default>
       <summary>Whether pressing Super twice or swiping up with four fingers turns a workspace into a board</summary>
@@ -679,6 +687,10 @@
         column to its right while scrolling. 'at-end' opens them after the
         last window or column.
       </description>
+    </key>
+    <key name="floating-apps" type="as">
+      <default>[]</default>
+      <summary>Apps whose windows float instead of being tiled</summary>
     </key>
     <key name="taskbar-badges" type="b">
       <default>true</default>

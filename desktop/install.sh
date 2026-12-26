@@ -77,11 +77,12 @@ install_subst 755 "$desktop/data/session/luft-session.in" "$destdir/usr/bin/luft
 for unit in kestrel.service kestrel-setup.service; do
   install_subst 644 "$desktop/data/$unit.in" "$destdir/usr/lib/systemd/user/$unit"
 done
-for unit in luft-session-manager.service luft-settings.service luft-search.service luft-post.service; do
+for unit in luft-session-manager.service luft-settings.service luft-search.service luft-post.service luft-screencast.service; do
   install_subst 644 "$desktop/data/session/$unit.in" "$destdir/usr/lib/systemd/user/$unit"
 done
-install_subst 644 "$desktop/data/session/com.lantharos.Luft.Post.service.in" \
-  "$destdir/usr/share/dbus-1/services/com.lantharos.Luft.Post.service"
+for name in com.lantharos.Luft.Post com.lantharos.Roof.Screencast; do
+  install_subst 644 "$desktop/data/session/$name.service.in" "$destdir/usr/share/dbus-1/services/$name.service"
+done
 
 for prefix in kestrel- luft-; do
   install_subst 644 "$desktop/data/session/luft-environment.conf.in" \

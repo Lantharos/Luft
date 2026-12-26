@@ -12,6 +12,7 @@
 	"desktop/data/kestrel-setup.service.in": 9.2,
 	"desktop/data/kestrel.service.in": 9.4,
 	"desktop/data/session/luft-post.service.in": 2.4,
+	"desktop/data/session/luft-screencast.service.in": 5.8,
 	"desktop/data/session/luft-search.service.in": 5.7,
 	"desktop/data/session/luft-session-manager.service.in": 5.6,
 	"desktop/data/session/luft-settings.service.in": 8.6,

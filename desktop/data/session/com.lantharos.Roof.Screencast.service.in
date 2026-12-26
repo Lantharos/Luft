@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=com.lantharos.Roof.Screencast
+Exec=@libexecdir@/roof/screencast
+SystemdService=luft-screencast.service

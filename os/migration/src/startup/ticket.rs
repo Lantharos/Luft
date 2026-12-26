@@ -31,6 +31,8 @@ pub(super) struct Ticket {
     request: Vec<u8>,
     pub people: BTreeMap<String, [u8; 32]>,
     pub phase: Phase,
+    /// The version that prepared the upgrade, which is also the one that's staged.
+    pub version: Option<String>,
     pub accounts: Option<[u8; 32]>,
 }
 
@@ -84,6 +86,7 @@ pub(crate) fn queue(
         request: request.to_vec(),
         people,
         phase: Phase::Move,
+        version: crate::entries::running()?,
         accounts: None,
     };
     ensure!((1..=15).contains(&ticket.people.len()), "Missing accounts");
@@ -130,15 +133,20 @@ impl Ticket {
         !self.admin.is_empty()
     }
 
-    pub fn unlock(bytes: &[u8]) -> Result<(Self, Words, Option<Words>)> {
+    /// Opens the request with one of the `kept` keys, or asks for one.
+    pub fn unlock(bytes: &[u8], kept: &[Words]) -> Result<(Self, Words, Option<Words>)> {
         let (admin, data) = split(bytes)?;
         let admin = (!admin.is_empty()).then_some(admin);
         if let Some(name) = admin {
             validate_admin(name)?;
         }
         ensure!(data.len() > TAG_SIZE, "Invalid enrollment");
+        let mut kept = kept.iter();
         loop {
-            let typed = super::ask(admin)?;
+            let typed = match kept.next() {
+                Some(key) => key.clone(),
+                None => super::ask(admin)?,
+            };
             let (recovery, personal) = match admin {
                 Some(name) => (temporary(name, &typed)?, Some(typed)),
                 None => (typed, None),

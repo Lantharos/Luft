@@ -1,3 +1,4 @@
+mod earlier;
 mod import;
 mod stop;
 mod ticket;
@@ -16,6 +17,7 @@ use zeroize::Zeroizing;
 
 use crate::Relocation;
 use crate::offline::{Action, Partition, mounted};
+pub use earlier::EARLIER;
 pub use stop::REASON;
 use ticket::{Phase, Ticket};
 pub(crate) use ticket::{queue, temporary};
@@ -28,21 +30,42 @@ fn ask(user: Option<&str>) -> Result<Words> {
         || "Enter the original disk recovery key".to_owned(),
         |name| format!("Enter the personal recovery key for {name}"),
     );
-    let result = Command::new("/usr/bin/systemd-ask-password")
-        .args([
-            "--no-tty",
-            "--timeout=0",
-            "--id",
-            &format!("luft:migration:{name}"),
-            &message,
-        ])
+    loop {
+        let result = Command::new("/usr/bin/systemd-ask-password")
+            .args([
+                "--no-tty",
+                "--timeout=0",
+                "--id",
+                &format!("luft:migration:{name}"),
+                &message,
+            ])
+            .output()?;
+        let words = Zeroizing::new(result.stdout);
+        ensure!(result.status.success(), "Recovery cancelled");
+        if let Reading::Key(key) = luft_recovery_key::read(&words) {
+            return Ok(Zeroizing::new(key));
+        }
+    }
+}
+
+/// The keys that were typed when the upgrade was prepared. Without a TPM there are none, and
+/// they're asked for again.
+fn kept() -> Result<Vec<Words>> {
+    let result = Command::new("/usr/bin/trustctl")
+        .args(["encryption", "upgrade-keys"])
         .output()?;
-    let words = Zeroizing::new(result.stdout);
-    ensure!(result.status.success(), "Recovery cancelled");
-    let Reading::Key(key) = luft_recovery_key::read(&words) else {
-        anyhow::bail!("Invalid recovery key")
-    };
-    Ok(Zeroizing::new(key))
+    let lines = Zeroizing::new(result.stdout);
+    Ok(lines
+        .split(|byte| *byte == b'\n')
+        .filter_map(|line| match luft_recovery_key::read(line) {
+            Reading::Key(key) => Some(Zeroizing::new(key)),
+            _ => None,
+        })
+        .collect())
+}
+
+fn forget() -> Result<()> {
+    check(Command::new("/usr/bin/trustctl").args(["encryption", "forget-upgrade-keys"]))
 }
 
 /// The EFI partition the computer started from.
@@ -138,38 +161,47 @@ fn relocate(efi: &Path, ticket: &Ticket, key: &[u8]) -> Result<()> {
     Ok(())
 }
 
-fn publish(efi: &Path, ticket: &Ticket, key: &[u8]) -> Result<()> {
+/// Works in the file system on the encrypted part of the drive.
+fn within<T>(
+    ticket: &Ticket,
+    key: &[u8],
+    writable: bool,
+    work: impl FnOnce(&Path) -> Result<T>,
+) -> Result<T> {
     let mapped = "/dev/mapper/luft-staged";
-    pipe(
-        Command::new("/usr/bin/cryptsetup")
-            .args(["open", "--readonly", "--key-file", "-"])
-            .arg(ticket.partition(true)?)
-            .arg("luft-staged"),
-        &[key],
-    )?;
+    let mut open = Command::new("/usr/bin/cryptsetup");
+    open.args(["open", "--key-file", "-"]);
+    let options = if writable {
+        "nodev,nosuid,noexec"
+    } else {
+        open.arg("--readonly");
+        "ro,rescue=nologreplay,nodev,nosuid,noexec"
+    };
+    pipe(open.arg(ticket.partition(true)?).arg("luft-staged"), &[key])?;
     let result = (|| {
-        let source = tempfile::tempdir_in("/run")?;
+        let folder = tempfile::tempdir_in("/run")?;
         check(
             Command::new("/usr/bin/mount")
-                .args([
-                    "-t",
-                    "btrfs",
-                    "-o",
-                    "ro,rescue=nologreplay,nodev,nosuid,noexec",
-                    mapped,
-                ])
-                .arg(source.path()),
+                .args(["-t", "btrfs", "-o", options, mapped])
+                .arg(folder.path()),
         )?;
-        let action = Action::Publish {
-            partition: ticket.partition(false)?,
-            image: source.path().join("public.img"),
-        };
-        let write = crate::progress::with_key(efi, action, key, |_| Ok(()));
-        check(Command::new("/usr/bin/umount").arg(source.path()))?;
-        write
+        let result = work(folder.path());
+        check(Command::new("/usr/bin/umount").arg(folder.path()))?;
+        result
     })();
     check(Command::new("/usr/bin/cryptsetup").args(["close", "luft-staged"]))?;
     result
+}
+
+fn publish(efi: &Path, ticket: &Ticket, key: &[u8]) -> Result<()> {
+    let partition = ticket.partition(false)?;
+    within(ticket, key, false, |folder| {
+        let action = Action::Publish {
+            partition,
+            image: folder.join("public.img"),
+        };
+        crate::progress::with_key(efi, action, key, |_| Ok(()))
+    })
 }
 
 pub fn run(boot: Option<PathBuf>) -> Result<()> {
@@ -185,6 +217,14 @@ pub fn run(boot: Option<PathBuf>) -> Result<()> {
         return Ok(());
     };
     let optional = stop::untouched(&efi, &bytes)?;
+    if optional && Ticket::peek(&bytes)?.version != crate::entries::running()? {
+        return stop::cancel(
+            &efi,
+            Some(&anyhow::anyhow!(
+                "Another version of Luft started than the one that prepared the upgrade"
+            )),
+        );
+    }
     if !stop::power(optional)? {
         return stop::cancel(&efi, None);
     }
@@ -198,21 +238,20 @@ pub fn run(boot: Option<PathBuf>) -> Result<()> {
 }
 
 fn begin(efi: &Path, enrollment: &[u8]) -> Result<()> {
-    let (mut ticket, recovery, mut personal) = Ticket::unlock(enrollment)?;
+    let kept = kept()?;
+    let (mut ticket, recovery, mut personal) = Ticket::unlock(enrollment, &kept)?;
     let boot = Partition::read(efi)?;
     let plan = ticket.plan(&boot)?;
     let mut keys = vec![recovery];
     for (user, expected) in &ticket.people {
-        loop {
-            let key = match personal.take_if(|_| ticket.is_admin(user)) {
-                Some(key) => key,
-                None => ask(Some(user))?,
-            };
-            if &<[u8; 32]>::from(Sha256::digest(&*key)) == expected {
-                keys.push(key);
-                break;
-            }
+        let theirs = |key: &Words| &<[u8; 32]>::from(Sha256::digest(&**key)) == expected;
+        let mut key = personal
+            .take_if(|_| ticket.is_admin(user))
+            .or_else(|| kept.iter().find(|key| theirs(key)).cloned());
+        while !key.as_ref().is_some_and(theirs) {
+            key = Some(ask(Some(user))?);
         }
+        keys.extend(key);
     }
     crate::progress::show(|| upgrade(efi, &boot, &plan, &mut ticket, &keys))
 }
@@ -246,6 +285,12 @@ fn upgrade(
                 .arg(luft_meet::resize::deployment_sha256(&plan.deployment)),
             &[recovery],
         )?;
+        within(ticket, recovery, true, |folder| {
+            if let Err(error) = earlier::clear(folder, ticket.version.as_deref()) {
+                eprintln!("The system from before still takes up room: {error:#}");
+            }
+            Ok(())
+        })?;
         ticket.accounts = Some(import::fingerprint(&system)?);
         ticket.phase = Phase::Import;
         mounted(efi, false, |path| ticket.save(path, recovery))?;
@@ -256,5 +301,8 @@ fn upgrade(
         crate::offline::cleanup(path)?;
         ticket::remove(path)
     })?;
+    if let Err(error) = forget() {
+        eprintln!("{error:#}");
+    }
     check(Command::new("/usr/bin/systemctl").args(["--no-block", "reboot"]))
 }

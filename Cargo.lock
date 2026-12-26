@@ -6977,6 +6977,7 @@ dependencies = [
  "luft-meet",
  "luft-recovery-key",
  "luft-sign-in-wire",
+ "luft-storage",
  "luft-variant",
  "rustix",
  "serde",

@@ -17,8 +17,9 @@ luft-identity.workspace = true
 luft-meet.workspace = true
 luft-recovery-key.workspace = true
 luft-sign-in-wire.workspace = true
+luft-storage.workspace = true
 luft-variant = { workspace = true, features = ["policy"] }
-rustix = { workspace = true, features = ["fs"] }
+rustix = { workspace = true, features = ["fs", "mount"] }
 serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true

@@ -43,15 +43,19 @@ fn starts(image: &Path, digest: &str) -> Result<bool> {
     Ok(false)
 }
 
+/// Which version is running, as its startup image names it.
+pub(crate) fn running() -> Result<Option<String>> {
+    Ok(fs::read_to_string("/proc/cmdline")?
+        .split_whitespace()
+        .find_map(|argument| argument.strip_prefix(DIGEST))
+        .map(str::to_owned))
+}
+
 /// Removes everything that starts another version of Luft from the EFI partition. Earlier versions
 /// don't know that their drive is being moved, and would write to it.
 pub(crate) fn keep_running(esp: &Path) -> Result<()> {
-    let line = fs::read_to_string("/proc/cmdline")?;
-    let digest = line
-        .split_whitespace()
-        .find_map(|argument| argument.strip_prefix(DIGEST))
-        .context("Cannot tell which version is running")?;
-    let mut running = false;
+    let digest = running()?.context("Cannot tell which version is running")?;
+    let mut found = false;
     let mut earlier = Vec::new();
     for entry in fs::read_dir(esp.join(ENTRIES))? {
         let path = entry?.path();
@@ -70,13 +74,13 @@ pub(crate) fn keep_running(esp: &Path) -> Result<()> {
             })
             .with_context(|| format!("{} starts nothing", path.display()))?;
         let image = esp.join(image);
-        if image.try_exists()? && starts(&image, digest)? {
-            running = true;
+        if image.try_exists()? && starts(&image, &digest)? {
+            found = true;
         } else {
             earlier.push((path, image));
         }
     }
-    ensure!(running, "The running version has no boot entry");
+    ensure!(found, "The running version has no boot entry");
     for (entry, image) in &earlier {
         fs::remove_file(entry)?;
         println!("Removed {}", entry.display());

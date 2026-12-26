@@ -50,7 +50,8 @@ fn accounts(unit: &str) -> impl Iterator<Item = &str> {
         .flat_map(|(_, names)| names.split_whitespace())
 }
 
-/// The numbers someone gave accounts of their own, as sysusers.d writes them.
+/// The numbers someone gave accounts of their own, as sysusers.d writes them, with the groups they
+/// are in.
 struct Accounts {
     rows: BTreeMap<String, String>,
     /// Those whose number, or whose group's, the new system has for another one.
@@ -94,13 +95,29 @@ impl Accounts {
                 }
                 let row = match fields[..] {
                     [_, _, _, group, comment, home, shell] => {
-                        if let Ok(id) = group.parse()
-                            && let Some(luft_group) = named(luft_groups, id)
-                            && named(their_groups, id) != Some(luft_group)
-                        {
-                            read.taken.insert(name.to_owned());
+                        let mut row =
+                            format!("u {name} {id}:{group} \"{comment}\" {home} {shell}\n");
+                        for (known, number, members) in numbers(their_groups) {
+                            let first = group.parse() == Ok(number);
+                            let member = members[3].split(',').any(|member| member == name);
+                            if !first && !member {
+                                continue;
+                            }
+                            let lufts = numbers(luft_groups)
+                                .find(|(luft, ..)| *luft == known)
+                                .map(|(_, number, _)| number);
+                            let moved = lufts.is_some_and(|luft| luft != number);
+                            if read.taken.contains(known) || first && moved {
+                                read.taken.insert(name.to_owned());
+                            }
+                            if known != name && lufts.is_none() {
+                                row.push_str(&format!("g {known} {number}\n"));
+                            }
+                            if member && !first {
+                                row.push_str(&format!("m {name} {known}\n"));
+                            }
                         }
-                        format!("u {name} {id}:{group} \"{comment}\" {home} {shell}\n")
+                        row
                     }
                     _ => format!("g {name} {id}\n"),
                 };
@@ -273,8 +290,10 @@ mod tests {
         let accounts = Accounts::compare(
             &[
                 (
-                    "root:x:0:\nnotes:x:971:\nclash:x:972:\nshared:x:973:mira\n",
-                    "root:x:0:\nsshd:x:972:\ncolord:x:973:\nshared:x:974:mira\n",
+                    "root:x:0:\nnotes:x:971:\nclash:x:972:\nshared:x:973:mira\n\
+                     dialout:x:18:notes\nweb:x:968:notes\n",
+                    "root:x:0:\nsshd:x:972:\ncolord:x:973:\nshared:x:974:mira\n\
+                     dialout:x:18:\n",
                 ),
                 (
                     "root:x:0:0::/root:/bin/sh\nnotes:x:970:971:Notes:/var/lib/notes:/sbin/nologin\n\
@@ -303,7 +322,8 @@ mod tests {
         );
         assert_eq!(
             fs::read_to_string(brought.var.join(ACCOUNTS)).unwrap(),
-            "g notes 971\nu notes 970:971 \"Notes\" /var/lib/notes /sbin/nologin\n"
+            "g notes 971\nu notes 970:971 \"Notes\" /var/lib/notes /sbin/nologin\n\
+             m notes dialout\ng web 968\nm notes web\n"
         );
 
         take_back(state.path()).unwrap();

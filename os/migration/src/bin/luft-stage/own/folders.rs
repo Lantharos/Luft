@@ -87,25 +87,19 @@ fn found(var: &Path, image: &Path) -> Result<Vec<PathBuf>> {
     Ok(found)
 }
 
-/// Adds the folders to the list of those the new system takes from the encrypted volume.
+/// Lists the folders for the new system, which takes them from the encrypted volume.
 pub(super) fn carry(image: &Path, var: &Path) -> Result<()> {
     let found = found(var, image)?;
     if found.is_empty() {
         return Ok(());
     }
-    let list = var.join(Path::new(KEPT_FOLDERS).strip_prefix("/var")?);
-    let mut lines = if list.try_exists()? {
-        fs::read_to_string(&list)?
-    } else {
-        String::new()
-    };
+    let mut lines = String::new();
     for folder in found.iter().filter_map(|folder| folder.to_str()) {
-        if !lines.lines().any(|line| line == folder) {
-            println!("Bringing {folder} along");
-            lines.push_str(folder);
-            lines.push('\n');
-        }
+        println!("Bringing {folder} along");
+        lines.push_str(folder);
+        lines.push('\n');
     }
+    let list = var.join(Path::new(KEPT_FOLDERS).strip_prefix("/var")?);
     fs::create_dir_all(list.parent().context("The list is in a folder")?)?;
     Ok(fs::write(list, lines)?)
 }

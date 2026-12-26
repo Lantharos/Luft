@@ -5,37 +5,22 @@ pub(super) use configuration::set_aside;
 use std::ffi::CString;
 use std::fs;
 use std::io::ErrorKind;
-use std::os::unix::fs::{PermissionsExt, symlink};
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
-use rustix::mount::{MountFlags, UnmountFlags, mount, mount_bind, mount_remount, unmount};
+use rustix::mount::{MountFlags, UnmountFlags, mount, mount_bind, unmount};
 
 use super::{STATE_TYPE, adjacent, private_dir, storage};
 use crate::disk::unlock::{account, luks};
 use crate::paths;
 use crate::system::host::blocks;
+use crate::system::host::mounts::allow_set_user_id;
 
 const ROOT: &str = "/sysroot/sysroot";
 const IMAGE: &str = "/run/luft-image";
-
-const USRLOCAL_SUBDIRS: &[&str] = &[
-    "bin",
-    "etc",
-    "games",
-    "include",
-    "lib",
-    "lib64",
-    "libexec",
-    "sbin",
-    "share",
-    "share/accountsservice",
-    "share/accountsservice/interfaces",
-    "share/polkit-1",
-    "share/polkit-1/actions",
-    "share/polkit-1/rules.d",
-    "src",
-];
+/// What's on the public partition, where someone with the drive can put any file.
+const PUBLIC: [&str; 3] = [ROOT, "/sysroot/etc", "/sysroot/var"];
 
 const UNSIGNED: [&str; 4] = [
     "lib/extensions",
@@ -45,6 +30,7 @@ const UNSIGNED: [&str; 4] = [
 ];
 
 const LINGERING: &str = "lib/systemd/linger";
+const LOCAL_PROGRAMS: &str = "usrlocal";
 
 fn holds_accounts(part: &str) -> bool {
     blocks::partition_type(part).as_deref() == Some(STATE_TYPE)
@@ -127,6 +113,9 @@ pub fn protect() -> Result<()> {
                 .any(|arg| arg.starts_with("composefs.digest=")),
         "Account storage requires a sealed deployment"
     );
+    for public in PUBLIC {
+        allow_set_user_id(Path::new(public), false)?;
+    }
     fs::create_dir_all(IMAGE)?;
     mount_bind("/sysroot", IMAGE).context("Could not bind system image")?;
     let protected = configuration::apply(Path::new(IMAGE));
@@ -159,24 +148,12 @@ pub fn protect() -> Result<()> {
         MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
         "mode=0755,size=64k",
     )?;
-    let usrlocal = volatile(
-        "usrlocal",
+    volatile(
+        LOCAL_PROGRAMS,
         MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
         "mode=0755,size=64k",
     )?;
-    for sub in USRLOCAL_SUBDIRS {
-        let path = usrlocal.join(sub);
-        fs::create_dir(&path)?;
-        fs::set_permissions(&path, fs::Permissions::from_mode(0o755))?;
-    }
-    mount_remount(
-        &usrlocal,
-        MountFlags::RDONLY | MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
-        "",
-    )
-    .context("Could not lock /var/usrlocal read-only")?;
     fs::create_dir_all("/run/tmpfiles.d")?;
-    symlink("/dev/null", "/run/tmpfiles.d/luft-usr-local.conf")?;
     fs::write(
         "/run/tmpfiles.d/luft-lingering.conf",
         format!("z /var/{LINGERING}\n"),

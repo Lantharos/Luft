@@ -4,7 +4,7 @@ use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::os::unix::net::UnixListener;
 use std::path::Path;
 
-use super::copy::{Moved, copy, keep, move_to};
+use super::copy::{Moved, copy, keep, let_go, move_to};
 use super::place::Place;
 use super::remove::remove;
 
@@ -90,22 +90,38 @@ fn copies_moves_and_removes_links_as_links() {
 }
 
 #[test]
-fn a_move_to_another_drive_keeps_the_original_until_it_is_let_go() {
+fn a_move_to_another_drive_lets_go_of_what_did_not_change() {
     let here = tempfile::tempdir().unwrap();
     let there = tempfile::tempdir_in("/dev/shm").unwrap();
-    let (from, to) = (here.path().join("tree"), there.path().join("tree"));
-    fs::create_dir(&from).unwrap();
-    fs::write(from.join("file"), "contents").unwrap();
-    if fs::metadata(&from).unwrap().dev() == fs::metadata(there.path()).unwrap().dev() {
+    if fs::metadata(here.path()).unwrap().dev() == fs::metadata(there.path()).unwrap().dev() {
         return;
     }
+    let copied = |name: &str| {
+        let (from, to) = (here.path().join(name), there.path().join(name));
+        fs::create_dir(&from).unwrap();
+        fs::write(from.join("file"), "contents").unwrap();
+        symlink("file", from.join("link")).unwrap();
+        let Moved::Copied(seen) = move_to(&place(&from).unwrap(), &place(&to).unwrap()).unwrap()
+        else {
+            panic!("another drive needs a copy");
+        };
+        keep(&[to.as_os_str().as_bytes()]).unwrap();
+        assert_eq!(fs::read_to_string(to.join("file")).unwrap(), "contents");
+        (from, seen)
+    };
+    let (untouched, untouched_seen) = copied("untouched");
+    let (edited, edited_seen) = copied("edited");
+    let (grown, grown_seen) = copied("grown");
+    fs::write(edited.join("file"), "contents, edited").unwrap();
+    fs::write(grown.join("new"), "new").unwrap();
 
-    let moved = move_to(&place(&from).unwrap(), &place(&to).unwrap()).unwrap();
+    let_go(&place(&untouched).unwrap(), untouched_seen).unwrap();
+    let_go(&place(&edited).unwrap(), edited_seen).unwrap_err();
+    let_go(&place(&grown).unwrap(), grown_seen).unwrap_err();
 
-    assert_eq!(moved, Moved::Copied);
-    assert!(from.join("file").exists());
-    keep(&[to.as_os_str().as_bytes()]).unwrap();
-    assert_eq!(fs::read_to_string(to.join("file")).unwrap(), "contents");
+    assert!(!untouched.exists());
+    assert!(edited.join("file").exists());
+    assert!(grown.join("new").exists());
 }
 
 #[test]

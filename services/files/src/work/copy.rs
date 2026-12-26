@@ -12,6 +12,7 @@ use rustix::io::Errno;
 
 use super::place::{Owner, Place, enter};
 use super::remove::remove;
+use super::seen::Seen;
 
 const KEPT_BITS: u32 = 0o1777;
 const WHILE_COPYING: Mode = Mode::from_raw_mode(0o700);
@@ -38,28 +39,31 @@ impl Owned {
 /// belongs to whoever owns the folder it lands in.
 pub fn copy(from: &Place, to: &Place) -> io::Result<()> {
     let owned = Owned::By(Owner::of(&to.folder)?);
-    copy_in(&from.folder, &from.name, &to.folder, &to.name, owned)
+    copy_place(from, to, owned).map(drop)
+}
+
+fn copy_place(from: &Place, to: &Place, owned: Owned) -> io::Result<Seen> {
+    let mut copying = Copying {
+        owned,
+        seen: Seen::default(),
+    };
+    copying.copy_in(&from.folder, &from.name, 0, &to.folder, &to.name)?;
+    Ok(copying.seen)
 }
 
 #[derive(Debug, PartialEq)]
 pub enum Moved {
     Renamed,
     /// To another drive, with the original still in its place.
-    Copied,
+    Copied(Seen),
 }
 
 /// Moves an item without replacing anything. One going to another drive is
-/// copied with its owner kept, and its original may go after [`keep`].
+/// copied with its owner kept, and [`let_go`] takes its original away after
+/// [`keep`].
 pub fn move_to(from: &Place, to: &Place) -> io::Result<Moved> {
     match rename_new(&from.folder, &from.name, &to.folder, &to.name) {
-        Err(Errno::XDEV) => copy_in(
-            &from.folder,
-            &from.name,
-            &to.folder,
-            &to.name,
-            Owned::AsBefore,
-        )
-        .map(|()| Moved::Copied),
+        Err(Errno::XDEV) => copy_place(from, to, Owned::AsBefore).map(Moved::Copied),
         renamed => Ok(renamed.map(|()| Moved::Renamed)?),
     }
 }
@@ -78,6 +82,16 @@ pub fn keep(copies: &[&[u8]]) -> io::Result<()> {
         }
     }
     kept
+}
+
+/// Removes the original of a copy, unless something in it changed since.
+pub fn let_go(original: &Place, copied: Seen) -> io::Result<()> {
+    if !copied.is_all_of(original)? {
+        return Err(io::Error::other(
+            "It changed while it was being moved, so the original is still there",
+        ));
+    }
+    remove(original)
 }
 
 pub fn rename_new(
@@ -138,72 +152,86 @@ impl Kept {
     }
 }
 
-/// Makes the copy under a name that must be free, then fills it. A copy that
-/// can't be finished is taken away again; one that couldn't be started leaves
-/// whatever has that name alone.
-fn copy_in(
-    from: impl AsFd,
-    from_name: &CStr,
-    to: impl AsFd,
-    to_name: &CStr,
+struct Copying {
     owned: Owned,
-) -> io::Result<()> {
-    let stat = statat(&from, from_name, AtFlags::SYMLINK_NOFOLLOW)?;
-    let kept = Kept::of(&stat, owned);
-    let filled = match FileType::from_raw_mode(stat.st_mode) {
-        FileType::Directory => {
-            let source = enter(&from, from_name)?;
-            mkdirat(&to, to_name, WHILE_COPYING)?;
-            fill_folder(&source, &to, to_name, owned, &kept)
-        }
-        FileType::Symlink => {
-            let link = readlinkat(&from, from_name, Vec::new())?;
-            symlinkat(link, &to, to_name)?;
-            kept.settle_link(&to, to_name)
-        }
-        FileType::RegularFile => {
-            let source = openat(
-                &from,
-                from_name,
-                OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
-                Mode::empty(),
-            )?;
-            let target = openat(
-                &to,
-                to_name,
-                OFlags::WRONLY | OFlags::CREATE | OFlags::EXCL | OFlags::NOFOLLOW | OFlags::CLOEXEC,
-                WHILE_COPYING,
-            )?;
-            data::contents(&source, &target, stat.st_size as u64, |_| Ok(()))
-                .and_then(|()| kept.settle(&source, &target))
-                .and_then(|()| data::close(target))
-        }
-        _ => {
-            return Err(io::Error::other(
-                "Only files, folders and links can be copied",
-            ));
-        }
-    };
-    if filled.is_err() {
-        let _ = removal::remove_in(&to, to_name, &mut || Ok(()));
-    }
-    filled
+    seen: Seen,
 }
 
-fn fill_folder(
-    source: &OwnedFd,
-    to: impl AsFd,
-    to_name: &CStr,
-    owned: Owned,
-    kept: &Kept,
-) -> io::Result<()> {
-    let target = enter(&to, to_name)?;
-    for entry in Dir::read_from(source)? {
-        let entry = entry?;
-        let name = entry.file_name();
-        if name != c"." && name != c".." {
-            copy_in(source, name, &target, name, owned)?;
+impl Copying {
+    /// Makes the copy under a name that must be free, then fills it. A copy that
+    /// can't be finished is taken away again; one that couldn't be started leaves
+    /// whatever has that name alone.
+    fn copy_in(
+        &mut self,
+        from: impl AsFd,
+        from_name: &CStr,
+        inside: u64,
+        to: impl AsFd,
+        to_name: &CStr,
+    ) -> io::Result<()> {
+        let stat = statat(&from, from_name, AtFlags::SYMLINK_NOFOLLOW)?;
+        let item = self.seen.add(inside, from_name, &stat);
+        let kept = Kept::of(&stat, self.owned);
+        let filled = match FileType::from_raw_mode(stat.st_mode) {
+            FileType::Directory => {
+                let source = enter(&from, from_name)?;
+                mkdirat(&to, to_name, WHILE_COPYING)?;
+                self.fill_folder(&source, item, &to, to_name, &kept)
+            }
+            FileType::Symlink => {
+                let link = readlinkat(&from, from_name, Vec::new())?;
+                symlinkat(link, &to, to_name)?;
+                kept.settle_link(&to, to_name)
+            }
+            FileType::RegularFile => {
+                let source = openat(
+                    &from,
+                    from_name,
+                    OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+                    Mode::empty(),
+                )?;
+                let target = openat(
+                    &to,
+                    to_name,
+                    OFlags::WRONLY
+                        | OFlags::CREATE
+                        | OFlags::EXCL
+                        | OFlags::NOFOLLOW
+                        | OFlags::CLOEXEC,
+                    WHILE_COPYING,
+                )?;
+                data::contents(&source, &target, stat.st_size as u64, |_| Ok(()))
+                    .and_then(|()| kept.settle(&source, &target))
+                    .and_then(|()| data::close(target))
+            }
+            _ => {
+                return Err(io::Error::other(
+                    "Only files, folders and links can be copied",
+                ));
+            }
+        };
+        if filled.is_err() {
+            let _ = removal::remove_in(&to, to_name, &mut || Ok(()));
         }
+        filled
     }
-    kept.settle(source, &target)
+
+    fn fill_folder(
+        &mut self,
+        source: &OwnedFd,
+        item: u64,
+        to: impl AsFd,
+        to_name: &CStr,
+        kept: &Kept,
+    ) -> io::Result<()> {
+        let target = enter(&to, to_name)?;
+        for entry in Dir::read_from(source)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            if name != c"." && name != c".." {
+                self.copy_in(source, name, item, &target, name)?;
+            }
+        }
+        kept.settle(source, &target)
+    }
 }

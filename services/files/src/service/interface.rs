@@ -97,20 +97,21 @@ impl Files {
                 |(source, _)| source,
                 |(source, target)| {
                     let moved = copy::move_to(&Place::find(source)?, &Place::find(target)?)?;
-                    if moved == Moved::Copied {
-                        copied.push((source.as_slice(), target.as_slice()));
+                    if let Moved::Copied(seen) = moved {
+                        copied.push((source.as_slice(), target.as_slice(), seen));
                     }
                     Ok(())
                 },
             );
-            let (originals, copies): (Vec<_>, Vec<_>) = copied.into_iter().unzip();
+            let copies: Vec<_> = copied.iter().map(|(_, target, _)| *target).collect();
             copy::keep(&copies)?;
-            each(
-                &originals,
-                |original| original,
-                |original| remove::remove(&Place::find(original)?),
-            )?;
-            moved
+            let mut stayed = Ok(());
+            for (original, _, seen) in copied {
+                let gone = Place::find(original).and_then(|place| copy::let_go(&place, seen));
+                stayed =
+                    stayed.and(gone.map_err(|error| Error::among(items.len(), original, &error)));
+            }
+            moved.and(stayed)
         })
         .await
     }

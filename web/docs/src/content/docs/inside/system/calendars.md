@@ -13,7 +13,7 @@ Roof shows calendars from accounts and subscriptions alongside calendars that ex
 
 | Method | Does |
 | --- | --- |
-| `Calendars()` | Every calendar as JSON: `id`, `title`, `color`, `shown`, `writable`, `source` and the last `problem` |
+| `Calendars()` | Every calendar as JSON: `id`, `title`, `color`, `shown`, `writable`, `source` and, when it couldn't be brought up to date, the `problem`: `offline`, `unavailable`, `signIn`, `refused`, `gone`, `notCalendar`, `unprotected`, `unreadable` or `failed` |
 | `Events(start, end)` | Occurrences of shown calendars overlapping `start` to `end`, in milliseconds since 1970 |
 | `CreateEvent(event)` | Adds an event and returns its id |
 | `UpdateEvent(id, version, scope, event)` | Changes an event, also to another calendar, and returns the id it has then |
@@ -55,6 +55,8 @@ Refusals are named `com.lantharos.Calendar1.Error.` and one of these:
 | `Refused` | The server didn't take the change |
 | `Unmovable` | The other calendar can't take the event |
 | `FixedRepeat` | The series repeats in a way that can't move to that day |
+| `NotCalendar` | There's no calendar at the address |
+| `Unprotected` | The address doesn't start with `https://` |
 | `Unreadable` | The event has no title, ends before it starts, gives one occurrence a repeat of its own, or only one is meant of a series whose rule can't be read |
 
 ## How changes are written

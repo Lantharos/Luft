@@ -7,7 +7,7 @@ use chrono::{Local, Utc};
 use luft_accounts::client;
 use url::Url;
 
-use crate::bus::words;
+use crate::bus::problem;
 use crate::hub::Hub;
 use crate::model::{Known, Origin, ids};
 use crate::sources::{Reach, blocking, caldav, subscription};
@@ -85,7 +85,7 @@ async fn accounts(hub: &Hub) -> bool {
     for account in &accounts {
         let news = match sync_account(hub, &account.id).await {
             Ok(news) => news,
-            Err(error) => set_problem(hub, &account.id, &words(&error)),
+            Err(error) => set_problem(hub, &account.id, &error),
         };
         if news {
             hub.changed();
@@ -94,8 +94,8 @@ async fn accounts(hub: &Hub) -> bool {
     !accounts.is_empty()
 }
 
-fn set_problem(hub: &Hub, account: &str, problem: &str) -> bool {
-    eprintln!("Couldn't bring the calendars of {account} up to date: {problem}");
+fn set_problem(hub: &Hub, account: &str, error: &anyhow::Error) -> bool {
+    eprintln!("Couldn't bring the calendars of {account} up to date: {error:#}");
     let mut news = false;
     for calendar in hub
         .state()
@@ -103,7 +103,7 @@ fn set_problem(hub: &Hub, account: &str, problem: &str) -> bool {
         .iter_mut()
         .filter(|calendar| calendar.account() == Some(account))
     {
-        news |= calendar.set_problem(Some(problem.to_owned()));
+        news |= calendar.set_problem(Some(problem(error)));
     }
     news
 }
@@ -201,11 +201,10 @@ pub async fn sync_account(hub: &Hub, account: &str) -> Result<bool> {
         news |= match calendar(hub, &id, &reach).await {
             Ok(news) => news,
             Err(error) => {
-                let problem = words(&error);
-                eprintln!("Couldn't bring calendar {id} up to date: {problem}");
+                eprintln!("Couldn't bring calendar {id} up to date: {error:#}");
                 hub.state()
                     .get_mut(&id)
-                    .is_some_and(|calendar| calendar.set_problem(Some(problem)))
+                    .is_some_and(|calendar| calendar.set_problem(Some(problem(&error))))
             }
         };
     }
@@ -262,11 +261,10 @@ async fn subscriptions(hub: &Hub) {
         let news = match subscription(hub, &id).await {
             Ok(news) => news,
             Err(error) => {
-                let problem = words(&error);
-                eprintln!("Couldn't read subscribed calendar {id}: {problem}");
+                eprintln!("Couldn't read subscribed calendar {id}: {error:#}");
                 hub.state()
                     .get_mut(&id)
-                    .is_some_and(|calendar| calendar.set_problem(Some(problem)))
+                    .is_some_and(|calendar| calendar.set_problem(Some(problem(&error))))
             }
         };
         if news {

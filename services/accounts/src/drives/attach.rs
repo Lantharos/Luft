@@ -4,12 +4,16 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Result, bail};
 use luft_accounts::types::{DriveState, Provider, Service};
+use luft_i18n::t;
 use serde_json::{Map, Value, json};
 
 use super::{google, remote, remotes, union, union_name, upkeep};
+use crate::L10N;
+use crate::bus::Error;
 use crate::hub::Hub;
 use crate::notify::SETTINGS;
-use crate::providers::{self, trouble};
+use crate::providers;
+use crate::providers::trouble::{self, Trouble, explained};
 use crate::store::{Record, Secret};
 
 const NOT_CONNECTED: i32 = libc::ENOTCONN;
@@ -32,7 +36,7 @@ pub async fn attach(hub: &Hub, account: &str) -> Result<()> {
     hub.drives_changed().await;
     let outcome = connect(hub, &record).await;
     if let Err(error) = &outcome {
-        settle_failure(hub, &record, &error.to_string()).await;
+        settle_failure(hub, &record, error).await;
     }
     hub.drives_changed().await;
     outcome
@@ -40,7 +44,7 @@ pub async fn attach(hub: &Hub, account: &str) -> Result<()> {
 
 async fn connect(hub: &Hub, record: &Record) -> Result<()> {
     let Some(secret) = hub.keyring.load(&record.id).await? else {
-        bail!("unauthorized: the saved sign-in is missing");
+        bail!(Error::SignIn(t!(L10N, "again-missing")));
     };
     install(hub, record, &secret).await?;
     let target = hub.paths.cloud.join(&record.name);
@@ -170,19 +174,13 @@ async fn install_signed_in_apple_account(
     Ok(())
 }
 
-async fn settle_failure(hub: &Hub, record: &Record, error: &str) {
-    let (state, problem) = match trouble::classify(record.provider, error) {
-        trouble::Trouble::SignInAgain(reason) => {
-            ask_to_sign_in(hub, record, &reason).await;
-            (DriveState::SignInAgain, reason)
-        }
-        trouble::Trouble::Offline => (
-            DriveState::Offline,
-            trouble::explain(record.provider, error),
-        ),
-        trouble::Trouble::Other(message) => (DriveState::Problem, message),
-    };
-    eprintln!("{} isn't connected: {error}", record.name);
+async fn settle_failure(hub: &Hub, record: &Record, error: &anyhow::Error) {
+    eprintln!("{} isn't connected: {error:#}", record.name);
+    let trouble = trouble::classify(record.provider, error);
+    if let Trouble::SignInAgain(reason) = &trouble {
+        ask_to_sign_in(hub, record, reason).await;
+    }
+    let (state, problem) = trouble.shown(record.provider);
     hub.drives.update(&record.id, |live| {
         live.state = state;
         live.problem = Some(problem);
@@ -210,7 +208,7 @@ pub async fn ask_to_sign_in(hub: &Hub, record: &Record, reason: &str) {
     if first_time {
         hub.notifier
             .send(
-                &format!("Sign in to {} again", record.name),
+                &t!(L10N, "notification-sign-in", account = record.name.as_str()),
                 reason,
                 SETTINGS,
             )
@@ -253,10 +251,11 @@ async fn prepare(target: &Path) -> Result<()> {
     tokio::task::spawn_blocking(move || {
         fs::create_dir_all(&target)?;
         if fs::read_dir(&target)?.next().is_some() {
-            bail!(
-                "{} already has files in it, so the drive can't open there",
-                target.display()
-            );
+            bail!(Error::Failed(t!(
+                L10N,
+                "drive-folder-taken",
+                folder = target.to_string_lossy()
+            )));
         }
         Ok(())
     })
@@ -304,7 +303,9 @@ pub async fn rename(hub: &Hub, record: &Record, name: &str) -> Result<()> {
         hub.records()
             .edit(&record.id, |record| record.name = name.to_owned())?;
     }
-    attach(hub, &record.id).await
+    attach(hub, &record.id)
+        .await
+        .map_err(|error| explained(record.provider, error).into())
 }
 
 fn remove_empty(folder: &PathBuf) {

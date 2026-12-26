@@ -4,7 +4,7 @@
 	import { Dialog, Spinner, TextField } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { CalendarInfo } from '#lib/bindings.js';
-	import { namedColors, unusedColor } from './calendars';
+	import { explain, namedColors, unusedColor } from './calendars';
 	import ColorField from './ColorField.svelte';
 
 	interface Props {
@@ -33,7 +33,7 @@
 			await commands.calendarsCreate({ title: title.trim(), color });
 			onclose();
 		} catch (reason) {
-			problem = String(reason);
+			problem = explain(reason);
 		}
 		creating = false;
 	}

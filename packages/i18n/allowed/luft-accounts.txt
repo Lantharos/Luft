@@ -1,0 +1,15 @@
+services/accounts/src/accounts.rs	Google Drive
+services/accounts/src/bus/mod.rs	Only Luft's own apps can reach your online accounts.
+services/accounts/src/drives/attach.rs	Apple ID is required
+services/accounts/src/drives/attach.rs	The kept files of {} aren't available: {error:#}
+services/accounts/src/drives/google/changes.rs	Couldn't list the shared drives of {}: {error:#}
+services/accounts/src/drives/google/tree.rs	My Drive
+services/accounts/src/drives/google/tree.rs	Shared with me
+services/accounts/src/drives/google/tree.rs	Shared drives
+services/accounts/src/paths.rs	There's no runtime folder
+services/accounts/src/providers/caldav.rs	Basic {}
+services/accounts/src/providers/dropbox.rs	Bearer {access}
+services/accounts/src/providers/google.rs	Bearer {access}
+services/accounts/src/providers/nextcloud.rs	Basic {}
+services/accounts/src/rclone/secret.rs	Basic {}
+services/accounts/src/store/records.rs	The account list is damaged and was kept as {}: {error}

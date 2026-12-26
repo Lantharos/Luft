@@ -320,18 +320,12 @@ pub async fn check(hub: &Hub, account: &str) {
             keep_secret(hub, account).await;
         }
         Err(error) => {
-            let message = error.to_string();
-            let (state, problem) = match trouble::classify(record.provider, &message) {
-                Trouble::SignInAgain(reason) => {
-                    attach::ask_to_sign_in(hub, &record, &reason).await;
-                    (DriveState::SignInAgain, reason)
-                }
-                Trouble::Offline => (
-                    DriveState::Offline,
-                    trouble::explain(record.provider, &message),
-                ),
-                Trouble::Other(problem) => (DriveState::Problem, problem),
-            };
+            eprintln!("Couldn't check {}: {error:#}", record.name);
+            let trouble = trouble::classify(record.provider, &error);
+            if let Trouble::SignInAgain(reason) = &trouble {
+                attach::ask_to_sign_in(hub, &record, reason).await;
+            }
+            let (state, problem) = trouble.shown(record.provider);
             hub.drives.update(account, |live| {
                 live.state = state;
                 live.problem = Some(problem);

@@ -2,18 +2,22 @@ use std::collections::BTreeMap;
 
 use anyhow::{Result, bail};
 use luft_accounts::types::{Provider, Step};
+use luft_i18n::t;
 
 use super::Flow;
+use crate::L10N;
 use crate::accounts::{self, NewAccount};
+use crate::bus::Error;
 use crate::providers::{apps, dropbox, oauth};
 use crate::store::Secret;
 
 pub async fn run(flow: &mut Flow, app: &'static apps::App) -> Result<String> {
     if !app.registered() {
-        bail!(
-            "Signing in to {} isn't set up in this version of Luft.",
-            flow.provider.name()
-        );
+        bail!(Error::Failed(t!(
+            L10N,
+            "signin-not-set-up",
+            service = flow.provider.name()
+        )));
     }
     let scope = apps::scope(flow.provider, app, &flow.services);
     let pending = oauth::begin(app, &scope).await?;
@@ -30,7 +34,7 @@ pub async fn run(flow: &mut Flow, app: &'static apps::App) -> Result<String> {
             tokio::task::spawn_blocking(move || dropbox::email(&access)).await??
         }
         (_, Some(email)) => email,
-        (_, None) => bail!("Google didn't say which account signed in"),
+        (_, None) => bail!("the answer doesn't say which account signed in"),
     };
     accounts::add(
         &flow.hub,

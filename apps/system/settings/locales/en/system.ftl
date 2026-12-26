@@ -492,16 +492,26 @@ settings-calendars-color-brown = Brown
 # A color the calendar came with from its server
 settings-calendars-color-own = Its own color
 settings-calendars-show = Show its events
+settings-calendars-new-open = New calendar…
 settings-calendars-new = New calendar
 settings-calendars-create = Create
 settings-calendars-delete = Delete calendar
 settings-calendars-delete-title = Delete { $name }?
 settings-calendars-delete-description = All its events are deleted from this computer.
-settings-calendars-subscribe = Subscribe to a calendar
+settings-calendars-subscribe = Subscribe to a calendar…
 settings-calendars-subscription = Calendar subscription
     .description = Holidays, sports or anything else published as a calendar address
 settings-calendars-address = Address
 settings-calendars-error-address = Enter the calendar’s address
+settings-calendars-problem-offline = The calendar’s server can’t be reached. Check your internet connection.
+settings-calendars-problem-unavailable = The calendar’s server isn’t answering. Try again later.
+settings-calendars-problem-sign-in = Sign in to this account again.
+settings-calendars-problem-refused = The server doesn’t let Luft read this calendar.
+settings-calendars-problem-gone = This calendar isn’t there anymore.
+settings-calendars-problem-not-calendar = There’s no calendar at that address.
+settings-calendars-problem-unprotected = Calendars can only be read from addresses that start with https://.
+settings-calendars-problem-unreadable = Its events couldn’t be read.
+settings-calendars-problem-failed = Something went wrong. Try again.
 settings-calendars-subscribe-confirm = Subscribe
 settings-calendars-unsubscribe = Unsubscribe
 

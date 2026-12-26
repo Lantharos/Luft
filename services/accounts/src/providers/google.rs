@@ -6,13 +6,17 @@ use std::sync::LazyLock;
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
-use luft_accounts::types::{DocumentKind, ExportFormat};
+use luft_accounts::types::{DocumentKind, ExportFormat, Provider};
+use luft_i18n::t;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 use ureq::http::Response;
 
 use super::http;
+use super::trouble::{again, offline};
+use crate::L10N;
+use crate::bus::Error;
 
 const API: &str = "https://www.googleapis.com/drive/v3";
 const FILE_FIELDS: &str = "id,name,mimeType,modifiedTime,webViewLink,parents,driveId,sharedWithMeTime,trashed,shortcutDetails(targetId,targetMimeType)";
@@ -157,7 +161,7 @@ fn bearer(access: &str) -> String {
 }
 
 fn answered(sent: Result<Response<ureq::Body>, ureq::Error>) -> Result<Response<ureq::Body>> {
-    let mut answer = sent.map_err(|error| anyhow!("Google Drive can't be reached: {error}"))?;
+    let mut answer = sent.with_context(|| Error::Offline(offline(Provider::Google)))?;
     let status = answer.status();
     if status.is_success() {
         return Ok(answer);
@@ -170,13 +174,15 @@ fn answered(sent: Result<Response<ureq::Body>, ureq::Error>) -> Result<Response<
         ),
         None => (status.to_string(), None),
     };
-    if status == 401 {
-        bail!("unauthorized: {message}");
-    }
-    match reason {
-        Some(reason) => bail!("Google Drive: {message} ({reason})"),
-        None => bail!("Google Drive: {message}"),
-    }
+    let refused = match reason {
+        Some(reason) => anyhow!("{message} ({reason})"),
+        None => anyhow!(message),
+    };
+    Err(if status == 401 {
+        refused.context(Error::SignIn(again(Provider::Google)))
+    } else {
+        refused
+    })
 }
 
 fn get<T: DeserializeOwned>(access: &str, url: &str, query: &[(&str, &str)]) -> Result<T> {
@@ -194,7 +200,7 @@ fn get<T: DeserializeOwned>(access: &str, url: &str, query: &[(&str, &str)]) -> 
     .with_config()
     .limit(64 * 1024 * 1024)
     .read_json()
-    .context("Google Drive's answer couldn't be read")
+    .context("the answer couldn't be read")
 }
 
 fn patch(access: &str, id: &str, change: Value) -> Result<File> {
@@ -211,7 +217,7 @@ fn patch(access: &str, id: &str, change: Value) -> Result<File> {
     )?
     .body_mut()
     .read_json()
-    .context("Google Drive's answer couldn't be read")
+    .context("the answer couldn't be read")
 }
 
 /// Where to list files: a folder, or one of the places Drive has no folder for.
@@ -371,7 +377,7 @@ pub fn changes(access: &str, token: &str) -> Result<(Vec<Change>, String)> {
         match (answer.next_page_token, answer.new_start_page_token) {
             (Some(next), _) => token = next,
             (None, Some(start)) => return Ok((changes, start)),
-            (None, None) => bail!("Google Drive didn't say where its changes continue"),
+            (None, None) => bail!("the answer doesn't say where the changes continue"),
         }
     }
 }
@@ -392,7 +398,7 @@ pub fn export(access: &str, id: &str, types: &[&str], to: &Path) -> Result<()> {
     let link = types
         .iter()
         .find_map(|wanted| links.export_links.get(*wanted))
-        .context("Google Drive can't save this document in that format")?;
+        .ok_or_else(|| Error::Failed(t!(L10N, "document-format")))?;
     let mut answer = answered(
         transfers()
             .get(link)

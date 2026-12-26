@@ -33,7 +33,7 @@ Both come from [schelf.store](https://schelf.store/apps/com.lantharos.meet), whi
 
 Windows may ask once before it opens Meet Luft for the first time: choose **More info**, then **Run anyway**.
 
-Meet Luft downloads the newest Luft, which works with any graphics card and installs NVIDIA's driver when your computer needs it. If you already have a Luft ISO, **Use an ISO I already have** skips the download.
+Meet Luft downloads the newest Luft, which works with any graphics card and installs NVIDIA's driver when your computer needs it. If you already have a Luft ISO, **Use an ISO I already have…** skips the download.
 
 ## Trying Luft from Windows
 
@@ -84,7 +84,7 @@ Meet Luft follows releases. To try the nightly builds instead, start it with `--
 
 **Make a USB stick** puts Luft on a stick, on Windows and on Linux. It lists only removable USB drives, with each one's name, size and what's on it, and finds a stick you plug in later by itself.
 
-The stick gets the newest Luft, which starts and installs on any computer. **Use an ISO I already have** writes that ISO instead, checked against a `.sha256` file next to it when there is one.
+The stick gets the newest Luft, which starts and installs on any computer. **Use an ISO I already have…** writes that ISO instead, checked against a `.sha256` file next to it when there is one.
 
 Meet Luft names the stick and asks before erasing it. After writing, it reads everything back and compares it with the ISO before ejecting the stick. Downloads are kept, so the next stick doesn't download again.
 

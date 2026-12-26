@@ -1,11 +1,11 @@
 use std::collections::HashMap;
-use std::fmt;
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use luft_i18n::t;
 use rand::RngExt;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -18,9 +18,10 @@ use zeroize::Zeroizing;
 
 use super::apps::{App, REDIRECT, REDIRECT_PORT};
 use super::http;
+use super::trouble::{again, offline};
+use crate::L10N;
+use crate::bus::Error;
 
-const FINISHED: &str = "<!doctype html><meta charset=utf-8><title>Signed in</title><body style=\"font:16px system-ui;display:grid;place-items:center;height:90vh;margin:0\"><p>You're signed in. You can close this tab and go back to Settings.</p>";
-const FAILED: &str = "<!doctype html><meta charset=utf-8><title>Not signed in</title><body style=\"font:16px system-ui;display:grid;place-items:center;height:90vh;margin:0\"><p>Signing in didn't finish. Go back to Settings to try again.</p>";
 const TOKEN_LIFETIME: i64 = 3600;
 const WAIT_FOR_BROWSER: Duration = Duration::from_secs(20 * 60);
 const WAIT_FOR_REQUEST: Duration = Duration::from_secs(10);
@@ -85,7 +86,7 @@ pub async fn begin(app: &'static App, scope: &str) -> Result<Pending> {
         listeners.push(listener);
     }
     if listeners.is_empty() {
-        bail!("Another sign-in is still waiting for the browser. Finish or close it first.");
+        bail!(Error::Failed(t!(L10N, "signin-busy")));
     }
     let verifier = random(64);
     let state = random(24);
@@ -96,6 +97,25 @@ pub async fn begin(app: &'static App, scope: &str) -> Result<Pending> {
         state,
         listeners,
     })
+}
+
+/// What the browser shows once it's done.
+fn page(signed_in: bool) -> String {
+    let (title, text) = if signed_in {
+        (
+            t!(L10N, "signin-page-done-title"),
+            t!(L10N, "signin-page-done"),
+        )
+    } else {
+        (
+            t!(L10N, "signin-page-failed-title"),
+            t!(L10N, "signin-page-failed"),
+        )
+    };
+    format!(
+        "<!doctype html><html lang=\"{}\"><meta charset=utf-8><title>{title}</title><body style=\"font:16px system-ui;display:grid;place-items:center;height:90vh;margin:0\"><p>{title}. {text}</p>",
+        L10N.locale()
+    )
 }
 
 fn challenge(verifier: &str) -> String {
@@ -120,14 +140,14 @@ impl Pending {
     pub async fn finish(self) -> Result<Tokens> {
         let (code, mut browser) = timeout(WAIT_FOR_BROWSER, self.wait_for_code())
             .await
-            .context("Signing in took too long. Try again.")?;
+            .map_err(|_| Error::Failed(t!(L10N, "signin-too-slow")))?;
         let app = self.app;
         let verifier = self.verifier;
         let tokens = match code {
             Ok(code) => tokio::task::spawn_blocking(move || redeem(app, &code, &verifier)).await?,
             Err(error) => Err(error),
         };
-        let page = if tokens.is_ok() { FINISHED } else { FAILED };
+        let page = page(tokens.is_ok());
         let response = format!(
             "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{page}",
             page.len()
@@ -199,8 +219,10 @@ fn redirect_outcome(target: &str, state: &str) -> Option<Result<String>> {
         .get("error_description")
         .or_else(|| query.get("error"))
         .cloned()
-        .unwrap_or_else(|| "The sign-in page didn't say why".to_owned());
-    Some(Err(anyhow!("Signing in was stopped: {reason}")))
+        .unwrap_or_default();
+    Some(Err(
+        anyhow!(reason).context(Error::Failed(t!(L10N, "signin-stopped")))
+    ))
 }
 
 fn redeem(app: &App, code: &str, verifier: &str) -> Result<Tokens> {
@@ -215,23 +237,9 @@ fn redeem(app: &App, code: &str, verifier: &str) -> Result<Tokens> {
     )
 }
 
-/// Why a service gave no token.
-#[derive(Debug)]
-pub enum Denied {
-    Unreachable(String),
-    Refused(String),
-}
-
-impl fmt::Display for Denied {
-    fn fmt(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
-        let (Denied::Unreachable(words) | Denied::Refused(words)) = self;
-        formatter.write_str(words)
-    }
-}
-
-impl std::error::Error for Denied {}
-
-fn post(app: &App, form: &[(&str, &str)]) -> Result<TokenResponse, Denied> {
+/// Asks a service for a token, and says as `Offline` or `SignIn` why there is none.
+fn post(app: &App, form: &[(&str, &str)]) -> Result<TokenResponse> {
+    let unreachable = || Error::Offline(offline(app.provider));
     let mut form = form.to_vec();
     form.push(("client_id", app.client_id));
     form.extend(app.client_secret.map(|secret| ("client_secret", secret)));
@@ -241,26 +249,21 @@ fn post(app: &App, form: &[(&str, &str)]) -> Result<TokenResponse, Denied> {
         .http_status_as_error(false)
         .build()
         .send_form(form)
-        .map_err(|error| Denied::Unreachable(format!("Signing in failed: {error}")))?;
+        .with_context(unreachable)?;
     if !answer.status().is_success() {
         let refusal: Refusal = answer.body_mut().read_json().unwrap_or_default();
         let reason = refusal
             .error_description
             .or(refusal.error)
             .unwrap_or_else(|| answer.status().to_string());
-        let words = format!(
-            "Signing in didn't finish: {}",
-            reason.lines().next().unwrap_or_default()
-        );
-        return Err(if matches!(answer.status().as_u16(), 400 | 401) {
-            Denied::Refused(words)
+        let refused = matches!(answer.status().as_u16(), 400 | 401);
+        return Err(anyhow!(reason).context(if refused {
+            Error::SignIn(again(app.provider))
         } else {
-            Denied::Unreachable(words)
-        });
+            unreachable()
+        }));
     }
-    answer.body_mut().read_json().map_err(|error| {
-        Denied::Unreachable(format!("The sign-in answer couldn't be read: {error}"))
-    })
+    answer.body_mut().read_json().with_context(unreachable)
 }
 
 #[derive(Deserialize)]
@@ -271,7 +274,8 @@ struct Saved {
 /// A new access token from the refresh token saved at sign-in. It lasts until
 /// the returned time.
 pub fn refresh(app: &App, saved: &str) -> Result<(Zeroizing<String>, OffsetDateTime)> {
-    let saved: Saved = serde_json::from_str(saved).context("The saved sign-in is damaged")?;
+    let saved: Saved =
+        serde_json::from_str(saved).with_context(|| Error::SignIn(again(app.provider)))?;
     let form = [
         ("grant_type", "refresh_token"),
         ("refresh_token", saved.refresh_token.as_str()),
@@ -287,7 +291,7 @@ fn exchange(app: &App, form: &[(&str, &str)]) -> Result<Tokens> {
     let refresh = response
         .refresh_token
         .as_deref()
-        .context("The service didn't allow staying signed in")?;
+        .context("the service gave no refresh token")?;
     let expires = OffsetDateTime::now_utc()
         + time::Duration::seconds(response.expires_in.unwrap_or(TOKEN_LIFETIME));
     let rclone = Zeroizing::new(serde_json::to_string(&RcloneToken {
@@ -319,7 +323,8 @@ mod tests {
     use std::thread::{self, JoinHandle};
 
     use super::super::apps::{DROPBOX, REDIRECT};
-    use super::{App, Denied, authorization, redeem, redirect_outcome, refresh};
+    use super::{App, authorization, redeem, redirect_outcome, refresh};
+    use crate::bus::Error;
 
     const VERIFIER: &str = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
     const CHALLENGE: &str = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
@@ -354,6 +359,7 @@ mod tests {
 
     fn pointed_at(app: &App, token: &'static str) -> App {
         App {
+            provider: app.provider,
             client_id: app.client_id,
             client_secret: app.client_secret,
             authorize: app.authorize,
@@ -377,13 +383,7 @@ mod tests {
             "/?error=access_denied&error_description=No+thanks&state=abc",
             "abc",
         );
-        assert!(
-            refused
-                .unwrap()
-                .unwrap_err()
-                .to_string()
-                .contains("No thanks")
-        );
+        assert!(format!("{:#}", refused.unwrap().unwrap_err()).contains("No thanks"));
     }
 
     #[test]
@@ -440,13 +440,13 @@ mod tests {
             let app = pointed_at(&DROPBOX, Box::leak(address.into_boxed_str()));
             refresh(&app, r#"{"refresh_token":"old"}"#)
                 .unwrap_err()
-                .downcast::<Denied>()
+                .downcast::<Error>()
                 .unwrap()
         };
-        assert!(matches!(answering("400 Bad Request"), Denied::Refused(_)));
+        assert!(matches!(answering("400 Bad Request"), Error::SignIn(_)));
         assert!(matches!(
             answering("503 Service Unavailable"),
-            Denied::Unreachable(_)
+            Error::Offline(_)
         ));
     }
 }

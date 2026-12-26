@@ -17,7 +17,7 @@ folders = ["dep:dirs"]
 fonts = ["dep:dirs", "dep:gio", "dep:memmap2", "dep:skrifa"]
 ibus = ["dep:dirs"]
 launch = ["dep:gio", "dep:gio-unix"]
-recovery = []
+recovery = ["dep:krilla", "dep:skrifa"]
 settings = ["dep:dirs"]
 thumbnails = [
     "folders",
@@ -50,6 +50,7 @@ image = { workspace = true, features = [
   "webp",
 ], optional = true }
 inotify = { workspace = true, optional = true }
+krilla = { workspace = true, optional = true }
 libc.workspace = true
 luft-atomic.workspace = true
 luft-dbus = { workspace = true, features = ["desktop"] }

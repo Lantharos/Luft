@@ -23,7 +23,7 @@ A program running as you can build a sandbox that names any app, so it can pass 
 
 Kestrel and Luft's services hold a sandboxed app to its sandbox: no clipboard in the background, no windows kept above others or out of the taskbar, no screen recording or display changes except through the portal, none of the shell's private services, and only its own secrets in the keyring. [App sandbox](/build/sandbox/app-sandbox/) has the walls, and [App permissions](/build/sandbox/app-permissions/#the-permission-store) what an app can be given beyond them.
 
-A bus proxy opens a whole connection once one of its names is allowed, so Kestrel owns `org.gtk.Notifications` and the tray's `org.kde.StatusNotifierWatcher`, which sandboxes commonly allow, each on a connection of its own. An app that may show a notification reaches nothing else Kestrel offers.
+A bus proxy opens a whole connection once one of its names is allowed, so Roof owns `org.gtk.Notifications` and the tray's `org.kde.StatusNotifierWatcher`, which sandboxes commonly allow, each on a connection of its own. An app that may show a notification reaches nothing else Roof offers.
 
 ## Luft's own programs
 
@@ -34,8 +34,8 @@ Kestrel, its helpers, Luft's services and the apps that come with the system are
 Your environment, from `~/.config/environment.d`, `systemctl --user set-environment` or your shell's profile, can point a program at libraries and modules of anyone's choosing: `LD_PRELOAD`, `GTK_MODULES`, `GIO_EXTRA_MODULES`, `GI_TYPELIB_PATH`, `GJS_PATH`, `PYTHONPATH` and many more. Luft's own programs don't start in it.
 
 - Kestrel's units take out every variable in `packages/identity/unsafe.list`. A drop-in for every user unit named `kestrel-*` or `luft-*` takes out the same list, and systemd applies it last, so nothing your systemd holds reaches them.
-- Kestrel's helpers and Luft's user services then start through `luft-launch`, which keeps only the variables in `allowed.list` next to it and sets `PATH` to `/usr/local/bin:/usr/bin`. Helpers D-Bus starts on demand, such as notifications and Rover's file chooser for other apps, run as units of their own for this.
-- Kestrel's shell starts Luft's apps through `luft-launch` too, without the variables Kestrel's own units take out. An app is Luft's when its entry is named `com.lantharos.` or its program is under `/usr/lib/sabine/com.lantharos.`.
+- Luft's user services then start through `luft-launch`, which keeps only the variables in `allowed.list` next to it and sets `PATH` to `/usr/local/bin:/usr/bin`. Helpers D-Bus starts on demand, such as notifications and Rover's file chooser for other apps, run as units of their own for this.
+- Roof starts Luft's apps through `luft-launch` too, without the variables Kestrel's own units take out. An app is Luft's when its entry is named `com.lantharos.` or its program is under `/usr/lib/sabine/com.lantharos.`.
 - Every other app gets your whole environment as your systemd holds it at that moment, so a variable you set counts for the next app you open. So do programs Luft's apps start for you, such as a shell in Terminal, which take it from your systemd.
 - The login screen's Kestrel starts from greetd, whose environment only system configuration sets.
 
@@ -60,14 +60,14 @@ Code a program makes for itself, as graphics drivers and JIT compilers do from m
 | `com.lantharos.Accounts1` | Online accounts and their sign-in | Settings |
 | `com.lantharos.Accounts1.Files` | Cloud drives, keeping and freeing files, share links | Settings and Rover |
 | `com.lantharos.Packages1` | `InstallUnreviewedExtension`, `AllowExtensionFolder` | Settings |
-| `com.lantharos.UsbProtection1` | `SetLocked` | Kestrel |
+| `com.lantharos.UsbProtection1` | `SetLocked` | Roof’s guard |
 | `com.lantharos.Firewall1` | `SetExtensionPorts` | Roof’s extension service |
 | `com.lantharos.Firewall1` | `SetPostOpen` | Post |
-| `com.lantharos.Changes1` | `Apply` | Kestrel |
+| `com.lantharos.Changes1` | `Apply` | Roof’s guard |
 
-`luft-identity` has this as `caller::luft_program`. The calls from Kestrel and Post also check, as `caller::session_unit`, that the caller runs in the right unit of `session.slice` in its own systemd: `kestrel.service` or `luft-post.service`. None of them gives more than your own programs could get anyway: one port on home networks, the ports you agreed to for an extension, devices you plugged in, settings an administrator approved.
+`luft-identity` has this as `caller::luft_program`. The calls from Roof and Post also check, as `caller::session_unit`, that the caller runs in the right unit of `session.slice` in its own systemd: `kestrel.service` or `luft-post.service`. None of them gives more than your own programs could get anyway: one port on home networks, the ports you agreed to for an extension, devices you plugged in, settings an administrator approved.
 
-`/usr/bin/luft` is one of Luft's programs, but it is on none of these lists, so it is never taken for Settings, Kestrel or Post. [Confirming it's you](/inside/security/confirming/#changes-from-the-command-line) covers what it does instead.
+`/usr/bin/luft` is one of Luft's programs, but it is on none of these lists, so it is never taken for Settings, Roof or Post. [Confirming it's you](/inside/security/confirming/#changes-from-the-command-line) covers what it does instead.
 
 This stops a renamed or copied program, one that takes a Luft program's bus name or unit, and a Luft program started with your library slipped in. It doesn't stop a program that takes over one of Luft's programs while it runs: `kernel.yama.ptrace_scope=1` keeps programs from tracing ones they didn't start, but a program can start one of Luft's apps itself and trace it or steer it through the accessibility bus. The session bus runs as you, so a bus started through your own drop-in could hand over any process; the system bus, where USB protection and the firewall listen, runs as its own account.
 
@@ -76,7 +76,7 @@ This stops a renamed or copied program, one that takes a Luft program's bus name
 Luft Keyring holds what your other programs mustn't reach, even though it runs as you: your unlocked secrets and the key the TPM releases for it. It is installed setgid to a group of its own, `luft-keyring`, with no account in it.
 
 - Starting a setgid program counts as a change of identity to the kernel. The loader ignores `LD_PRELOAD` and its kind, and from the first instruction nothing without `CAP_SYS_PTRACE` can trace the process or read its memory, environment, maps or open files. The helper then keeps itself out of core dumps and locks itself down with a system call filter that also stops it starting other programs, so the group can't be handed on.
-- The kernel only grants the group when nothing traces the start and no-new-privileges isn't set, so the group proves a clean start. Whatever acts for a helper checks for it: the TPM unlock service and Kestrel's keyring prompts. A program that takes the helper's bus name while it isn't running gets nothing.
+- The kernel only grants the group when nothing traces the start and no-new-privileges isn't set, so the group proves a clean start. Whatever acts for a helper checks for it: the TPM unlock service and Roof's keyring prompts. A program that takes the helper's bus name while it isn't running gets nothing.
 - systemd sets no-new-privileges for any user unit that filters system calls or restricts namespaces, so a helper's unit sets none of that and the helper locks itself down. `systemd-analyze security` can't see that and scores it as exposed.
 
 A program of yours can still restart the keyring or start it with an environment of its choosing, but the keyring asks for consent itself, so that gains nothing. Root reaches it as it reaches everything. Cloud drive sign-ins, VPN passwords and GnuPG passphrases end up with rclone, NetworkManager or `gpg-agent`, which hand them to your programs anyway, so the helpers in between aren't sheltered. [Luft Keyring](/inside/security/keyring/) covers the keyring itself.

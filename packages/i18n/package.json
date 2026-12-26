@@ -12,6 +12,7 @@
 		},
 		"./core": "./src/core.ts",
 		"./locales": "./src/locales.ts",
+		"./merge": "./tools/merge.ts",
 		"./vite": "./vite.ts"
 	},
 	"scripts": {

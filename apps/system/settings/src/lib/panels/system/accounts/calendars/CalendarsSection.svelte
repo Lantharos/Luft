@@ -8,7 +8,7 @@
 	import Group from '#lib/components/cards/Group.svelte';
 	import HeadButton from '#lib/components/cards/HeadButton.svelte';
 	import CalendarDialog from './CalendarDialog.svelte';
-	import { sourceOf, titleOf } from './calendars';
+	import { explain, sourceOf, titleOf } from './calendars';
 	import NewCalendarDialog from './NewCalendarDialog.svelte';
 	import SubscribeDialog from './SubscribeDialog.svelte';
 
@@ -28,12 +28,12 @@
 {#if calendars}
 	<Group title={t('settings-calendars')}>
 		{#snippet action()}
-			<HeadButton label={t('settings-calendars-new')} onclick={() => (creating = true)} />
+			<HeadButton label={t('settings-calendars-new-open')} onclick={() => (creating = true)} />
 			<HeadButton label={t('settings-calendars-subscribe')} icon={Link} onclick={() => (subscribing = true)} />
 		{/snippet}
 		<Section>
 			{#each calendars as calendar (calendar.id)}
-				<Row title={titleOf(calendar)} description={calendar.problem ?? sourceOf(calendar)} onclick={() => (opened = calendar.id)} truncate>
+				<Row title={titleOf(calendar)} description={calendar.problem ? explain(calendar.problem) : sourceOf(calendar)} onclick={() => (opened = calendar.id)} truncate>
 					<span class="dot" style:background={calendar.color}></span>
 					<Switch label={titleOf(calendar)} checked={calendar.shown} onchange={(shown) => commands.calendarsChange({ calendar: calendar.id, change: { shown } })} />
 				</Row>

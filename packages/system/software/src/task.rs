@@ -94,7 +94,7 @@ pub struct Exclusive {
 fn lock_file(name: &Path) -> Result<File, String> {
     let path: PathBuf = dirs::runtime_dir()
         .or_else(dirs::cache_dir)
-        .ok_or_else(|| t!(L10N, "software-no-lock-folder"))?
+        .ok_or_else(|| t!(L10N, "software-no-home"))?
         .join(LOCKS)
         .join(name);
     if let Some(folder) = path.parent() {

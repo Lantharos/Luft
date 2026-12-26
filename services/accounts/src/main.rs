@@ -22,6 +22,8 @@ use paths::Paths;
 use rclone::Rclone;
 use store::Records;
 
+static L10N: luft_i18n::Localizer = luft_i18n::localizer!("locales", ["accounts"]);
+
 fn main() -> Result<()> {
     luft_dbus::panics::report();
     tokio::runtime::Builder::new_multi_thread()

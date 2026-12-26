@@ -4,6 +4,7 @@ use anyhow::{Result, bail};
 use url::Url;
 
 use super::http::{Auth, send};
+use crate::bus::Error;
 use crate::ics::Component;
 use crate::store::{Object, Objects};
 
@@ -22,15 +23,17 @@ pub fn address(typed: &str) -> Result<Url> {
         Some(_) => typed.to_owned(),
         None => format!("https://{typed}"),
     };
-    let url = Url::parse(&typed)
-        .map_err(|_| anyhow::anyhow!("That doesn't look like a calendar's address"))?;
+    let url =
+        Url::parse(&typed).map_err(|_| Error::NotCalendar("That isn't an address.".to_owned()))?;
     if url.scheme() != "https"
         && !(url.scheme() == "http"
             && url
                 .host_str()
                 .is_some_and(|host| host == "localhost" || host == "127.0.0.1"))
     {
-        bail!("Calendars can only be read from addresses that start with https://");
+        bail!(Error::Unprotected(
+            "Calendars can only be read from addresses that start with https://.".to_owned()
+        ));
     }
     Ok(url)
 }
@@ -67,15 +70,21 @@ pub fn split(calendar: &Component) -> Vec<Object> {
 pub fn fetch(url: &Url, tag: Option<&str>) -> Result<Option<Fetched>> {
     let headers: Vec<(&str, &str)> = tag.map(|tag| ("If-None-Match", tag)).into_iter().collect();
     let answer = send("GET", url, &Auth::None, &headers, None)?;
-    if answer.status == 304 {
-        return Ok(None);
+    let not_calendar = || Error::NotCalendar("That address doesn't lead to a calendar.".to_owned());
+    match answer.status {
+        304 => return Ok(None),
+        401 => bail!(Error::Refused(
+            "The server doesn't allow reading the calendar.".to_owned()
+        )),
+        404 | 410 => bail!(not_calendar()),
+        _ => {}
     }
     let answer = answer.successful("reading the calendar")?;
     let Some(calendar) = Component::parse_all(&answer.body)
         .into_iter()
         .find(|component| component.name == "VCALENDAR")
     else {
-        bail!("That address doesn't lead to a calendar");
+        bail!(not_calendar());
     };
     Ok(Some(Fetched {
         title: calendar.text("X-WR-CALNAME"),

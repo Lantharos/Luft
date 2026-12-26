@@ -180,30 +180,34 @@ pub async fn show_recovery_key(uuid: &str) -> Result<String, String> {
     client::call(&DRIVES, "ShowRecoveryKey", &(uuid,)).await
 }
 
-fn sheet<'a>(key: &'a str, name: &str, explanation: &'a [&'a str]) -> Sheet<'a> {
+fn sheet<'a>(key: &'a str, name: &str) -> Sheet<'a> {
     Sheet {
         key,
-        name: t!(
+        title: t!(L10N, "disks-recovery-title"),
+        subject: t!(
             L10N,
-            "disks-recovery-sheet-name",
+            "disks-recovery-subject",
             drive = name,
             computer = luft_app::recovery::computer()
         ),
-        explanation,
+        explanation: t!(L10N, "disks-recovery-explanation"),
     }
 }
 
 pub async fn save_key(key: &str, name: &str) -> Result<bool, String> {
-    let explanation = t!(L10N, "disks-recovery-explanation");
-    let lines: Vec<&str> = explanation.lines().collect();
-    sheet(key, name, &lines)
-        .save(&t!(L10N, "disks-recovery-file-name", drive = name), None)
+    sheet(key, name)
+        .save(
+            &t!(L10N, "disks-recovery-save"),
+            &t!(L10N, "disks-recovery-file-name", drive = name),
+            None,
+            &t!(L10N, "disks-recovery-not-saved"),
+        )
         .await
         .map(|saved| saved.is_some())
 }
 
 pub async fn print_key(key: &str, name: &str) -> Result<bool, String> {
-    let explanation = t!(L10N, "disks-recovery-explanation");
-    let lines: Vec<&str> = explanation.lines().collect();
-    sheet(key, name, &lines).print().await
+    sheet(key, name)
+        .print(&t!(L10N, "disks-recovery-not-printed"))
+        .await
 }

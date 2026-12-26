@@ -1096,9 +1096,26 @@ export type CalendarInfo = {
 	shown: boolean,
 	writable: boolean,
 	source: Source,
-	/**  Why the calendar couldn't be brought up to date the last time, in English. */
-	problem: string | null,
+	/**  Why the calendar couldn't be brought up to date the last time. */
+	problem: CalendarProblem | null,
 };
+
+/**  What stands in a calendar's way, named after the kinds of the service's errors. */
+export type CalendarProblem = 
+/**  Its server can't be reached. */
+"offline" | 
+/**  Its server has trouble of its own. */
+"unavailable" | 
+/**  Its account needs signing in to again. */
+"signIn" | 
+/**  Its server doesn't let Luft in. */
+"refused" | "gone" | 
+/**  There's no calendar at its address. */
+"notCalendar" | 
+/**  Its address doesn't start with `https://`. */
+"unprotected" | 
+/**  Its events are damaged. */
+"unreadable" | "failed";
 
 export type Capacity = {
 	full: number,

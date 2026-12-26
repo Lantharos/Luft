@@ -4,7 +4,7 @@
 	import { ConfirmDialog, Dialog, Spinner, Switch, TextField } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import type { CalendarChange, CalendarInfo } from '#lib/bindings.js';
-	import { colorChoices, deletable, sourceOf, titleOf } from './calendars';
+	import { colorChoices, deletable, explain, sourceOf, titleOf } from './calendars';
 	import ColorField from './ColorField.svelte';
 
 	interface Props {
@@ -23,7 +23,7 @@
 
 	async function change(change: CalendarChange) {
 		problem = '';
-		await commands.calendarsChange({ calendar: calendar.id, change }).catch((reason) => (problem = String(reason)));
+		await commands.calendarsChange({ calendar: calendar.id, change }).catch((reason) => (problem = explain(reason)));
 	}
 
 	function close() {
@@ -43,7 +43,7 @@
 		try {
 			await remove();
 		} catch (reason) {
-			problem = String(reason);
+			problem = explain(reason);
 		}
 		removing = false;
 	}
@@ -51,7 +51,7 @@
 
 <Dialog title={titleOf(calendar)} description={sourceOf(calendar)} onclose={close}>
 	{#if calendar.problem}
-		<p class="text-[13px] leading-relaxed text-[var(--danger)]">{calendar.problem}</p>
+		<p class="text-[13px] leading-relaxed text-[var(--danger)]">{explain(calendar.problem)}</p>
 	{/if}
 	<TextField bind:value={name} label={t('settings-calendars-name')} showLabel onkeydown={(event) => event.key === 'Enter' && close()} />
 	<ColorField options={colorChoices(calendar.color)} value={calendar.color} onchange={(color) => change({ color })} />

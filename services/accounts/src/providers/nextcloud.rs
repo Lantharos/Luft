@@ -1,9 +1,14 @@
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context, Result, bail};
+use luft_accounts::types::Provider;
+use luft_i18n::t;
 use serde::Deserialize;
 use url::{Host, Url};
 use zeroize::Zeroizing;
 
+use super::trouble::offline;
 use super::{encode_path, http};
+use crate::L10N;
+use crate::bus::Error;
 
 pub struct LoginFlow {
     pub url: String,
@@ -62,15 +67,13 @@ pub fn server_address(typed: &str) -> Result<String> {
     } else {
         format!("https://{typed}")
     };
-    let url =
-        Url::parse(&with_scheme).map_err(|_| anyhow!("That doesn't look like a server address"))?;
+    let unusable = || Error::Unreadable(t!(L10N, "signin-not-an-address"));
+    let url = Url::parse(&with_scheme).map_err(|_| unusable())?;
     match (url.scheme(), url.host()) {
         ("https", Some(_)) => {}
         ("http", Some(host)) if on_this_computer(&host) => {}
-        ("http", Some(_)) => bail!(
-            "That server doesn't protect the connection, so your password could be read on the way. Use an address that starts with https://"
-        ),
-        _ => bail!("That doesn't look like a server address"),
+        ("http", Some(_)) => bail!(Error::Unreadable(t!(L10N, "signin-unprotected"))),
+        _ => bail!(unusable()),
     }
     Ok(url.as_str().trim_end_matches('/').to_owned())
 }
@@ -94,17 +97,21 @@ pub fn files_address(server: &str, user: &str) -> String {
     format!("{server}/remote.php/dav/files/{}/", encode_path(user))
 }
 
+fn not_nextcloud() -> Error {
+    Error::Failed(t!(L10N, "signin-not-nextcloud"))
+}
+
 pub fn start_login(server: &str) -> Result<LoginFlow> {
     let started: Started = http()
         .post(&format!("{server}/index.php/login/v2"))
         .header("User-Agent", "Luft")
         .send_empty()
-        .map_err(|error| anyhow!("The server didn't answer like Nextcloud: {error}"))?
+        .with_context(not_nextcloud)?
         .body_mut()
         .read_json()
-        .context("The server didn't answer like Nextcloud")?;
+        .with_context(not_nextcloud)?;
     if !same_origin(server, &started.poll.endpoint) {
-        bail!("The server sent the sign-in to another address");
+        bail!("the server sent the sign-in to another address");
     }
     Ok(LoginFlow {
         url: started.login,
@@ -121,16 +128,16 @@ impl LoginFlow {
             .http_status_as_error(false)
             .build()
             .send_form([("token", self.token.as_str())])
-            .map_err(|error| anyhow!("The server didn't answer: {error}"))?;
+            .with_context(|| Error::Offline(offline(Provider::Nextcloud)))?;
         match response.status().as_u16() {
             200 => Ok(Some(
                 response
                     .into_body()
                     .read_json()
-                    .context("The server's answer couldn't be read")?,
+                    .context("the answer couldn't be read")?,
             )),
             404 => Ok(None),
-            status => bail!("The server refused the sign-in ({status})"),
+            status => bail!("the server refused the sign-in ({status})"),
         }
     }
 }
@@ -143,10 +150,10 @@ pub fn share_link(server: &str, user: &str, password: &str, path: &str) -> Resul
         .header("OCS-APIRequest", "true")
         .header("Authorization", &basic(user, password))
         .send_form([("path", format!("/{path}").as_str()), ("shareType", "3")])
-        .map_err(|error| anyhow!("The server didn't make a link: {error}"))?
+        .context("the server made no link")?
         .body_mut()
         .read_json()
-        .context("The server's answer couldn't be read")?;
+        .context("the answer couldn't be read")?;
     Ok(shared.ocs.data.url)
 }
 

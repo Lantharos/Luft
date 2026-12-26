@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use luft_calendar::types::{self, Event, Source};
+use luft_calendar::types::{self, Event, Problem, Source};
 use serde::{Deserialize, Serialize};
 
 use super::events;
@@ -42,7 +42,7 @@ pub struct Known {
 
 pub struct Calendar {
     pub known: Known,
-    pub problem: Option<String>,
+    pub problem: Option<Problem>,
     pub contents: Objects,
     /// How often its events were changed here, so a sync that began before a
     /// change can tell and doesn't undo it.
@@ -75,7 +75,7 @@ impl Calendar {
     }
 
     /// Sets or clears what stands in its way, and says whether that's news.
-    pub fn set_problem(&mut self, problem: Option<String>) -> bool {
+    pub fn set_problem(&mut self, problem: Option<Problem>) -> bool {
         let news = self.problem != problem;
         self.problem = problem;
         news
@@ -185,7 +185,7 @@ impl State {
             shown: self.shown(calendar.id()),
             writable: calendar.known.writable,
             source,
-            problem: calendar.problem.clone(),
+            problem: calendar.problem,
         }
     }
 

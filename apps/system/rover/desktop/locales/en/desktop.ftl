@@ -194,8 +194,16 @@ rover-encryption-unsaved-open = { $reason }. Save it again once that's sorted ou
 rover-encryption-unsaved-closed = { $reason }. Rover keeps them until you sign out, and tries again when you open an encrypted file.
 rover-encryption-beside = “{ $name }” couldn't take your changes
 rover-encryption-beside-where = They're next to it in “{ $copy }”.
-rover-recovery-sheet = This key opens what you encrypted when every password and security key is lost.
-rover-recovery-sheet-name = Encrypted files
+# Heading of a saved or printed recovery key
+rover-recovery-title = Recovery key
+# Below the heading: what the key opens
+rover-recovery-subject = For encrypted files
+# Below the key
+rover-recovery-explanation = This key opens what you encrypted when every password and security key is lost.
+# Title of the file chooser
+rover-recovery-save = Save recovery key
+rover-recovery-not-saved = The recovery key couldn’t be saved
+rover-recovery-not-printed = The recovery key couldn’t be printed
 # The file name a recovery key is saved under.
 rover-recovery-file-name = Encrypted files recovery key.txt
 

@@ -3,5 +3,8 @@ part = "app-settings"
 [files]
 "/usr/lib/systemd/user/" = ["data/luft-graphics-notice.service"]
 
+[generated]
+"/usr/share/luft/settings-pages/" = "pages.ts"
+
 [enable]
 user = ["luft-graphics-notice.service"]

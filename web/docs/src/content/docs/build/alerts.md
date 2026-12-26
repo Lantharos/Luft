@@ -1,9 +1,9 @@
 ---
 title: Alerts
-description: How an app asks Kestrel to draw an alert over one of its windows or on its own, through kestrel-alert-v1.
+description: How an app asks the desktop to draw an alert over one of its windows or on its own, through kestrel-alert-v1.
 ---
 
-An app that needs a quick answer, such as whether to save before closing or what to name a folder, can ask Kestrel to draw the alert instead of building a dialog of its own. Kestrel draws it in its own style, in the light or dark scheme, and handles the keyboard, focus and screen readers, so every app's alerts look and behave alike.
+An app that needs a quick answer, such as whether to save before closing or what to name a folder, can ask the desktop to draw the alert instead of building a dialog of its own. Roof draws it in its own style, in the light or dark scheme, and handles the keyboard, focus and screen readers, so every app's alerts look and behave alike.
 
 An alert that belongs to a window slides out from under that window's titlebar as a sheet, in the titlebar's own colour. The rest of the window dims and takes no clicks or keys until the alert is answered, while the titlebar still moves it and the app's other windows keep working. The sheet moves, minimizes and closes with its window. An alert without a window opens in the middle of the screen, and the app gets a taskbar button that brings it back.
 
@@ -43,7 +43,7 @@ The title, button labels and the placeholder can be up to 512 bytes long, and th
 
 ## Sheets and titlebars
 
-When Kestrel draws a window's titlebar, the sheet starts under it in its colour. A window that draws its own titlebar says where it ends with `set_titlebar_height`, measured down from the top of its window geometry, and Kestrel takes the sheet's colour from the middle of that strip. Without it, the sheet starts at the top of the window and takes its colour from there. The titlebar strip is never dimmed.
+When Roof draws a window's titlebar, the sheet starts under it in its colour. A window that draws its own titlebar says where it ends with `set_titlebar_height`, measured down from the top of its window geometry, and Kestrel takes the sheet's colour from the middle of that strip. Without it, the sheet starts at the top of the window and takes its colour from there. The titlebar strip is never dimmed.
 
 A window has one sheet at a time. Alerts shown while one is up wait their turn and open as each is answered, and the same goes for an app's alerts without a window. If a window closes while it has a sheet or alerts waiting, each of them sends `cancelled`.
 

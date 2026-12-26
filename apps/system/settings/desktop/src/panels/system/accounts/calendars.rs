@@ -63,17 +63,17 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command_async(
             "calendars_change",
             |Changing { calendar, change }| async move {
-                client::change_calendar(&calendar, &change).await
+                Ok(client::change_calendar(&calendar, &change).await?)
             },
         )
         .command_async("calendars_create", |Creating { title, color }| async move {
-            client::create_calendar(&title, &color).await
+            Ok(client::create_calendar(&title, &color).await?)
         })
         .command_async(
             "calendars_subscribe",
-            |Subscribing { url, title }| async move { client::subscribe(&url, &title).await },
+            |Subscribing { url, title }| async move { Ok(client::subscribe(&url, &title).await?) },
         )
         .command_async("calendars_remove", |CalendarId { calendar }| async move {
-            client::remove_calendar(&calendar).await
+            Ok(client::remove_calendar(&calendar).await?)
         })
 }

@@ -25,6 +25,7 @@ static REGISTERED: LazyLock<Registrations> = LazyLock::new(|| {
 });
 
 pub struct App {
+    pub provider: Provider,
     pub client_id: &'static str,
     pub client_secret: Option<&'static str>,
     pub authorize: &'static str,
@@ -34,6 +35,7 @@ pub struct App {
 }
 
 pub static DROPBOX: LazyLock<App> = LazyLock::new(|| App {
+    provider: Provider::Dropbox,
     client_id: &REGISTERED.dropbox.client_id,
     client_secret: REGISTERED.dropbox.client_secret.as_deref(),
     authorize: "https://www.dropbox.com/oauth2/authorize",
@@ -46,6 +48,7 @@ pub static DROPBOX: LazyLock<App> = LazyLock::new(|| App {
 });
 
 pub static GOOGLE: LazyLock<App> = LazyLock::new(|| App {
+    provider: Provider::Google,
     client_id: &REGISTERED.google.client_id,
     client_secret: REGISTERED.google.client_secret.as_deref(),
     authorize: "https://accounts.google.com/o/oauth2/v2/auth",

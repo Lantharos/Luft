@@ -36,7 +36,7 @@ Files shared with **Share encrypted…** use only standard stanzas: `scrypt` for
 
 ## In Rover and on the desktop
 
-A locked file's entry carries the name without `.age`, and its type comes from that name alone, never from its contents, so it shows the icon and kind of what it holds with a lock mark. A vault's entry drops `.vault`. Renaming adds the suffix back, sorting falls back to the full path so a plain file of the same name stays put beside it, and locked files get no thumbnail, preview or print. Kestrel's desktop icons do the same.
+A locked file's entry carries the name without `.age`, and its type comes from that name alone, never from its contents, so it shows the icon and kind of what it holds with a lock mark. A vault's entry drops `.vault`. Renaming adds the suffix back, sorting falls back to the full path so a plain file of the same name stays put beside it, and locked files get no thumbnail, preview or print. Roof's desktop icons do the same.
 
 The recovery key's file dialog starts in Documents. When the place chosen is the folder of something it opens, inside a vault, or inside an unlocked one, the dialog warns that the key there protects nothing.
 
@@ -83,7 +83,7 @@ gocryptfs keeps file contents and names encrypted, but the vault shows how many 
 ## What stays private
 
 - Thumbnails of files in a vault or the runtime folder go to `$XDG_RUNTIME_DIR/luft-thumbnails`, never `~/.cache/thumbnails`, and go when a vault locks or a copy is let go.
-- Kestrel's search indexes only the home folder's own filesystem, so it skips vault mounts and the runtime folder.
+- Luft's search indexes only the home folder's own filesystem, so it skips vault mounts and the runtime folder.
 - Rover never logs paths of decrypted copies or any key material. Passwords and seeds are wiped from memory with `zeroize` once used. The webview's own copies of what was typed can't be wiped.
 - Rover, once it has handled a secret, and the holders turn off core dumps with `PR_SET_DUMPABLE`, so a crash writes nothing to disk.
 - Thumbnails count as private by the device number of the file against gocryptfs mounts, so a path reached through a link still counts.

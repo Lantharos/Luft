@@ -59,8 +59,8 @@ impl Calendars {
             std::fs::File::from(std::os::fd::OwnedFd::from(sink)).write_all(&encoded)
         })
         .await
-        .context("Handing over the sign-in stopped unexpectedly.")?
-        .context("The sign-in couldn't be handed over.")?;
+        .context("handing over the sign-in stopped unexpectedly")?
+        .context("the sign-in couldn't be handed over")?;
         Ok(())
     }
 }

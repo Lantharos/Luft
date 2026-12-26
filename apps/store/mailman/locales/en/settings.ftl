@@ -28,9 +28,10 @@ mailman-settings-delete-template = Delete { $name }
 mailman-account-name = Account name
 mailman-account-google = Signed in with Google
 mailman-account-imap = IMAP and SMTP
-mailman-account-keep = Keep
-mailman-account-remove = Remove
-mailman-account-remove-confirm = Remove and forget its mail
+mailman-account-remove = Remove account
+# $email is the account's address
+mailman-account-remove-title = Remove { $email }?
+mailman-account-remove-description = Its mail is deleted from this computer and stays with your mail provider.
 # $email is the account's address
 mailman-account-removed = { $email } was removed from Mailman
 
@@ -39,6 +40,7 @@ mailman-account-removed = { $email } was removed from Mailman
 mailman-identities = Addresses you send from
 mailman-identities-default = Used by default
 mailman-identities-add = Add an address…
+mailman-identity-add-title = Add an address
 mailman-identity-name = Name
 mailman-identity-address = Address
 mailman-identity-reply-to = Replies go to

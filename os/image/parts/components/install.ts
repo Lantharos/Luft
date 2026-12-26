@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 
 import { type Component, findManifests, type Install, loadComponent, nestedComponent } from './manifest';
@@ -79,6 +80,13 @@ function installComponent(destdir: string, component: Component) {
     for (const source of sourcesOf(component, file)) {
       run(['install', '-DZ', '-m', file.mode, '/dev/stdin', destination(destdir, file, source)], fill(readFileSync(source)));
     }
+  }
+  for (const [to, script] of Object.entries(component.generated)) {
+    const made = mkdtempSync(join(tmpdir(), 'luft-generated-'));
+    run(['bun', join(root, component.dir, script), made]);
+    const files = [...new Bun.Glob('*').scanSync({ cwd: made, absolute: true })].sort();
+    run(['install', '-DZ', '-m', '644', '-t', join(destdir, to), ...files]);
+    rmSync(made, { recursive: true });
   }
   for (const [to, link] of Object.entries(component.links)) {
     const path = join(destdir, to);

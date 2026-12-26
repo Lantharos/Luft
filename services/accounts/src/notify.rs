@@ -2,7 +2,10 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use futures_util::StreamExt;
+use luft_i18n::t;
 use zbus::{Connection, Proxy, Variant};
+
+use crate::L10N;
 
 const NAME: &str = "org.freedesktop.Notifications";
 const PATH: &str = "/org/freedesktop/Notifications";
@@ -31,12 +34,12 @@ impl Notifier {
                 .call::<_, _, u32>(
                     "Notify",
                     &(
-                        "Cloud",
+                        t!(L10N, "notification-source"),
                         0u32,
                         "folder-remote",
                         summary,
                         body,
-                        vec![OPEN, "Open"],
+                        vec![OPEN, &t!(L10N, "notification-open")],
                         hints,
                         -1i32,
                     ),

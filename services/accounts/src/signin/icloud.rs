@@ -1,10 +1,13 @@
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, anyhow, bail};
 use luft_accounts::types::{Answer, Phone, Provider, Step};
+use luft_i18n::t;
 use serde_json::{Map, Value, json};
 use zeroize::Zeroizing;
 
 use super::Flow;
+use crate::L10N;
 use crate::accounts::{self, NewAccount};
+use crate::bus::Error;
 use crate::rclone::Question;
 use crate::store::Secret;
 
@@ -14,9 +17,7 @@ const TEXTED_CODE: &str = "config_2fa_sms";
 const PHONE: &str = "config_2fa_phone";
 const ASK_FOR_TEXT: &str = "sms";
 const WAITING_FOR_APPROVAL: &str = "waiting for device approval";
-const DEVICE_PROMPT: &str = "Enter the code shown on your iPhone, iPad or Mac.";
-const WRONG_CODE: &str = "That code didn't work. Check it, or wait for a new one.";
-const WRONG_TEXTED_CODE: &str = "That code didn't work. Try again to get a new one.";
+const TEXTED_TO: &str = " sent to ";
 
 pub async fn run(flow: &mut Flow) -> Result<String> {
     let (apple_id, password) = identity(flow).await?;
@@ -72,7 +73,7 @@ async fn identity(flow: &Flow) -> Result<(String, Zeroizing<String>)> {
     }
     match (typed_user, typed_password) {
         (Some(user), Some(password)) => Ok((user.trim().to_owned(), password)),
-        _ => bail!("Enter your Apple Account email and password"),
+        _ => bail!(Error::Unreadable(t!(L10N, "signin-missing-apple"))),
     }
 }
 
@@ -102,7 +103,7 @@ async fn converse(
             Answer::Code { code } => code.chars().filter(char::is_ascii_digit).collect(),
             Answer::Text => ASK_FOR_TEXT.to_owned(),
             Answer::Phone { id } if choices.contains(&id) => id,
-            Answer::Phone { .. } => bail!("That phone number isn't on this Apple Account"),
+            Answer::Phone { .. } => bail!("the phone number isn't one Apple offered"),
         };
         flow.show(Step::Working).await;
         match rclone
@@ -120,7 +121,9 @@ async fn converse(
             {
                 wrong = true
             }
-            Err(error) if error.to_string().contains("validateSMSCode") => bail!(WRONG_TEXTED_CODE),
+            Err(error) if error.to_string().contains("validateSMSCode") => {
+                bail!(Error::Failed(t!(L10N, "signin-code-expired")))
+            }
             Err(error) => return Err(error),
         }
     }
@@ -136,7 +139,7 @@ async fn converse(
     };
     let trust_token = field("trust_token");
     if trust_token.is_empty() {
-        bail!("Apple didn't confirm this computer. Try again.");
+        bail!(Error::Failed(t!(L10N, "signin-unconfirmed-apple")));
     }
     Ok(Secret::Apple {
         password: password.clone(),
@@ -146,26 +149,27 @@ async fn converse(
     })
 }
 
+fn unknown() -> Error {
+    Error::Failed(t!(L10N, "signin-unknown-apple"))
+}
+
 fn step_for(question: &Question, wrong: bool) -> Result<(Step, Vec<String>)> {
-    let option = question
-        .option
-        .as_ref()
-        .context("Apple asked for something Luft doesn't know")?;
+    let option = question.option.as_ref().ok_or_else(unknown)?;
     let step = match option.name.as_str() {
         DEVICE_CODE => Step::Code {
-            prompt: if wrong { WRONG_CODE } else { DEVICE_PROMPT }.to_owned(),
+            prompt: if wrong {
+                t!(L10N, "signin-code-wrong")
+            } else {
+                t!(L10N, "signin-code-apple")
+            },
             texted: false,
         },
         TEXTED_CODE => Step::Code {
             prompt: if wrong {
-                WRONG_CODE.to_owned()
+                t!(L10N, "signin-code-wrong")
             } else {
-                option
-                    .help
-                    .replace("verification code", "code")
-                    .trim()
-                    .to_owned()
-                    + "."
+                let (_, phone) = option.help.split_once(TEXTED_TO).ok_or_else(unknown)?;
+                t!(L10N, "signin-code-texted", phone = phone.trim())
             },
             texted: true,
         },
@@ -182,7 +186,7 @@ fn step_for(question: &Question, wrong: bool) -> Result<(Step, Vec<String>)> {
             let choices = phones.iter().map(|phone| phone.id.clone()).collect();
             return Ok((Step::Phones { phones }, choices));
         }
-        other => bail!("Apple asked for something Luft doesn't know ({other})"),
+        other => bail!(anyhow!("it asked for {other}").context(unknown())),
     };
     Ok((step, Vec::new()))
 }

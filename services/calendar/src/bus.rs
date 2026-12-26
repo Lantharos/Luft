@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use luft_calendar::types::CalendarChange;
+use luft_calendar::types::{CalendarChange, Problem};
 use luft_dbus_macros::introspect;
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
-use zbus::{Connection, DBusError, ObjectPath, interface};
+use zbus::{Connection, ObjectPath, interface};
 
 use crate::hub::{Hub, PATH};
 use crate::ics::FixedRepeat;
@@ -25,6 +25,8 @@ luft_dbus::errors!("com.lantharos.Calendar1.Error" {
     Unmovable,
     FixedRepeat,
     Unreadable,
+    NotCalendar,
+    Unprotected,
 });
 
 impl From<FixedRepeat> for Error {
@@ -33,12 +35,18 @@ impl From<FixedRepeat> for Error {
     }
 }
 
-/// What to say about an error, without its name on the bus.
-pub fn words(error: &anyhow::Error) -> String {
-    error
-        .downcast_ref::<Error>()
-        .and_then(|named| named.description())
-        .map_or_else(|| format!("{error:#}"), str::to_owned)
+/// What an error means for the calendar it's about.
+pub fn problem(error: &anyhow::Error) -> Problem {
+    match error.downcast_ref() {
+        Some(Error::Offline(_)) => Problem::Offline,
+        Some(Error::Unavailable(_)) => Problem::Unavailable,
+        Some(Error::SignIn(_)) => Problem::SignIn,
+        Some(Error::Refused(_)) => Problem::Refused,
+        Some(Error::Gone(_)) => Problem::Gone,
+        Some(Error::NotCalendar(_)) => Problem::NotCalendar,
+        Some(Error::Unprotected(_)) => Problem::Unprotected,
+        _ => Problem::Failed,
+    }
 }
 
 /// Tells the desktop that calendars or events changed, once for changes that
@@ -210,8 +218,7 @@ impl Calendars {
         title: String,
     ) -> Result<String, Error> {
         admit(connection, &header, &[SHELL, SETTINGS]).await?;
-        let address =
-            subscription::address(&url).map_err(|error| Error::Unreadable(words(&error)))?;
+        let address = subscription::address(&url)?;
         let id = ids::random();
         let known = Known {
             id: id.clone(),
@@ -243,7 +250,7 @@ impl Calendars {
             if let Err(error) = saved {
                 state.calendars.retain(|calendar| calendar.id() != id);
                 state.settings.choices.remove(&id);
-                return Err(Error::Unreadable(words(&error)));
+                return Err(error.into());
             }
             self.hub.save_known(&mut state);
         }

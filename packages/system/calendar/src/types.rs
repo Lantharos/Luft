@@ -13,6 +13,28 @@ pub enum Source {
     Subscription { url: String },
 }
 
+/// What stands in a calendar's way, named after the kinds of the service's errors.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename = "CalendarProblem", rename_all = "camelCase")]
+pub enum Problem {
+    /// Its server can't be reached.
+    Offline,
+    /// Its server has trouble of its own.
+    Unavailable,
+    /// Its account needs signing in to again.
+    SignIn,
+    /// Its server doesn't let Luft in.
+    Refused,
+    Gone,
+    /// There's no calendar at its address.
+    NotCalendar,
+    /// Its address doesn't start with `https://`.
+    Unprotected,
+    /// Its events are damaged.
+    Unreadable,
+    Failed,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(rename = "CalendarInfo", rename_all = "camelCase")]
 pub struct Calendar {
@@ -23,8 +45,8 @@ pub struct Calendar {
     pub shown: bool,
     pub writable: bool,
     pub source: Source,
-    /// Why the calendar couldn't be brought up to date the last time, in English.
-    pub problem: Option<String>,
+    /// Why the calendar couldn't be brought up to date the last time.
+    pub problem: Option<Problem>,
 }
 
 /// How often an event repeats. `Custom` is any rule the other values can't say,

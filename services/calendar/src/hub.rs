@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
 use anyhow::Result;
+use luft_calendar::types::Problem;
 use tokio::sync::Notify;
 
 use crate::model::{Calendar, Known, Origin, State, ids};
@@ -70,7 +71,7 @@ fn kept(paths: &Paths, id: &str) -> Calendar {
             eprintln!("{error:#}");
             let mut unread = Calendar::new(local(id), Objects::default());
             unread.known.writable = false;
-            unread.problem = Some(format!("Its events couldn't be read: {error:#}"));
+            unread.problem = Some(Problem::Unreadable);
             unread
         }
     }

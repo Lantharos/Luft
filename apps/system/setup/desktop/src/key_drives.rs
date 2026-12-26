@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use luft_app::dbus::{self, objects};
-use luft_app::recovery::for_computer;
+use luft_app::recovery::Sheet;
 use luft_app::{Commands, Empty, Events};
 use luft_disks::mounting;
 use luft_disks::udisks::snapshot::{self, Drive, Kind};
@@ -82,6 +82,15 @@ fn this_computer() -> String {
         .unwrap_or_else(|| t!(L10N, "desktop-recovery-this-computer"))
 }
 
+pub fn sheet<'a>(key: &'a str, computer: &str) -> Sheet<'a> {
+    Sheet {
+        key,
+        title: t!(L10N, "desktop-recovery-title"),
+        subject: t!(L10N, "desktop-recovery-subject", computer = computer),
+        explanation: t!(L10N, "desktop-recovery-explanation"),
+    }
+}
+
 async fn save(SaveToDrive { key, block }: SaveToDrive) -> Result<String, String> {
     let drive = drives()
         .await?
@@ -98,8 +107,11 @@ async fn save(SaveToDrive { key, block }: SaveToDrive) -> Result<String, String>
         Some(folder) => folder.clone(),
         None => mounting::mount(&block).await?,
     };
-    let saved = for_computer(&key, this_computer())
-        .save_into(Path::new(&folder), &t!(L10N, "desktop-recovery-file-name"));
+    let saved = sheet(&key, &this_computer()).save_into(
+        Path::new(&folder),
+        &t!(L10N, "desktop-recovery-file-name"),
+        &t!(L10N, "desktop-recovery-not-saved"),
+    );
     if mounted.is_none() {
         mounting::unmount(&block).await?;
     }

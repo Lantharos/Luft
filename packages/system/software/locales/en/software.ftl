@@ -3,10 +3,9 @@
 software-offline = You're offline, or the server couldn't be reached.
 software-missing = That isn't available any more.
 software-download-stopped = The download stopped before it finished.
-software-cancelled = The operation was cancelled.
+software-cancelled = It was cancelled.
 software-failed = Something went wrong.
 software-no-space = There isn't enough free space on this computer.
-software-no-lock-folder = There's no folder to keep the software lock in.
 software-no-home = There's no home folder.
 software-invalid-name = That isn't a valid name.
 software-name-taken = Another app already uses this name in the app menu.
@@ -98,7 +97,6 @@ software-source-unknown = { $source } isn't a software source Luft knows. Give t
 
 ## Updates of Luft
 
-software-not-an-image = This computer didn't start from a system image.
 software-updates-not-from-image = This system doesn't get its updates from an image.
 software-update-unreachable = Couldn't reach the update server. Check your connection and try again.
 software-updater-stopped = The update service stopped unexpectedly.

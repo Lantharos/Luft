@@ -1,12 +1,15 @@
-use luft_app::recovery::for_this_computer;
+use luft_app::recovery::computer;
 use luft_app::{Commands, Empty};
+use luft_i18n::t;
 use luft_trust::{TRUST, get, group};
 use sabine::SabineWindow;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+use crate::L10N;
 use crate::installer;
 use crate::installer::named;
+use crate::key_drives::sheet;
 
 #[derive(Serialize, Deserialize, Default, Type)]
 #[serde(rename_all = "kebab-case")]
@@ -68,7 +71,9 @@ async fn recovery_key(Empty {}: Empty) -> Result<String, String> {
 }
 
 async fn print_key(RecoveryKey { key }: RecoveryKey) -> Result<bool, String> {
-    for_this_computer(&key).print().await
+    sheet(&key, &computer())
+        .print(&t!(L10N, "desktop-recovery-not-printed"))
+        .await
 }
 
 pub fn register(window: SabineWindow) -> SabineWindow {

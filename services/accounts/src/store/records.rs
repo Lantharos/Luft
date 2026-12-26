@@ -3,9 +3,11 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::PathBuf;
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use luft_accounts::types::{Account, Conflict, Provider, Service, Standing};
 use serde::{Deserialize, Serialize};
+
+use crate::bus::Error;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -101,7 +103,7 @@ impl Records {
             .all
             .iter_mut()
             .find(|record| record.id == id)
-            .context("That account isn't here anymore")?;
+            .ok_or_else(Error::account_gone)?;
         let result = change(record);
         self.save()?;
         Ok(result)

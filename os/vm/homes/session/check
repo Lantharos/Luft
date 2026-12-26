@@ -400,7 +400,8 @@ RULE
         fi
         manage add second owner-password "" second-password
         uid=$(id -u second)
-        [[ -f /var/lib/luft-accounts/$uid && ! -d /var/home/second ]]
+        [[ -f /var/lib/luft-accounts/$uid ]]
+        if mountpoint -q /var/home/second; then exit 1; fi
         if manage enable owner owner-password "$recovery" ""; then exit 1; fi
         manage request owner owner-password "" ""
         echo second-password | trustctl encryption login second

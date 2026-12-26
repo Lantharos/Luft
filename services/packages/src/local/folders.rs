@@ -102,7 +102,14 @@ fn take_over(path: &Path) -> Result<()> {
     run(Command::new("cp").arg("--archive").arg(path).arg(&partial))?;
     flush()?;
     fs::rename(&partial, &target)?;
-    remove(path)
+    flush()?;
+    if let Err(error) = remove(path) {
+        eprintln!(
+            "Some of {} stays behind unencrypted: {error:#}",
+            path.display()
+        );
+    }
+    Ok(())
 }
 
 /// Keeps what these services store in `/var` on the encrypted volume. What `packages` store is

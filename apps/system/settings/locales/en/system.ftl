@@ -500,6 +500,15 @@ settings-calendars-subscription = Calendar subscription
     .description = Holidays, sports or anything else published as a calendar address
 settings-calendars-address = Address
 settings-calendars-error-address = Enter the calendar’s address
+settings-calendars-problem-offline = The calendar’s server can’t be reached. Check your internet connection.
+settings-calendars-problem-unavailable = The calendar’s server isn’t answering. Try again later.
+settings-calendars-problem-sign-in = Sign in to this account again.
+settings-calendars-problem-refused = The server doesn’t let Luft read this calendar.
+settings-calendars-problem-gone = This calendar isn’t there anymore.
+settings-calendars-problem-not-calendar = There’s no calendar at that address.
+settings-calendars-problem-unprotected = Calendars can only be read from addresses that start with https://.
+settings-calendars-problem-unreadable = Its events couldn’t be read.
+settings-calendars-problem-failed = Something went wrong. Try again.
 settings-calendars-subscribe-confirm = Subscribe
 settings-calendars-unsubscribe = Unsubscribe
 

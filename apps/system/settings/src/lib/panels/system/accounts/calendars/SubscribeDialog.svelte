@@ -2,6 +2,7 @@
 	import { t } from '@luft/i18n';
 	import { Dialog, Spinner, TextField } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
+	import { explain } from './calendars';
 
 	interface Props {
 		onclose: () => void;
@@ -25,7 +26,7 @@
 			await commands.calendarsSubscribe({ url: url.trim(), title: title.trim() }, { timeoutMs: 60_000 });
 			onclose();
 		} catch (reason) {
-			problem = String(reason);
+			problem = explain(reason);
 		}
 		subscribing = false;
 	}

@@ -1,7 +1,7 @@
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use ureq::http::{Method, Request};
 use url::Url;
 
@@ -75,6 +75,10 @@ fn unanswered(url: &Url, error: &ureq::Error) -> Error {
     }
 }
 
+fn astray() -> Error {
+    Error::Unavailable("The server keeps sending requests elsewhere.".to_owned())
+}
+
 fn agent() -> &'static ureq::Agent {
     static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
         ureq::Agent::config_builder()
@@ -133,13 +137,14 @@ pub fn send(
                 .map(str::to_owned)
         };
         if (300..400).contains(&status) && status != 304 {
-            let location = header("location")
-                .context("The server sent the request elsewhere without saying where")?;
+            let location = header("location").ok_or_else(astray)?;
             let next = url.join(&location)?;
             let allowed_http =
                 next.scheme() == "http" && url.scheme() == "http" && is_loopback(&next);
             if next.scheme() != "https" && !allowed_http {
-                bail!("The server sent the request to an unprotected address");
+                bail!(Error::Unprotected(
+                    "The server sent the request to an unprotected address.".to_owned()
+                ));
             }
             url = next;
             continue;
@@ -158,5 +163,5 @@ pub fn send(
             body,
         });
     }
-    bail!("The server kept sending the request elsewhere")
+    bail!(astray())
 }

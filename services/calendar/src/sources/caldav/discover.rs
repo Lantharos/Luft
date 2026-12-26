@@ -4,6 +4,7 @@ use url::Url;
 
 use super::super::http::{Auth, send};
 use super::xml::{Found, multistatus, propfind};
+use crate::bus::Error;
 
 const PRINCIPAL: &str = "<d:current-user-principal/><c:calendar-home-set/><c:calendar-user-address-set/><d:resourcetype/>";
 const CALENDAR: &str = "<d:displayname/><d:resourcetype/><c:supported-calendar-component-set/><a:calendar-color/><d:current-user-privilege-set/>";
@@ -16,6 +17,10 @@ pub struct Offered {
     pub writable: bool,
     /// What its events call the person it belongs to, in lower case.
     pub addresses: Vec<String>,
+}
+
+fn not_calendars() -> Error {
+    Error::NotCalendar("The server isn't a calendar server.".to_owned())
 }
 
 /// The e-mail addresses in a server's address, such as the account in Google's.
@@ -41,7 +46,7 @@ fn ask(url: &Url, auth: &Auth, depth: &str, props: &str) -> Result<(Url, Vec<Fou
     )?;
     if answer.status != 207 {
         answer.successful("looking for calendars")?;
-        bail!("The server isn't a calendar server");
+        bail!(not_calendars());
     }
     Ok((answer.url, multistatus(&answer.body)?))
 }
@@ -71,7 +76,7 @@ fn offered(base: &Url, found: Found, person: &[String]) -> Option<Offered> {
 fn first(base: Url, found: Vec<Found>) -> Result<(Url, Found)> {
     match found.into_iter().next() {
         Some(first) => Ok((base, first)),
-        None => bail!("The server isn't a calendar server"),
+        None => bail!(not_calendars()),
     }
 }
 
@@ -117,7 +122,7 @@ pub fn calendars(address: &Url, auth: &Auth) -> Result<Vec<Offered>> {
                     home: Some(home), ..
                 },
             )) => (base.join(&home)?, "1"),
-            _ => bail!("The server didn't say where your calendars are"),
+            _ => bail!(not_calendars()),
         }
     };
     let (base, found) = ask(&home, auth, depth, CALENDAR)?;

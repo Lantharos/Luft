@@ -5,15 +5,16 @@ use std::sync::Arc;
 use anyhow::Context;
 use luft_accounts::types::{Account, Answer, Credentials, Provider, Service};
 use luft_dbus_macros::introspect;
+use luft_i18n::t;
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, OwnedFd, interface};
 use zeroize::Zeroizing;
 
 use super::{Error, SETTINGS, admit, json, parse};
-use crate::accounts;
 use crate::hub::Hub;
 use crate::signin::{self, Typed};
+use crate::{L10N, accounts};
 
 const LONGEST_PASSWORD: u64 = 4096;
 
@@ -36,10 +37,10 @@ async fn typed_password(password: OwnedFd) -> Result<Option<Zeroizing<String>>, 
             .map(|_| typed)
     })
     .await
-    .context("Reading the password stopped unexpectedly.")?
-    .map_err(|_| Error::Unreadable("That password couldn't be read.".to_owned()))?;
+    .context("reading the password stopped unexpectedly")?
+    .map_err(|_| Error::Unreadable("the password is malformed".to_owned()))?;
     if typed.len() as u64 > LONGEST_PASSWORD {
-        return Err(Error::Unreadable("That password is too long.".to_owned()));
+        return Err(Error::Unreadable(t!(L10N, "signin-password-too-long")));
     }
     Ok(Some(typed).filter(|typed| !typed.is_empty()))
 }
@@ -113,7 +114,7 @@ impl Accounts {
             .hub
             .signins
             .step(&session)
-            .ok_or_else(|| Error::Gone("That sign-in has ended.".to_owned()))?;
+            .ok_or_else(|| Error::Gone(t!(L10N, "signin-ended")))?;
         Ok(json(&step))
     }
 

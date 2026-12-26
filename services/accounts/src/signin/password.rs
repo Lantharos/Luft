@@ -1,13 +1,16 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use luft_accounts::types::{Provider, Step};
+use luft_i18n::t;
 use serde_json::{Map, Value, json};
 use zeroize::Zeroizing;
 
 use super::Flow;
+use crate::L10N;
 use crate::accounts::{self, NewAccount};
+use crate::bus::Error;
 use crate::providers::{caldav as calendar_server, nextcloud};
 use crate::store::Secret;
 
@@ -18,7 +21,7 @@ pub async fn run(flow: &mut Flow) -> Result<String> {
     let user = flow.user.as_deref().unwrap_or_default().trim().to_owned();
     let password = flow.password.clone().unwrap_or_default();
     if user.is_empty() || password.is_empty() {
-        bail!("Enter the user name and password");
+        bail!(Error::Unreadable(t!(L10N, "signin-missing")));
     }
     let server = nextcloud::server_address(flow.server.as_deref().unwrap_or_default())?;
     finish(flow, server, user, password).await
@@ -45,7 +48,7 @@ pub async fn nextcloud_login(flow: &mut Flow) -> Result<String> {
         }
     })
     .await
-    .context("Signing in took too long. Try again.")??;
+    .map_err(|_| Error::Failed(t!(L10N, "signin-too-slow")))??;
     flow.show(Step::Working).await;
     let server = granted.server(server);
     finish(flow, server, granted.login_name, granted.app_password).await
@@ -93,7 +96,7 @@ pub async fn caldav(flow: &mut Flow) -> Result<String> {
     let user = flow.user.as_deref().unwrap_or_default().trim().to_owned();
     let password = flow.password.clone().unwrap_or_default();
     if user.is_empty() || password.is_empty() {
-        bail!("Enter the user name and password");
+        bail!(Error::Unreadable(t!(L10N, "signin-missing")));
     }
     let server = nextcloud::server_address(flow.server.as_deref().unwrap_or_default())?;
     {

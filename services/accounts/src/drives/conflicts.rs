@@ -4,7 +4,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::Result;
 use luft_accounts::types::{Conflict, Side};
+use luft_i18n::t;
 
+use crate::L10N;
 use crate::hub::Hub;
 use crate::store::Record;
 
@@ -43,19 +45,25 @@ fn parse(name: &str) -> Option<Found> {
 }
 
 fn copy_name(found: &Found, cloud: &str, number: u32) -> String {
-    let from = match found.side {
-        Side::ThisDevice => "this device",
-        Side::Cloud => cloud,
+    let name = found.stem.as_str();
+    let copy = match (found.side, number) {
+        (Side::ThisDevice, 1) => t!(L10N, "conflict-copy-device", name = name),
+        (Side::ThisDevice, _) => t!(
+            L10N,
+            "conflict-copy-device-numbered",
+            name = name,
+            number = number
+        ),
+        (Side::Cloud, 1) => t!(L10N, "conflict-copy-cloud", name = name, service = cloud),
+        (Side::Cloud, _) => t!(
+            L10N,
+            "conflict-copy-cloud-numbered",
+            name = name,
+            service = cloud,
+            number = number
+        ),
     };
-    let number = if number > 1 {
-        format!(" {number}")
-    } else {
-        String::new()
-    };
-    format!(
-        "{} (copy from {from}{number}){}",
-        found.stem, found.extension
-    )
+    copy + &found.extension
 }
 
 pub async fn settle(hub: &Hub, record: &Record) -> Result<bool> {
@@ -75,8 +83,8 @@ pub async fn settle(hub: &Hub, record: &Record) -> Result<bool> {
             .join(super::keep::parent(&conflict.path));
         hub.notifier
             .send(
-                &format!("Both versions of {name} were kept"),
-                &format!("It changed on this computer and in {cloud} at the same time. The newer version kept the name, and the other one is now “{copy}”."),
+                &t!(L10N, "conflict-title", name = name),
+                &t!(L10N, "conflict-body", service = cloud, copy = copy),
                 &folder.to_string_lossy(),
             )
             .await;

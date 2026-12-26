@@ -5,16 +5,20 @@ mod tree;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
+use luft_accounts::types::Provider;
+use luft_i18n::t;
 use tokio::sync::Mutex as AsyncMutex;
 
 pub use changes::poll;
 pub use documents::{documents, export, link, rename, share, trash};
 use tree::{MY_DRIVE, Place, SHARED_DRIVES, SHARED_WITH_ME, Step, Tree};
 
+use crate::L10N;
+use crate::bus::Error;
 use crate::hub::Hub;
 use crate::providers::google::{self, File};
-use crate::providers::{apps, tokens};
+use crate::providers::{apps, tokens, trouble};
 use crate::store::{Record, Secret};
 
 type Shared = Arc<AsyncMutex<Tree>>;
@@ -32,7 +36,7 @@ impl Google {
             .expect("never poisoned")
             .get(account)
             .cloned()
-            .context("Google Drive isn't connected yet")
+            .ok_or_else(|| Error::Offline(trouble::offline(Provider::Google)).into())
     }
 
     pub fn forget(&self, account: &str) {
@@ -62,7 +66,7 @@ async fn access(hub: &Hub, account: &str) -> Result<String> {
         return Ok(token.to_string());
     }
     let Some(Secret::Token { token }) = hub.keyring.load(account).await? else {
-        bail!("unauthorized: the saved sign-in is missing");
+        bail!(Error::SignIn(t!(L10N, "again-missing")));
     };
     tokens::token(hub, account, &apps::GOOGLE, token).await
 }
@@ -147,6 +151,10 @@ async fn list(hub: &Hub, account: &str, tree: &mut Tree, place: Place, path: &st
     Ok(())
 }
 
+fn gone() -> Error {
+    Error::Gone(t!(L10N, "drive-gone"))
+}
+
 /// The folder at `relative` inside the drive, listed.
 async fn folder(hub: &Hub, account: &str, tree: &mut Tree, relative: &str) -> Result<Place> {
     let mut place = Place::Top;
@@ -157,7 +165,7 @@ async fn folder(hub: &Hub, account: &str, tree: &mut Tree, relative: &str) -> Re
         }
         place = match tree.step(&place, name) {
             Step::Into(next) => next,
-            Step::List | Step::Missing => bail!("That folder isn't in Google Drive anymore"),
+            Step::List | Step::Missing => bail!(gone()),
         };
         path = tree::join(&path, name);
     }
@@ -173,5 +181,5 @@ async fn file(hub: &Hub, account: &str, tree: &mut Tree, relative: &str) -> Resu
     let place = folder(hub, account, tree, parent).await?;
     tree.item(&place, name)
         .cloned()
-        .context("That isn't in Google Drive anymore")
+        .ok_or_else(|| gone().into())
 }

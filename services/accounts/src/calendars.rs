@@ -1,21 +1,13 @@
 use anyhow::{Result, bail};
 use luft_accounts::types::{CalendarAccess, Provider, Service};
+use luft_i18n::t;
 
+use crate::L10N;
 use crate::bus::Error;
 use crate::hub::Hub;
-use crate::providers::oauth::Denied;
 use crate::providers::tokens::token;
 use crate::providers::{apps, caldav};
 use crate::store::Secret;
-
-/// Names why there's no token, so people hear whether to sign in again.
-fn named(error: anyhow::Error) -> anyhow::Error {
-    match error.downcast::<Denied>() {
-        Ok(Denied::Unreachable(words)) => Error::Offline(words).into(),
-        Ok(Denied::Refused(words)) => Error::SignIn(words).into(),
-        Err(error) => error,
-    }
-}
 
 /// How the calendar service reaches an account's calendars.
 pub async fn access(hub: &Hub, id: &str) -> Result<CalendarAccess> {
@@ -24,11 +16,9 @@ pub async fn access(hub: &Hub, id: &str) -> Result<CalendarAccess> {
         .get(id)
         .filter(|record| record.uses(Service::Calendars))
         .cloned()
-        .ok_or_else(|| Error::Gone("That account isn't used for calendars.".to_owned()))?;
+        .ok_or_else(|| Error::Gone(t!(L10N, "account-without-calendars")))?;
     let Some(secret) = hub.keyring.load(id).await? else {
-        bail!(Error::SignIn(
-            "The saved sign-in is missing. Sign in again.".to_owned()
-        ));
+        bail!(Error::SignIn(t!(L10N, "again-missing")));
     };
     let user = record
         .options
@@ -39,7 +29,7 @@ pub async fn access(hub: &Hub, id: &str) -> Result<CalendarAccess> {
     Ok(match (record.provider, secret) {
         (Provider::Google, Secret::Token { token: saved }) => CalendarAccess::CaldavToken {
             url: caldav::google_address(&record.user),
-            token: token(hub, id, &apps::GOOGLE, saved).await.map_err(named)?,
+            token: token(hub, id, &apps::GOOGLE, saved).await?,
         },
         (
             Provider::Icloud,
@@ -52,9 +42,7 @@ pub async fn access(hub: &Hub, id: &str) -> Result<CalendarAccess> {
             user,
             password: password.to_string(),
         },
-        (Provider::Icloud, _) => bail!(Error::SignIn(
-            "iCloud calendars need an app-specific password.".to_owned()
-        )),
+        (Provider::Icloud, _) => bail!(Error::SignIn(t!(L10N, "again-apple-calendars"))),
         (Provider::Nextcloud, Secret::Password { password }) => CalendarAccess::Caldav {
             url: caldav::nextcloud_address(&server),
             user,
@@ -65,6 +53,6 @@ pub async fn access(hub: &Hub, id: &str) -> Result<CalendarAccess> {
             user,
             password: password.to_string(),
         },
-        _ => bail!("This account's calendars can't be reached."),
+        _ => bail!(Error::Gone(t!(L10N, "account-without-calendars"))),
     })
 }

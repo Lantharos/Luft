@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use anyhow::Context;
 use luft_dbus_macros::introspect;
+use luft_i18n::t;
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
 use zbus::{Connection, interface};
@@ -10,9 +11,10 @@ use zbus::{Connection, interface};
 use luft_accounts::types::Provider;
 
 use super::{Error, ROVER, SETTINGS, admit, json, parse};
-use crate::drives;
 use crate::hub::Hub;
+use crate::providers::trouble::explained;
 use crate::store::Record;
+use crate::{L10N, drives};
 
 pub struct Files {
     hub: Arc<Hub>,
@@ -28,7 +30,7 @@ impl Files {
     fn google(&self, path: &str) -> Result<(Record, String), Error> {
         let located = drives::locate(&self.hub, Path::new(path))?;
         if located.record.provider != Provider::Google {
-            return Err(Error::Gone("That isn't in a Google Drive.".to_owned()));
+            return Err(Error::Gone(t!(L10N, "document-not-one")));
         }
         Ok((located.record, located.relative))
     }
@@ -60,7 +62,7 @@ impl Files {
         let hub = self.hub.clone();
         let states = tokio::task::spawn_blocking(move || drives::states(&hub, Path::new(&folder)))
             .await
-            .context("Looking at that folder stopped unexpectedly.")??;
+            .context("looking at the folder stopped unexpectedly")??;
         Ok(json(&states))
     }
 
@@ -127,9 +129,10 @@ impl Files {
     ) -> Result<String, Error> {
         admit(connection, &header, &[ROVER]).await?;
         let (record, relative) = self.google(&folder)?;
-        Ok(json(
-            &drives::google::documents(&self.hub, &record, &relative).await?,
-        ))
+        let documents = drives::google::documents(&self.hub, &record, &relative)
+            .await
+            .map_err(|error| explained(record.provider, error))?;
+        Ok(json(&documents))
     }
 
     async fn export_document(
@@ -145,7 +148,8 @@ impl Files {
         let format = parse(&format!("\"{format}\""))?;
         let saved =
             drives::google::export(&self.hub, &record, &relative, format, PathBuf::from(folder))
-                .await?;
+                .await
+                .map_err(|error| explained(record.provider, error))?;
         Ok(saved.to_string_lossy().into_owned())
     }
 
@@ -158,10 +162,12 @@ impl Files {
     ) -> Result<(), Error> {
         admit(connection, &header, &[ROVER]).await?;
         if name.is_empty() || name.contains('/') {
-            return Err(Error::Unreadable("That name can't be used.".to_owned()));
+            return Err(Error::Unreadable(t!(L10N, "document-name")));
         }
         let (record, relative) = self.google(&path)?;
-        Ok(drives::google::rename(&self.hub, &record, &relative, name).await?)
+        drives::google::rename(&self.hub, &record, &relative, name)
+            .await
+            .map_err(|error| explained(record.provider, error))
     }
 
     async fn trash_document(
@@ -172,7 +178,9 @@ impl Files {
     ) -> Result<(), Error> {
         admit(connection, &header, &[ROVER]).await?;
         let (record, relative) = self.google(&path)?;
-        Ok(drives::google::trash(&self.hub, &record, &relative).await?)
+        drives::google::trash(&self.hub, &record, &relative)
+            .await
+            .map_err(|error| explained(record.provider, error))
     }
 
     #[zbus(signal)]

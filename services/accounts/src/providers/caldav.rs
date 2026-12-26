@@ -1,6 +1,11 @@
-use anyhow::{Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow, bail};
+use luft_accounts::types::Provider;
+use luft_i18n::t;
 
 use super::http;
+use super::trouble::offline;
+use crate::L10N;
+use crate::bus::Error;
 
 const PRINCIPAL: &str = r#"<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>"#;
 
@@ -25,11 +30,12 @@ pub fn verify(server: &str, user: &str, password: &str) -> Result<()> {
         .build();
     let answer = http()
         .run(answer)
-        .map_err(|error| anyhow!("The server didn't answer: {error}"))?;
+        .with_context(|| Error::Offline(offline(Provider::Caldav)))?;
     match answer.status().as_u16() {
         207 => Ok(()),
-        401 | 403 => bail!("unauthorized: The server didn't accept that user name and password."),
-        status => bail!("That address doesn't lead to a calendar server ({status})"),
+        401 | 403 => bail!(Error::SignIn(t!(L10N, "signin-wrong"))),
+        status => Err(anyhow!("it answered {status}")
+            .context(Error::Failed(t!(L10N, "signin-not-calendars")))),
     }
 }
 

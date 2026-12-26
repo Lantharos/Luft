@@ -11,6 +11,7 @@ pub use accounts::Accounts;
 pub use calendars::Calendars;
 pub use files::Files;
 
+use crate::L10N;
 use crate::hub::Hub;
 
 luft_dbus::errors!("com.lantharos.Accounts1.Error" {
@@ -27,7 +28,7 @@ pub const CALENDAR: &str = "/usr/libexec/luft-calendar";
 
 impl Error {
     pub fn account_gone() -> Self {
-        Self::Gone("That account isn't here anymore.".to_owned())
+        Self::Gone(luft_i18n::t!(L10N, "account-gone"))
     }
 }
 
@@ -61,6 +62,5 @@ pub fn json<T: serde::Serialize>(value: &T) -> String {
 }
 
 pub fn parse<T: for<'de> serde::Deserialize<'de>>(text: &str) -> Result<T, Error> {
-    serde_json::from_str(text)
-        .map_err(|_| Error::Unreadable("That request couldn't be read.".to_owned()))
+    serde_json::from_str(text).map_err(|_| Error::Unreadable("the request is malformed".to_owned()))
 }

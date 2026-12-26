@@ -6,9 +6,11 @@ use std::sync::Arc;
 
 use anyhow::{Result, bail};
 use luft_accounts::types::DriveState;
+use luft_i18n::t;
 use serde_json::json;
 
 use super::{attach, conflicts, filters, locate, remote, union, upkeep};
+use crate::L10N;
 use crate::bus::Error;
 use crate::hub::Hub;
 use crate::providers::trouble::{self, Trouble};
@@ -16,9 +18,6 @@ use crate::store::Record;
 
 const CONFLICT_SUFFIXES: &str = "luft-device,luft-cloud";
 const MAX_DELETE: u8 = 50;
-const UNSYNCED: &str = "Some changes haven't synced yet. Luft keeps trying.";
-const OFFLINE: &str =
-    "Connect to the internet first, so changes made on this computer can reach the cloud.";
 
 #[derive(Clone, Copy, PartialEq)]
 enum Reach {
@@ -27,9 +26,10 @@ enum Reach {
 }
 
 fn unsynced(record: &Record) -> anyhow::Error {
-    Error::Unsynced(format!(
-        "Files kept on this computer may not have reached {} yet.",
-        record.name
+    Error::Unsynced(t!(
+        L10N,
+        "drive-not-uploaded",
+        account = record.name.as_str()
     ))
     .into()
 }
@@ -112,7 +112,7 @@ async fn exchange_when(hub: &Arc<Hub>, account: &str, reach: Reach) -> Result<()
     }
     let conditions = hub.conditions();
     let unreachable = if !conditions.online {
-        Some(Error::Offline(OFFLINE.to_owned()).into())
+        Some(Error::Offline(t!(L10N, "drive-offline-changes")).into())
     } else if !hub.drives.get(account).can_sync() {
         Some(unsynced(&record))
     } else {
@@ -225,8 +225,7 @@ pub async fn report(hub: &Hub, account: &str, outcome: Result<()>) {
         return;
     };
     eprintln!("Syncing {} failed: {error:#}", record.name);
-    let message = format!("{error:#}");
-    match trouble::classify(record.provider, &message) {
+    match trouble::classify(record.provider, &error) {
         Trouble::SignInAgain(reason) => {
             attach::ask_to_sign_in(hub, &record, &reason).await;
             hub.drives
@@ -234,13 +233,13 @@ pub async fn report(hub: &Hub, account: &str, outcome: Result<()>) {
         }
         Trouble::Offline => hub.drives.update(account, |live| {
             live.state = DriveState::Offline;
-            live.problem = Some(trouble::explain(record.provider, &message));
+            live.problem = Some(trouble::offline(record.provider));
         }),
-        Trouble::Other(_) => {
+        Trouble::Said(_) | Trouble::Unknown => {
             upkeep::check(hub, account).await;
             hub.drives.update(account, |live| {
                 if live.state == DriveState::Ready {
-                    live.problem = Some(UNSYNCED.to_owned());
+                    live.problem = Some(t!(L10N, "drive-unsynced"));
                 }
             });
         }
@@ -284,9 +283,7 @@ fn group(hub: &Hub, paths: &[PathBuf]) -> Result<BTreeMap<String, Vec<String>>> 
     for path in paths {
         let located = locate(hub, path)?;
         if located.relative.chars().any(char::is_control) {
-            bail!(
-                "Names with line breaks or other control characters can't be kept on this device"
-            );
+            bail!(Error::Unreadable(t!(L10N, "drive-name-unusable")));
         }
         grouped
             .entry(located.record.id)

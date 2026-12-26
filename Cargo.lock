@@ -6422,6 +6422,7 @@ dependencies = [
  "luft-atomic",
  "luft-dbus",
  "luft-dbus-macros",
+ "luft-i18n",
  "luft-identity",
  "luft-tls",
  "rand 0.10.5",

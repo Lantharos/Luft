@@ -13,7 +13,7 @@ A failed call says what went wrong in a way apps can show in the person's langua
 
 - An error is named `<interface>.Error.<Kind>`, such as `com.lantharos.Accounts1.Error.Unsynced`. Apps decide what to show by the kind, so a kind doesn't change once shipped.
 - `NotAuthorized`, when polkit said no, and `Failed`, for anything without a kind of its own, exist on every service. A service adds a kind whenever an app needs to tell that failure apart: to translate it, to offer a way out, or to ask the person something. `NotInstalled` carries the missing model's id, so the app can offer the download.
-- The message is one plain English sentence the service wrote itself, which an app shows when it has no translation for the kind. It never carries what a tool printed, a system error or a path the person didn't name; those go to the journal.
+- The message is one plain sentence the service wrote itself, which an app shows when it has no text of its own for the kind. It's in English, except from services with Fluent files of their own, such as the accounts service, which say it in the person's language. It never carries what a tool printed, a system error or a path the person didn't name; those go to the journal.
 
 In a service, `luft_dbus::errors!` declares the kinds:
 

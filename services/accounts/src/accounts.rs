@@ -4,14 +4,14 @@ use std::sync::Arc;
 
 use anyhow::{Result, bail};
 use luft_accounts::types::{Provider, Service};
+use luft_i18n::t;
 use zeroize::Zeroizing;
 
+use crate::L10N;
 use crate::bus::Error;
 use crate::drives;
 use crate::hub::Hub;
 use crate::store::{Record, Secret, new_id};
-
-const GOOGLE_CONSENT: &str = "Sign in to Google again to allow what this account is now used for.";
 
 pub struct NewAccount {
     pub provider: Provider,
@@ -152,9 +152,7 @@ pub async fn set_services(
         .filter(|service| asked.contains(service))
         .collect();
     if wanted.is_empty() {
-        bail!(Error::Unreadable(
-            "An account has to be used for something.".to_owned()
-        ));
+        bail!(Error::Unreadable(t!(L10N, "account-without-use")));
     }
     if record.provider == Provider::Icloud && wanted.contains(&Service::Calendars) {
         keep_calendar_password(hub, id, password).await?;
@@ -170,7 +168,7 @@ pub async fn set_services(
     hub.records().edit(id, |record| {
         record.services = wanted;
         if consent {
-            record.sign_in_again = Some(GOOGLE_CONSENT.to_owned());
+            record.sign_in_again = Some(t!(L10N, "again-google-services"));
         }
     })?;
     hub.accounts_changed().await;
@@ -193,14 +191,12 @@ async fn keep_calendar_password(
         calendar_password,
     }) = hub.keyring.load(id).await?
     else {
-        bail!("The saved sign-in is missing. Sign in again.");
+        bail!(Error::SignIn(t!(L10N, "again-missing")));
     };
     let calendar_password = match (password, calendar_password) {
         (Some(typed), _) => typed,
         (None, Some(_)) => return Ok(()),
-        (None, None) => bail!(Error::Unreadable(
-            "iCloud calendars need an app-specific password.".to_owned()
-        )),
+        (None, None) => bail!(Error::Unreadable(t!(L10N, "again-apple-calendars"))),
     };
     let secret = Secret::Apple {
         password: apple,

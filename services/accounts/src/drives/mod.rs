@@ -13,8 +13,9 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use luft_accounts::types::{Drive, DriveState, Provider, Usage};
+use luft_i18n::t;
 
 pub use attach::{attach, detach, rename};
 pub use keep::{free, keep, reach_cloud, report, sync};
@@ -23,6 +24,8 @@ pub use states::states;
 pub use upkeep::run as upkeep;
 pub use watch::{Watcher, follow_changes};
 
+use crate::L10N;
+use crate::bus::Error;
 use crate::hub::Hub;
 use crate::store::Record;
 
@@ -193,13 +196,14 @@ pub struct Located {
 }
 
 pub fn locate(hub: &Hub, path: &Path) -> Result<Located> {
-    let (name, relative) = split(&hub.paths.cloud, path).context("That isn't in a cloud drive")?;
+    let gone = || Error::Gone(t!(L10N, "drive-gone"));
+    let (name, relative) = split(&hub.paths.cloud, path).ok_or_else(gone)?;
     let record = hub
         .records()
         .drives()
         .find(|record| record.name == name)
         .cloned()
-        .context("That cloud drive isn't here anymore")?;
+        .ok_or_else(gone)?;
     hub.drives
         .update(&record.id, |live| live.used = Some(Instant::now()));
     hub.drives.changed.notify_one();

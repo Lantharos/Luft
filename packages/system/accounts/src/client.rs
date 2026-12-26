@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::io::{Read, Write};
+use std::io::{PipeReader, Read, Write};
 
 use futures_util::{Stream, StreamExt};
 use luft_dbus::{explain, objects, session};
@@ -19,10 +19,10 @@ const ACCOUNTS: &str = "com.lantharos.Accounts1";
 const FILES: &str = "com.lantharos.Accounts1.Files";
 const CALENDARS: &str = "com.lantharos.Accounts1.Calendars";
 
-const LONGEST_PASSWORD: usize = 4096;
+const TOO_LONG_PASSWORD: usize = 4097;
 
 /// Why the service refused: `kind` is the last part of its D-Bus error name,
-/// such as `Unsynced`, for apps to translate, and `message` says it in English.
+/// such as `Unsynced`, for apps to act on, and `message` says it in the person's language.
 pub struct Refused {
     pub kind: Option<String>,
     pub message: String,
@@ -104,22 +104,24 @@ pub async fn accounts() -> Result<Vec<Account>, Refused> {
     serde_json::from_str(&text).map_err(Refused::unnamed)
 }
 
-/// Starts a sign-in. The password goes to the service through a pipe, so it
-/// is never part of a message on the bus.
+/// A pipe with `password` in it, so it is never part of a message on the bus.
+/// The service refuses one that's too long, so no more than that goes in.
+fn handed_over(password: &str) -> Result<PipeReader, String> {
+    let password = &password.as_bytes()[..password.len().min(TOO_LONG_PASSWORD)];
+    let (reader, mut writer) = std::io::pipe().map_err(|error| error.to_string())?;
+    writer
+        .write_all(password)
+        .map_err(|error| error.to_string())?;
+    Ok(reader)
+}
+
+/// Starts a sign-in.
 async fn start_sign_in(
     method: &str,
     subject: &str,
     credentials: &Credentials,
 ) -> Result<String, String> {
-    let password = credentials.password.as_deref().unwrap_or_default();
-    if password.len() > LONGEST_PASSWORD {
-        return Err("That password is too long.".to_owned());
-    }
-    let (reader, mut writer) = std::io::pipe().map_err(|error| error.to_string())?;
-    writer
-        .write_all(password.as_bytes())
-        .map_err(|error| error.to_string())?;
-    drop(writer);
+    let password = handed_over(credentials.password.as_deref().unwrap_or_default())?;
     let without_password = Credentials {
         password: None,
         ..credentials.clone()
@@ -127,7 +129,7 @@ async fn start_sign_in(
     call(
         ACCOUNTS,
         method,
-        &(subject, json(&without_password), Fd::from(&reader)),
+        &(subject, json(&without_password), Fd::from(&password)),
     )
     .await
 }
@@ -294,18 +296,11 @@ pub async fn set_services(
     services: &[Service],
     password: &str,
 ) -> Result<(), String> {
-    if password.len() > LONGEST_PASSWORD {
-        return Err("That password is too long.".to_owned());
-    }
-    let (reader, mut writer) = std::io::pipe().map_err(|error| error.to_string())?;
-    writer
-        .write_all(password.as_bytes())
-        .map_err(|error| error.to_string())?;
-    drop(writer);
+    let password = handed_over(password)?;
     call(
         ACCOUNTS,
         "SetServices",
-        &(account, json(&services), Fd::from(&reader)),
+        &(account, json(&services), Fd::from(&password)),
     )
     .await
 }

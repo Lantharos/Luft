@@ -1,14 +1,17 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use luft_accounts::types::{Document, ExportFormat};
+use luft_i18n::t;
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
 use super::changes::announce;
 use super::tree::{MY_DRIVE, SHARED_DRIVES, SHARED_WITH_ME, shown};
 use super::{blocking, file, folder};
+use crate::L10N;
+use crate::bus::Error;
 use crate::hub::Hub;
 use crate::providers::google::{self, Change, File};
 use crate::store::Record;
@@ -72,9 +75,11 @@ pub async fn export(
         let mut tree = tree.lock().await;
         file(hub, &record.id, &mut tree, relative).await?
     };
-    let (kind, id) = found.document().context("That isn't a Google document")?;
-    let (types, extension) =
-        google::export_type(kind, format).context("This document can't be saved that way")?;
+    let (kind, id) = found
+        .document()
+        .ok_or_else(|| Error::Gone(t!(L10N, "document-not-one")))?;
+    let (types, extension) = google::export_type(kind, format)
+        .ok_or_else(|| Error::Failed(t!(L10N, "document-format")))?;
     let id = id.to_owned();
     let stem = shown(&found.name);
     blocking(hub, &record.id, move |access| {

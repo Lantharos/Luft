@@ -9,6 +9,7 @@
 	{"name": "extension-reminders", "bundle": "extension-reminders", "mask": "extensions/reminders/locales/*/reminders.ftl", "sources": ["extensions/reminders"]},
 	{"name": "extension-phosphor", "bundle": "extension-phosphor", "mask": "extensions/phosphor/locales/*/phosphor.ftl", "sources": ["extensions/phosphor"]},
 	{"name": "luft-settings", "bundle": "luft-settings", "mask": "services/settings/locales/*/settings.ftl", "sources": ["services/settings/src/modules/system/drives", "services/settings/src/modules/devices/power/discharge.rs", "services/settings/src/modules/system/security", "services/settings/src/modules/system/timezone.rs", "services/settings/src/modules/system/housekeeping/mod.rs", "services/settings/src/modules/devices/power/manager.rs", "services/settings/src/modules/devices/power/inhibitors.rs", "services/settings/src/modules/system/watchdog/mod.rs", "services/settings/src/modules/devices/printers"]},
+	{"name": "luft-accounts", "bundle": "luft-accounts", "mask": "services/accounts/locales/*/accounts.ftl", "sources": ["services/accounts/src"]},
 	{"name": "luft-portal", "bundle": "luft-portal", "mask": "services/portal/locales/*/portal.ftl", "sources": ["services/portal/src"]},
 	{"name": "neighbor", "bundle": "neighbor", "mask": "services/windows/locales/*/neighbor.ftl", "sources": ["services/windows/src/notice.rs"]},
 	{"name": "ui", "bundle": "ui", "mask": "packages/web/ui/locales/*/ui.ftl", "sources": ["packages/web/ui/src"]},

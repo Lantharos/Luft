@@ -1,10 +1,13 @@
 use std::io::{Read, Write};
 use std::os::fd::OwnedFd;
 
-use anyhow::{Context, Result, anyhow};
+use anyhow::{Context, Result};
+use luft_i18n::t;
 use zbus::{Connection, Fd};
 
 use super::secret::Secret;
+use crate::L10N;
+use crate::bus::Error;
 
 const NAME: &str = "com.lantharos.Keyring1";
 const PATH: &str = "/com/lantharos/Keyring1";
@@ -21,10 +24,7 @@ fn key(account: &str) -> String {
 }
 
 fn explain(error: zbus::Error) -> anyhow::Error {
-    match error {
-        zbus::Error::MethodError(_, Some(message), _) => anyhow!("Luft Keyring: {message}"),
-        error => anyhow!("Luft Keyring isn't reachable: {error}"),
-    }
+    anyhow::Error::new(error).context(Error::Failed(t!(L10N, "account-keyring")))
 }
 
 impl Keyring {
@@ -50,7 +50,7 @@ impl Keyring {
         drop(reader);
         feeding
             .await?
-            .context("The secret couldn't be handed to Luft Keyring")?;
+            .context("the secret couldn't be handed to Luft Keyring")?;
         stored.map_err(explain)?;
         Ok(())
     }
@@ -78,9 +78,9 @@ impl Keyring {
         if !found {
             return Ok(None);
         }
-        Ok(Some(
-            serde_json::from_slice(&bytes).context("The saved sign-in is damaged")?,
-        ))
+        Ok(Some(serde_json::from_slice(&bytes).with_context(|| {
+            Error::SignIn(t!(L10N, "again-missing"))
+        })?))
     }
 
     pub async fn delete(&self, account: &str) -> Result<()> {

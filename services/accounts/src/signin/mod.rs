@@ -8,10 +8,13 @@ use std::time::Duration;
 
 use anyhow::{Result, anyhow};
 use luft_accounts::types::{Answer, Credentials, Provider, Service, Step};
+use luft_i18n::t;
 use tokio::sync::mpsc;
 use tokio::task::AbortHandle;
 use zeroize::Zeroizing;
 
+use crate::L10N;
+use crate::bus::Error;
 use crate::hub::Hub;
 use crate::providers::{apps, trouble};
 use crate::store::new_id;
@@ -23,6 +26,10 @@ struct Session {
     answers: mpsc::UnboundedSender<Answer>,
     task: Option<AbortHandle>,
     browser: bool,
+}
+
+fn ended() -> Error {
+    Error::Gone(t!(L10N, "signin-ended"))
 }
 
 #[derive(Default)]
@@ -51,7 +58,7 @@ impl Flow {
         self.answers
             .recv()
             .await
-            .ok_or_else(|| anyhow!("Signing in was stopped"))
+            .ok_or_else(|| anyhow!("nobody can answer anymore"))
     }
 }
 
@@ -68,13 +75,8 @@ impl SignIns {
 
     pub fn answer(&self, session: &str, answer: Answer) -> Result<()> {
         let sessions = self.sessions();
-        let session = sessions
-            .get(session)
-            .ok_or_else(|| anyhow!("That sign-in has ended"))?;
-        session
-            .answers
-            .send(answer)
-            .map_err(|_| anyhow!("That sign-in has ended"))
+        let session = sessions.get(session).ok_or_else(ended)?;
+        session.answers.send(answer).map_err(|_| ended().into())
     }
 
     pub fn cancel(&self, session: &str) {
@@ -131,7 +133,7 @@ pub async fn start(
             .get(account)
             .is_none_or(|record| record.provider != provider)
     {
-        return Err(crate::bus::Error::account_gone().into());
+        return Err(Error::account_gone().into());
     }
     let browser = uses_browser(provider, &typed);
     if browser {
@@ -200,7 +202,7 @@ async fn attempt(mut flow: Flow) -> Step {
         Err(error) => {
             eprintln!("Signing in to {} failed: {error:#}", provider.name());
             Step::Failed {
-                message: trouble::explain_sign_in(provider, &format!("{error:#}")),
+                message: trouble::explain_sign_in(provider, &error),
             }
         }
     }

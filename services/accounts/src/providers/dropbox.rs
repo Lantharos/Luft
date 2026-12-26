@@ -1,7 +1,10 @@
-use anyhow::{Context, Result, anyhow};
+use anyhow::{Context, Result};
+use luft_accounts::types::Provider;
 use serde::Deserialize;
 
+use super::trouble::offline;
 use super::{encode_path, http};
+use crate::bus::Error;
 
 #[derive(Deserialize)]
 struct Account {
@@ -14,10 +17,10 @@ pub fn email(access: &str) -> Result<String> {
         .header("Authorization", &format!("Bearer {access}"))
         .content_type("application/json")
         .send("null")
-        .map_err(|error| anyhow!("Dropbox didn't answer: {error}"))?
+        .with_context(|| Error::Offline(offline(Provider::Dropbox)))?
         .body_mut()
         .read_json()
-        .context("Dropbox's answer couldn't be read")?;
+        .context("the answer couldn't be read")?;
     Ok(account.email)
 }
 

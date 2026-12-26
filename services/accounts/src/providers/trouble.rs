@@ -1,15 +1,43 @@
-use luft_accounts::types::Provider;
+use luft_accounts::types::{DriveState, Provider};
+use luft_i18n::t;
+use zbus::DBusError;
 
-pub const ADVANCED_DATA_PROTECTION: &str = "Your Apple Account uses Advanced Data Protection, so iCloud Drive only opens outside Apple devices when Access iCloud Data on the Web is on. On your iPhone, open Settings, tap your name, then iCloud, and turn on Access iCloud Data on the Web. Then sign in again and approve the request on your iPhone.";
-const APPLE_CHECK: &str = "Apple asks you to confirm it's you about once a month. Sign in again to keep iCloud Drive on this computer.";
-const APPLE_PASSWORD: &str = "That Apple Account email or password isn't right.";
-const WRONG_PASSWORD: &str = "The server didn't accept that user name and password.";
+use crate::L10N;
+use crate::bus::Error;
 
+/// What stands in the way of an account, and what to say about it.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Trouble {
     SignInAgain(String),
     Offline,
-    Other(String),
+    /// Something Luft has words for.
+    Said(String),
+    Unknown,
+}
+
+impl Trouble {
+    /// How the drive stands with this in its way, and why.
+    pub fn shown(self, provider: Provider) -> (DriveState, String) {
+        match self {
+            Trouble::SignInAgain(reason) => (DriveState::SignInAgain, reason),
+            Trouble::Offline => (DriveState::Offline, offline(provider)),
+            Trouble::Said(words) => (DriveState::Problem, words),
+            Trouble::Unknown => (
+                DriveState::Problem,
+                match own_server(provider) {
+                    true => t!(L10N, "drive-problem-server"),
+                    false => t!(L10N, "drive-problem", service = provider.name()),
+                },
+            ),
+        }
+    }
+}
+
+fn own_server(provider: Provider) -> bool {
+    matches!(
+        provider,
+        Provider::Nextcloud | Provider::Webdav | Provider::Caldav
+    )
 }
 
 fn mentions(error: &str, needles: &[&str]) -> bool {
@@ -17,11 +45,19 @@ fn mentions(error: &str, needles: &[&str]) -> bool {
     needles.iter().any(|needle| error.contains(needle))
 }
 
-pub fn classify(provider: Provider, error: &str) -> Trouble {
+pub fn classify(provider: Provider, error: &anyhow::Error) -> Trouble {
+    let named = error.downcast_ref::<Error>();
+    match named {
+        Some(Error::SignIn(reason)) => return Trouble::SignInAgain(reason.clone()),
+        Some(Error::Offline(_)) => return Trouble::Offline,
+        _ => {}
+    }
+    let printed = format!("{error:#}");
     if mentions(
-        error,
+        &printed,
         &[
             "no such host",
+            "host not found",
             "connection refused",
             "network is unreachable",
             "i/o timeout",
@@ -35,11 +71,13 @@ pub fn classify(provider: Provider, error: &str) -> Trouble {
     ) {
         return Trouble::Offline;
     }
-    let again = |reason: &str| Trouble::SignInAgain(reason.to_owned());
+    if let Some(words) = named.and_then(|named| named.description()) {
+        return Trouble::Said(words.to_owned());
+    }
     match provider {
         Provider::Icloud
             if mentions(
-                error,
+                &printed,
                 &[
                     "requestpcs",
                     "pcs cookies",
@@ -48,14 +86,14 @@ pub fn classify(provider: Provider, error: &str) -> Trouble {
                 ],
             ) =>
         {
-            again(ADVANCED_DATA_PROTECTION)
+            Trouble::SignInAgain(t!(L10N, "again-apple-protected"))
         }
-        Provider::Icloud if mentions(error, &["incorrect username or password", "-20101"]) => {
-            again(APPLE_PASSWORD)
+        Provider::Icloud if mentions(&printed, &["incorrect username or password", "-20101"]) => {
+            Trouble::SignInAgain(t!(L10N, "signin-wrong-apple"))
         }
         Provider::Icloud
             if mentions(
-                error,
+                &printed,
                 &[
                     "trust token",
                     "please reauth",
@@ -66,14 +104,13 @@ pub fn classify(provider: Provider, error: &str) -> Trouble {
                 ],
             ) =>
         {
-            again(APPLE_CHECK)
+            Trouble::SignInAgain(t!(L10N, "again-apple"))
         }
         Provider::Dropbox | Provider::Google
             if mentions(
-                error,
+                &printed,
                 &[
                     "invalid_grant",
-                    "aadsts",
                     "expired_access_token",
                     "invalid_access_token",
                     "couldn't fetch token",
@@ -84,72 +121,82 @@ pub fn classify(provider: Provider, error: &str) -> Trouble {
                 ],
             ) =>
         {
-            Trouble::SignInAgain(format!("{} needs you to sign in again.", provider.name()))
+            Trouble::SignInAgain(again(provider))
         }
-        Provider::Nextcloud | Provider::Webdav if mentions(error, &["401", "unauthorized"]) => {
-            again(WRONG_PASSWORD)
+        Provider::Nextcloud | Provider::Webdav if mentions(&printed, &["401", "unauthorized"]) => {
+            Trouble::SignInAgain(t!(L10N, "signin-wrong"))
         }
-        _ => Trouble::Other(plain(error)),
+        _ => Trouble::Unknown,
     }
 }
 
-pub fn explain(provider: Provider, error: &str) -> String {
-    match classify(provider, error) {
-        Trouble::SignInAgain(reason) => reason,
-        Trouble::Offline => format!(
-            "{} can't be reached. Check your internet connection.",
-            provider.name()
-        ),
-        Trouble::Other(message) => message,
+pub fn again(provider: Provider) -> String {
+    t!(L10N, "again-service", service = provider.name())
+}
+
+pub fn offline(provider: Provider) -> String {
+    if own_server(provider) {
+        t!(L10N, "drive-offline-server")
+    } else {
+        t!(L10N, "drive-offline", service = provider.name())
     }
 }
 
-pub fn explain_sign_in(provider: Provider, error: &str) -> String {
+/// An error as apps hear it, with what went wrong underneath in the journal.
+pub fn explained(provider: Provider, error: anyhow::Error) -> Error {
+    eprintln!("{}: {error:#}", provider.name());
+    match classify(provider, &error) {
+        Trouble::SignInAgain(reason) => Error::SignIn(reason),
+        Trouble::Offline => Error::Offline(offline(provider)),
+        Trouble::Said(_) => error.into(),
+        Trouble::Unknown => Error::Failed(t!(L10N, "account-failed")),
+    }
+}
+
+/// Why signing in didn't work.
+pub fn explain_sign_in(provider: Provider, error: &anyhow::Error) -> String {
     match classify(provider, error) {
+        Trouble::Offline => offline(provider),
+        Trouble::Said(words) => words,
         Trouble::SignInAgain(reason)
             if !matches!(provider, Provider::Dropbox | Provider::Google) =>
         {
             reason
         }
-        Trouble::Offline => format!(
-            "{} can't be reached. Check your internet connection.",
-            provider.name()
-        ),
-        _ => plain(error),
+        Trouble::SignInAgain(_) | Trouble::Unknown => t!(L10N, "signin-failed"),
     }
-}
-
-fn plain(error: &str) -> String {
-    let first = error.lines().next().unwrap_or(error).trim();
-    let mut sentence: String = first.chars().take(200).collect();
-    if let Some(first) = sentence.get_mut(..1) {
-        first.make_ascii_uppercase();
-    }
-    sentence
 }
 
 #[cfg(test)]
 mod tests {
+    use anyhow::anyhow;
     use luft_accounts::types::Provider;
+    use luft_i18n::t;
 
-    use super::{ADVANCED_DATA_PROTECTION, Trouble, classify};
+    use super::{Trouble, classify};
+    use crate::L10N;
 
     #[test]
     fn apple_problems_ask_for_the_right_thing() {
-        let adp = classify(
-            Provider::Icloud,
-            "requestPCS(iclouddrive): timed out waiting for device approval after 5 minutes",
-        );
-        assert_eq!(
-            adp,
-            Trouble::SignInAgain(ADVANCED_DATA_PROTECTION.to_owned())
-        );
-        assert!(
-            matches!(classify(Provider::Icloud, "trust token expired, please reauth"), Trouble::SignInAgain(reason) if reason.contains("once a month"))
-        );
-        assert!(
-            matches!(classify(Provider::Icloud, "authSRPComplete: sign in failed: 401 : {\"code\" : \"-20101\"}"), Trouble::SignInAgain(reason) if reason.contains("isn't right"))
-        );
+        for (error, reason) in [
+            (
+                "requestPCS(iclouddrive): timed out waiting for device approval after 5 minutes",
+                t!(L10N, "again-apple-protected"),
+            ),
+            (
+                "trust token expired, please reauth",
+                t!(L10N, "again-apple"),
+            ),
+            (
+                "authSRPComplete: sign in failed: 401 : {\"code\" : \"-20101\"}",
+                t!(L10N, "signin-wrong-apple"),
+            ),
+        ] {
+            assert_eq!(
+                classify(Provider::Icloud, &anyhow!(error)),
+                Trouble::SignInAgain(reason)
+            );
+        }
     }
 
     #[test]
@@ -157,12 +204,17 @@ mod tests {
         assert_eq!(
             classify(
                 Provider::Dropbox,
-                "Post \"https://api.dropboxapi.com\": dial tcp: lookup api.dropboxapi.com: no such host"
+                &anyhow!(
+                    "Post \"https://api.dropboxapi.com\": dial tcp: lookup api.dropboxapi.com: no such host"
+                )
             ),
             Trouble::Offline
         );
         assert!(matches!(
-            classify(Provider::Dropbox, "couldn't fetch token: invalid_grant"),
+            classify(
+                Provider::Dropbox,
+                &anyhow!("couldn't fetch token: invalid_grant")
+            ),
             Trouble::SignInAgain(_)
         ));
     }

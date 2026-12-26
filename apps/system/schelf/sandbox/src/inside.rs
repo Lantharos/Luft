@@ -5,7 +5,7 @@ use std::path::Path;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
 
-use crate::request::Request;
+use crate::request::{RESTORE_WINDOWS, Request};
 
 /// Listens at `socket`, which appears only once connecting to it works.
 fn listen(socket: &Path) -> io::Result<UnixListener> {
@@ -40,7 +40,9 @@ pub fn serve(arguments: Vec<String>) -> i32 {
         .accept()
         .and_then(|(stream, _)| Request::receive(stream))
         .and_then(|request| match request {
-            Request::Launch { arguments } => start(&command, &arguments, &running),
+            Request::Launch { arguments, windows } => {
+                start(&command, &arguments, windows, &running)
+            }
             Request::Quit => Err(io::ErrorKind::InvalidInput.into()),
         });
     let first = match first {
@@ -54,8 +56,8 @@ pub fn serve(arguments: Vec<String>) -> i32 {
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             match Request::receive(stream) {
-                Ok(Request::Launch { arguments }) => {
-                    if let Err(error) = start(&command, &arguments, &accepting) {
+                Ok(Request::Launch { arguments, windows }) => {
+                    if let Err(error) = start(&command, &arguments, windows, &accepting) {
                         eprintln!("Couldn't start another window of the app: {error}");
                     }
                 }
@@ -70,6 +72,7 @@ pub fn serve(arguments: Vec<String>) -> i32 {
 fn start(
     command: &[String],
     arguments: &[String],
+    windows: Option<String>,
     running: &Mutex<HashSet<u32>>,
 ) -> io::Result<u32> {
     let [program, options @ ..] = command else {
@@ -79,6 +82,7 @@ fn start(
     let child = Command::new(program)
         .args(options)
         .args(arguments)
+        .envs(windows.map(|windows| (RESTORE_WINDOWS, windows)))
         .spawn()?;
     running.insert(child.id());
     Ok(child.id())

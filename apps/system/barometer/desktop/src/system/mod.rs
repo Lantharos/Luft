@@ -1,5 +1,4 @@
 mod battery;
-mod block_events;
 mod cpu;
 mod cpu_info;
 mod drives;
@@ -40,6 +39,8 @@ pub struct Tick {
     cpu: CpuSample,
     memory: MemorySample,
     gpus: Vec<GpuSample>,
+    /// How much of the last seconds the app or service that waited longest for drives spent waiting, while that is measured.
+    pub waiting: Option<f32>,
     drives: Vec<DriveSample>,
     networks: Vec<NetworkSample>,
     batteries: Vec<BatterySample>,
@@ -97,6 +98,7 @@ impl System {
             gpus: self
                 .gpus
                 .sample(page.filter(|page| page.starts_with("gpu:"))),
+            waiting: None,
             drives: self
                 .drives
                 .sample(elapsed, page.filter(|page| page.starts_with("drive:"))),

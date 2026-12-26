@@ -63,6 +63,16 @@ impl Stat {
     }
 }
 
+pub fn threads(pid: u32) -> Vec<u32> {
+    let Ok(entries) = fs::read_dir(format!("/proc/{pid}/task")) else {
+        return vec![pid];
+    };
+    entries
+        .flatten()
+        .filter_map(|entry| entry.file_name().to_str()?.parse().ok())
+        .collect()
+}
+
 #[derive(Default, Clone, Copy)]
 pub struct Rates {
     pub cpu: f32,
@@ -217,7 +227,7 @@ fn joined(command: &[u8]) -> String {
     text.trim_end_matches('\0').replace('\0', " ")
 }
 
-fn display_name(comm: &str, command: &[u8]) -> String {
+pub fn display_name(comm: &str, command: &[u8]) -> String {
     if comm.len() < COMM_LENGTH {
         return comm.to_owned();
     }

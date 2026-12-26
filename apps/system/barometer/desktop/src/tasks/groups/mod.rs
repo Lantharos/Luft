@@ -10,8 +10,8 @@ use specta::Type;
 
 use crate::gpu::ProcessGpu;
 use crate::tasks::apps::{Scopes, Window, Windowed};
-pub use tree::{Group, key_of_cgroup, unit_path};
-use tree::{Leaf, leaf_of, leaves};
+pub use tree::{Group, key_of_cgroup, leaves, unit_path};
+use tree::{Leaf, leaf_of};
 use usage::Cgroup;
 
 #[derive(Serialize, Clone, Type)]

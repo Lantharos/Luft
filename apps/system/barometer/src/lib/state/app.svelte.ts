@@ -8,6 +8,7 @@ import { entries, focusOf } from './entries.svelte';
 import { monitor } from './monitor.svelte';
 import { processes } from './processes.svelte';
 import { settings } from './settings.svelte';
+import { waits } from './waits.svelte';
 
 const DISK_COLUMNS = ['read', 'write', 'readTotal', 'writeTotal'];
 const GPU_COLUMNS = ['gpu', 'vram', 'encoder', 'decoder'];
@@ -34,6 +35,7 @@ class AppStore {
 		settings.load(backend, state.settings);
 		processes.start(backend);
 		entries.start(backend);
+		waits.start(backend);
 		this.focus(focusOf(state.activation.arguments));
 		sabineEvents.singleInstance((activation) => this.focus(focusOf(activation.arguments)));
 		await backend.configure(settings.value.interval, settings.value.history);

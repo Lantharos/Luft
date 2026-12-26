@@ -16,6 +16,8 @@ asks:
   - { ask: ram usage, to: performance }
   - { ask: gpu usage, to: performance }
   - { ask: network speed, to: performance }
+  - { ask: apps lag or freeze, to: waiting-for-drives }
+  - { ask: slow drive, to: waiting-for-drives }
 ---
 
 Barometer is the system monitor. Open it with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Esc</kbd>, or from the right-click menu of the taskbar or the desktop.
@@ -28,7 +30,7 @@ Barometer is the system monitor. Open it with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<
 - **Background** holds what you started or installed that has no window: apps that keep running after you close them, such as Mailman checking for new mail, extensions, and helpers like Flatpak's.
 - **System** holds Luft's own services, Kestrel and the rest of the system. It starts folded.
 
-An app's processor, memory and disk use count every process it started, read from the system's own accounting for the app, so memory several processes share is counted once. Services that work for several apps at once, such as the audio server and the portals, are listed on their own under System or Background rather than under any one app.
+An app's processor, memory and disk use count every process it started, read from the system's own accounting for the app, so memory several processes share is counted once. Something that belongs to no app, such as a command a script started or a container, goes by the name of the script, program or container. Services that work for several apps at once, such as the audio server and the portals, are listed on their own under System or Background rather than under any one app.
 
 Sorting by a column sorts within each group. The list button next to the search field shows every process in one list instead, and Barometer remembers which you chose. The columns, PID and user among them, are in the header's right-click menu. Search finds apps and processes by name, command or PID, and you can start typing anywhere in the list.
 
@@ -45,6 +47,14 @@ An app that stopped answering is marked **Not responding**. Right-click an app o
 Live graphs for the processor, memory, each graphics card, drive and network connection, and the battery. NVIDIA graphics are read through NVIDIA's driver; AMD and Intel graphics where the kernel reports them.
 
 In its preferences you can change how often it updates and how much history the graphs keep, and choose Celsius or Fahrenheit, bits or bytes for network speed, and per-core or whole-processor use.
+
+### Waiting for drives
+
+A drive can look idle while apps hang on it, so each drive's page also shows how much of the last ten seconds something was **Waiting for drives**. It measures while the page is open and visible, and notices waits from about a tenth of a second.
+
+Below the graphs are the apps and services that waited, the most affected first. The line in the graph follows the first of them. Barometer can't tell which drive an app waits for, so with several drives every page shows the same apps.
+
+When a Btrfs drive has no room left for its metadata, the records of where files are, saving anything takes long. Barometer says so on that drive's page. It can happen while the drive still has free space.
 
 ## Keyboard shortcuts
 

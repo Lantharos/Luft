@@ -36,6 +36,7 @@ export const native: Backend = {
 	onTick: (callback) => batched(events.barometerTick, callback),
 	onDevices: (callback) => batched(events.barometerDevices, callback),
 	onEntries: (callback) => batched(events.barometerEntries, callback),
+	onWaits: (callback) => batched(events.barometerWaits, callback),
 	onCatalog: (callback) => batched(events.barometerCatalog, callback),
 	onProcesses: (callback) => batched(events.barometerProcesses, (bytes) => callback(floats(bytes)))
 };

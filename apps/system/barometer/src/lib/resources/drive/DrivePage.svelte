@@ -10,20 +10,25 @@
 	import Stats from '#lib/resources/common/Stats.svelte';
 	import { byId, driveKinds } from '#lib/resources/registry.js';
 	import { monitor } from '#lib/state/monitor.svelte.js';
+	import { waits } from '#lib/state/waits.svelte.js';
 
 	interface Props {
 		info: DriveInfo;
 	}
 
 	const TRANSFER_FLOOR = 1024 * 1024;
+	const RECENT_MS = 10_000;
 
 	let { info }: Props = $props();
 
 	let drive = $derived(monitor.latest ? byId(monitor.latest.drives, info.id) : undefined);
 	let space = $derived(drive?.space);
+	let recent = $derived(monitor.ticks.filter((tick) => tick.time > (monitor.latest?.time ?? 0) - RECENT_MS));
+	let stalled = $derived(recent.some((tick) => byId(tick.drives, info.id)?.space?.metadataFull));
 	let kind = $derived(driveKinds()[info.kind]);
 	let label = $derived({
 		busy: t('barometer-drive-busy'),
+		waiting: t('barometer-drive-waiting'),
 		read: t('barometer-drive-read'),
 		write: t('barometer-drive-write'),
 		reading: t('barometer-column-read'),
@@ -56,8 +61,14 @@
 		title={t('barometer-drive-activity')}
 		tall
 		max={100}
-		lines={[{ values: series((sample) => sample.busy) }]}
-		legend={[{ label: label.busy, value: percent(drive?.busy ?? null) }]}
+		lines={[
+			{ values: series((sample) => sample.busy) },
+			{ values: monitor.ticks.map((tick) => tick.waiting), tone: 'soft', fill: false }
+		]}
+		legend={[
+			{ label: label.busy, value: percent(drive?.busy ?? null) },
+			{ label: label.waiting, value: percent(monitor.latest?.waiting ?? null), tone: 'soft' }
+		]}
 		scale={() => percent(100)}
 	/>
 
@@ -74,6 +85,12 @@
 			{ label: label.write, value: rate(drive?.write ?? 0), tone: 'soft' }
 		]}
 		scale={(max) => rate(max)}
+	/>
+
+	<Facts
+		title={label.waiting}
+		note={stalled ? t('barometer-drive-metadata-full') : undefined}
+		facts={waits.list.map((app) => ({ label: app.name, value: percent(app.share), app }))}
 	/>
 
 	<Stats

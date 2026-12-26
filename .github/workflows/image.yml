@@ -562,6 +562,8 @@ jobs:
           pcr-key-3: ${{ secrets.LUFT_PCR_KEY_3 }}
 
       - name: Build both images
+        env:
+          LUFT_MIGRATE_HOMES: 1
         run: |
           os/image/build.sh luft luft-nvidia --cache-from "$CACHE" --cache-to "$CACHE" \
             --build-arg "VERSION=$VERSION" --build-arg "REVISION=$GITHUB_SHA" --build-arg "RELEASE_NOTES=$RELEASE_NOTES" \

@@ -17,6 +17,7 @@ const STATE: &str = "/var/lib/luft/system-packages";
 const CACHE: &str = "/var/cache/luft/system-packages";
 
 const REPORTS: &str = "/var/lib/crashd";
+const JOURNAL: &str = "/var/log/journal";
 const TEMPORARY: &str = "/var/tmp";
 const SWAP: &str = "/var/swap";
 const CARRIED: [&str; 4] = [
@@ -313,7 +314,7 @@ const PRIVATE: &[Mount] = &[
 const OPTIONAL: &[Mount] = &[
     dir(SWAP, 0o700),
     dir(drives::FOLDER, 0o700),
-    dir("/var/log/journal", 0o755),
+    dir(JOURNAL, 0o755),
     dir("/var/lib/systemd/coredump", 0o755),
     dir(REPORTS, 0o700),
 ];
@@ -331,7 +332,7 @@ pub(in crate::disk) fn in_memory() -> impl Iterator<Item = (&'static str, String
     PRIVATE
         .iter()
         .chain(OPTIONAL)
-        .filter(|spec| spec.target != SWAP)
+        .filter(|spec| ![SWAP, JOURNAL].contains(&spec.target))
         .map(|spec| {
             let group = spec.group.map_or("root".into(), CStr::to_string_lossy);
             let line = |path: &str, mode: u32| format!("d {path} {mode:04o} root {group} -\n");

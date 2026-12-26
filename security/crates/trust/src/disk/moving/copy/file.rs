@@ -27,6 +27,7 @@ const KEPT: IFlags = INHERITED
     .union(IFlags::NODUMP);
 const PASSED_ON: [&str; 2] = ["system.posix_acl_default", "btrfs.compression"];
 const SUBVOLUME_ROOT: u64 = 256;
+const PLACEHOLDER: u64 = 2;
 pub(super) const LARGEST_ATTRIBUTE: usize = 64 << 10;
 const CLONE_RANGE: libc::c_ulong = 0x4020_940D;
 
@@ -43,9 +44,22 @@ struct CloneRange {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) struct Flags(IFlags);
 
+/// Whether this is the empty folder a snapshot has in place of a subvolume. It's made up each
+/// time it's looked at, with the current time and nothing that answers for its attributes.
+pub(super) fn is_placeholder(meta: &Metadata) -> bool {
+    meta.is_dir() && meta.ino() == PLACEHOLDER
+}
+
+fn attributes(file: &File) -> Result<IFlags> {
+    match rustix::fs::ioctl_getflags(file) {
+        Err(Errno::NOTTY) => Ok(IFlags::empty()),
+        flags => Ok(flags?),
+    }
+}
+
 impl Flags {
     pub fn of(file: &File) -> Result<Self> {
-        let flags = rustix::fs::ioctl_getflags(file)?;
+        let flags = attributes(file)?;
         Ok(Self(IFlags::from_bits_retain(
             flags.bits() & (KEPT.bits() | verity::FLAG),
         )))
@@ -94,7 +108,7 @@ impl Flags {
 }
 
 fn changeable(file: &File) -> Result<IFlags> {
-    let flags = rustix::fs::ioctl_getflags(file)?;
+    let flags = attributes(file)?;
     Ok(IFlags::from_bits_retain(flags.bits() & !verity::FLAG))
 }
 

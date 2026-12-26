@@ -91,6 +91,13 @@ pub(super) fn held(mount: &Path) -> Result<u64> {
     Ok(total)
 }
 
+fn discard(path: &Path) -> Result<()> {
+    match fs::remove_file(path) {
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(()),
+        result => Ok(result?),
+    }
+}
+
 fn intact(path: &Path, hash: &str) -> Result<bool> {
     let mut file = match File::open(path) {
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(false),
@@ -221,7 +228,7 @@ impl Download {
         let blobs = self.blobs();
         let manifest = blobs.join(hash(digest)?);
         if !intact(&manifest, hash(digest)?)? {
-            fs::remove_file(manifest)?;
+            discard(&manifest)?;
             return Ok(false);
         }
         let manifest: Manifest = serde_json::from_slice(&fs::read(manifest)?)?;
@@ -229,7 +236,7 @@ impl Download {
         for blob in manifest.layers.iter().chain([&manifest.config]) {
             let hash = hash(&blob.digest)?;
             if !intact(&blobs.join(hash), hash)? {
-                fs::remove_file(blobs.join(hash))?;
+                discard(&blobs.join(hash))?;
                 whole = false;
             }
         }

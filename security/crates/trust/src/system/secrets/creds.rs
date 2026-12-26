@@ -3,8 +3,10 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 
+use super::scratch::Scratch;
 use super::secret::Secret;
 use crate::disk::{login, unlock::generations};
+use crate::system::firmware::efi;
 use crate::system::host::command::Tool;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -84,4 +86,20 @@ pub fn unseal(name: &str, path: &Path) -> Result<Secret> {
         .arg("-")
         .output_bytes()
         .map(Secret::new)
+}
+
+/// Keeps a secret in the firmware for the start of a signed Luft on this computer.
+pub fn keep_for_startup(name: &str, secret: &Secret) -> Result<()> {
+    let scratch = Scratch::empty()?;
+    let path = scratch.directory().join("sealed");
+    seal(name, secret, Protection::SignedStartup, &path)?;
+    efi::set_luft_variable(name, Some(&std::fs::read(path)?))?;
+    Ok(())
+}
+
+pub fn kept_for_startup(name: &str) -> Option<Secret> {
+    let sealed = efi::luft_variable(name)?;
+    let scratch = Scratch::empty().ok()?;
+    let path = scratch.write("sealed", &Secret::new(sealed)).ok()?;
+    unseal(name, &path).ok()
 }

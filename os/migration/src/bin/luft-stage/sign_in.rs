@@ -1,26 +1,31 @@
 use std::fs::{self, File};
 use std::io::{ErrorKind, Write};
-use std::os::fd::AsFd;
+use std::os::fd::{AsFd, AsRawFd};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
 
 use anyhow::{Context, Result, bail, ensure};
 use luft_meet::handoff::Role;
 use luft_migration::startup::REASON;
 use luft_sign_in_wire::{self as wire, Migration, Preparation, Secret};
+use rustix::fs::{Mode, OFlags, open, openat};
 use sha2::{Digest, Sha256};
+use zeroize::Zeroizing;
 
 use super::people::{self, HOMES};
-use super::{Obstacle, accounts, download, nightly, stage};
+use super::{Args, Obstacle, accounts, download, left_out, nightly, stage};
 
 pub(super) const ROOT: &str = "/sysroot";
 const STAGED: &str = "staged";
 const QUEUED: &str = "queued";
 /// What the staged system takes up besides the partition it moves to.
 const UNPACKED: u64 = 6 << 30;
-const PUBLIC: u64 = 20 << 30;
+/// How large the public system partition is, like after an installation, and where that doesn't
+/// leave enough room for the homes.
+const PUBLIC: u64 = 32 << 30;
+const LEAST_PUBLIC: u64 = 20 << 30;
 /// Where trustd notes that the disk's recovery key is of the older kind.
 const OLDER_KEY: &str = "/var/lib/trustd/recovery-key-older-kind";
 
@@ -150,7 +155,13 @@ pub(super) fn serve() -> Result<()> {
     let result = match request {
         Migration::Check(user) => check().and_then(|()| people::register(&user, None)),
         Migration::Enroll(user, digest) => people::register(&user, Some(digest)),
-        Migration::Prepare(user, key) => prepare(&mut socket, &user, key),
+        Migration::Forget(user) => people::forget(&user),
+        Migration::Settings => left_out::list().map(Preparation::LeftOut),
+        Migration::Prepare {
+            user,
+            personal,
+            disk,
+        } => prepare(&mut socket, &user, &personal, disk.as_ref()),
         Migration::Later => return postpone(),
     }
     .and_then(|state| {
@@ -166,7 +177,6 @@ pub(super) fn serve() -> Result<()> {
         match error.downcast_ref() {
             Some(Obstacle::Update) => Preparation::Update,
             Some(Obstacle::Offline) => Preparation::Offline,
-            Some(Obstacle::Space(gigabytes)) => Preparation::Space(*gigabytes),
             Some(Obstacle::OlderKey) => Preparation::OlderKey,
             Some(Obstacle::Unsupported) => Preparation::Unsupported,
             None => Preparation::Failed,
@@ -226,18 +236,15 @@ fn check() -> Result<()> {
     if !drive.plain && Path::new(OLDER_KEY).try_exists()? {
         bail!(Obstacle::OlderKey);
     }
-    luft_migration::offline::check_drive(&drive.efi, &drive.system, PUBLIC)
+    luft_migration::offline::check_drive(&drive.efi, &drive.system, LEAST_PUBLIC)
         .and_then(|()| accounts::check())
         .context(Obstacle::Unsupported)
 }
 
-fn ensure_space(needed: u64) -> Result<()> {
+/// How many bytes more have to be free for something that takes up `needed`.
+fn lacking(needed: u64) -> Result<u64> {
     let volume = rustix::fs::statvfs(ROOT)?;
-    let missing = needed.saturating_sub(volume.f_frsize * volume.f_bavail);
-    if missing > 0 {
-        bail!(Obstacle::Space(missing.div_ceil(1_000_000_000)));
-    }
-    Ok(())
+    Ok(needed.saturating_sub(volume.f_frsize * volume.f_bavail))
 }
 
 fn prepare_workspace(mount: &Path) -> Result<()> {
@@ -285,17 +292,86 @@ fn prepare_workspace(mount: &Path) -> Result<()> {
     Ok(())
 }
 
-fn prepare(socket: &mut UnixStream, user: &str, key: Secret) -> Result<Preparation> {
-    let gate = Path::new(wire::GATE);
-    let lock = File::open(gate)?;
-    lock.try_lock()?;
+/// Keeps the computer from going to sleep, also when its lid is closed, until this is dropped.
+struct Awake {
+    _held: Option<Child>,
+}
+
+impl Awake {
+    fn keep() -> Self {
+        let held = Command::new("/usr/bin/systemd-inhibit")
+            .args([
+                "--what=sleep:handle-lid-switch",
+                "--who=Luft",
+                "--why=Preparing the upgrade",
+                "/usr/bin/cat",
+            ])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .spawn()
+            .inspect_err(|error| eprintln!("The computer may go to sleep: {error}"))
+            .ok();
+        Self { _held: held }
+    }
+}
+
+/// Deletes a home's search index, which is large and made again. Nothing in the way there is
+/// followed out of the home.
+fn forget_search(home: &Path) -> std::io::Result<()> {
+    let flags = OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+    let mut folder = open(home, flags, Mode::empty())?;
+    for name in [".cache", "kestrel"] {
+        folder = openat(&folder, name, flags, Mode::empty())?;
+    }
+    fs::remove_dir_all(format!("/proc/self/fd/{}/search", folder.as_raw_fd()))
+}
+
+/// Lets the upgrade go on after the restart without anyone there to type their keys.
+fn carry_keys(keys: &[&Secret]) -> Result<()> {
+    let keys: Vec<_> = keys.iter().map(|key| key.expose()).collect();
+    ensure!(
+        invoke(
+            Command::new("/usr/bin/trustctl")
+                .args(["encryption", "keep-upgrade-keys"])
+                .arg(keys.len().to_string()),
+            &Zeroizing::new(keys.join(&b'\n')),
+        )?,
+        "The keys have to be typed again after the restart"
+    );
+    Ok(())
+}
+
+fn opens(drive: &Drive, key: &Secret) -> Result<bool> {
     ensure!(
         key.len() < 256 && !key.expose().contains(&b'\n'),
         "Invalid disk key"
     );
+    let uuid = output(
+        Command::new("/usr/bin/cryptsetup")
+            .arg("luksUUID")
+            .arg(&drive.system),
+    )?;
+    let mut verify = Command::new("/usr/bin/trustctl");
+    verify
+        .args(["encryption", "verify-relocation"])
+        .arg(&drive.system)
+        .arg(uuid);
+    invoke(&mut verify, key.expose())
+}
+
+fn prepare(
+    socket: &mut UnixStream,
+    user: &str,
+    personal: &Secret,
+    disk: Option<&Secret>,
+) -> Result<Preparation> {
+    let gate = Path::new(wire::GATE);
+    let lock = File::open(gate)?;
+    lock.try_lock()?;
     if !luft_meet::resize::external_power()? {
         return Ok(Preparation::Power);
     }
+    let _awake = Awake::keep();
     let people::Keys {
         saved: people,
         missing,
@@ -303,65 +379,78 @@ fn prepare(socket: &mut UnixStream, user: &str, key: Secret) -> Result<Preparati
     if !missing.is_empty() {
         return Ok(Preparation::Waiting(missing));
     }
+    if people.get(user) != Some(&Sha256::digest(personal.expose()).into()) {
+        return Ok(Preparation::WrongKey);
+    }
     let drive = drive()?.context("Missing installation")?;
     let key = if drive.plain {
-        let luft_recovery_key::Reading::Key(words) = luft_recovery_key::read(key.expose()) else {
-            return Ok(Preparation::WrongKey);
-        };
-        let personal = Secret::new(words);
-        let digest: [u8; 32] = Sha256::digest(personal.expose()).into();
-        if people.get(user) != Some(&digest) {
-            return Ok(Preparation::WrongKey);
-        }
         personal
     } else {
-        let uuid = output(
-            Command::new("/usr/bin/cryptsetup")
-                .arg("luksUUID")
-                .arg(&drive.system),
-        )?;
-        let mut verify = Command::new("/usr/bin/trustctl");
-        verify
-            .args(["encryption", "verify-relocation"])
-            .arg(&drive.system)
-            .arg(uuid);
-        if !invoke(&mut verify, key.expose())? {
-            return Ok(Preparation::WrongKey);
+        match disk {
+            Some(key) if opens(&drive, key)? => key,
+            _ => return Ok(Preparation::WrongKey),
         }
-        key
     };
-    let args = nightly::running()?;
+    let running = nightly::running()?;
+    let mount = Path::new(ROOT);
+    writable()?;
+    for name in people.keys() {
+        if let Err(error) = forget_search(&mount.join(HOMES).join(name))
+            && error.kind() != ErrorKind::NotFound
+        {
+            eprintln!("The search index of {name} moves along: {error}");
+        }
+    }
     let header = if drive.plain {
         luft_meet::resize::LUKS_HEADER_ROOM
     } else {
         0
     };
-    let missing = super::room::missing(people.keys(), (args.space_mib << 20) + header)?;
-    if missing > 0 {
-        eprintln!("{missing} GB more have to be free before the homes can move");
-        return Ok(Preparation::Space(missing));
-    }
-    luft_migration::offline::ensure_idle(&drive.efi)?;
+    let homes = super::room::measure(people.keys())?;
     let staged = gate.join(STAGED);
-    let space = (args.space_mib << 20) + luft_meet::resize::LUKS_HEADER_ROOM;
-    let image = args.mount.join("public.img");
-    if staged.try_exists()? {
+    let image = mount.join("public.img");
+    let ready = staged.try_exists()?;
+    let held = download::held(mount)?;
+    let setting_up = |size| size + (luft_meet::resize::LUKS_HEADER_ROOM + UNPACKED) - held;
+    let size = if ready {
         let info = image.symlink_metadata()?;
         ensure!(
-            info.is_file() && info.uid() == 0 && fs::read_to_string(&staged)? == args.digest,
+            info.is_file() && info.uid() == 0 && fs::read_to_string(&staged)? == running.digest,
             "Staged system changed"
         );
-        ensure_space(space)?;
+        info.len()
+    } else if homes.missing(PUBLIC + header) == 0
+        && lacking(setting_up(PUBLIC))? == 0
+        && luft_migration::offline::check_drive(&drive.efi, &drive.system, PUBLIC).is_ok()
+    {
+        PUBLIC
     } else {
-        let digest = args.digest.clone();
-        writable()?;
-        prepare_workspace(&args.mount)?;
-        ensure_space((space + UNPACKED).saturating_sub(download::held(&args.mount)?))?;
+        LEAST_PUBLIC
+    };
+    let missing = homes.missing(size + header).max(lacking(if ready {
+        size + luft_meet::resize::LUKS_HEADER_ROOM
+    } else {
+        setting_up(size)
+    })?);
+    if missing > 0 {
+        let gigabytes = missing.div_ceil(super::room::GIGABYTE);
+        eprintln!("{gigabytes} GB more have to be free for the upgrade");
+        return Ok(Preparation::Space(gigabytes));
+    }
+    luft_migration::offline::ensure_idle(&drive.efi)?;
+    if !ready {
+        prepare_workspace(mount)?;
+        let args = Args {
+            mount: mount.to_owned(),
+            tag: running.tag,
+            digest: running.digest.clone(),
+            space_mib: size >> 20,
+        };
         stage(args, &mut |percent| {
             Ok(wire::write(socket, &Preparation::Downloading(percent))?)
         })?;
-        fs::remove_file(Path::new(ROOT).join("startup.img"))?;
-        fs::write(staged, digest)?;
+        fs::remove_file(mount.join("startup.img"))?;
+        fs::write(staged, running.digest)?;
     }
     wire::write(socket, &Preparation::Downloading(100))?;
     let enrollment = gate.join("enroll");
@@ -382,6 +471,14 @@ fn prepare(socket: &mut UnixStream, user: &str, key: Secret) -> Result<Preparati
         invoke(&mut authorize, key.expose())?,
         "Cannot queue the upgrade"
     );
+    let known: &[_] = if drive.plain {
+        &[personal]
+    } else {
+        &[key, personal]
+    };
+    if let Err(error) = carry_keys(known) {
+        eprintln!("{error:#}");
+    }
     File::create_new(gate.join(QUEUED))?;
     Ok(Preparation::Ready)
 }

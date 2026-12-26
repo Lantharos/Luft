@@ -1,16 +1,20 @@
 use std::collections::BTreeMap;
-use std::fs;
+use std::fs::{self, File};
 use std::io::{ErrorKind, Write};
 use std::os::unix::fs::MetadataExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use luft_identity::accounts::database;
 use luft_sign_in_wire::{GATE, Preparation};
+use tempfile::NamedTempFile;
 
+use super::Obstacle;
 use super::sign_in::ROOT;
 
 pub(super) const HOMES: &str = "state/os/default/var/home";
+/// The digests of the keys people wrote down, which outlast a restart before the upgrade.
+pub(super) const KEYS: &str = "/var/lib/luft-migration";
 const PEOPLE: std::ops::RangeInclusive<u32> = 1000..=65533;
 const MOST: usize = 15;
 /// What the kiosk service calls the account it makes. Nobody can sign in to it, and it's made again.
@@ -75,6 +79,10 @@ pub(super) fn running() -> Result<Vec<Person>> {
     all(Path::new("/etc"), &Path::new(ROOT).join(HOMES))
 }
 
+fn record(user: &str) -> PathBuf {
+    Path::new(KEYS).join(format!("key-{user}"))
+}
+
 pub(super) struct Keys {
     pub saved: BTreeMap<String, [u8; 32]>,
     pub missing: Vec<String>,
@@ -86,7 +94,7 @@ pub(super) fn keys() -> Result<Keys> {
         missing: Vec::new(),
     };
     for person in running()? {
-        let path = Path::new(GATE).join(format!("key-{}", person.name));
+        let path = record(&person.name);
         if !path.try_exists()? {
             keys.missing.push(person.name);
             continue;
@@ -105,17 +113,24 @@ pub(super) fn keys() -> Result<Keys> {
 }
 
 pub(super) fn register(user: &str, key: Option<[u8; 32]>) -> Result<Preparation> {
-    let gate = Path::new(GATE);
-    let lock = fs::File::open(gate)?;
+    let lock = File::open(GATE)?;
     lock.try_lock()?;
-    if let Some(hash) = key {
-        ensure!(
-            running()?.iter().any(|person| person.name == user),
-            "Invalid account"
-        );
-        let mut temp = tempfile::NamedTempFile::new_in(gate)?;
-        temp.write_all(&hash)?;
-        temp.persist_noclobber(gate.join(format!("key-{user}")))?;
+    if !running()?.iter().any(|person| person.name == user) {
+        bail!(Obstacle::Unsupported);
+    }
+    if let Some(digest) = key {
+        let path = record(user);
+        if path.try_exists()? {
+            if fs::read(path)? != digest {
+                return Ok(Preparation::WrongKey);
+            }
+        } else {
+            let mut file = NamedTempFile::new_in(KEYS)?;
+            file.write_all(&digest)?;
+            file.as_file().sync_all()?;
+            file.persist(path)?;
+            File::open(KEYS)?.sync_all()?;
+        }
     }
     let keys = keys()?;
     if keys.missing.iter().any(|name| name == user) {
@@ -126,4 +141,16 @@ pub(super) fn register(user: &str, key: Option<[u8; 32]>) -> Result<Preparation>
     }
     println!("Waiting for a key from {}", keys.missing.join(", "));
     Ok(Preparation::Waiting(keys.missing))
+}
+
+/// Has someone save another key, because they lost the one they had.
+pub(super) fn forget(user: &str) -> Result<Preparation> {
+    let lock = File::open(GATE)?;
+    lock.try_lock()?;
+    let path = record(user);
+    if path.try_exists()? {
+        fs::remove_file(path)?;
+        File::open(KEYS)?.sync_all()?;
+    }
+    Ok(Preparation::Personal)
 }

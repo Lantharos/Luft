@@ -42,10 +42,10 @@ else
     chmod 600 "$root/etc/shadow"
     chmod 644 "$root/etc/passwd" "$root/etc/group"
     {
+        echo 'account requisite /bin/pam_permit.so'
         grep -F 'pam_luft_sign_in.so startup' security/crates/keyring/data/pam/greetd | sed 's|@pamdir@/pam_|/bin/libpam_|;s/success=1/success=ok/'
         echo 'auth requisite /bin/libpam_luft_sign_in.so local'
         grep -F 'pam_luft_sign_in.so storage' security/crates/keyring/data/pam/greetd | sed 's|@pamdir@/pam_|/bin/libpam_|'
-        echo 'account required /bin/pam_permit.so'
     } > "$root/etc/pam.d/greetd"
     printf '%s requisite /bin/libpam_luft_sign_in.so local\n' auth password > "$root/etc/pam.d/luft-password"
     sed 's/pam_permit/pam_deny/' "$root/etc/pam.d/greetd" > "$root/etc/pam.d/denied"

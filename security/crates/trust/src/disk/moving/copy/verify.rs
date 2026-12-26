@@ -9,6 +9,7 @@ use anyhow::{Context, Result, ensure};
 use rustix::fs::{lgetxattr, llistxattr};
 
 use super::compare::Comparer;
+use super::deep::Deep;
 use super::file::{self, Flags, LARGEST_ATTRIBUTE};
 use super::transfer::{self, Receipt};
 use super::{BLOCK, ENTRY, Progress, parallel};
@@ -113,7 +114,8 @@ impl Checker {
             return Ok(());
         }
         ensure!(
-            old.mtime() == new.mtime() && old.mtime_nsec() == new.mtime_nsec(),
+            file::is_placeholder(old)
+                || (old.mtime() == new.mtime() && old.mtime_nsec() == new.mtime_nsec()),
             "Modification time differs"
         );
         if old.is_dir() || old.is_file() {
@@ -155,10 +157,12 @@ fn compare(pairs: &mut Vec<Pair>, progress: &Progress) -> Result<()> {
 pub fn tree(from: &Path, to: &Path, progress: &Progress) -> Result<()> {
     let root = to.parent().context("Missing imported home volume")?;
     let mut completed = transfer::read(from, root)?;
+    let deep = Deep::default();
     let mut linked = HashMap::new();
     let mut pairs = Vec::with_capacity(TOGETHER);
     let mut folders = vec![(from.to_owned(), to.to_owned(), from.symlink_metadata()?)];
     while let Some((from, to, meta)) = folders.pop() {
+        let (from, to) = (deep.reach(from)?, deep.reach(to)?);
         let children = file::children(&from)?;
         let entries = children.len();
         for from in children {
@@ -168,7 +172,7 @@ pub fn tree(from: &Path, to: &Path, progress: &Progress) -> Result<()> {
                 folders.push((from, to, meta));
                 continue;
             }
-            let expected = if let Some(receipt) = completed.remove(&from) {
+            let expected = if let Some(receipt) = completed.remove(&*deep.real(&from)) {
                 Expected::Transferred(receipt)
             } else if meta.nlink() == 1 {
                 Expected::Itself

@@ -9,6 +9,7 @@ use luft_extents::Reader;
 use rustix::fs::syncfs;
 
 use super::clones::{Clones, Piece, Placed};
+use super::deep::Deep;
 use super::file::{self, Attributes, Flags};
 use super::transfer::{Copy, Transfer};
 use super::{ENTRY, Progress, parallel, verity};
@@ -92,6 +93,7 @@ pub(super) struct Engine<'a> {
     pub progress: &'a Progress,
     pub releasing: bool,
     pub late: Mutex<Vec<(PathBuf, Flags)>>,
+    pub deep: Deep,
 }
 
 impl Engine<'_> {
@@ -239,7 +241,7 @@ impl Engine<'_> {
                         })
                     })
                     .collect();
-                transfer.release(root, &copies)?;
+                transfer.release(root, &self.deep, &copies)?;
             }
             let _ = settled.send(batch.bytes);
         }

@@ -19,8 +19,18 @@ pub const MIGRATION: &str = "/run/luft-sign-in/migration/prepare";
 #[derive(Serialize, Deserialize)]
 pub enum Migration {
     Check(String),
+    /// The digest of someone's key, to save it or to compare it with the one that's saved.
     Enroll(String, [u8; 32]),
-    Prepare(String, Secret),
+    /// Someone doesn't have the key they saved any more.
+    Forget(String),
+    /// Which of the settings people made themselves the new system won't use.
+    Settings,
+    Prepare {
+        user: String,
+        personal: Secret,
+        /// What opens the drive when it's encrypted already.
+        disk: Option<Secret>,
+    },
     /// Someone signs in because the upgrade can't go on. Nothing answers it.
     Later,
 }
@@ -32,6 +42,8 @@ pub enum Preparation {
     Waiting(Vec<String>),
     Enrolled,
     Unencrypted,
+    /// The files in `/etc` that the new system brings itself.
+    LeftOut(Vec<String>),
     /// How much of the new system is downloaded, in percent. Another answer follows.
     Downloading(u8),
     /// Only a restart is left.

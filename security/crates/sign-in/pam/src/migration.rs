@@ -23,6 +23,8 @@ unsafe extern "C" {
 }
 
 const FAILED: &str = "luft-migration:failed";
+/// The answer of someone who needs another key than the one they saved.
+const ANOTHER: &[u8] = b"new-key";
 
 /// Why the upgrade stops.
 enum Stop {
@@ -88,21 +90,17 @@ fn retry(handle: &Handle, obstacle: &str) -> Result<(), Stop> {
     Ok(())
 }
 
-fn enroll(
-    handle: &Handle,
-    user: &str,
-    confirmed: &mut Option<Secret>,
-) -> Result<Preparation, Stop> {
+/// Finds out what's next, and has them save a key first if they have none.
+fn enroll(handle: &Handle, user: &str, personal: &mut Option<Secret>) -> Result<Preparation, Stop> {
     loop {
         let mut state = exchange(handle, Migration::Check(user.to_owned()));
         if matches!(state, Ok(Preparation::Personal)) {
-            let key = match confirmed.take() {
+            let key = match personal.take() {
                 Some(key) => key,
                 None => recovery::save(handle, "luft-migration")?,
             };
-            let digest = Sha256::digest(key.expose()).into();
-            *confirmed = Some(key);
-            state = exchange(handle, Migration::Enroll(user.to_owned(), digest));
+            state = exchange(handle, Migration::Enroll(user.to_owned(), digest(&key)));
+            *personal = Some(key);
         }
         let obstacle = match state {
             Ok(
@@ -119,50 +117,106 @@ fn enroll(
     }
 }
 
+fn digest(key: &Secret) -> [u8; 32] {
+    Sha256::digest(key.expose()).into()
+}
+
+fn forget(handle: &Handle, user: &str) -> Result<(), Stop> {
+    while !matches!(
+        exchange(handle, Migration::Forget(user.to_owned())),
+        Ok(Preparation::Personal | Preparation::Ready)
+    ) {
+        retry(handle, FAILED)?;
+    }
+    Ok(())
+}
+
+/// Asks for the key they saved another time, or makes them a new one if they lost it.
+fn confirm(handle: &Handle, user: &str) -> Result<Option<Secret>, Stop> {
+    let mut question = "Your personal recovery key: ";
+    for _ in 0..5 {
+        let typed = Secret::new(ask(handle, question, false)?);
+        if typed.expose() == ANOTHER {
+            forget(handle, user)?;
+            return Ok(None);
+        }
+        question = recovery::CHECK;
+        if let luft_recovery_key::Reading::Key(words) = luft_recovery_key::read(typed.expose()) {
+            let key = Secret::new(words);
+            let known = Migration::Enroll(user.to_owned(), digest(&key));
+            if !matches!(exchange(handle, known), Ok(Preparation::WrongKey)) {
+                return Ok(Some(key));
+            }
+        }
+    }
+    Err(PAM_AUTH_ERR.into())
+}
+
+/// Shows them what they changed in the system that the new one decides itself.
+fn left_out(handle: &Handle) -> Result<(), Stop> {
+    match exchange(handle, Migration::Settings) {
+        Ok(Preparation::LeftOut(files)) if !files.is_empty() => proceed(
+            handle,
+            &format!("luft-migration:settings:{}", files.join(",")),
+        ),
+        _ => Ok(()),
+    }
+}
+
 /// Prepares the upgrade with whoever signs in. Nobody gets to the desktop
 /// through here while nothing stands in its way.
 fn upgrade(handle: &Handle, user: &str, administrator: bool) -> Stop {
     let restart = || ask(handle, "luft-migration:restart", true).map(drop);
     let prepare = || -> Result<(), Stop> {
-        let mut confirmed = None;
-        let state = enroll(handle, user, &mut confirmed)?;
-        if matches!(state, Preparation::Ready) {
-            return restart();
-        }
-        if let Preparation::Waiting(missing) = &state {
-            let question = format!("luft-migration:waiting:{}", missing.join(","));
-            return ask_or_postpone(handle, &question, true).map(drop);
-        }
-        if !administrator {
-            return ask_or_postpone(handle, "luft-migration:admin", true).map(drop);
-        }
-        let (screen, prompt, again) = if matches!(state, Preparation::Unencrypted) {
-            (
-                "luft-migration:encrypt",
-                "Your personal recovery key: ",
-                recovery::CHECK,
-            )
-        } else {
-            confirmed = None;
-            (
-                "luft-migration:prepare",
-                "Disk recovery key: ",
-                "Check the disk recovery key: ",
-            )
+        let mut known = None;
+        let (personal, encrypted) = loop {
+            let state = enroll(handle, user, &mut known)?;
+            let screen = match state {
+                Preparation::Ready => return restart(),
+                Preparation::Waiting(missing) => {
+                    format!("luft-migration:waiting:{}", missing.join(","))
+                }
+                _ if !administrator => "luft-migration:admin".to_owned(),
+                state => match known.take() {
+                    Some(key) => break (key, !matches!(state, Preparation::Unencrypted)),
+                    None => {
+                        known = confirm(handle, user)?;
+                        continue;
+                    }
+                },
+            };
+            if ask_or_postpone(handle, &screen, true)? != ANOTHER {
+                return Ok(());
+            }
+            known = None;
+            forget(handle, user)?;
         };
-        proceed(handle, screen)?;
-        let mut question = prompt;
+        left_out(handle)?;
+        proceed(
+            handle,
+            if encrypted {
+                "luft-migration:prepare"
+            } else {
+                "luft-migration:encrypt"
+            },
+        )?;
+        let mut disk = None;
+        let mut question = "Disk recovery key: ";
         let mut wrong = 0;
         while wrong < 5 {
-            let key = match confirmed.take() {
-                Some(key) => key,
-                None => Secret::new(ask_or_postpone(handle, question, false)?),
+            if encrypted && disk.is_none() {
+                disk = Some(Secret::new(ask_or_postpone(handle, question, false)?));
+            }
+            let request = Migration::Prepare {
+                user: user.to_owned(),
+                personal: personal.clone(),
+                disk: disk.clone(),
             };
-            let obstacle = match exchange(handle, Migration::Prepare(user.to_owned(), key.clone()))
-            {
+            let obstacle = match exchange(handle, request) {
                 Ok(Preparation::Ready) => return restart(),
                 Ok(Preparation::WrongKey) => {
-                    question = again;
+                    question = "Check the disk recovery key: ";
+                    disk = None;
                     wrong += 1;
                     continue;
                 }
@@ -172,7 +226,6 @@ fn upgrade(handle: &Handle, user: &str, administrator: bool) -> Stop {
                 Ok(Preparation::Update) => "luft-migration:update",
                 _ => FAILED,
             };
-            confirmed = Some(key);
             retry(handle, obstacle)?;
         }
         Ok(())

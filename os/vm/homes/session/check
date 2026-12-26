@@ -25,7 +25,8 @@ other_key="letter advice cage absurd amount doctor acoustic avoid letter advice 
 if grep -qw luft.migration-gate /proc/cmdline; then
     id owner &>/dev/null || useradd -M -d /var/home/owner -u 1000 -G wheel owner
     id guest &>/dev/null || useradd -M -d /var/home/guest -u 1001 guest
-    printf 'owner:owner-password\nguest:guest-password\n' | chpasswd
+    id newcomer &>/dev/null || useradd -M -d /var/home/newcomer -u 1002 -G wheel newcomer
+    printf 'owner:owner-password\nguest:guest-password\nnewcomer:newcomer-password\n' | chpasswd
     source=/dev/vda3
     if ! grep -qw luft.plain /proc/cmdline; then
         if grep -qw install /proc/cmdline; then
@@ -40,7 +41,9 @@ if grep -qw luft.migration-gate /proc/cmdline; then
     if grep -qw install /proc/cmdline; then mkfs.btrfs -q "$source"; fi
     mount "$source" /sysroot
     chcon --reference=/ /sysroot
+    rm -rf /var/lib/luft-migration
     mkdir -p /sysroot/state/os/default/var/home/{owner,guest}
+    for person in owner guest; do chown "$person:" "/sysroot/state/os/default/var/home/$person"; done
     mount -o remount,bind,ro /sysroot
     semodule -i /usr/share/selinux/packages/luft/luft-migration.cil
     systemctl start luft-sign-in.socket

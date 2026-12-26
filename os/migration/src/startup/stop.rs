@@ -55,6 +55,9 @@ pub(super) fn cancel(efi: &Path, reason: Option<&Error>) -> Result<()> {
         eprintln!("Starting without the upgrade: {reason:#}");
         fs::write(REASON, format!("{reason:#}"))?;
     }
+    if let Err(error) = super::forget() {
+        eprintln!("{error:#}");
+    }
     mounted(efi, false, |journal| {
         cleanup(journal)?;
         ticket::remove(journal)

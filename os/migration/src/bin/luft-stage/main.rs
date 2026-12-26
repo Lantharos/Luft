@@ -1,5 +1,6 @@
 mod accounts;
 mod download;
+mod left_out;
 mod login_screen;
 mod nightly;
 mod people;
@@ -61,7 +62,6 @@ struct Args {
 enum Obstacle {
     Update,
     Offline,
-    Space(u64),
     /// The recovery key is of a kind the new layout can't use.
     OlderKey,
     /// Something about the drive or the accounts has to change first.
@@ -73,7 +73,6 @@ impl fmt::Display for Obstacle {
         match self {
             Self::Update => f.write_str("Restart to finish the pending update first"),
             Self::Offline => f.write_str("Not connected to the internet"),
-            Self::Space(gigabytes) => write!(f, "{gigabytes} GB more have to be free"),
             Self::OlderKey => f.write_str("Replace the older recovery key first"),
             Self::Unsupported => f.write_str("This computer can't be upgraded as it is"),
         }
@@ -208,6 +207,10 @@ fn main() -> Result<()> {
         Stage::Gate => return sign_in::gate(),
         Stage::Accounts { state, root } => {
             accounts::register(&state, &root)?;
+            settings::carry_state(
+                &state.join(login_screen::VAR),
+                &root.join(login_screen::VAR),
+            )?;
             return login_screen::carry(&state, &root);
         }
         Stage::Reflink {

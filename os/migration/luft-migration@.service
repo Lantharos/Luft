@@ -5,6 +5,8 @@ ConditionPathIsDirectory=/run/luft-sign-in/migration
 [Service]
 ExecStart=/usr/libexec/luft-stage sign-in
 Environment=PATH=/usr/sbin:/usr/bin
+StateDirectory=luft-migration
+StateDirectoryMode=0700
 StandardInput=socket
 StandardOutput=journal
 SELinuxContext=system_u:system_r:install_t:s0
@@ -18,10 +20,11 @@ SystemCallArchitectures=native
 PrivateTmp=yes
 ProtectHome=yes
 ProtectKernelTunables=yes
+ReadWritePaths=-/sys/firmware/efi/efivars
 ProtectKernelLogs=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
 ProtectHostname=yes
 RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6 AF_ALG
-CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_FSETID CAP_IPC_LOCK CAP_MAC_ADMIN CAP_MKNOD CAP_SETFCAP CAP_SETGID CAP_SETUID CAP_SYS_ADMIN CAP_SYS_CHROOT CAP_SYS_PTRACE CAP_SYS_RESOURCE
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_FSETID CAP_IPC_LOCK CAP_LINUX_IMMUTABLE CAP_MAC_ADMIN CAP_MKNOD CAP_SETFCAP CAP_SETGID CAP_SETUID CAP_SYS_ADMIN CAP_SYS_CHROOT CAP_SYS_PTRACE CAP_SYS_RESOURCE
 SystemCallFilter=~@clock @cpu-emulation @debug @module @obsolete @raw-io @reboot @swap

@@ -1,6 +1,7 @@
 mod batch;
 mod clones;
 mod compare;
+mod deep;
 mod file;
 mod parallel;
 pub mod removal;
@@ -22,6 +23,7 @@ use rustix::fs::{statvfs, syncfs};
 
 use batch::Engine;
 use clones::Clones;
+use deep::Deep;
 use transfer::{Completed, Transfer};
 use walk::Walk;
 
@@ -150,6 +152,7 @@ fn copy(
         progress,
         releasing: transfer.is_some(),
         late: Mutex::default(),
+        deep: Deep::default(),
     };
     let target = File::open(to)?;
     let (batches, waiting) = sync_channel(1);

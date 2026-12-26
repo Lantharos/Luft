@@ -287,26 +287,40 @@ fn short(homes: &[Space], free: u64, spare: u64) -> u64 {
     }
 }
 
-/// How many bytes to free so that `homes` can be moved into encrypted volumes of their own on
-/// the file system they're on, after it has shrunk by `leaving` bytes and got back `returning`.
-/// `0` means that they fit.
-pub fn missing(homes: &[PathBuf], leaving: u64, returning: u64) -> io::Result<u64> {
-    let Some(first) = homes.first() else {
-        return Ok(0);
-    };
-    let stats = rustix::fs::statvfs(first)?;
-    let free = stats.f_frsize * stats.f_bavail + returning;
-    let volume = (stats.f_frsize * stats.f_blocks).saturating_sub(leaving);
-    let shared = Shared::read(File::open(first)?)?;
-    let homes = homes
-        .iter()
-        .map(|home| Space::of(home, &shared))
-        .collect::<io::Result<Vec<_>>>()?;
-    let larger = homes
-        .iter()
-        .map(|home| home.whole().saturating_sub(volume))
-        .fold(leaving.saturating_sub(free), u64::max);
-    Ok(larger + short(&homes, free + larger - leaving, set_aside(volume)))
+/// Homes that are to move into encrypted volumes of their own on the file system they're on.
+pub struct Moving {
+    homes: Vec<Space>,
+    free: u64,
+    volume: u64,
+}
+
+impl Moving {
+    /// Measures the homes, on a file system that gets back `returning` bytes before they move.
+    pub fn measure(homes: &[PathBuf], returning: u64) -> io::Result<Self> {
+        let first = homes.first().ok_or(io::ErrorKind::InvalidInput)?;
+        let stats = rustix::fs::statvfs(first)?;
+        let shared = Shared::read(File::open(first)?)?;
+        Ok(Self {
+            homes: homes
+                .iter()
+                .map(|home| Space::of(home, &shared))
+                .collect::<io::Result<_>>()?,
+            free: stats.f_frsize * stats.f_bavail + returning,
+            volume: stats.f_frsize * stats.f_blocks,
+        })
+    }
+
+    /// How many bytes to free so that they can move once the file system has shrunk by `leaving`
+    /// bytes. `0` means that they fit.
+    pub fn missing(&self, leaving: u64) -> u64 {
+        let volume = self.volume.saturating_sub(leaving);
+        let larger = self
+            .homes
+            .iter()
+            .map(|home| home.whole().saturating_sub(volume))
+            .fold(leaving.saturating_sub(self.free), u64::max);
+        larger + short(&self.homes, self.free + larger - leaving, set_aside(volume))
+    }
 }
 
 #[cfg(test)]

@@ -22,6 +22,20 @@ const FILES: [&str; 14] = [
     "machine-info",
     "vconsole.conf",
 ];
+/// What services keep in `/var/lib` for the whole computer. Security keys and smart cards aren't
+/// here, because each has to be added to the encrypted home it opens.
+const STATE: [&str; 10] = [
+    "AccountsService",
+    "locksmith",
+    "luft-organization",
+    "luft/extensions",
+    "luft/sandboxed-extensions",
+    "luft/unreviewed-extensions",
+    "portguard",
+    "remoted",
+    "shield",
+    "updater/schedule.json",
+];
 const DRIVES: [&str; 4] = ["/mnt/", "/media/", "/run/media/", "/var/mnt/"];
 
 /// One at a time, because cp stops replacing files once it had to create a folder.
@@ -72,27 +86,34 @@ fn printers(contents: &str) -> String {
     kept
 }
 
-/// The drives that are mounted at startup next to the system's own.
+/// The drives that are mounted at startup next to the system's own. The computer starts without
+/// one that is missing or still needs its key.
 fn drives(contents: &str) -> String {
-    contents
-        .lines()
-        .filter(|line| {
-            let mut fields = line.split_whitespace();
-            let (Some(source), Some(folder)) = (fields.next(), fields.next()) else {
-                return false;
-            };
-            let options = fields.nth(1).unwrap_or_default();
-            if source.starts_with('#') || !DRIVES.iter().any(|root| folder.starts_with(root)) {
-                return false;
-            }
-            let opens = !source.starts_with("/dev/mapper/") && !options.contains("pass");
-            if !opens {
-                println!("Left out {folder}, which needs a key or password");
-            }
-            opens
-        })
-        .map(|line| format!("{line}\n"))
-        .collect()
+    let mut kept = String::new();
+    for line in contents.lines() {
+        let mut fields = line.split_whitespace();
+        let (Some(source), Some(folder)) = (fields.next(), fields.next()) else {
+            continue;
+        };
+        if source.starts_with('#') || !DRIVES.iter().any(|root| folder.starts_with(root)) {
+            continue;
+        }
+        let kind = fields.next().unwrap_or("auto");
+        let options = fields.next().unwrap_or("defaults");
+        if source.starts_with("/dev/mapper/") || options.contains("pass") {
+            println!("Left out {folder}, which needs a key or password");
+            continue;
+        }
+        let optional = if options.split(',').any(|option| option == "nofail") {
+            ""
+        } else {
+            ",nofail"
+        };
+        let order = fields.collect::<Vec<_>>().join(" ");
+        kept.push_str(format!("{source} {folder} {kind} {options}{optional} {order}").trim_end());
+        kept.push('\n');
+    }
+    kept
 }
 
 fn subordinate(contents: &str, people: &[Person]) -> String {
@@ -106,6 +127,11 @@ fn subordinate(contents: &str, people: &[Person]) -> String {
         })
         .map(|line| format!("{line}\n"))
         .collect()
+}
+
+/// Brings along what services remember, between two `/var/lib` folders.
+pub(super) fn carry_state(from: &Path, to: &Path) -> Result<()> {
+    copy(from, to, STATE)
 }
 
 /// Brings along what makes the computer the same one after the upgrade.
@@ -170,12 +196,13 @@ mod tests {
 
     #[test]
     fn only_other_drives_are_mounted_again() {
-        let kept = "UUID=1 /mnt/photos btrfs defaults,nofail 0 0\n";
-        let rows = format!(
-            "# comment /mnt/old\nUUID=2 / btrfs defaults 0 0\nUUID=3 /boot vfat ro 0 2\n{kept}\
+        let rows = "# comment /mnt/old\nUUID=2 / btrfs defaults 0 0\nUUID=3 /boot vfat ro 0 2\n\
+             UUID=1 /mnt/photos btrfs defaults,nofail 0 0\nUUID=4\t/mnt/films ext4 ro 0 2\n\
              //server/files /mnt/files cifs user=mira,password=secret 0 0\n\
-             /dev/mapper/vault /mnt/vault ext4 defaults 0 2\n"
+             /dev/mapper/vault /mnt/vault ext4 defaults 0 2\n";
+        assert_eq!(
+            drives(rows),
+            "UUID=1 /mnt/photos btrfs defaults,nofail 0 0\nUUID=4 /mnt/films ext4 ro,nofail 0 2\n"
         );
-        assert_eq!(drives(&rows), kept);
     }
 }

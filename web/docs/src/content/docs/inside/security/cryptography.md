@@ -30,7 +30,6 @@ Luft's certificate never reaches the firmware's own key lists: shim checks it, s
 | What | Algorithm | Standing |
 | --- | --- | --- |
 | [System images](/inside/security/keys/#system-images) | ECDSA P-384 over SHA-256, in sigstore's format | Classical. podman can't load ML-DSA keys for `sigstoreSigned` until [container-libs#1192](https://github.com/podman-container-tools/container-libs/pull/1192) is out; an ML-DSA signature then becomes a second one every image needs |
-| The same images, for versions from before the P-384 key | ECDSA P-256 | Classical. Goes once no computer is left on those versions |
 | The workflow's own signature on images and parts | ECDSA P-256 certificates from sigstore, recorded in its log | Classical. sigstore's to change, and computers don't rely on it |
 | USB sticks, their descriptions and Meet Luft's updates | Ed25519 with ML-DSA-65, both required | Hybrid |
 | Apps and extensions from schelf.store | Ed25519 with ML-DSA-65, over SHA-256 of each file | Hybrid |

@@ -143,6 +143,16 @@ enum EncryptionAction {
         partition: PathBuf,
         uuid: String,
     },
+    /// Keep the recovery keys on stdin for the start that upgrades this computer
+    #[command(hide = true)]
+    KeepUpgradeKeys {
+        #[arg(value_parser = clap::value_parser!(u8).range(1..=2))]
+        count: u8,
+    },
+    #[command(hide = true)]
+    UpgradeKeys,
+    #[command(hide = true)]
+    ForgetUpgradeKeys,
     /// Shrink the verified offline system before relocating its encrypted blocks
     PrepareRelocation {
         partition: PathBuf,
@@ -440,6 +450,11 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         EncryptionAction::VerifyRelocation { partition, uuid } => {
             disk::login::transition::verify(&partition, &uuid, &ask::piped(1)?[0])
         }
+        EncryptionAction::KeepUpgradeKeys { count } => {
+            disk::login::upgrade::keep_keys(&ask::piped(count.into())?)
+        }
+        EncryptionAction::UpgradeKeys => disk::login::upgrade::print_keys(),
+        EncryptionAction::ForgetUpgradeKeys => disk::login::upgrade::forget_keys(),
         EncryptionAction::PrepareRelocation {
             partition,
             uuid,

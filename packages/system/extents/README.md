@@ -7,9 +7,9 @@ luft-extents.workspace = true
 ```
 
 ```rust
-let missing = luft_extents::missing(&homes, leaving, returning)?;
+let missing = Moving::measure(&homes, returning)?.missing(leaving);
 ```
 
-- `missing` counts homes the way the import copies them, on a volume that is about to lose `leaving` bytes and get back `returning`, and says how many bytes to free first. `0` means they fit.
+- `Moving::measure` counts homes the way the import copies them, on a volume that is about to get back `returning` bytes. `missing` says how many bytes to free first when it also loses `leaving` bytes. `0` means they fit.
 - `Space::of` counts one folder: what it stores, what has to stay until its copy is complete, and the largest file that can be emptied once it's copied.
 - `Reader::inode` lists one file's extents, and `Shared::read` the extents used more than once on the whole file system.

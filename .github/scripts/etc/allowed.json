@@ -31,6 +31,9 @@
 	"os/migration/src/bin/luft-stage/accounts.rs": {
 		"/etc": "Reads local accounts, groups and the computer's settings to populate the staged deployment"
 	},
+	"os/migration/src/bin/luft-stage/left_out.rs": {
+		"/etc": "Compares settings with the image's own to name the ones the new system doesn't use"
+	},
 	"os/migration/src/bin/luft-stage/people.rs": {
 		"/etc": "Reads who has a home that moves"
 	},

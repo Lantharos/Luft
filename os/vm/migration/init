@@ -9,6 +9,16 @@ mount -t devtmpfs dev /dev
 exec >/dev/console 2>&1
 trap 'echo "Guest failed at $LINENO"; sleep 0.2; echo b >/proc/sysrq-trigger' ERR
 for module in dm_crypt loop erofs overlay fat vfat nls_iso8859_1; do insmod "/$module.ko"; done
+deep() {
+    local name _
+    printf -v name '%0100d' 0
+    cd "$1"
+    for _ in {1..45}; do
+        "$2" "$name"
+        cd "$name"
+    done
+}
+
 mkdir -p /run/cryptsetup /run/greetd /run/luft-sign-in
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
 echo 'guest:x:1001:1001:Guest:/var/home/guest:/bin/bash' >>/etc/passwd
@@ -51,13 +61,22 @@ if grep -qw journal /proc/cmdline; then
     cp /bin/sync "$previous/program"
     cp /bin/sync "$previous/capable"
     (cd "$previous" && sha256sum large Documents/twin compressible program capable >/state/large)
+    btrfs subvolume create "$previous/project"
+    btrfs subvolume create "$previous/project/nested"
+    echo nested >"$previous/project/nested/document"
+    btrfs subvolume snapshot "$previous/project" "$previous/snapshot"
+    deep "$previous" mkdir
+    echo deep >bottom
+    cd /
     chown -R 1000:1000 "$previous"
+    chown 1001:1000 "$previous/../guest"
     chmod 4755 "$previous/program"
     chmod 2750 "$previous/Documents"
     setcap cap_net_raw=ep "$previous/capable"
     chattr +m "$previous/incompressible"
     chattr +d "$previous/transient"
     chattr +i "$previous/locked"
+    chattr +S "$previous/large"
     mkdir /data/staged
     mount -t tmpfs tmpfs /data/staged
     target=/data/staged/state/deploy/image/etc
@@ -300,10 +319,17 @@ copied="/run/trustd/homes/$owner/home"
 grep -qx private "$copied/Documents/link"
 [[ -u "$copied/program" && -g "$copied/Documents" ]]
 [[ "$(getcap "$copied/capable")" == *cap_net_raw=ep ]]
+deep "$copied" true
+grep -qx deep bottom
+cd /
+grep -qx nested "$copied/project/nested/document"
+[[ -d "$copied/snapshot/nested" && ! -e "$copied/snapshot/nested/document" ]]
 read -r flags _ <<<"$(lsattr "$copied/locked")"
 [[ $flags == *i* ]]
 read -r flags _ <<<"$(lsattr "$copied/transient")"
 [[ $flags == *d* ]]
+read -r flags _ <<<"$(lsattr "$copied/large")"
+[[ $flags == *S* ]]
 [[ $(filefrag -v "$copied/compressible") == *encoded* ]]
 [[ $(btrfs filesystem du --raw "$copied/Documents/twin" | tail -1) =~ ^\ *[0-9]+\ +0\  ]]
 trustctl encryption close-session "$owner"

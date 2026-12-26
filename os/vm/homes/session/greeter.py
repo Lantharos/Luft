@@ -24,6 +24,7 @@ def login(boot, other_phrase=False, user="owner"):
         connection.connect(os.environ["GREETD_SOCK"])
         reply = exchange(connection, type="create_session", username=user)
         prompts = 0
+        renewed = None
         while reply["type"] == "auth_message":
             if reply["auth_message"].startswith("Sign in with ("):
                 if fingerprint:
@@ -38,7 +39,16 @@ def login(boot, other_phrase=False, user="owner"):
                 response = "continue"
             elif (gate or "luft.install-owner" in boot) and reply["auth_message"] == "Confirm personal recovery key: ":
                 response = saved
+            elif gate and user == "guest" and reply["auth_message"] == "luft-migration:waiting:owner" and not renewed:
+                renewed = saved
+                response = "new-key"
             elif gate and user == "guest" and reply["auth_message"] == "luft-migration:waiting:owner":
+                assert saved != renewed
+                reply = exchange(connection, type="post_auth_message_response", response="later")
+                assert reply["type"] == "success", reply
+                exchange(connection, type="cancel_session")
+                return
+            elif gate and user == "newcomer" and reply["auth_message"] == "luft-migration:unsupported":
                 reply = exchange(connection, type="post_auth_message_response", response="later")
                 assert reply["type"] == "success", reply
                 exchange(connection, type="cancel_session")
@@ -50,6 +60,8 @@ def login(boot, other_phrase=False, user="owner"):
                 assert exchange(connection, type="cancel_session")["type"] == "success"
                 syslog.syslog("Migration cancelled")
                 return
+            elif gate and reply["auth_message"].startswith("luft-migration:settings:"):
+                response = "continue"
             elif gate and reply["auth_message"] == "luft-migration:prepare":
                 assert "luft.plain" not in boot
                 assert user == "owner"
@@ -102,6 +114,7 @@ try:
         os.execl("/usr/bin/sleep", "sleep", "infinity")
     boot = open("/proc/cmdline").read().split()
     if "luft.migration-gate" in boot:
+        login(boot, user="newcomer")
         login(boot, user="guest")
     if "luft.recover" in boot:
         login(boot, other_phrase=True)

@@ -87,10 +87,7 @@ impl Account {
     pub(super) fn check_owner(&self, path: &Path) -> Result<()> {
         let info = path.symlink_metadata()?;
         ensure!(
-            info.is_dir()
-                && info.uid() == self.uid
-                && info.gid() == self.gid
-                && path.canonicalize()? == path,
+            info.is_dir() && info.uid() == self.uid && path.canonicalize()? == path,
             "Unexpected home owner or location"
         );
         Ok(())

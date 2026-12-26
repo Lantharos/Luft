@@ -86,6 +86,7 @@ pub fn renew() -> Result<()> {
     let top = TopLevel::mount_from(&root.source, false)?;
     remove(&top.path().join(login::ACCOUNTS))?;
     boot::with_image(renew_from)?;
+    boot::distrust_public()?;
     restore_chosen(&Marker::at(top.path()).chosen())?;
     if erasing {
         if let Err(error) = copy::give_back(top.path()) {

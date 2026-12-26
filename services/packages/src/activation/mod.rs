@@ -1,12 +1,12 @@
 mod defaults;
 mod exports;
-mod folders;
+pub mod folders;
 mod libraries;
-mod mounts;
+pub mod mounts;
 pub mod request;
 mod selinux;
 mod system;
-mod units;
+pub mod units;
 
 use std::fs;
 use std::path::Path;
@@ -14,6 +14,7 @@ use std::process::Command;
 
 use anyhow::{Context, Result, bail};
 
+use crate::local;
 use crate::state::builds::{self, READY, folder, load, matching};
 use crate::state::footprint::Footprint;
 use crate::state::manifest::{Build, Declared};
@@ -26,7 +27,7 @@ pub use system::merged;
 
 const REBUILD_UNIT: &str = "luft-system-packages-rebuild.service";
 const UNLOCK_UNIT: &str = "luft-system-packages-unlock.service";
-const RUNTIME: &str = "/run/luft/system-packages";
+pub const RUNTIME: &str = "/run/luft/system-packages";
 
 /// Where builds are mounted, each in a folder named by its number. The folder stays until the
 /// restart, since programs may use a build long after it was replaced.
@@ -260,8 +261,9 @@ fn unlocked() -> Result<bool> {
         .success())
 }
 
-/// After [`unlock`], while the session starts: brings in what packages and extensions need to
-/// run in the background, and first what didn't make it in the time signing in waits.
+/// After [`unlock`], while the session starts: brings in what packages, extensions and services
+/// installed by hand need to run in the background, and first what didn't make it in the time
+/// signing in waits.
 pub fn start() -> Result<()> {
     let _lock = state::Lock::take()?;
     let prepared = if unlocked()? {
@@ -269,15 +271,19 @@ pub fn start() -> Result<()> {
     } else {
         prepare_session()
     };
-    let reloaded = system::reload_units();
-    let Some(build) = merged() else {
-        return all([prepared, reloaded]);
-    };
-    all([
+    let build = merged();
+    let mut results = vec![
         prepared,
-        reloaded,
-        system::announce_devices(&build),
-        system::create_tmpfiles(&build),
-        units::queue_enabled(&build),
-    ])
+        local::prepare(build.as_ref()),
+        system::reload_units(),
+    ];
+    if let Some(build) = &build {
+        results.extend([
+            system::announce_devices(build),
+            system::create_tmpfiles(build),
+            units::queue_enabled(build),
+        ]);
+    }
+    results.push(local::start());
+    all(results)
 }

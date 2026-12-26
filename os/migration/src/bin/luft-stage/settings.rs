@@ -6,7 +6,7 @@ use anyhow::{Result, ensure};
 
 use super::people::Person;
 
-const FILES: [&str; 14] = [
+pub(super) const FILES: [&str; 14] = [
     "X11/xorg.conf.d/00-keyboard.conf",
     "adjtime",
     "cups/classes.conf",

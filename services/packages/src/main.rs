@@ -2,6 +2,7 @@ mod activation;
 mod build;
 mod changes;
 mod extensions;
+mod local;
 mod repositories;
 mod service;
 mod state;

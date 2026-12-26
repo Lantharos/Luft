@@ -12,6 +12,7 @@ use crate::disk::home;
 use crate::drives;
 use crate::system::host::blocks;
 use crate::system::host::command::Tool;
+use crate::system::host::mounts::allow_set_user_id;
 
 const STATE: &str = "/var/lib/luft/system-packages";
 const CACHE: &str = "/var/cache/luft/system-packages";
@@ -23,6 +24,9 @@ const SWAP: &str = "/var/swap";
 const EXTENSIONS: [&str; 2] = ["/var/lib/extensions", "/var/lib/luft/dev-layer"];
 /// Where what was written before storage opened is taken over.
 const CARRIED: [&str; 2] = ["/var/lib/flatpak", "/var/roothome"];
+const LOCAL_PROGRAMS: &str = "/var/usrlocal";
+/// What administrators keep outside homes. Nothing in here from before storage opened is taken over.
+pub(super) const LOCAL: [&str; 3] = [LOCAL_PROGRAMS, "/var/srv", "/var/lib/containers"];
 const SERVICE_TEMPORARY: &str = "systemd-private-";
 
 struct Mount {
@@ -254,6 +258,28 @@ fn attach_folder(target: &str) -> Result<()> {
     relabel(&[PathBuf::from(target)])
 }
 
+fn attach_local(target: &str) -> Result<()> {
+    let backing = source(target);
+    for folder in [&backing, Path::new(target)] {
+        if !folder.try_exists()? {
+            fs::create_dir_all(folder)?;
+            fs::set_permissions(folder, Permissions::from_mode(0o755))?;
+        }
+    }
+    if same(&backing.metadata()?, &fs::symlink_metadata(target)?) {
+        return Ok(());
+    }
+    mount_bind(&backing, target)?;
+    relabel(&[PathBuf::from(target)])?;
+    if target == LOCAL_PROGRAMS {
+        allow_set_user_id(Path::new(target), true)?;
+        Tool::new("systemd-tmpfiles")
+            .args(["--create", "--prefix", target])
+            .status()?;
+    }
+    Ok(())
+}
+
 fn attach_all(private: &[Mount], optional: &[Mount]) -> Result<()> {
     let mut mounted = Vec::new();
     let mut labels = Vec::new();
@@ -366,6 +392,11 @@ pub(super) fn attach_storage() -> Result<()> {
     }
     for target in EXTENSIONS.into_iter().chain(CARRIED) {
         if let Err(error) = attach_folder(target) {
+            eprintln!("Leaving out what storage keeps for {target}: {error:#}");
+        }
+    }
+    for target in LOCAL {
+        if let Err(error) = attach_local(target) {
             eprintln!("Leaving out what storage keeps for {target}: {error:#}");
         }
     }

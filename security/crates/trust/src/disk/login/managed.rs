@@ -126,9 +126,7 @@ pub(super) fn configure_with(
         if owner.access(&partition, &phrase).is_err() {
             return Ok(Admission::Denied);
         }
-        let verified = policy::begin(owner, &partition, &phrase)?;
-        enroll(&partition, &verified)?;
-        policy::resume(&partition)?;
+        policy::turn_on(owner, &partition, &phrase, enroll)?;
         Ok(Admission::Machine)
     })
 }

@@ -50,11 +50,11 @@ In its preferences you can change how often it updates and how much history the 
 
 ### Waiting for drives
 
-A drive can look idle while apps hang on it. Each drive's page therefore shows two lines: how busy that drive is, and how much of the time something was **Waiting for drives**. **Everything at once** is the part of that time when nothing with work to do could go on, which is when the whole computer stutters.
+A drive can look idle while apps hang on it, so each drive's page also shows how much of the last ten seconds something was **Waiting for drives**. It starts measuring when you open the page.
 
-Below the graphs are the apps and services that waited in the last ten seconds, the most affected first. An app's figure is how much of that time it waited. Waiting is measured for the whole computer rather than for one drive, so with several drives, the busy one is usually the one they wait for.
+Below the graphs are the apps and services that waited, the most affected first. The line in the graph follows the first of them. Barometer can't tell which drive an app waits for, so with several drives every page shows the same apps.
 
-When a Btrfs drive has run out of room for its metadata, the records of where files are, every change waits, however idle the drive is. Barometer says so on that drive's page. This can happen while the drive still has free space.
+When a Btrfs drive has no room left for its metadata, the records of where files are, saving anything takes long. Barometer says so on that drive's page. It can happen while the drive still has free space.
 
 ## Keyboard shortcuts
 

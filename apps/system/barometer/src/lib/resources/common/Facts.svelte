@@ -26,23 +26,25 @@
 		{#if note}
 			<p class="px-1 text-[13px]">{note}</p>
 		{/if}
-		<dl class="facts">
-			{#each shown as fact (fact.app?.key ?? fact.label)}
-				<div class="fact" class:app={fact.app}>
-					<dt>
-						{#if fact.app}
-							<AppIcon icon={fact.app.icon} id={desktopId(fact.app.key)} size={22} />
-						{/if}
-						<span class="truncate">{fact.label}</span>
-					</dt>
-					<dd class:font-mono={fact.mono} class:mono={fact.mono} data-selectable>
-						{#each [fact.value].flat() as line (line)}
-							<span class="block truncate">{line}</span>
-						{/each}
-					</dd>
-				</div>
-			{/each}
-		</dl>
+		{#if shown.length}
+			<dl class="facts">
+				{#each shown as fact (fact.app?.key ?? fact.label)}
+					<div class="fact" class:app={fact.app}>
+						<dt>
+							{#if fact.app}
+								<AppIcon icon={fact.app.icon} id={desktopId(fact.app.key)} size={22} />
+							{/if}
+							<span class="truncate">{fact.label}</span>
+						</dt>
+						<dd class:font-mono={fact.mono} class:mono={fact.mono} data-selectable>
+							{#each [fact.value].flat() as line (line)}
+								<span class="block truncate">{line}</span>
+							{/each}
+						</dd>
+					</div>
+				{/each}
+			</dl>
+		{/if}
 	</section>
 {/if}
 

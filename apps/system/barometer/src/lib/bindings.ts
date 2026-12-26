@@ -411,7 +411,8 @@ export type Tick = {
 	cpu: CpuSample,
 	memory: MemorySample,
 	gpus: GpuSample[],
-	waiting: Waiting,
+	/**  How much of the last seconds the app or service that waited longest for drives spent waiting, while that is measured. */
+	waiting: number | null,
 	drives: DriveSample[],
 	networks: NetworkSample[],
 	batteries: BatterySample[],
@@ -431,12 +432,6 @@ export type Wait = {
 	name: string,
 	icon: string | null,
 	share: number,
-};
-
-/**  How much of the time something waited for a drive, and how much of it everything that had work to do did. */
-export type Waiting = {
-	some: number,
-	full: number,
 };
 
 export type Window = {

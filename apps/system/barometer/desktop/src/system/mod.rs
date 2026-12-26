@@ -5,7 +5,6 @@ mod drives;
 pub mod hwmon;
 mod memory;
 mod network;
-pub mod pressure;
 pub mod procfile;
 
 use std::collections::HashSet;
@@ -21,7 +20,6 @@ use cpu_info::CpuInfo;
 use drives::{DriveInfo, DriveSample, Drives};
 use memory::{Memory, MemorySample};
 use network::{NetworkInfo, NetworkSample, Networks};
-use pressure::{SystemPressure, Waiting};
 use specta::Type;
 
 #[derive(Serialize, Clone, Type)]
@@ -41,7 +39,8 @@ pub struct Tick {
     cpu: CpuSample,
     memory: MemorySample,
     gpus: Vec<GpuSample>,
-    pub waiting: Waiting,
+    /// How much of the last seconds the app or service that waited longest for drives spent waiting, while that is measured.
+    pub waiting: Option<f32>,
     drives: Vec<DriveSample>,
     networks: Vec<NetworkSample>,
     batteries: Vec<BatterySample>,
@@ -51,7 +50,6 @@ pub struct System {
     info: CpuInfo,
     cpu: Cpu,
     memory: Memory,
-    pressure: SystemPressure,
     drives: Drives,
     networks: Networks,
     batteries: Batteries,
@@ -65,7 +63,6 @@ impl System {
             cpu: Cpu::new(info.logical)?,
             info,
             memory: Memory::new()?,
-            pressure: SystemPressure::new()?,
             drives: Drives::new()?,
             networks: Networks::new(),
             batteries: Batteries::new(),
@@ -101,7 +98,7 @@ impl System {
             gpus: self
                 .gpus
                 .sample(page.filter(|page| page.starts_with("gpu:"))),
-            waiting: self.pressure.sample(elapsed),
+            waiting: None,
             drives: self
                 .drives
                 .sample(elapsed, page.filter(|page| page.starts_with("drive:"))),

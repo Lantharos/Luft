@@ -6,18 +6,23 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use specta::Type;
 
+use super::btrfs;
+
 #[derive(Serialize, Clone, Default, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct DriveSpace {
     used: u64,
     size: u64,
     mounts: Vec<String>,
-    pub metadata_full: bool,
+    metadata_full: bool,
 }
 
 impl DriveSpace {
     pub fn measure(devices: &HashSet<String>, mounts: &HashMap<String, Vec<PathBuf>>) -> Self {
-        let mut space = Self::default();
+        let mut space = Self {
+            metadata_full: btrfs::metadata_full(devices),
+            ..Self::default()
+        };
         for points in devices.iter().filter_map(|device| mounts.get(device)) {
             if let Some((used, size)) = points.first().and_then(|point| filesystem_usage(point)) {
                 space.used += used;

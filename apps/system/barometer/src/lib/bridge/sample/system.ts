@@ -102,7 +102,6 @@ export function tick(time: number, seconds: number, detailed: string | null): Ti
 	const used = memory.next();
 	const total = 32 * GIB;
 	const gpuUsage = gpu.next();
-	const some = waiting.next();
 	return {
 		time,
 		cpu: {
@@ -150,7 +149,7 @@ export function tick(time: number, seconds: number, detailed: string | null): Ti
 				fan: gpuUsage > 50 ? 38 : 0
 			}
 		],
-		waiting: { some, full: some * 0.6 },
+		waiting: waiting.next(),
 		drives: devices.drives.map((drive, index) => {
 			const [read, write] = drives[index].map((next) => next());
 			totals.drives[index][0] += read * seconds;

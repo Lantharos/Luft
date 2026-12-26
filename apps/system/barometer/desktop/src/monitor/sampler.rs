@@ -6,7 +6,6 @@ use luft_app::Events;
 use super::{Control, Shared};
 use crate::events::{CATALOG, DEVICES, ENTRIES, PROCESSES, TICK, WAITS};
 use crate::system::System;
-use crate::system::pressure::Waiting;
 use crate::tasks::groups::{self, EntrySampler};
 use crate::tasks::{Table, WaitSampler, process_ids};
 
@@ -27,7 +26,7 @@ struct Sampler<'a> {
     system: System,
     table: Table,
     entries: EntrySampler,
-    waits: WaitSampler,
+    waits: Option<WaitSampler>,
     last: Instant,
     next: Instant,
     warm_up: Option<Instant>,
@@ -41,7 +40,7 @@ pub(super) fn run(shared: &Shared, events: &Events, system: System) {
         system,
         table: Table::new(),
         entries: EntrySampler::new(),
-        waits: WaitSampler::default(),
+        waits: None,
         last: now,
         next: now + shared.control.lock().interval,
         warm_up: None,
@@ -88,7 +87,12 @@ impl Sampler<'_> {
 
     fn changed(&mut self, control: &Control) {
         self.next = self.last + control.interval;
-        self.waits(control, Waiting::default());
+        if !control.visible || !control.page.starts_with(DRIVE_PAGES) {
+            self.waits = None;
+        } else if self.waits.is_none() {
+            self.waits = Some(WaitSampler::new());
+            self.events.emit(WAITS, &[]);
+        }
         if !shows_tasks(control) || !(control.entering || control.reset) {
             return;
         }
@@ -113,9 +117,13 @@ impl Sampler<'_> {
             *self.shared.devices.lock() = Some(devices);
         }
         let page = control.visible.then_some(control.page.as_str());
-        let tick = self.system.sample(unix_time(), elapsed, page);
+        let mut tick = self.system.sample(unix_time(), elapsed, page);
         self.tasks(control, true);
-        self.waits(control, tick.waiting);
+        if let Some(waits) = &mut self.waits {
+            let longest = waits.sample(&mut self.shared.scopes.lock());
+            tick.waiting = Some(longest.first().map_or(0.0, |wait| wait.share));
+            self.events.emit(WAITS, &longest);
+        }
         if control.visible {
             self.events.emit(TICK, &tick);
         }
@@ -125,16 +133,6 @@ impl Sampler<'_> {
             history.pop_front();
         }
         history.push_back(tick);
-    }
-
-    fn waits(&mut self, control: &Control, system: Waiting) {
-        if !(control.visible && control.page.starts_with(DRIVE_PAGES)) {
-            self.waits.close();
-            return;
-        }
-        let mut scopes = self.shared.scopes.lock();
-        let waits = self.waits.sample(&mut scopes, system);
-        self.events.emit(WAITS, &waits);
     }
 
     fn tasks(&mut self, control: &Control, emit: bool) {

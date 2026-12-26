@@ -1,9 +1,12 @@
-use std::fs;
+use std::fs::{self, File};
+use std::io::Read;
 use std::os::unix::fs::MetadataExt;
 
 use crate::system::procfile::ProcFile;
 
 const KERNEL_THREAD: u64 = 0x0020_0000;
+const BLOCKED: u8 = b'D';
+const STATE_WITHIN: usize = 64;
 const COMM_LENGTH: usize = 15;
 
 pub struct Stat {
@@ -61,6 +64,24 @@ impl Stat {
     pub fn kernel_thread(&self, pid: u32) -> bool {
         self.flags & KERNEL_THREAD != 0 || pid == 2 || self.ppid == 2
     }
+}
+
+/// Whether a thread of the process is stuck in the kernel, which is how it waits for a drive. I/O pressure leaves out waiting for a file system's own locks and room.
+pub fn blocked(pid: u32) -> bool {
+    let Ok(threads) = fs::read_dir(format!("/proc/{pid}/task")) else {
+        return false;
+    };
+    let mut start = [0; STATE_WITHIN];
+    threads.flatten().any(|thread| {
+        File::open(thread.path().join("stat"))
+            .and_then(|mut stat| stat.read(&mut start))
+            .is_ok_and(|read| state(&start[..read]) == Some(BLOCKED))
+    })
+}
+
+fn state(stat: &[u8]) -> Option<u8> {
+    let close = stat.iter().rposition(|byte| *byte == b')')?;
+    stat.get(close + 2).copied()
 }
 
 #[derive(Default, Clone, Copy)]

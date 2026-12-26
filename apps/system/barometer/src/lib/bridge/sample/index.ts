@@ -38,11 +38,11 @@ function step() {
 	if (!view.visible) return;
 	listeners.tick.forEach((listener) => listener(next));
 	if (view.page === 'processes') sendTasks();
-	if (view.page.startsWith('drive:')) sendWaits(next.waiting.some);
+	if (view.page.startsWith('drive:')) sendWaits(next.waiting ?? 0);
 }
 
 function sendWaits(waiting: number) {
-	const list = apps.slice(0, WAITERS).map((app, index) => ({ ...app, share: (waiting * (WAITERS - index)) / (WAITERS + 1) }));
+	const list = apps.slice(0, WAITERS).map((app, index) => ({ ...app, share: (waiting * (WAITERS - index)) / WAITERS }));
 	listeners.waits.forEach((listener) => listener(list));
 }
 

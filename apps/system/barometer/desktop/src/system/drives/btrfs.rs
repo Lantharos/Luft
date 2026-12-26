@@ -2,87 +2,91 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::system::procfile::{ProcFile, read_number};
+use crate::system::procfile::read_number;
 
 const MOUNTED: &str = "/sys/fs/btrfs";
 const SECTOR: u64 = 512;
+const PROFILES: [&str; 3] = ["data", "metadata", "system"];
 const OCCUPANTS: [&str; 5] = ["used", "reserved", "pinned", "readonly", "may_use"];
-const KEPT_FOR_DATA: u64 = 1 << 30;
-const GROWTH_SHARE: u64 = 8;
+const LARGEST_CHUNK: u64 = 1 << 30;
+const CHUNK_SHARE: u64 = 10;
+const GROWTH_SHARE: u64 = 64;
 const MARGIN_SHARE: u64 = 50;
 
-/// A mounted Btrfs file system. Every write waits once its metadata can neither fit more nor grow, however idle the drive is.
-pub struct Btrfs {
-    size: u64,
-    allocated: Vec<ProcFile>,
-    metadata_disk: ProcFile,
-    metadata_total: ProcFile,
-    metadata_occupants: Vec<ProcFile>,
-}
-
-impl Btrfs {
-    pub fn mounted_on(devices: &HashSet<String>) -> Option<Self> {
-        fs::read_dir(MOUNTED).ok()?.flatten().find_map(|entry| {
-            let path = entry.path();
+/// Whether a Btrfs file system on these devices makes every change wait, however idle the drive is, because its metadata can neither fit more nor grow.
+pub fn metadata_full(devices: &HashSet<String>) -> bool {
+    let Ok(mounted) = fs::read_dir(MOUNTED) else {
+        return false;
+    };
+    mounted
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| {
             devices
                 .iter()
                 .any(|device| path.join("devices").join(device).exists())
-                .then(|| Self::open(&path))?
         })
-    }
+        .any(|path| Room::read(&path).is_some_and(|room| room.full()))
+}
 
-    fn open(path: &Path) -> Option<Self> {
-        let file = |name: &str| ProcFile::open(path.join("allocation").join(name)).ok();
+struct Room {
+    size: u64,
+    unallocated: u64,
+    copies: u64,
+    total: u64,
+    occupied: u64,
+}
+
+impl Room {
+    fn read(path: &Path) -> Option<Self> {
+        let number = |name: String| read_number::<u64>(path.join("allocation").join(name));
+        let size = fs::read_dir(path.join("devices"))
+            .ok()?
+            .flatten()
+            .filter_map(|device| read_number::<u64>(device.path().join("size")))
+            .sum::<u64>()
+            * SECTOR;
+        let allocated = PROFILES
+            .iter()
+            .map(|profile| number(format!("{profile}/disk_total")))
+            .sum::<Option<u64>>()?;
+        let total = number("metadata/total_bytes".into())?;
         Some(Self {
-            size: fs::read_dir(path.join("devices"))
-                .ok()?
-                .flatten()
-                .filter_map(|device| read_number::<u64>(device.path().join("size")))
-                .sum::<u64>()
-                * SECTOR,
-            allocated: vec![
-                file("data/disk_total")?,
-                file("system/disk_total")?,
-                file("metadata/disk_total")?,
-            ],
-            metadata_disk: file("metadata/disk_total")?,
-            metadata_total: file("metadata/total_bytes")?,
-            metadata_occupants: OCCUPANTS
+            size,
+            unallocated: size.saturating_sub(allocated),
+            copies: number("metadata/disk_total".into())?.checked_div(total)?,
+            total,
+            occupied: OCCUPANTS
                 .iter()
-                .map(|name| file(&format!("metadata/bytes_{name}")))
-                .collect::<Option<_>>()?,
+                .map(|occupant| number(format!("metadata/bytes_{occupant}")))
+                .sum::<Option<u64>>()?,
         })
     }
 
-    pub fn metadata_full(&mut self) -> Option<bool> {
-        let unallocated = self.size.saturating_sub(sum(&mut self.allocated)?);
-        let total = self.metadata_total.number()?;
-        let copies = self.metadata_disk.number::<u64>()? / total;
-        let occupied = sum(&mut self.metadata_occupants)?;
-        Some(full(unallocated / copies, total, occupied))
+    fn full(&self) -> bool {
+        let chunk = LARGEST_CHUNK.min(self.size / CHUNK_SHARE);
+        let growth = (self.unallocated / self.copies).saturating_sub(chunk) / GROWTH_SHARE;
+        self.occupied + self.total / MARGIN_SHARE > self.total + growth
     }
-}
-
-fn full(unallocated: u64, total: u64, occupied: u64) -> bool {
-    let growth = unallocated.saturating_sub(KEPT_FOR_DATA) / GROWTH_SHARE;
-    occupied + total / MARGIN_SHARE > total + growth
-}
-
-fn sum(files: &mut [ProcFile]) -> Option<u64> {
-    files.iter_mut().map(ProcFile::number::<u64>).sum()
 }
 
 #[cfg(test)]
 mod tests {
-    use super::full;
+    use super::Room;
 
-    const GIB: u64 = 1 << 30;
+    const MIB: u64 = 1 << 20;
 
     #[test]
-    fn metadata_is_full_while_its_reservations_leave_no_room() {
-        let total = 35 * GIB / 2;
-        assert!(full(3 * GIB / 2, total, 14 * GIB + 18 * GIB / 5));
-        assert!(!full(3 * GIB / 2, total, 14 * GIB + GIB / 2));
-        assert!(!full(20 * GIB, total, 14 * GIB + 18 * GIB / 5));
+    fn metadata_is_full_once_reservations_exceed_what_the_kernel_lends() {
+        let room = |unallocated: u64, may_use: u64| Room {
+            size: 952_841 * MIB,
+            unallocated: unallocated * MIB,
+            copies: 2,
+            total: 18_944 * MIB,
+            occupied: (14_511 + may_use) * MIB,
+        };
+        assert!(!room(16_397, 3_877).full());
+        assert!(room(16_397, 4_556).full());
+        assert!(!room(200_000, 4_556).full());
     }
 }

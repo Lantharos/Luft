@@ -12,7 +12,6 @@ use specta::Type;
 use super::hwmon::{self, Sensor};
 use super::procfile::{ProcFile, read_number, read_text, udev_property};
 use block_events::BlockEvents;
-use btrfs::Btrfs;
 use space::{DriveSpace, mounted_filesystems};
 
 const BLOCK: &str = "/sys/block";
@@ -76,7 +75,6 @@ struct Drive {
     device: String,
     devices: HashSet<String>,
     sensor: Option<Sensor>,
-    btrfs: Option<Btrfs>,
     previous: Option<Counters>,
 }
 
@@ -152,7 +150,7 @@ impl Drives {
                     space: mounts
                         .as_ref()
                         .filter(|_| shown)
-                        .map(|mounts| drive.space(mounts)),
+                        .map(|mounts| DriveSpace::measure(&drive.devices, mounts)),
                 }
             })
             .collect()
@@ -234,18 +232,8 @@ impl Drive {
             device,
             devices,
             sensor: hwmon::device_sensor(&path.join("device"), &["Composite"]),
-            btrfs: None,
             previous: None,
         })
-    }
-
-    fn space(&mut self, mounts: &HashMap<String, Vec<PathBuf>>) -> DriveSpace {
-        let mut space = DriveSpace::measure(&self.devices, mounts);
-        match self.btrfs.as_mut().and_then(Btrfs::metadata_full) {
-            Some(full) => space.metadata_full = full,
-            None => self.btrfs = Btrfs::mounted_on(&self.devices),
-        }
-        space
     }
 }
 

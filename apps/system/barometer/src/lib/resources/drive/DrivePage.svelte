@@ -23,9 +23,8 @@
 
 	let drive = $derived(monitor.latest ? byId(monitor.latest.drives, info.id) : undefined);
 	let space = $derived(drive?.space);
-	let waiting = $derived(monitor.latest?.waiting);
 	let recent = $derived(monitor.ticks.filter((tick) => tick.time > (monitor.latest?.time ?? 0) - RECENT_MS));
-	let stalled = $derived(recent.some((tick) => tick.waiting.some > 0 && byId(tick.drives, info.id)?.space?.metadataFull));
+	let stalled = $derived(recent.some((tick) => byId(tick.drives, info.id)?.space?.metadataFull));
 	let kind = $derived(driveKinds()[info.kind]);
 	let label = $derived({
 		busy: t('barometer-drive-busy'),
@@ -64,11 +63,11 @@
 		max={100}
 		lines={[
 			{ values: series((sample) => sample.busy) },
-			{ values: monitor.ticks.map((tick) => tick.waiting.some), tone: 'soft', fill: false }
+			{ values: monitor.ticks.map((tick) => tick.waiting), tone: 'soft', fill: false }
 		]}
 		legend={[
 			{ label: label.busy, value: percent(drive?.busy ?? null) },
-			{ label: label.waiting, value: percent(waiting?.some ?? null), tone: 'soft' }
+			{ label: label.waiting, value: percent(monitor.latest?.waiting ?? null), tone: 'soft' }
 		]}
 		scale={() => percent(100)}
 	/>
@@ -97,7 +96,6 @@
 	<Stats
 		stats={[
 			{ label: label.busy, value: percent(drive?.busy ?? null) },
-			{ label: label.waiting, value: percent(waiting?.some ?? null), detail: t('barometer-drive-waiting-all', { share: percent(waiting?.full ?? null) }) },
 			{ label: label.reading, value: rate(drive?.read ?? 0) },
 			{ label: label.writing, value: rate(drive?.write ?? 0) },
 			{ label: label.readTotal, value: bytes(drive?.readTotal ?? 0) },

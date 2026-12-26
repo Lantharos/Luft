@@ -62,6 +62,8 @@ scan-failed = The scan stopped: { $reason }
 ## Pages
 
 pages-unsaved = Your pages couldn't be kept: { $reason }
+unreadable-title = Your last pages couldn't be opened
+unreadable-description = They're kept in their own folder, and new scans go into a new document.
 
 # The variable is the page's number in the document.
 page-adjust = Page { $number }, adjust its corners

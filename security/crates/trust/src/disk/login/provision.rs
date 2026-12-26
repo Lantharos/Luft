@@ -39,8 +39,14 @@ fn initialize(partition: &Path, open: impl FnOnce(&Path) -> Result<()>) -> Resul
         "Machine partition already in use"
     );
     open(&state)?;
+    let features: &[&str] = if blocks::is_rotational(&name) {
+        &[]
+    } else {
+        &["--features", "^no-holes"]
+    };
     let formatted = Tool::new("mkfs.btrfs")
         .arg("--nodiscard")
+        .args(features)
         .arg(Path::new("/dev/mapper").join(home::MACHINE))
         .status();
     Tool::new("cryptsetup")

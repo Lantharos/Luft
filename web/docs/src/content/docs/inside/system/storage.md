@@ -48,6 +48,14 @@ A balance on a timer, as btrfsmaintenance does, was the alternative. It runs whe
 
 While chunks move, Btrfs refuses to change its size, take another device or turn on a swap file. trustd and `luft-swap` wait for it to finish, and a home that should change its size is looked at again 10 seconds later.
 
+## One volume inside another
+
+A home is an image on the machine volume, so making a file last takes a flush of both file systems. That took 54 ms instead of 18 in a VM where a write takes 8 ms. Builds ran about a third slower than on a single file system, and saving without a flush took as long.
+
+When memory is short, the kernel can forget which parts of an image changed. The next flush then reads the list of all its extents to find the holes. Saving in that home waits for it, and so does every flush in the other open homes. In the VM with 4 GB of memory, that happened in 4 of 9 runs of 40 seconds and took 5 to 7 seconds each time. On SSDs, trustd therefore formats the machine volume without Btrfs's `no-holes` feature, which records holes as they are made and skips that search. In the same runs, no file then took longer than 0.4 seconds to save.
+
+This also leaves out the block group tree, so opening the volume reads one more block per chunk, about 0.1 seconds per terabyte on a fast SSD. On a hard drive it would be around 7 seconds, so hard drives keep `no-holes`. A volume that already has the feature can't lose it, which includes the machine volume of a computer that was upgraded from a single Btrfs partition.
+
 ## Looking at it
 
 ```sh

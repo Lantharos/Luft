@@ -108,13 +108,13 @@ pub fn reload_units() -> Result<()> {
 
 /// Brings in what the merged packages need besides their files: users and groups, folders for
 /// their state, configuration in /etc, the library cache and SELinux policy.
-pub fn settle(build: &Build, footprint: &Footprint) -> Result<()> {
+pub fn settle(build: &Build, footprint: &Footprint, starting: bool) -> Result<()> {
     let declared = &build.declared;
     let mut results = Vec::new();
     if !declared.users.is_empty() || !declared.groups.is_empty() {
         results.push(run(&mut Command::new("systemd-sysusers")).map(drop));
     }
-    results.push(folders::keep_private(build, footprint));
+    results.push(folders::keep_private(build, footprint, starting));
     results.push(defaults::place(build));
     if build.libraries {
         results.push(libraries::cache());

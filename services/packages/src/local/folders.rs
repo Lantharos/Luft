@@ -9,12 +9,11 @@ use luft_storage::KEPT_FOLDERS;
 
 use super::services;
 use crate::activation::folders::{
-    Service, attach, dynamic, encrypted, free_of_links, is_folder, make_parents,
+    Service, attach, encrypted, free_of_links, hold_back, is_folder, make_parents,
 };
 use crate::activation::mounts;
-use crate::build::declared;
 use crate::state::footprint::remove;
-use crate::state::manifest::{Build, Declared};
+use crate::state::manifest::Build;
 use crate::store::{flush, space::Space};
 use luft_command::{all, run, text};
 
@@ -38,27 +37,20 @@ fn filled(folder: &Path) -> bool {
     fs::read_dir(folder).is_ok_and(|mut entries| entries.next().is_some())
 }
 
-/// Where the service in a unit file keeps its data: in the folders systemd makes for it, and in
-/// those named after it that it has made itself.
-fn of_service(file: &Path) -> Result<BTreeSet<PathBuf>> {
-    let service = Service::read(&fs::read_to_string(file)?);
-    if service.dynamic {
-        return Ok(service
-            .folders
-            .iter()
-            .filter_map(|path| dynamic(path))
-            .collect());
-    }
-    let mut named = Declared::default();
-    declared::conventional(file.file_name().and_then(|name| name.to_str()), &mut named);
-    let made = named.paths.into_iter().map(PathBuf::from);
-    Ok(service
-        .folders
-        .into_iter()
-        .map(PathBuf::from)
-        .chain(made.filter(|path| filled(path) || encrypted(path).is_dir()))
+fn read(file: &Path) -> Result<Service> {
+    let unit = file.file_name().context("Units have names")?;
+    let text = fs::read_to_string(file)?;
+    Ok(Service::read(&unit.to_string_lossy(), None, text))
+}
+
+/// Where a service keeps its data: in the folders systemd makes for it, and in those named after
+/// it that it has made itself.
+fn of_service(service: &Service) -> impl Iterator<Item = PathBuf> {
+    let named = service.named.iter().map(PathBuf::from);
+    service
+        .made()
+        .chain(named.filter(|path| filled(path) || encrypted(path).is_dir()))
         .filter(|path| in_var(path))
-        .collect())
 }
 
 /// Moves what a service stored before its folder was kept on the encrypted volume over there.
@@ -117,12 +109,14 @@ pub fn keep(packages: Option<&Build>) -> Result<()> {
         Err(error) if error.kind() == ErrorKind::NotFound => BTreeSet::new(),
         text => listed(&text?),
     };
+    let mut services = Vec::new();
     for file in services::files()? {
-        match of_service(&file).with_context(|| format!("Reading {}", file.display())) {
-            Ok(mut found) => folders.append(&mut found),
+        match read(&file).with_context(|| format!("Reading {}", file.display())) {
+            Ok(service) => services.push(service),
             Err(error) => results.push(Err(error)),
         }
     }
+    folders.extend(services.iter().flat_map(of_service));
     if let Some(build) = packages {
         folders.retain(|path| {
             path.to_str()
@@ -134,6 +128,7 @@ pub fn keep(packages: Option<&Build>) -> Result<()> {
         .map(|mount| mount.target)
         .collect();
     let mut attached = Vec::new();
+    let mut unmounted = BTreeSet::new();
     folders.retain(|path| !mounted.iter().any(|mount| mount.starts_with(path)));
     for path in folders {
         let kept = free_of_links(&path).and_then(|free| {
@@ -147,9 +142,13 @@ pub fn keep(packages: Option<&Build>) -> Result<()> {
         match kept.with_context(|| format!("Keeping {} encrypted", path.display())) {
             Ok(true) => attached.push(path),
             Ok(false) => {}
-            Err(error) => results.push(Err(error)),
+            Err(error) => {
+                results.push(Err(error));
+                unmounted.insert(path);
+            }
         }
     }
+    results.push(hold_back(&services, &unmounted));
     if !attached.is_empty() {
         results.push(run(Command::new("restorecon").arg("-F").args(&attached)).map(drop));
     }

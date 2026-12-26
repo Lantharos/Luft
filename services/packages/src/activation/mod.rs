@@ -114,7 +114,7 @@ fn apply(
     units::stop_leaving(old, Some(build))?;
     system::attach(&folder(digest, ""))?;
     system::refresh()?;
-    system::settle(build, footprint)?;
+    system::settle(build, footprint, false)?;
     system::announce_devices(build)?;
     exports::export(old, Some(build))?;
     system::create_tmpfiles(build)?;
@@ -197,7 +197,10 @@ fn offer() -> Result<()> {
 }
 
 fn settle_build(build: &Build) -> Result<()> {
-    let noted = state::footprint()?;
+    let noted = match state::footprint() {
+        Ok(noted) => noted,
+        Err(error) => return all([Err(error), folders::hold_back_all(build)]),
+    };
     let mut footprint = noted.clone();
     footprint.note(&build.declared);
     let saved = if footprint == noted {
@@ -207,7 +210,7 @@ fn settle_build(build: &Build) -> Result<()> {
     };
     all([
         saved,
-        system::settle(build, &footprint),
+        system::settle(build, &footprint, true),
         exports::export(None, Some(build)),
     ])
 }

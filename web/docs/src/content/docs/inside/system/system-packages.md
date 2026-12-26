@@ -116,6 +116,8 @@ The folders packages keep in `/var/lib`, `/var/cache`, `/var/log`, `/var/spool` 
 
 The folder on the public partition only holds the place, so someone with the drive could swap it, or one it's in, for a link to have the service write somewhere else. When the encrypted volume has that folder, the link is removed, even from a folder locked with `chattr`, and the encrypted folder is mounted as usual. When it doesn't, the link may be the administrator's: it stays, nothing is made for it on the encrypted volume, and the journal says that the folder isn't encrypted.
 
+When a folder can't be mounted at the first sign-in, the services that store something in it can't start until the next restart, neither by hand nor through a socket or another service. The journal names each service and its folder. Luft gives those services a drop-in in `/run/systemd/system` with an `AssertPathExists=` that never holds. They are the services whose unit sets or mentions the folder, and those it's named after. If that's none, every service without an encrypted folder of its own waits. When `footprint.json` can't be read, all services of packages with folders on the encrypted volume wait.
+
 ### Services from elsewhere
 
 Services in `/usr/local/lib/systemd/system`, and those of other system extensions, such as a game's anti-cheat, get their folders on the encrypted volume the same way. So do the folders listed in `/usr/local/etc/luft/encrypted-folders`. If one has files on the public partition and none on the encrypted volume yet, as after an installation, they move over before the service starts. That's skipped when they would take the space Luft keeps free.

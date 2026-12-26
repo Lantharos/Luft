@@ -214,6 +214,16 @@ desktop-keyring-reseal-failed = The security chip couldn’t protect your passwo
 ## Device security
 # Suggested file name when saving the drive recovery key
 desktop-security-recovery-file-name = Recovery key.txt
+# Heading of a saved or printed recovery key
+desktop-security-recovery-title = Recovery key
+# Below the heading; $computer is the computer's name
+desktop-security-recovery-subject = For { $computer }
+# Below the key
+desktop-security-recovery-explanation = If your computer asks for a recovery key when it starts, type this key to unlock its disk. Keep it somewhere other than the computer itself, such as on paper or in a password manager.
+# Title of the file chooser
+desktop-security-recovery-save = Save recovery key
+desktop-security-recovery-not-saved = The recovery key couldn’t be saved
+desktop-security-recovery-not-printed = The recovery key couldn’t be printed
 desktop-security-usb-unavailable = USB protection isn't available on this computer
 # Title of the file chooser for adding a key that may sign in over SSH
 desktop-remote-login-choose-title = Choose a Public Key

@@ -53,15 +53,18 @@ disks-trust-unknown-method = Disks can't tell how to encrypt this drive
 
 ## Recovery keys
 
-# Who a saved or printed recovery key is for; $drive is the drive's name and $computer the computer's name
-disks-recovery-sheet-name = { $drive } on { $computer }
+# Heading of a saved or printed recovery key
+disks-recovery-title = Recovery key
+# Below the heading; $drive is the drive's name and $computer the computer's name
+disks-recovery-subject = For { $drive } on { $computer }
 # The suggested name of a saved recovery key file; $drive is the drive's name
 disks-recovery-file-name = Recovery key for { $drive }.txt
-# Printed below a recovery key, keeping each line as its own printed line
-disks-recovery-explanation =
-    If this drive asks for a recovery key, type this key to unlock it.
-    Keep it somewhere other than the drive and this computer,
-    such as on paper or in a password manager.
+# Below the key
+disks-recovery-explanation = If this drive asks for a recovery key, type this key to unlock it. Keep it somewhere other than the drive and this computer, such as on paper or in a password manager.
+# Title of the file chooser
+disks-recovery-save = Save recovery key
+disks-recovery-not-saved = The recovery key couldn’t be saved
+disks-recovery-not-printed = The recovery key couldn’t be printed
 
 ## Disk images
 

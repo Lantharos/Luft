@@ -107,19 +107,28 @@ pub struct SavedKey {
     beside_what_it_opens: bool,
 }
 
+fn sheet(key: &str) -> Sheet<'_> {
+    Sheet {
+        key,
+        title: t!(L10N, "rover-recovery-title"),
+        subject: t!(L10N, "rover-recovery-subject"),
+        explanation: t!(L10N, "rover-recovery-explanation"),
+    }
+}
+
 /// Saves a recovery key, starting in Documents, and says when the place
 /// chosen is beside or inside what the key opens, where it protects nothing.
 pub async fn save_recovery_key(key: String, opens: Vec<String>) -> Result<SavedKey, String> {
     let key = Zeroizing::new(key);
-    let explanation = t!(L10N, "rover-recovery-sheet");
     let start = dirs::document_dir().or_else(dirs::home_dir);
-    let saved = Sheet {
-        key: &key,
-        name: t!(L10N, "rover-recovery-sheet-name"),
-        explanation: &[&explanation],
-    }
-    .save(&t!(L10N, "rover-recovery-file-name"), start.as_deref())
-    .await?;
+    let saved = sheet(&key)
+        .save(
+            &t!(L10N, "rover-recovery-save"),
+            &t!(L10N, "rover-recovery-file-name"),
+            start.as_deref(),
+            &t!(L10N, "rover-recovery-not-saved"),
+        )
+        .await?;
     Ok(SavedKey {
         beside_what_it_opens: saved.as_deref().is_some_and(|saved| beside(saved, &opens)),
         saved: saved.is_some(),
@@ -140,12 +149,7 @@ fn beside(saved: &Path, opens: &[String]) -> bool {
 
 pub async fn print_recovery_key(key: String) -> Result<bool, String> {
     let key = Zeroizing::new(key);
-    let explanation = t!(L10N, "rover-recovery-sheet");
-    Sheet {
-        key: &key,
-        name: t!(L10N, "rover-recovery-sheet-name"),
-        explanation: &[&explanation],
-    }
-    .print()
-    .await
+    sheet(&key)
+        .print(&t!(L10N, "rover-recovery-not-printed"))
+        .await
 }

@@ -6449,6 +6449,7 @@ dependencies = [
  "gio-unix",
  "image",
  "inotify",
+ "krilla",
  "libc",
  "luft-atomic",
  "luft-dbus",

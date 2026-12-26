@@ -206,13 +206,13 @@ fn main() -> Result<()> {
         Stage::SignIn => return sign_in::serve(),
         Stage::Gate => return sign_in::gate(),
         Stage::Accounts { state, root } => {
-            accounts::register(&state, &root)?;
+            let next = accounts::register(&state, &root)?;
             settings::carry_state(
                 &state.join(login_screen::VAR),
                 &root.join(login_screen::VAR),
             )?;
             login_screen::carry(&state, &root)?;
-            return own::carry(&state.join(own::VAR));
+            return own::carry(&next, &state.join(own::VAR));
         }
         Stage::Reflink {
             source,

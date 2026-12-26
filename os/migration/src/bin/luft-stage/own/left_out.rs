@@ -4,7 +4,6 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
-use luft_storage::{PROTECTED, protected};
 
 use super::services::Services;
 use super::{Image, entries, from_packages};
@@ -13,12 +12,39 @@ use crate::settings::FILES;
 const SETTINGS: &str = "/etc";
 /// What system packages bring to `/etc`, as they came.
 const DEFAULTS: &str = "/usr/share/factory/etc";
-/// The drives, which come along on their own, and what an earlier version of Luft had in `/etc` or
-/// the computer makes there.
-const UNNAMED: [&str; 5] = ["colord", "fstab", "nvidia", "passim.conf", "plymouth"];
+/// Accounts, drives and networks, which come along on their own, what the computer makes itself,
+/// and what an earlier version of Luft had in `/etc`.
+const UNNAMED: [&str; 23] = [
+    ".pwd.lock",
+    ".updated",
+    "NetworkManager/system-connections",
+    "colord",
+    "cups/ssl",
+    "cups/subscriptions.conf",
+    "dconf/db/luft_policy",
+    "foomatic/hashes.d",
+    "fstab",
+    "group",
+    "gshadow",
+    "kernel",
+    "ld.so.cache",
+    "nvidia",
+    "passim.conf",
+    "passwd",
+    "pki/ca-trust/extracted",
+    "plymouth",
+    "printcap",
+    "shadow",
+    "subgid",
+    "subuid",
+    "unbound/root.key",
+];
+/// Copies that programs keep of what they changed, and the other half of a key.
+const BESIDE: [&str; 3] = ["-", ".O", ".pub"];
+const UNITS: &str = "systemd/system";
 const LOCAL: &str = "/usr/local";
 /// What's read from `/usr/local` while the computer starts, before the encrypted volume is open.
-const TOO_EARLY: [&str; 9] = [
+const TOO_EARLY: [&str; 10] = [
     "lib/binfmt.d",
     "lib/environment.d",
     "lib/modprobe.d",
@@ -26,69 +52,16 @@ const TOO_EARLY: [&str; 9] = [
     "lib/sysctl.d",
     "lib/tmpfiles.d",
     "lib/udev",
+    "share/dbus-1/system-services",
     "share/dbus-1/system.d",
     "share/polkit-1",
 ];
-/// What the computer makes itself, and what moves along.
-const NOT_THEIRS: [&str; 2] = ["ld.so.cache", "NetworkManager/system-connections"];
 
 fn changed(path: &Path, original: &Path) -> io::Result<bool> {
-    match original.symlink_metadata() {
-        Ok(info) if info.is_file() && info.len() == path.symlink_metadata()?.len() => {
-            Ok(fs::read(path)? != fs::read(original)?)
-        }
-        Ok(_) => Ok(true),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(true),
-        Err(error) => Err(error),
-    }
-}
-
-fn search(path: PathBuf, settings: &Path, image: &Path, found: &mut Vec<String>) -> io::Result<()> {
-    let inside = path.strip_prefix(settings).unwrap_or(&path);
-    if NOT_THEIRS.iter().any(|name| inside == Path::new(name))
-        || protected(&Path::new(SETTINGS).join(inside)).is_none()
-    {
-        return Ok(());
-    }
-    let info = match path.symlink_metadata() {
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
-        info => info?,
-    };
-    if info.is_dir() {
-        for entry in entries(&path)? {
-            search(entry, settings, image, found)?;
-        }
-    } else if info.is_file() && changed(&path, &image.join(inside))? {
-        found.push(Path::new(SETTINGS).join(inside).display().to_string());
-    }
-    Ok(())
-}
-
-fn changed_in(
-    path: &Path,
-    settings: &Path,
-    defaults: &Path,
-    found: &mut Vec<String>,
-) -> io::Result<()> {
-    let info = path.symlink_metadata()?;
-    let inside = path.strip_prefix(settings).unwrap_or(path);
-    if info.is_dir() {
-        for entry in entries(path)? {
-            changed_in(&entry, settings, defaults, found)?;
-        }
-    } else if info.is_file() && changed(path, &defaults.join(inside))? {
-        found.push(Path::new(SETTINGS).join(inside).display().to_string());
-    }
-    Ok(())
-}
-
-fn differing(settings: &Path, image: &Path) -> io::Result<Vec<String>> {
-    let mut found = Vec::new();
-    for name in PROTECTED {
-        search(settings.join(name), settings, image, &mut found)?;
-    }
-    found.sort();
-    Ok(found)
+    let info = original.symlink_metadata()?;
+    Ok(!info.is_file()
+        || info.len() != path.symlink_metadata()?.len()
+        || fs::read(path)? != fs::read(original)?)
 }
 
 fn holds_files(path: &Path) -> io::Result<bool> {
@@ -103,59 +76,79 @@ fn holds_files(path: &Path) -> io::Result<bool> {
     Ok(false)
 }
 
-/// What the image has no name for in `settings`: whole folders someone added, and the settings of
-/// system packages that aren't as the package in `defaults` has them.
-fn added(
-    settings: &Path,
-    image: &Path,
-    defaults: &Path,
-    packages: &BTreeSet<PathBuf>,
-) -> io::Result<Vec<String>> {
-    let mut found = Vec::new();
-    for path in entries(settings)? {
-        let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
-            continue;
-        };
-        let shown = Path::new(SETTINGS).join(name);
-        if name.starts_with('.')
-            || name.ends_with('-')
-            || UNNAMED.contains(&name)
-            || FILES.iter().any(|file| Path::new(file).starts_with(name))
-            || protected(&shown).is_some()
-            || image.join(name).symlink_metadata().is_ok()
-        {
-            continue;
-        }
-        if defaults.join(name).symlink_metadata().is_ok() {
-            changed_in(&path, settings, defaults, &mut found)?;
-        } else if !packages.contains(&shown) && holds_files(&path)? {
-            found.push(shown.display().to_string());
-        }
-    }
-    Ok(found)
+fn unnamed(inside: &Path) -> bool {
+    UNNAMED
+        .iter()
+        .chain(&FILES)
+        .any(|name| inside == Path::new(name))
+        || inside
+            .to_str()
+            .is_none_or(|name| BESIDE.iter().any(|end| name.ends_with(end)))
 }
 
-/// What the new system doesn't use: files in `/etc` that aren't as the running one came with them,
-/// and what would have to be in `/usr/local` before the encrypted volume is open.
+/// Settings, and where the running system has them as they came.
+struct Settings<'a> {
+    folder: &'a Path,
+    image: &'a Path,
+    defaults: &'a Path,
+    /// What system packages brought.
+    packages: &'a BTreeSet<PathBuf>,
+    services: &'a Services,
+}
+
+impl Settings<'_> {
+    /// Adds the files at `path` that someone added or changed, and folders they added as a whole.
+    fn search(&self, path: &Path, found: &mut Vec<String>) -> io::Result<()> {
+        let inside = path.strip_prefix(self.folder).unwrap_or(path);
+        let unit = inside.strip_prefix(UNITS).ok();
+        if unnamed(inside) || unit.is_some_and(|unit| self.services.bring(unit)) {
+            return Ok(());
+        }
+        let shown = Path::new(SETTINGS).join(inside);
+        let original = [self.image, self.defaults]
+            .map(|folder| folder.join(inside))
+            .into_iter()
+            .find(|original| original.symlink_metadata().is_ok());
+        let packaged = self.packages.contains(&shown);
+        let info = path.symlink_metadata()?;
+        let theirs = if info.is_dir() {
+            let carried = FILES.iter().any(|file| Path::new(file).starts_with(inside));
+            if original.is_some() || packaged || carried {
+                return entries(path)?
+                    .iter()
+                    .try_for_each(|entry| self.search(entry, found));
+            }
+            holds_files(path)?
+        } else {
+            match original {
+                Some(original) => info.is_file() && changed(path, &original)?,
+                None => !packaged && (info.is_file() || unit.is_some()),
+            }
+        };
+        if theirs {
+            found.push(shown.display().to_string());
+        }
+        Ok(())
+    }
+}
+
+/// What the new system doesn't use: what in `/etc` isn't as the running one came with it, and what
+/// would have to be in `/usr/local` before the encrypted volume is open.
 pub(in super::super) fn list() -> Result<Vec<String>> {
     let system = Image::open()?;
-    let image = system.path().join("etc");
-    let settings = Path::new(SETTINGS);
+    let folder = Path::new(SETTINGS);
     let var = Path::new("/var");
-    let services = Services::find(settings, &system.path(), var)?;
-    let brought: BTreeSet<_> = services
-        .files
-        .iter()
-        .map(|unit| format!("/etc/systemd/system/{}", unit.display()))
-        .collect();
-    let mut files = differing(settings, &image)?;
-    files.retain(|file| !brought.contains(file));
-    files.extend(added(
-        settings,
-        &image,
-        Path::new(DEFAULTS),
-        &from_packages(var)?,
-    )?);
+    let settings = Settings {
+        folder,
+        image: &system.path().join("etc"),
+        defaults: Path::new(DEFAULTS),
+        packages: &from_packages(var)?,
+        services: &Services::find(folder, &system.path(), &system.path().join("etc"), var)?,
+    };
+    let mut files = Vec::new();
+    for path in entries(folder)? {
+        settings.search(&path, &mut files)?;
+    }
     for name in TOO_EARLY {
         let folder = Path::new(LOCAL).join(name);
         if folder.is_dir() && holds_files(&folder)? {
@@ -175,56 +168,80 @@ mod tests {
 
     #[test]
     fn finds_what_someone_added_or_changed() {
-        let [settings, image] = [(); 2].map(|()| tempfile::tempdir().unwrap());
-        for folder in [settings.path(), image.path()] {
-            fs::create_dir_all(folder.join("udev/rules.d")).unwrap();
-            fs::create_dir_all(folder.join("pki/tls/certs")).unwrap();
-            fs::write(folder.join("sudoers"), "root ALL=(ALL) ALL\n").unwrap();
-            fs::write(folder.join("crontab"), "SHELL=/bin/sh").unwrap();
-        }
-        let write = |name: &str| fs::write(settings.path().join(name), "own").unwrap();
-        for name in ["udev/rules.d/60-own.rules", "sudoers", "ld.so.cache"] {
-            write(name);
-        }
-        for name in ["pki/tls/certs/own.pem", "hosts"] {
-            write(name);
-        }
-        assert_eq!(
-            differing(settings.path(), image.path()).unwrap(),
-            ["/etc/sudoers", "/etc/udev/rules.d/60-own.rules"]
-        );
-    }
-
-    #[test]
-    fn finds_settings_of_services_the_new_system_starts_without() {
         let [settings, image, defaults] = [(); 3].map(|()| tempfile::tempdir().unwrap());
-        for name in ["my-server", "mosquitto", "docker", "cups"] {
-            fs::create_dir_all(settings.path().join(name)).unwrap();
-        }
-        fs::create_dir_all(defaults.path().join("mosquitto")).unwrap();
-        fs::create_dir_all(image.path().join("cups")).unwrap();
-        for (name, text) in [
-            ("my-server/config", "own"),
-            ("mosquitto/mosquitto.conf", "own"),
-            ("mosquitto/acl", "default"),
-            ("cups/own.conf", "own"),
-            ("hostname", "computer"),
-            ("fstab", "drives"),
-        ] {
-            fs::write(settings.path().join(name), text).unwrap();
-        }
-        for name in ["mosquitto.conf", "acl"] {
-            fs::write(defaults.path().join("mosquitto").join(name), "default").unwrap();
-        }
+        let write = |folder: &tempfile::TempDir, files: &[(&str, &str)]| {
+            for (name, text) in files {
+                let path = folder.path().join(name);
+                fs::create_dir_all(path.parent().unwrap()).unwrap();
+                fs::write(path, text).unwrap();
+            }
+        };
+        let came = [
+            ("sudoers", "root ALL=(ALL) ALL"),
+            ("crontab", "SHELL=/bin/sh"),
+            ("avahi/avahi-daemon.conf", "default"),
+            ("udev/rules.d/60-luft.rules", "default"),
+            ("passwd", "root"),
+        ];
+        write(&image, &came);
+        write(&settings, &came);
+        write(
+            &defaults,
+            &[
+                ("mosquitto/acl", "default"),
+                ("mosquitto/mosquitto.conf", "default"),
+            ],
+        );
+        write(
+            &settings,
+            &[
+                ("sudoers", "root ALL=(ALL) ALL\nown"),
+                ("avahi/avahi-daemon.conf", "changed"),
+                ("udev/rules.d/60-own.rules", "own"),
+                ("udev/rules.d/70-package.rules", "default"),
+                ("mosquitto/acl", "default"),
+                ("mosquitto/mosquitto.conf", "own"),
+                ("docker/daemon.json", "own"),
+                ("my-server/keys/one", "own"),
+                ("my-server/config", "own"),
+                ("systemd/system/notes.service", "[Service]"),
+                ("passwd", "root\nmira"),
+                ("passwd-", "root"),
+                ("X11/xorg.conf.d/00-keyboard.conf", "de"),
+                ("ssh/ssh_host_ed25519_key", "own"),
+                ("ssh/ssh_host_ed25519_key.pub", "own"),
+            ],
+        );
+        fs::create_dir(image.path().join("ssh")).unwrap();
+        fs::create_dir_all(image.path().join(UNITS)).unwrap();
+        let link = settings.path().join("systemd/system/cups.service");
+        std::os::unix::fs::symlink("/dev/null", link).unwrap();
+        let mut services = Services::default();
+        services.files.insert("notes.service".into());
+        let settings = Settings {
+            folder: settings.path(),
+            image: image.path(),
+            defaults: defaults.path(),
+            packages: &["/etc/docker", "/etc/udev/rules.d/70-package.rules"]
+                .map(PathBuf::from)
+                .into(),
+            services: &services,
+        };
+        let mut found = Vec::new();
+        settings.search(settings.folder, &mut found).unwrap();
+        found.sort();
         assert_eq!(
-            added(
-                settings.path(),
-                image.path(),
-                defaults.path(),
-                &BTreeSet::new()
-            )
-            .unwrap(),
-            ["/etc/mosquitto/mosquitto.conf", "/etc/my-server"]
+            found,
+            [
+                "/etc/avahi/avahi-daemon.conf",
+                "/etc/docker/daemon.json",
+                "/etc/mosquitto/mosquitto.conf",
+                "/etc/my-server",
+                "/etc/ssh/ssh_host_ed25519_key",
+                "/etc/sudoers",
+                "/etc/systemd/system/cups.service",
+                "/etc/udev/rules.d/60-own.rules",
+            ]
         );
     }
 }

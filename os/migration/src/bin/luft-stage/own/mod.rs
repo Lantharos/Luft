@@ -56,10 +56,10 @@ fn from_packages(var: &Path) -> Result<BTreeSet<PathBuf>> {
     })
 }
 
-/// Has the new system find the services and folders again that come along on the encrypted
-/// volume, whose `/var` is `var`. The running system goes on as before.
-pub(super) fn carry(var: &Path) -> Result<()> {
+/// Has the new system, whose settings are in `next`, find the services and folders again that come
+/// along on the encrypted volume, whose `/var` is `var`. The running system goes on as before.
+pub(super) fn carry(next: &Path, var: &Path) -> Result<()> {
     let image = Image::open()?;
-    services::carry(&image.path(), var)?;
+    services::carry(&image.path(), next, var)?;
     folders::carry(&image.path(), var)
 }

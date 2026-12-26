@@ -10,6 +10,7 @@ use anyhow::{Context, Result, ensure};
 
 use super::entries;
 
+const LUFTS: &str = "usr/lib/systemd/system";
 const SYSTEM: &str = "etc/systemd/system";
 const UNITS: &str = "usrlocal/lib/systemd/system";
 const ACCOUNTS: &str = "usrlocal/lib/sysusers.d/brought-along.conf";
@@ -25,8 +26,9 @@ const KINDS: [&str; 7] = [
 const PULLING_IN: [&str; 2] = ["wants", "requires"];
 const SYSTEM_IDS: std::ops::Range<u32> = 1..1000;
 
-/// The units someone wrote by hand, which work from `/usr/local` as they do from `/etc`.
-#[derive(Default)]
+/// The units someone wrote by hand or turned on, which work from `/usr/local` as they do from
+/// `/etc`.
+#[derive(Debug, Default)]
 pub(super) struct Services {
     /// Units and the files that add to them, below the folder with the units.
     pub files: BTreeSet<PathBuf>,
@@ -63,9 +65,9 @@ fn numbers(database: &str) -> impl Iterator<Item = (&str, u32, Vec<&str>)> {
 }
 
 impl Accounts {
-    fn read(etc: &Path, image: &Path) -> Result<Self> {
+    fn read(etc: &Path, next: &Path) -> Result<Self> {
         let read = |folder: &Path, name: &str| fs::read_to_string(folder.join(name));
-        let both = |name| -> io::Result<_> { Ok((read(etc, name)?, read(image, name)?)) };
+        let both = |name| -> io::Result<_> { Ok((read(etc, name)?, read(next, name)?)) };
         Ok(Self::compare(&[both("group")?, both("passwd")?]))
     }
 
@@ -97,20 +99,25 @@ impl Accounts {
 }
 
 impl Services {
-    /// Finds them in `etc`, going by what the system in `image` has of its own.
-    pub(super) fn find(etc: &Path, image: &Path, var: &Path) -> Result<Self> {
-        Self::with(&Accounts::read(etc, &image.join("etc"))?, etc, image, var)
+    /// Finds them in `etc`, going by what the system in `image` has of its own and by the accounts
+    /// that are in `next`.
+    pub(super) fn find(etc: &Path, image: &Path, next: &Path, var: &Path) -> Result<Self> {
+        Self::with(&Accounts::read(etc, next)?, etc, image, var)
+    }
+
+    /// Whether a unit, or a link that turns one on, comes along.
+    pub(super) fn bring(&self, unit: &Path) -> bool {
+        self.files.contains(unit) || self.links.contains_key(unit)
     }
 
     fn with(theirs: &Accounts, etc: &Path, image: &Path, var: &Path) -> Result<Self> {
         let folder = etc.join("systemd/system");
+        let came = |own: &str, name: &Path| image.join(own).join(name).symlink_metadata().is_ok();
         let mut found = Self::default();
         let mut names = BTreeSet::new();
         for unit in entries(&folder)? {
             let name = unit.file_name().context("Units have a name")?;
-            let lufts = ["usr/lib/systemd/system", SYSTEM]
-                .iter()
-                .any(|own| image.join(own).join(name).symlink_metadata().is_ok());
+            let lufts = [LUFTS, SYSTEM].iter().any(|own| came(own, name.as_ref()));
             if lufts || !is_unit(&unit) || !unit.symlink_metadata()?.is_file() {
                 continue;
             }
@@ -147,14 +154,17 @@ impl Services {
             if !pulls_in {
                 continue;
             }
-            for link in entries(&target)? {
-                let unit = fs::read_link(&link)
+            for path in entries(&target)? {
+                let link = path.strip_prefix(&folder)?;
+                if came(SYSTEM, link) {
+                    continue;
+                }
+                let unit = fs::read_link(&path)
                     .ok()
-                    .and_then(|unit| Some(unit.file_name()?.to_owned()));
-                if let Some(unit) = unit.filter(|unit| names.contains(unit)) {
-                    found
-                        .links
-                        .insert(link.strip_prefix(&folder)?.to_owned(), unit);
+                    .and_then(|unit| Some(unit.file_name()?.to_owned()))
+                    .filter(|unit| names.contains(unit) || came(LUFTS, unit.as_ref()));
+                if let Some(unit) = unit {
+                    found.links.insert(link.to_owned(), unit);
                 }
             }
         }
@@ -199,9 +209,9 @@ impl Services {
     }
 }
 
-pub(super) fn carry(image: &Path, var: &Path) -> Result<()> {
+pub(super) fn carry(image: &Path, next: &Path, var: &Path) -> Result<()> {
     let etc = Path::new("/etc");
-    Services::find(etc, image, var)?.place(etc, var)
+    Services::find(etc, image, next, var)?.place(etc, var)
 }
 
 #[cfg(test)]
@@ -215,13 +225,21 @@ mod tests {
         let units = etc.join("systemd/system");
         fs::create_dir_all(units.join("multi-user.target.wants")).unwrap();
         fs::create_dir_all(units.join("notes.service.d")).unwrap();
-        fs::create_dir_all(image.path().join("etc")).unwrap();
-        fs::create_dir_all(image.path().join("usr/lib/systemd/system")).unwrap();
         let write = |path: &Path, text: &str| fs::write(path, text).unwrap();
-        write(
-            &image.path().join("usr/lib/systemd/system/cups.service"),
-            "",
-        );
+        fs::create_dir_all(image.path().join(LUFTS)).unwrap();
+        for name in ["cups", "sshd"] {
+            write(
+                &image.path().join(LUFTS).join(format!("{name}.service")),
+                "",
+            );
+        }
+        let turned_on = image.path().join(SYSTEM).join("multi-user.target.wants");
+        fs::create_dir_all(&turned_on).unwrap();
+        symlink(
+            "/usr/lib/systemd/system/cups.service",
+            turned_on.join("cups.service"),
+        )
+        .unwrap();
         write(&units.join("cups.service"), "own version");
         write(&units.join("notes.service"), "[Service]\nUser=notes\n");
         write(
@@ -229,7 +247,7 @@ mod tests {
             "[Service]\nNice=5\n",
         );
         write(&units.join("clash.service"), "[Service]\nUser=clash\n");
-        for name in ["notes", "clash", "cups"] {
+        for name in ["notes", "clash", "cups", "sshd"] {
             let unit = format!("/etc/systemd/system/{name}.service");
             let link = format!("multi-user.target.wants/{name}.service");
             symlink(unit, units.join(link)).unwrap();
@@ -259,7 +277,12 @@ mod tests {
             fs::read_to_string(local.join("multi-user.target.wants/notes.service")).unwrap(),
             "[Service]\nUser=notes\n"
         );
-        assert!(!local.join("multi-user.target.wants/cups.service").exists());
+        let started: Vec<_> = entries(&local.join("multi-user.target.wants"))
+            .unwrap()
+            .iter()
+            .map(|link| link.file_name().unwrap().to_owned())
+            .collect();
+        assert_eq!(started, ["notes.service", "sshd.service"]);
         assert_eq!(
             fs::read_to_string(var.path().join(ACCOUNTS)).unwrap(),
             "g notes 971\nu notes 970:971 \"Notes\" /var/lib/notes /sbin/nologin\n"

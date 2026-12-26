@@ -60,30 +60,28 @@ resolve_upstream() {
     return
   fi
   pull_base
-  local name version repo ibus="" portal="" virgl="" usbmuxd="" qemu="" rclone="" gcc="" nvidia="" rpmfusion=()
-  for repo in "nonfree-fedora-$FEDORA" "nonfree-fedora-updates-released-$FEDORA"; do
-    rpmfusion+=(--repofrompath="$repo,https://mirrors.rpmfusion.org" --setopt="$repo.baseurl="
-      --setopt="$repo.metalink=https://mirrors.rpmfusion.org/metalink?repo=$repo&arch=$(uname -m)")
-  done
+  local name version repo entry rpmfusion=() versions=() missing=()
+  local packages=(ibus=IBUS xdg-desktop-portal=PORTAL virglrenderer=VIRGL libusbmuxd=USBMUXD qemu=QEMU rclone=RCLONE)
+  local -A found=()
+  if [[ " $* " == *" nvidia "* ]]; then
+    packages+=(gcc=GCC akmod-nvidia=NVIDIA)
+    for repo in "nonfree-fedora-$FEDORA" "nonfree-fedora-updates-released-$FEDORA"; do
+      rpmfusion+=(--repofrompath="$repo,https://mirrors.rpmfusion.org" --setopt="$repo.baseurl="
+        --setopt="$repo.metalink=https://mirrors.rpmfusion.org/metalink?repo=$repo&arch=$(uname -m)"
+        --setopt="$repo.skip_if_unavailable=False")
+    done
+  fi
   while IFS='=' read -r name version; do
-    case "$name" in
-      ibus) ibus="$version" ;;
-      xdg-desktop-portal) portal="$version" ;;
-      virglrenderer) virgl="$version" ;;
-      libusbmuxd) usbmuxd="$version" ;;
-      qemu) qemu="$version" ;;
-      rclone) rclone="$version" ;;
-      gcc) gcc="$version" ;;
-      akmod-nvidia) nvidia="${version%-*}" ;;
-    esac
+    found[$name]="$version"
   done < <(podman run --rm "$base" dnf repoquery --quiet --latest-limit 1 --arch "$(uname -m)" \
-    "${rpmfusion[@]}" --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' \
-    ibus xdg-desktop-portal virglrenderer libusbmuxd qemu rclone gcc akmod-nvidia)
-  [[ -n "$ibus" && -n "$portal" && -n "$virgl" && -n "$usbmuxd" && -n "$qemu" && -n "$rclone" && -n "$gcc" && -n "$nvidia" ]] || {
-    echo "Failed to resolve upstream versions (ibus=$ibus portal=$portal virgl=$virgl usbmuxd=$usbmuxd qemu=$qemu rclone=$rclone gcc=$gcc nvidia=$nvidia)" >&2
-    return 1
-  }
-  echo "IBUS=$ibus PORTAL=$portal VIRGL=$virgl USBMUXD=$usbmuxd QEMU=$qemu RCLONE=$rclone GCC=$gcc NVIDIA=$nvidia"
+    "${rpmfusion[@]}" --qf '%{NAME}=%{VERSION}-%{RELEASE}\n' "${packages[@]%=*}")
+  [[ -z "${found[akmod-nvidia]:-}" ]] || found[akmod-nvidia]="${found[akmod-nvidia]%-*}"
+  for entry in "${packages[@]}"; do
+    name="${entry%=*}"
+    if [[ -n "${found[$name]:-}" ]]; then versions+=("${entry#*=}=${found[$name]}"); else missing+=("$name"); fi
+  done
+  ((${#missing[@]} == 0)) || { echo "Failed to resolve the versions of ${missing[*]}" >&2; return 1; }
+  echo "${versions[*]}"
 }
 
 upstream_versions() {
@@ -92,7 +90,7 @@ upstream_versions() {
 
 resolve_rebuilds() {
   [[ " $* " == *" upstream "* || " $* " == *" rclone "* || " $* " == *" nvidia "* ]] || return 0
-  upstream="$(resolve_upstream)"
+  upstream="$(resolve_upstream "$@")"
 }
 
 bootc_version() {

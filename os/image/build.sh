@@ -535,7 +535,7 @@ case "${1:-luft}" in
   base) resolve_base ;;
   cef) resolve_cef ;;
   store) resolve_store ;;
-  upstream) base="$(resolve_base)"; resolve_upstream ;;
+  upstream) base="$(resolve_base)"; resolve_upstream nvidia ;;
   plan) base="$(resolve_base)"; cef="$(resolve_cef)"; store="$(resolve_store)"; fido_metadata="$(resolve_fido_metadata)"; snapshot_tree; plan "${@:2}" ;;
   builder)
     shift

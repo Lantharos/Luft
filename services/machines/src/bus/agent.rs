@@ -3,6 +3,7 @@
 
 use std::os::fd::OwnedFd;
 
+use luft_machines::input;
 use luft_machines::types::{Action, Command, Kind};
 use zbus::message::Header;
 use zbus::{Connection, OwnedFd as BusFd};
@@ -27,8 +28,9 @@ pub(super) async fn run(
 ) -> Result<i32, Error> {
     let _held = service.idle.hold();
     let command: Command = parse(&command)?;
+    let detail = command.detail(input::gives(&stdin).map_err(anyhow::Error::from)?);
     service
-        .allowed(connection, header, &id, Action::Run, &command.detail())
+        .allowed(connection, header, &id, Action::Run, &detail)
         .await?;
     let run = service.running(&id)?;
     let line = command.line();

@@ -225,10 +225,11 @@ pub fn run(boot: Option<PathBuf>) -> Result<()> {
             )),
         );
     }
-    if !stop::power(optional)? {
-        return stop::cancel(&efi, None);
-    }
-    let result = begin(&efi, &bytes);
+    let result = match stop::power(optional) {
+        Ok(true) => begin(&efi, &bytes),
+        Ok(false) => return stop::cancel(&efi, None),
+        Err(error) => Err(error),
+    };
     match &result {
         Err(reason) if optional && stop::untouched(&efi, &bytes)? => {
             stop::cancel(&efi, Some(reason))

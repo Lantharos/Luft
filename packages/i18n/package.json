@@ -24,10 +24,11 @@
 	},
 	"devDependencies": {
 		"@fluent/syntax": "^0.19.0",
+		"@sveltejs/ts-content-mapper": "^0.2.2",
 		"@types/bun": "^1.5.0",
-		"svelte": "^5.61.1",
-		"svelte-check": "^4.8.1",
-		"typescript": "~6.0.3",
-		"vite": "^8.4.4"
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6"
 	}
 }

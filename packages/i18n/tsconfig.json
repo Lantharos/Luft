@@ -1,10 +1,11 @@
 {
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	"compilerOptions": {
 		"target": "ESNext",
 		"module": "ESNext",
 		"moduleResolution": "bundler",
 		"lib": ["ESNext", "DOM"],
-		"types": ["bun"],
+		"types": ["bun", "svelte"],
 		"strict": true,
 		"noUnusedLocals": true,
 		"noUnusedParameters": true,

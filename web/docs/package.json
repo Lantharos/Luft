@@ -10,12 +10,12 @@
 		"deploy": "bun run build && wrangler deploy"
 	},
 	"dependencies": {
-		"@astrojs/starlight": "^0.43.3",
+		"@astrojs/starlight": "^0.43.4",
 		"@astrojs/starlight-tailwind": "^5.0.0",
 		"@luft/web": "workspace:*",
 		"@tailwindcss/vite": "^4.3.5",
-		"astro": "^7.5.2",
-		"fast-xml-parser": "^5.12.1",
+		"astro": "^7.5.3",
+		"fast-xml-parser": "^5.12.2",
 		"sharp": "^0.35.6",
 		"starlight-sidebar-topics": "^0.9.0",
 		"tailwindcss": "^4.3.5"
@@ -26,6 +26,6 @@
 		"github-slugger": "^2.0.0",
 		"starlight-links-validator": "^0.27.2",
 		"typescript": "^6.0.3",
-		"wrangler": "^4.176.0"
+		"wrangler": "^4.177.0"
 	}
 }

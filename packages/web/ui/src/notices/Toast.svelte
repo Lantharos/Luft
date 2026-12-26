@@ -23,7 +23,7 @@
 	let shown = $derived(toast ? [toast] : []);
 	let reading = $state<ToastDetail | null>(null);
 
-	function leave(node: Element, params: undefined, options: { direction: 'in' | 'out' | 'both' }) {
+	function leave(node: Element, params?: undefined, options?: { direction: 'in' | 'out' | 'both' }) {
 		return node instanceof HTMLElement && 'swiped' in node.dataset ? { duration: 0 } : presence(node, params, options);
 	}
 

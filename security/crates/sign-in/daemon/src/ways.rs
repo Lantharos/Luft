@@ -73,32 +73,28 @@ pub fn has_fingerprints(user: &str) -> bool {
 }
 
 /// The ways someone can sign in, best first. Password comes last, and only
-/// while they keep it on or nothing else is left, so turning it off can
+/// while the policy allows it or nothing else is left, so leaving it out can
 /// never lock anyone out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Ways {
     pub security_key: bool,
     pub smart_card: bool,
     pub fingerprint: bool,
-    pub password_chosen: bool,
+    pub password_allowed: bool,
 }
 
 impl Ways {
-    pub fn of(person: &Person, fingerprint: bool) -> Self {
+    pub fn of(person: &Person, fingerprint: bool, password_allowed: bool) -> Self {
         Self {
             security_key: !person.keys.is_empty(),
             smart_card: !person.cards.is_empty(),
             fingerprint,
-            password_chosen: person.password,
+            password_allowed,
         }
     }
 
-    pub fn has_another(self) -> bool {
-        self.security_key || self.smart_card || self.fingerprint
-    }
-
     pub fn password(self) -> bool {
-        self.password_chosen || !self.has_another()
+        self.password_allowed || !(self.security_key || self.smart_card || self.fingerprint)
     }
 
     pub fn names(self) -> Vec<String> {
@@ -163,48 +159,37 @@ pub fn uid_of(name: &str) -> Option<u32> {
 mod tests {
     use super::*;
 
+    fn with_card() -> Person {
+        Person {
+            cards: vec![crate::store::SmartCard {
+                id: "c".into(),
+                name: "Badge".into(),
+                certificate: Vec::new(),
+                wrap: None,
+                reader: None,
+            }],
+            ..Person::default()
+        }
+    }
+
     #[test]
     fn password_stays_until_another_way_is_there() {
-        let person = Person {
-            password: false,
-            ..Person::default()
-        };
-        let nothing_else = Ways::of(&person, false);
-        assert!(nothing_else.password());
-        assert_eq!(nothing_else.names(), [PASSWORD]);
-        let fingerprint = Ways::of(&person, true);
-        assert!(!fingerprint.password());
-        assert_eq!(fingerprint.names(), [FINGERPRINT]);
+        let person = Person::default();
+        assert_eq!(Ways::of(&person, false, false).names(), [PASSWORD]);
+        assert_eq!(Ways::of(&person, true, false).names(), [FINGERPRINT]);
     }
 
     #[test]
     fn ways_come_best_first() {
-        let mut person = Person::default();
-        person.cards.push(crate::store::SmartCard {
-            id: "c".into(),
-            name: "Badge".into(),
-            certificate: Vec::new(),
-            wrap: None,
-            reader: None,
-        });
         assert_eq!(
-            Ways::of(&person, true).names(),
+            Ways::of(&with_card(), true, true).names(),
             [SMART_CARD, FINGERPRINT, PASSWORD]
         );
     }
 
     #[test]
     fn away_from_the_computer_only_an_allowed_password_counts() {
-        let mut person = Person::default();
-        person.cards.push(crate::store::SmartCard {
-            id: "c".into(),
-            name: "Badge".into(),
-            certificate: Vec::new(),
-            wrap: None,
-            reader: None,
-        });
-        assert_eq!(Ways::of(&person, true).usable(false), [PASSWORD]);
-        person.password = false;
-        assert!(Ways::of(&person, true).usable(false).is_empty());
+        assert_eq!(Ways::of(&with_card(), true, true).usable(false), [PASSWORD]);
+        assert!(Ways::of(&with_card(), true, false).usable(false).is_empty());
     }
 }

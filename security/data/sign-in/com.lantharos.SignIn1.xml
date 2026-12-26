@@ -2,11 +2,11 @@
  "https://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
 <node name="/com/lantharos/SignIn1">
   <!--
-    Signing in with security keys and smart cards, and turning password sign-in off.
+    Signing in with security keys and smart cards.
 
     Ways(uid): how an account signs in, best first, from "security-key", "smart-card",
-    "fingerprint" and "password". Password is listed last, and only while the account keeps it on or
-    has nothing else. Only root, the login screen and the account itself may ask, so the login screen can
+    "fingerprint" and "password". Password is listed last, and only while the policy allows it or
+    the account has nothing else. Only root, the login screen and the account itself may ask, so the login screen can
     open on the right way.
 
     Present(): the accounts whose enrolled security key is plugged in or whose enrolled smart card
@@ -14,9 +14,7 @@
     Only root may ask, since it tells who is at the computer.
 
     Everything else is about the caller's own account. Methods gives its security keys as (id,
-    name, lock_on_removal, standing) and smart cards as (id, name), whether it chose to sign in
-    with its password, and whether something else could sign in instead. A key's standing is
-    counts, add-again when the organization's policy asks keys to prove their model and this one
+    name, lock_on_removal, standing) and smart cards as (id, name). A key's standing is counts, add-again when the organization's policy asks keys to prove their model and this one
     was added before it did, or refused when the policy doesn't take it. FindSecurityKey says whether a key that can sign in is plugged in,
     whether it has a PIN and whether it checks fingerprints itself. AddSecurityKey makes a
     credential on it, giving it the PIN first when it has none, and sends TouchSecurityKey(1) and
@@ -33,12 +31,8 @@
     caller's at the computer, once they signed in or unlocked with it. Turning it on while signed
     in with that key watches it at once.
 
-    SetPasswordSignIn(false) asks polkit (com.lantharos.sign-in.password-off) and fails with
-    NothingElse unless a security key, smart card or fingerprint can sign in instead. Removing the
-    last of them turns password sign-in back on.
-
     Errors are under com.lantharos.SignIn1.Error: NotAuthorized, NoKey, NoCard, WrongPin, Blocked,
-    PinTooSimple, TimedOut, AlreadyEnrolled, NothingElse, KeyNotAllowed (the policy doesn't take
+    PinTooSimple, TimedOut, AlreadyEnrolled, KeyNotAllowed (the policy doesn't take
     this model of key), KeyUnverified (the key couldn't prove its model), KeyCompromised (its
     model is known to be unsafe), Managed and Failed.
   -->
@@ -53,8 +47,6 @@
     <method name="Methods">
       <arg name="security_keys" type="a(ssbs)" direction="out"/>
       <arg name="smart_cards" type="a(ss)" direction="out"/>
-      <arg name="password" type="b" direction="out"/>
-      <arg name="can_turn_off_password" type="b" direction="out"/>
     </method>
     <method name="FindSecurityKey">
       <arg name="found" type="b" direction="out"/>
@@ -87,9 +79,6 @@
     <method name="SetLockOnRemoval">
       <arg name="id" type="s" direction="in"/>
       <arg name="lock" type="b" direction="in"/>
-    </method>
-    <method name="SetPasswordSignIn">
-      <arg name="allowed" type="b" direction="in"/>
     </method>
     <signal name="Changed">
       <arg name="uid" type="u"/>

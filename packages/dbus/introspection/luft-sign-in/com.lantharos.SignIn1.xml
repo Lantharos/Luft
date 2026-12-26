@@ -10,8 +10,6 @@
     <method name="Methods">
       <arg type="a(ssbs)" direction="out"/>
       <arg type="a(ss)" direction="out"/>
-      <arg type="b" direction="out"/>
-      <arg type="b" direction="out"/>
     </method>
     <method name="FindSecurityKey">
       <arg type="b" direction="out"/>
@@ -44,9 +42,6 @@
     </method>
     <method name="RemoveSmartCard">
       <arg name="id" type="s" direction="in"/>
-    </method>
-    <method name="SetPasswordSignIn">
-      <arg name="allowed" type="b" direction="in"/>
     </method>
     <signal name="Changed">
       <arg name="uid" type="u"/>

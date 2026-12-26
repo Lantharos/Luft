@@ -69,32 +69,15 @@ pub struct SmartCard {
     pub reader: Option<String>,
 }
 
-/// How one person signs in, besides fingerprints, which fprintd keeps.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// How one person signs in besides their password, and fingerprints, which fprintd keeps.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Person {
-    #[serde(default = "yes")]
-    pub password: bool,
     #[serde(default)]
     pub keys: Vec<SecurityKey>,
     #[serde(default)]
     pub cards: Vec<SmartCard>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub unlocks_storage: Vec<String>,
-}
-
-fn yes() -> bool {
-    true
-}
-
-impl Default for Person {
-    fn default() -> Self {
-        Self {
-            password: true,
-            keys: Vec::new(),
-            cards: Vec::new(),
-            unlocks_storage: Vec::new(),
-        }
-    }
 }
 
 impl Person {
@@ -149,7 +132,7 @@ impl Store {
         let mut person = self.person(uid)?;
         change(&mut person);
         let path = self.person_path(uid);
-        if person.password && person.keys.is_empty() && person.cards.is_empty() {
+        if person.keys.is_empty() && person.cards.is_empty() {
             match fs::remove_file(&path) {
                 Err(error) if error.kind() != ErrorKind::NotFound => return Err(error),
                 _ => {}
@@ -251,6 +234,5 @@ pub mod tests {
         store.change(1000, |person| person.keys.clear()).unwrap();
         assert_eq!(fs::read_to_string(folder.path().join(DEVICES)).unwrap(), "");
         assert!(!store.person_path(1000).exists());
-        assert!(store.person(1000).unwrap().password);
     }
 }

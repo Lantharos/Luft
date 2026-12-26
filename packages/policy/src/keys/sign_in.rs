@@ -17,12 +17,11 @@ pub enum TakenOut {
     SignOut,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Type)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq, Type)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields, default)]
 pub struct SignInPolicy {
     /// The only ways anyone signs in, or all of them when left out.
     pub ways: Option<Vec<SignInWay>>,
-    pub password_off: bool,
     /// The AAGUIDs of the only models of security key that may be added.
     pub security_keys: Option<Vec<String>>,
     /// Whether a security key must prove its model with its maker's certificate before it's
@@ -36,21 +35,6 @@ pub struct SignInPolicy {
     pub taken_out: Option<TakenOut>,
     /// The only ways administrators confirm it's them, or the ways they sign in with.
     pub administrators: Option<Vec<SignInWay>>,
-}
-
-impl Default for SignInPolicy {
-    fn default() -> Self {
-        Self {
-            ways: None,
-            password_off: true,
-            security_keys: None,
-            key_attestation: false,
-            key_attestation_roots: None,
-            card_issuers: None,
-            taken_out: None,
-            administrators: None,
-        }
-    }
 }
 
 impl SignInPolicy {

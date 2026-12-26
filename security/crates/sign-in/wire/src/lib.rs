@@ -132,7 +132,6 @@ pub enum Session {
 pub enum Way {
     SecurityKey,
     SmartCard,
-    RecoveryKey,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -169,7 +168,6 @@ pub enum Reply {
     Ask(Question),
     Tell(Notice),
     Verified(Option<Token>),
-    PasswordBack,
     Refused(Problem),
     Allowed(bool),
     Ways(Vec<String>),
@@ -180,7 +178,6 @@ pub enum Reply {
 pub enum Question {
     KeyPin,
     CardPin,
-    RecoveryKey,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -196,7 +193,6 @@ pub enum Problem {
     NotEnrolledHere,
     WrongPin { tries_left: Option<u8> },
     Blocked,
-    WrongRecoveryKey,
     NotHere,
     TimedOut,
     Failed(String),

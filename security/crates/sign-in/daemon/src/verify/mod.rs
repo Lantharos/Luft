@@ -9,13 +9,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use luft_dbus::idle::Idle;
-use luft_sign_in_wire::{
-    Admission, Problem, Question, Reply, Request, Session, Way, exchange, read,
-};
+use luft_sign_in_wire::{Problem, Reply, Request, Way, read};
 use tokio::net::UnixListener;
 use zbus::Connection;
 
-use crate::recovery;
 use crate::rules::Rules;
 use crate::sessions;
 use crate::store::{Person, Store};
@@ -74,7 +71,7 @@ impl Verifier {
                     let _ = conversation.reply(&Reply::Refused(Problem::NothingEnrolled));
                     return;
                 };
-                let reply = self.verify(&mut conversation, &user, uid, way, runtime);
+                let reply = self.verify(&mut conversation, uid, way, runtime);
                 if let Reply::Refused(problem) = &reply {
                     eprintln!("Signing {user} in with {way:?} didn't work: {problem:?}");
                 }
@@ -95,7 +92,6 @@ impl Verifier {
     fn verify(
         &self,
         conversation: &mut Conversation,
-        user: &str,
         uid: u32,
         way: Way,
         runtime: &tokio::runtime::Handle,
@@ -122,43 +118,6 @@ impl Verifier {
                     reader: reader.to_owned(),
                 });
             }),
-            Way::RecoveryKey => self.recover(conversation, user, uid, runtime),
-        }
-    }
-
-    fn recover(
-        &self,
-        conversation: &mut Conversation,
-        user: &str,
-        uid: u32,
-        runtime: &tokio::runtime::Handle,
-    ) -> Reply {
-        if !Rules::signing_in().allows(luft_policy::SignInWay::Password) {
-            return Reply::Refused(Problem::Failed(
-                "Password sign-in is disabled by policy".into(),
-            ));
-        }
-        let Ok(words) = conversation.ask(Question::RecoveryKey) else {
-            return Reply::Refused(Problem::TimedOut);
-        };
-        let accepted = if ways::private_homes() {
-            matches!(
-                exchange(Session::Startup {
-                    user: user.to_owned(),
-                    recovery: Some(words),
-                }),
-                Ok(Admission::Ready)
-            )
-        } else {
-            let words = String::from_utf8_lossy(words.expose());
-            runtime.block_on(recovery::opens_the_disk(&self.connection, &words))
-        };
-        if !accepted {
-            return Reply::Refused(Problem::WrongRecoveryKey);
-        }
-        match Store::system().change(uid, |person| person.password = true) {
-            Ok(_) => Reply::PasswordBack,
-            Err(error) => Reply::Refused(Problem::Failed(error.to_string())),
         }
     }
 }
@@ -177,7 +136,7 @@ fn person_ways(user: &str, rules: &Rules) -> Option<(Person, Ways)> {
     let locked = ways::locked(uid);
     let person = rules.login(&Store::system().person(uid).ok()?, locked);
     let fingerprint = rules.can_use_fingerprint(uid, user, locked);
-    let ways = Ways::of(&person, fingerprint);
+    let ways = rules.ways(&person, fingerprint);
     Some((person, ways))
 }
 

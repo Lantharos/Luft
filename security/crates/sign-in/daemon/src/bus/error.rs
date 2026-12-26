@@ -13,7 +13,6 @@ pub enum Error {
     PinTooSimple,
     TimedOut,
     AlreadyEnrolled,
-    NothingElse,
     KeyNotAllowed,
     KeyUnverified,
     KeyCompromised,

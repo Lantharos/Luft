@@ -2,14 +2,12 @@
 	import { t } from '@luft/i18n';
 	import IdCard from '@luft/symbols/icons/id-card';
 	import SecurityKey from '@luft/symbols/icons/security-key';
-	import KeyRound from '@luft/symbols/icons/key-round';
 	import Lock from '@luft/symbols/icons/lock';
 	import Trash from '@luft/symbols/icons/trash';
-	import { Dialog, IconButton, SecurityKeyDialog, SIGN_IN_WAIT, signInAttempt, Switch } from '@luft/ui';
+	import { Dialog, IconButton, SecurityKeyDialog, signInAttempt, Switch } from '@luft/ui';
 	import { commands, type KeyStanding, type SignInEnrolled, type SignInMethods, type SignInWay } from '#lib/bindings.js';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import Card from '#lib/components/cards/Card.svelte';
-	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import CardDialog from './CardDialog.svelte';
 	import SignInEntry from './SignInEntry.svelte';
 
@@ -23,18 +21,16 @@
 	let methods = $state<SignInMethods | null>(null);
 	let adding = $state<'key' | 'card' | null>(null);
 	let removing = $state<Removing | null>(null);
-	let turningOff = $state(false);
 	let problem = $state('');
 
 	const signIn = $derived(policy.current?.['sign-in']);
 	const allows = (way: SignInWay) => !signIn?.ways || signIn.ways.includes(way);
-	const passwordLocked = $derived(signIn?.['password-off'] === false || !allows('password'));
 
 	async function load() {
 		methods = await commands.signInMethods().catch(() => null);
 	}
 
-	async function change(run: () => ReturnType<typeof commands.signInSetPassword>) {
+	async function change(run: () => ReturnType<typeof commands.signInRemoveKey>) {
 		problem = (await signInAttempt(run)) ?? '';
 		await load();
 	}
@@ -46,11 +42,6 @@
 
 	async function setLock(id: string, lock: boolean) {
 		await change(() => commands.signInSetKeyLock({ id, lock }));
-	}
-
-	async function setPassword(allowed: boolean) {
-		turningOff = false;
-		await change(() => commands.signInSetPassword({ allowed }, { timeoutMs: SIGN_IN_WAIT }));
 	}
 
 	function finish() {
@@ -101,17 +92,6 @@
 			</button>
 		</div>
 	</Card>
-
-	<ToggleTile
-		title={t('settings-users-keys-password')}
-		description={methods.password && !methods.canTurnOffPassword ? t('settings-users-keys-password-needs-another') : undefined}
-		icon={KeyRound}
-		span={6}
-		checked={methods.password}
-		disabled={methods.password && !methods.canTurnOffPassword}
-		locked={passwordLocked}
-		onchange={(allowed) => (allowed ? void setPassword(true) : (turningOff = true))}
-	/>
 {/if}
 
 {#if adding === 'key'}
@@ -124,21 +104,11 @@
 	{const chosen = $derived(removing)}
 	<Dialog
 		title={chosen.kind === 'key' ? t('settings-users-keys-remove-key-title') : t('settings-users-keys-remove-card-title')}
-		description={methods?.password ? undefined : t('settings-users-keys-remove-last')}
 		onclose={() => (removing = null)}
 	>
 		{#snippet actions()}
 			<button type="button" class="button" onclick={() => (removing = null)}>{t('settings-users-cancel')}</button>
 			<button type="button" class="button danger" onclick={() => remove(chosen)}>{t('settings-users-remove')}</button>
-		{/snippet}
-	</Dialog>
-{/if}
-
-{#if turningOff}
-	<Dialog title={t('settings-users-keys-password-off-title')} description={t('settings-users-keys-password-off-description')} onclose={() => (turningOff = false)}>
-		{#snippet actions()}
-			<button type="button" class="button" onclick={() => (turningOff = false)}>{t('settings-users-cancel')}</button>
-			<button type="button" class="button primary" onclick={() => setPassword(false)}>{t('settings-users-keys-password-off')}</button>
 		{/snippet}
 	</Dialog>
 {/if}

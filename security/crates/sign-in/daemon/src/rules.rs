@@ -91,18 +91,10 @@ impl Rules {
             })
     }
 
-    pub fn password_can_go_off(&self) -> bool {
-        self.policy.password_off && !crate::ways::private_homes()
-    }
-
-    /// The keys and cards of `person` that count, and whether the password counts beside
-    /// them: it does while they chose it or the policy keeps it on, and only while the policy
-    /// allows it at all.
-    pub fn usable(&self, person: &Person) -> Person {
+    /// The keys and cards of `person` that count.
+    fn usable(&self, person: &Person) -> Person {
         Person {
             unlocks_storage: person.unlocks_storage.clone(),
-            password: (person.password || !self.password_can_go_off())
-                && self.allows(SignInWay::Password),
             keys: person
                 .keys
                 .iter()
@@ -134,16 +126,13 @@ impl Rules {
             usable
                 .cards
                 .retain(|card| person.unlocks_storage.contains(&card.id));
-            usable.password = self.allows(SignInWay::Password);
         }
         usable
     }
 
-    pub fn ways(&self, person: &Person, fingerprint: bool) -> Ways {
-        Ways::of(
-            &self.usable(person),
-            fingerprint && self.allows(SignInWay::Fingerprint),
-        )
+    /// The ways that are left with what counts of someone's.
+    pub fn ways(&self, usable: &Person, fingerprint: bool) -> Ways {
+        Ways::of(usable, fingerprint, self.allows(SignInWay::Password))
     }
 }
 
@@ -173,12 +162,12 @@ mod tests {
         };
         let mut person = Person::default();
         assert_eq!(
-            rules(policy.clone(), false).ways(&person, true).names(),
+            rules(policy.clone(), false).ways(&person, false).names(),
             [PASSWORD]
         );
         person.keys.push(key(None));
         assert_eq!(
-            rules(policy, false).ways(&person, true).names(),
+            rules(policy, false).ways(&person, false).names(),
             [SECURITY_KEY]
         );
     }
@@ -225,12 +214,10 @@ mod tests {
     #[test]
     fn administrators_confirm_only_the_ways_listed_for_them() {
         let policy = SignInPolicy {
-            password_off: false,
             administrators: Some(vec![SignInWay::SecurityKey, SignInWay::SmartCard]),
             ..SignInPolicy::default()
         };
         let person = Person {
-            password: false,
             keys: vec![key(None)],
             ..Person::default()
         };
@@ -239,7 +226,7 @@ mod tests {
             [SECURITY_KEY, FINGERPRINT, PASSWORD]
         );
         assert_eq!(
-            rules(policy, true).ways(&person, true).names(),
+            rules(policy, true).ways(&person, false).names(),
             [SECURITY_KEY]
         );
     }

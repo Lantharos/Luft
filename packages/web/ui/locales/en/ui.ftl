@@ -195,7 +195,6 @@ ui-sign-in-blocked = The PIN is blocked after too many wrong tries
 ui-sign-in-pin-too-simple = This PIN is too simple for your key
 ui-sign-in-timed-out = The key wasn’t touched in time
 ui-sign-in-already-added = This one is already added
-ui-sign-in-nothing-else = Add a security key, smart card or fingerprint first
 ui-sign-in-key-not-allowed = Your organization doesn’t accept this model of key
 ui-sign-in-key-unverified = Your organization couldn’t confirm who made this key
 ui-sign-in-key-compromised = This model of key has a known security flaw

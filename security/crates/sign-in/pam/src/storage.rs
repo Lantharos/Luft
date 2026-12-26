@@ -199,7 +199,7 @@ pub(super) fn startup(handle: &Handle) -> c_int {
         },
         false,
     );
-    let Some(words) = handle.ask(super::RECOVERY_KEY, false) else {
+    let Some(words) = handle.ask("Recovery key: ", false) else {
         return super::PAM_CONV_ERR;
     };
     let key = Secret::new(words);

@@ -13,7 +13,7 @@ use serde::Deserialize;
 use specta::Type;
 
 use super::apps::members;
-use super::process::Stat;
+use super::process::{Stat, threads};
 use crate::l10n::L10N;
 use crate::system;
 
@@ -237,16 +237,6 @@ pub fn open_app(OpenRequest { key, token }: OpenRequest) -> Result<(), String> {
 fn populated(scope: &Path) -> bool {
     fs::read_to_string(scope.join("cgroup.events"))
         .is_ok_and(|events| events.lines().any(|line| line == "populated 1"))
-}
-
-fn threads(pid: u32) -> Vec<u32> {
-    let Ok(entries) = fs::read_dir(format!("/proc/{pid}/task")) else {
-        return vec![pid];
-    };
-    entries
-        .flatten()
-        .filter_map(|entry| entry.file_name().to_str()?.parse().ok())
-        .collect()
 }
 
 fn start_of(pid: u32) -> Option<u64> {

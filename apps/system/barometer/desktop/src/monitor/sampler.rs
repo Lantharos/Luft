@@ -7,7 +7,7 @@ use super::{Control, Shared};
 use crate::events::{CATALOG, DEVICES, ENTRIES, PROCESSES, TICK, WAITS};
 use crate::system::System;
 use crate::tasks::groups::{self, EntrySampler};
-use crate::tasks::{Table, WaitSampler, process_ids};
+use crate::tasks::{Table, WaitSampler, process_ids, read_cgroup};
 
 const PAGE: &str = "processes";
 const DRIVE_PAGES: &str = "drive:";
@@ -17,6 +17,7 @@ const WARM_UP: Duration = Duration::from_millis(300);
 enum Wake {
     Changed(Control),
     WarmedUp(Control),
+    Look,
     Tick(Control),
 }
 
@@ -50,6 +51,7 @@ pub(super) fn run(shared: &Shared, events: &Events, system: System) {
         match sampler.wait() {
             Wake::Changed(control) => sampler.changed(&control),
             Wake::WarmedUp(control) => sampler.tasks(&control, true),
+            Wake::Look => sampler.look(),
             Wake::Tick(control) => sampler.tick(&control),
         }
     }
@@ -80,7 +82,14 @@ impl Sampler<'_> {
             if now >= self.next {
                 return Wake::Tick(control.clone());
             }
-            let until = self.warm_up.map_or(self.next, |at| at.min(self.next));
+            let look = self.waits.as_ref().map(WaitSampler::next_look);
+            if look.is_some_and(|at| now >= at) {
+                return Wake::Look;
+            }
+            let until = [self.warm_up, look]
+                .into_iter()
+                .flatten()
+                .fold(self.next, Instant::min);
             self.shared.wake.wait_until(&mut control, until);
         }
     }
@@ -103,6 +112,19 @@ impl Sampler<'_> {
         self.warm_up = Some(Instant::now() + WARM_UP);
     }
 
+    fn look(&mut self) {
+        let Some(waits) = &mut self.waits else {
+            return;
+        };
+        waits.look(|pid| {
+            let mut scopes = self.shared.scopes.lock();
+            if let Some(windowed) = self.shared.windows.current().as_ref() {
+                scopes.follow(windowed);
+            }
+            groups::key_of_cgroup(&mut scopes, &read_cgroup(pid))
+        });
+    }
+
     fn tick(&mut self, control: &Control) {
         let now = Instant::now();
         let elapsed = now.duration_since(self.last).as_secs_f64();
@@ -119,8 +141,8 @@ impl Sampler<'_> {
         let page = control.visible.then_some(control.page.as_str());
         let mut tick = self.system.sample(unix_time(), elapsed, page);
         self.tasks(control, true);
-        if let Some(waits) = &mut self.waits {
-            let longest = waits.sample(&mut self.shared.scopes.lock());
+        if let Some(waits) = &self.waits {
+            let longest = waits.longest(&self.shared.scopes.lock());
             tick.waiting = Some(longest.first().map_or(0.0, |wait| wait.share));
             self.events.emit(WAITS, &longest);
         }

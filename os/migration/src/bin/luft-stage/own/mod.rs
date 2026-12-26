@@ -6,9 +6,10 @@ pub(super) mod left_out;
 mod services;
 
 use std::collections::BTreeSet;
-use std::fs::{self, File};
+use std::fs::{self, File, Permissions};
 use std::io::{self, ErrorKind, Write};
 use std::os::fd::{AsRawFd, OwnedFd};
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
@@ -95,6 +96,16 @@ fn package_builds(var: &Path) -> Result<Vec<Image>> {
     Ok(builds)
 }
 
+/// Makes folders everyone can look into, whatever the service itself may hand out.
+fn open_folder(path: &Path) -> Result<()> {
+    if path.is_dir() {
+        return Ok(());
+    }
+    open_folder(path.parent().context("Expected a folder in a folder")?)?;
+    fs::create_dir(path)?;
+    Ok(fs::set_permissions(path, Permissions::from_mode(0o755))?)
+}
+
 /// The files that preparing the upgrade adds to the running system's `/var`.
 struct Brought {
     var: PathBuf,
@@ -122,7 +133,7 @@ impl Brought {
             fs::rename(&target, target.with_added_extension(REPLACED))?;
         } else {
             self.note(file)?;
-            fs::create_dir_all(target.parent().context("Expected a file in a folder")?)?;
+            open_folder(target.parent().context("Expected a file in a folder")?)?;
         }
         Ok(target)
     }

@@ -6,6 +6,7 @@ use crate::tasks::process::{Stat, display_name};
 
 const SHELLS: [&str; 6] = ["bash", "dash", "fish", "ksh", "sh", "zsh"];
 const CONTAINER_MONITOR: &str = "conmon";
+const SCOPE_STARTER: &str = "systemd-run";
 
 struct Command {
     program: String,
@@ -31,6 +32,11 @@ impl Command {
         })
     }
 
+    /// Whether systemd is still setting it up, before what it was asked to run takes over.
+    fn starting(&self) -> bool {
+        self.program.starts_with('(') || self.program == SCOPE_STARTER
+    }
+
     fn container(self) -> Option<String> {
         let mut arguments = self.arguments.into_iter();
         arguments
@@ -43,10 +49,14 @@ impl Command {
         if !SHELLS.contains(&self.program.as_str()) {
             return None;
         }
-        for argument in &self.arguments[1..] {
+        let mut arguments = self.arguments[1..].iter();
+        while let Some(argument) = arguments.next() {
             match argument.strip_prefix('-') {
                 Some(options) if !options.starts_with('-') && options.contains('c') => {
                     return Some(Shell::Line);
+                }
+                Some(options) if options.ends_with(['o', 'O']) => {
+                    arguments.next();
                 }
                 Some(_) => {}
                 None if argument.is_empty() => break,
@@ -80,6 +90,7 @@ pub fn running(processes: &[u32]) -> Option<String> {
         match (command.shell(), child) {
             (Some(Shell::Script(script)), _) => return Some(script.to_owned()),
             (Some(Shell::Line), Some(child)) => pid = child,
+            _ if command.starting() => return None,
             _ => return Some(command.program),
         }
     }

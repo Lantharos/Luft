@@ -5,7 +5,9 @@ use serde::Serialize;
 use specta::Type;
 
 use crate::system::procfile::unescape_hex;
-use crate::tasks::apps::{CGROUPS, Scopes, Unit, is_desktop_app, is_shared, members, running};
+use crate::tasks::apps::{
+    AppInfo, CGROUPS, Scopes, Unit, is_desktop_app, is_shared, members, running,
+};
 use crate::tasks::process::read_cgroup;
 
 const UNIT_KEY: &str = "cgroup:";
@@ -110,8 +112,10 @@ fn place(scopes: &mut Scopes, path: String) -> Leaf {
         path,
         group: Some(group),
     };
-    if scopes.info(&leaf.key).is_none() {
-        let program = (!own && passing(&leaf.path))
+    let passing = !own && passing(&leaf.path);
+    let unnamed = |info: &AppInfo| passing && info.name == name;
+    if scopes.info(&leaf.key).is_none_or(unnamed) {
+        let program = passing
             .then(|| running(&members(&leaf.absolute())))
             .flatten();
         match program {
@@ -122,7 +126,7 @@ fn place(scopes: &mut Scopes, path: String) -> Leaf {
     leaf
 }
 
-/// Whether a group was made for one run of something, so its own name says nothing: scopes, commands run through systemd, and groups programs make themselves.
+/// Whether a group was made for one run of something, so its own name says nothing.
 fn passing(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or_default();
     match name.rsplit_once('.') {

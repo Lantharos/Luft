@@ -7,11 +7,10 @@ use anyhow::{Result, ensure};
 use luft_sign_in_wire::{Admission, Secret as Grant};
 use serde::{Deserialize, Serialize};
 
-use super::{Account, DiskKeys, PRIVATE, Secret, account, layout, paths, startup};
-use crate::disk::{
-    home,
-    login::{DIRECTORY, device_fast, policy, private_dir},
-};
+use super::{Account, DiskKeys, PRIVATE, Secret, account, home, layout, paths, startup};
+use crate::disk::login::account::{DIRECTORY, private_dir};
+use crate::disk::login::partition::device_fast;
+use crate::disk::login::requirements::policy;
 use crate::system::secrets::passbox;
 
 #[derive(Serialize, Deserialize)]

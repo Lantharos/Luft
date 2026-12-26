@@ -1,8 +1,12 @@
 use anyhow::{Result, bail, ensure};
 
-use super::{
-    Account, device, home, password, provision, recovery, require_trusted_startup, retirement,
-};
+use super::provision::require_trusted_startup;
+use super::{identity, provision, retirement};
+use crate::disk::home;
+use crate::disk::login::account::Account;
+use crate::disk::login::credentials::{fingerprint, password, recovery};
+use crate::disk::login::partition::device;
+use crate::disk::login::requirements::policy;
 use crate::disk::unlock::account;
 use crate::system::host::command::Tool;
 use crate::system::secrets::secret::Secret;
@@ -37,7 +41,7 @@ fn add(
     let access = admin.authorize(authorization)?;
     provision::discard_unpublished(&partition, &access)?;
     ensure!(home::spare()? > 0, "Insufficient data space");
-    ensure!(!super::identity::exists(user)?, "Account already exists");
+    ensure!(!identity::exists(user)?, "Account already exists");
     provision::add(user)?;
     let result = Tool::new("useradd")
         .args([
@@ -84,7 +88,7 @@ pub fn change(
             admin.confirm(authorization)?;
             let home = retirement::authorized(user, &admin)?;
             Tool::new("userdel").args(["--", user]).status()?;
-            super::identity::keep()?;
+            identity::keep()?;
             if operation == "delete"
                 && let Some(home) = home
             {
@@ -111,12 +115,12 @@ pub fn change(
             recovery::replace(uid, password, phrase)
         }
         "remove" => recovery::remove(&admin, password),
-        "request" => super::policy::request(&admin, authorization),
+        "request" => policy::request(&admin, authorization),
         "fingerprint" | "forget-fingerprint" => {
             ensure!(user == admin.user, "Different fingerprint account");
-            super::fingerprint::change(&admin, authorization, operation == "fingerprint")
+            fingerprint::change(&admin, authorization, operation == "fingerprint")
         }
-        "enable" => super::policy::enable(admin, authorization, phrase),
+        "enable" => policy::enable(admin, authorization, phrase),
         "reseal" => require_trusted_startup(&device()?, Some(&admin.user), authorization),
         _ => bail!("Unknown account action"),
     }

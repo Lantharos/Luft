@@ -203,7 +203,14 @@ impl Trust {
             .await?
             .ok_or_else(Error::not_authorized)?;
         self.run(&emitter, move || {
-            disk::login::manage::change(uid, &operation, &user, &authorization, &phrase, &password)
+            disk::login::people::manage::change(
+                uid,
+                &operation,
+                &user,
+                &authorization,
+                &phrase,
+                &password,
+            )
         })
         .await
     }

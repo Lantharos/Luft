@@ -6,8 +6,11 @@ use anyhow::{Context, Result, ensure};
 use hkdf::Hkdf;
 use sha2::Sha256;
 
-use super::{Account, home, layout};
+use super::activation;
+use crate::disk::login::account::Account;
+use crate::disk::login::session::open_with;
 use crate::disk::unlock::account;
+use crate::disk::{home, layout};
 use crate::paths;
 use crate::system::secrets::secret::Secret;
 
@@ -15,18 +18,18 @@ use account::{DiskKeys, ENROLLMENT, RECOVERY_FACTOR};
 const ID_SIZE: usize = 24;
 const KEY_SIZE: usize = 32;
 
-pub(super) fn authority(root: &Path) -> PathBuf {
+pub(in crate::disk::login) fn authority(root: &Path) -> PathBuf {
     root.join(".enrollment")
 }
 
-pub(super) fn enrollment_home_key(user: &Account, root: &Path) -> Result<Secret> {
+pub(in crate::disk::login) fn enrollment_home_key(user: &Account, root: &Path) -> Result<Secret> {
     let admin = Secret::new(fs::read(authority(root))?);
     Ok(Secret::clone(
         &DiskKeys::from_seed(&user.id, &admin, ENROLLMENT)?.home,
     ))
 }
 
-pub(super) fn prepare(
+pub(in crate::disk::login) fn prepare(
     root: &Path,
     user: &Account,
     password: &DiskKeys,
@@ -53,7 +56,7 @@ pub(super) fn prepare(
     )?;
     if let Some(machine) = user.machine()? {
         if let Some(phrase) = recovery {
-            let personal = super::activation::personal(user, phrase)?;
+            let personal = activation::personal(user, phrase)?;
             account::attach(
                 &machine,
                 &user.id,
@@ -76,11 +79,11 @@ pub(super) fn prepare(
     Ok(())
 }
 
-pub(super) fn pending_rotation(root: &Path) -> PathBuf {
+pub(in crate::disk::login) fn pending_rotation(root: &Path) -> PathBuf {
     root.join(".enrollment.next")
 }
 
-pub(super) fn finish_rotation(
+pub(in crate::disk::login) fn finish_rotation(
     root: &Path,
     user: &Account,
     password: &DiskKeys,
@@ -92,7 +95,7 @@ pub(super) fn finish_rotation(
     Ok(())
 }
 
-pub(super) fn rotate(
+pub(in crate::disk::login) fn rotate(
     root: &Path,
     user: &Account,
     password: &DiskKeys,
@@ -158,7 +161,11 @@ fn device_seed(account: &str, id: &str, material: &Secret) -> Result<Secret> {
     Ok(Secret::new(key))
 }
 
-pub(super) fn derive(account: &str, id: &str, material: &Secret) -> Result<DiskKeys> {
+pub(in crate::disk::login) fn derive(
+    account: &str,
+    id: &str,
+    material: &Secret,
+) -> Result<DiskKeys> {
     DiskKeys::from_seed(account, &device_seed(account, id, material)?, id)
 }
 
@@ -173,7 +180,7 @@ fn check_id(id: &str) -> Result<()> {
 pub fn login(user: &str, id: &str) -> Result<()> {
     check_id(id)?;
     let material = read_key(&mut std::io::stdin().lock())?;
-    super::open_with(user, id, &material, None, None, None)
+    open_with(user, id, &material, None, None, None)
 }
 
 fn pending(root: &Path) -> PathBuf {
@@ -196,7 +203,7 @@ fn credentials(uid: u32) -> PathBuf {
     PathBuf::from(format!("/var/lib/luft-sign-in/users/{uid}.json"))
 }
 
-pub(super) fn retire(owner: &Account) -> Result<()> {
+pub(in crate::disk::login) fn retire(owner: &Account) -> Result<()> {
     use crate::system::host::command::Tool;
 
     if credentials(owner.uid).try_exists()? {
@@ -229,7 +236,7 @@ fn committed(uid: u32, id: &str) -> Result<bool> {
     Ok(record.unlocks_storage.iter().any(|device| device == id))
 }
 
-pub(super) fn reconcile(user: &Account, root: &Path, factor: &str) -> Result<()> {
+pub(in crate::disk::login) fn reconcile(user: &Account, root: &Path, factor: &str) -> Result<()> {
     if !pending(root).try_exists()? {
         return Ok(());
     }
@@ -261,7 +268,7 @@ pub(super) fn reconcile(user: &Account, root: &Path, factor: &str) -> Result<()>
     Ok(())
 }
 
-pub(super) fn change(uid: u32, enroll: bool, input: &mut impl Read) -> Result<()> {
+pub(in crate::disk::login) fn change(uid: u32, enroll: bool, input: &mut impl Read) -> Result<()> {
     let mut bytes = [0; ID_SIZE];
     input.read_exact(&mut bytes)?;
     let id = std::str::from_utf8(&bytes)?;

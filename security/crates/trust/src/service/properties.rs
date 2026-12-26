@@ -8,7 +8,7 @@ use crate::anticheat::Readiness;
 use crate::disk::DiskStatus;
 use crate::disk::encrypting::Encrypting;
 use crate::disk::layout::{Changing, Stage};
-use crate::disk::login::Kept;
+use crate::disk::login::people::Kept;
 use crate::drives::reencrypt::Progress;
 use crate::keys::mok;
 use crate::system::firmware::tpm::Tpm;

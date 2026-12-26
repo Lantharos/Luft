@@ -4,9 +4,12 @@ use std::path::Path;
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 
-use super::{Account, DIRECTORY, PRIVATE, device, home, layout, local, registration, startup};
-use crate::disk::encryption;
-use crate::disk::unlock::{account, keys, luks};
+use super::registration;
+use crate::disk::login::account::{Account, DIRECTORY, PRIVATE, local};
+use crate::disk::login::credentials::activation;
+use crate::disk::login::partition::{MARKER, device};
+use crate::disk::unlock::{account, keys, luks, startup};
+use crate::disk::{encryption, home, layout};
 use crate::paths;
 use crate::system::host::{blocks, command::Tool, uuid};
 use crate::system::secrets::secret::Secret;
@@ -23,8 +26,7 @@ pub fn initialize_machine(partition: &Path, recovery: &Secret) -> Result<()> {
 fn initialize(partition: &Path, open: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
     let state = device()?;
     ensure!(
-        partition.canonicalize()? == state.canonicalize()?
-            && !Path::new(super::MARKER).try_exists()?,
+        partition.canonicalize()? == state.canonicalize()? && !Path::new(MARKER).try_exists()?,
         "Expected a new machine partition next to Luft"
     );
     let name = blocks::kernel_name(&state).context("Missing machine partition")?;
@@ -61,20 +63,20 @@ struct Plan {
 const ADDING: &str = "/run/trustd/machine/accounts/.adding";
 
 /// Someone whose account is being made, but whose home isn't planned yet.
-pub(super) fn adding() -> Result<Option<String>> {
+pub(in crate::disk::login) fn adding() -> Result<Option<String>> {
     if !Path::new(ADDING).try_exists()? {
         return Ok(None);
     }
     Ok(Some(fs::read_to_string(ADDING)?))
 }
 
-pub(super) fn add(user: &str) -> Result<()> {
+pub(in crate::disk::login) fn add(user: &str) -> Result<()> {
     paths::write_private(Path::new(ADDING), user.as_bytes())?;
     File::open(PRIVATE)?.sync_all()?;
     Ok(())
 }
 
-pub(super) fn added() -> Result<()> {
+pub(in crate::disk::login) fn added() -> Result<()> {
     if Path::new(ADDING).try_exists()? {
         fs::remove_file(ADDING)?;
         File::open(PRIVATE)?.sync_all()?;
@@ -82,7 +84,7 @@ pub(super) fn added() -> Result<()> {
     Ok(())
 }
 
-pub(super) fn forget(user: &str) -> Result<()> {
+pub(in crate::disk::login) fn forget(user: &str) -> Result<()> {
     if let Ok((uid, _)) = local(user)
         && !Path::new(DIRECTORY).join(uid.to_string()).try_exists()?
     {
@@ -91,7 +93,7 @@ pub(super) fn forget(user: &str) -> Result<()> {
     added()
 }
 
-pub(super) fn pending_owner() -> Result<Option<Account>> {
+pub(in crate::disk::login) fn pending_owner() -> Result<Option<Account>> {
     let intent = Path::new(PRIVATE).join(".provision");
     if !intent.try_exists()? {
         return Ok(None);
@@ -101,7 +103,7 @@ pub(super) fn pending_owner() -> Result<Option<Account>> {
 }
 
 /// Forgets the plan of an account that was finished just before the computer went off.
-pub(super) fn settle(partition: &Path) -> Result<()> {
+pub(in crate::disk::login) fn settle(partition: &Path) -> Result<()> {
     let intent = Path::new(PRIVATE).join(".provision");
     if !intent.try_exists()? {
         return Ok(());
@@ -121,7 +123,10 @@ pub(super) fn settle(partition: &Path) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn discard_unpublished(partition: &Path, access: &account::Access) -> Result<()> {
+pub(in crate::disk::login) fn discard_unpublished(
+    partition: &Path,
+    access: &account::Access,
+) -> Result<()> {
     let _lock = layout::wait_claim()?;
     home::with_access(partition, access, || {
         settle(partition)?;
@@ -184,7 +189,7 @@ impl Plan {
         }
         account::verify_registration(&owner.image(), id, &password.home, recovery)?;
         if owner.trusted_startup {
-            let keys = super::activation::personal(owner, recovery.context("Recovery required")?)?;
+            let keys = activation::personal(owner, recovery.context("Recovery required")?)?;
             access.provision(
                 partition,
                 id,
@@ -211,7 +216,7 @@ impl Plan {
     }
 }
 
-pub(super) enum Sponsor<'a> {
+pub(in crate::disk::login) enum Sponsor<'a> {
     New(&'a Path),
     Existing(&'a account::Access),
     Recovery(&'a str, &'a Secret),
@@ -235,7 +240,7 @@ pub fn provision(
     enroll(user, sponsor, recovery, password)
 }
 
-pub(super) fn enroll(
+pub(in crate::disk::login) fn enroll(
     user: &str,
     sponsor: Sponsor<'_>,
     recovery: &Secret,

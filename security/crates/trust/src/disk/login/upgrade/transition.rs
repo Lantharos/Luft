@@ -6,13 +6,15 @@ use std::path::Path;
 use anyhow::{Context, Result, ensure};
 use sha2::{Digest, Sha256};
 
-use super::{MARKER, ROOT_TYPE, check_type, device, home, layout, startup};
 use crate::disk::layout::parts::btrfs;
+use crate::disk::login::partition::{MARKER, adjacent, check_type, device};
 use crate::disk::splash::Bar;
-use crate::disk::unlock::{account, keys, luks};
+use crate::disk::unlock::{account, keys, luks, startup};
+use crate::disk::{home, layout};
 use crate::drives::reencrypt;
 use crate::system::host::{blocks, command::Tool};
 use crate::system::secrets::secret::Secret;
+use luft_meet::resize::ROOT_TYPE;
 
 fn sha256(file: &mut File, size: u64) -> Result<[u8; 32]> {
     let mut hash = Sha256::new();
@@ -253,7 +255,7 @@ pub fn release(system: &Path, digest: &str, typed: &Secret) -> Result<()> {
     );
     let _lock = layout::claim()?;
     let name = blocks::kernel_name(system).context("Missing public partition")?;
-    let partition = super::adjacent(system)?;
+    let partition = adjacent(system)?;
     let mut published = fs::File::options()
         .read(true)
         .custom_flags(libc::O_EXCL)

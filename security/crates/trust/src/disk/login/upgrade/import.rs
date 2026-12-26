@@ -4,12 +4,12 @@ use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
 
-use super::{
-    Account, DIRECTORY, PRIVATE, device, home, local,
-    provision::{Sponsor, enroll},
-    startup,
-};
-use crate::disk::unlock::{account, keys, luks};
+use crate::disk::home;
+use crate::disk::login::account::{Account, DIRECTORY, PRIVATE, local, private_dir};
+use crate::disk::login::partition::device;
+use crate::disk::login::people::provision;
+use crate::disk::login::people::provision::{Sponsor, enroll};
+use crate::disk::unlock::{account, keys, luks, startup};
 use crate::paths;
 use crate::system::secrets::secret::Secret;
 
@@ -23,7 +23,7 @@ const BUILT: [&str; 2] = [
 ];
 
 /// How many homes move before the one of `user`, and how many do in all.
-pub(super) fn moved(user: &str) -> Result<(u64, u64)> {
+pub(in crate::disk::login) fn moved(user: &str) -> Result<(u64, u64)> {
     let users: Vec<String> = serde_json::from_slice(&fs::read(IMPORT)?)?;
     let before = users.iter().position(|importing| importing == user);
     Ok((
@@ -104,7 +104,7 @@ pub fn import_accounts(users: &[String], phrases: &[Secret]) -> Result<()> {
                     "Expected an imported account"
                 );
                 account::verify_recovery(&owner.image(), personal)?;
-                Ok(super::provision::pending_owner()?.is_none_or(|pending| pending != owner))
+                Ok(provision::pending_owner()?.is_none_or(|pending| pending != owner))
             })?;
             if finished {
                 continue;
@@ -135,7 +135,7 @@ pub fn import_accounts(users: &[String], phrases: &[Secret]) -> Result<()> {
         home::with_access(&partition, &access, || {
             let folder = Path::new(home::STATE).join(".luft-import");
             if folder.try_exists()? {
-                super::private_dir(&folder)?;
+                private_dir(&folder)?;
                 if folder.join("shadow").try_exists()? {
                     fs::remove_file(folder.join("shadow"))?;
                 }

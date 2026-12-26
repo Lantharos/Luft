@@ -4,19 +4,23 @@ use anyhow::{Context, Result, ensure};
 use luft_policy::{MANAGED, Policy};
 use luft_sign_in_wire::{Admission, Secret as Grant};
 
-use super::{Account, device, home, layout, policy, recovery, startup};
+use super::policy;
+use crate::disk::login::account::{Account, PRIVATE};
+use crate::disk::login::credentials::recovery;
+use crate::disk::login::partition::{device, device_fast};
 use crate::disk::unlock::{
     account::{Access, DiskKeys},
-    keys,
+    keys, startup,
 };
+use crate::disk::{home, layout};
 use crate::system::secrets::secret::Secret;
 
-pub(super) fn check(owner: &Account) -> Result<()> {
+pub(in crate::disk::login) fn check(owner: &Account) -> Result<()> {
     let rules = Policy::load().encryption;
     if !rules.needs_recovery() {
         return Ok(());
     }
-    let header = startup::metadata(&super::device_fast()?)?;
+    let header = startup::metadata(&device_fast()?)?;
     ensure!(
         owner.has_recovery()? && policy::has_slot(&header, &owner.id),
         MANAGED
@@ -53,7 +57,7 @@ fn create(owner: &Account, partition: &Path, password: &DiskKeys, phrase: &Secre
     home::lock_home(&owner.id)
 }
 
-pub(super) fn configure(
+pub(in crate::disk::login) fn configure(
     user: &str,
     password: &Grant,
     derived: Option<&Grant>,
@@ -69,7 +73,7 @@ pub(super) fn configure(
     )
 }
 
-pub(super) fn configure_with(
+pub(in crate::disk::login) fn configure_with(
     user: &str,
     password: &Grant,
     derived: Option<&Grant>,
@@ -110,7 +114,7 @@ pub(super) fn configure_with(
             return Ok(Admission::Ready);
         }
         for person in policy::accounts()? {
-            if !person.has_recovery()? || person.pending(super::PRIVATE)? {
+            if !person.has_recovery()? || person.pending(PRIVATE)? {
                 return Ok(Admission::OtherAccounts);
             }
         }

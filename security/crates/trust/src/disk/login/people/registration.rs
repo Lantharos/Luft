@@ -5,10 +5,15 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, ensure};
 use rustix::fs::syncfs;
 
-use super::{Account, DIRECTORY, PRIVATE, home, local, private_dir, startup};
+use super::identity;
+use crate::disk::home;
+use crate::disk::login::account::{Account, DIRECTORY, PRIVATE, local, private_dir};
+use crate::disk::login::credentials::devices;
+use crate::disk::login::partition::{MARKER, device};
+use crate::disk::login::upgrade::import;
 use crate::disk::moving::copy::{self, Progress};
 use crate::disk::splash::Bar;
-use crate::disk::unlock::{account, keys, luks};
+use crate::disk::unlock::{account, keys, luks, startup};
 use crate::paths;
 use crate::system::host::{blocks, uuid};
 use crate::system::secrets::secret::Secret;
@@ -35,15 +40,15 @@ fn volume(mount: &str, name: &str, uuid: String) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn directory(path: &Path) -> Result<()> {
+pub(in crate::disk::login) fn directory(path: &Path) -> Result<()> {
     if !path.try_exists()? {
         fs::DirBuilder::new().mode(0o700).create(path)?;
     }
     private_dir(path)
 }
 
-pub(super) fn mark_system() -> Result<()> {
-    let marker = Path::new(super::MARKER);
+pub(in crate::disk::login) fn mark_system() -> Result<()> {
+    let marker = Path::new(MARKER);
     if marker.try_exists()? {
         return private_dir(marker);
     }
@@ -52,7 +57,7 @@ pub(super) fn mark_system() -> Result<()> {
 }
 
 impl Account {
-    pub(super) fn finish_recovery(
+    pub(in crate::disk::login) fn finish_recovery(
         &self,
         partition: &Path,
         before: &luks::Header,
@@ -84,7 +89,7 @@ impl Account {
         Ok(())
     }
 
-    pub(super) fn check_owner(&self, path: &Path) -> Result<()> {
+    pub(in crate::disk::login) fn check_owner(&self, path: &Path) -> Result<()> {
         let info = path.symlink_metadata()?;
         ensure!(
             info.is_dir() && info.uid() == self.uid && path.canonicalize()? == path,
@@ -149,7 +154,7 @@ impl Account {
         } else {
             self.prepare_home(root, old, import, progress)?;
             sync(Path::new(home::STATE))?;
-            super::identity::record()?;
+            identity::record()?;
             paths::write_private(&private, &serde_json::to_vec(self)?)?;
             sync(Path::new(PRIVATE))?;
         }
@@ -183,7 +188,7 @@ impl Account {
     }
 }
 
-pub(super) fn register_locked(
+pub(in crate::disk::login) fn register_locked(
     user: &str,
     id: &str,
     import: bool,
@@ -192,7 +197,7 @@ pub(super) fn register_locked(
 ) -> Result<()> {
     ensure!(uuid::is_uuid(id), "Invalid account identifier");
     let (uid, gid) = local(user)?;
-    let partition = super::device()?;
+    let partition = device()?;
     let metadata = startup::metadata(&partition)?;
     let account = Account {
         trusted_startup: startup::required(&metadata)?,
@@ -252,10 +257,10 @@ pub(super) fn register_locked(
         paths::write_private(&intent, &requested)?;
         sync(root)?;
     }
-    super::devices::prepare(root, &account, password, home_key)?;
+    devices::prepare(root, &account, password, home_key)?;
     if import {
         let progress = Progress::default();
-        let (moved, all) = super::import::moved(user)?;
+        let (moved, all) = import::moved(user)?;
         Bar::new("Moving homes").follow(
             || {
                 progress

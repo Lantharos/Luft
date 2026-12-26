@@ -134,7 +134,7 @@
 	"security/crates/trust/src/disk/login/boot/fstab.rs": {
 		"/etc/fstab": "Turns user-added mount entries that reach into the system into comments during startup"
 	},
-	"security/crates/trust/src/disk/login/identity/databases.rs": {
+	"security/crates/trust/src/disk/login/people/identity/databases.rs": {
 		"/etc": "Keeps the copy of the accounts in encrypted storage current, and puts them back when they changed while it was locked",
 		"/etc/.pwd.lock": "Takes the lock account tools take before changing the account files",
 		"/etc/{name}": "Reports which account file was put back"

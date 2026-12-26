@@ -6,13 +6,18 @@ use std::path::{Path, PathBuf};
 use anyhow::{Result, ensure};
 use sha2::{Digest, Sha256};
 
-use super::{Account, PRIVATE, device, devices, home, layout, private_dir, startup, storage};
+use super::devices;
+use crate::disk::login::account::{Account, PRIVATE, private_dir};
+use crate::disk::login::partition::device;
+use crate::disk::login::storage;
 use crate::disk::unlock::account::{self, DiskKeys};
+use crate::disk::unlock::startup;
+use crate::disk::{home, layout};
 use crate::paths;
 use crate::system::host::{blocks, command::Tool, uuid};
 use crate::system::secrets::{creds, secret::Secret};
 
-pub(super) const FACTOR: &str = "fingerprint";
+pub(in crate::disk::login) const FACTOR: &str = "fingerprint";
 const READY: &str = "/run/trustd/fingerprints";
 
 fn templates(owner: &Account) -> Result<[u8; 32]> {
@@ -82,7 +87,7 @@ fn name(owner: &Account) -> String {
     format!("luft.fingerprint.{}.{}.{}", owner.id, owner.uid, owner.user)
 }
 
-pub(super) fn forget(owner: &Account) -> Result<()> {
+pub(in crate::disk::login) fn forget(owner: &Account) -> Result<()> {
     for file in [ready(owner), sealed(owner)] {
         if file.try_exists()? {
             fs::remove_file(file)?;
@@ -92,7 +97,11 @@ pub(super) fn forget(owner: &Account) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn change(owner: &Account, password: &Secret, enable: bool) -> Result<()> {
+pub(in crate::disk::login) fn change(
+    owner: &Account,
+    password: &Secret,
+    enable: bool,
+) -> Result<()> {
     owner.confirm(password)?;
     let _lock = layout::wait_claim()?;
     let partition = device()?;
@@ -179,7 +188,7 @@ fn prepare_one(id: &str) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn prepare(partition: &Path) -> Result<()> {
+pub(in crate::disk::login) fn prepare(partition: &Path) -> Result<()> {
     if !startup::verified(partition)? || blocks::mount_at(home::STATE).is_some() {
         return Ok(());
     }
@@ -205,7 +214,7 @@ pub(super) fn prepare(partition: &Path) -> Result<()> {
     result
 }
 
-pub(super) fn connect(owner: &Account) -> Result<()> {
+pub(in crate::disk::login) fn connect(owner: &Account) -> Result<()> {
     if owner.trusted_startup && ready(owner).try_exists()? {
         let _lock = layout::wait_claim()?;
         owner.verify()?;
@@ -214,7 +223,7 @@ pub(super) fn connect(owner: &Account) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn keys(owner: &Account, partition: &Path) -> Result<DiskKeys> {
+pub(in crate::disk::login) fn keys(owner: &Account, partition: &Path) -> Result<DiskKeys> {
     ensure!(
         owner.trusted_startup && startup::verified(partition)?,
         "Trusted startup required"

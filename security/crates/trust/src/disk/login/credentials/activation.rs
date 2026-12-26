@@ -4,10 +4,13 @@ use std::path::{Path, PathBuf};
 use anyhow::{Result, bail, ensure};
 use luft_sign_in_wire::Admission;
 
-use super::{Account, DIRECTORY, PRIVATE, device_fast, policy, registration, startup};
+use crate::disk::login::account::{Account, DIRECTORY, PRIVATE};
+use crate::disk::login::partition::device_fast;
+use crate::disk::login::people::registration;
+use crate::disk::login::requirements::policy;
 use crate::disk::unlock::{
     account::{self, DiskKeys},
-    keys, luks,
+    keys, luks, startup,
 };
 use crate::errors::{NeedsKey, Unsupported, WrongKey};
 use crate::paths;
@@ -18,7 +21,7 @@ impl Account {
         Path::new(directory).join(format!("{}.activation", self.id))
     }
 
-    pub(super) fn queue(&self) -> Result<()> {
+    pub(in crate::disk::login) fn queue(&self) -> Result<()> {
         ensure!(
             !self.trusted_startup,
             "Finish importing accounts before enabling trusted startup"
@@ -31,7 +34,7 @@ impl Account {
         Ok(())
     }
 
-    pub(super) fn pending(&self, directory: &str) -> Result<bool> {
+    pub(in crate::disk::login) fn pending(&self, directory: &str) -> Result<bool> {
         let path = self.activation(directory);
         if !path.try_exists()? {
             return Ok(false);
@@ -41,7 +44,7 @@ impl Account {
         Ok(true)
     }
 
-    pub(super) fn complete_activation(&self) -> Result<()> {
+    pub(in crate::disk::login) fn complete_activation(&self) -> Result<()> {
         for dir in [DIRECTORY, PRIVATE] {
             if self.pending(dir)? {
                 fs::remove_file(self.activation(dir))?;
@@ -51,12 +54,16 @@ impl Account {
         Ok(())
     }
 
-    pub(super) fn access(&self, partition: &Path, typed: &Secret) -> Result<account::Access> {
+    pub(in crate::disk::login) fn access(
+        &self,
+        partition: &Path,
+        typed: &Secret,
+    ) -> Result<account::Access> {
         let machine = personal(self, typed)?.machine;
         account::Access::personal(partition, &self.id, &machine)
     }
 
-    pub(super) fn admission(&self, recovery: Option<&Secret>) -> Result<Admission> {
+    pub(in crate::disk::login) fn admission(&self, recovery: Option<&Secret>) -> Result<Admission> {
         let pending = self.pending(DIRECTORY)?;
         ensure!(
             !pending || !self.trusted_startup,
@@ -81,7 +88,7 @@ impl Account {
         } else {
             let policy = luft_policy::Policy::load().encryption;
             if policy.trusted_startup_required
-                || (policy.needs_recovery() && !super::policy::has_slot(&header, &self.id))
+                || (policy.needs_recovery() && !policy::has_slot(&header, &self.id))
             {
                 return Ok(Admission::Managed);
             }
@@ -90,7 +97,7 @@ impl Account {
     }
 }
 
-pub(super) fn personal(account: &Account, typed: &Secret) -> Result<DiskKeys> {
+pub(in crate::disk::login) fn personal(account: &Account, typed: &Secret) -> Result<DiskKeys> {
     let seed = DiskKeys::recovery_seed(&account.id, &keys::recovery_key(typed)?);
     DiskKeys::from_seed(&account.id, &seed, account::RECOVERY_FACTOR)
 }

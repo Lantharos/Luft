@@ -1,6 +1,6 @@
 mod kept;
 pub use kept::{Kept, kept};
-pub(super) use kept::{erase, restore};
+pub(in crate::disk::login) use kept::{erase, restore};
 
 use std::fs::{self, File};
 use std::path::Path;
@@ -8,12 +8,17 @@ use std::path::Path;
 use anyhow::{Result, ensure};
 use rustix::fs::syncfs;
 
-use super::{Account, DIRECTORY, PRIVATE, device, home, layout, local, registration, startup};
-use crate::disk::unlock::account;
+use crate::disk::login::account::{Account, DIRECTORY, PRIVATE, local};
+use crate::disk::login::credentials::{devices, fingerprint};
+use crate::disk::login::partition::device;
+use crate::disk::login::people::{provision, registration};
+use crate::disk::login::requirements::policy;
+use crate::disk::unlock::{account, startup};
+use crate::disk::{home, layout};
 use crate::system::host::blocks;
 use crate::system::secrets::secret::Secret;
 
-pub(super) fn has_process(owned: impl Fn(u32) -> bool) -> bool {
+pub(in crate::disk::login) fn has_process(owned: impl Fn(u32) -> bool) -> bool {
     let Ok(entries) = fs::read_dir("/proc") else {
         return false;
     };
@@ -50,7 +55,7 @@ pub fn retire(user: &str, id: &str, authorizer: &str, recovery: &Secret) -> Resu
 
 /// Removes an account that an administrator who is signed in asked to, and says which home it had,
 /// when that's certain.
-pub(super) fn authorized(user: &str, admin: &Account) -> Result<Option<String>> {
+pub(in crate::disk::login) fn authorized(user: &str, admin: &Account) -> Result<Option<String>> {
     let _lock = layout::wait_claim()?;
     ensure!(admin.active()?, "Different active administrator required");
     let (uid, _) = local(user)?;
@@ -80,7 +85,7 @@ fn archive(owner: Account, partition: &Path) -> Result<()> {
         "Sign out before retiring a home"
     );
 
-    super::provision::settle(partition)?;
+    provision::settle(partition)?;
     let header = startup::metadata(partition)?;
     ensure!(
         startup::required(&header)? == owner.trusted_startup
@@ -115,8 +120,8 @@ fn archive(owner: Account, partition: &Path) -> Result<()> {
     }
     owner.clear_failures()?;
     owner.clear_ready()?;
-    super::policy::dismiss(&owner)?;
-    super::fingerprint::forget(&owner)?;
+    policy::dismiss(&owner)?;
+    fingerprint::forget(&owner)?;
     account::retire(partition, id)?;
     if image.try_exists()? {
         ensure!(!retired.try_exists()?, "Conflicting retired home");
@@ -124,7 +129,7 @@ fn archive(owner: Account, partition: &Path) -> Result<()> {
     }
     ensure!(retired.is_file(), "Missing retired home");
     syncfs(File::open(&archive)?)?;
-    super::devices::retire(&owner)?;
+    devices::retire(&owner)?;
     owner.complete_activation()?;
     fs::remove_file(Path::new(DIRECTORY).join(uid.to_string()))?;
     File::open(DIRECTORY)?.sync_all()?;

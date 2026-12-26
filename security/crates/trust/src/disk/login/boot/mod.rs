@@ -8,11 +8,14 @@ use std::io::ErrorKind;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 
+use crate::disk::unlock::{account, luks};
 use anyhow::{Context, Result, ensure};
+use luft_meet::resize::STATE_TYPE;
 use rustix::mount::{MountFlags, UnmountFlags, mount, mount_bind, mount_remount, unmount};
 
-use super::{STATE_TYPE, adjacent, private_dir, storage};
-use crate::disk::unlock::{account, luks};
+use super::account::private_dir;
+use super::partition::adjacent;
+use super::storage;
 use crate::paths;
 use crate::system::host::blocks;
 

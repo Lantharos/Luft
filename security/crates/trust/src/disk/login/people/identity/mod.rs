@@ -2,19 +2,22 @@ mod databases;
 mod restore;
 
 pub use databases::follow;
-pub(super) use databases::{keep, record, settle};
+pub(in crate::disk::login) use databases::{keep, record, settle};
 
 use std::fs;
 use std::path::Path;
 
 use anyhow::{Result, ensure};
 
-use super::{Account, PRIVATE, private_dir};
+use crate::disk::login::account::{Account, PRIVATE, private_dir};
 use crate::system::host::uuid;
 use databases::Databases;
 use restore::rows;
 
-pub(super) fn visit(directory: &Path, mut receive: impl FnMut(Account)) -> Result<()> {
+pub(in crate::disk::login) fn visit(
+    directory: &Path,
+    mut receive: impl FnMut(Account),
+) -> Result<()> {
     private_dir(directory)?;
     for entry in fs::read_dir(directory)? {
         let entry = entry?;
@@ -30,31 +33,31 @@ pub(super) fn visit(directory: &Path, mut receive: impl FnMut(Account)) -> Resul
     Ok(())
 }
 
-pub(super) fn exists(user: &str) -> Result<bool> {
+pub(in crate::disk::login) fn exists(user: &str) -> Result<bool> {
     let current = Databases::current()?;
     Ok(rows(&current.passwd, 7).any(|row| row.name() == user))
 }
 
-pub(super) fn group_exists(gid: u32) -> Result<bool> {
+pub(in crate::disk::login) fn group_exists(gid: u32) -> Result<bool> {
     let current = Databases::current()?;
     Ok(rows(&current.group, 4).any(|row| row.id() == Some(gid)))
 }
 
 impl Account {
-    pub(super) fn administrator(&self) -> Result<bool> {
+    pub(in crate::disk::login) fn administrator(&self) -> Result<bool> {
         self.verify()?;
         let current = Databases::current()?;
         Ok(rows(&current.group, 4)
             .any(|row| row.name() == "wheel" && row.members().any(|member| member == self.user)))
     }
 
-    pub(super) fn saved(id: &str) -> Result<Self> {
+    pub(in crate::disk::login) fn saved(id: &str) -> Result<Self> {
         Ok(serde_json::from_slice(&fs::read(
             Path::new(PRIVATE).join(id),
         )?)?)
     }
 
-    pub(super) fn verify(&self) -> Result<()> {
+    pub(in crate::disk::login) fn verify(&self) -> Result<()> {
         ensure!(Self::saved(&self.id)? == *self, "Account identity changed");
         settle()?;
         let current = Databases::current()?;

@@ -3,8 +3,11 @@ use std::path::Path;
 
 use anyhow::{Result, ensure};
 
-use super::{Account, DIRECTORY, PRIVATE, device, home, layout, startup};
-use crate::disk::unlock::{account, keys, luks};
+use crate::disk::login::account::{Account, DIRECTORY, PRIVATE};
+use crate::disk::login::partition::device;
+use crate::disk::login::people::{identity, provision};
+use crate::disk::unlock::{account, keys, luks, startup};
+use crate::disk::{home, layout};
 use crate::paths;
 use crate::system::secrets::secret::Secret;
 
@@ -12,13 +15,13 @@ const REMINDERS: &str = "/run/luft-recovery-request";
 const REQUEST: &str = ".request-recovery";
 const INTENT: &str = ".enable-trusted";
 
-pub(super) fn accounts() -> Result<Vec<Account>> {
+pub(in crate::disk::login) fn accounts() -> Result<Vec<Account>> {
     let mut people = Vec::new();
-    super::identity::visit(Path::new(PRIVATE), |account| people.push(account))?;
+    identity::visit(Path::new(PRIVATE), |account| people.push(account))?;
     Ok(people)
 }
 
-pub(super) fn has_slot(header: &luks::Header, id: &str) -> bool {
+pub(in crate::disk::login) fn has_slot(header: &luks::Header, id: &str) -> bool {
     header
         .tokens
         .iter()
@@ -45,7 +48,7 @@ pub(crate) fn recovery_users(header: &luks::Header) -> Result<(Vec<String>, bool
     Ok((ready, complete))
 }
 
-pub(super) fn request(owner: &Account, password: &Secret) -> Result<()> {
+pub(in crate::disk::login) fn request(owner: &Account, password: &Secret) -> Result<()> {
     ensure!(!owner.trusted_startup, "Already enabled");
     owner.confirm(password)?;
     let _lock = layout::wait_claim()?;
@@ -55,7 +58,7 @@ pub(super) fn request(owner: &Account, password: &Secret) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn dismiss(owner: &Account) -> Result<()> {
+pub(in crate::disk::login) fn dismiss(owner: &Account) -> Result<()> {
     let reminder = Path::new(REMINDERS).join(owner.uid.to_string());
     if reminder.try_exists()? {
         fs::remove_file(reminder)?;
@@ -63,7 +66,7 @@ pub(super) fn dismiss(owner: &Account) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn notify(owner: &Account) -> Result<()> {
+pub(in crate::disk::login) fn notify(owner: &Account) -> Result<()> {
     if !owner.trusted_startup
         && !owner.has_recovery()?
         && Path::new(PRIVATE).join(REQUEST).try_exists()?
@@ -105,7 +108,11 @@ fn eligible(header: &luks::Header, people: &[Account]) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn enable(owner: Account, password: &Secret, phrase: &Secret) -> Result<()> {
+pub(in crate::disk::login) fn enable(
+    owner: Account,
+    password: &Secret,
+    phrase: &Secret,
+) -> Result<()> {
     ensure!(!owner.trusted_startup, "Already enabled");
     owner.confirm(password)?;
     let _lock = layout::wait_claim()?;
@@ -116,9 +123,13 @@ pub(super) fn enable(owner: Account, password: &Secret, phrase: &Secret) -> Resu
     resume(&partition)
 }
 
-pub(super) fn begin(owner: Account, partition: &Path, phrase: &Secret) -> Result<account::Access> {
+pub(in crate::disk::login) fn begin(
+    owner: Account,
+    partition: &Path,
+    phrase: &Secret,
+) -> Result<account::Access> {
     let root = Path::new(PRIVATE);
-    super::provision::settle(partition)?;
+    provision::settle(partition)?;
     ensure!(
         !root.join(".provision").try_exists()?,
         "Finish account changes first"
@@ -151,7 +162,7 @@ pub(super) fn begin(owner: Account, partition: &Path, phrase: &Secret) -> Result
     Ok(access)
 }
 
-pub(super) fn resume(partition: &Path) -> Result<()> {
+pub(in crate::disk::login) fn resume(partition: &Path) -> Result<()> {
     let root = Path::new(PRIVATE);
     let intent = root.join(INTENT);
     if !intent.try_exists()? {

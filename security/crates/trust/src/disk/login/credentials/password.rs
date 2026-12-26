@@ -1,15 +1,19 @@
 mod attempts;
 mod verifier;
-pub(super) use attempts::authenticate;
+pub(in crate::disk::login) use attempts::authenticate;
+
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
 
-use super::{Account, PRIVATE, device, layout, startup};
+use super::{activation, devices, recovery};
+use crate::disk::login::account::{Account, PRIVATE};
+use crate::disk::login::partition::device;
 use crate::disk::unlock::account::{self, Authority, DiskKeys, Reservation};
-use crate::disk::unlock::keys;
+use crate::disk::unlock::{keys, startup};
+use crate::disk::{home, layout};
 use crate::paths;
 use crate::system::host::blocks;
 use crate::system::secrets::secret::Secret;
@@ -21,7 +25,7 @@ struct Pending {
 }
 
 impl Account {
-    pub(super) fn changing(&self) -> PathBuf {
+    pub(in crate::disk::login) fn changing(&self) -> PathBuf {
         Path::new(PRIVATE).join(format!("{}.changing", self.id))
     }
 
@@ -33,7 +37,11 @@ impl Account {
     }
 }
 
-pub(super) fn reconcile(account: &Account, password: &DiskKeys, partition: &Path) -> Result<()> {
+pub(in crate::disk::login) fn reconcile(
+    account: &Account,
+    password: &DiskKeys,
+    partition: &Path,
+) -> Result<()> {
     finish_pending(
         account,
         partition,
@@ -101,7 +109,7 @@ pub fn serve() -> Result<()> {
     input.read_exact(&mut operation)?;
     let uid = number(&mut input)?;
     match operation[0] {
-        b'A' | b'R' => return super::devices::change(uid, operation[0] == b'A', &mut input),
+        b'A' | b'R' => return devices::change(uid, operation[0] == b'A', &mut input),
         b'P' => (),
         _ => anyhow::bail!("Unexpected credential operation"),
     }
@@ -117,12 +125,12 @@ pub fn serve() -> Result<()> {
     let user = Account::read(uid)?;
     ensure!(user.active()?, "Sign in before changing the password");
     user.verify()?;
-    let mount = super::home::home(&user.id).0;
+    let mount = home::home(&user.id).0;
     let root = Path::new(&mount);
     let partition = device()?;
-    super::devices::reconcile(&user, root, "")?;
-    super::recovery::resume(&user, root, &current, &partition)?;
-    super::devices::finish_rotation(root, &user, &current, &partition)?;
+    devices::reconcile(&user, root, "")?;
+    recovery::resume(&user, root, &current, &partition)?;
+    devices::finish_rotation(root, &user, &current, &partition)?;
     let changed = replace(
         &user,
         &partition,
@@ -132,7 +140,7 @@ pub fn serve() -> Result<()> {
         &verifier,
         confirm,
     )?;
-    if changed && let Err(error) = super::devices::rotate(root, &user, &new, &partition) {
+    if changed && let Err(error) = devices::rotate(root, &user, &new, &partition) {
         eprintln!("Could not rotate enrollment credential: {error:#}");
     }
     std::io::stdout().write_all(b"D")?;
@@ -143,14 +151,14 @@ pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
     account::check_password(new)?;
     let home = keys::recovery_key(home)?;
     let account = Account::named(user)?;
-    let admin = super::activation::personal(&account, &home)?;
+    let admin = activation::personal(&account, &home)?;
     let new_keys = DiskKeys::password(&account.id, new)?;
     let _lock = layout::wait_claim()?;
     let account = Account::named(user)?;
     ensure!(
         !Path::new(&format!("/run/user/{}", account.uid)).try_exists()?
             && blocks::mount_at(&account.target()).is_none()
-            && blocks::mount_at(&super::home::home(&account.id).0).is_none(),
+            && blocks::mount_at(&home::home(&account.id).0).is_none(),
         "Sign out first"
     );
     let partition = device()?;
@@ -159,7 +167,7 @@ pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
         "Startup policy changed"
     );
     let access = account::Access::personal(&partition, &account.id, &admin.machine)?;
-    super::home::with_access(&partition, &access, || {
+    home::with_access(&partition, &access, || {
         account.verify()?;
         account::verify_recovery(&account.image(), &home)?;
         replace(
@@ -176,7 +184,7 @@ pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
     })
 }
 
-pub(super) fn activate(
+pub(in crate::disk::login) fn activate(
     user: &Account,
     partition: &Path,
     admin: &DiskKeys,

@@ -448,7 +448,7 @@ fn recovery_key(action: RecoveryAction) -> Result<()> {
 fn encryption(action: EncryptionAction) -> Result<()> {
     match action {
         EncryptionAction::VerifyRelocation { partition, uuid } => {
-            disk::login::transition::verify(&partition, &uuid, &ask::piped(1)?[0])
+            disk::login::upgrade::transition::verify(&partition, &uuid, &ask::piped(1)?[0])
         }
         EncryptionAction::KeepUpgradeKeys { count } => {
             disk::login::upgrade::keep_keys(&ask::piped(count.into())?)
@@ -461,7 +461,7 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             space_mib,
             deployment_sha256,
             encrypt,
-        } => disk::login::transition::prepare(
+        } => disk::login::upgrade::transition::prepare(
             &partition,
             &uuid,
             space_mib,
@@ -470,35 +470,39 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             &ask::piped(1)?[0],
         ),
         EncryptionAction::ReleaseDeployment { partition, digest } => {
-            disk::login::transition::release(&partition, &digest, &ask::piped(1)?[0])
+            disk::login::upgrade::transition::release(&partition, &digest, &ask::piped(1)?[0])
         }
         EncryptionAction::ConvertMachine { uuid, resume } => {
-            disk::login::transition::rotate(&uuid, resume, &ask::piped(1)?[0])
+            disk::login::upgrade::transition::rotate(&uuid, resume, &ask::piped(1)?[0])
         }
         EncryptionAction::PrepareStartup => disk::login::prepare_startup(),
         EncryptionAction::ProtectStartup => disk::login::boot::protect(),
         EncryptionAction::Session => disk::login::serve(),
         EncryptionAction::OpenForKiosk => disk::login::open_for_kiosk(),
-        EncryptionAction::KeepAccounts => disk::login::keep_accounts(),
+        EncryptionAction::KeepAccounts => disk::login::people::keep_accounts(),
         EncryptionAction::ShareSpace => disk::home::share_space(),
-        EncryptionAction::ChangeLogin => disk::login::password::serve(),
+        EncryptionAction::ChangeLogin => disk::login::credentials::password::serve(),
         EncryptionAction::ImportAccounts { users } => {
             let phrases = ask::piped(users.len() + 1)?;
-            disk::login::import_accounts(&users, &phrases)
+            disk::login::upgrade::import_accounts(&users, &phrases)
         }
         EncryptionAction::ReplacePersonalKey { uid } => {
             let keys = ask::piped(2)?;
-            disk::login::recovery::replace(uid, &keys[0], &keys[1])
+            disk::login::credentials::recovery::replace(uid, &keys[0], &keys[1])
         }
         EncryptionAction::ResetLogin { user } => {
             let keys = ask::piped(2)?;
-            disk::login::password::reset(&user, &keys[0], &keys[1])
+            disk::login::credentials::password::reset(&user, &keys[0], &keys[1])
         }
         EncryptionAction::RequireTrustedStartup { device, authorize } => {
-            disk::login::require_trusted_startup(&device, authorize.as_deref(), &ask::piped(1)?[0])
+            disk::login::people::require_trusted_startup(
+                &device,
+                authorize.as_deref(),
+                &ask::piped(1)?[0],
+            )
         }
         EncryptionAction::InitializeMachine { partition } => {
-            disk::login::initialize_machine(&partition, &ask::piped(1)?[0])
+            disk::login::people::initialize_machine(&partition, &ask::piped(1)?[0])
         }
         EncryptionAction::ProvisionHome {
             initialize,
@@ -509,7 +513,7 @@ fn encryption(action: EncryptionAction) -> Result<()> {
         } => {
             let prior = usize::from(import || authorize.is_some());
             let keys = ask::piped(prior + 1 + usize::from(!import))?;
-            let id = disk::login::provision(
+            let id = disk::login::people::provision(
                 &user,
                 authorize.as_deref().map(|name| (name, &keys[0])),
                 (import && authorize.is_none()).then_some(&keys[0]),
@@ -527,12 +531,12 @@ fn encryption(action: EncryptionAction) -> Result<()> {
             user,
             account,
             authorize,
-        } => disk::login::retire(&user, &account, &authorize, &ask::piped(1)?[0]),
+        } => disk::login::people::retire(&user, &account, &authorize, &ask::piped(1)?[0]),
         EncryptionAction::Login {
             user,
             authenticator,
         } => match authenticator {
-            Some(id) => disk::login::devices::login(&user, &id),
+            Some(id) => disk::login::credentials::devices::login(&user, &id),
             None => disk::login::open(&user, &ask::piped(1)?[0]),
         },
         EncryptionAction::Logout { uid } => disk::login::close(uid),

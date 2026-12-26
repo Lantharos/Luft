@@ -3,12 +3,14 @@ use std::fs::{self, DirBuilder, Metadata, Permissions};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt, chown};
 use std::path::{Path, PathBuf};
 
-use anyhow::{Result, ensure};
-
+use anyhow::{Context, Result, ensure};
 use rustix::fs::{AtFlags, CWD, StatxAttributes, StatxFlags, statx};
-use rustix::mount::mount_bind;
+use rustix::mount::{UnmountFlags, mount_bind, unmount};
 
-use super::{home, identity, layout, startup};
+use super::partition::{device, installed};
+use super::people::identity;
+use crate::disk::unlock::startup;
+use crate::disk::{home, layout};
 use crate::drives;
 use crate::system::host::blocks;
 use crate::system::host::command::Tool;
@@ -122,11 +124,11 @@ fn attached(target: &str) -> Result<bool> {
 }
 
 pub(crate) fn stored(target: &str) -> bool {
-    !super::installed() || blocks::mount_at(target).is_some()
+    !installed() || blocks::mount_at(target).is_some()
 }
 
 pub(crate) fn host_secret() -> Option<PathBuf> {
-    super::installed().then(|| source("/var/lib/systemd/credential.secret"))
+    installed().then(|| source("/var/lib/systemd/credential.secret"))
 }
 
 fn check_empty(path: &Path, spec: &Mount) -> Result<()> {
@@ -191,6 +193,17 @@ fn attach(spec: &Mount, mounted: &mut Vec<&'static str>, labels: &mut Vec<PathBu
     prepare_children(spec, newly_mounted, labels)
 }
 
+pub(super) fn unbind(target: &str) -> Result<()> {
+    unmount(target, UnmountFlags::empty()).with_context(|| format!("Could not unmount {target}"))
+}
+
+pub(super) fn relabel(paths: &[PathBuf]) -> Result<()> {
+    if !paths.is_empty() && Path::new("/sys/fs/selinux/enforce").exists() {
+        Tool::new("restorecon").arg("-F").args(paths).status()?;
+    }
+    Ok(())
+}
+
 fn temporary(path: &Path) -> Result<()> {
     DirBuilder::new().mode(0o700).recursive(true).create(path)?;
     fs::set_permissions(path, Permissions::from_mode(0o1777))?;
@@ -213,7 +226,7 @@ fn attach_temporary() -> Result<()> {
         }
     }
     mount_bind(&backing, TEMPORARY)?;
-    super::relabel(&[PathBuf::from(TEMPORARY)])
+    relabel(&[PathBuf::from(TEMPORARY)])
 }
 
 fn attach_extensions(target: &str) -> Result<()> {
@@ -224,7 +237,7 @@ fn attach_extensions(target: &str) -> Result<()> {
         return Ok(());
     }
     mount_bind(&backing, target)?;
-    super::relabel(&[PathBuf::from(target)])
+    relabel(&[PathBuf::from(target)])
 }
 
 fn attach_all(private: &[Mount], optional: &[Mount]) -> Result<()> {
@@ -239,11 +252,11 @@ fn attach_all(private: &[Mount], optional: &[Mount]) -> Result<()> {
                     eprintln!("Could not keep {} encrypted: {error:#}", spec.target);
                 }
             }
-            super::relabel(&labels)
+            relabel(&labels)
         });
     if result.is_err() {
         for target in mounted.into_iter().rev() {
-            super::unbind(target)?;
+            unbind(target)?;
         }
     }
     result
@@ -339,7 +352,7 @@ pub(super) fn activate() {
 
 pub fn open_for_kiosk() -> Result<()> {
     let _lock = layout::wait_claim()?;
-    let partition = super::device()?;
+    let partition = device()?;
     let mounted = home::machine_mounted(&partition)?;
     if !mounted {
         ensure!(

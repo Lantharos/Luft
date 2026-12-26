@@ -12,7 +12,8 @@ use rustix::fs::{FlockOperation, fcntl_lock, inotify};
 use serde::{Deserialize, Serialize};
 
 use super::restore::{Restore, passwords, rows};
-use crate::disk::login::{Account, PRIVATE, provision, retirement};
+use crate::disk::login::account::{Account, PRIVATE};
+use crate::disk::login::people::{provision, retirement};
 use crate::paths;
 
 const ETC: &str = "/etc";

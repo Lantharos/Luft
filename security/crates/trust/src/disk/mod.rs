@@ -84,7 +84,7 @@ pub struct DiskStatus {
     pub encrypted: bool,
     pub private_homes: bool,
     pub recovery_users: Vec<String>,
-    pub kept_homes: Vec<login::Kept>,
+    pub kept_homes: Vec<login::people::Kept>,
     pub encryption_compliant: bool,
     pub encrypting: Option<encrypting::Encrypting>,
     pub getting_new_key: bool,
@@ -170,7 +170,7 @@ pub fn status(tpm: &Tpm) -> Option<DiskStatus> {
         .and_then(|header| login::recovery_users(header).ok())
         .unwrap_or_default();
     let kept_homes = private_homes
-        .then(login::kept)
+        .then(login::people::kept)
         .and_then(Result::ok)
         .unwrap_or_default();
     let rules = luft_policy::Policy::load().encryption;

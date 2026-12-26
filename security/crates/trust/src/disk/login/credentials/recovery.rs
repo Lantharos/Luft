@@ -3,78 +3,86 @@ use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
 
-use super::{Account, activation, devices, home, layout};
+use super::{activation, devices, password};
+use crate::disk::login::account::{Account, PRIVATE};
+use crate::disk::login::partition::device;
+use crate::disk::login::requirements::policy;
 use crate::disk::unlock::{
     account::{self, Authority, DiskKeys, RECOVERY_FACTOR, recovery},
-    keys, volume,
+    keys, startup, volume,
 };
+use crate::disk::{home, layout};
 use crate::paths;
 use crate::system::secrets::secret::Secret;
 
 impl Account {
     fn ready_file(&self) -> std::path::PathBuf {
-        Path::new(super::PRIVATE).join(format!("{}.recovery", self.id))
+        Path::new(PRIVATE).join(format!("{}.recovery", self.id))
     }
 
-    pub(super) fn clear_ready(&self) -> Result<()> {
+    pub(in crate::disk::login) fn clear_ready(&self) -> Result<()> {
         if self.ready_file().try_exists()? {
             fs::remove_file(self.ready_file())?;
-            File::open(super::PRIVATE)?.sync_all()?;
+            File::open(PRIVATE)?.sync_all()?;
         }
         Ok(())
     }
 
-    pub(super) fn has_recovery(&self) -> Result<bool> {
+    pub(in crate::disk::login) fn has_recovery(&self) -> Result<bool> {
         Ok(self.ready_file().try_exists()?)
     }
 
-    pub(super) fn remember_access(&self, root: &Path, phrase: &Secret) -> Result<()> {
+    pub(in crate::disk::login) fn remember_access(
+        &self,
+        root: &Path,
+        phrase: &Secret,
+    ) -> Result<()> {
         let key = activation::personal(self, phrase)?.machine;
-        account::Access::personal(&super::device()?, &self.id, &key)?;
+        account::Access::personal(&device()?, &self.id, &key)?;
         account::verify_recovery(&self.image(), phrase)?;
         paths::write_private(&root.join(".machine-access"), key.bytes())?;
         File::open(root)?.sync_all()?;
         if self.trusted_startup {
             self.keep_startup_key()?;
         }
-        super::policy::dismiss(self)?;
+        policy::dismiss(self)?;
         self.mark_ready()
     }
 
-    pub(super) fn mark_ready(&self) -> Result<()> {
+    pub(in crate::disk::login) fn mark_ready(&self) -> Result<()> {
         paths::write_private(&self.ready_file(), b"")?;
-        File::open(super::PRIVATE)?.sync_all()?;
+        File::open(PRIVATE)?.sync_all()?;
         Ok(())
     }
 
-    pub(super) fn machine_key(&self) -> Result<account::SlotKey> {
+    pub(in crate::disk::login) fn machine_key(&self) -> Result<account::SlotKey> {
         let mount = home::home(&self.id).0;
         account::SlotKey::from_secret(Secret::new(fs::read(
             Path::new(&mount).join(".machine-access"),
         )?))
     }
 
-    pub(super) fn keep_startup_key(&self) -> Result<()> {
+    pub(in crate::disk::login) fn keep_startup_key(&self) -> Result<()> {
         volume::remember(&self.id, &self.machine_key()?)
     }
 
-    pub(super) fn confirm(&self, password: &Secret) -> Result<()> {
+    pub(in crate::disk::login) fn confirm(&self, password: &Secret) -> Result<()> {
         ensure!(
             self.active()?
-                && super::password::authenticate(&self.user, password, None, false)?
+                && password::authenticate(&self.user, password, None, false)?
                     == luft_sign_in_wire::Admission::Ready,
             "Confirm your account password"
         );
         ensure!(
-            !self.trusted_startup || super::startup::verified(&super::device()?)?,
+            !self.trusted_startup || startup::verified(&device()?)?,
             "Restart with trusted startup first"
         );
         Ok(())
     }
 
-    pub(super) fn authorize(&self, password: &Secret) -> Result<account::Access> {
+    pub(in crate::disk::login) fn authorize(&self, password: &Secret) -> Result<account::Access> {
         self.confirm(password)?;
-        let partition = super::device()?;
+        let partition = device()?;
         if self.trusted_startup {
             account::Access::personal(&partition, &self.id, &self.machine_key()?)
         } else {
@@ -99,19 +107,23 @@ pub fn replace(uid: u32, password: &Secret, phrase: &Secret) -> Result<()> {
     install(&owner, &credentials, &phrase)
 }
 
-pub(super) fn install(owner: &Account, credentials: &DiskKeys, phrase: &Secret) -> Result<()> {
+pub(in crate::disk::login) fn install(
+    owner: &Account,
+    credentials: &DiskKeys,
+    phrase: &Secret,
+) -> Result<()> {
     let mount = home::home(&owner.id).0;
     let root = Path::new(&mount);
     devices::reconcile(owner, root, "")?;
-    let partition = super::device()?;
+    let partition = device()?;
     let pending = root.join(".new-recovery");
     if pending.try_exists()? {
         resume(owner, root, credentials, &partition)?;
     }
     let private = account::verify_password(&owner.image(), &owner.id, &credentials.home)?;
-    let header = super::startup::metadata(&partition)?;
+    let header = startup::metadata(&partition)?;
     ensure!(
-        super::startup::required(&header)? == owner.trusted_startup,
+        startup::required(&header)? == owner.trusted_startup,
         "Startup policy changed"
     );
     ensure!(
@@ -133,7 +145,7 @@ pub(super) fn install(owner: &Account, credentials: &DiskKeys, phrase: &Secret) 
     resume(owner, root, credentials, &partition)
 }
 
-pub(super) fn resume(
+pub(in crate::disk::login) fn resume(
     owner: &Account,
     root: &Path,
     password: &DiskKeys,
@@ -147,18 +159,13 @@ pub(super) fn resume(
     let raw = Secret::new(fs::read(&pending)?);
     if raw.is_empty() {
         ensure!(
-            !owner.trusted_startup
-                && !super::startup::required(&super::startup::metadata(partition)?)?,
+            !owner.trusted_startup && !startup::required(&startup::metadata(partition)?)?,
             "Recovery required"
         );
         let before = account::verify_password(&owner.image(), &owner.id, &password.home)?;
         account::verify_password(partition, &owner.id, &password.machine)?;
         account::detach(partition, &owner.id, RECOVERY_FACTOR)?;
-        keys::remove_tokens(
-            &owner.image(),
-            &before,
-            super::super::unlock::luks::RECOVERY,
-        )?;
+        keys::remove_tokens(&owner.image(), &before, crate::disk::unlock::luks::RECOVERY)?;
         if root.join(".machine-access").try_exists()? {
             fs::remove_file(root.join(".machine-access"))?;
         }
@@ -195,7 +202,7 @@ pub(super) fn resume(
     Ok(())
 }
 
-pub(super) fn remove(owner: &Account, password: &Secret) -> Result<()> {
+pub(in crate::disk::login) fn remove(owner: &Account, password: &Secret) -> Result<()> {
     ensure!(
         !luft_policy::Policy::load().encryption.needs_recovery(),
         luft_policy::MANAGED
@@ -208,7 +215,7 @@ pub(super) fn remove(owner: &Account, password: &Secret) -> Result<()> {
         owner.active()? && !owner.changing().try_exists()? && owner.has_recovery()?,
         "Finish account changes first"
     );
-    let partition = super::device()?;
+    let partition = device()?;
     let mount = home::home(&owner.id).0;
     let root = Path::new(&mount);
     let pending = root.join(".new-recovery");

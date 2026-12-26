@@ -5,13 +5,16 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, ensure};
 use rustix::fs::syncfs;
 
-use super::super::{
-    Account, DIRECTORY, PRIVATE, device, devices, home, identity, layout, local, provision, startup,
-};
+use crate::disk::login::account::{Account, DIRECTORY, PRIVATE, local};
+use crate::disk::login::credentials::devices;
+use crate::disk::login::partition::device;
+use crate::disk::login::people::{identity, provision};
+use crate::disk::unlock::startup;
 use crate::disk::unlock::{
     account::{self, DiskKeys, RECOVERY_FACTOR},
     luks,
 };
+use crate::disk::{home, layout};
 use crate::paths;
 use crate::system::host::{command::Tool, uuid};
 use crate::system::secrets::secret::Secret;

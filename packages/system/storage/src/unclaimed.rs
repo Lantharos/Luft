@@ -4,6 +4,8 @@ use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use rustix::fs::syncfs;
+
 const FOLDER: &str = "luft-unclaimed";
 const WAITING: &str = "waiting";
 const KEPT: &str = "kept";
@@ -114,6 +116,7 @@ impl Marker {
         }
     }
 
+    /// Has the next starts wait for `who`, once everything kept for them is on the drive.
     pub fn wait_for(&self, who: WaitingFor) -> Result<()> {
         DirBuilder::new()
             .recursive(true)
@@ -122,7 +125,7 @@ impl Marker {
         let next = self.0.join(".next");
         let mut file = File::create(&next)?;
         file.write_all(who.name().as_bytes())?;
-        file.sync_all()?;
+        syncfs(&file)?;
         fs::rename(next, self.0.join(WAITING))?;
         File::open(&self.0)?.sync_all()
     }

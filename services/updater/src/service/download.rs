@@ -1,3 +1,4 @@
+use std::io::ErrorKind;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
@@ -16,6 +17,7 @@ const SYSTEM_PACKAGES: &str = "/var/lib/luft/system-packages/packages";
 const PACKAGES: &str = "com.lantharos.Packages1";
 const PACKAGES_PATH: &str = "/com/lantharos/Packages1";
 const STAGED: &str = "/var/lib/updater/staged";
+const FOUND: &str = "/var/lib/updater/found";
 
 pub async fn follow(
     updater: InterfaceRef<Updater>,
@@ -100,11 +102,29 @@ async fn build_system_packages(connection: &Connection) {
     system_packages(connection, "Rebuild").await;
 }
 
+fn note(file: &str) {
+    if let Err(error) = std::fs::write(file, schedule::now().to_string()) {
+        eprintln!("Writing {file}: {error}");
+    }
+}
+
 /// Lets the people signed in have their apps' updates downloaded for the version just staged,
 /// by changing a file their sessions watch.
 fn announce_staged() {
-    if let Err(error) = std::fs::write(STAGED, schedule::now().to_string()) {
-        eprintln!("Writing {STAGED}: {error}");
+    note(STAGED);
+    forget_found();
+}
+
+/// Keeps for sessions that start later that there's an update nobody downloaded yet.
+pub fn note_found() {
+    note(FOUND);
+}
+
+pub fn forget_found() {
+    if let Err(error) = std::fs::remove_file(FOUND)
+        && error.kind() != ErrorKind::NotFound
+    {
+        eprintln!("Removing {FOUND}: {error}");
     }
 }
 

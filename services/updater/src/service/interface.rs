@@ -11,7 +11,7 @@ use zbus::object_server::{ObjectServer, SignalEmitter};
 use zbus::{Connection, interface};
 
 use super::PATH;
-use super::download::{follow, update_system_packages};
+use super::download::{follow, forget_found, note_found, update_system_packages};
 use super::error::Error;
 use crate::bootc::{self, Fetch, Next, Process};
 use crate::schedule::{self, Every, Schedule};
@@ -315,7 +315,10 @@ impl Updater {
             self.idle.clone(),
         ));
         if available {
+            note_found();
             Updater::update_found(&emitter, false).await?;
+        } else {
+            forget_found();
         }
         Ok(())
     }

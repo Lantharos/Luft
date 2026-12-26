@@ -42,7 +42,9 @@
 
     A finished download also has com.lantharos.Packages1 build the system packages for the version
     it staged, and writes the time to /var/lib/updater/staged, which sessions watch to download
-    the apps' updates that go with it, before Finished.
+    the apps' updates that go with it, before Finished. An update found on schedule that isn't
+    downloaded has the time in /var/lib/updater/found until one is staged or a check finds none,
+    so sessions that start later can tell about it.
   -->
   <interface name="com.lantharos.Updater1">
     <property name="Downloading" type="b" access="read"/>

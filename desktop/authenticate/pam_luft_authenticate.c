@@ -13,7 +13,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-#define METHOD_QUESTION "Sign in with (fingerprint/security-key/smart-card/recovery-key/password): "
+#define METHOD_QUESTION "Sign in with (fingerprint/security-key/smart-card/password): "
 #define FINGERPRINT_QUESTION "Touch the fingerprint reader, or type password: "
 #define VERIFIED "luft-fingerprint-verified"
 #define METHOD "luft-sign-in-method"

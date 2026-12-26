@@ -32,13 +32,7 @@ impl Access {
         action: &str,
     ) -> Result<(), Error> {
         match self {
-            Self::Polkit => {
-                if luft_dbus::polkit::is_authorized(connection, header, action).await? {
-                    Ok(())
-                } else {
-                    Err(Error::not_authorized())
-                }
-            }
+            Self::Polkit => Ok(luft_dbus::polkit::authorize(connection, header, action).await?),
             Self::SameUser(uid) => require_user(connection, header, *uid).await,
         }
     }

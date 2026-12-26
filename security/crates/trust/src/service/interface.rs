@@ -2,6 +2,7 @@ use std::sync::{Arc, Mutex as SyncMutex};
 use std::time::{Duration, Instant};
 
 use luft_dbus::idle::Idle;
+use luft_dbus::polkit;
 use luft_dbus_macros::introspect;
 use tokio::sync::Mutex;
 use zbus::message::Header;
@@ -86,19 +87,6 @@ impl Trust {
 
     pub(super) fn forget_status(&self) {
         *self.snapshot.lock().expect("status lock") = None;
-    }
-
-    async fn authorize(
-        &self,
-        connection: &Connection,
-        header: &Header<'_>,
-        action: &str,
-    ) -> Result<(), Error> {
-        if luft_dbus::polkit::is_authorized(connection, header, action).await? {
-            Ok(())
-        } else {
-            Err(Error::not_authorized())
-        }
     }
 
     pub(super) async fn run<T: Send + 'static>(
@@ -193,7 +181,7 @@ impl Trust {
             | "reseal" => ENCRYPTION,
             _ => return Err(Error::Failed("Unknown account action.".to_owned())),
         };
-        self.authorize(connection, &header, action).await?;
+        polkit::authorize(connection, &header, action).await?;
         let (authorization, phrase, password) = (
             Secret::from(credentials.0),
             Secret::from(credentials.1),
@@ -216,7 +204,7 @@ impl Trust {
         recovery_key: String,
         passphrase: String,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, ENCRYPTION).await?;
+        polkit::authorize(connection, &header, ENCRYPTION).await?;
         let (recovery_key, passphrase) = (Secret::from(recovery_key), Secret::from(passphrase));
         let on_battery = luft_dbus::power::on_battery(connection).await;
         self.run(&emitter, move || {
@@ -252,7 +240,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, ENCRYPTION).await?;
+        polkit::authorize(connection, &header, ENCRYPTION).await?;
         if luft_policy::Policy::load().encryption.needs_encryption() {
             return Err(Error::managed());
         }
@@ -267,7 +255,7 @@ impl Trust {
         unlock: String,
         pin: String,
     ) -> Result<Shown, Error> {
-        self.authorize(connection, &header, ENCRYPTION).await?;
+        polkit::authorize(connection, &header, ENCRYPTION).await?;
         let (unlock, pin) = (Secret::from(unlock), Secret::from(pin));
         let created = self
             .run(&emitter, move || actions::set_up_tpm_unlock(&unlock, &pin))
@@ -282,7 +270,7 @@ impl Trust {
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
         unlock: String,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, ENCRYPTION).await?;
+        polkit::authorize(connection, &header, ENCRYPTION).await?;
         let unlock = Secret::from(unlock);
         self.run(&emitter, move || actions::remove_tpm_unlock(&unlock))
             .await
@@ -294,8 +282,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, ACCEPT_SECURE_BOOT)
-            .await?;
+        polkit::authorize(connection, &header, ACCEPT_SECURE_BOOT).await?;
         self.run(&emitter, disk::unlock::seal::accept_secure_boot_change)
             .await
     }
@@ -305,7 +292,7 @@ impl Trust {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<Shown, Error> {
-        self.authorize(connection, &header, RECOVERY_KEY).await?;
+        polkit::authorize(connection, &header, RECOVERY_KEY).await?;
         let _activity = self.idle.hold();
         let key = tokio::task::spawn_blocking(actions::show_recovery_key)
             .await
@@ -319,7 +306,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         recovery_key: String,
     ) -> Result<bool, Error> {
-        self.authorize(connection, &header, CHECK).await?;
+        polkit::authorize(connection, &header, CHECK).await?;
         let _activity = self.idle.hold();
         let Ok(_busy) = self.busy.clone().try_lock_owned() else {
             return Err(Error::busy());
@@ -339,7 +326,7 @@ impl Trust {
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
         unlock: String,
     ) -> Result<Shown, Error> {
-        self.authorize(connection, &header, ENCRYPTION).await?;
+        polkit::authorize(connection, &header, ENCRYPTION).await?;
         let unlock = Secret::from(unlock);
         let key = self
             .run(&emitter, move || actions::replace_recovery_key(&unlock))
@@ -353,7 +340,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<String, Error> {
-        self.authorize(connection, &header, SECURE_BOOT).await?;
+        polkit::authorize(connection, &header, SECURE_BOOT).await?;
         self.run(&emitter, mok::request).await
     }
 
@@ -363,7 +350,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, SECURE_BOOT).await?;
+        polkit::authorize(connection, &header, SECURE_BOOT).await?;
         self.run(&emitter, mok::cancel).await
     }
 
@@ -373,7 +360,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<String, Error> {
-        self.authorize(connection, &header, SECURE_BOOT).await?;
+        polkit::authorize(connection, &header, SECURE_BOOT).await?;
         self.run(&emitter, others::request_removal).await
     }
 
@@ -383,7 +370,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, SECURE_BOOT).await?;
+        polkit::authorize(connection, &header, SECURE_BOOT).await?;
         self.run(&emitter, others::withdraw_removal).await
     }
 
@@ -393,7 +380,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, SECURE_BOOT).await?;
+        polkit::authorize(connection, &header, SECURE_BOOT).await?;
         self.run(&emitter, || startup::install(None)).await
     }
 
@@ -403,7 +390,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, CONFIRM_STARTUP).await?;
+        polkit::authorize(connection, &header, CONFIRM_STARTUP).await?;
         let _activity = self.idle.hold();
         let moved = tokio::task::spawn_blocking(|| {
             started::confirm()?;
@@ -445,7 +432,7 @@ impl Trust {
         #[zbus(connection)] connection: &Connection,
         #[zbus(header)] header: Header<'_>,
     ) -> Result<Vec<OtherStartup>, Error> {
-        self.authorize(connection, &header, CHECK).await?;
+        polkit::authorize(connection, &header, CHECK).await?;
         let _activity = self.idle.hold();
         let startups = tokio::task::spawn_blocking(other_systems::list)
             .await
@@ -472,7 +459,7 @@ impl Trust {
         folders: Vec<(String, String)>,
         partitions: Vec<String>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, OTHER_SYSTEMS).await?;
+        polkit::authorize(connection, &header, OTHER_SYSTEMS).await?;
         let folders: Vec<(String, String)> = folders
             .into_iter()
             .map(|(esp, folder)| (esp.to_lowercase(), folder))
@@ -490,7 +477,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, OTHER_SYSTEMS).await?;
+        polkit::authorize(connection, &header, OTHER_SYSTEMS).await?;
         self.run(&emitter, old_system::remove).await
     }
 
@@ -501,7 +488,7 @@ impl Trust {
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
         unlock: String,
     ) -> Result<u64, Error> {
-        self.authorize(connection, &header, OTHER_SYSTEMS).await?;
+        polkit::authorize(connection, &header, OTHER_SYSTEMS).await?;
         let unlock = Secret::from(unlock);
         self.run(&emitter, move || layout::grow(&unlock)).await
     }
@@ -512,7 +499,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, RESIZE_SYSTEM).await?;
+        polkit::authorize(connection, &header, RESIZE_SYSTEM).await?;
         self.run(&emitter, layout::grow_at_start).await
     }
 
@@ -522,7 +509,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, RESIZE_SYSTEM).await?;
+        polkit::authorize(connection, &header, RESIZE_SYSTEM).await?;
         self.run(&emitter, layout::cancel_waiting).await
     }
 
@@ -534,7 +521,7 @@ impl Trust {
         size: u64,
         unlock: String,
     ) -> Result<u64, Error> {
-        self.authorize(connection, &header, RESIZE_SYSTEM).await?;
+        polkit::authorize(connection, &header, RESIZE_SYSTEM).await?;
         let unlock = Secret::from(unlock);
         self.run(&emitter, move || layout::resize(size, &unlock))
             .await
@@ -549,7 +536,7 @@ impl Trust {
         offset: u64,
         size: u64,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, MOVE_SYSTEM).await?;
+        polkit::authorize(connection, &header, MOVE_SYSTEM).await?;
         self.run(&emitter, move || {
             moving::request(&drive, moving::Place::Free(Span { offset, size }))
         })
@@ -563,7 +550,7 @@ impl Trust {
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
         drive: String,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, MOVE_SYSTEM).await?;
+        polkit::authorize(connection, &header, MOVE_SYSTEM).await?;
         self.run(&emitter, move || {
             moving::request(&drive, moving::Place::Erase)
         })
@@ -576,7 +563,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, MOVE_SYSTEM).await?;
+        polkit::authorize(connection, &header, MOVE_SYSTEM).await?;
         self.run(&emitter, moving::cancel).await
     }
 
@@ -586,7 +573,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, CHECK).await?;
+        polkit::authorize(connection, &header, CHECK).await?;
         self.run(&emitter, || {
             moving::forget_failure();
             Ok(())
@@ -600,7 +587,7 @@ impl Trust {
         #[zbus(header)] header: Header<'_>,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, &header, OTHER_SYSTEMS).await?;
+        polkit::authorize(connection, &header, OTHER_SYSTEMS).await?;
         self.run(&emitter, moving::remove_earlier).await
     }
 }

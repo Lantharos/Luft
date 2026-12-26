@@ -20,3 +20,5 @@ impl Error {
         Self::Failed("The password couldn't be changed".into())
     }
 }
+
+luft_dbus::denied!(Error::not_authorized());

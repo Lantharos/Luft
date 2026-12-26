@@ -30,6 +30,8 @@ impl Error {
     }
 }
 
+luft_dbus::denied!(Error::not_authorized());
+
 impl From<io::Error> for Error {
     fn from(error: io::Error) -> Self {
         eprintln!("Couldn't save the USB protection setting: {error}");

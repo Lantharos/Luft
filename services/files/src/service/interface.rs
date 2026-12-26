@@ -38,9 +38,7 @@ impl Files {
         work: impl FnOnce() -> Result<T, Error> + Send + 'static,
     ) -> Result<T, Error> {
         let _activity = self.idle.hold();
-        if !polkit::is_authorized_to(connection, header, action, &prompt.details()).await? {
-            return Err(Error::not_authorized());
-        }
+        polkit::authorize_to(connection, header, action, &prompt.details()).await?;
         tokio::task::spawn_blocking(work)
             .await
             .map_err(io::Error::other)?

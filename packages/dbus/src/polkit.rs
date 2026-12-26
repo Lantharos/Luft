@@ -169,7 +169,17 @@ pub async fn authorize(
     header: &Header<'_>,
     action: &str,
 ) -> Result<(), Denied> {
-    match is_authorized(connection, header, action).await {
+    authorize_to(connection, header, action, &Details::default()).await
+}
+
+/// Like [`authorize`], with a prompt that says what is about to change.
+pub async fn authorize_to(
+    connection: &Connection,
+    header: &Header<'_>,
+    action: &str,
+    details: &Details<'_>,
+) -> Result<(), Denied> {
+    match is_authorized_to(connection, header, action, details).await {
         Ok(true) => Ok(()),
         Ok(false) => Err(Denied::Refused),
         Err(error) => Err(Denied::Unanswered(error)),

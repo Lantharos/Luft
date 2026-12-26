@@ -7,6 +7,10 @@ pub enum Error {
     Failed(String),
 }
 
+luft_dbus::denied!(Error::NotAuthorized(
+    "You aren't allowed to change printers.".to_owned()
+));
+
 impl From<std::io::Error> for Error {
     fn from(error: std::io::Error) -> Self {
         eprintln!("{error}");

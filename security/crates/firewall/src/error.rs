@@ -18,3 +18,5 @@ impl Error {
         Self::Managed(luft_policy::MANAGED.into())
     }
 }
+
+luft_dbus::denied!(Error::not_authorized());

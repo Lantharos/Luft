@@ -6,7 +6,7 @@ impl Installer {
         connection: &Connection,
         header: &Header<'_>,
     ) -> Result<String, Error> {
-        self.authorize(connection, header, INSTALL).await?;
+        polkit::authorize(connection, header, INSTALL).await?;
         let _activity = self.idle.hold();
         let config = self.config.clone();
         let handoff = self.meet.clone();
@@ -26,7 +26,7 @@ impl Installer {
         header: &Header<'_>,
         server: &ObjectServer,
     ) -> Result<(), Error> {
-        self.authorize(connection, header, INSTALL).await?;
+        polkit::authorize(connection, header, INSTALL).await?;
         let request = Zeroizing::new(request);
         let mut request: InstallPlan = serde_json::from_str(&request).map_err(|error| {
             Error::Failed(t!(
@@ -126,7 +126,7 @@ impl Installer {
         connection: &Connection,
         header: &Header<'_>,
     ) -> Result<String, Error> {
-        self.authorize(connection, header, INSTALL).await?;
+        polkit::authorize(connection, header, INSTALL).await?;
         let _activity = self.idle.hold();
         let code = Zeroizing::new(code);
         let handoff = self.meet.clone();
@@ -148,7 +148,7 @@ impl Installer {
         connection: &Connection,
         header: &Header<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, header, INSTALL).await?;
+        polkit::authorize(connection, header, INSTALL).await?;
         self.answers.set_regional(parsed(&regional)?);
         Ok(())
     }
@@ -162,7 +162,7 @@ impl Installer {
         connection: &Connection,
         header: &Header<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, header, INSTALL).await?;
+        polkit::authorize(connection, header, INSTALL).await?;
         let account = Account {
             name,
             full_name,

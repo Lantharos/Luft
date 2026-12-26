@@ -54,19 +54,6 @@ impl UsbProtection {
     }
 }
 
-async fn authorize(
-    connection: &Connection,
-    header: &Header<'_>,
-    action: &str,
-    details: &Details<'_>,
-) -> Result<(), Error> {
-    if polkit::is_authorized_to(connection, header, action, details).await? {
-        Ok(())
-    } else {
-        Err(Error::not_authorized())
-    }
-}
-
 #[introspect]
 #[interface(name = "com.lantharos.UsbProtection1")]
 impl UsbProtection {
@@ -101,7 +88,7 @@ impl UsbProtection {
         if Mode::decided(&Policy::load()).is_some() {
             return Err(Error::managed());
         }
-        authorize(connection, &header, CONFIGURE, &Details::default()).await?;
+        polkit::authorize(connection, &header, CONFIGURE).await?;
         let change = self.protection.lock().await.set_mode(mode)?;
         Ok(self.announce(&emitter, change).await?)
     }
@@ -120,7 +107,7 @@ impl UsbProtection {
             .about(id)
             .ok_or_else(Error::gone)?;
         let message = ask::message(&name);
-        authorize(connection, &header, ask::ALLOW, &Details::message(&message)).await?;
+        polkit::authorize_to(connection, &header, ask::ALLOW, &Details::message(&message)).await?;
         let change = self
             .protection
             .lock()
@@ -140,7 +127,7 @@ impl UsbProtection {
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
         key: &str,
     ) -> Result<(), Error> {
-        authorize(connection, &header, CONFIGURE, &Details::default()).await?;
+        polkit::authorize(connection, &header, CONFIGURE).await?;
         if self.protection.lock().await.forget(key)? {
             self.trusted_changed(&emitter).await?;
         }

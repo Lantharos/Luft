@@ -6,7 +6,7 @@ impl Installer {
         connection: &Connection,
         header: &Header<'_>,
     ) -> Result<(), Error> {
-        self.authorize(connection, header, FINISH).await?;
+        polkit::authorize(connection, header, FINISH).await?;
         let state_dir = self.options.state_dir.clone();
         let Some(user) = phase::pending_user(&state_dir) else {
             return Err(Error::not_authorized());

@@ -17,7 +17,7 @@ The program's build script bundles the interface with Bun, then calls `adler_eng
 
 ## Nodes and styles
 
-Static `class` names and `tw("…")` calls are compiled from Tailwind at build time. A node can have both a `class` and a `style`, and the style wins where they overlap.
+Static `class` names and `tw("…")` calls are compiled from Tailwind at build time, so a `class` is a string written out on one line. For one that changes, return `tw("…")` calls from `style`. A node can have both a `class` and a `style`, and the style wins where they overlap.
 
 | Node or option | What it does |
 | --- | --- |
@@ -71,7 +71,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 
 | Prop or call | What it gets or does |
 | --- | --- |
-| `onClick` | Clicks |
+| `onClick` | Clicks on the node or anything in it that has no `onClick` or `onDrag` of its own |
 | `onMiddleClick` | Middle button clicks |
 | `onDrag` | Drags, with their release velocity |
 | `onScroll` | Wheel and touchpad scrolling, down as the first value and right as the second |

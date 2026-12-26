@@ -136,6 +136,10 @@ impl<'a> Walk<'a> {
         if let Some(receipt) = self.completed.remove(&*self.engine.deep.real(&from)) {
             receipt.resume(&from, &meta, &to)?;
             self.engine.clones.learn(&to, &receipt.shared);
+            let flags = Flags::of(&File::open(&from)?)?;
+            if flags.late() {
+                self.engine.flag_later(&to, flags);
+            }
             self.engine.progress.add(ENTRY + receipt.allocated);
             return Ok(());
         }

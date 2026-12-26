@@ -73,6 +73,7 @@ if grep -qw journal /proc/cmdline; then
     chattr +m "$previous/incompressible"
     chattr +d "$previous/transient"
     chattr +i "$previous/locked"
+    chattr +S "$previous/large"
     mkdir /data/staged
     mount -t tmpfs tmpfs /data/staged
     target=/data/staged/state/deploy/image/etc
@@ -321,6 +322,8 @@ read -r flags _ <<<"$(lsattr "$copied/locked")"
 [[ $flags == *i* ]]
 read -r flags _ <<<"$(lsattr "$copied/transient")"
 [[ $flags == *d* ]]
+read -r flags _ <<<"$(lsattr "$copied/large")"
+[[ $flags == *S* ]]
 [[ $(filefrag -v "$copied/compressible") == *encoded* ]]
 [[ $(btrfs filesystem du --raw "$copied/Documents/twin" | tail -1) =~ ^\ *[0-9]+\ +0\  ]]
 trustctl encryption close-session "$owner"

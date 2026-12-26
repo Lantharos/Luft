@@ -9,6 +9,9 @@ const DRIVES: [&str; 4] = ["/mnt", "/media", "/run/media", "/var/mnt"];
 /// `/var` by their usual paths.
 pub const MACHINE: &str = "/run/trustd/machine/state/os/default";
 
+/// The folders of `/var` that an administrator has the encrypted volume keep, one per line.
+pub const KEPT_FOLDERS: &str = "/var/usrlocal/etc/luft/encrypted-folders";
+
 const LARGEST_RESERVE: u64 = 4 << 30;
 
 /// How much of an encrypted volume of `size` bytes homes leave free for the system.

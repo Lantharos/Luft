@@ -1,0 +1,130 @@
+use std::collections::BTreeSet;
+use std::fs;
+use std::io::ErrorKind;
+use std::path::{Component, Path, PathBuf};
+use std::process::Command;
+
+use anyhow::{Context, Result};
+use luft_storage::KEPT_FOLDERS;
+
+use super::services;
+use crate::activation::folders::{Service, attach, dynamic, encrypted};
+use crate::activation::mounts;
+use crate::build::declared;
+use crate::state::footprint::remove;
+use crate::state::manifest::Declared;
+use crate::store::{flush, space::Space};
+use luft_command::{all, run, text};
+
+fn in_var(path: &Path) -> bool {
+    path.starts_with("/var")
+        && path.components().count() > 2
+        && path
+            .components()
+            .all(|part| matches!(part, Component::RootDir | Component::Normal(_)))
+}
+
+/// The folders someone listed, one per line.
+fn listed(text: &str) -> BTreeSet<PathBuf> {
+    text.lines()
+        .map(|line| PathBuf::from(line.trim()))
+        .filter(|path| in_var(path))
+        .collect()
+}
+
+fn filled(folder: &Path) -> bool {
+    fs::read_dir(folder).is_ok_and(|mut entries| entries.next().is_some())
+}
+
+/// Where the service in a unit file keeps its data: in the folders systemd makes for it, and in
+/// those named after it that it has made itself.
+fn of_service(file: &Path) -> Result<BTreeSet<PathBuf>> {
+    let service = Service::read(&fs::read_to_string(file)?);
+    if service.dynamic {
+        return Ok(service
+            .folders
+            .iter()
+            .filter_map(|path| dynamic(path))
+            .collect());
+    }
+    let mut named = Declared::default();
+    declared::conventional(file.file_name().and_then(|name| name.to_str()), &mut named);
+    let made = named.paths.into_iter().map(PathBuf::from);
+    Ok(service
+        .folders
+        .into_iter()
+        .map(PathBuf::from)
+        .chain(made.filter(|path| filled(path) || encrypted(path).is_dir()))
+        .filter(|path| in_var(path))
+        .collect())
+}
+
+/// Moves what a service stored before its folder was kept on the encrypted volume over there.
+fn take_over(path: &Path) -> Result<()> {
+    let target = encrypted(path);
+    if target.exists() || !filled(path) {
+        return Ok(());
+    }
+    let size = text(
+        Command::new("du")
+            .args(["--summarize", "--block-size=1"])
+            .arg(path),
+    )?;
+    Space::now(false)?.check(
+        size.split_whitespace()
+            .next()
+            .and_then(|size| size.parse().ok())
+            .context("Measuring the folder")?,
+    )?;
+    let partial = target.with_added_extension("new");
+    remove(&partial)?;
+    fs::create_dir_all(target.parent().context("Folders are in /var")?)?;
+    run(Command::new("cp").arg("--archive").arg(path).arg(&partial))?;
+    flush()?;
+    fs::rename(&partial, &target)?;
+    remove(path)
+}
+
+/// Keeps what these services store in `/var` on the encrypted volume.
+pub fn keep() -> Result<()> {
+    let mut results = Vec::new();
+    let mut folders = match fs::read_to_string(KEPT_FOLDERS) {
+        Err(error) if error.kind() == ErrorKind::NotFound => BTreeSet::new(),
+        text => listed(&text?),
+    };
+    for file in services::files()? {
+        match of_service(&file).with_context(|| format!("Reading {}", file.display())) {
+            Ok(mut found) => folders.append(&mut found),
+            Err(error) => results.push(Err(error)),
+        }
+    }
+    let mounted: BTreeSet<PathBuf> = mounts::all()?
+        .into_iter()
+        .map(|mount| mount.target)
+        .collect();
+    let mut attached = Vec::new();
+    for path in &folders - &mounted {
+        let kept = take_over(&path).and_then(|()| attach(&path));
+        match kept.with_context(|| format!("Keeping {} encrypted", path.display())) {
+            Ok(()) => attached.push(path),
+            Err(error) => results.push(Err(error)),
+        }
+    }
+    if !attached.is_empty() {
+        results.push(run(Command::new("restorecon").arg("-F").args(&attached)).map(drop));
+    }
+    all(results)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_folders_in_var_can_be_listed() {
+        assert_eq!(
+            listed("/var/lib/notes\n\n # comment\n/var\n/etc/notes\n/var/../etc\n/var/www\n"),
+            ["/var/lib/notes", "/var/www"].map(PathBuf::from).into()
+        );
+    }
+}

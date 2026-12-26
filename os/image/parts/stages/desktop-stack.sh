@@ -32,6 +32,8 @@ symbols="$2"
   cd "$work/roof"
   bun install --frozen-lockfile
   cargo build --workspace --release --locked
-  stage_programs usr/libexec/roof roof wallpaper roof-live shell roof-extensions keyboard guard notices daylight screencast tandem monument prompt
+  stage_programs usr/libexec/roof roof parts wallpaper roof-live guard notices daylight screencast tandem
+  tools/link.sh "$destdir/usr/libexec/roof"
+  rm "$destdir/usr/libexec/roof/parts"
   ln -s ../libexec/roof/roof "$destdir/usr/bin/roof"
 )

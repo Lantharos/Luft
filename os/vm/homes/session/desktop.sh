@@ -11,7 +11,9 @@ desktop/install.sh "$stage" "$build"
 install -s target/debug/{kestrel-wrapper,luft-session-manager,luft-settings,luft-search,luft-post} "$usr/libexec/"
 install -s ../kestrel/target/debug/kestrel "$usr/bin/"
 mkdir -p "$usr/libexec/roof" "$usr/lib/luft-greeter" "$usr/lib/tmpfiles.d" "$usr/share/dbus-1"/{system-services,system.d}
-install -s ../roof/target/debug/{roof,roof-live,shell,roof-extensions,keyboard,guard,notices,daylight,screencast,tandem,monument,prompt} "$usr/libexec/roof/"
+install -s ../roof/target/debug/{roof,parts,roof-live,guard,notices,daylight,screencast,tandem} "$usr/libexec/roof/"
+../roof/tools/link.sh "$usr/libexec/roof"
+rm "$usr/libexec/roof/parts"
 install -s ../roof/target/release/wallpaper "$usr/libexec/roof/"
 ln -s ../libexec/roof/roof "$usr/bin/roof"
 

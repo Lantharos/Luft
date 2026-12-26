@@ -1,2 +1,0 @@
-(allow accountsd_t tmpfs_t (dir (watch)))
-(allow policykit_t tmpfs_t (dir (watch)))

@@ -50,6 +50,8 @@ echo "Nothing but the small files"
 load "$volume" $machine 80
 echo "Builds at a steady pace"
 load "$volume" $machine 200 8 8000
+echo "Builds as fast as they go"
+load "$volume" $machine 60 16
 if ! grep -qw off /proc/cmdline; then
     [[ $(<"$volume/data/reclaim_count") -gt 0 ]]
     [[ $(<"$volume/data/reclaim_errors") == 0 ]]

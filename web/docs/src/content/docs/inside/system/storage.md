@@ -1,6 +1,6 @@
 ---
 title: Keeping room on the drive
-description: How Btrfs packs half-empty chunks together by itself on Luft's volumes, so metadata always has room to grow, and what that costs.
+description: How Btrfs packs half-empty chunks together by itself on Luft's volumes, so metadata has room to grow, what that costs, and why heavy builds can still hold up apps.
 sidebar:
   order: 8.8
 ---
@@ -32,7 +32,7 @@ Moving a chunk takes metadata itself, and the kernel stops trying once that fail
 
 ## What it costs
 
-In a VM with a 48 GiB volume, no room left and 64% of its data chunks in use, a load like image builds ran for 200 seconds:
+In a VM with a 48 GiB volume, no room left and 64% of its data chunks in use, 8 builders wrote files at a steady pace, like image builds do, for 200 seconds:
 
 | | Without | With |
 | --- | --- | --- |
@@ -48,9 +48,31 @@ A balance on a timer, as btrfsmaintenance does, was the alternative. It runs whe
 
 While chunks move, Btrfs refuses to change its size, take another device or turn on a swap file. trustd and `luft-swap` wait for it to finish, and a home that should change its size is looked at again 10 seconds later.
 
+## Builds next to apps
+
+Room for another metadata chunk doesn't mean that Btrfs takes it. Before a write, Btrfs sets aside the most metadata it could need, about 640 KiB for a small new file, and releases it once the file is stored. What's set aside may go beyond the metadata chunks by only a 64th of the space that no chunk has taken. Parallel builds that write thousands of small files use that up within seconds, even while a quarter of the metadata is still empty. From then on, everything that writes to the volume waits in one queue, and an app that saves a file waits behind the builds. The drive can look idle meanwhile.
+
+Btrfs would only add a chunk after a whole round of storing files released nothing, and every write that gets its turn starts that over. So while the queue moves, however slowly, a chunk is only added once the existing ones are completely full. With 16 builders at full speed in the VM above, threads waited in 35% of the looks, although nearly 5 GiB were left to allocate.
+
+The queue belongs to one file system. Each home has its own, so builds in one home don't hold up apps in another. This is an app saving 4 KiB files in a VM with 16 GiB that no chunk has taken, metadata 76% used and writes that take 8 ms:
+
+| 16 builders write | Median | 95% took under | Slowest |
+| --- | --- | --- | --- |
+| Nothing | 0.4 ms | 0.5 ms | 3 ms |
+| In the same home | 0.8 ms | 26 ms | 114 ms, 2.4 s at worst |
+| In another home | 0.2 ms | 0.3 ms | 5 ms |
+
+No setting changes this in the same home:
+
+- `metadata_ratio` can force a chunk, but the kernel gives an empty one back soon after. Builds would fill it anyway: metadata with 3 GiB more room made no clear difference. The kernel's own switch for it, `force_chunk_alloc`, isn't part of Fedora's kernel.
+- Shorter `commit` intervals, writing files back sooner and more `thread_pool` threads made no difference. `flushoncommit` made saving slower.
+- Turning off the write throttling of a home's loop device, with `mq-deadline` as its scheduler, makes builds faster and halves the wait. Next to large files, reading in the same home then takes several times as long, so it stays as it is.
+
+What does help is to keep builds in a file system of their own, or to run fewer at once. With 4 builders, hardly anything waited.
+
 ## One volume inside another
 
-A home is an image on the machine volume, so making a file last takes a flush of both file systems. That took 54 ms instead of 18 in a VM where a write takes 8 ms. Builds ran about a third slower than on a single file system, and saving without a flush took as long.
+A home is an image on the machine volume, so making a file last takes a flush of both file systems. That took 54 ms instead of 18 in the same VM. Builds ran about a third slower than on a single file system, and saving without a flush took as long.
 
 When memory is short, the kernel can forget which parts of an image changed. The next flush then reads the list of all its extents to find the holes. Saving in that home waits for it, and so does every flush in the other open homes. In the VM with 4 GB of memory, that happened in 4 of 9 runs of 40 seconds and took 5 to 7 seconds each time. On SSDs, trustd therefore formats the machine volume without Btrfs's `no-holes` feature, which records holes as they are made and skips that search. In the same runs, no file then took longer than 0.4 seconds to save.
 
@@ -61,6 +83,7 @@ This also leaves out the block group tree, so opening the volume reads one more 
 ```sh
 sudo btrfs filesystem usage /run/trustd/machine      # what's allocated, used and unallocated
 grep . /sys/fs/btrfs/*/allocation/data/*reclaim*     # the switches and what was moved since the mount
+grep . /sys/fs/btrfs/*/allocation/metadata/bytes_*   # what metadata holds and what's set aside (may_use)
 ```
 
 [Room for metadata](/inside/testing-vms/#room-for-metadata) describes the check in a VM.

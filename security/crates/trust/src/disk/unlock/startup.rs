@@ -103,7 +103,7 @@ pub fn ready(device: &Path) -> Result<bool> {
 
 pub fn verified(device: &Path) -> Result<bool> {
     let header = metadata(device)?;
-    if !mapped(device, &header)? {
+    if !header.has(luks::TPM2) || !mapped(device, &header)? {
         return Ok(false);
     }
     let marker = Path::new(VERIFIED);

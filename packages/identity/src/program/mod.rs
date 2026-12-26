@@ -49,9 +49,9 @@ pub fn is_installed_at(path: &Path) -> bool {
 }
 
 /// Whether `program`, the program file of a process opened through its
-/// `exe`, is the one the read-only image installs at `installed`, for checks
-/// that go by the program alone.
-pub fn is_installed_file(program: &OwnedFd, installed: &Path) -> bool {
+/// `exe`, runs from `installed` and is the one the read-only image has there,
+/// for checks that go by the program alone.
+pub fn is_installed_file(program: OwnedFd, installed: &Path) -> bool {
     image::is_installed_file(program, installed)
 }
 

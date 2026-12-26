@@ -62,7 +62,7 @@ pub fn is_debugged(pid: u32) -> bool {
 
 pub fn is_kestrel(pid: u32) -> bool {
     fs::File::open(format!("/proc/{pid}/exe"))
-        .is_ok_and(|program| program::is_installed_file(&program.into(), Path::new(KESTREL)))
+        .is_ok_and(|program| program::is_installed_file(program.into(), Path::new(KESTREL)))
 }
 
 pub fn owner(pid: u32) -> Option<u32> {

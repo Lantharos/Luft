@@ -11,17 +11,16 @@
 	let { trust, onclose }: { trust: Trust; onclose: () => void } = $props();
 
 	let disk = $derived(trust.disk);
-	let unlockable = $derived(disk.encrypted && disk.newKey === 'no');
 </script>
 
 <SubPage title={t('settings-encryption')} {onclose}>
 	<EncryptionHero {disk} withoutKey={trust.startup.withoutKey} />
 
-	{#if unlockable || trust.drives.available}
+	{#if disk.encrypted || trust.drives.available}
 		<Dash>
-			{#if unlockable && disk.privateHomes}
+			{#if disk.encrypted && disk.privateHomes}
 				<Homes ready={disk.recoveryUsers} kept={disk.keptHomes} available={disk.tpmUnlocks} trusted={disk.unlock.includes('tpm')} />
-			{:else if unlockable}
+			{:else if disk.encrypted}
 				<UnlockCards {trust} />
 			{/if}
 			{#if trust.drives.available}

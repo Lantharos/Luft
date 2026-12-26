@@ -15,11 +15,7 @@
 
 	let required = $derived(policy.current?.encryption.required || policy.current?.encryption['recovery-key-required'] || policy.current?.encryption['trusted-startup-required']);
 	let turningOn = $state(false);
-	let progress = $derived.by(() => {
-		if (disk.encrypting === 'encrypting' || disk.encrypting === 'waiting') return disk.progress;
-		if (disk.newKey === 'underway') return disk.newKeyProgress;
-		return null;
-	});
+	let progress = $derived(disk.encrypting === 'encrypting' || disk.encrypting === 'waiting' ? disk.progress : null);
 	let busy = $state(false);
 	let error = $state('');
 

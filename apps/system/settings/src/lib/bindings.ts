@@ -1241,8 +1241,6 @@ export type Disk = {
 	encrypted: boolean,
 	encrypting: EncryptingState,
 	progress: number,
-	newKey: NewKeyState,
-	newKeyProgress: number,
 	canEncrypt: boolean,
 	privateHomes: boolean,
 	recoveryUsers: string[],
@@ -1795,8 +1793,6 @@ export type NetworkPolicy = {
 export type NetworkType = "home" | "public";
 
 export type NewKey = "ed25519" | "mldsa44-ed25519" | "chip";
-
-export type NewKeyState = "no" | "underway" | "waiting";
 
 export type NewNetwork = {
 	connection: string,

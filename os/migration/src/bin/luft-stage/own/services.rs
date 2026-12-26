@@ -53,7 +53,7 @@ fn accounts(unit: &str) -> impl Iterator<Item = &str> {
 /// The numbers someone gave accounts of their own, as sysusers.d writes them.
 struct Accounts {
     rows: BTreeMap<String, String>,
-    /// Those whose number the new system has for another account.
+    /// Those whose number, or whose group's, the new system has for another one.
     taken: BTreeSet<String>,
 }
 
@@ -62,6 +62,12 @@ fn numbers(database: &str) -> impl Iterator<Item = (&str, u32, Vec<&str>)> {
         let fields: Vec<_> = row.split(':').collect();
         Some((fields[0], fields.get(2)?.parse().ok()?, fields))
     })
+}
+
+fn named(database: &str, id: u32) -> Option<&str> {
+    numbers(database)
+        .find(|(_, known, _)| *known == id)
+        .map(|(name, ..)| name)
 }
 
 impl Accounts {
@@ -73,6 +79,7 @@ impl Accounts {
 
     /// Takes the groups and then the people, each as they are and as the new system has them.
     fn compare(databases: &[(String, String); 2]) -> Self {
+        let (their_groups, luft_groups) = &databases[0];
         let mut read = Self {
             rows: BTreeMap::new(),
             taken: BTreeSet::new(),
@@ -82,11 +89,17 @@ impl Accounts {
                 if !SYSTEM_IDS.contains(&id) || numbers(lufts).any(|(known, ..)| known == name) {
                     continue;
                 }
-                if numbers(lufts).any(|(_, known, _)| known == id) {
+                if named(lufts, id).is_some() {
                     read.taken.insert(name.to_owned());
                 }
                 let row = match fields[..] {
                     [_, _, _, group, comment, home, shell] => {
+                        if let Ok(id) = group.parse()
+                            && let Some(luft_group) = named(luft_groups, id)
+                            && named(their_groups, id) != Some(luft_group)
+                        {
+                            read.taken.insert(name.to_owned());
+                        }
                         format!("u {name} {id}:{group} \"{comment}\" {home} {shell}\n")
                     }
                     _ => format!("g {name} {id}\n"),
@@ -247,6 +260,7 @@ mod tests {
             "[Service]\nNice=5\n",
         );
         write(&units.join("clash.service"), "[Service]\nUser=clash\n");
+        write(&units.join("shared.service"), "[Service]\nUser=shared\n");
         for name in ["notes", "clash", "cups", "sshd"] {
             let unit = format!("/etc/systemd/system/{name}.service");
             let link = format!("multi-user.target.wants/{name}.service");
@@ -254,10 +268,13 @@ mod tests {
         }
         let accounts = Accounts::compare(
             &[
-                ("root:x:0:\nnotes:x:971:\nclash:x:972:\n", "root:x:0:\nsshd:x:972:\n"),
+                (
+                    "root:x:0:\nnotes:x:971:\nclash:x:972:\nshared:x:973:mira\n",
+                    "root:x:0:\nsshd:x:972:\ncolord:x:973:\nshared:x:974:mira\n",
+                ),
                 (
                     "root:x:0:0::/root:/bin/sh\nnotes:x:970:971:Notes:/var/lib/notes:/sbin/nologin\n\
-                     clash:x:972:972::/:/sbin/nologin\n",
+                     clash:x:972:972::/:/sbin/nologin\nshared:x:969:973::/:/sbin/nologin\n",
                     "root:x:0:0::/root:/bin/sh\nsshd:x:972:972::/:/sbin/nologin\n",
                 ),
             ]

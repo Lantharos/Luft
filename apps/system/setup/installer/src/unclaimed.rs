@@ -59,13 +59,18 @@ pub fn leave_to_owner() -> Result<()> {
 }
 
 /// Finishes installing for the owner, as the last part of an install would. Until the marker goes,
-/// each start begins with a computer nobody owns, so a claim that stops partway leaves nothing.
+/// each start begins with a computer nobody owns, so a claim that stops partway leaves nothing. Once
+/// it's gone, asking again until the restart changes nothing.
 pub fn claim(regional: &Regional, account: &Account, scratch: &Path) -> Result<()> {
     account.check()?;
     account.check_private(luft_policy::Policy::load().encryption.needs_recovery())?;
     let partition = system_partition()?;
     let state = state_partition(&partition)?;
     let top = Mounted::new(&partition, "subvolid=5", &scratch.join("top"))?;
+    let marker = Marker::at(top.path());
+    if marker.waiting_for()?.is_none() {
+        return Ok(());
+    }
     let mut system = Deployment::mount_running(top.path(), &scratch.join("system"))?;
     for user in people(&system.etc(""))? {
         system.remove_account(&user)?;
@@ -94,7 +99,7 @@ pub fn claim(regional: &Regional, account: &Account, scratch: &Path) -> Result<(
         .arg("--file-system")
         .arg(top.path())
         .run()?;
-    Ok(Marker::at(top.path()).remove()?)
+    Ok(marker.remove()?)
 }
 
 fn forget_fingerprints() -> Result<()> {

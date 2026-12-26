@@ -145,7 +145,7 @@ settings-accessibility-flash-screen = Screen
 ## Extensions
 
 settings-extensions-none = No extensions are installed
-settings-extensions-needs-volume = Extensions from schelf.store can't be added: this computer doesn't have the encrypted volume Luft keeps them on.
+settings-extensions-needs-volume = Extensions from schelf.store need Luft's encrypted volume, which this computer doesn't have.
 settings-extensions-unavailable = Extensions can't be shown while the desktop isn't running.
 # Screen-reader label of the switch that turns an extension on; $name is the extension's name
 settings-extensions-on = Turn on { $name }

@@ -1,7 +1,6 @@
 mod accounts;
 mod carry;
 mod disks;
-mod packages;
 mod record;
 
 use std::path::Path;
@@ -196,9 +195,6 @@ impl Kept {
         carry::settings(deployment, &self.old)?;
         carry::mounts(deployment, self.home_line(), &self.plan.drives)?;
         self.relabel_home(deployment)?;
-        if let Err(error) = packages::request(deployment, &self.old) {
-            eprintln!("Carrying the packages of the system Luft replaced over: {error:#}");
-        }
         record::write_record(deployment, &self.record())
     }
 

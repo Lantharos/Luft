@@ -33,7 +33,6 @@ Replacing works with Fedora Workstation's default layout, btrfs with separate `r
 - **Every account**, with the same user name, IDs and password.
 - **Network connections**, Wi-Fi passwords included, plus the computer's name and SSH host keys.
 - **Other drives** that Fedora mounted at startup.
-- **Packages** you installed with dnf from Fedora's repositories, such as command-line tools and services. Luft adds them again as [system packages](/system/system-packages/) once it's online after its first start, and Schelf lists any it couldn't, with why.
 
 The old system is kept as a btrfs subvolume called `old-system` until you remove it, so its files are still there if you need something. [Removing the old system](/system/remove-other-systems/) frees its space.
 
@@ -54,4 +53,4 @@ The old system is kept as a btrfs subvolume called `old-system` until you remove
 
 Typing `dnf install` out of habit still works: Luft asks whether to install it with Schelf instead. Install scripts that run `sudo dnf install -y` get their packages as system packages, without a question.
 
-Packages from RPM Fusion, COPR and other third-party repositories don't come over, and neither do system-wide Flatpak apps. Reinstall those from Schelf.
+Packages you installed with dnf don't come over, and neither do system-wide Flatpak apps. Get the apps again from Schelf. A computer that kept its files [can't have system packages](/start/replace-linux/#what-doesnt-work-on-such-a-computer).

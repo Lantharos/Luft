@@ -6,42 +6,27 @@ pub(super) use configuration::set_aside;
 use std::ffi::CString;
 use std::fs;
 use std::io::ErrorKind;
-use std::os::unix::fs::{PermissionsExt, symlink};
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use crate::disk::unlock::{account, luks};
 use anyhow::{Context, Result, ensure};
 use luft_meet::resize::STATE_TYPE;
 use luft_storage::unclaimed::{Marker, WaitingFor};
-use rustix::mount::{MountFlags, UnmountFlags, mount, mount_bind, mount_remount, unmount};
+use rustix::mount::{MountFlags, UnmountFlags, mount, mount_bind, unmount};
 
 use super::account::private_dir;
 use super::partition::{ACCOUNTS, adjacent};
 use super::storage;
 use crate::paths;
 use crate::system::host::blocks;
+use crate::system::host::mounts::allow_set_user_id;
 
 pub(in crate::disk) const SYSTEM: &str = "/sysroot";
 pub(in crate::disk) const ROOT: &str = "/sysroot/sysroot";
 const IMAGE: &str = "/run/luft-image";
-
-const USRLOCAL_SUBDIRS: &[&str] = &[
-    "bin",
-    "etc",
-    "games",
-    "include",
-    "lib",
-    "lib64",
-    "libexec",
-    "sbin",
-    "share",
-    "share/accountsservice",
-    "share/accountsservice/interfaces",
-    "share/polkit-1",
-    "share/polkit-1/actions",
-    "share/polkit-1/rules.d",
-    "src",
-];
+/// What's on the public partition, where someone with the drive can put any file.
+const PUBLIC: [&str; 3] = [ROOT, "/sysroot/etc", "/sysroot/var"];
 
 const UNSIGNED: [&str; 4] = [
     "lib/extensions",
@@ -54,6 +39,7 @@ const LINGERING: &str = "lib/systemd/linger";
 const LOGIN_SCREEN: &str = "lib/greetd";
 const ROOT_HOME: &str = "roothome";
 const FLATPAKS: &str = "lib/flatpak";
+const LOCAL_PROGRAMS: &str = "usrlocal";
 
 fn holds_accounts(part: &str) -> bool {
     blocks::partition_type(part).as_deref() == Some(STATE_TYPE)
@@ -131,6 +117,13 @@ fn volatile(name: &str, flags: MountFlags, options: &str) -> Result<PathBuf> {
     Ok(target)
 }
 
+/// Keeps programs on the public partition from running with the rights of whoever owns them.
+pub(in crate::disk) fn distrust_public() -> Result<()> {
+    PUBLIC
+        .iter()
+        .try_for_each(|public| allow_set_user_id(Path::new(public), false))
+}
+
 /// Works with the signed image's own files, below what's mounted over them.
 pub(in crate::disk) fn with_image<T>(work: impl FnOnce(&Path) -> Result<T>) -> Result<T> {
     let root = blocks::mount_at("/sysroot").context("Missing bootc deployment")?;
@@ -179,6 +172,10 @@ pub fn protect() -> Result<()> {
         return Ok(());
     }
     with_image(configuration::apply)?;
+    distrust_public()?;
+    for target in storage::LOCAL {
+        folder(Path::new(&target[1..]))?;
+    }
     volatile(
         "log",
         MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
@@ -206,6 +203,7 @@ pub fn protect() -> Result<()> {
         (LOGIN_SCREEN, "mode=0700,size=128M"),
         (ROOT_HOME, "mode=0700,size=16M"),
         (FLATPAKS, "mode=0755,size=1M"),
+        (LOCAL_PROGRAMS, "mode=0755,size=64k"),
     ] {
         volatile(
             name,
@@ -213,24 +211,7 @@ pub fn protect() -> Result<()> {
             options,
         )?;
     }
-    let usrlocal = volatile(
-        "usrlocal",
-        MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
-        "mode=0755,size=64k",
-    )?;
-    for sub in USRLOCAL_SUBDIRS {
-        let path = usrlocal.join(sub);
-        fs::create_dir(&path)?;
-        fs::set_permissions(&path, fs::Permissions::from_mode(0o755))?;
-    }
-    mount_remount(
-        &usrlocal,
-        MountFlags::RDONLY | MountFlags::NOSUID | MountFlags::NODEV | MountFlags::NOEXEC,
-        "",
-    )
-    .context("Could not lock /var/usrlocal read-only")?;
     fs::create_dir_all("/run/tmpfiles.d")?;
-    symlink("/dev/null", "/run/tmpfiles.d/luft-usr-local.conf")?;
     fs::write(
         "/run/tmpfiles.d/luft-volatile.conf",
         [LINGERING, ROOT_HOME, FLATPAKS]

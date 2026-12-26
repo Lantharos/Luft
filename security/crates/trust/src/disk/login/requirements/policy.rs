@@ -6,7 +6,10 @@ use anyhow::{Result, ensure};
 use crate::disk::login::account::{Account, DIRECTORY, PRIVATE};
 use crate::disk::login::partition::device;
 use crate::disk::login::people::{identity, provision};
-use crate::disk::unlock::{account, keys, luks, startup};
+use crate::disk::unlock::{
+    account::{self, SlotKey},
+    keys, luks, startup, volume,
+};
 use crate::disk::{home, layout};
 use crate::paths;
 use crate::system::secrets::secret::Secret;
@@ -118,9 +121,7 @@ pub(in crate::disk::login) fn enable(
     let _lock = layout::wait_claim()?;
     let partition = device()?;
     ensure!(owner.active()?, "Sign in first");
-    let access = begin(owner, &partition, phrase)?;
-    startup::enroll(&partition, &access)?;
-    resume(&partition)
+    turn_on(owner, &partition, phrase, startup::enroll)
 }
 
 pub(in crate::disk::login) fn begin(
@@ -205,6 +206,19 @@ pub(in crate::disk::login) fn resume(partition: &Path) -> Result<()> {
     fs::remove_file(intent)?;
     File::open(root)?.sync_all()?;
     Ok(())
+}
+
+pub(super) fn turn_on(
+    owner: Account,
+    partition: &Path,
+    phrase: &Secret,
+    enroll: impl FnOnce(&Path, &account::Access) -> Result<()>,
+) -> Result<()> {
+    let id = owner.id.clone();
+    let access = begin(owner, partition, phrase)?;
+    enroll(partition, &access)?;
+    resume(partition)?;
+    volume::remember(&id, &SlotKey::from_secret(access.key().clone())?)
 }
 
 #[test]

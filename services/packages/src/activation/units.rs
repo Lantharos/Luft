@@ -49,7 +49,7 @@ fn by_hand(units: impl IntoIterator<Item = String>, refusing: &[&str]) -> Result
 /// Starts or restarts each unit with a systemctl of its own, since one that can't be started
 /// keeps all others named with it from starting. Sockets go first: one whose service already
 /// runs can't start any more.
-fn start(verb: &[&str], units: impl IntoIterator<Item = String>) -> Result<()> {
+pub fn start(verb: &[&str], units: impl IntoIterator<Item = String>) -> Result<()> {
     let (sockets, others): (Vec<_>, Vec<_>) = by_hand(units, &UNSTARTABLE)?
         .into_iter()
         .partition(|unit| unit.ends_with(".socket"));

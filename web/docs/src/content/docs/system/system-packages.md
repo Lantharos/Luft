@@ -58,7 +58,7 @@ Everything else that needs the system to be changed, such as files in `/boot` or
 
 When every account has its own encryption, the folders in `/etc` that decide how the system starts and who may do what always come from Luft. Files you add there are gone from view after a restart: `udev`, `modprobe.d`, `modules-load.d`, `sysctl.d`, `tmpfiles.d`, `systemd`, `cron.d` and the other `cron` folders, `polkit-1`, `pam.d`, `sudoers.d`, `profile.d`, `ssh/sshd_config.d` and [a few more](/inside/security/encrypting/#account-volumes).
 
-A device rule, kernel setting or service of your own goes into a small package instead. For a rule that opens a keyboard to your account, put `60-my-keyboard.rules` in a folder with this `my-rules.spec`:
+A service of your own goes into [`/usr/local`](/system/software/#installing-into-usrlocal), and a device rule or kernel setting into a small package. For a rule that opens a keyboard to your account, put `60-my-keyboard.rules` in a folder with this `my-rules.spec`:
 
 ```text
 Name: my-rules

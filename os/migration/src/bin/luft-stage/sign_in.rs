@@ -16,7 +16,7 @@ use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
 use super::people::{self, HOMES};
-use super::{Args, Obstacle, accounts, download, left_out, nightly, stage};
+use super::{Args, Obstacle, accounts, download, nightly, own, stage};
 
 pub(super) const ROOT: &str = "/sysroot";
 const STAGED: &str = "staged";
@@ -159,7 +159,7 @@ pub(super) fn serve() -> Result<()> {
         Migration::Check(user) => check().and_then(|()| people::register(&user, None)),
         Migration::Enroll(user, digest) => people::register(&user, Some(digest)),
         Migration::Forget(user) => people::forget(&user),
-        Migration::Settings => left_out::list().map(Preparation::LeftOut),
+        Migration::Settings => own::left_out::list().map(Preparation::LeftOut),
         Migration::Prepare {
             user,
             personal,
@@ -189,13 +189,19 @@ pub(super) fn serve() -> Result<()> {
     Ok(())
 }
 
-/// The staged system holds the accounts as they were, and those can change once
+/// The staged system holds the accounts and services as they were, and those can change once
 /// someone signs in, so it's made again the next time.
 fn postpone() -> Result<()> {
     match fs::remove_file(Path::new(wire::GATE).join(STAGED)) {
-        Err(error) if error.kind() != ErrorKind::NotFound => Err(error.into()),
-        _ => Ok(()),
+        Err(error) if error.kind() != ErrorKind::NotFound => return Err(error.into()),
+        _ => (),
     }
+    let state = Path::new(ROOT);
+    if own::brought(state)? {
+        writable()?;
+        own::take_back(state)?;
+    }
+    Ok(())
 }
 
 fn writable() -> Result<()> {

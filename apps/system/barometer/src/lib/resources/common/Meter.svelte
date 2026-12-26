@@ -65,7 +65,7 @@
 	}
 
 	.soft {
-		background: color-mix(in srgb, var(--accent) 45%, var(--control));
+		background: var(--accent-faded);
 	}
 
 	.empty {

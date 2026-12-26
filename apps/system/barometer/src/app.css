@@ -1,2 +1,6 @@
 @import 'tailwindcss';
 @import '@luft/ui/styles.css';
+
+:root {
+	--accent-faded: color-mix(in oklab, var(--accent) 55%, var(--content));
+}

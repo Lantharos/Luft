@@ -22,7 +22,7 @@ const FILL_ALPHA = 0.14;
 
 const TONES: Record<Tone, string> = {
 	accent: '--accent',
-	soft: '--text-soft'
+	soft: '--accent-faded'
 };
 
 function roundUp(value: number) {

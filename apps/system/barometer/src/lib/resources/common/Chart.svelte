@@ -88,6 +88,6 @@
 	}
 
 	.swatch.soft {
-		background: var(--text-soft);
+		background: var(--accent-faded);
 	}
 </style>

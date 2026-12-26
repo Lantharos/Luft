@@ -157,9 +157,11 @@ pub(in crate::disk::login) fn record() -> Result<()> {
 pub fn follow() -> Result<()> {
     let watcher = inotify::init(inotify::CreateFlags::CLOEXEC)?;
     let changes = inotify::WatchFlags::MOVED_TO | inotify::WatchFlags::CLOSE_WRITE;
+    let removals =
+        inotify::WatchFlags::MOVED_FROM | inotify::WatchFlags::DELETE | inotify::WatchFlags::ATTRIB;
     let databases = inotify::add_watch(&watcher, ETC, changes)?;
     for folder in FOLDERS {
-        inotify::add_watch(&watcher, folder, changes | inotify::WatchFlags::DELETE)?;
+        inotify::add_watch(&watcher, folder, changes | removals)?;
     }
     let mut buffer = [MaybeUninit::uninit(); 4096];
     let mut events = inotify::Reader::new(&watcher, &mut buffer);

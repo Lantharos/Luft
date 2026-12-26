@@ -3,26 +3,19 @@ set -euo pipefail
 
 work="$PWD/target/desktop-stack-src"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/target/desktop-stack}"
-# shellcheck source=desktop/versions.env
-source desktop/versions.env
 desktop/stack/checkout.sh "$work"
 
-identity() {
-  cargo metadata --format-version 1 --locked --filter-platform x86_64-unknown-linux-gnu | bun -e '
-    const packages = (await Bun.stdin.json()).packages.filter(p => p.name === "luft-identity");
-    if (packages.length !== 1 || packages[0].source !== "git+https://github.com/Lantharos/Luft#" + process.argv[1])
-      throw new Error("Expected luft-identity at " + process.argv[1] + " in " + process.cwd());
-    console.log(packages[0].manifest_path);
-  ' "$IDENTITY_REV"
-}
+for name in kestrel roof; do
+  cargo metadata --format-version 1 --locked --manifest-path "$work/$name/Cargo.toml" >/dev/null || {
+    echo "The Cargo.lock of $name doesn't fit Luft's crates any more. See https://docs.luft.computer/inside/testing-vms/#desktop-integration." >&2
+    exit 1
+  }
+done
 
 cd "$work/kestrel"
-manifest=$(identity)
-cargo test --locked --manifest-path "$manifest" -p luft-identity
 cargo test --workspace --locked
 
 cd "$work/roof"
-identity
 bun install --frozen-lockfile
 bun run check
 cargo test --workspace --locked

@@ -23,7 +23,14 @@ Services test their own logic with `cargo test`, often against a stand-in server
 
 ## Desktop integration
 
-Run `.github/scripts/desktop.sh` from the Luft checkout. It fetches the Kestrel, Adler and Roof commits in `desktop/versions.env` into `target/desktop-stack-src` and builds against the local extension API. Both workspaces must resolve `luft-identity` at `IDENTITY_REV`. The check runs that revision’s identity tests, the Kestrel and Roof workspace tests, and Roof’s type and translation checks.
+Run `.github/scripts/desktop.sh` from the Luft checkout. It fetches the Kestrel, Adler and Roof commits in `desktop/versions.env` into `target/desktop-stack-src` and builds them against the shared crates and extension API of your checkout. The check runs the Kestrel and Roof workspace tests, and Roof’s type and translation checks.
+
+Kestrel and Roof build with their own lock files, which also list what Luft's shared crates depend on. When one of those crates gains a dependency, or a version in Luft's `Cargo.toml` moves past the one they lock, the check stops and names the lock file that no longer fits. Update it in the checkout beside Luft, commit it there, and put that commit into `desktop/versions.env` together with your change:
+
+```sh
+(cd ../kestrel && cargo metadata --format-version 1 >/dev/null && git diff Cargo.lock)
+(cd ../roof && cargo metadata --format-version 1 >/dev/null && git diff Cargo.lock)
+```
 
 ## D-Bus interfaces
 

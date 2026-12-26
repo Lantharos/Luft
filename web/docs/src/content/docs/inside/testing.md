@@ -15,7 +15,7 @@ Each repository is checked with the tools of its language. Apps, services and ev
 
 ## Trying the desktop
 
-Inside another Wayland desktop, Kestrel runs as a window. Check out Kestrel, Adler and Roof side by side, build them, and start Roof in it from the Kestrel checkout:
+Inside another Wayland desktop, Kestrel runs as a window. Check out Kestrel, Adler, Roof and Luft side by side, build them, and start Roof in it from the Kestrel checkout:
 
 ```sh
 cargo run -- sh -c roof

@@ -25,12 +25,13 @@ const webTargets = buildWeb(graph, files);
 
 function plan(changes: { base: string; files: string[] } | undefined): { crates: Crate[]; web: string[]; desktop: boolean; stack: boolean; units: boolean; dbus: boolean; permissions: boolean } {
 	if (!changes || changes.files.some((file) => RUNS_EVERYTHING.some((path) => covers(path, file)))) return { crates, web: webTargets, desktop: true, stack: true, units: true, dbus: true, permissions: true };
-	const affected = graph.affected([...changes.files, ...workspaceChanges(crates, changes.files, changes.base)]);
+	const changed = [...changes.files, ...workspaceChanges(crates, changes.files, changes.base)];
+	const affected = graph.affected(changed);
 	return {
 		crates: crates.filter((crate) => affected.has(crate.dir)),
 		web: touchesInstall(changes.files) ? webTargets : withTranslations(webTargets.filter((dir) => affected.has(dir)), changes.files),
 		desktop: changes.files.some((file) => DESKTOP.some((path) => covers(path, file))),
-		stack: changes.files.some((file) => STACK.some((path) => covers(path, file))),
+		stack: changed.some((file) => STACK.some((path) => covers(path, file))),
 		units: changes.files.some((file) => file.endsWith('/image.toml') || file === 'os/image/parts/components/manifest.ts' || isUnitPath(file) || covers(UNIT_CHECK, file)),
 		dbus: touchesDbus(changes.files),
 		permissions: changes.files.some((file) => PERMISSIONS.includes(file)),

@@ -5,9 +5,10 @@ description: "Write native shells and apps with Adler in TSX: nodes, styles and 
 
 [Adler](https://github.com/Lantharos/Adler) is a framework for native desktop shells and apps. Interfaces are written in TSX with signals, laid out with flexbox and grid, drawn on the GPU with Vulkan, and run as ordinary Wayland clients. Luft's shell, Roof, is built with it.
 
-Building needs Rust, Bun and a Vulkan 1.4 driver. Adler hands its frames to the compositor as dmabufs with explicit sync, so the compositor needs `linux-dmabuf` 4 and `linux-drm-syncobj`. The `counter` example is the smallest TSX app:
+Building needs Rust, Bun and a Vulkan 1.4 driver. Adler hands its frames to the compositor as dmabufs with explicit sync, so the compositor needs `linux-dmabuf` 4 and `linux-drm-syncobj`. Adler takes its Wayland protocols from a Kestrel checkout next to it. The `counter` example is the smallest TSX app:
 
 ```sh
+git clone https://github.com/Lantharos/Kestrel ../kestrel
 bun install && cargo run -p counter
 ```
 

@@ -20,12 +20,9 @@ const REPORTS: &str = "/var/lib/crashd";
 const JOURNAL: &str = "/var/log/journal";
 const TEMPORARY: &str = "/var/tmp";
 const SWAP: &str = "/var/swap";
-const CARRIED: [&str; 4] = [
-    "/var/lib/extensions",
-    "/var/lib/luft/dev-layer",
-    "/var/lib/flatpak",
-    "/var/roothome",
-];
+const EXTENSIONS: [&str; 2] = ["/var/lib/extensions", "/var/lib/luft/dev-layer"];
+/// Where what was written before storage opened is taken over.
+const CARRIED: [&str; 2] = ["/var/lib/flatpak", "/var/roothome"];
 const SERVICE_TEMPORARY: &str = "systemd-private-";
 
 struct Mount {
@@ -234,7 +231,7 @@ fn attach_temporary() -> Result<()> {
     relabel(&[PathBuf::from(TEMPORARY)])
 }
 
-fn attach_carried(target: &str) -> Result<()> {
+fn attach_folder(target: &str) -> Result<()> {
     let backing = source(target);
     fs::create_dir_all(&backing)?;
     let shown = fs::symlink_metadata(target)?;
@@ -242,10 +239,12 @@ fn attach_carried(target: &str) -> Result<()> {
         return Ok(());
     }
     fs::set_permissions(&backing, shown.permissions())?;
-    Tool::new("cp")
-        .args(["--archive", "--update=none", "--no-target-directory"])
-        .args([Path::new(target), backing.as_path()])
-        .status()?;
+    if CARRIED.contains(&target) {
+        Tool::new("cp")
+            .args(["--archive", "--update=none", "--no-target-directory"])
+            .args([Path::new(target), backing.as_path()])
+            .status()?;
+    }
     mount_bind(&backing, target)?;
     relabel(&[PathBuf::from(target)])
 }
@@ -360,8 +359,8 @@ pub(super) fn attach_storage() -> Result<()> {
     if let Err(error) = attach_temporary() {
         eprintln!("Temporary files stay in memory: {error:#}");
     }
-    for target in CARRIED {
-        if let Err(error) = attach_carried(target) {
+    for target in EXTENSIONS.into_iter().chain(CARRIED) {
+        if let Err(error) = attach_folder(target) {
             eprintln!("Leaving out what storage keeps for {target}: {error:#}");
         }
     }

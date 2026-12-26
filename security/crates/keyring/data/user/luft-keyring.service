@@ -1,5 +1,6 @@
 [Unit]
 Description=Luft Keyring
+ConditionUser=!@system
 CollectMode=inactive-or-failed
 
 [Service]

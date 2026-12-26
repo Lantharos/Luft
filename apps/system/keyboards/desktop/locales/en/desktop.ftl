@@ -27,8 +27,6 @@ keyboards-method-import = Import an input method
 # The kind of file the import window offers.
 keyboards-method-files = Input methods
 keyboards-method-export = Export input method
-# Describes the input methods in the system's list of input method engines.
-keyboards-ibus-description = Input methods made with Keyboards
 
 ## Input sources
 

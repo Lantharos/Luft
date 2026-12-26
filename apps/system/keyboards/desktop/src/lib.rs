@@ -21,14 +21,19 @@ const GLASS_WINDOW: GlassWindow = GlassWindow {
     backdrop: Backdrop::WINDOW,
 };
 
+const SERVE: &str = "--input-methods";
+const LIST: &str = "--list-input-methods";
+
 pub fn run() {
-    if std::env::args().any(|argument| argument == method::SERVE_FLAG) {
-        if let Err(error) = ibus::serve() {
-            eprintln!("Keyboards input methods stopped: {error}");
-            std::process::exit(1);
+    match std::env::args().nth(1).as_deref() {
+        Some(SERVE) => {
+            if let Err(error) = ibus::serve() {
+                eprintln!("Keyboards input methods stopped: {error}");
+                std::process::exit(1);
+            }
         }
-    } else {
-        run_app();
+        Some(LIST) => print!("{}", ibus::engines(&method::list())),
+        _ => run_app(),
     }
 }
 
@@ -38,7 +43,6 @@ fn run_app() -> ! {
 }
 
 fn build_window(window: SabineWindow) -> SabineWindow {
-    let reloader = compose::Reloader::start();
-    let window = app::register(GLASS_WINDOW.apply(window), &reloader);
-    method::register(layout::register(window, &reloader))
+    let window = app::register(GLASS_WINDOW.apply(window));
+    method::register(layout::register(window))
 }

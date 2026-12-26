@@ -6,9 +6,8 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use super::definition::{self, Method};
-use super::host;
 use crate::l10n::L10N;
-use crate::{paths, sources};
+use crate::{ibus, paths, sources};
 
 pub const ENGINE_PREFIX: &str = "keyboards:";
 
@@ -109,16 +108,16 @@ pub fn save(stored: &SavedMethod) -> Result<(), String> {
             && before.label == stored.method.label
             && before.language == stored.method.language
     });
-    if listed {
-        Ok(())
-    } else {
-        host::refresh(&list())
+    if !listed {
+        ibus::reread();
     }
+    Ok(())
 }
 
 pub fn remove(id: &str) -> Result<(), String> {
     sources::remove("ibus", &engine_name(id))?;
     fs::remove_file(definition::file(id)).map_err(|error| error.to_string())?;
     let _ = fs::remove_file(paths::learned().join(format!("{id}.json")));
-    host::refresh(&list())
+    ibus::reread();
+    Ok(())
 }

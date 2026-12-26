@@ -13,7 +13,7 @@ use super::meta::{self, Meta, Options};
 use super::registry::{self, LayoutEntry};
 use super::symbol::Symbol;
 use super::{Layout, symbols};
-use crate::compose::{self, Reloader, sequences};
+use crate::compose::{self, sequences};
 use crate::l10n::L10N;
 use crate::{paths, sources};
 
@@ -182,7 +182,7 @@ pub fn view(id: &str) -> Result<Viewed, String> {
     })
 }
 
-pub fn create_from(name: &str, origin: Origin, reloader: &Reloader) -> Result<Layout, String> {
+pub fn create_from(name: &str, origin: Origin) -> Result<Layout, String> {
     let draft = match origin {
         Origin::System { id } => {
             let (short, language) = registry::system()
@@ -213,10 +213,10 @@ pub fn create_from(name: &str, origin: Origin, reloader: &Reloader) -> Result<La
             }
         }
     };
-    create(draft, reloader)
+    create(draft)
 }
 
-pub fn create(mut draft: Draft, reloader: &Reloader) -> Result<Layout, String> {
+pub fn create(mut draft: Draft) -> Result<Layout, String> {
     let name = draft.name.trim().to_owned();
     if name.is_empty() {
         return Err(t!(L10N, "keyboards-layout-unnamed"));
@@ -236,11 +236,11 @@ pub fn create(mut draft: Draft, reloader: &Reloader) -> Result<Layout, String> {
         dead: draft.dead,
         options: draft.options,
     };
-    save(&layout, reloader)?;
+    save(&layout)?;
     Ok(layout)
 }
 
-pub fn save(layout: &Layout, reloader: &Reloader) -> Result<(), String> {
+pub fn save(layout: &Layout) -> Result<(), String> {
     valid_id(&layout.id)?;
     let text = symbols::write(layout);
     compile::symbols(&text)?;
@@ -266,10 +266,10 @@ pub fn save(layout: &Layout, reloader: &Reloader) -> Result<(), String> {
         None => entries.push(entry),
     }
     registry::write(&entries)?;
-    compose::update(&layout.id, &sequences::of(layout), reloader)
+    compose::update(&layout.id, &sequences::of(layout))
 }
 
-pub fn remove(id: &str, reloader: &Reloader) -> Result<(), String> {
+pub fn remove(id: &str) -> Result<(), String> {
     valid_id(id)?;
     sources::remove("xkb", id)?;
     let entries: Vec<LayoutEntry> = registry::user()
@@ -279,7 +279,7 @@ pub fn remove(id: &str, reloader: &Reloader) -> Result<(), String> {
     registry::write(&entries)?;
     fs::remove_file(paths::user_symbols().join(id)).map_err(|error| error.to_string())?;
     meta::remove(id);
-    compose::update(id, "", reloader)
+    compose::update(id, "")
 }
 
 pub fn free_keysym(id: &str, taken: &[String]) -> Result<String, String> {

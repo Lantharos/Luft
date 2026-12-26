@@ -1,4 +1,3 @@
-mod ibus;
 pub mod sequences;
 pub mod system;
 pub mod user;
@@ -8,7 +7,6 @@ use std::fs;
 use luft_app::files;
 
 use crate::paths;
-pub use ibus::Reloader;
 
 const HEADER: &str =
     "# Dead keys from your layouts in Keyboards. Keyboards rewrites this file when they change.\n";
@@ -27,7 +25,7 @@ fn sections(text: &str) -> Vec<(String, String)> {
     sections
 }
 
-pub fn update(id: &str, sequences: &str, reloader: &Reloader) -> Result<(), String> {
+pub fn update(id: &str, sequences: &str) -> Result<(), String> {
     let file = paths::compose();
     let before = fs::read_to_string(&file).unwrap_or_default();
     let mut sections = sections(&before);
@@ -45,8 +43,8 @@ pub fn update(id: &str, sequences: &str, reloader: &Reloader) -> Result<(), Stri
     if after == before || (before.is_empty() && sections.is_empty()) {
         return Ok(());
     }
-    files::replace(&file, after.as_bytes()).map_err(|error| error.to_string())?;
     user::include(&file)?;
-    reloader.reload();
+    files::replace(&file, after.as_bytes()).map_err(|error| error.to_string())?;
+    user::touch();
     Ok(())
 }

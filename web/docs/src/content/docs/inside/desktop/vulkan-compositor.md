@@ -153,7 +153,9 @@ The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm ab
   - Meanwhile the pointer shows it's busy.
   - X11 apps pass their token on in `_NET_STARTUP_ID`. The first window of an X11 app started another way comes forward as long as nothing was clicked or typed since the app connected.
 - Text input through `zwp_text_input_v3`, input methods through `zwp_input_method_v2`, and on-screen keyboards through `zwp_virtual_keyboard_v1`.
-  - Each seat has one primary input method. IBus uses the desktop seat. Roof’s on-screen keyboard, dictation and character picker can insert text there without taking the keyboard grab from IBus. The automation seat has its own focus and input method.
+  - Kestrel composes dead keys, Compose sequences and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd> codes for the text fields apps announce, from `~/.XCompose` or the language's own table, so they type the same in every toolkit. Every other key goes straight to the app.
+  - The keys go to IBus instead while one of its input methods is the current input source.
+  - Each seat has one primary input method. IBus uses the desktop seat. Roof’s on-screen keyboard, dictation and character picker can insert text there without taking the keyboard grab from IBus. In an app without text input, Kestrel types what dictation, the picker and extensions insert, with a keymap made for its characters. The automation seat has its own focus and input method.
   - With version 2 of `zwp_text_input_v3`, the app with keyboard focus can ask Roof to show or hide the keyboard for its active text field. Roof shows it after touch input or when the on-screen keyboard is enabled in Accessibility. While locked, only the lock screen can ask.
   - Candidate lists sit under the text cursor.
   - A floating window whose field the keyboard would cover slides up above it.
@@ -167,7 +169,7 @@ The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm ab
   - The focused X11 window gets the keyboard back when a launcher closes or another app takes it.
   - They draw at the highest display scale, with the fonts and cursor from Settings passed on through XSETTINGS and the `Xft` and `Xcursor` resources, which follow Settings as it changes. Windows that set no cursor of their own show the theme's arrow.
   - Kestrel merges `~/.Xresources` with the desktop font and cursor settings. It publishes the accessibility bus address on the root window and keeps GTK input methods, modules, contrast and font changes in sync through XSETTINGS.
-  - X11 apps can use IBus through XIM. Kestrel starts the XIM server alongside Xwayland and closes both when the last app leaves.
+  - X11 apps compose dead keys themselves. With an input method among the input sources, they use IBus through XIM: Kestrel runs the XIM server next to Xwayland, and apps start with `XMODIFIERS=@im=ibus`.
   - Apps that never learned to scale are enlarged instead: those in `/com/lantharos/luft/x11-upscaled-apps`, which the window menu's Enlarge changes.
 - Glass uses the desktop material (`com.lantharos.luft.glass material`, Luca by default). A client marks what to blur with `ext_background_effect_v1` and can request a specific material, corners and [lenses](/build/glass/#lenses) with `kestrel_glass_v1`.
   - For Gradient blur, Kestrel blends the untinted Luca result over the original backdrop. The blur reaches 80% at the screen edge. The fade spans the full glass area even when only part of it needs repainting.
@@ -216,7 +218,7 @@ These protocols are for the shell's own surfaces:
 - `kestrel_color_manager_v1` warms every display to a temperature, at once or over a given time. The newest manager wins, and the displays go back to neutral when it's gone.
 - `kestrel_display_hold_v1` lets Roof try an arrangement of the displays. While Roof holds one, Kestrel applies arrangements without saving them. `keep` saves the current one, and letting go, also when Roof stops, brings back the one from before. Roof keeps its hold for 20 seconds while it asks, and the login screen only gets an arrangement that was kept.
 - `kestrel_display_power_v1` turns the displays off and on, and says when they turn on again because of input.
-- `kestrel_input_mode_v1` reports the pointing device, tablet mode, keyboard availability, direct input displays and automatic rotation. Version 7 also tells Roof which display received a hot corner activation.
+- `kestrel_input_mode_v1` reports the pointing device, tablet mode, keyboard availability, direct input displays and automatic rotation. Version 7 also tells Roof which display received a hot corner activation, and version 8 inserts text for dictation and the character picker.
 - `kestrel_shortcut_inhibit_prompter_v1` asks the person before an app takes every shortcut.
 - `kestrel_window_recordings_v1` reports every window recording made by a program other than the capture helper, with the app it belongs to, says when each ends, and stops one when asked.
 
@@ -313,7 +315,7 @@ Roof is a few Adler programs, so a crash in the desktop never takes down the loc
 
 | Part | Does |
 | --- | --- |
-| `roof` | Starts every part, and IBus for input methods, and starts a part again whenever it stops: at once the first time, then after a wait that grows to at most 30 seconds while it keeps failing. `roof --greeter` runs the login screen instead |
+| `roof` | Starts every part, and IBus while the input sources hold an input method, and starts a part again whenever it stops: at once the first time, then after a wait that grows to at most 30 seconds while it keeps failing. `roof --greeter` runs the login screen instead |
 | `desktop/wallpaper` | Still, live, shuffled and conditional wallpapers, and the [accent and palette](#colours) taken from it |
 | `desktop/shell` | Pinned, starting and open apps, Start, the keyboard layout, tray apps, quick settings, notifications, the calendar and window title bars. Also the pop-up for media, brightness and other keys, the keyboard layout and window switchers, the fade to black before the session locks or ends, the dialog confirming signing out, restarting or powering off, app alerts, and the dialog for a window that stopped responding, which waits a minute for fullscreen windows and games. Plays the bell and notification sounds, keeping notifications quiet while the screen is shared or a fullscreen game has the focus, and leaving out the default sound when the app plays its own within half a second. A power button press that wakes the displays does nothing else, and brightness is kept for each display. Reopens apps a crash took. The [screenshot tool](/desktop/screenshots/) on <kbd>Print</kbd>, with the recording indicator on the taskbar |
 | `desktop/keyboard` | The on-screen keyboard |

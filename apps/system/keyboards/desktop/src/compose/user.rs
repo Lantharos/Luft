@@ -57,12 +57,6 @@ fn append(target: &Path, line: &str) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
-fn touch(target: &Path) {
-    if let Ok(opened) = File::options().write(true).open(target) {
-        let _ = opened.set_modified(SystemTime::now());
-    }
-}
-
 pub fn include(file: &Path) -> Result<(), String> {
     let line = include_line(file);
     let main = main_file();
@@ -72,13 +66,19 @@ pub fn include(file: &Path) -> Result<(), String> {
     }
     for target in std::iter::once(main).chain(shadowing()) {
         let contents = fs::read_to_string(&target).unwrap_or_default();
-        if mentions(&contents, file, &line) {
-            touch(&target);
-        } else {
+        if !mentions(&contents, file, &line) {
             append(&target, &line)?;
         }
     }
     Ok(())
+}
+
+pub fn touch() {
+    for target in std::iter::once(main_file()).chain(shadowing()) {
+        if let Ok(opened) = File::options().write(true).open(target) {
+            let _ = opened.set_modified(SystemTime::now());
+        }
+    }
 }
 
 pub fn modified() -> Vec<Option<SystemTime>> {

@@ -36,16 +36,6 @@ pub fn learned() -> PathBuf {
         .join("keyboards/learned")
 }
 
-pub fn autostart() -> PathBuf {
-    config().join("autostart/com.lantharos.keyboards.input-methods.desktop")
-}
-
-pub fn host_lock() -> PathBuf {
-    dirs::runtime_dir()
-        .unwrap_or_else(std::env::temp_dir)
-        .join("com.lantharos.keyboards.input-methods.lock")
-}
-
 pub fn scratch() -> PathBuf {
     dirs::runtime_dir()
         .unwrap_or_else(std::env::temp_dir)

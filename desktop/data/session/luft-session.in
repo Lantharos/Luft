@@ -8,10 +8,7 @@ if [ "$1" = --desktop ]; then
   elif [ -e "$graphics" ]; then
     rm "$graphics"
   fi
-  if [ -n "$DISPLAY" ]; then
-    export XMODIFIERS=@im=ibus
-  fi
-  dbus-update-activation-environment --systemd ${XMODIFIERS:+XMODIFIERS} WAYLAND_DISPLAY XCURSOR_THEME XCURSOR_SIZE ${DISPLAY:+DISPLAY}
+  dbus-update-activation-environment --systemd WAYLAND_DISPLAY XCURSOR_THEME XCURSOR_SIZE ${DISPLAY:+DISPLAY}
   systemd-notify --ready
   unset NOTIFY_SOCKET
   exec @bindir@/roof "$@"

@@ -37,6 +37,10 @@ enable_units() {
   systemctl mask bootc-fetch-apply-updates.timer debug-shell.service systemd-oomd.service systemd-oomd.socket
 }
 
+drop_links_to_removed_units() {
+  find /etc/systemd /usr/lib/systemd -path '*.wants/*' -xtype l -delete
+}
+
 write_base_image() {
   echo "$base" | install -Dm644 /dev/stdin /usr/share/luft/base-image
 }
@@ -159,6 +163,7 @@ write_os_release
 write_base_image
 write_release_facts
 enable_units
+drop_links_to_removed_units
 keep_usr_local_in_var
 set_image_permissions
 configure_security

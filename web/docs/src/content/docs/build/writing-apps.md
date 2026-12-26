@@ -168,11 +168,14 @@ $effect(() => {
 
 ## Bringing windows back
 
-After a restart to install an update, Kestrel opens the apps that were open and puts their windows back ([Kestrel](/inside/desktop/kestrel/#bringing-apps-back)). Sabine apps also bring back what each window showed:
+After a restart to install an update, Luft opens the apps that were open and puts their windows back ([Kestrel](/inside/desktop/kestrel/#bringing-apps-back)). Sabine apps also bring back what each window showed:
 
-- Every window carries a key of its own as its Wayland toplevel tag, which Kestrel's record keeps.
-- Kestrel starts the app with the keys of its windows in `SABINE_RESTORE_WINDOWS` and places each window where the one with the same tag was.
+- Every window carries a key of its own as its Wayland toplevel tag, which Kestrel's record keeps. A key says nothing about what the window shows.
+- Roof starts the app with the keys of its windows in `SABINE_RESTORE_WINDOWS`, separated by spaces, and Kestrel places each window where the one with the same tag was. The app's first window takes the first key.
+- An app that ran as several processes starts once for each that had a window. Every start lists all of the app's keys, with those of its own process first.
 - While a window is open, the app keeps what it shows in `~/.local/state/<app id>/windows`, readable only by the account, a moment after it changes. Closing the window or quitting the app removes it, so a window you closed never comes back.
+
+Apps built without Sabine can do the same: tag each window through `xdg_toplevel_tag_v1` with up to 64 printable ASCII characters and no spaces, and read the variable when starting. An app without tags opens once, and its windows take the saved places in the order they appear.
 
 Keep paths, page names and ids there, never passwords, tokens or anything unlocked. Something the app was asked to open, such as a file it was started with, goes before what it showed. Draft, Heft and Flatbed don't need this: they open on what you were working on every time.
 

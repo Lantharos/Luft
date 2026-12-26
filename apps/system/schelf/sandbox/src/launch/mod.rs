@@ -88,7 +88,7 @@ fn start(id: &str, arguments: Vec<String>) -> Result<i32, String> {
     match lock {
         Lock::Running => {
             folder.wait_for_server(None)?;
-            Request::Launch { arguments }
+            Request::launch(arguments)
                 .send(folder.connect()?)
                 .map_err(|error| error.to_string())?;
             Ok(0)
@@ -218,7 +218,7 @@ fn sandbox(
         let _ = child.wait();
         return Err("The sandbox couldn't be set up.".into());
     };
-    Request::Launch { arguments }
+    Request::launch(arguments)
         .send(server)
         .map_err(|error| error.to_string())?;
     let streams = capture::Watch::start(std::fs::read(&info).map_err(|error| error.to_string())?)?;

@@ -61,9 +61,9 @@ Kestrel notes where every window is in `$XDG_RUNTIME_DIR/kestrel/DISPLAY/windows
 
 ## Bringing apps back
 
-When you confirm sign-out or restart, Roof asks Kestrel to save open apps and window positions in `~/.local/state/kestrel/session/windows.json`. Kestrel clears window titles and process IDs before writing the file. It reads the file once at the next sign-in.
+When you confirm sign-out or restart, Roof asks Kestrel to save open apps and window positions in `~/.local/state/kestrel/session/windows.json`. Kestrel leaves out window titles and process IDs, and keeps the key each app gave its windows. It reads the file once at the next sign-in.
 
-An update restart brings the apps back. For an ordinary sign-out or restart, turn on `reopen-apps` in `com.lantharos.luft` to reopen them. Kestrel skips apps set to start automatically and places returning windows as they appear.
+An update restart brings the apps back. For an ordinary sign-out or restart, turn on `reopen-apps` in `com.lantharos.luft` to reopen them. Kestrel skips apps set to start automatically and places returning windows as they appear. Apps that keep what their windows show [bring that back too](/build/writing-apps/#bringing-windows-back).
 
 ## Tandem
 

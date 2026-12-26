@@ -329,7 +329,12 @@ mod tests {
     const VERIFIER: &str = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
     const CHALLENGE: &str = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
 
-    fn token_endpoint() -> (&'static str, JoinHandle<BTreeMap<String, String>>) {
+    const TOKENS: &str = r#"{"access_token":"fake-access","refresh_token":"fake-refresh","expires_in":14400,"token_type":"bearer"}"#;
+
+    fn token_endpoint(
+        status: &'static str,
+        reply: &'static str,
+    ) -> (&'static str, JoinHandle<BTreeMap<String, String>>) {
         let server = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = format!("http://{}/token", server.local_addr().unwrap());
         let serving = thread::spawn(move || {
@@ -350,8 +355,7 @@ mod tests {
             }
             let mut body = vec![0; length];
             reader.read_exact(&mut body).unwrap();
-            let reply = r#"{"access_token":"fake-access","refresh_token":"fake-refresh","expires_in":14400,"token_type":"bearer"}"#;
-            write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{reply}", reply.len()).unwrap();
+            write!(stream, "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{reply}", reply.len()).unwrap();
             url::form_urlencoded::parse(&body).into_owned().collect()
         });
         (Box::leak(address.into_boxed_str()), serving)
@@ -404,7 +408,7 @@ mod tests {
 
     #[test]
     fn dropbox_redeems_the_code_with_the_verifier_and_no_secret() {
-        let (token, serving) = token_endpoint();
+        let (token, serving) = token_endpoint("200 OK", TOKENS);
         let tokens = redeem(&pointed_at(&DROPBOX, token), "fake-code", VERIFIER).unwrap();
         let form = serving.join().unwrap();
         assert_eq!(
@@ -429,15 +433,8 @@ mod tests {
     #[test]
     fn a_refused_sign_in_is_told_apart_from_a_service_that_cannot_answer() {
         let answering = |status: &'static str| {
-            let server = TcpListener::bind("127.0.0.1:0").unwrap();
-            let address = format!("http://{}/token", server.local_addr().unwrap());
-            thread::spawn(move || {
-                let (mut stream, _) = server.accept().unwrap();
-                let mut asked = [0; 4096];
-                let _ = stream.read(&mut asked).unwrap();
-                write!(stream, "HTTP/1.1 {status}\r\nContent-Length: 0\r\n\r\n").unwrap();
-            });
-            let app = pointed_at(&DROPBOX, Box::leak(address.into_boxed_str()));
+            let (token, _) = token_endpoint(status, "");
+            let app = pointed_at(&DROPBOX, token);
             refresh(&app, r#"{"refresh_token":"old"}"#)
                 .unwrap_err()
                 .downcast::<Error>()

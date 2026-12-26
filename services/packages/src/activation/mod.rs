@@ -262,7 +262,8 @@ fn unlocked() -> Result<bool> {
 }
 
 /// After [`unlock`], while the session starts: brings in what packages, extensions and services
-/// installed by hand need to run in the background, and first what didn't make it in the time signing in waits.
+/// installed by hand need to run in the background, and first what didn't make it in the time
+/// signing in waits.
 pub fn start() -> Result<()> {
     let _lock = state::Lock::take()?;
     let prepared = if unlocked()? {

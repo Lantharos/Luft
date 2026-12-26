@@ -11,6 +11,7 @@ use rustix::fs::CWD;
 use rustix::mount::{OpenTreeFlags, open_tree};
 
 use crate::activation::units;
+use luft_command::text;
 
 const UNITS: &str = "/usr/local/lib/systemd/system";
 const SYSTEM: &str = "usr/lib/systemd/system";
@@ -67,22 +68,30 @@ fn pulled_in(units: &Path) -> Result<Vec<(String, Vec<String>)>> {
     Ok(found)
 }
 
-fn reached(target: &str) -> Result<bool> {
-    Ok(Command::new("systemctl")
-        .args(["is-active", "--quiet", target])
-        .status()?
-        .success())
+/// Whether systemd has reached a target, or is on its way there without knowing these units yet.
+fn reached(shown: &str) -> bool {
+    shown.lines().any(|line| {
+        line == "ActiveState=active" || line.strip_prefix("Job=").is_some_and(|job| !job.is_empty())
+    })
 }
 
-/// Starts what the links beside the units turn on. The start's targets are reached before these
+/// Starts what the links beside the units turn on. The start's targets are queued before these
 /// units can be read, so systemd doesn't start them by itself.
 pub fn start() -> Result<()> {
-    let mut starting = BTreeSet::new();
-    for (target, wanted) in pulled_in(Path::new(UNITS))? {
-        if reached(&target)? {
-            starting.extend(wanted);
-        }
+    let found = pulled_in(Path::new(UNITS))?;
+    if found.is_empty() {
+        return Ok(());
     }
+    let shown = text(
+        Command::new("systemctl")
+            .args(["show", "--property=ActiveState,Job"])
+            .args(found.iter().map(|(target, _)| target)),
+    )?;
+    let starting = shown
+        .split("\n\n")
+        .zip(found)
+        .filter(|(state, _)| reached(state))
+        .flat_map(|(_, (_, wanted))| wanted);
     units::start(&["start", "--no-block"], starting)
 }
 

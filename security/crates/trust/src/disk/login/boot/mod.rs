@@ -162,7 +162,10 @@ pub(in crate::disk) fn keep_memory_off_the_drive() -> Result<()> {
     ] {
         let folder = Path::new("/run/systemd").join(folder);
         fs::create_dir_all(&folder)?;
-        fs::write(folder.join("90-luft.conf"), settings)?;
+        fs::set_permissions(&folder, fs::Permissions::from_mode(0o755))?;
+        let file = folder.join("90-luft.conf");
+        fs::write(&file, settings)?;
+        fs::set_permissions(file, fs::Permissions::from_mode(0o644))?;
     }
     Ok(())
 }

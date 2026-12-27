@@ -164,6 +164,7 @@ def memory(check, user: str):
     check.enroll_key()
     check.sign_in()
     watch = Memory(check, user)
+    watch.as_user("gsettings set org.gnome.desktop.session idle-delay 0")
     swap_is_set_up(check, watch)
     big_game_keeps_its_memory(check, watch)
     swap_shrinks(check, watch)

@@ -14,8 +14,6 @@ use super::{BLOCK, Relocation, Stage, TAG_SIZE, authenticate};
 
 const JOURNAL: &str = "luft-relocation";
 
-/// What Btrfs needs free besides what it gives up at the end of the drive. It empties whole
-/// chunks into the ones that stay, and stops with an error once their free space is too scattered.
 pub const SHRINKING: u64 = 4 << 30;
 
 #[derive(clap::Subcommand)]

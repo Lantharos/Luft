@@ -6,9 +6,14 @@ const IOPRIO_CLASS_SHIFT: libc::c_int = 13;
 /// Leaves the calling thread only the processor and drive time nothing else
 /// wants, for background work in a service that also answers people.
 pub fn idle_current_thread() {
-    let idle = libc::sched_param { sched_priority: 0 };
+    let priority: libc::c_int = 0;
     unsafe {
-        libc::sched_setscheduler(0, libc::SCHED_IDLE, &idle);
+        libc::syscall(
+            libc::SYS_sched_setscheduler,
+            0,
+            libc::SCHED_IDLE,
+            &raw const priority,
+        );
         libc::setpriority(libc::PRIO_PROCESS, libc::gettid() as libc::id_t, NICENESS);
         libc::syscall(
             libc::SYS_ioprio_set,

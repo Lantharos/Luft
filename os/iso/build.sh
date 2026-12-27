@@ -18,7 +18,7 @@ initramfs_omitted=(
   bootc trustd luft-added-files crypt systemd-cryptsetup btrfs tpm2-tss systemd-pcrextend fido2 pkcs11 pcsc nbd fcoe-uefi
   cifs kdumpbase
 )
-initramfs_omitted_drivers=(nouveau nvidia amdgpu radeon i915 xe)
+initramfs_omitted_drivers=(nouveau nova_core nvidia amdgpu radeon i915 xe)
 
 usage() {
   cat <<USAGE

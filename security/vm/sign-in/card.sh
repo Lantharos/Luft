@@ -3,12 +3,11 @@ set -euo pipefail
 
 # Makes the NSS database behind QEMU's emulated smart card: three RSA keys with
 # their certificates, the way a CAC badge carries them, behind the card's PIN.
-folder="$1" pin="$2"
+tools="$1" folder="$2" pin="$3"
 rm -rf "$folder"
 mkdir -p "$folder"
-podman run --rm --network=host -v "$folder:/card:Z" registry.fedoraproject.org/fedora:45 sh -c "
+podman run --rm --network none -v "$folder:/card:Z" "$tools" sh -c "
   set -e
-  dnf install -y -q nss-tools >/dev/null
   printf '%s\n' '$pin' > /card/pin
   certutil -N -d sql:/card -f /card/pin
   for name in authentication signing encryption; do

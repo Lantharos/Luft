@@ -15,7 +15,7 @@ work="$(mktemp -d)"
 rescue_drops=(quiet rhgb loglevel systemd.show_status sushi)
 unused_modules=(qemu lunmask i18n)
 unused_drivers=(
-  nouveau
+  nouveau nova_core
   xfs f2fs jfs jffs2 ceph libceph kafs rxrpc cifs cifs_md4 smb_compress netfs cachefiles grace nfs_acl nfs_localio sunrpc
   orangefs ecryptfs hfs hfsplus minix romfs udf zonefs ntfs ntfs3 isofs exfat squashfs fuse virtiofs vboxsf 9p 9pnet
   9pnet_virtio msdos

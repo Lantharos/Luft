@@ -89,7 +89,9 @@ A read took about 2 ms there. An NVMe drive needs 0.1 to 0.3 ms, so the same ima
 
 Without `no-holes`, Btrfs also leaves out the block group tree, so opening the volume reads one more block for each chunk: 975 instead of 68 for 920 GB of data. At every start, that adds an estimated 0.1 to 0.3 seconds on an NVMe drive, but around 7 seconds on a hard drive. Hard drives therefore keep `no-holes` and can still freeze this way, for longer than an SSD would.
 
-A volume that already has the feature can't lose it, which includes the machine volume of a computer that was upgraded from a single Btrfs partition.
+A volume that already has the feature can't lose it, which includes the machine volume of a computer that was upgraded from a single Btrfs partition. With a drive in memory that adds no delay, the search still held up every home for up to 0.4 seconds.
+
+The `notreelog` mount option avoids the search by committing the whole volume at every flush. With nothing else running, flushes then took three times as long on that drive and wrote twice as much. trustd doesn't use it, so upgraded computers need the kernel to stop forgetting those parts.
 
 ## Looking at it
 

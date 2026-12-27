@@ -38,5 +38,5 @@ ISO="$(echo "$vm"/iso/luft-*.iso)" TPM=0 NETWORK=0 HEADLESS=1 MEMORY=4096 SERIAL
   TIMEOUT=600 LUFT_VM="$vm" "$luft/os/vm/qemu.sh" || true
 expect_in_log "$serial" luft-swap-check "PASS"
 
-VM_ENCRYPTED=1 LUFT_VM="$vm" "$luft/os/vm/disk.sh" "$check_image:45"
+LUFT_VM="$vm" "$luft/os/vm/disk.sh" "$check_image:45"
 MEMORY=6144 python3 "$luft/os/vm/check.py" --vm "$vm" --minutes 75 memory

@@ -140,6 +140,12 @@ impl Services {
         self.files.contains(unit) || self.links.contains_key(unit)
     }
 
+    /// Whether anything in a folder comes along.
+    pub(super) fn bring_from(&self, folder: &Path) -> bool {
+        let mut brought = self.files.iter().chain(self.links.keys());
+        brought.any(|unit| unit.starts_with(folder))
+    }
+
     fn with(theirs: &Accounts, etc: &Path, image: &Path, var: &Path) -> Result<Self> {
         let folder = etc.join("systemd/system");
         let came = |own: &str, name: &Path| image.join(own).join(name).symlink_metadata().is_ok();

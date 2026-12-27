@@ -93,6 +93,7 @@ const card = tw("starting:opacity-0 starting:translate-y-12 ease-arrive");
 - `settle` picks the spring: `snappy`, `smooth`, `thrown`, `release`, `arrive` or `follow`, which moves at once. In classes these are `ease-smooth`, `ease-thrown` and so on. `settleDuration` overrides how long it takes, in milliseconds, and `delay` holds it back.
 - `starting:` is what a new element comes from.
 - `hover:`, `active:`, `group-hover:` and `group-active:` move a part of a button while it's hovered or pressed. `release` (260 ms, bounce 0.3) springs it back, and `arrive` (320 ms, bounce 0.35) gives something that appears, such as a notification banner, a small overshoot.
+- `jump` makes an element jump and fall again, over and over, while `going` is set, such as an app in the taskbar while it opens. `x` and `y` say how far it goes at the top of a jump. Once `going` is off it lands before it rests. The `id` keeps a jump going when the element is replaced by a new one with the same `id`.
 - `motion()` from `@lantharos/adler` is `full`, `reduced` or `off`, and `after()` with `fluidCloseMs` waits for a popup to close.
 
 ### In the apps

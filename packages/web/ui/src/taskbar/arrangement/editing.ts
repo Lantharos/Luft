@@ -5,37 +5,48 @@ import {
 	completeArrangement,
 	DEFAULT_ARRANGEMENT,
 	edgeOf,
-	islandAt,
 	islandOf,
 	isVerticalEdge,
 	joinedGroups,
 	mainEdge,
+	presentIn,
 	sameArrangement,
 	spotAt,
 	SYSTEM_ELEMENTS,
 	type Arrangement,
 	type Edge,
+	type Island,
 	type Spot
 } from './model';
 
-export function moveIsland(arrangement: Arrangement, from: Spot, to: Spot): Arrangement {
-	if (from === to || !islandAt(arrangement, from)) return arrangement;
-	return arrangement.map((island) => {
-		if (island.spot === from) return { ...island, spot: to };
-		if (island.spot === to) return { ...island, spot: from };
-		return island;
-	});
+export type Drop = { spot: Spot } | { beside: string; after: boolean };
+
+const without = (arrangement: Arrangement, element: string) => presentIn(arrangement, (other) => other !== element);
+
+function insertIsland(arrangement: Arrangement, elements: string[], drop: Drop): Arrangement {
+	if ('spot' in drop) return [...arrangement, { spot: drop.spot, elements }];
+	const index = arrangement.findIndex((island) => island.elements.includes(drop.beside));
+	return arrangement.toSpliced(index + Number(drop.after), 0, { spot: arrangement[index].spot, elements });
 }
 
-export function moveElement(arrangement: Arrangement, element: string, spot: Spot, index = Infinity): Arrangement {
-	if (!islandOf(arrangement, element)) return arrangement;
-	const without = arrangement
-		.map((island) => ({ ...island, elements: island.elements.filter((other) => other !== element) }))
-		.filter((island) => island.elements.length);
-	const target = islandAt(without, spot);
-	if (!target) return [...without, { spot, elements: [element] }];
-	const at = Math.max(0, Math.min(index, target.elements.length));
-	return without.map((island) => (island === target ? { ...island, elements: island.elements.toSpliced(at, 0, element) } : island));
+export function moveIsland(arrangement: Arrangement, element: string, drop: Drop): Arrangement {
+	const island = islandOf(arrangement, element)!;
+	return insertIsland(
+		arrangement.filter((other) => other !== island),
+		island.elements,
+		drop
+	);
+}
+
+export function splitElement(arrangement: Arrangement, element: string, drop: Drop): Arrangement {
+	return insertIsland(without(arrangement, element), [element], drop);
+}
+
+export function joinElement(arrangement: Arrangement, element: string, neighbour: string, after: boolean): Arrangement {
+	return without(arrangement, element).map((island) => {
+		const index = island.elements.indexOf(neighbour);
+		return index < 0 ? island : { ...island, elements: island.elements.toSpliced(index + Number(after), 0, element) };
+	});
 }
 
 export function gatherOn(arrangement: Arrangement, edge: Edge): Arrangement {
@@ -45,28 +56,50 @@ export function gatherOn(arrangement: Arrangement, edge: Edge): Arrangement {
 
 export type Direction = [number, number];
 
-export function stepIsland(arrangement: Arrangement, spot: Spot, direction: Direction, targets: IslandBox[]): Arrangement {
-	const to = spotToward(targets, spot, direction);
-	return to ? moveIsland(arrangement, spot, to) : arrangement;
+const islandsAt = (arrangement: Arrangement, spot: Spot) => arrangement.filter((island) => island.spot === spot);
+
+const lengthwise = (spot: Spot, [dx, dy]: Direction) => (isVerticalEdge(edgeOf(spot)) ? dy : dx);
+
+export function stepIsland(arrangement: Arrangement, element: string, direction: Direction, targets: IslandBox[]): Arrangement {
+	const island = islandOf(arrangement, element)!;
+	const step = lengthwise(island.spot, direction);
+	const row = islandsAt(arrangement, island.spot);
+	const neighbour = step && row[row.indexOf(island) + step];
+	if (neighbour) return moveIsland(arrangement, element, { beside: neighbour.elements[0], after: step > 0 });
+	const to = spotToward(targets, island.spot, direction);
+	return to ? moveIsland(arrangement, element, entering(arrangement, to, step)) : arrangement;
 }
 
-export function stepElement(
-	arrangement: Arrangement,
-	element: string,
-	[dx, dy]: Direction,
-	targets: IslandBox[],
-	rightToLeft: boolean
-): Arrangement {
-	const island = islandOf(arrangement, element);
-	if (!island) return arrangement;
-	const vertical = isVerticalEdge(edgeOf(island.spot));
-	const along = vertical ? dy : dx * (rightToLeft ? -1 : 1);
-	const index = island.elements.indexOf(element);
-	const across = vertical ? dx : dy;
-	if (!across && index + along >= 0 && index + along < island.elements.length)
-		return moveElement(arrangement, element, island.spot, index + along);
-	const to = spotToward(targets, island.spot, [dx, dy]);
-	return to ? moveElement(arrangement, element, to, along < 0 ? Infinity : 0) : arrangement;
+function entering(arrangement: Arrangement, spot: Spot, step: number): Drop {
+	const row = islandsAt(arrangement, spot);
+	if (!row.length) return { spot };
+	return step > 0 ? { beside: row[0].elements[0], after: false } : { beside: row.at(-1)!.elements[0], after: true };
+}
+
+export interface Stepping {
+	targets: IslandBox[];
+	rightToLeft: boolean;
+	separate(edge: Edge): boolean;
+}
+
+export function stepElement(arrangement: Arrangement, element: string, direction: Direction, { targets, rightToLeft, separate }: Stepping): Arrangement {
+	const island = islandOf(arrangement, element)!;
+	const { spot, elements } = island;
+	const step = lengthwise(spot, direction);
+	const reading = isVerticalEdge(edgeOf(spot)) || !rightToLeft ? step : -step;
+	const index = elements.indexOf(element);
+	const neighbour = reading && elements[index + reading];
+	if (neighbour) return joinElement(arrangement, element, neighbour, reading > 0);
+	if (step && elements.length > 1 && separate(edgeOf(spot))) return splitElement(arrangement, element, { beside: elements[index - reading], after: step > 0 });
+	const join = (other: Island) => joinElement(arrangement, element, reading > 0 ? other.elements[0] : other.elements.at(-1)!, reading <= 0);
+	const row = islandsAt(arrangement, spot);
+	const next = step && row[row.indexOf(island) + step];
+	if (next) return join(next);
+	const to = spotToward(targets, spot, direction);
+	if (!to) return arrangement;
+	const there = islandsAt(arrangement, to);
+	if (!there.length || separate(edgeOf(to))) return splitElement(arrangement, element, entering(arrangement, to, step));
+	return join(step > 0 ? there[0] : there.at(-1)!);
 }
 
 export type PresetName = 'classic' | 'centered' | 'mac' | 'two' | 'side';
@@ -145,23 +178,23 @@ export const ELEMENT_PLACES: ElementPlace[] = ['before-apps', 'after-apps', 'bes
 const APPS = ['gust', 'dock'];
 
 export function placeElement(arrangement: Arrangement, element: string, place: ElementPlace): Arrangement {
-	const others = arrangement
-		.map((island) => ({ ...island, elements: island.elements.filter((other) => other !== element) }))
-		.filter((island) => island.elements.length);
-	const edge = mainEdge(others);
-	const beside = (neighbours: string[], after: boolean): [Spot, number] | null => {
-		const island = others.find(({ elements }) => neighbours.some((neighbour) => elements.includes(neighbour)));
-		if (!island) return null;
-		const indices = neighbours.map((neighbour) => island.elements.indexOf(neighbour)).filter((index) => index >= 0);
-		return [island.spot, after ? Math.max(...indices) + 1 : Math.min(...indices)];
+	const others = without(arrangement, element);
+	const beside = (neighbours: string[], after: boolean) => {
+		const elements = others.map((island) => island.elements.filter((other) => neighbours.includes(other))).find((found) => found.length);
+		return elements ? joinElement(arrangement, element, after ? elements.at(-1)! : elements[0], after) : arrangement;
 	};
-	const target: [Spot, number] | null =
-		place === 'before-apps' ? beside(APPS, false)
-		: place === 'after-apps' ? beside(['dock'], true)
-		: place === 'beside-tray' ? beside(['tray'], false)
-		: place === 'start' ? [spotAt(edge, 'start'), 0]
-		: [spotAt(edge, 'end'), Infinity];
-	return target ? moveElement(arrangement, element, ...target) : arrangement;
+	switch (place) {
+		case 'before-apps':
+			return beside(APPS, false);
+		case 'after-apps':
+			return beside(['dock'], true);
+		case 'beside-tray':
+			return beside(['tray'], false);
+	}
+	const spot = spotAt(mainEdge(others), place);
+	const row = islandsAt(others, spot);
+	if (!row.length) return splitElement(arrangement, element, { spot });
+	return place === 'start' ? joinElement(arrangement, element, row[0].elements[0], false) : joinElement(arrangement, element, row.at(-1)!.elements.at(-1)!, true);
 }
 
 export function placeOf(arrangement: Arrangement, element: string): ElementPlace | null {

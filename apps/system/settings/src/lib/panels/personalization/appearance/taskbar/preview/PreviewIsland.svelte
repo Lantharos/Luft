@@ -10,7 +10,6 @@
 
 	interface Props {
 		island: ShownIsland;
-		grip: { island: ShownIsland['spot'] };
 		separate: boolean;
 		selected: boolean;
 		look: Look;
@@ -22,10 +21,11 @@
 		onmeasure: (width: number, height: number) => void;
 	}
 
-	let { island, grip, separate, selected, look, style, metrics, apps, arranging, label, onmeasure }: Props = $props();
+	let { island, separate, selected, look, style, metrics, apps, arranging, label, onmeasure }: Props = $props();
 
 	let edge = $derived(edgeOf(island.spot));
 	let vertical = $derived(isVerticalEdge(edge));
+	let grip = $derived({ island: island.elements[0] });
 	let lifted = $derived(!!arranging.grip && 'island' in arranging.grip && arranging.grip.island === grip.island);
 
 	const isGhost = (held: Grip | null, element: string) => !!held && 'element' in held && held.element === element;
@@ -45,7 +45,6 @@
 
 <div
 	class={['island', { separate, vertical, lifted, selected: selected && separate, dragging: arranging.dragging }]}
-	data-spot={island.spot}
 	{style}
 	style:left="{lifted ? arranging.pointer.x - arranging.offset.x : island.box.x}px"
 	style:top="{lifted ? arranging.pointer.y - arranging.offset.y : island.box.y}px"

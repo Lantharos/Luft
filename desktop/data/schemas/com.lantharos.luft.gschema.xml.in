@@ -559,9 +559,10 @@
         Each island sits at a spot named by a screen edge and a place along
         it, such as 'bottom-center' or 'left-start', and holds taskbar
         elements in order: 'gust', 'dock', 'tray', 'status', 'clock', and
-        those of extensions, named as extension-id/element. Islands along
-        the top and bottom run across, those on the left and right run
-        down. Everything on one edge forms that edge's bar, which has its
+        those of extensions, named as extension-id/element. Islands at the
+        same spot sit side by side in the order they are listed. Islands
+        along the top and bottom run across, those on the left and right
+        run down. Everything on one edge forms that edge's bar, which has its
         own shape, look and size in com.lantharos.luft.taskbar. Tablet mode
         always keeps the taskbar at the bottom.
       </description>

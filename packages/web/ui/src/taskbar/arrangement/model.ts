@@ -39,9 +39,7 @@ export const isVerticalEdge = (edge: Edge) => edge === 'left' || edge === 'right
 
 const isSpot = (spot: string): spot is Spot => (SPOTS as string[]).includes(spot);
 
-export function islandAt(arrangement: Arrangement, spot: Spot): Island | null {
-	return arrangement.find((island) => island.spot === spot) ?? null;
-}
+export const idOf = ({ spot, elements }: Island) => `${spot} ${elements[0]}`;
 
 export function islandOf(arrangement: Arrangement, element: string): Island | null {
 	return arrangement.find((island) => island.elements.includes(element)) ?? null;
@@ -60,18 +58,12 @@ const sorted = (arrangement: Arrangement) => [...arrangement].sort((a, b) => SPO
 
 export function parseArrangement(stored: StoredArrangement): Arrangement {
 	const placed = new Set<string>();
-	const islands = new Map<Spot, string[]>();
-	for (const [spot, elements] of stored) {
-		if (!isSpot(spot)) continue;
-		const island = islands.get(spot) ?? [];
-		for (const element of elements) {
-			if (placed.has(element)) continue;
-			placed.add(element);
-			island.push(element);
-		}
-		islands.set(spot, island);
-	}
-	return [...islands].filter(([, elements]) => elements.length).map(([spot, elements]) => ({ spot, elements }));
+	return stored.flatMap(([spot, elements]) => {
+		if (!isSpot(spot)) return [];
+		const own = [...new Set(elements)].filter((element) => !placed.has(element));
+		for (const element of own) placed.add(element);
+		return own.length ? [{ spot, elements: own }] : [];
+	});
 }
 
 export function storeArrangement(arrangement: Arrangement): StoredArrangement {
@@ -89,7 +81,7 @@ const EXTENSION_HOME = { beside: SYSTEM_ELEMENTS, after: false };
 
 function firstFreeSpot(arrangement: Arrangement, preferred: Spot): Spot {
 	const edge = mainEdge(arrangement);
-	return [preferred, ...ALONGS.map((along) => spotAt(edge, along)), ...SPOTS].find((spot) => !islandAt(arrangement, spot))!;
+	return [preferred, ...ALONGS.map((along) => spotAt(edge, along)), ...SPOTS].find((spot) => !arrangement.some((island) => island.spot === spot))!;
 }
 
 function place(arrangement: Arrangement, element: string): Arrangement {

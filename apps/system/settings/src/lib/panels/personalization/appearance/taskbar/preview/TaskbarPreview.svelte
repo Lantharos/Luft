@@ -3,6 +3,7 @@
 	import {
 		edgeOf,
 		edgesIn,
+		idOf,
 		isVerticalEdge,
 		layBars,
 		mainEdge,
@@ -12,8 +13,7 @@
 		spotTargets,
 		type Arrangement,
 		type Edge,
-		type Layout,
-		type Spot
+		type Layout
 	} from '@luft/ui/taskbar';
 	import type { App } from '#lib/bindings.js';
 	import type { GlassStyle } from '../../glass/glass';
@@ -53,12 +53,11 @@
 		islands: () => bars.flatMap((bar) => bar.islands),
 		targets: () => targets,
 		screen: () => screen!,
-		middles,
+		boxOf,
 		select: (edge) => onselect(edge),
 		save: (next) => onarrange(next)
 	});
 
-	let stored: Arrangement = $derived(presentIn(layout.arrangement, present));
 	let current: Layout = $derived(arranging.draft ?? layout);
 	let visible: Arrangement = $derived(presentIn(current.arrangement, present));
 	let several = $derived(edgesIn(visible).length > 1);
@@ -82,7 +81,7 @@
 	);
 	let laid = $derived(
 		layBars(
-			visible.map(({ spot, elements }) => ({ spot, length: lengthOf(elements, isVerticalEdge(edgeOf(spot))) })),
+			visible.map((island) => ({ id: idOf(island), spot: island.spot, length: lengthOf(island.elements, isVerticalEdge(edgeOf(island.spot))) })),
 			frames,
 			{ width, height }
 		)
@@ -93,7 +92,7 @@
 			band: laid.bands.find(({ edge }) => edge === frame.edge),
 			islands: visible
 				.filter(({ spot }) => edgeOf(spot) === frame.edge)
-				.map((island): ShownIsland => ({ ...island, box: laid.islands.find(({ spot }) => spot === island.spot)! }))
+				.map((island): ShownIsland => ({ ...island, box: laid.islands.find(({ id }) => id === idOf(island))! }))
 		}))
 	);
 	let carried = $derived(arranging.grip && 'element' in arranging.grip ? arranging.grip.element : null);
@@ -112,16 +111,11 @@
 		if (natural[key]?.width !== width || natural[key]?.height !== height) natural[key] = { width, height };
 	}
 
-	function middles(spot: Spot) {
+	function boxOf(element: string) {
 		const origin = screen!.getBoundingClientRect();
-		const vertical = isVerticalEdge(edgeOf(spot));
-		return [...screen!.querySelectorAll<HTMLElement>(`[data-spot="${spot}"] [data-element]`)].map((child) => {
-			const box = child.getBoundingClientRect();
-			return { element: child.dataset.element!, middle: vertical ? box.top - origin.top + box.height / 2 : box.left - origin.left + box.width / 2 };
-		});
+		const { left, top, width, height } = screen!.querySelector(`[data-element="${element}"]`)!.getBoundingClientRect();
+		return { x: left - origin.left, y: top - origin.top, width, height };
 	}
-
-	const gripOf = ({ spot, elements }: ShownIsland) => ({ island: stored.find((island) => island.elements.includes(elements[0]))?.spot ?? spot });
 </script>
 
 <div
@@ -173,7 +167,6 @@
 			{#each bar.islands as island (keyOf(island.elements))}
 				<PreviewIsland
 					{island}
-					grip={gripOf(island)}
 					separate={!bar.band}
 					selected={marked}
 					look={bar.look}

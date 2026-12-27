@@ -19,17 +19,18 @@ export interface Placed {
 }
 
 export function placeAlong(span: Span, items: Placed[], gap: number, middle = (span.start + span.end) / 2): number[] {
-	const ends = { start: span.start, end: span.end };
-	for (const { along, length } of items) {
-		if (!length) continue;
-		if (along === 'start') ends.start = Math.max(ends.start, span.start + length + gap);
-		if (along === 'end') ends.end = Math.min(ends.end, span.end - length - gap);
-	}
+	const rows: Record<Along, number> = { start: 0, center: 0, end: 0 };
+	for (const { along, length } of items) if (length) rows[along] += length + gap;
+	const centre = rows.center - gap;
+	const next: Record<Along, number> = {
+		start: span.start,
+		center: Math.max(span.start + rows.start, Math.min(middle - centre / 2, span.end - rows.end - centre)),
+		end: span.end + gap - rows.end
+	};
 	return items.map(({ along, length }) => {
-		if (along === 'start') return span.start;
-		if (along === 'end') return span.end - length;
-		const centred = middle - length / 2;
-		return Math.max(ends.start, Math.min(centred, ends.end - length));
+		const at = next[along];
+		if (length) next[along] += length + gap;
+		return at;
 	});
 }
 
@@ -47,11 +48,13 @@ export interface BarFrame {
 }
 
 export interface IslandBox extends Box {
+	id: string;
 	spot: Spot;
 	edge: Edge;
 }
 
 export interface Sized {
+	id: string;
 	spot: Spot;
 	length: number;
 }
@@ -99,7 +102,8 @@ const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width 
 
 function layAlong(bar: BarFrame, islands: Sized[], span: Span, screen: Screen, gap: number): IslandBox[] {
 	const starts = placeAlong(span, islands.map(({ spot, length }) => ({ along: alongOf(spot), length })), gap);
-	return islands.map(({ spot, length }, index) => ({
+	return islands.map(({ id, spot, length }, index) => ({
+		id,
 		spot,
 		edge: bar.edge,
 		...boxOf(bar, { start: starts[index], end: starts[index] + length }, screen)
@@ -161,7 +165,7 @@ export function edgeNear({ width, height }: Screen, x: number, y: number, reach:
 
 export function spotTargets(thickness: number, margin: number, length: number, screen: Screen): IslandBox[] {
 	return layIslands(
-		SPOTS.map((spot) => ({ spot, length })),
+		SPOTS.map((spot) => ({ id: spot, spot, length })),
 		EDGES.map((edge) => ({ edge, shape: 'separate', thickness, margin, hides: false })),
 		screen
 	);

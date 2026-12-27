@@ -5,6 +5,7 @@ import {
 	DEFAULT_ARRANGEMENT,
 	edgeOf,
 	edgesIn,
+	idOf,
 	isVerticalEdge,
 	layBars,
 	marginOf,
@@ -105,9 +106,10 @@ export function layTaskbar({ arrangement, bars, gust }: SceneTaskbar, height: nu
 		const pad = (thickness - button) / 2;
 		return { edge, vertical: isVerticalEdge(edge), shape, look, thickness, margin: marginOf(shape), hides: autoHide !== 'never', button, pad, inset: pad };
 	});
-	const sized = shown.map(({ spot, elements }) => {
+	const sized = shown.map((island) => {
+		const { spot, elements } = island;
 		const { vertical, button, pad } = frames.find(({ edge }) => edge === edgeOf(spot))!;
-		return { spot, length: span(elements, vertical, button) + pad * 2 };
+		return { id: idOf(island), spot, length: span(elements, vertical, button) + pad * 2 };
 	});
 	const { bands, islands } = layBars(sized, frames, { width: SCREEN_WIDTH, height });
 	return frames.map(({ edge, vertical, shape, look, button, pad }) => ({
@@ -118,7 +120,7 @@ export function layTaskbar({ arrangement, bars, gust }: SceneTaskbar, height: nu
 		button,
 		pad,
 		band: bands.find((band) => band.edge === edge),
-		islands: shown.filter(({ spot }) => edgeOf(spot) === edge).map(({ spot, elements }) => ({ elements, box: islands.find((island) => island.spot === spot)! }))
+		islands: shown.filter(({ spot }) => edgeOf(spot) === edge).map((island) => ({ elements: island.elements, box: islands.find(({ id }) => id === idOf(island))! }))
 	}));
 }
 

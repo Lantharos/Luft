@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { edgeOf, edgesIn, layBars, PRESETS, SMALLEST, type Edge, type Preset, type PresetName } from '@luft/ui/taskbar';
+	import { edgeOf, edgesIn, idOf, layBars, PRESETS, SMALLEST, type Edge, type Preset, type PresetName } from '@luft/ui/taskbar';
 	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import { PRESETS as NAMES } from './options';
 
@@ -26,7 +26,7 @@
 			const { shape, size } = bars[edge]!;
 			return { edge, shape, thickness: size < SMALLEST ? THIN : THICK, margin: shape === 'bar' ? 0 : MARGIN, hides: false, inset: INSET };
 		});
-		const lengths = arrangement.map(({ spot, elements }) => ({ spot, length: elements.reduce((sum, element) => sum + LENGTHS[element], 0) }));
+		const lengths = arrangement.map((island) => ({ id: idOf(island), spot: island.spot, length: island.elements.reduce((sum, element) => sum + LENGTHS[element], 0) }));
 		const { bands, islands } = layBars(lengths, frames, { width: WIDTH, height: HEIGHT });
 		const joined = (edge: Edge) => bands.some((band) => band.edge === edge);
 		return { bands, islands: islands.map((island) => (joined(edgeOf(island.spot)) ? within(island) : island)) };
@@ -49,7 +49,7 @@
 			{#each bands as { edge, x, y, width, height } (edge)}
 				<rect fill="currentColor" opacity="0.45" {x} {y} {width} {height} />
 			{/each}
-			{#each islands as { spot, x, y, width, height } (spot)}
+			{#each islands as { id, x, y, width, height } (id)}
 				<rect fill="currentColor" {x} {y} {width} {height} rx={Math.min(width, height) / 2.5} />
 			{/each}
 		</svg>

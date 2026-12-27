@@ -26,7 +26,7 @@ The files live in `/var/swap`, numbered from 0. On btrfs, `luft-swap prepare` ma
 
 `luft-swap` checks every 10 seconds and at once when tasks wait on memory for 100 ms within 2 seconds. In the half minute after that it checks every second, if less than 3 GB of swap is free and there is room for more, so swap grows before it is needed rather than when it's already full. At start it turns file 0 back on and deletes any other file left from before; after a restart of the service it takes over the files that are still on. Btrfs refuses a swap file while it [moves chunks](/inside/system/storage/), so `luft-swap` waits up to a minute for that to finish before it turns one on.
 
-With encrypted homes, `/var/swap` is on the machine volume, which opens at the first sign-in. The computer starts with zram, and trustd starts `luft-swap.service` again once the volume is open. The service turns on its first file, moves what zram holds into it as soon as that fits in the memory that’s free, removes zram and turns zswap on.
+With encrypted homes, `/var/swap` is an ordinary folder on the machine volume, which opens at the first sign-in. Luft takes no snapshots of that volume, and btrfs refuses one while a swap file on it is in use. The computer starts with zram, and trustd starts `luft-swap.service` again once the volume is open. The service turns on its first file, moves what zram holds into it as soon as that fits in the memory that’s free, removes zram and turns zswap on.
 
 At startup, `luft-swap-prepare.service` prepares swap in the system mount namespace. That keeps the device visible as `/dev/zram0` in `/proc/swaps` for UDisks. The long-running swap manager runs in its own sandbox.
 

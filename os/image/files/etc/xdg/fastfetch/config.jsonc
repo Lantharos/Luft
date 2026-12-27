@@ -21,7 +21,10 @@
     "packages",
     "shell",
     "display",
-    "de",
+    {
+      "type": "de",
+      "format": "Luft"
+    },
     "wm",
     "terminal",
     "terminalfont",

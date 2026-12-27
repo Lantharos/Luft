@@ -42,7 +42,7 @@ firmware → shim (signed by Microsoft) → SushiBoot (Luft's key)
 | `security/crates/keyring` | Keeps secrets and requests credentials through Roof |
 | `services/watchdog` | Checks compositor health and handles graphics failures |
 
-The session identifies as `Luft:GNOME`. Desktop portals come from `luft-portal`. [Rover](/apps/rover/) provides file dialogs and Luft Keyring provides secrets. See [the session](/inside/desktop/kestrel/) for startup and crash recovery and [the Vulkan compositor](/inside/desktop/vulkan-compositor/) for rendering and window management.
+The session identifies as `Luft:GNOME`, since Chromium and Electron apps keep their passwords in the keyring only on desktops they know. Desktop portals come from `luft-portal`. [Rover](/apps/rover/) provides file dialogs and Luft Keyring provides secrets. See [the session](/inside/desktop/kestrel/) for startup and crash recovery and [the Vulkan compositor](/inside/desktop/vulkan-compositor/) for rendering and window management.
 
 ## The apps
 

@@ -16,7 +16,7 @@ AssertEnvironment=XDG_SESSION_TYPE=wayland
 Slice=session.slice
 Type=notify
 NotifyAccess=all
-ExecStart=@libexecdir@/kestrel-wrapper @bindir@/kestrel --native @bindir@/luft-session --desktop
+ExecStart=@@libexecdir@/kestrel-wrapper Kestrel @bindir@/kestrel --native @bindir@/luft-session --desktop
 Environment=KESTREL_WAIT_FOR_WALLPAPER=1
 Environment=GSETTINGS_SCHEMA_DIR=@schemadir@
 UnsetEnvironment=@unsafe_environment@

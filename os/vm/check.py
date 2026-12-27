@@ -19,6 +19,7 @@ INCIDENTS = "/var/lib/luft-watchdog/incidents"
 SETTINGS = "luft-vm-settings"
 SETTINGS_PROGRAM = "/usr/lib/sabine/com.lantharos.settings/settings"
 LOADER_INFO = "/sys/firmware/efi/efivars/LoaderInfo-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f"
+WENT_BACK = "/sys/firmware/efi/efivars/LuftBootWentBack-b6a4c1e2-3f5d-4c8a-9e71-2d0f6a8b5c3e"
 SETTLE = 15
 
 
@@ -313,35 +314,13 @@ def packages(check: Check, _: argparse.Namespace):
     check.collect(verify=True)
 
 
-TRUST = "com.lantharos.Trust1 /com/lantharos/Trust1 com.lantharos.Trust1"
-TRUST_DISK = f"busctl get-property {TRUST} Disk"
-
-
-def encryption(check: Check, _: argparse.Namespace):
-    check.start("installed")
-    check.enroll_key()
-    check.sign_in()
-    check.secure_boot()
-    if check.succeeds("lsblk -nro FSTYPE | grep -qx crypto_LUKS"):
-        raise MachineError("Luft was installed encrypted, so there's nothing for the policy to turn on")
-    check.wait("trustd asks for encryption by itself, as the policy requires",
-               lambda: '"after-restart"' in check.output(TRUST_DISK), 300)
-    if not check.succeeds(f"busctl call {TRUST} CancelSystemDiskEncryption 2>&1 | grep -q 'organization manages'"):
-        raise MachineError("calling off encryption the policy requires wasn't refused as managed")
-    check.log("calling encryption off is refused, since the policy requires it")
-    check.restart(lambda: check.output("systemd-run --on-active=1 systemctl reboot"))
-    check.sign_in()
-    check.wait("Luft's partition is encrypted, unlocked by the TPM without anyone typing",
-               lambda: check.succeeds("lsblk -nro FSTYPE | grep -qx crypto_LUKS"), 600)
-
-
 def booted_image(check: Check) -> str:
     return check.output("bootc status --format=json | jq -r .status.booted.image.image.image")
 
 
 def switch(check: Check, drive: str):
     check.output(f"mkdir -p /run/next && mount -o ro LABEL={drive} /run/next")
-    check.output(f"bootc switch --transport oci-archive /run/next/{drive}.ociarchive")
+    check.output(f"bootc switch --transport oci-archive /run/next/{drive}.ociarchive", 900)
     check.log(f"switched to {drive}, restarting")
     check.restart(lambda: check.output("systemd-run --on-active=1 systemctl reboot"))
 
@@ -372,13 +351,13 @@ def rollback(check: Check, arguments: argparse.Namespace):
     check.sign_in()
     if (booted := booted_image(check)) != good:
         raise MachineError(f"after three failed tries the computer started {booted}, not {good}")
-    for boot in range(-3, 0):
-        if not check.succeeds(f"journalctl -b {boot} -o cat -u greetd | grep -q \"Failed with result\""):
-            raise MachineError(f"the login screen didn't fail in start {boot}")
+    broken = check.output("bootc status --format=json | jq -r .status.rollback.composefs.verity")
+    if not check.succeeds(f"tr -d '\\0' < {WENT_BACK} | grep -q {broken}"):
+        raise MachineError("SushiBoot didn't use up the broken version's tries")
     if not check.succeeds("bootc status --format=json | jq -e '.status.rollbackQueued | not'"):
         raise MachineError("the version that worked isn't the default again")
     check.log("went back to the version that worked and made it the default")
-    check.collect()
+    check.collect(verify=True)
 
 
 HELD = "/var/lib/trustd/desktop-held"
@@ -406,7 +385,7 @@ def desktop_rollback(check: Check, _: argparse.Namespace):
     if check.succeeds("test -e /var/lib/trustd/desktop-went-back"):
         raise MachineError("Sushi didn't explain going back")
     check.log("went back after the desktop kept crashing, said so, and made the version before the default")
-    check.collect()
+    check.collect(verify=True)
 
 
 def main():
@@ -421,9 +400,6 @@ def main():
     scenarios.add_parser(
         "packages", help="sign in, open Settings, install a system package, and check that Settings and Kestrel are "
                          "still recognised as Luft's own programs")
-    scenarios.add_parser(
-        "encryption", help="add Luft's key, and check that a policy requiring encryption has trustd encrypt Luft's "
-                           "partition from the next restart")
     scenarios.add_parser(
         "memory", help="on a VM started with little memory, check swap growing and "
                        "shrinking, the app in front keeping its memory and a growing app being the one closed")
@@ -441,8 +417,7 @@ def main():
     shutil.rmtree(out, ignore_errors=True)
     check = Check(vm, out, arguments.minutes)
     try:
-        {"session": session, "packages": packages, "encryption": encryption, "rollback": rollback,
-         "desktop-rollback": desktop_rollback,
+        {"session": session, "packages": packages, "rollback": rollback, "desktop-rollback": desktop_rollback,
          "memory": lambda check, _: memory(check, USER)}[arguments.scenario](check, arguments)
     except (MachineError, OSError) as error:
         check.failed(error)

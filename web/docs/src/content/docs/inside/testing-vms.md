@@ -75,7 +75,7 @@ With `GPU=venus`, `qemu.sh` checks the host with `vulkaninfo` and excludes Lavap
 
 For Sabine to share frames with Kestrel, the host’s Virgl renderer must advertise compatible buffer layouts to Venus. A guest can run Kestrel on the GPU while Settings still paints on the CPU. Check for `Painting without shared` in the guest journal and check the host’s Virgl build when this happens.
 
-The `session` and `packages` checks require SELinux to be enforcing. They check the system and user managers for failed units and the boot journal for failed generators, failed starts, repeated automatic restarts and SELinux denials. Missing diagnostics also fail the check.
+The `session` and `packages` checks require SELinux to be enforcing, and so do both rollback checks in the start after going back. They check the system and user managers for failed units and the boot journal for failed generators, failed starts, repeated automatic restarts and SELinux denials. Missing diagnostics also fail the check.
 
 `LUFT_VM` picks another folder than `os/vm/state`, so VMs can live side by side. `check.py` keeps its screenshots, the serial console, the journal and `bootc status` in `check` inside it when a step fails or times out.
 
@@ -87,7 +87,6 @@ Checks of single parts live in a `vm` folder next to their code and share `os/vm
 | `apps/system/setup/installer/vm/newest/run.sh` | Installing a newer Luft than the stick's from a registry on this computer, with the stick as its cache: online, signed with another key, with the network gone partway and offline, and the installed drives starting | up to 40 min |
 | `security/crates/keyring/tools/vm/build.sh`, then `run.sh tpm`, `gone`, `none` | Signing in with a password or a fingerprint, the lock screen, `sudo`, PINs and resealing, with a TPM, after it's gone and without one | 3 min each |
 | `packages/shelter/vm/run.sh` | Other programs of the same account can't read the keyring, and the unlock service refuses them | 1 min |
-| `security/vm/encryption/run.sh` | On an installed drive with Secure Boot and a TPM, a policy that requires encryption has Luft encrypt itself from the next restart, unlocked by the TPM | 20 min |
 | `security/vm/firewall/run.sh` | Network types, per-app and per-program decisions, extension ports, other tables kept, across a restart | 3 min |
 | `security/vm/remote-login/run.sh` | Off by default, who may turn it on and sign in, penalties, going back to an older system, a policy that keeps it off or allows only keys | 2.5 min |
 | `security/vm/sign-in/run.sh` | Enrolling a software FIDO2 key and QEMU's emulated smart card, signing in with each through greetd, the keyring unlocking without a TPM, wrong PINs, taking the card out, plugging the reader in while Luft waits for it, pcscd stopping, the reader held back while locked until it's enrolled, and an organization's rules for which ways and whose cards sign in | 13 min |

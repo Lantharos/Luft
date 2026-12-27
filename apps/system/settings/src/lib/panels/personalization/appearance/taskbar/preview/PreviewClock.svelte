@@ -2,7 +2,7 @@
 	import { i18n } from '@luft/i18n';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 
-	let { vertical }: { vertical: boolean } = $props();
+	let { vertical, thin }: { vertical: boolean; thin: boolean } = $props();
 
 	const CLOCK_TICK = 30_000;
 
@@ -43,7 +43,7 @@
 {#if vertical}
 	<span class="time vertical">{time}</span>
 {:else}
-	<span class="time stacked"><span>{date}</span><span>{time}</span></span>
+	<span class={['time', 'stacked', { thin }]}><span>{date}</span><span>{time}</span></span>
 {/if}
 
 <style>
@@ -67,5 +67,11 @@
 		align-items: center;
 		font-size: 7.5px;
 		line-height: 1.2;
+	}
+
+	.stacked.thin {
+		flex-direction: row;
+		gap: 4px;
+		font-size: 8.5px;
 	}
 </style>

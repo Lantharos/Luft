@@ -5,54 +5,51 @@
 	import { AppIcon } from '@luft/ui';
 	import type { App } from '#lib/bindings.js';
 	import type { GlassStyle } from '../glass/glass';
-	import type { Look, Style } from '../taskbar/options';
-	import type { LaidTaskbar } from './scene';
+	import type { LaidBar } from './scene';
 
 	interface Props {
-		laid: LaidTaskbar;
-		look: Look;
+		bar: LaidBar;
 		material: GlassStyle;
 		frost: number;
-		style: Style;
 		scale: number;
 		apps: App[];
 		rounded: boolean;
 	}
 
-	let { laid, look, material, frost, style, scale, apps, rounded }: Props = $props();
+	let { bar, material, frost, scale, apps, rounded }: Props = $props();
 
 	const DOCK_APPS = 5;
 	const VERTICAL_APPS = 3;
 	const ICON_SHARE = 0.62;
 
-	let paint = $derived(paintFor(look, material, frost));
-	let button = $derived(laid.button * scale);
+	let paint = $derived(paintFor(bar.look, material, frost));
+	let button = $derived(bar.button * scale);
 	let icon = $derived(Math.max(1, Math.round(button * ICON_SHARE)));
-	let radius = $derived((8 + laid.pad) * scale);
+	let radius = $derived((8 + bar.pad) * scale);
 	const px = (value: number) => `${value * scale}px`;
-	const slots = (vertical: boolean) => Array.from({ length: vertical ? VERTICAL_APPS : DOCK_APPS }, (_, index) => apps[index] ?? null);
+	let slots = $derived(Array.from({ length: bar.vertical ? VERTICAL_APPS : DOCK_APPS }, (_, index) => apps[index] ?? null));
 </script>
 
 <div class="taskbar" style:--surface={paint.surface} style:--backdrop={paint.backdrop} style:--ink={paint.ink} style:--focused={paint.focused} style:--button="{button}px" style:--radius="{rounded ? radius : 0}px" style:--slot-radius="{rounded ? button * 0.3 : 0}px">
-	{#if laid.bar}
-		<span class={['bar', { floating: style === 'floating' }]} style:left={px(laid.bar.x)} style:top={px(laid.bar.y)} style:width={px(laid.bar.width)} style:height={px(laid.bar.height)}>
-			{#if look === 'gradient-blur'}<GradientBlur extended={style === 'bar'} edge={laid.bar.edge} />{/if}
+	{#if bar.band}
+		<span class={['bar', { floating: bar.shape === 'floating' }]} style:left={px(bar.band.x)} style:top={px(bar.band.y)} style:width={px(bar.band.width)} style:height={px(bar.band.height)}>
+			{#if bar.look === 'gradient-blur'}<GradientBlur extended={bar.shape === 'bar'} edge={bar.edge} />{/if}
 		</span>
 	{/if}
-	{#each laid.islands as island (island.elements.join(' '))}
+	{#each bar.islands as island (island.elements.join(' '))}
 		<span
-			class={['island', { separate: !laid.bar, vertical: island.vertical }]}
+			class={['island', { separate: !bar.band, vertical: bar.vertical }]}
 			style:left={px(island.box.x)}
 			style:top={px(island.box.y)}
 			style:width={px(island.box.width)}
 			style:height={px(island.box.height)}
 		>
-			{#if !laid.bar && look === 'gradient-blur'}<GradientBlur edge={island.edge} />{/if}
+			{#if !bar.band && bar.look === 'gradient-blur'}<GradientBlur edge={bar.edge} />{/if}
 			{#each island.elements as element (element)}
 				{#if element === 'gust'}
 					<span class="slot"><StartMark size={Math.round(button * 0.5)} /></span>
 				{:else if element === 'dock'}
-					{#each slots(island.vertical) as app, index (index)}
+					{#each slots as app, index (index)}
 						<span class={['slot', { focused: index === 0 }]}>
 							{#if app}
 								<AppIcon icon={app.icon} id={app.id} size={icon} />
@@ -62,7 +59,7 @@
 						</span>
 					{/each}
 				{:else if element === 'clock'}
-					<span class={['clock', { vertical: island.vertical }]}><span></span><span></span></span>
+					<span class={['clock', { vertical: bar.vertical }]}><span></span><span></span></span>
 				{:else}
 					<span class={['status', element === 'tray' && 'tray']}><span></span><span></span>{#if element !== 'tray'}<span></span>{/if}</span>
 				{/if}

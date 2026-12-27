@@ -1,20 +1,26 @@
 import {
+	edgeNear,
 	edgeOf,
-	elementTo,
+	islandOf,
 	isVerticalEdge,
-	islandTo,
+	moveBar,
+	moveElement,
+	moveIsland,
+	rearranged,
 	spotNear,
 	stepElement,
 	stepIsland,
-	type Arrangement,
 	type Box,
 	type Direction,
+	type Edge,
 	type IslandBox,
+	type Layout,
 	type Spot
 } from '@luft/ui/taskbar';
 
 const THRESHOLD = 4;
 const AROUND_ISLAND = 6;
+const REACH = 0.3;
 const KEYS: Record<string, Direction> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 export interface ShownIsland {
@@ -23,43 +29,39 @@ export interface ShownIsland {
 	box: Box;
 }
 
-export type Grip = { island: Spot } | { element: string };
+export type Grip = { bar: Edge } | { island: Spot } | { element: string };
 
 export interface ArrangingHost {
-	arrangement(): Arrangement;
+	layout(): Layout;
 	islands(): ShownIsland[];
 	targets(): IslandBox[];
-	joined(): boolean;
-	origin(): { x: number; y: number };
+	screen(): HTMLElement;
 	middles(spot: Spot): { element: string; middle: number }[];
-	save(arrangement: Arrangement): void;
+	select(edge: Edge): void;
+	save(layout: Layout): void;
 }
 
 export class Arranging {
-	draft = $state<Arrangement | null>(null);
+	draft = $state.raw<Layout | null>(null);
 	grip = $state<Grip | null>(null);
 	pointer = $state({ x: 0, y: 0 });
 	offset = $state({ x: 0, y: 0 });
 	aimed = $state<Spot | null>(null);
+	#edge: Edge = 'bottom';
 	#pressed: { grip: Grip; x: number; y: number; offset: { x: number; y: number } } | null = null;
-	#reach: () => number;
 
-	constructor(
-		private readonly host: ArrangingHost,
-		reach: () => number
-	) {
-		this.#reach = reach;
-	}
+	constructor(private readonly host: ArrangingHost) {}
 
 	get dragging() {
 		return this.grip !== null;
 	}
 
-	press(event: PointerEvent, grip: Grip, box: Box) {
+	press(event: PointerEvent, grip: Grip, edge: Edge, box: Box) {
 		if (event.button !== 0) return;
 		const { x, y } = this.#local(event);
 		this.#pressed = { grip, x, y, offset: { x: x - box.x, y: y - box.y } };
-		(event.currentTarget as Element).setPointerCapture(event.pointerId);
+		this.#edge = edge;
+		this.host.screen().setPointerCapture(event.pointerId);
 	}
 
 	move(event: PointerEvent) {
@@ -76,49 +78,67 @@ export class Arranging {
 	}
 
 	release() {
+		if (!this.#pressed) return;
+		const { draft } = this;
+		this.cancel();
+		if (draft) this.host.save(draft);
+		this.host.select(this.#edge);
+	}
+
+	cancel() {
 		this.#pressed = null;
-		const draft = this.draft;
 		this.grip = null;
 		this.aimed = null;
 		this.draft = null;
-		if (draft) this.host.save(draft);
 	}
 
-	key(event: KeyboardEvent, grip: Grip) {
+	key(event: KeyboardEvent, grip: { island: Spot } | { element: string }) {
 		const direction = KEYS[event.key];
 		if (!direction) return;
 		event.preventDefault();
-		const { arrangement, targets, joined } = this.host;
+		const layout = this.host.layout();
+		const { arrangement } = layout;
+		const element = 'element' in grip ? grip.element : arrangement.find(({ spot }) => spot === grip.island)!.elements[0];
 		const moved =
-			'island' in grip
-				? stepIsland(arrangement(), grip.island, direction, targets(), joined())
-				: stepElement(arrangement(), grip.element, direction, targets(), joined(), document.dir === 'rtl');
-		this.host.save(moved);
+			'element' in grip
+				? stepElement(arrangement, element, direction, this.host.targets(), document.dir === 'rtl')
+				: stepIsland(arrangement, grip.island, direction, this.host.targets());
+		this.host.save(rearranged(layout, moved, edgeOf(islandOf(arrangement, element)!.spot)));
+		this.host.select(edgeOf(islandOf(moved, element)!.spot));
 	}
 
 	#local(event: PointerEvent) {
-		const origin = this.host.origin();
+		const origin = this.host.screen().getBoundingClientRect();
 		return { x: event.clientX - origin.x, y: event.clientY - origin.y };
 	}
 
-	#aim(grip: Grip, x: number, y: number): Arrangement {
-		const arrangement = this.host.arrangement();
-		const joined = this.host.joined();
-		const spot = spotNear(this.host.targets(), x, y, this.#reach());
+	#aim(grip: Grip, x: number, y: number): Layout {
+		const layout = this.host.layout();
+		const { arrangement } = layout;
+		const { clientWidth: width, clientHeight: height } = this.host.screen();
+		const reach = Math.min(width, height) * REACH;
+		if ('bar' in grip) {
+			this.#edge = edgeNear({ width, height }, x, y, reach) ?? grip.bar;
+			return this.#edge === grip.bar ? layout : moveBar(layout, grip.bar, this.#edge);
+		}
+		const spot = spotNear(this.host.targets(), x, y, reach);
 		if ('island' in grip) {
 			this.aimed = spot;
-			return spot ? islandTo(arrangement, grip.island, spot, joined) : arrangement;
+			this.#edge = edgeOf(spot ?? grip.island);
+			return spot ? rearranged(layout, moveIsland(arrangement, grip.island, spot), edgeOf(grip.island)) : layout;
 		}
+		const home = edgeOf(islandOf(arrangement, grip.element)!.spot);
 		const island = this.host.islands().find(({ box }) => within(box, x, y, AROUND_ISLAND));
-		if (island) {
-			this.aimed = null;
-			const vertical = isVerticalEdge(edgeOf(island.spot));
-			const others = this.host.middles(island.spot).filter(({ element }) => element !== grip.element);
-			const index = others.filter(({ middle }) => middle < (vertical ? y : x)).length;
-			return elementTo(arrangement, grip.element, island.spot, index, joined);
-		}
-		this.aimed = spot;
-		return spot ? elementTo(arrangement, grip.element, spot, Infinity, joined) : arrangement;
+		this.aimed = island ? null : spot;
+		const to = island?.spot ?? spot;
+		this.#edge = to ? edgeOf(to) : home;
+		if (!to) return layout;
+		return rearranged(layout, moveElement(arrangement, grip.element, to, island ? this.#indexIn(island.spot, grip.element, x, y) : Infinity), home);
+	}
+
+	#indexIn(spot: Spot, element: string, x: number, y: number) {
+		const along = isVerticalEdge(edgeOf(spot)) ? y : x;
+		return this.host.middles(spot).filter((other) => other.element !== element && other.middle < along).length;
 	}
 }
 

@@ -13,17 +13,12 @@
 		type ElementPlace,
 		type StoredArrangement
 	} from '@luft/ui/taskbar';
-	import { app } from '#lib/state/app.svelte.js';
 	import { KESTREL_SCHEMA, SettingsGroup } from '#lib/state/gsettings.svelte.js';
 
 	let { element }: { element: string } = $props();
 
-	const taskbar = new SettingsGroup<{ 'taskbar-style': string; 'taskbar-arrangement': StoredArrangement }>(KESTREL_SCHEMA, [
-		'taskbar-style',
-		'taskbar-arrangement'
-	]);
+	const taskbar = new SettingsGroup<{ 'taskbar-arrangement': StoredArrangement }>(KESTREL_SCHEMA, ['taskbar-arrangement']);
 
-	let separate = $derived(taskbar.values['taskbar-style'] === 'separate');
 	let arrangement = $derived(
 		completeArrangement(parseArrangement(taskbar.values['taskbar-arrangement'] ?? storeArrangement(DEFAULT_ARRANGEMENT)), [...BUILT_IN_ELEMENTS, element])
 	);
@@ -44,10 +39,6 @@
 
 {#if !taskbar.loaded}
 	<Row title={t('settings-extensions-place')} />
-{:else if separate}
-	<Row title={t('settings-extensions-place')} description={t('settings-extensions-place-islands')}>
-		<button type="button" class="button" onclick={() => app.open('appearance/taskbar')}>{t('settings-extensions-place-edit')}</button>
-	</Row>
 {:else}
 	<Row title={t('settings-extensions-place')}>
 		<Select label={t('settings-extensions-place')} {options} value={placeOf(arrangement, element) ?? ''} placeholder={t('settings-extensions-place-elsewhere')} onchange={place} />

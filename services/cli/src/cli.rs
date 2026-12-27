@@ -54,7 +54,7 @@ pub enum Command {
         #[command(subcommand)]
         action: SettingsAction,
     },
-    /// Change settings: luft set appearance.style=dark taskbar.size=large
+    /// Change settings: luft set appearance.style=dark taskbar.bottom.size=56
     Set(SetArgs),
     /// Change the settings a JSON file lists, or standard input with -
     Apply {

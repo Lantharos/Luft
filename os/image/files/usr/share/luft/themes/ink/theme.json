@@ -13,13 +13,15 @@
       "accent-color": "#e0a458",
       "pure-black": true,
       "taskbar-arrangement": [["left-start", ["gust", "dock"]], ["left-end", ["tray", "status", "clock"]]],
-      "taskbar-style": "floating",
-      "taskbar-look": "solid",
-      "taskbar-size": 48,
       "lock-screen-material": "clear"
     },
     "com.lantharos.luft.glass": {
       "material": "rina"
+    },
+    "com.lantharos.luft.taskbar.left": {
+      "shape": "floating",
+      "look": "solid",
+      "size": 48
     }
   }
 }

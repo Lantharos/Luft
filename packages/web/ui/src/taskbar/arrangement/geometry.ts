@@ -1,4 +1,5 @@
-import { alongOf, edgeOf, isVerticalEdge, SPOTS, type Along, type Edge, type Spot } from './model';
+import type { Shape } from './bars';
+import { alongOf, edgeOf, EDGES, isVerticalEdge, SPOTS, type Along, type Edge, type Spot } from './model';
 
 export interface Box {
 	x: number;
@@ -32,12 +33,17 @@ export function placeAlong(span: Span, items: Placed[], gap: number, middle = (s
 	});
 }
 
-export interface IslandFrame {
+export interface Screen {
 	width: number;
 	height: number;
+}
+
+export interface BarFrame {
+	edge: Edge;
+	shape: Shape;
 	thickness: number;
 	margin: number;
-	rightToLeft: boolean;
+	hides: boolean;
 }
 
 export interface IslandBox extends Box {
@@ -45,71 +51,119 @@ export interface IslandBox extends Box {
 	edge: Edge;
 }
 
-type Corner = { horizontal: 'top' | 'bottom'; vertical: 'left' | 'right' };
-const CORNERS: Corner[] = (['top', 'bottom'] as const).flatMap((horizontal) => (['left', 'right'] as const).map((vertical) => ({ horizontal, vertical })));
-
-function bandOf(edge: Edge, { width, height, thickness, margin }: IslandFrame): Box {
-	switch (edge) {
-		case 'bottom':
-			return { x: 0, y: height - margin - thickness, width, height: thickness };
-		case 'top':
-			return { x: 0, y: margin, width, height: thickness };
-		case 'left':
-			return { x: margin, y: 0, width: thickness, height };
-		case 'right':
-			return { x: width - margin - thickness, y: 0, width: thickness, height };
-	}
-}
-
-const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-
 export interface Sized {
 	spot: Spot;
 	length: number;
 }
 
-export type Fitter<T extends Sized> = (islands: T[], span: number, gap: number) => number[];
+const ENDS = { bottom: ['left', 'right'], top: ['left', 'right'], left: ['top', 'bottom'], right: ['top', 'bottom'] } as const;
 
-function layEdge<T extends Sized>(edge: Edge, islands: T[], span: Span, frame: IslandFrame, fit?: Fitter<T>): IslandBox[] {
-	const band = bandOf(edge, frame);
-	const lengths = fit ? fit(islands, span.end - span.start, frame.margin) : islands.map(({ length }) => length);
-	const starts = placeAlong(span, islands.map(({ spot }, index) => ({ along: alongOf(spot), length: lengths[index] })), frame.margin);
-	return islands.map(({ spot }, index) => {
-		const length = lengths[index];
-		if (isVerticalEdge(edge)) return { spot, edge, x: band.x, y: starts[index], width: band.width, height: length };
-		const x = frame.rightToLeft ? frame.width - starts[index] - length : starts[index];
-		return { spot, edge, x, y: band.y, width: length, height: band.height };
-	});
+const depthOf = ({ thickness, margin }: BarFrame) => thickness + margin;
+
+function yieldsTo(bar: BarFrame, other: BarFrame): boolean {
+	if (other.shape === 'separate') return false;
+	if (bar.hides !== other.hides) return bar.hides;
+	return isVerticalEdge(bar.edge) || bar.shape === 'separate';
 }
 
-export function layIslands<T extends Sized>(islands: T[], frame: IslandFrame, fit?: Fitter<T>): IslandBox[] {
-	const on = (edge: Edge) => islands.filter(({ spot }) => edgeOf(spot) === edge);
-	const full = (edge: Edge): Span => {
-		const length = isVerticalEdge(edge) ? frame.height : frame.width;
-		return { start: frame.margin, end: length - frame.margin };
+export type Ends = [number, number];
+
+export function endsOf(bar: BarFrame, bars: BarFrame[]): Ends {
+	const taken = (end: Edge) => {
+		const other = bars.find(({ edge }) => edge === end);
+		return other && yieldsTo(bar, other) ? depthOf(other) : 0;
 	};
-	const boxes = (['top', 'bottom'] as const).flatMap((edge) => layEdge(edge, on(edge), full(edge), frame, fit));
-	for (const edge of ['left', 'right'] as const) {
-		const span = full(edge);
-		const first = layEdge(edge, on(edge), span, frame);
-		for (const { horizontal, vertical } of CORNERS) {
-			if (vertical !== edge) continue;
-			const row = bandOf(horizontal, frame);
-			const column = bandOf(vertical, frame);
-			const crowded = boxes.some((box) => box.edge === horizontal && overlaps(box, column)) && first.some((box) => overlaps(box, row));
-			if (!crowded) continue;
-			if (horizontal === 'top') span.start = row.y + row.height + frame.margin;
-			else span.end = row.y - frame.margin;
-		}
-		boxes.push(...layEdge(edge, on(edge), span, frame, fit));
-	}
-	return boxes;
+	const [before, after] = ENDS[bar.edge];
+	return [taken(before), taken(after)];
 }
 
-export function spotTargets(frame: IslandFrame, length: number): IslandBox[] {
+export function spanOf(bar: BarFrame, bars: BarFrame[], screen: Screen): Span {
+	const [before, after] = endsOf(bar, bars);
+	return { start: before + bar.margin, end: (isVerticalEdge(bar.edge) ? screen.height : screen.width) - after - bar.margin };
+}
+
+export function boxOf({ edge, thickness, margin }: BarFrame, { start, end }: Span, { width, height }: Screen): Box {
+	switch (edge) {
+		case 'bottom':
+			return { x: start, y: height - margin - thickness, width: end - start, height: thickness };
+		case 'top':
+			return { x: start, y: margin, width: end - start, height: thickness };
+		case 'left':
+			return { x: margin, y: start, width: thickness, height: end - start };
+		case 'right':
+			return { x: width - margin - thickness, y: start, width: thickness, height: end - start };
+	}
+}
+
+const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+function layAlong(bar: BarFrame, islands: Sized[], span: Span, screen: Screen, gap: number): IslandBox[] {
+	const starts = placeAlong(span, islands.map(({ spot, length }) => ({ along: alongOf(spot), length })), gap);
+	return islands.map(({ spot, length }, index) => ({
+		spot,
+		edge: bar.edge,
+		...boxOf(bar, { start: starts[index], end: starts[index] + length }, screen)
+	}));
+}
+
+export function layIslands(islands: Sized[], bars: BarFrame[], screen: Screen): IslandBox[] {
+	const separate = bars.filter(({ shape }) => shape === 'separate');
+	const on = (edge: Edge) => islands.filter(({ spot }) => edgeOf(spot) === edge);
+	const across = separate.filter(({ edge }) => !isVerticalEdge(edge));
+	const boxes = across.flatMap((bar) => layAlong(bar, on(bar.edge), spanOf(bar, bars, screen), screen, bar.margin));
+	const down = separate.filter(({ edge }) => isVerticalEdge(edge));
+	return boxes.concat(
+		down.flatMap((bar) => {
+			const span = spanOf(bar, bars, screen);
+			const column = boxOf(bar, { start: 0, end: screen.height }, screen);
+			const first = layAlong(bar, on(bar.edge), span, screen, bar.margin);
+			for (const other of across) {
+				const row = boxOf(other, { start: 0, end: screen.width }, screen);
+				const crowded = boxes.some((box) => box.edge === other.edge && overlaps(box, column)) && first.some((box) => overlaps(box, row));
+				if (!crowded) continue;
+				if (other.edge === 'top') span.start = depthOf(other) + bar.margin;
+				else span.end = screen.height - depthOf(other) - bar.margin;
+			}
+			return layAlong(bar, on(bar.edge), span, screen, bar.margin);
+		})
+	);
+}
+
+export interface Laid {
+	bands: (Box & { edge: Edge })[];
+	islands: IslandBox[];
+}
+
+export function layBars(islands: Sized[], bars: (BarFrame & { inset: number })[], screen: Screen): Laid {
+	const joined = bars.filter(({ shape }) => shape !== 'separate').map((bar) => ({ bar, span: spanOf(bar, bars, screen) }));
+	return {
+		bands: joined.map(({ bar, span }) => ({ edge: bar.edge, ...boxOf(bar, span, screen) })),
+		islands: [
+			...joined.flatMap(({ bar, span }) =>
+				layAlong(
+					bar,
+					islands.filter(({ spot }) => edgeOf(spot) === bar.edge),
+					{ start: span.start + bar.inset, end: span.end - bar.inset },
+					screen,
+					bar.inset
+				)
+			),
+			...layIslands(islands, bars, screen)
+		]
+	};
+}
+
+export function edgeNear({ width, height }: Screen, x: number, y: number, reach: number): Edge | null {
+	const distances: Record<Edge, number> = { bottom: height - y, left: x, top: y, right: width - x };
+	const nearest = EDGES.reduce((best, edge) => (distances[edge] < distances[best] ? edge : best));
+	return distances[nearest] <= reach ? nearest : null;
+}
+
+export function spotTargets(thickness: number, margin: number, length: number, screen: Screen): IslandBox[] {
 	return layIslands(
 		SPOTS.map((spot) => ({ spot, length })),
-		frame
+		EDGES.map((edge) => ({ edge, shape: 'separate', thickness, margin, hides: false })),
+		screen
 	);
 }
 

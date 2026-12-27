@@ -18,12 +18,12 @@ asks:
 ```sh
 luft status
 luft settings list --page appearance/taskbar
-luft set appearance.style=dark taskbar.size=56
+luft set appearance.style=dark taskbar.bottom.size=56
 ```
 
 ## Settings
 
-`luft settings list` shows every setting luft knows, with its id, its name in Settings and what it is now. `luft settings describe appearance.style` says what values it takes and where it is in Settings. Name a setting by its id or by the name Settings shows, in quotes when it has spaces:
+`luft settings list` shows every setting luft knows, with its id, its name in Settings and what it is now. `luft settings describe appearance.style` says what values it takes and where it is in Settings. Name a setting by its id or by the name Settings shows, in quotes when it has spaces. Each edge of the taskbar has its own, such as `taskbar.top.look`:
 
 ```sh
 luft settings get "Release channel"
@@ -33,7 +33,7 @@ luft set "Repeat keys=off" keyboard.repeat-delay=400
 `luft apply changes.json` takes the same changes from a file, as an object of setting and value, and `luft apply -` reads them from standard input:
 
 ```json
-{ "appearance.style": "dark", "taskbar.auto-hide": "windows", "power.screen-off": 300 }
+{ "appearance.style": "dark", "taskbar.bottom.auto-hide": "windows", "power.screen-off": 300 }
 ```
 
 Every change in one command is checked first. If one setting or value is wrong, nothing changes.

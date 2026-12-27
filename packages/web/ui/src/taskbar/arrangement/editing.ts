@@ -1,7 +1,7 @@
+import type { Bars, BarSettings, Layout } from './bars';
 import { spotToward, type IslandBox } from './geometry';
 import {
 	ALONGS,
-	alongOf,
 	completeArrangement,
 	DEFAULT_ARRANGEMENT,
 	edgeOf,
@@ -38,25 +38,16 @@ export function moveElement(arrangement: Arrangement, element: string, spot: Spo
 	return without.map((island) => (island === target ? { ...island, elements: island.elements.toSpliced(at, 0, element) } : island));
 }
 
-export function moveBar(arrangement: Arrangement, edge: Edge): Arrangement {
+export function gatherOn(arrangement: Arrangement, edge: Edge): Arrangement {
 	const groups = joinedGroups(arrangement, mainEdge(arrangement));
 	return ALONGS.filter((along) => groups[along].length).map((along) => ({ spot: spotAt(edge, along), elements: groups[along] }));
 }
 
-export function islandTo(arrangement: Arrangement, from: Spot, spot: Spot, joined: boolean): Arrangement {
-	if (!joined || edgeOf(spot) === edgeOf(from)) return moveIsland(arrangement, from, spot);
-	return moveIsland(moveBar(arrangement, edgeOf(spot)), spotAt(edgeOf(spot), alongOf(from)), spot);
-}
-
-export function elementTo(arrangement: Arrangement, element: string, spot: Spot, index: number, joined: boolean): Arrangement {
-	return moveElement(arrangement, element, joined ? spotAt(mainEdge(arrangement), alongOf(spot)) : spot, index);
-}
-
 export type Direction = [number, number];
 
-export function stepIsland(arrangement: Arrangement, spot: Spot, direction: Direction, targets: IslandBox[], joined: boolean): Arrangement {
+export function stepIsland(arrangement: Arrangement, spot: Spot, direction: Direction, targets: IslandBox[]): Arrangement {
 	const to = spotToward(targets, spot, direction);
-	return to ? islandTo(arrangement, spot, to, joined) : arrangement;
+	return to ? moveIsland(arrangement, spot, to) : arrangement;
 }
 
 export function stepElement(
@@ -64,7 +55,6 @@ export function stepElement(
 	element: string,
 	[dx, dy]: Direction,
 	targets: IslandBox[],
-	joined: boolean,
 	rightToLeft: boolean
 ): Arrangement {
 	const island = islandOf(arrangement, element);
@@ -74,17 +64,21 @@ export function stepElement(
 	const index = island.elements.indexOf(element);
 	const across = vertical ? dx : dy;
 	if (!across && index + along >= 0 && index + along < island.elements.length)
-		return elementTo(arrangement, element, island.spot, index + along, joined);
+		return moveElement(arrangement, element, island.spot, index + along);
 	const to = spotToward(targets, island.spot, [dx, dy]);
-	return to ? elementTo(arrangement, element, to, along < 0 ? Infinity : 0, joined) : arrangement;
+	return to ? moveElement(arrangement, element, to, along < 0 ? Infinity : 0) : arrangement;
 }
 
-export type PresetName = 'classic' | 'centered' | 'mac' | 'side';
+export type PresetName = 'classic' | 'centered' | 'mac' | 'two' | 'side';
+
+type PresetBar = Omit<BarSettings, 'autoHide'>;
 
 export interface Preset {
 	arrangement: Arrangement;
-	style: 'bar' | 'separate' | null;
+	bars: Partial<Record<Edge, PresetBar>>;
 }
+
+const TASKBAR: PresetBar = { shape: 'bar', look: 'glass', size: 48 };
 
 export const PRESETS: Record<PresetName, Preset> = {
 	classic: {
@@ -92,24 +86,53 @@ export const PRESETS: Record<PresetName, Preset> = {
 			{ spot: 'bottom-start', elements: ['gust', 'dock'] },
 			{ spot: 'bottom-end', elements: [...SYSTEM_ELEMENTS] }
 		],
-		style: 'bar'
+		bars: { bottom: TASKBAR }
 	},
-	centered: { arrangement: DEFAULT_ARRANGEMENT, style: null },
+	centered: { arrangement: DEFAULT_ARRANGEMENT, bars: { bottom: TASKBAR } },
 	mac: {
 		arrangement: [
-			{ spot: 'bottom-center', elements: ['gust', 'dock'] },
+			{ spot: 'bottom-center', elements: ['dock'] },
+			{ spot: 'top-start', elements: ['gust'] },
 			{ spot: 'top-end', elements: [...SYSTEM_ELEMENTS] }
 		],
-		style: 'separate'
+		bars: { bottom: { shape: 'separate', look: 'glass', size: 54 }, top: { shape: 'bar', look: 'transparent', size: 30 } }
+	},
+	two: {
+		arrangement: [
+			{ spot: 'bottom-start', elements: ['gust'] },
+			{ spot: 'bottom-center', elements: ['dock'] },
+			{ spot: 'top-center', elements: ['clock'] },
+			{ spot: 'top-end', elements: ['tray', 'status'] }
+		],
+		bars: { bottom: TASKBAR, top: { shape: 'bar', look: 'solid', size: 30 } }
 	},
 	side: {
 		arrangement: [
 			{ spot: 'left-center', elements: ['gust', 'dock'] },
-			{ spot: 'bottom-end', elements: [...SYSTEM_ELEMENTS] }
+			{ spot: 'top-center', elements: ['clock'] },
+			{ spot: 'top-end', elements: ['tray', 'status'] }
 		],
-		style: 'separate'
+		bars: { left: { shape: 'separate', look: 'glass', size: 48 }, top: { shape: 'bar', look: 'gradient-blur', size: 30 } }
 	}
 };
+
+export function presetIn(arrangement: Arrangement, bars: Bars): PresetName | null {
+	return (
+		(Object.keys(PRESETS) as PresetName[]).find(
+			(name) =>
+				sameArrangement(presetArrangement(name, arrangement), arrangement) &&
+				Object.entries(PRESETS[name].bars).every(([edge, { shape }]) => bars[edge as Edge].shape === shape)
+		) ?? null
+	);
+}
+
+export function presetLayout(name: PresetName, { arrangement, bars }: Layout): Layout {
+	const next = presetArrangement(name, arrangement);
+	const main = mainEdge(next);
+	const { autoHide } = bars[mainEdge(arrangement)];
+	const placed = Object.entries(PRESETS[name].bars).map(([edge, bar]) => [edge, { ...bar, autoHide: edge === main ? autoHide : 'never' }]);
+	return { arrangement: next, bars: { ...bars, ...Object.fromEntries(placed) } };
+}
 
 export function presetArrangement(name: PresetName, current: Arrangement): Arrangement {
 	return completeArrangement(PRESETS[name].arrangement, current.flatMap((island) => island.elements));

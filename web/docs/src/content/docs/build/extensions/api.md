@@ -123,7 +123,7 @@ The toggle has `update(changes)`.
 
 `taskbar.addItem({ icon, label, onClick?, menu? })` adds a button next to the clock. `menu` takes the same entries as a quick settings menu, without settings; it opens on a right click, or on any click without `onClick`. The item has `update(changes)`.
 
-`taskbar.addElement(options)` adds an element that Roof draws from views, like a pop-up's. People decide where it goes: an island of its own, or inside another island, on any edge of the display. The extension never places it; it describes what it shows for wherever it is.
+`taskbar.addElement(options)` adds an element that Roof draws from views, like a pop-up's. People decide where it goes: on any edge of the display, in a group of its own or inside another one. The extension never places it; it describes what it shows for wherever it is.
 
 | Option | Is |
 | --- | --- |
@@ -136,7 +136,7 @@ The toggle has `update(changes)`.
 | `onExpandedChanged(expanded)` | It grew under the pointer or shrank back, for what only needs updating while it's grown |
 | `onDrop(paths)` | Files were dropped on it from Rover or another app, by their full paths. It lights up while files are dragged over it. Not in a sandbox |
 
-The element has `update(changes)`, `refresh()` to ask for its views again, and `dispose()`. Pop-ups can be anchored to it. Make every `content` fit both directions and a narrow island; to let people choose where it sits on a one-bar taskbar, put a `taskbar-place` item on the extension's Settings page.
+The element has `update(changes)`, `refresh()` to ask for its views again, and `dispose()`. Pop-ups can be anchored to it. Make every `content` fit both directions and a thin bar, down to 28px; to let people choose where it sits from the extension's own page, put a `taskbar-place` item on the extension's Settings page.
 
 ## popups
 
@@ -272,7 +272,7 @@ Without anything else, an extension's page in Settings → Extensions lists the 
 | `{ type: 'sprite', title, description?, image, cell, columns, frames, rate, checked?, onToggled?, actions? }` | A row with a small animation at its start: `frames` of a sheet of `cell` pixel frames, `columns` wide, looping `rate` times a second, with an optional switch and buttons |
 | `{ type: 'page', key, title, value?, sections }` | A row that opens a page of its own, the way Settings' own pages open, for an area with many settings. `value` is what the row shows at its end, such as what's on there. Its sections hold every item but another page; `luft-settings:extensions/<id>/<key>` opens it, and searching Settings finds the declared settings on it |
 | `{ type: 'group', title, description?, value?, items }` | A row that opens a dialog with more items, for what would crowd the page, such as the finer controls of one effect or a list people manage. It shows while any of its items does, and can't hold another group |
-| `{ type: 'taskbar-place', element }` | Where one of its taskbar elements sits, by its key. People choose it there on a taskbar that's one bar; with separate islands it points them to editing the taskbar |
+| `{ type: 'taskbar-place', element }` | Where one of its taskbar elements sits, by its key. People choose it there, or drag the element in Settings' taskbar preview |
 
 Images are files in the extension's folder or data folder. Callbacks run in the extension like any other.
 

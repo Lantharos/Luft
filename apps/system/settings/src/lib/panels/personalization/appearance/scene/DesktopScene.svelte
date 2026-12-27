@@ -17,7 +17,7 @@
 	let width = $state(0);
 	let height = $derived(SCREEN_WIDTH / shape);
 	let scale = $derived(width / SCREEN_WIDTH);
-	let laid = $derived(layTaskbar(scene.taskbar, height));
+	let bars = $derived(layTaskbar(scene.taskbar, height));
 </script>
 
 <div
@@ -34,7 +34,9 @@
 	<span class="frame back-frame"><SceneWindow glass={scene.glass} {accent} back /></span>
 	<span class="frame front-frame"><SceneWindow glass={scene.glass} {accent} /></span>
 	{#if scene.taskbar.shown && width}
-		<SceneTaskbar {laid} look={scene.taskbar.look} material={scene.glass} frost={scene.frost} style={scene.taskbar.style} {scale} {apps} rounded={scene.rounded} />
+		{#each bars as bar (bar.edge)}
+			<SceneTaskbar {bar} material={scene.glass} frost={scene.frost} {scale} {apps} rounded={scene.rounded} />
+		{/each}
 	{/if}
 </div>
 

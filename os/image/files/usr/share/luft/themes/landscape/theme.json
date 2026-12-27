@@ -12,13 +12,20 @@
       "wallpaper-shuffle": "/usr/share/backgrounds/luft/Landscapes",
       "rounded-window-corners": true,
       "accent": "wallpaper",
-      "taskbar-arrangement": [["bottom-center", ["gust", "dock"]], ["top-end", ["tray", "status", "clock"]]],
-      "taskbar-style": "separate",
-      "taskbar-look": "glass",
-      "taskbar-size": 52
+      "taskbar-arrangement": [["bottom-center", ["gust", "dock"]], ["top-end", ["tray", "status", "clock"]]]
     },
     "com.lantharos.luft.glass": {
       "material": "maris"
+    },
+    "com.lantharos.luft.taskbar.bottom": {
+      "shape": "separate",
+      "look": "glass",
+      "size": 52
+    },
+    "com.lantharos.luft.taskbar.top": {
+      "shape": "separate",
+      "look": "glass",
+      "size": 52
     }
   }
 }

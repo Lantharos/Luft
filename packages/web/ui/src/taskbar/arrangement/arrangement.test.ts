@@ -1,11 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
-  completeArrangement, DEFAULT_ARRANGEMENT, joinedGroups, layIslands, mainEdge, moveBar, moveElement, moveIsland,
-  parseArrangement, presetArrangement, spotTargets, stepElement, stepIsland, storeArrangement, type Arrangement, type IslandFrame, type Spot,
+  completeArrangement, DEFAULT_ARRANGEMENT, gatherOn, joinedGroups, layBars, layIslands, mainEdge, moveElement, moveIsland,
+  parseArrangement, presetArrangement, spotTargets, stepElement, stepIsland, storeArrangement, swapEdges, type Arrangement, type BarFrame, type Edge, type Shape, type Spot,
 } from './index.js';
 
-const FRAME: IslandFrame = { width: 1440, height: 900, thickness: 48, margin: 8, rightToLeft: false };
+const SCREEN = { width: 1440, height: 900 };
+const frame = (edge: Edge, shape: Shape, thickness = 48, hides = false): BarFrame & { inset: number } => ({ edge, shape, thickness, margin: shape === 'bar' ? 0 : 8, hides, inset: 4 });
+const ISLANDS = (['bottom', 'left', 'top', 'right'] as const).map(edge => frame(edge, 'separate'));
 const boxAt = (boxes: ReturnType<typeof layIslands>, spot: Spot) => boxes.find(box => box.spot === spot)!;
 const overlap = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -72,9 +74,9 @@ describe('editing', () => {
     expect(moveElement(DEFAULT_ARRANGEMENT, 'clock', 'bottom-end', 0)[1].elements).toEqual(['clock', 'tray', 'status']);
   });
 
-  test('moving a joined bar to another edge keeps each group where it sits along the bar', () => {
+  test('gathering everything on one edge keeps each group where it sits along the bar', () => {
     const groups = [{ spot: 'bottom-start', elements: ['gust'] }, { spot: 'bottom-center', elements: ['dock'] }, { spot: 'top-end', elements: ['clock'] }] as Arrangement;
-    expect(moveBar(groups, 'left')).toEqual([
+    expect(gatherOn(groups, 'left')).toEqual([
       { spot: 'left-start', elements: ['gust'] },
       { spot: 'left-center', elements: ['dock'] },
       { spot: 'left-end', elements: ['clock'] },
@@ -88,26 +90,53 @@ describe('editing', () => {
   });
 });
 
+describe('bars on several edges', () => {
+  test('moving a bar onto an edge that has one trades their places', () => {
+    const arrangement: Arrangement = [{ spot: 'bottom-center', elements: ['dock'] }, { spot: 'top-end', elements: ['clock'] }, { spot: 'left-start', elements: ['gust'] }];
+    expect(swapEdges(arrangement, 'bottom', 'top')).toEqual([
+      { spot: 'bottom-end', elements: ['clock'] },
+      { spot: 'left-start', elements: ['gust'] },
+      { spot: 'top-center', elements: ['dock'] },
+    ]);
+  });
+
+  test('a bar on the side fits between full bars at the top and bottom', () => {
+    const { bands } = layBars([], [frame('left', 'floating'), frame('top', 'bar', 30), frame('bottom', 'bar')], SCREEN);
+    expect(bands.find(({ edge }) => edge === 'left')).toMatchObject({ x: 8, y: 38, width: 48, height: 900 - 38 - 48 - 8 });
+    expect(bands.find(({ edge }) => edge === 'top')).toMatchObject({ x: 0, y: 0, width: 1440, height: 30 });
+  });
+
+  test('a bar that stays leaves no gap for one that hides', () => {
+    const { bands } = layBars([], [frame('left', 'bar'), frame('top', 'bar', 30, true)], SCREEN);
+    expect(bands.find(({ edge }) => edge === 'left')).toMatchObject({ y: 0, height: 900 });
+  });
+
+  test('a bar that hides slides in beside one that stays', () => {
+    const { bands } = layBars([], [frame('left', 'bar'), frame('bottom', 'floating', 48, true)], SCREEN);
+    expect(bands.find(({ edge }) => edge === 'bottom')).toMatchObject({ x: 48 + 8, width: 1440 - 48 - 8 - 8 });
+  });
+
+  test('islands keep clear of a full bar at the side', () => {
+    const { islands } = layBars([{ spot: 'top-start', length: 100 }], [frame('left', 'bar'), frame('top', 'separate')], SCREEN);
+    expect(boxAt(islands, 'top-start')).toMatchObject({ x: 48 + 8, y: 8 });
+  });
+});
+
 describe('laying out separate islands', () => {
   test('puts islands at the start, middle and end of an edge, a margin from the screen', () => {
-    const boxes = layIslands([{ spot: 'bottom-start', length: 100 }, { spot: 'bottom-center', length: 300 }, { spot: 'bottom-end', length: 200 }], FRAME);
+    const boxes = layIslands([{ spot: 'bottom-start', length: 100 }, { spot: 'bottom-center', length: 300 }, { spot: 'bottom-end', length: 200 }], ISLANDS, SCREEN);
     expect(boxAt(boxes, 'bottom-start')).toMatchObject({ x: 8, y: 900 - 8 - 48, width: 100, height: 48 });
     expect(boxAt(boxes, 'bottom-center').x).toBe((1440 - 300) / 2);
     expect(boxAt(boxes, 'bottom-end').x).toBe(1440 - 8 - 200);
   });
 
   test('keeps a long middle island clear of the islands at the ends', () => {
-    const boxes = layIslands([{ spot: 'bottom-start', length: 500 }, { spot: 'bottom-center', length: 600 }], FRAME);
+    const boxes = layIslands([{ spot: 'bottom-start', length: 500 }, { spot: 'bottom-center', length: 600 }], ISLANDS, SCREEN);
     expect(boxAt(boxes, 'bottom-center').x).toBe(8 + 500 + 8);
   });
 
-  test('mirrors the start and end of the top and bottom for right-to-left languages', () => {
-    const boxes = layIslands([{ spot: 'bottom-start', length: 100 }], { ...FRAME, rightToLeft: true });
-    expect(boxAt(boxes, 'bottom-start').x).toBe(1440 - 8 - 100);
-  });
-
   test('an island on the side moves up out of a corner the bottom already fills', () => {
-    const boxes = layIslands([{ spot: 'bottom-end', length: 200 }, { spot: 'right-end', length: 150 }], FRAME);
+    const boxes = layIslands([{ spot: 'bottom-end', length: 200 }, { spot: 'right-end', length: 150 }], ISLANDS, SCREEN);
     const bottom = boxAt(boxes, 'bottom-end');
     const side = boxAt(boxes, 'right-end');
     expect(overlap(bottom, side)).toBe(false);
@@ -116,12 +145,12 @@ describe('laying out separate islands', () => {
   });
 
   test('islands in the same corner with nothing in each other\'s way stay where they are', () => {
-    const boxes = layIslands([{ spot: 'bottom-center', length: 400 }, { spot: 'left-end', length: 150 }], FRAME);
+    const boxes = layIslands([{ spot: 'bottom-center', length: 400 }, { spot: 'left-end', length: 150 }], ISLANDS, SCREEN);
     expect(boxAt(boxes, 'left-end').y + 150).toBe(900 - 8);
   });
 
   test('a long side dock that would reach into a filled corner stays centred in the room left', () => {
-    const boxes = layIslands([{ spot: 'left-center', length: 800 }, { spot: 'top-start', length: 100 }], FRAME);
+    const boxes = layIslands([{ spot: 'left-center', length: 800 }, { spot: 'top-start', length: 100 }], ISLANDS, SCREEN);
     const side = boxAt(boxes, 'left-center');
     expect(overlap(side, boxAt(boxes, 'top-start'))).toBe(false);
     expect(side.y).toBe((8 + 48 + 8 + 900 - 8 - 800) / 2);
@@ -129,23 +158,18 @@ describe('laying out separate islands', () => {
 });
 
 describe('arranging with the arrow keys', () => {
-  const targets = spotTargets(FRAME, 144);
+  const targets = spotTargets(48, 8, 144, SCREEN);
 
   test('Up moves an island at the bottom to the top', () => {
-    expect(stepIsland(DEFAULT_ARRANGEMENT, 'bottom-center', [0, -1], targets, false)[0].spot).toBe('top-center');
+    expect(stepIsland(DEFAULT_ARRANGEMENT, 'bottom-center', [0, -1], targets)[0].spot).toBe('top-center');
   });
 
   test('Left and Right move an element along its island', () => {
-    expect(stepElement(DEFAULT_ARRANGEMENT, 'status', [1, 0], targets, false, false)[1].elements).toEqual(['tray', 'clock', 'status']);
-    expect(stepElement(DEFAULT_ARRANGEMENT, 'status', [1, 0], targets, false, true)[1].elements).toEqual(['status', 'tray', 'clock']);
+    expect(stepElement(DEFAULT_ARRANGEMENT, 'status', [1, 0], targets, false)[1].elements).toEqual(['tray', 'clock', 'status']);
+    expect(stepElement(DEFAULT_ARRANGEMENT, 'status', [1, 0], targets, true)[1].elements).toEqual(['status', 'tray', 'clock']);
   });
 
   test('past the end of its island, an element goes to the next spot that way', () => {
-    expect(stepElement(DEFAULT_ARRANGEMENT, 'gust', [-1, 0], targets, false, false)).toContainEqual({ spot: 'bottom-start', elements: ['gust'] });
-  });
-
-  test('on a joined bar, an island moved to another edge takes the whole bar along', () => {
-    const moved = stepIsland(DEFAULT_ARRANGEMENT, 'bottom-center', [0, -1], targets, true);
-    expect(moved.map(island => island.spot).sort()).toEqual(['top-center', 'top-end']);
+    expect(stepElement(DEFAULT_ARRANGEMENT, 'gust', [-1, 0], targets, false)).toContainEqual({ spot: 'bottom-start', elements: ['gust'] });
   });
 });

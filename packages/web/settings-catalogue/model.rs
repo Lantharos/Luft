@@ -64,6 +64,7 @@ pub struct Range {
 pub struct Setting {
     pub id: String,
     pub page: Option<String>,
+    pub group: Option<String>,
     pub title: Option<String>,
     pub name: Option<String>,
     #[serde(rename = "type")]

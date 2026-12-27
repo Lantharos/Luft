@@ -1,0 +1,71 @@
+<schemalist>
+  <enum id="com.lantharos.luft.TaskbarShape">
+    <value nick="bar" value="0"/>
+    <value nick="floating" value="1"/>
+    <value nick="separate" value="2"/>
+  </enum>
+
+  <enum id="com.lantharos.luft.TaskbarLook">
+    <value nick="glass" value="0"/>
+    <value nick="solid" value="1"/>
+    <value nick="transparent" value="2"/>
+    <value nick="accent" value="3"/>
+    <value nick="gradient-blur" value="4"/>
+  </enum>
+
+  <enum id="com.lantharos.luft.TaskbarAutoHide">
+    <value nick="never" value="0"/>
+    <value nick="always" value="1"/>
+    <value nick="windows" value="2"/>
+  </enum>
+
+  <schema id="com.lantharos.luft.taskbar">
+    <key name="shape" enum="com.lantharos.luft.TaskbarShape">
+      <default>'bar'</default>
+      <summary>Whether the bar spans its edge or floats above it</summary>
+      <description>
+        'bar' runs along the whole edge. 'floating' leaves a margin around
+        the bar and rounds its ends. 'separate' floats what sits at the
+        start, middle and end of the edge as islands with nothing between
+        them.
+      </description>
+    </key>
+    <key name="look" enum="com.lantharos.luft.TaskbarLook">
+      <default>'glass'</default>
+      <summary>How the bar's background looks</summary>
+      <description>
+        'glass' blurs what is behind the bar, 'gradient-blur' fades the blur
+        out away from the edge, 'solid' paints it in the surface color,
+        'transparent' leaves only the icons and text on the wallpaper, and
+        'accent' tints the glass with the accent color.
+      </description>
+    </key>
+    <key name="size" type="i">
+      <range min="28" max="56"/>
+      <default>48</default>
+      <summary>Thickness of the bar in pixels</summary>
+      <description>
+        Its icons, buttons, padding and clock grow and shrink with it. A bar
+        with the apps on it, or one on the left or right, is never thinner
+        than 40 pixels.
+      </description>
+    </key>
+    <key name="auto-hide" enum="com.lantharos.luft.TaskbarAutoHide">
+      <default>'never'</default>
+      <summary>When the bar hides itself</summary>
+      <description>
+        'always' keeps the bar hidden until the pointer reaches its edge or
+        something on it opens. 'windows' hides it only while a window touches
+        it. While the bar hides itself, windows can use its edge.
+      </description>
+    </key>
+  </schema>
+
+  <schema id="com.lantharos.luft.taskbar.bottom" path="/com/lantharos/luft/taskbar/bottom/" extends="com.lantharos.luft.taskbar"/>
+
+  <schema id="com.lantharos.luft.taskbar.left" path="/com/lantharos/luft/taskbar/left/" extends="com.lantharos.luft.taskbar"/>
+
+  <schema id="com.lantharos.luft.taskbar.top" path="/com/lantharos/luft/taskbar/top/" extends="com.lantharos.luft.taskbar"/>
+
+  <schema id="com.lantharos.luft.taskbar.right" path="/com/lantharos/luft/taskbar/right/" extends="com.lantharos.luft.taskbar"/>
+</schemalist>

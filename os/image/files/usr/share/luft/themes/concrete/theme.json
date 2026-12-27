@@ -16,11 +16,13 @@
       "accent": "white",
       "app-icon-style": "monochrome",
       "taskbar-arrangement": [["bottom-start", ["gust", "dock"]], ["bottom-end", ["tray", "status", "clock"]]],
-      "taskbar-style": "bar",
-      "taskbar-look": "solid",
-      "taskbar-size": 44,
       "gust-look": "palette",
       "lock-screen-material": "fluted"
+    },
+    "com.lantharos.luft.taskbar.bottom": {
+      "shape": "bar",
+      "look": "solid",
+      "size": 44
     }
   }
 }

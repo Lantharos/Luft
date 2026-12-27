@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { appearance } from '@luft/ui';
+	import { EDGES } from '@luft/ui/taskbar';
 	import { commands } from '#lib/bindings.js';
 	import type { App, Value } from '#lib/bindings.js';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
@@ -8,6 +9,7 @@
 	import { useScreenShape } from '../wallpaper/screen.svelte.js';
 	import { GLASS_SCHEMA } from '../glass/glass.js';
 	import DesktopScene from '../scene/DesktopScene.svelte';
+	import { BAR_KEYS, barSchema } from '../taskbar/bars.svelte';
 	import { accentOf, sceneOf } from '../scene/scene';
 
 	type Values = Record<string, Value>;
@@ -26,13 +28,11 @@
 			'accent',
 			'accent-color',
 			'taskbar-arrangement',
-			'taskbar-style',
-			'taskbar-look',
-			'taskbar-size',
 			'taskbar-shown',
 			'taskbar-gust-button',
 			'favorite-apps'
-		])
+		]),
+		...Object.fromEntries(EDGES.map((edge) => [barSchema(edge), useSettings<Values>(barSchema(edge), BAR_KEYS)]))
 	};
 	const wallpaper = currentWallpaper();
 	const screen = useScreenShape();

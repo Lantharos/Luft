@@ -61,26 +61,6 @@
     <value nick="at-end" value="1"/>
   </enum>
 
-  <enum id="com.lantharos.luft.TaskbarLook">
-    <value nick="glass" value="0"/>
-    <value nick="solid" value="1"/>
-    <value nick="transparent" value="2"/>
-    <value nick="accent" value="3"/>
-    <value nick="gradient-blur" value="4"/>
-  </enum>
-
-  <enum id="com.lantharos.luft.TaskbarStyle">
-    <value nick="bar" value="0"/>
-    <value nick="floating" value="1"/>
-    <value nick="separate" value="2"/>
-  </enum>
-
-  <enum id="com.lantharos.luft.TaskbarAutoHide">
-    <value nick="never" value="0"/>
-    <value nick="always" value="1"/>
-    <value nick="windows" value="2"/>
-  </enum>
-
   <enum id="com.lantharos.luft.GustLook">
     <value nick="panel" value="0"/>
     <value nick="palette" value="1"/>
@@ -581,46 +561,9 @@
         elements in order: 'gust', 'dock', 'tray', 'status', 'clock', and
         those of extensions, named as extension-id/element. Islands along
         the top and bottom run across, those on the left and right run
-        down. Separate islands sit where they are placed; a taskbar joined
-        into one bar runs along the dock's edge and keeps each island's
-        place along it. Tablet mode always keeps the taskbar at the bottom.
-      </description>
-    </key>
-    <key name="taskbar-look" enum="com.lantharos.luft.TaskbarLook">
-      <default>'glass'</default>
-      <summary>How the taskbar's background looks</summary>
-      <description>
-        'glass' blurs what is behind the taskbar, 'solid' paints it in the
-        dark surface color, 'transparent' leaves only the icons and text on
-        the wallpaper, and 'accent' tints the glass with the accent color.
-      </description>
-    </key>
-    <key name="taskbar-style" enum="com.lantharos.luft.TaskbarStyle">
-      <default>'bar'</default>
-      <summary>Whether the taskbar spans the screen or floats above its edge</summary>
-      <description>
-        'bar' runs along the whole edge. 'floating' leaves a margin
-        around the taskbar and rounds its ends. 'separate' floats the
-        Start button and apps, and the status icons and clock, as two
-        pieces of their own with nothing between them.
-      </description>
-    </key>
-    <key name="taskbar-size" type="i">
-      <range min="40" max="56"/>
-      <default>48</default>
-      <summary>Thickness of the taskbar in pixels</summary>
-      <description>
-        Its icons, buttons, padding and clock grow and shrink with it.
-      </description>
-    </key>
-    <key name="taskbar-auto-hide" enum="com.lantharos.luft.TaskbarAutoHide">
-      <default>'never'</default>
-      <summary>When the taskbar hides itself</summary>
-      <description>
-        'always' keeps the taskbar hidden until the pointer reaches its
-        edge or Start opens. 'windows' hides it only while a window
-        touches it. While the taskbar hides itself, windows can use the
-        whole screen.
+        down. Everything on one edge forms that edge's bar, which has its
+        own shape, look and size in com.lantharos.luft.taskbar. Tablet mode
+        always keeps the taskbar at the bottom.
       </description>
     </key>
     <key name="taskbar-show-pinned" type="b">

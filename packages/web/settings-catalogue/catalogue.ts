@@ -21,6 +21,7 @@ export type ServiceSetting = 'crash-reports';
 export interface Setting {
 	id: string;
 	page?: PageId;
+	group?: string;
 	title?: string;
 	name?: string;
 	type?: 'switch' | 'choice' | 'text';

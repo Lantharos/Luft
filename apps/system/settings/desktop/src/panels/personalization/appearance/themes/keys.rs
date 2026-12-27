@@ -27,6 +27,8 @@ pub struct Group {
     pub keys: &'static [&'static str],
 }
 
+const BAR: &[&str] = &["shape", "look", "size"];
+
 pub const LOOK: &[Group] = &[
     Group {
         schema: INTERFACE,
@@ -59,9 +61,6 @@ pub const LOOK: &[Group] = &[
             "pure-black",
             "rounded-window-corners",
             "taskbar-arrangement",
-            "taskbar-style",
-            "taskbar-look",
-            "taskbar-size",
             "gust-look",
             "app-icon-style",
             "app-icon-tint",
@@ -76,6 +75,22 @@ pub const LOOK: &[Group] = &[
             "lock-screen-sign-in-place",
             "lock-screen-transition",
         ],
+    },
+    Group {
+        schema: "com.lantharos.luft.taskbar.bottom",
+        keys: BAR,
+    },
+    Group {
+        schema: "com.lantharos.luft.taskbar.left",
+        keys: BAR,
+    },
+    Group {
+        schema: "com.lantharos.luft.taskbar.top",
+        keys: BAR,
+    },
+    Group {
+        schema: "com.lantharos.luft.taskbar.right",
+        keys: BAR,
     },
     Group {
         schema: GLASS,

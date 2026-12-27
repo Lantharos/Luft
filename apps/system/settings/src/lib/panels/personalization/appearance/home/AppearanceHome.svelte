@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
+	import { BUILT_IN_ELEMENTS, completeArrangement, DEFAULT_ARRANGEMENT, mainEdge, parseArrangement, presetIn, storeArrangement, type StoredArrangement } from '@luft/ui/taskbar';
 	import Image from '@luft/symbols/icons/image';
 	import Layers from '@luft/symbols/icons/layers';
 	import LayoutGrid from '@luft/symbols/icons/layout-grid';
@@ -16,18 +17,24 @@
 	import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
 	import ExtensionRows from '../../extensions/ExtensionRows.svelte';
 	import Preview from '../lock/Preview.svelte';
-	import { STYLES, type Style } from '../taskbar/options';
+	import { useBars } from '../taskbar/bars.svelte';
+	import { PRESETS, SHAPES } from '../taskbar/options';
 	import { GLASS_SCHEMA, glassLabels, type Glass } from '../glass/glass';
 
 	let { onopen }: { onopen: (section: string) => void } = $props();
 	const wallpaper = currentWallpaper();
 	const desktop = useSettings<{ 'color-scheme': string }>('org.gnome.desktop.interface', ['color-scheme']);
-	const prefs = useSettings<{ 'taskbar-style': Style; 'dark-schedule': string }>(KESTREL_SCHEMA, ['taskbar-style', 'dark-schedule']);
+	const prefs = useSettings<{ 'taskbar-arrangement': StoredArrangement; 'dark-schedule': string }>(KESTREL_SCHEMA, ['taskbar-arrangement', 'dark-schedule']);
+	const bars = useBars();
 	const glass = useSettings<Glass>(GLASS_SCHEMA, ['material']);
 	const shown = (section: string) => !hiddenByPolicy('appearance/' + section);
 	let dark = $derived(desktop.values['color-scheme'] === 'prefer-dark');
 	let automatic = $derived((prefs.values['dark-schedule'] ?? 'off') !== 'off');
-	let style = $derived(STYLES.find((s) => s.value === (prefs.values['taskbar-style'] ?? 'bar')));
+	let arrangement = $derived(completeArrangement(parseArrangement(prefs.values['taskbar-arrangement'] ?? storeArrangement(DEFAULT_ARRANGEMENT)), BUILT_IN_ELEMENTS));
+	let preset = $derived(presetIn(arrangement, bars.values));
+	let taskbar = $derived(
+		preset ? PRESETS.find(({ value }) => value === preset)! : SHAPES.find(({ value }) => value === bars.values[mainEdge(arrangement)].shape)!
+	);
 </script>
 
 <div class="flex flex-col gap-2">
@@ -75,7 +82,7 @@
 
 <NavGrid>
 	{#if shown('taskbar')}
-		<NavTile title={t('settings-page-taskbar')} icon={PanelBottom} tint="look" value={style && t(style.label)} onclick={() => onopen('taskbar')} />
+		<NavTile title={t('settings-page-taskbar')} icon={PanelBottom} tint="look" value={t(taskbar.label)} onclick={() => onopen('taskbar')} />
 	{/if}
 	<NavTile title={t('settings-appearance-glass')} icon={Layers} tint="look" value={t(glassLabels[glass.values.material ?? 'luca'])} onclick={() => onopen('glass')} />
 	<NavTile title={t('settings-appearance-desktop')} icon={Monitor} tint="look" onclick={() => onopen('desktop')} />

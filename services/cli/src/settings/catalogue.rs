@@ -59,11 +59,18 @@ impl Setting {
         })
     }
 
-    pub fn name(&self) -> &str {
-        self.name
+    /// Its name, after the part of the page it is in where the page has
+    /// several of it, such as `Top · Size`.
+    pub fn name(&self) -> String {
+        let name = self
+            .name
             .as_deref()
             .or_else(|| self.title.as_deref().map(english))
-            .unwrap_or(&self.id)
+            .unwrap_or(&self.id);
+        match &self.group {
+            Some(group) => format!("{} · {name}", english(group)),
+            None => name.to_owned(),
+        }
     }
 
     /// The name of the page of Settings it is on.
@@ -79,7 +86,7 @@ impl Setting {
     pub fn full_name(&self) -> String {
         match self.page_name() {
             Some(page) => format!("{page} · {}", self.name()),
-            None => self.name().to_owned(),
+            None => self.name(),
         }
     }
 

@@ -37,7 +37,7 @@ fn changes_schema() -> Json {
     json!({ "type": "object", "required": ["changes"], "properties": {
         "changes": {
             "type": "object",
-            "description": "Every change the person asked for, as setting id and new value, such as {\"appearance.style\": \"dark\", \"taskbar.size\": \"large\", \"security.developer-tools\": true}. Values are what describe_settings lists: true or false for switches, a choice's value, a number in range, or text.",
+            "description": "Every change the person asked for, as setting id and new value, such as {\"appearance.style\": \"dark\", \"taskbar.bottom.size\": 56, \"security.developer-tools\": true}. Values are what describe_settings lists: true or false for switches, a choice's value, a number in range, or text.",
             "additionalProperties": { "type": ["string", "number", "boolean"] }
         }
     } })

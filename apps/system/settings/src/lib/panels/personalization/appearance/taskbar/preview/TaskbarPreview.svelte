@@ -1,177 +1,131 @@
 <script lang="ts">
-	import GradientBlur from '../GradientBlur.svelte';
-	import StartMark from '../StartMark.svelte';
-	import { paintFor } from '../paint';
 	import { t } from '@luft/i18n';
-	import { tooltip } from '@luft/ui';
 	import {
-		alongOf,
 		edgeOf,
+		edgesIn,
 		isVerticalEdge,
-		layIslands,
+		layBars,
 		mainEdge,
-		moveBar,
-		placeAlong,
+		marginOf,
 		presentIn,
+		sizeOf,
 		spotTargets,
 		type Arrangement,
-		type Box,
 		type Edge,
+		type Layout,
 		type Spot
 	} from '@luft/ui/taskbar';
-	import BatteryFull from '@luft/symbols/icons/battery-full';
-	import Volume2 from '@luft/symbols/icons/volume-2';
-	import Wifi from '@luft/symbols/icons/wifi';
 	import type { App } from '#lib/bindings.js';
 	import type { GlassStyle } from '../../glass/glass';
-	import type { AutoHide } from '../more/options';
-	import { atSize, type Look, type Style } from '../options';
-	import { Arranging, type Grip, type ShownIsland } from './arranging.svelte';
+	import { paintFor } from '../paint';
+	import { Arranging, type ShownIsland } from './arranging.svelte';
+	import { barStyle, insetOf, metricsAt, paintStyle } from './metrics';
+	import PreviewBand from './PreviewBand.svelte';
+	import PreviewCorner from './PreviewCorner.svelte';
 	import PreviewElement from './PreviewElement.svelte';
+	import PreviewIsland from './PreviewIsland.svelte';
 
 	interface Props {
 		wallpaper: string | null;
 		apps: App[];
-		arrangement: Arrangement;
-		look: Look;
+		layout: Layout;
+		selected: Edge;
 		material: GlassStyle;
 		frost: number;
-		style: Style;
-		size: number;
-		autoHide: AutoHide;
 		shown: boolean;
 		present: (element: string) => boolean;
 		label: (element: string) => string;
-		onarrange: (arrangement: Arrangement) => void;
+		onselect: (edge: Edge) => void;
+		onarrange: (layout: Layout) => void;
 	}
 
-	let { wallpaper, apps, arrangement, look, material, frost, style, size, autoHide, shown, present, label, onarrange }: Props = $props();
+	let { wallpaper, apps, layout, selected, material, frost, shown, present, label, onselect, onarrange }: Props = $props();
 
-	const METRICS = { height: [26, 31, 36], button: [22, 26, 31], icon: [14, 16, 20], plate: [14, 18, 22] };
-	const FLOATING_MARGIN = 8;
 	const TARGET_BUTTONS = 3;
-	const REACH = 0.3;
 
 	let width = $state(0);
 	let height = $state(0);
 	let screen = $state<HTMLDivElement>();
 	let natural = $state<Record<string, { width: number; height: number }>>({});
 
-	let metrics = $derived({
-		height: Math.round(atSize(METRICS.height, size)),
-		button: Math.round(atSize(METRICS.button, size)),
-		icon: Math.round(atSize(METRICS.icon, size)),
-		plate: Math.round(atSize(METRICS.plate, size))
+	const arranging = new Arranging({
+		layout: () => layout,
+		islands: () => bars.flatMap((bar) => bar.islands),
+		targets: () => targets,
+		screen: () => screen!,
+		middles,
+		select: (edge) => onselect(edge),
+		save: (next) => onarrange(next)
 	});
-	let joined = $derived(style !== 'separate');
-	let paint = $derived(paintFor(look, material, frost));
-	let cornerPaint = $derived(paintFor('glass', material, frost));
-	let inset = $derived(style === 'bar' ? metrics.height / 4 : (metrics.height - metrics.button) / 2);
-	let margin = $derived(style === 'bar' ? 0 : FLOATING_MARGIN);
-	let frame = $derived({ width, height, thickness: metrics.height, margin: FLOATING_MARGIN, rightToLeft: false });
-	let targets = $derived(spotTargets(frame, metrics.height * TARGET_BUTTONS));
 
-	const arranging = new Arranging(
-		{
-			arrangement: () => arrangement,
-			islands: (): ShownIsland[] => islands,
-			targets: () => targets,
-			joined: () => joined,
-			origin: () => screen!.getBoundingClientRect(),
-			middles: (spot) => middles(spot),
-			save: (next) => onarrange(next)
-		},
-		() => Math.min(width, height) * REACH
+	let stored: Arrangement = $derived(presentIn(layout.arrangement, present));
+	let current: Layout = $derived(arranging.draft ?? layout);
+	let visible: Arrangement = $derived(presentIn(current.arrangement, present));
+	let several = $derived(edgesIn(visible).length > 1);
+	let frames = $derived(
+		edgesIn(visible).map((edge) => {
+			const { shape, look, autoHide } = current.bars[edge];
+			const metrics = metricsAt(sizeOf(current.bars, visible, edge));
+			return {
+				edge,
+				shape,
+				look,
+				metrics,
+				hides: autoHide !== 'never',
+				hidden: autoHide === 'always',
+				thickness: metrics.height,
+				margin: marginOf(shape),
+				inset: insetOf(metrics, shape),
+				style: barStyle(metrics, paintFor(look, material, frost))
+			};
+		})
 	);
-
-	let shownArrangement: Arrangement = $derived(presentIn(arrangement, present));
-	let laidOut: Arrangement = $derived(presentIn(arranging.draft ?? arrangement, present));
-	let edge: Edge = $derived(mainEdge(laidOut));
-	let groups: Arrangement = $derived(joined ? moveBar(laidOut, edge) : laidOut);
-	let bar: Box = $derived(band(edge));
-	let islands: ShownIsland[] = $derived(joined ? alongBar(groups) : onScreen(groups));
-	let mainVertical = $derived(isVerticalEdge(edge));
+	let laid = $derived(
+		layBars(
+			visible.map(({ spot, elements }) => ({ spot, length: lengthOf(elements, isVerticalEdge(edgeOf(spot))) })),
+			frames,
+			{ width, height }
+		)
+	);
+	let bars = $derived(
+		frames.map((frame) => ({
+			...frame,
+			band: laid.bands.find(({ edge }) => edge === frame.edge),
+			islands: visible
+				.filter(({ spot }) => edgeOf(spot) === frame.edge)
+				.map((island): ShownIsland => ({ ...island, box: laid.islands.find(({ spot }) => spot === island.spot)! }))
+		}))
+	);
+	let carried = $derived(arranging.grip && 'element' in arranging.grip ? arranging.grip.element : null);
+	let carrier = $derived(bars.find(({ islands }) => islands.some(({ elements }) => elements.includes(carried ?? ''))));
+	let targets = $derived(spotTargets(metricsAt(layout.bars[selected].size).height, marginOf('separate'), metricsAt(layout.bars[selected].size).height * TARGET_BUTTONS, { width, height }));
 
 	const keyOf = (elements: string[]) => elements.join(' ');
-	const lengthOf = (elements: string[], vertical: boolean) => {
+
+	function lengthOf(elements: string[], vertical: boolean) {
 		const size = natural[keyOf(elements)];
 		return size ? (vertical ? size.height : size.width) : 0;
-	};
-
-	function band(edge: Edge): Box {
-		const thickness = metrics.height;
-		switch (edge) {
-			case 'bottom':
-				return { x: margin, y: height - margin - thickness, width: width - 2 * margin, height: thickness };
-			case 'top':
-				return { x: margin, y: margin, width: width - 2 * margin, height: thickness };
-			case 'left':
-				return { x: margin, y: margin, width: thickness, height: height - 2 * margin };
-			case 'right':
-				return { x: width - margin - thickness, y: margin, width: thickness, height: height - 2 * margin };
-		}
 	}
 
-	function alongBar(groups: Arrangement): ShownIsland[] {
-		const vertical = isVerticalEdge(edge);
-		const length = vertical ? bar.height : bar.width;
-		const lengths = groups.map(({ elements }) => lengthOf(elements, vertical));
-		const starts = placeAlong({ start: inset, end: length - inset }, groups.map(({ spot }, index) => ({ along: alongOf(spot), length: lengths[index] })), inset, length / 2);
-		return groups.map(({ spot, elements }, index) => ({
-			spot,
-			elements,
-			box: vertical
-				? { x: bar.x, y: bar.y + starts[index], width: bar.width, height: lengths[index] }
-				: { x: bar.x + starts[index], y: bar.y, width: lengths[index], height: bar.height }
-		}));
-	}
-
-	function onScreen(groups: Arrangement): ShownIsland[] {
-		const boxes = layIslands(
-			groups.map(({ spot, elements }) => ({ spot, length: lengthOf(elements, isVerticalEdge(edgeOf(spot))) })),
-			frame
-		);
-		return groups.map(({ spot, elements }) => ({ spot, elements, box: boxes.find((box) => box.spot === spot)! }));
+	function measured(elements: string[], width: number, height: number) {
+		const key = keyOf(elements);
+		if (natural[key]?.width !== width || natural[key]?.height !== height) natural[key] = { width, height };
 	}
 
 	function middles(spot: Spot) {
-		const node = screen?.querySelector(`[data-spot="${spot}"]`);
 		const origin = screen!.getBoundingClientRect();
 		const vertical = isVerticalEdge(edgeOf(spot));
-		return [...(node?.querySelectorAll<HTMLElement>('[data-element]') ?? [])].map((child) => {
+		return [...screen!.querySelectorAll<HTMLElement>(`[data-spot="${spot}"] [data-element]`)].map((child) => {
 			const box = child.getBoundingClientRect();
 			return { element: child.dataset.element!, middle: vertical ? box.top - origin.top + box.height / 2 : box.left - origin.left + box.width / 2 };
 		});
 	}
 
-	function boxIn(node: Element): Box {
-		const box = node.getBoundingClientRect();
-		const origin = screen!.getBoundingClientRect();
-		return { x: box.left - origin.left, y: box.top - origin.top, width: box.width, height: box.height };
-	}
-
-	function measure(elements: string[]) {
-		return (node: HTMLElement) => {
-			const key = keyOf(elements);
-			const observer = new ResizeObserver(() => {
-				const { offsetWidth: width, offsetHeight: height } = node;
-				if (natural[key]?.width !== width || natural[key]?.height !== height) natural[key] = { width, height };
-			});
-			observer.observe(node);
-			return () => observer.disconnect();
-		};
-	}
-
-	const gripOf = (island: ShownIsland): Grip => ({ island: shownArrangement.find((stored) => stored.elements.includes(island.elements[0]))?.spot ?? island.spot });
-	const dragged = (island: ShownIsland) => {
-		const grip = arranging.grip;
-		return !!grip && 'island' in grip && island.elements.includes(shownArrangement.find((stored) => stored.spot === grip.island)?.elements[0] ?? '');
-	};
-	const islandLabel = (island: ShownIsland) => island.elements.map(label).join(', ');
+	const gripOf = ({ spot, elements }: ShownIsland) => ({ island: stored.find((island) => island.elements.includes(elements[0]))?.spot ?? spot });
 </script>
 
 <div
-	class={['screen', { empty: !wallpaper, dragging: arranging.dragging }]}
+	class={['screen', { dragging: arranging.dragging }]}
 	role="application"
 	aria-label={t('settings-taskbar-preview')}
 	bind:this={screen}
@@ -179,24 +133,18 @@
 	bind:clientHeight={height}
 	onpointermove={(event) => arranging.move(event)}
 	onpointerup={() => arranging.release()}
-	onpointercancel={() => arranging.release()}
-	style:--surface={paint.surface}
-	style:--backdrop={paint.backdrop}
-	style:--ink={paint.ink}
-	style:--focused={paint.focused}
-	style:--dot={paint.ink}
+	onpointercancel={() => arranging.cancel()}
+	style:--dot="var(--ink)"
 	style:--focused-dot="var(--accent)"
 	style:--icon-halo="drop-shadow(0 1px 1px #0003)"
 	style:--status-icon-halo="drop-shadow(0 1px 1px #0002)"
 	style:--status-text-halo="0 1px 1px #0002"
-	style:--radius="{8 + (metrics.height - metrics.button) / 2}px"
-	style:--pad="{(metrics.height - metrics.button) / 2}px"
 >
 	{#if wallpaper}
 		<img src={wallpaper} alt="" decoding="async" />
 	{/if}
 
-	{#if arranging.dragging}
+	{#if arranging.grip && !('bar' in arranging.grip)}
 		{#each targets as target (target.spot)}
 			<span
 				class={['target', { aimed: arranging.aimed === target.spot }]}
@@ -208,69 +156,45 @@
 		{/each}
 	{/if}
 
-	<div class={['taskbar', edge, { gone: !shown, hides: autoHide === 'always' && !arranging.dragging }]}>
-		{#if joined}
-			<div class={['bar', { floating: style === 'floating' }]} style:left="{bar.x}px" style:top="{bar.y}px" style:width="{bar.width}px" style:height="{bar.height}px">
-				{#if look === 'gradient-blur'}<GradientBlur extended={style === 'bar'} edge={edge} />{/if}
-			</div>
-		{/if}
-		{#each islands as island (keyOf(island.elements))}
-			{const vertical = $derived(isVerticalEdge(edgeOf(island.spot)))}
-			<div
-				class={['island', edgeOf(island.spot), { separate: !joined, vertical, lifted: dragged(island) }]}
-				data-spot={island.spot}
-				style:left="{island.box.x}px"
-				style:top="{island.box.y}px"
-				style:width={vertical ? `${island.box.width}px` : null}
-				style:height={vertical ? null : `${island.box.height}px`}
-				style:translate={dragged(island) ? `${arranging.pointer.x - arranging.offset.x - island.box.x}px ${arranging.pointer.y - arranging.offset.y - island.box.y}px` : null}
-				{@attach measure(island.elements)}
-			>
-				{#if !joined && look === 'gradient-blur'}<GradientBlur edge={edgeOf(island.spot)} />{/if}
-				{#each island.elements as element (element)}
-					<button
-						type="button"
-						class={['element', { ghost: arranging.grip && 'element' in arranging.grip && arranging.grip.element === element }]}
-						data-element={element}
-						aria-label={label(element)}
-						{@attach tooltip(label(element))}
-						onpointerdown={(event) => arranging.press(event, { element }, boxIn(event.currentTarget))}
-						onkeydown={(event) => arranging.key(event, { element })}
-					>
-						<PreviewElement id={element} {vertical} {apps} button={metrics.button} icon={metrics.icon} plate={metrics.plate} />
-					</button>
-				{/each}
-				<button
-					type="button"
-					class="handle {edgeOf(island.spot)}"
-					aria-label={t('settings-taskbar-island', { parts: islandLabel(island) })}
-					{@attach tooltip(t('settings-taskbar-island-move'))}
-					onpointerdown={(event) => arranging.press(event, gripOf(island), island.box)}
-					onkeydown={(event) => arranging.key(event, gripOf(island))}
-				></button>
-			</div>
-		{/each}
-	</div>
+	{#each bars as bar (bar.edge)}
+		{const marked = $derived(several && shown && bar.edge === selected && !arranging.dragging)}
+		<div class={['taskbar', bar.edge, { gone: !shown, hides: bar.hidden && !arranging.dragging }]}>
+			{#if bar.band}
+				<PreviewBand
+					edge={bar.edge}
+					box={bar.band}
+					shape={bar.shape}
+					look={bar.look}
+					style={bar.style}
+					selected={marked}
+					onpress={(event, box) => arranging.press(event, { bar: bar.edge }, bar.edge, box)}
+				/>
+			{/if}
+			{#each bar.islands as island (keyOf(island.elements))}
+				<PreviewIsland
+					{island}
+					grip={gripOf(island)}
+					separate={!bar.band}
+					selected={marked}
+					look={bar.look}
+					style={bar.style}
+					metrics={bar.metrics}
+					{apps}
+					{arranging}
+					{label}
+					onmeasure={(width, height) => measured(island.elements, width, height)}
+				/>
+			{/each}
+		</div>
+	{/each}
 
-	{#if arranging.grip && 'element' in arranging.grip}
-		{const element = $derived(arranging.grip.element)}
-		<div class="carried island separate" style:left="{arranging.pointer.x - arranging.offset.x}px" style:top="{arranging.pointer.y - arranging.offset.y}px">
-			<PreviewElement id={element} vertical={false} {apps} button={metrics.button} icon={metrics.icon} plate={metrics.plate} />
+	{#if carried && carrier}
+		<div class="carried" style={carrier.style} style:left="{arranging.pointer.x - arranging.offset.x}px" style:top="{arranging.pointer.y - arranging.offset.y}px">
+			<PreviewElement id={carried} vertical={false} {apps} metrics={carrier.metrics} />
 		</div>
 	{/if}
 
-	<div class={['corner', edge, { vertical: mainVertical, shown: !shown }]} style:--surface={cornerPaint.surface} style:--backdrop={cornerPaint.backdrop} style:--ink={cornerPaint.ink}>
-		{#if present('gust')}
-			<span class="pill round" aria-hidden="true">
-				<span class="gust"><StartMark size={13} /></span>
-			</span>
-		{/if}
-		<span class="pill">
-			<Wifi size={11} />
-			<Volume2 size={11} />
-			<BatteryFull size={11} />
-		</span>
-	</div>
+	<PreviewCorner edge={mainEdge(visible)} shown={!shown} start={present('gust')} style={paintStyle(paintFor('glass', material, frost))} />
 </div>
 
 <style>
@@ -295,6 +219,11 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+	}
+
+	.dragging,
+	.dragging :global(*) {
+		cursor: grabbing;
 	}
 
 	.bottom {
@@ -345,6 +274,10 @@
 		translate: calc(var(--out-x) * 24px) calc(var(--out-y) * 24px);
 	}
 
+	.taskbar.gone :global(*) {
+		pointer-events: none;
+	}
+
 	.taskbar.hides {
 		translate: calc(var(--out-x) * 48px) calc(var(--out-y) * 48px);
 	}
@@ -353,203 +286,16 @@
 		translate: none;
 	}
 
-	.bar,
-	.island {
+	.carried {
 		position: absolute;
-		transition:
-			left var(--spring-snappy-duration) var(--spring-snappy),
-			top var(--spring-snappy-duration) var(--spring-snappy),
-			width var(--spring-snappy-duration) var(--spring-snappy),
-			height var(--spring-snappy-duration) var(--spring-snappy),
-			border-radius var(--spring-snappy-duration) var(--spring-snappy);
-	}
-
-	.bar,
-	.island.separate {
-		isolation: isolate;
-	}
-
-	.bar {
-		background: var(--surface);
-		backdrop-filter: var(--backdrop);
-	}
-
-	.bar.floating {
-		border-radius: var(--radius);
-	}
-
-	.island {
+		z-index: 3;
 		display: flex;
-		box-sizing: border-box;
-		align-items: center;
-		justify-content: center;
-		gap: 2px;
-		pointer-events: auto;
-	}
-
-	.island:not(.vertical) {
-		width: max-content;
-	}
-
-	.island.vertical {
-		height: max-content;
-		flex-direction: column;
-	}
-
-	.island.separate {
 		padding: var(--pad);
 		border-radius: var(--radius);
 		background: var(--surface);
 		backdrop-filter: var(--backdrop);
-	}
-
-	.island.lifted {
-		z-index: 2;
-		transition: none;
-		scale: 1.04;
-	}
-
-	.element {
-		display: flex;
-		border-radius: 8px;
-		cursor: grab;
-		transition: opacity var(--motion-tap) var(--ease-decelerate);
-	}
-
-	.element:focus-visible,
-	.handle:focus-visible {
-		outline: 2px solid white;
-		outline-offset: 1px;
-	}
-
-	.element.ghost {
-		opacity: 0.35;
-	}
-
-	.dragging .element {
-		cursor: grabbing;
-	}
-
-	.handle {
-		position: absolute;
-		width: 22px;
-		height: 12px;
-		cursor: grab;
-		opacity: 0;
-		transition: opacity var(--motion-tap) var(--ease-decelerate);
-	}
-
-	.handle::after {
-		position: absolute;
-		inset: 4px 3px;
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.8);
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-		content: '';
-	}
-
-	.island:hover .handle,
-	.handle:focus-visible,
-	.dragging .handle {
-		opacity: 1;
-	}
-
-	.handle.bottom {
-		bottom: 100%;
-		left: calc(50% - 11px);
-	}
-
-	.handle.top {
-		top: 100%;
-		left: calc(50% - 11px);
-	}
-
-	.handle.left,
-	.handle.right {
-		top: calc(50% - 11px);
-		width: 12px;
-		height: 22px;
-	}
-
-	.handle.left {
-		left: 100%;
-	}
-
-	.handle.right {
-		right: 100%;
-	}
-
-	.handle.left::after,
-	.handle.right::after {
-		inset: 3px 4px;
-	}
-
-	.carried {
-		z-index: 3;
+		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
 		pointer-events: none;
 		scale: 1.08;
-		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-	}
-
-	.corner {
-		position: absolute;
-		right: 8px;
-		bottom: 8px;
-		display: flex;
-		gap: 5px;
-		opacity: 0;
-		transform: translateY(8px);
-		transition:
-			opacity var(--motion-tap) var(--ease-decelerate),
-			transform var(--spring-snappy-duration) var(--spring-snappy);
-	}
-
-	.corner.top {
-		top: 8px;
-		bottom: auto;
-		transform: translateY(-8px);
-	}
-
-	.corner.vertical {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-
-	.corner.left {
-		right: auto;
-		left: 8px;
-		transform: translateX(-8px);
-	}
-
-	.corner.right {
-		align-items: flex-end;
-		transform: translateX(8px);
-	}
-
-	.corner.shown {
-		opacity: 1;
-		transform: none;
-	}
-
-	.pill {
-		display: flex;
-		height: 23px;
-		align-items: center;
-		gap: 6px;
-		padding: 0 9px;
-		border-radius: 999px;
-		background: var(--surface);
-		backdrop-filter: var(--backdrop);
-		color: var(--ink);
-	}
-
-	.pill.round {
-		width: 23px;
-		justify-content: center;
-		padding: 0;
-	}
-
-	.gust {
-		display: grid;
 	}
 </style>

@@ -51,6 +51,7 @@ fn referenced(catalogue: &serde_json::Value) -> BTreeSet<String> {
         .expect("the catalogue lists settings")
     {
         ids.extend(setting["title"].as_str().map(str::to_owned));
+        ids.extend(setting["group"].as_str().map(str::to_owned));
         ids.extend(
             setting["page"]
                 .as_str()

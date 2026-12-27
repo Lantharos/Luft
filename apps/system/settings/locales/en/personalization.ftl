@@ -238,8 +238,6 @@ settings-extensions-remove-title = Remove { $name }?
 settings-extensions-remove-description = It's removed for good, along with its settings.
 settings-extensions-custom-color = Custom
 settings-extensions-place = Place on the taskbar
-settings-extensions-place-islands = With separate islands, you move it yourself while editing the taskbar
-settings-extensions-place-edit = Edit taskbar
 settings-extensions-place-before-apps = Left of the apps
 settings-extensions-place-after-apps = Right of the apps
 settings-extensions-place-beside-tray = Next to the tray
@@ -302,6 +300,12 @@ settings-gust-button = Show the Start button
 # Followed by a list of search engines
 settings-gust-web = Search the web with
 settings-taskbar-shown = Show the taskbar
+# Which of the bars at the edges of the screen the settings beside it change
+settings-taskbar-bar = Bar
+settings-taskbar-bar-top = Top
+settings-taskbar-bar-bottom = Bottom
+settings-taskbar-bar-left = Left
+settings-taskbar-bar-right = Right
 # How the taskbar background looks
 settings-taskbar-look = Look
 settings-taskbar-look-glass = Glass
@@ -314,10 +318,11 @@ settings-taskbar-shape-bar = Edge to edge
 settings-taskbar-shape-floating = Floating
 settings-taskbar-shape-separate = Islands
 settings-taskbar-size = Size
-settings-taskbar-auto-hide = Hide automatically
+# When the bar hides: never, when a window touches it, or always
+settings-taskbar-auto-hide = Hide
 settings-taskbar-hide-never = Never
 settings-taskbar-hide-always = Always
-settings-taskbar-hide-windows = When a window touches it
+settings-taskbar-hide-windows = When touched
 settings-taskbar-show-pinned = Show pinned apps
 settings-taskbar-per-workspace = Only list windows on the current workspace
 settings-taskbar-badges = Show badges on app icons
@@ -364,6 +369,7 @@ settings-taskbar-presets = Layouts
 settings-taskbar-preset-classic = Classic
 settings-taskbar-preset-centered = Centered dock
 settings-taskbar-preset-mac = macOS-like
+settings-taskbar-preset-two = Two bars
 settings-taskbar-preset-side = Side dock
 settings-taskbar-island = Island with { $parts }
 settings-taskbar-island-move = Drag to move this island

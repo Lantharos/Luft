@@ -52,7 +52,7 @@ pub fn resolve(name: &str) -> Outcome<&'static Setting> {
 #[serde(rename_all = "camelCase")]
 pub struct Described {
     pub id: &'static str,
-    pub name: &'static str,
+    pub name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub page: Option<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -43,9 +43,9 @@ const messages = new Set(
 const desktopKeys = new Set(
 	files(DESKTOP_SCHEMAS, /\.gschema\.xml(\.in)?$/).flatMap((file) => {
 		const text = readFileSync(file, 'utf8');
-		return [...text.matchAll(/<schema id="([^"]+)"[\s\S]*?<\/schema>/g)].flatMap(([schema, id]) =>
-			[...schema.matchAll(/<key name="([^"]+)"/g)].map(([, key]) => `${id} ${key}`)
-		);
+		const keys = new Map([...text.matchAll(/<schema id="([^"]+)"(?:[^>]*[^/])?>([\s\S]*?)<\/schema>/g)].map(([, id, body]) => [id, [...body.matchAll(/<key name="([^"]+)"/g)].map(([, key]) => key)]));
+		for (const [, id, base] of text.matchAll(/<schema id="([^"]+)"[^>]*extends="([^"]+)"/g)) keys.set(id, [...(keys.get(id) ?? []), ...(keys.get(base) ?? [])]);
+		return [...keys].flatMap(([id, names]) => names.map((name) => `${id} ${name}`));
 	})
 );
 
@@ -76,8 +76,10 @@ describe('the settings luft and the review of changes offer', () => {
 	for (const setting of SETTINGS) {
 		test(`${setting.id} is on its page in Settings, under the name Settings shows`, () => {
 			expect(PAGES.find((page) => page.id === setting.page)?.title).toBe(`settings-page-${setting.page!.split('/').pop()}`);
-			expect(messages.has(setting.title!)).toBe(true);
-			expect(shownOn(setting.page!, setting.title!)).toBe(true);
+			for (const id of [setting.title!, setting.group].filter((id): id is string => !!id)) {
+				expect(messages.has(id)).toBe(true);
+				expect(shownOn(setting.page!, id)).toBe(true);
+			}
 			for (const option of setting.options ?? []) {
 				for (const id of [option.label, option.note].filter((id): id is string => !!id)) {
 					expect(messages.has(id)).toBe(true);

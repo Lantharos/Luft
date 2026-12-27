@@ -150,7 +150,7 @@ mod tests {
 
     fn entry(time: u64, undoes: Option<u64>, undone: bool) -> Entry {
         let changed = Changed {
-            setting: "taskbar.size".to_owned(),
+            setting: "taskbar.bottom.size".to_owned(),
             name: "Size".to_owned(),
             from: json!(48),
             to: json!(56),
@@ -158,8 +158,8 @@ mod tests {
             to_words: "56 px".to_owned(),
         };
         let restore = Restore::Key {
-            setting: "taskbar.size".to_owned(),
-            key: "com.lantharos.luft taskbar-size".to_owned(),
+            setting: "taskbar.bottom.size".to_owned(),
+            key: "com.lantharos.luft.taskbar.bottom size".to_owned(),
             own: None,
         };
         Entry {
@@ -196,8 +196,8 @@ mod tests {
     #[test]
     fn keeps_how_to_restore_a_key_that_had_its_default() {
         let restore = Restore::Key {
-            setting: "taskbar.size".to_owned(),
-            key: "com.lantharos.luft taskbar-size".to_owned(),
+            setting: "taskbar.bottom.size".to_owned(),
+            key: "com.lantharos.luft.taskbar.bottom size".to_owned(),
             own: None,
         };
         let text = serde_json::to_string(&restore).unwrap();

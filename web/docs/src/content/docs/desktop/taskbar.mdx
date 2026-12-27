@@ -26,9 +26,11 @@ asks:
   - { ask: macos dock, to: arranging-the-taskbar }
   - { ask: center taskbar icons, to: arranging-the-taskbar }
   - { ask: top bar like macos, to: arranging-the-taskbar }
+  - { ask: two taskbars, to: arranging-the-taskbar }
   - { ask: auto hide taskbar, to: options }
   - { ask: taskbar size, to: options }
   - { ask: transparent taskbar, to: options }
+  - { ask: thinner taskbar, to: options }
   - { ask: taskbar on every monitor, to: options }
   - { ask: change search engine, to: options }
   - { ask: remove start button, to: options }
@@ -96,23 +98,35 @@ The far end of the taskbar, past the clock, is a thin strip. Hover over it to fa
 
 ## Arranging the taskbar
 
-Right-click the taskbar and choose **Taskbar settings**. Choose **Classic**, **Centered dock**, **macOS-like** or **Side dock** under **Layouts**, or arrange the parts yourself in the preview. Changes take effect as you make them.
+Right-click the taskbar and choose **Taskbar settings**. Start from **Classic**, **Centered dock**, **macOS-like**, **Two bars** or **Side dock** under **Layouts**, or arrange the parts yourself in the preview. Changes take effect as you make them.
 
-- Drag Start, your apps, the tray, Quick settings, the clock or an extension to another position. Drag a part along its island to change the order.
-- Choose **Islands** to put groups on different edges. Drag an island by its handle to move the whole group.
-- With the keyboard, press <kbd>Tab</kbd> to pick a part or an island's handle, then use the arrow keys to move it.
+- Drag Start, your apps, the tray, Quick settings, the clock or an extension to any edge of the screen. An edge without a bar gets one, and a bar goes away once its last part has left.
+- Drag a part along its bar to change the order, or a group by its handle to move all of it.
+- Drag a bar by an empty spot to move it to another edge.
+- With the keyboard, press <kbd>Tab</kbd> to pick a part or a group's handle, then use the arrow keys to move it.
 
-Where two islands meet at a corner, the one on the top or bottom keeps the corner. The one on the side moves along its edge to make room. Maximized windows keep a gap from every edge with an island, and their corners facing an island stay rounded.
+Every bar has its own shape, look, size and hiding, so a thin see-through bar at the top can go with a glass dock at the bottom. Click a bar in the preview, or pick it under **Bar**, and the options below the preview change that one.
 
-Quick settings, notifications and the print queue line up with the edge of their island. Start opens above the centre of its button on a bottom taskbar. Notification banners appear next to the clock.
+<Shot name="taskbar-bars" alt="A thin see-through bar along the top with Start, the status icons and the clock, and a glass dock with the apps at the bottom" />
+
+Where two bars meet at a corner, the one on the top or bottom keeps the corner and the one on the side makes room. A bar that hides makes room for one that stays. Maximized windows keep clear of every bar that stays, and their corners facing a floating bar or an island stay rounded.
+
+Quick settings, notifications and the print queue open from the bar their button is on. Start opens above the centre of its button on a bottom taskbar. Notification banners appear next to the clock.
 
 On an island, drag the status icons or clock towards the desktop to open its panel. For Start, use the **Panel** layout and drag the Luft mark. Pull back before letting go to cancel. These gestures require full motion.
 
-**Edge to edge** and **Floating** keep the taskbar on one edge.
-
 ## Options
 
-Open **Settings** → **Appearance** → **Taskbar**. Choose **More options** for visibility, badges and displays, or **Start** for its layout and web search.
+Open **Settings** → **Appearance** → **Taskbar**. Each bar has these to itself:
+
+| Option | Choices |
+| --- | --- |
+| Shape | Edge to edge, Floating with rounded ends and a gap around it, or Islands where each group floats on its own |
+| Look | Glass, Gradient blur, Solid, Transparent or Accent |
+| Size | How thick the bar is, from 28 to 56 pixels, or from 40 for a bar on a side or one with your apps. Icons, buttons and the clock grow with it, and a thin bar shows the date and time on one line |
+| Hide | Never, When touched by a window, or Always |
+
+Choose **More options** for visibility, badges and displays, or **Start** for its layout and web search. These cover the whole taskbar:
 
 | Option | Choices |
 | --- | --- |
@@ -120,10 +134,6 @@ Open **Settings** → **Appearance** → **Taskbar**. Choose **More options** fo
 | Show the Start button | When off, <kbd>Super</kbd> still opens Start |
 | Search the web with | DuckDuckGo, Google, Bing, Brave Search, Ecosia, Startpage or Kagi |
 | Show the taskbar | When off, the clock and status icons stay in a corner, see [without the taskbar](/desktop/start/#without-the-taskbar) |
-| Look | Glass, Gradient blur, Solid, Transparent or Accent |
-| Shape | Edge to edge, Floating with rounded ends and a gap around it, or Islands where each group floats on its own |
-| Size | How thick the taskbar is, from 40 to 56 pixels. The slider snaps to 40, 48 and 56 and can rest anywhere in between; icons, buttons and the clock grow with it |
-| Hide automatically | Never, Always or When a window touches it |
 | Show pinned apps | When off, the taskbar shows only running apps |
 | Only list windows on the current workspace | Each workspace's taskbar shows only its own windows |
 | Show badges on app icons | When off, apps' unread counts stay off the taskbar |

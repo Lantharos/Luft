@@ -8,12 +8,20 @@
 	import {
 		BUILT_IN_ELEMENTS,
 		completeArrangement,
+		DEFAULT_ARRANGEMENT,
+		edgesIn,
+		LARGEST,
+		mainEdge,
 		parseArrangement,
-		presetArrangement,
-		PRESETS as ARRANGEMENTS,
-		sameArrangement,
+		presentIn,
+		presetIn,
+		presetLayout,
+		sizeOf,
+		smallestSize,
 		storeArrangement,
-		type Arrangement,
+		type BarSettings,
+		type Edge,
+		type Layout,
 		type PresetName
 	} from '@luft/ui/taskbar';
 	import { commands } from '#lib/bindings.js';
@@ -28,7 +36,8 @@
 	import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
 	import { GLASS_SCHEMA, type Glass } from '../glass/glass';
 	import { GUST_LOOKS, WEB_SEARCH } from './gust/options';
-	import { LOOKS, SIZE_DETENTS, STYLES, TASKBAR_KEYS, type Look, type TaskbarSettings } from './options';
+	import { useBars } from './bars.svelte';
+	import { AUTO_HIDE, BARS, LOOKS, SHAPES, SIZE_DETENTS, TASKBAR_KEYS, type TaskbarSettings } from './options';
 	import Presets from './Presets.svelte';
 	import TaskbarPreview from './preview/TaskbarPreview.svelte';
 
@@ -43,6 +52,7 @@
 	const RUNNING_APPS = 2;
 
 	const taskbar = useSettings<TaskbarSettings>(KESTREL_SCHEMA, TASKBAR_KEYS);
+	const bars = useBars();
 	const glass = useSettings<Glass>(GLASS_SCHEMA, ['material', 'rina-frost']);
 	let material = $derived(glass.values.material ?? 'luca');
 	let frost = $derived(glass.values['rina-frost'] ?? 0);
@@ -54,7 +64,6 @@
 	let showPinned = $derived(values['taskbar-show-pinned'] ?? true);
 	let shown = $derived(values['taskbar-shown'] ?? true);
 	let gustButton = $derived(values['taskbar-gust-button'] ?? true);
-	let look = $derived(values['taskbar-look'] ?? 'glass');
 	let previewApps = $derived.by(() => {
 		const byId = new Map(installed.map((app) => [app.id, app]));
 		const pinned = (values['favorite-apps'] ?? []).map((id) => byId.get(id)).filter((app) => app !== undefined);
@@ -68,18 +77,15 @@
 
 	const extensionOf = (element: string) => extensions.find(element.slice(0, element.indexOf('/')));
 	let running = $derived((extensions.list ?? []).filter((extension) => extension.state === 'running'));
-	let arrangement = $derived(
-		completeArrangement(parseArrangement(values['taskbar-arrangement'] ?? storeArrangement(ARRANGEMENTS.centered.arrangement)), BUILT_IN_ELEMENTS)
-	);
-	let style = $derived(values['taskbar-style'] ?? 'bar');
-	let preset = $derived(
-		(Object.keys(ARRANGEMENTS) as PresetName[]).find(
-			(name) => sameArrangement(presetArrangement(name, arrangement), arrangement) && (ARRANGEMENTS[name].style ?? style) === style
-		) ?? null
-	);
-
 	const present = (element: string) =>
 		element === 'gust' ? gustButton : BUILT_IN_ELEMENTS.includes(element) || running.some((extension) => element.startsWith(`${extension.id}/`));
+	let arrangement = $derived(completeArrangement(parseArrangement(values['taskbar-arrangement'] ?? storeArrangement(DEFAULT_ARRANGEMENT)), BUILT_IN_ELEMENTS));
+	let visible = $derived(presentIn(arrangement, present));
+	let edges = $derived(edgesIn(visible));
+	let chosen = $state<Edge | null>(null);
+	let edge = $derived(chosen && edges.includes(chosen) ? chosen : mainEdge(visible));
+	let bar = $derived(bars.values[edge]);
+
 	const label = (element: string) => {
 		const names: Record<string, string> = {
 			gust: t('settings-taskbar-element-gust'),
@@ -90,21 +96,23 @@
 		};
 		return names[element] ?? extensionOf(element)?.name ?? element;
 	};
-	const arrange = (next: Arrangement) => taskbar.set('taskbar-arrangement', storeArrangement(next));
-	const applyPreset = (name: PresetName) => {
-		const { style: shape } = ARRANGEMENTS[name];
-		if (shape) void taskbar.set('taskbar-style', shape);
-		void arrange(presetArrangement(name, arrangement));
+	const arrange = (next: Layout) => {
+		bars.setAll(next.bars);
+		void taskbar.set('taskbar-arrangement', storeArrangement(next.arrangement));
 	};
+	const applyPreset = (name: PresetName) => arrange(presetLayout(name, { arrangement, bars: bars.values }));
+	const change = (changes: Partial<BarSettings>) => bars.set(edge, changes);
 
-	let styles = $derived(translated(STYLES));
+	let barOptions = $derived(translated(BARS.filter(({ value }) => edges.includes(value))));
 	let sliding = $state<number | null>(null);
-	let storedSize = $derived(values['taskbar-size'] ?? SIZE_DETENTS[1]);
+	let storedSize = $derived(sizeOf(bars.values, visible, edge));
 	let size = $derived(sliding ?? storedSize);
+	let smallest = $derived(smallestSize(visible, edge));
+	let shownBars = $derived(sliding === null ? bars.values : { ...bars.values, [edge]: { ...bar, size: sliding } });
 	const pixels = (value: number) => t('settings-taskbar-size-pixels', { size: value });
 	const resize = (value: number) => {
 		sliding = null;
-		void taskbar.set('taskbar-size', value);
+		change({ size: value });
 	};
 	let looks = $derived(
 		LOOKS.map((option) => {
@@ -133,27 +141,31 @@
 		<TaskbarPreview
 			wallpaper={wallpaper.url}
 			apps={previewApps}
-			{arrangement}
-			{look}
+			layout={{ arrangement, bars: shownBars }}
+			selected={edge}
 			{material}
 			{frost}
-			{style}
-			{size}
-			autoHide={values['taskbar-auto-hide'] ?? 'never'}
 			{shown}
 			{present}
 			{label}
+			onselect={(next) => (chosen = next)}
 			onarrange={arrange}
 		/>
 		<Strip>
+			{#if edges.length > 1}
+				<div>
+					<span class="caption">{t('settings-taskbar-bar')}</span>
+					<Segmented label={t('settings-taskbar-bar')} options={barOptions} value={edge} onchange={(value) => (chosen = value)} />
+				</div>
+			{/if}
 			<div>
 				<span class="caption">{t('settings-taskbar-shape')}</span>
-				<Segmented label={t('settings-taskbar-shape')} options={styles} value={style} onchange={(value) => taskbar.set('taskbar-style', value)} />
+				<Segmented label={t('settings-taskbar-shape')} options={translated(SHAPES)} value={bar.shape} onchange={(shape) => change({ shape })} />
 			</div>
 			<div>
 				<span class="caption">{t('settings-taskbar-look')}</span>
 				<span class="flex h-10 items-center">
-					<Swatches label={t('settings-taskbar-look')} options={looks} value={look} onchange={(value: Look) => taskbar.set('taskbar-look', value)} />
+					<Swatches label={t('settings-taskbar-look')} options={looks} value={bar.look} onchange={(look) => change({ look })} />
 				</span>
 			</div>
 			<div>
@@ -162,10 +174,10 @@
 					<Slider
 						label={t('settings-taskbar-size')}
 						value={storedSize}
-						min={SIZE_DETENTS[0]}
-						max={SIZE_DETENTS[2]}
+						min={smallest}
+						max={LARGEST}
 						step={1}
-						detents={SIZE_DETENTS}
+						detents={SIZE_DETENTS.filter((detent) => detent >= smallest)}
 						format={pixels}
 						oninput={(value) => (sliding = value === storedSize ? null : value)}
 						onchange={resize}
@@ -173,8 +185,12 @@
 					<span class="w-12 shrink-0 text-[13px] tabular-nums text-[var(--text-soft)]">{pixels(size)}</span>
 				</span>
 			</div>
+			<div>
+				<span class="caption">{t('settings-taskbar-auto-hide')}</span>
+				<Segmented label={t('settings-taskbar-auto-hide')} options={translated(AUTO_HIDE)} value={bar.autoHide} onchange={(autoHide) => change({ autoHide })} />
+			</div>
 		</Strip>
-		<Presets current={preset} onselect={applyPreset} />
+		<Presets current={presetIn(arrangement, bars.values)} onselect={applyPreset} />
 	</section>
 
 	<Section>

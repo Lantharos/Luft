@@ -1,6 +1,6 @@
 import { appearance } from '@luft/ui';
 import type { GlassStyle } from '../glass/glass';
-import type { Look } from './options';
+import type { Look } from '@luft/ui/taskbar';
 
 export function paintFor(look: Look, material: GlassStyle, frost: number) {
 	const base = appearance.scheme === 'dark' ? 'var(--luft-dark-surface, #22211f)' : 'var(--luft-light-surface, #ecebe7)';

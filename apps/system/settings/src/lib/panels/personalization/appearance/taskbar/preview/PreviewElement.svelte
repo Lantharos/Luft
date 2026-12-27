@@ -6,21 +6,22 @@
 	import Wifi from '@luft/symbols/icons/wifi';
 	import { AppIcon, appearance } from '@luft/ui';
 	import type { App } from '#lib/bindings.js';
+	import type { PreviewMetrics } from './metrics';
 	import PreviewClock from './PreviewClock.svelte';
 
 	interface Props {
 		id: string;
 		vertical: boolean;
 		apps: App[];
-		button: number;
-		icon: number;
-		plate: number;
+		metrics: PreviewMetrics;
 	}
 
-	let { id, vertical, apps, button, icon, plate }: Props = $props();
+	let { id, vertical, apps, metrics }: Props = $props();
 
 	const RUNNING = 2;
 	const VERTICAL_APPS = 3;
+	const THIN = 24;
+	let { button, icon, plate } = $derived(metrics);
 	let originals = $derived((appearance.appIcons?.style ?? 'default') === 'default');
 	let gustSize = $derived(Math.round(button * 0.5));
 	let appIcon = $derived(originals ? icon : plate);
@@ -51,7 +52,7 @@
 			<BatteryFull size={small} />
 		</span>
 	{:else if id === 'clock'}
-		<PreviewClock {vertical} />
+		<PreviewClock {vertical} thin={metrics.height < THIN} />
 	{:else}
 		<span class="status"><Puzzle size={small} /></span>
 	{/if}
@@ -151,5 +152,4 @@
 	.status > :global(svg) {
 		filter: var(--status-icon-halo);
 	}
-
 </style>

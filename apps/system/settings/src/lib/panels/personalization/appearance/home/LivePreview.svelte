@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { appearance } from '@luft/ui';
-	import { EDGES } from '@luft/ui/taskbar';
+	import { EDGES } from '@luft/taskbar';
 	import { commands } from '#lib/bindings.js';
 	import type { App, Value } from '#lib/bindings.js';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';

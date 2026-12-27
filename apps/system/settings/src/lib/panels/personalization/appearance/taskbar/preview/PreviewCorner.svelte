@@ -2,7 +2,7 @@
 	import BatteryFull from '@luft/symbols/icons/battery-full';
 	import Volume2 from '@luft/symbols/icons/volume-2';
 	import Wifi from '@luft/symbols/icons/wifi';
-	import { isVerticalEdge, type Edge } from '@luft/ui/taskbar';
+	import { isVerticalEdge, type Edge } from '@luft/taskbar';
 	import StartMark from '../StartMark.svelte';
 
 	let { edge, shown, start, style }: { edge: Edge; shown: boolean; start: boolean; style: string } = $props();

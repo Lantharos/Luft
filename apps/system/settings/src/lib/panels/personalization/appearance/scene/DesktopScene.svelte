@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { App } from '#lib/bindings.js';
-	import { fadeDepth } from '@luft/ui/taskbar';
+	import { fadeDepth } from '@luft/taskbar';
 	import EdgeFade from '../taskbar/EdgeFade.svelte';
 	import { objectPosition } from '../wallpaper/api';
 	import { layTaskbar, SCREEN_WIDTH, type Scene } from './scene';

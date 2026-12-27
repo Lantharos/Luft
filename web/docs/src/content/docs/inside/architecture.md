@@ -51,6 +51,7 @@ Luft's apps are built with [Sabine](https://github.com/Lantharos/Sabine): a Svel
 | Package | Provides |
 | --- | --- |
 | `packages/web/ui` (`@luft/ui`) | Design tokens, Open Runde and Maple Mono, window chrome, controls, dialogs, the command palette, motion presets and date, size and path formatting |
+| `packages/web/taskbar` (`@luft/taskbar`) | How taskbars and islands are arranged on the screen's edges, for the previews in Settings |
 | `packages/app` (`luft-app`) | The native window with its blurred sidebar, single-instance activation, Roof's palette, D-Bus, portals, settings files and folder watching |
 | `packages/web/motion` | Motion tokens for the apps, matching the springs in Adler |
 | `packages/dbus` | D-Bus connections, service properties and named errors |

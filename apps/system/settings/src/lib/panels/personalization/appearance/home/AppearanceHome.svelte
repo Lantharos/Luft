@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { BUILT_IN_ELEMENTS, completeArrangement, DEFAULT_ARRANGEMENT, mainEdge, parseArrangement, presetIn, storeArrangement, type StoredArrangement } from '@luft/ui/taskbar';
+	import { BUILT_IN_ELEMENTS, completeArrangement, DEFAULT_ARRANGEMENT, mainEdge, parseArrangement, presetIn, storeArrangement, type StoredArrangement } from '@luft/taskbar';
 	import Image from '@luft/symbols/icons/image';
 	import Layers from '@luft/symbols/icons/layers';
 	import LayoutGrid from '@luft/symbols/icons/layout-grid';

@@ -20,6 +20,7 @@
 		"@luft/organization": "workspace:*",
 		"@luft/settings-pages": "workspace:*",
 		"@luft/symbols": "workspace:*",
+		"@luft/taskbar": "workspace:*",
 		"@luft/ui": "workspace:*",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@tailwindcss/vite": "^4.3.5",

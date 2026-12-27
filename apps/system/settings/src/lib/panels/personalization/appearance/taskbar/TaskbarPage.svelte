@@ -23,7 +23,7 @@
 		type Edge,
 		type Layout,
 		type PresetName
-	} from '@luft/ui/taskbar';
+	} from '@luft/taskbar';
 	import { commands } from '#lib/bindings.js';
 	import type { App } from '#lib/bindings.js';
 	import Strip from '#lib/components/Strip.svelte';

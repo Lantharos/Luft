@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { tooltip } from '@luft/ui';
-	import { edgeOf, isVerticalEdge, type Box } from '@luft/ui/taskbar';
+	import { edgeOf, isVerticalEdge, type Box } from '@luft/taskbar';
 	import type { App } from '#lib/bindings.js';
 	import type { Arranging, Grip, ShownIsland } from './arranging.svelte';
 	import type { PreviewMetrics } from './metrics';

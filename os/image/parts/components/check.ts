@@ -52,7 +52,9 @@ function outsideReads(part: string) {
     .flatMap((file) =>
       specifiers(file, reached).flatMap((specifier) => {
         const read = target(file, specifier);
-        return read && !inside(read, reached.sources) ? [`${part}: ${file} reads ${read}, which no ${MANIFEST} of the part lists`] : [];
+        if (!read) return [];
+        const given = specifier.startsWith('.') ? inside(read, reached.sources) || reached.sources.some((source) => within(source, read)) : inside(read, reached.packages);
+        return given ? [] : [`${part}: ${file} reads ${read}, which no ${MANIFEST} of the part lists`];
       }),
     );
 }

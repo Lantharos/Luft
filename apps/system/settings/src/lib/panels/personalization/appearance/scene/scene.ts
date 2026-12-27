@@ -19,7 +19,7 @@ import {
 	type Look,
 	type Shape,
 	type StoredArrangement
-} from '@luft/ui/taskbar';
+} from '@luft/taskbar';
 import { KESTREL_SCHEMA } from '#lib/state/gsettings.svelte.js';
 import { GLASS_SCHEMA, type GlassStyle } from '../glass/glass.js';
 import { BAR_KEYS, barsFrom, barSchema } from '../taskbar/bars.svelte.js';

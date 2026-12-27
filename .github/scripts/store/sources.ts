@@ -1,3 +1,5 @@
+import { dirname } from 'node:path';
+
 import { $ } from 'bun';
 
 import { reachedLock } from '../../../os/image/parts/components/lockfile';
@@ -34,13 +36,19 @@ function workspaceFiles({ tree }: Snapshot, sources: string[]): Record<string, s
   return { ...files, 'Cargo.toml': workspace.manifest, 'Cargo.lock': workspace.lock };
 }
 
+/** What's beside a store folder is shared by all of them, and only its dependencies end up in what they build. */
+function besideFiles({ tree }: Snapshot, folder: string): Record<string, string> {
+  const path = `${dirname(folder)}/package.json`;
+  return tree.has(path) ? { [path]: JSON.stringify(JSON.parse(tree.read(path)).dependencies) } : {};
+}
+
 export function sourceKey(commit: string, folder: string) {
   const taken = snapshot(commit);
   if (!taken.tree.has(folder)) return undefined;
   const sources = folderSources(taken.tree, folder);
-  const workspace = workspaceFiles(taken, sources);
+  const read = { ...workspaceFiles(taken, sources), ...besideFiles(taken, folder) };
   const hash = new Bun.CryptoHasher('sha256');
-  for (const path of sources) hash.update(`${path} ${workspace[path] ?? taken.objects.get(path)}\n`);
+  for (const path of sources) hash.update(`${path} ${read[path] ?? taken.objects.get(path)}\n`);
   return hash.digest('hex');
 }
 

@@ -19,9 +19,9 @@ function resolve(packages: Lock['packages'], scope: string[], name: string) {
   return undefined;
 }
 
-/** The part of `bun.lock` that installing the workspaces in `folders` depends on: those workspaces and every
+/** The part of `bun.lock` that installing the workspaces in `sources` depends on: those workspaces and every
  * package they reach, so a change to another workspace's dependencies leaves it alone. */
-export function reachedLock(text: string, folders: string[]) {
+export function reachedLock(text: string, sources: string[]) {
   const { workspaces, packages, ...settings } = Bun.JSONC.parse(text) as Lock;
   const keptWorkspaces: Record<string, Workspace> = {};
   const keptPackages: Record<string, unknown[]> = {};
@@ -32,7 +32,7 @@ export function reachedLock(text: string, folders: string[]) {
     keptWorkspaces[dir] = workspaces[dir];
     queue.push({ scope: workspaces[dir].name ? [workspaces[dir].name] : [], names: dependenciesOf(workspaces[dir]) });
   };
-  for (const dir of Object.keys(workspaces)) if (dir === '' || folders.some((folder) => within(dir, folder))) addWorkspace(dir);
+  for (const dir of Object.keys(workspaces)) if (dir === '' || sources.some((source) => within(`${dir}/package.json`, source))) addWorkspace(dir);
 
   while (queue.length) {
     const { scope, names } = queue.pop()!;

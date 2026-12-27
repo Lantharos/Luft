@@ -16,7 +16,7 @@
 		type Arrangement,
 		type Edge,
 		type Layout
-	} from '@luft/ui/taskbar';
+	} from '@luft/taskbar';
 	import type { App } from '#lib/bindings.js';
 	import type { GlassStyle } from '../../glass/glass';
 	import EdgeFade from '../EdgeFade.svelte';

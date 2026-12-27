@@ -30,7 +30,7 @@ symbols="$2"
 )
 (
   cd "$work/roof"
-  bun install --frozen-lockfile
+  "$luft/os/image/parts/stages/packages.sh" .
   cargo build --workspace --release --locked
   stage_programs usr/libexec/roof roof parts wallpaper roof-live guard notices daylight screencast tandem
   tools/link.sh "$destdir/usr/libexec/roof"

@@ -10,9 +10,16 @@ type CargoManifest = Record<string, unknown> & { target?: Record<string, Record<
 
 const DEPENDENCY_KINDS = ['dependencies', 'dev-dependencies', 'build-dependencies'];
 const PACKAGE_KINDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
+/** What only checks, translators and readers use. A part's build doesn't get these files, so changing them rebuilds nothing. */
+const UNBUILT = new Bun.Glob(
+  '{**/README.md,**/*.test.ts,packages/dbus/introspection/**,packages/i18n/{allowed,glossary}/**,packages/i18n/components.json,packages/i18n/tools/{lint,strings,transliterate}.ts}',
+);
+
+/** A path and every folder it's in. */
+const ancestors = (path: string) => path.split('/').map((_, index, parts) => parts.slice(0, index + 1).join('/'));
 
 export function checkoutTree(root: string, files: string[]): Tree {
-  const paths = new Set(files.flatMap((file) => file.split('/').map((_, index, parts) => parts.slice(0, index + 1).join('/'))));
+  const paths = new Set(files.flatMap(ancestors));
   return { files, has: (path) => paths.has(path), read: (path) => readFileSync(join(root, path), 'utf8') };
 }
 
@@ -78,6 +85,19 @@ export function fewest(paths: Iterable<string>) {
   return sorted.filter((path) => !sorted.some((other) => other !== path && within(path, other)));
 }
 
+/** The same sources without the unbuilt files in them: a folder that holds some becomes the rest of what's in it. */
+function built(tree: Tree, sources: string[]) {
+  const unbuilt = new Set(tree.files.filter((file) => UNBUILT.match(file)));
+  const inside = new Map([...unbuilt].flatMap((file) => ancestors(dirname(file)).map((folder) => [folder, new Set<string>()] as const)));
+  for (const path of tree.files.flatMap(ancestors)) inside.get(dirname(path))?.add(path);
+  const kept = (path: string): string[] => {
+    if (unbuilt.has(path)) return [];
+    const rest = inside.get(path);
+    return rest ? [...rest].flatMap(kept) : [path];
+  };
+  return sources.flatMap(kept).sort();
+}
+
 type Kind = 'crates' | 'packages';
 
 function reach(tree: Tree, owner: string, paths: string[]) {
@@ -116,7 +136,7 @@ export function partReach(tree: Tree, part: string) {
     .map((component) => reach(tree, `${component.dir}/${MANIFEST}`, [component.dir, ...component.sources]));
   const crates = fewest(reached.flatMap((each) => each.crates));
   const packages = fewest(reached.flatMap((each) => each.packages));
-  return { crates, packages, sources: fewest([...crates, ...packages, ...reached.flatMap((each) => each.roots)]) };
+  return { crates, packages, sources: built(tree, fewest([...crates, ...packages, ...reached.flatMap((each) => each.roots)])) };
 }
 
 export function partSources(tree: Tree, part: string) {
@@ -127,7 +147,6 @@ export function folderSources(tree: Tree, folder: string) {
   const parent = dirname(folder);
   const isFolder = (path: string) => tree.files.some((file) => file.startsWith(`${path}/`));
   const beside = tree.files.filter((file) => dirname(file) === parent && !isFolder(file));
-  const shared = tree.has(`${parent}/package.json`) ? packageDependencies(tree, workspacePackages(tree), parent) : [];
-  const reached = reach(tree, folder, [folder, ...shared]);
-  return fewest([...reached.crates, ...reached.packages, ...reached.roots, ...beside]);
+  const reached = reach(tree, folder, [folder]);
+  return built(tree, fewest([...reached.crates, ...reached.packages, ...reached.roots, ...beside]));
 }

@@ -12,7 +12,7 @@
 		storeArrangement,
 		type ElementPlace,
 		type StoredArrangement
-	} from '@luft/ui/taskbar';
+	} from '@luft/taskbar';
 	import { KESTREL_SCHEMA, SettingsGroup } from '#lib/state/gsettings.svelte.js';
 
 	let { element }: { element: string } = $props();

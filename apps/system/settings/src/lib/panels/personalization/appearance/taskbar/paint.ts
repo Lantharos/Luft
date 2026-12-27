@@ -1,6 +1,6 @@
 import { appearance } from '@luft/ui';
 import type { GlassStyle } from '../glass/glass';
-import { FADE, type Edge, type Look } from '@luft/ui/taskbar';
+import { FADE, type Edge, type Look } from '@luft/taskbar';
 
 const FADE_STEPS = [0, 0.25, 0.5, 0.75, 1];
 

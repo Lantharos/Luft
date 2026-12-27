@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { edgeOf, edgesIn, idOf, layBars, PRESETS, SMALLEST, type Edge, type Preset, type PresetName } from '@luft/ui/taskbar';
+	import { edgeOf, edgesIn, idOf, layBars, PRESETS, SMALLEST, type Edge, type Preset, type PresetName } from '@luft/taskbar';
 	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
 	import { PRESETS as NAMES } from './options';
 

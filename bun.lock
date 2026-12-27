@@ -322,6 +322,7 @@
         "@luft/organization": "workspace:*",
         "@luft/settings-pages": "workspace:*",
         "@luft/symbols": "workspace:*",
+        "@luft/taskbar": "workspace:*",
         "@luft/ui": "workspace:*",
         "@sveltejs/vite-plugin-svelte": "^7.4.0",
         "@tailwindcss/vite": "^4.3.5",
@@ -424,10 +425,12 @@
     },
     "extensions": {
       "name": "@luft/extensions",
+      "dependencies": {
+        "esbuild": "0.28.2",
+      },
       "devDependencies": {
         "@luft/extension-api": "workspace:*",
         "@types/bun": "^1.5.0",
-        "esbuild": "0.28.2",
         "typescript": "^7.1.2",
       },
     },
@@ -505,6 +508,14 @@
     "packages/web/settings-pages": {
       "name": "@luft/settings-pages",
       "version": "0.1.0",
+    },
+    "packages/web/taskbar": {
+      "name": "@luft/taskbar",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "typescript": "^7.1.2",
+      },
     },
     "packages/web/ui": {
       "name": "@luft/ui",
@@ -978,6 +989,8 @@
     "@luft/site": ["@luft/site@workspace:web/site"],
 
     "@luft/symbols": ["@luft/symbols@workspace:packages/symbols"],
+
+    "@luft/taskbar": ["@luft/taskbar@workspace:packages/web/taskbar"],
 
     "@luft/ui": ["@luft/ui@workspace:packages/web/ui"],
 

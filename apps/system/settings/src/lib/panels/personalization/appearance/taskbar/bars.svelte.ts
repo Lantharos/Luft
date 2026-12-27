@@ -1,4 +1,4 @@
-import { DEFAULT_BAR, EDGES, type AutoHide, type Bars, type BarSettings, type Edge, type Look, type Shape } from '@luft/ui/taskbar';
+import { DEFAULT_BAR, EDGES, type AutoHide, type Bars, type BarSettings, type Edge, type Look, type Shape } from '@luft/taskbar';
 import { KESTREL_SCHEMA, useSettings, type SettingsGroup } from '#lib/state/gsettings.svelte.js';
 
 type Stored = { shape: Shape; look: Look; size: number; 'auto-hide': AutoHide };

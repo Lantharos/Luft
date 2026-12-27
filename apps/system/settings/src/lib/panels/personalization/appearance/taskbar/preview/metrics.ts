@@ -1,4 +1,4 @@
-import type { Shape } from '@luft/ui/taskbar';
+import type { Shape } from '@luft/taskbar';
 import type { paintFor } from '../paint';
 import { SIZE_DETENTS } from '../options';
 

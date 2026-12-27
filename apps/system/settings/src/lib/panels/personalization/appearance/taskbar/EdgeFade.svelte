@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Edge } from '@luft/ui/taskbar';
+	import type { Edge } from '@luft/taskbar';
 	import { fadeToward } from './paint';
 
 	let { edge, depth, dark }: { edge: Edge; depth: number; dark: boolean } = $props();

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Box, Shape } from '@luft/ui/taskbar';
+	import type { Box, Shape } from '@luft/taskbar';
 
 	interface Props {
 		box: Box;

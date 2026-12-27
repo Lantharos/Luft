@@ -20,7 +20,7 @@ import {
 	type IslandBox,
 	type Layout,
 	type Spot
-} from '@luft/ui/taskbar';
+} from '@luft/taskbar';
 
 const THRESHOLD = 4;
 const AROUND = 6;

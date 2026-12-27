@@ -208,7 +208,7 @@ def main():
         sudo_flows()
     elif scenario == "fingerprint without a chip":
         check(
-            any("fingerprint can't unlock" in request.get("body", "") for request in asked),
+            any("without your password can't unlock" in request.get("body", "") for request in asked),
             "the password is asked once, explaining why",
         )
         check(secret_tool("lookup", "service", "repo").stdout == SECRET, "the saved secret is there after the password")

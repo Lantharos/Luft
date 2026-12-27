@@ -7,6 +7,7 @@ import socket
 import struct
 import subprocess
 import time
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = "/var/lib/keyring-test"
@@ -14,6 +15,7 @@ PASSWORD = "luft-vm1"
 person = pwd.getpwnam("luft")
 FINGER = "/run/luft-vm-fingerprint/finger"
 VERIFYING = "/run/luft-vm-fingerprint/verifying"
+PRINT = Path("/var/lib/fprint", person.pw_name, "vm/0/7")
 METHOD_QUESTION = "Sign in with (fingerprint/security-key/smart-card/password): "
 FINGERPRINT_QUESTION = "Touch the fingerprint reader, or type password: "
 result_path = os.path.join(person.pw_dir, "result.json")
@@ -101,6 +103,8 @@ def login(method, scenario, finger=None):
             check(os.path.exists(VERIFYING), f"{scenario}: the reader was waiting when the password was chosen")
         if not signed_in:
             return
+        PRINT.parent.mkdir(parents=True, exist_ok=True)
+        PRINT.touch()
         exchange(connection, {"type": "start_session", "cmd": [os.path.join(HERE, "probe.py")], "env": []})
     for _ in range(180):
         if os.path.exists(result_path):

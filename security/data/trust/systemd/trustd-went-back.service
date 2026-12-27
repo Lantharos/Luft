@@ -11,7 +11,6 @@ Type=oneshot
 ExecStart=/usr/bin/trustctl startup went-back
 TimeoutStartSec=6min
 ProtectHome=read-only
-NoNewPrivileges=yes
 ProtectKernelLogs=yes
 ProtectKernelModules=yes
 ProtectHostname=yes

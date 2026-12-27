@@ -8,7 +8,7 @@ pub struct Change {
     pub location: Option<Option<String>>,
     pub times: bool,
     pub repeat: Option<Repeat>,
-    pub reminder: Option<Option<u32>>,
+    pub reminder: Option<Option<i32>>,
 }
 
 fn filled(text: Option<&str>) -> Option<String> {

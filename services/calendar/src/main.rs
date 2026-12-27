@@ -1,3 +1,4 @@
+mod alerts;
 mod bus;
 mod hub;
 mod ics;
@@ -45,6 +46,8 @@ async fn serve() -> Result<()> {
         Err(error) => eprintln!("Not following the network and sleep: {error}"),
     }
     tokio::spawn(bus::announce(hub.clone(), session.clone()));
+    tokio::spawn(bus::ringing(hub.clone(), session.clone()));
+    tokio::spawn(alerts::run(hub.clone()));
     tokio::spawn(sync::run(hub));
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;

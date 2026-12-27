@@ -1,5 +1,9 @@
-use chrono::{Datelike, Days, Months, NaiveDate, NaiveDateTime, Timelike, Weekday};
+use chrono::{Datelike, Days, Duration, Months, NaiveDate, NaiveDateTime, Timelike, Utc, Weekday};
 use luft_calendar::types::Repeat;
+use rrule::{RRule, Tz, Unvalidated};
+
+use super::expand::rule_in_utc;
+use super::time::{self, Clock, When};
 
 const DAYS: [&str; 7] = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
 /// Every month has these.
@@ -59,6 +63,26 @@ impl Rule {
             Repeat::Never | Repeat::Custom => return None,
         };
         Some(Self(vec![("FREQ".to_owned(), frequency.to_owned())]))
+    }
+
+    /// The rule for an event that starts at `start`, with a last day in the form such
+    /// an event needs, or none when it can't repeat that way.
+    pub fn fitted(mut self, start: &When) -> Option<Self> {
+        let clock = Clock::Known(Tz::LOCAL);
+        if let Some(until) = self.get("UNTIL").filter(|_| !start.all_day) {
+            let until = time::read(until, &clock)?;
+            if until.all_day {
+                let after = time::midnight(time::local_date(until.at) + Days::new(1));
+                let last = (after - Duration::seconds(1)).with_timezone(&Utc);
+                self.set("UNTIL", last.format("%Y%m%dT%H%M%SZ").to_string());
+            }
+        }
+        rule_in_utc(&self.text(), start, &clock)
+            .parse::<RRule<Unvalidated>>()
+            .ok()?
+            .validate(start.at)
+            .ok()?;
+        Some(self)
     }
 
     pub fn text(&self) -> String {

@@ -7,6 +7,8 @@ pub struct Paths {
     pub settings: PathBuf,
     pub local: PathBuf,
     pub cache: PathBuf,
+    /// Which alerts are waiting to be shown or put off.
+    pub alerts: PathBuf,
 }
 
 impl Paths {
@@ -21,6 +23,7 @@ impl Paths {
             settings: xdg("XDG_CONFIG_HOME", ".config").join("luft/calendars.json"),
             local: xdg("XDG_DATA_HOME", ".local/share").join("luft-calendar"),
             cache: xdg("XDG_CACHE_HOME", ".cache").join("luft-calendar"),
+            alerts: xdg("XDG_STATE_HOME", ".local/state").join("luft-calendar/alerts.json"),
         })
     }
 

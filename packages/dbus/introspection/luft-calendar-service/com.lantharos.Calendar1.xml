@@ -8,6 +8,16 @@
       <arg name="end" type="x" direction="in"/>
       <arg type="s" direction="out"/>
     </method>
+    <method name="Alerts">
+      <arg type="s" direction="out"/>
+    </method>
+    <method name="AlertShown">
+      <arg name="id" type="s" direction="in"/>
+    </method>
+    <method name="Snooze">
+      <arg name="id" type="s" direction="in"/>
+      <arg name="minutes" type="u" direction="in"/>
+    </method>
     <method name="CreateEvent">
       <arg name="event" type="s" direction="in"/>
       <arg type="s" direction="out"/>
@@ -43,6 +53,8 @@
     </method>
     <method name="Refresh">
     </method>
+    <signal name="Ringing">
+    </signal>
     <signal name="Changed">
     </signal>
   </interface>

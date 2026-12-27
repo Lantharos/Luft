@@ -157,10 +157,6 @@ name = "Phosphor"
 files = ["extensions/phosphor/locales/{lang}/*.ftl"]
 
 [[areas]]
-name = "Reminders"
-files = ["extensions/reminders/locales/{lang}/*.ftl"]
-
-[[areas]]
 name = "Seasons"
 files = ["extensions/seasons/locales/{lang}/*.ftl"]
 

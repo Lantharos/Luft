@@ -4,9 +4,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
 use anyhow::Result;
+use chrono::Utc;
 use luft_calendar::types::Problem;
 use tokio::sync::Notify;
 
+use crate::alerts::Alerts;
 use crate::model::{Calendar, Known, Origin, State, ids};
 use crate::paths::Paths;
 use crate::sources::{Reach, Reaching, blocking};
@@ -22,6 +24,7 @@ pub struct Hub {
     pub writing: tokio::sync::Mutex<()>,
     forced: AtomicBool,
     unannounced: Notify,
+    pub alerts: Alerts,
     state: Mutex<State>,
     reaching: Reaching,
 }
@@ -128,6 +131,7 @@ impl Hub {
             save(&paths, &state.settings)?;
         }
         Ok(Self {
+            alerts: Alerts::load(&paths.alerts, Utc::now().timestamp_millis())?,
             state: Mutex::new(state),
             paths,
             poke: Notify::new(),
@@ -233,6 +237,7 @@ impl Hub {
             let path = self.paths.kept(calendar);
             blocking(move || files::write_through(&path, &bytes)).await?;
         }
+        self.ring(Utc::now().timestamp_millis());
         let mut state = self.state();
         let Some(calendar) = state.get_mut(calendar) else {
             return Ok(());
@@ -252,8 +257,9 @@ impl Hub {
         Ok(())
     }
 
-    /// Has the desktop told that something changed.
+    /// Has the desktop told that something changed, and finds out when to ring next.
     pub fn changed(&self) {
+        self.alerts.look_again();
         self.unannounced.notify_one();
     }
 

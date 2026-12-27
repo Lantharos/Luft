@@ -23,8 +23,11 @@ Roof shows calendars from accounts and subscriptions alongside calendars that ex
 | `Subscribe(url, title)` | Adds an `.ics` subscription and returns its id |
 | `RemoveCalendar(calendar)` | Removes a subscription, or an added calendar on this computer with its events |
 | `Refresh()` | Bring everything up to date now |
+| `Alerts()` | The alerts that rang and haven't been shown yet: the `id`, `title`, `start`, `end`, `allDay`, `location` and `joinUrl` of their events |
+| `AlertShown(id)` | Says that an event's alert was shown |
+| `Snooze(id, minutes)` | Rings an event's alert again later |
 
-It emits `Changed` whenever calendars or events change.
+It emits `Changed` whenever calendars or events change, and `Ringing` when there are alerts to show. Only Roof's shell can use the last three.
 
 ## Events
 
@@ -34,11 +37,11 @@ Each occurrence of a repeating event is an event of its own. Besides its `title`
 | --- | --- |
 | `id` | The calendar, the place in the series and the event's UID. An occurrence that's moved on its own keeps its id |
 | `repeat` | `never`, `daily`, `weekly`, `monthly`, `yearly`, or `custom` for any other rule |
-| `reminder` | Minutes before the start of the reminder that can be changed, or `null`. `alerts` has the others too |
+| `reminder` | Minutes before the start of the reminder that can be changed, or `null`. An all-day event starts at midnight, so 9:00 that day is `-540`. `alerts` has the others too |
 | `access` | `full`, `reminder` for someone else's event, where only the reminder can change, or `none` |
 | `version` | Changes when any of the above does |
 
-`CreateEvent` and `UpdateEvent` take the whole event as JSON: `calendarId`, `title`, `start`, `end`, `allDay`, `location`, `repeat` and `reminder`. An all-day event ends at the midnight after its last day. `scope` is `one` for just this occurrence or `all` for the whole series.
+`CreateEvent` and `UpdateEvent` take the whole event as JSON: `calendarId`, `title`, `start`, `end`, `allDay`, `location`, `repeat` and `reminder`. A new event whose `repeat` is `custom` also has a `rule`, such as `FREQ=WEEKLY;BYDAY=MO,TH`, and can end on a day with `UNTIL=20360307`. An all-day event ends at the midnight after its last day, and a reminder is an event that ends when it starts. `scope` is `one` for just this occurrence or `all` for the whole series.
 
 `version` is the one the event had when it was opened. The service compares what's asked with the event as it was then and changes only what differs, so descriptions, guests, links and other alarms stay. If the event looks different by now, nothing is written and the answer is `Changed`. A change to something the event doesn't show, such as its description, is kept and the edit goes on top of it.
 
@@ -86,6 +89,18 @@ Events are parsed from iCalendar in the service. Times with a `TZID` use the IAN
 ## In Roof
 
 The shell requests events from 62 days ago through 400 days ahead. The notification center combines those events with calendars that extensions share, marks days that have events and lists the selected day’s events. An event’s `joinUrl` is the online meeting its service gives it, a link that is its whole location, or the first meeting link found in its location or description.
+
+## Alerts
+
+The service keeps the time up to which every alert has rung, the alerts nobody has shown yet and the snoozed ones in `~/.local/state/luft-calendar/alerts.json`, so nothing is lost while the computer is off or Roof restarts. It waits on a timer on the wall clock, which also goes off after sleep and when the clock is set, and looks again when events change.
+
+An alert that's late still rings while its event isn't over. A reminder has nothing to be over, so it rings up to a week later. Of a series, only the latest one does. A snoozed alert is dropped when its event was deleted or moved, as its new time has an alert of its own.
+
+Roof turns each alert into a notification, in the person's language, and then calls `AlertShown`.
+
+## Saying when
+
+Roof reads what people type, in `panels/calendar/phrase`, with the words and dates of Start's quick answers. Each reader takes a part of the sentence, such as a clock time or a repeat, and what none of them takes is the title. The title of a new event and Start's search use the same one.
 
 ## For extensions
 

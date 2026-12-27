@@ -27,10 +27,11 @@ percent-encoding.workspace = true
 rand.workspace = true
 roxmltree.workspace = true
 rrule.workspace = true
+rustix = { workspace = true, features = ["time"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
-tokio = { workspace = true, features = ["fs", "macros", "rt-multi-thread", "signal", "sync", "time"] }
+tokio = { workspace = true, features = ["fs", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 ureq.workspace = true
 url.workspace = true
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }

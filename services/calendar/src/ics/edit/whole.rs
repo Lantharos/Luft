@@ -6,7 +6,6 @@ use super::super::alarm::set_reminder;
 use super::super::component::Component;
 use super::super::expand::Length;
 use super::super::lines::Property;
-use super::super::rule::Rule;
 use super::super::time::{self, Frame};
 use super::{set_text, set_times, stamp};
 
@@ -54,8 +53,8 @@ pub fn new_calendar(uid: &str, new: &EventDraft) -> Component {
         "LOCATION",
         location.filter(|location| !location.is_empty()),
     );
-    if let Some(rule) = Rule::simple(new.repeat) {
-        event.set(Property::new("RRULE", rule.text()));
+    if let Some(rule) = &new.rule {
+        event.set(Property::new("RRULE", rule.as_str()));
     }
     set_reminder(&mut event, new.reminder);
     let mut calendar = empty_calendar();

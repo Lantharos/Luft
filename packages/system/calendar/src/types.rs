@@ -49,8 +49,8 @@ pub struct Calendar {
     pub problem: Option<Problem>,
 }
 
-/// How often an event repeats. `Custom` is any rule the other values can't say,
-/// and saving an event with it keeps the rule as it is.
+/// How often an event repeats. `Custom` is any rule the other values can't say:
+/// a new event brings its own, and saving an event with it keeps the rule as it is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Repeat {
@@ -102,9 +102,10 @@ pub struct Event {
     #[serde(default)]
     pub alerts: Vec<i64>,
     pub repeat: Repeat,
-    /// Minutes before the start of the reminder that can be changed, or none.
+    /// Minutes before the start of the reminder that can be changed, or none. An all-day
+    /// event starts at midnight, so one at 9:00 that day is at -540.
     /// `alerts` also has any others the event holds.
-    pub reminder: Option<u32>,
+    pub reminder: Option<i32>,
     pub access: Access,
     /// Changes whenever anything above that can be edited does.
     pub version: String,
@@ -126,9 +127,28 @@ pub struct EventDraft {
     pub location: Option<String>,
     #[serde(default)]
     pub repeat: Repeat,
-    /// Minutes before the start, or none.
+    /// How a new event with a `Custom` repeat does, such as `FREQ=WEEKLY;BYDAY=MO,TH`.
     #[serde(default)]
-    pub reminder: Option<u32>,
+    pub rule: Option<String>,
+    /// Minutes before the start as in [`Event::reminder`], or none.
+    #[serde(default)]
+    pub reminder: Option<i32>,
+}
+
+/// An event it's time to remind people of. An event that ends when it starts is a
+/// reminder and nothing else.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Alert {
+    pub id: String,
+    pub title: String,
+    pub start: i64,
+    pub end: i64,
+    pub all_day: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub location: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub join_url: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, Type)]

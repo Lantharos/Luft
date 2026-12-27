@@ -28,7 +28,7 @@ pub struct Occurrence {
     /// When to remind people, as instants.
     pub alerts: Vec<DateTime<Tz>>,
     pub repeat: Repeat,
-    pub reminder: Option<u32>,
+    pub reminder: Option<i32>,
 }
 
 pub struct Span {
@@ -121,7 +121,7 @@ pub fn repeat_of(master: &Component, first: NaiveDate) -> Repeat {
 }
 
 /// `UNTIL` in UTC, as the recurrence library wants it whatever zone `DTSTART` has.
-fn rule_in_utc(rule: &str, start: &When, clock: &Clock) -> String {
+pub fn rule_in_utc(rule: &str, start: &When, clock: &Clock) -> String {
     rule.split(';')
         .map(|part| match part.split_once('=') {
             Some((key, value)) if key.eq_ignore_ascii_case("UNTIL") => {

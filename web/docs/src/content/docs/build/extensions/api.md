@@ -449,8 +449,8 @@ const timer = ext.widgets.add({
 `calendar.provide({ title, color, events })` shows a calendar of the extension's own beside them, in the notification center and to other extensions, until it's disposed or the extension is turned off. Its events are `{ id, title, start, end, allDay?, location?, joinUrl? }`, each repeat its own, with `id` unique within the calendar. `update(changes)` changes the title, the color or the events, which replace the ones shown before.
 
 ```ts
-const own = ext.calendar.provide({ title: ext.t('reminders'), color: '#f5a524', events: dated() });
-reminders.onChanged(() => own.update({ events: dated() }));
+const own = ext.calendar.provide({ title: ext.t('matches'), color: '#f5a524', events: upcoming() });
+matches.onChanged(() => own.update({ events: upcoming() }));
 ```
 
 ## helper

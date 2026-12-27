@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use luft_calendar::types::{self, Event, Problem, Source};
 use serde::{Deserialize, Serialize};
 
-use super::events;
+use super::{events, ids};
 use crate::ics::{self, time};
 use crate::store::{Choice, Object, Objects, Settings};
 
@@ -196,27 +196,53 @@ impl State {
             .collect()
     }
 
+    fn shown_files(&self) -> impl Iterator<Item = (&Known, &ics::Component)> {
+        self.calendars
+            .iter()
+            .filter(|calendar| self.shown(calendar.id()))
+            .flat_map(|calendar| {
+                let files = calendar.contents.objects.iter();
+                files.filter_map(|object| Some((&calendar.known, object.parsed.as_ref()?)))
+            })
+    }
+
+    /// The occurrences of shown calendars' events whose alerts can be between `from` and `to`.
+    pub fn alerting(&self, from: i64, to: i64) -> Vec<Event> {
+        self.shown_files()
+            .filter_map(|(known, file)| Some((known, file, ics::reach(file)?)))
+            .flat_map(|(known, file, reach)| {
+                let start = time::instant(from) - reach - chrono::Duration::seconds(1);
+                let end = time::instant(to) + reach + chrono::Duration::seconds(1);
+                ics::occurrences(file, start, end)
+                    .into_iter()
+                    .map(|occurrence| events::from_file(known, file, occurrence))
+            })
+            .collect()
+    }
+
+    /// The event `id` is of, unless it's gone or its calendar is hidden.
+    pub fn event(&self, id: &str) -> Option<Event> {
+        let asked = ids::parse_event(id)?;
+        let calendar = self
+            .get(asked.calendar)
+            .filter(|calendar| self.shown(calendar.id()))?;
+        let file = calendar.holding(asked.uid)?.parsed.as_ref()?;
+        let slot = asked.slot.map(time::instant);
+        let occurrence = ics::occurrence_at(file, asked.uid, slot)?;
+        Some(events::from_file(&calendar.known, file, occurrence))
+    }
+
     /// The occurrences of shown calendars' events that overlap `from` to `to`.
     pub fn events(&self, from: i64, to: i64) -> Vec<Event> {
         let (start, end) = (time::instant(from), time::instant(to));
-        let mut events = Vec::new();
-        for calendar in self
-            .calendars
-            .iter()
-            .filter(|calendar| self.shown(calendar.id()))
-        {
-            for object in &calendar.contents.objects {
-                if let Some(parsed) = &object.parsed {
-                    events.extend(
-                        ics::occurrences(parsed, start, end)
-                            .into_iter()
-                            .map(|occurrence| {
-                                events::from_file(&calendar.known, parsed, occurrence)
-                            }),
-                    );
-                }
-            }
-        }
+        let mut events: Vec<Event> = self
+            .shown_files()
+            .flat_map(|(known, file)| {
+                ics::occurrences(file, start, end)
+                    .into_iter()
+                    .map(|occurrence| events::from_file(known, file, occurrence))
+            })
+            .collect();
         events.sort_by_key(|event| (event.start, event.end));
         events
     }

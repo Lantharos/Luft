@@ -440,7 +440,7 @@ export interface ChooseOptions {
 export interface SaveOptions {
   /** What the file chooser says it's for, in the language Roof uses. */
   title: string;
-  /** The file name it suggests, such as `reminders.ics`. */
+  /** The file name it suggests, such as `sessions.csv`. */
   name: string;
   /** What goes in the file. */
   text: string;

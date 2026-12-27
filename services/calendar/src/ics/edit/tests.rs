@@ -75,6 +75,7 @@ fn unchanged(event: &Event) -> EventDraft {
         all_day: event.all_day,
         location: event.location.clone(),
         repeat: event.repeat,
+        rule: None,
         reminder: event.reminder,
     }
 }
@@ -378,6 +379,7 @@ fn new_events_read_back_as_written() {
         all_day: false,
         location: Some("https://meet.google.com/abc-defg-hij".into()),
         repeat: Repeat::Monthly,
+        rule: Some("FREQ=MONTHLY".into()),
         reminder: Some(0),
     };
     let written = new_calendar("lunch", &new).written();

@@ -1,6 +1,6 @@
 ---
 title: Extensions
-description: Seasons, Strays, Keystrokes, Phosphor, Soundscapes, Focus, Reminders and other extensions that add to the desktop, and how to turn them off, set them up or remove them.
+description: Seasons, Strays, Keystrokes, Phosphor, Soundscapes, Focus and other extensions that add to the desktop, and how to turn them off, set them up or remove them.
 sidebar:
   order: 5
 asks:
@@ -34,7 +34,7 @@ asks:
   - { ask: work timer, to: focus }
 ---
 
-Extensions add to the desktop: something on the wallpaper, a tile in quick settings, a button on the taskbar, results in search. You find them in [Schelf](/apps/schelf/), such as Seasons, [Strays](/personalize/strays/), [Keystrokes](/personalize/keystrokes/), Phosphor, Soundscapes, Focus and [Reminders](/personalize/reminders/).
+Extensions add to the desktop: something on the wallpaper, a tile in quick settings, a button on the taskbar, results in search. You find them in [Schelf](/apps/schelf/), such as Seasons, [Strays](/personalize/strays/), [Keystrokes](/personalize/keystrokes/), Phosphor, Soundscapes and Focus.
 
 **Settings → Extensions** lists them. The switch next to each turns it on or off; opening one shows what it can do, its own settings while it's on, and **Remove**.
 
@@ -94,10 +94,6 @@ Phosphor changes how the whole desktop looks: borders and glow around windows, e
 Effects that move by themselves, such as flicker, VHS and moving grain, say so: they redraw the screen while they run and rest after 30 seconds without input, on the lock screen, with reduced motion and in power saving. Screen filters stay off on the lock screen and, unless you say otherwise, over fullscreen games and videos, and they don't show in screenshots unless you turn that on.
 
 If the screen becomes hard to read, **Ctrl+Alt+Esc** turns every effect of every extension off until you turn them back on. Phosphor also turns an effect off by itself if it fails or makes the desktop very slow, and tells you.
-
-## Reminders
-
-[Reminders](/personalize/reminders/) keeps birthdays, to-dos and goals in the taskbar. Type them the way you'd say them, and they come back until you answer.
 
 ## Soundscapes
 

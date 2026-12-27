@@ -10,7 +10,7 @@ use luft_calendar::types::{Access, Event, EventDraft, Repeat, Scope};
 
 use crate::bus::Error;
 use crate::hub::Hub;
-use crate::ics::{self, Change, time};
+use crate::ics::{self, Change, Rule, time};
 use crate::model::ids::{self, EventId};
 use place::Place;
 
@@ -90,12 +90,23 @@ fn change(shown: &Event, new: &EventDraft, one: bool) -> Result<Change> {
 
 /// Adds an event and returns its id.
 pub async fn create(hub: &Arc<Hub>, new: EventDraft) -> Result<String> {
-    let new = checked(new)?;
-    if new.title.trim().is_empty() || new.repeat == Repeat::Custom {
-        bail!(Error::Unreadable(
-            "A new event needs a title and a repeat that can be named.".to_owned()
-        ));
+    let mut new = checked(new)?;
+    if new.title.trim().is_empty() {
+        bail!(Error::Unreadable("An event needs a title.".to_owned()));
     }
+    let start = time::When {
+        at: time::instant(new.start),
+        all_day: new.all_day,
+    };
+    let rule = match new.repeat {
+        Repeat::Custom => new
+            .rule
+            .and_then(|rule| Rule::parse(&rule).fitted(&start))
+            .ok_or_else(|| Error::Unreadable("That's not a way an event can repeat.".to_owned()))?
+            .into(),
+        named => Rule::simple(named),
+    };
+    new.rule = rule.map(|rule| rule.text());
     let _writing = hub.writing.lock().await;
     let place = Place::open(hub, &new.calendar_id).await?;
     let uid = ids::random();

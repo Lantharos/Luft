@@ -1,3 +1,4 @@
+mod alerts;
 mod caldav;
 mod local;
 mod moving;
@@ -33,6 +34,7 @@ fn hub(home: &TempDir, accounts: HashMap<String, Reach>) -> Arc<Hub> {
         settings: home.path().join("settings.json"),
         local: home.path().join("local"),
         cache: home.path().join("cache"),
+        alerts: home.path().join("alerts.json"),
     };
     let reaching = move |account: String| -> futures_util::future::BoxFuture<'static, _> {
         let reach = accounts[&account].clone();
@@ -111,6 +113,7 @@ impl Desk {
             all_day: event.all_day,
             location: event.location.clone(),
             repeat: event.repeat,
+            rule: None,
             reminder: event.reminder,
         };
         edit(&mut new);
@@ -158,6 +161,7 @@ fn new_event(calendar: &str, title: &str, start: i64) -> EventDraft {
         all_day: false,
         location: None,
         repeat: Repeat::Never,
+        rule: None,
         reminder: None,
     }
 }

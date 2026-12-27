@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use chrono::Utc;
 use luft_calendar::types::{CalendarChange, Problem};
 use luft_dbus_macros::introspect;
 use zbus::message::Header;
@@ -57,6 +58,17 @@ pub async fn announce(hub: Arc<Hub>, session: Connection) {
         hub.announced().await;
         if let Err(error) = Calendars::changed(&emitter).await {
             eprintln!("Couldn't announce a change: {error}");
+        }
+    }
+}
+
+/// Tells the desktop that there are alerts to show.
+pub async fn ringing(hub: Arc<Hub>, session: Connection) {
+    let emitter = SignalEmitter::from_parts(session, ObjectPath::from_static_str_unchecked(PATH));
+    loop {
+        hub.alerts.rang().await;
+        if let Err(error) = Calendars::ringing(&emitter).await {
+            eprintln!("Couldn't announce an alert: {error}");
         }
     }
 }
@@ -125,6 +137,41 @@ impl Calendars {
     ) -> Result<String, Error> {
         admit(connection, &header, &[SHELL, SETTINGS, EXTENSIONS]).await?;
         Ok(json(&self.hub.state().events(start, end)))
+    }
+
+    /// The alerts the desktop hasn't shown yet.
+    async fn alerts(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+    ) -> Result<String, Error> {
+        admit(connection, &header, &[SHELL]).await?;
+        Ok(json(&self.hub.alerts.waiting()))
+    }
+
+    /// Says that the alert of the event `id` was shown.
+    async fn alert_shown(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        id: String,
+    ) -> Result<(), Error> {
+        admit(connection, &header, &[SHELL]).await?;
+        self.hub.alerts.shown(&id);
+        Ok(())
+    }
+
+    /// Shows the alert of the event `id` again in some minutes.
+    async fn snooze(
+        &self,
+        #[zbus(connection)] connection: &Connection,
+        #[zbus(header)] header: Header<'_>,
+        id: String,
+        minutes: u32,
+    ) -> Result<(), Error> {
+        admit(connection, &header, &[SHELL]).await?;
+        self.hub.snooze(&id, minutes, Utc::now().timestamp_millis());
+        Ok(())
     }
 
     async fn create_event(
@@ -307,6 +354,9 @@ impl Calendars {
         self.hub.refresh();
         Ok(())
     }
+
+    #[zbus(signal)]
+    pub async fn ringing(emitter: &SignalEmitter<'_>) -> zbus::Result<()>;
 
     #[zbus(signal)]
     pub async fn changed(emitter: &SignalEmitter<'_>) -> zbus::Result<()>;

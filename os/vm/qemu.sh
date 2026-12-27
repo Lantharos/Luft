@@ -28,7 +28,8 @@ QEMU OPTIONS are passed on, such as more drives.
   SECURE_BOOT=1     firmware with Secure Boot on and Microsoft's keys enrolled
   BIOS=1            SeaBIOS instead of UEFI, whose sleep QEMU can wake from
   TPM=0             no TPM; TPM=1.2 for an old one (default 2, kept in LUFT_VM)
-  GPU=vga           QEMU's standard VGA instead of virtio
+  GPU=virtio        a virtio display without 3D graphics (default)
+  GPU=vga           QEMU's standard VGA
   GPU=venus         the host's graphics card for Vulkan in the VM, through virtio-gpu Venus
   GPU_OUTPUTS=json  QEMU output list for Venus, with a name and optional xres and yres per display
   XRES=3440 YRES=1440  the monitor's resolution (default 1920x1080)

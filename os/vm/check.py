@@ -21,6 +21,7 @@ SETTINGS_PROGRAM = "/usr/lib/sabine/com.lantharos.settings/settings"
 LOADER_INFO = "/sys/firmware/efi/efivars/LoaderInfo-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f"
 WENT_BACK = "/sys/firmware/efi/efivars/LuftBootWentBack-b6a4c1e2-3f5d-4c8a-9e71-2d0f6a8b5c3e"
 SETTLE = 15
+GPU = "venus" if any(Path("/dev/dri").glob("renderD*")) else "virtio"
 
 
 class Check:
@@ -37,7 +38,7 @@ class Check:
         print(f"[{time.strftime('%H:%M:%S')}] {message}", flush=True)
 
     def start(self, label: str, drives: str = ""):
-        environment = os.environ | {"LUFT_VM": str(self.vm), "SECURE_BOOT": "1", "GPU": "venus", "HEADLESS": "1", "DRIVES": drives,
+        environment = os.environ | {"LUFT_VM": str(self.vm), "SECURE_BOOT": "1", "GPU": GPU, "HEADLESS": "1", "DRIVES": drives,
                                     "SERIAL": str(self.out / f"serial-{label}.log"), "TIMEOUT": str(self.minutes * 60)}
         self.results = self.out / f"results-{label}.bin"
         readback = self.out / "readback"

@@ -69,9 +69,9 @@ Disks, startup, installing and system services are tested in QEMU VMs from `os/v
 | `os/vm/check.py rollback` | Updates the VM to a new version and checks it's marked good, then to one whose login screen never starts, and checks that after three tries it goes back |
 | `os/vm/check.py desktop-rollback` | Signs in until the desktop counts as holding, then updates to a version whose desktop crashes as it starts, and checks that signing in there goes back to the version before |
 
-The desktop checks use virtio-gpu Venus. They need QEMU with D-Bus and OpenGL displays, a Vulkan driver with Venus support, a C compiler and the Vulkan development headers and loader. The log names the device Kestrel uses. The checks read the active display inside the guest. For buffers held in video memory a small Vulkan program copies the pixels to memory the guest can read.
+On a computer with a graphics card the desktop checks use virtio-gpu Venus, which needs QEMU with D-Bus and OpenGL displays and a Vulkan driver with Venus support. Without one, as on GitHub’s runners, the VM gets a display without 3D graphics and the desktop draws on the processor. Both need a C compiler and the Vulkan development headers and loader. The log names the device Kestrel uses. The checks read the active display inside the guest. For buffers held in video memory a small Vulkan program copies the pixels to memory the guest can read.
 
-With `GPU=venus`, `qemu.sh` checks the host with `vulkaninfo` and excludes Lavapipe when a hardware GPU is available. An explicit choice of Vulkan drivers takes precedence. On a CPU-only runner Mesa can provide software Vulkan.
+With `GPU=venus`, `qemu.sh` checks the host with `vulkaninfo` and excludes Lavapipe when a hardware GPU is available. An explicit choice of Vulkan drivers takes precedence.
 
 For Sabine to share frames with Kestrel, the host’s Virgl renderer must advertise compatible buffer layouts to Venus. A guest can run Kestrel on the GPU while Settings still paints on the CPU. Check for `Painting without shared` in the guest journal and check the host’s Virgl build when this happens.
 

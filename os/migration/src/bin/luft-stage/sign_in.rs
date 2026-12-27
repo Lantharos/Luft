@@ -420,7 +420,9 @@ fn prepare(
     let image = mount.join("public.img");
     let ready = staged.try_exists()?;
     let held = download::held(mount)?;
-    let setting_up = |size| size + (luft_meet::resize::LUKS_HEADER_ROOM + UNPACKED) - held;
+    let giving_up =
+        |size| size + luft_meet::resize::LUKS_HEADER_ROOM + luft_migration::offline::SHRINKING;
+    let setting_up = |size| giving_up(size) + UNPACKED - held;
     let size = if ready {
         let info = image.symlink_metadata()?;
         ensure!(
@@ -437,7 +439,7 @@ fn prepare(
         LEAST_PUBLIC
     };
     let missing = homes.missing(size + header).max(lacking(if ready {
-        size + luft_meet::resize::LUKS_HEADER_ROOM
+        giving_up(size)
     } else {
         setting_up(size)
     })?);

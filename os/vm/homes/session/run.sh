@@ -134,7 +134,7 @@ if [[ ! -f "$DISK" ]]; then
         trap 'podman rm "$container" >/dev/null' EXIT
         podman export -o "$scratch/system.tar" "$container"
     )
-    if [[ ${MIGRATION_GATE:-0} == 1 ]]; then truncate -s 38G "$DISK"; else truncate -s 18G "$DISK"; fi
+    if [[ ${MIGRATION_GATE:-0} == 1 ]]; then truncate -s 42G "$DISK"; else truncate -s 18G "$DISK"; fi
     export DRIVES="$scratch/system.tar:ro" APPEND="$APPEND install"
     if [[ ${INSTALLER:-0} == 1 ]]; then APPEND+=" luft.install-owner"; fi
 fi

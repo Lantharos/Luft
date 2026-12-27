@@ -48,7 +48,7 @@ if [[ ${OFFLINE:-0} == 1 ]]; then
     [[ -z ${MIGRATION_UKI:-} && -s ${FIRMWARE_VM:?}/queued-keys ]]
 fi
 if [[ -n ${MIGRATION_UKI:-} || ${OFFLINE:-0} == 1 ]]; then
-    size=30G
+    size=34G
     install -m755 target/release/{luft-migration,luft-stage} os/migration/stage.sh "$here/conversion" "$root/"
     if [[ -n ${MIGRATION_UKI:-} ]]; then
         install -m644 "$MIGRATION_UKI" "$root/migration.efi"

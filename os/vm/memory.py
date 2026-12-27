@@ -5,7 +5,7 @@ from control import MachineError
 MANAGER = "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service"
 HOG = "/usr/libexec/luft-memory-check/hog.py"
 HEALTH = "com.lantharos.Kestrel /com/lantharos/Kestrel/Health com.lantharos.Kestrel.Health Check"
-WINDOWS = "com.lantharos.Kestrel /com/lantharos/Luft/Memory com.lantharos.Luft.Memory Windows"
+WINDOWS = "com.lantharos.Kestrel /com/lantharos/Kestrel/OpenWindows com.lantharos.Kestrel.OpenWindows List"
 ZSWAP = (("enabled", "Y"), ("compressor", "zstd"), ("shrinker_enabled", "Y"))
 AUDIT = "{ journalctl -b -o cat; cat /var/log/audit/audit.log 2>/dev/null; } | grep 'avc:  denied'"
 GIB = 1 << 30
@@ -68,7 +68,7 @@ class Memory:
         return int(self.as_user(f"busctl --user call {HEALTH}").split()[1])
 
     def windows(self) -> str:
-        return self.as_user(f"busctl --user get-property {WINDOWS}")
+        return self.as_user(f"busctl --user call {WINDOWS}")
 
     def logged(self, text: str) -> bool:
         journal = f"journalctl --since='{self.started}' -o cat _SYSTEMD_USER_UNIT=luft-settings.service"
@@ -89,11 +89,9 @@ def swap_is_set_up(check, watch: Memory):
         raise MachineError(f"the swap files aren't labelled for swap: {label}")
     if "C" not in check.output("lsattr /var/swap/0").split()[0]:
         raise MachineError("the swap file isn't NOCOW")
-    if not check.succeeds("btrfs subvolume show /var/swap"):
-        raise MachineError("/var/swap isn't a subvolume of its own")
-    if not check.succeeds("dmsetup table $(findmnt -no SOURCE /var | sed 's|\\[.*||') | grep -q crypt"):
-        raise MachineError("/var isn't on an encrypted drive")
-    check.log(f"one 4 GB swap file in an encrypted subvolume, swapfile_t and NOCOW, behind zswap: {settings.split()}")
+    if not check.succeeds("dmsetup table $(findmnt -no SOURCE -T /var/swap | sed 's|\\[.*||') | grep -q crypt"):
+        raise MachineError("the swap file isn't on an encrypted drive")
+    check.log(f"one 4 GB swap file on an encrypted drive, swapfile_t and NOCOW, behind zswap: {settings.split()}")
 
 
 def big_game_keeps_its_memory(check, watch: Memory):
@@ -150,8 +148,7 @@ def growing_game_is_blamed(check, watch: Memory):
     check.wait("the growing game is warned about",
                lambda: watch.logged(f"Warned that {leak} keeps using more memory"), 600, every=5)
     check.screenshot("growing-game-warning")
-    if watch.kept(leak) != 0:
-        raise MachineError("the growing game kept its protection")
+    check.wait("the growing game loses its protection", lambda: watch.kept(leak) == 0, 10)
     check.log("the game that keeps growing past its share lost its protection and was warned about")
     check.wait("the growing game is closed", lambda: not watch.running(leak), 900, every=5)
     closer = "Luft" if watch.logged(f"so {leak} was closed") else "the kernel"

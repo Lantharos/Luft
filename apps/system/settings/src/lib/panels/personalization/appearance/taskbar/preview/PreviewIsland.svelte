@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { tooltip } from '@luft/ui';
-	import { edgeOf, isVerticalEdge, type Box, type Look } from '@luft/ui/taskbar';
+	import { edgeOf, isVerticalEdge, type Box } from '@luft/ui/taskbar';
 	import type { App } from '#lib/bindings.js';
-	import GradientBlur from '../GradientBlur.svelte';
 	import type { Arranging, Grip, ShownIsland } from './arranging.svelte';
 	import type { PreviewMetrics } from './metrics';
 	import PreviewElement from './PreviewElement.svelte';
@@ -12,7 +11,6 @@
 		island: ShownIsland;
 		separate: boolean;
 		selected: boolean;
-		look: Look;
 		style: string;
 		metrics: PreviewMetrics;
 		apps: App[];
@@ -21,7 +19,7 @@
 		onmeasure: (width: number, height: number) => void;
 	}
 
-	let { island, separate, selected, look, style, metrics, apps, arranging, label, onmeasure }: Props = $props();
+	let { island, separate, selected, style, metrics, apps, arranging, label, onmeasure }: Props = $props();
 
 	let edge = $derived(edgeOf(island.spot));
 	let vertical = $derived(isVerticalEdge(edge));
@@ -52,7 +50,6 @@
 	style:height={vertical ? null : `${island.box.height}px`}
 	{@attach measure}
 >
-	{#if separate && look === 'gradient-blur'}<GradientBlur {edge} />{/if}
 	{#each island.elements as element (element)}
 		<button
 			type="button"

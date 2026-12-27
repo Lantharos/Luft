@@ -309,7 +309,7 @@ settings-taskbar-bar-right = Right
 # How the taskbar background looks
 settings-taskbar-look = Look
 settings-taskbar-look-glass = Glass
-settings-taskbar-look-gradient-blur = Gradient blur
+settings-taskbar-look-gradient = Gradient
 settings-taskbar-look-solid = Solid
 settings-taskbar-look-transparent = Transparent
 settings-taskbar-look-accent = Accent

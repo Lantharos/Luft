@@ -1,7 +1,7 @@
 import { edgeOf, EDGES, isVerticalEdge, SPOTS, type Arrangement, type Edge, type Spot } from './model';
 
 export type Shape = 'bar' | 'floating' | 'separate';
-export type Look = 'glass' | 'gradient-blur' | 'solid' | 'transparent' | 'accent';
+export type Look = 'glass' | 'gradient' | 'solid' | 'transparent' | 'accent';
 export type AutoHide = 'never' | 'always' | 'windows';
 
 export interface BarSettings {
@@ -19,6 +19,10 @@ export const THINNEST = 28;
 export const SMALLEST = 40;
 export const LARGEST = 56;
 const FLOATING_MARGIN = 8;
+
+export const FADE = { light: '#ffffffc2', dark: '#0000009e' };
+
+export const fadeDepth = (clearance: number) => Math.round(clearance * 1.5 + 50);
 
 export const marginOf = (shape: Shape) => (shape === 'bar' ? 0 : FLOATING_MARGIN);
 

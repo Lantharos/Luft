@@ -32,6 +32,7 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 | `font-mono` | Sets text in the monospace font, without ligatures. |
 | `overflow-hidden` | Clips children to the node, rounded corners included. |
 | `scrollFade: [top, bottom]` | On a clipped view, fades its contents over the given distances in logical pixels. Set either distance to zero when that edge has no more content. |
+| `backgroundFade: "bottom"` | Fades the node's background from clear to its full colour toward one edge: `top`, `right`, `bottom` or `left`. A node with a fading background draws no border. |
 | `boxShadow` | Draws a soft shadow under the node, from `x`, `y`, `blur`, `spread` and `color`, following its rounded corners. |
 | `<For>` | Keeps a node for each item of a list by key, so only items that come and go are built or removed. |
 

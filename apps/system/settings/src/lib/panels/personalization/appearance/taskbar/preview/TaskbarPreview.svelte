@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
+	import { appearance } from '@luft/ui';
 	import {
 		edgeOf,
 		edgesIn,
+		fadeDepth,
 		idOf,
 		isVerticalEdge,
 		layBars,
@@ -17,6 +19,7 @@
 	} from '@luft/ui/taskbar';
 	import type { App } from '#lib/bindings.js';
 	import type { GlassStyle } from '../../glass/glass';
+	import EdgeFade from '../EdgeFade.svelte';
 	import { paintFor } from '../paint';
 	import { Arranging, type ShownIsland } from './arranging.svelte';
 	import { barStyle, insetOf, metricsAt, paintStyle } from './metrics';
@@ -42,6 +45,7 @@
 	let { wallpaper, apps, layout, selected, material, frost, shown, present, label, onselect, onarrange }: Props = $props();
 
 	const TARGET_BUTTONS = 3;
+	const HIDDEN_BY = 48;
 
 	let width = $state(0);
 	let height = $state(0);
@@ -64,11 +68,13 @@
 	let frames = $derived(
 		edgesIn(visible).map((edge) => {
 			const { shape, look, autoHide } = current.bars[edge];
-			const metrics = metricsAt(sizeOf(current.bars, visible, edge));
+			const size = sizeOf(current.bars, visible, edge);
+			const metrics = metricsAt(size);
+			const fade = look === 'gradient' ? (fadeDepth(size + marginOf(shape)) * metrics.height) / size : 0;
 			return {
 				edge,
 				shape,
-				look,
+				fade,
 				metrics,
 				hides: autoHide !== 'never',
 				hidden: autoHide === 'always',
@@ -152,13 +158,12 @@
 
 	{#each bars as bar (bar.edge)}
 		{const marked = $derived(several && shown && bar.edge === selected && !arranging.dragging)}
-		<div class={['taskbar', bar.edge, { gone: !shown, hides: bar.hidden && !arranging.dragging }]}>
+		<div class={['taskbar', bar.edge, { gone: !shown, hides: bar.hidden && !arranging.dragging }]} style:--away="{Math.max(HIDDEN_BY, bar.fade)}px">
+			{#if bar.fade}<EdgeFade edge={bar.edge} depth={bar.fade} dark={appearance.scheme === 'dark'} />{/if}
 			{#if bar.band}
 				<PreviewBand
-					edge={bar.edge}
 					box={bar.band}
 					shape={bar.shape}
-					look={bar.look}
 					style={bar.style}
 					selected={marked}
 					onpress={(event, box) => arranging.press(event, { bar: bar.edge }, bar.edge, box)}
@@ -169,7 +174,6 @@
 					{island}
 					separate={!bar.band}
 					selected={marked}
-					look={bar.look}
 					style={bar.style}
 					metrics={bar.metrics}
 					{apps}
@@ -272,7 +276,7 @@
 	}
 
 	.taskbar.hides {
-		translate: calc(var(--out-x) * 48px) calc(var(--out-y) * 48px);
+		translate: calc(var(--out-x) * var(--away)) calc(var(--out-y) * var(--away));
 	}
 
 	.screen:hover .taskbar.hides:not(.gone) {

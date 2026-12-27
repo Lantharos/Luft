@@ -43,7 +43,7 @@ export const PRESETS: { value: PresetName; label: string }[] = [
 
 export const LOOKS: { value: Look; label: string }[] = [
 	{ value: 'glass', label: 'settings-taskbar-look-glass' },
-	{ value: 'gradient-blur', label: 'settings-taskbar-look-gradient-blur' },
+	{ value: 'gradient', label: 'settings-taskbar-look-gradient' },
 	{ value: 'solid', label: 'settings-taskbar-look-solid' },
 	{ value: 'transparent', label: 'settings-taskbar-look-transparent' },
 	{ value: 'accent', label: 'settings-taskbar-look-accent' }

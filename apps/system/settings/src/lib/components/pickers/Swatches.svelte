@@ -5,7 +5,6 @@
 		value: T;
 		label: string;
 		color: string;
-		overlay?: import('svelte').Snippet;
 	}
 
 	interface Props {
@@ -29,16 +28,12 @@
 			style:background={option.color}
 			onclick={(event) => onchange(option.value, event.currentTarget)}
 			{@attach tooltip(option.label)}
-		>
-			{@render option.overlay?.()}
-		</button>
+		></button>
 	{/each}
 </div>
 
 <style>
 	.swatch {
-		position: relative;
-		isolation: isolate;
 		height: 24px;
 		width: 24px;
 		border-radius: 999px;

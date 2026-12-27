@@ -10,7 +10,7 @@
     <value nick="solid" value="1"/>
     <value nick="transparent" value="2"/>
     <value nick="accent" value="3"/>
-    <value nick="gradient-blur" value="4"/>
+    <value nick="gradient" value="4"/>
   </enum>
 
   <enum id="com.lantharos.luft.TaskbarAutoHide">
@@ -34,10 +34,10 @@
       <default>'glass'</default>
       <summary>How the bar's background looks</summary>
       <description>
-        'glass' blurs what is behind the bar, 'gradient-blur' fades the blur
-        out away from the edge, 'solid' paints it in the surface color,
-        'transparent' leaves only the icons and text on the wallpaper, and
-        'accent' tints the glass with the accent color.
+        'glass' blurs what is behind the bar, 'gradient' darkens or lightens
+        the wallpaper toward the edge, 'solid' paints the bar in the surface
+        color, 'transparent' leaves only the icons and text on the wallpaper,
+        and 'accent' tints the glass with the accent color.
       </description>
     </key>
     <key name="size" type="i">

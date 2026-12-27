@@ -3,8 +3,8 @@
 	import { t } from '@luft/i18n';
 	import LayoutGrid from '@luft/symbols/icons/layout-grid';
 	import SlidersHorizontal from '@luft/symbols/icons/sliders-horizontal';
-	import { paintFor } from './paint.js';
-	import { Row, Section, Segmented, Slider } from '@luft/ui';
+	import { fadeToward, paintFor } from './paint.js';
+	import { appearance, Row, Section, Segmented, Slider } from '@luft/ui';
 	import {
 		BUILT_IN_ELEMENTS,
 		completeArrangement,
@@ -29,7 +29,6 @@
 	import Strip from '#lib/components/Strip.svelte';
 	import RowValue from '#lib/components/RowValue.svelte';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
-	import GradientBlur from './GradientBlur.svelte';
 	import Swatches from '#lib/components/pickers/Swatches.svelte';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 	import { extensions } from '../../extensions/extensions.svelte';
@@ -117,8 +116,9 @@
 	let looks = $derived(
 		LOOKS.map((option) => {
 			const surface = paintFor(option.value, material, frost).surface;
+			const paint = option.value === 'gradient' ? fadeToward('bottom', appearance.scheme === 'dark') : `linear-gradient(${surface}, ${surface})`;
 			const behind = wallpaper.url ? `center / cover url("${wallpaper.url}")` : 'var(--control)';
-			return { value: option.value, label: t(option.label), overlay: option.value === 'gradient-blur' ? blurSwatch : undefined, color: `linear-gradient(${surface}, ${surface}), ${behind}` };
+			return { value: option.value, label: t(option.label), color: `${paint}, ${behind}` };
 		})
 	);
 	let gustSummary = $derived(
@@ -131,10 +131,6 @@
 
 	void extensions.load();
 </script>
-
-{#snippet blurSwatch()}
-	<GradientBlur edge="bottom" radius={3} />
-{/snippet}
 
 <SubPage title={t('settings-page-taskbar')} {onclose}>
 	<section class="flex flex-col gap-5">

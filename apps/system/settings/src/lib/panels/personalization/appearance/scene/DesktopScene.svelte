@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { App } from '#lib/bindings.js';
+	import { fadeDepth } from '@luft/ui/taskbar';
+	import EdgeFade from '../taskbar/EdgeFade.svelte';
 	import { objectPosition } from '../wallpaper/api';
 	import { layTaskbar, SCREEN_WIDTH, type Scene } from './scene';
 	import SceneTaskbar from './SceneTaskbar.svelte';
@@ -17,7 +19,7 @@
 	let width = $state(0);
 	let height = $derived(SCREEN_WIDTH / shape);
 	let scale = $derived(width / SCREEN_WIDTH);
-	let bars = $derived(layTaskbar(scene.taskbar, height));
+	let bars = $derived(scene.taskbar.shown && width ? layTaskbar(scene.taskbar, height) : []);
 </script>
 
 <div
@@ -31,13 +33,14 @@
 	{#if scene.wallpaper}
 		<img src={scene.wallpaper} alt="" decoding="async" style:object-position={objectPosition(scene.focus)} />
 	{/if}
+	{#each bars.filter(({ look }) => look === 'gradient') as { edge, clearance } (edge)}
+		<EdgeFade {edge} depth={fadeDepth(clearance) * scale} dark={scene.dark} />
+	{/each}
 	<span class="frame back-frame"><SceneWindow glass={scene.glass} {accent} back /></span>
 	<span class="frame front-frame"><SceneWindow glass={scene.glass} {accent} /></span>
-	{#if scene.taskbar.shown && width}
-		{#each bars as bar (bar.edge)}
-			<SceneTaskbar {bar} material={scene.glass} frost={scene.frost} {scale} {apps} rounded={scene.rounded} />
-		{/each}
-	{/if}
+	{#each bars as bar (bar.edge)}
+		<SceneTaskbar {bar} material={scene.glass} frost={scene.frost} {scale} {apps} rounded={scene.rounded} />
+	{/each}
 </div>
 
 <style>

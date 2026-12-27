@@ -90,6 +90,7 @@ export interface LaidBar {
 	look: Look;
 	button: number;
 	pad: number;
+	clearance: number;
 	band: Box | undefined;
 	islands: LaidIsland[];
 }
@@ -112,13 +113,14 @@ export function layTaskbar({ arrangement, bars, gust }: SceneTaskbar, height: nu
 		return { id: idOf(island), spot, length: span(elements, vertical, button) + pad * 2 };
 	});
 	const { bands, islands } = layBars(sized, frames, { width: SCREEN_WIDTH, height });
-	return frames.map(({ edge, vertical, shape, look, button, pad }) => ({
+	return frames.map(({ edge, vertical, shape, look, button, pad, thickness, margin }) => ({
 		edge,
 		vertical,
 		shape,
 		look,
 		button,
 		pad,
+		clearance: thickness + margin,
 		band: bands.find((band) => band.edge === edge),
 		islands: shown.filter(({ spot }) => edgeOf(spot) === edge).map((island) => ({ elements: island.elements, box: islands.find(({ id }) => id === idOf(island))! }))
 	}));

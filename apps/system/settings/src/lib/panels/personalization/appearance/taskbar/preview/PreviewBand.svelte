@@ -1,18 +1,15 @@
 <script lang="ts">
-	import type { Box, Edge, Look, Shape } from '@luft/ui/taskbar';
-	import GradientBlur from '../GradientBlur.svelte';
+	import type { Box, Shape } from '@luft/ui/taskbar';
 
 	interface Props {
-		edge: Edge;
 		box: Box;
 		shape: Shape;
-		look: Look;
 		style: string;
 		selected: boolean;
 		onpress: (event: PointerEvent, box: Box) => void;
 	}
 
-	let { edge, box, shape, look, style, selected, onpress }: Props = $props();
+	let { box, shape, style, selected, onpress }: Props = $props();
 </script>
 
 <div
@@ -24,9 +21,7 @@
 	style:width="{box.width}px"
 	style:height="{box.height}px"
 	onpointerdown={(event) => onpress(event, box)}
->
-	{#if look === 'gradient-blur'}<GradientBlur extended={shape === 'bar'} {edge} />{/if}
-</div>
+></div>
 
 <style>
 	.band {

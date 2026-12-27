@@ -15,12 +15,13 @@ from gi.repository import Gio, GLib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOME = os.path.expanduser("~")
+STATE = "/run/keyring-test"
 USER = pwd.getpwuid(os.getuid()).pw_name
 PASSWORD = "luft-vm1"
 SECRET = "repo-token"
 SETTINGS = "/usr/lib/sabine/com.lantharos.settings/settings"
 os.environ.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path=/run/user/{os.getuid()}/bus")
-with open("/var/lib/keyring-test/scenario.json") as file:
+with open(os.path.join(STATE, "scenario.json")) as file:
     scenario = json.load(file)["name"]
 results = []
 plan = os.path.join(HOME, "prompter.json")
@@ -217,9 +218,9 @@ def main():
     prompter.terminate()
     if os.path.exists(prompts):
         shutil.copy(prompts, os.path.join(HOME, f"prompts-{scenario.replace(' ', '-')}.log"))
-    with open(os.path.join(HOME, "result.json.partial"), "w") as output:
+    with open(os.path.join(STATE, "result.json.partial"), "w") as output:
         json.dump(results, output)
-    os.rename(os.path.join(HOME, "result.json.partial"), os.path.join(HOME, "result.json"))
+    os.rename(os.path.join(STATE, "result.json.partial"), os.path.join(STATE, "result.json"))
 
 
 main()

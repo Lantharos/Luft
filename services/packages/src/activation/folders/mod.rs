@@ -58,8 +58,8 @@ fn services(build: &Build) -> Vec<Service> {
     units
         .filter(|(_, unit)| unit.ends_with(".service"))
         .map(|(package, unit)| {
-            let text = fs::read_to_string(Path::new("/usr/lib/systemd/system").join(unit));
-            Service::read(unit, Some(&package.name), text.unwrap_or_default())
+            let text = fs::read(Path::new("/usr/lib/systemd/system").join(unit));
+            Service::read(unit, Some(&package.name), &text.unwrap_or_default())
         })
         .collect()
 }
@@ -230,6 +230,7 @@ pub fn keep_private(build: &Build, footprint: &Footprint, starting: bool) -> Res
     let folders = Folders::read(build, &services);
     let mut results = Vec::new();
     let mut attached = Vec::new();
+    let mut kept = BTreeSet::new();
     let mut unmounted = BTreeSet::new();
     for root in footprint.paths() {
         if !stored(root) || !declares(&build.declared, root) {
@@ -243,10 +244,11 @@ pub fn keep_private(build: &Build, footprint: &Footprint, starting: bool) -> Res
         } else {
             continue;
         };
+        kept.insert(path.clone());
         if mounted.contains(&path) {
             continue;
         }
-        let kept = free_of_links(&path).and_then(|free| {
+        let done = free_of_links(&path).and_then(|free| {
             if free {
                 make_parents(&path)?;
                 make_own(&path, build)?;
@@ -254,7 +256,7 @@ pub fn keep_private(build: &Build, footprint: &Footprint, starting: bool) -> Res
             }
             Ok(free)
         });
-        match kept {
+        match done.with_context(|| format!("Keeping {} encrypted", path.display())) {
             Ok(true) => attached.push(path),
             Ok(false) => {}
             Err(error) => {
@@ -264,7 +266,7 @@ pub fn keep_private(build: &Build, footprint: &Footprint, starting: bool) -> Res
         }
     }
     if starting {
-        results.push(hold_back(&services, &unmounted));
+        results.push(hold_back(&services, &kept, &unmounted));
     }
     if !attached.is_empty() {
         results.push(run(Command::new("restorecon").arg("-F").args(&attached)).map(drop));
@@ -284,7 +286,7 @@ pub fn hold_back_all(build: &Build) -> Result<()> {
         .chain(folders.dynamic.iter().filter_map(|path| dynamic(path)))
         .filter(|path| stored(&path.to_string_lossy()) && encrypted(path).is_dir())
         .collect();
-    hold_back(&services, &unmounted)
+    hold_back(&services, &unmounted, &unmounted)
 }
 
 /// Deletes what's stored on the encrypted volume for a path of a package that leaves.

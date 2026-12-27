@@ -26,7 +26,8 @@ pub struct Service {
 }
 
 impl Service {
-    pub fn read(unit: &str, package: Option<&str>, text: String) -> Self {
+    pub fn read(unit: &str, package: Option<&str>, text: &[u8]) -> Self {
+        let text = String::from_utf8_lossy(text).into_owned();
         let mut declared = Declared::default();
         let mut dynamic = false;
         for line in text.lines().map(str::trim) {
@@ -76,8 +77,13 @@ impl Service {
         })
     }
 
-    fn has_folder(&self) -> bool {
-        !self.folders.is_empty() || self.known().any(|path| encrypted(&path).is_dir())
+    fn has_folder(&self, kept: &BTreeSet<PathBuf>) -> bool {
+        self.made().any(|path| path.starts_with("/var"))
+            || kept.iter().any(|path| self.stores_in(path))
+            || self
+                .named
+                .iter()
+                .any(|path| encrypted(Path::new(path)).is_dir())
     }
 }
 
@@ -90,8 +96,8 @@ fn belongs(folder: &Path, of: &Path) -> bool {
 }
 
 /// The services that store something in `folder`. When none says so, it can be any that isn't
-/// known to have a folder of its own.
-fn users<'a>(services: &'a [Service], folder: &Path) -> Vec<&'a Service> {
+/// known to have another one, of its own or among those `kept` on the encrypted volume.
+fn users<'a>(services: &'a [Service], kept: &BTreeSet<PathBuf>, folder: &Path) -> Vec<&'a Service> {
     let known: Vec<&Service> = services
         .iter()
         .filter(|service| service.stores_in(folder))
@@ -99,7 +105,7 @@ fn users<'a>(services: &'a [Service], folder: &Path) -> Vec<&'a Service> {
     if known.is_empty() {
         services
             .iter()
-            .filter(|service| !service.has_folder())
+            .filter(|service| !service.has_folder(kept))
             .collect()
     } else {
         known
@@ -122,11 +128,16 @@ fn refuse(service: &Service, folder: &Path) -> Result<()> {
     .with_context(|| format!("Keeping {unit} from starting"))
 }
 
-/// Keeps the services that store something in these folders, which couldn't be mounted, from
-/// starting and writing to the public partition until the next restart.
-pub fn hold_back(services: &[Service], unmounted: &BTreeSet<PathBuf>) -> Result<()> {
+/// Keeps the services that store something in the folders which couldn't be mounted, among all
+/// that are `kept` on the encrypted volume, from starting and writing to the public partition
+/// until the next restart.
+pub fn hold_back(
+    services: &[Service],
+    kept: &BTreeSet<PathBuf>,
+    unmounted: &BTreeSet<PathBuf>,
+) -> Result<()> {
     all(unmounted.iter().flat_map(|folder| {
-        users(services, folder)
+        users(services, kept, folder)
             .into_iter()
             .map(|service| refuse(service, folder))
     }))
@@ -147,10 +158,12 @@ mod tests {
                 "DynamicUser=yes\nStateDirectory=ticker",
             ),
             ("web.service", None, "ExecStart=web --root=/var/www"),
+            ("proxy.service", None, "ConfigurationDirectory=proxy"),
         ]
-        .map(|(unit, package, text)| Service::read(unit, package, text.to_owned()));
+        .map(|(unit, package, text)| Service::read(unit, package, text.as_bytes()));
+        let kept = ["/var/ww", "/var/www"].map(PathBuf::from).into();
         let units = |folder: &str| -> Vec<&str> {
-            users(&services, Path::new(folder))
+            users(&services, &kept, Path::new(folder))
                 .into_iter()
                 .map(|service| service.unit.as_str())
                 .collect()
@@ -161,6 +174,6 @@ mod tests {
         assert_eq!(units("/var/lib/sync"), ["sync.service"]);
         assert_eq!(units("/var/lib/private/ticker"), ["ticker.service"]);
         assert_eq!(units("/var/www"), ["web.service"]);
-        assert_eq!(units("/var/ww"), ["notesd.service", "web.service"]);
+        assert_eq!(units("/var/ww"), ["notesd.service", "proxy.service"]);
     }
 }

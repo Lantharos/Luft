@@ -128,7 +128,7 @@ export const PRESETS: Record<PresetName, Preset> = {
 			{ spot: 'top-start', elements: ['gust'] },
 			{ spot: 'top-end', elements: [...SYSTEM_ELEMENTS] }
 		],
-		bars: { bottom: { shape: 'separate', look: 'glass', size: 54 }, top: { shape: 'bar', look: 'transparent', size: 30 } }
+		bars: { bottom: { shape: 'separate', look: 'glass', size: 54 }, top: { shape: 'bar', look: 'gradient-blur', size: 30 } }
 	},
 	two: {
 		arrangement: [

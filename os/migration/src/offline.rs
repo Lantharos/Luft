@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
+use super::layout::Layout;
 use super::{BLOCK, Relocation, Stage, TAG_SIZE, authenticate};
 
 const JOURNAL: &str = "luft-relocation";
@@ -88,6 +89,13 @@ impl Partition {
         );
         Ok(file)
     }
+}
+
+pub(super) fn startup_images(boot: &Partition) -> Result<Option<PathBuf>> {
+    let sector = number(&boot.parent, "queue/logical_block_size")? as usize;
+    let table = Layout::snapshot(&boot.disk(false)?, sector)?;
+    Ok(Layout::startup(&table, sector)?
+        .map(|id| Path::new("/dev/disk/by-partuuid").join(id.to_string())))
 }
 
 pub(super) fn mounted<T>(

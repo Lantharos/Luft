@@ -16,7 +16,7 @@ use uuid::Uuid;
 use zeroize::Zeroizing;
 
 use crate::Relocation;
-use crate::offline::{Action, Partition, mounted};
+use crate::offline::{Action, Partition, mounted, startup_images};
 pub use earlier::EARLIER;
 pub use stop::REASON;
 use ticket::{Phase, Ticket};
@@ -130,6 +130,21 @@ fn pipe(command: &mut Command, keys: &[&[u8]]) -> Result<()> {
     Ok(())
 }
 
+fn keep_running(efi: &Path) -> Result<()> {
+    let images = startup_images(&Partition::read(efi)?)?;
+    mounted(efi, false, |path| {
+        let esp = path.parent().context("Missing EFI folder")?;
+        let Some(images) = &images else {
+            return crate::entries::keep_running(&[esp]);
+        };
+        wait(images)?;
+        mounted(images, false, |path| {
+            let images = path.parent().context("Missing startup folder")?;
+            crate::entries::keep_running(&[esp, images])
+        })
+    })
+}
+
 fn relocate(efi: &Path, ticket: &Ticket, key: &[u8]) -> Result<()> {
     let system = ticket.partition(false)?;
     let journal = mounted(efi, true, |path| {
@@ -140,9 +155,7 @@ fn relocate(efi: &Path, ticket: &Ticket, key: &[u8]) -> Result<()> {
         Action::Resume
     } else {
         wait(&system)?;
-        mounted(efi, false, |path| {
-            crate::entries::keep_running(path.parent().context("Missing EFI folder")?)
-        })?;
+        keep_running(efi)?;
         fs::write(NO_PREVIOUS, "")?;
         Action::Begin {
             partition: system.clone(),

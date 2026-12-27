@@ -51,33 +51,31 @@ pub(crate) fn running() -> Result<Option<String>> {
         .map(str::to_owned))
 }
 
-/// Removes everything that starts another version of Luft from the EFI partition. Earlier versions
-/// don't know that their drive is being moved, and would write to it.
-pub(crate) fn keep_running(esp: &Path) -> Result<()> {
+/// Removes everything that starts another version of Luft from the partitions the computer starts
+/// from. Earlier versions don't know that their drive is being moved, and would write to it.
+pub(crate) fn keep_running(volumes: &[&Path]) -> Result<()> {
     let digest = running()?.context("Cannot tell which version is running")?;
     let mut found = false;
     let mut earlier = Vec::new();
-    for entry in fs::read_dir(esp.join(ENTRIES))? {
-        let path = entry?.path();
-        let ours = path
-            .file_name()
-            .is_some_and(|name| name.to_string_lossy().starts_with(PREFIX));
-        if !ours || path.extension().is_none_or(|kind| kind != "conf") {
+    for volume in volumes {
+        let entries = volume.join(ENTRIES);
+        if !entries.try_exists()? {
             continue;
         }
-        let text = fs::read_to_string(&path)?;
-        let image = text
-            .lines()
-            .find_map(|line| {
-                let (key, value) = line.trim().split_once(char::is_whitespace)?;
-                matches!(key, "uki" | "efi").then(|| value.trim().trim_start_matches('/'))
-            })
-            .with_context(|| format!("{} starts nothing", path.display()))?;
-        let image = esp.join(image);
-        if image.try_exists()? && starts(&image, &digest)? {
-            found = true;
-        } else {
-            earlier.push((path, image));
+        for entry in fs::read_dir(entries)? {
+            let path = entry?.path();
+            let ours = path
+                .file_name()
+                .is_some_and(|name| name.to_string_lossy().starts_with(PREFIX));
+            if !ours || path.extension().is_none_or(|kind| kind != "conf") {
+                continue;
+            }
+            let image = volume.join(image_of(&path)?);
+            if image.try_exists()? && starts(&image, &digest)? {
+                found = true;
+            } else {
+                earlier.push((path, image));
+            }
         }
     }
     ensure!(found, "The running version has no boot entry");
@@ -89,9 +87,21 @@ pub(crate) fn keep_running(esp: &Path) -> Result<()> {
         }
     }
     if !earlier.is_empty() {
-        rustix::fs::syncfs(File::open(esp)?)?;
+        for volume in volumes {
+            rustix::fs::syncfs(File::open(volume)?)?;
+        }
     }
     Ok(())
+}
+
+fn image_of(entry: &Path) -> Result<String> {
+    fs::read_to_string(entry)?
+        .lines()
+        .find_map(|line| {
+            let (key, value) = line.trim().split_once(char::is_whitespace)?;
+            matches!(key, "uki" | "efi").then(|| value.trim().trim_start_matches('/').to_owned())
+        })
+        .with_context(|| format!("{} starts nothing", entry.display()))
 }
 
 #[cfg(test)]

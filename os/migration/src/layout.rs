@@ -3,7 +3,7 @@ use std::fs::File;
 use std::os::unix::fs::FileExt;
 
 use anyhow::{Context, Result, ensure};
-use luft_meet::resize::{ROOT_TYPE, STATE_TYPE};
+use luft_meet::resize::{ROOT_TYPE, STARTUP_TYPE, STATE_TYPE};
 use uuid::Uuid;
 
 use super::{Stage, aligned, offline::Partition};
@@ -107,12 +107,19 @@ impl Layout {
             self.sector as usize,
             boot,
             luft_meet::handoff::Role::Start.partition_type(),
-        )?;
-        ensure!(
-            boot.start + boot.size == self.start,
-            "System must immediately follow EFI"
-        );
-        Ok(())
+        )
+        .map(|_| ())
+    }
+
+    /// The partition that holds the startup images where the EFI partition is too small for them.
+    pub fn startup(table: &[u8], sector: usize) -> Result<Option<Uuid>> {
+        let kind = Uuid::parse_str(STARTUP_TYPE)?;
+        Ok(table[sector..]
+            .as_chunks::<ENTRY>()
+            .0
+            .iter()
+            .find(|entry| guid(&entry[..], 0) == kind)
+            .map(|entry| guid(entry, 16)))
     }
 
     pub fn plan(

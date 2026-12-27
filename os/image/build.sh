@@ -440,9 +440,10 @@ build_system() {
 rechunk() {
   local system="$1" work id
   work="$(mktemp -d "$(scratch_dir 16)/luft-rechunk.XXXXXX")"
-  CHUNKAH_CONFIG_STR="$(podman image inspect "$system")" podman run "${retries[@]}" --rm --security-opt label=disable \
-    --mount "type=image,source=$system,destination=/chunkah" --volume "$work:/out" --env CHUNKAH_CONFIG_STR \
-    "$CHUNKAH_IMAGE" build --rootfs /chunkah --max-layers 128 --prune /sysroot/ --prune /kernel \
+  podman image inspect "$system" > "$work/config.json"
+  podman run "${retries[@]}" --rm --security-opt label=disable \
+    --mount "type=image,source=$system,destination=/chunkah" --volume "$work:/out" \
+    "$CHUNKAH_IMAGE" build --rootfs /chunkah --config /out/config.json --max-layers 128 --prune /sysroot/ --prune /kernel \
     --label ostree.commit- --label ostree.final-diffid- --label rpmostree.inputhash- --output oci:/out/system
   id="$(podman pull --quiet "oci:$work/system")"
   podman tag "$id" "$system"

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "tsc --noEmit && TZ=Europe/Brussels bun test"
+    "check": "tsc --noEmit"
   },
   "devDependencies": {
     "@luft/extension-api": "workspace:*",

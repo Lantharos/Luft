@@ -20,7 +20,7 @@ The app hears which material its glass has through the `material` event, sent wh
 
 ## Lenses
 
-On Rina, controls can bend the glass too. `set_lenses` gives up to 16 rectangles, each with its corners and the part of the surface it shows in, and how strongly it bends, applied on the next commit like the blur region. A lens bends what the glass shows along its own bevel, with the same pull, fringe and glint as the glass's edge, and is ignored on other materials. Adler apps mark a node with the `lens` class instead, and Adler sends its place, corners and scroll clip as the layout changes.
+On Rina, controls can bend the glass too. `set_lenses` gives up to 64 rectangles, each with its corners and the part of the surface it shows in, and how strongly it bends, applied on the next commit like the blur region. A lens bends what the glass shows along its own bevel, with the same pull, fringe and glint as the glass's edge, and is ignored on other materials. Adler apps mark a node with the `lens` class instead, and Adler sends its place, corners and scroll clip as the layout changes.
 
 ## Stretching panels
 

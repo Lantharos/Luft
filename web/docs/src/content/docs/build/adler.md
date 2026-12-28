@@ -22,7 +22,7 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 
 | Node or option | What it does |
 | --- | --- |
-| `<image>` | Shows PNG, JPEG, WebP and SVG files. `tint`, or a `tint-` class that hover variants can change, recolours symbolic icons. An app icon from the icon theme with a wide empty margin is cropped to match the size of the others. |
+| `<image>` | Shows PNG, JPEG, WebP and SVG files. `tint`, or a `tint-` class that hover variants can change, recolours symbolic icons. An app icon from the icon theme with a wide empty margin is cropped to match the size of the others. Icons in the Clear style bend Rina glass like a `lens`. |
 | `glass` | Blurs what is behind the node where the compositor offers it. |
 | `lens` | Bends Rina glass along the node's own edge, like a control set into the glass. |
 | `truncate` | Keeps text on one line and ends it with an ellipsis. |

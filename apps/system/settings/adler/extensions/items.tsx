@@ -13,7 +13,7 @@ import {
 import type { Extension, PageItem, PageSection } from "../../src/lib/bindings";
 import { shownSections, showing } from "../../src/lib/panels/personalization/extensions/visibility";
 import { run } from "../connections/common";
-import { change, read } from "../controls";
+import { change, Heading, Group, read } from "../controls";
 import { computer, edit, jump, picker } from "../sections/shared";
 import { choose, declared, labeled, note, numberRow, toggle } from "./controls";
 
@@ -168,9 +168,9 @@ export function sections(extension: Extension, pages: PageSection[], open: (key:
   }
   return shownSections(extension, pages).map((section) => (
     <view class="flex-col">
-      {section.title && <view class="pt-4 pb-1 text-[18px] font-semibold text-text">{section.title}</view>}
+      {section.title && <Heading title={section.title} />}
       {note(section.description)}
-      {section.items.map(render)}
+      <Group>{section.items.map(render)}</Group>
     </view>
   ));
 }

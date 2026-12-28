@@ -1,7 +1,7 @@
 import { KeyboardTools } from "../keyboard/dictation";
 import { feed } from "@lantharos/adler";
 import { IconButton, Switch, t } from "@luft/porcelain";
-import { adjust, change, heading, options, read, row, segment, select, stepper, toggle } from "../controls";
+import { adjust, change, Group, heading, options, read, row, segment, select, stepper, toggle } from "../controls";
 import { picker, type Choice } from "./shared";
 
 const delay = (time: number) => t("settings-adler-delay", { time });
@@ -25,38 +25,40 @@ function Inputs() {
     return (
       <>
         {heading("settings-keyboard-sources")}
-        {items.map(([type, id], i) =>
-          row(
-            type === "xkb" ? (names.get(id) ?? id) : id,
-            <view class="gap-1 items-center">
-              <IconButton
-                icon="arrow-up"
-                label={t("settings-keyboard-source-up")}
-                disabled={i === 0}
-                onClick={() => move(i, -1)}
-              />
-              <IconButton
-                icon="arrow-down"
-                label={t("settings-keyboard-source-down")}
-                disabled={i === items.length - 1}
-                onClick={() => move(i, 1)}
-              />
-              <IconButton
-                icon="x"
-                label={t("settings-keyboard-source-remove")}
-                disabled={items.length === 1}
-                onClick={() => change({ "sources.sources": items.filter((_, n) => n !== i) })}
-              />
-            </view>,
-          ),
-        )}
-        {choices.length > 0 &&
-          picker(
-            t("settings-keyboard-add-source"),
-            choices,
-            () => null,
-            (id) => change({ "sources.sources": [...items, ["xkb", id]] }),
+        <Group>
+          {items.map(([type, id], i) =>
+            row(
+              type === "xkb" ? (names.get(id) ?? id) : id,
+              <view class="gap-1 items-center">
+                <IconButton
+                  icon="arrow-up"
+                  label={t("settings-keyboard-source-up")}
+                  disabled={i === 0}
+                  onClick={() => move(i, -1)}
+                />
+                <IconButton
+                  icon="arrow-down"
+                  label={t("settings-keyboard-source-down")}
+                  disabled={i === items.length - 1}
+                  onClick={() => move(i, 1)}
+                />
+                <IconButton
+                  icon="x"
+                  label={t("settings-keyboard-source-remove")}
+                  disabled={items.length === 1}
+                  onClick={() => change({ "sources.sources": items.filter((_, n) => n !== i) })}
+                />
+              </view>,
+            ),
           )}
+          {choices.length > 0 &&
+            picker(
+              t("settings-keyboard-add-source"),
+              choices,
+              () => null,
+              (id) => change({ "sources.sources": [...items, ["xkb", id]] }),
+            )}
+        </Group>
       </>
     );
   };
@@ -77,24 +79,26 @@ export function Keyboard() {
       <Inputs />
       <KeyboardTools />
       {heading("settings-keyboard-typing")}
-      {toggle("keyboard.repeat", "settings-keyboard-repeat")}
-      {adjust("keyboard.delay", "settings-keyboard-repeat-delay", 100, 2000, 50, delay)}
-      {stepper(
-        "settings-keyboard-repeat-speed",
-        () => 120 - read<number>("keyboard.repeat-interval"),
-        (v) => change({ "keyboard.repeat-interval": 120 - v }),
-        10,
-        110,
-        5,
-        (v) => delay(120 - v),
-      )}
-      {picker(
-        t("settings-keyboard-caps-lock"),
-        options.map(([id, name]) => ({ id, label: t(name) })),
-        () => keys().find((s) => caps.test(s)) ?? "",
-        (id) => change({ "sources.xkb-options": [...keys().filter((s) => !caps.test(s)), ...(id ? [id] : [])] }),
-      )}
-      {toggle("media.lock-key-notices", "settings-keyboard-lock-notices")}
+      <Group>
+        {toggle("keyboard.repeat", "settings-keyboard-repeat")}
+        {adjust("keyboard.delay", "settings-keyboard-repeat-delay", 100, 2000, 50, delay)}
+        {stepper(
+          "settings-keyboard-repeat-speed",
+          () => 120 - read<number>("keyboard.repeat-interval"),
+          (v) => change({ "keyboard.repeat-interval": 120 - v }),
+          10,
+          110,
+          5,
+          (v) => delay(120 - v),
+        )}
+        {picker(
+          t("settings-keyboard-caps-lock"),
+          options.map(([id, name]) => ({ id, label: t(name) })),
+          () => keys().find((s) => caps.test(s)) ?? "",
+          (id) => change({ "sources.xkb-options": [...keys().filter((s) => !caps.test(s)), ...(id ? [id] : [])] }),
+        )}
+        {toggle("media.lock-key-notices", "settings-keyboard-lock-notices")}
+      </Group>
       <TypingAssist />
     </>
   );
@@ -103,19 +107,21 @@ export function Keyboard() {
 export function TypingAssist() {
   return (
     <>
-      {toggle("access.screen-keyboard-enabled", "settings-accessibility-osk")}
       {heading("settings-accessibility-typing-assist")}
-      {toggle("typing.stickykeys-enable", "settings-accessibility-sticky-keys")}
-      {toggle("typing.slowkeys-enable", "settings-accessibility-slow-keys")}
-      {() =>
-        read<boolean>("typing.slowkeys-enable") &&
-        adjust("typing.slowkeys-delay", "settings-accessibility-slow-keys-delay", 100, 2000, 100, delay)
-      }
-      {toggle("typing.bouncekeys-enable", "settings-accessibility-bounce-keys")}
-      {() =>
-        read<boolean>("typing.bouncekeys-enable") &&
-        adjust("typing.bouncekeys-delay", "settings-accessibility-bounce-keys-delay", 100, 2000, 100, delay)
-      }
+      <Group>
+        {toggle("access.screen-keyboard-enabled", "settings-accessibility-osk")}
+        {toggle("typing.stickykeys-enable", "settings-accessibility-sticky-keys")}
+        {toggle("typing.slowkeys-enable", "settings-accessibility-slow-keys")}
+        {() =>
+          read<boolean>("typing.slowkeys-enable") &&
+          adjust("typing.slowkeys-delay", "settings-accessibility-slow-keys-delay", 100, 2000, 100, delay)
+        }
+        {toggle("typing.bouncekeys-enable", "settings-accessibility-bounce-keys")}
+        {() =>
+          read<boolean>("typing.bouncekeys-enable") &&
+          adjust("typing.bouncekeys-delay", "settings-accessibility-bounce-keys-delay", 100, 2000, 100, delay)
+        }
+      </Group>
     </>
   );
 }
@@ -125,31 +131,33 @@ export function Mouse() {
   return (
     <>
       {heading("settings-mouse-mouse")}
-      {options("mouse.left-handed", "settings-mouse-primary-button", [
-        [false, "settings-mouse-primary-button-left"],
-        [true, "settings-mouse-primary-button-right"],
-      ])}
-      {adjust("mouse.speed", "settings-mouse-speed", -1, 1, 0.1, speed)}
-      {row(
-        t("settings-mouse-acceleration"),
-        <Switch
-          label={t("settings-mouse-acceleration")}
-          checked={() => read("mouse.accel-profile") !== "flat"}
-          onChange={(on) => change({ "mouse.accel-profile": on ? "default" : "flat" })}
-        />,
-      )}
-      {toggle("mouse.natural-scroll", "settings-mouse-natural-scrolling")}
-      <view class="justify-between items-center pt-3">
-        <view class="text-[18px] font-semibold">{t("settings-mouse-touchpad")}</view>
+      <Group>
+        {options("mouse.left-handed", "settings-mouse-primary-button", [
+          [false, "settings-mouse-primary-button-left"],
+          [true, "settings-mouse-primary-button-right"],
+        ])}
+        {adjust("mouse.speed", "settings-mouse-speed", -1, 1, 0.1, speed)}
+        {row(
+          t("settings-mouse-acceleration"),
+          <Switch
+            label={t("settings-mouse-acceleration")}
+            checked={() => read("mouse.accel-profile") !== "flat"}
+            onChange={(on) => change({ "mouse.accel-profile": on ? "default" : "flat" })}
+          />,
+        )}
+        {toggle("mouse.natural-scroll", "settings-mouse-natural-scrolling")}
+      </Group>
+      {heading(
+        "settings-mouse-touchpad",
         <Switch
           label={t("settings-mouse-touchpad")}
           checked={enabled}
           onChange={(on) => change({ "touchpad.send-events": on ? "enabled" : "disabled" })}
-        />
-      </view>
+        />,
+      )}
       {() =>
         enabled() && (
-          <>
+          <Group>
             {adjust("touchpad.speed", "settings-mouse-touchpad-speed", -1, 1, 0.1, speed)}
             {adjust(
               "touchpad.scroll-speed",
@@ -180,7 +188,7 @@ export function Mouse() {
               ],
               (corner) => change({ "touchpad.click-method": corner ? "areas" : "fingers" }),
             )}
-          </>
+          </Group>
         )
       }
     </>
@@ -221,14 +229,18 @@ export function Pen() {
   };
   return (
     <>
-      {select("pen.hand", "settings-pen-hand", ["left", "right"])}
-      {pressure("pen.pressure-curve", "settings-pen-tip-feel")}
-      {pressure("pen.eraser-pressure-curve", "settings-pen-eraser-feel")}
+      <Group>
+        {select("pen.hand", "settings-pen-hand", ["left", "right"])}
+        {pressure("pen.pressure-curve", "settings-pen-tip-feel")}
+        {pressure("pen.eraser-pressure-curve", "settings-pen-eraser-feel")}
+      </Group>
       {heading("settings-pen-buttons")}
-      {button("button", "settings-pen-lower-button")}
-      {button("secondary-button", "settings-pen-upper-button")}
-      {toggle("pen.eraser-button-mode", "settings-pen-eraser-erases", "default", "button")}
-      {() => read("pen.eraser-button-mode") === "button" && button("eraser-button", "settings-pen-eraser")}
+      <Group>
+        {button("button", "settings-pen-lower-button")}
+        {button("secondary-button", "settings-pen-upper-button")}
+        {toggle("pen.eraser-button-mode", "settings-pen-eraser-erases", "default", "button")}
+        {() => read("pen.eraser-button-mode") === "button" && button("eraser-button", "settings-pen-eraser")}
+      </Group>
     </>
   );
 }

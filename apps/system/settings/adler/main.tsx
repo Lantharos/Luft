@@ -1,6 +1,7 @@
 import { useDevices } from "./connections/common";
 import { batch, createEffect, post, createMemo, createSignal, feed, onKey } from "@lantharos/adler";
 import { textFocused, dialogOpen, ToolbarGroup, IconButton, NavItem, Scroll, Search, Shell, t } from "@luft/porcelain";
+import { Group } from "./controls";
 import { Appearance } from "./appearance";
 import { details, panels, type Destination } from "./pages";
 import { computer, dialog, jump, navigation } from "./sections/shared";
@@ -160,6 +161,10 @@ function Settings() {
   });
   const link = (id: Destination) => visible(id) && jump(title(id), () => open(id));
   const destination = (id: Destination) => visible(id) && navigation(title(id), pages[id].icon, () => open(id));
+  const navigationGroup = (...ids: Destination[]) => {
+    const links = ids.filter(visible);
+    return links.length > 0 && <Group>{links.map(destination)}</Group>;
+  };
   const nav = (id: Destination) => (
     <NavItem
       icon={pages[id].icon}
@@ -228,14 +233,14 @@ function Settings() {
                   {destination("apps")}
                 </>
               ) : id === "input" ? (
-                [destination("keyboard"), destination("mouse"), destination("pen"), destination("printers")]
+                navigationGroup("keyboard", "mouse", "pen", "printers")
               ) : (
                 <>
-                  {id === "taskbar" && link("gust")}
-                  {id === "system" && [link("updates"), link("encryption")]}
-                  {id === "apps" && [link("defaults"), link("startup"), link("permissions")]}
-                  {id === "privacy" && [link("permissions"), link("keyring"), link("sharing"), link("remote")]}
+                  {id === "system" && <view class="flex-col mb-3">{navigationGroup("updates", "encryption")}</view>}
+                  {id === "apps" && navigationGroup("defaults", "startup", "permissions")}
+                  {id === "privacy" && navigationGroup("permissions", "keyring", "sharing", "remote")}
                   {pages[id].body()}
+                  {id === "taskbar" && link("gust")}
                   {id === "accounts" && link("login")}
                   {id === "windows" && link("apps")}
                 </>

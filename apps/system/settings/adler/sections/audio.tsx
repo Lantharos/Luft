@@ -1,6 +1,6 @@
 import { feed, post } from "@lantharos/adler";
 import { IconButton, Spinner, t } from "@luft/porcelain";
-import { adjust, heading, stepper, toggle } from "../controls";
+import { adjust, Group, heading, stepper, toggle } from "../controls";
 import { computer, Feature, picker } from "./shared";
 
 interface Choice {
@@ -73,36 +73,38 @@ function devices(target: "input" | "output", items: Device[], active: string) {
   return (
     <>
       {heading("settings-sound-" + target + "-device")}
-      {stream(target, device, device.description)}
-      {!computer().preview && (
-        <>
-          {items.length > 1 &&
-            picker(
-              t("settings-sound-" + target + "-device"),
-              options(items),
-              () => active,
-              (name) => audio("default", { target, name }),
-            )}
-          {device.ports.length > 1 &&
-            picker(
-              t("settings-sound-" + target + "-connection"),
-              options(device.ports),
-              () => device.port,
-              (name) => audio("port", { target, index, name }),
-            )}
-          {target === "output" &&
-            device.balance !== null &&
-            stepper(
-              "settings-sound-balance",
-              () => device.balance!,
-              (v) => audio("balance", { index, balance: v }),
-              -1,
-              1,
-              0.05,
-              balance,
-            )}
-        </>
-      )}
+      <Group>
+        {stream(target, device, device.description)}
+        {!computer().preview && (
+          <>
+            {items.length > 1 &&
+              picker(
+                t("settings-sound-" + target + "-device"),
+                options(items),
+                () => active,
+                (name) => audio("default", { target, name }),
+              )}
+            {device.ports.length > 1 &&
+              picker(
+                t("settings-sound-" + target + "-connection"),
+                options(device.ports),
+                () => device.port,
+                (name) => audio("port", { target, index, name }),
+              )}
+            {target === "output" &&
+              device.balance !== null &&
+              stepper(
+                "settings-sound-balance",
+                () => device.balance!,
+                (v) => audio("balance", { index, balance: v }),
+                -1,
+                1,
+                0.05,
+                balance,
+              )}
+          </>
+        )}
+      </Group>
     </>
   );
 }
@@ -124,42 +126,52 @@ export function SoundPage() {
           <>
             {devices("output", data.outputs, data.defaultOutput)}
             {devices("input", data.inputs, data.defaultInput)}
-            {data.apps.length > 0 && heading("settings-sound-apps")}
-            {data.apps.map((app) => (
+            {data.apps.length > 0 && (
               <>
-                {stream("app", app, app.name)}
-                {data.outputs.length > 1 &&
-                  !computer().preview &&
-                  picker(
-                    t("settings-sound-app-output", { app: app.name }),
-                    data.outputs.map((d) => ({ id: d.index, label: d.description })),
-                    () => app.output,
-                    (output) => audio("output", { index: app.index, output }),
-                  )}
+                {heading("settings-sound-apps")}
+                <Group>
+                  {data.apps.map((app) => (
+                    <>
+                      {stream("app", app, app.name)}
+                      {data.outputs.length > 1 &&
+                        !computer().preview &&
+                        picker(
+                          t("settings-sound-app-output", { app: app.name }),
+                          data.outputs.map((d) => ({ id: d.index, label: d.description })),
+                          () => app.output,
+                          (output) => audio("output", { index: app.index, output }),
+                        )}
+                    </>
+                  ))}
+                </Group>
               </>
-            ))}
+            )}
             {data.cards.length > 0 && !computer().preview && (
               <>
                 {heading("settings-sound-profiles")}
-                {data.cards.map((card) =>
-                  picker(
-                    card.description,
-                    options(card.profiles),
-                    () => card.profile,
-                    (name) => audio("profile", { index: card.index, name }),
-                  ),
-                )}
+                <Group>
+                  {data.cards.map((card) =>
+                    picker(
+                      card.description,
+                      options(card.profiles),
+                      () => card.profile,
+                      (name) => audio("profile", { index: card.index, name }),
+                    ),
+                  )}
+                </Group>
               </>
             )}
           </>
         );
       }}
       {heading("settings-sound-system")}
-      {adjust("sounds.volume", "settings-sound-system-volume", 0, 1, 0.05, percent)}
-      {toggle("notifications.show-banners", "settings-home-do-not-disturb", false, true)}
-      {["notifications", "devices", "volume-feedback", "screenshots", "recording", "sign-in", "keyboard"].map((key) =>
-        toggle("sounds." + key, "settings-sound-kind-" + (key === "volume-feedback" ? "volume" : key)),
-      )}
+      <Group>
+        {adjust("sounds.volume", "settings-sound-system-volume", 0, 1, 0.05, percent)}
+        {toggle("notifications.show-banners", "settings-home-do-not-disturb", false, true)}
+        {["notifications", "devices", "volume-feedback", "screenshots", "recording", "sign-in", "keyboard"].map((key) =>
+          toggle("sounds." + key, "settings-sound-kind-" + (key === "volume-feedback" ? "volume" : key)),
+        )}
+      </Group>
     </>
   );
 }

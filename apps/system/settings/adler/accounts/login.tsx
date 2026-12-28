@@ -3,7 +3,7 @@ import { Dialog, t } from "@luft/porcelain";
 import type { LoginScreen, Users, User } from "../../src/lib/bindings";
 import { Action, close, loading, run } from "../connections/common";
 import { computer, info, picker, setDialog } from "../sections/shared";
-import { heading, segment } from "../controls";
+import { Group, heading, segment } from "../controls";
 import { control, note } from "../privacy/controls";
 
 const displayName = (user: User) => user.realName || user.userName;
@@ -63,41 +63,45 @@ export function Login() {
           </view>
         )}
         {heading("settings-login-people")}
-        {control(t("settings-login-show-people"), screen.showUsers, "showUsers")}
-        {note(t(screen.showUsers ? "settings-login-show-people-on" : "settings-login-show-people-off"))}
-        {screen.showUsers &&
-          people.map((person) => {
-            const user = person.userName;
-            return control(
-              t("settings-login-show-person", { name: displayName(person) }),
-              !hidden.includes(user),
-              "hiddenUsers",
-              (show) => (show ? hidden.filter((entry) => entry !== user) : [...hidden, user]),
-            );
-          })}
+        <Group>
+          {control(t("settings-login-show-people"), screen.showUsers, "showUsers")}
+          {note(t(screen.showUsers ? "settings-login-show-people-on" : "settings-login-show-people-off"))}
+          {screen.showUsers &&
+            people.map((person) => {
+              const user = person.userName;
+              return control(
+                t("settings-login-show-person", { name: displayName(person) }),
+                !hidden.includes(user),
+                "hiddenUsers",
+                (show) => (show ? hidden.filter((entry) => entry !== user) : [...hidden, user]),
+              );
+            })}
+        </Group>
         {heading("settings-login-signing-in")}
-        {screen.sessions.length > 1 &&
-          picker(
-            t("settings-login-session"),
-            [
-              { id: "", label: t("settings-login-session-automatic") },
-              ...screen.sessions.map(({ id, name: label }) => ({ id, label })),
-            ],
-            () => screen.defaultSession,
-            (session) => run("session", session),
-          )}
-        {allowed() && people.length > 0
-          ? picker(
-              t("settings-login-automatic"),
-              choices,
-              () => screen.automaticLogin,
-              (user) => automatic(user, people),
-            )
-          : info(
-              "settings-login-automatic",
-              allowed() ? screen.automaticLogin || t("settings-login-automatic-off") : t("ui-row-managed"),
+        <Group>
+          {screen.sessions.length > 1 &&
+            picker(
+              t("settings-login-session"),
+              [
+                { id: "", label: t("settings-login-session-automatic") },
+                ...screen.sessions.map(({ id, name: label }) => ({ id, label })),
+              ],
+              () => screen.defaultSession,
+              (session) => run("session", session),
             )}
-        {note(t("settings-login-automatic-description"))}
+          {allowed() && people.length > 0
+            ? picker(
+                t("settings-login-automatic"),
+                choices,
+                () => screen.automaticLogin,
+                (user) => automatic(user, people),
+              )
+            : info(
+                "settings-login-automatic",
+                allowed() ? screen.automaticLogin || t("settings-login-automatic-off") : t("ui-row-managed"),
+              )}
+          {note(t("settings-login-automatic-description"))}
+        </Group>
       </>
     );
   };

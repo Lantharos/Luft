@@ -1,6 +1,6 @@
 import { createMemo } from "@lantharos/adler";
 import { colors, Icon, t } from "@luft/porcelain";
-import { change, read, row, segment } from "./controls";
+import { change, Group, read, row, segment } from "./controls";
 import { details, type Destination, type Detail } from "./pages";
 import { Preview } from "./wallpaper";
 
@@ -90,9 +90,11 @@ export function Appearance({ open, visible }: { open: (id: Destination) => void;
   return (
     <view class="flex-col">
       {visible("wallpaper") && <Preview open={() => open("wallpaper")} />}
-      {style()}
-      <Swatches />
-      <view class="my-[14px] h-px bg-line" />
+      <Group>
+        {style()}
+        <Swatches />
+      </Group>
+      <view class="h-4" />
       {links
         .filter((_, i) => i % 2 === 0)
         .map((_, row) => (

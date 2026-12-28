@@ -1,7 +1,7 @@
 import { createSignal, feed, type Child } from "@lantharos/adler";
 import { Button, Dialog, language, Spinner, Switch, t } from "@luft/porcelain";
 import type { CrashReportsState, Shared, UsbMode, UsbProtection } from "../../src/lib/bindings";
-import { change, heading, read, row, toggle } from "../controls";
+import { change, Group, heading, read, row, toggle } from "../controls";
 import { computer, info, jump, picker, setDialog } from "../sections/shared";
 import { Action, close, confirm, loading, run } from "../connections/common";
 
@@ -125,35 +125,39 @@ function reports({ managed, reports, developer }: PrivacyState) {
   return (
     <>
       {heading("settings-crash-reports")}
-      {reports?.available ? (
-        <>
-          {managed
-            ? info("settings-crash-reports-send", t("settings-crash-reports-" + managed))
-            : picker(t("settings-crash-reports-send"), options, () => reports.choice, choose)}
-          {jump(t("settings-crash-reports-contents"), contents)}
-          {row(t("settings-crash-reports-install"), <Button label={t("settings-crash-reports-reset")} onClick={reset} />)}
-        </>
-      ) : (
-        note(t("settings-crash-reports-unavailable"))
-      )}
+      <Group>
+        {reports?.available ? (
+          <>
+            {managed
+              ? info("settings-crash-reports-send", t("settings-crash-reports-" + managed))
+              : picker(t("settings-crash-reports-send"), options, () => reports.choice, choose)}
+            {jump(t("settings-crash-reports-contents"), contents)}
+            {row(t("settings-crash-reports-install"), <Button label={t("settings-crash-reports-reset")} onClick={reset} />)}
+          </>
+        ) : (
+          note(t("settings-crash-reports-unavailable"))
+        )}
+      </Group>
       {developer !== null && (
         <>
           {heading("settings-privacy-more")}
-          {control(
-            t("settings-developer-tools"),
-            developer,
-            "developer",
-            (on) => ({ on }),
-            () =>
-              ask(
-                "settings-developer-tools-title",
-                "settings-developer-tools-warning",
-                "settings-protection-turn-on",
-                "developer",
-                { on: true },
-              ),
-          )}
-          {note(t("settings-developer-tools-description"))}
+          <Group>
+            {control(
+              t("settings-developer-tools"),
+              developer,
+              "developer",
+              (on) => ({ on }),
+              () =>
+                ask(
+                  "settings-developer-tools-title",
+                  "settings-developer-tools-warning",
+                  "settings-protection-turn-on",
+                  "developer",
+                  { on: true },
+                ),
+            )}
+            {note(t("settings-developer-tools-description"))}
+          </Group>
         </>
       )}
     </>
@@ -190,32 +194,38 @@ function UsbControls() {
     return (
       <>
         {heading("settings-security-protections")}
-        {managed()
-          ? info("settings-usb-mode", t("settings-usb-mode-" + mode))
-          : picker(
-              t("settings-usb-mode"),
-              modes.map((id) => ({ id, label: t("settings-usb-mode-" + id) })),
-              () => mode,
-              choose,
-            )}
-        {note(t(managed() ? "ui-row-managed" : "settings-usb-mode-" + mode + "-description"))}
+        <Group>
+          {managed()
+            ? info("settings-usb-mode", t("settings-usb-mode-" + mode))
+            : picker(
+                t("settings-usb-mode"),
+                modes.map((id) => ({ id, label: t("settings-usb-mode-" + id) })),
+                () => mode,
+                choose,
+              )}
+          {note(t(managed() ? "ui-row-managed" : "settings-usb-mode-" + mode + "-description"))}
+        </Group>
         {waiting.length > 0 && (
           <>
             {heading("settings-usb-mode")}
-            {waiting.map(({ name, id }) =>
-              row(name, <Action primary op="allowUsb" data={() => id} label={t("settings-usb-allow")} />),
-            )}
+            <Group>
+              {waiting.map(({ name, id }) =>
+                row(name, <Action primary op="allowUsb" data={() => id} label={t("settings-usb-allow")} />),
+              )}
+            </Group>
           </>
         )}
         {(trusted.length > 0 || mode === "known-only") && (
           <>
             {heading("settings-usb-trusted")}
-            {note(t("settings-usb-trusted-hint"))}
-            {trusted.length
-              ? trusted.map(({ name, id }) =>
-                  row(name, <Action op="forgetUsb" data={() => id} label={t("settings-usb-forget")} />),
-                )
-              : note(t("settings-usb-trusted-none"))}
+            <Group>
+              {note(t("settings-usb-trusted-hint"))}
+              {trusted.length
+                ? trusted.map(({ name, id }) =>
+                    row(name, <Action op="forgetUsb" data={() => id} label={t("settings-usb-forget")} />),
+                  )
+                : note(t("settings-usb-trusted-none"))}
+            </Group>
           </>
         )}
       </>
@@ -242,17 +252,19 @@ export function Privacy() {
     <>
       <UsbControls />
       {heading("settings-privacy-file-history")}
-      {toggle("privacy.remember-recent-files", "settings-privacy-remember-files")}
-      {() =>
-        read("privacy.remember-recent-files") &&
-        picker(
-          t("settings-privacy-keep-history"),
-          [...new Set([1, 7, 30, -1, age()])].map((id) => ({ id, label: days(id) })),
-          age,
-          (next) => change({ "privacy.recent-files-max-age": next }),
-        )
-      }
-      {!computer().preview && jump(t("settings-privacy-clear-history"), clear)}
+      <Group>
+        {toggle("privacy.remember-recent-files", "settings-privacy-remember-files")}
+        {() =>
+          read("privacy.remember-recent-files") &&
+          picker(
+            t("settings-privacy-keep-history"),
+            [...new Set([1, 7, 30, -1, age()])].map((id) => ({ id, label: days(id) })),
+            age,
+            (next) => change({ "privacy.recent-files-max-age": next }),
+          )
+        }
+        {!computer().preview && jump(t("settings-privacy-clear-history"), clear)}
+      </Group>
       {() => !computer().preview && data() && reports(data()!)}
     </>
   );

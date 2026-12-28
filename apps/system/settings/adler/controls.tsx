@@ -14,12 +14,27 @@ export function change(values: Record<string, Setting>) {
   post("settings.change", values);
 }
 
-export function heading(id: string) {
+export function Heading({ title, action }: { title: string; action?: Child }) {
   return (
-    <view class="pt-4 pb-1 text-[18px] font-semibold text-text" accessibility={{ role: "heading" }}>
-      {t(id)}
+    <view class="pt-5 pb-2.5 items-center justify-between gap-3">
+      <view class="text-[20px] font-semibold text-accent" accessibility={{ role: "heading" }}>
+        {title}
+      </view>
+      {action}
     </view>
   );
+}
+
+export function heading(id: string, action?: Child) {
+  return <Heading title={t(id)} action={action} />;
+}
+
+export function Group({ children }: { children: Child }) {
+  return <view class="flex-col bg-raised rounded-[16px] px-4 py-1">{children}</view>;
+}
+
+export function section(id: string, ...rows: Child[]) {
+  return [heading(id), <Group>{rows}</Group>];
 }
 
 export const rowHeight = 52;

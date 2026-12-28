@@ -1,7 +1,7 @@
 import { apps, feed } from "@lantharos/adler";
 import { Button, Dialog, Switch, t, colors } from "@luft/porcelain";
 import type { Model, Overview } from "../../src/lib/bindings";
-import { heading, change, read, segment, toggle } from "../controls";
+import { Group, heading, change, read, segment, toggle } from "../controls";
 import { computer, jump, navigation, picker, setDialog } from "../sections/shared";
 import { Action, close, scroll, message } from "../connections/common";
 import { dictate, shown, assign, keys, collision, replace, editable } from "./bindings";
@@ -123,28 +123,30 @@ function copilot() {
   return (
     <>
       {heading("settings-keyboard-copilot")}
-      {segment(
-        "settings-keyboard-copilot-press",
-        () => read("copilot.press"),
-        [
-          ["search", "settings-keyboard-copilot-open-gust"],
-          ["app", "settings-keyboard-copilot-open-app"],
-          ["nothing", "settings-keyboard-copilot-nothing"],
-        ],
-        (press) => change({ "copilot.press": press }),
-      )}
-      {() =>
-        read("copilot.press") === "app" &&
-        picker(
-          t("settings-keyboard-copilot-app"),
-          apps()
-            .filter((a) => a.launchable)
-            .map((a) => ({ id: a.id + ".desktop", label: a.name })),
-          () => read<string>("copilot.app"),
-          (id) => change({ "copilot.app": id }),
-        )
-      }
-      {toggle("copilot.hold", "settings-keyboard-copilot-hold")}
+      <Group>
+        {segment(
+          "settings-keyboard-copilot-press",
+          () => read("copilot.press"),
+          [
+            ["search", "settings-keyboard-copilot-open-gust"],
+            ["app", "settings-keyboard-copilot-open-app"],
+            ["nothing", "settings-keyboard-copilot-nothing"],
+          ],
+          (press) => change({ "copilot.press": press }),
+        )}
+        {() =>
+          read("copilot.press") === "app" &&
+          picker(
+            t("settings-keyboard-copilot-app"),
+            apps()
+              .filter((a) => a.launchable)
+              .map((a) => ({ id: a.id + ".desktop", label: a.name })),
+            () => read<string>("copilot.app"),
+            (id) => change({ "copilot.app": id }),
+          )
+        }
+        {toggle("copilot.hold", "settings-keyboard-copilot-hold")}
+      </Group>
     </>
   );
 }
@@ -155,20 +157,17 @@ export function KeyboardTools() {
       {!hidden("shortcuts") && jump(t("settings-shortcuts-title"), shortcuts)}
       {!hidden("dictation") && (
         <>
-          <view class="items-center justify-between pt-3 pb-1">
-            <view class="text-[18px] font-semibold" accessibility={{ role: "heading" }}>
-              {t("settings-dictation-title")}
-            </view>
-            {() =>
+          {heading(
+            "settings-dictation-title",
+            () =>
               !!info() && (
                 <Switch
                   label={t("settings-dictation-title")}
                   checked={() => read<boolean>("dictation.enabled")}
                   onChange={(enabled) => change({ "dictation.enabled": enabled })}
                 />
-              )
-            }
-          </view>
+              ),
+          )}
           {() => {
             const data = info();
             if (data === undefined) return;
@@ -178,7 +177,7 @@ export function KeyboardTools() {
               ...data.languages.filter((l) => data.engines.includes(l.engine)).map((l) => ({ id: l.code, label: l.name })),
             ];
             return (
-              <>
+              <Group>
                 {() => {
                   const binding = dictate();
                   return binding && jump(t("settings-dictation-shortcut"), dictationKeys, shown(binding.values));
@@ -205,7 +204,7 @@ export function KeyboardTools() {
                   const m = data.models.find((m) => m.engine === engine);
                   return m ? m.name : t("settings-dictation-language-unavailable", { language: language.name });
                 })}
-              </>
+              </Group>
             );
           }}
         </>

@@ -21,7 +21,7 @@ import { Apps, Defaults, System } from "./sections/system";
 import { WEB_SEARCH } from "../src/lib/panels/personalization/appearance/taskbar/gust/options";
 
 import { ClockStyles, TextSize, textSize } from "./previews";
-import { adjust, change, heading, stepper, motion, options, read, select, toggle } from "./controls";
+import { adjust, change, section, stepper, motion, options, read, select, toggle } from "./controls";
 
 interface Page {
   icon: string;
@@ -72,8 +72,10 @@ export const details = {
       select("desktop.arrangement", "settings-desktop-arrangement", ["grid", "free"]),
       select("desktop.sort", "settings-desktop-sort", ["name", "kind", "modified"]),
       select("desktop.size", "settings-desktop-size", ["small", "medium", "large"]),
-      heading("settings-desktop-shown"),
-      ...["home", "trash", "drives", "network"].map((id) => toggle("desktop." + id, "settings-desktop-" + id)),
+      section(
+        "settings-desktop-shown",
+        ...["home", "trash", "drives", "network"].map((id) => toggle("desktop." + id, "settings-desktop-" + id)),
+      ),
     ],
   },
   lock: {
@@ -190,68 +192,78 @@ export const panels = {
     icon: "app-window",
     body: () => [
       toggle("luft.board", "settings-board"),
-      heading("settings-page-tiling"),
-      select("luft.window-tiling", "settings-tiling-mode", ["off", "tiling", "scrolling"]),
-      select("luft.tiling-layout", "settings-tiling-layout", ["dwindle", "master"]),
-      options("luft.tiling-new-windows", "settings-tiling-new-windows", [
-        ["beside-focused", "settings-tiling-new-beside"],
-        ["at-end", "settings-tiling-new-at-end"],
-      ]),
-      select("luft.tiling-gaps", "settings-tiling-gaps", ["none", "small", "medium", "large"]),
-      heading("settings-see-through"),
-      stepper(
-        "settings-see-through-amount",
-        () => Math.round((1 - read<number>("luft.see-through-opacity")) * 100),
-        (v) => change({ "luft.see-through-opacity": (100 - v) / 100 }),
-        5,
-        80,
-        5,
-        (v) => v + "%",
+      section(
+        "settings-page-tiling",
+        select("luft.window-tiling", "settings-tiling-mode", ["off", "tiling", "scrolling"]),
+        select("luft.tiling-layout", "settings-tiling-layout", ["dwindle", "master"]),
+        options("luft.tiling-new-windows", "settings-tiling-new-windows", [
+          ["beside-focused", "settings-tiling-new-beside"],
+          ["at-end", "settings-tiling-new-at-end"],
+        ]),
+        select("luft.tiling-gaps", "settings-tiling-gaps", ["none", "small", "medium", "large"]),
       ),
-      toggle("luft.see-through-keep-text", "settings-see-through-text"),
+      section(
+        "settings-see-through",
+        stepper(
+          "settings-see-through-amount",
+          () => Math.round((1 - read<number>("luft.see-through-opacity")) * 100),
+          (v) => change({ "luft.see-through-opacity": (100 - v) / 100 }),
+          5,
+          80,
+          5,
+          (v) => v + "%",
+        ),
+        toggle("luft.see-through-keep-text", "settings-see-through-text"),
+      ),
     ],
   },
   accessibility: {
     title: "settings-page-accessibility",
     icon: "accessibility",
     body: () => [
-      heading("settings-accessibility-seeing"),
-      toggle("access.screen-reader-enabled", "settings-accessibility-screen-reader"),
-      toggle("access.screen-magnifier-enabled", "settings-accessibility-zoom"),
-      () =>
-        read("access.screen-magnifier-enabled") &&
-        adjust("magnifier.mag-factor", "settings-accessibility-zoom-level", 1.25, 8, 0.25, (factor) =>
-          t("settings-accessibility-zoom-factor", { factor }),
-        ),
-      toggle("interface.text-scaling-factor", "settings-accessibility-large-text", 1.25, 1),
-      toggle("seeing.high-contrast", "settings-accessibility-high-contrast"),
-      motion(),
-      cursorSize(),
-      heading("settings-accessibility-hearing"),
-      toggle("wm.visual-bell", "settings-accessibility-flash"),
-      () =>
-        read("wm.visual-bell") &&
-        options("wm.visual-bell-type", "settings-accessibility-flash-type", [
-          ["fullscreen-flash", "settings-accessibility-flash-screen"],
-          ["frame-flash", "settings-accessibility-flash-window"],
-        ]),
+      section(
+        "settings-accessibility-seeing",
+        toggle("access.screen-reader-enabled", "settings-accessibility-screen-reader"),
+        toggle("access.screen-magnifier-enabled", "settings-accessibility-zoom"),
+        () =>
+          read("access.screen-magnifier-enabled") &&
+          adjust("magnifier.mag-factor", "settings-accessibility-zoom-level", 1.25, 8, 0.25, (factor) =>
+            t("settings-accessibility-zoom-factor", { factor }),
+          ),
+        toggle("interface.text-scaling-factor", "settings-accessibility-large-text", 1.25, 1),
+        toggle("seeing.high-contrast", "settings-accessibility-high-contrast"),
+        motion(),
+        cursorSize(),
+      ),
+      section(
+        "settings-accessibility-hearing",
+        toggle("wm.visual-bell", "settings-accessibility-flash"),
+        () =>
+          read("wm.visual-bell") &&
+          options("wm.visual-bell-type", "settings-accessibility-flash-type", [
+            ["fullscreen-flash", "settings-accessibility-flash-screen"],
+            ["frame-flash", "settings-accessibility-flash-window"],
+          ]),
+      ),
       <TypingAssist />,
-      heading("settings-accessibility-pointing"),
-      toggle("typing.mousekeys-enable", "settings-accessibility-mouse-keys"),
-      toggle("pointing.dwell-click-enabled", "settings-accessibility-dwell"),
-      () =>
-        read("pointing.dwell-click-enabled") &&
-        adjust("pointing.dwell-time", "settings-accessibility-dwell-time", 0.2, 3, 0.1, (v) =>
-          t("settings-adler-delay", { time: Math.round(v * 1000) }),
-        ),
-      toggle("pointing.secondary-click-enabled", "settings-accessibility-hold"),
-      () =>
-        read("pointing.secondary-click-enabled") &&
-        adjust("pointing.secondary-click-time", "settings-accessibility-hold-time", 0.5, 3, 0.1, (v) =>
-          t("settings-adler-delay", { time: Math.round(v * 1000) }),
-        ),
-      toggle("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer"),
-      toggle("interface.locate-pointer", "settings-accessibility-locate-pointer"),
+      section(
+        "settings-accessibility-pointing",
+        toggle("typing.mousekeys-enable", "settings-accessibility-mouse-keys"),
+        toggle("pointing.dwell-click-enabled", "settings-accessibility-dwell"),
+        () =>
+          read("pointing.dwell-click-enabled") &&
+          adjust("pointing.dwell-time", "settings-accessibility-dwell-time", 0.2, 3, 0.1, (v) =>
+            t("settings-adler-delay", { time: Math.round(v * 1000) }),
+          ),
+        toggle("pointing.secondary-click-enabled", "settings-accessibility-hold"),
+        () =>
+          read("pointing.secondary-click-enabled") &&
+          adjust("pointing.secondary-click-time", "settings-accessibility-hold-time", 0.5, 3, 0.1, (v) =>
+            t("settings-adler-delay", { time: Math.round(v * 1000) }),
+          ),
+        toggle("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer"),
+        toggle("interface.locate-pointer", "settings-accessibility-locate-pointer"),
+      ),
     ],
   },
   login: { icon: "lock", title: "settings-page-login", body: Login },
@@ -262,23 +274,31 @@ export const panels = {
     title: "settings-page-privacy",
     icon: "shield-check",
     body: () => [
-      heading("settings-privacy-app-access"),
-      toggle("location.enabled", "settings-privacy-location-services"),
-      toggle("privacy.disable-camera", "settings-privacy-camera-allow", false, true),
-      toggle("privacy.disable-microphone", "settings-privacy-microphone-allow", false, true),
-      toggle("luft.online-lookups", "settings-privacy-lookups"),
-      heading("settings-privacy-screen-lock"),
-      toggle("screensaver.lock-enabled", "settings-privacy-lock-when-off"),
-      adjust("screensaver.lock-delay", "settings-privacy-lock-after", 0, 3600, 60, (v) =>
-        v ? t("settings-power-duration-minutes", { minutes: v / 60 }) : t("settings-privacy-lock-immediately"),
+      section(
+        "settings-privacy-app-access",
+        toggle("location.enabled", "settings-privacy-location-services"),
+        toggle("privacy.disable-camera", "settings-privacy-camera-allow", false, true),
+        toggle("privacy.disable-microphone", "settings-privacy-microphone-allow", false, true),
+        toggle("luft.online-lookups", "settings-privacy-lookups"),
       ),
-      toggle("notifications.show-in-lock-screen", "settings-lock-show-notifications"),
-      toggle("luft.lock-screen-content", "settings-lock-show-content"),
-      heading("settings-privacy-cleanup"),
-      toggle("privacy.remove-old-trash-files", "settings-privacy-empty-trash"),
-      toggle("privacy.remove-old-temp-files", "settings-privacy-delete-temp"),
-      toggle("housekeeping.remove-old-screenshots", "settings-privacy-delete-screenshots"),
-      adjust("privacy.old-files-age", "settings-privacy-delete-after", 1, 365, 1, (days) => t("settings-adler-days", { days })),
+      section(
+        "settings-privacy-screen-lock",
+        toggle("screensaver.lock-enabled", "settings-privacy-lock-when-off"),
+        adjust("screensaver.lock-delay", "settings-privacy-lock-after", 0, 3600, 60, (v) =>
+          v ? t("settings-power-duration-minutes", { minutes: v / 60 }) : t("settings-privacy-lock-immediately"),
+        ),
+        toggle("notifications.show-in-lock-screen", "settings-lock-show-notifications"),
+        toggle("luft.lock-screen-content", "settings-lock-show-content"),
+      ),
+      section(
+        "settings-privacy-cleanup",
+        toggle("privacy.remove-old-trash-files", "settings-privacy-empty-trash"),
+        toggle("privacy.remove-old-temp-files", "settings-privacy-delete-temp"),
+        toggle("housekeeping.remove-old-screenshots", "settings-privacy-delete-screenshots"),
+        adjust("privacy.old-files-age", "settings-privacy-delete-after", 1, 365, 1, (days) =>
+          t("settings-adler-days", { days }),
+        ),
+      ),
       <Privacy />,
     ],
   },

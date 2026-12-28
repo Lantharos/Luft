@@ -5,7 +5,7 @@ import { MonitorLayout } from "./displays";
 import { LANGUAGES, bcp47 } from "../../../../../packages/i18n/src/locales";
 import { feed, post, outputs } from "@lantharos/adler";
 import { language, t } from "@luft/porcelain";
-import { adjust, change, heading, options, read, row, select, stepper, toggle } from "../controls";
+import { adjust, change, Group, heading, options, read, row, select, stepper, toggle } from "../controls";
 import { Desktop } from "../wallpaper";
 import { Hardware, Peripherals, duration, power } from "../devices/power";
 import { computer, info, picker } from "./shared";
@@ -46,31 +46,33 @@ export function Displays() {
         )}
       />
       {heading("settings-display-night-light")}
-      {toggle("night.enabled", "settings-display-night-light")}
-      {() =>
-        read("night.enabled") && (
-          <>
-            {row(
-              t("settings-display-night-light-warmth"),
-              levelControl(
+      <Group>
+        {toggle("night.enabled", "settings-display-night-light")}
+        {() =>
+          read("night.enabled") && (
+            <>
+              {row(
                 t("settings-display-night-light-warmth"),
-                () => (4700 - read<number>("night.temperature")) / 3000,
-                (amount) => change({ "night.temperature": Math.round(4700 - 3000 * amount) }),
-              ),
-            )}
-            {options("night.schedule-automatic", "settings-display-night-light-schedule", [
-              [true, "settings-display-night-light-automatic"],
-              [false, "settings-display-night-light-custom"],
-            ])}
-            {() =>
-              !read("night.schedule-automatic") && [
-                schedule("night.schedule-from", "settings-display-night-light-from"),
-                schedule("night.schedule-to", "settings-display-night-light-to"),
-              ]
-            }
-          </>
-        )
-      }
+                levelControl(
+                  t("settings-display-night-light-warmth"),
+                  () => (4700 - read<number>("night.temperature")) / 3000,
+                  (amount) => change({ "night.temperature": Math.round(4700 - 3000 * amount) }),
+                ),
+              )}
+              {options("night.schedule-automatic", "settings-display-night-light-schedule", [
+                [true, "settings-display-night-light-automatic"],
+                [false, "settings-display-night-light-custom"],
+              ])}
+              {() =>
+                !read("night.schedule-automatic") && [
+                  schedule("night.schedule-from", "settings-display-night-light-from"),
+                  schedule("night.schedule-to", "settings-display-night-light-to"),
+                ]
+              }
+            </>
+          )
+        }
+      </Group>
     </>
   );
 }
@@ -111,16 +113,18 @@ export function Power() {
         )
       }
       {heading("settings-power-more")}
-      {toggle("power.idle-dim", "settings-power-dim")}
-      {() => read("power.idle-dim") === true && adjust("power.idle-brightness", "settings-adler-dim", 0, 100, 5, percent)}
-      {adjust("session.idle-delay", "settings-power-screen-off", 0, 3600, 60, delay)}
-      {() => sleep(false)}
-      {() => power()?.battery && sleep(true)}
-      {options("power.power-button-action", "settings-power-button", [
-        ["suspend", "settings-power-button-suspend"],
-        ["interactive", "settings-power-button-ask"],
-        ["nothing", "settings-power-button-nothing"],
-      ])}
+      <Group>
+        {toggle("power.idle-dim", "settings-power-dim")}
+        {() => read("power.idle-dim") === true && adjust("power.idle-brightness", "settings-adler-dim", 0, 100, 5, percent)}
+        {adjust("session.idle-delay", "settings-power-screen-off", 0, 3600, 60, delay)}
+        {() => sleep(false)}
+        {() => power()?.battery && sleep(true)}
+        {options("power.power-button-action", "settings-power-button", [
+          ["suspend", "settings-power-button-suspend"],
+          ["interactive", "settings-power-button-ask"],
+          ["nothing", "settings-power-button-nothing"],
+        ])}
+      </Group>
       <Peripherals />
     </>
   );
@@ -140,24 +144,30 @@ export function Language() {
   return (
     <>
       <ClockSettings locale={() => bcp47(region() || selected()) ?? language} />
-      {computer().preview || computer().language
-        ? info("settings-region-language", available.find((item) => item.id === selected())?.label ?? selected())
-        : picker(t("settings-region-language"), available, selected, (next) => post("settings.language", next))}
-      {() => updated() && <view class="text-muted text-sm">{t("settings-region-language-next-sign-in")}</view>}
-      {picker(t("settings-region-formats"), formats, region, (value) => change({ "locale.region": value }))}
-      <view class="text-sm text-muted">
-        {() =>
-          region() ? t("settings-region-formats-next-sign-in", { sample: formatsSample(region()) }) : formatsSample(selected())
-        }
-      </view>
+      <Group>
+        {computer().preview || computer().language
+          ? info("settings-region-language", available.find((item) => item.id === selected())?.label ?? selected())
+          : picker(t("settings-region-language"), available, selected, (next) => post("settings.language", next))}
+        {() => updated() && <view class="text-muted text-sm">{t("settings-region-language-next-sign-in")}</view>}
+        {picker(t("settings-region-formats"), formats, region, (value) => change({ "locale.region": value }))}
+        <view class="text-sm text-muted">
+          {() =>
+            region()
+              ? t("settings-region-formats-next-sign-in", { sample: formatsSample(region()) })
+              : formatsSample(selected())
+          }
+        </view>
+      </Group>
       {heading("settings-datetime-clock")}
-      {options("interface.clock-format", "settings-datetime-time-format", [
-        ["24h", "settings-datetime-format-24h"],
-        ["12h", "settings-datetime-format-12h"],
-      ])}
-      {toggle("interface.clock-show-seconds", "settings-datetime-seconds")}
-      {toggle("interface.clock-show-weekday", "settings-datetime-weekday")}
-      {select("luft.week-start", "settings-datetime-week-start", ["automatic", "monday", "sunday"])}
+      <Group>
+        {options("interface.clock-format", "settings-datetime-time-format", [
+          ["24h", "settings-datetime-format-24h"],
+          ["12h", "settings-datetime-format-12h"],
+        ])}
+        {toggle("interface.clock-show-seconds", "settings-datetime-seconds")}
+        {toggle("interface.clock-show-weekday", "settings-datetime-weekday")}
+        {select("luft.week-start", "settings-datetime-week-start", ["automatic", "monday", "sunday"])}
+      </Group>
     </>
   );
 }

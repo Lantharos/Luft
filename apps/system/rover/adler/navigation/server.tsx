@@ -1,5 +1,5 @@
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, IconButton, NavItem, Scroll, Switch, TextField, t } from "@luft/porcelain";
+import { Button, colors, Dialog, Icon, IconButton, NavItem, Scroll, Switch, TextField, t } from "@luft/porcelain";
 
 interface Server {
   name: string;
@@ -91,7 +91,7 @@ function ServerDialog() {
   const [keep, setKeep] = createSignal(false);
   const submit = () => connect(address(), keep());
   const close = () => {
-    if(busy())post("rover.stopConnecting",null);
+    if (busy()) post("rover.stopConnecting", null);
     connecting(false);
     show(false);
   };
@@ -108,6 +108,7 @@ function ServerDialog() {
     >
       <view class="shrink-0 flex-col gap-2">
         <TextField
+          leading={<Icon name="network-server" size={17} color={colors.muted} />}
           label={t("rover-connect-address")}
           placeholder={t("rover-connect-address-example")}
           value={address}

@@ -1,7 +1,8 @@
+import { EmptyState } from "./listing/empty.tsx";
 import { grid } from "./listing/groups";
 import { fields, Head, Cells } from "./listing/fields";
 import { For, batch, createEffect, createMemo, createSignal, onKey, tw, type Style } from "@lantharos/adler";
-import { Icon, colors, textFocused, dialogOpen, t } from "@luft/porcelain";
+import { colors, textFocused, dialogOpen, t } from "@luft/porcelain";
 import { ContextMenu } from "./actions.tsx";
 import type { Tabs } from "./navigation/tabs.tsx";
 import { Art } from "./art.tsx";
@@ -27,7 +28,7 @@ function Tile({ entry, app, size }: { entry: Entry; app: Browser; size: number }
   return (
     <view class="flex-col w-full px-2.5 gap-2.5">
       <view class="items-center justify-center" style={{ height: size + 19 }}>
-        <Art entry={entry} app={app} size={size * 0.66} height={size + 19} />
+        <Art entry={entry} app={app} size={size * 0.78} height={size + 19} />
       </view>
       <view class="items-center justify-center gap-1.5">
         <view class="min-w-0 text-sm text-text text-center truncate">{entry.name}</view>
@@ -39,22 +40,33 @@ function Tile({ entry, app, size }: { entry: Entry; app: Browser; size: number }
 
 function Empty({ app }: { app: Browser }) {
   const error = app.folder()?.error;
-  const label = error
-    ? "rover-empty-failed-title"
-    : app.query()
-      ? "rover-empty-no-matches-title"
-      : app.inTrash()
-        ? "rover-trash-empty"
-        : app.location() === "recent:///"
-          ? "rover-empty-recent-title"
-          : "rover-empty-folder-title";
-  return (
-    <view class="absolute inset-0 flex-col items-center justify-center gap-4 px-6">
-      <Icon name="folder-open" color={colors.muted} size={50} />
-      <view class="text-base text-muted text-center">{t(label)}</view>
-      {error && <view class="text-sm text-muted text-center truncate">{error}</view>}
-    </view>
-  );
+  if (error)
+    return (
+      <EmptyState
+        icon="circle-alert"
+        title={t("rover-empty-failed-title")}
+        message={error}
+        action={t("rover-more-refresh")}
+        run={app.reload}
+      />
+    );
+  if (app.query())
+    return (
+      <EmptyState
+        icon="search"
+        title={t("rover-empty-no-matches-title")}
+        action={t("rover-empty-clear-search")}
+        run={() => app.search("")}
+      />
+    );
+  if (app.inTrash()) return <EmptyState icon="user-trash" title={t("rover-trash-empty")} />;
+  if (app.location() === "recent:///")
+    return (
+      <EmptyState icon="document-open-recent" title={t("rover-empty-recent-title")} message={t("rover-empty-recent-message")} />
+    );
+  const title = t("rover-empty-folder-title");
+  if (app.virtual()) return <EmptyState icon="folder-open" title={title} />;
+  return <EmptyState icon="folder-open" title={title} action={t("rover-new-folder")} run={() => app.create("folder")} />;
 }
 
 export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {

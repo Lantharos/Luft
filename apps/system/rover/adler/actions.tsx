@@ -8,7 +8,7 @@ import { connectionItems, isCloudDocument } from "./connections/index.tsx";
 import { openServer } from "./navigation/server.tsx";
 import { RenameMany } from "./files/rename.tsx";
 import { Compress, Permissions } from "./files/edits.tsx";
-import { Inspect } from "./art.tsx";
+import { Art, fileColor, folderColor, Inspect } from "./art.tsx";
 import type { Tabs } from "./navigation/tabs.tsx";
 import type { Browser } from "./model.ts";
 import type { DialogState } from "./files/state.ts";
@@ -18,7 +18,8 @@ interface Item {
   icon: string;
   run: () => void;
   hint?: string;
-  submenu?: boolean;
+  submenu?: "back" | "next";
+  divider?: boolean;
 }
 
 function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[] {
@@ -112,19 +113,22 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
     if (sorting()) {
       const fields = ["name", "kind", "modified", "size"] as const;
       return [
-        { label: t("rover-sort"), icon: "go-previous", run: () => changePage(false), submenu: true },
+        { label: t("rover-sort"), icon: "go-previous", run: () => changePage(false), submenu: "back" },
         ...fields.map((field) => ({
           label: t("rover-sort-" + field),
+          divider: field === "name",
           icon: app.sort() === field ? "check" : "",
           run: () => app.sortBy(field),
         })),
         ...(["none", "kind", "date"] as const).map((value) => ({
           label: t("rover-sort-group-" + value),
+          divider: value === "none",
           icon: app.groupBy() === value ? "check" : "",
           run: () => app.setGroup(value),
         })),
         ...[false, true].map((value) => ({
           label: t(value ? "rover-sort-descending" : "rover-sort-ascending"),
+          divider: !value,
           icon: app.descending() === value ? "check" : "",
           run: () => app.reverse(value),
         })),
@@ -133,7 +137,7 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
     const result = commands(app, tabs, !!toolbar);
     if (toolbar || !app.selectedEntries().length)
       result.push(
-        { icon: "arrow-down-wide-narrow", label: t("rover-sort"), run: () => changePage(true), hint: "›", submenu: true },
+        { divider: true, icon: "arrow-down-wide-narrow", label: t("rover-sort"), run: () => changePage(true), submenu: "next" },
         {
           icon: app.hidden() ? "check" : "view-reveal",
           label: t("rover-more-show-hidden"),
@@ -148,9 +152,9 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
       show(page() + step);
       pick(-1);
     };
-    if (start) shown.unshift({ label: t("rover-toolbar-back"), icon: "go-previous", submenu: true, run: () => turn(-1) });
+    if (start) shown.unshift({ label: t("rover-toolbar-back"), icon: "go-previous", submenu: "back", run: () => turn(-1) });
     if (result.length > start + 9)
-      shown.push({ label: t("rover-menu-more"), icon: "ellipsis", hint: "›", submenu: true, run: () => turn(1) });
+      shown.push({ label: t("rover-menu-more"), icon: "ellipsis", submenu: "next", run: () => turn(1) });
     return shown;
   });
   const [highlight, pick] = createSignal(-1);
@@ -166,7 +170,7 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
     if (event.key === "Up") pick(highlight() <= 0 ? items().length - 1 : highlight() - 1);
     if (event.key === "Down") pick((highlight() + 1) % items().length);
     const item = items()[highlight()];
-    if (event.key === "Right" && item?.submenu && item.hint) return item.run();
+    if (event.key === "Right" && item?.submenu === "next") return item.run();
     if (item && (event.key === "Return" || event.key === "KP_Enter")) activate(item);
   }
   return (
@@ -181,19 +185,23 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
     >
       {() =>
         items().map((item, i) => (
-          <view
-            class="h-[34px] shrink-0 items-center px-2.5 gap-2.5 rounded-[9px] hover:bg-hover"
-            style={() => ({ background: highlight() === i ? colors.selected : undefined })}
-            accessibility={{ role: "menuitem", label: item.label }}
-            onHover={(over) => {
-              if (over) pick(i);
-            }}
-            onClick={() => activate(item)}
-          >
-            {item.icon ? <Icon name={item.icon} size={15} /> : <view class="w-[15px]" />}
-            <view class="grow min-w-0 text-sm truncate">{item.label}</view>
-            {item.hint && <view class="text-muted text-[12px]">{item.hint}</view>}
-          </view>
+          <>
+            {item.divider && <view class="h-px mx-2 my-1 bg-line shrink-0" />}
+            <view
+              class="h-[34px] shrink-0 items-center px-2.5 gap-2.5 rounded-[9px] hover:bg-hover"
+              style={() => ({ background: highlight() === i ? colors.selected : undefined })}
+              accessibility={{ role: "menuitem", label: item.label }}
+              onHover={(over) => {
+                if (over) pick(i);
+              }}
+              onClick={() => activate(item)}
+            >
+              {item.icon ? <Icon name={item.icon} size={15} /> : <view class="w-[15px]" />}
+              <view class="grow min-w-0 text-sm truncate">{item.label}</view>
+              {item.submenu === "next" && <Icon name="go-next" size={13} color={colors.muted} />}
+              {item.hint && <view class="text-muted text-[12px]">{item.hint}</view>}
+            </view>
+          </>
         ))
       }
     </popup>
@@ -262,7 +270,18 @@ function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: 
         </>
       }
     >
-      <view class="items-center">
+      <view class="items-center gap-3">
+        <view class="size-11 shrink-0 items-center justify-center">
+          {edit.type === "rename" ? (
+            <Art entry={edit.item} app={app} size={36} height={44} />
+          ) : (
+            <Icon
+              name={edit.type === "folder" ? "folder" : "text-x-generic"}
+              color={edit.type === "folder" ? folderColor : fileColor}
+              size={36}
+            />
+          )}
+        </view>
         <TextField label={title} value={value} onChange={setValue} autoFocus selectAll onSubmit={submit} onCancel={app.close} />
       </view>
     </Dialog>

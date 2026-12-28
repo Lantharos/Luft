@@ -71,7 +71,12 @@ export function Head({ app, fields }: { app: Browser; fields: Fields }) {
             })
           }
         >
-          <view class="min-w-0 truncate text-[13px] text-muted">{name}</view>
+          <view
+            class="min-w-0 truncate text-[13px] font-semibold"
+            style={() => ({ color: app.sort() === field ? colors.text : colors.muted })}
+          >
+            {name}
+          </view>
           {() => app.sort() === field && <Icon name={app.descending() ? "go-down" : "go-up"} color={colors.muted} size={13} />}
         </view>
         {item && (
@@ -93,7 +98,8 @@ export function Head({ app, fields }: { app: Browser; fields: Fields }) {
     );
   }
   return (
-    <view class="items-center h-8 px-2.5 mx-[18px] gap-2.5 shrink-0" onMenu={() => show(true)}>
+    <view class="items-center h-8 px-2.5 mx-[18px] mb-1.5 gap-2.5 shrink-0" onMenu={() => show(true)}>
+      <view class="absolute bottom-0 h-px w-full bg-line" />
       {header()}
       <For each={fields.visible} by={(c) => c.id}>
         {(item) => header(item)}

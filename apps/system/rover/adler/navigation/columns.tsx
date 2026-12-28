@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createSignal, feed, onKey, post, type Accessor, For } from "@lantharos/adler";
 import { colors, dialogOpen, Icon, t, textFocused } from "@luft/porcelain";
 import { label, type Browser, type Entry, type Place } from "../model.ts";
+import { Art } from "../art.tsx";
 import { ContextMenu } from "../actions.tsx";
 import type { Tabs } from "./tabs.tsx";
 
@@ -38,9 +39,11 @@ function Column({
   };
   return (
     <view class="flex-col grow w-0 min-h-0 px-2">
-      <view class="h-8 px-2 items-center">
-        <view class="text-sm text-muted font-semibold truncate">{label(folder)}</view>
+      <view class="h-8 px-2 items-center gap-2">
+        <view class="grow min-w-0 text-sm font-semibold truncate">{label(folder)}</view>
+        <view class="text-[13px] text-muted">{() => files().length}</view>
       </view>
+      <view class="h-px mx-2 mb-1.5 bg-line shrink-0" />
       <view
         class="grow min-h-0 overflow-hidden flex-col"
         onLayout={(_, h) => setRoom(h)}
@@ -85,11 +88,9 @@ function Column({
                 }
                 accessibility={{ role: "listitem", label: entry.name }}
               >
-                <Icon
-                  name={entry.icon}
-                  size={17}
-                  color={entry.directory ? { light: "#af702e", dark: "#edbc7a" } : colors.muted}
-                />
+                <view class="size-[23px] shrink-0 items-center justify-center">
+                  <Art app={app} entry={entry} size={18} height={23} />
+                </view>
                 <view class="text-sm grow min-w-0 truncate">{entry.name}</view>
                 {entry.directory && <Icon name="go-next" size={13} color={colors.muted} />}
                 {!parent && <ContextMenu tabs={tabs} app={app} id={entry.uri} point={() => point} />}

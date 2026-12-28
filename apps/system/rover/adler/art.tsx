@@ -1,13 +1,15 @@
+import { fileKind, type FileKind } from "../src/lib/utils/classify.ts";
+import { bytes } from "./listing/size.ts";
 import { folderTint } from "./navigation/look.tsx";
-import { feed, onKey, post } from "@lantharos/adler";
+import { createMemo, feed, onKey, post } from "@lantharos/adler";
 import { Reading, type Text } from "./preview/text";
 import { loadSnippet, Snippet, Details } from "./preview/snippet";
 import { Preview, previewKind } from "./preview/view";
-import { Button, Dialog, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
+import { colors, Button, Dialog, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
 import { kind, label, type Browser, type Entry } from "./model.ts";
 
-const folderColor = { light: "#cc8438", dark: "#ebb870" };
-const fileColor = { light: "#6685ae", dark: "#a8c4e6" };
+export const folderColor = { light: "#cc8438", dark: "#ebb870" };
+export const fileColor = { light: "#6685ae", dark: "#a8c4e6" };
 const photoShadow = { y: 2, blur: 5, color: "#00000024" };
 
 export function Art(props: { entry: Entry; size: number; height: number; app: Browser }) {
@@ -41,16 +43,58 @@ function Attribute(props: { name: string; value: string }) {
   );
 }
 
-function Cover({ entries, icon }: { entries: Entry[]; icon: string }) {
+const symbols: Record<FileKind, string> = {
+  folder: "folder",
+  image: "image",
+  video: "video",
+  document: "file-text",
+  audio: "music",
+  archive: "archive",
+  code: "code",
+  package: "package",
+  file: "files",
+};
+
+function overview(entries: Entry[]) {
   const photos: string[] = [];
+  const counts = new Map<FileKind, number>();
+  const kinds = new Map<string, FileKind>();
+  let size = 0;
   for (const entry of entries) {
-    if (entry.thumbnail) photos.push(entry.thumbnail);
-    if (photos.length === 3) break;
+    if (photos.length < 3 && entry.thumbnail) photos.push(entry.thumbnail);
+    let type: FileKind = "folder";
+    if (!entry.directory) {
+      const mimeType = entry.mimeType ?? "";
+      const cached = kinds.get(mimeType);
+      if (cached) type = cached;
+      else {
+        type = fileKind({ isDir: false, mimeType });
+        kinds.set(mimeType, type);
+      }
+      size += entry.bytes;
+    }
+    counts.set(type, (counts.get(type) ?? 0) + 1);
   }
-  if (!photos.length) return <Icon name={icon} size={92} color={folderColor} />;
+  const folders = counts.get("folder") ?? 0,
+    files = entries.length - folders;
+  const summary = !folders
+    ? "rover-properties-kind-files"
+    : !files
+      ? "rover-properties-kind-folders"
+      : "rover-properties-kind-mixed";
+  return {
+    photos: photos.reverse(),
+    types: [...counts].sort((a, b) => b[1] - a[1]),
+    summary: t(summary, { folders, files }),
+    size: !folders && files ? bytes(size) : undefined,
+  };
+}
+
+function Cover({ photos, icon }: { photos: string[]; icon: string }) {
+  if (!photos.length) return <Icon name={icon} size={92} color={icon === "files" ? fileColor : folderColor} />;
   return (
     <view class="relative items-center justify-center w-full h-full">
-      {photos.reverse().map((photo, i) => {
+      {photos.map((photo, i) => {
         const level = photos.length - i - 1;
         return (
           <image
@@ -70,69 +114,94 @@ function Cover({ entries, icon }: { entries: Entry[]; icon: string }) {
   );
 }
 
+function Contents({ types }: Pick<ReturnType<typeof overview>, "types">) {
+  return (
+    <view class="flex-col gap-3 mt-6">
+      <view class="text-sm font-semibold">{t("rover-details-contains")}</view>
+      {types.map(([type, count]) => (
+        <view class="items-center gap-2.5">
+          <Icon name={symbols[type]} size={15} color={colors.muted} />
+          <view class="grow min-w-0 truncate text-[13px]">{t("rover-group-" + type)}</view>
+          <view class="text-[13px] text-muted">{count}</view>
+        </view>
+      ))}
+    </view>
+  );
+}
+
 export function Inspector({ app }: { app: Browser }) {
+  const all = createMemo(() => overview(app.files()));
   return (
     <view class="flex-row shrink-0">
       <view class="w-px bg-line" />
       <view class="flex-col w-[216px] px-[19px] py-4">
         <Scroll>
           {() => {
-            const selected = app.selectedEntries();
-            const multi = selected.length > 1;
-            const folders = selected.filter((item) => item.directory).length;
-            const files = selected.length - folders;
-            const summary = !folders
-              ? "rover-properties-kind-files"
-              : !files
-                ? "rover-properties-kind-folders"
-                : "rover-properties-kind-mixed";
-            const entry = multi ? undefined : app.selected();
-            const trash = app.location() === "trash:///";
             const folder = app.current();
             if (!folder) return;
+            const selected = app.selectedEntries();
+            const multi = selected.length > 1;
+            const entry = multi ? undefined : app.selected();
+            const group = entry ? undefined : multi ? overview(selected) : all();
             const snippet = loadSnippet(entry);
             const parent = selected.length ? folder : app.folder()?.path.at(-2);
             const icon = app.places()?.find((place) => place.uri === folder.uri)?.icon ?? folder.icon;
+            const preview = entry && !entry.directory && !entry.locked;
+            const title = multi ? t("rover-chooser-selected", { count: selected.length }) : entry ? entry.name : label(folder);
+            const subtitle = entry
+              ? kind(entry)
+              : multi
+                ? group!.summary
+                : t("rover-details-items", { count: app.files().length });
+            const size = entry?.size ?? group?.size;
             return (
               <view class="flex-col">
-                <view class="items-center justify-center h-[145px]">
-                  {multi ? (
-                    <Icon name="files" size={92} color={fileColor} />
-                  ) : entry ? (
+                <view
+                  class="items-center justify-center h-[145px]"
+                  onClick={preview ? () => app.inspect(true) : undefined}
+                  accessibility={preview ? { role: "button", label: t("rover-menu-quick-look") } : undefined}
+                >
+                  {entry ? (
                     <Snippet data={snippet}>
                       <Art app={app} entry={entry} height={145} size={92} />
                     </Snippet>
                   ) : (
-                    <Cover entries={app.files()} icon={icon} />
+                    <Cover photos={group!.photos} icon={multi ? "files" : icon} />
                   )}
                 </view>
-                <view class="mt-3 text-[17px] font-semibold text-text text-center truncate">
-                  {multi ? t("rover-chooser-selected", { count: selected.length }) : entry ? entry.name : label(folder)}
-                </view>
-                <view class="mt-1 text-sm text-muted text-center truncate">
-                  {multi
-                    ? t(summary, { files, folders })
-                    : entry
-                      ? kind(entry)
-                      : t("rover-details-items", { count: app.files().length })}
-                </view>
+                <view class="mt-3 text-[18px] font-semibold text-text text-center truncate">{title}</view>
+                <view class="mt-1 text-sm text-muted text-center truncate">{subtitle}</view>
                 {(entry || multi) && (
-                  <view class="mx-3 mt-4 flex-col">
-                    {trash ? (
+                  <view class="mt-4 items-center justify-center gap-1">
+                    {app.location() === "trash:///" ? (
                       <Button label={t("rover-trash-restore")} onClick={app.recover} disabled={() => !!app.busy()} />
                     ) : multi ? (
                       <Button label={t("rover-menu-copy")} onClick={() => app.copy(false)} />
                     ) : (
                       <Button label={t("rover-open")} onClick={() => app.activate(entry!)} />
                     )}
+                    {preview && <IconButton label={t("rover-menu-quick-look")} icon="eye" onClick={() => app.inspect(true)} />}
+                    {entry && <IconButton label={t("rover-menu-properties")} icon="info" onClick={() => app.inspect(false)} />}
                   </view>
                 )}
-                <view class="flex-col gap-[14px] mt-7">
-                  {entry?.size && <Attribute name={t("rover-details-size")} value={entry.size} />}
+                {group && group.types.length > 0 && <Contents types={group.types} />}
+                <view class="flex-col gap-[13px] mt-5">
+                  {(parent || entry || size) && <view class="h-px bg-line" />}
+                  {size && <Attribute name={t("rover-details-size")} value={size} />}
                   <Details data={snippet} Row={Attribute} />
                   {entry?.modified && <Attribute name={t("rover-sort-modified")} value={entry.modified} />}
                   {entry?.original ? (
                     <view class="text-[13px] text-muted">{entry.original}</view>
+                  ) : parent && !selected.length ? (
+                    <view
+                      class="items-center gap-1.5 h-8 rounded-lg hover:bg-hover"
+                      accessibility={{ role: "button", label: t("rover-toolbar-parent") + " " + label(parent) }}
+                      onClick={() => app.revealIn(parent.uri, folder.uri)}
+                    >
+                      <view class="text-[13px] text-muted shrink-0">{t("rover-details-where")}</view>
+                      <view class="grow min-w-0 text-[13px] text-right truncate">{label(parent)}</view>
+                      <Icon name="go-next" size={13} color={colors.muted} />
+                    </view>
                   ) : (
                     parent && <Attribute name={t("rover-details-where")} value={label(parent)} />
                   )}

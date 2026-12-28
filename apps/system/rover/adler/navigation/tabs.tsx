@@ -1,3 +1,4 @@
+import { folderColor } from "../art.tsx";
 import { preferences } from "./preferences.ts";
 import { batch, createEffect, createSignal, feed, onKey, post, requestClose, untrack } from "@lantharos/adler";
 import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@luft/porcelain";
@@ -157,8 +158,8 @@ export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
   return () =>
     tabs.items().length > 1 && (
       <view
-        class="h-[43px] px-5 shrink-0 gap-1 items-center mb-2"
-        onLayout={(w) => setAvailable(Math.max(1, Math.floor((w - 40) / 136)))}
+        class="h-[37px] mx-5 p-[3px] rounded-[12px] bg-recess shrink-0 gap-1 items-center mb-3"
+        onLayout={(w) => setAvailable(Math.max(1, Math.floor((w - 6) / 136)))}
         onScroll={(dy) => scroll((i) => Math.max(0, Math.min(limit(), i + Math.sign(dy))))}
       >
         {() =>
@@ -168,13 +169,16 @@ export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
             .map((tab, offset) => {
               const index = offset + start();
               const selected = () => tabs.current() === index;
-              const title = () => label(selected() ? (app.current() ?? tab.place) : tab.place);
+              const place = () => (selected() ? (app.current() ?? tab.place) : tab.place);
+              const query = () => (selected() ? app.query() : tab.query).trim();
+              const title = () => query() || label(place());
               return (
                 <view
-                  class="h-[34px] min-w-0 w-0 grow gap-2 pl-3 pr-1.5 rounded-[10px] items-center"
+                  class="h-[31px] min-w-0 w-0 grow gap-2 pl-2.5 pr-1.5 rounded-[9px] items-center"
                   style={() => ({
-                    background: selected() ? colors.selected : colors.raised,
-                    hover: { background: colors.hover },
+                    background: selected() ? colors.pressed : undefined,
+                    boxShadow: selected() ? { y: 1, blur: 3, color: "#00000029" } : undefined,
+                    hover: selected() ? undefined : { background: colors.hover },
                   })}
                   onFiles={app.dropTarget(
                     () => (selected() ? app.location() : tab.place.uri),
@@ -186,8 +190,23 @@ export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
                   onMiddleClick={() => tabs.close(index)}
                   accessibility={() => ({ role: "button", label: title(), checked: selected() })}
                 >
-                  <Icon name="folder" size={15} color={colors.muted} />
-                  <view class="grow min-w-0 text-sm truncate">{title}</view>
+                  {() => {
+                    const target = place();
+                    const icon = query() ? "search" : (app.places()?.find((p) => p.uri === target.uri)?.icon ?? target.icon);
+                    return (
+                      <Icon
+                        name={icon}
+                        size={15}
+                        color={icon === "folder" ? folderColor : selected() ? colors.text : colors.muted}
+                      />
+                    );
+                  }}
+                  <view
+                    class="grow min-w-0 text-sm truncate"
+                    style={() => ({ color: selected() ? colors.text : colors.muted, fontWeight: selected() ? 600 : 500 })}
+                  >
+                    {title}
+                  </view>
                   <view
                     class="size-5 rounded-full items-center justify-center hover:bg-selected"
                     accessibility={{ role: "button", label: t("rover-tabs-close") }}

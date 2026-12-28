@@ -1,3 +1,4 @@
+import { bytes } from "../listing/size.ts";
 import { createMemo, createSignal, feed, post } from "@lantharos/adler";
 import { Button, Dialog, Icon, Spinner, Switch, colors, t } from "@luft/porcelain";
 import type { Browser } from "../model.ts";
@@ -26,18 +27,6 @@ interface Transfer {
 }
 const operation = feed<Transfer | null>("operation.transfer");
 const progress = feed<[string | null, number | null]>("operation.progress");
-const units = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte", "petabyte"].map(
-  (unit) => new Intl.NumberFormat(undefined, { style: "unit", unit, unitDisplay: "short", maximumFractionDigits: 1 }),
-);
-function bytes(value: number) {
-  let unit = 0;
-  while (value >= 1000 && unit < units.length - 1) {
-    unit++;
-    value /= 1000;
-  }
-  return units[unit]!.format(value);
-}
-
 function Details({ entry, heading }: { entry: ConflictItem; heading: string }) {
   const folder = entry.path.split("/").at(-2) || "/";
   return (

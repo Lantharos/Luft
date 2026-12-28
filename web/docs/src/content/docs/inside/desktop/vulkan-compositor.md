@@ -361,7 +361,7 @@ Submenus open beside the selected row. Right Arrow opens a submenu, and Left Arr
 
 Taskbar panels open from the edge of the bar, level with the click. The wider the panel, the more of the edge it spreads across. The glass rises up to four pixels at the point of contact, within the popup surface, so the taskbar buttons stay still. Adler uses the position Kestrel gives the popup to keep the drop aligned when the panel has to slide sideways. With reduced motion the panel opens at its final size.
 
-Quick settings and the calendar share a popup when both buttons use the same anchor. Roof asks Kestrel to send presses on the parent layer through `kestrel_window_manager_v1.handle_parent_press` (version 3). Adler passes the pressed button’s name to Roof. Switching replaces the contents and redirects the resize spring from its current size and velocity. Presses outside the parent layer still dismiss the popup.
+Quick settings and the calendar share a popup when both buttons use the same anchor. Roof asks Kestrel to send presses on the parent layer through `kestrel_window_manager_v1.handle_parent_press` (version 3). Adler passes the pressed button’s name to Roof. Switching replaces the contents and redirects the resize spring from its current size and velocity. Presses outside the parent layer still dismiss the popup, and so do bringing another window forward and switching workspaces. A popup that is closing gives the keyboard and pointer back at once with `yield_grab` (version 4), so what is typed during its animation reaches the window underneath.
 
 When a popup or overlay closes, Adler destroys its Wayland surface and stops drawing. It keeps up to 32 MiB of Vulkan buffers for reuse. A matching panel can take those buffers once the compositor releases them. Adler paints the new contents before showing the panel. Up to 8 MiB of textures can also stay on the GPU while the app still holds the images.
 
@@ -428,6 +428,8 @@ Run from greetd as `kestrel roof --greeter`, Roof starts the login screen. Both 
 Signing in is one conversation with greetd, which allows only one at a time. It opens on the way the person signed in last, or the best one `com.lantharos.SignIn1` lists, and the menu beside it switches to the others: the fingerprint reader, a security key or a smart card. While the reader listens or a key or card is waited for, typing switches to the password and keeps what was typed, and when the reader gives up the password takes over. Results from fprintd only change what the prompt shows.
 
 Once someone signs in, the login screen remembers their session and way of signing in, asks greetd to start the session with their language, fades everything but the wallpaper, and ends. A fingerprint shows its tick for a moment before the fade. Kestrel ends when the command it started does, and greetd starts the session.
+
+The session’s Kestrel leaves the login screen’s last picture on the displays while the desktop loads behind it. Roof covers the desktop with the same frosted wallpaper, waits until the taskbar is laid out, and asks for the session to be shown with `kestrel_lock_manager_v1.reveal`. Only then does the cover slide or fade away, the way the lock screen does. With clear glass there is no cover. If Roof never asks, the session is shown after five seconds.
 
 ### Wallpapers
 

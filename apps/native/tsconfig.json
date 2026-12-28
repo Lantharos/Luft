@@ -1,0 +1,16 @@
+{
+	"extends": "../../../adler/packages/adler/tsconfig.json",
+	"compilerOptions": {
+		"skipLibCheck": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"paths": {
+			"bun": ["./node_modules/@types/bun/index.d.ts"],
+			"@lantharos/adler/jsx-dev-runtime": ["../../../adler/packages/adler/src/jsx-runtime.ts"],
+			"@lantharos/adler": ["../../../adler/packages/adler/src/index.ts"],
+			"@lantharos/adler/jsx-runtime": ["../../../adler/packages/adler/src/jsx-runtime.ts"],
+			"@luft/porcelain": ["../../packages/porcelain/index.ts"]
+		}
+	},
+	"include": ["*.ts", "src/*.ts", "../../packages/porcelain", "../system/settings/adler", "../system/rover/adler", "../system/schelf/adler"]
+}

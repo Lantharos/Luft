@@ -1,0 +1,12 @@
+{
+	"name": "@luft/porcelain",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./index.ts",
+		"./colors": "./colors.ts"
+	},
+	"peerDependencies": {
+		"@lantharos/adler": "*"
+	}
+}

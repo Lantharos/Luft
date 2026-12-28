@@ -1,0 +1,21 @@
+{
+	"name": "luft-native",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "tsc --noEmit",
+		"preview": "bun preview.ts"
+	},
+	"devDependencies": {
+		"@types/bun": "latest",
+		"typescript": "latest"
+	},
+	"dependencies": {
+		"@lantharos/adler": "workspace:*",
+		"@luft/porcelain": "workspace:*"
+	},
+	"workspaces": [
+		"../../../adler/packages/adler",
+		"../../packages/porcelain"
+	]
+}

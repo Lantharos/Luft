@@ -1,0 +1,12 @@
+settings-wallpaper-see-all = See all
+settings-pointer = Pointer
+settings-change-failed = Couldn’t save this setting.
+settings-schemas-unavailable = Some desktop settings aren’t available.
+settings-accent-honey = Honey
+settings-accent-coral = Coral
+settings-accent-rose = Rose
+settings-accent-iris = Iris
+settings-accent-sky = Sky
+settings-accent-sea = Sea
+settings-accent-leaf = Leaf
+settings-no-wallpapers = No wallpapers found.

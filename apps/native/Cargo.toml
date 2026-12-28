@@ -1,0 +1,39 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "luft-native"
+edition = "2024"
+version = "0.1.0"
+publish = false
+
+[dependencies]
+adler = { path = "../../../adler/crates/adler" }
+async-channel = "2"
+gio = "0.22.11"
+luft-i18n = { path = "../../packages/i18n" }
+rustix = { version = "1.1", features = ["event"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1.2.3"
+
+[build-dependencies]
+adler-engine = { path = "../../../adler/crates/adler-engine" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+
+[profile.dev.package.fast_image_resize]
+opt-level = 3
+
+[profile.dev.package.image]
+opt-level = 3
+
+[patch.crates-io]
+blocking = { git = "https://github.com/smol-rs/blocking", rev = "3886a395058267a2eb444be9f6f63425516b9ced" }

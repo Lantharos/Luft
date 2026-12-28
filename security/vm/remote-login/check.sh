@@ -81,8 +81,8 @@ accounts() {
 
 home_network() {
   local device connection
-  device="$(nmcli -t -f DEVICE,TYPE device | sed -n 's/:ethernet$//p' | head -n1)"
-  eventually "$device connects" sh -c "nmcli -g GENERAL.STATE device show $device | grep -q '^100'"
+  eventually "the wired network connects" sh -c "nmcli -t -f TYPE,STATE device | grep -q '^ethernet:connected$'"
+  device="$(nmcli -t -f DEVICE,TYPE,STATE device | sed -n 's/:ethernet:connected$//p' | head -n1)"
   connection="$(busctl get-property org.freedesktop.NetworkManager "$(nmcli -g GENERAL.CON-PATH device show "$device")" \
     org.freedesktop.NetworkManager.Connection.Active Connection | cut -d' ' -f2 | tr -d '"')"
   wired="$connection"

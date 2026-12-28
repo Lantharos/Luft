@@ -29,20 +29,23 @@ fn concerns_keyring(message: &Message) -> bool {
     }
 }
 
-pub fn watch(events: Events) {
-    luft_app::spawn(async move {
-        let Ok(session) = dbus::session().await else {
-            return;
-        };
-        let Ok(signals) = objects::signals(session, SERVICE, PATH).await else {
-            return;
-        };
-        let mut changes =
-            signals.filter(|message| ready(message.as_ref().is_ok_and(concerns_keyring)));
-        while objects::settle(&mut changes).await {
-            if let Ok(Some(keyring)) = snapshot::read().await {
-                events.emit(CHANGED, keyring);
-            }
+pub async fn observe(publish: impl Fn(Keyring)) {
+    let Ok(session) = dbus::session().await else {
+        return;
+    };
+    let Ok(signals) = objects::signals(session, SERVICE, PATH).await else {
+        return;
+    };
+    let mut changes = signals.filter(|message| ready(message.as_ref().is_ok_and(concerns_keyring)));
+    while objects::settle(&mut changes).await {
+        if let Ok(Some(keyring)) = snapshot::read().await {
+            publish(keyring);
         }
-    });
+    }
+}
+
+pub fn watch(events: Events) {
+    luft_app::spawn(observe(move |keyring| {
+        events.emit(CHANGED, keyring);
+    }));
 }

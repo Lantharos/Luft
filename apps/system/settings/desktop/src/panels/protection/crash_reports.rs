@@ -15,7 +15,7 @@ pub struct CrashReportsState {
 }
 
 #[derive(Deserialize, Type)]
-struct CrashReportsChoice {
+pub struct CrashReportsChoice {
     choice: String,
 }
 
@@ -25,7 +25,7 @@ async fn reports() -> Result<Proxy<'static>, String> {
         .map_err(failed)
 }
 
-async fn state(Empty {}: Empty) -> Result<CrashReportsState, String> {
+pub async fn state(Empty {}: Empty) -> Result<CrashReportsState, String> {
     let reports = reports().await?;
     Ok(CrashReportsState {
         available: reports.get_property("Available").await.map_err(failed)?,
@@ -33,24 +33,23 @@ async fn state(Empty {}: Empty) -> Result<CrashReportsState, String> {
     })
 }
 
+pub async fn choose(CrashReportsChoice { choice }: CrashReportsChoice) -> Result<(), String> {
+    reports()
+        .await?
+        .call("SetChoice", &(choice,))
+        .await
+        .map_err(failed)
+}
+pub async fn reset(Empty {}: Empty) -> Result<(), String> {
+    reports()
+        .await?
+        .call("ResetInstall", &())
+        .await
+        .map_err(failed)
+}
 pub fn register(window: SabineWindow) -> SabineWindow {
     window
         .command_async("crash_reports_state", state)
-        .command_async(
-            "crash_reports_choose",
-            |CrashReportsChoice { choice }| async move {
-                reports()
-                    .await?
-                    .call::<_, _, ()>("SetChoice", &(choice,))
-                    .await
-                    .map_err(failed)
-            },
-        )
-        .command_async("crash_reports_reset_install", |Empty {}| async move {
-            reports()
-                .await?
-                .call::<_, _, ()>("ResetInstall", &())
-                .await
-                .map_err(failed)
-        })
+        .command_async("crash_reports_choose", choose)
+        .command_async("crash_reports_reset_install", reset)
 }

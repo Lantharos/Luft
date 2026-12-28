@@ -38,3 +38,4 @@ settings-adler-printers-unavailable = Printing is unavailable.
 settings-adler-scan = Scan again
 settings-adler-listen-port = Listen port
 settings-adler-firewall-unavailable = Firewall settings are unavailable.
+settings-adler-unavailable = Unavailable right now

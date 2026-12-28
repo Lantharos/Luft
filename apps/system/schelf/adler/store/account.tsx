@@ -1,5 +1,6 @@
 import { after, createEffect, createSignal, feed, onCleanup, open, post, untrack } from "@lantharos/adler";
-import { Button, Icon, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, dialogOpen, t } from "@luft/porcelain";
+import { channelName } from "../../src/lib/account/channels.ts";
 import { preview, type Response } from "./data.ts";
 import type { Item } from "../catalog.ts";
 
@@ -20,6 +21,66 @@ interface Result {
 export const profile = feed<Response<Profile>>("schelf.profile");
 const approval = feed<Response<Approval>>("schelf.approval");
 const result = feed<Response<Result>>("schelf.signin-state");
+
+export function observeProfile() {
+  let first = true;
+  createEffect(() => {
+    const current = profile()?.data;
+    if (!first || !current) return;
+    first = false;
+    if (current.account) post("schelf.refreshAccount", null);
+  });
+}
+
+export function AccessNotice({ open }: { open: () => void }) {
+  const [shown, show] = createSignal<Profile["notices"] | null>(null);
+  let dismissed = false;
+  createEffect(() => {
+    const notices = profile()?.data?.notices;
+    if (!notices || (!notices.ended && !notices.lost.length)) {
+      dismissed = false;
+      show(null);
+    } else if (!dismissed && !dialogOpen()) show(notices);
+  });
+  return () => {
+    const notice = shown();
+    if (!notice) return null;
+    const [first] = notice.lost;
+    const title = !first
+      ? t("account-ended")
+      : notice.lost.length > 1
+        ? t("account-lost-several")
+        : t("account-lost", { name: first.name, channel: channelName(first.channel) });
+    const dismiss = () => {
+      dismissed = true;
+      show(null);
+      post("schelf.dismiss", null);
+    };
+    return (
+      <Dialog
+        title={title}
+        onClose={dismiss}
+        actions={
+          <>
+            <Button primary={!!first} label={t(first ? "account-close" : "account-not-now")} onClick={dismiss} />
+            {!first && (
+              <Button
+                primary
+                label={t("account-sign-in-again")}
+                onClick={() => {
+                  dismiss();
+                  open();
+                }}
+              />
+            )}
+          </>
+        }
+      >
+        <view class="text-sm text-muted">{t(first ? "account-lost-description" : "account-ended-description")}</view>
+      </Dialog>
+    );
+  };
+}
 
 export function Account({ show, developer }: { developer: () => void; show: (item: Item) => void }) {
   const [active, setActive] = createSignal<Approval | null>(null);
@@ -73,7 +134,7 @@ export function Account({ show, developer }: { developer: () => void; show: (ite
       setError(response.error ?? "");
     }
   });
-  if (!untrack(preview)) post("schelf.account", null);
+  if (!untrack(preview) && untrack(profile)) post("schelf.account", null);
   onCleanup(stop);
   return (
     <view class="flex-col pt-8 gap-5">

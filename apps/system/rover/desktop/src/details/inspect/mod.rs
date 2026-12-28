@@ -1,4 +1,4 @@
-mod details;
+pub(crate) mod details;
 pub mod open_with;
 
 use luft_app::{Commands, Empty};

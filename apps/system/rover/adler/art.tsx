@@ -1,6 +1,9 @@
 import { folderTint } from "./navigation/look.tsx";
 import { feed, onKey, post } from "@lantharos/adler";
-import { Button, Dialog, Icon, Scroll, Spinner, t } from "@luft/porcelain";
+import { Reading, type Text } from "./preview/text";
+import { loadSnippet, Snippet, Details } from "./preview/snippet";
+import { Preview, previewKind } from "./preview/view";
+import { Button, Dialog, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
 import { kind, label, type Browser, type Entry } from "./model.ts";
 
 const folderColor = { light: "#cc8438", dark: "#ebb870" };
@@ -72,66 +75,72 @@ export function Inspector({ app }: { app: Browser }) {
     <view class="flex-row shrink-0">
       <view class="w-px bg-line" />
       <view class="flex-col w-[216px] px-[19px] py-4">
-        {() => {
-          const selected = app.selectedEntries();
-          const multi = selected.length > 1;
-          const folders = selected.filter((item) => item.directory).length;
-          const files = selected.length - folders;
-          const summary = !folders
-            ? "rover-properties-kind-files"
-            : !files
-              ? "rover-properties-kind-folders"
-              : "rover-properties-kind-mixed";
-          const entry = multi ? undefined : app.selected();
-          const trash = app.location() === "trash:///";
-          const folder = app.current();
-          if (!folder) return;
-          const parent = selected.length ? folder : app.folder()?.path.at(-2);
-          const icon = app.places()?.find((place) => place.uri === folder.uri)?.icon ?? folder.icon;
-          return (
-            <view class="flex-col">
-              <view class="items-center justify-center h-[145px]">
-                {multi ? (
-                  <Icon name="files" size={92} color={fileColor} />
-                ) : entry ? (
-                  <Art app={app} entry={entry} height={145} size={92} />
-                ) : (
-                  <Cover entries={app.files()} icon={icon} />
-                )}
-              </view>
-              <view class="mt-3 text-[17px] font-semibold text-text text-center truncate">
-                {multi ? t("rover-chooser-selected", { count: selected.length }) : entry ? entry.name : label(folder)}
-              </view>
-              <view class="mt-1 text-sm text-muted text-center truncate">
-                {multi
-                  ? t(summary, { files, folders })
-                  : entry
-                    ? kind(entry)
-                    : t("rover-details-items", { count: app.files().length })}
-              </view>
-              {(entry || multi) && (
-                <view class="mx-3 mt-4 flex-col">
-                  {trash ? (
-                    <Button label={t("rover-trash-restore")} onClick={app.recover} disabled={() => !!app.busy()} />
-                  ) : multi ? (
-                    <Button label={t("rover-menu-copy")} onClick={() => app.copy(false)} />
+        <Scroll>
+          {() => {
+            const selected = app.selectedEntries();
+            const multi = selected.length > 1;
+            const folders = selected.filter((item) => item.directory).length;
+            const files = selected.length - folders;
+            const summary = !folders
+              ? "rover-properties-kind-files"
+              : !files
+                ? "rover-properties-kind-folders"
+                : "rover-properties-kind-mixed";
+            const entry = multi ? undefined : app.selected();
+            const trash = app.location() === "trash:///";
+            const folder = app.current();
+            if (!folder) return;
+            const snippet = loadSnippet(entry);
+            const parent = selected.length ? folder : app.folder()?.path.at(-2);
+            const icon = app.places()?.find((place) => place.uri === folder.uri)?.icon ?? folder.icon;
+            return (
+              <view class="flex-col">
+                <view class="items-center justify-center h-[145px]">
+                  {multi ? (
+                    <Icon name="files" size={92} color={fileColor} />
+                  ) : entry ? (
+                    <Snippet data={snippet}>
+                      <Art app={app} entry={entry} height={145} size={92} />
+                    </Snippet>
                   ) : (
-                    <Button label={t("rover-open")} onClick={() => app.activate(entry!)} />
+                    <Cover entries={app.files()} icon={icon} />
                   )}
                 </view>
-              )}
-              <view class="flex-col gap-[14px] mt-7">
-                {entry?.size && <Attribute name={t("rover-details-size")} value={entry.size} />}
-                {entry?.modified && <Attribute name={t("rover-sort-modified")} value={entry.modified} />}
-                {entry?.original ? (
-                  <view class="text-[13px] text-muted">{entry.original}</view>
-                ) : (
-                  parent && <Attribute name={t("rover-details-where")} value={label(parent)} />
+                <view class="mt-3 text-[17px] font-semibold text-text text-center truncate">
+                  {multi ? t("rover-chooser-selected", { count: selected.length }) : entry ? entry.name : label(folder)}
+                </view>
+                <view class="mt-1 text-sm text-muted text-center truncate">
+                  {multi
+                    ? t(summary, { files, folders })
+                    : entry
+                      ? kind(entry)
+                      : t("rover-details-items", { count: app.files().length })}
+                </view>
+                {(entry || multi) && (
+                  <view class="mx-3 mt-4 flex-col">
+                    {trash ? (
+                      <Button label={t("rover-trash-restore")} onClick={app.recover} disabled={() => !!app.busy()} />
+                    ) : multi ? (
+                      <Button label={t("rover-menu-copy")} onClick={() => app.copy(false)} />
+                    ) : (
+                      <Button label={t("rover-open")} onClick={() => app.activate(entry!)} />
+                    )}
+                  </view>
                 )}
+                <view class="flex-col gap-[14px] mt-7">
+                  {entry?.size && <Attribute name={t("rover-details-size")} value={entry.size} />}
+                  <Details data={snippet} Row={Attribute} />
+                  {entry?.modified && <Attribute name={t("rover-sort-modified")} value={entry.modified} />}
+                  {entry?.original ? (
+                    <view class="text-[13px] text-muted">{entry.original}</view>
+                  ) : (
+                    parent && <Attribute name={t("rover-details-where")} value={label(parent)} />
+                  )}
+                </view>
               </view>
-            </view>
-          );
-        }}
+            );
+          }}
+        </Scroll>
       </view>
     </view>
   );
@@ -146,22 +155,50 @@ interface Metadata {
   target: string | null;
   created: string | null;
   modified: string | null;
-  text: string | null;
+  text: Text | null;
 }
 
 export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; preview: boolean }) {
   const result = feed<[string, boolean, Metadata | null, string | null]>("rover.metadata");
-  const text = preview && !entry.thumbnail && !entry.directory;
-  post("rover.inspect", [entry.uri, text]);
+  const media = preview && previewKind(entry);
+  const text = preview && !entry.thumbnail && !entry.directory && !media && !entry.locked;
+  const step = (by: number) => {
+    const next = app.files()[app.selectedIndex() + by];
+    if (!next) return;
+    app.select(next.uri);
+    app.ask({ type: "inspect", entry: next, preview: true });
+  };
+  if (!media) post("rover.inspect", [entry.uri, text, entry.mimeType === "text/markdown"]);
   onKey((key) => {
-    if (preview && key.key === "space" && !key.repeat) app.close();
+    if (!preview) return;
+    if (key.key === "space" && !key.repeat) app.close();
+    if (key.key === "Up" || (key.key === "Left" && media !== "audio" && media !== "video")) step(-1);
+    if (key.key === "Down" || (key.key === "Right" && media !== "audio" && media !== "video")) step(1);
   });
   return (
     <Dialog
       title={entry.name}
+      width={preview ? (media === "audio" ? 480 : 720) : undefined}
       onClose={app.close}
       actions={
         <>
+          {preview && (
+            <>
+              <IconButton
+                icon="go-previous"
+                label={t("rover-preview-previous-file")}
+                disabled={() => app.selectedIndex() <= 0}
+                onClick={() => step(-1)}
+              />
+              <IconButton
+                icon="go-next"
+                label={t("rover-preview-next-file")}
+                disabled={() => app.selectedIndex() >= app.files().length - 1}
+                onClick={() => step(1)}
+              />
+              <view class="grow" />
+            </>
+          )}
           <Button label={t("rover-properties-done")} onClick={app.close} />
           {!app.inTrash() && (
             <Button
@@ -177,19 +214,14 @@ export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; p
       }
     >
       {() => {
+        if (media) return <Preview entry={entry} kind={media} />;
         const data = result();
         if (!data || data[0] !== entry.uri || data[1] !== text) return <Spinner />;
         const [, , info, error] = data;
         if (!info) return <view class="text-sm text-muted">{error}</view>;
-        if (preview && entry.thumbnail) return <Art app={app} entry={entry} size={100} height={320} />;
+        if (preview && entry.thumbnail) return <Art app={app} entry={entry} size={100} height={400} />;
         if (text)
-          return (
-            <view class="h-[302px] flex-col rounded-xl bg-recess p-3">
-              <Scroll>
-                <view class="text-sm text-text">{info.text ?? t("rover-preview-binary")}</view>
-              </Scroll>
-            </view>
-          );
+          return info.text ? <Reading text={info.text} /> : <view class="text-sm text-muted">{t("rover-preview-binary")}</view>;
         return (
           <view class="flex-col gap-3">
             <view class="justify-center">

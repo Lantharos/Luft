@@ -68,24 +68,28 @@ pub async fn list() -> Result<Vec<SshSession>, String> {
     Ok(sessions)
 }
 
-pub fn watch(events: Events) {
-    luft_app::spawn(async move {
-        let Ok(manager) = manager().await else {
-            return;
-        };
-        let (Ok(new), Ok(removed)) = (
-            manager.receive_signal("SessionNew").await,
-            manager.receive_signal("SessionRemoved").await,
-        ) else {
-            return;
-        };
-        let mut changes = futures_util::stream::select(new, removed);
-        while changes.next().await.is_some() {
-            if let Ok(sessions) = list().await {
-                events.emit(CHANGED, sessions);
-            }
+pub async fn observe(publish: impl Fn(Vec<SshSession>)) {
+    let Ok(manager) = manager().await else {
+        return;
+    };
+    let (Ok(new), Ok(removed)) = (
+        manager.receive_signal("SessionNew").await,
+        manager.receive_signal("SessionRemoved").await,
+    ) else {
+        return;
+    };
+    let mut changes = futures_util::stream::select(new, removed);
+    while changes.next().await.is_some() {
+        if let Ok(sessions) = list().await {
+            publish(sessions);
         }
-    });
+    }
+}
+
+pub fn watch(events: Events) {
+    luft_app::spawn(observe(move |sessions| {
+        events.emit(CHANGED, sessions);
+    }));
 }
 
 pub async fn disconnect(id: String) -> Result<(), String> {

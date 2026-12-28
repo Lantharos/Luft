@@ -103,7 +103,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
     });
     let mut groups = Groups::new();
     let library = wallpaper::library();
-    let mut services = bus::Services::new(out.clone());
+    let mut displays = bus::Displays::new(out.clone());
     let mut devices = connections::Devices::new(out.clone());
     let mut sound = None;
     let updates = updates::Updates::default();
@@ -128,9 +128,9 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
                 wallpaper::choose(&groups["luft"], &groups["background"], &library, json)
             }
             "settings.watch" => {
-                services.watch(json);
                 devices.watch(json);
                 let page = serde_json::from_str::<String>(json);
+                displays.watch(matches!(page.as_deref(), Ok("display")));
                 maintenance.watch(&out, page.as_deref().unwrap_or_default());
                 drop(permissions.take());
                 drop(shortcuts.take());
@@ -169,7 +169,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
             "settings.updates" => return updates.request(&out, json),
             "settings.shortcut" => return shortcuts::request(shortcuts.as_ref(), &out, json),
             "settings.device" => return devices.request(json),
-            "settings.command" => return services.command(json),
+            "settings.displays.apply" => return displays.apply(json),
             _ => return,
         };
         out.send("settings.error", &result.is_none());

@@ -1,0 +1,131 @@
+mod document;
+mod pictures;
+mod player;
+mod snippet;
+mod syntax;
+pub(super) mod text;
+
+use crate::Sender;
+use gio::{File, prelude::*};
+use serde::Deserialize;
+
+const FRAME: &str = "rover.preview";
+
+#[derive(Deserialize)]
+#[serde(tag = "action", rename_all = "camelCase")]
+enum Request {
+    Pictures {
+        id: u32,
+        urls: Vec<String>,
+    },
+    Open {
+        uri: String,
+        id: u32,
+        kind: Kind,
+    },
+    Page {
+        index: usize,
+    },
+    Play {
+        playing: bool,
+    },
+    Mute {
+        muted: bool,
+    },
+    Seek {
+        millis: u64,
+    },
+    Snippet {
+        uri: String,
+        id: u32,
+        kind: snippet::Kind,
+    },
+    ClearSnippet,
+    Close,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum Kind {
+    Video,
+    Audio,
+    Pdf,
+    Image,
+}
+
+enum Preview {
+    Player(player::Player),
+    Pages(document::Document),
+}
+
+pub fn worker(out: Sender) -> impl FnMut(&str) {
+    let mut session = None;
+    let mut pictures = None;
+    let mut snippet = snippet::worker(out.clone());
+    move |json| {
+        let Ok(request) = serde_json::from_str::<Request>(json) else {
+            return;
+        };
+        match request {
+            Request::Pictures { id, urls } => {
+                drop(pictures.take());
+                if !urls.is_empty() {
+                    pictures = pictures::Pictures::load(out.clone(), id, urls);
+                }
+            }
+            Request::Open { uri, id, kind } => {
+                drop(session.take());
+                let file = File::for_uri(&uri);
+                let Some(path) = local_file(&file) else {
+                    out.send("preview.error", &id);
+                    return;
+                };
+                session = match kind {
+                    Kind::Video | Kind::Audio => {
+                        match player::Player::open(
+                            file.uri().as_str(),
+                            matches!(kind, Kind::Video),
+                            id,
+                            out.clone(),
+                        ) {
+                            Ok(player) => Some(Preview::Player(player)),
+                            Err(error) => {
+                                eprintln!("rover: {error}");
+                                out.send("preview.error", &id);
+                                None
+                            }
+                        }
+                    }
+                    Kind::Pdf | Kind::Image => Some(Preview::Pages(document::Document::open(
+                        path,
+                        matches!(kind, Kind::Pdf),
+                        id,
+                        out.clone(),
+                    ))),
+                };
+            }
+            Request::Snippet { uri, id, kind } => snippet(Some((uri, id, kind))),
+            Request::ClearSnippet => snippet(None),
+            Request::Close => drop(session.take()),
+            Request::Page { index } => {
+                if let Some(Preview::Pages(document)) = &session {
+                    document.page(index);
+                }
+            }
+            action => {
+                if let Some(Preview::Player(player)) = &session {
+                    player.control(action);
+                }
+            }
+        }
+    }
+}
+
+fn local_file(file: &File) -> Option<std::path::PathBuf> {
+    file.path().filter(|p| {
+        file.is_native()
+            && !rover_lib::vaults::inside_locked(p)
+            && !rover_lib::vaults::is_locked(p, false)
+            && p.symlink_metadata().is_ok_and(|m| m.is_file())
+    })
+}

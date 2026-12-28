@@ -1,6 +1,8 @@
 #[path = "store/mod.rs"]
 mod services;
 pub use services::operations::finish;
+mod windows;
+pub use windows::run;
 
 use std::error::Error;
 use std::fs;
@@ -90,8 +92,13 @@ fn collection() -> Result<Collection, Box<dyn Error>> {
     })
 }
 
-pub fn start(out: crate::Sender) -> impl FnMut(&str, &str) + 'static {
-    let mut commands = services::start(out.clone());
+pub fn start(
+    out: crate::Sender,
+    installer: Option<schelf_lib::native::Installing>,
+    preview: bool,
+) -> impl FnMut(&str, &str) + 'static {
+    let store = installer.is_none();
+    let mut commands = services::start(out.clone(), installer, preview);
     let load = move || match collection() {
         Ok(data) => out.send("schelf.collection", &data),
         Err(error) => {
@@ -99,7 +106,9 @@ pub fn start(out: crate::Sender) -> impl FnMut(&str, &str) + 'static {
             out.send("schelf.collection", &None::<Collection>);
         }
     };
-    load();
+    if store {
+        load();
+    }
     move |topic, json| {
         if topic == "schelf.reload" {
             load();

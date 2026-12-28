@@ -1,16 +1,17 @@
+import { levelControl } from "../devices/brightness";
+import { schedule, ClockSettings } from "../devices/clock";
+import { FORMATS, formatsSample } from "../../src/lib/panels/system/language/region/formats";
 import { MonitorLayout } from "./displays";
 import { LANGUAGES, bcp47 } from "../../../../../packages/i18n/src/locales";
 import { feed, post, outputs } from "@lantharos/adler";
 import { language, t } from "@luft/porcelain";
-import { adjust, change, heading, options, read, select, stepper, toggle } from "../controls";
+import { adjust, change, heading, options, read, row, select, stepper, toggle } from "../controls";
 import { Desktop } from "../wallpaper";
-import { Profiles } from "./services";
-import { computer, Feature, info, picker } from "./shared";
+import { Hardware, Peripherals, duration, power } from "../devices/power";
+import { computer, info, picker } from "./shared";
 
 const percent = (v: number) => v + "%";
-export const clock = (v: number) => [Math.floor(v), Math.round((v % 1) * 60)].map((v) => String(v).padStart(2, "0")).join(":");
-const delay = (seconds: number) =>
-  seconds ? t("settings-power-duration-minutes", { minutes: seconds / 60 }) : t("settings-power-never");
+const delay = (seconds: number) => (seconds ? duration(seconds) : t("settings-power-never"));
 
 export function Displays() {
   return (
@@ -46,16 +47,29 @@ export function Displays() {
       />
       {heading("settings-display-night-light")}
       {toggle("night.enabled", "settings-display-night-light")}
-      {adjust("night.temperature", "settings-display-night-light-warmth", 1700, 4700, 100, (v) => v + " K")}
-      {options("night.schedule-automatic", "settings-display-night-light-schedule", [
-        [true, "settings-display-night-light-automatic"],
-        [false, "settings-display-night-light-custom"],
-      ])}
       {() =>
-        !read("night.schedule-automatic") && [
-          adjust("night.schedule-from", "settings-display-night-light-from", 0, 23.5, 0.5, clock),
-          adjust("night.schedule-to", "settings-display-night-light-to", 0, 23.5, 0.5, clock),
-        ]
+        read("night.enabled") && (
+          <>
+            {row(
+              t("settings-display-night-light-warmth"),
+              levelControl(
+                t("settings-display-night-light-warmth"),
+                () => (4700 - read<number>("night.temperature")) / 3000,
+                (amount) => change({ "night.temperature": Math.round(4700 - 3000 * amount) }),
+              ),
+            )}
+            {options("night.schedule-automatic", "settings-display-night-light-schedule", [
+              [true, "settings-display-night-light-automatic"],
+              [false, "settings-display-night-light-custom"],
+            ])}
+            {() =>
+              !read("night.schedule-automatic") && [
+                schedule("night.schedule-from", "settings-display-night-light-from"),
+                schedule("night.schedule-to", "settings-display-night-light-to"),
+              ]
+            }
+          </>
+        )
       }
     </>
   );
@@ -63,7 +77,11 @@ export function Displays() {
 
 function sleep(battery: boolean) {
   const key = "power.sleep-inactive-" + (battery ? "battery" : "ac") + "-";
-  const name = battery ? "settings-power-suspend-battery" : "settings-power-suspend-plugged-in";
+  const name = battery
+    ? "settings-power-suspend-battery"
+    : power()?.battery
+      ? "settings-power-suspend-plugged-in"
+      : "settings-power-suspend-inactive";
   return stepper(
     name,
     () => (read(key + "type") === "suspend" ? read<number>(key + "timeout") : 0),
@@ -78,30 +96,37 @@ function sleep(battery: boolean) {
 export function Power() {
   return (
     <>
-      <Profiles />
-      {toggle("interface.show-battery-percentage", "settings-power-show-percentage")}
-      {toggle("power.power-saver-profile-on-low-battery", "settings-power-saver-low-battery")}
+      <Hardware />
+      {() => power()?.battery && toggle("interface.show-battery-percentage", "settings-power-show-percentage")}
       {() =>
-        read("power.power-saver-profile-on-low-battery") === true &&
-        adjust("power.power-saver-battery-level", "settings-power-saver-level", 20, 50, 5, percent)
+        power()?.battery &&
+        (power()?.profiles?.available.length ?? 0) > 1 && (
+          <>
+            {toggle("power.power-saver-profile-on-low-battery", "settings-power-saver-low-battery")}
+            {() =>
+              read("power.power-saver-profile-on-low-battery") === true &&
+              adjust("power.power-saver-battery-level", "settings-power-saver-level", 20, 50, 5, percent)
+            }
+          </>
+        )
       }
       {heading("settings-power-more")}
       {toggle("power.idle-dim", "settings-power-dim")}
       {() => read("power.idle-dim") === true && adjust("power.idle-brightness", "settings-adler-dim", 0, 100, 5, percent)}
       {adjust("session.idle-delay", "settings-power-screen-off", 0, 3600, 60, delay)}
-      {sleep(false)}
-      {sleep(true)}
+      {() => sleep(false)}
+      {() => power()?.battery && sleep(true)}
       {options("power.power-button-action", "settings-power-button", [
         ["suspend", "settings-power-button-suspend"],
         ["interactive", "settings-power-button-ask"],
         ["nothing", "settings-power-button-nothing"],
       ])}
+      <Peripherals />
     </>
   );
 }
 
 export function Language() {
-  const date = new Date();
   const updated = feed<string>("settings.language");
   const selected = () =>
     computer().language ?? updated() ?? LANGUAGES.find((item) => item.tag === language)?.posix ?? LANGUAGES[0].posix;
@@ -109,48 +134,22 @@ export function Language() {
   const names = new Intl.DisplayNames(language, { type: "language" });
   const formats = [
     { id: "", label: t("settings-region-formats-language") },
-    ...[
-      ...new Set([
-        ...available.map((item) => item.id),
-        ...[
-          "en_GB",
-          "en_IE",
-          "ca_AD",
-          "de_AT",
-          "de_CH",
-          "es_MX",
-          "es_AR",
-          "es_CO",
-          "es_CL",
-          "fr_BE",
-          "fr_CH",
-          "fr_LU",
-          "fr_CA",
-          "it_CH",
-          "nl_BE",
-          "sq_MK",
-          "sv_FI",
-          "el_CY",
-          "sr_ME",
-        ].map((code) => code + ".UTF-8"),
-      ]),
-    ]
-      .map((id) => ({ id, label: names.of(bcp47(id)!) ?? id }))
-      .sort((a, b) => a.label.localeCompare(b.label)),
+    ...FORMATS.map((id) => ({ id, label: names.of(bcp47(id)!) ?? id })).sort((a, b) => a.label.localeCompare(b.label)),
   ];
   const region = () => read<string>("locale.region");
   return (
     <>
-      <Feature
-        title={() => new Intl.DateTimeFormat(bcp47(region() || selected()) ?? language, { dateStyle: "full" }).format(date)}
-        description={Intl.DateTimeFormat().resolvedOptions().timeZone}
-        icon="clock"
-      />
+      <ClockSettings locale={() => bcp47(region() || selected()) ?? language} />
       {computer().preview || computer().language
         ? info("settings-region-language", available.find((item) => item.id === selected())?.label ?? selected())
         : picker(t("settings-region-language"), available, selected, (next) => post("settings.language", next))}
       {() => updated() && <view class="text-muted text-sm">{t("settings-region-language-next-sign-in")}</view>}
       {picker(t("settings-region-formats"), formats, region, (value) => change({ "locale.region": value }))}
+      <view class="text-sm text-muted">
+        {() =>
+          region() ? t("settings-region-formats-next-sign-in", { sample: formatsSample(region()) }) : formatsSample(selected())
+        }
+      </view>
       {heading("settings-datetime-clock")}
       {options("interface.clock-format", "settings-datetime-time-format", [
         ["24h", "settings-datetime-format-24h"],

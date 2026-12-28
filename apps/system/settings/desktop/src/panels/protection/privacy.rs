@@ -7,7 +7,7 @@ use sabine::SabineWindow;
 
 use crate::L10N;
 
-fn clear_history(Empty {}: Empty) -> Result<(), String> {
+pub fn clear_history(Empty {}: Empty) -> Result<(), String> {
     let history = dirs::data_dir()
         .ok_or_else(|| t!(L10N, "desktop-no-data-folder"))?
         .join("recently-used.xbel");

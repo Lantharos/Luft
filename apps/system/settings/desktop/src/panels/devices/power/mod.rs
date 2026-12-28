@@ -22,7 +22,7 @@ static WATCH: OnceCell<()> = OnceCell::const_new();
 
 #[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
-struct PowerState {
+pub struct PowerState {
     battery: Option<battery::Battery>,
     devices: Vec<battery::PowerDevice>,
     keyboard: Option<keyboard::Keyboard>,
@@ -30,17 +30,17 @@ struct PowerState {
 }
 
 #[derive(Deserialize, specta::Type)]
-struct PowerProfile {
+pub struct PowerProfile {
     profile: String,
 }
 
 #[derive(Deserialize, specta::Type)]
-struct ChargeLimitChange {
+pub struct ChargeLimitChange {
     enabled: bool,
 }
 
 #[derive(Deserialize, specta::Type)]
-struct KeyboardBrightness {
+pub struct KeyboardBrightness {
     id: String,
     level: i32,
 }
@@ -52,7 +52,7 @@ pub async fn has_battery() -> bool {
     }
 }
 
-async fn read() -> Result<PowerState, String> {
+pub async fn read() -> Result<PowerState, String> {
     let connection = dbus::system().await?;
     let (battery, devices) = battery::read(connection).await.unwrap_or_default();
     Ok(PowerState {
@@ -63,15 +63,19 @@ async fn read() -> Result<PowerState, String> {
     })
 }
 
-async fn watch(events: Events) -> Result<(), String> {
+pub async fn changes() -> Result<MessageStream, String> {
     let rule = MatchRule::builder()
         .msg_type(Type::Signal)
         .path_namespace(UPOWER_NAMESPACE)
         .build()
         .map_err(failed)?;
-    let mut signals = MessageStream::for_match_rule(rule, dbus::system().await?, None)
+    MessageStream::for_match_rule(rule, dbus::system().await?, None)
         .await
-        .map_err(failed)?;
+        .map_err(failed)
+}
+
+async fn watch(events: Events) -> Result<(), String> {
+    let mut signals = changes().await?;
     luft_app::spawn(async move {
         while let Some(signal) = signals.next().await {
             if signal.is_ok()
@@ -89,19 +93,23 @@ async fn state(events: Events, Empty {}: Empty) -> Result<PowerState, String> {
     read().await
 }
 
-async fn charge_history(Empty {}: Empty) -> Result<Vec<f64>, String> {
+pub async fn charge_history(Empty {}: Empty) -> Result<Vec<f64>, String> {
     history::charge(dbus::system().await?).await
 }
 
-async fn set_profile(PowerProfile { profile }: PowerProfile) -> Result<(), String> {
+pub async fn set_profile(PowerProfile { profile }: PowerProfile) -> Result<(), String> {
     profiles::set(dbus::system().await?, &profile).await
 }
 
-async fn set_charge_limit(ChargeLimitChange { enabled }: ChargeLimitChange) -> Result<(), String> {
+pub async fn set_charge_limit(
+    ChargeLimitChange { enabled }: ChargeLimitChange,
+) -> Result<(), String> {
     limit::set(dbus::system().await?, enabled).await
 }
 
-async fn set_keyboard(KeyboardBrightness { id, level }: KeyboardBrightness) -> Result<(), String> {
+pub async fn set_keyboard(
+    KeyboardBrightness { id, level }: KeyboardBrightness,
+) -> Result<(), String> {
     keyboard::set(dbus::system().await?, &id, level).await
 }
 

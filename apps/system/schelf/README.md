@@ -23,7 +23,11 @@ bun run desktop:bundle   # Sabine bundle
 sabine install --bundle .
 ```
 
-The developer view reads schelf.store's publisher API through `publish`. The `store` example of the desktop crate serves a stand-in publisher with someone signed in, on a session bus and home of its own; how to start a debug build against it is at the top of `desktop/examples/store/main.rs`.
+The [Adler build](../../native) forwards `schelf:` links to the running store window. Each local path or file URL opens its own installer. You can close the store and keep the installers open. All windows share one software queue.
+
+In a normal session, opening a program you already approved runs it if the file is unchanged. The isolated preview always shows it for review and disables Run.
+
+The developer view reads schelf.store's publisher API through `publish`. The `store` example of the desktop crate serves a stand-in publisher with someone signed in, on a session bus and home of its own. The top of `desktop/examples/store/main.rs` explains how to start a debug build against it.
 
 Installing makes Schelf the app for `.flatpak`, `.flatpakref`, `.deb`, `.flatpakrepo`, `.rpm` and `.AppImage` files, each opened in a small install window of its own, as is a folder holding an app, which Rover hands over after extracting an archive, and for `schelf:` links (`schelf:app/<id>`, `schelf:updates`, `schelf:installed`, `schelf:extensions`, `schelf:search?<query>`).
 

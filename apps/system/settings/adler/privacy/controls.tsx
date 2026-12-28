@@ -1,0 +1,259 @@
+import { createSignal, feed, type Child } from "@lantharos/adler";
+import { Button, Dialog, language, Spinner, Switch, t } from "@luft/porcelain";
+import type { CrashReportsState, Shared, UsbMode, UsbProtection } from "../../src/lib/bindings";
+import { change, heading, read, row, toggle } from "../controls";
+import { computer, info, jump, picker, setDialog } from "../sections/shared";
+import { Action, close, confirm, loading, run } from "../connections/common";
+
+export const timestamp = (seconds: number) =>
+  new Date(seconds * 1000).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" });
+export const unavailable = () => <view class="text-sm text-muted py-4">{t("settings-adler-unavailable")}</view>;
+export function ask(title: string, description: string, label: string, op: string, data: unknown) {
+  setDialog(() => () => (
+    <Dialog
+      title={t(title)}
+      onClose={close}
+      actions={<Action label={t(label)} op={op} data={() => data} primary done={close} />}
+    >
+      <view class="text-sm text-muted">{t(description)}</view>
+    </Dialog>
+  ));
+}
+export function control(
+  label: string,
+  checked: boolean,
+  op: string,
+  prepare: (on: boolean) => unknown = (on) => on,
+  warn?: () => void,
+) {
+  const [busy, setBusy] = createSignal(false);
+  return row(label, () =>
+    busy() ? (
+      <Spinner />
+    ) : (
+      <Switch
+        label={label}
+        checked={checked}
+        onChange={(on) => {
+          if (on && warn) return warn();
+          setBusy(true);
+          run(op, prepare(on), undefined, () => setBusy(false));
+        }}
+      />
+    ),
+  );
+}
+export function note(text: Child) {
+  return <view class="text-sm text-muted">{text}</view>;
+}
+
+function shared(item: Shared) {
+  const app = item.app?.name || item.program?.split("/").at(-1) || t("settings-sharing-unknown-app");
+  const revoke = () =>
+    confirm(
+      t("settings-sharing-revoke-title", { app }),
+      t(item.active ? "settings-sharing-revoke-active" : "settings-sharing-revoke-description"),
+      t("settings-sharing-revoke"),
+      "revoke",
+      { id: item.id },
+    );
+  const details = [
+    t("settings-sharing-can-" + item.kind),
+    item.active
+      ? t("settings-sharing-active")
+      : item.since && t("settings-sharing-allowed-since", { when: timestamp(item.since) }),
+  ].filter(Boolean);
+  return (
+    <view class="gap-4 items-center py-3">
+      <view class="grow min-w-0 flex-col gap-1">
+        <view class="font-medium text-[15px] truncate">{app}</view>
+        {note(details.join(" · "))}
+      </view>
+      <Button label={t("settings-sharing-revoke")} onClick={revoke} />
+    </view>
+  );
+}
+
+export function Sharing() {
+  const data = feed<Shared[] | null>("settings.sharing"),
+    tandem = feed<boolean | null>("settings.tandem");
+  if (computer().preview) return unavailable();
+  return (
+    <>
+      {() => {
+        const current = tandem();
+        if (current == null) return;
+        return (
+          <>
+            {control(t("settings-tandem"), current, "tandem", (enabled) => ({ enabled }))}
+            {note(t("settings-tandem-description"))}
+          </>
+        );
+      }}
+      {heading("settings-sharing-apps")}
+      {() => {
+        const items = data();
+        if (items === undefined) return loading();
+        if (!items) return unavailable();
+        return items.length ? items.map(shared) : note(t("settings-sharing-empty"));
+      }}
+    </>
+  );
+}
+
+function contents() {
+  setDialog(() => () => (
+    <Dialog title={t("settings-crash-reports-contents")} onClose={close}>
+      {["program", "failure", "stack", "system", "install"].map((key) => note(t("settings-crash-reports-holds-" + key)))}
+      <view class="text-sm font-medium">{t("settings-crash-reports-never-holds")}</view>
+    </Dialog>
+  ));
+}
+
+type PrivacyState = { managed: string | null; reports: CrashReportsState | null; developer: boolean | null };
+function reports({ managed, reports, developer }: PrivacyState) {
+  const choose = (choice: string) => run("reports", { choice });
+  const options = ["ask", "always", "never"].map((id) => ({ id, label: t("settings-crash-reports-" + id) }));
+  const reset = () =>
+    confirm(
+      t("settings-crash-reports-reset-title"),
+      t("settings-crash-reports-reset-description"),
+      t("settings-crash-reports-reset"),
+      "resetReports",
+      undefined,
+    );
+  return (
+    <>
+      {heading("settings-crash-reports")}
+      {reports?.available ? (
+        <>
+          {managed
+            ? info("settings-crash-reports-send", t("settings-crash-reports-" + managed))
+            : picker(t("settings-crash-reports-send"), options, () => reports.choice, choose)}
+          {jump(t("settings-crash-reports-contents"), contents)}
+          {row(t("settings-crash-reports-install"), <Button label={t("settings-crash-reports-reset")} onClick={reset} />)}
+        </>
+      ) : (
+        note(t("settings-crash-reports-unavailable"))
+      )}
+      {developer !== null && (
+        <>
+          {heading("settings-privacy-more")}
+          {control(
+            t("settings-developer-tools"),
+            developer,
+            "developer",
+            (on) => ({ on }),
+            () =>
+              ask(
+                "settings-developer-tools-title",
+                "settings-developer-tools-warning",
+                "settings-protection-turn-on",
+                "developer",
+                { on: true },
+              ),
+          )}
+          {note(t("settings-developer-tools-description"))}
+        </>
+      )}
+    </>
+  );
+}
+
+function UsbControls() {
+  const data = feed<UsbProtection | null>("settings.usb"),
+    managed = feed<boolean>("settings.usb.managed");
+  const modes: UsbMode[] = ["off", "while-locked", "no-drives", "known-only"];
+  const choose = (mode: UsbMode) => {
+    if (mode === "off")
+      return confirm(
+        t("settings-usb-turn-off-title"),
+        t("settings-usb-turn-off-warning"),
+        t("settings-usb-turn-off"),
+        "usbMode",
+        mode,
+      );
+    if (mode === "known-only")
+      return ask(
+        "settings-usb-known-only-title",
+        "settings-usb-known-only-warning",
+        "settings-usb-known-only-confirm",
+        "usbMode",
+        mode,
+      );
+    run("usbMode", mode);
+  };
+  return () => {
+    const state = data();
+    if (!state || computer().preview) return;
+    const { mode, trusted, waiting } = state;
+    return (
+      <>
+        {heading("settings-security-protections")}
+        {managed()
+          ? info("settings-usb-mode", t("settings-usb-mode-" + mode))
+          : picker(
+              t("settings-usb-mode"),
+              modes.map((id) => ({ id, label: t("settings-usb-mode-" + id) })),
+              () => mode,
+              choose,
+            )}
+        {note(t(managed() ? "ui-row-managed" : "settings-usb-mode-" + mode + "-description"))}
+        {waiting.length > 0 && (
+          <>
+            {heading("settings-usb-mode")}
+            {waiting.map(({ name, id }) =>
+              row(name, <Action primary op="allowUsb" data={() => id} label={t("settings-usb-allow")} />),
+            )}
+          </>
+        )}
+        {(trusted.length > 0 || mode === "known-only") && (
+          <>
+            {heading("settings-usb-trusted")}
+            {note(t("settings-usb-trusted-hint"))}
+            {trusted.length
+              ? trusted.map(({ name, id }) =>
+                  row(name, <Action op="forgetUsb" data={() => id} label={t("settings-usb-forget")} />),
+                )
+              : note(t("settings-usb-trusted-none"))}
+          </>
+        )}
+      </>
+    );
+  };
+}
+
+export function Privacy() {
+  const data = feed<PrivacyState | null>("settings.privacy");
+  const age = () => read<number>("privacy.recent-files-max-age");
+  const days = (days: number) =>
+    days === -1
+      ? t("settings-privacy-keep-forever")
+      : new Intl.NumberFormat(language, { style: "unit", unit: "day", unitDisplay: "long" }).format(days);
+  const clear = () =>
+    confirm(
+      t("settings-privacy-clear-title"),
+      t("settings-privacy-clear-description"),
+      t("settings-privacy-clear"),
+      "clearHistory",
+      undefined,
+    );
+  return (
+    <>
+      <UsbControls />
+      {heading("settings-privacy-file-history")}
+      {toggle("privacy.remember-recent-files", "settings-privacy-remember-files")}
+      {() =>
+        read("privacy.remember-recent-files") &&
+        picker(
+          t("settings-privacy-keep-history"),
+          [...new Set([1, 7, 30, -1, age()])].map((id) => ({ id, label: days(id) })),
+          age,
+          (next) => change({ "privacy.recent-files-max-age": next }),
+        )
+      }
+      {!computer().preview && jump(t("settings-privacy-clear-history"), clear)}
+      {() => !computer().preview && data() && reports(data()!)}
+    </>
+  );
+}

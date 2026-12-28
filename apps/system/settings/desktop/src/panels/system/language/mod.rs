@@ -1,4 +1,4 @@
-mod datetime;
+pub mod datetime;
 mod region;
 
 use luft_app::Events;

@@ -1,21 +1,9 @@
 use super::operations::Plan;
-use gio::prelude::FileExt;
 use schelf_core::files::{self, OpenedFile};
 use schelf_core::operations::Job;
 use serde_json::{Value, json};
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
-
-pub fn arguments() -> Vec<PathBuf> {
-    std::env::args_os()
-        .skip(1)
-        .filter(|arg| {
-            !arg.as_encoded_bytes().starts_with(b"-")
-                && !arg.as_encoded_bytes().starts_with(b"schelf:")
-        })
-        .filter_map(|arg| gio::File::for_commandline_arg(arg).path())
-        .collect()
-}
 
 fn job(file: OpenedFile) -> Option<Job> {
     Some(match file {
@@ -144,6 +132,9 @@ impl Parcel {
     pub fn approved(&self) -> Result<Plan, String> {
         self.verify()?;
         let job = self.job.clone().ok_or_else(luft_software::http::missing)?;
-        Ok(Plan { job, key: None })
+        Ok(Plan {
+            job,
+            key: Some(format!("file:{}", self.path.display())),
+        })
     }
 }

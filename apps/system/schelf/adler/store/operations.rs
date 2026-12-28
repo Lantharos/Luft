@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::sync::{
-    OnceLock,
+    Arc, Mutex, OnceLock, Weak,
     atomic::{AtomicU64, Ordering},
 };
 
@@ -16,47 +16,80 @@ use serde_json::json;
 use crate::Sender;
 
 static QUEUE: OnceLock<Queue> = OnceLock::new();
-static ACTIVE: AtomicU64 = AtomicU64::new(0);
+static WINDOWS: Mutex<Vec<Weak<Client>>> = Mutex::new(Vec::new());
 
-fn report(out: &Sender, event: Activity<'_>) {
-    match event {
-        Activity::List(list) => out.send("schelf.activity", &list),
-        Activity::Notice(Notice::Changed {
-            id,
-            progress: Some(progress),
-            ..
-        }) if *id == ACTIVE.load(Ordering::Acquire) => out.send("schelf.progress", progress),
-        Activity::Notice(Notice::Finished { id, outcome, error }) => {
-            if ACTIVE
-                .compare_exchange(*id, 0, Ordering::AcqRel, Ordering::Acquire)
-                .is_ok()
-            {
-                let error = if *outcome == Outcome::Failed {
-                    error.as_deref()
-                } else {
-                    None
-                };
-                let cancelled = *outcome == Outcome::Cancelled;
-                out.send(
-                    "schelf.finished",
-                    &json!({"cancelled":cancelled,"error":error}),
-                );
-            } else if *outcome == Outcome::Done {
-                out.send("schelf.external", id);
-            }
-        }
-        _ => (),
+pub struct Client {
+    out: Sender,
+    active: AtomicU64,
+}
+
+impl Client {
+    pub fn stop(&self) {
+        stop(self.active.load(Ordering::Acquire));
     }
 }
 
-pub fn start(out: Sender) {
-    std::thread::spawn(native::integrate_apps);
-    let queue = QUEUE.get_or_init(|| Queue::observe(move |event| report(&out, event)));
-    runtime::spawn(async move {
-        if let Err(error) = native::serve(queue.clone()).await {
-            eprintln!("Schelf can't take operations from the command line: {error}");
+fn report(event: Activity<'_>) {
+    let mut windows = WINDOWS.lock().unwrap();
+    windows.retain(|window| {
+        let Some(client) = window.upgrade() else {
+            return false;
+        };
+        let out = &client.out;
+        match &event {
+            Activity::List(list) => out.send("schelf.activity", &list),
+            Activity::Notice(Notice::Changed {
+                id,
+                progress: Some(progress),
+                ..
+            }) if *id == client.active.load(Ordering::Acquire) => {
+                out.send("schelf.progress", progress)
+            }
+            Activity::Notice(Notice::Finished { id, outcome, error }) => {
+                if client
+                    .active
+                    .compare_exchange(*id, 0, Ordering::AcqRel, Ordering::Acquire)
+                    .is_ok()
+                {
+                    let error = if *outcome == Outcome::Failed {
+                        error.as_deref()
+                    } else {
+                        None
+                    };
+                    let cancelled = *outcome == Outcome::Cancelled;
+                    out.send(
+                        "schelf.finished",
+                        &json!({"cancelled":cancelled,"error":error}),
+                    );
+                } else if *outcome == Outcome::Done {
+                    out.send("schelf.external", id);
+                }
+            }
+            _ => (),
         }
+        true
     });
+}
+
+pub fn start(out: Sender) -> Arc<Client> {
+    let client = Arc::new(Client {
+        out,
+        active: AtomicU64::new(0),
+    });
+    WINDOWS.lock().unwrap().push(Arc::downgrade(&client));
+    let queue = QUEUE.get_or_init(|| {
+        std::thread::spawn(native::integrate_apps);
+        let queue = Queue::observe(report);
+        let served = queue.clone();
+        runtime::spawn(async move {
+            if let Err(error) = native::serve(served).await {
+                eprintln!("Schelf can't take operations from the command line: {error}");
+            }
+        });
+        queue
+    });
+    queue.publish();
+    client
 }
 pub fn finish() {
     if let Some(queue) = QUEUE.get() {
@@ -70,10 +103,6 @@ pub fn stop(id: u64) {
         queue.stop(id);
     }
 }
-pub fn cancel_active() {
-    stop(ACTIVE.load(Ordering::Acquire));
-}
-
 pub type Jobs = HashMap<String, Plan>;
 
 #[derive(serde::Serialize)]
@@ -185,9 +214,16 @@ pub struct Plan {
     pub key: Option<String>,
 }
 
-pub fn run(out: &Sender, plan: Plan, cancel: Cancel, id: &str, name: &str) {
+pub fn run(client: &Client, plan: Plan, cancel: Cancel, id: &str, name: &str) {
     let request = Request {
-        key: plan.key.unwrap_or_else(|| id.to_owned()),
+        key: plan.key.unwrap_or_else(|| match &plan.job {
+            Job::InstallStore { id, .. } => format!("schelf:{id}"),
+            Job::InstallFlathub { id } => format!("flathub:{id}"),
+            Job::InstallSystemPackages { packages } if packages.len() == 1 => {
+                format!("system/{}", packages[0])
+            }
+            _ => id.to_owned(),
+        }),
         title: name.to_owned(),
         members: Vec::new(),
         job: plan.job,
@@ -195,7 +231,9 @@ pub fn run(out: &Sender, plan: Plan, cancel: Cancel, id: &str, name: &str) {
     let queue = QUEUE
         .get()
         .expect("the operation queue starts before accepting jobs");
-    if let Err(error) = queue.submit(request, cancel, |id| ACTIVE.store(id, Ordering::Release)) {
-        out.send("schelf.finished", &json!({"error":error}));
+    if let Err(error) = queue.submit(request, cancel, |id| {
+        client.active.store(id, Ordering::Release)
+    }) {
+        client.out.send("schelf.finished", &json!({"error":error}));
     }
 }

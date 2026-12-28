@@ -1,7 +1,7 @@
 import { locked, Managed, unavailable } from "../permissions/policy.tsx";
 import { Listing, matched } from "./listing.tsx";
 import { app, createEffect, createSignal, feed, launch, post, quit, untrack } from "@lantharos/adler";
-import { Button, Icon, IconButton, Spinner, t } from "@luft/porcelain";
+import { Button, Icon, Spinner, t } from "@luft/porcelain";
 import { completed, confirm, remove } from "../store/actions.tsx";
 import { permissions, type Access } from "../store/access.ts";
 import { desktop, inventory, preview, size, type Installed, type Response } from "../store/data.ts";
@@ -45,8 +45,8 @@ interface Opened {
   flathub?: { id: string; name: string; icon?: string; summary?: string };
 }
 
-export const files = feed<string[]>("schelf.files");
-const inspected = feed<Response<Opened> & { index: number }>("schelf.parcel");
+export const installer = feed<{ path: string; runError?: string } | null>("schelf.installer");
+const inspected = feed<Response<Opened>>("schelf.parcel");
 
 function installed(file: Opened) {
   return inventory()?.find((record) => {
@@ -101,14 +101,14 @@ function review(file: Opened) {
 const outcome = feed<Response<null> & { key: string }>("schelf.program");
 function Program({ id }: { id: string }) {
   const [busy, wait] = createSignal(false);
-  const [error, fail] = createSignal("");
+  const [error, fail] = createSignal(untrack(installer)?.runError ?? "");
   const before = untrack(outcome);
   createEffect(() => {
     const reply = outcome();
     if (!reply || reply === before || reply.key !== id) return;
     wait(false);
     if (reply.error) fail(reply.error);
-    else if (untrack(files)?.length === 1) quit();
+    else quit();
   });
   return (
     <view class="flex-col gap-2 min-w-0">
@@ -129,8 +129,8 @@ function Program({ id }: { id: string }) {
   );
 }
 
-function Actions({ file, name, record, index }: { file: Opened; name: string; record?: Installed; index: number }) {
-  const key = "file/" + index;
+function Actions({ file, name, record }: { file: Opened; name: string; record?: Installed }) {
+  const key = "file/local";
   const source = file.kind === "flatpakRepo";
   const restricted = locked(key);
   if (file.kind === "program") return !file.runsHere ? null : restricted ? <Managed app /> : <Program id={key} />;
@@ -205,7 +205,7 @@ function Actions({ file, name, record, index }: { file: Opened; name: string; re
     </view>
   );
 }
-function Page({ file, index, show }: { file: Opened; index: number; show: (item: Item) => void }) {
+function Page({ file, show }: { file: Opened; show: (item: Item) => void }) {
   const name = file.title ?? file.name ?? file.package!;
   const record = installed(file);
   const byline = [
@@ -259,7 +259,7 @@ function Page({ file, index, show }: { file: Opened; index: number; show: (item:
             </view>
           )}
         </view>
-        {() => Actions({ file, name, record, index })}
+        {() => Actions({ file, name, record })}
       </view>
       {file.summary && <view class="text-base">{file.summary}</view>}
       <view class="flex-col gap-3">
@@ -319,44 +319,26 @@ function Page({ file, index, show }: { file: Opened; index: number; show: (item:
     </view>
   );
 }
-export function Parcels({ show }: { show: (item: Item) => void }) {
-  const [index, select] = createSignal(0);
-  const paths = files() ?? [];
-  createEffect(() => post("schelf.parcel", index()));
+export function Parcel({ show }: { show: (item: Item) => void }) {
+  const inspect = () => post("schelf.parcel", null);
+  inspect();
   return (
     <view class="flex-col gap-4">
-      {paths.length > 1 && (
-        <view class="items-center gap-2">
-          <IconButton
-            icon="go-previous"
-            label={t("store-back-file")}
-            disabled={() => index() === 0}
-            onClick={() => select((i) => i - 1)}
-          />
-          <view class="grow min-w-0 truncate">{() => paths[index()]!.split("/").at(-1)}</view>
-          <IconButton
-            icon="go-next"
-            label={t("store-next-file")}
-            disabled={() => index() + 1 === paths.length}
-            onClick={() => select((i) => i + 1)}
-          />
-        </view>
-      )}
       {() => {
         const state = inspected();
-        if (!state || state.index !== index())
+        if (!state)
           return (
             <view class="h-40 items-center justify-center">
               <Spinner />
             </view>
           );
-        if (state.data) return Page({ file: state.data, index: index(), show });
+        if (state.data) return Page({ file: state.data, show });
         return (
           <view class="flex-col gap-4 items-center py-8">
             <Icon name="box" size={40} />
-            <view>{paths[index()]}</view>
+            <view>{installer()?.path}</view>
             <view class="text-sm text-muted">{state.error}</view>
-            <Button label={t("install-try-again")} onClick={() => post("schelf.parcel", index())} />
+            <Button label={t("install-try-again")} onClick={inspect} />
           </view>
         );
       }}

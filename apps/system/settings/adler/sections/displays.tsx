@@ -1,8 +1,9 @@
-import { createMemo, createSignal, feed } from "@lantharos/adler";
+import { BrightnessControls } from "../devices/brightness";
+import { createMemo, createSignal, feed, post } from "@lantharos/adler";
 import { Button, colors, Switch, t } from "@luft/porcelain";
 import { row } from "../controls";
 import { Desktop } from "../wallpaper";
-import { command, computer, picker } from "./shared";
+import { computer, picker } from "./shared";
 import { inRow, isValidLayout, normalized, snap } from "../../src/lib/panels/devices/display/layout";
 
 type RawMode = [string, number, number, number, boolean, boolean, boolean];
@@ -88,7 +89,7 @@ function editDisplays([serial, auto, heads]: DisplayState) {
     const groups = mirrored()
       ? [[0, 0, active()[0].scale, active()[0].transform, active().map((d) => [d.id, d.mode.key])]]
       : active().map((d) => [d.x, d.y, d.scale, d.transform, [[d.id, d.mode.key]]]);
-    command("apply", { serial, groups });
+    post("settings.displays.apply", { serial, groups });
   };
   return (
     <>
@@ -173,7 +174,8 @@ function editDisplays([serial, auto, heads]: DisplayState) {
         const variants = head.modes.filter((m) => size(m) === size(mode));
         const rates = [...new Set(variants.map((m) => m.hz))].sort((a, b) => b - a);
         const scaleChoices = [...new Set([...scales(mode), head.scale])].sort((a, b) => a - b);
-        const use = (next: Mode) => stage(head, { mode: next, scale: closest(scales(next), head.scale) });
+        const use = (next: Mode) =>
+          stage(head, { mode: next, scale: closest(scales(next), (head.scale * next.width) / mode.width) });
         return (
           <>
             {original.length > 1 &&
@@ -257,6 +259,7 @@ function editDisplays([serial, auto, heads]: DisplayState) {
           </>
         );
       }}
+      <BrightnessControls monitors={original} />
     </>
   );
 }

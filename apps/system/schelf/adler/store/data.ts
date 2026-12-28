@@ -1,5 +1,16 @@
 import type { Access } from "./access.ts";
-import { createEffect, createSignal, feed, post, type Accessor, type Setter } from "@lantharos/adler";
+import {
+  after,
+  createEffect,
+  createSignal,
+  displaysOn,
+  feed,
+  onCleanup,
+  post,
+  untrack,
+  type Accessor,
+  type Setter,
+} from "@lantharos/adler";
 import type { Item } from "../catalog.ts";
 
 export interface Installed {
@@ -61,6 +72,36 @@ export const details = feed<Response<Product> & { id: string }>("schelf.detail")
 export const matches = feed<Response<Item[]> & { section: string; query: string; more: boolean }>("schelf.results");
 export const discovery = feed<Response<{ popular: Item[]; updated: Item[] }>>("schelf.discovery");
 export const packages = feed<Response<{ package: string; summary: string }[]> & { query: string }>("schelf.packages");
+
+export function watchStore(reload: () => void) {
+  const refreshed = feed<{ catalog: boolean }>("schelf.refreshed");
+  const hour = 60 * 60 * 1000;
+  let catalog = 0;
+  let revocations = 0;
+  createEffect(() => {
+    if (preview() !== false || !displaysOn()) return;
+    let cancel: () => void;
+    const check = () => {
+      const now = Date.now();
+      if (now >= revocations || now >= catalog) {
+        const full = now >= catalog;
+        post("schelf.refresh", full);
+        if (full) catalog = now + 6 * hour;
+        revocations = now + hour;
+      }
+      cancel = after(Math.min(catalog, revocations) - now, check);
+    };
+    check();
+    onCleanup(() => cancel());
+  });
+  createEffect(() => {
+    const update = refreshed();
+    if (!update) return;
+    if (untrack(inventory)) post("schelf.inventory", null);
+    if (update.catalog) untrack(reload);
+  });
+}
+
 const images = new Map<string, [Accessor<string>, Setter<string>]>();
 export function loadImages() {
   const image = feed<{ url: string; path: string }>("schelf.image");

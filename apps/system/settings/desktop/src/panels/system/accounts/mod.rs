@@ -1,5 +1,5 @@
 mod calendars;
-mod login;
+pub mod login;
 pub mod online;
 pub(crate) mod users;
 

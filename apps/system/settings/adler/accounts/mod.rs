@@ -1,3 +1,4 @@
+pub mod login;
 use super::decode;
 use crate::Sender;
 use futures_util::StreamExt;
@@ -7,7 +8,7 @@ use luft_app::Empty;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use settings_lib::{
-    online,
+    CalendarChange, calendars, online,
     sign_in::{self, fingerprints},
 };
 use std::pin::pin;
@@ -46,13 +47,38 @@ async fn prints(out: &Sender) {
         &fingerprints::list(Empty {}).await.ok().flatten(),
     );
 }
+async fn watch_calendars(out: &Sender) {
+    let Ok(changes) = calendars::changes().await else {
+        out.send("settings.calendars", &Value::Null);
+        return;
+    };
+    let mut changes = pin!(changes);
+    loop {
+        out.send("settings.calendars", &calendars::calendars().await.ok());
+        if changes.next().await.is_none() {
+            break;
+        }
+    }
+}
+
 pub async fn observe(out: &Sender) -> Result<(), String> {
     out.send(
         "settings.signin.ways",
         &luft_policy::Policy::load().sign_in.ways,
     );
-    let (result, _, _) = tokio::join!(watch(out), methods(out), prints(out));
-    result
+    let accounts = async {
+        if watch(out).await.is_err() {
+            out.send("settings.accounts", &Value::Null);
+        }
+    };
+    tokio::join!(
+        accounts,
+        methods(out),
+        prints(out),
+        watch_calendars(out),
+        login::people(out)
+    );
+    Ok(())
 }
 pub async fn stop() {
     let _reader = READER.lock().await;
@@ -62,6 +88,21 @@ pub async fn stop() {
 #[derive(Deserialize)]
 #[serde(tag = "op", content = "data", rename_all = "camelCase")]
 enum Command {
+    Picture,
+    Password(settings_lib::password::PasswordChange),
+    ChangeCalendar {
+        id: String,
+        change: CalendarChange,
+    },
+    NewCalendar {
+        title: String,
+        color: String,
+    },
+    Subscribe {
+        title: String,
+        url: String,
+    },
+    RemoveCalendar(String),
     SignIn {
         provider: Provider,
         credentials: Credentials,
@@ -101,6 +142,24 @@ enum Command {
 pub async fn run(command: Value, out: &Sender) -> Result<Value, String> {
     use Command::*;
     match decode(command)? {
+        Picture => {
+            if settings_lib::choose_picture(Empty {}).await? {
+                login::people(out).await;
+            }
+        }
+        Password(data) => {
+            let outcome = settings_lib::password::change(data).await?;
+            if matches!(outcome, settings_lib::password::PasswordOutcome::Changed) {
+                login::people(out).await;
+            }
+            return Ok(json!(outcome));
+        }
+        ChangeCalendar { id, change } => calendars::change_calendar(&id, &change).await?,
+        NewCalendar { title, color } => {
+            return Ok(json!(calendars::create_calendar(&title, &color).await?));
+        }
+        Subscribe { title, url } => return Ok(json!(calendars::subscribe(&url, &title).await?)),
+        RemoveCalendar(id) => calendars::remove_calendar(&id).await?,
         SignIn {
             provider,
             account,

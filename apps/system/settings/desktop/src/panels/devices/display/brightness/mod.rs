@@ -60,11 +60,17 @@ fn snapshot((ready, failed, unsupported): Readings, external: ExternalBrightness
     Brightness { displays, external }
 }
 
-async fn watch(proxy: Proxy<'static>, events: Events, external: ExternalBrightness) {
+pub async fn observe(publish: impl Fn(Brightness)) -> Result<(), String> {
+    let proxy = proxy().await?;
+    watch(proxy, publish, availability::availability()).await;
+    Ok(())
+}
+
+async fn watch(proxy: Proxy<'static>, publish: impl Fn(Brightness), external: ExternalBrightness) {
     let mut changes = proxy.receive_property_changed::<Readings>(LEVELS).await;
     while let Some(change) = changes.next().await {
         if let Ok(readings) = change.get().await {
-            events.emit(BRIGHTNESS_CHANGED, snapshot(readings, external));
+            publish(snapshot(readings, external));
         }
     }
 }
@@ -73,7 +79,13 @@ pub async fn current(events: Events) -> Result<Brightness, String> {
     let proxy = proxy().await?;
     let external = availability::availability();
     WATCH.call_once(|| {
-        luft_app::spawn(watch(proxy.clone(), events, external));
+        luft_app::spawn(watch(
+            proxy.clone(),
+            move |brightness| {
+                events.emit(BRIGHTNESS_CHANGED, brightness);
+            },
+            external,
+        ));
     });
     proxy
         .get_property(LEVELS)

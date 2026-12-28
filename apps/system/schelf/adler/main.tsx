@@ -23,7 +23,7 @@ import {
   NavItem,
   Scroll,
   Search,
-  searchFocused,
+  textFocused,
   Shell,
   t,
 } from "@luft/porcelain";
@@ -42,21 +42,18 @@ import {
 import { Spotlight } from "./features.tsx";
 import { Details, Products } from "./products.tsx";
 
-import { files, Parcels } from "./management/files.tsx";
+import { installer, Parcel } from "./management/files.tsx";
 import { PreferenceDialog } from "./management/preferences.tsx";
 import { KindDialog, filterLibrary } from "./management/library.tsx";
 import { Sources, SourceDialog } from "./management/sources.tsx";
 import { Dashboard, type DashboardPage } from "./developer/dashboard.tsx";
 import { observeAccount } from "./developer/resources.ts";
 import { ChangeDialog, reload } from "./developer/change.tsx";
-{
-  OptionsDialog;
-}
-import { Account } from "./store/account.tsx";
+import { Account, AccessNotice, observeProfile } from "./store/account.tsx";
 import { route } from "./store/routing.ts";
 import { checkOnce, listen, Review, Updates } from "./store/actions.tsx";
 import { ChannelDialog } from "./store/channel.tsx";
-import { loadImages, inventory, matches, discovery, packages, details } from "./store/data.ts";
+import { loadImages, inventory, matches, discovery, packages, details, watchStore } from "./store/data.ts";
 
 function Shelf({ title, items, more, show }: { title: string; items: Item[]; more: () => void; show: (item: Item) => void }) {
   if (!items.length) return null;
@@ -124,14 +121,28 @@ function Discover({
 }
 
 export function Main() {
+  return (
+    <view class="w-full h-full">
+      {() => {
+        const file = installer();
+        return file === undefined ? null : <Store parcel={!!file} />;
+      }}
+    </view>
+  );
+}
+
+function Store({ parcel }: { parcel: boolean }) {
   const data = feed<Collection | null>("schelf.collection");
   const [selected, select] = createSignal(0);
-  const [page, setPage] = createSignal<Page>({ section: "discover" });
-  const [previous, setPrevious] = createSignal<Page[]>([]);
+  const stack = feed<Page[]>("window.restored")() ?? [];
+  const [page, setPage] = createSignal<Page>(stack.at(-1) ?? { section: parcel ? "files" : "discover" });
+  const [previous, setPrevious] = createSignal<Page[]>(stack.slice(0, -1));
   const [next, setNext] = createSignal<Page[]>([]);
-  createEffect(() => {
-    if (files()?.length) setPage({ section: "files" });
-  });
+  if (!parcel)
+    createEffect(() => {
+      const pages = [...previous(), page()].filter((item) => !item.dashboard && item.section !== "files");
+      post("window.keep", pages.slice(-32));
+    });
   observeAccount(() =>
     batch(() => {
       setPrevious((list) => list.filter((item) => !item.dashboard));
@@ -140,6 +151,7 @@ export function Main() {
     }),
   );
   loadImages();
+  observeProfile();
   listen();
   const usesLibrary = createMemo(() => {
     const { section, query, product } = page();
@@ -155,8 +167,9 @@ export function Main() {
     }
   };
   let loaded = false;
-  const request = (current: Page) => {
+  const request = (current: Page, refresh = false) => {
     const { section, query, product } = current;
+    if (refresh && (product || section === "sources" || section === "files")) return;
     if (usesLibrary() || product || section === "files") loadLibrary();
     if (!product && !query && section === "updates") checkOnce();
     if (!product && !query && section === "discover" && !loaded) {
@@ -175,8 +188,8 @@ export function Main() {
       section === "updated" ||
       section === "extensions"
     ) {
-      const browse = () => post("schelf.browse", { section, query: query?.trim() ?? "" });
-      if (query) onCleanup(after(230, browse));
+      const browse = () => post("schelf.browse", { section, query: query?.trim() ?? "", limit: refresh ? limit() : undefined });
+      if (query && !refresh) onCleanup(after(230, browse));
       else browse();
     }
   };
@@ -184,6 +197,11 @@ export function Main() {
     setLimit(36);
     request(page());
   });
+  if (!parcel)
+    watchStore(() => {
+      loaded = false;
+      request(page(), true);
+    });
   const activeProduct = createMemo(() => {
     const item = page().product;
     if (!item || item.kind === "installed") return item;
@@ -214,7 +232,7 @@ export function Main() {
       setPage(destination);
       setNext([]);
     });
-  route(visit, loadLibrary);
+  if (!parcel) route(visit, loadLibrary, data);
   const go = (section: Section) => {
     const active = page();
     if (active.dashboard || active.product || active.query || active.section !== section) visit({ section });
@@ -247,7 +265,7 @@ export function Main() {
     if (dialogOpen()) return;
     if (key.alt && key.key === "Left") back();
     if (key.alt && key.key === "Right") forward();
-    if (key.key === "Escape" && !searchFocused() && page().query) back();
+    if (key.key === "Escape" && !textFocused()) back();
   });
 
   const links = (map: typeof primary | typeof categories, quiet: boolean) =>
@@ -260,21 +278,11 @@ export function Main() {
         onClick={() => go(id as Section)}
       />
     ));
-  const sidebar = (
+  const sidebar = parcel ? undefined : (
     <>
       <Search value={() => page().query ?? ""} onChange={search} placeholder={t("sidebar-search")} />
       <Scroll>
         <view class="flex-col gap-0.5 pb-3">
-          {() =>
-            !!files()?.length && (
-              <NavItem
-                icon="box"
-                label={t("install-window-title")}
-                selected={() => page().section === "files" && !page().query}
-                onClick={() => go("files")}
-              />
-            )
-          }
           {links(primary, false)}
           <view class="h-5" />
           {links(categories, true)}
@@ -297,7 +305,7 @@ export function Main() {
   const content = (current: Page) => {
     const item = current.product;
     if (item) return () => Details({ item: activeProduct() ?? item, go, show });
-    if (!current.query && current.section === "files") return <Parcels show={show} />;
+    if (!current.query && current.section === "files") return <Parcel show={show} />;
     if (!current.query && current.section === "sources") return Sources;
     if (!current.query && current.section === "account") {
       const developer = (dashboard: DashboardPage) => visit({ section: "account", dashboard });
@@ -419,6 +427,7 @@ export function Main() {
         <>
           {ChangeDialog}
           {ActivityDialog}
+          {() => AccessNotice({ open: () => go("account") })}
           {() => FailureDialog({ show })}
           {OptionsDialog}
           {Review}
@@ -450,7 +459,7 @@ export function Main() {
           </ToolbarGroup>
         );
       }}
-      leading={arrows}
+      leading={() => (!parcel || previous().length || next().length ? arrows : null)}
       sidebar={sidebar}
       title={() => activeProduct()?.name ?? pageTitle(page())}
     >

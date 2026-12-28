@@ -23,16 +23,24 @@ const groups: Destination[][] = [
   ["privacy", "accounts"],
   ["apps", "language", "system"],
 ];
-const parent = (id: Destination) =>
-  id === "wallpaper" || id in details || id === "gust"
-    ? "appearance"
-    : id === "keyboard" || id === "mouse" || id === "pen" || id === "printers"
-      ? "input"
-      : id === "updates" || id === "encryption"
-        ? "system"
-        : id === "defaults" || id === "startup" || id === "permissions"
-          ? "apps"
-          : id;
+const section: Partial<Record<Destination, Destination>> = {
+  login: "accounts",
+  keyring: "privacy",
+  sharing: "privacy",
+  remote: "privacy",
+  wallpaper: "appearance",
+  gust: "appearance",
+  keyboard: "input",
+  mouse: "input",
+  pen: "input",
+  printers: "input",
+  updates: "system",
+  encryption: "system",
+  defaults: "apps",
+  startup: "apps",
+  permissions: "apps",
+};
+const parent = (id: Destination): Destination => (id in details ? "appearance" : (section[id] ?? id));
 const aliases: Partial<Record<Destination, string[]>> = {
   language: ["datetime", "region"],
   system: ["about"],
@@ -46,6 +54,10 @@ const aliases: Partial<Record<Destination, string[]>> = {
 };
 
 const routeNames: Record<string, Destination> = {
+  "remote-login": "remote",
+  protection: "privacy",
+  protections: "privacy",
+  "secure-boot": "encryption",
   "update-settings": "updates",
   sound: "sounds",
   datetime: "language",
@@ -67,6 +79,9 @@ const visible = (id: Destination) =>
     const leaf = key.split("/").pop()!;
     return (
       leaf === id ||
+      (id === "remote" && leaf === "remote-login") ||
+      (parent(id) === "privacy" && leaf === "protection") ||
+      ((id === "keyring" || id === "remote") && leaf === "security") ||
       leaf === parent(id) ||
       (id === "encryption" && (leaf === "security" || leaf === "protection")) ||
       (key === "sound" && id === "sounds") ||
@@ -74,7 +89,7 @@ const visible = (id: Destination) =>
     );
   });
 function start(): Destination {
-  const page = computer().page?.split("/").pop() ?? "appearance";
+  const page = computer().page?.split("/").pop() ?? feed<Destination>("window.restored")() ?? "appearance";
   const id = Object.hasOwn(routeNames, page) ? routeNames[page] : (page as Destination);
   return Object.hasOwn(pages, id) && visible(id) ? id : (groups.flat().find(visible) ?? "home");
 }
@@ -104,7 +119,10 @@ function Settings() {
   const [index, setIndex] = createSignal(0);
   const current = createMemo(() => history()[index()]!);
   useDevices(current);
-  createEffect(() => post("settings.watch", current()));
+  createEffect(() => {
+    post("settings.watch", current());
+    post("window.keep", current());
+  });
   const canBack = () => index() > 0;
   const canForward = () => index() + 1 < history().length;
   const back = () => {
@@ -216,8 +234,9 @@ function Settings() {
                   {id === "taskbar" && link("gust")}
                   {id === "system" && [link("updates"), link("encryption")]}
                   {id === "apps" && [link("defaults"), link("startup"), link("permissions")]}
-                  {id === "privacy" && link("permissions")}
+                  {id === "privacy" && [link("permissions"), link("keyring"), link("sharing"), link("remote")]}
                   {pages[id].body()}
+                  {id === "accounts" && link("login")}
                   {id === "windows" && link("apps")}
                 </>
               )}

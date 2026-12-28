@@ -1,5 +1,5 @@
 import { preferences } from "./preferences.ts";
-import { batch, createEffect, createSignal, feed, onKey, requestClose, untrack } from "@lantharos/adler";
+import { batch, createEffect, createSignal, feed, onKey, post, requestClose, untrack } from "@lantharos/adler";
 import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@luft/porcelain";
 import { type Browser, type Place, label } from "../model.ts";
 
@@ -13,8 +13,9 @@ interface Tab {
 }
 
 export function tabs(app: Browser) {
+  const restored = feed<{ tabs: Place[]; active: number }>("window.restored")();
   const [items, setItems] = createSignal<Tab[]>([]);
-  const [current, setCurrent] = createSignal(0);
+  const [current, setCurrent] = createSignal(restored?.tabs[restored.active] ? restored.active : 0);
   const [columns, setColumns] = createSignal(false);
   const layout = preferences(app, (mode) =>
     batch(() => {
@@ -50,7 +51,10 @@ export function tabs(app: Browser) {
           }),
         );
       }
-      if (!items().length) setItems([snapshot(place)]);
+      if (!items().length) {
+        const tabs = restored?.tabs.length ? restored.tabs : [place];
+        setItems(tabs.map((tab) => snapshot(tab)));
+      }
       if (pending === place.uri) {
         pending = null;
         app.search(items()[current()]!.query);
@@ -63,6 +67,20 @@ export function tabs(app: Browser) {
         if (request?.[1]) app.inspect(false);
       }
     });
+  });
+  createEffect(() => {
+    const list = items();
+    const active = current();
+    if (!app.location() || !list.length) return;
+    const tabs: Place[] = [];
+    let index = 0;
+    list.forEach((tab, i) => {
+      const { uri, name, icon } = i === active && !pending ? untrack(app.current)! : tab.place;
+      if (/^[^:]+:\/\/[^/]*:[^/]*@|[?#]/.test(uri)) return;
+      if (i === active) index = tabs.length;
+      tabs.push({ uri, name, icon });
+    });
+    post("window.keep", { tabs, active: index });
   });
   function saved() {
     const list = items().slice();

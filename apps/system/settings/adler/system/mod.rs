@@ -71,6 +71,11 @@ enum Action {
     Replace { unlock: String },
     Setup { unlock: String, pin: String },
     Forget { unlock: String },
+    EnrollSigningKey,
+    CancelEnrollment,
+    InstallSignedStartup,
+    RemoveOtherKeys,
+    KeepOtherKeys,
     Accept,
     Encrypt { key: String, passphrase: String },
     Cancel,
@@ -106,6 +111,17 @@ async fn perform(out: &Sender, action: Action) -> Result<Value, String> {
         Action::Forget { unlock } => {
             json!(unlocking::<_, ()>(&TRUST, "RemoveTpmUnlock", &unlock).await?)
         }
+        Action::EnrollSigningKey => {
+            json!(call::<_, String>(&TRUST, "EnrollSigningKey", &()).await?)
+        }
+        Action::CancelEnrollment => {
+            json!(call::<_, ()>(&TRUST, "CancelSigningKeyEnrollment", &()).await?)
+        }
+        Action::InstallSignedStartup => {
+            json!(call::<_, ()>(&TRUST, "InstallSignedStartup", &()).await?)
+        }
+        Action::RemoveOtherKeys => json!(call::<_, String>(&TRUST, "RemoveOtherKeys", &()).await?),
+        Action::KeepOtherKeys => json!(call::<_, ()>(&TRUST, "KeepOtherKeys", &()).await?),
         Action::Accept => json!(call::<_, ()>(&TRUST, "AcceptSecureBootChange", &()).await?),
         Action::Encrypt { key, passphrase } => {
             json!(call::<_, ()>(&TRUST, "EncryptSystemDisk", &(key, passphrase)).await?)

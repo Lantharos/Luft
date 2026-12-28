@@ -1,24 +1,9 @@
 import { Accounts } from "../accounts/online";
 import { Connections } from "../connections/network";
 import { createSignal, feed, post } from "@lantharos/adler";
-import { Button, Dialog, Spinner, TextField, Switch, t } from "@luft/porcelain";
+import { Button, Dialog, TextField, t } from "@luft/porcelain";
 import { change, heading, read, segment, select, toggle } from "../controls";
-import { command, computer, edit, Feature, jump, setDialog } from "./shared";
-
-interface Extension {
-  id: string;
-  name: string;
-  description?: string;
-  enabled: boolean;
-  state: string;
-  problem: string;
-}
-const loading = () => (
-  <view class="h-20 items-center justify-center">
-    <Spinner />
-  </view>
-);
-const missing = (id: string) => <view class="text-sm text-muted py-4">{t(id)}</view>;
+import { computer, edit, Feature, jump, setDialog } from "./shared";
 
 function manual() {
   const close = () => setDialog(null);
@@ -145,44 +130,4 @@ export function AccountsPage() {
       <Accounts />
     </>
   );
-}
-
-export function ExtensionsPage() {
-  const extensions = feed<Extension[] | null>("settings.extensions");
-  return () => {
-    const data = extensions();
-    if (data === undefined) return loading();
-    if (!data) return missing("settings-extensions-unavailable");
-    if (!data.length) return missing("settings-extensions-none");
-    return data.map((extension) => (
-      <Feature icon="puzzle" title={extension.name} description={extension.problem || extension.description}>
-        {!computer().preview && (
-          <Switch
-            label={extension.name}
-            checked={extension.enabled}
-            onChange={(on) => command("extension", { id: extension.id, on })}
-          />
-        )}
-      </Feature>
-    ));
-  };
-}
-
-export function Profiles() {
-  const profile = feed<{ profiles: { Profile: string }[]; active: string } | null>("settings.power");
-  return () => {
-    const data = profile();
-    if (!data || computer().preview) return;
-    const labels: Record<string, string> = {
-      "power-saver": "settings-power-profile-saver",
-      balanced: "settings-power-profile-balanced",
-      performance: "settings-power-profile-performance",
-    };
-    return segment(
-      "settings-power-mode",
-      () => data.active,
-      data.profiles.map(({ Profile: key }) => [key, labels[key] ?? key]),
-      (profile) => command("profile", { profile }),
-    );
-  };
 }

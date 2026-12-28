@@ -2,7 +2,7 @@ mod connections;
 mod devices;
 mod personalization;
 mod policy;
-mod protection;
+pub mod protection;
 mod system;
 
 use luft_app::Events;
@@ -10,17 +10,18 @@ use sabine::SabineWindow;
 
 pub use connections::bluetooth;
 pub use devices::{
+    display::brightness,
     input::{dictation, shortcuts},
-    printers,
+    power, printers,
 };
 pub use personalization::extensions;
 pub use protection::security;
-pub use system::about;
 pub use system::accounts::{
-    online,
-    users::{sign_in, users},
+    login, online,
+    users::{choose_picture, password, sign_in, users},
 };
 pub use system::updates::{CHECK_GRAPHICS_ARGUMENT, check_graphics};
+pub use system::{about, language::datetime};
 
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     let window = policy::register(window, events);

@@ -1,5 +1,5 @@
-mod service;
-mod sessions;
+pub mod service;
+pub mod sessions;
 
 use std::sync::Once;
 
@@ -34,7 +34,7 @@ struct AccountChoice {
 }
 
 #[derive(Deserialize, Type)]
-struct NewKey {
+pub struct NewKey {
     key: String,
 }
 
@@ -74,17 +74,17 @@ async fn ssh_sessions(events: Events, Empty {}: Empty) -> Result<Vec<SshSession>
     sessions::list().await
 }
 
-async fn keys(Empty {}: Empty) -> Result<Vec<AuthorizedKey>, String> {
+pub async fn keys(Empty {}: Empty) -> Result<Vec<AuthorizedKey>, String> {
     let keys: Vec<(String, String, String)> = service::change("AuthorizedKeys", &()).await?;
     Ok(keys.into_iter().map(AuthorizedKey::from).collect())
 }
 
-async fn add_key(NewKey { key }: NewKey) -> Result<AuthorizedKey, String> {
+pub async fn add_key(NewKey { key }: NewKey) -> Result<AuthorizedKey, String> {
     let added: (String, String, String) = service::change("AddAuthorizedKey", &key.trim()).await?;
     Ok(added.into())
 }
 
-async fn choose_key(Empty {}: Empty) -> Result<Option<String>, String> {
+pub async fn choose_key(Empty {}: Empty) -> Result<Option<String>, String> {
     let title = t!(L10N, "desktop-remote-login-choose-title");
     let filter = t!(L10N, "desktop-remote-login-filter");
     let Some(uri) = portal::open_file(

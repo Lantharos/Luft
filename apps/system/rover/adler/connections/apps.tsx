@@ -1,5 +1,6 @@
 import { createMemo, createSignal, feed, post, untrack } from "@lantharos/adler";
 import { Dialog, Icon, Scroll, Spinner, t } from "@luft/porcelain";
+import { printableType } from "../../src/lib/utils/classify";
 import type { Entry } from "../model.ts";
 
 interface App {
@@ -56,6 +57,8 @@ export function appActions(entries: Entry[]) {
         post("rover.applications", uri);
       },
     });
+  if (entries.every((e) => !e.directory && printableType(e.mimeType)))
+    items.push({ label: t("rover-menu-print"), icon: "printer", run: () => post("rover.print", uris) });
   if (convertible() && entries.every((e) => !e.directory))
     items.push({ label: t("rover-menu-convert"), icon: "refresh-cw", run: () => post("rover.convert", uris) });
   for (const action of extensions() ?? []) {

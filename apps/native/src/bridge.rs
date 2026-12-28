@@ -1,40 +1,91 @@
 use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
-use adler::{Feed, Update};
+use adler::{Activation, Feed, Frame, Image, Update};
 use gio::glib;
 use rustix::event::{EventfdFlags, eventfd};
 use rustix::io::{read, write};
 
+#[derive(Default)]
+struct Pending {
+    activation: Option<Activation>,
+    updates: Vec<Update>,
+    frames: Vec<Frame>,
+}
+
+impl Pending {
+    fn is_empty(&self) -> bool {
+        self.updates.is_empty() && self.frames.is_empty() && self.activation.is_none()
+    }
+}
+
 struct Mailbox {
+    parent: OnceLock<String>,
+    restored: Option<serde_json::Value>,
     signal: OwnedFd,
-    pending: Mutex<Vec<Update>>,
+    pending: Mutex<Pending>,
 }
 
 #[derive(Clone)]
 pub struct Sender(Arc<Mailbox>);
 
 impl Sender {
+    pub fn portal_parent(&self) -> &str {
+        self.0.parent.get().map_or("", String::as_str)
+    }
+
+    pub fn restored(&self) -> Option<&serde_json::Value> {
+        self.0.restored.as_ref()
+    }
+
+    pub fn present(&self, token: Option<String>) {
+        self.queue(|pending| {
+            pending.activation = Some(token.map_or(Activation::Request, Activation::Token))
+        });
+    }
+
     pub fn send(&self, topic: &'static str, value: &(impl serde::Serialize + ?Sized)) {
         let json = serde_json::to_string(value).expect("a serializable interface update");
+        self.queue(|pending| pending.updates.push(Update { topic, json }));
+    }
+
+    pub fn frame(&self, name: &'static str, image: Option<Image>) {
+        self.queue(|pending| {
+            if let Some(old) = pending.frames.iter_mut().find(|frame| frame.name == name) {
+                old.image = image;
+            } else {
+                pending.frames.push(Frame { name, image });
+            }
+        });
+    }
+
+    fn queue(&self, add: impl FnOnce(&mut Pending)) {
         let mut pending = self.0.pending.lock().unwrap();
-        pending.push(Update { topic, json });
-        if pending.len() == 1 {
+        let wake = pending.is_empty();
+        add(&mut pending);
+        if wake {
             write(&self.0.signal, &1_u64.to_ne_bytes()).expect("wake the interface");
         }
     }
 }
 
 pub struct Bridge {
+    activation: Option<Activation>,
+    changes: Option<crate::session::Changes>,
     pub sender: Sender,
+    frames: Vec<Frame>,
     commands: async_channel::Sender<(String, String)>,
 }
 
 impl Bridge {
     pub fn new<Handler: FnMut(&str, &str) + 'static>(
         start: impl FnOnce(Sender) -> Handler + Send + 'static,
+        session: Option<&crate::session::Session>,
+        context: glib::MainContext,
     ) -> Result<Self, adler::Error> {
         let sender = Sender(Arc::new(Mailbox {
+            parent: OnceLock::new(),
+            restored: session.and_then(|s| s.restored.clone()),
             signal: eventfd(0, EventfdFlags::CLOEXEC)?,
             pending: Mutex::default(),
         }));
@@ -43,7 +94,6 @@ impl Bridge {
         std::thread::Builder::new()
             .name("app".into())
             .spawn(move || {
-                let context = glib::MainContext::default();
                 context.block_on(async move {
                     let _appearance = crate::appearance::observe(out.clone());
                     let mut handle = start(out);
@@ -52,11 +102,29 @@ impl Bridge {
                     }
                 });
             })?;
-        Ok(Self { sender, commands })
+        Ok(Self {
+            activation: None,
+            changes: session.map(|s| s.changes.clone()),
+            sender,
+            commands,
+            frames: Vec::new(),
+        })
     }
 }
 
 impl Feed for Bridge {
+    fn take_activation(&mut self) -> Option<Activation> {
+        self.activation.take()
+    }
+
+    fn portal_parent(&mut self, parent: &str) {
+        self.sender
+            .0
+            .parent
+            .set(parent.into())
+            .expect("one parent per window");
+    }
+
     fn fd(&self) -> Option<BorrowedFd<'_>> {
         Some(self.sender.0.signal.as_fd())
     }
@@ -67,10 +135,22 @@ impl Feed for Bridge {
         if !pending.is_empty() {
             read(&mailbox.signal, &mut [0; 8]).expect("consume the wakeup");
         }
-        std::mem::take(&mut *pending)
+        self.activation = pending.activation.take();
+        std::mem::swap(&mut self.frames, &mut pending.frames);
+        std::mem::take(&mut pending.updates)
+    }
+
+    fn frames(&mut self) -> Vec<Frame> {
+        std::mem::take(&mut self.frames)
     }
 
     fn receive(&mut self, topic: &str, json: &str) -> bool {
+        if topic == "window.keep" {
+            if let Some(changes) = &self.changes {
+                changes.keep(json);
+            }
+            return false;
+        }
         self.commands.try_send((topic.into(), json.into())).is_ok()
     }
 }

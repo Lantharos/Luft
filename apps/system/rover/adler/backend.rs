@@ -27,6 +27,7 @@ mod launch;
 mod locations;
 #[path = "files/operations.rs"]
 mod operations;
+mod preview;
 #[path = "navigation/search.rs"]
 mod search;
 
@@ -306,6 +307,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
     apps::watch(out.clone());
     let mut locations = locations::watch(out.clone());
     let search = search::worker(out.clone());
+    let mut preview = preview::worker(out.clone());
     let mut connections = connections::worker(out.clone());
     let mut operations = operations::worker(out.clone());
     move |topic, json| {
@@ -358,6 +360,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
                 }
                 return;
             }
+            "rover.preview" => return preview(json),
             "rover.inspect" => return inspect::request(out.clone(), json),
             "visit" => {
                 let Ok(uri) = serde_json::from_str::<String>(json) else {

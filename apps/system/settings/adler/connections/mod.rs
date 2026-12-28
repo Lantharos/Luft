@@ -1,8 +1,13 @@
 #[path = "../accounts/mod.rs"]
 mod accounts;
 mod bluetooth;
+#[path = "../extensions/service.rs"]
+mod extensions;
+mod hardware;
 mod network;
 mod printers;
+#[path = "../privacy/mod.rs"]
+mod privacy;
 #[path = "../keyboard/speech.rs"]
 mod speech;
 
@@ -16,6 +21,15 @@ use tokio::sync::watch;
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 enum Page {
+    Extensions,
+    Login,
+    Privacy,
+    Sharing,
+    Keyring,
+    Remote,
+    Power,
+    Display,
+    Language,
     Keyboard,
     Accounts,
     Network,
@@ -26,6 +40,15 @@ enum Page {
 impl Page {
     fn topic(self) -> &'static str {
         match self {
+            Self::Extensions => "settings.extensions",
+            Self::Privacy => "settings.privacy",
+            Self::Sharing => "settings.sharing",
+            Self::Remote => "settings.remote",
+            Self::Keyring => "settings.keyring",
+            Self::Login => "settings.login",
+            Self::Power => "settings.power",
+            Self::Display => "settings.brightness",
+            Self::Language => "settings.clock",
             Self::Keyboard => "settings.dictation",
             Self::Accounts => "settings.accounts",
             Self::Network => "settings.network",
@@ -36,6 +59,20 @@ impl Page {
 
     async fn observe(self, out: &Sender) -> Result<(), String> {
         match self {
+            Self::Extensions => extensions::observe(out).await,
+            Self::Privacy => privacy::observe(out).await,
+            Self::Sharing => privacy::watch_sharing(out).await,
+            Self::Remote => privacy::watch_remote(out).await,
+            Self::Keyring => privacy::watch_keyring(out).await,
+            Self::Login => accounts::login::observe(out).await,
+            Self::Power => hardware::observe_power(out).await,
+            Self::Display => {
+                settings_lib::brightness::observe(|current| {
+                    out.send("settings.brightness", &current)
+                })
+                .await
+            }
+            Self::Language => hardware::observe_clock(out).await,
             Self::Keyboard => speech::observe(out).await,
             Self::Accounts => accounts::observe(out).await,
             Self::Network => network::observe(out).await,
@@ -104,10 +141,19 @@ impl Devices {
             return;
         };
         runtime::spawn(async move {
-            let result = if preview() {
+            let result = if preview() && page != Page::Extensions {
                 Err(String::new())
             } else {
                 match page {
+                    Page::Extensions => extensions::run(request.command).await,
+                    Page::Privacy => privacy::run(request.command, &out).await,
+                    Page::Sharing => privacy::share(request.command).await,
+                    Page::Remote => privacy::remote(request.command, &out).await,
+                    Page::Keyring => privacy::keyring(request.command).await,
+                    Page::Login => accounts::login::run(request.command).await,
+                    Page::Power => hardware::energy(request.command).await,
+                    Page::Display => hardware::display(request.command).await,
+                    Page::Language => hardware::clock(request.command).await,
                     Page::Keyboard => speech::run(request.command).await,
                     Page::Accounts => accounts::run(request.command, &out).await,
                     Page::Network => network::run(request.command).await,

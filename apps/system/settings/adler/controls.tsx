@@ -137,7 +137,9 @@ export function stepper(
         onClick={() => adjust(-step)}
         disabled={() => value() <= min}
       />
-      <view class="text-sm text-center font-semibold tabular-nums min-w-[91px] px-1">{() => format(value())}</view>
+      <view class="min-w-[91px] px-1 justify-center">
+        <view class="text-sm font-semibold tabular-nums">{() => format(value())}</view>
+      </view>
       <IconButton
         icon="plus"
         label={t("settings-datetime-increase", { label })}

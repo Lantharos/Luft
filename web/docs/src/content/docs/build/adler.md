@@ -36,6 +36,8 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 | `boxShadow` | Draws a soft shadow under the node, from `x`, `y`, `blur`, `spread` and `color`, following its rounded corners. |
 | `<For>` | Keeps a node for each item of a list by key, so only items that come and go are built or removed. |
 
+For changing pictures such as video frames, use `<image src="frame:camera" fit="contain" />`. Return a `Frame` named `camera` from `Feed::frames` when your feed wakes. The image stays in Rust and Adler updates the nodes bound to that name. Send `None` to clear the image when playback ends. Keep only the latest frame if the producer gets ahead of the display.
+
 `measureText(text, style)` returns the text size and ink bounds. Set a numeric `maxWidth` in the style to measure wrapped text.
 
 Theme colours can come in a light and a dark tone. `setScheme` picks which one shows, and every node using such a colour follows it. `lightContrast` and `darkContrast` beside them are the tones for high contrast, which `setHighContrast` turns on. Borders written with an opacity, like `border-ink/10`, become at least 60% opaque there. `setTextScale` makes all text larger or smaller, `measureText` included.
@@ -104,6 +106,12 @@ Use `copyText(text)` to copy a selection. Pass a callback to `pasteText` to rece
 ## Windows and surfaces
 
 Use `requestClose()` for the close button. It follows the same path as a compositor close request. If the window needs to confirm an unfinished operation, register an `onCloseRequest` handler and call `quit()` when the user confirms.
+
+For a restorable window, set `Role::Toplevel`’s `tag` to `Some(key)` with a unique 32-digit hexadecimal key. Keep the window’s contents under that key until the user closes it. When Kestrel reopens interrupted windows, the launcher passes their keys in `SABINE_RESTORE_WINDOWS`, separated by spaces. Reuse the matching tag so the compositor can restore the window’s placement. Use `tag: None` for a window without saved state.
+
+For a launch forwarded to an existing window, return `Some(Activation::Token(token))` from `Feed::take_activation` once. Without a launch token, return `Some(Activation::Request)` to let the compositor decide whether to focus the window based on its last input.
+
+When the compositor supports xdg-foreign, `Window::portal_parent()` returns the identifier to give a desktop portal. Adler passes it to `Feed::portal_parent` before dispatching app commands.
 
 For a modal window opened on behalf of another app, use `Role::Dialog` with the Wayland parent identifier from the portal. The compositor places the dialog over its parent and handles modality.
 

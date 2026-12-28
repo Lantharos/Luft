@@ -6,6 +6,11 @@ pub(super) struct Scope {
 
 pub(super) const SCOPES: &[Scope] = &[
     Scope {
+        id: "datetime",
+        schema: "org.gnome.desktop.datetime",
+        keys: &["automatic-timezone"],
+    },
+    Scope {
         id: "drives",
         schema: "com.lantharos.luft.drives",
         keys: &["mount-internal"],
@@ -208,6 +213,7 @@ pub(super) const SCOPES: &[Scope] = &[
             "disable-camera",
             "disable-microphone",
             "remember-recent-files",
+            "recent-files-max-age",
             "remove-old-temp-files",
             "remove-old-trash-files",
             "old-files-age",
@@ -224,9 +230,19 @@ pub(super) const SCOPES: &[Scope] = &[
         keys: &["lock-enabled", "lock-delay"],
     },
     Scope {
+        id: "magnifier",
+        schema: "org.gnome.desktop.a11y.magnifier",
+        keys: &["mag-factor"],
+    },
+    Scope {
         id: "pointing",
         schema: "org.gnome.desktop.a11y.mouse",
-        keys: &["secondary-click-enabled", "dwell-click-enabled"],
+        keys: &[
+            "secondary-click-enabled",
+            "secondary-click-time",
+            "dwell-click-enabled",
+            "dwell-time",
+        ],
     },
     Scope {
         id: "wm",

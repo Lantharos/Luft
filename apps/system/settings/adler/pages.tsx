@@ -1,3 +1,7 @@
+import { Login } from "./accounts/login";
+import { KeyringPage } from "./privacy/keyring";
+import { Remote } from "./privacy/remote";
+import { Privacy, Sharing } from "./privacy/controls";
 import { Encryption } from "./system/encryption";
 import { Printers } from "./connections/printers";
 import { BluetoothPage } from "./connections/bluetooth";
@@ -8,9 +12,11 @@ import { SoundPage } from "./sections/audio";
 import { edit, jump, picker } from "./sections/shared";
 import { type Child } from "@lantharos/adler";
 import { t } from "@luft/porcelain";
-import { clock, Displays, Language, Power } from "./sections/devices";
-import { AccountsPage, ExtensionsPage, NetworkPage } from "./sections/services";
-import { Keyboard, Mouse, Pen } from "./sections/input";
+import { schedule } from "./devices/clock";
+import { Displays, Language, Power } from "./sections/devices";
+import { ExtensionsPage } from "./extensions/page";
+import { AccountsPage, NetworkPage } from "./sections/services";
+import { Keyboard, Mouse, Pen, TypingAssist } from "./sections/input";
 import { Apps, Defaults, System } from "./sections/system";
 import { WEB_SEARCH } from "../src/lib/panels/personalization/appearance/taskbar/gust/options";
 
@@ -24,6 +30,14 @@ interface Page {
   description?(): string;
 }
 
+const cursorSize = () =>
+  options("interface.cursor-size", "settings-accessibility-cursor-size", [
+    [24, "settings-cursors-size-default"],
+    [32, "settings-cursors-size-medium"],
+    [48, "settings-cursors-size-large"],
+    [64, "settings-cursors-size-larger"],
+    [96, "settings-cursors-size-largest"],
+  ]);
 const glassName = () => t("settings-appearance-glass-" + read("glass.material"));
 const iconName = () => {
   const style = read("luft.app-icon-style");
@@ -95,13 +109,7 @@ export const details = {
     icon: "mouse-pointer-2",
     description: () => t("settings-taskbar-size-pixels", { size: read<number>("interface.cursor-size") }),
     body: () => [
-      options("interface.cursor-size", "settings-accessibility-cursor-size", [
-        [24, "settings-cursors-size-default"],
-        [32, "settings-cursors-size-medium"],
-        [48, "settings-cursors-size-large"],
-        [64, "settings-cursors-size-larger"],
-        [96, "settings-cursors-size-largest"],
-      ]),
+      cursorSize(),
       toggle("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer"),
       toggle("interface.locate-pointer", "settings-accessibility-locate-pointer"),
     ],
@@ -128,8 +136,8 @@ export const details = {
       ]),
       () =>
         read("luft.dark-schedule") === "custom" && [
-          adjust("luft.dark-schedule-from", "settings-appearance-dark-from", 0, 23.5, 0.5, clock),
-          adjust("luft.dark-schedule-to", "settings-appearance-light-from", 0, 23.5, 0.5, clock),
+          schedule("luft.dark-schedule-from", "settings-appearance-dark-from"),
+          schedule("luft.dark-schedule-to", "settings-appearance-light-from"),
         ],
       toggle("luft.theme-apps", "settings-appearance-theme-apps"),
       toggle("luft.pure-black", "settings-appearance-pure-black"),
@@ -210,21 +218,46 @@ export const panels = {
       heading("settings-accessibility-seeing"),
       toggle("access.screen-reader-enabled", "settings-accessibility-screen-reader"),
       toggle("access.screen-magnifier-enabled", "settings-accessibility-zoom"),
+      () =>
+        read("access.screen-magnifier-enabled") &&
+        adjust("magnifier.mag-factor", "settings-accessibility-zoom-level", 1.25, 8, 0.25, (factor) =>
+          t("settings-accessibility-zoom-factor", { factor }),
+        ),
+      toggle("interface.text-scaling-factor", "settings-accessibility-large-text", 1.25, 1),
       toggle("seeing.high-contrast", "settings-accessibility-high-contrast"),
       motion(),
+      cursorSize(),
+      heading("settings-accessibility-hearing"),
       toggle("wm.visual-bell", "settings-accessibility-flash"),
-      options("wm.visual-bell-type", "settings-accessibility-flash-type", [
-        ["fullscreen-flash", "settings-accessibility-flash-screen"],
-        ["frame-flash", "settings-accessibility-flash-window"],
-      ]),
+      () =>
+        read("wm.visual-bell") &&
+        options("wm.visual-bell-type", "settings-accessibility-flash-type", [
+          ["fullscreen-flash", "settings-accessibility-flash-screen"],
+          ["frame-flash", "settings-accessibility-flash-window"],
+        ]),
+      <TypingAssist />,
       heading("settings-accessibility-pointing"),
       toggle("typing.mousekeys-enable", "settings-accessibility-mouse-keys"),
       toggle("pointing.dwell-click-enabled", "settings-accessibility-dwell"),
+      () =>
+        read("pointing.dwell-click-enabled") &&
+        adjust("pointing.dwell-time", "settings-accessibility-dwell-time", 0.2, 3, 0.1, (v) =>
+          t("settings-adler-delay", { time: Math.round(v * 1000) }),
+        ),
       toggle("pointing.secondary-click-enabled", "settings-accessibility-hold"),
+      () =>
+        read("pointing.secondary-click-enabled") &&
+        adjust("pointing.secondary-click-time", "settings-accessibility-hold-time", 0.5, 3, 0.1, (v) =>
+          t("settings-adler-delay", { time: Math.round(v * 1000) }),
+        ),
       toggle("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer"),
       toggle("interface.locate-pointer", "settings-accessibility-locate-pointer"),
     ],
   },
+  login: { icon: "lock", title: "settings-page-login", body: Login },
+  sharing: { icon: "monitor-up", title: "settings-page-sharing", body: Sharing },
+  remote: { icon: "terminal", title: "settings-page-remote-login", body: Remote },
+  keyring: { icon: "key-round", title: "settings-page-keyring", body: KeyringPage },
   privacy: {
     title: "settings-page-privacy",
     icon: "shield-check",
@@ -246,8 +279,7 @@ export const panels = {
       toggle("privacy.remove-old-temp-files", "settings-privacy-delete-temp"),
       toggle("housekeeping.remove-old-screenshots", "settings-privacy-delete-screenshots"),
       adjust("privacy.old-files-age", "settings-privacy-delete-after", 1, 365, 1, (days) => t("settings-adler-days", { days })),
-      heading("settings-page-privacy"),
-      toggle("privacy.remember-recent-files", "settings-privacy-file-history"),
+      <Privacy />,
     ],
   },
 } satisfies Record<string, Page>;

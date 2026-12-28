@@ -4,6 +4,7 @@ pub use crate::library::installed;
 pub use crate::library::opening::Failure;
 use crate::library::opening::{self, Opening};
 pub use crate::operations::{Activity, Notice, Queue, bus::serve};
+pub use crate::windows::{Installing, Launch};
 pub use luft_sandbox::running;
 use schelf_core::library::Source;
 

@@ -156,7 +156,7 @@ impl Queue {
             .collect()
     }
 
-    fn publish(&self) {
+    pub fn publish(&self) {
         let operations = Self::snapshot(&self.entries());
         match &self.0.events {
             Listener::Window(events) => {

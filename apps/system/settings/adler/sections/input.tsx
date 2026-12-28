@@ -95,18 +95,26 @@ export function Keyboard() {
         (id) => change({ "sources.xkb-options": [...keys().filter((s) => !caps.test(s)), ...(id ? [id] : [])] }),
       )}
       {toggle("media.lock-key-notices", "settings-keyboard-lock-notices")}
+      <TypingAssist />
+    </>
+  );
+}
+
+export function TypingAssist() {
+  return (
+    <>
       {toggle("access.screen-keyboard-enabled", "settings-accessibility-osk")}
       {heading("settings-accessibility-typing-assist")}
       {toggle("typing.stickykeys-enable", "settings-accessibility-sticky-keys")}
       {toggle("typing.slowkeys-enable", "settings-accessibility-slow-keys")}
       {() =>
         read<boolean>("typing.slowkeys-enable") &&
-        adjust("typing.slowkeys-delay", "settings-accessibility-slow-keys-delay", 0, 1000, 25, delay)
+        adjust("typing.slowkeys-delay", "settings-accessibility-slow-keys-delay", 100, 2000, 100, delay)
       }
       {toggle("typing.bouncekeys-enable", "settings-accessibility-bounce-keys")}
       {() =>
         read<boolean>("typing.bouncekeys-enable") &&
-        adjust("typing.bouncekeys-delay", "settings-accessibility-bounce-keys-delay", 0, 1000, 25, delay)
+        adjust("typing.bouncekeys-delay", "settings-accessibility-bounce-keys-delay", 100, 2000, 100, delay)
       }
     </>
   );

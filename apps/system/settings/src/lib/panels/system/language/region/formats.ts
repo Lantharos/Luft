@@ -1,4 +1,4 @@
-import { bcp47 } from '@luft/i18n';
+import { bcp47 } from '@luft/i18n/locales';
 
 export const FORMATS = [
 	'en_US.UTF-8',

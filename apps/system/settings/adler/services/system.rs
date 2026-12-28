@@ -43,6 +43,7 @@ pub(super) fn identify(out: &Sender) {
             "page":page,
             "hidden":policy.settings.hidden,
             "language":policy.region.language,
+            "timezone":policy.region.time_zone,
             "preview":preview(),
         }),
     );

@@ -1,5 +1,5 @@
 mod apply;
-mod brightness;
+pub mod brightness;
 mod state;
 
 use std::sync::Once;

@@ -1,7 +1,6 @@
 mod install;
 
 use std::collections::HashMap;
-use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
@@ -33,10 +32,65 @@ struct Inner {
     open: Mutex<Open>,
 }
 
-#[derive(Clone)]
-struct Installing {
-    path: String,
-    run_error: Option<String>,
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Installing {
+    pub path: String,
+    pub run_error: Option<String>,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct Launch {
+    pub token: Option<String>,
+    pub page: Option<String>,
+    pub installers: Vec<Installing>,
+    show_main: bool,
+}
+
+impl Launch {
+    pub fn current(preview: bool) -> Option<Self> {
+        let request = Self::prepare(
+            &Activation::current_process(),
+            launch_token().as_deref(),
+            preview,
+        );
+        (request.show_main || !request.installers.is_empty()).then_some(request)
+    }
+
+    fn prepare(activation: &Activation, token: Option<&str>, preview: bool) -> Self {
+        let page = activation
+            .arguments()
+            .iter()
+            .find(|arg| arg.starts_with(PAGE_SCHEME))
+            .cloned();
+        let mut show_main = true;
+        let mut installers = Vec::new();
+        for file in activation
+            .arguments()
+            .iter()
+            .filter(|argument| !argument.starts_with(PAGE_SCHEME))
+            .filter_map(|argument| activation.path(argument))
+            .filter(|path| path.is_file() || folder::is_app(path))
+        {
+            show_main = page.is_some();
+            let path = file.to_string_lossy().into_owned();
+            let run_error = if !preview && program::allowed(&file) {
+                match run(&path, token) {
+                    Ok(()) => continue,
+                    Err(error) => Some(error),
+                }
+            } else {
+                None
+            };
+            installers.push(Installing { path, run_error });
+        }
+        Self {
+            token: token.map(str::to_owned),
+            page,
+            installers,
+            show_main,
+        }
+    }
 }
 
 #[derive(Default)]
@@ -103,31 +157,14 @@ impl Windows {
     }
 
     fn activate(&self, activation: &Activation, token: Option<String>) {
-        let files: Vec<String> = activation
-            .paths()
-            .filter(|path| path.is_file() || folder::is_app(path))
-            .map(|path| path.to_string_lossy().into_owned())
-            .collect();
-        let page = activation
-            .arguments()
-            .iter()
-            .find(|argument| argument.starts_with(PAGE_SCHEME))
-            .cloned();
-        for file in &files {
-            let run_error = if program::allowed(Path::new(file)) {
-                match run(file, token.as_deref()) {
-                    Ok(()) => continue,
-                    Err(error) => Some(error),
-                }
-            } else {
-                None
-            };
-            if let Err(error) = self.open_installer(file.clone(), run_error) {
-                eprintln!("Schelf can't open a window for {file}: {error}");
+        let launch = Launch::prepare(activation, token.as_deref(), false);
+        for file in launch.installers {
+            if let Err(error) = self.open_installer(file.clone()) {
+                eprintln!("Schelf can't open a window for {}: {error}", file.path);
             }
         }
-        if page.is_some() || files.is_empty() {
-            self.show(page, token);
+        if launch.show_main {
+            self.show(launch.page, token);
         } else {
             self.quit_once_settled();
         }
@@ -145,12 +182,10 @@ impl Windows {
         self.0.events.emit(PAGE, ());
     }
 
-    fn open_installer(&self, path: String, run_error: Option<String>) -> Result<(), String> {
+    fn open_installer(&self, file: Installing) -> Result<(), String> {
         let request = self.next_request();
-        let title = file_title(&path);
-        self.open()
-            .installs
-            .insert(request, Installing { path, run_error });
+        let title = file_title(&file.path);
+        self.open().installs.insert(request, file);
         let closed = self.clone();
         let window = SabineWindow::for_current_app()
             .map(|window| install::window(window, &title, request))

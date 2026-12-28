@@ -45,7 +45,7 @@ pub struct Shared {
 }
 
 #[derive(Deserialize, Type)]
-struct SharedTarget {
+pub struct SharedTarget {
     id: String,
 }
 
@@ -70,7 +70,7 @@ async fn proxy() -> Result<Proxy<'static>, String> {
         .map_err(|error| explain(&error))
 }
 
-async fn read() -> Result<Vec<Shared>, String> {
+pub async fn read() -> Result<Vec<Shared>, String> {
     match proxy().await?.call::<_, _, Vec<Map>>("List", &()).await {
         Ok(grants) => Ok(grants.iter().filter_map(shared).collect()),
         Err(error) if absent(&error) => Ok(Vec::new()),
@@ -78,34 +78,41 @@ async fn read() -> Result<Vec<Shared>, String> {
     }
 }
 
+pub async fn observe_tandem(publish: impl Fn(bool)) {
+    let Ok(proxy) = tandem().await else {
+        return;
+    };
+    let Ok(mut changes) = proxy.receive_signal("EnabledChanged").await else {
+        return;
+    };
+    while let Some(message) = changes.next().await {
+        if let Ok(value) = message.body().deserialize::<bool>() {
+            publish(value);
+        }
+    }
+}
+
+pub async fn observe(publish: impl Fn(Vec<Shared>)) {
+    let Ok(proxy) = proxy().await else {
+        return;
+    };
+    let Ok(mut changes) = proxy.receive_signal("Changed").await else {
+        return;
+    };
+    while changes.next().await.is_some() {
+        if let Ok(shared) = read().await {
+            publish(shared);
+        }
+    }
+}
 fn watch(events: Events) {
     let settings = events.clone();
-    luft_app::spawn(async move {
-        let Ok(proxy) = tandem().await else {
-            return;
-        };
-        let Ok(mut changes) = proxy.receive_signal("EnabledChanged").await else {
-            return;
-        };
-        while let Some(message) = changes.next().await {
-            if let Ok(value) = message.body().deserialize::<bool>() {
-                settings.emit(TANDEM_CHANGED, value);
-            }
-        }
-    });
-    luft_app::spawn(async move {
-        let Ok(proxy) = proxy().await else {
-            return;
-        };
-        let Ok(mut changes) = proxy.receive_signal("Changed").await else {
-            return;
-        };
-        while changes.next().await.is_some() {
-            if let Ok(shared) = read().await {
-                events.emit(CHANGED, shared);
-            }
-        }
-    });
+    luft_app::spawn(observe_tandem(move |value| {
+        settings.emit(TANDEM_CHANGED, value);
+    }));
+    luft_app::spawn(observe(move |shared| {
+        events.emit(CHANGED, shared);
+    }));
 }
 
 async fn list(events: Events, Empty {}: Empty) -> Result<Vec<Shared>, String> {
@@ -113,7 +120,7 @@ async fn list(events: Events, Empty {}: Empty) -> Result<Vec<Shared>, String> {
     read().await
 }
 
-async fn revoke(SharedTarget { id }: SharedTarget) -> Result<(), String> {
+pub async fn revoke(SharedTarget { id }: SharedTarget) -> Result<(), String> {
     proxy()
         .await?
         .call::<_, _, ()>("Revoke", &(id,))
@@ -122,7 +129,7 @@ async fn revoke(SharedTarget { id }: SharedTarget) -> Result<(), String> {
 }
 
 #[derive(Deserialize, Type)]
-struct TandemSwitch {
+pub struct TandemSwitch {
     enabled: bool,
 }
 
@@ -137,7 +144,7 @@ async fn tandem() -> Result<Proxy<'static>, String> {
     .map_err(|error| explain(&error))
 }
 
-async fn enabled(Empty {}: Empty) -> Result<bool, String> {
+pub async fn enabled(Empty {}: Empty) -> Result<bool, String> {
     tandem()
         .await?
         .call("Enabled", &())
@@ -145,7 +152,7 @@ async fn enabled(Empty {}: Empty) -> Result<bool, String> {
         .map_err(|error| explain(&error))
 }
 
-async fn set_enabled(TandemSwitch { enabled }: TandemSwitch) -> Result<(), String> {
+pub async fn set_enabled(TandemSwitch { enabled }: TandemSwitch) -> Result<(), String> {
     tandem()
         .await?
         .call("SetEnabled", &(enabled,))

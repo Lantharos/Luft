@@ -58,7 +58,7 @@ function WindowControls() {
 }
 
 interface ShellProps {
-  sidebar: Child;
+  sidebar?: Child;
   title: Child;
   leading?: Child;
   actions?: Child;
@@ -69,6 +69,7 @@ interface ShellProps {
 
 export function Shell(props: ShellProps) {
   const [width, resize] = createSignal(1036);
+  const hasSidebar = props.sidebar !== undefined;
   const narrow = createMemo(() => width() < (props.locationBar ? 950 : 825));
   const wrap = createMemo(() => !!props.locationBar && width() < 700);
   const secondRow = createMemo(() => wrap() && width() < 560);
@@ -95,7 +96,7 @@ export function Shell(props: ShellProps) {
       onLayout={(w) => resize(w)}
       class="w-full h-full glass bg-glass text-text text-[15px] font-medium rounded-[19px] overflow-hidden"
     >
-      <view class="shrink-0" style={() => ({ width: narrow() ? 8 : 232 })} />
+      <view class="shrink-0" style={() => ({ width: !hasSidebar || narrow() ? 8 : 232 })} />
       <view
         class="grow min-w-0 flex-col my-2 mr-2 rounded-xl bg-surface overflow-hidden"
         onClick={() => focusSearch(false)}
@@ -110,6 +111,7 @@ export function Shell(props: ShellProps) {
           onDrag={{ start: () => windowAction("move") }}
         >
           {() =>
+            hasSidebar &&
             narrow() && <IconButton icon="sidebar-show" label={t("ui-window-sidebar")} onClick={() => showSidebar(true)} />
           }
           {props.leading}
@@ -134,6 +136,7 @@ export function Shell(props: ShellProps) {
         {props.children}
       </view>
       {() =>
+        hasSidebar &&
         narrow() &&
         sidebarOpen() && (
           <view
@@ -145,16 +148,18 @@ export function Shell(props: ShellProps) {
           />
         )
       }
-      <view
-        class="absolute w-[232px] h-full flex-col p-3 gap-[2px]"
-        style={() => ({
-          inset: [0, null, 0, 0],
-          display: !narrow() || sidebarOpen() ? "flex" : "none",
-          background: narrow() ? colors.surface : undefined,
-        })}
-      >
-        {props.sidebar}
-      </view>
+      {hasSidebar && (
+        <view
+          class="absolute w-[232px] h-full flex-col p-3 gap-[2px]"
+          style={() => ({
+            inset: [0, null, 0, 0],
+            display: !narrow() || sidebarOpen() ? "flex" : "none",
+            background: narrow() ? colors.surface : undefined,
+          })}
+        >
+          {props.sidebar}
+        </view>
+      )}
       {props.overlay}
     </view>
   );

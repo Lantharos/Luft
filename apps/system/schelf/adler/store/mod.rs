@@ -33,40 +33,50 @@ fn result(value: Result<impl Serialize, String>) -> Value {
     }
 }
 
+struct Commands {
+    sender: std::sync::mpsc::Sender<Message>,
+    policy: tokio::task::JoinHandle<()>,
+}
+
+impl Drop for Commands {
+    fn drop(&mut self) {
+        self.policy.abort();
+        let _ = self.sender.send(Message::Close);
+    }
+}
+
 enum Message {
+    Close,
     Command(String, Value, Cancel),
     Policy(Box<luft_policy::Policy>),
     Listing(Box<catalog::Alternative>),
 }
 
-pub fn start(out: Sender) -> impl FnMut(&str, &str) {
-    let preview = std::env::var("GSETTINGS_BACKEND").as_deref() == Ok("memory");
+pub fn start(
+    out: Sender,
+    installer: Option<schelf_lib::native::Installing>,
+    preview: bool,
+) -> impl FnMut(&str, &str) {
     out.send("schelf.preview", &preview);
-    if !preview {
-        operations::start(out.clone());
-    }
-    if let Some(route) = std::env::args_os().skip(1).find_map(|arg| {
-        percent_encoding::percent_decode_str(arg.to_str()?.strip_prefix("schelf:")?)
-            .decode_utf8()
-            .ok()
-            .map(|value| value.into_owned())
-    }) {
-        out.send("schelf.route", &route);
-    }
-    let paths = files::arguments();
-    out.send("schelf.files", &paths);
+    let client = (!preview).then(|| operations::start(out.clone()));
+    let active = client.clone();
+    out.send("schelf.installer", &installer);
     let mut extensions = extensions::start(out.clone());
     let mut image = media::loader(out.clone());
     let search = catalog::packages(out.clone());
     let (tx, rx) = std::sync::mpsc::channel::<Message>();
     let mut cancel = Cancel::default();
     let notify = tx.clone();
-    policy::watch(move |policy| notify.send(Message::Policy(Box::new(policy))).is_ok());
+    let watch = policy::watch(move |policy| notify.send(Message::Policy(Box::new(policy))).is_ok());
     let ready = tx.clone();
     let alternatives = catalog::alternatives(move |listing| {
         let _ = ready.send(Message::Listing(Box::new(listing)));
     });
 
+    let commands = Commands {
+        sender: tx,
+        policy: watch,
+    };
     std::thread::spawn(move || {
         let mut parcels = std::collections::HashMap::new();
         let mut apps = Vec::new();
@@ -75,6 +85,9 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) {
         let mut pending = sources::Pending::default();
         let mut policy = luft_policy::Policy::load();
         policy::publish(&out, &policy, &jobs, &parcels);
+        if !preview && installer.is_none() {
+            out.send("schelf.profile", &result(Ok(invited::state())));
+        }
         out.send(
             "schelf.unavailable",
             &schelf_core::library::system::unavailable(),
@@ -83,6 +96,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) {
         let mut current_file = None;
         while let Ok(message) = rx.recv() {
             let (topic, arg, token) = match message {
+                Message::Close => break,
                 Message::Command(topic, arg, token) => (topic, arg, token),
                 Message::Policy(current) => {
                     if *current == policy {
@@ -113,27 +127,29 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) {
                     &preferences::handle(&apps, &arg, preview),
                 ),
                 "schelf.parcel" => {
-                    let index = arg.as_u64().unwrap_or_default() as usize;
-                    if let Some(path) = paths.get(index) {
-                        let key = format!("file/{index}");
+                    if let Some(file) = &installer {
+                        let key = "file/local".to_owned();
                         parcels.remove(&key);
                         if let Some(previous) = current_file.take() {
                             jobs.remove(&previous);
                         }
 
-                        let mut reply = result(files::Parcel::inspect(path).map(|parcel| {
-                            let mut file = parcel.details().clone();
-                            if let Some(id) = parcel.listing_id() {
-                                sequence += 1;
-                                let plan = format!("{key}/{sequence}");
-                                alternatives(plan.clone(), id.to_owned());
-                                file["listingKey"] = json!(plan);
-                                current_file = Some(plan);
-                            }
-                            parcels.insert(key, parcel);
-                            file
-                        }));
-                        reply["index"] = json!(index);
+                        let reply = result(
+                            files::Parcel::inspect(std::path::Path::new(&file.path)).map(
+                                |parcel| {
+                                    let mut file = parcel.details().clone();
+                                    if let Some(id) = parcel.listing_id() {
+                                        sequence += 1;
+                                        let plan = format!("{key}/{sequence}");
+                                        alternatives(plan.clone(), id.to_owned());
+                                        file["listingKey"] = json!(plan);
+                                        current_file = Some(plan);
+                                    }
+                                    parcels.insert(key, parcel);
+                                    file
+                                },
+                            ),
+                        );
                         out.send("schelf.parcel", &reply);
                     }
                 }
@@ -167,6 +183,18 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) {
                 }
                 "schelf.sources" => sources::list(&out, &mut jobs),
                 _ if preview => (),
+                "schelf.refresh" => {
+                    let sender = out.clone();
+                    std::thread::spawn(move || {
+                        let refreshed = if arg == true {
+                            store::refresh().is_ok()
+                        } else {
+                            let _ = store::check_revocations();
+                            false
+                        };
+                        sender.send("schelf.refreshed", &json!({"catalog":refreshed}));
+                    });
+                }
                 "schelf.launch" => {
                     if let Some(app) = apps.iter().find(|app| app.key == id)
                         && let Some(desktop) = app.desktop.clone()
@@ -223,7 +251,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) {
                     };
                     match plan {
                         Ok(plan) => operations::run(
-                            &out,
+                            client.as_deref().expect("active operation queue"),
                             plan,
                             token,
                             id,
@@ -272,7 +300,9 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) {
     move |topic, json| {
         if topic == "schelf.cancel" {
             cancel.cancel();
-            operations::cancel_active();
+            if let Some(client) = &active {
+                client.stop();
+            }
         } else if let Ok(arg) = serde_json::from_str::<Value>(json) {
             if topic == "schelf.browse" && arg["limit"].is_null() {
                 search(arg["query"].as_str().unwrap_or_default().to_owned());
@@ -289,7 +319,9 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) {
                 if topic == "schelf.run" {
                     cancel = Cancel::default();
                 }
-                let _ = tx.send(Message::Command(topic.into(), arg, cancel.clone()));
+                let _ = commands
+                    .sender
+                    .send(Message::Command(topic.into(), arg, cancel.clone()));
             }
         }
     }

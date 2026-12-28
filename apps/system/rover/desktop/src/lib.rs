@@ -15,7 +15,10 @@ use luft_app::{Backdrop, GlassWindow};
 use sabine::SabineWindow;
 
 pub use archives::{is_archive, unpack_archive};
-pub use details::inspect::open_with;
+pub use details::inspect::{
+    details::{FileDetails, inspect as file_details},
+    open_with,
+};
 pub use details::look::{FolderLook, read as folder_look, set as set_folder_look};
 pub use encryption::hold::{HOLD_FILE, HOLD_VAULT, hold_file, hold_vault};
 pub use encryption::native as vaults;

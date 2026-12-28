@@ -1,16 +1,13 @@
 mod sheet;
 
-use std::collections::HashMap;
 use std::fmt::Display;
 use std::fs::{File, OpenOptions};
 use std::io::{self, Seek, Write};
-use std::os::fd::{AsFd, FromRawFd};
+use std::os::fd::FromRawFd;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
-use zbus::{Fd, Variant};
-
-use crate::portal::{self, FileChooser, Response, uri_path};
+use crate::portal::{self, FileChooser, uri_path};
 use sheet::{Block, Font};
 
 const GROUPS_PER_LINE: usize = 4;
@@ -195,17 +192,9 @@ impl Sheet<'_> {
         let document = sheet::pdf(&self.blocks())
             .map_err(explained(problem))
             .and_then(|pdf| sealed_file(&pdf).map_err(explained(problem)))?;
-        let (response, _) = portal::request("org.freedesktop.portal.Print", "Print", |token| {
-            let options = HashMap::from([("handle_token", Variant::from(token))]);
-            ("", &self.title, Fd::from(document.as_fd()), options)
-        })
-        .await
-        .map_err(explained(problem))?;
-        match response {
-            Response::Answered => Ok(true),
-            Response::Cancelled => Ok(false),
-            Response::Ended => Err(problem.to_owned()),
-        }
+        portal::print::document("", &self.title, &document, None)
+            .await
+            .map_err(explained(problem))
     }
 }
 

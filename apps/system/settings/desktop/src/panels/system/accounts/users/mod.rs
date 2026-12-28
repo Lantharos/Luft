@@ -1,4 +1,4 @@
-mod password;
+pub mod password;
 mod picture;
 pub mod sign_in;
 
@@ -109,7 +109,7 @@ pub async fn users(Empty {}: Empty) -> Result<Users, String> {
     Ok(Users { me, others })
 }
 
-async fn choose_picture(Empty {}: Empty) -> Result<bool, String> {
+pub async fn choose_picture(Empty {}: Empty) -> Result<bool, String> {
     let Some(picture) = picture::choose().await? else {
         return Ok(false);
     };

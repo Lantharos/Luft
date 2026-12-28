@@ -11,7 +11,7 @@ const GREETER: &str = "com.lantharos.Greeter1";
 const GREETER_PATH: &str = "/com/lantharos/Greeter1";
 
 #[derive(Deserialize, Type)]
-struct DeveloperTools {
+pub struct DeveloperTools {
     on: bool,
 }
 
@@ -21,7 +21,7 @@ async fn greeter() -> Result<Proxy<'static>, String> {
         .map_err(|error| explain(&error))
 }
 
-async fn read(Empty {}: Empty) -> Result<Option<bool>, String> {
+pub async fn read(Empty {}: Empty) -> Result<Option<bool>, String> {
     match greeter().await?.get_property("DeveloperTools").await {
         Ok(on) => Ok(Some(on)),
         Err(error) if absent(&error) => Ok(None),
@@ -29,7 +29,7 @@ async fn read(Empty {}: Empty) -> Result<Option<bool>, String> {
     }
 }
 
-async fn set(DeveloperTools { on }: DeveloperTools) -> Result<(), String> {
+pub async fn set(DeveloperTools { on }: DeveloperTools) -> Result<(), String> {
     greeter()
         .await?
         .call_with_flags::<_, _, ()>(

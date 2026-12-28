@@ -6,6 +6,8 @@ import { computer, dialog, info, navigation, setDialog } from "../sections/share
 import { Action, close, field, loading, scroll, run } from "../connections/common";
 import { names, offered, services, signIn } from "./session";
 import { Prints } from "./prints";
+import { People } from "./profile";
+import { Calendars } from "./calendars";
 import { Keys } from "./keys";
 
 function add() {
@@ -125,6 +127,7 @@ export function Accounts() {
   const online = feed<OnlineAccounts | null>("settings.accounts");
   return (
     <>
+      <People />
       <Prints />
       <Keys />
       {heading("settings-accounts-online")}
@@ -160,6 +163,7 @@ export function Accounts() {
           </>
         );
       }}
+      <Calendars />
     </>
   );
 }

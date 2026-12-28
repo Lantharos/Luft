@@ -14,6 +14,14 @@ rover-files-same-name = More than one item would be named { $name }
 rover-files-invalid-file-name = Invalid file name
 rover-files-invalid-source = Invalid source path
 
+## Printing
+
+rover-print-read-error = Rover couldn’t read “{ $name }” for printing.
+rover-print-prepare-error = Rover couldn’t prepare these files for printing.
+rover-print-pages-error = The selected pages aren’t in the document.
+rover-print-portal-error = The print dialog couldn’t open.
+rover-print-submit-error = The document couldn’t be sent to the printer.
+
 ## Copying, moving and deleting
 
 rover-operations-cancelled = Operation cancelled

@@ -1,3 +1,4 @@
+import { startupControls, type StartupState } from "./startup";
 import { homes } from "./homes";
 import { turnOn, unlocking } from "./unlocking";
 import { feed } from "@lantharos/adler";
@@ -26,17 +27,16 @@ interface Security {
   required: boolean;
   needsRecovery: boolean;
   error?: string;
-  trust: {
-    disk: Disk;
-    secureBoot: string;
-    tpm: { usable: boolean };
-    startup: { withoutKey: boolean };
-    drives: {
-      available: boolean;
-      autoUnlock: number;
-      changing: { change: string | null; state: string; progress: number } | null;
-    };
-  } | null;
+  trust:
+    | (StartupState & {
+        disk: Disk;
+        drives: {
+          available: boolean;
+          autoUnlock: number;
+          changing: { change: string | null; state: string; progress: number } | null;
+        };
+      })
+    | null;
 }
 const security = feed<Security>("settings.trust");
 function summary(disk: Disk, withoutKey: boolean) {
@@ -132,6 +132,7 @@ export function Encryption() {
             )}
           </>
         )}
+        {!computer().preview && startupControls(state.trust, disk.encrypted)}
       </>
     );
   };

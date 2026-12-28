@@ -5,12 +5,12 @@ use crate::Sender;
 use luft_policy::{Follow, Policy};
 use serde_json::json;
 
-pub fn watch(changed: impl Fn(Policy) -> bool + Send + 'static) {
+pub fn watch(changed: impl Fn(Policy) -> bool + Send + 'static) -> tokio::task::JoinHandle<()> {
     luft_dbus::runtime::spawn(async move {
         if let Err(error) = observe(changed).await {
             eprintln!("Schelf stopped following the policy: {error}");
         }
-    });
+    })
 }
 
 async fn observe(changed: impl Fn(Policy) -> bool) -> std::io::Result<()> {

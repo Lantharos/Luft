@@ -22,30 +22,30 @@ static WATCH: Once = Once::new();
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-struct Clock {
+pub struct Clock {
     timezone: String,
     automatic: bool,
     can_automatic: bool,
 }
 
 #[derive(Serialize, Type)]
-struct Zone {
+pub struct Zone {
     id: String,
     country: Option<String>,
 }
 
 #[derive(Deserialize, Type)]
-struct Timezone {
+pub struct Timezone {
     timezone: String,
 }
 
 #[derive(Deserialize, Type)]
-struct Automatic {
+pub struct Automatic {
     enabled: bool,
 }
 
 #[derive(Deserialize, Type)]
-struct Time {
+pub struct Time {
     usec: i64,
 }
 
@@ -55,7 +55,7 @@ async fn proxy(interface: &'static str) -> Result<Proxy<'static>, String> {
         .map_err(failed)
 }
 
-async fn read() -> Result<Clock, String> {
+pub async fn read() -> Result<Clock, String> {
     let timedated = proxy(TIMEDATED).await?;
     Ok(Clock {
         timezone: timedated.get_property("Timezone").await.map_err(failed)?,
@@ -64,12 +64,17 @@ async fn read() -> Result<Clock, String> {
     })
 }
 
+pub async fn changes() -> Result<zbus::proxy::SignalStream<'static>, String> {
+    proxy(PROPERTIES)
+        .await?
+        .receive_signal("PropertiesChanged")
+        .await
+        .map_err(failed)
+}
+
 fn watch(events: Events) {
     luft_app::spawn(async move {
-        let Ok(properties) = proxy(PROPERTIES).await else {
-            return;
-        };
-        let Ok(mut changes) = properties.receive_signal("PropertiesChanged").await else {
+        let Ok(mut changes) = changes().await else {
             return;
         };
         while changes.next().await.is_some() {
@@ -99,7 +104,7 @@ fn countries() -> HashMap<String, String> {
         .collect()
 }
 
-async fn zones(Empty {}: Empty) -> Result<Vec<Zone>, String> {
+pub async fn zones(Empty {}: Empty) -> Result<Vec<Zone>, String> {
     let listed: Vec<String> = proxy(TIMEDATED)
         .await?
         .call("ListTimezones", &())
@@ -127,15 +132,15 @@ async fn call(method: &str, body: &(impl Serialize + DynamicType)) -> Result<(),
         .map_err(failed)
 }
 
-async fn set_timezone(Timezone { timezone }: Timezone) -> Result<(), String> {
+pub async fn set_timezone(Timezone { timezone }: Timezone) -> Result<(), String> {
     call("SetTimezone", &(timezone, true)).await
 }
 
-async fn set_automatic(Automatic { enabled }: Automatic) -> Result<(), String> {
+pub async fn set_automatic(Automatic { enabled }: Automatic) -> Result<(), String> {
     call("SetNTP", &(enabled, true)).await
 }
 
-async fn set_time(Time { usec }: Time) -> Result<(), String> {
+pub async fn set_time(Time { usec }: Time) -> Result<(), String> {
     call("SetTime", &(usec, false, true)).await
 }
 

@@ -1,9 +1,10 @@
-import { createMemo, createSignal, feed, post, type Child } from "@lantharos/adler";
+import { createMemo, createSignal, feed, type Child } from "@lantharos/adler";
 import { Button, Dialog, Icon, IconButton, Scroll, TextField, colors, t } from "@luft/porcelain";
 import { row, rowHeight } from "../controls";
 
 interface Computer {
   language: string | null;
+  timezone: string | null;
   hidden: string[];
   user: string;
   login: string;
@@ -16,7 +17,6 @@ interface Computer {
   storage: { size: string; free: string; used: number } | null;
 }
 export const computer = () => feed<Computer>("settings.system")()!;
-export const command = (action: string, params: object) => post("settings.command", { action, ...params });
 export const [dialog, setDialog] = createSignal<(() => Child) | null>(null);
 const close = () => setDialog(null);
 
@@ -145,8 +145,8 @@ export function picker<T extends string | number>(
                       <view
                         class="items-center gap-3 h-[46px] hover:bg-hover rounded-[11px] px-3"
                         onClick={() => {
-                          if (current() !== option.id) choose(option.id);
                           close();
+                          if (current() !== option.id) choose(option.id);
                         }}
                         accessibility={() => ({ role: "button", label: option.label, checked: current() === option.id })}
                       >

@@ -1,6 +1,6 @@
 mod listing;
 mod page;
-mod unreviewed;
+pub mod unreviewed;
 
 use std::sync::Once;
 
@@ -13,7 +13,7 @@ use zbus::{Proxy, Variant};
 
 use listing::Listed;
 pub use listing::{Extension, ExtensionSettingValue};
-use page::PageSection;
+pub use page::PageSection;
 
 const ROOF: &str = "com.lantharos.Roof.Extensions";
 const PATH: &str = "/com/lantharos/Roof/Extensions";
@@ -76,11 +76,11 @@ async fn extensions(events: Events, Empty {}: Empty) -> Result<Vec<Extension>, S
 }
 
 #[derive(Deserialize, specta::Type)]
-struct ExtensionTarget {
-    id: String,
+pub struct ExtensionTarget {
+    pub id: String,
 }
 
-async fn request(method: &str, ExtensionTarget { id }: ExtensionTarget) -> Result<(), String> {
+pub async fn request(method: &str, ExtensionTarget { id }: ExtensionTarget) -> Result<(), String> {
     proxy()
         .await?
         .call::<_, _, ()>(method, &(id,))
@@ -89,13 +89,13 @@ async fn request(method: &str, ExtensionTarget { id }: ExtensionTarget) -> Resul
 }
 
 #[derive(Deserialize, specta::Type)]
-struct ExtensionSettingChange {
+pub struct ExtensionSettingChange {
     id: String,
     key: String,
     value: ExtensionSettingValue,
 }
 
-async fn set(
+pub async fn set(
     ExtensionSettingChange { id, key, value }: ExtensionSettingChange,
 ) -> Result<(), String> {
     proxy()
@@ -131,7 +131,7 @@ pub async fn set_shortcut(
     .map_err(dbus::failed)
 }
 
-async fn page(ExtensionTarget { id }: ExtensionTarget) -> Result<Vec<PageSection>, String> {
+pub async fn page(ExtensionTarget { id }: ExtensionTarget) -> Result<Vec<PageSection>, String> {
     let json: String = proxy()
         .await?
         .call("Page", &(id,))
@@ -141,18 +141,22 @@ async fn page(ExtensionTarget { id }: ExtensionTarget) -> Result<Vec<PageSection
 }
 
 #[derive(Deserialize, specta::Type)]
-struct ExtensionAct {
+pub struct ExtensionAct {
     id: String,
     control: String,
     value: ExtensionSettingValue,
 }
 
-async fn act(ExtensionAct { id, control, value }: ExtensionAct) -> Result<(), String> {
+pub async fn act(ExtensionAct { id, control, value }: ExtensionAct) -> Result<(), String> {
     proxy()
         .await?
         .call::<_, _, ()>("Act", &(id, control, Variant::from(value)))
         .await
         .map_err(dbus::failed)
+}
+
+pub fn can_add() -> bool {
+    packager().is_ok()
 }
 
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
@@ -161,7 +165,7 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .bridge_event(&PAGE_CHANGED)
         .with_async("extensions", events, extensions)
         .command("extensions_can_be_added", |Empty {}| {
-            Ok::<_, String>(packager().is_ok())
+            Ok::<_, String>(can_add())
         })
         .command_async("extensions_enable", |target| request("Enable", target))
         .command_async("extensions_disable", |target| request("Disable", target))

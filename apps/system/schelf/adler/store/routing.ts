@@ -1,28 +1,36 @@
-import { createEffect, feed, untrack } from "@lantharos/adler";
-import { installedItems, type Page } from "../catalog.ts";
+import { createEffect, feed, untrack, type Accessor } from "@lantharos/adler";
+import { installedItems, type Collection, type Page } from "../catalog.ts";
 import { reviewAccess } from "../management/preferences.tsx";
+import { dialogOpen } from "@luft/porcelain";
 import { inventory } from "./data.ts";
 
-export function route(visit: (destination: Page) => void, load: () => void) {
-  const link = feed<string>("schelf.route");
-  let handled = false;
+export function route(visit: (destination: Page) => void, load: () => void, data: Accessor<Collection | null | undefined>) {
+  const link = feed<{ target: string }>("schelf.route");
+  let handled: ReturnType<typeof link>;
   createEffect(() => {
-    const target = link();
-    if (!target || handled) return;
+    const request = link();
+    if (!request || handled === request || dialogOpen()) return;
+    const { target } = request;
     const open = (page: Page) => {
-      handled = true;
+      handled = request;
       untrack(() => visit(page));
     };
     if (target === "updates" || target === "extensions" || target === "installed") return open({ section: target });
-    if (target.startsWith("search?")) return open({ section: "discover", query: target.slice(7) });
+    if (target.startsWith("search?")) return open({ section: "discover", query: target.slice(7).trim() });
     if (target.startsWith("app/")) {
       const id = target.slice(4);
-      if (id && !id.includes("/"))
-        open({
-          section: "discover",
-          product: { id, name: id, summary: "", icon: "", kind: "app", description: "", categories: [], keywords: [] },
-        });
-      return;
+      if (!id || id.includes("/")) return;
+      load();
+      const collection = data();
+      const records = inventory();
+      if (collection === undefined || !records) return;
+      const items = collection?.items ?? [];
+      const record = records.find((app) => app.listing === id);
+      const product = record ? installedItems([], items, [record])[0] : items.find((item) => item.id === id);
+      return open({
+        section: "discover",
+        product: product ?? { id, name: id, summary: "", icon: "", kind: "app", description: "", categories: [], keywords: [] },
+      });
     }
     const delimiter = target.indexOf("?");
     const action = target.slice(0, delimiter);
@@ -36,9 +44,9 @@ export function route(visit: (destination: Page) => void, load: () => void) {
         ? records.find((item) => item.desktop === id.replace(/\.desktop$/, "") + ".desktop")
         : (records.find((item) => item.key === "appimage/" + id) ??
           (action === "full-access" ? records.find((item) => item.source === "flatpak" && item.id === id) : undefined));
-    handled = true;
+    handled = request;
     if (!record) return;
-    open({ section: "installed", product: installedItems([], [], [record])[0] });
+    open({ section: "installed", product: installedItems([], data()?.items ?? [], [record])[0] });
     if (action !== "app") reviewAccess(record, action === "full-access");
   });
 }

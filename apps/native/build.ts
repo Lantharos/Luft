@@ -11,7 +11,7 @@ const result = await Bun.build({
   minify: true,
   tsconfig: "./tsconfig.json",
   jsx: { development: false, runtime: "automatic", importSource: "@lantharos/adler" },
-  define: { mochi: JSON.stringify(await symbols(outdir)) },
+  define: { mochi: JSON.stringify(await symbols(`${import.meta.dir}/target`)) },
   plugins: [tailwind({ colors })],
 });
 

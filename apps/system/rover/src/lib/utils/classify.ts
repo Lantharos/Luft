@@ -69,6 +69,23 @@ const PROGRAMS = new Set([
 	'application/x-ms-ne-executable'
 ]);
 
+export const IMAGE_PREVIEWS = [
+	'image/jpeg',
+	'image/png',
+	'image/apng',
+	'image/gif',
+	'image/webp',
+	'image/bmp',
+	'image/svg+xml',
+	'image/vnd.microsoft.icon',
+	'image/avif'
+];
+
+export function printableType(mimeType: string | null | undefined) {
+	if (!mimeType) return false;
+	return mimeType === 'application/pdf' || IMAGE_PREVIEWS.includes(mimeType) || isText(mimeType);
+}
+
 export function isText(mime: string) {
 	return mime.startsWith('text/') || TEXT_APPLICATIONS.has(mime) || mime.endsWith('+json') || mime.endsWith('+xml');
 }

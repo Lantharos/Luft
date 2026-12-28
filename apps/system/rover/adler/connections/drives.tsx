@@ -214,7 +214,7 @@ export function CloudDrives({ app }: { app: Browser }) {
           </view>
           {(status(d) || d.conflicts.length > 0) && (
             <IconButton
-              icon={d.conflicts.length ? "alert-triangle" : "info"}
+              icon={d.conflicts.length ? "triangle-alert" : "info"}
               label={status(d) || d.name}
               onClick={() => details(d)}
             />

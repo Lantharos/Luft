@@ -1,3 +1,6 @@
+#[path = "../printing/mod.rs"]
+mod printing;
+
 use crate::Sender;
 use gio::{File, glib, prelude::*};
 use luft_dbus::runtime;
@@ -39,6 +42,16 @@ pub fn request(topic: &str, json: &str, out: &Sender) -> bool {
                 && let Err(error) = open_with::launch(&path, &id, None)
             {
                 out.send("rover.locationError", &[error]);
+            }
+        }
+        "rover.print" => {
+            if let Ok(uris) = serde_json::from_str::<Vec<String>>(json) {
+                let out = out.clone();
+                runtime::spawn(async move {
+                    if let Err(error) = printing::print(out.portal_parent(), uris).await {
+                        out.send("rover.locationError", &[error]);
+                    }
+                });
             }
         }
         "rover.convert" => {

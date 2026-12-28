@@ -41,6 +41,12 @@ pub(super) fn initial(out: &Sender) -> File {
         }
     }
     if targets.is_empty() {
+        if let Some(state) = out.restored()
+            && let Some(index) = state["active"].as_u64()
+            && let Some(uri) = state["tabs"][index as usize]["uri"].as_str()
+        {
+            return File::for_uri(uri);
+        }
         return File::for_path(glib::home_dir());
     }
     let tabs: Vec<_> = targets

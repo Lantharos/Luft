@@ -1,6 +1,6 @@
-mod bus;
-mod snapshot;
-mod watch;
+pub mod bus;
+pub mod snapshot;
+pub mod watch;
 
 use std::sync::Once;
 
@@ -48,7 +48,7 @@ impl NewKey {
 }
 
 #[derive(Deserialize, Type)]
-struct Generate {
+pub struct Generate {
     name: String,
     kind: NewKey,
 }
@@ -59,7 +59,7 @@ struct SshKeyTarget {
 }
 
 #[derive(Deserialize, Type)]
-struct Confirm {
+pub struct Confirm {
     fingerprint: String,
     confirm: bool,
 }
@@ -69,11 +69,11 @@ async fn keyring(events: Events, Empty {}: Empty) -> Result<Option<Keyring>, Str
     Ok(snapshot::read().await?)
 }
 
-async fn access(Empty {}: Empty) -> Result<Option<Access>, String> {
+pub async fn access(Empty {}: Empty) -> Result<Option<Access>, String> {
     Ok(bus::optional(snapshot::access().await)?)
 }
 
-async fn reseal(Empty {}: Empty) -> Result<(), String> {
+pub async fn reseal(Empty {}: Empty) -> Result<(), String> {
     bus::call(STATUS, "Reseal", &())
         .await
         .map_err(|problem| match problem {
@@ -82,7 +82,7 @@ async fn reseal(Empty {}: Empty) -> Result<(), String> {
         })
 }
 
-async fn confirmed<B: Serialize + DynamicType>(method: &str, body: &B) -> Result<bool, String> {
+pub async fn confirmed<B: Serialize + DynamicType>(method: &str, body: &B) -> Result<bool, String> {
     match bus::call::<_, ()>(ACCESS, method, body).await {
         Ok(()) => Ok(true),
         Err(Problem::Denied) => Ok(false),
@@ -90,13 +90,17 @@ async fn confirmed<B: Serialize + DynamicType>(method: &str, body: &B) -> Result
     }
 }
 
-async fn set_confirm(
+pub async fn set_confirm(
     Confirm {
         fingerprint,
         confirm,
     }: Confirm,
 ) -> Result<(), String> {
     Ok(bus::call(SSH, "SetConfirm", &(fingerprint, confirm)).await?)
+}
+
+pub async fn generate(Generate { name, kind }: Generate) -> Result<String, String> {
+    Ok(bus::call::<_, String>(SSH, "Generate", &(name, kind.kind())).await?)
 }
 
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
@@ -126,12 +130,7 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command_async("keyring_clear_history", |Empty {}| async {
             confirmed("ClearHistory", &()).await
         })
-        .command_async(
-            "keyring_ssh_generate",
-            |Generate { name, kind }| async move {
-                Ok(bus::call::<_, String>(SSH, "Generate", &(name, kind.kind())).await?)
-            },
-        )
+        .command_async("keyring_ssh_generate", generate)
         .command_async(
             "keyring_ssh_public_key",
             |SshKeyTarget { fingerprint }| async move {

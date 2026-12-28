@@ -38,7 +38,7 @@ struct LoginSession {
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-struct LoginScreen {
+pub struct LoginScreen {
     shared_wallpaper: Option<String>,
     show_users: bool,
     hidden_users: Vec<String>,
@@ -96,7 +96,7 @@ where
         .map_err(failed)
 }
 
-async fn read() -> Result<Option<LoginScreen>, String> {
+pub async fn read() -> Result<Option<LoginScreen>, String> {
     let mut properties: Properties = match greeter(PROPERTIES).await?.call("GetAll", &GREETER).await
     {
         Ok(properties) => properties,
@@ -118,20 +118,24 @@ async fn read() -> Result<Option<LoginScreen>, String> {
     }))
 }
 
-fn watch(events: Events) {
-    luft_app::spawn(async move {
-        let Ok(properties) = greeter(PROPERTIES).await else {
-            return;
-        };
-        let Ok(mut changes) = properties.receive_signal("PropertiesChanged").await else {
-            return;
-        };
-        while changes.next().await.is_some() {
-            if let Ok(Some(screen)) = read().await {
-                events.emit(LOGIN_CHANGED, screen);
-            }
+pub async fn observe(publish: impl Fn(LoginScreen)) {
+    let Ok(properties) = greeter(PROPERTIES).await else {
+        return;
+    };
+    let Ok(mut changes) = properties.receive_signal("PropertiesChanged").await else {
+        return;
+    };
+    while changes.next().await.is_some() {
+        if let Ok(Some(screen)) = read().await {
+            publish(screen);
         }
-    });
+    }
+}
+
+fn watch(events: Events) {
+    luft_app::spawn(observe(move |screen| {
+        events.emit(LOGIN_CHANGED, screen);
+    }));
 }
 
 async fn screen(events: Events, Empty {}: Empty) -> Result<Option<LoginScreen>, String> {
@@ -142,7 +146,7 @@ async fn screen(events: Events, Empty {}: Empty) -> Result<Option<LoginScreen>, 
     Ok(screen)
 }
 
-async fn change<B: Serialize + DynamicType>(method: &str, body: &B) -> Result<(), String> {
+pub async fn change<B: Serialize + DynamicType>(method: &str, body: &B) -> Result<(), String> {
     greeter(GREETER)
         .await?
         .call_with_flags::<_, _, ()>(method, MethodFlags::ALLOW_INTERACTIVE_AUTH, body)
@@ -151,7 +155,7 @@ async fn change<B: Serialize + DynamicType>(method: &str, body: &B) -> Result<()
         .map_err(explain)
 }
 
-async fn choose_wallpaper(Empty {}: Empty) -> Result<bool, String> {
+pub async fn choose_wallpaper(Empty {}: Empty) -> Result<bool, String> {
     let title = t!(L10N, "desktop-picture-choose-title");
     let filter = t!(L10N, "desktop-picture-filter");
     let Some(uri) = portal::open_file(

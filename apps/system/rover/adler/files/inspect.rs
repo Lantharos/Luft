@@ -2,6 +2,7 @@ use gio::prelude::*;
 use gio::{Cancellable, File, FileQueryInfoFlags, FileType, glib};
 use serde::Serialize;
 
+use super::preview::text::{self, Text};
 use crate::Sender;
 
 #[derive(Serialize)]
@@ -14,10 +15,10 @@ struct Metadata {
     target: Option<String>,
     created: Option<String>,
     modified: Option<String>,
-    text: Option<String>,
+    text: Option<Text>,
 }
 
-fn inspect(file: &File, preview: bool) -> Result<Metadata, glib::Error> {
+fn inspect(file: &File, preview: bool, markdown: bool) -> Result<Metadata, glib::Error> {
     let info = file.query_info(
         "standard::type,standard::symlink-target,owner::user,owner::group,unix::mode,time::created,time::modified",
         FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
@@ -33,9 +34,7 @@ fn inspect(file: &File, preview: bool) -> Result<Metadata, glib::Error> {
             .map(String::from)
     };
     let text = if preview && info.file_type() == FileType::Regular {
-        let stream = file.read(Cancellable::NONE)?;
-        let bytes = stream.read_bytes(8192, Cancellable::NONE)?;
-        (!bytes.contains(&0)).then(|| String::from_utf8_lossy(&bytes).into_owned())
+        text::read(file, markdown, false)?
     } else {
         None
     };
@@ -51,7 +50,9 @@ fn inspect(file: &File, preview: bool) -> Result<Metadata, glib::Error> {
             .has_attribute("unix::mode")
             .then(|| format!("{:04o}", info.attribute_uint32("unix::mode") & 0o7777)),
         target: info
-            .symlink_target()
+            .has_attribute("standard::symlink-target")
+            .then(|| info.symlink_target())
+            .flatten()
             .map(|path| glib::filename_display_name(path).into()),
         created: date("time::created"),
         modified: date("time::modified"),
@@ -60,12 +61,12 @@ fn inspect(file: &File, preview: bool) -> Result<Metadata, glib::Error> {
 }
 
 pub(super) fn request(out: Sender, json: &str) {
-    let Ok((uri, preview)) = serde_json::from_str::<(String, bool)>(json) else {
+    let Ok((uri, preview, markdown)) = serde_json::from_str::<(String, bool, bool)>(json) else {
         return;
     };
     glib::MainContext::ref_thread_default().spawn_local(async move {
         let file = File::for_uri(&uri);
-        let result = gio::spawn_blocking(move || inspect(&file, preview))
+        let result = gio::spawn_blocking(move || inspect(&file, preview, markdown))
             .await
             .expect("file metadata worker");
         let (metadata, error) = match result {

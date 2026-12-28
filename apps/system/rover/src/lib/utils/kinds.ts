@@ -1,4 +1,4 @@
-import { APP_BUNDLES, GOOGLE, fileKind, isText } from './classify';
+import { APP_BUNDLES, GOOGLE, IMAGE_PREVIEWS, fileKind, isText, printableType } from './classify';
 export { fileKind, type FileKind } from './classify';
 import { t } from '@luft/i18n';
 import type { DocumentKind, FileEntry } from '#lib/bindings.js';
@@ -21,17 +21,7 @@ const TRANSPARENT_IMAGES = new Set([
 ]);
 
 const PREVIEWS: Partial<Record<PreviewKind, string[]>> = {
-	image: [
-		'image/jpeg',
-		'image/png',
-		'image/apng',
-		'image/gif',
-		'image/webp',
-		'image/bmp',
-		'image/svg+xml',
-		'image/vnd.microsoft.icon',
-		'image/avif'
-	],
+	image: IMAGE_PREVIEWS,
 	video: ['video/mp4', 'video/webm', 'video/quicktime', 'video/ogg', 'video/matroska'],
 	audio: ['audio/mpeg', 'audio/vnd.wave', 'audio/ogg', 'audio/flac', 'audio/aac', 'audio/mp4', 'audio/webm'],
 	markdown: ['text/markdown'],
@@ -73,8 +63,7 @@ export function previewKind({ isDir, mimeType, locked }: ContentSource): Preview
 }
 
 export function isPrintable({ isDir, mimeType, locked }: ContentSource) {
-	if (isDir || !mimeType || locked) return false;
-	return mimeType === 'application/pdf' || PREVIEW_BY_MIME.get(mimeType) === 'image' || isText(mimeType);
+	return !isDir && !locked && printableType(mimeType);
 }
 
 export function isImage(entry: KindSource) {

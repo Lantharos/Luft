@@ -121,9 +121,9 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
         return move(0);
       case "End":
         return move(app.files().length - 1);
-      case "Page_Up":
+      case "Prior":
         return move(at - page * columns());
-      case "Page_Down":
+      case "Next":
         return move(at + page * columns());
       case "Return":
       case "KP_Enter":

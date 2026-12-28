@@ -2,7 +2,7 @@ pub mod homes;
 pub mod hsi;
 pub mod recovery;
 pub mod trust;
-mod usb;
+pub mod usb;
 
 use std::sync::Once;
 

@@ -14,6 +14,7 @@ export async function symbols(out: string) {
 		paths.set(name, path);
 	}
 	const names = await components();
+	for (const [name, target] of names) names.set(name, target.replace(/-symbolic$/, ''));
 	names.set('list', 'view-list');
 	names.set('download', 'download');
 	return { paths: Object.fromEntries(paths), names: Object.fromEntries(names) };

@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <KeyListEntries schema="com.lantharos.luft.keybindings"
                 group="tiling"
-                name="Tiling"
-                wm_name="GNOME Shell"
-                package="gnome-shell">
+                name="Tiling">
 
 	<KeyListEntry name="tiling-focus-left"
                       description="Focus the tiled window to the left"/>

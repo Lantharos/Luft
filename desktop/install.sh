@@ -64,7 +64,7 @@ rm -rf "$destdir/usr/share/luft/emoji-annotations"
 cp -a "$work/emoji-annotations" "$destdir/usr/share/luft/emoji-annotations"
 
 # Keybindings and GSettings schemas
-install -Dm644 "$desktop"/data/keybindings/50-luft-*.xml -t "$destdir/usr/share/gnome-control-center/keybindings"
+install -Dm644 "$desktop"/data/keybindings/50-luft-*.xml -t "$destdir/usr/share/luft/keybindings"
 install_subst 644 "$desktop/data/schemas/com.lantharos.luft.gschema.xml.in" \
   "$destdir/usr/share/glib-2.0/schemas/com.lantharos.luft.gschema.xml"
 install -Dm644 "$desktop"/data/schemas/com.lantharos.luft.*.gschema.xml -t "$destdir/usr/share/glib-2.0/schemas"

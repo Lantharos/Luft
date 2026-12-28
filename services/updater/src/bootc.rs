@@ -133,7 +133,16 @@ fn version(config: &Value) -> Option<Version> {
 
 /// The running version's own name for it, such as 1.2-nightly.27.
 pub fn running_version(host: &Value) -> Option<String> {
-    slot_config(host, "booted")?
+    version_name(host, "booted")
+}
+
+/// What the downloaded version that starts next is called.
+pub fn staged_version() -> Result<String> {
+    version_name(&host()?, "staged").context("The downloaded version has no name")
+}
+
+fn version_name(host: &Value, slot: &str) -> Option<String> {
+    slot_config(host, slot)?
         .pointer(VERSION)?
         .as_str()
         .map(str::to_owned)

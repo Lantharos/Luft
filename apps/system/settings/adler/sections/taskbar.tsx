@@ -161,7 +161,6 @@ export function Taskbar() {
       {toggle("luft.taskbar-shown", "settings-taskbar-shown")}
       {picker(
         t("settings-taskbar-presets"),
-        "layout-grid",
         presets.map((id) => ({ id, label: t("settings-taskbar-preset-" + id) })),
         preset,
         (next) => {
@@ -193,7 +192,6 @@ export function Taskbar() {
           select(edge + ".shape", "settings-taskbar-shape", ["bar", "floating", "separate"]),
           picker(
             t("settings-taskbar-look"),
-            "palette",
             ["glass", "solid", "transparent", "accent", "gradient"].map((id) => ({
               id,
               label: t("settings-taskbar-look-" + id),

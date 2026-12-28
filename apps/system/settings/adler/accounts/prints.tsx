@@ -2,7 +2,7 @@ import { createSignal, createEffect, feed, untrack } from "@lantharos/adler";
 import { Button, Dialog, Icon, IconButton, t, colors } from "@luft/porcelain";
 import type { Fingerprints, EnrollProgress } from "../../src/lib/bindings";
 import { heading, row } from "../controls";
-import { computer, jump, setDialog } from "../sections/shared";
+import { computer, jump, navigation, setDialog } from "../sections/shared";
 import { run, confirm, scroll, close } from "../connections/common";
 import { allowed } from "./keys";
 
@@ -88,7 +88,7 @@ export function Prints() {
     const choose = () =>
       setDialog(() => () => (
         <Dialog title={t("settings-users-fingerprint-choose")} onClose={close}>
-          {scroll(free.map((f) => jump(label(f), "fingerprint", () => enroll(reader, f))))}
+          {scroll(free.map((f) => navigation(label(f), "fingerprint", () => enroll(reader, f))))}
         </Dialog>
       ));
     return (
@@ -117,7 +117,7 @@ export function Prints() {
         {!computer().preview &&
           allowed("fingerprint") &&
           !!free.length &&
-          jump(t("settings-users-fingerprint-add-open"), "fingerprint", choose)}
+          jump(t("settings-users-fingerprint-add-open"), choose)}
       </>
     );
   };

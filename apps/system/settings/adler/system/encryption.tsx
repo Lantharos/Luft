@@ -98,7 +98,7 @@ export function Encryption() {
         )}
         {!state.required &&
           disk.encrypting === "after-restart" &&
-          jump(t("settings-encryption-dont-encrypt"), "x", () =>
+          jump(t("settings-encryption-dont-encrypt"), () =>
             confirm(
               "settings-adler-cancel-encryption",
               "settings-encryption-after-restart",
@@ -118,7 +118,6 @@ export function Encryption() {
             {heading("settings-encryption-drives")}
             {jump(
               t("settings-about-manage-drives"),
-              "hard-drive",
               () => perform("settings-about-manage-drives", { action: "disks" }),
               drives.changing
                 ? t(

@@ -70,7 +70,6 @@ function devices(target: "input" | "output", items: Device[], active: string) {
   const device = items.find((d) => d.name === active) ?? items[0];
   if (!device) return null;
   const index = device.index;
-  const icon = target === "input" ? "mic" : "volume-2";
   return (
     <>
       {heading("settings-sound-" + target + "-device")}
@@ -80,7 +79,6 @@ function devices(target: "input" | "output", items: Device[], active: string) {
           {items.length > 1 &&
             picker(
               t("settings-sound-" + target + "-device"),
-              icon,
               options(items),
               () => active,
               (name) => audio("default", { target, name }),
@@ -88,7 +86,6 @@ function devices(target: "input" | "output", items: Device[], active: string) {
           {device.ports.length > 1 &&
             picker(
               t("settings-sound-" + target + "-connection"),
-              icon,
               options(device.ports),
               () => device.port,
               (name) => audio("port", { target, index, name }),
@@ -135,7 +132,6 @@ export function SoundPage() {
                   !computer().preview &&
                   picker(
                     t("settings-sound-app-output", { app: app.name }),
-                    "volume-2",
                     data.outputs.map((d) => ({ id: d.index, label: d.description })),
                     () => app.output,
                     (output) => audio("output", { index: app.index, output }),
@@ -148,7 +144,6 @@ export function SoundPage() {
                 {data.cards.map((card) =>
                   picker(
                     card.description,
-                    "volume-2",
                     options(card.profiles),
                     () => card.profile,
                     (name) => audio("profile", { index: card.index, name }),

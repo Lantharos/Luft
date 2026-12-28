@@ -92,7 +92,7 @@ export function unlocking(disk: Disk, usable: boolean, secure: boolean) {
   return (
     <>
       {chip && disk.secureBootChanged
-        ? jump(t("settings-encryption-starts-differently"), "shield-alert", () =>
+        ? jump(t("settings-encryption-starts-differently"), () =>
             confirm(
               "settings-encryption-starts-differently",
               "settings-encryption-starts-differently-description",
@@ -102,7 +102,7 @@ export function unlocking(disk: Disk, usable: boolean, secure: boolean) {
           )
         : chip &&
           disk.tpmRefused &&
-          jump(t("settings-encryption-relink-title"), "shield-alert", () =>
+          jump(t("settings-encryption-relink-title"), () =>
             pin
               ? pinFields(true, true)
               : unlock(
@@ -118,7 +118,7 @@ export function unlocking(disk: Disk, usable: boolean, secure: boolean) {
           {heading("settings-encryption-unlock-title")}
           {chip ? (
             <>
-              {jump(t("settings-encryption-stop-chip"), "cpu", () =>
+              {jump(t("settings-encryption-stop-chip"), () =>
                 unlock(
                   "settings-encryption-stop-chip-title",
                   disk.unlock.includes("passphrase")
@@ -128,11 +128,9 @@ export function unlocking(disk: Disk, usable: boolean, secure: boolean) {
                   { action: "forget" },
                 ),
               )}
-              {jump(t(pin ? "settings-encryption-change-pin" : "settings-encryption-add-pin-row"), "key-round", () =>
-                pinFields(pin),
-              )}
+              {jump(t(pin ? "settings-encryption-change-pin" : "settings-encryption-add-pin-row"), () => pinFields(pin))}
               {pin &&
-                jump(t("settings-encryption-remove-pin"), "lock-open", () =>
+                jump(t("settings-encryption-remove-pin"), () =>
                   unlock(
                     "settings-encryption-remove-pin-title",
                     "settings-encryption-remove-pin-description",
@@ -143,7 +141,7 @@ export function unlocking(disk: Disk, usable: boolean, secure: boolean) {
                 )}
             </>
           ) : secure ? (
-            jump(t("settings-encryption-chip-unlock"), "cpu", () =>
+            jump(t("settings-encryption-chip-unlock"), () =>
               unlock(
                 "settings-encryption-chip-unlock",
                 "settings-encryption-chip-setup-description",

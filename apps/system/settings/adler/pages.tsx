@@ -112,7 +112,6 @@ export const details = {
     body: () => [
       jump(
         t("settings-appearance-accent-custom"),
-        "palette",
         () =>
           edit(
             t("settings-appearance-accent-custom"),
@@ -166,7 +165,6 @@ export const panels = {
       toggle("luft.gust-pin-new-apps", "settings-gust-pin-new-apps"),
       picker(
         t("settings-gust-web"),
-        "globe",
         WEB_SEARCH.map(({ value, label }) => ({ id: value, label })),
         () => read<string>("luft.search-web-engine"),
         (value) => change({ "luft.search-web-engine": value }),

@@ -93,12 +93,12 @@ export function Connections() {
                     </view>,
                   ),
                 )}
-                {!preview && jump(t("settings-network-hidden-open"), "plus", () => join(wifi.device))}
+                {!preview && jump(t("settings-network-hidden-open"), () => join(wifi.device))}
               </>
             )}
             {!!known.length &&
               !preview &&
-              jump(t("settings-network-known"), "wifi", () =>
+              jump(t("settings-network-known"), () =>
                 setDialog(() => () => (
                   <Dialog title={t("settings-network-known")} onClose={close}>
                     {scroll(
@@ -178,7 +178,7 @@ export function Connections() {
               )}
           </>
         )}
-        {!preview && !hidden.includes("network/firewall") && jump(t("settings-page-firewall"), "shield", firewall)}
+        {!preview && !hidden.includes("network/firewall") && jump(t("settings-page-firewall"), firewall)}
       </>
     );
   };

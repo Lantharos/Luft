@@ -2,7 +2,7 @@ import { createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, t } from "@luft/porcelain";
 import type { Account, Drive, OnlineAccounts, Provider, Removal } from "../../src/lib/bindings";
 import { heading } from "../controls";
-import { computer, dialog, info, jump, setDialog } from "../sections/shared";
+import { computer, dialog, info, navigation, setDialog } from "../sections/shared";
 import { Action, close, field, loading, scroll, run } from "../connections/common";
 import { names, offered, services, signIn } from "./session";
 import { Prints } from "./prints";
@@ -13,7 +13,7 @@ function add() {
     <Dialog title={t("settings-page-add-account")} onClose={close}>
       {scroll(
         (Object.keys(names) as Provider[]).map((id) =>
-          jump(names[id], id === "caldav" ? "calendar" : id === "webdav" ? "server" : "globe", () => signIn(id)),
+          navigation(names[id], id === "caldav" ? "calendar" : id === "webdav" ? "server" : "globe", () => signIn(id)),
         ),
         307,
       )}
@@ -151,12 +151,12 @@ export function Accounts() {
               const text = status(account, drive);
               return computer().preview
                 ? info("settings-accounts-name", account.name)
-                : jump(account.name, "globe", () => details(account, drive), text);
+                : navigation(account.name, "globe", () => details(account, drive), text);
             })}
             {computer().preview && !accounts.length && (
               <view class="text-sm text-muted">{t("settings-adler-accounts-empty")}</view>
             )}
-            {!computer().preview && jump(t("settings-page-add-account"), "plus", add)}
+            {!computer().preview && navigation(t("settings-page-add-account"), "plus", add)}
           </>
         );
       }}

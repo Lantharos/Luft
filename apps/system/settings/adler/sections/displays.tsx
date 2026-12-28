@@ -180,7 +180,6 @@ function editDisplays([serial, auto, heads]: DisplayState) {
               !mirrored() &&
               picker(
                 t("settings-page-display"),
-                "monitor",
                 original.map((d) => ({ id: d.id, label: d.name + " · " + d.id })),
                 selected,
                 select,
@@ -201,14 +200,12 @@ function editDisplays([serial, auto, heads]: DisplayState) {
                   !mirrored() &&
                   picker(
                     t("settings-display-main"),
-                    "monitor",
                     active().map((d) => ({ id: d.id, label: d.id })),
                     () => active()[0].id,
                     (id) => setDraft([draft().find((d) => d.id === id)!, ...draft().filter((d) => d.id !== id)]),
                   )}
                 {picker(
                   t("settings-display-resolution-title"),
-                  "monitor",
                   resolutions.map((id) => ({ id, label: id })),
                   () => size(mode),
                   (id) => {
@@ -220,7 +217,6 @@ function editDisplays([serial, auto, heads]: DisplayState) {
                 {!mirrored() &&
                   picker(
                     t("settings-display-refresh-rate-title"),
-                    "gauge",
                     rates.map((id) => ({ id, label: t("settings-display-refresh-rate", { rate: id }) })),
                     () => mode.hz,
                     (rate) =>
@@ -231,7 +227,6 @@ function editDisplays([serial, auto, heads]: DisplayState) {
                   )}
                 {picker(
                   t("settings-display-scale"),
-                  "zoom-in",
                   scaleChoices.map((id) => ({ id, label: Math.round(id * 100) + "%" })),
                   () => head.scale,
                   (scale) => (mirrored() ? setDraft(draft().map((h) => ({ ...h, scale }))) : stage(head, { scale })),
@@ -240,7 +235,6 @@ function editDisplays([serial, auto, heads]: DisplayState) {
                   !(auto && head.builtin) &&
                   picker(
                     t("settings-display-orientation"),
-                    "rotate-cw",
                     ["landscape", "portrait-right", "landscape-flipped", "portrait-left"].map((key, id) => ({
                       id,
                       label: t("settings-display-orientation-" + key),

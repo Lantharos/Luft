@@ -118,7 +118,6 @@ function custom(b?: Binding) {
           {command.render()}
           {jump(
             t("settings-shortcuts-custom-shortcut"),
-            "keyboard",
             () =>
               listen(
                 name.get() || t("settings-shortcuts-custom-shortcut"),

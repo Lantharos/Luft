@@ -2,7 +2,7 @@ import { copyText, createEffect, createSignal, feed, untrack } from "@lantharos/
 import { Button, Dialog, Spinner, Switch, t } from "@luft/porcelain";
 import type { Account, Answer, Credentials, Provider, Service, Step, StepUpdate } from "../../src/lib/bindings";
 import { row } from "../controls";
-import { jump, setDialog } from "../sections/shared";
+import { navigation, setDialog } from "../sections/shared";
 import { field, run, close, scroll } from "../connections/common";
 
 export const names: Record<Provider, string> = {
@@ -226,7 +226,7 @@ export function signIn(provider: Provider, again?: Account) {
               return (
                 <>
                   <view>{t("settings-accounts-choose-phone")}</view>
-                  {step.phones.map((p) => jump(p.number, "smartphone", () => answer({ kind: "phone", id: p.id })))}
+                  {step.phones.map((p) => navigation(p.number, "smartphone", () => answer({ kind: "phone", id: p.id })))}
                 </>
               );
             case "browser":

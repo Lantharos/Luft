@@ -3,7 +3,7 @@ import { Button, Dialog, Switch, t } from "@luft/porcelain";
 import type { PrintersState, PrinterDevice, PrinterDriver, Printer } from "../../src/lib/bindings";
 import { papers, statusLabel, SIDES, COLOR_MODES } from "../../src/lib/panels/devices/printers/details";
 import { heading, row } from "../controls";
-import { Feature, computer, picker, setDialog, jump } from "../sections/shared";
+import { Feature, computer, picker, setDialog, jump, navigation } from "../sections/shared";
 import { Action, close, confirm, loading, run, scroll, field } from "./common";
 
 function addPrinter(available: PrintersState["available"]) {
@@ -27,7 +27,7 @@ function addPrinter(available: PrintersState["available"]) {
             .filter((d) => d.description.toLowerCase().includes(search.get().toLowerCase()))
             .slice(0, 60)
             .map((d) =>
-              jump(
+              navigation(
                 d.description,
                 "printer",
                 () => add(device.uri, name, d.name),
@@ -57,14 +57,14 @@ function addPrinter(available: PrintersState["available"]) {
       {scroll(
         () => [
           ...available.map(({ name, description, location }) =>
-            jump(description || name, "network", () => run("use", name, close), location),
+            navigation(description || name, "network", () => run("use", name, close), location),
           ),
           ...(!available.length && devices()?.length === 0
             ? [<view class="text-sm text-muted py-2">{t("settings-printers-none-found")}</view>]
             : []),
           ...(devices()?.map((d) => {
             const label = d.name || d.model || d.uri;
-            return jump(label, d.link === "usb" ? "usb" : "network", () => choose(d, label));
+            return navigation(label, d.link === "usb" ? "usb" : "network", () => choose(d, label));
           }) ?? [loading()]),
         ],
         195,
@@ -90,7 +90,6 @@ function printerOptions(p: Printer) {
       {!!p.media.length &&
         picker(
           t("settings-printers-paper"),
-          "printer",
           papers(p).map(({ label, value }) => ({ id: value, label })),
           () => p.mediaDefault,
           (v) => configure("media", v),
@@ -98,7 +97,6 @@ function printerOptions(p: Printer) {
       {!!p.sides.length &&
         picker(
           t("settings-printers-sides"),
-          "printer",
           options(p.sides, SIDES),
           () => p.sidesDefault,
           (v) => configure("sides", v),
@@ -106,7 +104,6 @@ function printerOptions(p: Printer) {
       {!!p.colorModes.length &&
         picker(
           t("settings-printers-color"),
-          "printer",
           options(p.colorModes, COLOR_MODES),
           () => p.colorModeDefault,
           (v) => configure("print-color-mode", v),
@@ -151,7 +148,7 @@ export function Printers() {
             {!computer().preview && printerOptions(p)}
           </>
         ))}
-        {!computer().preview && jump(t("settings-printers-add-open"), "plus", () => addPrinter(data.available))}
+        {!computer().preview && jump(t("settings-printers-add-open"), () => addPrinter(data.available))}
         {!!data.jobs.length && heading("settings-printers-queue")}
         {data.jobs.map((job) =>
           row(

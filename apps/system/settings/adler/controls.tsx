@@ -22,9 +22,11 @@ export function heading(id: string) {
   );
 }
 
+export const rowHeight = 52;
+
 export function row(label: string, control: Child) {
   return (
-    <view class="min-h-[55px] py-1 items-center justify-between gap-4">
+    <view class="py-1 items-center justify-between gap-4" style={{ minHeight: rowHeight }}>
       <view class="text-[15px] font-medium text-text truncate" style={{ shrink: 1 }}>
         {label}
       </view>

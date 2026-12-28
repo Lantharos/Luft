@@ -2,7 +2,7 @@ import { createEffect, createSignal, feed, untrack, type Child } from "@lantharo
 import { Button, Dialog, Icon, Switch, TextField, Spinner, t } from "@luft/porcelain";
 import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../../src/lib/bindings";
 import { heading, row } from "../controls";
-import { computer, Feature, dialog, setDialog, info, picker, jump } from "../sections/shared";
+import { computer, Feature, dialog, setDialog, info, picker, navigation } from "../sections/shared";
 import { Action, close, confirm, loading, run } from "./common";
 
 function pairing(request: PairingRequest) {
@@ -97,8 +97,8 @@ export function BluetoothPage() {
     };
     const op = paired ? (connected ? "disconnect" : "connect") : "pair";
     return (
-      <view class="items-center gap-3 h-[58px]">
-        <Icon name={icons[kind] ?? kind} />
+      <view class="items-center gap-3 pl-2 h-[58px]">
+        <Icon name={icons[kind] ?? kind} size={18} />
         <view class="grow min-w-0 truncate">{name || device.address}</view>
         {battery !== null && <view class="text-sm text-muted">{battery + "%"}</view>}
         {paired && !preview && <Button label={t("settings-network-details")} onClick={() => details(device)} />}
@@ -161,7 +161,6 @@ export function BluetoothPage() {
               a.discoverable &&
               picker(
                 t("settings-bluetooth-visible-duration"),
-                "clock",
                 [120, 300, 600, 0].map((id) => ({ id, label: duration(id) })),
                 () => a.discoverableTimeout,
                 (timeout) => run("visible", { visible: true, timeout }),
@@ -173,7 +172,7 @@ export function BluetoothPage() {
             {!preview &&
               !!windows()?.length &&
               !imported() &&
-              jump(t("settings-bluetooth-windows"), "laptop", () =>
+              navigation(t("settings-bluetooth-windows"), "laptop", () =>
                 setDialog(() => () => (
                   <Dialog
                     title={t("settings-bluetooth-windows")}

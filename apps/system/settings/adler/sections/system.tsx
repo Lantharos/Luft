@@ -151,7 +151,6 @@ export function Defaults() {
         ? info("settings-apps-" + key, options.find((item) => item.id === current)?.label ?? "—")
         : picker(
             t("settings-apps-" + key),
-            "layout-grid",
             options,
             () => current,
             (id) => post("settings.default", { key, id }),

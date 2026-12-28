@@ -1,7 +1,7 @@
 import { createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, Scroll, TextField, t } from "@luft/porcelain";
 import { heading } from "../controls";
-import { info, jump } from "../sections/shared";
+import { info, jump, navigation } from "../sections/shared";
 import { close, confirm, openDialog, perform, task } from "./action";
 
 interface About {
@@ -78,7 +78,7 @@ function incident(problem: Problem) {
                 <view class="font-semibold">{item.step}</view>
                 <view class="text-sm text-muted">{item.detail}</view>
                 {item.action === "firmware-settings" &&
-                  jump(t("settings-about-problem-firmware"), "cpu", () =>
+                  jump(t("settings-about-problem-firmware"), () =>
                     confirm("settings-about-problem-firmware", "settings-adler-restart-warning", "settings-updates-restart", {
                       action: "firmware",
                     }),
@@ -146,7 +146,7 @@ function otherSystems(items: OtherSystem[]) {
           <Scroll>
             <view class="flex-col">
               {items.map((item) =>
-                jump(
+                navigation(
                   item.name,
                   "hard-drive",
                   () => perform("settings-about-manage-drives", { action: "removeSystem", id: item.id, token: null }),
@@ -168,11 +168,9 @@ export function Diagnostics() {
     <>
       {() =>
         about()?.storage?.manageable &&
-        jump(t("settings-about-manage-drives"), "hard-drive", () =>
-          perform("settings-about-manage-drives", { action: "disks" }),
-        )
+        jump(t("settings-about-manage-drives"), () => perform("settings-about-manage-drives", { action: "disks" }))
       }
-      {jump(t("settings-adler-other-systems"), "archive", () =>
+      {jump(t("settings-adler-other-systems"), () =>
         perform("settings-adler-other-systems", { action: "otherSystems" }, otherSystems),
       )}
       {() => {
@@ -196,20 +194,16 @@ export function Diagnostics() {
           )
         );
       }}
-      {jump(t("settings-security-hardware"), "shield-check", () =>
-        perform("settings-security-hardware", { action: "hardware" }, protection),
-      )}
+      {jump(t("settings-security-hardware"), () => perform("settings-security-hardware", { action: "hardware" }, protection))}
       {() =>
         !!problems()?.length && (
           <>
             {heading("settings-about-problems")}
-            {problems()!.map((problem) =>
-              jump(t("settings-about-problem-gpu"), "circle-alert", () => incident(problem), time(problem.time)),
-            )}
+            {problems()!.map((problem) => jump(t("settings-about-problem-gpu"), () => incident(problem), time(problem.time)))}
           </>
         )
       }
-      {jump(t("settings-about-report"), "messages-square", () =>
+      {jump(t("settings-about-report"), () =>
         confirm("settings-about-report", "settings-about-report-description", "settings-protection-continue", {
           action: "report",
         }),

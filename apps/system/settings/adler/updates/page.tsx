@@ -82,7 +82,7 @@ function notes(release: Release) {
   const title = release.version
     ? t("settings-updates-notes-title", { version: release.version })
     : t("settings-updates-notes-title-new");
-  return jump(t("settings-updates-see-new"), "file-text", () =>
+  return jump(t("settings-updates-see-new"), () =>
     setDialog(() => () => (
       <Dialog title={title} onClose={() => setDialog(null)}>
         <view class="flex-col h-[355px] min-h-0">
@@ -155,7 +155,6 @@ function system(data: Image) {
             ? info("settings-updates-look", t("settings-updates-schedule-" + policy.schedule))
             : picker(
                 t("settings-updates-look"),
-                "clock",
                 ["daily", "weekly", "never"].map((id) => ({ id, label: t("settings-updates-schedule-" + id) })),
                 () => policy.schedule,
                 (schedule) => run("schedule", { policy: { ...policy, schedule } }),

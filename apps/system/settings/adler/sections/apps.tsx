@@ -33,7 +33,6 @@ export function Startup() {
         {choices.length > 0 &&
           picker(
             t("settings-apps-startup-add-title"),
-            "plus",
             choices,
             () => null,
             (id) => send(id, "add"),
@@ -106,7 +105,6 @@ export function Permissions() {
         const states = Object.values(values);
         return jump(
           name,
-          "shield-check",
           () => open(id, name),
           t("settings-apps-permissions-allowed", { allowed: states.filter(Boolean).length, total: states.length }),
         );

@@ -1,6 +1,6 @@
 import { createMemo, createSignal, feed, post, type Child } from "@lantharos/adler";
 import { Button, Dialog, Icon, IconButton, Scroll, TextField, colors, t } from "@luft/porcelain";
-import { row } from "../controls";
+import { row, rowHeight } from "../controls";
 
 interface Computer {
   language: string | null;
@@ -55,15 +55,24 @@ export function info(id: string, value: Child) {
   );
 }
 
-export function jump(label: string, icon: string, go: () => void, value?: Child) {
+export function jump(label: string, go: () => void, value?: Child) {
+  return linkRow(label, go, value);
+}
+
+export function navigation(label: string, icon: string, go: () => void, value?: Child) {
+  return linkRow(label, go, value, icon);
+}
+
+function linkRow(label: string, go: () => void, value?: Child, icon?: string) {
   return (
     <view
-      class="items-center min-h-[50px] rounded-[12px] px-2 gap-3 hover:bg-hover"
+      class="items-center rounded-[12px] px-2 gap-3 hover:bg-hover"
+      style={{ minHeight: rowHeight, margin: icon ? undefined : [0, -8, 0, -8] }}
       onClick={go}
       accessibility={{ role: "button", label }}
     >
-      <Icon name={icon} size={18} />
-      <view class="grow min-w-0 truncate">{label}</view>
+      {icon && <Icon name={icon} size={18} />}
+      <view class="grow min-w-0 truncate text-[15px] font-medium text-text">{label}</view>
       {value && (
         <view class="text-muted text-sm truncate" style={{ maxWidth: "55%" }}>
           {value}
@@ -98,7 +107,6 @@ export interface Choice<T> {
 }
 export function picker<T extends string | number>(
   label: string,
-  icon: string,
   options: Choice<T>[],
   current: () => T | null,
   choose: (next: T) => void,
@@ -172,5 +180,5 @@ export function picker<T extends string | number>(
         </Dialog>
       );
     });
-  return jump(label, icon, show, () => options.find((o) => o.id === current())?.label ?? t("settings-apps-choose"));
+  return jump(label, show, () => options.find((o) => o.id === current())?.label ?? t("settings-apps-choose"));
 }

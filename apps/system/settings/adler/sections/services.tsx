@@ -99,7 +99,6 @@ export function NetworkPage() {
           {heading("settings-page-post")}
           {jump(
             t("settings-post-name"),
-            "monitor",
             () => edit(t("settings-post-name"), read("post.name"), (name) => change({ "post.name": name })),
             () => read<string>("post.name") || computer().name,
           )}
@@ -121,8 +120,8 @@ export function NetworkPage() {
             ],
             (next) => (next === "auto" ? setup() : next === "manual" ? manual() : change({ "proxy.mode": "none" })),
           )}
-          {() => mode() === "manual" && jump(t("settings-network-connection-settings"), "network", manual)}
-          {() => mode() === "auto" && jump(t("settings-network-proxy-url"), "network", setup, address)}
+          {() => mode() === "manual" && jump(t("settings-network-connection-settings"), manual)}
+          {() => mode() === "auto" && jump(t("settings-network-proxy-url"), setup, address)}
         </>
       )}
     </>

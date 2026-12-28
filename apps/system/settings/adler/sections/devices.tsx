@@ -148,9 +148,9 @@ export function Language() {
       />
       {computer().preview || computer().language
         ? info("settings-region-language", available.find((item) => item.id === selected())?.label ?? selected())
-        : picker(t("settings-region-language"), "languages", available, selected, (next) => post("settings.language", next))}
+        : picker(t("settings-region-language"), available, selected, (next) => post("settings.language", next))}
       {() => updated() && <view class="text-muted text-sm">{t("settings-region-language-next-sign-in")}</view>}
-      {picker(t("settings-region-formats"), "globe", formats, region, (value) => change({ "locale.region": value }))}
+      {picker(t("settings-region-formats"), formats, region, (value) => change({ "locale.region": value }))}
       {heading("settings-datetime-clock")}
       {options("interface.clock-format", "settings-datetime-time-format", [
         ["24h", "settings-datetime-format-24h"],

@@ -193,8 +193,8 @@ export function Keys() {
             ),
           );
         })}
-        {!preview && allowed("security-key") && jump(t("settings-users-keys-add-key-open"), "security-key", () => add(true))}
-        {!preview && allowed("smart-card") && jump(t("settings-users-keys-add-card-open"), "id-card", () => add(false))}
+        {!preview && allowed("security-key") && jump(t("settings-users-keys-add-key-open"), () => add(true))}
+        {!preview && allowed("smart-card") && jump(t("settings-users-keys-add-card-open"), () => add(false))}
       </>
     );
   };

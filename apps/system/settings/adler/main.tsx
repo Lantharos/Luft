@@ -3,7 +3,7 @@ import { batch, createEffect, post, createMemo, createSignal, feed, onKey } from
 import { textFocused, dialogOpen, ToolbarGroup, IconButton, NavItem, Scroll, Search, Shell, t } from "@luft/porcelain";
 import { Appearance } from "./appearance";
 import { details, panels, type Destination } from "./pages";
-import { computer, dialog, jump } from "./sections/shared";
+import { computer, dialog, jump, navigation } from "./sections/shared";
 import { Desktop, Gallery } from "./wallpaper";
 
 const pages = {
@@ -140,7 +140,8 @@ function Settings() {
       });
     return { id, terms: terms.join(" ").toLocaleLowerCase() };
   });
-  const link = (id: Destination) => visible(id) && jump(title(id), pages[id].icon, () => open(id));
+  const link = (id: Destination) => visible(id) && jump(title(id), () => open(id));
+  const destination = (id: Destination) => visible(id) && navigation(title(id), pages[id].icon, () => open(id));
   const nav = (id: Destination) => (
     <NavItem
       icon={pages[id].icon}
@@ -201,15 +202,15 @@ function Settings() {
                       <Desktop open={() => open("wallpaper")} />
                     </view>
                   )}
-                  {visible("system") && jump(computer().name, "monitor", () => open("system"), computer().os)}
+                  {visible("system") && navigation(computer().name, "monitor", () => open("system"), computer().os)}
                   {visible("accounts") &&
-                    jump(username() ?? computer().user, "user-round", () => open("accounts"), computer().login)}
-                  {link("appearance")}
-                  {link("gust")}
-                  {link("apps")}
+                    navigation(username() ?? computer().user, "user-round", () => open("accounts"), computer().login)}
+                  {destination("appearance")}
+                  {destination("gust")}
+                  {destination("apps")}
                 </>
               ) : id === "input" ? (
-                [link("keyboard"), link("mouse"), link("pen"), link("printers")]
+                [destination("keyboard"), destination("mouse"), destination("pen"), destination("printers")]
               ) : (
                 <>
                   {id === "taskbar" && link("gust")}

@@ -1,6 +1,6 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, Dialog, Scroll, TextField, t } from "@luft/porcelain";
-import { jump } from "../sections/shared";
+import { jump, navigation } from "../sections/shared";
 import { close, openDialog, perform, task } from "./action";
 import { showKey } from "./key";
 import { size } from "./diagnostics";
@@ -223,7 +223,7 @@ function people(disk: Disk, required: boolean, data: People) {
   const missing = others.filter((item) => !hasKey(item));
   const label = (account: Account) => account.realName || account.userName;
   const option = (operation: Operation, icon: string, user = me.userName, home?: string) =>
-    jump(t("settings-homes-" + operation), icon, () => change({ operation, user, home, required: required || trusted }));
+    navigation(t("settings-homes-" + operation), icon, () => change({ operation, user, home, required: required || trusted }));
   openDialog(() => (
     <Dialog title={t("settings-homes-title")} onClose={close} width={520}>
       <view class="flex-col h-[370px] min-h-0">
@@ -278,7 +278,7 @@ function people(disk: Disk, required: boolean, data: People) {
 }
 
 export function homes(disk: Disk, required: boolean) {
-  return jump(t("settings-homes-title"), "users-round", () =>
+  return jump(t("settings-homes-title"), () =>
     perform<People>("settings-homes-title", { action: "users" }, (data) => people(disk, required, data)),
   );
 }

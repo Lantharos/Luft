@@ -53,7 +53,6 @@ function Inputs() {
         {choices.length > 0 &&
           picker(
             t("settings-keyboard-add-source"),
-            "plus",
             choices,
             () => null,
             (id) => change({ "sources.sources": [...items, ["xkb", id]] }),
@@ -91,7 +90,6 @@ export function Keyboard() {
       )}
       {picker(
         t("settings-keyboard-caps-lock"),
-        "keyboard",
         options.map(([id, name]) => ({ id, label: t(name) })),
         () => keys().find((s) => caps.test(s)) ?? "",
         (id) => change({ "sources.xkb-options": [...keys().filter((s) => !caps.test(s)), ...(id ? [id] : [])] }),
@@ -208,7 +206,6 @@ export function Pen() {
     const key = "pen." + name + "-action";
     return picker(
       t(id),
-      "pen",
       choices.map((id) => ({ id, label: t("settings-pen-action-" + id) })),
       () => read<string>(key),
       (action) => change({ [key]: action }),

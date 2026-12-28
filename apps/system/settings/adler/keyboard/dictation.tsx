@@ -2,7 +2,7 @@ import { apps, feed } from "@lantharos/adler";
 import { Button, Dialog, Switch, t, colors } from "@luft/porcelain";
 import type { Model, Overview } from "../../src/lib/bindings";
 import { heading, change, read, segment, toggle } from "../controls";
-import { computer, jump, picker, setDialog } from "../sections/shared";
+import { computer, jump, navigation, picker, setDialog } from "../sections/shared";
 import { Action, close, scroll, message } from "../connections/common";
 import { dictate, shown, assign, keys, collision, replace, editable } from "./bindings";
 import { record, shortcuts } from "./shortcuts";
@@ -101,7 +101,7 @@ function dictationKeys() {
     );
   setDialog(() => () => (
     <Dialog title={t("settings-dictation-shortcut")} onClose={close}>
-      {jump(keys(chord), "keyboard", () =>
+      {navigation(keys(chord), "keyboard", () =>
         other
           ? setDialog(() => () => (
               <Dialog
@@ -114,8 +114,8 @@ function dictationKeys() {
             ))
           : save(),
       )}
-      {jump(t("settings-dictation-shortcut-another"), "keyboard", () => record(item, close))}
-      {jump(t("settings-dictation-shortcut-off"), "mic-off", () => assign(item, [], close))}
+      {navigation(t("settings-dictation-shortcut-another"), "keyboard", () => record(item, close))}
+      {navigation(t("settings-dictation-shortcut-off"), "mic-off", () => assign(item, [], close))}
     </Dialog>
   ));
 }
@@ -137,7 +137,6 @@ function copilot() {
         read("copilot.press") === "app" &&
         picker(
           t("settings-keyboard-copilot-app"),
-          "layout-grid",
           apps()
             .filter((a) => a.launchable)
             .map((a) => ({ id: a.id + ".desktop", label: a.name })),
@@ -153,7 +152,7 @@ export function KeyboardTools() {
   const hidden = (page: string) => computer().hidden.some((id) => id.split("/").pop() === page);
   return (
     <>
-      {!hidden("shortcuts") && jump(t("settings-shortcuts-title"), "keyboard", shortcuts)}
+      {!hidden("shortcuts") && jump(t("settings-shortcuts-title"), shortcuts)}
       {!hidden("dictation") && (
         <>
           <view class="items-center justify-between pt-3 pb-1">
@@ -182,11 +181,10 @@ export function KeyboardTools() {
               <>
                 {() => {
                   const binding = dictate();
-                  return binding && jump(t("settings-dictation-shortcut"), "keyboard", dictationKeys, shown(binding.values));
+                  return binding && jump(t("settings-dictation-shortcut"), dictationKeys, shown(binding.values));
                 }}
                 {picker(
                   t("settings-dictation-language"),
-                  "globe",
                   options,
                   () => read<string>("dictation.language"),
                   (language) => change({ "dictation.language": language }),
@@ -201,7 +199,7 @@ export function KeyboardTools() {
                     ],
                     (engine) => change({ "dictation.engine": engine }),
                   )}
-                {jump(t("settings-dictation-models"), "mic", models, () => {
+                {jump(t("settings-dictation-models"), models, () => {
                   const language = data.languages.find((l) => l.code === read("dictation.language")) ?? data.language;
                   const engine = data.engines.find((e) => e === read("dictation.engine")) ?? language.engine;
                   const m = data.models.find((m) => m.engine === engine);

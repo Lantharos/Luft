@@ -1,12 +1,12 @@
 import { createSignal } from "@lantharos/adler";
 import { Dialog, Switch, t } from "@luft/porcelain";
-import type { WifiNetwork, Security } from "../../../src/lib/bindings";
+import type { Enterprise, WifiNetwork, Security } from "../../../src/lib/bindings";
 import { segment, row } from "../../controls";
 import { setDialog } from "../../sections/shared";
 import { Action, close, field, scroll } from "../common";
 
-function certificate(purpose: string, label: string) {
-  const [get, set] = createSignal<string | null>(null);
+function certificate(purpose: string, label: string, initial: string | null = null) {
+  const [get, set] = createSignal(initial);
   const render = () =>
     row(
       t(label),
@@ -27,16 +27,16 @@ function certificate(purpose: string, label: string) {
   return { get, render };
 }
 
-function enterprise() {
-  const username = field("settings-network-username");
-  const anonymous = field("settings-network-anonymous-identity");
-  const domain = field("settings-network-server-domain");
-  const ca = certificate("authority", "settings-network-ca");
-  const client = certificate("client", "settings-network-client-certificate");
-  const key = certificate("key", "settings-network-private-key");
-  const [method, setMethod] = createSignal("peap");
-  const [system, setSystem] = createSignal(true);
-  const [inner, setInner] = createSignal("mschapv2");
+export function enterprise(initial?: Enterprise) {
+  const username = field("settings-network-username", initial?.identity);
+  const anonymous = field("settings-network-anonymous-identity", initial?.anonymousIdentity);
+  const domain = field("settings-network-server-domain", initial?.domain);
+  const ca = certificate("authority", "settings-network-ca", initial?.caCertificate);
+  const client = certificate("client", "settings-network-client-certificate", initial?.clientCertificate);
+  const key = certificate("key", "settings-network-private-key", initial?.privateKey);
+  const [method, setMethod] = createSignal<Enterprise["method"]>(initial?.method ?? "peap");
+  const [system, setSystem] = createSignal(initial?.systemCertificates ?? true);
+  const [inner, setInner] = createSignal(initial?.inner ?? "mschapv2");
   const tls = () => method() === "tls";
   const valid = () =>
     username.get().trim() && domain.get().trim() && (system() || ca.get()) && (!tls() || (client.get() && key.get()));
@@ -62,7 +62,7 @@ function enterprise() {
           ["tls", "TLS"],
         ],
         (v) => {
-          setMethod(String(v));
+          setMethod(v as Enterprise["method"]);
           setInner("mschapv2");
         },
       )}

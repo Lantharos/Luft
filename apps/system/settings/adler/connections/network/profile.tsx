@@ -1,9 +1,11 @@
 import { createSignal } from "@lantharos/adler";
-import { Dialog, Switch, t } from "@luft/porcelain";
+import { Dialog, IconButton, Switch, t } from "@luft/porcelain";
 import type { Ip, Profile } from "../../../src/lib/bindings";
 import { setDialog } from "../../sections/shared";
 import { heading, row, segment } from "../../controls";
 import { Action, close, field, run, scroll } from "../common";
+import { routes } from "./routes";
+import { enterprise } from "./wifi";
 import { list } from "./vpn";
 
 function toggle(label: string, initial: boolean) {
@@ -11,7 +13,18 @@ function toggle(label: string, initial: boolean) {
   return { get, render: () => row(t(label), <Switch checked={get} label={t(label)} onChange={set} />) };
 }
 function ipForm(family: string, ip: Ip) {
+  const methods = ["auto", "manual", "link-local", "disabled"];
+  if (!methods.includes(ip.method)) methods.push(ip.method);
   const [method, setMethod] = createSignal(ip.method);
+  const cycle = (step: number) => setMethod(methods[(methods.indexOf(method()) + step + methods.length) % methods.length]!);
+  const label = () => {
+    const value = method();
+    if (value === "auto") return t("settings-network-automatic");
+    if (["manual", "link-local", "disabled", "dhcp", "shared", "ignore"].includes(value))
+      return t("settings-network-ip-" + value);
+    return value;
+  };
+  const customRoutes = routes(ip.routes);
   const addresses = field("settings-network-ip-addresses", ip.addresses.join(", "));
   const gateway = field("settings-network-router", ip.gateway);
   const dns = field("settings-network-dns-servers", ip.dns.join(", "));
@@ -20,7 +33,7 @@ function ipForm(family: string, ip: Ip) {
   const automaticRoutes = toggle("settings-network-ip-automatic-routes", ip.automaticRoutes);
   const configured = () => ["auto", "dhcp", "manual"].includes(method());
   return {
-    valid: () => method() !== "manual" || !!list(addresses.get()).length,
+    valid: () => (!configured() || customRoutes.valid()) && (method() !== "manual" || !!list(addresses.get()).length),
     value: () => ({
       method: method(),
       addresses: configured() ? list(addresses.get()) : [],
@@ -29,22 +42,17 @@ function ipForm(family: string, ip: Ip) {
       search: configured() ? list(domains.get()) : [],
       automaticDns: automaticDns.get(),
       automaticRoutes: automaticRoutes.get(),
-      routes: configured() ? ip.routes : [],
+      routes: configured() ? customRoutes.value() : [],
     }),
     render: () => (
       <>
         {row(
           family,
-          segment(
-            "settings-network-ip-method",
-            method,
-            [
-              ["auto", "settings-adler-automatic"],
-              ["manual", "settings-network-ip-manual"],
-              ["disabled", "settings-network-ip-disabled"],
-            ],
-            (v) => setMethod(String(v)),
-          ),
+          <view class="rounded-xl bg-recess items-center gap-2">
+            <IconButton icon="go-previous" label={t("settings-cursors-previous")} onClick={() => cycle(-1)} />
+            <view class="min-w-[144px] text-sm text-center">{label}</view>
+            <IconButton icon="go-next" label={t("settings-cursors-next")} onClick={() => cycle(1)} />
+          </view>,
         )}
         {() =>
           configured() && [
@@ -54,6 +62,7 @@ function ipForm(family: string, ip: Ip) {
             dns.render(),
             domains.render(),
             automaticRoutes.render(),
+            customRoutes.render(),
           ]
         }
       </>
@@ -72,12 +81,14 @@ export function editProfile(path: string) {
     const ipv4 = ipForm("IPv4", profile.ipv4),
       ipv6 = ipForm("IPv6", profile.ipv6);
     const wireless = profile.wireless;
+    const eap = wireless?.security === "enterprise" ? enterprise(wireless.enterprise ?? undefined) : null;
     const secret = wireless && !["open", "owe"].includes(wireless.security);
     const link = ["wifi", "wired"].includes(profile.kind);
     const data = () => ({
       path,
       profile: {
         ...profile,
+        wireless: wireless && eap ? { ...wireless, enterprise: eap.data() } : wireless,
         name: name.get().trim(),
         autoconnect: autoconnect.get(),
         allUsers: allUsers.get(),
@@ -99,7 +110,9 @@ export function editProfile(path: string) {
             primary
             op="save"
             label={t("settings-adler-save")}
-            disabled={() => !name.get().trim() || !ipv4.valid() || !ipv6.valid() || !/^\d*$/.test(mtu.get())}
+            disabled={() =>
+              (eap !== null && !eap.valid()) || !name.get().trim() || !ipv4.valid() || !ipv6.valid() || !/^\d*$/.test(mtu.get())
+            }
             data={data}
             done={close}
           />
@@ -108,6 +121,7 @@ export function editProfile(path: string) {
         {scroll(
           <>
             {name.render()}
+            {eap?.render()}
             {secret && password.render()}
             {autoconnect.render()}
             {allUsers.render()}

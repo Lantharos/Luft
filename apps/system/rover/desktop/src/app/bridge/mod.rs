@@ -6,7 +6,6 @@ use sabine::SabineWindow;
 
 use crate::app::settings;
 use crate::app::state::RoverState;
-use crate::details::vcs;
 use crate::files::{entries, folders, transfer, trash};
 use crate::integration::chooser::ChooserResponse;
 use crate::integration::confinement;
@@ -17,7 +16,6 @@ use params::*;
 pub fn register(window: SabineWindow, state: &RoverState) -> SabineWindow {
     let window = register_files(window, state);
     let window = register_trash(window, state);
-    let window = register_vcs(window, state);
     let window = tools::register(window, state);
     let window = crate::encryption::register(window, state);
     let window = crate::locations::places::register(crate::details::inspect::register(
@@ -166,44 +164,6 @@ fn register_trash(window: SabineWindow, state: &RoverState) -> SabineWindow {
         .with("resume_operation", state, |state, Id { id }| {
             state.queue.resume(&id);
             Ok(())
-        })
-}
-
-fn register_vcs(window: SabineWindow, state: &RoverState) -> SabineWindow {
-    window
-        .with("vcs_root", state, |state, Path { path }| {
-            Ok(vcs::root(path, &state.settings.read()))
-        })
-        .with("vcs_trust", state, |state, VcsRoot { root }| {
-            vcs::trust(root, &mut state.settings.write())
-        })
-        .with("vcs_status", state, |state, VcsRoot { root }| {
-            Ok(vcs::start_status(
-                root,
-                &state.settings.read(),
-                state.events.clone(),
-            ))
-        })
-        .with("vcs_diff", state, |state, VcsDiff { root, file_path }| {
-            let root = vcs::project_root(&root, &state.settings.read())?;
-            vcs::diff(&root, file_path)
-        })
-        .with(
-            "vcs_save",
-            state,
-            |state,
-             VcsSave {
-                 root,
-                 message,
-                 files,
-             }| {
-                let root = vcs::project_root(&root, &state.settings.read())?;
-                vcs::save(&root, &message, files)
-            },
-        )
-        .with("vcs_sync", state, |state, VcsRoot { root }| {
-            let root = vcs::project_root(&root, &state.settings.read())?;
-            vcs::sync(&root)
         })
 }
 

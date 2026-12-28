@@ -13,14 +13,20 @@ use serde::Serialize;
 
 use crate::Sender;
 
+#[path = "connections/apps.rs"]
+mod apps;
+#[path = "chooser/mod.rs"]
+pub mod chooser;
+#[path = "connections/service.rs"]
+mod connections;
 #[path = "files/inspect.rs"]
 mod inspect;
+#[path = "navigation/launch.rs"]
+mod launch;
 #[path = "locations.rs"]
 mod locations;
 #[path = "files/operations.rs"]
 mod operations;
-#[path = "project/service.rs"]
-mod project;
 #[path = "navigation/search.rs"]
 mod search;
 
@@ -69,8 +75,14 @@ struct Entry {
     uri: String,
     name: String,
     directory: bool,
+    locked: bool,
+    archive: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    look: Option<rover_lib::FolderLook>,
     hidden: bool,
     kind: String,
+    #[serde(rename = "mimeType")]
+    mime: Option<String>,
     icon: &'static str,
     thumbnail: Option<String>,
     size: Option<String>,
@@ -96,6 +108,9 @@ impl Entry {
             &item
         };
         let directory = info.file_type() == FileType::Directory;
+        let locked = file
+            .path()
+            .is_some_and(|path| rover_lib::vaults::is_locked(&path, directory));
         let mime = info.attribute_string("standard::fast-content-type");
         let (icon, thumbnail) = match mime.as_deref().unwrap_or_default() {
             _ if directory => ("folder", None),
@@ -123,18 +138,34 @@ impl Entry {
 
         Self {
             uri: file.uri().into(),
-            name: info.display_name().into(),
+            name: if locked {
+                let display = info.display_name();
+                display
+                    .strip_suffix(if directory { ".vault" } else { ".age" })
+                    .unwrap_or(&display)
+                    .to_owned()
+            } else {
+                info.display_name().into()
+            },
             directory,
+            look: if directory && !locked {
+                file.path().and_then(|p| rover_lib::folder_look(&p))
+            } else {
+                None
+            },
+            locked,
+            archive: !directory && rover_lib::is_archive(&info.name()),
             hidden: info.is_hidden(),
             kind: gio::content_type_get_description(
                 mime.as_deref().unwrap_or("application/octet-stream"),
             )
             .into(),
-            icon,
+            icon: if locked { "lock-keyhole" } else { icon },
             thumbnail,
             size: (!directory).then(|| glib::format_size(info.size() as u64).into()),
             modified,
             timestamp,
+            mime: mime.map(Into::into),
             bytes: info.size() as u64,
             original: info.attribute_byte_string("trash::orig-path").map(|raw| {
                 File::for_path(std::ffi::OsStr::from_bytes(raw.as_bytes()))
@@ -146,6 +177,15 @@ impl Entry {
 }
 
 fn entries(folder: &File) -> Result<Vec<Entry>, glib::Error> {
+    if folder
+        .path()
+        .is_some_and(|p| rover_lib::vaults::inside_locked(&p))
+    {
+        return Err(glib::Error::new(
+            gio::IOErrorEnum::PermissionDenied,
+            &luft_i18n::t!(crate::l10n::L10N, "rover-chooser-confined"),
+        ));
+    }
     let files = folder.enumerate_children(
         "standard::name,standard::display-name,standard::type,standard::is-hidden,standard::fast-content-type,standard::size,time::modified,standard::target-uri,trash::orig-path",
         FileQueryInfoFlags::NONE,
@@ -167,7 +207,6 @@ fn entries(folder: &File) -> Result<Vec<Entry>, glib::Error> {
 
 #[derive(Serialize)]
 struct Folder {
-    project: Option<project::Project>,
     address: String,
     path: Vec<Place>,
     parent: Option<String>,
@@ -211,7 +250,6 @@ fn read(folder: &File, out: &Sender) {
     out.send(
         "folder",
         &Folder {
-            project: project::discover(folder),
             address: folder.parse_name().into(),
             path,
             parent: folder.parent().map(|file| file.uri().into()),
@@ -223,6 +261,12 @@ fn read(folder: &File, out: &Sender) {
 }
 
 fn watch(folder: &File, out: &Sender) -> Option<FileMonitor> {
+    if folder
+        .path()
+        .is_some_and(|p| rover_lib::vaults::inside_locked(&p))
+    {
+        return None;
+    }
     let monitor = folder
         .monitor_directory(FileMonitorFlags::NONE, Cancellable::NONE)
         .ok()?;
@@ -254,23 +298,55 @@ fn watch(folder: &File, out: &Sender) -> Option<FileMonitor> {
 }
 
 pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
-    let mut folder = std::env::args_os()
-        .nth(1)
-        .map(File::for_commandline_arg)
-        .unwrap_or_else(|| File::for_path(glib::home_dir()));
+    let mut folder = launch::initial(&out);
     out.send("places", &places());
     let mut monitor = watch(&folder, &out);
     read(&folder, &out);
 
+    apps::watch(out.clone());
     let mut locations = locations::watch(out.clone());
     let search = search::worker(out.clone());
-    let mut vcs = project::worker(out.clone());
+    let mut connections = connections::worker(out.clone());
     let mut operations = operations::worker(out.clone());
     move |topic, json| {
-        if vcs(topic, json, &folder) || locations(topic, json) || operations(topic, json, &folder) {
+        if apps::request(topic, json, &out)
+            || connections(topic, json, &folder)
+            || locations(topic, json)
+            || operations(topic, json, &folder)
+        {
             return;
         }
         match topic {
+            "rover.terminal" => {
+                if let Ok(uri) = serde_json::from_str::<String>(json)
+                    && let Some(path) = File::for_uri(&uri).path()
+                    && !rover_lib::vaults::inside_locked(&path)
+                    && let Err(error) = rover_lib::open_terminal(&path.to_string_lossy(), None)
+                {
+                    out.send("rover.locationError", &[error]);
+                }
+                return;
+            }
+            "rover.look" => {
+                if let Ok((uris, look)) =
+                    serde_json::from_str::<(Vec<String>, Option<rover_lib::FolderLook>)>(json)
+                {
+                    for uri in uris {
+                        let file = File::for_uri(&uri);
+                        if file.parent().as_ref() != Some(&folder) {
+                            continue;
+                        }
+                        if let Some(path) = file.path()
+                            && !rover_lib::vaults::inside_locked(&path)
+                            && let Err(error) = rover_lib::set_folder_look(&path, look.as_ref())
+                        {
+                            out.send("rover.locationError", &[error]);
+                            break;
+                        }
+                    }
+                }
+                return;
+            }
             "rover.search" => return search(json),
             "rover.paths" => {
                 if let Ok(uris) = serde_json::from_str::<Vec<String>>(json) {

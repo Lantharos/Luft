@@ -19,7 +19,6 @@ const DEFAULT_SETTINGS: Settings = {
 	groupBy: 'none',
 	networkPlaces: [],
 	recentServers: [],
-	trustedFolders: [],
 	vaultIdleMinutes: 0
 };
 

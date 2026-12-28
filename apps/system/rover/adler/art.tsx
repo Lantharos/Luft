@@ -1,3 +1,4 @@
+import { folderTint } from "./navigation/look.tsx";
 import { feed, onKey, post } from "@lantharos/adler";
 import { Button, Dialog, Icon, Scroll, Spinner, t } from "@luft/porcelain";
 import { kind, label, type Browser, type Entry } from "./model.ts";
@@ -19,7 +20,13 @@ export function Art(props: { entry: Entry; size: number; height: number; app: Br
     );
   }
   const folder = app.places()?.find((place) => place.uri === entry.uri);
-  return <Icon name={folder?.icon ?? entry.icon} size={size} color={entry.directory ? folderColor : fileColor} />;
+  return (
+    <Icon
+      name={entry.look?.icon ?? folder?.icon ?? entry.icon}
+      size={size}
+      color={entry.directory ? (folderTint(entry.look?.color) ?? folderColor) : fileColor}
+    />
+  );
 }
 
 function Attribute(props: { name: string; value: string }) {

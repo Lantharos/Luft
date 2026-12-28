@@ -29,7 +29,7 @@ interface Action {
   selected?: Flag;
 }
 
-export function IconButton(props: Action & { disabled?: Flag }) {
+export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolean }) {
   const disabled = () => active(props.disabled);
   const [visible, show] = createSignal(false);
   let cancel: (() => void) | undefined;
@@ -54,7 +54,7 @@ export function IconButton(props: Action & { disabled?: Flag }) {
       onClick={() => {
         hover(false);
         if (!disabled()) {
-          focusSearch(false);
+          if (!props.keepFocus) focusSearch(false);
           props.onClick();
         }
       }}

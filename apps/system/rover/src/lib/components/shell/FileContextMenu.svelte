@@ -2,10 +2,8 @@
 	import Archive from '@luft/symbols/icons/archive';
 	import ArrowLeftRight from '@luft/symbols/icons/arrow-left-right';
 	import ChartPie from '@luft/symbols/icons/chart-pie';
-	import Check from '@luft/symbols/icons/check';
 	import Clipboard from '@luft/symbols/icons/clipboard';
 	import Cloud from '@luft/symbols/icons/cloud';
-	import Code from '@luft/symbols/icons/code';
 	import Copy from '@luft/symbols/icons/copy';
 	import CopyPlus from '@luft/symbols/icons/copy-plus';
 	import Download from '@luft/symbols/icons/download';
@@ -15,7 +13,6 @@
 	import EyeOff from '@luft/symbols/icons/eye-off';
 	import FilePlus from '@luft/symbols/icons/file-plus';
 	import FolderPlus from '@luft/symbols/icons/folder-plus';
-	import GitBranch from '@luft/symbols/icons/git-branch';
 	import Globe from '@luft/symbols/icons/globe';
 	import Info from '@luft/symbols/icons/info';
 	import KeyRound from '@luft/symbols/icons/key-round';
@@ -27,7 +24,6 @@
 	import PanelLeft from '@luft/symbols/icons/panel-left';
 	import Plus from '@luft/symbols/icons/plus';
 	import Printer from '@luft/symbols/icons/printer';
-	import RefreshCw from '@luft/symbols/icons/refresh-cw';
 	import Scissors from '@luft/symbols/icons/scissors';
 	import Search from '@luft/symbols/icons/search';
 	import Send from '@luft/symbols/icons/send';
@@ -37,7 +33,7 @@
 	import { t } from '@luft/i18n';
 	import { ContextMenu, MenuItem, MenuSeparator, MenuSubmenu } from '@luft/ui';
 	import type { Component } from 'svelte';
-	import type { FileAction, FileActionChoice, FileEntry } from '#lib/bindings.js';
+	import type { FileAction, FileActionChoice } from '#lib/bindings.js';
 	import * as tools from '#lib/features/actions.js';
 	import * as cloud from '#lib/features/cloud.js';
 	import * as encryption from '#lib/features/encryption.svelte.js';
@@ -46,7 +42,6 @@
 	import type { ContextMenuState, FileManager } from '#lib/file-manager/manager.svelte.js';
 	import * as sidebar from '#lib/file-manager/places/sidebar.js';
 	import type { ViewState } from '#lib/file-manager/view/view-state.svelte.js';
-	import type { VcsState } from '#lib/vcs/state.svelte.js';
 	import DocumentMenu from '../cloud/DocumentMenu.svelte';
 	import SymbolicIcon from './SymbolicIcon.svelte';
 
@@ -54,15 +49,13 @@
 		menu: ContextMenuState;
 		manager: FileManager;
 		view: ViewState;
-		vcs: VcsState;
 	}
 
-	let { menu, manager, view, vcs }: Props = $props();
+	let { menu, manager, view }: Props = $props();
 
 	let target = $derived(menu.target);
 	let googleDocument = $derived(target ? manager.cloud.documentAt(target.path) : undefined);
 	let inSidebar = $derived(Boolean(target && sidebar.contains(target.path, manager.userDirs)));
-	let offersVcs = $derived(Boolean(vcs.project && (!target || target.isDir || vcs.statusFor(target.path, false))));
 	let targets = $derived(target ? tools.targetsOf(manager, target) : []);
 	let cloudDrive = $derived(target ? manager.cloud.holding(target.path) : undefined);
 	let kept = $derived(cloud.keptEverywhere(manager, targets));
@@ -88,15 +81,6 @@
 	function run(action: () => unknown) {
 		void action();
 		close();
-	}
-
-	function viewChanges(entry: FileEntry | null) {
-		vcs.panelOpen = true;
-		if (entry && !entry.isDir) void vcs.loadDiff(vcs.relativePath(entry.path));
-	}
-
-	function saveChanges(entry: FileEntry | null) {
-		vcs.openSaveDialog(entry && !entry.isDir ? [vcs.relativePath(entry.path)] : null);
 	}
 </script>
 
@@ -155,15 +139,6 @@
 			{@render item(Plus, t('rover-menu-open-in-tab'), () => manager.openTab(target.path))}
 		{:else}
 			{@render item(Eye, t('rover-menu-quick-look'), view.toggleQuickLook)}
-		{/if}
-		{#if offersVcs}
-			<MenuSubmenu>
-				{#snippet label()}
-					{@render heading(GitBranch, t('rover-menu-changes'))}
-				{/snippet}
-				{@render item(Code, target.isDir ? t('rover-menu-view-project-changes') : t('rover-menu-view-changes'), () => viewChanges(target))}
-				{@render item(Check, target.isDir ? t('rover-menu-commit-changes') : t('rover-menu-commit-file'), () => saveChanges(target))}
-			</MenuSubmenu>
 		{/if}
 		<MenuSeparator />
 		{@render item(Scissors, t('rover-menu-cut'), manager.actions.cut)}
@@ -250,18 +225,6 @@
 		{@render item(Terminal, t('rover-menu-terminal-here'), () => tools.openTerminal(manager, manager.currentPath))}
 		{#if manager.drives.manageable}
 			{@render item(ChartPie, t('rover-menu-explore-space'), () => tools.exploreSpace(manager, manager.currentPath))}
-		{/if}
-		{#if offersVcs}
-			<MenuSubmenu>
-				{#snippet label()}
-					{@render heading(GitBranch, t('rover-menu-changes'))}
-				{/snippet}
-				{@render item(Code, t('rover-menu-view-project-changes'), () => viewChanges(null))}
-				{@render item(Check, t('rover-menu-commit-changes'), () => saveChanges(null))}
-				{@render item(RefreshCw, t('rover-menu-sync-project'), vcs.sync)}
-			</MenuSubmenu>
-		{:else if vcs.untrusted}
-			{@render item(GitBranch, t('rover-menu-show-git-status'), () => (vcs.asking = true))}
 		{/if}
 		{@render item(Info, t('rover-menu-properties'), () => tools.showPathProperties(manager, manager.currentPath))}
 	{/if}

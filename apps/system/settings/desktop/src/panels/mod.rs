@@ -8,6 +8,18 @@ mod system;
 use luft_app::Events;
 use sabine::SabineWindow;
 
+pub use connections::bluetooth;
+pub use devices::{
+    input::{dictation, shortcuts},
+    printers,
+};
+pub use personalization::extensions;
+pub use protection::security;
+pub use system::about;
+pub use system::accounts::{
+    online,
+    users::{sign_in, users},
+};
 pub use system::updates::{CHECK_GRAPHICS_ARGUMENT, check_graphics};
 
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {

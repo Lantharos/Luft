@@ -14,11 +14,26 @@ use app::state::RoverState;
 use luft_app::{Backdrop, GlassWindow};
 use sabine::SabineWindow;
 
+pub use archives::{is_archive, unpack_archive};
+pub use details::inspect::open_with;
+pub use details::look::{FolderLook, read as folder_look, set as set_folder_look};
 pub use encryption::hold::{HOLD_FILE, HOLD_VAULT, hold_file, hold_vault};
+pub use encryption::native as vaults;
+pub use files::entries::{create_empty_file, create_empty_folder, rename_entry};
+pub use files::trash::{Trashed, put as trash_item, put_denied, put_or_defer, restore_item};
+pub use history::native as transfers;
+pub use integration::file_actions;
 pub use integration::file_manager_bus::{
     install as install_file_manager_bus, run as run_file_manager_bus,
 };
 pub use integration::portal::{install as install_file_chooser_portal, run as run_portal_backend};
+pub use integration::terminal::open as open_terminal;
+pub use integration::{
+    chooser::{ChooserConfig, ChooserFilter, ChooserMode, ChooserResponse},
+    confinement::current as chooser_confinement,
+    portal::run_native as run_native_portal,
+};
+pub use locations::network as servers;
 
 const APP_NAME: &str = "Rover";
 const APP_ID: &str = "com.lantharos.rover";

@@ -32,7 +32,6 @@ asks:
   - { ask: smb share, to: connecting-to-network-drives }
   - { ask: map network drive, to: connecting-to-network-drives }
   - { ask: sftp, to: connecting-to-network-drives }
-  - { ask: git status, to: code-folders }
   - { ask: show hidden files, to: keyboard-shortcuts }
   - { ask: new folder, to: keyboard-shortcuts }
 ---
@@ -96,11 +95,7 @@ Apps can open files from the phone through the file picker.
 
 ## Connecting to network drives
 
-Rover connects to SFTP, SMB, FTP, WebDAV and NFS servers. Type an address such as `sftp://server` or `smb://nas/share` with <kbd>Ctrl</kbd>+<kbd>L</kbd>. Passwords are kept in [Luft Keyring](/files/keyring/).
-
-## Code folders
-
-In a folder kept in Git, Rover shows the branch in the toolbar and marks what changed; click the branch to see the changes with diffs. It does this by itself only for your own folders on the computer's drives. Git follows a folder's own settings, which can run programs, so on USB drives, network locations and folders that belong to someone else Rover leaves Git alone until you right-click the empty space in the folder and choose **Show Git status…**, and remembers that you trust the folder. **Changes** in the right-click menu views and commits changes and syncs with the remote. Sync only runs when it can do so safely; with changes on both sides, it asks you to pull from a terminal first.
+Rover connects to SFTP, SMB, FTP, WebDAV and NFS servers. Choose **Connect to server** from **More** (⋯), or type an address such as `sftp://server` or `smb://nas/share` with <kbd>Ctrl</kbd>+<kbd>L</kbd>. Passwords are kept in [Luft Keyring](/files/keyring/).
 
 ## Keyboard shortcuts
 

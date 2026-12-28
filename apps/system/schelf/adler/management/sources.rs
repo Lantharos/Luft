@@ -46,6 +46,9 @@ impl Pending {
         Ok(json!({"described":checked.described,"revision":self.revision,"added":checked.added}))
     }
     pub fn trust(&self, revision: u64) -> Result<(), String> {
+        if !luft_policy::Policy::load().software.package_sources {
+            return Err(luft_policy::MANAGED.to_owned());
+        }
         let (_, draft) = self
             .reviewed
             .as_ref()

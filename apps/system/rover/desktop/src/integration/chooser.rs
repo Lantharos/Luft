@@ -5,14 +5,14 @@ use std::sync::{Arc, OnceLock};
 use luft_i18n::t;
 use parking_lot::Mutex;
 use sabine::{SabineProcessHandle, SabineWindow, WindowId};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use specta::Type;
 use tokio::sync::oneshot;
 
 use crate::APP_NAME;
 use crate::l10n::L10N;
 
-#[derive(Debug, Clone, Copy, Serialize, PartialEq, Type)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Type)]
 #[serde(rename_all = "snake_case")]
 pub enum ChooserMode {
     Open,
@@ -20,7 +20,7 @@ pub enum ChooserMode {
     SaveFiles,
 }
 
-#[derive(Debug, Clone, Serialize, Type)]
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ChooserFilter {
     pub name: String,
@@ -28,7 +28,7 @@ pub struct ChooserFilter {
     pub mime_types: Vec<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Type)]
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ChooserConfig {
     pub mode: ChooserMode,
@@ -44,7 +44,7 @@ pub struct ChooserConfig {
     pub root: Option<String>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Serialize, Deserialize)]
 pub struct ChooserResponse {
     pub accepted: bool,
     pub paths: Vec<String>,

@@ -5,7 +5,6 @@
 	import type { FileEntry, ListColumnId } from '#lib/bindings.js';
 	import EntryIcon from '#lib/components/pane/EntryIcon.svelte';
 	import CloudMark from '#lib/components/cloud/CloudMark.svelte';
-	import VcsBadge from '#lib/components/vcs/VcsBadge.svelte';
 	import { folderCounts } from '#lib/features/onscreen/folder-counts.svelte.js';
 	import { entryArt } from '#lib/file-manager/listing/art.js';
 	import { dateOf, isTrashed } from '#lib/file-manager/listing/entries.js';
@@ -21,7 +20,7 @@
 	const LAYOUT = { itemHeight: 34, gap: 2, padding: { top: 2, right: 10, bottom: 24, left: 10 } };
 
 	const context = entryContext();
-	const { manager, view, vcs } = context;
+	const { manager, view } = context;
 	const surface = new EntrySurface(context, undefined, () => manager.sections);
 	const columns = new ListColumns();
 
@@ -105,7 +104,6 @@
 					<EntryIcon kind={fileKind(row)} size={24} {...entryArt(row)} />
 					<EntryName entry={row} {manager} class="truncate" />
 					<CloudMark state={manager.cloud.stateOf(row.path)} />
-					<VcsBadge status={vcs.statusFor(row.path, row.isDir)} />
 				</span>
 				{#each columns.shown as column (column.id)}
 					<span class={['list-cell', `list-${column.id}`]}>{cell(row, column.id)}</span>

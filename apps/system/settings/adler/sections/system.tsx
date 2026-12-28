@@ -3,11 +3,17 @@ import { Dialog, Spinner, Icon, IconButton, Switch, TextField, t } from "@luft/p
 import { change, heading, read, row, toggle } from "../controls";
 import { computer, Feature, info, picker, setDialog, type Choice } from "./shared";
 
+import { about, Diagnostics, rename } from "../system/diagnostics";
+
 export function System() {
-  const { name, os, cpu, memory, storage } = computer();
+  const { name, os, cpu, memory, storage, preview } = computer();
+  const display = () => about()?.deviceName || name;
   return (
     <>
-      <Feature title={name} icon="monitor" description={os} />
+      <Feature title={display} icon="monitor" description={os}>
+        {!preview && <IconButton label={t("settings-about-rename")} icon="pencil" onClick={() => rename(display())} />}
+      </Feature>
+      {() => about()?.graphics?.map((item) => info("settings-about-graphics", item))}
       {cpu && info("settings-about-processor", cpu)}
       {memory && info("settings-about-memory", memory)}
       {storage && (
@@ -22,6 +28,8 @@ export function System() {
           </view>
         </>
       )}
+      {toggle("drives.mount-internal", "settings-about-mount-internal")}
+      {!preview && <Diagnostics />}
     </>
   );
 }

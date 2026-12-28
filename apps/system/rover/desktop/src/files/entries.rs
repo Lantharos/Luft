@@ -141,12 +141,11 @@ pub fn get_file_info(path: String) -> Result<FileEntry, String> {
     file_entry(Path::new(&path)).map_err(|error| error.to_string())
 }
 
-pub fn create_file(path: String, name: String, history: &History) -> Result<FileEntry, String> {
-    let file_path = PathBuf::from(path).join(valid_name(&name)?);
+pub fn create_empty_file(file_path: &Path) -> Result<(), String> {
     match fs::OpenOptions::new()
         .write(true)
         .create_new(true)
-        .open(&file_path)
+        .open(file_path)
     {
         Ok(_) => {}
         Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
@@ -157,10 +156,46 @@ pub fn create_file(path: String, name: String, history: &History) -> Result<File
             ));
         }
         Err(error) if is_permission_error(&error) => {
-            privileged::make_file(&file_path)?;
+            privileged::make_file(file_path)?;
         }
         Err(error) => return Err(error.to_string()),
     }
+    Ok(())
+}
+
+pub fn create_empty_folder(dir_path: &Path) -> Result<(), String> {
+    match fs::create_dir(dir_path) {
+        Ok(()) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+            return Err(folder_exists(dir_path));
+        }
+        Err(error) if is_permission_error(&error) => {
+            if !privileged::make_folder(dir_path)? {
+                return Err(folder_exists(dir_path));
+            }
+        }
+        Err(error) => return Err(error.to_string()),
+    }
+    Ok(())
+}
+
+pub fn rename_entry(old_path: &Path, new_path: &Path) -> Result<(), String> {
+    match super::rename_no_replace(old_path, new_path) {
+        Ok(()) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+            return Err(t!(L10N, "rover-files-name-taken"));
+        }
+        Err(error) if is_permission_error(&error) => {
+            privileged::rename(old_path, new_path)?;
+        }
+        Err(error) => return Err(error.to_string()),
+    }
+    Ok(())
+}
+
+pub fn create_file(path: String, name: String, history: &History) -> Result<FileEntry, String> {
+    let file_path = PathBuf::from(path).join(valid_name(&name)?);
+    create_empty_file(&file_path)?;
     record_created(&file_path, history);
     file_entry(&file_path).map_err(|error| error.to_string())
 }
@@ -171,18 +206,7 @@ pub fn create_directory(
     history: &History,
 ) -> Result<FileEntry, String> {
     let dir_path = PathBuf::from(path).join(valid_name(&name)?);
-    match fs::create_dir(&dir_path) {
-        Ok(()) => {}
-        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
-            return Err(folder_exists(&dir_path));
-        }
-        Err(error) if is_permission_error(&error) => {
-            if !privileged::make_folder(&dir_path)? {
-                return Err(folder_exists(&dir_path));
-            }
-        }
-        Err(error) => return Err(error.to_string()),
-    }
+    create_empty_folder(&dir_path)?;
     record_created(&dir_path, history);
     file_entry(&dir_path).map_err(|error| error.to_string())
 }
@@ -205,16 +229,7 @@ pub fn rename_item(path: String, new_name: String, history: &History) -> Result<
         valid_name(&new_name)?,
     ));
 
-    match super::rename_no_replace(&old_path, &new_path) {
-        Ok(()) => {}
-        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
-            return Err(t!(L10N, "rover-files-name-taken"));
-        }
-        Err(error) if is_permission_error(&error) => {
-            privileged::rename(&old_path, &new_path)?;
-        }
-        Err(error) => return Err(error.to_string()),
-    }
+    rename_entry(&old_path, &new_path)?;
     history.record(
         t!(
             L10N,

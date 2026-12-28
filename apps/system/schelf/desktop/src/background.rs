@@ -18,7 +18,16 @@ use schelf_core::updates::installed;
 
 const SEEDS: &str = "/usr/share/luft/preinstall";
 
-pub fn run(command: &str) -> Option<i32> {
+pub fn dispatch() {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(code) =
+        luft_sandbox::run(&arguments).or_else(|| arguments.first().and_then(|command| run(command)))
+    {
+        std::process::exit(code);
+    }
+}
+
+fn run(command: &str) -> Option<i32> {
     let result = match command {
         "--sign-in" => sign_in(),
         "--update-apps" => update_apps(false),

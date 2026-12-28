@@ -1,6 +1,6 @@
 mod password;
 mod picture;
-mod sign_in;
+pub mod sign_in;
 
 use std::path::Path;
 
@@ -33,7 +33,7 @@ struct User {
 }
 
 #[derive(Serialize, Type)]
-struct Users {
+pub struct Users {
     me: User,
     others: Vec<User>,
 }
@@ -97,7 +97,7 @@ async fn describe(path: OwnedObjectPath) -> Result<User, String> {
     })
 }
 
-async fn users(Empty {}: Empty) -> Result<Users, String> {
+pub async fn users(Empty {}: Empty) -> Result<Users, String> {
     let cached: Vec<OwnedObjectPath> = accounts()
         .await?
         .call("ListCachedUsers", &())

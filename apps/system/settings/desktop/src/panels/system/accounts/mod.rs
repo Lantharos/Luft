@@ -1,6 +1,6 @@
 mod calendars;
 mod login;
-mod online;
+pub mod online;
 pub(crate) mod users;
 
 use luft_app::Events;

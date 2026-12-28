@@ -12,7 +12,7 @@
 	import OpenWith from './OpenWith.svelte';
 
 	const context = entryContext();
-	const { manager, view, vcs } = context;
+	const { manager, view } = context;
 
 	const STACK_SIZE = 3;
 
@@ -21,7 +21,7 @@
 	let entry = $derived(selected.length === 1 ? selected[0] : null);
 	let rows = $derived(
 		entry
-			? detailRows({ entry, details: inspected.details, media: inspected.media, vcs, home: manager.homePath, reveal })
+			? detailRows({ entry, details: inspected.details, media: inspected.media, home: manager.homePath, reveal })
 			: []
 	);
 	let totalSize = $derived(selected.reduce((total, item) => total + (item.isDir ? 0 : item.size), 0));

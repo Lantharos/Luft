@@ -1,3 +1,6 @@
+import { Encryption } from "./system/encryption";
+import { Printers } from "./connections/printers";
+import { BluetoothPage } from "./connections/bluetooth";
 import { Updates } from "./updates/page";
 import { Startup, Permissions } from "./sections/apps";
 import { Taskbar } from "./sections/taskbar";
@@ -6,7 +9,7 @@ import { edit, jump, picker } from "./sections/shared";
 import { type Child } from "@lantharos/adler";
 import { t } from "@luft/porcelain";
 import { clock, Displays, Language, Power } from "./sections/devices";
-import { AccountsPage, BluetoothPage, ExtensionsPage, NetworkPage } from "./sections/services";
+import { AccountsPage, ExtensionsPage, NetworkPage } from "./sections/services";
 import { Keyboard, Mouse, Pen } from "./sections/input";
 import { Apps, Defaults, System } from "./sections/system";
 import { WEB_SEARCH } from "../src/lib/panels/personalization/appearance/taskbar/gust/options";
@@ -141,6 +144,7 @@ export const details = {
 } satisfies Record<string, Page>;
 
 export const panels = {
+  encryption: { title: "settings-page-encryption", icon: "lock-keyhole", body: Encryption },
   updates: { title: "settings-page-updates", icon: "download", body: Updates },
   startup: { title: "settings-apps-startup", icon: "app-window", body: Startup },
   permissions: { title: "settings-apps-permissions", icon: "shield-check", body: Permissions },
@@ -172,6 +176,7 @@ export const panels = {
   sounds: { title: "settings-page-sound", icon: "volume-2", body: SoundPage },
   keyboard: { title: "settings-page-keyboard", icon: "keyboard", body: Keyboard },
   mouse: { title: "settings-page-mouse", icon: "mouse", body: Mouse },
+  printers: { title: "settings-page-printers", icon: "printer", body: Printers },
   pen: { title: "settings-page-pen", icon: "input-tablet", body: Pen },
   defaults: { title: "settings-apps-defaults", icon: "layout-grid", body: Defaults },
   windows: {

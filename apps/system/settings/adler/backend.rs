@@ -16,14 +16,18 @@ mod wallpaper;
 
 #[path = "services/bus.rs"]
 mod bus;
+#[path = "connections/mod.rs"]
+mod connections;
 #[path = "services/grants.rs"]
 mod grants;
-#[path = "services/network.rs"]
-mod network;
+#[path = "system/mod.rs"]
+mod maintenance;
 #[path = "services/preferences.rs"]
 mod preferences;
 #[path = "services/scopes.rs"]
 mod scopes;
+#[path = "keyboard/shortcuts.rs"]
+mod shortcuts;
 #[path = "services/startup.rs"]
 mod startup;
 #[path = "services/system.rs"]
@@ -100,9 +104,12 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
     let mut groups = Groups::new();
     let library = wallpaper::library();
     let mut services = bus::Services::new(out.clone());
+    let mut devices = connections::Devices::new(out.clone());
     let mut sound = None;
     let updates = updates::Updates::default();
     let mut permissions = None;
+    let mut maintenance = maintenance::Maintenance::default();
+    let mut shortcuts = None;
     if ready {
         for scope in SCOPES {
             groups.insert(scope.id, scope.observe(out.clone()));
@@ -122,13 +129,19 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
             }
             "settings.watch" => {
                 services.watch(json);
+                devices.watch(json);
                 let page = serde_json::from_str::<String>(json);
+                maintenance.watch(&out, page.as_deref().unwrap_or_default());
                 drop(permissions.take());
+                drop(shortcuts.take());
                 match page.as_deref() {
                     Ok("updates") => updates.load(&out),
                     Ok("startup") => startup::load(&out),
                     Ok("permissions") => permissions = grants::watch(&out),
-                    Ok("keyboard") => preferences::layouts(&out),
+                    Ok("keyboard") => {
+                        preferences::layouts(&out);
+                        shortcuts = Some(shortcuts::Shortcuts::watch(out.clone()));
+                    }
                     Ok("defaults") => preferences::defaults(&out),
                     _ => (),
                 }
@@ -149,7 +162,13 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
             "settings.default" => preferences::set_default(&out, json),
             "settings.grant" => return grants::change(out.clone(), json),
             "settings.startup" => startup::change(&out, json),
+            "settings.maintenance" => return maintenance::request(&out, json),
+            "settings.maintenanceForget" => {
+                return out.send("settings.maintenanceResult", &Value::Null);
+            }
             "settings.updates" => return updates.request(&out, json),
+            "settings.shortcut" => return shortcuts::request(shortcuts.as_ref(), &out, json),
+            "settings.device" => return devices.request(json),
             "settings.command" => return services.command(json),
             _ => return,
         };

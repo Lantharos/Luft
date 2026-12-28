@@ -105,25 +105,6 @@ pub struct SettingsUpdate {
 }
 
 #[derive(Deserialize, Type)]
-pub struct VcsRoot {
-    pub root: String,
-}
-
-#[derive(Deserialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct VcsDiff {
-    pub root: String,
-    pub file_path: Option<String>,
-}
-
-#[derive(Deserialize, Type)]
-pub struct VcsSave {
-    pub root: String,
-    pub message: String,
-    pub files: Option<Vec<String>>,
-}
-
-#[derive(Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct WindowsDevice {
     pub device: String,

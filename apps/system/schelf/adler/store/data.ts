@@ -16,8 +16,27 @@ export interface Installed {
   icon?: string;
   path?: string;
   package?: string;
+  removable: boolean;
+  block?: { action: "warn" | "block"; reason: string; note?: string };
+  commands: string[];
+  services: { unit: string; on: boolean }[];
 }
 export interface Product extends Access {
+  listing?: Item;
+  name?: string;
+  icon?: string;
+  kind?: Item["kind"];
+  summary?: string;
+  provenance?: { origin: string; repository?: string; run?: string; commit?: string };
+  replacedBy?: { app: Item; note: string };
+  verified?: boolean;
+  notes?: string;
+  endedChannel?: string;
+  download?: { url: string; name: string; size: number };
+  withdrawn?: boolean;
+  needsLuft?: string;
+  added?: boolean;
+  disk?: number;
   description: string;
   developer?: string;
   license?: string;
@@ -30,7 +49,6 @@ export interface Product extends Access {
   version?: string;
   size?: number;
   plan: string;
-  installable?: boolean;
   installer?: string;
 }
 export interface Response<T> {
@@ -41,6 +59,8 @@ export const preview = feed<boolean>("schelf.preview");
 export const inventory = feed<Installed[]>("schelf.library");
 export const details = feed<Response<Product> & { id: string }>("schelf.detail");
 export const matches = feed<Response<Item[]> & { section: string; query: string; more: boolean }>("schelf.results");
+export const discovery = feed<Response<{ popular: Item[]; updated: Item[] }>>("schelf.discovery");
+export const packages = feed<Response<{ package: string; summary: string }[]> & { query: string }>("schelf.packages");
 const images = new Map<string, [Accessor<string>, Setter<string>]>();
 export function loadImages() {
   const image = feed<{ url: string; path: string }>("schelf.image");

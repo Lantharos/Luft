@@ -32,7 +32,7 @@ function Column({
     if (top >= 0 && visible) scroll((pos) => Math.max(0, Math.min(top, Math.max(pos, top + height - visible))));
   });
   const activate = (entry: Entry) => {
-    if (entry.directory) app.visit(entry.uri);
+    if (entry.directory) app.activate(entry);
     else if (parent) app.activate(entry);
     else app.click(entry);
   };
@@ -44,7 +44,7 @@ function Column({
       <view
         class="grow min-h-0 overflow-hidden flex-col"
         onLayout={(_, h) => setRoom(h)}
-        onFiles={{ drop: (uris) => app.drop(uris, folder.uri) }}
+        onFiles={app.dropTarget(folder.uri)}
         onScroll={(dy) => scroll(Math.max(0, Math.min(limit(), y() + dy)))}
       >
         {() =>
@@ -71,9 +71,9 @@ function Column({
                   hover: { background: colors.hover },
                 })}
                 onClick={() => activate(entry)}
-                onMiddleClick={() => entry.directory && tabs.add(entry)}
+                onMiddleClick={() => entry.directory && !entry.locked && tabs.add(entry)}
                 givesFiles={() => ({ uris: parent ? [entry.uri] : app.dragging(entry) })}
-                onFiles={entry.directory ? { drop: (uris) => app.drop(uris, entry.uri) } : undefined}
+                onFiles={entry.directory && !entry.locked ? app.dropTarget(entry.uri, () => app.visit(entry.uri)) : undefined}
                 onMenu={
                   parent
                     ? undefined

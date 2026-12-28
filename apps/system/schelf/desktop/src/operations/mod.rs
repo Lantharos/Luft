@@ -24,7 +24,7 @@ const PROGRESS_INTERVAL: Duration = Duration::from_millis(120);
 
 #[derive(Serialize, Clone, Type)]
 #[serde(rename_all = "camelCase")]
-struct Operation {
+pub struct Operation {
     id: u64,
     key: String,
     members: Vec<String>,
@@ -70,8 +70,18 @@ struct Id {
 #[derive(Clone)]
 pub struct Queue(Arc<Inner>);
 
+enum Listener {
+    Window(Events),
+    Native(Box<dyn Fn(Activity<'_>) + Send + Sync>),
+}
+
+pub enum Activity<'a> {
+    List(Vec<Operation>),
+    Notice(&'a Notice),
+}
+
 struct Inner {
-    events: Events,
+    events: Listener,
     entries: Mutex<Vec<Entry>>,
     wake: Condvar,
     settled: Condvar,
@@ -81,6 +91,14 @@ struct Inner {
 
 impl Queue {
     pub fn start(events: Events) -> Self {
+        Self::with_listener(Listener::Window(events))
+    }
+
+    pub fn observe(listener: impl Fn(Activity<'_>) + Send + Sync + 'static) -> Self {
+        Self::with_listener(Listener::Native(Box::new(listener)))
+    }
+
+    fn with_listener(events: Listener) -> Self {
         let queue = Self(Arc::new(Inner {
             events,
             entries: Mutex::new(Vec::new()),
@@ -117,6 +135,9 @@ impl Queue {
     }
 
     fn notify(&self, notice: Notice) {
+        if let Listener::Native(listener) = &self.0.events {
+            listener(Activity::Notice(&notice));
+        }
         if let Some(sender) = self
             .0
             .notices
@@ -137,7 +158,12 @@ impl Queue {
 
     fn publish(&self) {
         let operations = Self::snapshot(&self.entries());
-        self.0.events.emit(OPERATIONS, operations);
+        match &self.0.events {
+            Listener::Window(events) => {
+                events.emit(OPERATIONS, operations);
+            }
+            Listener::Native(listener) => listener(Activity::List(operations)),
+        }
         self.0.settled.notify_all();
     }
 
@@ -249,12 +275,18 @@ impl Queue {
                 if finished.succeeded && finished.action != Action::Install {
                     updates::installed(&finished.keys);
                 }
-                self.0.events.emit(LIBRARY, finished);
+                if let Listener::Window(events) = &self.0.events {
+                    events.emit(LIBRARY, finished);
+                }
             }
         }
     }
 
-    pub fn enqueue(
+    pub fn enqueue(&self, request: Request) -> Result<u64, String> {
+        self.submit(request, Cancel::default(), |_| {})
+    }
+
+    pub fn submit(
         &self,
         Request {
             key,
@@ -262,8 +294,11 @@ impl Queue {
             job,
             members,
         }: Request,
+        cancel: Cancel,
+        started: impl FnOnce(u64),
     ) -> Result<u64, String> {
         let id = self.0.next.fetch_add(1, Ordering::Relaxed);
+        started(id);
         let mut entries = self.entries();
         entries.retain(|entry| {
             entry.operation.key != key || entry.operation.state != OperationState::Failed
@@ -280,7 +315,7 @@ impl Queue {
                 error: None,
             },
             job,
-            cancel: Cancel::default(),
+            cancel,
         });
         drop(entries);
         self.0.wake.notify_one();

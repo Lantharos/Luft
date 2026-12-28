@@ -5,7 +5,6 @@
 	import { on } from 'svelte/events';
 	import EntryIcon from '#lib/components/pane/EntryIcon.svelte';
 	import CloudMark from '#lib/components/cloud/CloudMark.svelte';
-	import VcsBadge from '#lib/components/vcs/VcsBadge.svelte';
 	import { entryArt } from '#lib/file-manager/listing/art.js';
 	import { entryClasses, entryContext, entryProps } from '#lib/file-manager/view/entry-props.js';
 	import { EntrySurface } from '#lib/file-manager/view/surface.svelte.js';
@@ -16,7 +15,7 @@
 	const NAME_HEIGHT = 40;
 
 	const context = entryContext();
-	const { view, vcs } = context;
+	const { view } = context;
 	const surface = new EntrySurface(context);
 	let size = $derived(view.gridSize);
 	let layout = $derived({
@@ -74,7 +73,6 @@
 			<span class="grid-art" style:height="{size}px">
 				<EntryIcon kind={fileKind(entry)} {size} {...entryArt(entry)} fit="contain" />
 				<CloudMark state={context.manager.cloud.stateOf(entry.path)} density="grid" />
-				<VcsBadge status={vcs.statusFor(entry.path, entry.isDir)} density="grid" />
 			</span>
 			<EntryName {entry} manager={context.manager} class="grid-name" fieldClass="inline-name-field--grid" />
 		</div>

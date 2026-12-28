@@ -130,60 +130,21 @@ impl Session {
     pub fn connect(&self, uri: String) -> Result<NetworkLocation, String> {
         let events = self.events.clone();
         self.call(move |reply| {
-            let file = gio::File::for_uri(&uri);
-            let id = NEXT_REQUEST.fetch_add(1, Ordering::Relaxed);
-            let operation = operation(id, events.clone());
-            WAITING.with_borrow_mut(|waiting| waiting.insert(id, operation.clone()));
-            let target = file.clone();
-            file.mount_enclosing_volume(
-                gio::MountMountFlags::NONE,
-                Some(&operation),
+            mount(
+                uri,
                 gio::Cancellable::NONE,
-                move |result| {
-                    WAITING.with_borrow_mut(|waiting| waiting.remove(&id));
-                    events.emit(ASK, NetworkAsk::Done { id });
-                    let mounted = match result {
-                        Err(error) if !error.matches(gio::IOErrorEnum::AlreadyMounted) => {
-                            Err(mounts::explain_connect(&uri, &error))
-                        }
-                        _ => mounts::locate(&target),
-                    };
-                    let _ = reply.send(mounted);
+                move |question| {
+                    events.emit(ASK, question);
+                },
+                move |mounted| {
+                    let _ = reply.send(mounted.and_then(|file| mounts::locate(&file)));
                 },
             );
         })?
     }
 
     pub fn answer(&self, answer: Answer) {
-        self.context.invoke(move || {
-            let Some(operation) = WAITING.with_borrow(|waiting| waiting.get(&answer.id).cloned())
-            else {
-                return;
-            };
-            if answer.cancelled {
-                operation.reply(gio::MountOperationResult::Aborted);
-                return;
-            }
-            if let Some(choice) = answer.choice {
-                operation.set_choice(choice);
-            }
-            if let Some(user) = &answer.user {
-                operation.set_username(Some(user));
-            }
-            if let Some(domain) = &answer.domain {
-                operation.set_domain(Some(domain));
-            }
-            if let Some(password) = &answer.password {
-                operation.set_password(Some(password));
-            }
-            operation.set_anonymous(answer.anonymous);
-            operation.set_password_save(if answer.remember {
-                gio::PasswordSave::Permanently
-            } else {
-                gio::PasswordSave::Never
-            });
-            operation.reply(gio::MountOperationResult::Handled);
-        });
+        self.context.invoke(move || respond(answer));
     }
 
     pub fn disconnect(&self, uri: String) -> Result<(), String> {
@@ -191,28 +152,86 @@ impl Session {
     }
 
     pub fn discover(&self) -> Result<Vec<NetworkPlace>, String> {
-        self.call(discover::browse)?
+        self.call(|reply| {
+            discover::browse(move |result| {
+                let _ = reply.send(result);
+            })
+        })?
     }
 }
 
-fn operation(id: u32, events: Events) -> gio::MountOperation {
+pub fn respond(answer: Answer) {
+    let Some(operation) = WAITING.with_borrow(|waiting| waiting.get(&answer.id).cloned()) else {
+        return;
+    };
+    if answer.cancelled {
+        operation.reply(gio::MountOperationResult::Aborted);
+        return;
+    }
+    if let Some(choice) = answer.choice {
+        operation.set_choice(choice);
+    }
+    if let Some(user) = &answer.user {
+        operation.set_username(Some(user));
+    }
+    if let Some(domain) = &answer.domain {
+        operation.set_domain(Some(domain));
+    }
+    if let Some(password) = &answer.password {
+        operation.set_password(Some(password));
+    }
+    operation.set_anonymous(answer.anonymous);
+    operation.set_password_save(if answer.remember {
+        gio::PasswordSave::Permanently
+    } else {
+        gio::PasswordSave::Never
+    });
+    operation.reply(gio::MountOperationResult::Handled);
+}
+
+pub fn mount(
+    uri: String,
+    cancel: Option<&gio::Cancellable>,
+    ask: impl Fn(NetworkAsk) + Clone + 'static,
+    reply: impl FnOnce(Result<gio::File, String>) + 'static,
+) {
+    let file = gio::File::for_uri(&uri);
+    let id = NEXT_REQUEST.fetch_add(1, Ordering::Relaxed);
+    let operation = operation(id, ask.clone());
+    WAITING.with_borrow_mut(|waiting| waiting.insert(id, operation.clone()));
+    let target = file.clone();
+    file.mount_enclosing_volume(
+        gio::MountMountFlags::NONE,
+        Some(&operation),
+        cancel,
+        move |result| {
+            WAITING.with_borrow_mut(|waiting| waiting.remove(&id));
+            ask(NetworkAsk::Done { id });
+            reply(match result {
+                Err(error) if !error.matches(gio::IOErrorEnum::AlreadyMounted) => {
+                    Err(mounts::explain_connect(&uri, &error))
+                }
+                _ => Ok(target),
+            });
+        },
+    );
+}
+
+fn operation(id: u32, events: impl Fn(NetworkAsk) + Clone + 'static) -> gio::MountOperation {
     let operation = gio::MountOperation::new();
     let asking = events.clone();
     operation.connect_ask_password(move |_, message, user, domain, flags| {
-        asking.emit(
-            ASK,
-            NetworkAsk::Password {
-                id,
-                message: message.to_owned(),
-                user: user.to_owned(),
-                domain: domain.to_owned(),
-                needs_user: flags.contains(gio::AskPasswordFlags::NEED_USERNAME),
-                needs_domain: flags.contains(gio::AskPasswordFlags::NEED_DOMAIN),
-                needs_password: flags.contains(gio::AskPasswordFlags::NEED_PASSWORD),
-                anonymous: flags.contains(gio::AskPasswordFlags::ANONYMOUS_SUPPORTED),
-                saving: flags.contains(gio::AskPasswordFlags::SAVING_SUPPORTED),
-            },
-        );
+        asking(NetworkAsk::Password {
+            id,
+            message: message.to_owned(),
+            user: user.to_owned(),
+            domain: domain.to_owned(),
+            needs_user: flags.contains(gio::AskPasswordFlags::NEED_USERNAME),
+            needs_domain: flags.contains(gio::AskPasswordFlags::NEED_DOMAIN),
+            needs_password: flags.contains(gio::AskPasswordFlags::NEED_PASSWORD),
+            anonymous: flags.contains(gio::AskPasswordFlags::ANONYMOUS_SUPPORTED),
+            saving: flags.contains(gio::AskPasswordFlags::SAVING_SUPPORTED),
+        });
     });
     operation.connect_local("ask-question", false, move |values| {
         let message = values
@@ -223,14 +242,11 @@ fn operation(id: u32, events: Events) -> gio::MountOperation {
             .get(2)
             .and_then(|value| value.get::<Vec<String>>().ok())
             .unwrap_or_default();
-        events.emit(
-            ASK,
-            NetworkAsk::Question {
-                id,
-                message,
-                choices,
-            },
-        );
+        events(NetworkAsk::Question {
+            id,
+            message,
+            choices,
+        });
         None
     });
     operation

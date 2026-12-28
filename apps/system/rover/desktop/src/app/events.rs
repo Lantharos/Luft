@@ -2,7 +2,6 @@ use luft_app::thumbnails::ThumbnailBatch;
 use sabine::{AppEvent, SabineWindow};
 
 use crate::details::properties::Measurement;
-use crate::details::vcs::VcsStatusEvent;
 use crate::files::counts::CountBatch;
 use crate::files::operations::Operation;
 use crate::files::watch::DirectoryChanged;
@@ -15,7 +14,6 @@ use crate::search::SearchUpdate;
 pub const OPERATIONS_CHANGED: AppEvent<Vec<Operation>> = AppEvent::new("rover.operations");
 pub const DRIVES_CHANGED: AppEvent<()> = AppEvent::new("rover.drives");
 pub const DIRECTORY_CHANGED: AppEvent<DirectoryChanged> = AppEvent::new("rover.directory");
-pub const VCS_STATUS: AppEvent<VcsStatusEvent> = AppEvent::new("rover.vcs");
 pub const HISTORY_CHANGED: AppEvent<HistoryState> = AppEvent::new("rover.history");
 pub const THUMBNAILS_READY: AppEvent<ThumbnailBatch> = AppEvent::new("rover.thumbnails");
 pub const SEARCH_RESULTS: AppEvent<SearchUpdate> = AppEvent::new("rover.search");
@@ -34,7 +32,6 @@ pub fn declare(window: SabineWindow) -> SabineWindow {
         .bridge_event(&OPERATIONS_CHANGED)
         .bridge_event(&DRIVES_CHANGED)
         .bridge_event(&DIRECTORY_CHANGED)
-        .bridge_event(&VCS_STATUS)
         .bridge_event(&HISTORY_CHANGED)
         .bridge_event(&THUMBNAILS_READY)
         .bridge_event(&SEARCH_RESULTS)

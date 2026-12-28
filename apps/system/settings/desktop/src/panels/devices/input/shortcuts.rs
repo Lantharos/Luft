@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use serde::Serialize;
 use specta::Type;
 
+pub use super::super::hardware::copilot_key;
 use super::names;
 
 const SCHEMAS: [&str; 3] = [
@@ -28,8 +29,8 @@ enum Category {
 
 #[derive(Serialize, Type)]
 pub struct Shortcut {
-    schema: String,
-    key: String,
+    pub schema: String,
+    pub key: String,
     name: String,
     category: Category,
     defaults: Vec<String>,

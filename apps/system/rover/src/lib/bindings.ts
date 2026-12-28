@@ -330,27 +330,6 @@ export const commands = {
 	updateSettings: (params: {
 		settings: Settings,
 	}, options?: CallOptions) => invoke<null>("update_settings", params, options),
-	vcsDiff: (params: {
-		root: string,
-		filePath?: string | null,
-	}, options?: CallOptions) => invoke<string>("vcs_diff", params, options),
-	vcsRoot: (params: {
-		path: string,
-	}, options?: CallOptions) => invoke<VcsRoot | null>("vcs_root", params, options),
-	vcsSave: (params: {
-		root: string,
-		message: string,
-		files?: string[] | null,
-	}, options?: CallOptions) => invoke<null>("vcs_save", params, options),
-	vcsStatus: (params: {
-		root: string,
-	}, options?: CallOptions) => invoke<string>("vcs_status", params, options),
-	vcsSync: (params: {
-		root: string,
-	}, options?: CallOptions) => invoke<null>("vcs_sync", params, options),
-	vcsTrust: (params: {
-		root: string,
-	}, options?: CallOptions) => invoke<null>("vcs_trust", params, options),
 	watchDirectories: (params: {
 		viewer: number,
 		paths: string[],
@@ -380,7 +359,6 @@ export const events = {
 	roverOperations: (callback: (payload: Operation[]) => void) => listen<Operation[]>("rover.operations", callback),
 	roverSearch: (callback: (payload: SearchUpdate) => void) => listen<SearchUpdate>("rover.search", callback),
 	roverThumbnails: (callback: (payload: ThumbnailBatch) => void) => listen<ThumbnailBatch>("rover.thumbnails", callback),
-	roverVcs: (callback: (payload: VcsStatusEvent) => void) => listen<VcsStatusEvent>("rover.vcs", callback),
 };
 
 export type App = {
@@ -831,7 +809,6 @@ export type Settings = {
 	groupBy: GroupBy,
 	networkPlaces: NetworkPlace[],
 	recentServers: string[],
-	trustedFolders: string[],
 	vaultIdleMinutes: number,
 };
 
@@ -895,31 +872,6 @@ export type UserDirs = {
 	pictures: string | null,
 	videos: string | null,
 	music: string | null,
-};
-
-export type VcsFileStatus = "modified" | "added" | "deleted" | "renamed" | "untracked" | "ignored" | "conflicted";
-
-export type VcsProject = {
-	root: string,
-	branch: string | null,
-	ahead: number | null,
-	behind: number | null,
-	changedCount: number,
-	addedCount: number,
-	deletedCount: number,
-	conflictedCount: number,
-};
-
-export type VcsRoot = {
-	root: string,
-	trusted: boolean,
-};
-
-export type VcsStatusEvent = {
-	id: string,
-	project: VcsProject | null,
-	statuses: { [key in string]: VcsFileStatus } | null,
-	error: string | null,
 };
 
 export type ViewMode = "list" | "grid" | "columns";

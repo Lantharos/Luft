@@ -18,14 +18,14 @@ const STEP: AppEvent<StepUpdate> = AppEvent::new("accounts.step");
 static WATCH: Once = Once::new();
 
 #[derive(Serialize, Type)]
-struct AccountsSnapshot {
+pub struct AccountsSnapshot {
     accounts: Vec<Account>,
     drives: Vec<Drive>,
 }
 
 #[derive(Serialize, Type)]
 #[serde(tag = "state", rename_all = "camelCase")]
-enum OnlineAccounts {
+pub enum OnlineAccounts {
     Ready { snapshot: AccountsSnapshot },
     NotInstalled,
     Refused,
@@ -88,19 +88,19 @@ struct AccountRename {
 
 #[derive(Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
-struct AccountRemoval {
+pub struct AccountRemoval {
     account: String,
     discard_unsynced: bool,
 }
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-enum Removal {
+pub enum Removal {
     Removed,
     MayLoseFiles,
 }
 
-async fn remove(
+pub async fn remove(
     AccountRemoval {
         account,
         discard_unsynced,
@@ -116,12 +116,12 @@ async fn remove(
 }
 
 #[derive(Deserialize, Type)]
-struct Address {
+pub struct Address {
     url: String,
     token: Option<String>,
 }
 
-async fn snapshot() -> Result<AccountsSnapshot, OnlineAccounts> {
+pub async fn snapshot() -> Result<AccountsSnapshot, OnlineAccounts> {
     Ok(AccountsSnapshot {
         accounts: client::accounts().await?,
         drives: client::drives()
@@ -161,7 +161,7 @@ async fn accounts(events: Events, Empty {}: Empty) -> Result<OnlineAccounts, Str
     Ok(OnlineAccounts::Ready { snapshot })
 }
 
-fn open(Address { url, token }: Address) -> Result<(), String> {
+pub fn open(Address { url, token }: Address) -> Result<(), String> {
     if !url.starts_with("https://") && !url.starts_with("http://") {
         return Err(t!(L10N, "desktop-accounts-not-web-address"));
     }

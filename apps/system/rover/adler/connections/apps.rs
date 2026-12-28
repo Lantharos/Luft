@@ -1,0 +1,75 @@
+use crate::Sender;
+use gio::{File, glib, prelude::*};
+use luft_dbus::runtime;
+use rover_lib::{file_actions, open_with};
+
+pub fn watch(out: Sender) {
+    out.send("rover.convertible", &open_with::converter_installed());
+    runtime::spawn(async move {
+        let _ = file_actions::watch(|items| out.send("rover.extensions", &items), true).await;
+    });
+}
+
+fn local(uri: &str) -> Option<String> {
+    let path = File::for_uri(uri).path()?;
+    if rover_lib::vaults::inside_locked(&path) {
+        return None;
+    }
+    path.into_os_string().into_string().ok()
+}
+
+pub fn request(topic: &str, json: &str, out: &Sender) -> bool {
+    match topic {
+        "rover.applications" => {
+            if let Ok(uri) = serde_json::from_str::<String>(json)
+                && let Some(path) = local(&uri)
+            {
+                let out = out.clone();
+                glib::MainContext::ref_thread_default().spawn_local(async move {
+                    let apps = gio::spawn_blocking(move || open_with::apps_for(&path))
+                        .await
+                        .expect("application list");
+                    out.send("rover.applications", &(uri, apps));
+                });
+            }
+        }
+        "rover.launchWith" => {
+            if let Ok((uri, id)) = serde_json::from_str::<(String, String)>(json)
+                && let Some(path) = local(&uri)
+                && let Err(error) = open_with::launch(&path, &id, None)
+            {
+                out.send("rover.locationError", &[error]);
+            }
+        }
+        "rover.convert" => {
+            if let Ok(uris) = serde_json::from_str::<Vec<String>>(json)
+                && let Some(paths) = uris.iter().map(|u| local(u)).collect::<Option<Vec<_>>>()
+                && let Err(error) = open_with::convert(&paths, None)
+            {
+                out.send("rover.locationError", &[error]);
+            }
+        }
+        "rover.actionOpened" => {
+            if let Ok(id) = serde_json::from_str::<String>(json) {
+                runtime::spawn(async move {
+                    let _ = file_actions::opened(&id).await;
+                });
+            }
+        }
+        "rover.extension" => {
+            if let Ok((id, choice, uris)) =
+                serde_json::from_str::<(String, String, Vec<String>)>(json)
+                && let Some(paths) = uris.iter().map(|u| local(u)).collect::<Option<Vec<_>>>()
+            {
+                let out = out.clone();
+                runtime::spawn(async move {
+                    if let Err(error) = file_actions::activate(&id, &choice, &paths).await {
+                        out.send("rover.locationError", &[error]);
+                    }
+                });
+            }
+        }
+        _ => return false,
+    }
+    true
+}

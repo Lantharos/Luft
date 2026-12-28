@@ -1,4 +1,6 @@
-import { app, createEffect, createSignal, feed, launch, post } from "@lantharos/adler";
+import { locked, Managed, unavailable } from "../permissions/policy.tsx";
+import { Listing, matched } from "./listing.tsx";
+import { app, createEffect, createSignal, feed, launch, post, quit, untrack } from "@lantharos/adler";
 import { Button, Icon, IconButton, Spinner, t } from "@luft/porcelain";
 import { completed, confirm, remove } from "../store/actions.tsx";
 import { permissions, type Access } from "../store/access.ts";
@@ -10,6 +12,10 @@ interface Opened {
   name?: string;
   title?: string;
   path: string;
+  desktop?: string;
+  homepage?: string;
+  graphical?: boolean;
+  listingKey?: string;
   package?: string;
   id?: string;
   version?: string;
@@ -81,23 +87,62 @@ function review(file: Opened) {
     }
   }
   if (file.kind === "deb") details.push(t("file-installs-to-ubuntu"));
-  if (file.kind === "appFolder") details.push(t("install-program-unsandboxed"));
+  if (file.kind === "program" || file.kind === "appFolder") {
+    details.push(t("install-program-unsandboxed"));
+    if (file.graphical === false) details.push(t("install-program-terminal"));
+    if (file.kind === "program" && !file.origin) details.push(t("install-program-no-origin"));
+  }
   if (file.kind === "flatpakRepo" || file.kind === "flatpakRef") details.push(t("store-remote-trust"));
   if (file.url || file.origin) details.push(file.url || file.origin!);
   if (file.unsandboxed) details.push(t("app-full-access-asks", { reason: file.unsandboxed }));
   return details;
 }
 
+const outcome = feed<Response<null> & { key: string }>("schelf.program");
+function Program({ id }: { id: string }) {
+  const [busy, wait] = createSignal(false);
+  const [error, fail] = createSignal("");
+  const before = untrack(outcome);
+  createEffect(() => {
+    const reply = outcome();
+    if (!reply || reply === before || reply.key !== id) return;
+    wait(false);
+    if (reply.error) fail(reply.error);
+    else if (untrack(files)?.length === 1) quit();
+  });
+  return (
+    <view class="flex-col gap-2 min-w-0">
+      <Button
+        primary
+        label={t("install-run")}
+        disabled={!!preview()}
+        busy={busy}
+        onClick={() => {
+          if (busy() || preview() || locked(id)) return;
+          wait(true);
+          fail("");
+          post("schelf.program", id);
+        }}
+      />
+      {() => error() && <view class="text-sm text-muted">{error()}</view>}
+    </view>
+  );
+}
+
 function Actions({ file, name, record, index }: { file: Opened; name: string; record?: Installed; index: number }) {
   const key = "file/" + index;
   const source = file.kind === "flatpakRepo";
+  const restricted = locked(key);
+  if (file.kind === "program") return !file.runsHere ? null : restricted ? <Managed app /> : <Program id={key} />;
+  const other = matched(file.listingKey);
+  const finished = completed().some((job) => job === key || job.startsWith(key + "/"));
   const previous = !!(record || file.installed);
   const order = compare(file, record);
   const update = order != null && order > 0;
   const reinstall = (file.kind === "appImage" || file.kind === "appFolder") && (order === undefined || order === 0);
   const unverified = file.kind === "package" && !file.repository && !file.verified;
   const adds = file.repository && !file.repository.added;
-  const launchId = record && desktop(record);
+  const launchId = record && (record.desktop ? desktop(record) : (file.desktop?.replace(/\.desktop$/, "") ?? desktop(record)));
   const label = t(
     source
       ? "install-add-source"
@@ -124,12 +169,36 @@ function Actions({ file, name, record, index }: { file: Opened; name: string; re
     });
   return (
     <view class="gap-2 items-center">
-      {record && <Button label={t("app-remove")} disabled={!!preview()} onClick={() => remove(record)} />}
-      {launchId && app(launchId).launchable && <Button label={t("app-open")} onClick={() => launch(launchId)} />}
-      {completed().includes(key) ? (
+      {record?.removable &&
+        (locked("remove/" + record.key) ? (
+          <Managed />
+        ) : (
+          <Button label={t("app-remove")} disabled={!!preview()} onClick={() => remove(record)} />
+        ))}
+      {launchId && record?.block?.action !== "block" && app(launchId).launchable && (
+        <Button
+          label={t("app-open")}
+          onClick={() => (record?.desktop && !preview() ? post("schelf.launch", record.key) : launch(launchId))}
+        />
+      )}
+      {finished ? (
         <view class="text-muted text-sm">{source ? t("install-done-source") : t("install-done", { app: name })}</view>
       ) : file.installable && (!previous || update || reinstall) ? (
-        <Button primary label={label} disabled={!!preview()} onClick={install} />
+        restricted ? (
+          <Managed app={file.kind !== "package"} />
+        ) : file.kind === "package" && unavailable() ? (
+          <view class="text-muted text-sm min-w-0">{unavailable()}</view>
+        ) : (
+          <Button
+            primary={
+              !other ||
+              !!(other.version && file.version && file.version.localeCompare(other.version, undefined, { numeric: true }) > 0)
+            }
+            label={other && !previous ? t("install-file") : label}
+            disabled={!!preview()}
+            onClick={install}
+          />
+        )
       ) : (
         previous && !record?.version && <view class="text-sm text-muted">{t("install-installed")}</view>
       )}
@@ -148,6 +217,7 @@ function Page({ file, index, show }: { file: Opened; index: number; show: (item:
     .join(" · ");
   const access = file.permissions ? permissions({ access: file.permissions }) : [];
   const alternate = file.flathub;
+  const listing = matched(file.listingKey);
   const order = compare(file, record);
   const fact = (title: string, value: string) => (
     <view class="items-center gap-5 py-2">
@@ -215,27 +285,33 @@ function Page({ file, index, show }: { file: Opened; index: number; show: (item:
             )}
           {file.verified && fact("store-signature", t("install-signed"))}
           {file.license && fact("file-license", file.license)}
+          {file.homepage && fact("app-website", file.homepage)}
         </view>
       </view>
-      {alternate && (
-        <view>
-          <Button
-            label={t("install-listed", { source: "Flathub" })}
-            onClick={() =>
-              show({
-                id: alternate.id,
-                kind: "app",
-                origin: "flathub",
-                name: alternate.name,
-                summary: alternate.summary ?? "",
-                icon: alternate.icon ?? "",
-                description: "",
-                keywords: [],
-                categories: [],
-              })
-            }
-          />
-        </view>
+      {!record && listing ? (
+        <Listing page={listing} version={file.version} show={show} />
+      ) : (
+        !listing &&
+        alternate && (
+          <view>
+            <Button
+              label={t("install-listed", { source: "Flathub" })}
+              onClick={() =>
+                show({
+                  id: alternate.id,
+                  kind: "app",
+                  origin: "flathub",
+                  name: alternate.name,
+                  summary: alternate.summary ?? "",
+                  icon: alternate.icon ?? "",
+                  description: "",
+                  keywords: [],
+                  categories: [],
+                })
+              }
+            />
+          </view>
+        )
       )}
       {file.description && file.description !== file.summary && (
         <view class="text-muted text-sm leading-[1.5]">{file.description}</view>

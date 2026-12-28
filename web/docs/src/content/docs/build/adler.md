@@ -81,7 +81,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onHover` | Hover |
 | `onMove` | Pointer movement |
 | `onLayout` | The size the node was laid out at |
-| `onFiles` | Files dragged from other apps |
+| `onFiles` | Receive files with `drop(uris, x, y, internal)`. The last argument is true for a drag from this window. |
 | `givesFiles` | Lets the node be dragged out to other apps as files, with its icon under the pointer |
 | `placed` | Includes the view in what `places()` returns |
 | `places()` | The `placed` views of the surface a key was pressed on, with each one's node, position and size, for moving focus with the arrow keys. Views that are faded out aren't in it |
@@ -102,6 +102,10 @@ Use `copyText(text)` to copy a selection. Pass a callback to `pasteText` to rece
 `copyFiles(uris, cut)` offers a URI list and the file manager’s copy or cut instruction. Use `canPasteFiles()` to enable Paste when the current selection offers files. In `pasteFiles((uris, cut) => …)`, the destination app handles the transfer. A plain URI list requests a copy.
 
 ## Windows and surfaces
+
+Use `requestClose()` for the close button. It follows the same path as a compositor close request. If the window needs to confirm an unfinished operation, register an `onCloseRequest` handler and call `quit()` when the user confirms.
+
+For a modal window opened on behalf of another app, use `Role::Dialog` with the Wayland parent identifier from the portal. The compositor places the dialog over its parent and handles modality.
 
 An app can be one of three things:
 

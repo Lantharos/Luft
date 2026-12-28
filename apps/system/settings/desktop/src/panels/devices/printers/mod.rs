@@ -1,5 +1,5 @@
-mod queue;
-mod setup;
+pub mod queue;
+pub mod setup;
 
 use std::collections::HashMap;
 
@@ -16,7 +16,7 @@ static WATCH: OnceCell<()> = OnceCell::const_new();
 
 #[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
-struct PrintersState {
+pub struct PrintersState {
     printers: Vec<queue::Printer>,
     available: Vec<AvailablePrinter>,
     jobs: Vec<queue::PrintJob>,
@@ -61,7 +61,7 @@ struct PrinterOptions {
     options: HashMap<String, String>,
 }
 
-async fn read() -> Result<PrintersState, String> {
+pub async fn read() -> Result<PrintersState, String> {
     let (printers, jobs) = tokio::join!(queue::printers(), queue::jobs());
     let available = queue::proxy().await?.available().await.unwrap_or_default();
     Ok(PrintersState {

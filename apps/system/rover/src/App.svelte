@@ -18,9 +18,6 @@
 	import Sidebar from '#lib/components/sidebar/Sidebar.svelte';
 	import TabStrip from '#lib/components/toolbar/TabStrip.svelte';
 	import Toolbar from '#lib/components/toolbar/Toolbar.svelte';
-	import VcsPanel from '#lib/components/vcs/VcsPanel.svelte';
-	import VcsSaveDialog from '#lib/components/vcs/VcsSaveDialog.svelte';
-	import VcsTrustDialog from '#lib/components/vcs/VcsTrustDialog.svelte';
 	import { dialogs } from '#lib/features/dialogs.svelte.js';
 	import { googleSignIn } from '#lib/features/google-sign-in.svelte.js';
 	import { chooserRequest, ChooserState } from '#lib/file-manager/chooser.svelte.js';
@@ -32,12 +29,10 @@
 	import { setEntryContext } from '#lib/file-manager/view/entry-props.js';
 	import { ViewState } from '#lib/file-manager/view/view-state.svelte.js';
 	import type { KeptTabs } from '#lib/types/index.js';
-	import { VcsState } from '#lib/vcs/state.svelte.js';
 
 	const request = chooserRequest();
 	const manager = new FileManager(request ?? 0);
 	const drag = new DragController(manager);
-	const vcs = new VcsState();
 	const trash = new TrashCounter();
 	let chooser = $state<ChooserState | null>(null);
 	const view = new ViewState(manager, () => chooser);
@@ -45,7 +40,6 @@
 		manager,
 		drag,
 		view,
-		vcs,
 		get chooser() {
 			return chooser;
 		}
@@ -67,22 +61,15 @@
 			events.roverCloud(() => manager.cloud.load().then(googleSignIn.drivesChanged)),
 			events.roverCloudSignIn(googleSignIn.receive),
 			events.roverNetworkAsk(manager.network.receiveAsk),
-			events.roverVcs(vcs.receive),
 			events.roverCloseAsked(dialogs.stillWorking),
 			events.roverDirectory(({ path, changes }) => {
 				if (changes) manager.applyChanges(path, changes);
 				else void manager.refreshListing(path);
-				vcs.folderChanged(path);
 			}),
 			sabineEvents.singleInstance((activation) => void openActivation(manager, activation))
 		];
 		void start();
 		return () => unsubscribe.forEach((stop) => stop());
-	});
-
-	$effect(() => {
-		if (manager.view !== 'home' || chooser) return vcs.clear();
-		if (manager.currentPath && !manager.loading.active) void vcs.open(manager.currentPath);
 	});
 
 	$effect(() => {
@@ -104,7 +91,6 @@
 	}
 
 	function refreshOnFocus() {
-		vcs.refresh();
 		void trash.refresh();
 		void manager.actions.watchClipboard();
 	}
@@ -132,7 +118,7 @@
 		{/if}
 
 		<main class="glass-content relative isolate">
-			<Toolbar {manager} {drag} {view} {vcs} {chooser} />
+			<Toolbar {manager} {drag} {view} {chooser} />
 			<TabStrip {manager} {drag} />
 			{#if !chooser}
 				<CloudNotes {manager} />
@@ -144,13 +130,12 @@
 				{#if view.detailsOpen}
 					<DetailsPane />
 				{/if}
-				<VcsPanel {vcs} />
 			</div>
 
 			{#if chooser}
 				<ChooserBar {chooser} selectedCount={manager.selection.size} notice={manager.notice} />
 			{:else}
-				<StatusBar {manager} {vcs} />
+				<StatusBar {manager} />
 			{/if}
 		</main>
 
@@ -162,7 +147,7 @@
 				{#if manager.view === 'trash'}
 					<TrashContextMenu menu={manager.contextMenu} {manager} {view} />
 				{:else}
-					<FileContextMenu menu={manager.contextMenu} {manager} {view} {vcs} />
+					<FileContextMenu menu={manager.contextMenu} {manager} {view} />
 				{/if}
 			{/key}
 		{/if}
@@ -172,8 +157,6 @@
 			{/key}
 		{/if}
 
-		<VcsSaveDialog {vcs} />
-		<VcsTrustDialog {vcs} />
 		<DialogHost {manager} {trash} />
 	</GlassShell>
 </div>

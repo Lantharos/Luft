@@ -18,12 +18,15 @@
 
 	let { title, description, exclude = [], offered, current = null, onchoose, onclose }: Props = $props();
 
-	let apps = $state<App[]>(offered ?? []);
+	let installed = $state.raw<App[]>([]);
+	const apps = $derived(offered ?? installed);
 	let query = $state('');
 
 	let shown = $derived(apps.filter((app) => !exclude.includes(app.id) && matches(app, query)));
 
-	if (!offered) void commands.appsInstalled().then((list) => (apps = list));
+	$effect(() => {
+		if (!offered) void commands.appsInstalled().then((list) => (installed = list));
+	});
 </script>
 
 <Dialog {title} {description} {onclose}>

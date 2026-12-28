@@ -48,7 +48,19 @@ static STARTED: OnceLock<()> = OnceLock::new();
 static NAMES: LazyLock<Mutex<HashMap<String, String>>> = LazyLock::new(Mutex::default);
 static PENDING: Mutex<Option<Pending>> = Mutex::new(None);
 
-pub fn open(events: &Events) {
+pub trait Observer: Clone + Send + Sync + 'static {
+    fn changed(&self, network: Network);
+    fn failed(&self, failure: Failure);
+}
+impl Observer for Events {
+    fn changed(&self, network: Network) {
+        self.emit(CHANGED, network);
+    }
+    fn failed(&self, failure: Failure) {
+        self.emit(FAILED, failure);
+    }
+}
+pub fn open(events: &impl Observer) {
     OPEN.store(true, Ordering::Relaxed);
     STARTED.get_or_init(|| start(events.clone()));
 }
@@ -65,7 +77,7 @@ pub fn remember(objects: &objects::Objects) {
     *NAMES.lock().unwrap() = snapshot::names(objects);
 }
 
-fn start(events: Events) {
+fn start(events: impl Observer) {
     luft_app::spawn(async move {
         if let Err(error) = listen(&events).await {
             eprintln!("network: {error}");
@@ -73,7 +85,7 @@ fn start(events: Events) {
     });
 }
 
-async fn listen(events: &Events) -> Result<(), String> {
+async fn listen(events: &impl Observer) -> Result<(), String> {
     let messages = objects::signals(dbus::system().await?, SERVICE, MANAGER_PATH).await?;
     let manager = messages.map(|message| {
         if let Ok(message) = message {
@@ -89,13 +101,13 @@ async fn listen(events: &Events) -> Result<(), String> {
             continue;
         }
         if let Ok(network) = super::network().await {
-            events.emit(CHANGED, network);
+            events.changed(network);
         }
     }
     Ok(())
 }
 
-fn inspect(events: &Events, message: &Message) {
+fn inspect(events: &impl Observer, message: &Message) {
     let header = message.header();
     let (Some(interface), Some(member), Some(path)) =
         (header.interface(), header.member(), header.path())
@@ -123,7 +135,7 @@ fn inspect(events: &Events, message: &Message) {
     }
 }
 
-fn device_changed(events: &Events, device: &str, state: u32, reason: u32) {
+fn device_changed(events: &impl Observer, device: &str, state: u32, reason: u32) {
     match state {
         DEVICE_ACTIVATED => {
             take_pending(device);
@@ -156,13 +168,10 @@ fn name(path: &str) -> Option<String> {
     NAMES.lock().unwrap().get(path).cloned()
 }
 
-fn report(events: &Events, path: &str, name: String, reason: Reason) {
-    events.emit(
-        FAILED,
-        Failure {
-            path: path.to_owned(),
-            name,
-            reason,
-        },
-    );
+fn report(events: &impl Observer, path: &str, name: String, reason: Reason) {
+    events.failed(Failure {
+        path: path.to_owned(),
+        name,
+        reason,
+    });
 }

@@ -1,15 +1,16 @@
 use std::cell::RefCell;
 use std::fs;
-use std::os::unix::fs::{MetadataExt, PermissionsExt};
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Component, Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gio::prelude::*;
-use gio::{Cancellable, File, FileCopyFlags, FileCreateFlags, FileQueryInfoFlags, FileType, glib};
+use gio::{Cancellable, File, FileCopyFlags, FileCreateFlags, FileQueryInfoFlags, glib};
 use serde::Deserialize;
 
 use crate::Sender;
+use rover_lib::transfers::{Activity, Control, OperationType, Resolution, Transfer};
 
 #[path = "archive.rs"]
 mod archive;
@@ -19,6 +20,8 @@ mod history;
 mod identity;
 #[path = "../../desktop/src/files/transfer/seen.rs"]
 mod seen;
+#[path = "transfer.rs"]
+mod transfer;
 #[path = "trash.rs"]
 mod trash;
 
@@ -60,6 +63,8 @@ enum Command {
     },
     Trash {
         uris: Vec<String>,
+        #[serde(default)]
+        dropped: bool,
     },
     Restore {
         uris: Vec<String>,
@@ -73,6 +78,7 @@ enum Command {
 enum Failure {
     Message(&'static str),
     Io(glib::Error),
+    Transfer(String),
 }
 
 impl From<glib::Error> for Failure {
@@ -112,6 +118,15 @@ fn child(folder: &File, name: &str) -> Result<File> {
     Ok(folder.child_for_display_name(name)?)
 }
 
+fn renamed(folder: &File, source: &File, name: &str) -> Result<File> {
+    let target = child(folder, name)?;
+    if let Some(path) = source.path() {
+        let renamed = rover_lib::vaults::keep_hidden_suffix(&path, name);
+        return Ok(folder.child(renamed));
+    }
+    Ok(target)
+}
+
 fn item(folder: &File, uri: &str) -> Result<File> {
     let file = File::for_uri(uri);
     if !file.has_parent(Some(folder)) {
@@ -147,6 +162,10 @@ struct Job {
     cancel: Cancellable,
     out: Sender,
     update: Instant,
+    engine: Option<Transfer>,
+    activity: Option<Activity>,
+    index: usize,
+    grouped: bool,
 }
 
 impl Job {
@@ -156,6 +175,15 @@ impl Job {
         }
         self.update = Instant::now();
         let name = file.basename().map(glib::filename_display_name);
+        if let Some(activity) = &self.activity {
+            activity.progress(
+                name.as_deref().unwrap_or_default().to_owned(),
+                done.max(0) as u64,
+                total.max(0) as u64,
+                self.index,
+            );
+            return;
+        }
         let fraction = if total > 0 {
             Some(done as f64 / total as f64)
         } else {
@@ -165,130 +193,51 @@ impl Job {
             .send("operation.progress", &(name.as_deref(), fraction));
     }
 
+    fn begin(&mut self, kind: OperationType, count: usize) {
+        self.activity = Some(
+            self.engine
+                .as_ref()
+                .expect("staged operation")
+                .begin(kind, count),
+        );
+    }
+
     fn check(&self) -> Result<()> {
+        if let Some(activity) = &self.activity {
+            activity.check().map_err(Failure::Transfer)?;
+        }
         self.cancel.set_error_if_cancelled()?;
         Ok(())
     }
 
-    fn copy(
-        &mut self,
-        source: &File,
-        target: &File,
-        directory: bool,
-        seen: &mut Option<seen::Seen>,
-    ) -> Result<()> {
-        self.check()?;
-        let cancel = self.cancel.clone();
-        if let Some(seen) = seen {
-            let original = local(source)?;
-            seen.add(&original, &fs::symlink_metadata(&original)?);
-        }
-        if !directory {
-            source.copy(
-                target,
-                COPY,
-                Some(&cancel),
-                Some(&mut |done, total| self.progress(source, done, total)),
-            )?;
-            return Ok(());
-        }
-        let children =
-            source.enumerate_children("standard::name,standard::type", LINK, Some(&cancel))?;
-        target.make_directory(Some(&cancel))?;
-        while let Some(info) = children.next_file(Some(&cancel))? {
-            let file = source.child(info.name());
-            self.copy(
-                &file,
-                &target.child(info.name()),
-                info.file_type() == FileType::Directory,
-                seen,
-            )?;
-        }
-        if let Some((from, to)) = source.path().zip(target.path()) {
-            std::fs::set_permissions(to, std::fs::metadata(from)?.permissions())?;
-        }
-        Ok(())
-    }
-
-    fn transfer(&mut self, source: &File, folder: &File, cut: bool) -> Result<File> {
-        self.check()?;
-        let cancel = self.cancel.clone();
-        let basename = source
-            .basename()
-            .ok_or(Failure::Message("rover-files-invalid-source"))?;
-        let directory = source.query_file_type(LINK, Some(&cancel)) == FileType::Directory;
-        if directory {
-            let inside = source.path().zip(folder.path()).is_some_and(|(from, to)| {
-                identity::of_folder(&from).is_some_and(|id| identity::around(&to).contains(&id))
-            });
-            if inside || folder.equal(source) || folder.has_prefix(source) {
-                return Err(Failure::Message("rover-operations-inside-itself"));
-            }
-        }
-        if cut && source.has_parent(Some(folder)) {
-            return Err(Failure::Message("rover-operations-already-here"));
-        }
-        let target = self.available(folder, &basename, directory)?;
-        if let Some(to) = folder.path() {
-            let from = source.path();
-            if cut
-                && let Some(original) = &from
-                && fs::symlink_metadata(original)?.dev() == fs::metadata(&to)?.dev()
-            {
-                publish(original, &target)?;
-                return Ok(target);
-            }
-            if !cut || from.is_some() {
-                let scratch = stage(&to)?;
-                let staged = scratch.path().join("data");
-                let mut seen = cut.then(seen::Seen::default);
-                self.copy(source, &File::for_path(&staged), directory, &mut seen)?;
-                self.check()?;
-                publish(&staged, &target)?;
-                if let (Some(seen), Some(original)) = (seen, from) {
-                    if !seen.is_all_of(&original) {
-                        return Err(Failure::Message("rover-original-changed"));
-                    }
-                    trash::put(source, &self.cancel)?;
-                }
-                return Ok(target);
-            }
-        }
-        if cut {
-            source.move_(
-                &target,
-                COPY,
-                Some(&cancel),
-                Some(&mut |done, total| self.progress(source, done, total)),
-            )?;
-        } else {
-            self.copy(source, &target, directory, &mut None)?;
-        }
-        Ok(target)
-    }
-
     fn available(&self, folder: &File, basename: &Path, directory: bool) -> Result<File> {
         let mut target = folder.child(basename);
+        let mut name = basename.to_path_buf();
+        let suffix = if !directory || name.extension().is_some_and(|ext| ext == "vault") {
+            name.extension().map(ToOwned::to_owned)
+        } else {
+            None
+        };
+        if suffix.is_some() {
+            name.set_extension("");
+        }
         let mut number = 1;
-        while target.query_exists(Some(&self.cancel)) {
+        loop {
             self.check()?;
-            number += 1;
-            let mut name = basename.to_path_buf();
-            let ext = (!directory)
-                .then(|| name.extension().map(ToOwned::to_owned))
-                .flatten();
-            if ext.is_some() {
-                name.set_extension("");
+            match target.query_info("standard::type", LINK, Some(&self.cancel)) {
+                Err(error) if error.matches(gio::IOErrorEnum::NotFound) => return Ok(target),
+                Err(error) => return Err(error.into()),
+                Ok(_) => {}
             }
-            let mut next = name.into_os_string();
+            number += 1;
+            let mut next = name.clone().into_os_string();
             next.push(format!(" ({number})"));
-            if let Some(ext) = ext {
+            if let Some(ext) = &suffix {
                 next.push(".");
                 next.push(ext);
             }
             target = folder.child(next);
         }
-        Ok(target)
     }
 
     fn run(&mut self, folder: &File, command: Command) -> Result<Vec<String>> {
@@ -298,21 +247,35 @@ impl Job {
             Command::RenameMany { entries } => return history::rename(self, folder, entries),
             Command::Folder { name } => {
                 let file = child(folder, &name)?;
-                file.make_directory(Some(&self.cancel))?;
+                if let Some(path) = file.path().filter(|_| file.is_native()) {
+                    rover_lib::create_empty_folder(&path).map_err(Failure::Transfer)?;
+                } else {
+                    file.make_directory(Some(&self.cancel))?;
+                }
                 self.record.created(&file);
                 selected.push(file.uri().into());
             }
             Command::File { name } => {
                 let file = child(folder, &name)?;
-                file.create(FileCreateFlags::NONE, Some(&self.cancel))?
-                    .close(Some(&self.cancel))?;
+                if let Some(path) = file.path().filter(|_| file.is_native()) {
+                    rover_lib::create_empty_file(&path).map_err(Failure::Transfer)?;
+                } else {
+                    file.create(FileCreateFlags::NONE, Some(&self.cancel))?
+                        .close(Some(&self.cancel))?;
+                }
                 self.record.created(&file);
                 selected.push(file.uri().into());
             }
             Command::Rename { uri, name } => {
                 let file = item(folder, &uri)?;
-                let dest = child(folder, &name)?;
-                if !dest.equal(&file) {
+                let dest = renamed(folder, &file, &name)?;
+                if dest.equal(&file) {
+                    return Ok(vec![uri]);
+                }
+                if file.is_native() {
+                    rover_lib::rename_entry(&local(&file)?, &local(&dest)?)
+                        .map_err(Failure::Transfer)?;
+                } else {
                     file.move_(
                         &dest,
                         COPY | FileCopyFlags::NO_FALLBACK_FOR_MOVE,
@@ -329,21 +292,9 @@ impl Job {
                 cut,
             } => {
                 let dest = destination
-                    .map(|uri| item(folder, &uri))
-                    .transpose()?
+                    .map(|uri| File::for_uri(&uri))
                     .unwrap_or_else(|| folder.clone());
-                for uri in uris {
-                    let original = File::for_uri(&uri);
-                    let result = self.transfer(&original, &dest, cut)?;
-                    if cut {
-                        self.record.moved(&result, &original);
-                    } else {
-                        self.record.created(&result);
-                    }
-                    if dest.equal(folder) {
-                        selected.push(result.uri().into());
-                    }
-                }
+                return self.transfer(uris, &dest, cut);
             }
             Command::Permissions {
                 uri,
@@ -356,31 +307,57 @@ impl Job {
                 selected.push(uri);
             }
             Command::Compress { uris, name, zip } => {
+                self.begin(OperationType::Compress, uris.len());
                 let archive = archive::compress(self, folder, &uris, &name, zip)?;
                 self.record.created(&archive);
                 selected.push(archive.uri().into());
             }
             Command::Extract { uris } => {
-                for uri in uris {
-                    let result = archive::extract(self, folder, &uri)?;
+                self.begin(OperationType::Extract, uris.len());
+                for (index, uri) in uris.iter().enumerate() {
+                    self.index = index;
+                    let result = archive::extract(self, folder, uri, index + 1 == uris.len())?;
                     self.record.created(&result);
                     selected.push(result.uri().into());
                 }
             }
-            Command::Trash { uris } => {
+            Command::Trash { uris, dropped } => {
+                let mut denied = Vec::new();
                 for uri in uris {
-                    let file = item(folder, &uri)?;
+                    let file = if dropped {
+                        let file = File::for_uri(&uri);
+                        if file.has_uri_scheme("trash") {
+                            return Err(Failure::Message("rover-files-invalid-source"));
+                        }
+                        check_folder(
+                            &file
+                                .parent()
+                                .ok_or(Failure::Message("rover-files-invalid-source"))?,
+                        )?;
+                        file
+                    } else {
+                        item(folder, &uri)?
+                    };
                     self.progress(&file, 0, 0);
                     self.check()?;
-                    let target = trash::put(&file, &self.cancel)?;
-                    self.record.trashed(&file, target);
+                    if file.is_native() {
+                        let target = rover_lib::put_or_defer(&local(&file)?, &mut denied)
+                            .map_err(Failure::Transfer)?;
+                        self.record.trashed(target);
+                    } else {
+                        file.trash(Some(&self.cancel))?;
+                    }
+                }
+                self.check()?;
+                for trashed in rover_lib::put_denied(&denied).map_err(Failure::Transfer)? {
+                    self.record.trashed(Some(trashed));
                 }
             }
             Command::Restore { uris } => {
                 for uri in uris {
                     let file = item(folder, &uri)?;
                     self.progress(&file, 0, 0);
-                    let path = trash::restore(&file, None, &self.cancel)?;
+                    let path = trash::restore(&file, &self.cancel)?;
                     self.record.created(&File::for_path(path));
                 }
             }
@@ -399,15 +376,46 @@ impl Job {
     }
 }
 
+fn check_folder(folder: &File) -> Result<()> {
+    if folder
+        .path()
+        .is_some_and(|path| rover_lib::vaults::inside_locked(&path))
+    {
+        return Err(Failure::Message("rover-files-invalid-source"));
+    }
+    Ok(())
+}
+
 pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
     let history = Rc::new(RefCell::new(history::History::default()));
-    let active = Rc::new(RefCell::new(None::<Cancellable>));
+    let active = Rc::new(RefCell::new(None::<(Cancellable, Option<Control>)>));
     move |topic, json, folder| {
-        if topic == "operation.cancel" {
-            if let Some(cancel) = &*active.borrow() {
-                cancel.cancel();
+        if let Some((cancel, engine)) = &*active.borrow() {
+            match topic {
+                "operation.cancel" => {
+                    if let Some(engine) = engine {
+                        engine.cancel();
+                    }
+                    cancel.cancel();
+                    return true;
+                }
+                "operation.pause" => {
+                    if let Some(engine) = engine {
+                        engine.paused(json == "true");
+                    }
+                    return true;
+                }
+                "operation.resolve" => {
+                    if let Some(engine) = engine
+                        && let Ok((resolution, all)) =
+                            serde_json::from_str::<(Resolution, bool)>(json)
+                    {
+                        engine.decide(resolution, all);
+                    }
+                    return true;
+                }
+                _ => {}
             }
-            return true;
         }
         if topic != "operation" {
             return false;
@@ -420,9 +428,24 @@ pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
         let history = history.clone();
         let cancel = Cancellable::new();
         out.send("operation.progress", &(None::<String>, None::<f64>));
-        active.replace(Some(cancel.clone()));
         let target = folder.clone();
         let command = serde_json::from_str(json);
+        let engine = matches!(
+            &command,
+            Ok(Command::Transfer { .. }
+                | Command::Undo
+                | Command::Redo
+                | Command::Compress { .. }
+                | Command::Extract { .. })
+        )
+        .then(|| {
+            let sender = out.clone();
+            Transfer::new(move |op| sender.send("operation.transfer", op))
+        });
+        active.replace(Some((
+            cancel.clone(),
+            engine.as_ref().map(Transfer::control),
+        )));
         glib::MainContext::ref_thread_default().spawn_local(async move {
             let job_cancel = cancel.clone();
             let mut job = Job {
@@ -430,12 +453,27 @@ pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
                 cancel,
                 out: out.clone(),
                 update: Instant::now(),
+                engine,
+                activity: None,
+                index: 0,
+                grouped: false,
             };
             let mut stacks = history.take();
             let (stacks, result) = gio::spawn_blocking(move || {
                 let result = command
                     .map_err(|_| Failure::Message("rover-files-invalid-source"))
-                    .and_then(|cmd| stacks.run(&mut job, &target, cmd));
+                    .and_then(|cmd| {
+                        check_folder(&target)?;
+                        stacks.run(&mut job, &target, cmd)
+                    });
+                if let Some(activity) = job.activity.take() {
+                    let status = result.as_ref().map(|_| ()).map_err(|error| match error {
+                        Failure::Io(e) => e.message().to_string(),
+                        Failure::Message(id) => id.to_string(),
+                        Failure::Transfer(e) => e.clone(),
+                    });
+                    activity.finish(status);
+                }
                 (stacks, result)
             })
             .await
@@ -445,6 +483,8 @@ pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
             active.take();
             let (items, error) = match result {
                 Ok(items) => (items, None),
+                Err(Failure::Transfer(_)) if job_cancel.is_cancelled() => (Vec::new(), None),
+                Err(Failure::Transfer(error)) => (Vec::new(), Some(error)),
                 Err(Failure::Message(id)) => (Vec::new(), Some(id.to_string())),
                 Err(Failure::Io(error))
                     if job_cancel.is_cancelled() || error.matches(gio::IOErrorEnum::Cancelled) =>
@@ -453,6 +493,7 @@ pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
                 }
                 Err(Failure::Io(error)) => (Vec::new(), Some(error.message().to_owned())),
             };
+            out.send("operation.transfer", &serde_json::Value::Null);
             out.send("operation.done", &(items, error));
         });
         true

@@ -1,3 +1,4 @@
+import { options } from "../permissions/panel.tsx";
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
 import { Button, Dialog, Icon, Scroll, Spinner, Switch, t } from "@luft/porcelain";
 import { permissions, type Access } from "../store/access.ts";
@@ -7,8 +8,10 @@ interface Target {
   key: string;
   name: string;
   appImage?: boolean;
+  askFullAccess?: boolean;
 }
 interface State extends Access {
+  restart?: boolean;
   allow: boolean;
   banners: boolean;
   "lock-screen": boolean;
@@ -18,7 +21,7 @@ interface State extends Access {
   sound: string;
   dnd: string;
 }
-type Page = "main" | "fullAccess" | "sound" | "dnd";
+type Page = "restart" | "main" | "fullAccess" | "sound" | "dnd";
 const [target, choose] = createSignal<Target | null>(null);
 const preferences = feed<Response<State> & { key: string }>("schelf.preferences");
 
@@ -35,9 +38,25 @@ function Row({ label, icon, open }: { label: string; icon: string; open: () => v
     </view>
   );
 }
+export function reviewAccess(record: Installed, askFullAccess = false) {
+  choose({ key: record.key, name: record.name, appImage: record.source === "appImage", askFullAccess });
+}
 export function Preferences({ record, desktop, name }: { record?: Installed; desktop?: string; name: string }) {
   return (
     <>
+      {!!record?.services.length && (
+        <Row icon="wrench" label={t("app-services")} open={() => options("services/" + record.key, name)} />
+      )}
+      {desktop && (
+        <Row
+          icon="pen-tool"
+          label={t("app-name-and-icon")}
+          open={() => options("launcher/" + desktop.replace(/\.desktop$/, "") + ".desktop", name)}
+        />
+      )}
+      {record && (record.source === "flatpak" || record.source === "appImage") && (
+        <Row icon="drive-harddisk" label={t("app-places")} open={() => options(record.key, name)} />
+      )}
       {desktop && (
         <Row
           icon="bell"
@@ -46,11 +65,7 @@ export function Preferences({ record, desktop, name }: { record?: Installed; des
         />
       )}
       {record && (record.source === "flatpak" || record.source === "appImage") && (
-        <Row
-          icon="shield-check"
-          label={t("app-sandbox-title", { name })}
-          open={() => choose({ key: record.key, name, appImage: record.source === "appImage" })}
-        />
+        <Row icon="shield-check" label={t("app-sandbox-title", { name })} open={() => reviewAccess(record)} />
       )}
     </>
   );
@@ -79,8 +94,9 @@ export function PreferenceDialog() {
     const reply = preferences();
     if (reply?.key !== key || reply === initial) return;
     if (reply.data) {
+      const ask = selected.askFullAccess && !untrack(current) && !reply.data.fullAccess && !untrack(preview);
       setCurrent(reply.data);
-      setPage("main");
+      setPage(ask ? "fullAccess" : reply.data.restart ? "restart" : "main");
     }
     fail(reply.error ?? "");
     wait("");
@@ -169,13 +185,16 @@ export function PreferenceDialog() {
   return () => {
     const section = page();
     const full = section === "fullAccess";
-    const title = full
-      ? t("app-full-access-consent-title", { name })
-      : section !== "main"
-        ? t("app-notifications-" + section)
-        : notifications
-          ? t("app-notifications")
-          : t("app-sandbox-title", { name });
+    const title =
+      section === "restart"
+        ? t("app-restart-title", { name })
+        : full
+          ? t("app-full-access-consent-title", { name })
+          : section !== "main"
+            ? t("app-notifications-" + section)
+            : notifications
+              ? t("app-notifications")
+              : t("app-sandbox-title", { name });
     const body = () => {
       const state = current();
       if (!state)
@@ -188,6 +207,7 @@ export function PreferenceDialog() {
             <Button label={t("discover-try-again")} onClick={() => change()} />
           </view>
         );
+      if (section === "restart") return <view>{t("app-restart-description")}</view>;
       if (full)
         return (
           <view class="flex-col gap-2">
@@ -229,6 +249,9 @@ export function PreferenceDialog() {
               onClick={close}
               disabled={() => !!busy()}
             />
+            {section === "restart" && (
+              <Button primary label={t("app-restart")} onClick={() => change("restart", true)} busy={() => !!busy()} />
+            )}
             {full && (
               <Button
                 primary

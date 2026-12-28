@@ -1,6 +1,9 @@
+import { group } from "../src/lib/file-manager/listing/grouping.ts";
+import { fileKind } from "../src/lib/utils/classify.ts";
 import { batch, createEffect, createMemo, createSignal, feed, forgetImage, onKey, open, post } from "@lantharos/adler";
+import { cloudListing, openLocked, isCloudDocument, documentShortcut } from "./connections/index.tsx";
 import { selection } from "./files/state.ts";
-import { focusSearch, textFocused, dialogOpen, t } from "@luft/porcelain";
+import { focusSearch, searchFocused, textFocused, dialogOpen, t } from "@luft/porcelain";
 
 export interface Place {
   uri: string;
@@ -10,6 +13,10 @@ export interface Place {
 
 export interface Entry extends Place {
   directory: boolean;
+  archive?: boolean;
+  mimeType?: string | null;
+  look?: { icon: string | null; color: string | null };
+  locked: boolean;
   hidden: boolean;
   kind: string;
   thumbnail: string | null;
@@ -21,7 +28,6 @@ export interface Entry extends Place {
 }
 
 interface Folder {
-  project: import("./project/state.ts").Project | null;
   address: string;
   path: Place[];
   parent: string | null;
@@ -68,7 +74,7 @@ export function browser() {
 
   const compare = new Intl.Collator(undefined, { numeric: true });
   const ordered = createMemo(() => {
-    const entries = folder()?.entries ?? [];
+    const entries = cloudListing(folder()?.entries ?? [], location());
     const field = sort();
     const direction = descending() ? -1 : 1;
     if (recent() ? field === "modified" && descending() : field === "name" && !descending()) return entries;
@@ -85,17 +91,51 @@ export function browser() {
       return direction * (primary || compare.compare(a.name, b.name));
     });
   });
-  const files = createMemo(() => {
+  const filtered = createMemo(() => {
     const needle = query().trim().toLowerCase();
     const all = hidden();
-    if (all && !needle) return ordered();
-    return ordered().filter((file) => (all || !file.hidden) && (!needle || file.name.toLowerCase().includes(needle)));
+    if (!needle) return all ? ordered() : ordered().filter((file) => !file.hidden);
+    const tokens = needle.split(/\s+/);
+    return ordered().filter((file) => {
+      if (!all && file.hidden) return false;
+      const name = file.name.toLowerCase();
+      return tokens.every((token) => name.includes(token));
+    });
   });
+  const [groupBy, setGroup] = createSignal<"none" | "kind" | "date">("none");
+  const grouped = createMemo(() =>
+    group(
+      filtered(),
+      groupBy(),
+      sort() === "modified" && !descending(),
+      (entry) => fileKind({ isDir: entry.directory, mimeType: entry.mimeType ?? null }),
+      (entry) => entry.timestamp || null,
+      t,
+      (seconds) => new Date(seconds * 1000).toLocaleString(undefined, { month: "long" }),
+    ),
+  );
+  const files = createMemo(() => grouped().entries);
+  const sections = createMemo(() => grouped().sections);
   const chosen = selection(files, location, activate);
+  let reveal: { parent: string; uri: string } | undefined;
+  function revealIn(parent: string, uri: string) {
+    if (parent === location() && !query()) {
+      focusSearch(false);
+      chosen.select(uri);
+      return;
+    }
+    reveal = { parent, uri };
+    search("");
+    visit(parent);
+  }
   createEffect(() => {
-    query();
+    const here = location();
+    const text = query();
     hidden();
-    chosen.select(null);
+    if (reveal && reveal.parent === here && !text) {
+      chosen.select(reveal.uri);
+      reveal = undefined;
+    } else chosen.select(null);
   });
   function restore(uri: string, previous: string[], next: string[]) {
     batch(() => {
@@ -136,6 +176,7 @@ export function browser() {
   }
 
   function activate(entry: Entry) {
+    if (openLocked(entry)) return;
     if (entry.directory) visit(entry.uri);
     else open(entry.uri);
   }
@@ -145,12 +186,17 @@ export function browser() {
     batch(() => {
       focusSearch(false);
       search("");
-      chosen.select(null);
       chosen.setMenu(null);
+      if (reveal?.parent !== location()) reveal = undefined;
     });
   });
 
+  const searching = createMemo(() => (searchFocused() || !!query().trim()) && !!location()?.startsWith("file:"));
   const app = {
+    searching,
+    groupBy,
+    setGroup,
+    sections,
     folder,
     reload: () => post("refresh", null),
     places,
@@ -176,6 +222,7 @@ export function browser() {
     previous,
     next,
     visit,
+    revealIn,
     back,
     forward,
     up,
@@ -183,6 +230,8 @@ export function browser() {
   };
   onKey((key) => {
     if (textFocused() || dialogOpen() || app.dialog() || app.menu() || app.busy()) return;
+    if (app.searching()) return;
+    if (app.selectedEntries().some(isCloudDocument)) return documentShortcut(key, app.selectedEntries());
     const entry = app.selected();
     if (key.alt) {
       if (key.key === "Return" && !key.repeat) app.inspect(false);

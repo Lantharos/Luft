@@ -1,6 +1,11 @@
-import { createMemo, createSignal, feed, onCleanup, type Key } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, Spinner, TextField, colors, t } from "@luft/porcelain";
-import { VersionControl } from "./project/dialog.tsx";
+import { appActions } from "./connections/apps.tsx";
+import { Progress } from "./files/progress.tsx";
+import { customize } from "./navigation/look.tsx";
+import { pins } from "./navigation/address.tsx";
+import { post, createMemo, createSignal, onCleanup, type Key } from "@lantharos/adler";
+import { Button, Dialog, Icon, IconButton, TextField, colors, t } from "@luft/porcelain";
+import { connectionItems, isCloudDocument } from "./connections/index.tsx";
+import { openServer } from "./navigation/server.tsx";
 import { RenameMany } from "./files/rename.tsx";
 import { Compress, Permissions } from "./files/edits.tsx";
 import { Inspect } from "./art.tsx";
@@ -18,6 +23,7 @@ interface Item {
 
 function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[] {
   const entries = toolbar ? [] : app.selectedEntries();
+  if (entries.some(isCloudDocument)) return connectionItems(app, entries);
   const items: Item[] = [];
   const add = (label: string, icon: string, run: () => void, hint?: string) => items.push({ label: t(label), icon, run, hint });
   if (!entries.length) {
@@ -37,7 +43,7 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
       add("rover-new-file", "file-plus", () => app.create("file"));
     }
     if (entries.length === 1) add("rover-open", "folder-open", () => app.activate(entries[0]!), "↵");
-    if (entries.length === 1 && entries[0]!.directory && tabs)
+    if (entries.length === 1 && entries[0]!.directory && !entries[0]!.locked && tabs)
       add("rover-menu-open-in-tab", "windows", () => tabs.add(entries[0]!));
     if (entries.length) {
       if (!app.virtual()) {
@@ -56,7 +62,7 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
       if (!app.virtual()) add("rover-menu-duplicate", "copy-plus", app.duplicate, "Ctrl ⇧ D");
     }
     if (entries.length && app.location()?.startsWith("file:")) {
-      if (entries.every((e) => !e.directory && /\.(zip|tar|tgz|tzst|tar\.gz|tar\.zst)$/i.test(e.name)))
+      if (entries.every((e) => e.archive))
         add("rover-menu-extract-here", "archive-restore", () =>
           app.execute({ action: "extract", uris: entries.map((e) => e.uri) }),
         );
@@ -64,7 +70,7 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
     }
     if (!app.virtual() && app.canPasteFiles()) {
       if (!entries.length) add("rover-menu-paste", "clipboard", app.paste, "Ctrl V");
-      else if (entries.length === 1 && entries[0]!.directory)
+      else if (entries.length === 1 && entries[0]!.directory && !entries[0]!.locked)
         add("rover-paste-into", "clipboard", () => app.paste(entries[0]!.uri));
     }
     if (!app.virtual() && entries.length) add("rover-menu-move-to-trash", "trash", app.remove, "Del");
@@ -73,14 +79,31 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
     if (!entries[0]!.directory) add("rover-menu-quick-look", "eye", () => app.inspect(true), "␣");
     add("rover-menu-properties", "info", () => app.inspect(false), "Alt ↵");
   }
-  const project = app.folder()?.project;
-  if (project && !entries.length) add("rover-vcs-panel", "git-branch", () => app.ask({ type: "project", project }));
+  if (!app.virtual() && app.location()?.startsWith("file:")) {
+    const selected = entries[0];
+    if (selected && entries.length === 1 && !selected.locked && !app.places()?.some((p) => p.uri === selected.uri)) {
+      const pinned = pins()?.some((p) => p.uri === selected.uri);
+      add(pinned ? "rover-menu-remove-from-sidebar" : "rover-menu-add-to-sidebar", "bookmark", () =>
+        post("rover.pin", selected.uri),
+      );
+    }
+    if (entries.length && entries.every((e) => e.directory && !e.locked))
+      add("rover-menu-change-icon", "palette", () => customize(entries));
+    if (!toolbar && (!entries.length || (entries.length === 1 && selected?.directory && !selected.locked)))
+      add(selected ? "rover-menu-open-in-terminal" : "rover-menu-terminal-here", "terminal", () =>
+        post("rover.terminal", selected?.uri ?? app.location()),
+      );
+  }
+  if (!app.inTrash()) items.push(...appActions(entries));
+  items.push(...connectionItems(app, entries));
+  if (toolbar) add("rover-connect-to-server", "network-server", openServer);
   if (!entries.length) add("rover-more-refresh", "refresh-cw", app.reload, "F5");
   return items;
 }
 
 function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: Tabs }) {
   const [sorting, sort] = createSignal(false);
+  const [page, show] = createSignal(0);
   function changePage(value: boolean) {
     sort(value);
     pick(-1);
@@ -94,6 +117,11 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
           label: t("rover-sort-" + field),
           icon: app.sort() === field ? "check" : "",
           run: () => app.sortBy(field),
+        })),
+        ...(["none", "kind", "date"] as const).map((value) => ({
+          label: t("rover-sort-group-" + value),
+          icon: app.groupBy() === value ? "check" : "",
+          run: () => app.setGroup(value),
         })),
         ...[false, true].map((value) => ({
           label: t(value ? "rover-sort-descending" : "rover-sort-ascending"),
@@ -113,7 +141,17 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
           hint: "Ctrl H",
         },
       );
-    return result;
+    if (result.length <= 11) return result;
+    const start = page() * 9;
+    const shown = result.slice(start, start + 9);
+    const turn = (step: number) => {
+      show(page() + step);
+      pick(-1);
+    };
+    if (start) shown.unshift({ label: t("rover-toolbar-back"), icon: "go-previous", submenu: true, run: () => turn(-1) });
+    if (result.length > start + 9)
+      shown.push({ label: t("rover-menu-more"), icon: "ellipsis", hint: "›", submenu: true, run: () => turn(1) });
+    return shown;
   });
   const [highlight, pick] = createSignal(-1);
   const close = () => app.setMenu(null);
@@ -124,10 +162,11 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
   function key(event: Key) {
     if (event.key === "Escape") return close();
     if (event.key === "Left" && sorting()) return changePage(false);
+    if (event.key === "Left" && page() > 0) return items()[0]?.run();
     if (event.key === "Up") pick(highlight() <= 0 ? items().length - 1 : highlight() - 1);
     if (event.key === "Down") pick((highlight() + 1) % items().length);
     const item = items()[highlight()];
-    if (event.key === "Right" && item?.submenu && !sorting()) return changePage(true);
+    if (event.key === "Right" && item?.submenu && item.hint) return item.run();
     if (item && (event.key === "Return" || event.key === "KP_Enter")) activate(item);
   }
   return (
@@ -230,44 +269,11 @@ function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: 
   );
 }
 
-function Progress({ app }: { app: Browser }) {
-  const progress = feed<[string | null, number | null]>("operation.progress");
-  const job = app.busy()!;
-  const label =
-    job.action === "transfer"
-      ? job.cut
-        ? "move"
-        : "copy"
-      : job.action === "empty"
-        ? "delete"
-        : job.action === "restore"
-          ? "move"
-          : job.action;
-  const title = ["file", "folder", "rename", "permissions", "renameMany", "undo", "redo"].includes(label)
-    ? t("rover-operation-preparing")
-    : t("rover-operation-running", { operation: label });
-  return (
-    <Dialog title={title} onClose={app.cancel} actions={<Button label={t("rover-cancel")} onClick={app.cancel} />}>
-      <view class="items-center gap-3">
-        <Spinner />
-        <view class="text-sm text-muted grow truncate">{() => progress()?.[0]}</view>
-        <view class="text-sm text-text">
-          {() => {
-            const part = progress()?.[1];
-            return part != null ? t("rover-operation-percent", { percent: Math.round(part * 100) }) : "";
-          }}
-        </view>
-      </view>
-    </Dialog>
-  );
-}
-
 export function FileDialogs({ app }: { app: Browser }) {
   return () => {
     if (app.pending() && app.busy()) return <Progress app={app} />;
     const state = app.dialog();
     if (!state) return;
-    if (state.type === "project") return <VersionControl project={state.project} close={app.close} />;
     if (state.type === "renameMany") return <RenameMany app={app} entries={state.entries} />;
     if (state.type === "compress") return <Compress app={app} edit={state} />;
     if (state.type === "permissions") return <Permissions app={app} edit={state} />;

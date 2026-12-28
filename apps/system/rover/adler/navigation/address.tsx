@@ -3,7 +3,8 @@ import { Icon, TextField, colors, dialogOpen, focus, focused, t, textFocused } f
 import { label, type Browser, type Place } from "../model.ts";
 import type { Tabs } from "./tabs.tsx";
 
-export const pins = feed<Place[]>("rover.pins");
+export type Pin = Place & { directory: boolean; look: { icon: string | null; color: string | null } | null };
+export const pins = feed<Pin[]>("rover.pins");
 export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const [address, update] = createSignal("");
   const id = Symbol("location");
@@ -83,6 +84,7 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
                       {index > 0 && <Icon name="go-next" color={colors.muted} size={13} />}
                       <view
                         class="items-center h-7 px-1 rounded-lg gap-2 hover:bg-hover min-w-0"
+                        onFiles={app.dropTarget(place.uri, () => app.visit(place.uri))}
                         onClick={() => (here ? start() : app.visit(place.uri))}
                         onMiddleClick={() => tabs.add(place)}
                         accessibility={{ role: "button", label: here ? t("rover-path-edit") : name }}

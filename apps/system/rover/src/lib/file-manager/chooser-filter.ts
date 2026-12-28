@@ -1,4 +1,7 @@
-import type { ChooserFilter, FileEntry } from '#lib/bindings.js';
+interface ChooserFilter {
+	patterns: string[];
+	mimeTypes: string[];
+}
 
 const EXTENSION = /^\*(\.[\w+-]+)+$/;
 const SPECIAL = /[.+^${}()|\\]/g;
@@ -15,7 +18,7 @@ function matchesType(wanted: string, type: string | null) {
 
 export function filterMatcher(filter: ChooserFilter) {
 	const patterns = filter.patterns.map(globPattern);
-	return (entry: FileEntry) =>
+	return (entry: { isDir: boolean; name: string; mimeType: string | null }) =>
 		entry.isDir || patterns.some((pattern) => pattern.test(entry.name)) || filter.mimeTypes.some((type) => matchesType(type, entry.mimeType));
 }
 

@@ -2,10 +2,8 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{LazyLock, Mutex};
 
-use luft_app::Events;
 use luft_app::dbus::{self, failed};
 use luft_dbus_macros::introspect;
-use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
 use tokio::sync::oneshot;
@@ -13,8 +11,10 @@ use zbus::{ObjectPath, OwnedVariant, Proxy};
 
 use super::{DEVICE, SERVICE};
 
-pub const REQUEST: AppEvent<PairingRequest> = AppEvent::new("bluetooth.request");
-pub const CANCEL: AppEvent<()> = AppEvent::new("bluetooth.cancel");
+pub trait Prompt: Send + Sync + 'static {
+    fn request(&self, request: PairingRequest);
+    fn cancel(&self);
+}
 
 const PATH: &str = "/com/lantharos/Settings/BluetoothAgent";
 const CAPABILITY: &str = "KeyboardDisplay";
@@ -53,7 +53,7 @@ static WAITING: LazyLock<Mutex<HashMap<u32, oneshot::Sender<Option<String>>>>> =
     LazyLock::new(Mutex::default);
 
 struct Agent {
-    events: Events,
+    events: Box<dyn Prompt>,
 }
 
 async fn device_name(connection: &zbus::Connection, device: &ObjectPath<'_>) -> String {
@@ -86,16 +86,13 @@ impl Agent {
         kind: PairingKind,
         code: Option<String>,
     ) {
-        self.events.emit(
-            REQUEST,
-            PairingRequest {
-                id,
-                device: device.to_string(),
-                name: device_name(connection, device).await,
-                kind,
-                code,
-            },
-        );
+        self.events.request(PairingRequest {
+            id,
+            device: device.to_string(),
+            name: device_name(connection, device).await,
+            kind,
+            code,
+        });
     }
 
     async fn ask(
@@ -121,7 +118,7 @@ impl Agent {
 #[zbus::interface(name = "org.bluez.Agent1")]
 impl Agent {
     fn release(&self) {
-        cancel(&self.events);
+        cancel(self.events.as_ref());
     }
 
     async fn request_pin_code(
@@ -208,13 +205,13 @@ impl Agent {
     }
 
     fn cancel(&self) {
-        cancel(&self.events);
+        cancel(self.events.as_ref());
     }
 }
 
-fn cancel(events: &Events) {
+fn cancel(events: &dyn Prompt) {
     WAITING.lock().unwrap().clear();
-    events.emit(CANCEL, ());
+    events.cancel();
 }
 
 pub fn answer(id: u32, value: Option<String>) {
@@ -234,14 +231,14 @@ async fn manager() -> Result<Proxy<'static>, String> {
     .map_err(failed)
 }
 
-pub async fn register(events: &Events) -> Result<(), String> {
+pub async fn register(events: &(impl Prompt + Clone)) -> Result<(), String> {
     dbus::system()
         .await?
         .object_server()
         .at(
             PATH,
             Agent {
-                events: events.clone(),
+                events: Box::new(events.clone()),
             },
         )
         .await
@@ -259,7 +256,7 @@ pub async fn register(events: &Events) -> Result<(), String> {
         .map_err(failed)
 }
 
-pub async fn unregister(events: &Events) {
+pub async fn unregister(events: &dyn Prompt) {
     cancel(events);
     if let Ok(manager) = manager().await {
         let _ = manager

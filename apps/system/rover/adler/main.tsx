@@ -1,13 +1,17 @@
-import { createSignal } from "@lantharos/adler";
-import { findOpen, FindDialog } from "./navigation/search.tsx";
-import { IconButton, Shell, ToolbarGroup, t } from "@luft/porcelain";
+import { AppDialogs } from "./connections/apps.tsx";
+import { FolderStyle } from "./navigation/look.tsx";
+import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
+import { searchShortcut, SearchResults } from "./navigation/search.tsx";
+import { Button, Dialog, IconButton, Shell, ToolbarGroup, t } from "@luft/porcelain";
 import { ActionsMenu, FileDialogs } from "./actions.tsx";
 import { Inspector } from "./art.tsx";
 import { Files } from "./files.tsx";
 import { browser, type Browser } from "./model.ts";
 import { Address } from "./navigation/address.tsx";
 import { Columns } from "./navigation/columns.tsx";
-import { Sidebar, serverOpen, ServerDialog } from "./navigation/sidebar.tsx";
+import { Sidebar } from "./navigation/sidebar.tsx";
+import { ServerDialogs } from "./navigation/server.tsx";
+import { ConnectionDialogs } from "./connections/index.tsx";
 import { tabs, TabStrip, type Tabs } from "./navigation/tabs.tsx";
 
 function History({ app }: { app: Browser }) {
@@ -84,6 +88,15 @@ function Status({ app }: { app: Browser }) {
 
 export function Main() {
   const app = browser();
+  const [closing, ask] = createSignal(false);
+  onCloseRequest(() => {
+    if (app.busy()) ask(true);
+    else quit();
+  });
+  createEffect(() => {
+    if (!app.busy()) ask(false);
+  });
+  searchShortcut();
   const [compact, resize] = createSignal(false);
   let inspector = app.details();
   function layout(width: number) {
@@ -104,16 +117,43 @@ export function Main() {
       actions={<Actions app={app} tabs={windows} />}
       overlay={
         <>
-          <FileDialogs app={app} />
-          {() => findOpen() && <FindDialog app={app} />}
-          {() => serverOpen() && <ServerDialog app={app} />}
+          {() => !closing() && <FileDialogs app={app} />}
+          <FolderStyle />
+          <ConnectionDialogs app={app} />
+          <AppDialogs />
+          <ServerDialogs />
+          {() =>
+            closing() && (
+              <Dialog
+                title={t("rover-closing-title")}
+                onClose={() => ask(false)}
+                actions={
+                  <>
+                    <Button label={t("rover-closing-keep")} onClick={() => ask(false)} />
+                    <Button destructive label={t("rover-closing-close")} onClick={quit} />
+                  </>
+                }
+              >
+                <view class="text-sm">{t("rover-closing-description")}</view>
+              </Dialog>
+            )
+          }
         </>
       }
     >
       <TabStrip tabs={windows} app={app} />
       <view class="flex-row grow min-h-0 overflow-hidden" onLayout={layout}>
-        {() => (windows.columns() ? <Columns app={app} tabs={windows} /> : <Files app={app} tabs={windows} />)}
         {() =>
+          app.searching() ? (
+            <SearchResults app={app} />
+          ) : windows.columns() ? (
+            <Columns app={app} tabs={windows} />
+          ) : (
+            <Files app={app} tabs={windows} />
+          )
+        }
+        {() =>
+          !app.searching() &&
           app.details() && (
             <view class="shrink-0 bg-surface" style={() => (compact() ? { position: "absolute", inset: [0, 0, 0, null] } : {})}>
               <Inspector app={app} />
@@ -121,7 +161,7 @@ export function Main() {
           )
         }
       </view>
-      <Status app={app} />
+      {() => !app.searching() && <Status app={app} />}
     </Shell>
   );
 }

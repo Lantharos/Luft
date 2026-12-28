@@ -3,7 +3,7 @@ import {
   createMemo,
   createSignal,
   feed,
-  quit,
+  requestClose,
   onKey,
   setHighContrast,
   setScheme,
@@ -40,7 +40,7 @@ function WindowControls() {
   const actions = [
     ["minimize", () => windowAction("minimize")],
     ["maximize", () => windowAction("toggle-maximize")],
-    ["close", quit],
+    ["close", requestClose],
   ] as const;
   return (
     <view class="items-center shrink-0 gap-2 ml-2">

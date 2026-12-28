@@ -5,6 +5,8 @@ import { categories, type Item, type Section } from "./catalog.ts";
 import { desktop, details, inventory, path, preview, size as bytes } from "./store/data.ts";
 import { Preferences } from "./management/preferences.tsx";
 import { ExtensionControl } from "./management/extensions.tsx";
+import { locked, Managed, unavailable } from "./permissions/policy.tsx";
+import { Release } from "./store/release.tsx";
 import { Channels } from "./store/channel.tsx";
 import { AvailableUpdate, confirm, remove } from "./store/actions.tsx";
 
@@ -111,7 +113,7 @@ function plain(text: string) {
     .replace(/&#39;/g, "'")
     .trim();
 }
-export function Details({ item, go }: { item: Item; go: (section: Section) => void }) {
+export function Details({ item, go, show }: { item: Item; show: (item: Item) => void; go: (section: Section) => void }) {
   const response = item.kind !== "installed" && details()?.id === item.id ? details() : undefined;
   const page = response?.data;
   const list = inventory();
@@ -124,13 +126,17 @@ export function Details({ item, go }: { item: Item; go: (section: Section) => vo
         (item.origin === "fedora" && row.source === "system" && row.id === item.package),
   );
   const launchId = record ? desktop(record) : item.id;
-  const ready = app(launchId).launchable;
+  const block = record?.block;
+  const pulled = block?.action === "block";
+  const ready = !!list && !pulled && app(launchId).launchable;
   const source =
     record?.origin ??
     (item.origin === "flathub"
       ? "Flathub"
       : item.origin === "fedora"
-        ? "Fedora"
+        ? page?.added
+          ? t("installed-sources")
+          : "Fedora"
         : item.kind === "installed"
           ? undefined
           : "schelf.store");
@@ -157,7 +163,14 @@ export function Details({ item, go }: { item: Item; go: (section: Section) => vo
     ["source", source],
     ["channel", page?.choices?.length && page.choices.length > 1 ? undefined : page?.channel],
     ["version", record?.version ?? page?.version],
-    ["size", size ? bytes(size) : null],
+    [
+      "size",
+      !record && page?.disk && size
+        ? t("app-size-download-and-disk", { download: bytes(size), installed: bytes(page.disk) })
+        : size
+          ? bytes(size)
+          : null,
+    ],
     ["license", page?.license ?? item.licence],
   ];
   const groups = item.categories
@@ -170,23 +183,56 @@ export function Details({ item, go }: { item: Item; go: (section: Section) => vo
         <view class="flex-col w-0 grow gap-1">
           <view class="text-[17px] font-medium text-text">{item.summary || item.name}</view>
         </view>
-        {record && <Button label={t("app-remove")} disabled={!!preview()} onClick={() => remove(record)} />}
+        {record?.removable &&
+          (locked("remove/" + record.key) ? (
+            <Managed />
+          ) : (
+            <Button label={t("app-remove")} disabled={!!preview()} onClick={() => remove(record)} />
+          ))}
         {ready ? (
-          <Button primary label={t("app-open")} onClick={() => launch(launchId)} />
+          <Button
+            primary
+            label={t("app-open")}
+            onClick={() => (record?.desktop && !preview() ? post("schelf.launch", record.key) : launch(launchId))}
+          />
         ) : !record && item.kind !== "installed" ? (
           !response || !list ? (
             <Spinner />
-          ) : page?.installable !== undefined ? (
-            <Button primary disabled={!!preview() || !page.installable} label={t("app-install")} onClick={install} />
+          ) : page?.plan ? (
+            locked(page.plan) ? (
+              <Managed app={item.origin !== "fedora"} />
+            ) : item.origin === "fedora" && unavailable() ? (
+              <view class="text-sm text-muted min-w-0">{unavailable()}</view>
+            ) : (
+              <Button primary disabled={!!preview()} label={t("app-install")} onClick={install} />
+            )
+          ) : page?.download?.url.startsWith("https://") ? (
+            <Button primary label={t("app-download")} onClick={() => open(page.download!.url)} />
           ) : (
+            !page?.withdrawn &&
+            !page?.needsLuft &&
             source === "schelf.store" && (
               <Button primary label={t("product-store")} onClick={() => open(`https://schelf.store/${route}/${item.id}`)} />
             )
           )
         ) : null}
       </view>
-      {record && <AvailableUpdate record={record} />}
-      {record?.source === "extension" && <ExtensionControl id={record.id} />}
+      {!!record?.commands.length && (
+        <view class="flex-col gap-2">
+          <view class="font-semibold">{t("app-commands")}</view>
+          <view class="text-sm text-muted">{record.commands.join(" · ")}</view>
+        </view>
+      )}
+      {block && (
+        <view class="flex-col gap-1">
+          <view class="font-semibold">{t(pulled ? "app-pulled" : "app-warning", { name: item.name })}</view>
+          <view class="text-muted text-sm">
+            {pulled ? t("app-pulled-description", { reason: block.note ?? block.reason }) : (block.note ?? block.reason)}
+          </view>
+        </view>
+      )}
+      {!pulled && record && <AvailableUpdate record={record} />}
+      {!pulled && record?.source === "extension" && <ExtensionControl id={record.id} />}
       {response?.error && (
         <view class="gap-3 items-center">
           <view class="grow min-w-0 text-muted text-sm">{response.error}</view>
@@ -195,6 +241,7 @@ export function Details({ item, go }: { item: Item; go: (section: Section) => vo
       )}
       {gallery?.length ? <Screenshots images={gallery} /> : null}
       {description && description !== item.summary && <view class="text-text text-[15px] leading-[1.5]">{description}</view>}
+      {page && <Release page={page} show={show} />}
       <view class="flex-col">
         <Preferences name={item.name} record={record} desktop={ready ? launchId : undefined} />
         {groups.map((key) => (
@@ -215,6 +262,11 @@ export function Details({ item, go }: { item: Item; go: (section: Section) => vo
               <view class="flex-row px-3 h-11 items-center gap-6">
                 <view class="text-text text-[15px]">{t("app-" + key)}</view>
                 <view class="text-muted text-sm grow truncate text-right">{value}</view>
+                {key === "developer" && page?.verified && (
+                  <view accessibility={{ role: "image", label: t("store-verified") }}>
+                    <Icon name="shield-check" size={16} />
+                  </view>
+                )}
               </view>
             ),
         )}

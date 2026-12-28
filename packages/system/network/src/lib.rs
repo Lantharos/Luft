@@ -1,11 +1,11 @@
-mod actions;
+pub mod actions;
 pub mod airplane;
-mod certificate;
-mod firewall;
-mod profile;
+pub mod certificate;
+pub mod firewall;
+pub mod profile;
 mod saved;
 mod snapshot;
-mod vpn;
+pub mod vpn;
 mod watch;
 
 use luft_app::dbus;
@@ -14,8 +14,9 @@ use luft_app::{Commands, Empty, Events};
 use sabine::SabineWindow;
 use serde::Deserialize;
 
-use snapshot::Network;
+pub use snapshot::Network;
 use specta::Type;
+pub use watch::{Failure, Observer};
 
 const SERVICE: &str = "org.freedesktop.NetworkManager";
 const MANAGER_PATH: &str = "/org/freedesktop/NetworkManager";
@@ -75,19 +76,27 @@ pub async fn has_wifi() -> bool {
         .is_ok_and(|objects| snapshot::has_wifi(&objects))
 }
 
-async fn network() -> Result<Network, String> {
+pub async fn network() -> Result<Network, String> {
     let objects = objects().await?;
     watch::remember(&objects);
     Ok(snapshot::build(&objects).await)
 }
 
-async fn open(events: Events, Empty {}: Empty) -> Result<Network, String> {
+pub async fn subscribe(events: impl Observer, scan: bool) -> Result<Network, String> {
     watch::open(&events);
     let network = network().await?;
-    if let Some(wifi) = &network.wifi {
+    if scan && let Some(wifi) = &network.wifi {
         actions::scan(&wifi.device).await;
     }
     Ok(network)
+}
+
+pub fn close() {
+    watch::close();
+}
+
+pub async fn remove(path: &str) -> Result<(), String> {
+    saved::delete(path).await
 }
 
 pub async fn store_secrets_system_wide() -> Result<(), String> {
@@ -105,9 +114,11 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     window
         .bridge_event(&watch::CHANGED)
         .bridge_event(&watch::FAILED)
-        .with_async("network_open", events, open)
+        .with_async("network_open", events, |events, Empty {}| {
+            subscribe(events, true)
+        })
         .command("network_close", |Empty {}| {
-            watch::close();
+            close();
             Ok(())
         })
         .command_async("network_set_wifi", |Toggle { enabled }| {
@@ -128,7 +139,7 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
             actions::forget(&ssid, &objects().await?).await
         })
         .command_async("network_remove", |Connection { path }| async move {
-            saved::delete(&path).await
+            remove(&path).await
         })
         .command_async("network_vpn_import", |Empty {}| vpn::import())
         .command("network_wireguard_keys", |Empty {}| {

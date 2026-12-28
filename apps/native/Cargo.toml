@@ -11,28 +11,39 @@ publish = false
 adler = { path = "../../../adler/crates/adler" }
 async-channel = "2"
 dirs = "7.0.0"
-flate2 = { version = "1.1.11", default-features = false }
+futures-util = "0.3.34"
 gio = { version = "0.22.11", features = ["v2_64"] }
 gio-unix = "0.22.11"
+libc = "0.2"
 libpulse-binding = "2.30.1"
+luft-accounts = { path = "../../packages/system/accounts" }
+luft-app = { path = "../../packages/app", features = ["apps"] }
 luft-dbus = { path = "../../packages/dbus" }
 luft-i18n = { path = "../../packages/i18n" }
 luft-identity = { path = "../../packages/identity" }
+luft-network = { path = "../../packages/system/network" }
 luft-policy = { path = "../../packages/policy" }
 luft-software = { path = "../../packages/system/software", default-features = false, features = ["system"] }
-luft-unpack = { path = "../../packages/unpack" }
+luft-trust = { path = "../../packages/system/trust" }
 memchr = "2.8.4"
+percent-encoding = "2.3.2"
 regex = "1.13.2"
+rover_lib = { package = "rover", path = "../system/rover/desktop" }
 rustix = { version = "1.1", features = ["event", "fs", "process"] }
 schelf-core = { path = "../system/schelf/core" }
+schelf-publish = { path = "../system/schelf/publish" }
+schelf_lib = { package = "schelf", path = "../system/schelf/desktop" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+settings_lib = { package = "settings", path = "../system/settings/desktop" }
 specta = { version = "=2.0.0-rc.29", features = ["derive", "serde_json1"] }
 tar = "0.4.47"
 tempfile = "3.27.0"
+tokio = { version = "1.55.0", features = ["sync", "time", "rt", "macros"] }
 toml = "1.2.3"
+url = "2.5.9"
 walkdir = "3.1.1"
-zbus = { version = "6.9.0", default-features = false, features = ["proxy", "tokio"] }
+zbus = { version = "6.9.0", default-features = false, features = ["proxy", "tokio", "service"] }
 zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs", "deflate64"] }
 zstd = "0.14.6"
 

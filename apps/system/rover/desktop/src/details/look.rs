@@ -89,6 +89,10 @@ pub fn copy(source: &Path, target: &Path) -> io::Result<()> {
     }
 }
 
+pub fn set(path: &Path, look: Option<&FolderLook>) -> Result<(), String> {
+    write(path, look).map_err(|e| explain(&e))
+}
+
 fn write(path: &Path, look: Option<&FolderLook>) -> io::Result<()> {
     let path = CString::new(path.as_os_str().as_bytes())?;
     let result = match look {

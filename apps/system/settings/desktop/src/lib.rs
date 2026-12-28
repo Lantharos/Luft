@@ -8,6 +8,8 @@ use luft_i18n::{Localizer, localizer, t};
 use sabine::SabineWindow;
 
 use gsettings::Watcher;
+pub use panels::{about, security, users};
+pub use panels::{bluetooth, dictation, extensions, online, printers, shortcuts, sign_in};
 
 pub static L10N: Localizer = localizer!("locales", ["desktop"]);
 

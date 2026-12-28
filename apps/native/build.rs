@@ -10,6 +10,11 @@ fn main() {
         "../../packages/web/taskbar/src",
         "../system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts",
         "../system/settings/src/lib/panels/devices/display/layout.ts",
+        "../system/settings/src/lib/panels/devices/printers",
+        "../system/settings/src/lib/panels/devices/input/shortcuts/keys",
+        "../system/rover/src/lib/file-manager/chooser-filter.ts",
+        "../system/rover/src/lib/file-manager/listing/grouping.ts",
+        "../system/rover/src/lib/utils/classify.ts",
         "../../packages/i18n/src",
         "../../packages/symbols/src",
         "../../packages/symbols/components",
@@ -19,8 +24,8 @@ fn main() {
     ] {
         println!("cargo::rerun-if-changed={path}");
     }
-    let apps = ["settings", "rover", "schelf"];
-    for app in apps {
+    let apps = ["settings", "rover", "schelf", "chooser"];
+    for app in apps.iter().filter(|name| **name != "chooser") {
         println!("cargo::rerun-if-changed=../system/{app}/adler");
     }
     let status = Command::new("bun")

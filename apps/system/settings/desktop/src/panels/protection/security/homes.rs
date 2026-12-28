@@ -4,7 +4,7 @@ use specta::Type;
 use zeroize::Zeroize;
 
 #[derive(Deserialize, Type)]
-pub(super) struct Change {
+pub struct Change {
     operation: String,
     user: String,
     authorization: String,
@@ -20,7 +20,7 @@ impl Drop for Change {
     }
 }
 
-pub(super) async fn change(request: Change) -> Result<(), String> {
+pub async fn change(request: Change) -> Result<(), String> {
     let credentials = (
         request.authorization.as_str(),
         request.phrase.as_str(),
@@ -38,7 +38,7 @@ pub(super) async fn change(request: Change) -> Result<(), String> {
     .await
 }
 
-pub(super) async fn check(mut recovery: super::RecoveryKey) -> Result<bool, String> {
+pub async fn check(mut recovery: super::RecoveryKey) -> Result<bool, String> {
     let words: Vec<_> = recovery.key.split(' ').take(WORDS + 1).collect();
     let valid = words.as_slice().try_into().is_ok_and(checks);
     recovery.key.zeroize();

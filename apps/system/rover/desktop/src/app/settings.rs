@@ -109,7 +109,6 @@ pub struct Settings {
     pub group_by: GroupBy,
     pub network_places: Vec<NetworkPlace>,
     pub recent_servers: Vec<String>,
-    pub trusted_folders: Vec<String>,
     pub vault_idle_minutes: u32,
 }
 
@@ -143,7 +142,6 @@ impl Default for Settings {
             group_by: GroupBy::None,
             network_places: Vec::new(),
             recent_servers: Vec::new(),
-            trusted_folders: Vec::new(),
             vault_idle_minutes: 0,
         }
     }

@@ -1,3 +1,4 @@
+import { useDevices } from "./connections/common";
 import { batch, createEffect, post, createMemo, createSignal, feed, onKey } from "@lantharos/adler";
 import { textFocused, dialogOpen, ToolbarGroup, IconButton, NavItem, Scroll, Search, Shell, t } from "@luft/porcelain";
 import { Appearance } from "./appearance";
@@ -25,9 +26,9 @@ const groups: Destination[][] = [
 const parent = (id: Destination) =>
   id === "wallpaper" || id in details || id === "gust"
     ? "appearance"
-    : id === "keyboard" || id === "mouse" || id === "pen"
+    : id === "keyboard" || id === "mouse" || id === "pen" || id === "printers"
       ? "input"
-      : id === "updates"
+      : id === "updates" || id === "encryption"
         ? "system"
         : id === "defaults" || id === "startup" || id === "permissions"
           ? "apps"
@@ -35,9 +36,11 @@ const parent = (id: Destination) =>
 const aliases: Partial<Record<Destination, string[]>> = {
   language: ["datetime", "region"],
   system: ["about"],
-  network: ["wifi", "ethernet", "post", "proxy"],
+  encryption: ["security"],
+  network: ["wifi", "ethernet", "post", "proxy", "vpn", "firewall"],
   windows: ["tiling"],
   input: ["input"],
+  keyboard: ["shortcuts", "dictation"],
   pointer: ["cursors"],
   colors: ["corners"],
 };
@@ -47,11 +50,17 @@ const routeNames: Record<string, Destination> = {
   sound: "sounds",
   datetime: "language",
   about: "system",
+  security: "encryption",
+  recovery: "encryption",
+  vpn: "network",
+  firewall: "network",
   wifi: "network",
   ethernet: "network",
   proxy: "network",
   post: "network",
   tiling: "windows",
+  shortcuts: "keyboard",
+  dictation: "keyboard",
 };
 const visible = (id: Destination) =>
   !computer().hidden.some((key) => {
@@ -59,6 +68,7 @@ const visible = (id: Destination) =>
     return (
       leaf === id ||
       leaf === parent(id) ||
+      (id === "encryption" && (leaf === "security" || leaf === "protection")) ||
       (key === "sound" && id === "sounds") ||
       (key === "appearance/taskbar" && id === "gust")
     );
@@ -93,6 +103,7 @@ function Settings() {
   const [history, setHistory] = createSignal<Destination[]>([start()]);
   const [index, setIndex] = createSignal(0);
   const current = createMemo(() => history()[index()]!);
+  useDevices(current);
   createEffect(() => post("settings.watch", current()));
   const canBack = () => index() > 0;
   const canForward = () => index() + 1 < history().length;
@@ -198,11 +209,11 @@ function Settings() {
                   {link("apps")}
                 </>
               ) : id === "input" ? (
-                [link("keyboard"), link("mouse"), link("pen")]
+                [link("keyboard"), link("mouse"), link("pen"), link("printers")]
               ) : (
                 <>
                   {id === "taskbar" && link("gust")}
-                  {id === "system" && link("updates")}
+                  {id === "system" && [link("updates"), link("encryption")]}
                   {id === "apps" && [link("defaults"), link("startup"), link("permissions")]}
                   {id === "privacy" && link("permissions")}
                   {pages[id].body()}

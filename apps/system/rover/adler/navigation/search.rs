@@ -27,6 +27,7 @@ struct Hit {
     parent: String,
     directory: bool,
     path: String,
+    thumbnail: Option<String>,
     snippet: Option<String>,
 }
 
@@ -53,12 +54,24 @@ fn walk(id: u64, current: Arc<AtomicU64>, mut query: SearchQuery, out: Sender) {
         out.send("rover.results", &batch);
         return;
     };
+    if rover_lib::vaults::inside_locked(root) {
+        batch.done = true;
+        out.send("rover.results", &batch);
+        return;
+    }
+    let names = if query.contents {
+        query.contents = false;
+        Some(Matcher::new(&query).expect("name search has no content pattern"))
+    } else {
+        None
+    };
     let walk = WalkDir::new(root)
         .min_depth(1)
         .same_file_system(true)
         .into_iter()
         .filter_entry(|item| {
             (query.show_hidden || !item.file_name().as_encoded_bytes().starts_with(b"."))
+                && !rover_lib::vaults::is_locked(item.path(), item.file_type().is_dir())
                 && !ROOTS.iter().any(|r| item.path().starts_with(r))
                 && (root.starts_with(&cloud) || !item.path().starts_with(&cloud))
         });
@@ -72,7 +85,12 @@ fn walk(id: u64, current: Arc<AtomicU64>, mut query: SearchQuery, out: Sender) {
         let path = item.path();
         let name = glib::filename_display_name(item.file_name());
         let directory = item.file_type().is_dir();
-        let Some(found) = matcher.find(path, &name, directory, || path.symlink_metadata().ok())
+        let search = if item.file_type().is_symlink() {
+            names.as_ref().unwrap_or(&matcher)
+        } else {
+            &matcher
+        };
+        let Some(found) = search.find(path, &name, directory, || path.symlink_metadata().ok())
         else {
             continue;
         };
@@ -88,6 +106,18 @@ fn walk(id: u64, current: Arc<AtomicU64>, mut query: SearchQuery, out: Sender) {
             parent: File::for_path(parent).uri().into(),
             directory,
             path: glib::filename_display_name(parent.strip_prefix(root).unwrap_or(parent)).into(),
+            thumbnail: if item.file_type().is_file()
+                && !path.starts_with(&cloud)
+                && path.extension().is_some_and(|s| {
+                    matches!(
+                        s.to_ascii_lowercase().as_encoded_bytes(),
+                        b"jpg" | b"jpeg" | b"png" | b"webp" | b"svg"
+                    )
+                }) {
+                path.to_str().map(String::from)
+            } else {
+                None
+            },
             snippet: match found {
                 Found::Name => None,
                 Found::Content(s) => Some(s),

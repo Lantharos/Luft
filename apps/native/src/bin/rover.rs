@@ -4,7 +4,35 @@ use luft_native::{Sender, run};
 mod backend;
 
 fn main() -> Result<(), adler::Error> {
-    run("Rover", adler::interface!("rover"), backend::start)
+    let command = std::env::args_os().nth(1);
+    match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some(rover_lib::HOLD_FILE) => rover_lib::hold_file()?,
+        Some(rover_lib::HOLD_VAULT) => rover_lib::hold_vault()?,
+        Some("--file-manager-bus") => rover_lib::run_file_manager_bus()?,
+        Some("--install-file-manager-bus") => rover_lib::install_file_manager_bus()?,
+        Some("--portal-backend") => rover_lib::run_native_portal()?,
+        Some("--install-file-chooser-portal") => rover_lib::install_file_chooser_portal()?,
+        Some("--chooser") => {
+            let (config, parent): (rover_lib::ChooserConfig, String) =
+                serde_json::from_reader(std::io::stdin().lock())?;
+            let title = if config.title.is_empty() {
+                "Rover".into()
+            } else {
+                config.title.clone()
+            };
+            luft_native::run_window(
+                "Rover",
+                Some((title, parent)),
+                adler::interface!("chooser"),
+                move |out| backend::chooser::start(config, out),
+            )?;
+        }
+        _ if !rover_lib::browsing_refused() => {
+            run("Rover", adler::interface!("rover"), backend::start)?
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 mod l10n {

@@ -1,5 +1,3 @@
-use std::sync::mpsc;
-
 use gio::prelude::*;
 
 use crate::app::settings::NetworkPlace;
@@ -8,7 +6,7 @@ const NETWORK: &str = "network:///";
 const ATTRIBUTES: &str = "standard::display-name,standard::target-uri";
 const BATCH: i32 = 64;
 
-pub fn browse(reply: mpsc::Sender<Result<Vec<NetworkPlace>, String>>) {
+pub fn browse(reply: impl FnOnce(Result<Vec<NetworkPlace>, String>) + 'static) {
     gio::File::for_uri(NETWORK).enumerate_children_async(
         ATTRIBUTES,
         gio::FileQueryInfoFlags::NONE,
@@ -17,7 +15,7 @@ pub fn browse(reply: mpsc::Sender<Result<Vec<NetworkPlace>, String>>) {
         move |result| match result {
             Ok(children) => collect(children, Vec::new(), reply),
             Err(error) => {
-                let _ = reply.send(Err(error.message().to_owned()));
+                reply(Err(error.message().to_owned()));
             }
         },
     );
@@ -26,7 +24,7 @@ pub fn browse(reply: mpsc::Sender<Result<Vec<NetworkPlace>, String>>) {
 fn collect(
     children: gio::FileEnumerator,
     mut places: Vec<NetworkPlace>,
-    reply: mpsc::Sender<Result<Vec<NetworkPlace>, String>>,
+    reply: impl FnOnce(Result<Vec<NetworkPlace>, String>) + 'static,
 ) {
     children.clone().next_files_async(
         BATCH,
@@ -35,7 +33,7 @@ fn collect(
         move |result| {
             let infos = result.unwrap_or_default();
             if infos.is_empty() {
-                let _ = reply.send(Ok(places));
+                reply(Ok(places));
                 return;
             }
             places.extend(infos.iter().filter_map(place));

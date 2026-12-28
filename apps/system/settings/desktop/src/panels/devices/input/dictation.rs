@@ -4,7 +4,7 @@ use std::sync::Once;
 use futures_util::StreamExt;
 use luft_app::{Commands, Empty, Events, launch};
 use luft_i18n::t;
-use luft_speech::client;
+pub use luft_speech::client;
 use luft_speech::types::Overview;
 use sabine::{AppEvent, SabineWindow};
 use serde::Deserialize;
@@ -22,12 +22,12 @@ struct DictationModel {
 }
 
 #[derive(Deserialize, Type)]
-struct Homepage {
+pub struct Homepage {
     url: String,
     token: Option<String>,
 }
 
-fn open_homepage(Homepage { url, token }: Homepage) -> Result<(), String> {
+pub fn open_homepage(Homepage { url, token }: Homepage) -> Result<(), String> {
     if !url.starts_with("https://") {
         return Err(t!(L10N, "desktop-dictation-not-web-address"));
     }

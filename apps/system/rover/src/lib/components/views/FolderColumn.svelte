@@ -4,7 +4,6 @@
 	import type { FileEntry } from '#lib/bindings.js';
 	import EntryIcon from '#lib/components/pane/EntryIcon.svelte';
 	import CloudMark from '#lib/components/cloud/CloudMark.svelte';
-	import VcsBadge from '#lib/components/vcs/VcsBadge.svelte';
 	import { entryArt } from '#lib/file-manager/listing/art.js';
 	import type { FolderColumnModel } from '#lib/file-manager/view/columns.svelte.js';
 	import { entryClasses, entryContext, entryProps } from '#lib/file-manager/view/entry-props.js';
@@ -23,7 +22,7 @@
 	const ENTER_WINDOW_MS = 150;
 
 	const context = entryContext();
-	const { manager, view, vcs } = context;
+	const { manager, view } = context;
 	const surface = new EntrySurface(context, () => entries);
 	let entering = $state(true);
 	let loaded = $derived(entries.length > 0);
@@ -70,7 +69,6 @@
 			<EntryIcon kind={fileKind(entry)} size={20} {...entryArt(entry)} />
 			<EntryName {entry} manager={manager} class="truncate" />
 			<CloudMark state={manager.cloud.stateOf(entry.path)} />
-			<VcsBadge status={vcs.statusFor(entry.path, entry.isDir)} />
 			{#if entry.isDir}
 				<ChevronRight size={14} class="flex-none text-[var(--text-muted)]" />
 			{/if}

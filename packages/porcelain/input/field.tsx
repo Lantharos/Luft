@@ -24,6 +24,7 @@ interface FieldProps {
   onCancel?: () => void;
   autoFocus?: boolean;
   selectAll?: boolean;
+  secret?: boolean;
   placeholder?: string;
   leading?: Child;
   trailing?: Child;
@@ -42,8 +43,10 @@ export function TextField(props: FieldProps) {
   const [caret, setCaret] = createSignal(0);
   const begin = () => Math.min(anchor(), caret());
   const end = () => Math.max(anchor(), caret());
-  const before = createMemo(() => width(props.value().slice(0, begin())));
-  const after = createMemo(() => width(props.value().slice(0, end())));
+  const shown = (value: string) => (props.secret ? "•".repeat(Array.from(boundaries.segment(value)).length) : value);
+  const measure = (value: string) => width(shown(value));
+  const before = createMemo(() => measure(props.value().slice(0, begin())));
+  const after = createMemo(() => measure(props.value().slice(0, end())));
   const offset = () => Math.max(0, (caret() >= anchor() ? after() : before()) - extent() + 3);
   const move = (pos: number, extend = false) =>
     batch(() => {
@@ -121,6 +124,7 @@ export function TextField(props: FieldProps) {
           break;
         case "c":
         case "x":
+          if (props.secret) return;
           if (selected) {
             copyText(props.value().slice(begin(), end()));
             if (key.key.toLowerCase() === "x") replace("");
@@ -141,7 +145,7 @@ export function TextField(props: FieldProps) {
     const target = x + offset();
     let prev = 0;
     for (const part of boundaries.segment(props.value())) {
-      const next = width(props.value().slice(0, part.index + part.segment.length));
+      const next = measure(props.value().slice(0, part.index + part.segment.length));
       if (target < (prev + next) / 2) return part.index;
       prev = next;
     }
@@ -197,7 +201,7 @@ export function TextField(props: FieldProps) {
             )
           }
           <view class="text-text shrink-0" style={font}>
-            {props.value}
+            {() => shown(props.value())}
           </view>
         </view>
       </view>

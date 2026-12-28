@@ -48,13 +48,13 @@ struct SignInKey {
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-struct SignInMethods {
+pub struct SignInMethods {
     security_keys: Vec<SignInKey>,
     smart_cards: Vec<SignInEnrolled>,
 }
 
 #[derive(Serialize, Type)]
-struct FoundSmartCard {
+pub struct FoundSmartCard {
     found: bool,
     name: String,
 }
@@ -93,7 +93,7 @@ async fn change<R: for<'d> DynamicDeserialize<'d>>(
     outcome(call::<R>(method, body).await)
 }
 
-async fn methods(Empty {}: Empty) -> Result<SignInMethods, String> {
+pub async fn methods(Empty {}: Empty) -> Result<SignInMethods, String> {
     let (keys, cards): (ListedKeys, Listed) = call("Methods", &())
         .await
         .map_err(|error| explain(&error))?;
@@ -114,7 +114,7 @@ async fn methods(Empty {}: Empty) -> Result<SignInMethods, String> {
     })
 }
 
-async fn find_card(Empty {}: Empty) -> Result<FoundSmartCard, String> {
+pub async fn find_card(Empty {}: Empty) -> Result<FoundSmartCard, String> {
     let (found, name) = call("FindSmartCard", &())
         .await
         .map_err(|error| explain(&error))?;
@@ -125,20 +125,43 @@ async fn add_key(pin: String) -> zbus::Result<String> {
     call("AddSecurityKey", &pin).await
 }
 
+pub use luft_fingerprint as fingerprints;
+pub use luft_security_keys::find as find_key;
+
+pub async fn enroll_key(
+    pin: String,
+    touch: impl Fn(u32) + Send + 'static,
+) -> Result<SignInChange, String> {
+    luft_security_keys::enroll(pin, add_key, touch).await
+}
+
+pub async fn remove_key(id: String) -> Result<SignInChange, String> {
+    change::<()>("RemoveSecurityKey", &id).await
+}
+pub async fn set_lock(id: String, lock: bool) -> Result<SignInChange, String> {
+    change::<()>("SetLockOnRemoval", &(id, lock)).await
+}
+pub async fn add_card(pin: String) -> Result<SignInChange, String> {
+    change::<String>("AddSmartCard", &pin).await
+}
+pub async fn remove_card(id: String) -> Result<SignInChange, String> {
+    change::<()>("RemoveSmartCard", &id).await
+}
+
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     luft_security_keys::register(window, events, add_key)
         .command_async("sign_in_methods", methods)
         .command_async("sign_in_remove_key", |SignInId { id }| async move {
-            change::<()>("RemoveSecurityKey", &id).await
+            remove_key(id).await
         })
         .command_async("sign_in_set_key_lock", |KeyLock { id, lock }| async move {
-            change::<()>("SetLockOnRemoval", &(id, lock)).await
+            set_lock(id, lock).await
         })
         .command_async("sign_in_find_card", find_card)
         .command_async("sign_in_add_card", |SignInPin { pin }| async move {
-            change::<String>("AddSmartCard", &pin).await
+            add_card(pin).await
         })
         .command_async("sign_in_remove_card", |SignInId { id }| async move {
-            change::<()>("RemoveSmartCard", &id).await
+            remove_card(id).await
         })
 }

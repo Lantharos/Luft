@@ -3,15 +3,12 @@
 	import { bytes, Spinner } from '@luft/ui';
 	import { describe } from '#lib/features/cloud.js';
 	import type { FileManager } from '#lib/file-manager/manager.svelte.js';
-	import { projectSummary } from '#lib/vcs/format.js';
-	import type { VcsState } from '#lib/vcs/state.svelte.js';
 
 	interface Props {
 		manager: FileManager;
-		vcs: VcsState;
 	}
 
-	let { manager, vcs }: Props = $props();
+	let { manager }: Props = $props();
 
 	let count = $derived(manager.displayEntries.length);
 	let selectedSize = $derived(
@@ -25,12 +22,6 @@
 	});
 	let cloudDrive = $derived(manager.view === 'home' ? manager.cloud.holding(manager.currentPath) : undefined);
 	let drive = $derived(manager.view === 'home' && !cloudDrive ? manager.drives.filling(manager.currentPath) : undefined);
-	let status = $derived.by(() => {
-		if (vcs.busy === 'sync') return t('rover-vcs-syncing');
-		if (vcs.busy === 'save') return t('rover-vcs-committing');
-		if (vcs.error) return t('rover-vcs-attention');
-		return vcs.lastResult ?? (vcs.project ? projectSummary(vcs.project) : null);
-	});
 </script>
 
 <footer class="status-bar">
@@ -39,10 +30,7 @@
 		{#if manager.notice}
 			<span class="truncate text-[var(--danger)]" role="status">{manager.notice}</span>
 		{:else}
-			{#if vcs.busy === 'sync' || vcs.busy === 'save' || cloudDrive?.state === 'connecting'}<Spinner size={12} />{/if}
-			{#if status}
-				<span class="truncate">{status}</span>
-			{/if}
+			{#if cloudDrive?.state === 'connecting'}<Spinner size={12} />{/if}
 			{#if cloudDrive}
 				<span class="truncate">{describe(cloudDrive)}</span>
 			{:else if drive}

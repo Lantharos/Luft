@@ -19,9 +19,9 @@ const LAST_LINES: usize = 12;
 
 #[derive(Deserialize, Type)]
 pub struct Opening {
-    desktop: String,
-    token: Option<String>,
-    source: Source,
+    pub(crate) desktop: String,
+    pub(crate) token: Option<String>,
+    pub(crate) source: Source,
 }
 
 /// Why an app closed right after it started.

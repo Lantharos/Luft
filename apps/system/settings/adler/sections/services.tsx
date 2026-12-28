@@ -1,21 +1,10 @@
+import { Accounts } from "../accounts/online";
+import { Connections } from "../connections/network";
 import { createSignal, feed, post } from "@lantharos/adler";
-import { Button, Dialog, Icon, Spinner, TextField, Switch, t } from "@luft/porcelain";
-import { change, heading, read, row, segment, select, toggle } from "../controls";
+import { Button, Dialog, Spinner, TextField, Switch, t } from "@luft/porcelain";
+import { change, heading, read, segment, select, toggle } from "../controls";
 import { command, computer, edit, Feature, jump, setDialog } from "./shared";
 
-interface Network {
-  wifi: boolean;
-  radio: boolean;
-  state: number;
-  type: string;
-  profiles: { device: string; path: string; title: string; wifi: boolean; active: boolean; connecting: boolean }[];
-}
-interface Account {
-  id: string;
-  name: string;
-  user: string;
-  provider: string;
-}
 interface Extension {
   id: string;
   name: string;
@@ -24,11 +13,6 @@ interface Extension {
   state: string;
   problem: string;
 }
-interface Bluetooth {
-  adapters: { path: string; name: string; powered: boolean }[];
-  devices: { path: string; name: string; connected: boolean }[];
-}
-
 const loading = () => (
   <view class="h-20 items-center justify-center">
     <Spinner />
@@ -98,7 +82,6 @@ function manual() {
 }
 
 export function NetworkPage() {
-  const status = feed<Network | null>("settings.network");
   const mode = () => read<string>("proxy.mode");
   const address = () => read<string>("proxy.autoconfig-url");
   const setup = () =>
@@ -110,63 +93,7 @@ export function NetworkPage() {
     );
   return (
     <>
-      {() => {
-        const link = status();
-        if (link === undefined) return loading();
-        if (!link) return missing("settings-adler-network-unavailable");
-        const connected = link.state >= 50;
-        const wireless = link.type === "802-11-wireless";
-        const kind = wireless
-          ? "settings-network-wifi"
-          : link.type === "802-3-ethernet"
-            ? "settings-page-ethernet"
-            : "settings-page-network";
-        return (
-          <Feature
-            icon={wireless ? "wifi" : "ethernet-port"}
-            title={t(kind)}
-            description={t(connected ? "settings-network-link-connected" : "settings-network-link-disconnected")}
-          >
-            {link.radio && !computer().hidden.includes("network/wifi") && !computer().preview && (
-              <view class="gap-3 items-center">
-                <view>{t("settings-network-wifi")}</view>
-                <Switch checked={link.wifi} label={t("settings-network-wifi")} onChange={(on) => command("wifi", { on })} />
-              </view>
-            )}
-          </Feature>
-        );
-      }}
-      {() => {
-        const profiles = status()?.profiles.filter(
-          (profile) => !computer().hidden.includes(profile.wifi ? "network/wifi" : "network/ethernet"),
-        );
-        if (!profiles?.length) return;
-        return (
-          <>
-            {heading("settings-network-known-in-range")}
-            {profiles.map((profile) => (
-              <view class="items-center gap-3 h-[56px]">
-                <Icon name={profile.wifi ? "wifi" : "ethernet-port"} />
-                <view class="grow min-w-0 truncate">{profile.title}</view>
-                {profile.connecting ? (
-                  <Spinner />
-                ) : computer().preview ? (
-                  profile.active ? (
-                    <Icon name="check" />
-                  ) : null
-                ) : (
-                  <Button
-                    label={t(profile.active ? "settings-network-disconnect" : "settings-network-connect")}
-                    onClick={() =>
-                      command(profile.active ? "disconnect" : "activate", { device: profile.device, path: profile.path })
-                    }
-                  />
-                )}
-              </view>
-            ))}
-          </>
-        );
-      }}
+      <Connections />
       {!computer().hidden.includes("post") && (
         <>
           {heading("settings-page-post")}
@@ -202,47 +129,8 @@ export function NetworkPage() {
   );
 }
 
-export function BluetoothPage() {
-  const bluetooth = feed<Bluetooth | null>("settings.bluetooth");
-  return () => {
-    const data = bluetooth();
-    if (data === undefined) return loading();
-    if (!data?.adapters.length) return <Feature icon="bluetooth" title={t("settings-bluetooth-missing")} />;
-    return (
-      <>
-        {data.adapters.map((device) => (
-          <Feature icon="bluetooth" title={device.name}>
-            {!computer().preview && (
-              <Switch
-                label={device.name}
-                checked={device.powered}
-                onChange={(on) => command("bluetooth", { path: device.path, on })}
-              />
-            )}
-          </Feature>
-        ))}
-        {data.devices.length > 0 && heading("settings-bluetooth-paired")}
-        {data.devices.map((device) =>
-          row(
-            device.name,
-            computer().preview ? (
-              t(device.connected ? "settings-bluetooth-connected" : "settings-network-link-disconnected")
-            ) : (
-              <Button
-                label={t(device.connected ? "settings-bluetooth-disconnect" : "settings-bluetooth-connect")}
-                onClick={() => command("connect", { path: device.path, on: !device.connected })}
-              />
-            ),
-          ),
-        )}
-      </>
-    );
-  };
-}
-
 export function AccountsPage() {
   const name = feed<string>("settings.name");
-  const accounts = feed<Account[] | null>("settings.accounts");
   return (
     <>
       <Feature icon="user-round" title={() => name() ?? computer().user} description={computer().login}>
@@ -255,25 +143,7 @@ export function AccountsPage() {
           />
         )}
       </Feature>
-      {heading("settings-accounts-online")}
-      {() => {
-        const data = accounts();
-        if (data === undefined) return loading();
-        if (!data) return missing("settings-accounts-unavailable");
-        if (!data.length) return missing("settings-adler-accounts-empty");
-        return data.map((account) => (
-          <Feature icon="globe" title={account.name} description={account.user}>
-            {!computer().preview && (
-              <Button
-                label={t("settings-about-rename")}
-                onClick={() =>
-                  edit(t("settings-accounts-name"), account.name, (name) => command("rename", { id: account.id, name }))
-                }
-              />
-            )}
-          </Feature>
-        ));
-      }}
+      <Accounts />
     </>
   );
 }

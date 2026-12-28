@@ -1,5 +1,6 @@
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
 import { Button, Dialog, Icon, Spinner, TextField, Scroll, t } from "@luft/porcelain";
+import { sourceLocked, Managed, unavailable } from "../permissions/policy.tsx";
 import { confirm } from "../store/actions.tsx";
 import { preview, type Response } from "../store/data.ts";
 
@@ -37,7 +38,13 @@ export function Sources() {
     <view class="flex-col gap-5 pt-3">
       <view class="items-center gap-4">
         <view class="grow min-w-0 text-muted text-sm">{t("sources-intro")}</view>
-        <Button primary label={t("sources-add-title")} disabled={!!preview()} onClick={() => show(true)} />
+        {sourceLocked() ? (
+          <Managed />
+        ) : unavailable() ? (
+          <view class="text-muted text-sm min-w-0">{unavailable()}</view>
+        ) : (
+          <Button primary label={t("sources-add-title")} disabled={!!preview()} onClick={() => show(true)} />
+        )}
       </view>
       {!response ? (
         <view class="justify-center">
@@ -101,7 +108,7 @@ export function SourceDialog() {
     else show(false);
   });
   const proceed = () => {
-    if (pending() || !address().trim()) return;
+    if (sourceLocked() || pending() || !address().trim()) return;
     wait(true);
     fail("");
     const draft = review();
@@ -123,12 +130,13 @@ export function SourceDialog() {
               onClick={proceed}
               busy={pending}
               primary
-              disabled={() => !address().trim()}
+              disabled={() => sourceLocked() || !address().trim()}
             />
           </>
         }
       >
         <view class="flex-col gap-3 text-sm">
+          {sourceLocked() && <Managed />}
           {draft ? (
             <>
               <view>{t("source-trust-description")}</view>

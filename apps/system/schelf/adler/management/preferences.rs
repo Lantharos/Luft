@@ -51,7 +51,22 @@ pub fn handle(apps: &[InstalledApp], request: &Value, preview: bool) -> Value {
                     && let (Some(setting), Some(on)) =
                         (request["setting"].as_str(), request["on"].as_bool())
                 {
-                    change(app, setting, on)?;
+                    if setting == "restart" {
+                        if !matches!(app.source, Source::AppImage | Source::Flatpak) {
+                            return Err(luft_software::http::missing());
+                        }
+                        let desktop = app
+                            .desktop
+                            .as_deref()
+                            .ok_or_else(luft_software::http::missing)?;
+                        schelf_lib::native::restart(&app.id, desktop)?;
+                    } else {
+                        change(app, setting, on)?;
+                        let mut state = read(app)?;
+                        state["restart"] =
+                            json!(app.desktop.is_some() && schelf_lib::native::running(&app.id)?);
+                        return Ok(state);
+                    }
                 }
                 read(app)
             })
@@ -61,8 +76,7 @@ pub fn handle(apps: &[InstalledApp], request: &Value, preview: bool) -> Value {
     reply
 }
 
-#[path = "../../../../../packages/app/src/apps/notifications.rs"]
-mod notifications;
+use luft_app::apps::notifications;
 
 const ALERTS: &str = "org.gnome.desktop.notifications";
 const OPTIONS: &str = "org.gnome.desktop.notifications.application";

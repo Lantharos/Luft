@@ -6,6 +6,11 @@ pub(super) struct Scope {
 
 pub(super) const SCOPES: &[Scope] = &[
     Scope {
+        id: "drives",
+        schema: "com.lantharos.luft.drives",
+        keys: &["mount-internal"],
+    },
+    Scope {
         id: "locale",
         schema: "org.gnome.system.locale",
         keys: &["region"],
@@ -14,6 +19,16 @@ pub(super) const SCOPES: &[Scope] = &[
         id: "sources",
         schema: "org.gnome.desktop.input-sources",
         keys: &["sources", "xkb-options"],
+    },
+    Scope {
+        id: "dictation",
+        schema: "com.lantharos.luft.dictation",
+        keys: &["enabled", "language", "engine"],
+    },
+    Scope {
+        id: "copilot",
+        schema: "com.lantharos.luft.copilot-key",
+        keys: &["hold", "seen", "press", "app"],
     },
     Scope {
         id: "media",

@@ -19,7 +19,7 @@ const CURRENT_USER: &str = "";
 
 #[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
-struct Fingerprints {
+pub struct Fingerprints {
     swipe: bool,
     stages: i32,
     enrolled: Vec<String>,
@@ -85,7 +85,7 @@ async fn call(
         .map_err(|error| explain(&error))
 }
 
-async fn list(Empty {}: Empty) -> Result<Option<Fingerprints>, String> {
+pub async fn list(Empty {}: Empty) -> Result<Option<Fingerprints>, String> {
     let Some(reader) = reader().await else {
         return Ok(None);
     };
@@ -104,7 +104,7 @@ async fn list(Empty {}: Empty) -> Result<Option<Fingerprints>, String> {
     }))
 }
 
-async fn delete(Finger { finger }: Finger) -> Result<(), String> {
+pub async fn delete(finger: String) -> Result<(), String> {
     let reader = reader().await.ok_or("There's no fingerprint reader")?;
     call(&reader, "Claim", &(CURRENT_USER,)).await?;
     let deleted = call(&reader, "DeleteEnrolledFinger", &(finger,)).await;
@@ -112,9 +112,12 @@ async fn delete(Finger { finger }: Finger) -> Result<(), String> {
     deleted
 }
 
-async fn enroll(events: Events, Finger { finger }: Finger) -> Result<(), String> {
+pub async fn enroll(
+    finger: String,
+    progress: impl Fn(EnrollProgress) + Send + 'static,
+) -> Result<(), String> {
     LISTENING.get_or_init(|| {
-        luft_app::spawn(listen(events));
+        luft_app::spawn(listen(progress));
     });
     let reader = reader().await.ok_or("There's no fingerprint reader")?;
     call(&reader, "Claim", &(CURRENT_USER,)).await?;
@@ -126,7 +129,7 @@ async fn enroll(events: Events, Finger { finger }: Finger) -> Result<(), String>
     Ok(())
 }
 
-async fn stop() {
+pub async fn stop() {
     let Some(reader) = ENROLLING.lock().unwrap().take() else {
         return;
     };
@@ -134,7 +137,7 @@ async fn stop() {
     let _ = reader.call_method("Release", &()).await;
 }
 
-async fn listen(events: Events) {
+async fn listen(progress: impl Fn(EnrollProgress)) {
     let Ok(system) = dbus::system().await else {
         return;
     };
@@ -159,7 +162,7 @@ async fn listen(events: Events) {
         if ENROLLING.lock().unwrap().is_none() {
             continue;
         }
-        events.emit(PROGRESS, EnrollProgress { result, done });
+        progress(EnrollProgress { result, done });
         if done {
             stop().await;
         }
@@ -177,10 +180,20 @@ pub fn register_reader(window: SabineWindow) -> SabineWindow {
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     register_reader(window)
         .bridge_event(&PROGRESS)
-        .with_async("fingerprint_enroll", events, enroll)
+        .with_async(
+            "fingerprint_enroll",
+            events,
+            |events: Events, Finger { finger }: Finger| {
+                enroll(finger, move |progress| {
+                    events.emit(PROGRESS, progress);
+                })
+            },
+        )
         .command_async("fingerprint_stop", |Empty {}| async {
             stop().await;
             Ok(())
         })
-        .command_async("fingerprint_delete", delete)
+        .command_async("fingerprint_delete", |Finger { finger }: Finger| {
+            delete(finger)
+        })
 }

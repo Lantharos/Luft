@@ -1,3 +1,4 @@
+pub mod native;
 mod revert;
 
 use std::path::PathBuf;

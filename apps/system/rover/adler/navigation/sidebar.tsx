@@ -1,8 +1,9 @@
-import { FindButton } from "./search.tsx";
-import { createSignal, feed, post } from "@lantharos/adler";
-import { Button, Dialog, IconButton, NavItem, Scroll, Search, TextField, colors, t } from "@luft/porcelain";
+import { SavedServers } from "./server.tsx";
+import { CloudDrives } from "../connections/index.tsx";
+import { feed, post, open } from "@lantharos/adler";
+import { IconButton, NavItem, Scroll, Search, colors, t } from "@luft/porcelain";
 import { type Browser, type Place, label } from "../model.ts";
-import { pins } from "./address.tsx";
+import { pins, type Pin } from "./address.tsx";
 import type { Tabs } from "./tabs.tsx";
 
 interface Device extends Place {
@@ -13,63 +14,28 @@ interface Device extends Place {
 }
 
 const devices = feed<Device[]>("rover.devices");
-const [connecting, connect] = createSignal(false);
-
-export function ServerDialog({ app }: { app: Browser }) {
-  const [address, setAddress] = createSignal("");
-  function submit() {
-    if (!address().includes("://")) return;
-    connect(false);
-    post("rover.address", [app.location(), address().trim()]);
-  }
-  return (
-    <Dialog
-      title={t("rover-connect-title")}
-      onClose={() => connect(false)}
-      actions={
-        <>
-          <Button label={t("rover-cancel")} onClick={() => connect(false)} />
-          <Button primary label={t("rover-connect")} disabled={() => !address().includes("://")} onClick={submit} />
-        </>
-      }
-    >
-      <view class="shrink-0">
-        <TextField
-          label={t("rover-connect-address")}
-          placeholder={t("rover-connect-address-example")}
-          value={address}
-          onChange={setAddress}
-          autoFocus
-          onSubmit={submit}
-        />
-      </view>
-      <view class="text-muted text-sm">{t("rover-connect-protocols")}</view>
-    </Dialog>
-  );
-}
-
-export const serverOpen = connecting;
-
 export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const recent = { uri: "recent:///", name: t("rover-place-recent"), icon: "document-open-recent" };
-  const item = (place: Place) => (
-    <view class="flex-col" onMiddleClick={() => tabs.add(place)}>
-      <NavItem
-        icon={place.icon}
-        label={label(place)}
-        selected={() => app.location() === place.uri}
-        onClick={() => app.visit(place.uri)}
-      />
-    </view>
-  );
+  const item = (place: Place | Pin) => {
+    const file = "directory" in place && !place.directory;
+    return (
+      <view
+        class="flex-col"
+        onFiles={file ? undefined : app.dropTarget(place.uri, () => app.visit(place.uri))}
+        onMiddleClick={() => (file ? open(place.uri) : tabs.add(place))}
+      >
+        <NavItem
+          icon={("look" in place && place.look?.icon) || place.icon}
+          label={label(place)}
+          selected={() => app.location() === place.uri}
+          onClick={() => (file ? open(place.uri) : app.visit(place.uri))}
+        />
+      </view>
+    );
+  };
   return (
     <>
-      <view class="gap-1 shrink-0">
-        <view class="flex-col grow w-0 min-w-0">
-          <Search value={app.query} onChange={app.search} placeholder={t("rover-filter-folder")} />
-        </view>
-        <FindButton app={app} />
-      </view>
+      <Search value={app.query} onChange={app.search} placeholder={t("rover-filter-folder")} />
       <Scroll>
         {() =>
           app.places()?.map((place) => (
@@ -97,7 +63,11 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
           devices()?.map((mount) => (
             <view class="flex-col mb-2">
               <view class="items-center">
-                <view class="grow min-w-0 flex-col" onMiddleClick={() => tabs.add(mount)}>
+                <view
+                  class="grow min-w-0 flex-col"
+                  onFiles={app.dropTarget(mount.uri, () => app.visit(mount.uri))}
+                  onMiddleClick={() => tabs.add(mount)}
+                >
                   <NavItem
                     icon={mount.icon}
                     label={mount.name}
@@ -124,8 +94,9 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
             </view>
           ))
         }
+        <SavedServers active={app.location} />
+        <CloudDrives app={app} />
       </Scroll>
-      <NavItem icon="network-server" label={t("rover-connect-to-server")} onClick={() => connect(true)} />
     </>
   );
 }

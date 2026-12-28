@@ -1,4 +1,4 @@
-mod opening;
+pub(crate) mod opening;
 mod places;
 mod sandbox;
 mod settings;
@@ -25,7 +25,7 @@ struct FlatpakRef {
 
 /// Flatpak apps by the name and icon their menu entries give them, and
 /// every app with the icon you chose for it.
-fn installed() -> Vec<InstalledApp> {
+pub fn installed() -> Vec<InstalledApp> {
     let mut apps = library::installed();
     for app in &mut apps {
         let Some(desktop) = app.desktop.clone() else {
@@ -47,7 +47,7 @@ fn installed() -> Vec<InstalledApp> {
     apps
 }
 
-fn launch_desktop(desktop: &str, token: Option<&str>) -> Result<(), String> {
+pub(crate) fn launch_desktop(desktop: &str, token: Option<&str>) -> Result<(), String> {
     let info =
         gio_unix::DesktopAppInfo::new(desktop).ok_or_else(|| t!(L10N, "desktop-app-gone"))?;
     luft_app::launch::start(info.upcast_ref(), &[], token).map_err(|error| error.to_string())

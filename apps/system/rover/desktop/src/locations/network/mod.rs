@@ -9,8 +9,9 @@ use luft_app::{Commands, Empty, Events};
 use sabine::SabineWindow;
 use serde::Deserialize;
 
-pub use session::NetworkAsk;
-use session::{Answer, Session};
+pub use discover::browse;
+use session::Session;
+pub use session::{Answer, NetworkAsk, mount, respond};
 use specta::Type;
 
 static FUSE_ROOT: OnceLock<String> = OnceLock::new();

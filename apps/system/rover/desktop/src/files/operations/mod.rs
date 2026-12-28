@@ -3,7 +3,7 @@ mod progress;
 
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvError, Sender};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -124,29 +124,44 @@ pub struct OperationsQueue {
     inner: Arc<Inner>,
 }
 
+enum Sink {
+    Window(Events),
+    Native(Box<dyn Fn(&Operation) + Send + Sync>),
+}
+
 struct Inner {
     operations: RwLock<Vec<Operation>>,
     decisions: Mutex<HashMap<String, Sender<Decision>>>,
     pausing: Mutex<()>,
     unpaused: Condvar,
-    events: Events,
+    sink: Sink,
     awake: Awake,
     last_emit: Mutex<Instant>,
     next_id: AtomicU64,
+    cancelled_before_start: AtomicBool,
 }
 
 impl OperationsQueue {
     pub fn new(events: Events) -> Self {
+        Self::with_sink(Sink::Window(events))
+    }
+
+    pub(crate) fn observed(notify: impl Fn(&Operation) + Send + Sync + 'static) -> Self {
+        Self::with_sink(Sink::Native(Box::new(notify)))
+    }
+
+    fn with_sink(sink: Sink) -> Self {
         Self {
             inner: Arc::new(Inner {
                 operations: RwLock::new(Vec::new()),
                 decisions: Mutex::new(HashMap::new()),
                 pausing: Mutex::new(()),
                 unpaused: Condvar::new(),
-                events,
+                sink,
                 awake: Awake::new(),
                 last_emit: Mutex::new(Instant::now()),
                 next_id: AtomicU64::new(1),
+                cancelled_before_start: AtomicBool::new(false),
             }),
         }
     }
@@ -166,10 +181,18 @@ impl OperationsQueue {
                     .completed_at
                     .is_none_or(|completed| now - completed < FINISHED_RETENTION_MS)
             });
+            let cancelled = self
+                .inner
+                .cancelled_before_start
+                .swap(false, Ordering::Relaxed);
             operations.push(Operation {
                 id: id.clone(),
                 op_type,
-                status: OperationStatus::InProgress,
+                status: if cancelled {
+                    OperationStatus::Cancelled
+                } else {
+                    OperationStatus::InProgress
+                },
                 phase,
                 destination_label: None,
                 destination_is_removable: false,
@@ -184,7 +207,7 @@ impl OperationsQueue {
                 full: None,
                 created: Vec::new(),
                 left_out: 0,
-                stoppable: true,
+                stoppable: !cancelled,
                 started_at: now,
                 completed_at: None,
             });
@@ -226,9 +249,26 @@ impl OperationsQueue {
     /// The last [`OperationsQueue::guard`] of an operation whose remaining
     /// step can't be paused or cancelled.
     pub fn commit(&self, id: &str) -> Result<(), String> {
-        self.guard(id)?;
-        self.update(id, true, |operation| operation.stoppable = false);
-        Ok(())
+        loop {
+            let mut operations = self.inner.operations.write();
+            let op = operations
+                .iter_mut()
+                .find(|op| op.id == id)
+                .ok_or_else(|| t!(L10N, "rover-operations-finished"))?;
+            match op.status {
+                OperationStatus::Cancelled => return Err(t!(L10N, "rover-operations-cancelled")),
+                OperationStatus::Paused => {
+                    drop(operations);
+                    self.guard(id)?;
+                }
+                _ => {
+                    op.stoppable = false;
+                    drop(operations);
+                    self.emit();
+                    return Ok(());
+                }
+            }
+        }
     }
 
     fn status_once_unpaused(&self, id: &str) -> Option<OperationStatus> {
@@ -366,6 +406,20 @@ impl OperationsQueue {
         if cancelled { Ok(()) } else { result }
     }
 
+    pub(crate) fn cancel_current(&self) {
+        let id = {
+            let operations = self.inner.operations.read();
+            let Some(operation) = operations.last() else {
+                self.inner
+                    .cancelled_before_start
+                    .store(true, Ordering::Relaxed);
+                return;
+            };
+            operation.id.clone()
+        };
+        self.cancel(&id);
+    }
+
     pub fn cancel(&self, id: &str) {
         self.update(id, true, |operation| {
             if operation.stoppable {
@@ -399,7 +453,7 @@ impl OperationsQueue {
         self.inner.unpaused.notify_all();
     }
 
-    fn update(&self, id: &str, significant: bool, updater: impl FnOnce(&mut Operation)) {
+    pub(crate) fn update(&self, id: &str, significant: bool, updater: impl FnOnce(&mut Operation)) {
         {
             let mut operations = self.inner.operations.write();
             let Some(operation) = operations.iter_mut().find(|operation| operation.id == id) else {
@@ -414,9 +468,16 @@ impl OperationsQueue {
 
     fn emit(&self) {
         *self.inner.last_emit.lock() = Instant::now();
-        self.inner
-            .events
-            .emit(OPERATIONS_CHANGED, self.operations());
+        match &self.inner.sink {
+            Sink::Window(events) => {
+                events.emit(OPERATIONS_CHANGED, self.operations());
+            }
+            Sink::Native(notify) => {
+                if let Some(op) = self.inner.operations.read().last() {
+                    notify(op)
+                }
+            }
+        }
     }
 }
 

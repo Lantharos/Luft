@@ -61,6 +61,9 @@ fn place(path: &Path) -> io::Result<Trashed> {
         .file_name()
         .ok_or_else(|| io::Error::other(t!(L10N, "rover-trash-impossible")))?;
     let target = trash_for(path).map_err(io::Error::other)?;
+    if path.starts_with(&target.trash) || target.trash.starts_with(path) {
+        return Err(io::Error::other(t!(L10N, "rover-files-invalid-source")));
+    }
     let files = target.trash.join("files");
     let info = target.trash.join("info");
     for folder in [&files, &info] {

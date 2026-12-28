@@ -208,15 +208,9 @@ rover-chooser-missing-folder = There’s no folder at { $path }
 
 ## Right-click menu
 
-# Goes back to the rest of the menu.
-rover-menu-changes = Changes
 rover-menu-share = Share
 rover-menu-more = More
 rover-menu-quick-look = Quick Look
-rover-menu-view-project-changes = View project changes
-rover-menu-view-changes = View changes
-rover-menu-commit-changes = Commit changes
-rover-menu-commit-file = Commit this file
 rover-menu-open-in-tab = Open in tab
 rover-menu-remove-from-sidebar = Remove from sidebar
 rover-menu-add-to-sidebar = Add to sidebar
@@ -246,7 +240,6 @@ rover-menu-move-to-trash = Move to trash
 rover-menu-paste = Paste
 rover-menu-search-here = Search in this folder
 rover-menu-terminal-here = Open terminal here
-rover-menu-sync-project = Sync project
 rover-menu-encrypt = Encrypt…
 rover-menu-decrypt = Decrypt
 rover-menu-lock = Lock
@@ -255,7 +248,6 @@ rover-menu-share-encrypted = Share encrypted…
 # Read out for the lock drawn on an encrypted file's or folder's icon.
 rover-lock-mark = Encrypted
 rover-lock-mark-open = Unlocked
-rover-menu-show-git-status = Show Git status…
 
 ## Copying, moving and deleting
 
@@ -437,60 +429,6 @@ rover-key-ctrl = Ctrl
 rover-key-alt = Alt
 rover-key-shift = Shift
 
-## Version control
-
-rover-vcs-panel = Version Control
-rover-vcs-changes = Changes
-rover-vcs-collapse = Collapse version control
-rover-vcs-repository = Git repository
-# The variable is the name of a Git branch.
-rover-vcs-branch = Branch: { $branch }
-rover-vcs-changed-files = { $count ->
-    [one] { $count } changed file
-   *[other] { $count } changed files
-}
-rover-vcs-changed-files-counts = { $count ->
-    [one] { $count } changed file
-   *[other] { $count } changed files
-} · { $added } added · { $modified } modified · { $deleted } deleted
-# Commits on this computer that aren't on the server yet.
-rover-vcs-ahead = Ahead { $count }
-# Commits on the server that aren't on this computer yet.
-rover-vcs-behind = Behind { $count }
-rover-vcs-ahead-behind = Ahead { $ahead } · Behind { $behind }
-# Short parts of the status line, such as "Git · main · 3 changed · ahead 1".
-rover-vcs-summary-changed = { $count } changed
-rover-vcs-summary-ahead = ahead { $count }
-rover-vcs-summary-behind = behind { $count }
-# A button that saves the selected changes as a commit.
-rover-vcs-commit = Commit
-rover-vcs-sync = Sync
-rover-vcs-refresh = Refresh VCS status
-rover-vcs-changed-files-label = Changed files
-rover-vcs-no-changes = No local changes
-rover-vcs-diff = Diff preview
-rover-vcs-diff-loading = Loading the changes
-rover-vcs-diff-empty = Select a file to preview changes
-rover-vcs-message = Message
-rover-vcs-message-placeholder = Describe your changes
-rover-vcs-files = Files
-rover-vcs-syncing = Syncing
-rover-vcs-committing = Committing
-rover-vcs-committed = Committed
-rover-vcs-synced = Synced
-rover-vcs-attention = Version control needs attention
-rover-vcs-status-conflicted = Conflicted
-rover-vcs-status-deleted = Deleted
-rover-vcs-status-added = Added
-rover-vcs-status-untracked = Untracked
-rover-vcs-status-renamed = Renamed
-rover-vcs-status-modified = Modified
-rover-vcs-status-ignored = Ignored
-# The variable is a folder's name.
-rover-vcs-trust-title = Show Git status for “{ $folder }”?
-rover-vcs-trust-description = Git follows this folder’s own settings, which can run programs. Only do this for folders that came from someone you trust.
-rover-vcs-trust-confirm = Show status
-
 ## Views
 
 rover-view-files = Files
@@ -518,9 +456,6 @@ rover-cloud-unreachable = Connect to the internet to open files that aren’t ke
 rover-details-contains = Contains
 rover-details-duration = Duration
 rover-details-dimensions = { $width } × { $height }
-rover-vcs-status-unchanged = Unchanged
-# $state is a Git status such as "Modified"; $branch is the name of a Git branch.
-rover-details-git-branch = { $state } on { $branch }
 
 ## Grouping the file list
 

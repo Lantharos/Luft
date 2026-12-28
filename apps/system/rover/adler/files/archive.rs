@@ -3,29 +3,60 @@ use std::io::{self, BufReader, BufWriter, Read, Seek, Write};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
-use gio::prelude::*;
-use luft_unpack::{Rules, unpack_tar, unpack_zip};
+use rover_lib::transfers::Activity;
 use walkdir::WalkDir;
 use zip::write::{SimpleFileOptions, ZipWriter};
 
 use super::{Failure, Job, Result, child, item, local, publish, stage};
 
 struct Input<'a> {
-    cancel: &'a gio::Cancellable,
+    activity: &'a Activity,
+    name: String,
+    size: u64,
+    done: u64,
+    index: usize,
+    last: std::time::Instant,
     file: File,
+}
+
+impl<'a> Input<'a> {
+    fn open(path: &Path, activity: &'a Activity, index: usize, size: u64) -> io::Result<Self> {
+        let file = File::open(path)?;
+
+        let name = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        Ok(Self {
+            activity,
+            file,
+            name,
+            size,
+            done: 0,
+            index,
+            last: std::time::Instant::now(),
+        })
+    }
 }
 
 impl Read for Input<'_> {
     fn read(&mut self, bytes: &mut [u8]) -> io::Result<usize> {
-        self.cancel
-            .set_error_if_cancelled()
-            .map_err(io::Error::other)?;
-        self.file.read(bytes)
+        self.activity.check().map_err(io::Error::other)?;
+        let count = self.file.read(bytes)?;
+        self.done = (self.done + count as u64).min(self.size);
+        if self.last.elapsed() >= std::time::Duration::from_millis(100) {
+            self.last = std::time::Instant::now();
+            self.activity
+                .progress(self.name.clone(), self.done, self.size, self.index);
+        }
+        Ok(count)
     }
 }
 
 impl Seek for Input<'_> {
     fn seek(&mut self, to: io::SeekFrom) -> io::Result<u64> {
+        self.activity.check().map_err(io::Error::other)?;
         self.file.seek(to)
     }
 }
@@ -63,12 +94,22 @@ impl Writer {
         &mut self,
         path: &Path,
         relative: &Path,
-        cancel: &gio::Cancellable,
+        activity: &Activity,
+        index: usize,
     ) -> io::Result<()> {
         let meta = fs::symlink_metadata(path)?;
         let read = || {
-            File::open(path)
-                .map(|file| BufReader::with_capacity(256 * 1024, Input { cancel, file }))
+            Input::open(
+                path,
+                activity,
+                index,
+                if relative.parent() == Some(Path::new("")) {
+                    meta.len()
+                } else {
+                    0
+                },
+            )
+            .map(|input| BufReader::with_capacity(256 * 1024, input))
         };
         match self {
             Self::Zip(writer) => {
@@ -129,7 +170,9 @@ pub(super) fn compress(
     let scratch = stage(&base)?;
     let path = scratch.path().join("archive");
     let mut writer = Writer::new(File::create_new(&path)?, zip)?;
-    for uri in uris {
+    let activity = job.activity.as_ref().unwrap().clone();
+    for (index, uri) in uris.iter().enumerate() {
+        job.index = index;
         let source = local(&item(folder, uri)?)?;
         for entry in WalkDir::new(&source).follow_root_links(false) {
             job.check()?;
@@ -137,71 +180,53 @@ pub(super) fn compress(
             let path = entry.path();
             let relative = path.strip_prefix(&base).map_err(io::Error::other)?;
             job.progress(&gio::File::for_path(path), 0, 0);
-            writer.append(path, relative, &job.cancel)?;
+            writer.append(path, relative, &activity, index)?;
         }
     }
     writer.finish()?;
-    job.check()?;
+    activity.commit().map_err(Failure::Transfer)?;
     publish(&path, &destination)?;
     Ok(destination)
 }
 
-const RULES: Rules = Rules {
-    max_bytes: u64::MAX,
-    max_entries: u32::MAX,
-    outward_links: false,
-    keep_metadata: true,
-};
-
-pub(super) fn extract(job: &mut Job, folder: &gio::File, uri: &str) -> Result<gio::File> {
+pub(super) fn extract(
+    job: &mut Job,
+    folder: &gio::File,
+    uri: &str,
+    last: bool,
+) -> Result<gio::File> {
     let source = item(folder, uri)?;
     let path = local(&source)?;
     let invalid = Failure::Message("rover-files-invalid-source");
-    if !fs::symlink_metadata(&path)?.is_file() {
+    let meta = fs::symlink_metadata(&path)?;
+    if !meta.is_file() {
         return Err(invalid);
     }
-    let name = path.file_name().and_then(|n| n.to_str()).ok_or(invalid)?;
-    let lowercase = name.to_ascii_lowercase();
-    let suffix = [".tar.gz", ".tgz", ".tar.zst", ".tzst", ".tar", ".zip"]
-        .into_iter()
-        .find(|part| lowercase.ends_with(part))
-        .ok_or(Failure::Message("rover-files-invalid-source"))?;
     let base = local(folder)?;
     let scratch = stage(&base)?;
     let output = scratch.path().join("contents");
     fs::create_dir(&output)?;
-    let cancel = job.cancel.clone();
-    let input = BufReader::with_capacity(
-        256 * 1024,
-        Input {
-            cancel: &cancel,
-            file: File::open(&path)?,
-        },
-    );
-    let report = |path: &Path| job.progress(&gio::File::for_path(path), 0, 0);
-    match suffix {
-        ".zip" => unpack_zip(input, &output, RULES, report),
-        ".tar.gz" | ".tgz" => unpack_tar(
-            flate2::read::MultiGzDecoder::new(input),
-            &output,
-            RULES,
-            report,
-        ),
-        ".tar.zst" | ".tzst" => unpack_tar(zstd::Decoder::new(input)?, &output, RULES, report),
-        _ => unpack_tar(input, &output, RULES, report),
-    }
-    .map_err(io::Error::from)?;
+    let activity = job.activity.as_ref().unwrap().clone();
+    let input = Input::open(&path, &activity, job.index, meta.len())?;
+    let stem = rover_lib::unpack_archive(&path, input, &output, |path| {
+        job.progress(&gio::File::for_path(path), 0, 0)
+    })?;
     job.check()?;
     let mut children = fs::read_dir(&output)?;
     let first = children.next().transpose()?;
     let (result, basename) = match (first, children.next().transpose()?) {
         (Some(entry), None) => (entry.path(), PathBuf::from(entry.file_name())),
-        _ => (output, PathBuf::from(&name[..name.len() - suffix.len()])),
+        _ => (output, PathBuf::from(stem)),
     };
     if basename.as_os_str().is_empty() || matches!(basename.to_str(), Some("." | "..")) {
         return Err(Failure::Message("rover-files-invalid-file-name"));
     }
     let destination = job.available(folder, &basename, result.is_dir())?;
+    if last {
+        activity.commit().map_err(Failure::Transfer)?
+    } else {
+        job.check()?
+    }
     publish(&result, &destination)?;
     Ok(destination)
 }

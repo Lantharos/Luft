@@ -1,5 +1,5 @@
 import { preferences } from "./preferences.ts";
-import { batch, createEffect, createSignal, onKey, quit, untrack } from "@lantharos/adler";
+import { batch, createEffect, createSignal, feed, onKey, requestClose, untrack } from "@lantharos/adler";
 import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@luft/porcelain";
 import { type Browser, type Place, label } from "../model.ts";
 
@@ -22,6 +22,9 @@ export function tabs(app: Browser) {
       app.showList(mode === "list");
     }),
   );
+  const launch = feed<[[Place, string[]][], boolean]>("rover.launch");
+  const reveal = new Map<string, string[]>();
+  let initialized = false;
   const closed: Tab[] = [];
   let pending: string | null = null;
   const snapshot = (place: Place): Tab => ({
@@ -34,12 +37,30 @@ export function tabs(app: Browser) {
   });
   createEffect(() => {
     const place = app.current();
+    const request = launch();
     if (!place) return;
     untrack(() => {
+      if (request && !initialized) {
+        initialized = true;
+        const [targets] = request;
+        setItems(
+          targets.map(([target, uris]) => {
+            if (uris.length) reveal.set(target.uri, uris);
+            return snapshot(target.uri === place.uri ? place : target);
+          }),
+        );
+      }
       if (!items().length) setItems([snapshot(place)]);
       if (pending === place.uri) {
         pending = null;
         app.search(items()[current()]!.query);
+      }
+      const uris = reveal.get(place.uri);
+      if (uris) {
+        reveal.delete(place.uri);
+        if (app.folder()?.entries.some((e) => e.hidden && uris.includes(e.uri))) app.showHidden(true);
+        app.choose(uris);
+        if (request?.[1]) app.inspect(false);
       }
     });
   });
@@ -69,7 +90,7 @@ export function tabs(app: Browser) {
   }
   function close(index: number) {
     const list = saved();
-    if (list.length === 1) return quit();
+    if (list.length === 1) return requestClose();
     closed.push(list.splice(index, 1)[0]!);
     if (closed.length > 20) closed.shift();
     if (index === current()) show(list, Math.min(index, list.length - 1));
@@ -137,6 +158,12 @@ export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
                     background: selected() ? colors.selected : colors.raised,
                     hover: { background: colors.hover },
                   })}
+                  onFiles={app.dropTarget(
+                    () => (selected() ? app.location() : tab.place.uri),
+                    () => tabs.activate(index),
+                    undefined,
+                    450,
+                  )}
                   onClick={() => tabs.activate(index)}
                   onMiddleClick={() => tabs.close(index)}
                   accessibility={() => ({ role: "button", label: title(), checked: selected() })}

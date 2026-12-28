@@ -1,7 +1,7 @@
-mod problems;
-mod report;
+pub mod problems;
+pub mod report;
 mod sample;
-mod systems;
+pub mod systems;
 
 use std::ffi::CString;
 use std::fs;
@@ -23,7 +23,7 @@ const DISKS: &str = "com.lantharos.disks.desktop";
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-struct About {
+pub struct About {
     device_name: String,
     hostname: String,
     system: String,
@@ -45,8 +45,8 @@ struct Storage {
 }
 
 #[derive(Deserialize, Type)]
-struct ComputerRename {
-    name: String,
+pub struct ComputerRename {
+    pub name: String,
 }
 
 async fn hostnamed() -> Result<Proxy<'static>, String> {
@@ -171,7 +171,7 @@ async fn installed() -> Release {
         .unwrap_or_default()
 }
 
-async fn about(Empty {}: Empty) -> Result<About, String> {
+pub async fn about(Empty {}: Empty) -> Result<About, String> {
     let hostnamed = hostnamed().await?;
     let hostname: String = hostnamed
         .get_property("StaticHostname")
@@ -211,7 +211,7 @@ async fn about(Empty {}: Empty) -> Result<About, String> {
     .map_err(failed)
 }
 
-fn launch_disks(argument: &str, token: Option<&str>) -> Result<(), String> {
+pub fn launch_disks(argument: &str, token: Option<&str>) -> Result<(), String> {
     let disks = gio_unix::DesktopAppInfo::new(DISKS)
         .ok_or_else(|| t!(L10N, "desktop-about-disks-missing"))?;
     launch::start(disks.upcast_ref(), &[argument], token).map_err(|error| error.to_string())
@@ -238,7 +238,7 @@ fn hostname_for(name: &str) -> String {
     hostname.trim_end_matches('-').to_owned()
 }
 
-async fn rename(ComputerRename { name }: ComputerRename) -> Result<(), String> {
+pub async fn rename(ComputerRename { name }: ComputerRename) -> Result<(), String> {
     let name = name.trim();
     let hostnamed = hostnamed().await?;
     hostnamed

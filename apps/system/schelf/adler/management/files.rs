@@ -9,7 +9,10 @@ use std::path::{Path, PathBuf};
 pub fn arguments() -> Vec<PathBuf> {
     std::env::args_os()
         .skip(1)
-        .filter(|arg| !arg.as_encoded_bytes().starts_with(b"-"))
+        .filter(|arg| {
+            !arg.as_encoded_bytes().starts_with(b"-")
+                && !arg.as_encoded_bytes().starts_with(b"schelf:")
+        })
         .filter_map(|arg| gio::File::for_commandline_arg(arg).path())
         .collect()
 }
@@ -40,7 +43,6 @@ fn job(file: OpenedFile) -> Option<Job> {
         },
         OpenedFile::AppFolder {
             path,
-            blocked: false,
             runs_here: true,
             ..
         } => Job::InstallFolder { path: path.into() },
@@ -86,10 +88,8 @@ impl Parcel {
             repo.remove("draft");
         }
         let job = job(opened);
-        file["installable"] = json!(
-            job.as_ref()
-                .is_some_and(|job| job.allowed_by(&luft_policy::Policy::load()))
-        );
+        file.as_object_mut().unwrap().remove("blocked");
+        file["installable"] = json!(job.is_some());
         Ok(Self {
             path,
             stamp,
@@ -98,15 +98,51 @@ impl Parcel {
         })
     }
 
+    pub fn listing_id(&self) -> Option<&str> {
+        let id = match self.file["kind"].as_str()? {
+            "flatpakBundle" => self.file["id"].as_str()?,
+            "package" | "deb" | "appImage" => {
+                self.file["desktop"].as_str()?.trim_end_matches(".desktop")
+            }
+            _ => return None,
+        };
+        (id.matches('.').count() >= 2 && gio::Application::id_is_valid(id)).then_some(id)
+    }
+
     pub fn details(&self) -> &Value {
         &self.file
     }
 
-    pub fn approved(&self) -> Result<Plan, String> {
+    pub fn allowed(&self, policy: &luft_policy::Policy) -> bool {
+        if self.file["kind"] == "program" {
+            return policy.apps.downloaded;
+        }
+        self.job.as_ref().is_none_or(|job| job.allowed_by(policy))
+    }
+
+    fn verify(&self) -> Result<(), String> {
         let reviewed = Self::inspect(&self.path)?;
         if self.stamp != reviewed.stamp || self.file != reviewed.file {
             return Err(luft_software::http::missing());
         }
+        Ok(())
+    }
+
+    pub fn run(&self) -> Result<(), String> {
+        if self.file["kind"] != "program" || self.file["runsHere"] != true {
+            return Err(luft_software::http::missing());
+        }
+        self.verify()?;
+        schelf_lib::native::run_program(
+            self.path
+                .to_str()
+                .ok_or_else(luft_software::http::missing)?,
+            None,
+        )
+    }
+
+    pub fn approved(&self) -> Result<Plan, String> {
+        self.verify()?;
         let job = self.job.clone().ok_or_else(luft_software::http::missing)?;
         Ok(Plan { job, key: None })
     }

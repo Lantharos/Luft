@@ -8,7 +8,7 @@ use gio::prelude::*;
 use gio::{File, glib};
 
 use super::super::inspect;
-use super::{Command, Failure, Job, Result, child, item, local, publish, trash};
+use super::{Command, Failure, Job, Result, item, local, publish, renamed, trash};
 
 const STALE: &str = "rover-history-changed";
 
@@ -46,7 +46,7 @@ impl Stamp {
 enum Step {
     Rename(Vec<(Stamp, PathBuf)>),
     Trash(Stamp),
-    Restore(Stamp, PathBuf),
+    Restore(Stamp, rover_lib::Trashed),
     Mode(File, String, u32),
 }
 
@@ -131,14 +131,12 @@ impl Step {
                 let file = File::for_path(&origin.path);
                 job.progress(&file, 0, 0);
                 let target = trash::put(&file, &job.cancel)?.ok_or(Failure::Message(STALE))?;
-                Ok(Self::Restore(Stamp::read(target)?, origin.path.clone()))
+                Ok(Self::Restore(Stamp::read(target.file.clone())?, target))
             }
-            Self::Restore(trashed, original) => {
-                trashed.check()?;
-                let file = File::for_uri("trash:///")
-                    .child(trashed.path.file_name().ok_or(Failure::Message(STALE))?);
-                job.progress(&file, 0, 0);
-                let restored = trash::restore(&file, Some(original), &job.cancel)?;
+            Self::Restore(stamp, trashed) => {
+                stamp.check()?;
+                job.progress(&File::for_path(&trashed.file), 0, 0);
+                let restored = rover_lib::restore_item(trashed).map_err(Failure::Transfer)?;
                 Ok(Self::Trash(Stamp::read(restored)?))
             }
             Self::Mode(file, identity, mode) => {
@@ -150,8 +148,25 @@ impl Step {
 }
 
 #[derive(Default)]
-pub(super) struct Record(Vec<Step>);
+pub(super) struct Record(
+    Vec<Step>,
+    Option<(rover_lib::transfers::Change, Vec<Stamp>)>,
+);
 impl Record {
+    fn is_empty(&self) -> bool {
+        self.0.is_empty() && self.1.is_none()
+    }
+
+    pub(super) fn transferred(&mut self, change: rover_lib::transfers::Change) {
+        if !change.is_empty()
+            && let Ok(stamps) = change
+                .paths()
+                .map(|p| Stamp::read(p.to_owned()))
+                .collect::<Result<Vec<_>>>()
+        {
+            self.1 = Some((change, stamps));
+        }
+    }
     pub(super) fn created(&mut self, file: &File) {
         if let Some(path) = file.path()
             && let Ok(stamp) = Stamp::read(path)
@@ -175,12 +190,11 @@ impl Record {
             self.0.push(Step::Rename(vec![(stamp, old)]));
         }
     }
-    pub(super) fn trashed(&mut self, origin: &File, dest: Option<PathBuf>) {
-        if let Some(path) = dest
-            && let Some(old) = origin.path()
-            && let Ok(stamp) = Stamp::read(path)
+    pub(super) fn trashed(&mut self, item: Option<rover_lib::Trashed>) {
+        if let Some(item) = item
+            && let Ok(stamp) = Stamp::read(item.file.clone())
         {
-            self.0.push(Step::Restore(stamp, old));
+            self.0.push(Step::Restore(stamp, item));
         }
     }
     pub(super) fn mode(&mut self, file: File, identity: String, mode: u32) {
@@ -197,7 +211,7 @@ pub(super) fn rename(
     let mut selected = Vec::new();
     for (uri, name) in entries {
         let source = item(folder, &uri)?;
-        let target = child(folder, &name)?;
+        let target = renamed(folder, &source, &name)?;
         if !target.equal(&source) {
             changes.push((Stamp::read(local(&source)?)?, local(&target)?));
         }
@@ -228,10 +242,10 @@ impl History {
             Command::Redo => Self::replay(job, &mut self.redo, &mut self.undo),
             other => {
                 let result = job.run(folder, other);
-                if result.is_ok() || !job.record.0.is_empty() {
+                if result.is_ok() || !job.record.is_empty() {
                     self.redo.clear();
                 }
-                if !job.record.0.is_empty() {
+                if !job.record.is_empty() {
                     self.undo.push(std::mem::take(&mut job.record));
                     if self.undo.len() > 100 {
                         self.undo.remove(0);
@@ -247,6 +261,16 @@ impl History {
         };
         let mut reversed = Record::default();
         let mut result = Ok(Vec::new());
+        if let Some((mut change, stamps)) = record.1.take() {
+            for stamp in stamps {
+                stamp.check()?;
+            }
+            job.check()?;
+            let (inverse, status) = change.reverse(&job.engine.as_ref().unwrap().control());
+            record.transferred(change);
+            reversed.transferred(inverse);
+            result = status.map(|()| Vec::new()).map_err(Failure::Transfer);
+        }
         while let Some(step) = record.0.pop() {
             match step.apply(job) {
                 Ok(inverse) => reversed.0.push(inverse),
@@ -259,10 +283,10 @@ impl History {
                 }
             }
         }
-        if !record.0.is_empty() {
+        if !record.is_empty() {
             from.push(record);
         }
-        if !reversed.0.is_empty() {
+        if !reversed.is_empty() {
             to.push(reversed);
         }
         result

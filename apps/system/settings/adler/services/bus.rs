@@ -10,29 +10,20 @@ use super::value;
 use crate::Sender;
 
 const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
-const MANAGER: &str = "org.freedesktop.DBus.ObjectManager";
-const ADAPTER: &str = "org.bluez.Adapter1";
-const DEVICE: &str = "org.bluez.Device1";
 
 #[derive(Clone, Copy, Deserialize, PartialEq)]
 #[serde(rename_all = "lowercase")]
 enum Section {
-    Network,
     Display,
-    Bluetooth,
     Extensions,
-    Accounts,
     Power,
 }
 
 impl Section {
     fn topic(self) -> &'static str {
         match self {
-            Self::Network => "settings.network",
             Self::Display => "settings.display",
-            Self::Bluetooth => "settings.bluetooth",
             Self::Extensions => "settings.extensions",
-            Self::Accounts => "settings.accounts",
             Self::Power => "settings.power",
         }
     }
@@ -44,21 +35,10 @@ impl Section {
                 "com.lantharos.Roof.Displays",
                 "/com/lantharos/Roof/Displays",
             ),
-            Self::Network => (
-                BusType::System,
-                "org.freedesktop.NetworkManager",
-                "/org/freedesktop/NetworkManager",
-            ),
-            Self::Bluetooth => (BusType::System, "org.bluez", "/"),
             Self::Extensions => (
                 BusType::Session,
                 "com.lantharos.Roof.Extensions",
                 "/com/lantharos/Roof/Extensions",
-            ),
-            Self::Accounts => (
-                BusType::Session,
-                "com.lantharos.Accounts1",
-                "/com/lantharos/Accounts1",
             ),
             Self::Power => (
                 BusType::System,
@@ -70,21 +50,8 @@ impl Section {
 
     fn signals(self) -> &'static [(&'static str, &'static str)] {
         match self {
-            Self::Bluetooth => &[
-                (PROPERTIES, "PropertiesChanged"),
-                (MANAGER, "InterfacesAdded"),
-                (MANAGER, "InterfacesRemoved"),
-            ],
             Self::Display => &[("com.lantharos.Roof.Displays", "Changed")],
-            Self::Network => &[
-                (PROPERTIES, "PropertiesChanged"),
-                (
-                    "org.freedesktop.NetworkManager.Settings.Connection",
-                    "Updated",
-                ),
-            ],
             Self::Extensions => &[("com.lantharos.Roof.Extensions", "ExtensionsChanged")],
-            Self::Accounts => &[("com.lantharos.Accounts1", "Changed")],
             _ => &[(PROPERTIES, "PropertiesChanged")],
         }
     }
@@ -93,11 +60,8 @@ impl Section {
         let (_, name, path) = self.target();
         let (interface, method, args) = match self {
             Self::Display => (name, "State", None),
-            Self::Network => return super::network::snapshot(connection, name, path).await,
             Self::Power => (PROPERTIES, "GetAll", Some((name,).to_variant())),
-            Self::Bluetooth => (MANAGER, "GetManagedObjects", None),
             Self::Extensions => (name, "List", None),
-            Self::Accounts => (name, "Accounts", None),
         };
         let result = connection
             .call_future(
@@ -116,29 +80,11 @@ impl Section {
             return Some(value::to_json(&result));
         }
         let result = result.child_value(0);
-        if self == Self::Accounts {
-            return serde_json::from_str(result.str()?).ok();
-        }
         let data = value::to_json(&result);
         Some(match self {
-            Self::Bluetooth => {
-                let mut devices = Vec::new();
-                let mut adapters = Vec::new();
-                for (path, interfaces) in data.as_object()? {
-                    if let Some(adapter) = interfaces.get(ADAPTER) {
-                        adapters.push(json!({"path":path, "name":adapter["Alias"],"powered":adapter["Powered"]}));
-                    }
-                    if let Some(device) = interfaces.get(DEVICE)
-                        && device["Paired"] == true
-                    {
-                        devices.push(json!({"path":path, "name":device["Alias"], "connected":device["Connected"]}));
-                    }
-                }
-                json!({"adapters":adapters,"devices":devices})
-            }
             Self::Power => json!({"profiles":data["Profiles"],"active":data["ActiveProfile"]}),
             Self::Extensions => data,
-            Self::Accounts | Self::Network | Self::Display => unreachable!(),
+            Self::Display => unreachable!(),
         })
     }
 
@@ -158,25 +104,10 @@ impl Section {
                     Some(name),
                     Some(interface),
                     Some(signal),
-                    (!matches!(self, Self::Bluetooth | Self::Network)).then_some(path),
+                    Some(path),
                     None,
                     DBusSignalFlags::NONE,
-                    move |signal| {
-                        if self == Self::Network
-                            && signal.object_path != path
-                            && signal.signal_name == "PropertiesChanged"
-                        {
-                            let interface = signal.parameters.child_value(0);
-                            if !matches!(
-                                interface.str(),
-                                Some(
-                                    "org.freedesktop.NetworkManager.Device"
-                                        | "org.freedesktop.NetworkManager.Connection.Active"
-                                )
-                            ) {
-                                return;
-                            }
-                        }
+                    move |_| {
                         let _ = dirty.try_send(());
                     },
                 )
@@ -209,31 +140,9 @@ enum Command {
         serial: u32,
         groups: Vec<DisplayGroup>,
     },
-    Activate {
-        device: String,
-        path: String,
-    },
-    Disconnect {
-        device: String,
-    },
-    Wifi {
-        on: bool,
-    },
-    Bluetooth {
-        path: String,
-        on: bool,
-    },
-    Connect {
-        path: String,
-        on: bool,
-    },
     Extension {
         id: String,
         on: bool,
-    },
-    Rename {
-        id: String,
-        name: String,
     },
     Profile {
         profile: String,
@@ -258,69 +167,16 @@ impl Command {
                 "Apply",
                 Some((serial, groups).to_variant()),
             ),
-            (Section::Network, Self::Activate { device, path })
-                if device.starts_with("/org/freedesktop/NetworkManager/Devices/")
-                    && path.starts_with("/org/freedesktop/NetworkManager/Settings/") =>
-            {
-                let object = glib::variant::ObjectPath::try_from;
-                (
-                    root.into(),
-                    name,
-                    "ActivateConnection",
-                    Some(
-                        (
-                            object(path).ok()?,
-                            object(device).ok()?,
-                            object("/".to_owned()).ok()?,
-                        )
-                            .to_variant(),
-                    ),
-                )
-            }
-            (Section::Network, Self::Disconnect { device })
-                if device.starts_with("/org/freedesktop/NetworkManager/Devices/") =>
-            {
-                (
-                    device,
-                    "org.freedesktop.NetworkManager.Device",
-                    "Disconnect",
-                    None,
-                )
-            }
-            (Section::Network, Self::Wifi { on }) => {
-                property(root.into(), name, "WirelessEnabled", on.to_variant())
-            }
             (Section::Power, Self::Profile { profile })
                 if matches!(profile.as_str(), "balanced" | "performance" | "power-saver") =>
             {
                 property(root.into(), name, "ActiveProfile", profile.to_variant())
-            }
-            (Section::Bluetooth, Self::Bluetooth { path, on })
-                if path.starts_with("/org/bluez/hci") =>
-            {
-                property(path, ADAPTER, "Powered", on.to_variant())
-            }
-            (Section::Bluetooth, Self::Connect { path, on })
-                if path.starts_with("/org/bluez/hci") =>
-            {
-                (
-                    path,
-                    DEVICE,
-                    if on { "Connect" } else { "Disconnect" },
-                    None,
-                )
             }
             (Section::Extensions, Self::Extension { id, on }) => (
                 root.into(),
                 name,
                 if on { "Enable" } else { "Disable" },
                 Some((id,).to_variant()),
-            ),
-            (Section::Accounts, Self::Rename { id, name: label }) if !label.trim().is_empty() => (
-                root.into(),
-                name,
-                "Rename",
-                Some((id, label.trim()).to_variant()),
             ),
             _ => return None,
         };

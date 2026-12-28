@@ -9,8 +9,8 @@ use serde::Deserialize;
 use specta::Type;
 use zeroize::Zeroizing;
 
-pub use opening::{lock, open};
-pub use sharing::{my_key, print_recovery_key, save_recovery_key, share};
+pub use opening::{Opening, lock, open};
+pub use sharing::{Sharing, my_key, print_recovery_key, save_recovery_key, share};
 
 use super::files;
 use super::keys::{self, PluggedKey};

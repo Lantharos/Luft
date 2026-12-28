@@ -1,7 +1,7 @@
-mod homes;
-mod hsi;
-mod recovery;
-mod trust;
+pub mod homes;
+pub mod hsi;
+pub mod recovery;
+pub mod trust;
 mod usb;
 
 use std::sync::Once;
@@ -37,7 +37,7 @@ struct TpmUnlock {
 }
 
 #[derive(Deserialize, Type)]
-struct RecoveryKey {
+pub struct RecoveryKey {
     key: String,
 }
 

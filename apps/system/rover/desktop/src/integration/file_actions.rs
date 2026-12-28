@@ -156,13 +156,16 @@ async fn current(proxy: &FileActionsProxy<'_>) -> Vec<FileAction> {
         .collect()
 }
 
-async fn watch(events: Events) -> zbus::Result<()> {
+pub async fn watch(changed_actions: impl Fn(Vec<FileAction>), initial: bool) -> zbus::Result<()> {
     let proxy = proxy().await?;
     let owners = proxy.inner().receive_owner_changed().await?.map(|_| ());
     let changes = proxy.receive_changed().await?.map(|_| ());
     let mut changed = stream::select(owners, changes);
+    if initial {
+        changed_actions(current(&proxy).await);
+    }
     while changed.next().await.is_some() {
-        events.emit(FILE_ACTIONS_CHANGED, current(&proxy).await);
+        changed_actions(current(&proxy).await);
     }
     Ok(())
 }
@@ -170,29 +173,42 @@ async fn watch(events: Events) -> zbus::Result<()> {
 async fn actions(events: Events, Empty {}: Empty) -> Result<Vec<FileAction>, String> {
     WATCH.call_once(|| {
         luft_app::spawn(async move {
-            let _ = watch(events).await;
+            let _ = watch(
+                move |items| {
+                    events.emit(FILE_ACTIONS_CHANGED, items);
+                },
+                false,
+            )
+            .await;
         });
     });
     let proxy = proxy().await.map_err(|error| error.to_string())?;
     Ok(current(&proxy).await)
 }
 
+pub async fn opened(id: &str) -> Result<(), String> {
+    let proxy = proxy().await.map_err(|error| error.to_string())?;
+    proxy.opened(id).await.map_err(|error| error.to_string())
+}
+
+pub async fn activate(id: &str, choice: &str, paths: &[String]) -> Result<(), String> {
+    let proxy = proxy().await.map_err(|error| error.to_string())?;
+    proxy
+        .activate(id, choice, paths)
+        .await
+        .map_err(|error| error.to_string())
+}
+
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     window
         .with_async("file_actions", events, actions)
         .command_async("file_action_opened", |Opening { id }| async move {
-            let proxy = proxy().await.map_err(|error| error.to_string())?;
-            proxy.opened(&id).await.map_err(|error| error.to_string())
+            opened(&id).await
         })
         .command_async(
             "run_file_action",
             |Activation { id, choice, paths }| async move {
-                let proxy = proxy().await.map_err(|error| error.to_string())?;
-                let choice = choice.unwrap_or_default();
-                proxy
-                    .activate(&id, &choice, &paths)
-                    .await
-                    .map_err(|error| error.to_string())
+                activate(&id, choice.as_deref().unwrap_or_default(), &paths).await
             },
         )
 }

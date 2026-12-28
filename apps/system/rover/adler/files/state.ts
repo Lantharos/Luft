@@ -17,9 +17,9 @@ import {
 } from "@lantharos/adler";
 import { focusSearch } from "@luft/porcelain";
 import type { Entry } from "../model.ts";
+import { isCloudDocument } from "../connections/cloud.tsx";
 
 export type DialogState =
-  | { type: "project"; project: import("../project/state.ts").Project }
   | { type: "renameMany"; entries: Entry[] }
   | { type: "compress"; entries: Entry[] }
   | { type: "permissions"; entry: Entry; identity: string; mode: number }
@@ -36,8 +36,8 @@ type Command =
   | { action: "extract"; uris: string[] }
   | { action: "folder" | "file"; name: string }
   | { action: "rename"; name: string; uri: string }
-  | { action: "transfer"; cut: boolean; uris: string[]; destination?: string }
-  | { action: "trash" | "restore" | "empty"; uris: string[] };
+  | { action: "transfer"; cut: boolean; uris: string[]; destination?: string; clipboard?: boolean }
+  | { action: "trash" | "restore" | "empty"; uris: string[]; dropped?: boolean };
 
 export function selection(files: Accessor<Entry[]>, location: Accessor<string | undefined>, activate: (entry: Entry) => void) {
   const [ids, mark] = createSignal(new Set<string>());
@@ -79,7 +79,10 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
   const selected = createMemo(() => files()[selectedIndex()]);
   const contains = (entry: Entry) => ids().has(entry.uri);
   const uris = createMemo(() => selectedEntries().map((e) => e.uri));
-  const dragging = (entry: Entry) => (contains(entry) ? uris() : [entry.uri]);
+  const dragging = (entry: Entry) => {
+    if (!contains(entry)) select(entry.uri);
+    return selectedEntries().some(isCloudDocument) ? [] : uris();
+  };
   function choose(keys: string[], uri = keys.at(-1) ?? null) {
     batch(() => {
       mark(new Set(keys));
@@ -146,15 +149,18 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
     batch(() => {
       run(null);
       if (error) ask({ type: "error", message: error });
-      else if (uris.length) choose(uris);
+      else if (
+        uris.length &&
+        !(command?.action === "transfer" && command.destination && command.destination !== untrack(location))
+      )
+        choose(uris);
       else select(null);
-      if (command?.action === "transfer" && command.cut && !error) {
+      if (command?.action === "transfer" && command.cut && command.clipboard && !error && uris.length) {
         markCut(new Set());
-        if (uris.length)
-          pasteFiles((offered, cut) => {
-            if (cut && offered.length === command.uris.length && offered.every((uri, i) => uri === command.uris[i]))
-              copyFiles(uris, false);
-          });
+        pasteFiles((offered, cut) => {
+          if (cut && offered.length === command.uris.length && offered.every((uri, i) => uri === command.uris[i]))
+            copyFiles(uris, false);
+        });
       }
     });
     post("refresh", null);
@@ -196,7 +202,7 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
     const here = location();
     if (virtual() || !canPasteFiles()) return;
     pasteFiles((uris, cut) => {
-      if (location() === here && !dialog()) execute({ action: "transfer", cut, uris, destination });
+      if (location() === here && !dialog()) execute({ action: "transfer", cut, uris, destination, clipboard: true });
     });
   }
   function duplicate() {
@@ -210,13 +216,52 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
   function recover() {
     if (location() === "trash:///" && uris().length) execute({ action: "restore", uris: uris() });
   }
-  function drop(uris: string[], destination?: string) {
-    if (virtual() || busy() || !uris.length || (destination && uris.includes(destination))) return;
-    execute({ action: "transfer", uris, destination, cut: false });
+  function dropTarget(
+    destination?: string | Accessor<string | undefined>,
+    open?: () => void,
+    highlight?: (over: boolean) => void,
+    delay = 700,
+  ) {
+    const target = () => (typeof destination === "function" ? destination() : (destination ?? location()));
+    let stop: (() => void) | undefined;
+    function leave() {
+      stop?.();
+      stop = undefined;
+      highlight?.(false);
+    }
+    onCleanup(() => stop?.());
+    return {
+      hover(over: boolean) {
+        if (!over) return leave();
+        const uri = target();
+        if (!uri || busy() || /^(recent|network):/.test(uri)) return;
+        highlight?.(true);
+        if (open && !stop && (delay === 450 || uri !== location())) stop = after(delay, open);
+      },
+      drop(uris: string[], _x: number, _y: number, internal: boolean) {
+        leave();
+        const dest = target();
+        if (
+          !dest ||
+          busy() ||
+          !uris.length ||
+          /^(recent|network):/.test(dest) ||
+          uris.some((uri) => dest === uri || dest.startsWith(uri + "/"))
+        )
+          return;
+        if (dest === "trash:///") {
+          if (!uris.some((uri) => uri.startsWith("trash:"))) execute({ action: "trash", uris, dropped: true });
+          return;
+        }
+        const cut = internal ? !modifiers.ctrl : modifiers.shift;
+        execute({ action: "transfer", uris, destination: dest, cut });
+      },
+    };
   }
   const cancel = () => post("operation.cancel", null);
   const selectAll = () => choose(files().map((entry) => entry.uri));
   return {
+    choose,
     select,
     extend,
     selectAll,
@@ -248,7 +293,7 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
     duplicate,
     remove,
     recover,
-    drop,
+    dropTarget,
     execute,
     busy,
     pending,

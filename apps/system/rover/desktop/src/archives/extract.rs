@@ -1,5 +1,5 @@
 use std::fs::File;
-use std::io::{self, BufRead, BufReader, BufWriter, Read};
+use std::io::{self, BufRead, BufReader, BufWriter, Read, Seek};
 use std::path::Path;
 
 use luft_unpack::{Rules, unpack_tar, unpack_zip};
@@ -74,10 +74,49 @@ pub(super) fn unpack(
     staging: &Path,
     progress: &Progress,
 ) -> io::Result<()> {
-    let mut reader = BufReader::with_capacity(READ_BUFFER, progress.counted(File::open(archive)?));
-    let unpacked = |path: &Path| progress.item(&staging.join(path));
+    decode(
+        format,
+        progress.counted(File::open(archive)?),
+        stem,
+        staging,
+        UNBOUNDED,
+        |path| progress.item(&staging.join(path)),
+    )
+}
+
+pub fn unpack_archive(
+    source: &Path,
+    reader: impl Read + Seek,
+    staging: &Path,
+    unpacked: impl FnMut(&Path),
+) -> io::Result<String> {
+    let (format, stem) = detect(source).ok_or(io::ErrorKind::InvalidInput)?;
+    if matches!(stem.as_str(), "" | "." | "..") {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    let rules = Rules {
+        outward_links: false,
+        ..UNBOUNDED
+    };
+    decode(format, reader, &stem, staging, rules, unpacked)?;
+    Ok(stem)
+}
+
+pub fn is_archive(path: &Path) -> bool {
+    detect(path).is_some()
+}
+
+fn decode(
+    format: Format,
+    reader: impl Read + Seek,
+    stem: &str,
+    staging: &Path,
+    rules: Rules,
+    unpacked: impl FnMut(&Path),
+) -> io::Result<()> {
+    let mut reader = BufReader::with_capacity(READ_BUFFER, reader);
     match format {
-        Format::Zip => unpack_zip(reader, staging, UNBOUNDED, unpacked).map_err(io::Error::from),
+        Format::Zip => unpack_zip(reader, staging, rules, unpacked).map_err(io::Error::from),
         Format::SevenZip => sevenz_rust2::decompress_with_extract_fn(
             reader,
             staging,
@@ -86,13 +125,13 @@ pub(super) fn unpack(
         .map_err(io::Error::other),
         Format::Tar => {
             let codec = sniff(reader.fill_buf()?).unwrap_or(Codec::Plain);
-            unpack_tar(decoder(codec, reader)?, staging, UNBOUNDED, unpacked)
-                .map_err(io::Error::from)
+            unpack_tar(decoder(codec, reader)?, staging, rules, unpacked).map_err(io::Error::from)
         }
         Format::Stream(named) => {
             let codec = sniff(reader.fill_buf()?).unwrap_or(named);
             let mut output = BufWriter::new(File::create_new(staging.join(stem))?);
-            io::copy(&mut decoder(codec, reader)?, &mut output).map(drop)
+            io::copy(&mut decoder(codec, reader)?, &mut output)?;
+            io::Write::flush(&mut output)
         }
     }
 }

@@ -1,0 +1,206 @@
+import { createEffect, createSignal, feed, untrack, type Child } from "@lantharos/adler";
+import { Button, Dialog, Icon, Switch, TextField, Spinner, t } from "@luft/porcelain";
+import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../../src/lib/bindings";
+import { heading, row } from "../controls";
+import { computer, Feature, dialog, setDialog, info, picker, jump } from "../sections/shared";
+import { Action, close, confirm, loading, run } from "./common";
+
+function pairing(request: PairingRequest) {
+  const { id, name, kind, code, device } = request;
+  const [value, set] = createSignal("");
+  const title = t("settings-bluetooth-request-" + kind, { name: name || t("settings-bluetooth-request-unnamed") });
+  const respond = (ok: boolean) => {
+    if (kind === "display") {
+      if (!ok) run("cancel", device);
+    } else run("answer", { id, value: ok ? value().trim() : null });
+    close();
+  };
+  const ready = () => (kind === "passkey" ? /^\d{1,6}$/.test(value().trim()) : kind !== "pin" || !!value().trim());
+  return (
+    <Dialog
+      title={title}
+      onClose={() => respond(false)}
+      actions={
+        <Button
+          primary
+          label={t("settings-bluetooth-" + (kind === "display" ? "done" : kind === "authorize" ? "allow" : "pair"))}
+          disabled={() => !ready()}
+          onClick={() => respond(true)}
+        />
+      }
+    >
+      {code && <view class="justify-center text-[29px] font-semibold py-4">{code}</view>}
+      {(kind === "pin" || kind === "passkey") && (
+        <TextField label={title} value={value} autoFocus onChange={set} onSubmit={() => ready() && respond(true)} />
+      )}
+    </Dialog>
+  );
+}
+
+function details(device: BluetoothDevice) {
+  const { path, name, kind, address, battery } = device;
+  const [trusted, set] = createSignal(device.trusted);
+  setDialog(() => () => (
+    <Dialog
+      title={name}
+      onClose={close}
+      actions={
+        <Button
+          label={t("settings-bluetooth-forget")}
+          onClick={() =>
+            confirm(t("settings-bluetooth-forget-confirm", { name }), address, t("settings-bluetooth-forget"), "forget", path)
+          }
+        />
+      }
+    >
+      <view class="flex-col">
+        {info("settings-bluetooth-type", t("settings-bluetooth-kind-" + kind))}
+        {info("settings-bluetooth-address", address)}
+        {battery !== null && info("settings-bluetooth-battery", battery + "%")}
+        {row(
+          t("settings-bluetooth-autoconnect"),
+          <Switch
+            checked={trusted}
+            label={t("settings-bluetooth-autoconnect")}
+            onChange={(next) => run("trust", { device: path, trusted: next }, () => set(next))}
+          />,
+        )}
+      </view>
+    </Dialog>
+  ));
+}
+
+export function BluetoothPage() {
+  const state = feed<Bluetooth | null>("settings.bluetooth");
+  const request = feed<PairingRequest | null>("settings.pairing");
+  const windows = feed<WindowsDevice[]>("settings.windows");
+  const [imported, setImported] = createSignal(false);
+  let active: (() => Child) | undefined;
+  createEffect(() => {
+    const next = request();
+    untrack(() => {
+      if (next) {
+        active = () => pairing(next);
+        setDialog(() => active!);
+      } else if (active && dialog() === active) close();
+    });
+  });
+  const preview = computer().preview;
+  const item = (device: BluetoothDevice, paired: boolean) => {
+    const { kind, name, path, battery, connected } = device;
+    const icons: Record<string, string> = {
+      gamepad: "gamepad-2",
+      phone: "smartphone",
+      computer: "laptop",
+      display: "monitor",
+      other: "bluetooth",
+    };
+    const op = paired ? (connected ? "disconnect" : "connect") : "pair";
+    return (
+      <view class="items-center gap-3 h-[58px]">
+        <Icon name={icons[kind] ?? kind} />
+        <view class="grow min-w-0 truncate">{name || device.address}</view>
+        {battery !== null && <view class="text-sm text-muted">{battery + "%"}</view>}
+        {paired && !preview && <Button label={t("settings-network-details")} onClick={() => details(device)} />}
+        {!preview && (
+          <Action
+            label={t("settings-bluetooth-" + op)}
+            op={op}
+            data={() => path}
+            done={() => {
+              if (active && dialog() === active) close();
+            }}
+          />
+        )}
+      </view>
+    );
+  };
+  return () => {
+    const data = state();
+    if (data === undefined) return loading();
+    if (!data?.adapter)
+      return (
+        <Feature
+          icon="bluetooth"
+          title={t(data?.hardwareBlocked ? "settings-bluetooth-hardware-off" : "settings-bluetooth-missing")}
+        />
+      );
+    const a = data.adapter;
+    const duration = (s: number) =>
+      s ? t("settings-bluetooth-visible-for", { minutes: s / 60 }) : t("settings-bluetooth-visible-until-off");
+    return (
+      <>
+        <Feature
+          icon="bluetooth"
+          title={a.name}
+          description={
+            data.hardwareBlocked
+              ? t("settings-bluetooth-hardware-off")
+              : a.discovering
+                ? t("settings-bluetooth-searching")
+                : undefined
+          }
+        >
+          {a.discovering && <Spinner />}
+          {!preview && !data.hardwareBlocked && (
+            <Switch label={t("settings-page-bluetooth")} checked={a.powered} onChange={(on) => run("power", on)} />
+          )}
+        </Feature>
+        {a.powered && (
+          <>
+            {!preview &&
+              row(
+                t("settings-bluetooth-visible"),
+                <Switch
+                  label={t("settings-bluetooth-visible")}
+                  checked={a.discoverable}
+                  onChange={(visible) => run("visible", { visible, timeout: a.discoverableTimeout || 120 })}
+                />,
+              )}
+            {!preview &&
+              a.discoverable &&
+              picker(
+                t("settings-bluetooth-visible-duration"),
+                "clock",
+                [120, 300, 600, 0].map((id) => ({ id, label: duration(id) })),
+                () => a.discoverableTimeout,
+                (timeout) => run("visible", { visible: true, timeout }),
+              )}
+            {!!data.paired.length && heading("settings-bluetooth-paired")}
+            {data.paired.map((d) => item(d, true))}
+            {heading("settings-bluetooth-nearby")}
+            {data.nearby.map((d) => item(d, false))}
+            {!preview &&
+              !!windows()?.length &&
+              !imported() &&
+              jump(t("settings-bluetooth-windows"), "laptop", () =>
+                setDialog(() => () => (
+                  <Dialog
+                    title={t("settings-bluetooth-windows")}
+                    onClose={close}
+                    actions={
+                      <Action
+                        primary
+                        label={t("settings-bluetooth-pair")}
+                        op="import"
+                        done={() => {
+                          setImported(true);
+                          close();
+                        }}
+                      />
+                    }
+                  >
+                    <view>
+                      {windows()
+                        ?.map((w) => w.name || w.device)
+                        .join(", ")}
+                    </view>
+                  </Dialog>
+                )),
+              )}
+          </>
+        )}
+      </>
+    );
+  };
+}

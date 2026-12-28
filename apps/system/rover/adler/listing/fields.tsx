@@ -1,0 +1,149 @@
+import { batch, createMemo, createSignal, For, type Accessor } from "@lantharos/adler";
+import { Icon, colors, t } from "@luft/porcelain";
+import { defaults, type Column } from "../navigation/preferences.ts";
+import type { Tabs } from "../navigation/tabs.tsx";
+import { kind, type Browser, type Entry } from "../model.ts";
+
+const sort = (id: Column["id"]) => (id === "date" ? "modified" : id);
+export function fields(tabs: Tabs, width: Accessor<number>) {
+  const visible = createMemo(() => {
+    let room = width() - 164;
+    const shown: Column[] = [];
+    for (const column of tabs.fields()) {
+      if (!column.visible) continue;
+      room -= column.width + 10;
+      if (room < 0) break;
+      shown.push(column);
+    }
+    return shown;
+  });
+  function update(column: Column, patch: Partial<Column>) {
+    tabs.setFields((all) => all.map((item) => (item.id === column.id ? { ...item, ...patch } : item)));
+  }
+  function move(column: Column, dx: number) {
+    const list = tabs.fields().slice();
+    const i = list.findIndex((c) => c.id === column.id);
+    const j = i + Math.sign(dx);
+    if (!list[j] || Math.abs(dx) < list[j]!.width / 2) return;
+    list.splice(j, 0, ...list.splice(i, 1));
+    tabs.setFields(list);
+  }
+  return { visible, update, move, all: tabs.fields, reset: () => tabs.setFields(defaults) };
+}
+
+type Fields = ReturnType<typeof fields>;
+export function Head({ app, fields }: { app: Browser; fields: Fields }) {
+  const [menu, show] = createSignal(false);
+  function header(item?: Accessor<Column>) {
+    const field = item ? sort(item().id) : "name";
+    const name = t("rover-sort-" + field);
+    const [delta, shift] = createSignal(0);
+    let initial = 0;
+    return (
+      <view
+        class="items-center gap-1.5 h-8 min-w-0"
+        style={() => ({ width: item?.().width ?? 0, grow: item ? 0 : 1, justify: field === "size" ? "end" : "start" })}
+      >
+        <view
+          class="grow min-w-0 items-center gap-1.5 h-8"
+          style={() => ({
+            x: delta(),
+            justify: field === "size" ? "end" : "start",
+            background: delta() ? colors.selected : undefined,
+          })}
+          accessibility={{ role: "button", label: name }}
+          onDrag={
+            item
+              ? {
+                  move: (dx) => shift(dx),
+                  end: () => {
+                    fields.move(item(), delta());
+                    shift(0);
+                  },
+                  cancel: () => shift(0),
+                }
+              : undefined
+          }
+          onClick={() =>
+            batch(() => {
+              app.reverse(app.sort() === field ? !app.descending() : field === "modified" || field === "size");
+              app.sortBy(field);
+            })
+          }
+        >
+          <view class="min-w-0 truncate text-[13px] text-muted">{name}</view>
+          {() => app.sort() === field && <Icon name={app.descending() ? "go-down" : "go-up"} color={colors.muted} size={13} />}
+        </view>
+        {item && (
+          <view
+            class="w-2 h-7 justify-center items-center"
+            accessibility={{ role: "button", label: t("rover-list-resize", { column: name }) }}
+            onDrag={{
+              start: () => {
+                initial = item().width;
+              },
+              move: (dx) => fields.update(item(), { width: Math.max(64, Math.min(320, Math.round(initial + dx))) }),
+              cancel: () => fields.update(item(), { width: initial }),
+            }}
+          >
+            <view class="w-px h-3 bg-line" />
+          </view>
+        )}
+      </view>
+    );
+  }
+  return (
+    <view class="items-center h-8 px-2.5 mx-[18px] gap-2.5 shrink-0" onMenu={() => show(true)}>
+      {header()}
+      <For each={fields.visible} by={(c) => c.id}>
+        {(item) => header(item)}
+      </For>
+      {() =>
+        menu() && (
+          <popup
+            side="bottom"
+            align="end"
+            onClose={() => show(false)}
+            class="w-[205px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
+          >
+            {() =>
+              fields.all().map((column) => (
+                <view
+                  class="h-8 items-center gap-2 hover:bg-hover px-2 rounded-[9px] text-sm"
+                  onClick={() => fields.update(column, { visible: !column.visible })}
+                >
+                  {column.visible ? <Icon name="check" size={15} /> : <view class="w-[15px]" />}
+                  {t("rover-sort-" + sort(column.id))}
+                </view>
+              ))
+            }
+            <view
+              class="h-8 items-center hover:bg-hover px-2 rounded-[9px] text-sm"
+              onClick={() => {
+                fields.reset();
+                show(false);
+              }}
+            >
+              {t("rover-list-reset-columns")}
+            </view>
+          </popup>
+        )
+      }
+    </view>
+  );
+}
+
+export function Cells({ entry, fields }: { entry: Entry; fields: Fields }) {
+  return (
+    <For each={fields.visible} by={(c) => c.id}>
+      {(column) => (
+        <view
+          class="text-[13px] text-muted truncate pr-3"
+          style={() => ({ width: column().width, textAlign: column().id === "size" ? "end" : "start" })}
+        >
+          {column().id === "kind" ? kind(entry) : column().id === "date" ? entry.modified : entry.size}
+        </view>
+      )}
+    </For>
+  );
+}

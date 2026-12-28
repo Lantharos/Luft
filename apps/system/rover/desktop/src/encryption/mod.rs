@@ -7,6 +7,7 @@ pub mod hold;
 mod identity;
 mod keys;
 pub mod lock;
+pub mod native;
 mod private;
 mod unlocking;
 pub mod vault;

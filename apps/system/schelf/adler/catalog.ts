@@ -1,3 +1,4 @@
+import type { DashboardPage } from "./developer/dashboard.tsx";
 import { type AppInfo } from "@lantharos/adler";
 import { t } from "@luft/porcelain";
 
@@ -23,7 +24,8 @@ export const categories = {
   system: "preferences-system",
 };
 
-export type Section = keyof typeof primary | keyof typeof categories | "apps" | "account" | "sources" | "files";
+export type Section =
+  keyof typeof primary | keyof typeof categories | "popular" | "updated" | "apps" | "account" | "sources" | "files";
 
 export interface Item {
   id: string;
@@ -53,14 +55,17 @@ export interface Page {
   section: Section;
   query?: string;
   product?: Item;
+  dashboard?: DashboardPage;
 }
 
 export function pageTitle(page: Page): string {
+  if (page.dashboard) return page.dashboard.title;
   if (page.product) return page.product.name;
   if (page.query) return t("title-search", { query: page.query.trim() });
   if (page.section === "files") return t("install-window-title");
   if (page.section === "sources") return t("title-sources");
   if (page.section === "account") return t("sidebar-account");
+  if (page.section === "popular" || page.section === "updated") return t("title-" + page.section);
   if (page.section === "apps") return t("search-apps");
   return t(page.section in primary ? `title-${page.section}` : `category-${page.section}`);
 }

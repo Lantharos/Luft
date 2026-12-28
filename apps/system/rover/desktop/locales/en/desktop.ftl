@@ -132,17 +132,6 @@ rover-apps-no-default = This kind of file can't have a default app
 
 ## Projects
 
-rover-vcs-no-git = Git executable not found
-# The first variable is a folder, the second what went wrong.
-rover-vcs-git-failed = Failed to run Git from { $folder }: { $error }
-rover-vcs-conflicts = Resolve conflicts before syncing
-rover-vcs-uncommitted = Commit or discard changes before syncing
-rover-vcs-behind = Remote has changes. Pull first from a terminal.
-rover-vcs-no-project = No versioned project found
-# The text of a commit.
-rover-vcs-message-required = Message is required
-rover-vcs-folder-gone = Project folder no longer exists: { $folder }
-rover-vcs-untrusted = { $folder } isn't a trusted folder
 
 ## Drives
 

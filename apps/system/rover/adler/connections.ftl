@@ -1,0 +1,14 @@
+rover-vault-settings = Encryption…
+rover-vault-actions = Encryption
+rover-vault-lock-now = Lock { $name }
+rover-vault-recovery-copy = Copy key
+rover-vault-recovery-print = Print…
+rover-vault-recovery-save = Save…
+rover-vault-input-current = Current password
+rover-vault-recovery-safe = I’ve kept my recovery key
+rover-vault-key-required = Plug in a security key, then try again.
+rover-cloud-online-document = Online document
+rover-cloud-remove-question = Move { $name } to Drive’s trash?
+rover-cloud-try-again = Try again
+rover-vault-confirm-recovery = Keep this key somewhere safe before closing.
+rover-cloud-remove-several = Move { $count } items to Drive’s trash?

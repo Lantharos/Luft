@@ -19,7 +19,7 @@ pub const TOUCH: AppEvent<u32> = AppEvent::new("security-key.touch");
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-struct FoundSecurityKey {
+pub struct FoundSecurityKey {
     found: bool,
     has_pin: bool,
     checks_fingerprints: bool,
@@ -108,7 +108,7 @@ pub async fn plugged_in() -> bool {
     plugged().await.is_ok_and(|(found, _, _)| found)
 }
 
-async fn find(Empty {}: Empty) -> Result<FoundSecurityKey, String> {
+pub async fn find(Empty {}: Empty) -> Result<FoundSecurityKey, String> {
     let (found, has_pin, checks_fingerprints) = plugged().await.map_err(|error| explain(&error))?;
     Ok(FoundSecurityKey {
         found,
@@ -117,7 +117,7 @@ async fn find(Empty {}: Empty) -> Result<FoundSecurityKey, String> {
     })
 }
 
-async fn listen_for_touches(events: Events) {
+async fn listen_for_touches(touch: impl Fn(u32)) {
     let Ok(system) = dbus::system().await else {
         return;
     };
@@ -135,9 +135,26 @@ async fn listen_for_touches(events: Events) {
     };
     while let Some(message) = messages.next().await {
         if let Ok(step) = message.and_then(|message| message.body().deserialize::<u32>()) {
-            events.emit(TOUCH, step);
+            touch(step);
         }
     }
+}
+
+pub async fn enroll<Fut>(
+    pin: String,
+    add: fn(String) -> Fut,
+    touch: impl Fn(u32) + Send + 'static,
+) -> Result<SignInChange, String>
+where
+    Fut: Future<Output = zbus::Result<String>> + Send + 'static,
+{
+    static LISTENING: OnceLock<()> = OnceLock::new();
+    LISTENING.get_or_init(|| {
+        luft_app::spawn(listen_for_touches(touch));
+    });
+    tokio::time::timeout(WAIT_FOR_TOUCH, async { outcome(add(pin).await) })
+        .await
+        .unwrap_or(Ok(SignInChange::Refused(SignInRefusal::TimedOut)))
 }
 
 /// Finding a plugged-in key and adding it, with `add` asking for the key
@@ -147,7 +164,6 @@ pub fn register<Fut>(window: SabineWindow, events: &Events, add: fn(String) -> F
 where
     Fut: Future<Output = zbus::Result<String>> + Send + 'static,
 {
-    static LISTENING: OnceLock<()> = OnceLock::new();
     window
         .bridge_event(&TOUCH)
         .command_async("security_key_find", find)
@@ -155,12 +171,10 @@ where
             "security_key_add",
             events,
             move |events: Events, SecurityKeyPin { pin }: SecurityKeyPin| async move {
-                LISTENING.get_or_init(|| {
-                    luft_app::spawn(listen_for_touches(events));
-                });
-                tokio::time::timeout(WAIT_FOR_TOUCH, async { outcome(add(pin).await) })
-                    .await
-                    .unwrap_or(Ok(SignInChange::Refused(SignInRefusal::TimedOut)))
+                enroll(pin, add, move |step| {
+                    events.emit(TOUCH, step);
+                })
+                .await
             },
         )
 }

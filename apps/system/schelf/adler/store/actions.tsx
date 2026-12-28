@@ -1,3 +1,4 @@
+import { locked, Managed } from "../permissions/policy.tsx";
 import { permissions as listPermissions, type Access } from "./access.ts";
 import { batch, createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
 import { Button, Dialog, Icon, Scroll, t } from "@luft/porcelain";
@@ -35,7 +36,7 @@ const report = feed<Progress>("schelf.progress");
 function perform(action: Action) {
   setProgress(null);
   select(action);
-  post("schelf.run", action.key);
+  post("schelf.run", { key: action.key, title: action.name });
 }
 
 export function confirm(action: Action) {
@@ -56,11 +57,21 @@ export function remove(record: Installed) {
     message: t("remove-" + type, { name: record.name, folder: record.path ?? record.name }),
   });
 }
+export function checkOnce() {
+  if (!untrack(preview) && !untrack(found) && !untrack(checking)) check();
+}
 function check() {
   setChecking(true);
   post("schelf.check", null);
 }
 export function listen() {
+  const external = feed<number>("schelf.external");
+  createEffect(() => {
+    if (external()) {
+      post("schelf.inventory", null);
+      if (untrack(found) && !untrack(checking)) check();
+    }
+  });
   createEffect(() => {
     if (found()) setChecking(false);
   });
@@ -114,7 +125,9 @@ export function Review() {
   const label = action.updates
     ? t("updates-update-all")
     : t(kind === "remove" ? "remove-confirm" : `app-consent-${key}${full ? "-full" : ""}`);
+  const denied = () => locked(action.key) || !!action.updates?.some((update) => locked(update.key));
   const approve = () => {
+    if (denied()) return;
     setBusy(true);
     setError("");
     queue = action.updates?.slice(1) ?? [];
@@ -135,11 +148,19 @@ export function Review() {
       actions={
         <>
           <Button label={t("remove-cancel")} onClick={cancel} />
-          <Button label={action.label ?? label} primary destructive={kind === "remove"} onClick={approve} busy={busy} />
+          <Button
+            label={action.label ?? label}
+            primary
+            destructive={kind === "remove"}
+            onClick={approve}
+            busy={busy}
+            disabled={denied}
+          />
         </>
       }
     >
       <view class="flex-col gap-2 text-sm">
+        {() => denied() && <Managed />}
         {source && <view class="text-muted">{source}</view>}
         {action.updates && (
           <view class="h-[140px]">

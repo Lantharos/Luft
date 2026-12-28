@@ -1,15 +1,16 @@
-mod actions;
-mod agent;
+pub mod actions;
+pub mod agent;
 pub mod rfkill;
+pub mod signals;
 mod snapshot;
 mod watch;
-mod windows;
+pub mod windows;
 
 use luft_app::dbus;
 use luft_app::dbus::objects::Objects;
 use luft_app::{Commands, Empty, Events};
 use luft_i18n::t;
-use sabine::SabineWindow;
+use sabine::{AppEvent, SabineWindow};
 use serde::Deserialize;
 use zbus::fdo::DBusProxy;
 use zbus::names::BusName;
@@ -19,6 +20,17 @@ use snapshot::{Adapter, Bluetooth};
 use specta::Type;
 
 use crate::L10N;
+
+const REQUEST: AppEvent<agent::PairingRequest> = AppEvent::new("bluetooth.request");
+const CANCEL: AppEvent<()> = AppEvent::new("bluetooth.cancel");
+impl agent::Prompt for Events {
+    fn request(&self, request: agent::PairingRequest) {
+        self.emit(REQUEST, request);
+    }
+    fn cancel(&self) {
+        self.emit(CANCEL, ());
+    }
+}
 
 const SERVICE: &str = "org.bluez";
 const ADAPTER: &str = "org.bluez.Adapter1";
@@ -58,7 +70,7 @@ struct PairingAnswer {
     value: Option<String>,
 }
 
-async fn bluetooth() -> Result<Bluetooth, String> {
+pub async fn bluetooth() -> Result<Bluetooth, String> {
     Ok(snapshot::build(
         &Objects::fetch(dbus::system().await?, SERVICE, "/").await?,
     ))
@@ -84,7 +96,7 @@ pub async fn present() -> bool {
             .is_ok_and(|objects| objects.implementing(ADAPTER).next().is_some())
 }
 
-async fn adapter() -> Result<Adapter, String> {
+pub async fn adapter() -> Result<Adapter, String> {
     bluetooth()
         .await?
         .adapter
@@ -119,8 +131,8 @@ async fn close(events: Events, Empty {}: Empty) -> Result<(), String> {
 
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     window
-        .bridge_event(&agent::REQUEST)
-        .bridge_event(&agent::CANCEL)
+        .bridge_event(&REQUEST)
+        .bridge_event(&CANCEL)
         .bridge_event(&watch::CHANGED)
         .with_async("bluetooth_open", events, open)
         .with_async("bluetooth_close", events, close)

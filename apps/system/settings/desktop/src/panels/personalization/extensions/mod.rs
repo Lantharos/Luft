@@ -24,13 +24,13 @@ const PAGE_CHANGED: AppEvent<String> = AppEvent::new("extensions.page-changed");
 
 static WATCH: Once = Once::new();
 
-async fn proxy() -> Result<Proxy<'static>, String> {
+pub async fn proxy() -> Result<Proxy<'static>, String> {
     Proxy::new(dbus::session().await?, ROOF, PATH, INTERFACE)
         .await
         .map_err(dbus::failed)
 }
 
-async fn list() -> Result<Vec<Extension>, String> {
+pub async fn list() -> Result<Vec<Extension>, String> {
     let listed: Vec<Listed> = proxy()
         .await?
         .call("List", &())
@@ -106,13 +106,13 @@ async fn set(
 }
 
 #[derive(Deserialize, specta::Type)]
-struct ExtensionShortcutChange {
+pub struct ExtensionShortcutChange {
     id: String,
     key: String,
     accelerators: Option<Vec<String>>,
 }
 
-async fn set_shortcut(
+pub async fn set_shortcut(
     ExtensionShortcutChange {
         id,
         key,

@@ -1,3 +1,5 @@
+#[path = "connections/servers.rs"]
+mod servers;
 use super::Place;
 use crate::Sender;
 use gio::{Cancellable, File, VolumeMonitor, glib, prelude::*};
@@ -17,6 +19,7 @@ struct Device {
 }
 
 fn volumes(monitor: &VolumeMonitor, out: &Sender, preview: bool) {
+    super::connections::folders(out);
     let mut devices = Vec::new();
     for mount in monitor.mounts() {
         let file = mount.root();
@@ -63,21 +66,46 @@ fn settings() -> PathBuf {
     glib::user_config_dir().join("rover/settings.json")
 }
 
-fn pins(value: &Value) -> Vec<Place> {
+#[derive(serde::Serialize)]
+struct Pin {
+    #[serde(flatten)]
+    place: Place,
+    directory: bool,
+    look: Option<rover_lib::FolderLook>,
+}
+
+fn pins(value: &Value) -> Vec<Pin> {
     value["sidebar"]
         .as_array()
         .into_iter()
         .flatten()
         .filter_map(|entry| {
-            if entry["kind"] != "pinned" || entry["isDir"] != true {
+            if entry["kind"] != "pinned" {
                 return None;
             }
             let file = File::for_path(entry["path"].as_str()?);
-            let mut place = Place::new(&file, "folder");
+            let directory = entry["isDir"] == true;
+            let mut place = Place::new(
+                &file,
+                if directory {
+                    "folder"
+                } else {
+                    "text-x-generic"
+                },
+            );
             if let Some(name) = entry["name"].as_str() {
                 place.name = name.to_owned();
             }
-            Some(place)
+            let look = if directory {
+                file.path().and_then(|p| rover_lib::folder_look(&p))
+            } else {
+                None
+            };
+            Some(Pin {
+                place,
+                directory,
+                look,
+            })
         })
         .collect()
 }
@@ -122,7 +150,9 @@ fn toggle(uri: &str, value: &mut Value) -> Result<(), Box<dyn std::error::Error>
         sidebar.remove(i);
     } else {
         let name = Place::new(&file, "folder").name;
-        sidebar.push(json!({"kind":"pinned","name":name,"path":path,"isDir":true,"icon":null}));
+        sidebar.push(
+            json!({"kind":"pinned","name":name,"path":path,"isDir":path.is_dir(),"icon":null}),
+        );
     }
     Ok(())
 }
@@ -138,6 +168,7 @@ fn update(
         None => load()?,
     };
     match topic {
+        "rover.remember" | "rover.forget" => servers::remember(topic, json, &mut value)?,
         "rover.pin" => toggle(&serde_json::from_str::<String>(json)?, &mut value)?,
         "rover.mode" => {
             let (path, mode) = serde_json::from_str::<(String, String)>(json)?;
@@ -148,7 +179,15 @@ fn update(
         }
         "rover.layout" => {
             let layout: Value = serde_json::from_str(json)?;
-            for key in ["sortBy", "sortAsc", "gridSize", "showHidden"] {
+            for key in [
+                "sortBy",
+                "sortAsc",
+                "gridSize",
+                "showHidden",
+                "listColumns",
+                "groupBy",
+                "detailsOpen",
+            ] {
                 value[key] = layout[key].clone();
             }
         }
@@ -165,6 +204,9 @@ fn update(
             Cancellable::NONE,
         )?;
     }
+    if matches!(topic, "rover.remember" | "rover.forget") {
+        servers::list(out, &value)
+    }
     if topic == "rover.pin" {
         out.send("rover.pins", &pins(&value));
     }
@@ -178,7 +220,7 @@ fn navigate(out: &Sender, file: &File) {
     out.send("rover.destination", &[file.uri().as_str()]);
 }
 
-fn resolve(base: &str, address: &str, out: Sender) {
+fn resolve(base: &str, address: &str, out: Sender, active: &mut Cancellable) {
     let address = address.trim();
     let file = if address == "~" || address.starts_with("~/") {
         File::for_path(glib::home_dir())
@@ -196,25 +238,7 @@ fn resolve(base: &str, address: &str, out: Sender) {
         navigate(&out, &file);
         return;
     }
-    if !["sftp", "smb", "ftp", "dav", "davs", "nfs", "afp", "ftps"]
-        .iter()
-        .any(|s| file.has_uri_scheme(s))
-    {
-        out.send("rover.locationError", &[""]);
-        return;
-    }
-    let target = file.clone();
-    file.mount_enclosing_volume(
-        gio::MountMountFlags::NONE,
-        gio::MountOperation::NONE,
-        Cancellable::NONE,
-        move |result| match result {
-            Err(e) if !e.matches(gio::IOErrorEnum::AlreadyMounted) => {
-                out.send("rover.locationError", &[e.message()])
-            }
-            _ => navigate(&out, &target),
-        },
-    );
+    servers::connect(address, out, false, active);
 }
 
 pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str) -> bool {
@@ -228,23 +252,37 @@ pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str) -> bool {
     monitor.connect_mount_removed(move |m, _| volumes(m, &removed, memory));
     volumes(&monitor, &out, memory);
     let data = load().map(|(data, _)| data).unwrap_or_else(|_| json!({}));
+    servers::list(&out, &data);
     out.send("rover.pins", &pins(&data));
     out.send(
         "rover.layout",
         &json!({
-            "folderViewModes":data["folderViewModes"],"gridSize":data["gridSize"],
+            "listColumns":data["listColumns"],"groupBy":data["groupBy"],"detailsOpen":data["detailsOpen"],"folderViewModes":data["folderViewModes"],"gridSize":data["gridSize"],
             "sortBy":data["sortBy"],"sortAsc":data["sortAsc"],"showHidden":data["showHidden"],
         }),
     );
+    let mut active = Cancellable::new();
     let mut preview = memory.then_some(data);
     move |topic, json| {
         match topic {
             "rover.address" => {
                 if let Ok((base, address)) = serde_json::from_str::<(String, String)>(json) {
-                    resolve(&base, &address, out.clone());
+                    resolve(&base, &address, out.clone(), &mut active);
                 }
             }
-            "rover.pin" | "rover.mode" | "rover.layout" => {
+            "rover.connect" => {
+                if let Ok((address, keep)) = serde_json::from_str::<(String, bool)>(json) {
+                    servers::connect(&address, out.clone(), keep, &mut active)
+                }
+            }
+            "rover.stopConnecting" => active.cancel(),
+            "rover.nearby" => servers::nearby(out.clone()),
+            "rover.answer" => {
+                if let Ok(answer) = serde_json::from_str(json) {
+                    rover_lib::servers::respond(answer)
+                }
+            }
+            "rover.remember" | "rover.forget" | "rover.pin" | "rover.mode" | "rover.layout" => {
                 if let Err(err) = update(topic, json, &out, &mut preview) {
                     out.send("rover.locationError", &[err.to_string()]);
                 }

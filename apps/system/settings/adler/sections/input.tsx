@@ -1,3 +1,4 @@
+import { KeyboardTools } from "../keyboard/dictation";
 import { feed } from "@lantharos/adler";
 import { IconButton, Switch, t } from "@luft/porcelain";
 import { adjust, change, heading, options, read, row, segment, select, stepper, toggle } from "../controls";
@@ -75,6 +76,7 @@ export function Keyboard() {
   return (
     <>
       <Inputs />
+      <KeyboardTools />
       {heading("settings-keyboard-typing")}
       {toggle("keyboard.repeat", "settings-keyboard-repeat")}
       {adjust("keyboard.delay", "settings-keyboard-repeat-delay", 100, 2000, 50, delay)}

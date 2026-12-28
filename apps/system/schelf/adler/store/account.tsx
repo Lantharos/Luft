@@ -17,11 +17,11 @@ interface Result {
   state: "waiting" | "approved" | "declined" | "expired";
   intervalMs: number;
 }
-const profile = feed<Response<Profile>>("schelf.profile");
+export const profile = feed<Response<Profile>>("schelf.profile");
 const approval = feed<Response<Approval>>("schelf.approval");
 const result = feed<Response<Result>>("schelf.signin-state");
 
-export function Account({ show }: { show: (item: Item) => void }) {
+export function Account({ show, developer }: { developer: () => void; show: (item: Item) => void }) {
   const [active, setActive] = createSignal<Approval | null>(null);
   const [error, setError] = createSignal("");
   const [waiting, setWaiting] = createSignal(false);
@@ -34,6 +34,10 @@ export function Account({ show }: { show: (item: Item) => void }) {
   };
   const poll = (ms: number) => {
     cancel = after(ms, () => post("schelf.poll", ms));
+  };
+  const refresh = (topic: string) => {
+    setWaiting(true);
+    post(topic, null);
   };
   const begin = () => {
     setError("");
@@ -93,6 +97,17 @@ export function Account({ show }: { show: (item: Item) => void }) {
                     post("schelf.signout", null);
                   }}
                 />
+              </view>
+              <view class="gap-2">
+                <Button label={t("store-developer")} onClick={developer} />
+                <Button
+                  label={t("store-refresh-account")}
+                  disabled={waiting}
+                  onClick={() => refresh("schelf.refreshAccount")}
+                />
+                {!!current.notices.lost.length && (
+                  <Button label={t("store-dismiss")} disabled={waiting} onClick={() => refresh("schelf.dismiss")} />
+                )}
               </view>
               {current.notices.lost.map(({ name, channel }) => (
                 <view class="text-sm text-muted">{t("account-lost", { name, channel })}</view>

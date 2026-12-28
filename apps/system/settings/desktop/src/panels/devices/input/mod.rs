@@ -1,8 +1,8 @@
-mod dictation;
+pub mod dictation;
 mod layouts;
 mod methods;
 mod names;
-mod shortcuts;
+pub mod shortcuts;
 
 use std::collections::HashMap;
 

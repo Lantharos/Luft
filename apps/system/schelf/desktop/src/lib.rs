@@ -4,6 +4,7 @@ mod commands;
 mod developer;
 mod l10n;
 mod library;
+pub mod native;
 mod operations;
 mod windows;
 
@@ -23,14 +24,7 @@ const GLASS_WINDOW: GlassWindow = GlassWindow {
 };
 
 pub fn run_app() -> ! {
-    let arguments: Vec<String> = std::env::args().skip(1).collect();
-    if let Some(code) = luft_sandbox::run(&arguments).or_else(|| {
-        arguments
-            .first()
-            .and_then(|command| background::run(command))
-    }) {
-        std::process::exit(code);
-    }
+    background::dispatch();
     let events = Events::default();
     let queue = Queue::start(events.clone());
     let windows = Windows::new(queue.clone(), events.clone());

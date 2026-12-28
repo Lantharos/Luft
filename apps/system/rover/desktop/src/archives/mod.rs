@@ -1,6 +1,7 @@
 mod apps;
 mod compress;
 mod extract;
+pub use extract::{is_archive, unpack_archive};
 
 use std::fs::{self, File};
 use std::io;

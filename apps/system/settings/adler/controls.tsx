@@ -42,8 +42,11 @@ export function toggle(name: string, id: string, on: Scalar = true, off: Scalar 
 }
 
 export function segment(id: string, current: () => Scalar, options: Option[], choose: (next: Scalar) => void) {
+  return segmentLabel(t(id), current, options, choose);
+}
+
+export function segmentLabel(label: string, current: () => Scalar, options: Option[], choose: (next: Scalar) => void) {
   const selected = createMemo(current);
-  const label = t(id);
   return row(
     label,
     <view class="rounded-full bg-recess p-[3px] gap-0.5 items-center" accessibility={{ role: "group", label }}>

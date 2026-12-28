@@ -34,3 +34,7 @@ settings-adler-permissions-empty = No apps have requested these permissions.
 settings-adler-permissions-unavailable = App permissions are unavailable.
 settings-adler-allowed = Allowed
 settings-adler-denied = Blocked
+settings-adler-printers-unavailable = Printing is unavailable.
+settings-adler-scan = Scan again
+settings-adler-listen-port = Listen port
+settings-adler-firewall-unavailable = Firewall settings are unavailable.

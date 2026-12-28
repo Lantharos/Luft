@@ -5,21 +5,14 @@ import { locked, Managed } from "../permissions/policy.tsx";
 import { confirm } from "../store/actions.tsx";
 import { desktop, inventory, preview, type Product } from "../store/data.ts";
 
-const alternative = feed<Product & { listing: Item }>("schelf.alternative");
+type Alternative = Product & { listing: Item; plan: string };
+const alternative = feed<Alternative>("schelf.alternative");
 
 export function matched(key?: string) {
   const page = alternative();
   return key && page?.plan === key ? page : undefined;
 }
-export function Listing({
-  page,
-  version,
-  show,
-}: {
-  page: Product & { listing: Item };
-  version?: string;
-  show: (item: Item) => void;
-}) {
+export function Listing({ page, version, show }: { page: Alternative; version?: string; show: (item: Item) => void }) {
   const item = page.listing;
   const flathub = item.origin === "flathub";
   const source = t(flathub ? "install-source-flathub" : "install-source-store");

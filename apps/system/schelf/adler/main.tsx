@@ -206,6 +206,8 @@ function Store({ parcel }: { parcel: boolean }) {
       loaded = false;
       request(page(), true);
     });
+  const [pastHeading, setPastHeading] = createSignal(false);
+  const productOffset = (offset: number) => setPastHeading(offset >= 60);
   const activeProduct = createMemo(() => {
     const item = page().product;
     if (!item || item.kind === "installed") return item;
@@ -466,12 +468,12 @@ function Store({ parcel }: { parcel: boolean }) {
             }}
             leading={arrows}
             sidebar={sidebar}
-            title={() => activeProduct()?.name ?? pageTitle(page())}
+            title={() => (pastHeading() ? activeProduct()?.name : null) ?? pageTitle(page())}
           >
             {() => {
               const current = page();
               return (
-                <Scroll>
+                <Scroll onOffset={current.product ? productOffset : undefined}>
                   <view class="flex-col px-[26px] pb-7">{() => content(current)}</view>
                 </Scroll>
               );

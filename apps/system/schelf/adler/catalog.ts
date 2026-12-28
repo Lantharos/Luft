@@ -60,7 +60,7 @@ export interface Page {
 
 export function pageTitle(page: Page): string | null {
   if (page.dashboard) return page.dashboard.title;
-  if (page.product) return page.product.name;
+  if (page.product) return null;
   if (page.query) return t("title-search", { query: page.query.trim() });
   if (page.section === "files") return null;
   if (page.section === "sources") return t("title-sources");

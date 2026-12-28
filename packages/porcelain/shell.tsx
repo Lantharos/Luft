@@ -16,10 +16,12 @@ import { t } from "./locale.ts";
 import { colors } from "./colors.ts";
 import { focusSearch, sidebarOpen, showSidebar, searchFocused, dialogOpen } from "./input/focus.ts";
 
-export function Scroll(props: { children: Child }) {
+export function Scroll(props: { children: Child; onOffset?: (offset: number) => void }) {
   const [visible, setVisible] = createSignal(0);
   const [height, setHeight] = createSignal(0);
   const [offset, setOffset] = createSignal(0);
+  const { onOffset } = props;
+  if (onOffset) createEffect(() => onOffset(offset()));
   const end = createMemo(() => Math.max(0, height() - visible()));
   createEffect(() => setOffset((value) => Math.min(value, end())));
   return (

@@ -46,6 +46,7 @@ export interface Product extends Access {
   download?: { url: string; name: string; size: number };
   withdrawn?: boolean;
   needsLuft?: string;
+  needsReview?: string[];
   added?: boolean;
   disk?: number;
   description: string;
@@ -59,7 +60,7 @@ export interface Product extends Access {
   screenshots?: { url: string }[];
   version?: string;
   size?: number;
-  plan: string;
+  plan?: string;
   installer?: string;
 }
 export interface Response<T> {

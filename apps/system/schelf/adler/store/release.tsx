@@ -1,15 +1,15 @@
 import { open } from "@lantharos/adler";
-import { Button, t } from "@luft/porcelain";
+import { Button, language, t } from "@luft/porcelain";
 import { combined, type Item } from "../catalog.ts";
 import type { Product } from "./data.ts";
 
-export function Release({ page, show }: { page: Product; show: (item: Item) => void }) {
+interface ReleaseProps {
+  page: Product;
+  show: (item: Item) => void;
+}
+
+export function Availability({ page, show }: ReleaseProps) {
   const next = page.replacedBy;
-  const source = page.provenance;
-  const built = source?.origin === "github-actions";
-  const repository = source?.repository;
-  const commit = source?.commit?.slice(0, 7);
-  const notes = page.notes?.trim();
   return (
     <>
       {next ? (
@@ -28,9 +28,30 @@ export function Release({ page, show }: { page: Product; show: (item: Item) => v
           {t(page.version ? "app-newest-needs-luft" : "app-needs-luft", { version: page.needsLuft })}
         </view>
       )}
+      {!!page.needsReview?.length && (
+        <view class="text-muted">
+          {t("app-needs-review", {
+            needs: new Intl.ListFormat(language, { type: "conjunction" }).format(
+              page.needsReview.map((part) => t("extension-access-" + part + ".needs")),
+            ),
+          })}
+        </view>
+      )}
       {page.endedChannel && page.channel && (
         <view class="text-muted">{t("app-channel-ended", { ended: page.endedChannel, channel: page.channel })}</view>
       )}
+    </>
+  );
+}
+
+export function Release({ page }: { page: Product }) {
+  const source = page.provenance;
+  const built = source?.origin === "github-actions";
+  const repository = source?.repository;
+  const commit = source?.commit?.slice(0, 7);
+  const notes = page.notes?.trim();
+  return (
+    <>
       {notes && page.version && (
         <view class="flex-col gap-2">
           <view class="font-semibold text-lg">{t("app-whats-new", { version: page.version })}</view>

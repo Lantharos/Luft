@@ -8,18 +8,21 @@ interface Choice {
 }
 const [choice, choose] = createSignal<Choice | null>(null);
 
-function title(channel: string) {
+function channelTitle(channel: string) {
   return channel === "system" ? t("app-channel-with-luft") : channel.charAt(0).toUpperCase() + channel.slice(1);
 }
-export function Channels({ id, page }: Choice) {
+export function Channels({ id, page, unavailable = false }: Choice & { unavailable?: boolean }) {
+  const label =
+    unavailable && page.channel ? t("product-unavailable-channel", { channel: channelTitle(page.channel) }) : t("app-channel");
+  const action = unavailable ? t("product-change-channel") : channelTitle(page.choice!);
   return (
     <view
       class="items-center gap-3 rounded-xl px-3 h-11 hover:bg-hover"
-      accessibility={{ role: "button", label: t("app-channel") }}
+      accessibility={{ role: "button", label: label + " " + action }}
       onClick={() => choose({ id, page })}
     >
-      <view class="grow">{t("app-channel")}</view>
-      <view class="text-muted text-sm">{title(page.choice!)}</view>
+      <view class="grow min-w-0">{label}</view>
+      <view class="text-muted text-sm">{action}</view>
       <Icon name="go-next" size={16} />
     </view>
   );
@@ -63,12 +66,12 @@ export function ChannelDialog() {
         {page.choices!.map((channel) => (
           <view
             class="h-10 gap-2 rounded-lg px-3 items-center hover:bg-hover"
-            accessibility={() => ({ role: "button", label: title(channel), checked: selected() === channel })}
+            accessibility={() => ({ role: "button", label: channelTitle(channel), checked: selected() === channel })}
             onClick={() => {
               if (!pending()) select(channel);
             }}
           >
-            <view class="grow">{title(channel)}</view>
+            <view class="grow">{channelTitle(channel)}</view>
             {() => selected() === channel && <Icon name="object-select" size={16} />}
           </view>
         ))}

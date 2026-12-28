@@ -17,6 +17,7 @@ use zeroize::Zeroizing;
 
 use crate::Relocation;
 use crate::offline::{Action, Partition, mounted, startup_images};
+use crate::progress::{Step, Steps};
 pub use earlier::EARLIER;
 pub use stop::REASON;
 use ticket::{Phase, Ticket};
@@ -145,7 +146,7 @@ fn keep_running(efi: &Path) -> Result<()> {
     })
 }
 
-fn relocate(efi: &Path, ticket: &Ticket, key: &[u8]) -> Result<()> {
+fn relocate(efi: &Path, ticket: &Ticket, key: &[u8], steps: Steps) -> Result<()> {
     let system = ticket.partition(false)?;
     let journal = mounted(efi, true, |path| {
         ticket.check_request(path)?;
@@ -161,7 +162,7 @@ fn relocate(efi: &Path, ticket: &Ticket, key: &[u8]) -> Result<()> {
             partition: system.clone(),
         }
     };
-    crate::progress::with_key(efi, action, key, |_| Ok(()))?;
+    crate::progress::with_key(efi, action, key, Some(steps), |_| Ok(()))?;
     let boot = Partition::read(efi)?;
     let disk = Path::new("/dev").join(boot.parent.file_name().unwrap());
     check(
@@ -206,14 +207,14 @@ fn within<T>(
     result
 }
 
-fn publish(efi: &Path, ticket: &Ticket, key: &[u8]) -> Result<()> {
+fn publish(efi: &Path, ticket: &Ticket, key: &[u8], steps: Steps) -> Result<()> {
     let partition = ticket.partition(false)?;
     within(ticket, key, false, |folder| {
         let action = Action::Publish {
             partition,
             image: folder.join("public.img"),
         };
-        crate::progress::with_key(efi, action, key, |_| Ok(()))
+        crate::progress::with_key(efi, action, key, Some(steps), |_| Ok(()))
     })
 }
 
@@ -278,10 +279,13 @@ fn upgrade(
     keys: &[Words],
 ) -> Result<()> {
     let recovery = &keys[0];
+    let steps = Steps {
+        encrypts: ticket.encrypts(),
+    };
     if ticket.phase == Phase::Move {
-        relocate(efi, ticket, recovery)?;
+        relocate(efi, ticket, recovery, steps)?;
         stop::power(false)?;
-        publish(efi, ticket, recovery)?;
+        publish(efi, ticket, recovery, steps)?;
         ticket.phase = Phase::Release;
         mounted(efi, false, |path| ticket.save(path, recovery))?;
     }
@@ -292,6 +296,7 @@ fn upgrade(
     ensure!(target.parent == boot.parent, "System disk changed");
     plan.layout.check_target(&boot.disk(false)?, &target)?;
     if ticket.phase == Phase::Release {
+        steps.start(Step::Check);
         pipe(
             Command::new("/usr/bin/trustctl")
                 .args(["encryption", "release-deployment"])
@@ -310,7 +315,7 @@ fn upgrade(
         mounted(efi, false, |path| ticket.save(path, recovery))?;
     }
     stop::power(false)?;
-    import::finish(&system, ticket, keys)?;
+    import::finish(&system, ticket, keys, steps)?;
     mounted(efi, false, |path| {
         crate::offline::cleanup(path)?;
         ticket::remove(path)

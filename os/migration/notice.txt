@@ -1,3 +1,3 @@
-After this update, signing in starts an upgrade that rearranges the drive and gives every account its own encryption. It takes up to several hours and can't be undone.
-Have your drive's recovery key at hand. Settings shows it under Privacy and security, and can replace an older one with 12 words.
-Back up your files, free up space, and keep the computer plugged in and online until it's done.
+If the accounts on this computer don't have their own encryption yet, signing in after this update starts an upgrade that gives it to them. From then on, nobody can open your files until you sign in, including other people on this computer and anyone who takes out its drive.
+The upgrade rewrites the whole drive, which takes hours and can't be undone. Start it when you won't need the computer, such as overnight, and keep it plugged in and online.
+Back up your files and free up space first. If the drive is encrypted, have its recovery key at hand. Settings shows it under Privacy and security, and can replace an older one with 12 words.

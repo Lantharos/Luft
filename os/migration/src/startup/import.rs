@@ -6,6 +6,7 @@ use anyhow::{Context, Result, ensure};
 use sha2::{Digest, Sha256};
 
 use super::{Ticket, Words, check, pipe};
+use crate::progress::{Step, Steps};
 
 const ROOT: &str = "/sysroot";
 const VAR: &str = "/sysroot/state/os/default/var/lib";
@@ -47,7 +48,7 @@ pub(super) fn fingerprint(system: &Path) -> Result<[u8; 32]> {
     Ok(result?.1)
 }
 
-pub(super) fn finish(system: &Path, ticket: &Ticket, keys: &[Words]) -> Result<()> {
+pub(super) fn finish(system: &Path, ticket: &Ticket, keys: &[Words], steps: Steps) -> Result<()> {
     mount(system, "nosuid,noexec,nodev")?;
     let (etc, digest) = database()?;
     ensure!(ticket.accounts == Some(digest), "Account database changed");
@@ -72,6 +73,7 @@ pub(super) fn finish(system: &Path, ticket: &Ticket, keys: &[Words]) -> Result<(
     check(Command::new("/usr/bin/mount").args(["--bind", VAR, "/var/lib"]))?;
     let importing = Path::new("/sysroot/luft-importing").try_exists()?;
     if !importing && !Path::new("/sysroot/luft-accounts").try_exists()? {
+        steps.start(Step::ChangeKey);
         pipe(
             Command::new("/usr/bin/trustctl")
                 .args(["encryption", "convert-machine"])
@@ -81,6 +83,7 @@ pub(super) fn finish(system: &Path, ticket: &Ticket, keys: &[Words]) -> Result<(
         )?;
     }
     let secrets = keys.iter().map(|key| key.as_slice()).collect::<Vec<_>>();
+    steps.start(Step::MoveHomes);
     pipe(
         Command::new("/usr/bin/trustctl")
             .args(["encryption", "import-accounts"])

@@ -69,6 +69,7 @@ pub enum Command {
     ShowFailure(PathBuf),
     LoadDrivers,
     Moving(String),
+    Step { number: u8, of: u8 },
     Progress(Option<u8>),
 }
 
@@ -85,6 +86,10 @@ impl Command {
             "show" => Self::Show(words.next()?.parse().ok()?),
             "status" => Self::Status,
             "load-drivers" => Self::LoadDrivers,
+            "step" => Self::Step {
+                number: words.next()?.parse().ok()?,
+                of: words.next()?.parse().ok()?,
+            },
             "progress" => Self::Progress(match words.next()? {
                 "waiting" => None,
                 value => Some(value.parse().ok().filter(|percent| *percent <= 100)?),
@@ -130,6 +135,7 @@ impl Command {
             Self::ShowFailure(path) => format!("failure show {}", path.display()),
             Self::LoadDrivers => "load-drivers".into(),
             Self::Moving(name) => format!("moving {name}"),
+            Self::Step { number, of } => format!("step {number} {of}"),
             Self::Progress(Some(percent)) => format!("progress {percent}"),
             Self::Progress(None) => "progress waiting".into(),
         }
@@ -199,6 +205,7 @@ mod tests {
             Command::ShowFailure("/run/sushi/failure".into()),
             Command::LoadDrivers,
             Command::Moving("Samsung SSD 990 PRO".into()),
+            Command::Step { number: 2, of: 6 },
             Command::Progress(Some(42)),
             Command::Progress(None),
         ] {

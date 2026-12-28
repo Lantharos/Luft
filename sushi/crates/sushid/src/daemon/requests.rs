@@ -7,6 +7,7 @@ use rustix::net::sockopt::socket_peercred;
 use sushi::config::Config;
 use sushi::ipc::control::{Command, Mode};
 use sushi::notice_file::NoticeFile;
+use sushi::terminal::Terminal;
 
 use crate::notice::{self, Shown};
 
@@ -47,6 +48,14 @@ impl Daemon {
             Command::Show(mode) => {
                 self.activity.set_mode(mode, self.now());
                 self.settle_loader(self.now());
+                if mode == Mode::Shutdown
+                    && matches!(self.phase, Phase::Waiting(_) | Phase::Holding)
+                {
+                    match Terminal::switch_to_unused() {
+                        Ok(terminal) => self.terminal = Some(terminal),
+                        Err(error) => eprintln!("Couldn't leave the desktop's console: {error}"),
+                    }
+                }
                 self.reclaim();
                 match self
                     .key_enrollment
@@ -83,6 +92,10 @@ impl Daemon {
                 self.activity.move_to(name, self.now());
                 self.settle_loader(self.now());
                 self.reclaim();
+                reply(stream, "ok");
+            }
+            Command::Step { number, of } => {
+                self.activity.set_step(number, of, self.now());
                 reply(stream, "ok");
             }
             Command::Progress(percent) => {

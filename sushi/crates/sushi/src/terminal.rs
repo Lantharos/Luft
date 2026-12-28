@@ -10,8 +10,10 @@ use rustix::termios::{
 
 const KDSETMODE: libc::c_ulong = 0x4B3A;
 const KDGKBLED: libc::c_ulong = 0x4B64;
+const VT_OPENQRY: libc::c_ulong = 0x5600;
 const VT_SETMODE: libc::c_ulong = 0x5602;
 const VT_RELDISP: libc::c_ulong = 0x5605;
+const VT_ACTIVATE: libc::c_ulong = 0x5606;
 const VT_AUTO: libc::c_char = 0;
 const VT_PROCESS: libc::c_char = 1;
 const VT_ACKACQ: libc::c_int = 2;
@@ -128,11 +130,31 @@ fn decode(pending: &mut Vec<u8>, escape: &mut Option<String>) -> Vec<Key> {
 
 impl Terminal {
     pub fn open() -> io::Result<Self> {
+        Self::at(active_console())
+    }
+
+    /// Switches to a console nothing uses, which has logind take the display from the desktop
+    /// on the one before.
+    pub fn switch_to_unused() -> io::Result<Self> {
+        let consoles = File::open("/dev/tty0")?;
+        let mut unused: libc::c_int = 0;
+        if unsafe { libc::ioctl(consoles.as_raw_fd(), VT_OPENQRY, &mut unused) } < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        let terminal = Self::at(PathBuf::from(format!("/dev/tty{unused}")))?;
+        terminal.hold();
+        if unsafe { libc::ioctl(consoles.as_raw_fd(), VT_ACTIVATE, unused) } < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(terminal)
+    }
+
+    fn at(console: PathBuf) -> io::Result<Self> {
         let file = OpenOptions::new()
             .read(true)
             .write(true)
             .custom_flags(libc::O_NOCTTY | libc::O_NONBLOCK | libc::O_CLOEXEC)
-            .open(active_console())?;
+            .open(console)?;
         let saved = tcgetattr(&file)?;
         Ok(Self {
             file,

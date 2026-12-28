@@ -16,6 +16,7 @@ pub struct Activity {
     mode: Mode,
     destination: String,
     title: Option<String>,
+    step: Option<(u8, u8)>,
     progress: Option<u8>,
     pace: Option<Pace>,
     left: Option<String>,
@@ -53,6 +54,7 @@ impl Activity {
             mode: Mode::Boot,
             destination: String::new(),
             title: None,
+            step: None,
             progress: None,
             pace: None,
             left: None,
@@ -67,6 +69,7 @@ impl Activity {
         }
         eprintln!("Showing {}", mode.name());
         self.mode = mode;
+        self.step = None;
         match title(mode, &self.destination) {
             Some(title) => {
                 self.title = Some(title);
@@ -94,6 +97,13 @@ impl Activity {
             .then(|| left(taken / f32::from(done) * f32::from(100 - percent)))
     }
 
+    /// Starts another of the parts the activity has, whose progress goes from 0 to 100 again.
+    pub fn set_step(&mut self, number: u8, of: u8, now: f32) {
+        self.step = Some((number, of));
+        self.pace = None;
+        self.set_progress(None, now);
+    }
+
     pub fn set_progress(&mut self, percent: Option<u8>, now: f32) {
         self.left = percent
             .filter(|_| matches!(self.mode, Mode::Upgrade | Mode::Moving))
@@ -102,6 +112,16 @@ impl Activity {
         match percent {
             Some(value) => self.bar.fade_to(f32::from(value) / 100.0, now),
             None => self.bar = Fader::at(0.0),
+        }
+    }
+
+    fn detail(&self) -> Option<String> {
+        let step = self
+            .step
+            .map(|(number, of)| format!("Step {number} of {of}"));
+        match (step, &self.left) {
+            (Some(step), Some(left)) => Some(format!("{step}. {left}")),
+            (step, left) => step.or_else(|| left.clone()),
         }
     }
 
@@ -136,7 +156,7 @@ impl Activity {
                 None => Progress::Waiting(now),
             },
             note,
-            detail: self.left.clone(),
+            detail: self.detail(),
         };
         Some((status, alpha))
     }

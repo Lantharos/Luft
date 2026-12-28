@@ -1,0 +1,139 @@
+import { createEffect, createMemo, createSignal, feed, onKey, post, type Accessor, For } from "@lantharos/adler";
+import { colors, dialogOpen, Icon, t, textFocused } from "@luft/porcelain";
+import { label, type Browser, type Entry, type Place } from "../model.ts";
+import { ContextMenu } from "../actions.tsx";
+import type { Tabs } from "./tabs.tsx";
+
+const height = 35;
+
+function Column({
+  app,
+  tabs,
+  folder,
+  files,
+  parent,
+}: {
+  app: Browser;
+  tabs: Tabs;
+  folder: Place;
+  files: Accessor<Entry[]>;
+  parent?: boolean;
+}) {
+  const [room, setRoom] = createSignal(0);
+  const [offset, scroll] = createSignal(0);
+  const focus = createMemo(() => (parent ? files().findIndex((f) => f.uri === app.location()) : app.selectedIndex()));
+  const limit = createMemo(() => Math.max(0, files().length * height - room()));
+  const y = createMemo(() => Math.min(limit(), offset()));
+  const first = createMemo(() => Math.floor(y() / height));
+  const last = createMemo(() => Math.ceil((y() + room()) / height));
+  createEffect(() => {
+    const top = focus() * height,
+      visible = room();
+    if (top >= 0 && visible) scroll((pos) => Math.max(0, Math.min(top, Math.max(pos, top + height - visible))));
+  });
+  const activate = (entry: Entry) => {
+    if (entry.directory) app.visit(entry.uri);
+    else if (parent) app.activate(entry);
+    else app.click(entry);
+  };
+  return (
+    <view class="flex-col grow w-0 min-h-0 px-2">
+      <view class="h-8 px-2 items-center">
+        <view class="text-sm text-muted font-semibold truncate">{label(folder)}</view>
+      </view>
+      <view
+        class="grow min-h-0 overflow-hidden flex-col"
+        onLayout={(_, h) => setRoom(h)}
+        onFiles={{ drop: (uris) => app.drop(uris, folder.uri) }}
+        onScroll={(dy) => scroll(Math.max(0, Math.min(limit(), y() + dy)))}
+      >
+        {() =>
+          !files().length && <view class="text-sm text-muted p-3">{app.folder()?.error ?? t("rover-empty-folder-title")}</view>
+        }
+        <For
+          each={() =>
+            files()
+              .slice(first(), last())
+              .map((entry, i) => ({ entry, index: i + first() }))
+          }
+          by={(row) => row.entry}
+        >
+          {(row) => {
+            const entry = row().entry;
+            let point: [number, number] = [0, 0];
+            return (
+              <view
+                class="absolute w-full items-center gap-2 px-2 rounded-lg"
+                style={() => ({
+                  height,
+                  y: row().index * height - y(),
+                  background: (parent ? app.location() === entry.uri : app.contains(entry)) ? colors.selected : undefined,
+                  hover: { background: colors.hover },
+                })}
+                onClick={() => activate(entry)}
+                onMiddleClick={() => entry.directory && tabs.add(entry)}
+                givesFiles={() => ({ uris: parent ? [entry.uri] : app.dragging(entry) })}
+                onFiles={entry.directory ? { drop: (uris) => app.drop(uris, entry.uri) } : undefined}
+                onMenu={
+                  parent
+                    ? undefined
+                    : (x, y) => {
+                        point = [x, y];
+                        if (!app.contains(entry)) app.select(entry.uri);
+                        app.setMenu(entry.uri);
+                      }
+                }
+                accessibility={{ role: "listitem", label: entry.name }}
+              >
+                <Icon
+                  name={entry.icon}
+                  size={17}
+                  color={entry.directory ? { light: "#af702e", dark: "#edbc7a" } : colors.muted}
+                />
+                <view class="text-sm grow min-w-0 truncate">{entry.name}</view>
+                {entry.directory && <Icon name="go-next" size={13} color={colors.muted} />}
+                {!parent && <ContextMenu tabs={tabs} app={app} id={entry.uri} point={() => point} />}
+              </view>
+            );
+          }}
+        </For>
+      </view>
+    </view>
+  );
+}
+
+export function Columns({ app, tabs }: { app: Browser; tabs: Tabs }) {
+  const ancestors = feed<{ uri: string; entries: Entry[] }>("rover.parent");
+  const parent = createMemo(() => app.folder()?.path.at(-2));
+  createEffect(() => {
+    const place = parent();
+    if (place) post("rover.parent", place.uri);
+  });
+  const siblings = createMemo(() =>
+    ancestors()?.uri === parent()?.uri ? (ancestors()?.entries.filter((e) => app.hidden() || !e.hidden) ?? []) : [],
+  );
+  onKey((key) => {
+    if (textFocused() || dialogOpen() || key.ctrl || key.alt || key.logo) return;
+    const selected = app.selected();
+    if (key.key === "Left" || key.key === "BackSpace") app.up();
+    if (key.key === "Return" && selected) app.activate(selected);
+    if (key.key === "Right" && selected?.directory) app.activate(selected);
+    if (key.key === "Up" || key.key === "Down") {
+      const index = Math.max(0, Math.min(app.files().length - 1, app.selectedIndex() + (key.key === "Up" ? -1 : 1)));
+      app.select(app.files()[index]?.uri ?? null);
+    }
+  });
+  return (
+    <view class="w-0 grow min-h-0 px-2">
+      {() =>
+        parent() && (
+          <>
+            <Column parent tabs={tabs} app={app} folder={parent()!} files={siblings} />
+            <view class="w-px bg-line" />
+          </>
+        )
+      }
+      {() => app.current() && <Column app={app} tabs={tabs} folder={app.current()!} files={app.files} />}
+    </view>
+  );
+}

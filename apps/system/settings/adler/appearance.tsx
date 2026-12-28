@@ -85,11 +85,11 @@ function style() {
   );
 }
 
-export function Appearance({ open }: { open: (id: Destination) => void }) {
-  const links = Object.keys(details) as Detail[];
+export function Appearance({ open, visible }: { open: (id: Destination) => void; visible: (id: Destination) => boolean }) {
+  const links = (Object.keys(details) as Detail[]).filter(visible);
   return (
     <view class="flex-col">
-      <Preview open={() => open("wallpaper")} />
+      {visible("wallpaper") && <Preview open={() => open("wallpaper")} />}
       {style()}
       <Swatches />
       <view class="my-[14px] h-px bg-line" />

@@ -1,15 +1,16 @@
 import { createMemo, feed, post, type Child } from "@lantharos/adler";
-import { colors, Switch, t } from "@luft/porcelain";
+import { colors, IconButton, Switch, t } from "@luft/porcelain";
 
 type Scalar = boolean | number | string;
+type Setting = Scalar | string[] | number[] | [string, string[]][] | [string, string][];
 type Option = [Scalar, string];
 
-export function read<T extends Scalar | string[] = Scalar>(name: string): T {
+export function read<T extends Setting = Scalar>(name: string): T {
   const [scope, key] = name.split(".") as [string, string];
   return feed<Record<string, T>>(scope)()![key]!;
 }
 
-export function change(values: Record<string, Scalar>) {
+export function change(values: Record<string, Setting>) {
   post("settings.change", values);
 }
 
@@ -45,7 +46,7 @@ export function segment(id: string, current: () => Scalar, options: Option[], ch
   const label = t(id);
   return row(
     label,
-    <view class="rounded-full bg-raised p-[3px] gap-0.5 items-center" accessibility={{ role: "group", label }}>
+    <view class="rounded-full bg-recess p-[3px] gap-0.5 items-center" accessibility={{ role: "group", label }}>
       {options.map(([value, text]) => {
         const active = () => selected() === value;
         const title = text.startsWith("settings-") ? t(text) : text;
@@ -55,7 +56,8 @@ export function segment(id: string, current: () => Scalar, options: Option[], ch
             accessibility={() => ({ role: "button", label: title, checked: active() })}
             style={() => ({
               minWidth: options.length <= 3 ? 81 : 58,
-              background: active() ? { light: "#ffffff", dark: "#ffffff20" } : "#00000000",
+              background: active() ? colors.pressed : "#00000000",
+              boxShadow: active() ? { y: 1, blur: 4, color: "#00000022" } : undefined,
               hover: active() ? undefined : { background: colors.hover },
             })}
             onClick={() => {
@@ -107,5 +109,55 @@ export function motion() {
               "seeing.reduced-motion": mode === "reduced" ? "reduce" : "no-preference",
             },
       ),
+  );
+}
+
+export function stepper(
+  id: string,
+  value: () => number,
+  set: (next: number) => void,
+  min: number,
+  max: number,
+  step: number,
+  format: (v: number) => string,
+) {
+  const label = t(id);
+  const adjust = (delta: number) => set(Math.min(max, Math.max(min, Math.round((value() + delta) * 100) / 100)));
+  return row(
+    label,
+    <view class="items-center bg-recess rounded-xl p-0.5">
+      <IconButton
+        icon="minus"
+        label={t("settings-datetime-decrease", { label })}
+        onClick={() => adjust(-step)}
+        disabled={() => value() <= min}
+      />
+      <view class="text-sm text-center font-semibold tabular-nums min-w-[91px] px-1">{() => format(value())}</view>
+      <IconButton
+        icon="plus"
+        label={t("settings-datetime-increase", { label })}
+        onClick={() => adjust(step)}
+        disabled={() => value() >= max}
+      />
+    </view>,
+  );
+}
+
+export function adjust(
+  name: string,
+  id: string,
+  min: number,
+  max: number,
+  step: number,
+  format: (v: number) => string = String,
+) {
+  return stepper(
+    id,
+    () => read<number>(name),
+    (v) => change({ [name]: v }),
+    min,
+    max,
+    step,
+    format,
   );
 }

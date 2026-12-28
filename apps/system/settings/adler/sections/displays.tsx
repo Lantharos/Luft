@@ -1,0 +1,278 @@
+import { createMemo, createSignal, feed } from "@lantharos/adler";
+import { Button, colors, Switch, t } from "@luft/porcelain";
+import { row } from "../controls";
+import { Desktop } from "../wallpaper";
+import { command, computer, picker } from "./shared";
+import { inRow, isValidLayout, normalized, snap } from "../../src/lib/panels/devices/display/layout";
+
+type RawMode = [string, number, number, number, boolean, boolean, boolean];
+type RawHead = [[string, string, string, string], boolean, boolean, boolean, [number, number, number, number], RawMode[]];
+type DisplayState = [number, boolean, RawHead[]];
+
+function parse([[id, make, model], builtin, enabled, , [x, y, scale, transform], raw]: RawHead) {
+  const modes = raw.map(([key, width, height, millihertz, preferred, current, variable]) => ({
+    key,
+    width,
+    height,
+    hz: millihertz / 1000,
+    preferred,
+    current,
+    variable,
+  }));
+  const mode = modes.find((m) => m.current) ?? modes.find((m) => m.preferred) ?? modes[0];
+  return { id, name: [make, model].join(" ").trim() || id, enabled, builtin, x, y, scale: scale || 1, transform, modes, mode };
+}
+type Display = ReturnType<typeof parse>;
+type Mode = Display["mode"];
+const size = (m: Mode) => m.width + " × " + m.height;
+function bounds(head: Display) {
+  const {
+    id,
+    x,
+    y,
+    scale,
+    transform,
+    mode: { width, height },
+  } = head;
+  const turned = transform % 2;
+  return {
+    id,
+    x,
+    y,
+    width: Math.round((turned ? height : width) / scale),
+    height: Math.round((turned ? width : height) / scale),
+  };
+}
+function tidy(heads: Display[]) {
+  const active = heads.filter((d) => d.enabled).sort((a, b) => a.x - b.x || a.y - b.y);
+  const boxes = active.map(bounds);
+  const layout = isValidLayout(boxes) ? normalized(boxes) : inRow(boxes);
+  return heads.map((head) => {
+    const rect = layout.find((r) => r.id === head.id);
+    return rect ? { ...head, x: rect.x, y: rect.y } : head;
+  });
+}
+const scales = (mode: Mode) =>
+  Array.from({ length: 13 }, (_, i) => 1 + i / 4).filter((s) => s === 1 || (mode.width / s >= 800 && mode.height / s >= 480));
+function closest(values: number[], target: number) {
+  return values.reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a));
+}
+
+function editDisplays([serial, auto, heads]: DisplayState) {
+  const original = heads.map(parse);
+  const [draft, setDraft] = createSignal(original);
+  const [selected, select] = createSignal(original.find((item) => item.enabled)!.id);
+  const [width, setWidth] = createSignal(0);
+  const active = createMemo(() => draft().filter((item) => item.enabled));
+  const mirrored = createMemo(
+    () => active().length > 1 && active().every((d) => d.x === active()[0].x && d.y === active()[0].y),
+  );
+  const common = original[0].modes.filter((mode) =>
+    original.every((d) => d.modes.some((m) => size(m) === size(mode) && !m.variable)),
+  );
+  const stage = (head: Display, patch: Partial<Display>) => {
+    const next = draft().map((entry) => (entry.id === head.id ? { ...entry, ...patch } : entry));
+    setDraft(tidy(next));
+  };
+  const mirror = (resolution: Mode) => {
+    const lead = active()[0];
+    const matches = draft().map(
+      (head) => head.modes.filter((m) => size(m) === size(resolution) && !m.variable).sort((a, b) => b.hz - a.hz)[0],
+    );
+    const scale = closest(scales(matches[0]), lead.scale);
+    setDraft(
+      draft().map((head, i) => ({ ...head, enabled: true, x: 0, y: 0, scale, mode: matches[i], transform: lead.transform })),
+    );
+  };
+  const apply = () => {
+    const groups = mirrored()
+      ? [[0, 0, active()[0].scale, active()[0].transform, active().map((d) => [d.id, d.mode.key])]]
+      : active().map((d) => [d.x, d.y, d.scale, d.transform, [[d.id, d.mode.key]]]);
+    command("apply", { serial, groups });
+  };
+  return (
+    <>
+      <view class="relative bg-raised rounded-[18px] overflow-hidden h-[202px]" onLayout={(w) => setWidth(w)}>
+        {() => {
+          const rects = normalized(active().map(bounds));
+          const maxW = Math.max(...rects.map((r) => r.x + r.width));
+          const maxH = Math.max(...rects.map((r) => r.y + r.height));
+          if (width() < 40) return;
+          const zoom = Math.min((width() - 40) / maxW, 162 / maxH);
+          const shown = mirrored() ? rects.slice(0, 1) : rects;
+          return shown.map((rect) => {
+            const [delta, setDelta] = createSignal({ x: 0, y: 0 });
+            const left = (width() - maxW * zoom) / 2 + rect.x * zoom;
+            const top = (202 - maxH * zoom) / 2 + rect.y * zoom;
+            return (
+              <view
+                class="absolute rounded-[10px] p-1.5 items-stretch justify-center"
+                style={() => ({
+                  x: left + delta().x,
+                  y: top + delta().y,
+                  width: rect.width * zoom - 2,
+                  height: rect.height * zoom - 2,
+                  background: mirrored() || selected() === rect.id ? colors.accent : "#24242a",
+                  boxShadow: { y: 3, blur: 8, color: "#00000030" },
+                })}
+                onClick={() => select(rect.id)}
+                onDrag={
+                  shown.length === 1
+                    ? undefined
+                    : {
+                        start: () => select(rect.id),
+                        move: (dx, dy) => setDelta({ x: dx, y: dy }),
+                        cancel: () => setDelta({ x: 0, y: 0 }),
+                        end: () => {
+                          const next = snap(rects, rect.id, rect.x + delta().x / zoom, rect.y + delta().y / zoom);
+                          setDelta({ x: 0, y: 0 });
+                          if (next)
+                            stage(
+                              active().find((d) => d.id === rect.id)!,
+                              { x: next.x, y: next.y },
+                            );
+                        },
+                      }
+                }
+              >
+                <Desktop compact />
+                <view class="absolute inset-0 justify-center items-center">
+                  <view class="bg-black/50 text-white rounded-[8px] px-3 py-1 text-sm truncate">
+                    {mirrored() ? t("settings-display-mirrored") : rect.id}
+                  </view>
+                </view>
+              </view>
+            );
+          });
+        }}
+      </view>
+      {() =>
+        draft() !== original && (
+          <view class="gap-2 justify-end pt-3">
+            <Button label={t("settings-display-reset")} onClick={() => setDraft(original)} />
+            {!computer().preview && <Button label={t("settings-display-apply")} primary onClick={apply} />}
+          </view>
+        )
+      }
+      {original.length > 1 &&
+        (common.length > 0 || mirrored()) &&
+        row(
+          t("settings-display-mirror"),
+          <Switch
+            label={t("settings-display-mirror")}
+            checked={mirrored}
+            onChange={(on) =>
+              on ? mirror(common.find((m) => size(m) === size(active()[0].mode)) ?? common[0]) : setDraft(tidy(draft()))
+            }
+          />,
+        )}
+      {() => {
+        const head = mirrored() ? active()[0] : draft().find((d) => d.id === selected())!;
+        const mode = head.mode;
+        const resolutions = [...new Set((mirrored() ? common : head.modes).map(size))];
+        const variants = head.modes.filter((m) => size(m) === size(mode));
+        const rates = [...new Set(variants.map((m) => m.hz))].sort((a, b) => b - a);
+        const scaleChoices = [...new Set([...scales(mode), head.scale])].sort((a, b) => a - b);
+        const use = (next: Mode) => stage(head, { mode: next, scale: closest(scales(next), head.scale) });
+        return (
+          <>
+            {original.length > 1 &&
+              !mirrored() &&
+              picker(
+                t("settings-page-display"),
+                "monitor",
+                original.map((d) => ({ id: d.id, label: d.name + " · " + d.id })),
+                selected,
+                select,
+              )}
+            {!mirrored() &&
+              (active().length > 1 || !head.enabled) &&
+              row(
+                t("settings-display-use"),
+                <Switch
+                  label={t("settings-display-use")}
+                  checked={head.enabled}
+                  onChange={(enabled) => stage(head, { enabled })}
+                />,
+              )}
+            {head.enabled && (
+              <>
+                {active().length > 1 &&
+                  !mirrored() &&
+                  picker(
+                    t("settings-display-main"),
+                    "monitor",
+                    active().map((d) => ({ id: d.id, label: d.id })),
+                    () => active()[0].id,
+                    (id) => setDraft([draft().find((d) => d.id === id)!, ...draft().filter((d) => d.id !== id)]),
+                  )}
+                {picker(
+                  t("settings-display-resolution-title"),
+                  "monitor",
+                  resolutions.map((id) => ({ id, label: id })),
+                  () => size(mode),
+                  (id) => {
+                    if (mirrored()) return mirror(common.find((m) => size(m) === id)!);
+                    const choices = head.modes.filter((m) => size(m) === id).sort((a, b) => b.hz - a.hz);
+                    use(choices.find((m) => m.hz === mode.hz && m.variable === mode.variable) ?? choices[0]);
+                  },
+                )}
+                {!mirrored() &&
+                  picker(
+                    t("settings-display-refresh-rate-title"),
+                    "gauge",
+                    rates.map((id) => ({ id, label: t("settings-display-refresh-rate", { rate: id }) })),
+                    () => mode.hz,
+                    (rate) =>
+                      use(
+                        variants.find((m) => m.hz === rate && m.variable === mode.variable) ??
+                          variants.find((m) => m.hz === rate)!,
+                      ),
+                  )}
+                {picker(
+                  t("settings-display-scale"),
+                  "zoom-in",
+                  scaleChoices.map((id) => ({ id, label: Math.round(id * 100) + "%" })),
+                  () => head.scale,
+                  (scale) => (mirrored() ? setDraft(draft().map((h) => ({ ...h, scale }))) : stage(head, { scale })),
+                )}
+                {!mirrored() &&
+                  !(auto && head.builtin) &&
+                  picker(
+                    t("settings-display-orientation"),
+                    "rotate-cw",
+                    ["landscape", "portrait-right", "landscape-flipped", "portrait-left"].map((key, id) => ({
+                      id,
+                      label: t("settings-display-orientation-" + key),
+                    })),
+                    () => head.transform,
+                    (transform) => stage(head, { transform }),
+                  )}
+                {!mirrored() &&
+                  variants.some((m) => m.hz === mode.hz && m.variable !== mode.variable) &&
+                  row(
+                    t("settings-display-variable-refresh"),
+                    <Switch
+                      label={t("settings-display-variable-refresh")}
+                      checked={mode.variable}
+                      onChange={(variable) => use(variants.find((m) => m.hz === mode.hz && m.variable === variable)!)}
+                    />,
+                  )}
+              </>
+            )}
+          </>
+        );
+      }}
+    </>
+  );
+}
+
+export function MonitorLayout(props: { fallback: () => ReturnType<typeof Desktop> }) {
+  const state = feed<DisplayState | null>("settings.display");
+  return () => {
+    const data = state();
+    return data && data[2].some((head) => head[2]) && data[2].every((head) => head[5].length)
+      ? editDisplays(data)
+      : props.fallback();
+  };
+}

@@ -1,36 +1,18 @@
-import { Icon, IconButton, NavItem, Scroll, Search, Shell, colors, t } from "@luft/porcelain";
+import { createSignal } from "@lantharos/adler";
+import { findOpen, FindDialog } from "./navigation/search.tsx";
+import { IconButton, Shell, ToolbarGroup, t } from "@luft/porcelain";
+import { ActionsMenu, FileDialogs } from "./actions.tsx";
 import { Inspector } from "./art.tsx";
 import { Files } from "./files.tsx";
-import { browser, label, type Browser } from "./model.ts";
-
-function Sidebar({ app }: { app: Browser }) {
-  return (
-    <>
-      <Search value={app.query} onChange={app.search} placeholder={t("rover-sidebar-search")} />
-      <Scroll>
-        {() =>
-          app.places()?.map((place) => (
-            <view
-              class="flex-col"
-              style={{ margin: [place.icon === "drive-harddisk" ? 14 : 0, 0, place.icon === "user-home" ? 9 : 0, 0] }}
-            >
-              <NavItem
-                icon={place.icon}
-                label={label(place)}
-                selected={() => app.location() === place.uri}
-                onClick={() => app.visit(place.uri)}
-              />
-            </view>
-          ))
-        }
-      </Scroll>
-    </>
-  );
-}
+import { browser, type Browser } from "./model.ts";
+import { Address } from "./navigation/address.tsx";
+import { Columns } from "./navigation/columns.tsx";
+import { Sidebar, serverOpen, ServerDialog } from "./navigation/sidebar.tsx";
+import { tabs, TabStrip, type Tabs } from "./navigation/tabs.tsx";
 
 function History({ app }: { app: Browser }) {
   return (
-    <view class="items-center gap-1">
+    <ToolbarGroup>
       <IconButton
         icon="go-previous"
         label={t("rover-toolbar-back")}
@@ -39,64 +21,43 @@ function History({ app }: { app: Browser }) {
       />
       <IconButton icon="go-next" label={t("rover-toolbar-forward")} disabled={() => !app.next().length} onClick={app.forward} />
       <IconButton icon="arrow-up" label={t("rover-toolbar-parent")} disabled={() => !app.folder()?.parent} onClick={app.up} />
-    </view>
+    </ToolbarGroup>
   );
 }
 
-function Path({ app }: { app: Browser }) {
+function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
   return (
-    <view class="items-center min-w-0 gap-1.5 overflow-hidden">
-      {() =>
-        app
-          .folder()
-          ?.path.slice(-2, -1)
-          .map((place) => (
-            <view class="items-center gap-1">
-              <view
-                class="px-1.5 py-1.5 rounded-lg hover:bg-hover"
-                accessibility={{ role: "button", label: label(place) }}
-                onClick={() => app.visit(place.uri)}
-              >
-                <view class="text-[15px] text-muted truncate max-w-[118px]">{label(place)}</view>
-              </view>
-              <Icon name="go-next" color={colors.muted} size={14} />
-            </view>
-          ))
-      }
-      <view class="text-[17px] font-semibold text-text truncate min-w-0">
-        {() => {
-          const current = app.current();
-          return current && label(current);
-        }}
-      </view>
-    </view>
-  );
-}
-
-function Actions({ app }: { app: Browser }) {
-  return (
-    <view class="items-center gap-1.5">
-      <IconButton
-        icon="view-reveal"
-        label={t("rover-more-show-hidden")}
-        selected={app.hidden}
-        onClick={() => app.showHidden(!app.hidden())}
-      />
-      <view class="items-center rounded-xl bg-raised p-0.5">
+    <view class="items-center gap-2 shrink-0">
+      <ToolbarGroup>
         <IconButton
           icon="view-grid"
           label={t("rover-view-grid")}
-          selected={() => !app.list()}
-          onClick={() => app.showList(false)}
+          selected={() => !tabs.columns() && !app.list()}
+          onClick={() => tabs.view("grid")}
         />
-        <IconButton icon="view-list" label={t("rover-view-list")} selected={app.list} onClick={() => app.showList(true)} />
-      </view>
-      <IconButton
-        icon="sidebar-show-right"
-        label={t("rover-details")}
-        selected={app.details}
-        onClick={() => app.showDetails(!app.details())}
-      />
+        <IconButton
+          icon="view-list"
+          label={t("rover-view-list")}
+          selected={() => !tabs.columns() && app.list()}
+          onClick={() => tabs.view("list")}
+        />
+        <IconButton
+          icon="columns-3"
+          label={t("rover-view-columns")}
+          selected={tabs.columns}
+          onClick={() => tabs.view("columns")}
+        />
+      </ToolbarGroup>
+      <ToolbarGroup>
+        <IconButton
+          icon="sidebar-show-right"
+          label={t("rover-details")}
+          selected={app.details}
+          onClick={() => app.showDetails(!app.details())}
+        />
+        <IconButton icon="plus" label={t("rover-new-tab")} onClick={() => tabs.add()} />
+        <ActionsMenu app={app} tabs={tabs} />
+      </ToolbarGroup>
     </view>
   );
 }
@@ -106,8 +67,9 @@ function Status({ app }: { app: Browser }) {
     <view class="items-center gap-4 h-[39px] px-6 shrink-0">
       <view class="text-[13px] text-muted grow min-w-0 truncate">
         {() => {
-          const count = app.files().length;
-          return app.selected() ? t("rover-status-selected", { count, selected: 1 }) : t("rover-status-items", { count });
+          const count = app.files().length,
+            selected = app.selectedEntries().length;
+          return selected ? t("rover-status-selected", { count, selected }) : t("rover-status-items", { count });
         }}
       </view>
       <view class="text-[13px] text-muted">
@@ -122,16 +84,42 @@ function Status({ app }: { app: Browser }) {
 
 export function Main() {
   const app = browser();
+  const [compact, resize] = createSignal(false);
+  let inspector = app.details();
+  function layout(width: number) {
+    if (compact() === width < 530) return;
+    resize(width < 530);
+    if (compact()) {
+      inspector = app.details();
+      app.showDetails(false);
+    } else app.showDetails(inspector);
+  }
+  const windows = tabs(app);
   return (
     <Shell
-      sidebar={<Sidebar app={app} />}
+      locationBar
+      sidebar={<Sidebar app={app} tabs={windows} />}
       leading={<History app={app} />}
-      title={<Path app={app} />}
-      actions={<Actions app={app} />}
+      title={<Address app={app} tabs={windows} />}
+      actions={<Actions app={app} tabs={windows} />}
+      overlay={
+        <>
+          <FileDialogs app={app} />
+          {() => findOpen() && <FindDialog app={app} />}
+          {() => serverOpen() && <ServerDialog app={app} />}
+        </>
+      }
     >
-      <view class="flex-row grow min-h-0 overflow-hidden">
-        <Files app={app} />
-        {() => app.details() && <Inspector app={app} />}
+      <TabStrip tabs={windows} app={app} />
+      <view class="flex-row grow min-h-0 overflow-hidden" onLayout={layout}>
+        {() => (windows.columns() ? <Columns app={app} tabs={windows} /> : <Files app={app} tabs={windows} />)}
+        {() =>
+          app.details() && (
+            <view class="shrink-0 bg-surface" style={() => (compact() ? { position: "absolute", inset: [0, 0, 0, null] } : {})}>
+              <Inspector app={app} />
+            </view>
+          )
+        }
       </view>
       <Status app={app} />
     </Shell>

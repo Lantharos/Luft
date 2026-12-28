@@ -5,6 +5,7 @@ ui-window-maximize = Maximize
 ui-window-restore = Restore
 # Closes the window
 ui-window-close = Close
+ui-window-sidebar = Show sidebar
 
 ## Text editing context menu
 

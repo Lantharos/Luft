@@ -1,6 +1,8 @@
 export { colors } from "./colors.ts";
-export { Icon, IconButton, NavItem, Switch } from "./controls.tsx";
+export { Icon, IconButton, NavItem, Switch, ToolbarGroup } from "./controls.tsx";
 export { language, t } from "./locale.ts";
-export { Search } from "./search.tsx";
-export { searchFocused, focusSearch } from "./focus.ts";
+export { Search } from "./input/search.tsx";
 export { Shell, Scroll } from "./shell.tsx";
+export { TextField } from "./input/field.tsx";
+export { searchFocused, focusSearch, focus, focused, dialogOpen, textFocused } from "./input/focus.ts";
+export { Button, Dialog, Spinner } from "./dialog.tsx";

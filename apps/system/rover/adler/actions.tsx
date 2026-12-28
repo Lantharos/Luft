@@ -1,0 +1,306 @@
+import { createMemo, createSignal, feed, onCleanup, type Key } from "@lantharos/adler";
+import { Button, Dialog, Icon, IconButton, Spinner, TextField, colors, t } from "@luft/porcelain";
+import { VersionControl } from "./project/dialog.tsx";
+import { RenameMany } from "./files/rename.tsx";
+import { Compress, Permissions } from "./files/edits.tsx";
+import { Inspect } from "./art.tsx";
+import type { Tabs } from "./navigation/tabs.tsx";
+import type { Browser } from "./model.ts";
+import type { DialogState } from "./files/state.ts";
+
+interface Item {
+  label: string;
+  icon: string;
+  run: () => void;
+  hint?: string;
+  submenu?: boolean;
+}
+
+function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[] {
+  const entries = toolbar ? [] : app.selectedEntries();
+  const items: Item[] = [];
+  const add = (label: string, icon: string, run: () => void, hint?: string) => items.push({ label: t(label), icon, run, hint });
+  if (!entries.length) {
+    if (app.canUndo()) add("rover-history-undo", "undo-2", app.undo, "Ctrl Z");
+    if (app.canRedo()) add("rover-history-redo", "redo-2", app.redo, "Ctrl ⇧ Z");
+  }
+  if (app.location() === "trash:///") {
+    if (entries.length) {
+      add("rover-trash-restore", "archive-restore", app.recover);
+      add("rover-menu-delete-permanently", "trash", app.remove, "Del");
+    } else if (app.folder()?.entries.length) {
+      add("rover-empty-trash", "trash", () => app.ask({ type: "empty", uris: app.folder()!.entries.map((e) => e.uri) }));
+    }
+  } else if (!app.inTrash()) {
+    if (!app.virtual() && !entries.length) {
+      add("rover-new-folder", "folder-plus", () => app.create("folder"), "Ctrl ⇧ N");
+      add("rover-new-file", "file-plus", () => app.create("file"));
+    }
+    if (entries.length === 1) add("rover-open", "folder-open", () => app.activate(entries[0]!), "↵");
+    if (entries.length === 1 && entries[0]!.directory && tabs)
+      add("rover-menu-open-in-tab", "windows", () => tabs.add(entries[0]!));
+    if (entries.length) {
+      if (!app.virtual()) {
+        if (entries.length === 1) add("rover-menu-rename", "pencil", app.rename, "F2");
+        if (entries.length > 1 && app.location()?.startsWith("file:"))
+          add("rover-menu-rename-several", "pencil", app.rename, "F2");
+        add("rover-menu-cut", "scissors", () => app.copy(true), "Ctrl X");
+      }
+      add("rover-menu-copy", "copy", () => app.copy(false), "Ctrl C");
+      items.push({
+        label: t("rover-menu-copy-paths", { count: entries.length }),
+        icon: "copy",
+        run: app.copyPaths,
+        hint: "Ctrl ⇧ C",
+      });
+      if (!app.virtual()) add("rover-menu-duplicate", "copy-plus", app.duplicate, "Ctrl ⇧ D");
+    }
+    if (entries.length && app.location()?.startsWith("file:")) {
+      if (entries.every((e) => !e.directory && /\.(zip|tar|tgz|tzst|tar\.gz|tar\.zst)$/i.test(e.name)))
+        add("rover-menu-extract-here", "archive-restore", () =>
+          app.execute({ action: "extract", uris: entries.map((e) => e.uri) }),
+        );
+      add("rover-menu-compress", "archive", () => app.ask({ type: "compress", entries }));
+    }
+    if (!app.virtual() && app.canPasteFiles()) {
+      if (!entries.length) add("rover-menu-paste", "clipboard", app.paste, "Ctrl V");
+      else if (entries.length === 1 && entries[0]!.directory)
+        add("rover-paste-into", "clipboard", () => app.paste(entries[0]!.uri));
+    }
+    if (!app.virtual() && entries.length) add("rover-menu-move-to-trash", "trash", app.remove, "Del");
+  }
+  if (entries.length === 1) {
+    if (!entries[0]!.directory) add("rover-menu-quick-look", "eye", () => app.inspect(true), "␣");
+    add("rover-menu-properties", "info", () => app.inspect(false), "Alt ↵");
+  }
+  const project = app.folder()?.project;
+  if (project && !entries.length) add("rover-vcs-panel", "git-branch", () => app.ask({ type: "project", project }));
+  if (!entries.length) add("rover-more-refresh", "refresh-cw", app.reload, "F5");
+  return items;
+}
+
+function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: Tabs }) {
+  const [sorting, sort] = createSignal(false);
+  function changePage(value: boolean) {
+    sort(value);
+    pick(-1);
+  }
+  const items = createMemo<Item[]>(() => {
+    if (sorting()) {
+      const fields = ["name", "kind", "modified", "size"] as const;
+      return [
+        { label: t("rover-sort"), icon: "go-previous", run: () => changePage(false), submenu: true },
+        ...fields.map((field) => ({
+          label: t("rover-sort-" + field),
+          icon: app.sort() === field ? "check" : "",
+          run: () => app.sortBy(field),
+        })),
+        ...[false, true].map((value) => ({
+          label: t(value ? "rover-sort-descending" : "rover-sort-ascending"),
+          icon: app.descending() === value ? "check" : "",
+          run: () => app.reverse(value),
+        })),
+      ];
+    }
+    const result = commands(app, tabs, !!toolbar);
+    if (toolbar || !app.selectedEntries().length)
+      result.push(
+        { icon: "arrow-down-wide-narrow", label: t("rover-sort"), run: () => changePage(true), hint: "›", submenu: true },
+        {
+          icon: app.hidden() ? "check" : "view-reveal",
+          label: t("rover-more-show-hidden"),
+          run: () => app.showHidden(!app.hidden()),
+          hint: "Ctrl H",
+        },
+      );
+    return result;
+  });
+  const [highlight, pick] = createSignal(-1);
+  const close = () => app.setMenu(null);
+  function activate(item: Item) {
+    if (!item.submenu) close();
+    item.run();
+  }
+  function key(event: Key) {
+    if (event.key === "Escape") return close();
+    if (event.key === "Left" && sorting()) return changePage(false);
+    if (event.key === "Up") pick(highlight() <= 0 ? items().length - 1 : highlight() - 1);
+    if (event.key === "Down") pick((highlight() + 1) % items().length);
+    const item = items()[highlight()];
+    if (event.key === "Right" && item?.submenu && !sorting()) return changePage(true);
+    if (item && (event.key === "Return" || event.key === "KP_Enter")) activate(item);
+  }
+  return (
+    <popup
+      side="bottom"
+      align={toolbar ? "end" : "start"}
+      gap={toolbar ? 6 : 0}
+      onClose={close}
+      onKey={key}
+      class="w-[246px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
+      style={{ borderWidth: 1, borderColor: colors.line }}
+    >
+      {() =>
+        items().map((item, i) => (
+          <view
+            class="h-[34px] shrink-0 items-center px-2.5 gap-2.5 rounded-[9px] hover:bg-hover"
+            style={() => ({ background: highlight() === i ? colors.selected : undefined })}
+            accessibility={{ role: "menuitem", label: item.label }}
+            onHover={(over) => {
+              if (over) pick(i);
+            }}
+            onClick={() => activate(item)}
+          >
+            {item.icon ? <Icon name={item.icon} size={15} /> : <view class="w-[15px]" />}
+            <view class="grow min-w-0 text-sm truncate">{item.label}</view>
+            {item.hint && <view class="text-muted text-[12px]">{item.hint}</view>}
+          </view>
+        ))
+      }
+    </popup>
+  );
+}
+
+export function ActionsMenu({ app, tabs }: { app: Browser; tabs?: Tabs }) {
+  return (
+    <view class="items-center justify-center">
+      <IconButton
+        icon="ellipsis"
+        label={t("rover-more")}
+        disabled={() => !!app.busy()}
+        selected={() => app.menu() === "toolbar"}
+        onClick={() => app.setMenu(app.menu() === "toolbar" ? null : "toolbar")}
+      />
+      {() => app.menu() === "toolbar" && <Menu app={app} tabs={tabs} toolbar />}
+    </view>
+  );
+}
+
+export function ContextMenu({
+  app,
+  id,
+  point,
+  tabs,
+}: {
+  app: Browser;
+  tabs?: Tabs;
+  id: string;
+  point: () => [number, number];
+}) {
+  onCleanup(() => {
+    if (app.menu() === id) app.setMenu(null);
+  });
+  return () => {
+    if (app.menu() !== id) return;
+    const [x, y] = point();
+    return (
+      <view class="absolute w-px h-px" style={{ inset: [y, null, null, x] }}>
+        <Menu app={app} tabs={tabs} />
+      </view>
+    );
+  };
+}
+
+function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: "file" | "folder" | "rename" }> }) {
+  const original = edit.type === "rename" ? edit.item.name : "";
+  const [value, setValue] = createSignal(original || t("rover-default-" + edit.type + "-name"));
+  const title = t(edit.type === "rename" ? "rover-menu-rename" : "rover-new-" + edit.type);
+  const confirm = edit.type === "rename" ? t("rover-rename-confirm") : t("rover-create");
+  const invalid = () => !value().trim() || value() === original || [".", ".."].includes(value()) || value().includes("/");
+  function submit() {
+    if (invalid()) return;
+    if (edit.type === "rename") app.execute({ action: "rename", uri: edit.item.uri, name: value() });
+    else app.execute({ action: edit.type, name: value() });
+  }
+  return (
+    <Dialog
+      title={title}
+      onClose={app.close}
+      actions={
+        <>
+          <Button label={t("rover-cancel")} onClick={app.close} />
+          <Button label={confirm} primary onClick={submit} disabled={invalid} />
+        </>
+      }
+    >
+      <view class="items-center">
+        <TextField label={title} value={value} onChange={setValue} autoFocus selectAll onSubmit={submit} onCancel={app.close} />
+      </view>
+    </Dialog>
+  );
+}
+
+function Progress({ app }: { app: Browser }) {
+  const progress = feed<[string | null, number | null]>("operation.progress");
+  const job = app.busy()!;
+  const label =
+    job.action === "transfer"
+      ? job.cut
+        ? "move"
+        : "copy"
+      : job.action === "empty"
+        ? "delete"
+        : job.action === "restore"
+          ? "move"
+          : job.action;
+  const title = ["file", "folder", "rename", "permissions", "renameMany", "undo", "redo"].includes(label)
+    ? t("rover-operation-preparing")
+    : t("rover-operation-running", { operation: label });
+  return (
+    <Dialog title={title} onClose={app.cancel} actions={<Button label={t("rover-cancel")} onClick={app.cancel} />}>
+      <view class="items-center gap-3">
+        <Spinner />
+        <view class="text-sm text-muted grow truncate">{() => progress()?.[0]}</view>
+        <view class="text-sm text-text">
+          {() => {
+            const part = progress()?.[1];
+            return part != null ? t("rover-operation-percent", { percent: Math.round(part * 100) }) : "";
+          }}
+        </view>
+      </view>
+    </Dialog>
+  );
+}
+
+export function FileDialogs({ app }: { app: Browser }) {
+  return () => {
+    if (app.pending() && app.busy()) return <Progress app={app} />;
+    const state = app.dialog();
+    if (!state) return;
+    if (state.type === "project") return <VersionControl project={state.project} close={app.close} />;
+    if (state.type === "renameMany") return <RenameMany app={app} entries={state.entries} />;
+    if (state.type === "compress") return <Compress app={app} edit={state} />;
+    if (state.type === "permissions") return <Permissions app={app} edit={state} />;
+    if (state.type === "inspect") return <Inspect app={app} entry={state.entry} preview={state.preview} />;
+    if (state.type === "error")
+      return (
+        <Dialog
+          title={t("rover-operation-failed")}
+          onClose={app.close}
+          actions={<Button label={t("rover-close")} onClick={app.close} />}
+        >
+          <view class="text-sm">{state.message.startsWith("rover-") ? t(state.message) : state.message}</view>
+        </Dialog>
+      );
+    if (state.type === "empty")
+      return (
+        <Dialog
+          title={t("rover-delete-forever-title", { count: state.uris.length })}
+          onClose={app.close}
+          actions={
+            <>
+              <Button label={t("rover-cancel")} onClick={app.close} />
+              <Button
+                label={t("rover-delete-forever-confirm")}
+                destructive
+                onClick={() => app.execute({ action: "empty", uris: state.uris })}
+              />
+            </>
+          }
+        >
+          <view class="text-sm">{t("rover-delete-forever-description")}</view>
+        </Dialog>
+      );
+    return <Name app={app} edit={state} />;
+  };
+}

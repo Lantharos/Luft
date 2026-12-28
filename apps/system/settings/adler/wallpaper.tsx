@@ -15,7 +15,7 @@ function current() {
   return read<string>("background.picture-uri" + suffix) || null;
 }
 
-export function Desktop(props: { open?: () => void }) {
+export function Desktop(props: { open?: () => void; compact?: boolean }) {
   const path = createMemo(current);
   const pinned = createMemo(() =>
     read<string[]>("luft.favorite-apps")
@@ -45,6 +45,7 @@ export function Desktop(props: { open?: () => void }) {
         )
       }
       {() =>
+        !props.compact &&
         visible() && (
           <view class="absolute bottom-2 bg-black/50 rounded-[8px] h-6 px-2 items-center gap-1.5">
             <Icon name="layout-grid" size={11} color="#ffffff" />

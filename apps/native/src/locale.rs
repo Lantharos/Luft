@@ -22,24 +22,29 @@ pub fn load(app: &str) -> std::io::Result<Messages> {
     if app == "settings" {
         folders.push(root.join("../../packages/web/settings-pages/locales"));
     }
-    let mut source = String::new();
-    let own = app_dir.join("adler/en.ftl");
-    if own.is_file() {
-        append(&mut source, &own)?;
+    if app == "rover" {
+        folders.push(app_dir.join("desktop/locales"));
     }
+    let mut source = String::new();
+    append_folder(&mut source, &app_dir.join("adler"))?;
     let translation = (language != "en").then_some(language);
     for tag in std::iter::once("en").chain(translation) {
         for folder in &folders {
             let dir = folder.join(tag);
             if dir.is_dir() {
-                for entry in fs::read_dir(dir)? {
-                    let path = entry?.path();
-                    if path.extension().is_some_and(|ext| ext == "ftl") {
-                        append(&mut source, &path)?;
-                    }
-                }
+                append_folder(&mut source, &dir)?;
             }
         }
     }
     Ok(Messages { language, source })
+}
+
+fn append_folder(source: &mut String, dir: &Path) -> std::io::Result<()> {
+    for entry in fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "ftl") {
+            append(source, &path)?;
+        }
+    }
+    Ok(())
 }

@@ -4,15 +4,17 @@ import {
   createSignal,
   feed,
   quit,
+  onKey,
   setHighContrast,
   setScheme,
   setTextScale,
   windowAction,
   type Child,
 } from "@lantharos/adler";
-import { Icon } from "./controls.tsx";
+import { Icon, IconButton } from "./controls.tsx";
 import { t } from "./locale.ts";
-import { focusSearch } from "./focus.ts";
+import { colors } from "./colors.ts";
+import { focusSearch, sidebarOpen, showSidebar, searchFocused, dialogOpen } from "./input/focus.ts";
 
 export function Scroll(props: { children: Child }) {
   const [visible, setVisible] = createSignal(0);
@@ -60,10 +62,28 @@ interface ShellProps {
   title: Child;
   leading?: Child;
   actions?: Child;
+  overlay?: Child;
+  locationBar?: boolean;
   children: Child;
 }
 
 export function Shell(props: ShellProps) {
+  const [width, resize] = createSignal(1036);
+  const narrow = createMemo(() => width() < (props.locationBar ? 950 : 825));
+  const wrap = createMemo(() => !!props.locationBar && width() < 700);
+  const secondRow = createMemo(() => wrap() && width() < 560);
+  const thirdRow = createMemo(() => secondRow() && width() < 425);
+  createEffect(() => {
+    if (!narrow()) showSidebar(false);
+    else if (searchFocused()) showSidebar(true);
+  });
+  onKey((key) => {
+    if (!narrow() || dialogOpen()) return;
+    if (key.key === "Escape" && sidebarOpen()) {
+      focusSearch(false);
+      showSidebar(false);
+    }
+  });
   const dark = feed<boolean>("porcelain.dark");
   const scale = feed<number>("porcelain.scale");
   const contrast = feed<boolean>("porcelain.contrast");
@@ -71,23 +91,71 @@ export function Shell(props: ShellProps) {
   createEffect(() => setHighContrast(contrast() ?? false));
   createEffect(() => setTextScale(scale() ?? 1));
   return (
-    <view class="w-full h-full glass bg-glass text-text text-[15px] font-medium rounded-[19px] overflow-hidden">
-      <view class="w-[232px] shrink-0 flex-col p-3 gap-[2px]">{props.sidebar}</view>
+    <view
+      onLayout={(w) => resize(w)}
+      class="w-full h-full glass bg-glass text-text text-[15px] font-medium rounded-[19px] overflow-hidden"
+    >
+      <view class="shrink-0" style={() => ({ width: narrow() ? 8 : 232 })} />
       <view
         class="grow min-w-0 flex-col my-2 mr-2 rounded-xl bg-surface overflow-hidden"
         onClick={() => focusSearch(false)}
         style={{ boxShadow: { y: 2, blur: 13, color: "#00000018" } }}
       >
-        <view class="h-[71px] shrink-0 items-center gap-2 pl-[23px] pr-[18px]" onDrag={{ start: () => windowAction("move") }}>
+        <view
+          class="shrink-0 items-center gap-[12px] pl-[19px] pr-[17px]"
+          style={() => ({
+            height: thirdRow() ? 161 : wrap() ? 115 : 71,
+            padding: [0, 17, thirdRow() ? 90 : wrap() ? 44 : 0, 19],
+          })}
+          onDrag={{ start: () => windowAction("move") }}
+        >
+          {() =>
+            narrow() && <IconButton icon="sidebar-show" label={t("ui-window-sidebar")} onClick={() => showSidebar(true)} />
+          }
           {props.leading}
-          <view class="grow min-w-0 items-center text-[25px] font-semibold truncate" accessibility={{ role: "heading" }}>
+          {() => wrap() && <view class="grow" />}
+          <view
+            class="grow min-w-0 items-center text-[25px] font-semibold truncate"
+            style={() => (wrap() ? { position: "absolute", inset: [63, secondRow() && !thirdRow() ? 247 : 17, null, 19] } : {})}
+            accessibility={{ role: "heading" }}
+          >
             {props.title}
           </view>
-          {props.actions}
+          {props.actions && (
+            <view
+              class="shrink-0 items-center"
+              style={() => (secondRow() ? { position: "absolute", inset: [thirdRow() ? 110 : 63, 17, null, null] } : {})}
+            >
+              {props.actions}
+            </view>
+          )}
           <WindowControls />
         </view>
         {props.children}
       </view>
+      {() =>
+        narrow() &&
+        sidebarOpen() && (
+          <view
+            class="absolute inset-0 bg-black/30"
+            onClick={() => {
+              showSidebar(false);
+              focusSearch(false);
+            }}
+          />
+        )
+      }
+      <view
+        class="absolute w-[232px] h-full flex-col p-3 gap-[2px]"
+        style={() => ({
+          inset: [0, null, 0, 0],
+          display: !narrow() || sidebarOpen() ? "flex" : "none",
+          background: narrow() ? colors.surface : undefined,
+        })}
+      >
+        {props.sidebar}
+      </view>
+      {props.overlay}
     </view>
   );
 }

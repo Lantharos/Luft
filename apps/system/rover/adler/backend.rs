@@ -1,5 +1,6 @@
 use std::cell::RefCell;
 use std::collections::HashSet;
+use std::os::unix::ffi::OsStrExt;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -11,6 +12,17 @@ use gio::{
 use serde::Serialize;
 
 use crate::Sender;
+
+#[path = "files/inspect.rs"]
+mod inspect;
+#[path = "locations.rs"]
+mod locations;
+#[path = "files/operations.rs"]
+mod operations;
+#[path = "project/service.rs"]
+mod project;
+#[path = "navigation/search.rs"]
+mod search;
 
 #[derive(Serialize)]
 struct Place {
@@ -47,6 +59,7 @@ fn places() -> Vec<Place> {
             places.push(Place::new(&File::for_path(path), icon));
         }
     }
+    places.push(Place::new(&File::for_uri("trash:///"), "user-trash"));
     places.push(Place::new(&File::for_path("/"), "drive-harddisk"));
     places
 }
@@ -62,6 +75,9 @@ struct Entry {
     thumbnail: Option<String>,
     size: Option<String>,
     modified: Option<String>,
+    bytes: u64,
+    timestamp: u64,
+    original: Option<String>,
 }
 
 fn image_path(file: &File) -> Option<String> {
@@ -70,7 +86,15 @@ fn image_path(file: &File) -> Option<String> {
 
 impl Entry {
     fn new(folder: &File, info: FileInfo) -> Self {
-        let file = folder.child(info.name());
+        let item = folder.child(info.name());
+        let target = info
+            .attribute_string("standard::target-uri")
+            .map(|s| File::for_uri(&s));
+        let file = if folder.has_uri_scheme("recent") || folder.has_uri_scheme("network") {
+            target.as_ref().unwrap_or(&item)
+        } else {
+            &item
+        };
         let directory = info.file_type() == FileType::Directory;
         let mime = info.attribute_string("standard::fast-content-type");
         let (icon, thumbnail) = match mime.as_deref().unwrap_or_default() {
@@ -78,7 +102,10 @@ impl Entry {
             "image/jpeg" | "image/png" | "image/webp" | "image/svg+xml"
                 if info.file_type() == FileType::Regular =>
             {
-                ("image-x-generic", image_path(&file))
+                (
+                    "image-x-generic",
+                    image_path(target.as_ref().unwrap_or(file)),
+                )
             }
             mime if mime.starts_with("image/") => ("image-x-generic", None),
             mime if mime.starts_with("audio/") => ("audio-x-generic", None),
@@ -88,11 +115,11 @@ impl Entry {
             }
             _ => ("text-x-generic", None),
         };
-        let modified =
-            glib::DateTime::from_unix_local(info.attribute_uint64("time::modified") as i64)
-                .and_then(|time| time.format("%x"))
-                .ok()
-                .map(String::from);
+        let timestamp = info.attribute_uint64("time::modified");
+        let modified = glib::DateTime::from_unix_local(timestamp as i64)
+            .and_then(|time| time.format("%x"))
+            .ok()
+            .map(String::from);
 
         Self {
             uri: file.uri().into(),
@@ -107,13 +134,20 @@ impl Entry {
             thumbnail,
             size: (!directory).then(|| glib::format_size(info.size() as u64).into()),
             modified,
+            timestamp,
+            bytes: info.size() as u64,
+            original: info.attribute_byte_string("trash::orig-path").map(|raw| {
+                File::for_path(std::ffi::OsStr::from_bytes(raw.as_bytes()))
+                    .parse_name()
+                    .into()
+            }),
         }
     }
 }
 
 fn entries(folder: &File) -> Result<Vec<Entry>, glib::Error> {
     let files = folder.enumerate_children(
-        "standard::name,standard::display-name,standard::type,standard::is-hidden,standard::fast-content-type,standard::size,time::modified",
+        "standard::name,standard::display-name,standard::type,standard::is-hidden,standard::fast-content-type,standard::size,time::modified,standard::target-uri,trash::orig-path",
         FileQueryInfoFlags::NONE,
         Cancellable::NONE,
     )?;
@@ -121,12 +155,20 @@ fn entries(folder: &File) -> Result<Vec<Entry>, glib::Error> {
     while let Some(info) = files.next_file(Cancellable::NONE)? {
         entries.push(Entry::new(folder, info));
     }
-    entries.sort_by_cached_key(|entry| (!entry.directory, FilenameCollationKey::from(&entry.name)));
+    if folder.has_uri_scheme("recent") {
+        entries.sort_by_key(|entry| std::cmp::Reverse(entry.timestamp));
+    } else {
+        entries.sort_by_cached_key(|entry| {
+            (!entry.directory, FilenameCollationKey::from(&entry.name))
+        });
+    }
     Ok(entries)
 }
 
 #[derive(Serialize)]
 struct Folder {
+    project: Option<project::Project>,
+    address: String,
     path: Vec<Place>,
     parent: Option<String>,
     entries: Vec<Entry>,
@@ -140,7 +182,13 @@ fn read(folder: &File, out: &Sender) {
     for part in std::iter::successors(Some(folder.clone()), |file| file.parent()) {
         let icon = if part.equal(&home) {
             "user-home"
-        } else if part.parent().is_none() {
+        } else if part.has_uri_scheme("trash") {
+            "user-trash"
+        } else if part.has_uri_scheme("recent") {
+            "document-open-recent"
+        } else if part.has_uri_scheme("network") {
+            "network-workgroup"
+        } else if part.parent().is_none() && part.is_native() {
             "drive-harddisk"
         } else {
             "folder"
@@ -163,6 +211,8 @@ fn read(folder: &File, out: &Sender) {
     out.send(
         "folder",
         &Folder {
+            project: project::discover(folder),
+            address: folder.parse_name().into(),
             path,
             parent: folder.parent().map(|file| file.uri().into()),
             entries,
@@ -212,8 +262,27 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
     let mut monitor = watch(&folder, &out);
     read(&folder, &out);
 
+    let mut locations = locations::watch(out.clone());
+    let search = search::worker(out.clone());
+    let mut vcs = project::worker(out.clone());
+    let mut operations = operations::worker(out.clone());
     move |topic, json| {
+        if vcs(topic, json, &folder) || locations(topic, json) || operations(topic, json, &folder) {
+            return;
+        }
         match topic {
+            "rover.search" => return search(json),
+            "rover.paths" => {
+                if let Ok(uris) = serde_json::from_str::<Vec<String>>(json) {
+                    let paths: Vec<String> = uris
+                        .iter()
+                        .map(|uri| File::for_uri(uri).parse_name().into())
+                        .collect();
+                    out.send("rover.paths", &paths);
+                }
+                return;
+            }
+            "rover.inspect" => return inspect::request(out.clone(), json),
             "visit" => {
                 let Ok(uri) = serde_json::from_str::<String>(json) else {
                     return;

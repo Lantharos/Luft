@@ -1,0 +1,257 @@
+import {
+  after,
+  copyFiles,
+  pasteFiles,
+  canPasteFiles,
+  copyText,
+  batch,
+  createEffect,
+  createMemo,
+  createSignal,
+  feed,
+  onCleanup,
+  onModifiers,
+  post,
+  untrack,
+  type Accessor,
+} from "@lantharos/adler";
+import { focusSearch } from "@luft/porcelain";
+import type { Entry } from "../model.ts";
+
+export type DialogState =
+  | { type: "project"; project: import("../project/state.ts").Project }
+  | { type: "renameMany"; entries: Entry[] }
+  | { type: "compress"; entries: Entry[] }
+  | { type: "permissions"; entry: Entry; identity: string; mode: number }
+  | { type: "inspect"; entry: Entry; preview: boolean }
+  | { type: "folder" | "file" }
+  | { type: "rename"; item: Entry }
+  | { type: "empty"; uris: string[] }
+  | { type: "error"; message: string };
+type Command =
+  | { action: "renameMany"; entries: [string, string][] }
+  | { action: "undo" | "redo" }
+  | { action: "permissions"; uri: string; identity: string; mode: number }
+  | { action: "compress"; uris: string[]; name: string; zip: boolean }
+  | { action: "extract"; uris: string[] }
+  | { action: "folder" | "file"; name: string }
+  | { action: "rename"; name: string; uri: string }
+  | { action: "transfer"; cut: boolean; uris: string[]; destination?: string }
+  | { action: "trash" | "restore" | "empty"; uris: string[] };
+
+export function selection(files: Accessor<Entry[]>, location: Accessor<string | undefined>, activate: (entry: Entry) => void) {
+  const [ids, mark] = createSignal(new Set<string>());
+  const [cursor, point] = createSignal<string | null>(null);
+  const [anchor, setAnchor] = createSignal<string | null>(null);
+  const [cutItems, markCut] = createSignal(new Set<string>());
+  createEffect(() => {
+    if (!canPasteFiles()) markCut(new Set());
+  });
+  const [dialog, setDialog] = createSignal<DialogState | null>(null);
+  const [busy, run] = createSignal<Command | null>(null);
+  const [pending, showProgress] = createSignal(false);
+  const [menu, setMenu] = createSignal<string | null>(null);
+  const inTrash = () => location()?.startsWith("trash:") ?? false;
+  const virtual = () => inTrash() || !!location()?.match(/^(recent|network):/);
+  const positions = createMemo(() => {
+    const entries = files();
+    let index: Map<string, number> | undefined;
+    return (uri: string | null) => {
+      if (!uri) return -1;
+      if (!index) {
+        index = new Map();
+        entries.forEach((entry, i) => index!.set(entry.uri, i));
+      }
+      return index.get(uri) ?? -1;
+    };
+  });
+  const selectedEntries = createMemo(() => {
+    const entries = files();
+    const lookup = positions();
+    const result: Entry[] = [];
+    for (const uri of ids()) {
+      const entry = entries[lookup(uri)];
+      if (entry) result.push(entry);
+    }
+    return result;
+  });
+  const selectedIndex = createMemo(() => positions()(cursor()));
+  const selected = createMemo(() => files()[selectedIndex()]);
+  const contains = (entry: Entry) => ids().has(entry.uri);
+  const uris = createMemo(() => selectedEntries().map((e) => e.uri));
+  const dragging = (entry: Entry) => (contains(entry) ? uris() : [entry.uri]);
+  function choose(keys: string[], uri = keys.at(-1) ?? null) {
+    batch(() => {
+      mark(new Set(keys));
+      point(uri);
+      setAnchor(uri);
+    });
+  }
+  const select = (uri: string | null) => choose(uri ? [uri] : []);
+  function extend(uri: string) {
+    const start = positions()(anchor());
+    if (start < 0) return select(uri);
+    const end = positions()(uri);
+    const range = files().slice(Math.min(start, end), Math.max(start, end) + 1);
+    batch(() => {
+      mark(new Set(range.map((entry) => entry.uri)));
+      point(uri);
+    });
+  }
+  let modifiers = { ctrl: false, shift: false };
+  onModifiers((value) => (modifiers = value));
+  let last: { uri: string; when: number } | null = null;
+  function click(entry: Entry) {
+    focusSearch(false);
+    const { uri } = entry;
+    if (modifiers.ctrl) {
+      last = null;
+      choose(contains(entry) ? uris().filter((id) => id !== uri) : [...uris(), uri]);
+    } else if (modifiers.shift) {
+      last = null;
+      extend(uri);
+    } else if (last?.uri === uri && Date.now() - last.when <= 400 && cursor() === uri) {
+      last = null;
+      activate(entry);
+    } else {
+      select(uri);
+      last = { uri, when: Date.now() };
+    }
+  }
+  const close = () => setDialog(null);
+  function ask(state: DialogState) {
+    focusSearch(false);
+    setDialog(state);
+  }
+  const history = feed<[boolean, boolean]>("operation.history");
+  const canUndo = () => history()?.[0] ?? false;
+  const canRedo = () => history()?.[1] ?? false;
+  const undo = () => {
+    if (canUndo()) execute({ action: "undo" });
+  };
+  const redo = () => {
+    if (canRedo()) execute({ action: "redo" });
+  };
+  const paths = feed<string[]>("rover.paths");
+  createEffect(() => {
+    const list = paths();
+    if (list?.length) copyText(list.join("\n"));
+  });
+  const done = feed<[string[], string | null]>("operation.done");
+  createEffect(() => {
+    const result = done();
+    if (!result) return;
+    const [uris, error] = result;
+    const command = untrack(busy);
+    batch(() => {
+      run(null);
+      if (error) ask({ type: "error", message: error });
+      else if (uris.length) choose(uris);
+      else select(null);
+      if (command?.action === "transfer" && command.cut && !error) {
+        markCut(new Set());
+        if (uris.length)
+          pasteFiles((offered, cut) => {
+            if (cut && offered.length === command.uris.length && offered.every((uri, i) => uri === command.uris[i]))
+              copyFiles(uris, false);
+          });
+      }
+    });
+    post("refresh", null);
+  });
+  createEffect(() => {
+    if (!busy()) return showProgress(false);
+    onCleanup(after(250, () => showProgress(true)));
+  });
+  function execute(command: Command) {
+    if (busy()) return;
+    close();
+    run(command);
+    post("operation", command);
+  }
+  function create(type: "file" | "folder") {
+    if (!virtual()) ask({ type });
+  }
+  function inspect(preview: boolean) {
+    const entry = selected();
+    if (entry) ask({ type: "inspect", entry, preview });
+  }
+  function rename() {
+    if (virtual()) return;
+    const entries = selectedEntries();
+    if (entries.length === 1) ask({ type: "rename", item: entries[0]! });
+    if (entries.length > 1 && location()?.startsWith("file:")) ask({ type: "renameMany", entries });
+  }
+  function copy(cut: boolean) {
+    if (inTrash() || (cut && virtual()) || !uris().length) return;
+    copyFiles(uris(), cut);
+    markCut(new Set(cut ? uris() : []));
+  }
+  function copyPaths() {
+    if (!uris().length) return;
+    post("rover.paths", uris());
+    markCut(new Set());
+  }
+  function paste(destination?: string) {
+    const here = location();
+    if (virtual() || !canPasteFiles()) return;
+    pasteFiles((uris, cut) => {
+      if (location() === here && !dialog()) execute({ action: "transfer", cut, uris, destination });
+    });
+  }
+  function duplicate() {
+    if (!virtual() && uris().length) execute({ action: "transfer", uris: uris(), cut: false });
+  }
+  function remove() {
+    if (!uris().length) return;
+    if (location() === "trash:///") ask({ type: "empty", uris: uris() });
+    else if (!virtual()) execute({ action: "trash", uris: uris() });
+  }
+  function recover() {
+    if (location() === "trash:///" && uris().length) execute({ action: "restore", uris: uris() });
+  }
+  function drop(uris: string[], destination?: string) {
+    if (virtual() || busy() || !uris.length || (destination && uris.includes(destination))) return;
+    execute({ action: "transfer", uris, destination, cut: false });
+  }
+  const cancel = () => post("operation.cancel", null);
+  const selectAll = () => choose(files().map((entry) => entry.uri));
+  return {
+    select,
+    extend,
+    selectAll,
+    contains,
+    click,
+    dragging,
+    selectedIndex,
+    selectedEntries,
+    selected,
+    inTrash,
+    virtual,
+    canUndo,
+    canRedo,
+    undo,
+    redo,
+    copyPaths,
+    cutItems,
+    canPasteFiles,
+    menu,
+    setMenu,
+    dialog,
+    ask,
+    close,
+    inspect,
+    create,
+    rename,
+    copy,
+    paste,
+    duplicate,
+    remove,
+    recover,
+    drop,
+    execute,
+    busy,
+    pending,
+    cancel,
+  };
+}

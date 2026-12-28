@@ -4,5 +4,7 @@ use luft_native::{Sender, run};
 mod backend;
 
 fn main() -> Result<(), adler::Error> {
-    run("Schelf", adler::interface!("schelf"), backend::start)
+    let result = run("Schelf", adler::interface!("schelf"), backend::start);
+    backend::finish();
+    result
 }

@@ -5,147 +5,30 @@ use serde_json::{Map, Value};
 
 use crate::Sender;
 
+#[path = "audio/mod.rs"]
+mod audio;
+#[path = "updates/mod.rs"]
+mod updates;
 #[path = "../desktop/src/gsettings/value.rs"]
 mod value;
 #[path = "wallpaper.rs"]
 mod wallpaper;
 
-struct Scope {
-    id: &'static str,
-    schema: &'static str,
-    keys: &'static [&'static str],
-}
-
-const SCOPES: &[Scope] = &[
-    Scope {
-        id: "luft",
-        schema: "com.lantharos.luft",
-        keys: &[
-            "dark-schedule",
-            "accent",
-            "accent-color",
-            "pure-black",
-            "rounded-window-corners",
-            "app-icon-style",
-            "lock-screen-date",
-            "lock-screen-transition",
-            "lock-screen-clock",
-            "taskbar-shown",
-            "taskbar-show-pinned",
-            "taskbar-badges",
-            "taskbar-displays",
-            "taskbar-windows-per-display",
-            "window-tiling",
-            "tiling-layout",
-            "tiling-gaps",
-            "board",
-            "shake-to-find-pointer",
-            "favorite-apps",
-        ],
-    },
-    Scope {
-        id: "interface",
-        schema: "org.gnome.desktop.interface",
-        keys: &[
-            "color-scheme",
-            "clock-format",
-            "text-scaling-factor",
-            "cursor-size",
-            "locate-pointer",
-            "enable-animations",
-        ],
-    },
-    Scope {
-        id: "background",
-        schema: "org.gnome.desktop.background",
-        keys: &["picture-uri", "picture-uri-dark"],
-    },
-    Scope {
-        id: "desktop",
-        schema: "com.lantharos.luft.desktop",
-        keys: &[
-            "icons",
-            "home",
-            "trash",
-            "drives",
-            "network",
-            "arrangement",
-            "sort",
-            "size",
-        ],
-    },
-    Scope {
-        id: "glass",
-        schema: "com.lantharos.luft.glass",
-        keys: &["material", "blurs", "wallpaper-on-power-saver"],
-    },
-    Scope {
-        id: "sounds",
-        schema: "com.lantharos.luft.sounds",
-        keys: &[
-            "notifications",
-            "devices",
-            "volume-feedback",
-            "screenshots",
-            "recording",
-            "sign-in",
-            "keyboard",
-        ],
-    },
-    Scope {
-        id: "mouse",
-        schema: "org.gnome.desktop.peripherals.mouse",
-        keys: &["left-handed", "natural-scroll"],
-    },
-    Scope {
-        id: "touchpad",
-        schema: "org.gnome.desktop.peripherals.touchpad",
-        keys: &["tap-to-click", "natural-scroll", "disable-while-typing"],
-    },
-    Scope {
-        id: "keyboard",
-        schema: "org.gnome.desktop.peripherals.keyboard",
-        keys: &["repeat"],
-    },
-    Scope {
-        id: "typing",
-        schema: "org.gnome.desktop.a11y.keyboard",
-        keys: &["stickykeys-enable", "slowkeys-enable", "bouncekeys-enable"],
-    },
-    Scope {
-        id: "seeing",
-        schema: "org.gnome.desktop.a11y.interface",
-        keys: &["high-contrast", "reduced-motion"],
-    },
-    Scope {
-        id: "access",
-        schema: "org.gnome.desktop.a11y.applications",
-        keys: &[
-            "screen-reader-enabled",
-            "screen-magnifier-enabled",
-            "screen-keyboard-enabled",
-        ],
-    },
-    Scope {
-        id: "privacy",
-        schema: "org.gnome.desktop.privacy",
-        keys: &[
-            "disable-camera",
-            "disable-microphone",
-            "remember-recent-files",
-        ],
-    },
-    Scope {
-        id: "location",
-        schema: "org.gnome.system.location",
-        keys: &["enabled"],
-    },
-    Scope {
-        id: "screensaver",
-        schema: "org.gnome.desktop.screensaver",
-        keys: &["lock-enabled"],
-    },
-];
+#[path = "services/bus.rs"]
+mod bus;
+#[path = "services/grants.rs"]
+mod grants;
+#[path = "services/network.rs"]
+mod network;
+#[path = "services/preferences.rs"]
+mod preferences;
+#[path = "services/scopes.rs"]
+mod scopes;
+#[path = "services/startup.rs"]
+mod startup;
+#[path = "services/system.rs"]
+mod system;
+use scopes::{SCOPES, Scope};
 
 impl Scope {
     fn observe(&'static self, out: Sender) -> gio::Settings {
@@ -190,7 +73,7 @@ fn update(groups: &Groups, json: &str) -> Option<()> {
         let scope = SCOPES
             .iter()
             .find(|s| s.id == id && s.keys.contains(&key))?;
-        if id == "background" || matches!(key, "favorite-apps" | "clock-format") {
+        if id == "background" {
             return None;
         }
         let settings = &groups[scope.id];
@@ -216,11 +99,16 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
     });
     let mut groups = Groups::new();
     let library = wallpaper::library();
+    let mut services = bus::Services::new(out.clone());
+    let mut sound = None;
+    let updates = updates::Updates::default();
+    let mut permissions = None;
     if ready {
         for scope in SCOPES {
             groups.insert(scope.id, scope.observe(out.clone()));
         }
         out.send("wallpapers", &library);
+        system::identify(&out);
     }
     out.send("settings.ready", &ready);
     move |topic, json| {
@@ -232,6 +120,37 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
             "settings.wallpaper" => {
                 wallpaper::choose(&groups["luft"], &groups["background"], &library, json)
             }
+            "settings.watch" => {
+                services.watch(json);
+                let page = serde_json::from_str::<String>(json);
+                drop(permissions.take());
+                match page.as_deref() {
+                    Ok("updates") => updates.load(&out),
+                    Ok("startup") => startup::load(&out),
+                    Ok("permissions") => permissions = grants::watch(&out),
+                    Ok("keyboard") => preferences::layouts(&out),
+                    Ok("defaults") => preferences::defaults(&out),
+                    _ => (),
+                }
+                sound = if matches!(page.as_deref(), Ok("sounds")) {
+                    let stream = audio::Sound::start(out.clone());
+                    if stream.is_none() {
+                        out.send("settings.audio", &Value::Null);
+                    }
+                    stream
+                } else {
+                    None
+                };
+                return;
+            }
+            "settings.audio" => sound.as_mut().and_then(|stream| stream.send(json)),
+            "settings.language" => return preferences::account(out.clone(), "SetLanguage", json),
+            "settings.name" => return preferences::account(out.clone(), "SetRealName", json),
+            "settings.default" => preferences::set_default(&out, json),
+            "settings.grant" => return grants::change(out.clone(), json),
+            "settings.startup" => startup::change(&out, json),
+            "settings.updates" => return updates.request(&out, json),
+            "settings.command" => return services.command(json),
             _ => return,
         };
         out.send("settings.error", &result.is_none());

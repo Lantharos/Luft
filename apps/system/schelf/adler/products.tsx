@@ -1,6 +1,12 @@
-import { createSignal, launch, open } from "@lantharos/adler";
-import { colors, Icon, IconButton, t } from "@luft/porcelain";
+import { app, createSignal, launch, open, post } from "@lantharos/adler";
+import { Button, colors, Icon, IconButton, Spinner, t } from "@luft/porcelain";
 import { categories, type Item, type Section } from "./catalog.ts";
+
+import { desktop, details, inventory, path, preview, size as bytes } from "./store/data.ts";
+import { Preferences } from "./management/preferences.tsx";
+import { ExtensionControl } from "./management/extensions.tsx";
+import { Channels } from "./store/channel.tsx";
+import { AvailableUpdate, confirm, remove } from "./store/actions.tsx";
 
 const captions = new Map(
   ["easel", "draft", "mailman", "magpie", "heft", "Strays", "Focus", "NowPlaying", "Seasons"].map((name) => [
@@ -10,10 +16,17 @@ const captions = new Map(
 );
 
 function Artwork({ item, size }: { item: Item; size: number }) {
-  return item.icon ? (
-    <image style={{ width: size, height: size, shrink: 0 }} src={item.icon} fit="contain" />
-  ) : (
-    <Icon name="application-x-executable" size={size} />
+  const src = path(item.icon ?? "");
+  return (
+    <view style={{ width: size, height: size, shrink: 0 }}>
+      {() =>
+        src() ? (
+          <image style={{ width: size, height: size, shrink: 0 }} src={src} fit="contain" />
+        ) : (
+          <Icon name="application-x-executable" size={size} />
+        )
+      }
+    </view>
   );
 }
 
@@ -45,31 +58,43 @@ export function Products({ items, show }: { items: Item[]; show: (item: Item) =>
 
 function Screenshots({ images }: { images: string[] }) {
   const [index, select] = createSignal(0);
+  const [count, setCount] = createSignal(4);
+  const thumbnails = () => {
+    const shown = count();
+    const start = images.length <= shown ? 0 : Math.min(images.length - shown, Math.max(0, index() - Math.floor(shown / 2)));
+    return images.slice(start, start + shown).map((image, offset) => {
+      const i = start + offset;
+      return (
+        <view
+          class="rounded-lg p-[3px] hover:bg-hover"
+          style={() => ({ background: i === index() ? colors.accent : "#00000000" })}
+          accessibility={{ role: "button", label: t("screenshots-numbered", { number: i + 1 }) }}
+          onClick={() => select(i)}
+        >
+          <image class="w-[68px] h-10 rounded-md" src={path(image)} />
+        </view>
+      );
+    });
+  };
   return (
     <view class="flex-col gap-3">
       <image
-        src={() => images[index()]!}
+        src={() => path(images[index()]!)()}
         class="w-full h-[336px] rounded-xl"
         fit="contain"
         accessibility={() => ({ role: "image", label: t("screenshots-numbered", { number: index() + 1 }) })}
       />
       {images.length > 1 && (
-        <view class="flex-row items-center justify-center gap-2">
+        <view
+          class="flex-row items-center justify-center gap-2"
+          onLayout={(width) => setCount(Math.max(1, Math.floor((width - 82) / 82)))}
+        >
           <IconButton
             icon="go-previous"
             label={t("screenshots-previous")}
             onClick={() => select((n) => (n + images.length - 1) % images.length)}
           />
-          {images.map((image, i) => (
-            <view
-              class="rounded-lg p-[3px] hover:bg-hover"
-              style={() => ({ background: i === index() ? colors.accent : "#00000000" })}
-              accessibility={{ role: "button", label: t("screenshots-numbered", { number: i + 1 }) }}
-              onClick={() => select(i)}
-            >
-              <image class="w-[68px] h-10 rounded-md" src={image} />
-            </view>
-          ))}
+          {thumbnails}
           <IconButton icon="go-next" label={t("screenshots-next")} onClick={() => select((n) => (n + 1) % images.length)} />
         </view>
       )}
@@ -77,10 +102,64 @@ function Screenshots({ images }: { images: string[] }) {
   );
 }
 
-export function Details({ item, installed, go }: { item: Item; installed: boolean; go: (section: Section) => void }) {
-  const label = t(installed ? "app-open" : "product-store");
+function plain(text: string) {
+  return text
+    .replace(/<\/(p|li|h[1-6])>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .trim();
+}
+export function Details({ item, go }: { item: Item; go: (section: Section) => void }) {
+  const response = item.kind !== "installed" && details()?.id === item.id ? details() : undefined;
+  const page = response?.data;
+  const list = inventory();
+  const record = list?.find((row) =>
+    item.record
+      ? row.key === item.record
+      : row.listing === item.id ||
+        row.id === item.id ||
+        desktop(row) === item.id ||
+        (item.origin === "fedora" && row.source === "system" && row.id === item.package),
+  );
+  const launchId = record ? desktop(record) : item.id;
+  const ready = app(launchId).launchable;
+  const source =
+    record?.origin ??
+    (item.origin === "flathub"
+      ? "Flathub"
+      : item.origin === "fedora"
+        ? "Fedora"
+        : item.kind === "installed"
+          ? undefined
+          : "schelf.store");
   const route = item.kind === "extension" ? "extensions" : "apps";
-  const activate = () => (installed ? launch(item.id) : open(`https://schelf.store/${route}/${item.id}`));
+  const install = () =>
+    confirm({
+      kind: "install",
+      name: item.name,
+      key: page!.plan,
+      source,
+      size: page?.size,
+      access: page?.access,
+      extension: page?.extension,
+      inShell: page?.inShell,
+      fullAccess: item.origin === "fedora" || (!!page?.installer && !page.access && !page.extension),
+    });
+  const gallery = item.screenshots?.length
+    ? item.screenshots
+    : page?.screenshots?.map((shot) => shot.url).filter((url) => url.startsWith("https://"));
+  const description = plain(page?.description || item.description || "");
+  const size = record?.size ?? page?.size;
+  const facts = [
+    ["developer", page?.developer ?? item.developer],
+    ["source", source],
+    ["channel", page?.choices?.length && page.choices.length > 1 ? undefined : page?.channel],
+    ["version", record?.version ?? page?.version],
+    ["size", size ? bytes(size) : null],
+    ["license", page?.license ?? item.licence],
+  ];
   const groups = item.categories
     .map((key) => key.toLowerCase())
     .filter((key): key is keyof typeof categories => Object.hasOwn(categories, key));
@@ -91,19 +170,33 @@ export function Details({ item, installed, go }: { item: Item; installed: boolea
         <view class="flex-col w-0 grow gap-1">
           <view class="text-[17px] font-medium text-text">{item.summary || item.name}</view>
         </view>
-        <view
-          class="rounded-full bg-selected hover:bg-hover h-10 justify-center items-center px-5 shrink-0"
-          onClick={activate}
-          accessibility={{ role: "button", label }}
-        >
-          <view class="text-accent text-sm font-semibold">{label}</view>
-        </view>
+        {record && <Button label={t("app-remove")} disabled={!!preview()} onClick={() => remove(record)} />}
+        {ready ? (
+          <Button primary label={t("app-open")} onClick={() => launch(launchId)} />
+        ) : !record && item.kind !== "installed" ? (
+          !response || !list ? (
+            <Spinner />
+          ) : page?.installable !== undefined ? (
+            <Button primary disabled={!!preview() || !page.installable} label={t("app-install")} onClick={install} />
+          ) : (
+            source === "schelf.store" && (
+              <Button primary label={t("product-store")} onClick={() => open(`https://schelf.store/${route}/${item.id}`)} />
+            )
+          )
+        ) : null}
       </view>
-      {item.screenshots?.length ? <Screenshots images={item.screenshots} /> : null}
-      {item.description && item.description !== item.summary && (
-        <view class="text-text text-[15px] leading-[1.5]">{item.description}</view>
+      {record && <AvailableUpdate record={record} />}
+      {record?.source === "extension" && <ExtensionControl id={record.id} />}
+      {response?.error && (
+        <view class="gap-3 items-center">
+          <view class="grow min-w-0 text-muted text-sm">{response.error}</view>
+          <Button label={t("discover-try-again")} onClick={() => post("schelf.product", item.id)} />
+        </view>
       )}
+      {gallery?.length ? <Screenshots images={gallery} /> : null}
+      {description && description !== item.summary && <view class="text-text text-[15px] leading-[1.5]">{description}</view>}
       <view class="flex-col">
+        <Preferences name={item.name} record={record} desktop={ready ? launchId : undefined} />
         {groups.map((key) => (
           <view
             class="flex-row items-center gap-3 px-3 h-11 rounded-xl hover:bg-hover"
@@ -115,10 +208,19 @@ export function Details({ item, installed, go }: { item: Item; installed: boolea
             <Icon name="go-next" size={16} color={colors.muted} />
           </view>
         ))}
-        {item.licence && (
-          <view class="flex-row px-3 h-11 items-center justify-between">
-            <view class="text-text text-[15px]">{t("app-license")}</view>
-            <view class="text-muted text-sm">{item.licence}</view>
+        {page?.choices && page.choices.length > 1 && <Channels id={item.id} page={page} />}
+        {facts.map(
+          ([key, value]) =>
+            value && (
+              <view class="flex-row px-3 h-11 items-center gap-6">
+                <view class="text-text text-[15px]">{t("app-" + key)}</view>
+                <view class="text-muted text-sm grow truncate text-right">{value}</view>
+              </view>
+            ),
+        )}
+        {page?.homepage?.startsWith("https://") && (
+          <view class="mt-3">
+            <Button label={t("app-website")} onClick={() => open(page.homepage!)} />
           </view>
         )}
       </view>

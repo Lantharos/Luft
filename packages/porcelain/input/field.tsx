@@ -1,0 +1,207 @@
+import {
+  copyText,
+  pasteText,
+  batch,
+  createEffect,
+  createMemo,
+  createSignal,
+  untrack,
+  cursor,
+  measureText,
+  onCleanup,
+  onKey,
+  type Accessor,
+  type Child,
+} from "@lantharos/adler";
+import { colors } from "../colors.ts";
+import { focus, focused } from "./focus.ts";
+
+interface FieldProps {
+  label: string;
+  value: Accessor<string>;
+  onChange: (text: string) => void;
+  onSubmit?: () => void;
+  onCancel?: () => void;
+  autoFocus?: boolean;
+  selectAll?: boolean;
+  placeholder?: string;
+  leading?: Child;
+  trailing?: Child;
+  id?: symbol;
+}
+
+const font = { fontSize: 14.5, fontWeight: 500 };
+const width = (text: string) => (text ? measureText(text, font).width : 0);
+const boundaries = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+export function TextField(props: FieldProps) {
+  const id = props.id ?? Symbol(props.label);
+  const active = () => focused() === id;
+  const [extent, setExtent] = createSignal(0);
+  const [anchor, setAnchor] = createSignal(0);
+  const [caret, setCaret] = createSignal(0);
+  const begin = () => Math.min(anchor(), caret());
+  const end = () => Math.max(anchor(), caret());
+  const before = createMemo(() => width(props.value().slice(0, begin())));
+  const after = createMemo(() => width(props.value().slice(0, end())));
+  const offset = () => Math.max(0, (caret() >= anchor() ? after() : before()) - extent() + 3);
+  const move = (pos: number, extend = false) =>
+    batch(() => {
+      setCaret(pos);
+      if (!extend) setAnchor(pos);
+    });
+  const selectAll = () =>
+    batch(() => {
+      setAnchor(0);
+      setCaret(props.value().length);
+    });
+  const replace = (text: string, from = begin(), to = end()) => {
+    const value = props.value();
+    batch(() => {
+      props.onChange(value.slice(0, from) + text + value.slice(to));
+      move(from + text.length);
+    });
+  };
+  const step = (i: number, dir: number, word: boolean) => {
+    const s = props.value();
+    if (word) {
+      if (dir === -1) return i - (s.slice(0, i).match(/(?:[^\s/]+|\/+)?\s*$/u)?.[0].length ?? 0);
+      return i + (s.slice(i).match(/^\s*(?:[^\s/]+|\/+)?/u)?.[0].length ?? 0);
+    }
+    const part = boundaries.segment(s).containing(dir === -1 ? i - 1 : i);
+    return part ? part.index + (dir === 1 ? part.segment.length : 0) : i;
+  };
+  if (props.autoFocus) focus(id);
+  createEffect(() => {
+    if (active()) {
+      if (props.selectAll) untrack(selectAll);
+      else move(untrack(props.value).length);
+    }
+  });
+  let inside = false;
+  onCleanup(() => {
+    if (active()) focus(null);
+    if (inside) cursor("default");
+  });
+  onKey((key) => {
+    if (!active() || key.logo || key.alt) return;
+    const selected = begin() !== end();
+    switch (key.key) {
+      case "Return":
+      case "KP_Enter":
+        props.onSubmit?.();
+        return;
+      case "Escape":
+        if (props.onCancel) props.onCancel();
+        else focus(null);
+        return;
+      case "Home":
+        move(0, key.shift);
+        return;
+      case "End":
+        move(props.value().length, key.shift);
+        return;
+      case "Left":
+      case "Right": {
+        const left = key.key === "Left";
+        move(!key.shift && selected ? (left ? begin() : end()) : step(caret(), left ? -1 : 1, key.ctrl), key.shift);
+        return;
+      }
+      case "BackSpace":
+      case "Delete":
+        if (selected) replace("");
+        else if (key.key === "BackSpace") replace("", step(caret(), -1, key.ctrl), caret());
+        else replace("", caret(), step(caret(), 1, key.ctrl));
+        return;
+    }
+    if (key.ctrl) {
+      switch (key.key.toLowerCase()) {
+        case "a":
+          selectAll();
+          break;
+        case "c":
+        case "x":
+          if (selected) {
+            copyText(props.value().slice(begin(), end()));
+            if (key.key.toLowerCase() === "x") replace("");
+          }
+          break;
+        case "v":
+          pasteText((text) => {
+            if (active() && text) replace(text.replace(/[\r\n\t]+/g, " ").replace(/[\x00-\x1f\x7f]/g, ""));
+          });
+          break;
+      }
+      return;
+    }
+    if (key.text && !/[\x00-\x1f\x7f]/.test(key.text)) replace(key.text);
+  });
+  let pointer = 0;
+  function nearest(x: number) {
+    const target = x + offset();
+    let prev = 0;
+    for (const part of boundaries.segment(props.value())) {
+      const next = width(props.value().slice(0, part.index + part.segment.length));
+      if (target < (prev + next) / 2) return part.index;
+      prev = next;
+    }
+    return props.value().length;
+  }
+  function place(x: number) {
+    const wasActive = active();
+    focus(id);
+    if (wasActive || !props.selectAll) move(nearest(x));
+  }
+  return (
+    <view
+      class="grow min-w-0 shrink-0 items-center h-[38px] px-3 gap-2 rounded-[12px] bg-field"
+      style={() => ({ borderWidth: 1.5, borderColor: active() ? colors.accent : colors.line })}
+      accessibility={{ role: "group", label: props.label }}
+      onClick={() => focus(id)}
+      onHover={(value) => {
+        inside = value;
+        cursor(value ? "text" : "default");
+      }}
+    >
+      {props.leading}
+      <view
+        class="grow min-w-0 h-full items-center overflow-hidden"
+        onLayout={(w) => setExtent(w)}
+        onMove={(x) => {
+          pointer = x;
+        }}
+        onClick={() => place(pointer)}
+        onDrag={{
+          start: (x) => {
+            pointer = x;
+            focus(id);
+            move(nearest(x));
+          },
+          move: (dx) => move(nearest(pointer + dx), true),
+        }}
+      >
+        {() =>
+          !props.value() && !active() && <view class="text-muted text-[14px] truncate">{props.placeholder ?? props.label}</view>
+        }
+        <view class="shrink-0 items-center" style={() => ({ x: active() ? -offset() : 0 })}>
+          {() =>
+            active() && (
+              <view
+                class="absolute h-[19px] rounded-[3px]"
+                style={() => ({
+                  x: before(),
+                  width: Math.max(1.5, after() - before()),
+                  background: anchor() === caret() ? colors.text : colors.selected,
+                })}
+              />
+            )
+          }
+          <view class="text-text shrink-0" style={font}>
+            {props.value}
+          </view>
+        </view>
+      </view>
+      {props.trailing}
+    </view>
+  );
+}

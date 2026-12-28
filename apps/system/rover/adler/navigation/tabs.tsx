@@ -1,0 +1,159 @@
+import { preferences } from "./preferences.ts";
+import { batch, createEffect, createSignal, onKey, quit, untrack } from "@lantharos/adler";
+import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@luft/porcelain";
+import { type Browser, type Place, label } from "../model.ts";
+
+interface Tab {
+  place: Place;
+  back: string[];
+  next: string[];
+  list: boolean;
+  columns: boolean;
+  query: string;
+}
+
+export function tabs(app: Browser) {
+  const [items, setItems] = createSignal<Tab[]>([]);
+  const [current, setCurrent] = createSignal(0);
+  const [columns, setColumns] = createSignal(false);
+  const layout = preferences(app, (mode) =>
+    batch(() => {
+      setColumns(mode === "columns");
+      app.showList(mode === "list");
+    }),
+  );
+  const closed: Tab[] = [];
+  let pending: string | null = null;
+  const snapshot = (place: Place): Tab => ({
+    place,
+    back: app.previous(),
+    next: app.next(),
+    list: app.list(),
+    columns: columns(),
+    query: app.query(),
+  });
+  createEffect(() => {
+    const place = app.current();
+    if (!place) return;
+    untrack(() => {
+      if (!items().length) setItems([snapshot(place)]);
+      if (pending === place.uri) {
+        pending = null;
+        app.search(items()[current()]!.query);
+      }
+    });
+  });
+  function saved() {
+    const list = items().slice();
+    if (!pending && app.current()) list[current()] = snapshot(app.current()!);
+    return list;
+  }
+  function show(list: Tab[], index: number) {
+    const tab = list[index]!;
+    pending = app.location() === tab.place.uri ? null : tab.place.uri;
+    batch(() => {
+      setItems(list);
+      setCurrent(index);
+      focusSearch(false);
+      app.restore(tab.place.uri, tab.back, tab.next);
+      app.showList(tab.list);
+      setColumns(tab.columns);
+      app.search(pending ? "" : tab.query);
+      app.select(null);
+    });
+  }
+  function add(place = app.current()) {
+    if (!place) return;
+    const list = saved();
+    show([...list, { ...snapshot(place), back: [], next: [], query: "" }], list.length);
+  }
+  function close(index: number) {
+    const list = saved();
+    if (list.length === 1) return quit();
+    closed.push(list.splice(index, 1)[0]!);
+    if (closed.length > 20) closed.shift();
+    if (index === current()) show(list, Math.min(index, list.length - 1));
+    else
+      batch(() => {
+        setItems(list);
+        if (index < current()) setCurrent((i) => i - 1);
+      });
+  }
+  function activate(index: number) {
+    if (index !== current()) show(saved(), index);
+  }
+  onKey((key) => {
+    if (dialogOpen() || textFocused() || app.menu() || !key.ctrl || !items().length || key.repeat) return;
+    if (key.key === "1") layout.view("list");
+    if (key.key === "2") layout.view("grid");
+    if (key.key === "3") layout.view("columns");
+    if (!columns() && !app.list()) {
+      if (["plus", "equal", "KP_Add"].includes(key.key)) layout.zoom(1);
+      if (["minus", "KP_Subtract"].includes(key.key)) layout.zoom(-1);
+      if (key.key === "0") layout.zoom(0);
+    }
+    if (key.key.toLowerCase() === "t") {
+      if (!key.shift) add();
+      else if (closed.length) show([...saved(), closed.pop()!], items().length);
+    }
+    if (key.key === "w") close(current());
+    if (key.key === "Tab" || key.key === "ISO_Left_Tab")
+      activate((current() + (key.shift ? -1 : 1) + items().length) % items().length);
+  });
+  return { items, current, activate, close, add, columns, ...layout };
+}
+
+export type Tabs = ReturnType<typeof tabs>;
+
+export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
+  const [available, setAvailable] = createSignal(5);
+  const [start, scroll] = createSignal(0);
+  const limit = () => Math.max(0, tabs.items().length - available());
+  createEffect(() => {
+    const index = tabs.current(),
+      room = available(),
+      last = limit();
+    scroll((from) => Math.max(0, Math.min(last, Math.min(index, Math.max(from, index - room + 1)))));
+  });
+  return () =>
+    tabs.items().length > 1 && (
+      <view
+        class="h-[43px] px-5 shrink-0 gap-1 items-center mb-2"
+        onLayout={(w) => setAvailable(Math.max(1, Math.floor((w - 40) / 136)))}
+        onScroll={(dy) => scroll((i) => Math.max(0, Math.min(limit(), i + Math.sign(dy))))}
+      >
+        {() =>
+          tabs
+            .items()
+            .slice(start(), start() + available())
+            .map((tab, offset) => {
+              const index = offset + start();
+              const selected = () => tabs.current() === index;
+              const title = () => label(selected() ? (app.current() ?? tab.place) : tab.place);
+              return (
+                <view
+                  class="h-[34px] min-w-0 w-0 grow gap-2 pl-3 pr-1.5 rounded-[10px] items-center"
+                  style={() => ({
+                    background: selected() ? colors.selected : colors.raised,
+                    hover: { background: colors.hover },
+                  })}
+                  onClick={() => tabs.activate(index)}
+                  onMiddleClick={() => tabs.close(index)}
+                  accessibility={() => ({ role: "button", label: title(), checked: selected() })}
+                >
+                  <Icon name="folder" size={15} color={colors.muted} />
+                  <view class="grow min-w-0 text-sm truncate">{title}</view>
+                  <view
+                    class="size-5 rounded-full items-center justify-center hover:bg-selected"
+                    accessibility={{ role: "button", label: t("rover-tabs-close") }}
+                    onClick={() => tabs.close(index)}
+                  >
+                    <Icon name="x" size={13} color={colors.muted} />
+                  </view>
+                </view>
+              );
+            })
+        }
+      </view>
+    );
+}

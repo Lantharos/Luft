@@ -1,3 +1,7 @@
+#[path = "store/mod.rs"]
+mod services;
+pub use services::operations::finish;
+
 use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -87,6 +91,7 @@ fn collection() -> Result<Collection, Box<dyn Error>> {
 }
 
 pub fn start(out: crate::Sender) -> impl FnMut(&str, &str) + 'static {
+    let mut commands = services::start(out.clone());
     let load = move || match collection() {
         Ok(data) => out.send("schelf.collection", &data),
         Err(error) => {
@@ -95,9 +100,11 @@ pub fn start(out: crate::Sender) -> impl FnMut(&str, &str) + 'static {
         }
     };
     load();
-    move |topic, _| {
+    move |topic, json| {
         if topic == "schelf.reload" {
             load();
+        } else {
+            commands(topic, json);
         }
     }
 }

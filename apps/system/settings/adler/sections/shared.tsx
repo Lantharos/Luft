@@ -1,0 +1,176 @@
+import { createMemo, createSignal, feed, post, type Child } from "@lantharos/adler";
+import { Button, Dialog, Icon, IconButton, Scroll, TextField, colors, t } from "@luft/porcelain";
+import { row } from "../controls";
+
+interface Computer {
+  language: string | null;
+  hidden: string[];
+  user: string;
+  login: string;
+  name: string;
+  cpu: string | null;
+  memory: string | null;
+  os: string;
+  page: string | null;
+  preview: boolean;
+  storage: { size: string; free: string; used: number } | null;
+}
+export const computer = () => feed<Computer>("settings.system")()!;
+export const command = (action: string, params: object) => post("settings.command", { action, ...params });
+export const [dialog, setDialog] = createSignal<(() => Child) | null>(null);
+const close = () => setDialog(null);
+
+export function edit(
+  label: string,
+  initial: string,
+  save: (value: string) => void,
+  valid: (value: string) => boolean = (s) => !!s,
+) {
+  setDialog(() => () => {
+    const [value, set] = createSignal(initial);
+    const submit = () => {
+      if (valid(value().trim())) {
+        save(value().trim());
+        close();
+      }
+    };
+    return (
+      <Dialog
+        title={label}
+        onClose={close}
+        actions={<Button label={t("settings-adler-save")} primary disabled={() => !valid(value().trim())} onClick={submit} />}
+      >
+        <TextField label={label} autoFocus selectAll value={value} onChange={set} onSubmit={submit} />
+      </Dialog>
+    );
+  });
+}
+
+export function info(id: string, value: Child) {
+  return row(
+    t(id),
+    <view class="text-sm text-muted truncate" style={{ maxWidth: "65%" }}>
+      {value}
+    </view>,
+  );
+}
+
+export function jump(label: string, icon: string, go: () => void, value?: Child) {
+  return (
+    <view
+      class="items-center min-h-[50px] rounded-[12px] px-2 gap-3 hover:bg-hover"
+      onClick={go}
+      accessibility={{ role: "button", label }}
+    >
+      <Icon name={icon} size={18} />
+      <view class="grow min-w-0 truncate">{label}</view>
+      {value && (
+        <view class="text-muted text-sm truncate" style={{ maxWidth: "55%" }}>
+          {value}
+        </view>
+      )}
+      <Icon name="chevron-right" size={15} color={colors.muted} />
+    </view>
+  );
+}
+
+export function Feature(props: { title: Child; icon: string; description?: Child; children?: Child }) {
+  return (
+    <view class="items-center gap-4 px-5 py-5 rounded-[17px] bg-raised mb-3">
+      <view
+        class="items-center justify-center size-[52px] rounded-[15px] bg-surface shrink-0"
+        style={{ boxShadow: { y: 2, blur: 7, color: "#00000020" } }}
+      >
+        <Icon name={props.icon} size={25} color={colors.accent} />
+      </view>
+      <view class="grow min-w-0 gap-1 flex-col">
+        <view class="text-xl font-semibold truncate">{props.title}</view>
+        {props.description && <view class="text-sm text-muted truncate">{props.description}</view>}
+      </view>
+      {props.children}
+    </view>
+  );
+}
+
+export interface Choice<T> {
+  id: T;
+  label: string;
+}
+export function picker<T extends string | number>(
+  label: string,
+  icon: string,
+  options: Choice<T>[],
+  current: () => T | null,
+  choose: (next: T) => void,
+) {
+  const show = () =>
+    setDialog(() => () => {
+      const [term, search] = createSignal("");
+      const [page, setPage] = createSignal(0);
+      const count = 24;
+      const matches = createMemo(() =>
+        options.filter((item) => item.label.toLocaleLowerCase().includes(term().toLocaleLowerCase())),
+      );
+      const pages = () => Math.ceil(matches().length / count);
+      return (
+        <Dialog title={label} onClose={close}>
+          {options.length > 10 && (
+            <TextField
+              label={t("settings-search")}
+              value={term}
+              onChange={(s) => {
+                setPage(0);
+                search(s);
+              }}
+              autoFocus
+            />
+          )}
+          <view class="flex-col min-h-0" style={{ height: Math.min(options.length, 7) * 46 }}>
+            {() =>
+              matches().length === 0 ? (
+                <view class="py-4 text-sm text-muted">{t("settings-region-no-match")}</view>
+              ) : (
+                <Scroll>
+                  {matches()
+                    .slice(page() * count, (page() + 1) * count)
+                    .map((option) => (
+                      <view
+                        class="items-center gap-3 h-[46px] hover:bg-hover rounded-[11px] px-3"
+                        onClick={() => {
+                          if (current() !== option.id) choose(option.id);
+                          close();
+                        }}
+                        accessibility={() => ({ role: "button", label: option.label, checked: current() === option.id })}
+                      >
+                        <view class="grow min-w-0 truncate">{option.label}</view>
+                        {() => current() === option.id && <Icon name="check" color={colors.accent} />}
+                      </view>
+                    ))}
+                </Scroll>
+              )
+            }
+          </view>
+          {() =>
+            pages() > 1 && (
+              <view class="gap-3 justify-center items-center">
+                <IconButton
+                  icon="chevron-left"
+                  label={t("settings-cursors-previous")}
+                  disabled={() => page() === 0}
+                  onClick={() => setPage((i) => i - 1)}
+                />
+                <view class="text-sm text-muted">{() => page() + 1 + " / " + pages()}</view>
+                <IconButton
+                  icon="chevron-right"
+                  label={t("settings-cursors-next")}
+                  disabled={() => page() >= pages() - 1}
+                  onClick={() => setPage((i) => i + 1)}
+                />
+              </view>
+            )
+          }
+        </Dialog>
+      );
+    });
+  return jump(label, icon, show, () => options.find((o) => o.id === current())?.label ?? t("settings-apps-choose"));
+}

@@ -1,17 +1,73 @@
-import { batch, createMemo, createSignal, feed, onKey } from "@lantharos/adler";
-import { IconButton, NavItem, Scroll, Search, Shell, t } from "@luft/porcelain";
+import { batch, createEffect, post, createMemo, createSignal, feed, onKey } from "@lantharos/adler";
+import { textFocused, dialogOpen, ToolbarGroup, IconButton, NavItem, Scroll, Search, Shell, t } from "@luft/porcelain";
 import { Appearance } from "./appearance";
 import { details, panels, type Destination } from "./pages";
-import { Gallery } from "./wallpaper";
+import { computer, dialog, jump } from "./sections/shared";
+import { Desktop, Gallery } from "./wallpaper";
 
 const pages = {
   ...panels,
+  home: { icon: "house", title: "settings-page-home" },
+  input: { icon: "keyboard", title: "settings-page-devices" },
   appearance: { icon: "palette", title: "settings-page-appearance" },
   wallpaper: { icon: "image", title: "settings-page-wallpaper" },
   ...details,
 };
 
-const groups: Destination[][] = [["sounds", "keyboard", "mouse"], ["appearance", "windows", "accessibility"], ["privacy"]];
+const groups: Destination[][] = [
+  ["home"],
+  ["network", "bluetooth"],
+  ["display", "sounds", "power", "input"],
+  ["appearance", "windows", "extensions", "accessibility"],
+  ["privacy", "accounts"],
+  ["apps", "language", "system"],
+];
+const parent = (id: Destination) =>
+  id === "wallpaper" || id in details || id === "gust"
+    ? "appearance"
+    : id === "keyboard" || id === "mouse" || id === "pen"
+      ? "input"
+      : id === "updates"
+        ? "system"
+        : id === "defaults" || id === "startup" || id === "permissions"
+          ? "apps"
+          : id;
+const aliases: Partial<Record<Destination, string[]>> = {
+  language: ["datetime", "region"],
+  system: ["about"],
+  network: ["wifi", "ethernet", "post", "proxy"],
+  windows: ["tiling"],
+  input: ["input"],
+  pointer: ["cursors"],
+  colors: ["corners"],
+};
+
+const routeNames: Record<string, Destination> = {
+  "update-settings": "updates",
+  sound: "sounds",
+  datetime: "language",
+  about: "system",
+  wifi: "network",
+  ethernet: "network",
+  proxy: "network",
+  post: "network",
+  tiling: "windows",
+};
+const visible = (id: Destination) =>
+  !computer().hidden.some((key) => {
+    const leaf = key.split("/").pop()!;
+    return (
+      leaf === id ||
+      leaf === parent(id) ||
+      (key === "sound" && id === "sounds") ||
+      (key === "appearance/taskbar" && id === "gust")
+    );
+  });
+function start(): Destination {
+  const page = computer().page?.split("/").pop() ?? "appearance";
+  const id = Object.hasOwn(routeNames, page) ? routeNames[page] : (page as Destination);
+  return Object.hasOwn(pages, id) && visible(id) ? id : (groups.flat().find(visible) ?? "home");
+}
 
 export function Main() {
   const ready = feed<boolean>("settings.ready");
@@ -34,9 +90,10 @@ export function Main() {
 
 function Settings() {
   const [query, setQuery] = createSignal("");
-  const [history, setHistory] = createSignal<Destination[]>(["appearance"]);
+  const [history, setHistory] = createSignal<Destination[]>([start()]);
   const [index, setIndex] = createSignal(0);
   const current = createMemo(() => history()[index()]!);
+  createEffect(() => post("settings.watch", current()));
   const canBack = () => index() > 0;
   const canForward = () => index() + 1 < history().length;
   const back = () => {
@@ -46,6 +103,7 @@ function Settings() {
     if (canForward()) setIndex((i) => i + 1);
   };
   const open = (id: Destination) => {
+    if (!visible(id)) return;
     if (current() !== id) {
       batch(() => {
         setHistory((previous) => [...previous.slice(0, index() + 1), id]);
@@ -55,18 +113,29 @@ function Settings() {
     setQuery("");
   };
   onKey((key) => {
+    if (textFocused() || dialogOpen()) return;
     if (key.alt && key.key === "Left") back();
     if (key.alt && key.key === "Right") forward();
   });
   const title = (id: Destination) => t(pages[id].title);
+  const destinations = (Object.keys(pages) as Destination[]).filter(visible);
+  const search = destinations.map((id) => {
+    const keys = [pages[id].title, ...(aliases[id] ?? []).map((key) => "settings-page-" + key)];
+    const terms = keys
+      .flatMap((key) => [key, key + ".keywords"])
+      .flatMap((key) => {
+        const text = t(key);
+        return text === key ? [] : [text];
+      });
+    return { id, terms: terms.join(" ").toLocaleLowerCase() };
+  });
+  const link = (id: Destination) => visible(id) && jump(title(id), pages[id].icon, () => open(id));
   const nav = (id: Destination) => (
     <NavItem
       icon={pages[id].icon}
       label={title(id)}
       onClick={() => open(id)}
-      selected={() =>
-        current() === id || (id === "appearance" && !query() && (current() === "wallpaper" || current() in details))
-      }
+      selected={() => current() === id || (!query() && parent(current()) === id)}
     />
   );
   const sidebar = (
@@ -77,20 +146,20 @@ function Settings() {
           const term = query().trim().toLocaleLowerCase();
           if (!term)
             return (
-              <view class="flex-col gap-2.5">
+              <view class="flex-col gap-1.5">
                 {groups.map((ids) => (
-                  <view class="flex-col">{ids.map(nav)}</view>
+                  <view class="flex-col">{ids.filter(visible).map(nav)}</view>
                 ))}
               </view>
             );
-          const results = (Object.keys(pages) as Destination[]).filter((id) => title(id).toLocaleLowerCase().includes(term));
+          const results = search.filter((entry) => entry.terms.includes(term)).map((entry) => entry.id);
           return results.length ? results.map(nav) : <view class="text-sm text-muted p-3">{t("settings-search-empty")}</view>;
         }}
       </Scroll>
     </view>
   );
   const leading = (
-    <view class="items-center">
+    <ToolbarGroup>
       <IconButton icon="chevron-left" label={t("settings-navigate-back")} disabled={() => !canBack()} onClick={back} />
       <IconButton
         icon="chevron-right"
@@ -98,18 +167,48 @@ function Settings() {
         disabled={() => !canForward()}
         onClick={forward}
       />
-    </view>
+    </ToolbarGroup>
   );
+  const username = feed<string>("settings.name");
   const problem = feed<boolean>("settings.error");
   return (
-    <Shell title={() => title(current())} sidebar={sidebar} leading={leading}>
+    <Shell title={() => title(current())} sidebar={sidebar} leading={leading} overlay={() => dialog()?.()}>
       {() => {
         const id = current();
         return (
           <Scroll>
             <view class="flex-col px-[34px] pt-2 pb-6">
               {() => problem() && <view class="text-sm text-text py-2">{t("settings-change-failed")}</view>}
-              {id === "appearance" ? <Appearance open={open} /> : id === "wallpaper" ? <Gallery /> : pages[id].body()}
+              {id === "appearance" ? (
+                <Appearance open={open} visible={visible} />
+              ) : id === "wallpaper" ? (
+                <Gallery />
+              ) : id === "home" ? (
+                <>
+                  {visible("wallpaper") && (
+                    <view class="h-[212px] mb-5">
+                      <Desktop open={() => open("wallpaper")} />
+                    </view>
+                  )}
+                  {visible("system") && jump(computer().name, "monitor", () => open("system"), computer().os)}
+                  {visible("accounts") &&
+                    jump(username() ?? computer().user, "user-round", () => open("accounts"), computer().login)}
+                  {link("appearance")}
+                  {link("gust")}
+                  {link("apps")}
+                </>
+              ) : id === "input" ? (
+                [link("keyboard"), link("mouse"), link("pen")]
+              ) : (
+                <>
+                  {id === "taskbar" && link("gust")}
+                  {id === "system" && link("updates")}
+                  {id === "apps" && [link("defaults"), link("startup"), link("permissions")]}
+                  {id === "privacy" && link("permissions")}
+                  {pages[id].body()}
+                  {id === "windows" && link("apps")}
+                </>
+              )}
             </view>
           </Scroll>
         );

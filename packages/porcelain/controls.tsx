@@ -1,5 +1,5 @@
-import { symbol, type Accessor, type Color, type Style } from "@lantharos/adler";
-import { focusSearch } from "./focus.ts";
+import { after, createSignal, onCleanup, symbol, type Accessor, type Child, type Color, type Style } from "@lantharos/adler";
+import { focusSearch, showSidebar } from "./input/focus.ts";
 import { colors } from "./colors.ts";
 
 declare const mochi: { names: Record<string, string>; paths: Record<string, string> };
@@ -31,17 +31,28 @@ interface Action {
 
 export function IconButton(props: Action & { disabled?: Flag }) {
   const disabled = () => active(props.disabled);
+  const [visible, show] = createSignal(false);
+  let cancel: (() => void) | undefined;
+  function hover(inside: boolean) {
+    cancel?.();
+    show(false);
+    if (inside) cancel = after(600, () => show(true));
+  }
+  onCleanup(() => cancel?.());
   return (
     <view
       class="w-[33px] h-[33px] shrink-0 items-center justify-center rounded-[10px]"
       style={() => ({
-        background: active(props.selected) ? colors.selected : undefined,
+        background: active(props.selected) ? colors.pressed : undefined,
+        boxShadow: active(props.selected) ? { y: 1, blur: 3, color: "#00000022" } : undefined,
         hover: disabled() ? undefined : { background: colors.hover },
         pressed: { background: colors.selected },
         opacity: disabled() ? 0.35 : 1,
       })}
       accessibility={() => ({ role: "button", label: props.label, disabled: disabled() })}
+      onHover={hover}
       onClick={() => {
+        hover(false);
         if (!disabled()) {
           focusSearch(false);
           props.onClick();
@@ -49,6 +60,13 @@ export function IconButton(props: Action & { disabled?: Flag }) {
       }}
     >
       <Icon name={props.icon} size={18} />
+      {() =>
+        visible() && (
+          <popup grab={false} side="bottom" gap={7} class="rounded-[10px] px-3 py-2 text-[13px] bg-toolbar text-text">
+            {props.label}
+          </popup>
+        )
+      }
     </view>
   );
 }
@@ -66,6 +84,7 @@ export function NavItem(props: Action & { quiet?: boolean }) {
       style={style}
       onClick={() => {
         focusSearch(false);
+        showSidebar(false);
         props.onClick();
       }}
       accessibility={{ role: "button", label: props.label }}
@@ -100,6 +119,21 @@ export function Switch(props: { checked: Flag; label: string; onChange: (value: 
           background: checked() ? { light: "#ffffff", dark: "#30241b" } : colors.text,
         })}
       />
+    </view>
+  );
+}
+
+export function ToolbarGroup(props: { children: Child }) {
+  return (
+    <view
+      class="items-center shrink-0 rounded-[13px] p-0.5 bg-toolbar"
+      style={{
+        boxShadow: { y: 1, blur: 3, color: { light: "#00000013", dark: "#0000002a" } },
+        borderWidth: 1,
+        borderColor: colors.edge,
+      }}
+    >
+      {props.children}
     </view>
   );
 }

@@ -1,7 +1,33 @@
-import { app, apps, batch, createMemo, createSignal, feed, onKey, post, type Accessor } from "@lantharos/adler";
-import { Icon, IconButton, NavItem, Scroll, Search, searchFocused, Shell, t } from "@luft/porcelain";
+import {
+  after,
+  createEffect,
+  onCleanup,
+  apps,
+  batch,
+  createMemo,
+  createSignal,
+  feed,
+  onKey,
+  post,
+  type Accessor,
+} from "@lantharos/adler";
+import {
+  Button,
+  Spinner,
+  ToolbarGroup,
+  dialogOpen,
+  Icon,
+  IconButton,
+  NavItem,
+  Scroll,
+  Search,
+  searchFocused,
+  Shell,
+  t,
+} from "@luft/porcelain";
 import {
   categories,
+  combined,
   installedItems,
   pageTitle,
   primary,
@@ -13,6 +39,15 @@ import {
 } from "./catalog.ts";
 import { Spotlight } from "./features.tsx";
 import { Details, Products } from "./products.tsx";
+
+import { files, Parcels } from "./management/files.tsx";
+import { PreferenceDialog } from "./management/preferences.tsx";
+import { KindDialog, filterLibrary } from "./management/library.tsx";
+import { Sources, SourceDialog } from "./management/sources.tsx";
+import { Account } from "./store/account.tsx";
+import { listen, Review, Updates } from "./store/actions.tsx";
+import { ChannelDialog } from "./store/channel.tsx";
+import { loadImages, inventory, matches } from "./store/data.ts";
 
 function Shelf({ title, items, more, show }: { title: string; items: Item[]; more: () => void; show: (item: Item) => void }) {
   if (!items.length) return null;
@@ -71,12 +106,42 @@ export function Main() {
   const [page, setPage] = createSignal<Page>({ section: "discover" });
   const [previous, setPrevious] = createSignal<Page[]>([]);
   const [next, setNext] = createSignal<Page[]>([]);
+  createEffect(() => {
+    if (files()?.length) setPage({ section: "files" });
+  });
+  loadImages();
+  listen();
   const usesLibrary = createMemo(() => {
     const { section, query, product } = page();
-    return Boolean(query) || (!product && !["discover", "extensions", "apps"].includes(section));
+    return !product && (Boolean(query) || section === "installed" || section in categories);
   });
   const library = createMemo(() => (usesLibrary() ? apps() : []));
-  const installed = createMemo(() => installedItems(library(), data()?.items ?? []));
+  let requested = false;
+  const [limit, setLimit] = createSignal(36);
+  const request = (current: Page) => {
+    const { section, query, product } = current;
+    if (!requested && (usesLibrary() || product || section === "files")) {
+      requested = true;
+      post("schelf.inventory", null);
+    }
+    if (product?.kind === "extension") {
+      post("schelf.extensions", true);
+      onCleanup(() => post("schelf.extensions", false));
+    }
+    if (!product && !query && section === "sources") post("schelf.sources", null);
+    if (product) {
+      if (product.kind !== "installed") post("schelf.product", product.id);
+    } else if (query || section in categories || section === "apps" || section === "extensions") {
+      const browse = () => post("schelf.browse", { section, query: query?.trim() ?? "" });
+      if (query) onCleanup(after(230, browse));
+      else browse();
+    }
+  };
+  createEffect(() => {
+    setLimit(36);
+    request(page());
+  });
+  const installed = createMemo(() => (usesLibrary() ? installedItems(library(), data()?.items ?? [], inventory() ?? []) : []));
   const visit = (destination: Page) =>
     batch(() => {
       setPrevious([...previous(), page()]);
@@ -112,6 +177,7 @@ export function Main() {
     } else visit({ section: active.section, query });
   };
   onKey((key) => {
+    if (dialogOpen()) return;
     if (key.alt && key.key === "Left") back();
     if (key.alt && key.key === "Right") forward();
     if (key.key === "Escape" && !searchFocused() && page().query) back();
@@ -132,23 +198,43 @@ export function Main() {
       <Search value={() => page().query ?? ""} onChange={search} placeholder={t("sidebar-search")} />
       <Scroll>
         <view class="flex-col gap-0.5 pb-3">
+          {() =>
+            !!files()?.length && (
+              <NavItem
+                icon="box"
+                label={t("install-window-title")}
+                selected={() => page().section === "files" && !page().query}
+                onClick={() => go("files")}
+              />
+            )
+          }
           {links(primary, false)}
           <view class="h-5" />
           {links(categories, true)}
         </view>
       </Scroll>
+      <NavItem
+        icon="user-info"
+        label={t("sidebar-account")}
+        selected={() => page().section === "account" && !page().query}
+        onClick={() => go("account")}
+      />
     </>
   );
   const arrows = (
-    <view class="flex-row items-center">
+    <ToolbarGroup>
       <IconButton icon="go-previous" label={t("title-back")} onClick={back} disabled={() => !previous().length} />
       <IconButton icon="go-next" label={t("title-forward")} onClick={forward} disabled={() => !next().length} />
-    </view>
+    </ToolbarGroup>
   );
-  const content = () => {
+  const content = (current: Page) => {
+    const item = current.product;
+    if (item) return () => Details({ item, go });
+    if (!current.query && current.section === "files") return <Parcels show={show} />;
+    if (!current.query && current.section === "sources") return Sources;
+    if (!current.query && current.section === "account") return <Account show={show} />;
+    if (!current.query && current.section === "updates") return Updates;
     const collection = data();
-    const current = page();
-    if (current.product) return <Details item={current.product} installed={app(current.product.id).launchable} go={go} />;
     if (current.section === "discover" && !current.query) {
       if (collection === undefined) return null;
       if (collection === null)
@@ -166,24 +252,93 @@ export function Main() {
         );
       return <Discover data={collection} show={show} go={go} selected={selected} select={select} />;
     }
-    const items = results(current, collection?.items ?? [], installed());
-    if (items.length) return <Products items={items} show={show} />;
+    const local = results(current, collection?.items ?? [], installed());
+    const libraryOnly = current.section === "installed" && !current.query;
+    const response = libraryOnly ? undefined : matches();
+    const reply =
+      response?.section === current.section && response.query === (current.query?.trim() ?? "") ? response : undefined;
+    const filters = libraryOnly ? filterLibrary(local) : null;
+    const items = filters?.visible ?? combined(local, reply?.data ?? []);
+    const more = () => {
+      const shown = limit() + 36;
+      setLimit(shown);
+      if (reply?.more && shown > items.length)
+        post("schelf.browse", { section: current.section, query: current.query?.trim() ?? "", limit: shown });
+    };
+    const loading = libraryOnly ? !inventory() : !reply;
     return (
-      <view class="flex-col h-[310px] items-center justify-center gap-4">
-        <Icon name="system-search" size={38} />
-        <view class="text-base text-muted">
-          {current.query ? t("search-nothing", { query: current.query }) : t("installed-empty")}
-        </view>
+      <view class="flex-col gap-4">
+        {filters?.header}
+        {items.length ? (
+          <>
+            {() => <Products items={items.slice(0, limit())} show={show} />}
+            {() =>
+              (items.length > limit() || !!reply?.more) && (
+                <view class="justify-center">
+                  <Button label={t("store-more")} onClick={more} />
+                </view>
+              )
+            }
+          </>
+        ) : null}
+        {loading ? (
+          <view class="items-center justify-center h-20">
+            <Spinner />
+          </view>
+        ) : reply?.error ? (
+          <view class="items-center justify-center gap-3">
+            <view class="text-sm text-muted min-w-0">{reply.error}</view>
+            <Button
+              label={t("discover-try-again")}
+              onClick={() => post("schelf.browse", { section: current.section, query: current.query?.trim() ?? "" })}
+            />
+          </view>
+        ) : (
+          !items.length && (
+            <view class="flex-col h-[310px] items-center justify-center gap-4">
+              <Icon name="system-search" size={38} />
+              <view class="text-base text-muted">
+                {current.query ? t("search-nothing", { query: current.query }) : t(filters?.empty ?? "store-empty")}
+              </view>
+            </view>
+          )
+        )}
       </view>
     );
   };
   return (
-    <Shell leading={arrows} sidebar={sidebar} title={() => pageTitle(page())}>
-      {() => (
-        <Scroll>
-          <view class="flex-col px-[26px] pb-7">{content()}</view>
-        </Scroll>
-      )}
+    <Shell
+      overlay={
+        <>
+          {Review}
+          {ChannelDialog}
+          {SourceDialog}
+          {KindDialog}
+          {PreferenceDialog}
+        </>
+      }
+      actions={() => {
+        const current = page();
+        if (current.query || current.product || current.section !== "installed") return null;
+        return (
+          <ToolbarGroup>
+            <IconButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />
+            <IconButton icon="view-refresh" label={t("store-refresh")} onClick={() => post("schelf.inventory", null)} />
+          </ToolbarGroup>
+        );
+      }}
+      leading={arrows}
+      sidebar={sidebar}
+      title={() => pageTitle(page())}
+    >
+      {() => {
+        const current = page();
+        return (
+          <Scroll>
+            <view class="flex-col px-[26px] pb-7">{() => content(current)}</view>
+          </Scroll>
+        );
+      }}
     </Shell>
   );
 }

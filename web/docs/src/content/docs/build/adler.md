@@ -95,6 +95,12 @@ A finger on a touchscreen clicks and drags like the pointer.
 
 Use `onDrag.cancel` to discard a preview when another surface takes the pointer before release. If you omit `cancel`, Adler calls `end` with zero velocity when the drag is interrupted.
 
+### Clipboard
+
+Use `copyText(text)` to copy a selection. Pass a callback to `pasteText` to receive UTF-8 text from the Wayland clipboard. The transfer is asynchronous, so check that the same field still has focus before inserting the result.
+
+`copyFiles(uris, cut)` offers a URI list and the file manager’s copy or cut instruction. Use `canPasteFiles()` to enable Paste when the current selection offers files. In `pasteFiles((uris, cut) => …)`, the destination app handles the transfer. A plain URI list requests a copy.
+
 ## Windows and surfaces
 
 An app can be one of three things:

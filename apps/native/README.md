@@ -13,10 +13,12 @@ bun run preview rover "$HOME/Pictures"
 bun run preview schelf
 ```
 
-Each preview opens in a nested Kestrel window. It compiles the desktop schemas and keeps settings in memory until the window closes. Files, installed launchers and links are real. The apps read artwork and translations from the checkout.
+Each preview opens in nested Kestrel with an in-memory settings backend. System and software changes are disabled there. **Rover works on real files and Git repositories**, including when you use the preview command. Use a scratch folder to try file operations. Launchers and links also open real apps.
 
-- Settings opens Appearance and includes a selection of desktop, input, accessibility and privacy controls.
-- Rover browses local folders. Search filters the current folder. File management and file dialogs still use the installed app.
-- Schelf combines listings in this checkout with installed launchers. Product pages can open the store. Installation, updates and account management still use the installed app.
+- Settings opens Appearance. Try the taskbar layouts, search for a setting with Ctrl+F, or visit Devices to manage input sources. Pages that depend on system services show what the session makes available.
+- In Rover, Ctrl+L edits the location and Ctrl+T opens a tab. Ctrl+1, Ctrl+2 and Ctrl+3 switch between list, grid and columns. Ctrl+Plus and Ctrl+Minus change the thumbnail size. Ctrl+F filters the current folder. Ctrl+Shift+F searches subfolders and can search file contents. Use Space to preview a selection or F2 to rename it. Open More in a Git project and choose Version Control to review changes. Undo history for file operations lasts until the window closes. Permanent deletion, remote operations and moves across filesystems are outside that history.
+- Schelf browses the store and installed software. Pass an installer path after `schelf` to review it. A direct launch can install, remove and update software, manage permissions and sources, and sign in to the store.
+
+The Sabine builds still provide desktop file dialogs and other system integrations. The native builds need the sibling checkouts at run time for artwork and translations.
 
 Run `bun run check`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` here. To run directly on a desktop with matching Kestrel protocols and schemas, use `cargo run --bin settings`, `cargo run --bin rover` or `cargo run --bin schelf`. Direct launches use your normal desktop settings.

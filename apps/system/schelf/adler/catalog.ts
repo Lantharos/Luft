@@ -1,9 +1,12 @@
 import { type AppInfo } from "@lantharos/adler";
 import { t } from "@luft/porcelain";
 
+import { desktop, type Installed } from "./store/data.ts";
+
 export const primary = {
   discover: "compass",
   installed: "drive-harddisk",
+  updates: "view-refresh",
   extensions: "application-x-addon",
 };
 
@@ -20,7 +23,7 @@ export const categories = {
   system: "preferences-system",
 };
 
-export type Section = keyof typeof primary | keyof typeof categories | "apps";
+export type Section = keyof typeof primary | keyof typeof categories | "apps" | "account" | "sources" | "files";
 
 export interface Item {
   id: string;
@@ -31,6 +34,10 @@ export interface Item {
   keywords: string[];
   icon: string;
   kind: "app" | "extension" | "installed";
+  origin?: string;
+  developer?: string;
+  package?: string;
+  record?: string;
   licence?: string;
   screenshots?: string[];
 }
@@ -51,13 +58,16 @@ export interface Page {
 export function pageTitle(page: Page): string {
   if (page.product) return page.product.name;
   if (page.query) return t("title-search", { query: page.query.trim() });
+  if (page.section === "files") return t("install-window-title");
+  if (page.section === "sources") return t("title-sources");
+  if (page.section === "account") return t("sidebar-account");
   if (page.section === "apps") return t("search-apps");
   return t(page.section in primary ? `title-${page.section}` : `category-${page.section}`);
 }
 
-export function installedItems(apps: AppInfo[], store: Item[]): Item[] {
+export function installedItems(apps: AppInfo[], store: Item[], records: Installed[]): Item[] {
   const catalog = new Map(store.map((item) => [item.id, item]));
-  return apps
+  const entries: Item[] = apps
     .filter((app) => app.launchable)
     .map(
       (app) =>
@@ -72,6 +82,25 @@ export function installedItems(apps: AppInfo[], store: Item[]): Item[] {
           kind: "installed",
         },
     );
+  const byId = new Map(entries.map((item) => [item.id, item]));
+  for (const record of records) {
+    const id = record.listing ?? desktop(record);
+    const match = catalog.get(id) ?? byId.get(desktop(record));
+    byId.delete(desktop(record));
+    byId.set(record.key, {
+      name: record.name,
+      summary: record.summary ?? record.origin,
+      description: "",
+      categories: [],
+      keywords: [],
+      icon: record.icon ?? "",
+      ...match,
+      id,
+      kind: record.source === "extension" ? "extension" : record.listing ? "app" : (match?.kind ?? "installed"),
+      record: record.key,
+    });
+  }
+  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export function results({ section, query }: Page, store: Item[], installed: Item[]): Item[] {
@@ -79,7 +108,8 @@ export function results({ section, query }: Page, store: Item[], installed: Item
   if (section === "extensions" && !query) return store.filter((item) => item.kind === "extension");
   if (section === "apps" && !query) return store.filter((item) => item.kind === "app");
 
-  const all = [...store, ...installed.filter((item) => item.kind === "installed")];
+  const known = new Set(store.map((item) => item.id));
+  const all = [...store, ...installed.filter((item) => !known.has(item.id))];
   if (query) {
     const needle = query.trim().toLowerCase();
     return all.filter((item) =>
@@ -87,4 +117,14 @@ export function results({ section, query }: Page, store: Item[], installed: Item
     );
   }
   return all.filter((item) => item.categories.some((category) => category.toLowerCase() === section));
+}
+
+export function combined(local: Item[], remote: Item[]) {
+  const merged = new Map(local.map((item) => [item.id, item]));
+  for (const entry of remote) {
+    const existing = merged.get(entry.id);
+    if (existing?.kind === "installed") continue;
+    merged.set(entry.id, { ...entry, keywords: [], categories: [], description: "", ...existing });
+  }
+  return [...merged.values()];
 }

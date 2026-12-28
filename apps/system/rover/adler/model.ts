@@ -1,16 +1,6 @@
-import {
-  after,
-  batch,
-  createEffect,
-  createMemo,
-  createSignal,
-  feed,
-  forgetImage,
-  onCleanup,
-  open,
-  post,
-} from "@lantharos/adler";
-import { focusSearch, t } from "@luft/porcelain";
+import { batch, createEffect, createMemo, createSignal, feed, forgetImage, onKey, open, post } from "@lantharos/adler";
+import { selection } from "./files/state.ts";
+import { focusSearch, textFocused, dialogOpen, t } from "@luft/porcelain";
 
 export interface Place {
   uri: string;
@@ -25,9 +15,14 @@ export interface Entry extends Place {
   thumbnail: string | null;
   size: string | null;
   modified: string | null;
+  bytes: number;
+  timestamp: number;
+  original: string | null;
 }
 
 interface Folder {
+  project: import("./project/state.ts").Project | null;
+  address: string;
   path: Place[];
   parent: string | null;
   entries: Entry[];
@@ -36,6 +31,8 @@ interface Folder {
 }
 
 export function label(place: Place) {
+  if (place.icon === "user-trash") return t("rover-place-trash");
+  if (place.uri === "recent:///") return t("rover-place-recent");
   if (place.icon === "user-home") return t("rover-place-home");
   if (place.icon === "drive-harddisk") return t("rover-place-computer");
   return place.name;
@@ -56,27 +53,57 @@ export function browser() {
   const [hidden, showHidden] = createSignal(false);
   const [list, showList] = createSignal(false);
   const [details, showDetails] = createSignal(true);
-  const [descending, reverse] = createSignal(false);
-  const [selection, select] = createSignal<string | null>(null);
+  type Field = "name" | "kind" | "size" | "modified";
+  const recent = () => location() === "recent:///";
+  const [normalField, setNormalField] = createSignal<Field>("name");
+  const [recentField, setRecentField] = createSignal<Field>("modified");
+  const [normalDirection, setNormalDirection] = createSignal(false);
+  const [recentDirection, setRecentDirection] = createSignal(true);
+  const descending = () => (recent() ? recentDirection() : normalDirection());
+  const sort = () => (recent() ? recentField() : normalField());
+  const sortBy = (field: Field) => (recent() ? setRecentField : setNormalField)(field);
+  const reverse = (value: boolean) => (recent() ? setRecentDirection : setNormalDirection)(value);
   const [previous, setPrevious] = createSignal<string[]>([]);
   const [next, setNext] = createSignal<string[]>([]);
 
+  const compare = new Intl.Collator(undefined, { numeric: true });
+  const ordered = createMemo(() => {
+    const entries = folder()?.entries ?? [];
+    const field = sort();
+    const direction = descending() ? -1 : 1;
+    if (recent() ? field === "modified" && descending() : field === "name" && !descending()) return entries;
+    return entries.slice().sort((a, b) => {
+      if (a.directory !== b.directory) return a.directory ? -1 : 1;
+      const primary =
+        field === "kind"
+          ? compare.compare(kind(a), kind(b))
+          : field === "size"
+            ? a.bytes - b.bytes
+            : field === "modified"
+              ? a.timestamp - b.timestamp
+              : 0;
+      return direction * (primary || compare.compare(a.name, b.name));
+    });
+  });
   const files = createMemo(() => {
     const needle = query().trim().toLowerCase();
     const all = hidden();
-    const entries = (folder()?.entries ?? []).filter(
-      (file) => (all || !file.hidden) && (!needle || file.name.toLowerCase().includes(needle)),
-    );
-    if (!descending()) return entries;
-    const first = entries.findIndex((file) => !file.directory);
-    if (first <= 0) return entries.reverse();
-    return [...entries.slice(0, first).reverse(), ...entries.slice(first).reverse()];
+    if (all && !needle) return ordered();
+    return ordered().filter((file) => (all || !file.hidden) && (!needle || file.name.toLowerCase().includes(needle)));
   });
-  const selectedIndex = createMemo(() => {
-    const uri = selection();
-    return uri ? files().findIndex((entry) => entry.uri === uri) : -1;
+  const chosen = selection(files, location, activate);
+  createEffect(() => {
+    query();
+    hidden();
+    chosen.select(null);
   });
-  const selected = createMemo(() => files()[selectedIndex()]);
+  function restore(uri: string, previous: string[], next: string[]) {
+    batch(() => {
+      setPrevious(previous);
+      setNext(next);
+      if (location() !== uri) post("visit", uri);
+    });
+  }
 
   function visit(uri: string) {
     focusSearch(false);
@@ -113,42 +140,29 @@ export function browser() {
     else open(entry.uri);
   }
 
-  let pending: { uri: string; cancel: () => void } | undefined;
-  function click(entry: Entry) {
-    focusSearch(false);
-    const double = pending?.uri === entry.uri && entry.uri === selection();
-    pending?.cancel();
-    if (double) {
-      pending = undefined;
-      activate(entry);
-      return;
-    }
-    select(entry.uri);
-    pending = {
-      uri: entry.uri,
-      cancel: after(400, () => {
-        pending = undefined;
-      }),
-    };
-  }
-  onCleanup(() => pending?.cancel());
   createEffect(() => {
     location();
     batch(() => {
       focusSearch(false);
       search("");
-      select(null);
+      chosen.select(null);
+      chosen.setMenu(null);
     });
   });
 
-  return {
+  const app = {
     folder,
+    reload: () => post("refresh", null),
     places,
     current,
     location,
     files,
-    selectedIndex,
-    selected,
+    ...chosen,
+    sort,
+    sortBy,
+    restore,
+    setPrevious,
+    setNext,
     query,
     search,
     hidden,
@@ -159,16 +173,57 @@ export function browser() {
     showDetails,
     descending,
     reverse,
-    select,
     previous,
     next,
     visit,
     back,
     forward,
     up,
-    click,
     activate,
   };
+  onKey((key) => {
+    if (textFocused() || dialogOpen() || app.dialog() || app.menu() || app.busy()) return;
+    const entry = app.selected();
+    if (key.alt) {
+      if (key.key === "Return" && !key.repeat) app.inspect(false);
+      if (key.key === "Left") app.back();
+      if (key.key === "Right") app.forward();
+      if (key.key === "Up") app.up();
+      if (key.key === "Down" && entry?.directory) app.activate(entry);
+      if (key.key === "p") app.showDetails(!app.details());
+      return;
+    }
+    if (key.ctrl || key.logo) {
+      if (key.repeat) return;
+      switch (key.key.toLowerCase()) {
+        case "n":
+          if (key.shift) app.create("folder");
+          return;
+        case "a":
+          return app.selectAll();
+        case "c":
+          return key.shift ? app.copyPaths() : app.copy(false);
+        case "z":
+          return key.shift ? app.redo() : app.undo();
+        case "y":
+          return app.redo();
+        case "x":
+          return app.copy(true);
+        case "v":
+          return app.paste();
+        case "d":
+          if (key.shift) app.duplicate();
+          return;
+      }
+      if (key.key === "h") app.showHidden(!app.hidden());
+      return;
+    }
+    if (key.key === "space" && !key.repeat) app.inspect(true);
+    if (key.key === "F5") post("refresh", null);
+    if (!key.repeat && key.key === "F2") return app.rename();
+    if (!key.repeat && key.key === "Delete") return app.remove();
+  });
+  return app;
 }
 
 export type Browser = ReturnType<typeof browser>;

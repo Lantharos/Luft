@@ -1,6 +1,6 @@
 import { locked, Managed } from "../permissions/policy.tsx";
 import { permissions as listPermissions, type Access } from "./access.ts";
-import { batch, createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
+import { batch, createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
 import { Button, Dialog, Icon, Scroll, t } from "@luft/porcelain";
 import { preview, size, type Installed } from "./data.ts";
 
@@ -102,7 +102,7 @@ export function listen() {
   });
 }
 
-export function Review() {
+export function Review(compact: boolean) {
   const action = selection();
   if (!action) return null;
   const { kind, name, message, source, replacement } = action;
@@ -141,6 +141,67 @@ export function Review() {
       : action.extension
         ? "extension-sandboxed"
         : "sandboxed";
+  const scroll = (content: Child, height: number) => (
+    <view class="flex-col min-h-0" style={{ height }}>
+      <Scroll>{content}</Scroll>
+    </view>
+  );
+  const list = (lines: string[]) => {
+    const rows = (
+      <view class="flex-col gap-2">
+        {lines.map((line) => (
+          <view>{line}</view>
+        ))}
+      </view>
+    );
+    return compact ? rows : scroll(rows, 140);
+  };
+  const access = <view class="text-muted">{permissions.join(" · ")}</view>;
+  const body = (
+    <view class="flex-col gap-2 text-sm">
+      {() => denied() && <Managed />}
+      {source && <view class="text-muted">{source}</view>}
+      {action.updates && list(action.updates.map((entry) => entry.name))}
+      {!!action.details?.length && list(action.details)}
+      {message && <view>{message}</view>}
+      {(full || action.extension || action.access) && (
+        <view>{t("app-consent-" + description, { name: replacement ?? name })}</view>
+      )}
+      {permissions.length > 0 &&
+        (compact ? access : scroll(access, Math.min(144, (permissions.join(" · ").length / 42) * 20 + 30)))}
+      {!!action.size && <view class="text-muted">{t("app-consent-size", { size: size(action.size) })}</view>}
+      {() => error() && <view class="text-text">{error()}</view>}
+      {() => {
+        if (!busy()) return null;
+        const current = progress();
+        const stage = current?.stage;
+        const status =
+          stage === "waiting"
+            ? "waiting-" + kind
+            : stage === "downloading" || stage === "preparing"
+              ? stage
+              : kind === "install"
+                ? "installing"
+                : kind === "update"
+                  ? "updating"
+                  : "removing";
+        const transfer = current?.transfer;
+        return (
+          <view class="flex-col gap-2">
+            <view>
+              {t("operation-" + status)}
+              {transfer ? " · " + t("operation-transferred", { done: size(transfer.done), total: size(transfer.total) }) : ""}
+            </view>
+            {current?.fraction != null && (
+              <view class="h-1 bg-hover rounded-full">
+                <view class="h-1 bg-accent rounded-full" style={{ width: `${current.fraction * 100}%` }} />
+              </view>
+            )}
+          </view>
+        );
+      }}
+    </view>
+  );
   return (
     <Dialog
       title={action.title ?? title}
@@ -159,74 +220,7 @@ export function Review() {
         </>
       }
     >
-      <view class="flex-col gap-2 text-sm">
-        {() => denied() && <Managed />}
-        {source && <view class="text-muted">{source}</view>}
-        {action.updates && (
-          <view class="h-[140px]">
-            <Scroll>
-              <view class="flex-col gap-2">
-                {action.updates.map((entry) => (
-                  <view>{entry.name}</view>
-                ))}
-              </view>
-            </Scroll>
-          </view>
-        )}
-        {!!action.details?.length && (
-          <view class="h-[140px]">
-            <Scroll>
-              <view class="flex-col gap-2">
-                {action.details.map((line) => (
-                  <view>{line}</view>
-                ))}
-              </view>
-            </Scroll>
-          </view>
-        )}
-        {message && <view>{message}</view>}
-        {(full || action.extension || action.access) && (
-          <view>{t("app-consent-" + description, { name: replacement ?? name })}</view>
-        )}
-        {permissions.length > 0 && (
-          <view style={{ height: Math.min(144, (permissions.join(" · ").length / 42) * 20 + 30) }}>
-            <Scroll>
-              <view class="text-muted">{permissions.join(" · ")}</view>
-            </Scroll>
-          </view>
-        )}
-        {!!action.size && <view class="text-muted">{t("app-consent-size", { size: size(action.size) })}</view>}
-        {() => error() && <view class="text-text">{error()}</view>}
-        {() => {
-          if (!busy()) return null;
-          const current = progress();
-          const stage = current?.stage;
-          const status =
-            stage === "waiting"
-              ? "waiting-" + kind
-              : stage === "downloading" || stage === "preparing"
-                ? stage
-                : kind === "install"
-                  ? "installing"
-                  : kind === "update"
-                    ? "updating"
-                    : "removing";
-          const transfer = current?.transfer;
-          return (
-            <view class="flex-col gap-2">
-              <view>
-                {t("operation-" + status)}
-                {transfer ? " · " + t("operation-transferred", { done: size(transfer.done), total: size(transfer.total) }) : ""}
-              </view>
-              {current?.fraction != null && (
-                <view class="h-1 bg-hover rounded-full">
-                  <view class="h-1 bg-accent rounded-full" style={{ width: `${current.fraction * 100}%` }} />
-                </view>
-              )}
-            </view>
-          );
-        }}
-      </view>
+      {compact ? scroll(body, 196) : body}
     </Dialog>
   );
 }

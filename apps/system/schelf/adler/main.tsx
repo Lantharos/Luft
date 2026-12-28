@@ -11,6 +11,7 @@ import {
   feed,
   onKey,
   post,
+  requestClose,
   type Accessor,
 } from "@lantharos/adler";
 import {
@@ -42,7 +43,7 @@ import {
 import { Spotlight } from "./features.tsx";
 import { Details, Products } from "./products.tsx";
 
-import { installer, Parcel } from "./management/files.tsx";
+import { FileDetails, installer, Parcel } from "./management/files.tsx";
 import { PreferenceDialog } from "./management/preferences.tsx";
 import { KindDialog, filterLibrary } from "./management/library.tsx";
 import { Sources, SourceDialog } from "./management/sources.tsx";
@@ -136,6 +137,7 @@ function Store({ parcel }: { parcel: boolean }) {
   const [selected, select] = createSignal(0);
   const stack = feed<Page[]>("window.restored")() ?? [];
   const [page, setPage] = createSignal<Page>(stack.at(-1) ?? { section: parcel ? "files" : "discover" });
+  const installing = createMemo(() => page().section === "files" && !page().product && !page().query);
   const [previous, setPrevious] = createSignal<Page[]>(stack.slice(0, -1));
   const [next, setNext] = createSignal<Page[]>([]);
   if (!parcel)
@@ -265,7 +267,7 @@ function Store({ parcel }: { parcel: boolean }) {
     if (dialogOpen()) return;
     if (key.alt && key.key === "Left") back();
     if (key.alt && key.key === "Right") forward();
-    if (key.key === "Escape" && !textFocused()) back();
+    if (key.key === "Escape" && !textFocused()) installing() ? requestClose() : back();
   });
 
   const links = (map: typeof primary | typeof categories, quiet: boolean) =>
@@ -296,7 +298,7 @@ function Store({ parcel }: { parcel: boolean }) {
       />
     </>
   );
-  const arrows = (
+  const arrows = () => (
     <ToolbarGroup>
       <IconButton icon="go-previous" label={t("title-back")} onClick={back} disabled={() => !previous().length} />
       <IconButton icon="go-next" label={t("title-forward")} onClick={forward} disabled={() => !next().length} />
@@ -305,7 +307,6 @@ function Store({ parcel }: { parcel: boolean }) {
   const content = (current: Page) => {
     const item = current.product;
     if (item) return () => Details({ item: activeProduct() ?? item, go, show });
-    if (!current.query && current.section === "files") return <Parcel show={show} />;
     if (!current.query && current.section === "sources") return Sources;
     if (!current.query && current.section === "account") {
       const developer = (dashboard: DashboardPage) => visit({ section: "account", dashboard });
@@ -421,56 +422,68 @@ function Store({ parcel }: { parcel: boolean }) {
       </view>
     );
   };
+  const overlay = () => (
+    <>
+      {FileDetails}
+      {ChangeDialog}
+      {ActivityDialog}
+      {() => AccessNotice({ open: () => go("account") })}
+      {() => FailureDialog({ show })}
+      {OptionsDialog}
+      {() => Review(parcel)}
+      {ChannelDialog}
+      {SourceDialog}
+      {KindDialog}
+      {PreferenceDialog}
+    </>
+  );
   return (
-    <Shell
-      overlay={
-        <>
-          {ChangeDialog}
-          {ActivityDialog}
-          {() => AccessNotice({ open: () => go("account") })}
-          {() => FailureDialog({ show })}
-          {OptionsDialog}
-          {Review}
-          {ChannelDialog}
-          {SourceDialog}
-          {KindDialog}
-          {PreferenceDialog}
-        </>
+    <>
+      {() =>
+        installing() ? (
+          <Shell overlay={overlay}>
+            <Parcel show={show} />
+          </Shell>
+        ) : (
+          <Shell
+            overlay={overlay}
+            actions={() => {
+              const current = page();
+              if (current.dashboard)
+                return (
+                  <ToolbarGroup>
+                    {ActivityButton}
+                    <IconButton
+                      icon="view-refresh"
+                      label={t("store-refresh-developer")}
+                      onClick={() => reload((value) => value + 1)}
+                    />
+                  </ToolbarGroup>
+                );
+              if (current.query || current.product || current.section !== "installed") return ActivityButton();
+              return (
+                <ToolbarGroup>
+                  {ActivityButton}
+                  <IconButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />
+                  <IconButton icon="view-refresh" label={t("store-refresh")} onClick={() => post("schelf.inventory", null)} />
+                </ToolbarGroup>
+              );
+            }}
+            leading={arrows}
+            sidebar={sidebar}
+            title={() => activeProduct()?.name ?? pageTitle(page())}
+          >
+            {() => {
+              const current = page();
+              return (
+                <Scroll>
+                  <view class="flex-col px-[26px] pb-7">{() => content(current)}</view>
+                </Scroll>
+              );
+            }}
+          </Shell>
+        )
       }
-      actions={() => {
-        const current = page();
-        if (current.dashboard)
-          return (
-            <ToolbarGroup>
-              {ActivityButton}
-              <IconButton
-                icon="view-refresh"
-                label={t("store-refresh-developer")}
-                onClick={() => reload((value) => value + 1)}
-              />
-            </ToolbarGroup>
-          );
-        if (current.query || current.product || current.section !== "installed") return ActivityButton();
-        return (
-          <ToolbarGroup>
-            {ActivityButton}
-            <IconButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />
-            <IconButton icon="view-refresh" label={t("store-refresh")} onClick={() => post("schelf.inventory", null)} />
-          </ToolbarGroup>
-        );
-      }}
-      leading={() => (!parcel || previous().length || next().length ? arrows : null)}
-      sidebar={sidebar}
-      title={() => activeProduct()?.name ?? pageTitle(page())}
-    >
-      {() => {
-        const current = page();
-        return (
-          <Scroll>
-            <view class="flex-col px-[26px] pb-7">{() => content(current)}</view>
-          </Scroll>
-        );
-      }}
-    </Shell>
+    </>
   );
 }

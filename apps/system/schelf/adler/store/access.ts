@@ -108,3 +108,34 @@ export function permissions({ access, extension, fullAccess, inShell }: Access) 
   }
   return listed.size ? [...listed] : [t("store-no-access")];
 }
+
+export function sensitiveAccess({
+  filesystems = [],
+  sockets = [],
+  devices = [],
+  sessionBus = [],
+  systemBus = [],
+}: Permissions) {
+  const bus = [...sessionBus, ...systemBus];
+  const files = filesystems.filter((path) => !/^(?:!|xdg-run|xdg-config|xdg-cache|xdg-data|\/run\/)/.test(path));
+  const folders = /^xdg-(?:download|documents|pictures|music|videos|desktop|public-share|templates)(?::|$)/;
+  const home = /^(?:home|~)(?::|$)/;
+  const fileAccess = files.some((path) => /^host(?:-os|-etc)?(?::|$)/.test(path))
+    ? [true]
+    : [
+        files.some((path) => home.test(path)),
+        files.some((path) => folders.test(path) && !path.endsWith(":ro")),
+        files.some((path) => !folders.test(path) && !home.test(path)),
+      ];
+  return [
+    ...fileAccess,
+    bus.includes("org.freedesktop.Flatpak") || sockets.includes("system-bus") || sockets.includes("session-bus"),
+    ...(devices.includes("all") ? [true] : [devices.includes("usb"), devices.includes("serial")]),
+    devices.includes("microphone"),
+    devices.includes("camera"),
+    devices.includes("windows"),
+    sockets.includes("x11") && !sockets.includes("fallback-x11") && !sockets.includes("wayland"),
+    sockets.includes("ssh-auth") || sockets.includes("gpg-agent"),
+    bus.includes("org.freedesktop.secrets"),
+  ].filter(Boolean).length;
+}

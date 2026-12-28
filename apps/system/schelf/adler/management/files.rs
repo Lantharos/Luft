@@ -75,6 +75,12 @@ impl Parcel {
         if let Some(repo) = file["repository"].as_object_mut() {
             repo.remove("draft");
         }
+        if let Some(url) = file["url"].as_str().or_else(|| file["origin"].as_str())
+            && let Ok(url) = url::Url::parse(url)
+            && url.has_host()
+        {
+            file["host"] = json!(&url[url::Position::BeforeHost..url::Position::AfterPort]);
+        }
         let job = job(opened);
         file.as_object_mut().unwrap().remove("blocked");
         file["installable"] = json!(job.is_some());

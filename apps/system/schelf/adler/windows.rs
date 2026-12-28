@@ -83,7 +83,7 @@ fn open(
             tag: None,
         });
         let size = if installer.is_some() {
-            (604, 404)
+            (496, 396)
         } else {
             (1036, 672)
         };

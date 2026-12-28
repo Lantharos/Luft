@@ -36,12 +36,11 @@ export function Scroll(props: { children: Child }) {
   );
 }
 
-function WindowControls() {
-  const actions = [
-    ["minimize", () => windowAction("minimize")],
-    ["maximize", () => windowAction("toggle-maximize")],
-    ["close", requestClose],
-  ] as const;
+function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
+  const close = ["close", requestClose] as const;
+  const actions = closeOnly
+    ? [close]
+    : ([["minimize", () => windowAction("minimize")], ["maximize", () => windowAction("toggle-maximize")], close] as const);
   return (
     <view class="items-center shrink-0 gap-2 ml-2">
       {actions.map(([action, run]) => (
@@ -59,7 +58,7 @@ function WindowControls() {
 
 interface ShellProps {
   sidebar?: Child;
-  title: Child;
+  title?: Child;
   leading?: Child;
   actions?: Child;
   overlay?: Child;
@@ -102,38 +101,47 @@ export function Shell(props: ShellProps) {
         onClick={() => focusSearch(false)}
         style={{ boxShadow: { y: 2, blur: 13, color: "#00000018" } }}
       >
-        <view
-          class="shrink-0 items-center gap-[12px] pl-[19px] pr-[17px]"
-          style={() => ({
-            height: thirdRow() ? 161 : wrap() ? 115 : 71,
-            padding: [0, 17, thirdRow() ? 90 : wrap() ? 44 : 0, 19],
-          })}
-          onDrag={{ start: () => windowAction("move") }}
-        >
-          {() =>
-            hasSidebar &&
-            narrow() && <IconButton icon="sidebar-show" label={t("ui-window-sidebar")} onClick={() => showSidebar(true)} />
-          }
-          {props.leading}
-          {() => wrap() && <view class="grow" />}
+        {props.title !== undefined && (
           <view
-            class="grow min-w-0 items-center text-[25px] font-semibold truncate"
-            style={() => (wrap() ? { position: "absolute", inset: [63, secondRow() && !thirdRow() ? 247 : 17, null, 19] } : {})}
-            accessibility={{ role: "heading" }}
+            class="shrink-0 items-center gap-[12px] pl-[19px] pr-[17px]"
+            style={() => ({
+              height: thirdRow() ? 161 : wrap() ? 115 : 71,
+              padding: [0, 17, thirdRow() ? 90 : wrap() ? 44 : 0, 19],
+            })}
+            onDrag={{ start: () => windowAction("move") }}
           >
-            {props.title}
-          </view>
-          {props.actions && (
+            {() =>
+              hasSidebar &&
+              narrow() && <IconButton icon="sidebar-show" label={t("ui-window-sidebar")} onClick={() => showSidebar(true)} />
+            }
+            {props.leading}
+            {() => wrap() && <view class="grow" />}
             <view
-              class="shrink-0 items-center"
-              style={() => (secondRow() ? { position: "absolute", inset: [thirdRow() ? 110 : 63, 17, null, null] } : {})}
+              class="grow min-w-0 items-center text-[25px] font-semibold truncate"
+              style={() =>
+                wrap() ? { position: "absolute", inset: [63, secondRow() && !thirdRow() ? 247 : 17, null, 19] } : {}
+              }
+              accessibility={{ role: "heading" }}
             >
-              {props.actions}
+              {props.title}
             </view>
-          )}
-          <WindowControls />
-        </view>
+            {props.actions && (
+              <view
+                class="shrink-0 items-center"
+                style={() => (secondRow() ? { position: "absolute", inset: [thirdRow() ? 110 : 63, 17, null, null] } : {})}
+              >
+                {props.actions}
+              </view>
+            )}
+            <WindowControls />
+          </view>
+        )}
         {props.children}
+        {props.title === undefined && (
+          <view class="absolute top-3 right-4">
+            <WindowControls closeOnly />
+          </view>
+        )}
       </view>
       {() =>
         hasSidebar &&

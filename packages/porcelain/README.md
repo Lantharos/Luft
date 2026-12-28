@@ -2,7 +2,7 @@
 
 Porcelain is the shared interface library for [Luft’s Adler apps](../../apps/native). It uses Adler’s TSX components, system text and native Wayland windows.
 
-Use `Shell` for the sidebar and title bar. Give it a title, optional leading controls and actions, and the contents of the page. Group related icon actions in a `ToolbarGroup`. Set `locationBar` on a shell with an editable path so the field moves to a second row in narrow windows. The sidebar folds away as space runs out. Omit `sidebar` for a window with no navigation. A `Scroll` inside the page keeps the title bar in place.
+Use `Shell` for the sidebar and title bar. Give it a title, optional leading controls and actions, and the contents of the page. Group related icon actions in a `ToolbarGroup`. Set `locationBar` on a shell with an editable path so the field moves to a second row in narrow windows. The sidebar folds away as space runs out. Omit `sidebar` for a window with no navigation. For a compact window with its own draggable heading, omit `title` to keep just the close button over the inset surface. A `Scroll` inside the page keeps the title bar in place.
 
 `TextField` takes a value accessor and an `onChange` callback. It supports pointer and keyboard selection, word movement and clipboard shortcuts. Set `secret` for passwords to mask the text and disable copying and cutting it. Check `textFocused()` and `dialogOpen()` before handling app shortcuts. Put a `Dialog` in the shell’s `overlay` and pass actions as `Button` children. A busy button disables input and shows its own spinner.
 

@@ -58,11 +58,11 @@ export interface Page {
   dashboard?: DashboardPage;
 }
 
-export function pageTitle(page: Page): string {
+export function pageTitle(page: Page): string | null {
   if (page.dashboard) return page.dashboard.title;
   if (page.product) return page.product.name;
   if (page.query) return t("title-search", { query: page.query.trim() });
-  if (page.section === "files") return t("install-window-title");
+  if (page.section === "files") return null;
   if (page.section === "sources") return t("title-sources");
   if (page.section === "account") return t("sidebar-account");
   if (page.section === "popular" || page.section === "updated") return t("title-" + page.section);

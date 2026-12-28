@@ -3,7 +3,7 @@ import { Button, Dialog, Switch, t } from "@luft/porcelain";
 import type { PrintersState, PrinterDevice, PrinterDriver, Printer } from "../../src/lib/bindings";
 import { papers, statusLabel, SIDES, COLOR_MODES } from "../../src/lib/panels/devices/printers/details";
 import { heading, row } from "../controls";
-import { Feature, computer, picker, setDialog, jump, navigation } from "../sections/shared";
+import { empty, Feature, computer, picker, setDialog, jump, navigation } from "../sections/shared";
 import { Action, close, confirm, loading, run, scroll, field } from "./common";
 
 function addPrinter(available: PrintersState["available"]) {
@@ -132,7 +132,7 @@ export function Printers() {
   return () => {
     const data = status();
     if (data === undefined) return loading();
-    if (!data) return <Feature icon="printer" title={t("settings-adler-printers-unavailable")} />;
+    if (!data) return empty("printer", "settings-adler-printers-unavailable");
     return (
       <>
         {data.printers.map((p) => (

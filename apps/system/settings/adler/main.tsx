@@ -1,11 +1,12 @@
+import { Devices } from "./visual/devices";
 import { useDevices } from "./connections/common";
 import { batch, createEffect, post, createMemo, createSignal, feed, onKey } from "@lantharos/adler";
 import { textFocused, dialogOpen, ToolbarGroup, IconButton, NavItem, Scroll, Search, Shell, t } from "@luft/porcelain";
-import { Group } from "./controls";
+import { Home } from "./visual/home";
 import { Appearance } from "./appearance";
 import { details, panels, type Destination } from "./pages";
 import { computer, dialog, jump, navigation } from "./sections/shared";
-import { Desktop, Gallery } from "./wallpaper";
+import { Gallery } from "./wallpaper";
 
 const pages = {
   ...panels,
@@ -163,7 +164,7 @@ function Settings() {
   const destination = (id: Destination) => visible(id) && navigation(title(id), pages[id].icon, () => open(id));
   const navigationGroup = (...ids: Destination[]) => {
     const links = ids.filter(visible);
-    return links.length > 0 && <Group>{links.map(destination)}</Group>;
+    return links.length > 0 && <view class="flex-col">{links.map(destination)}</view>;
   };
   const nav = (id: Destination) => (
     <NavItem
@@ -205,7 +206,6 @@ function Settings() {
       />
     </ToolbarGroup>
   );
-  const username = feed<string>("settings.name");
   const problem = feed<boolean>("settings.error");
   return (
     <Shell title={() => title(current())} sidebar={sidebar} leading={leading} overlay={() => dialog()?.()}>
@@ -220,27 +220,15 @@ function Settings() {
               ) : id === "wallpaper" ? (
                 <Gallery />
               ) : id === "home" ? (
-                <>
-                  {visible("wallpaper") && (
-                    <view class="h-[212px] mb-5">
-                      <Desktop open={() => open("wallpaper")} />
-                    </view>
-                  )}
-                  {visible("system") && navigation(computer().name, "monitor", () => open("system"), computer().os)}
-                  {visible("accounts") &&
-                    navigation(username() ?? computer().user, "user-round", () => open("accounts"), computer().login)}
-                  {destination("appearance")}
-                  {destination("gust")}
-                  {destination("apps")}
-                </>
+                <Home open={open} visible={visible} destination={destination} />
               ) : id === "input" ? (
-                navigationGroup("keyboard", "mouse", "pen", "printers")
+                <Devices visible={visible} open={open} />
               ) : (
                 <>
-                  {id === "system" && <view class="flex-col mb-3">{navigationGroup("updates", "encryption")}</view>}
-                  {id === "apps" && navigationGroup("defaults", "startup", "permissions")}
+                  {id === "apps" && <view class="flex-col mb-3">{navigationGroup("defaults", "startup", "permissions")}</view>}
                   {id === "privacy" && navigationGroup("permissions", "keyring", "sharing", "remote")}
                   {pages[id].body()}
+                  {id === "system" && <view class="flex-col mt-3">{navigationGroup("updates", "encryption")}</view>}
                   {id === "taskbar" && link("gust")}
                   {id === "accounts" && link("login")}
                   {id === "windows" && link("apps")}

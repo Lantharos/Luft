@@ -22,6 +22,7 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 
 | Node or option | What it does |
 | --- | --- |
+| `<ink>` | Draws strokes on a surface. A pen tool takes a colour, width and optional pressure sensitivity. `onDrawn` receives the stroke ID and samples with position and pressure. See the Pen page in Luft’s native Settings preview. |
 | `<image>` | Shows PNG, JPEG, WebP and SVG files. `tint`, or a `tint-` class that hover variants can change, recolours symbolic icons. An app icon from the icon theme with a wide empty margin is cropped to match the size of the others. |
 | `glass` | Blurs what is behind the node where the compositor offers it. |
 | `lens` | Bends Rina glass along the node's own edge, like a control set into the glass. |

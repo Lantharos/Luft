@@ -1,7 +1,7 @@
 import { feed, post } from "@lantharos/adler";
 import { Button, Dialog, Scroll, Spinner, Switch, t } from "@luft/porcelain";
 import { heading, row } from "../controls";
-import { computer, Feature, info, jump, picker, setDialog } from "../sections/shared";
+import { empty, computer, Feature, info, jump, picker, setDialog } from "../sections/shared";
 
 interface Release {
   version: string | null;
@@ -244,7 +244,7 @@ export function Updates() {
         ) : image() ? (
           system(image()!)
         ) : (
-          <view class="text-muted py-3">{t("settings-adler-updates-unavailable")}</view>
+          empty("download", "settings-adler-updates-unavailable")
         )
       }
       {() =>

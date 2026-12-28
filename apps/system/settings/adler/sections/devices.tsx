@@ -4,9 +4,9 @@ import { FORMATS, formatsSample } from "../../src/lib/panels/system/language/reg
 import { MonitorLayout } from "./displays";
 import { LANGUAGES, bcp47 } from "../../../../../packages/i18n/src/locales";
 import { feed, post, outputs } from "@lantharos/adler";
-import { language, t } from "@luft/porcelain";
+import { language, Switch, t } from "@luft/porcelain";
 import { adjust, change, Group, heading, options, read, row, select, stepper, toggle } from "../controls";
-import { Desktop } from "../wallpaper";
+import { Desktop } from "../visual/desktop";
 import { Hardware, Peripherals, duration, power } from "../devices/power";
 import { computer, info, picker } from "./shared";
 
@@ -22,7 +22,7 @@ export function Displays() {
             {() =>
               outputs().map((display, index) => (
                 <view class="grow w-0 flex-col gap-3">
-                  <view class="items-center justify-center h-[198px] bg-raised rounded-[18px] flex-col gap-2">
+                  <view class="items-center justify-center h-[198px] flex-col gap-2">
                     <view
                       class="p-1.5 bg-[#24242a] rounded-[12px]"
                       style={{
@@ -45,9 +45,15 @@ export function Displays() {
           </view>
         )}
       />
-      {heading("settings-display-night-light")}
-      <Group>
-        {toggle("night.enabled", "settings-display-night-light")}
+      {heading(
+        "settings-display-night-light",
+        <Switch
+          label={t("settings-display-night-light")}
+          checked={() => read<boolean>("night.enabled")}
+          onChange={(on) => change({ "night.enabled": on })}
+        />,
+      )}
+      <view class="flex-col px-1.5">
         {() =>
           read("night.enabled") && (
             <>
@@ -72,7 +78,7 @@ export function Displays() {
             </>
           )
         }
-      </Group>
+      </view>
     </>
   );
 }

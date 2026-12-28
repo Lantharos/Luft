@@ -1,6 +1,7 @@
-import { app, createMemo, createSignal, feed, For, post, type Accessor } from "@lantharos/adler";
+import { Desktop, currentWallpaper } from "./visual/desktop";
+import { createMemo, createSignal, feed, post, type Accessor } from "@lantharos/adler";
 import { colors, Icon, IconButton, t } from "@luft/porcelain";
-import { read, segment } from "./controls";
+import { segment } from "./controls";
 
 interface Picture {
   name: string;
@@ -9,59 +10,6 @@ interface Picture {
 }
 
 const library = feed<Picture[]>("wallpapers");
-
-export function currentWallpaper() {
-  const suffix = read("interface.color-scheme") === "prefer-dark" ? "-dark" : "";
-  return read<string>("background.picture-uri" + suffix) || null;
-}
-
-export function Desktop(props: { open?: () => void; compact?: boolean }) {
-  const path = createMemo(currentWallpaper);
-  const pinned = createMemo(() =>
-    read<string[]>("luft.favorite-apps")
-      .slice(0, 6)
-      .map((id) => app(id))
-      .filter((info) => info.file && info.icon)
-      .slice(0, 5),
-  );
-  const visible = createMemo(() => read<boolean>("luft.taskbar-shown"));
-  const showApps = createMemo(() => read<boolean>("luft.taskbar-show-pinned"));
-  return (
-    <view
-      class="relative items-center justify-center bg-raised rounded-[14px] overflow-hidden group"
-      style={{ grow: 1.35, width: 0 }}
-      onClick={props.open}
-      accessibility={
-        props.open
-          ? { role: "button", label: t("settings-page-wallpaper") }
-          : { role: "image", label: t("settings-taskbar-preview") }
-      }
-    >
-      {() =>
-        path() ? (
-          <image class="absolute inset-0 w-full h-full rounded-[14px] group-hover:opacity-90" src={path()!} fit="cover" />
-        ) : (
-          <Icon name="image" size={42} color={colors.muted} />
-        )
-      }
-      {() =>
-        !props.compact &&
-        visible() && (
-          <view class="absolute bottom-2 bg-black/50 rounded-[8px] h-6 px-2 items-center gap-1.5">
-            <Icon name="layout-grid" size={11} color="#ffffff" />
-            {() =>
-              showApps() && (
-                <For each={pinned} by={(info) => info.id}>
-                  {(info) => <image src={() => info().icon} class="size-4" />}
-                </For>
-              )
-            }
-          </view>
-        )
-      }
-    </view>
-  );
-}
 
 function samples(all: Picture[]) {
   const curated = ["Night", "Glass", "Dusk", "Paper", "Inversion", "Stack"];

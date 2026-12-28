@@ -5,7 +5,7 @@ import { ORIGINS, PERMISSIONS } from "../../src/lib/panels/personalization/exten
 import { leftForAppearance, shown, subpageOf } from "../../src/lib/panels/personalization/extensions/visibility";
 import { confirm, run } from "../connections/common";
 import { heading, row } from "../controls";
-import { computer, Feature } from "../sections/shared";
+import { empty, computer, Feature } from "../sections/shared";
 import { declared, labeled, note, toggle } from "./controls";
 import { sections } from "./items";
 
@@ -153,13 +153,13 @@ export function ExtensionsPage() {
   return (): Child => {
     const data = state();
     if (data === undefined) return <Spinner />;
-    if (!data) return note(t("settings-extensions-unavailable"));
+    if (!data) return empty("puzzle", "settings-extensions-unavailable");
     const ext = selected();
     if (!ext)
       return (
         <>
           {!data[3] && note(t("settings-extensions-needs-volume"))}
-          {!data[0].length && note(t("settings-extensions-none"))}
+          {!data[0].length && empty("puzzle", "settings-extensions-none")}
           {data[0].map((item) => (
             <Feature icon="puzzle" title={item.name} description={item.problem || item.description}>
               {enabled(item)}

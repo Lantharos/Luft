@@ -3,8 +3,8 @@ import { Button, Dialog, Switch, t } from "@luft/porcelain";
 import type { Access, Keyring, SshKey } from "../../src/lib/bindings";
 import { Action, close, confirm, field, loading, run, scroll } from "../connections/common";
 import { heading, row, segment } from "../controls";
-import { computer, Feature, jump, setDialog } from "../sections/shared";
-import { control, note, timestamp, unavailable } from "./controls";
+import { empty, computer, Feature, jump, setDialog } from "../sections/shared";
+import { control, note, timestamp } from "./controls";
 
 const status = feed<Keyring | null>("settings.keyring");
 const text = (key: string, values?: Record<string, string | number>) => t("settings-passwords-" + key, values);
@@ -145,7 +145,7 @@ export function KeyringPage() {
   });
   return () => {
     const current = status();
-    if (computer().preview) return unavailable();
+    if (computer().preview) return empty("key-round", "settings-adler-unavailable");
     if (current === undefined) return loading();
     if (!current) return note(text("not-running"));
     const { locked, chip, tpmSealed, itemCount, lockWithScreen, fingerprintUnlock, pin, ssh } = current;

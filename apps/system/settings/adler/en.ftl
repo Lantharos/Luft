@@ -39,3 +39,9 @@ settings-adler-scan = Scan again
 settings-adler-listen-port = Listen port
 settings-adler-firewall-unavailable = Firewall settings are unavailable.
 settings-adler-unavailable = Unavailable right now
+
+settings-adler-defaults-empty = No apps can open these file types yet
+settings-adler-test-typing = Try typing here
+settings-adler-clear-typing = Clear text
+settings-adler-pen-test = Try drawing here
+settings-adler-pen-clear = Clear drawing

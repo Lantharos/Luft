@@ -83,6 +83,14 @@ function linkRow(label: string, go: () => void, value?: Child, icon?: string) {
   );
 }
 
+export const empty = (icon: string, key: string, action?: Child) => (
+  <view class="flex-col items-center justify-center gap-3 py-16 px-5">
+    <Icon name={icon} size={36} color={colors.muted} />
+    <view class="text-muted text-center text-[15px]">{t(key)}</view>
+    {action}
+  </view>
+);
+
 export function Feature(props: { title: Child; icon: string; description?: Child; children?: Child }) {
   return (
     <view class="items-center gap-4 px-5 py-5 rounded-[17px] bg-raised mb-3">
@@ -90,7 +98,7 @@ export function Feature(props: { title: Child; icon: string; description?: Child
         class="items-center justify-center size-[52px] rounded-[15px] bg-surface shrink-0"
         style={{ boxShadow: { y: 2, blur: 7, color: "#00000020" } }}
       >
-        <Icon name={props.icon} size={25} color={colors.accent} />
+        <Icon name={props.icon} size={25} color={colors.text} />
       </view>
       <view class="grow min-w-0 gap-1 flex-col">
         <view class="text-xl font-semibold truncate">{props.title}</view>
@@ -111,74 +119,84 @@ export function picker<T extends string | number>(
   current: () => T | null,
   choose: (next: T) => void,
 ) {
-  const show = () =>
-    setDialog(() => () => {
-      const [term, search] = createSignal("");
-      const [page, setPage] = createSignal(0);
-      const count = 24;
-      const matches = createMemo(() =>
-        options.filter((item) => item.label.toLocaleLowerCase().includes(term().toLocaleLowerCase())),
-      );
-      const pages = () => Math.ceil(matches().length / count);
-      return (
-        <Dialog title={label} onClose={close}>
-          {options.length > 10 && (
-            <TextField
-              label={t("settings-search")}
-              value={term}
-              onChange={(s) => {
-                setPage(0);
-                search(s);
-              }}
-              autoFocus
-            />
-          )}
-          <view class="flex-col min-h-0" style={{ height: Math.min(options.length, 7) * 46 }}>
-            {() =>
-              matches().length === 0 ? (
-                <view class="py-4 text-sm text-muted">{t("settings-region-no-match")}</view>
-              ) : (
-                <Scroll>
-                  {matches()
-                    .slice(page() * count, (page() + 1) * count)
-                    .map((option) => (
-                      <view
-                        class="items-center gap-3 h-[46px] hover:bg-hover rounded-[11px] px-3"
-                        onClick={() => {
-                          close();
-                          if (current() !== option.id) choose(option.id);
-                        }}
-                        accessibility={() => ({ role: "button", label: option.label, checked: current() === option.id })}
-                      >
-                        <view class="grow min-w-0 truncate">{option.label}</view>
-                        {() => current() === option.id && <Icon name="check" color={colors.accent} />}
-                      </view>
-                    ))}
-                </Scroll>
-              )
-            }
-          </view>
+  const show = () => chooseOption(label, options, current, choose);
+  return jump(label, show, () => options.find((o) => o.id === current())?.label ?? t("settings-apps-choose"));
+}
+
+export function chooseOption<T extends string | number>(
+  label: string,
+  options: Choice<T>[],
+  current: () => T | null,
+  choose: (next: T) => void,
+  presentation?: { icon: (id: T) => Child; search: string },
+) {
+  setDialog(() => () => {
+    const [term, search] = createSignal("");
+    const [page, setPage] = createSignal(0);
+    const count = 24;
+    const matches = createMemo(() =>
+      options.filter((item) => item.label.toLocaleLowerCase().includes(term().toLocaleLowerCase())),
+    );
+    const pages = () => Math.ceil(matches().length / count);
+    return (
+      <Dialog title={label} onClose={close}>
+        {options.length > 10 && (
+          <TextField
+            label={presentation?.search ?? t("settings-search")}
+            value={term}
+            onChange={(s) => {
+              setPage(0);
+              search(s);
+            }}
+            autoFocus
+          />
+        )}
+        <view class="flex-col min-h-0" style={{ height: Math.min(options.length, 7) * 46 }}>
           {() =>
-            pages() > 1 && (
-              <view class="gap-3 justify-center items-center">
-                <IconButton
-                  icon="chevron-left"
-                  label={t("settings-cursors-previous")}
-                  disabled={() => page() === 0}
-                  onClick={() => setPage((i) => i - 1)}
-                />
-                <view class="text-sm text-muted">{() => page() + 1 + " / " + pages()}</view>
-                <IconButton
-                  icon="chevron-right"
-                  label={t("settings-cursors-next")}
-                  disabled={() => page() >= pages() - 1}
-                  onClick={() => setPage((i) => i + 1)}
-                />
-              </view>
+            matches().length === 0 ? (
+              <view class="py-4 text-sm text-muted">{t("settings-region-no-match")}</view>
+            ) : (
+              <Scroll>
+                {matches()
+                  .slice(page() * count, (page() + 1) * count)
+                  .map((option) => (
+                    <view
+                      class="items-center gap-3 h-[46px] hover:bg-hover rounded-[11px] px-3"
+                      onClick={() => {
+                        close();
+                        if (current() !== option.id) choose(option.id);
+                      }}
+                      accessibility={() => ({ role: "button", label: option.label, checked: current() === option.id })}
+                    >
+                      {presentation?.icon(option.id)}
+                      <view class="grow min-w-0 truncate">{option.label}</view>
+                      {() => current() === option.id && <Icon name="check" color={colors.accent} />}
+                    </view>
+                  ))}
+              </Scroll>
             )
           }
-        </Dialog>
-      );
-    });
-  return jump(label, show, () => options.find((o) => o.id === current())?.label ?? t("settings-apps-choose"));
+        </view>
+        {() =>
+          pages() > 1 && (
+            <view class="gap-3 justify-center items-center">
+              <IconButton
+                icon="chevron-left"
+                label={t("settings-cursors-previous")}
+                disabled={() => page() === 0}
+                onClick={() => setPage((i) => i - 1)}
+              />
+              <view class="text-sm text-muted">{() => page() + 1 + " / " + pages()}</view>
+              <IconButton
+                icon="chevron-right"
+                label={t("settings-cursors-next")}
+                disabled={() => page() >= pages() - 1}
+                onClick={() => setPage((i) => i + 1)}
+              />
+            </view>
+          )
+        }
+      </Dialog>
+    );
+  });
 }

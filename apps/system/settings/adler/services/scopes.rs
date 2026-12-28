@@ -66,6 +66,7 @@ pub(super) const SCOPES: &[Scope] = &[
             "pure-black",
             "rounded-window-corners",
             "app-icon-style",
+            "app-icon-tint",
             "lock-screen-date",
             "lock-screen-transition",
             "lock-screen-clock",

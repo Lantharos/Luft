@@ -1,6 +1,6 @@
 import { createMemo, createSignal, type Child } from "@lantharos/adler";
 import { colors, Icon, t } from "@luft/porcelain";
-import { currentWallpaper } from "../wallpaper";
+import { currentWallpaper } from "./desktop";
 import { change, read } from "../controls";
 
 export function tileIcon(icon: string, on: () => boolean = () => false) {

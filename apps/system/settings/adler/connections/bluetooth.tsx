@@ -2,7 +2,7 @@ import { createEffect, createSignal, feed, untrack, type Child } from "@lantharo
 import { Button, Dialog, Icon, Switch, TextField, Spinner, t } from "@luft/porcelain";
 import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../../src/lib/bindings";
 import { heading, row } from "../controls";
-import { computer, Feature, dialog, setDialog, info, picker, navigation } from "../sections/shared";
+import { empty, computer, Feature, dialog, setDialog, info, picker, navigation } from "../sections/shared";
 import { Action, close, confirm, loading, run } from "./common";
 
 function pairing(request: PairingRequest) {
@@ -119,12 +119,7 @@ export function BluetoothPage() {
     const data = state();
     if (data === undefined) return loading();
     if (!data?.adapter)
-      return (
-        <Feature
-          icon="bluetooth"
-          title={t(data?.hardwareBlocked ? "settings-bluetooth-hardware-off" : "settings-bluetooth-missing")}
-        />
-      );
+      return empty("bluetooth", data?.hardwareBlocked ? "settings-bluetooth-hardware-off" : "settings-bluetooth-missing");
     const a = data.adapter;
     const duration = (s: number) =>
       s ? t("settings-bluetooth-visible-for", { minutes: s / 60 }) : t("settings-bluetooth-visible-until-off");

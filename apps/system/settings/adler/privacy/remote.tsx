@@ -3,8 +3,8 @@ import { Dialog, Button, IconButton, t } from "@luft/porcelain";
 import type { Network, RemoteLogin, RemoteLoginPolicy, AuthorizedKey, Users, SshSession } from "../../src/lib/bindings";
 import { Action, close, confirm, field, loading, scroll } from "../connections/common";
 import { heading, row } from "../controls";
-import { computer, Feature, jump, setDialog } from "../sections/shared";
-import { ask, control, note, timestamp, unavailable } from "./controls";
+import { empty, computer, Feature, jump, setDialog } from "../sections/shared";
+import { ask, control, note, timestamp } from "./controls";
 
 const text = (name: string, vars?: Record<string, string>) => t("settings-remote-login-" + name, vars);
 function add() {
@@ -119,7 +119,7 @@ export function Remote() {
   return () => {
     const data = state(),
       rules = policy();
-    if (computer().preview || data === null) return unavailable();
+    if (computer().preview || data === null) return empty("terminal", "settings-adler-unavailable");
     if (!data || !rules) return loading();
     const command = "ssh " + computer().login + "@" + data.hostname + ".local";
     const specific = (option: "passwords" | "public", checked: boolean) =>

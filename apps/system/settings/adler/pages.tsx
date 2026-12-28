@@ -1,3 +1,5 @@
+import { DesktopOptions, StartLooks } from "./visual/launcher";
+import { AppIcons, Materials } from "./visual/styles";
 import { Motion, Seeing, CursorSize } from "./visual/accessibility";
 import { Windows } from "./visual/windows";
 import { Login } from "./accounts/login";
@@ -50,7 +52,7 @@ export const details = {
     icon: "layers",
     description: glassName,
     body: () => [
-      select("glass.material", "settings-appearance-glass-material", ["luca", "maris", "rina"], "settings-appearance-glass"),
+      <Materials />,
       () =>
         read("glass.material") === "rina" &&
         adjust("glass.rina-frost", "settings-appearance-glass-frost", 0, 1, 0.05, (v) => Math.round(v * 100) + "%"),
@@ -61,16 +63,7 @@ export const details = {
   desktop: {
     title: "settings-appearance-desktop",
     icon: "monitor",
-    body: () => [
-      toggle("desktop.icons", "settings-desktop-icons"),
-      select("desktop.arrangement", "settings-desktop-arrangement", ["grid", "free"]),
-      select("desktop.sort", "settings-desktop-sort", ["name", "kind", "modified"]),
-      select("desktop.size", "settings-desktop-size", ["small", "medium", "large"]),
-      section(
-        "settings-desktop-shown",
-        ...["home", "trash", "drives", "network"].map((id) => toggle("desktop." + id, "settings-desktop-" + id)),
-      ),
-    ],
+    body: DesktopOptions,
   },
   lock: {
     title: "settings-page-lock",
@@ -92,13 +85,7 @@ export const details = {
     title: "settings-appearance-icons",
     icon: "layout-grid",
     description: iconName,
-    body: () =>
-      options("luft.app-icon-style", "settings-appearance-icons", [
-        ["default", "settings-appearance-icons-original"],
-        ["tinted", "settings-appearance-icons-tinted"],
-        ["clear", "settings-appearance-icons-clear"],
-        ["monochrome", "settings-appearance-icons-monochrome"],
-      ]),
+    body: AppIcons,
   },
   pointer: {
     title: "settings-pointer",
@@ -164,7 +151,7 @@ export const panels = {
     title: "settings-page-gust",
     icon: "layout-grid",
     body: () => [
-      select("luft.gust-look", "settings-gust-look", ["panel", "palette"]),
+      <StartLooks />,
       toggle("luft.taskbar-gust-button", "settings-gust-button"),
       toggle("luft.gust-pin-new-apps", "settings-gust-pin-new-apps"),
       picker(

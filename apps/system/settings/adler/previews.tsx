@@ -1,5 +1,6 @@
-import { createMemo, type Style } from "@lantharos/adler";
-import { colors, IconButton, language, t } from "@luft/porcelain";
+import { createMemo, textScale, type Style } from "@lantharos/adler";
+import { IconButton, language, t } from "@luft/porcelain";
+import { sample } from "./visual/samples";
 import { change, read, row } from "./controls";
 
 const faces = {
@@ -25,30 +26,32 @@ export function ClockStyles() {
       .filter((part) => part.type === "hour" || part.type === "minute")
       .map((part) => part.value),
   );
-  const selected = createMemo(() => read("luft.lock-screen-clock"));
+  const date = new Intl.DateTimeFormat(language, { weekday: "short", month: "short", day: "numeric" }).format(now);
+  const above = createMemo(() => read("luft.lock-screen-date") === "above");
+  const dateLine = () => <view class="text-white text-[12px] font-medium">{date}</view>;
   const names = Object.keys(faces) as Face[];
   return (
     <view class="flex-col gap-3 mb-3" accessibility={{ role: "group", label: t("settings-lock-style") }}>
       {[0, 3].map((start) => (
         <view class="gap-3">
-          {names.slice(start, start + 3).map((face) => {
-            const label = t("settings-lock-" + face);
-            return (
-              <view
-                class="w-0 grow h-[133px] flex-col items-center rounded-[16px] border-[2px] pb-3 bg-raised hover:bg-hover"
-                style={() => ({ borderColor: selected() === face ? colors.accent : "#00000000" })}
-                accessibility={() => ({ role: "button", label, checked: selected() === face })}
-                onClick={() => change({ "luft.lock-screen-clock": face })}
-              >
-                <view class="grow items-center justify-center">
-                  <view class="text-text text-center tabular-nums" style={faces[face]}>
-                    {() => time().join(face === "stacked" ? "\n" : ":")}
-                  </view>
+          {names.slice(start, start + 3).map((face) =>
+            sample(
+              "luft.lock-screen-clock",
+              face,
+              "settings-lock-" + face,
+              158,
+              <view class="absolute inset-0 flex-col bg-black/35 items-center justify-center">
+                {() => above() && dateLine()}
+                <view
+                  class="text-white text-center tabular-nums"
+                  style={{ ...faces[face], textShadow: { y: 1, blur: 4, color: "#00000055" } }}
+                >
+                  {() => time().join(face === "stacked" ? "\n" : ":")}
                 </view>
-                <view class="text-muted text-sm font-medium">{label}</view>
-              </view>
-            );
-          })}
+                {() => !above() && dateLine()}
+              </view>,
+            ),
+          )}
         </view>
       ))}
     </view>
@@ -63,8 +66,13 @@ export function TextSize() {
     change({ "interface.text-scaling-factor": Math.min(160, Math.max(80, textSize() + delta)) / 100 });
   return (
     <view class="flex-col">
-      <view class="items-center justify-center h-36">
-        <view class="text-text text-[22px] font-medium text-center">{t("settings-fonts-sample")}</view>
+      <view class="items-center justify-center flex-col gap-2 py-8">
+        <view class="font-semibold text-center" style={() => ({ fontSize: (68 * textSize()) / 100 / textScale() })}>
+          Aa
+        </view>
+        <view class="text-text text-center" style={() => ({ fontSize: (16 * textSize()) / 100 / textScale() })}>
+          {t("settings-fonts-sample")}
+        </view>
       </view>
       {row(
         label,

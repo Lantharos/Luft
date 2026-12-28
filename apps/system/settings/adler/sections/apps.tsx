@@ -1,14 +1,47 @@
-import { app, apps, feed, post } from "@lantharos/adler";
-import { Dialog, IconButton, Spinner, Switch, t } from "@luft/porcelain";
+import { loading } from "../connections/common";
+import { app, apps, feed, post, type Child } from "@lantharos/adler";
+import { Button, colors, Dialog, Icon, IconButton, Switch, t } from "@luft/porcelain";
 import { row } from "../controls";
-import { computer, jump, picker, setDialog } from "./shared";
+import { chooseOption, computer, empty, setDialog, type Choice } from "./shared";
 
-const loading = () => (
-  <view class="items-center justify-center h-20">
-    <Spinner />
-  </view>
-);
-const empty = (key: string) => <view class="py-4 text-muted text-sm">{t(key)}</view>;
+export function appIcon(src: string, size = 34) {
+  return src ? (
+    <image style={{ width: size, height: size, shrink: 0 }} src={src} fit="contain" />
+  ) : (
+    <Icon name="app-window" size={size} color={colors.muted} />
+  );
+}
+
+export function chooseApp(title: string, choices: Choice<string>[], current: string | null, select: (id: string) => void) {
+  chooseOption(title, choices, () => current, select, {
+    icon: (id) => appIcon(app(id).icon, 26),
+    search: t("settings-apps-search"),
+  });
+}
+
+export function AppRow(props: { icon: string; name: string; detail?: string; children?: Child; open?: () => void }) {
+  return (
+    <view
+      class="items-center gap-3 rounded-[12px] px-2"
+      style={{ minHeight: props.detail ? 65 : 54, hover: props.open ? { background: colors.hover } : undefined }}
+      onClick={props.open}
+      accessibility={props.open ? { role: "button", label: props.name } : undefined}
+    >
+      {appIcon(props.icon)}
+      <view class="grow min-w-0 flex-col gap-0.5">
+        <view class="truncate text-[15px] font-medium">{props.name}</view>
+        {props.detail && <view class="text-sm text-muted truncate">{props.detail}</view>}
+      </view>
+      {props.children}
+      {props.open && <Icon name="chevron-right" size={15} color={colors.muted} />}
+    </view>
+  );
+}
+
+function installedIcon(id: string) {
+  const info = app(id);
+  return info.file && info.icon;
+}
 
 interface Entry {
   id: string;
@@ -22,27 +55,29 @@ export function Startup() {
   return () => {
     const entries = list();
     if (!entries) return loading();
-    const choices = computer().preview
+    const preview = computer().preview;
+    const existing = new Set(entries.map((entry) => entry.id));
+    const choices = preview
       ? []
       : apps()
-          .filter((item) => item.launchable && !entries.some((entry) => entry.id === item.id + ".desktop"))
+          .filter((item) => item.launchable && !existing.has(item.id + ".desktop"))
           .map((item) => ({ id: item.id + ".desktop", label: item.name }))
           .sort((a, b) => a.label.localeCompare(b.label));
+    const add = choices.length > 0 && (
+      <Button
+        label={t("settings-apps-startup-add")}
+        onClick={() => chooseApp(t("settings-apps-startup-add-title"), choices, null, (id) => send(id, "add"))}
+      />
+    );
+    if (!entries.length) return empty("app-window", "settings-adler-startup-empty", add);
     return (
       <>
-        {choices.length > 0 &&
-          picker(
-            t("settings-apps-startup-add-title"),
-            choices,
-            () => null,
-            (id) => send(id, "add"),
-          )}
-        {!entries.length && empty("settings-adler-startup-empty")}
-        {entries.map((entry) =>
-          row(
-            entry.name,
-            computer().preview ? (
-              t(entry.enabled ? "settings-sound-system-on" : "settings-sound-system-off")
+        {entries.map((entry) => (
+          <AppRow icon={installedIcon(entry.id)} name={entry.name}>
+            {preview ? (
+              <view class="text-muted text-sm">
+                {t(entry.enabled ? "settings-sound-system-on" : "settings-sound-system-off")}
+              </view>
             ) : (
               <view class="items-center gap-3">
                 {entry.removable && (
@@ -58,9 +93,10 @@ export function Startup() {
                   onChange={(on) => send(entry.id, on ? "enable" : "disable")}
                 />
               </view>
-            ),
-          ),
-        )}
+            )}
+          </AppRow>
+        ))}
+        {add && <view class="pt-3 px-2">{add}</view>}
       </>
     );
   };
@@ -96,17 +132,25 @@ export function Permissions() {
   return () => {
     const list = grants();
     if (list === undefined) return loading();
-    if (!list) return empty("settings-adler-permissions-unavailable");
-    if (!Object.keys(list).length) return empty("settings-adler-permissions-empty");
+    if (!list) return empty("shield-alert", "settings-adler-permissions-unavailable");
+    if (!Object.keys(list).length) return empty("shield-check", "settings-adler-permissions-empty");
     return Object.entries(list)
-      .map(([id, values]) => ({ id, values, name: app(id).name || id }))
+      .map(([id, values]) => {
+        const info = app(id);
+        return { id, values, name: info.name || id, icon: info.file && info.icon };
+      })
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map(({ id, values, name }) => {
+      .map(({ id, values, name, icon }) => {
+        const permissions = Object.keys(values).map((key) => t("settings-apps-" + key));
         const states = Object.values(values);
-        return jump(
-          name,
-          () => open(id, name),
-          t("settings-apps-permissions-allowed", { allowed: states.filter(Boolean).length, total: states.length }),
+        const status =
+          states.length === 1
+            ? t(states[0] ? "settings-adler-allowed" : "settings-adler-denied")
+            : t("settings-apps-permissions-allowed", { allowed: states.filter(Boolean).length, total: states.length });
+        return (
+          <AppRow icon={icon} name={name} detail={permissions.join(", ")} open={() => open(id, name)}>
+            <view class="text-sm text-muted">{status}</view>
+          </AppRow>
         );
       });
   };

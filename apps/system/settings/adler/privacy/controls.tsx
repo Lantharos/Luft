@@ -2,12 +2,11 @@ import { createSignal, feed, type Child } from "@lantharos/adler";
 import { Button, Dialog, language, Spinner, Switch, t } from "@luft/porcelain";
 import type { CrashReportsState, Shared, UsbMode, UsbProtection } from "../../src/lib/bindings";
 import { change, Group, heading, read, row, toggle } from "../controls";
-import { computer, info, jump, picker, setDialog } from "../sections/shared";
+import { empty, computer, info, jump, picker, setDialog } from "../sections/shared";
 import { Action, close, confirm, loading, run } from "../connections/common";
 
 export const timestamp = (seconds: number) =>
   new Date(seconds * 1000).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" });
-export const unavailable = () => <view class="text-sm text-muted py-4">{t("settings-adler-unavailable")}</view>;
 export function ask(title: string, description: string, label: string, op: string, data: unknown) {
   setDialog(() => () => (
     <Dialog
@@ -77,7 +76,7 @@ function shared(item: Shared) {
 export function Sharing() {
   const data = feed<Shared[] | null>("settings.sharing"),
     tandem = feed<boolean | null>("settings.tandem");
-  if (computer().preview) return unavailable();
+  if (computer().preview) return empty("monitor-up", "settings-adler-unavailable");
   return (
     <>
       {() => {
@@ -94,8 +93,8 @@ export function Sharing() {
       {() => {
         const items = data();
         if (items === undefined) return loading();
-        if (!items) return unavailable();
-        return items.length ? items.map(shared) : note(t("settings-sharing-empty"));
+        if (!items) return empty("monitor-up", "settings-adler-unavailable");
+        return items.length ? items.map(shared) : empty("monitor-up", "settings-sharing-empty");
       }}
     </>
   );

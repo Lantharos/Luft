@@ -1,6 +1,6 @@
 import { createMemo } from "@lantharos/adler";
 import { colors, Icon, t } from "@luft/porcelain";
-import { change, Group, read, row, segment } from "./controls";
+import { change, read, row, segment } from "./controls";
 import { details, type Destination, type Detail } from "./pages";
 import { Preview } from "./wallpaper";
 
@@ -64,7 +64,7 @@ function Swatches() {
   );
 }
 
-function style() {
+export function appearanceStyle() {
   return segment(
     "settings-appearance-style",
     () => (read("luft.dark-schedule") !== "off" ? "auto" : read("interface.color-scheme") === "prefer-dark" ? "dark" : "light"),
@@ -90,11 +90,11 @@ export function Appearance({ open, visible }: { open: (id: Destination) => void;
   return (
     <view class="flex-col">
       {visible("wallpaper") && <Preview open={() => open("wallpaper")} />}
-      <Group>
-        {style()}
+      <view class="flex-col px-2">
+        {appearanceStyle()}
         <Swatches />
-      </Group>
-      <view class="h-4" />
+      </view>
+      <view class="h-px bg-line mx-2 my-3" />
       {links
         .filter((_, i) => i % 2 === 0)
         .map((_, row) => (

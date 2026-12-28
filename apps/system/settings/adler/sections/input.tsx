@@ -1,6 +1,7 @@
+import { MouseBody } from "../visual/devices";
 import { KeyboardTools } from "../keyboard/dictation";
-import { feed } from "@lantharos/adler";
-import { IconButton, Switch, t } from "@luft/porcelain";
+import { createSignal, feed, textScale, tone } from "@lantharos/adler";
+import { colors, Icon, IconButton, Switch, TextField, t } from "@luft/porcelain";
 import { adjust, change, Group, heading, options, read, row, segment, select, stepper, toggle } from "../controls";
 import { picker, type Choice } from "./shared";
 
@@ -25,7 +26,7 @@ function Inputs() {
     return (
       <>
         {heading("settings-keyboard-sources")}
-        <Group>
+        <view class="flex-col px-1.5">
           {items.map(([type, id], i) =>
             row(
               type === "xkb" ? (names.get(id) ?? id) : id,
@@ -58,13 +59,15 @@ function Inputs() {
               () => null,
               (id) => change({ "sources.sources": [...items, ["xkb", id]] }),
             )}
-        </Group>
+        </view>
       </>
     );
   };
 }
 
 export function Keyboard() {
+  const [test, type] = createSignal("");
+  const label = t("settings-adler-test-typing");
   const caps = /^caps:|^ctrl:(nocaps|swapcaps)$/;
   const keys = () => read<string[]>("sources.xkb-options");
   const options = [
@@ -77,6 +80,16 @@ export function Keyboard() {
   return (
     <>
       <Inputs />
+      <view class="mt-3 mb-2">
+        <TextField
+          value={test}
+          onChange={type}
+          label={label}
+          placeholder={label}
+          leading={<Icon name="keyboard" size={18} />}
+          trailing={() => test() && <IconButton label={t("settings-adler-clear-typing")} icon="x" onClick={() => type("")} />}
+        />
+      </view>
       <KeyboardTools />
       {heading("settings-keyboard-typing")}
       <Group>
@@ -127,26 +140,36 @@ export function TypingAssist() {
 }
 
 export function Mouse() {
+  const [width, resize] = createSignal(0);
   const enabled = () => read("touchpad.send-events") !== "disabled";
   return (
     <>
       {heading("settings-mouse-mouse")}
-      <Group>
-        {options("mouse.left-handed", "settings-mouse-primary-button", [
-          [false, "settings-mouse-primary-button-left"],
-          [true, "settings-mouse-primary-button-right"],
-        ])}
-        {adjust("mouse.speed", "settings-mouse-speed", -1, 1, 0.1, speed)}
-        {row(
-          t("settings-mouse-acceleration"),
-          <Switch
-            label={t("settings-mouse-acceleration")}
-            checked={() => read("mouse.accel-profile") !== "flat"}
-            onChange={(on) => change({ "mouse.accel-profile": on ? "default" : "flat" })}
-          />,
-        )}
-        {toggle("mouse.natural-scroll", "settings-mouse-natural-scrolling")}
-      </Group>
+      <view class="items-center gap-6" onLayout={(w) => resize(w)}>
+        {() =>
+          width() > 540 * textScale() && (
+            <view class="px-6">
+              <MouseBody />
+            </view>
+          )
+        }
+        <view class="flex-col grow min-w-0 px-1.5">
+          {options("mouse.left-handed", "settings-mouse-primary-button", [
+            [false, "settings-mouse-primary-button-left"],
+            [true, "settings-mouse-primary-button-right"],
+          ])}
+          {adjust("mouse.speed", "settings-mouse-speed", -1, 1, 0.1, speed)}
+          {row(
+            t("settings-mouse-acceleration"),
+            <Switch
+              label={t("settings-mouse-acceleration")}
+              checked={() => read("mouse.accel-profile") !== "flat"}
+              onChange={(on) => change({ "mouse.accel-profile": on ? "default" : "flat" })}
+            />,
+          )}
+          {toggle("mouse.natural-scroll", "settings-mouse-natural-scrolling")}
+        </view>
+      </view>
       {heading(
         "settings-mouse-touchpad",
         <Switch
@@ -214,6 +237,51 @@ function pressure(name: string, id: string) {
   );
 }
 
+function PenTest() {
+  const [sheet, clear] = createSignal(0);
+  const [marked, mark] = createSignal(false);
+  return (
+    <view
+      class="relative h-[165px] rounded-[16px] overflow-hidden items-center justify-center bg-recess mb-3"
+      accessibility={{ role: "group", label: t("settings-adler-pen-test") }}
+    >
+      {() =>
+        !marked() && (
+          <view class="text-sm text-muted gap-2 items-center">
+            <Icon name="pen-line" color={colors.muted} size={17} />
+            <view>{t("settings-adler-pen-test")}</view>
+          </view>
+        )
+      }
+      {() => {
+        sheet();
+        return (
+          <ink
+            class="absolute inset-0"
+            tool={() => ({ color: tone(colors.text), width: 5, pressure: true })}
+            eraser={14}
+            onDrawn={() => mark(true)}
+          />
+        );
+      }}
+      {() =>
+        marked() && (
+          <view class="absolute top-2 right-2">
+            <IconButton
+              icon="eraser"
+              label={t("settings-adler-pen-clear")}
+              onClick={() => {
+                clear((n) => n + 1);
+                mark(false);
+              }}
+            />
+          </view>
+        )
+      }
+    </view>
+  );
+}
+
 export function Pen() {
   const button = (name: string, id: string) => {
     const choices = ["right", "middle", "eraser", "screenshot", "gust", "back", "forward", "switch-monitor", "nothing"].filter(
@@ -229,11 +297,12 @@ export function Pen() {
   };
   return (
     <>
-      <Group>
+      <PenTest />
+      <view class="flex-col px-1.5">
         {select("pen.hand", "settings-pen-hand", ["left", "right"])}
         {pressure("pen.pressure-curve", "settings-pen-tip-feel")}
         {pressure("pen.eraser-pressure-curve", "settings-pen-eraser-feel")}
-      </Group>
+      </view>
       {heading("settings-pen-buttons")}
       <Group>
         {button("button", "settings-pen-lower-button")}

@@ -2,7 +2,7 @@ import { BrightnessControls } from "../devices/brightness";
 import { createMemo, createSignal, feed, post } from "@lantharos/adler";
 import { Button, colors, Switch, t } from "@luft/porcelain";
 import { row } from "../controls";
-import { Desktop } from "../wallpaper";
+import { Desktop } from "../visual/desktop";
 import { computer, picker } from "./shared";
 import { inRow, isValidLayout, normalized, snap } from "../../src/lib/panels/devices/display/layout";
 

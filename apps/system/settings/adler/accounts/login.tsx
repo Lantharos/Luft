@@ -2,7 +2,7 @@ import { feed, forgetImage } from "@lantharos/adler";
 import { Dialog, t } from "@luft/porcelain";
 import type { LoginScreen, Users, User } from "../../src/lib/bindings";
 import { Action, close, loading, run } from "../connections/common";
-import { computer, info, picker, setDialog } from "../sections/shared";
+import { empty, computer, info, picker, setDialog } from "../sections/shared";
 import { Group, heading, segment } from "../controls";
 import { control, note } from "../privacy/controls";
 
@@ -30,7 +30,7 @@ export function Login() {
   return () => {
     const screen = current(),
       list = users();
-    if (computer().preview || screen === null) return note(t("settings-login-unavailable"));
+    if (computer().preview || screen === null) return empty("lock", "settings-login-unavailable");
     if (!screen) return loading();
     const people = list ? [list.me, ...list.others] : [];
     const { hiddenUsers: hidden, sharedWallpaper: wallpaper } = screen;

@@ -4,8 +4,8 @@ import type { Item } from "../catalog.ts";
 import { inventory, size } from "../store/data.ts";
 
 const sections = ["apps", "packages", "extensions"] as const;
-type Section = (typeof sections)[number];
-const [section, choose] = createSignal<Section>("apps");
+export type LibrarySection = (typeof sections)[number];
+const [section, choose] = createSignal<LibrarySection>("apps");
 const [kind, filter] = createSignal("any");
 const [choices, offer] = createSignal<string[]>([]);
 
@@ -90,5 +90,5 @@ export function filterLibrary(items: Item[]) {
       </view>
     </view>
   );
-  return { header, visible, empty: current === "packages" ? "installed-empty-packages" : "installed-empty" };
+  return { header, visible, section: current };
 }

@@ -1,7 +1,6 @@
-import { app, createSignal, launch, open, post } from "@lantharos/adler";
+import { app, createSignal, launch, open, post, scheme } from "@lantharos/adler";
 import { Button, colors, Icon, IconButton, Spinner, t } from "@luft/porcelain";
 import { categories, type Item, type Section } from "./catalog.ts";
-
 import { desktop, details, inventory, path, preview, size as bytes } from "./store/data.ts";
 import { Preferences } from "./management/preferences.tsx";
 import { ExtensionControl } from "./management/extensions.tsx";
@@ -9,58 +8,18 @@ import { locked, Managed, unavailable } from "./permissions/policy.tsx";
 import { Release } from "./store/release.tsx";
 import { Channels } from "./store/channel.tsx";
 import { AvailableUpdate, confirm, remove } from "./store/actions.tsx";
-
-const captions = new Map(
-  ["easel", "draft", "mailman", "magpie", "heft", "Strays", "Focus", "NowPlaying", "Seasons"].map((name) => [
-    `com.lantharos.${name}`,
-    `product-${name.toLowerCase()}`,
-  ]),
-);
-
-function Artwork({ item, size }: { item: Item; size: number }) {
-  const src = path(item.icon ?? "");
-  return (
-    <view style={{ width: size, height: size, shrink: 0 }}>
-      {() =>
-        src() ? (
-          <image style={{ width: size, height: size, shrink: 0 }} src={src} fit="contain" />
-        ) : (
-          <Icon name="application-x-executable" size={size} />
-        )
-      }
-    </view>
-  );
-}
-
-export function Products({ items, show }: { items: Item[]; show: (item: Item) => void }) {
-  const [columns, setColumns] = createSignal(3);
-  return (
-    <view class="flex-row flex-wrap" onLayout={(width) => setColumns(width < 405 ? 1 : width < 608 ? 2 : 3)}>
-      {items.map((item) => {
-        const caption = captions.get(item.id);
-        const summary = caption ? t(caption) : item.summary;
-        return (
-          <view
-            class="flex-row items-center rounded-xl gap-[11px] px-2 py-2.5 hover:bg-hover active:bg-selected"
-            style={() => ({ width: `${100 / columns()}%` })}
-            accessibility={{ role: "button", label: item.name }}
-            onClick={() => show(item)}
-          >
-            <Artwork size={49} item={item} />
-            <view class="flex-col w-0 grow gap-1">
-              <view class="text-text text-base font-semibold truncate">{item.name}</view>
-              {summary && <view class="text-muted text-[13px] truncate">{summary}</view>}
-            </view>
-          </view>
-        );
-      })}
-    </view>
-  );
-}
+import { Artwork } from "./browse/tiles.tsx";
 
 function Screenshots({ images }: { images: string[] }) {
-  const [index, select] = createSignal(0);
+  const theme = scheme();
+  const [index, select] = createSignal(
+    Math.max(
+      0,
+      images.findIndex((url) => url.endsWith(`/${theme}.webp`)),
+    ),
+  );
   const [count, setCount] = createSignal(4);
+  const [height, setHeight] = createSignal(368);
   const thumbnails = () => {
     const shown = count();
     const start = images.length <= shown ? 0 : Math.min(images.length - shown, Math.max(0, index() - Math.floor(shown / 2)));
@@ -70,7 +29,11 @@ function Screenshots({ images }: { images: string[] }) {
         <view
           class="rounded-lg p-[3px] hover:bg-hover"
           style={() => ({ background: i === index() ? colors.accent : "#00000000" })}
-          accessibility={{ role: "button", label: t("screenshots-numbered", { number: i + 1 }) }}
+          accessibility={() => ({
+            role: "button",
+            label: t("screenshots-numbered", { number: i + 1 }),
+            checked: i === index(),
+          })}
           onClick={() => select(i)}
         >
           <image class="w-[68px] h-10 rounded-md" src={path(image)} />
@@ -79,10 +42,11 @@ function Screenshots({ images }: { images: string[] }) {
     });
   };
   return (
-    <view class="flex-col gap-3">
+    <view class="flex-col gap-3" onLayout={(width) => setHeight(Math.min(440, Math.round(width * 0.52)))}>
       <image
         src={() => path(images[index()]!)()}
-        class="w-full h-[336px] rounded-xl"
+        class="w-full rounded-xl"
+        style={() => ({ height: height() })}
         fit="contain"
         accessibility={() => ({ role: "image", label: t("screenshots-numbered", { number: index() + 1 }) })}
       />
@@ -158,9 +122,10 @@ export function Details({ item, go, show }: { item: Item; show: (item: Item) => 
     : page?.screenshots?.map((shot) => shot.url).filter((url) => url.startsWith("https://"));
   const description = plain(page?.description || item.description || "");
   const size = record?.size ?? page?.size;
+  const developer = page?.developer ?? page?.listing?.developer ?? item.developer;
+  const summary = item.summary !== item.name && item.summary !== source ? item.summary : "";
   const facts = [
-    ["developer", page?.developer ?? item.developer],
-    ["source", source],
+    ["source", summary || developer ? source : undefined],
     ["channel", page?.choices?.length && page.choices.length > 1 ? undefined : page?.channel],
     ["version", record?.version ?? page?.version],
     [
@@ -172,16 +137,27 @@ export function Details({ item, go, show }: { item: Item; show: (item: Item) => 
           : null,
     ],
     ["license", page?.license ?? item.licence],
-  ];
+  ].filter(([, value]) => value);
   const groups = item.categories
     .map((key) => key.toLowerCase())
     .filter((key): key is keyof typeof categories => Object.hasOwn(categories, key));
   return (
     <view class="flex-col gap-6">
       <view class="flex-row items-center gap-4">
-        <Artwork item={item} size={76} />
-        <view class="flex-col w-0 grow gap-1">
-          <view class="text-[17px] font-medium text-text">{item.summary || item.name}</view>
+        <Artwork item={item} size={84} />
+        <view class="flex-col w-0 grow gap-2">
+          {summary && <view class="text-[17px] font-medium text-text">{summary}</view>}
+          {developer && (
+            <view class="items-center gap-2">
+              <view class="min-w-0 text-sm text-muted">{t("product-by", { developer })}</view>
+              {page?.verified && (
+                <view accessibility={{ role: "image", label: t("store-verified") }}>
+                  <Icon name="shield-check" size={16} color={colors.muted} />
+                </view>
+              )}
+            </view>
+          )}
+          {!summary && !developer && <view class="text-[15px] text-muted">{source || item.id}</view>}
         </view>
         {record?.removable &&
           (locked("remove/" + record.key) ? (
@@ -256,26 +232,25 @@ export function Details({ item, go, show }: { item: Item; show: (item: Item) => 
           </view>
         ))}
         {page?.choices && page.choices.length > 1 && <Channels id={item.id} page={page} />}
-        {facts.map(
-          ([key, value]) =>
-            value && (
-              <view class="flex-row px-3 h-11 items-center gap-6">
-                <view class="text-text text-[15px]">{t("app-" + key)}</view>
-                <view class="text-muted text-sm grow truncate text-right">{value}</view>
-                {key === "developer" && page?.verified && (
-                  <view accessibility={{ role: "image", label: t("store-verified") }}>
-                    <Icon name="shield-check" size={16} />
-                  </view>
-                )}
-              </view>
-            ),
-        )}
-        {page?.homepage?.startsWith("https://") && (
-          <view class="mt-3">
-            <Button label={t("app-website")} onClick={() => open(page.homepage!)} />
-          </view>
-        )}
       </view>
+      {!!facts.length && (
+        <view class="flex-col">
+          <view class="text-lg font-semibold text-text mb-2" accessibility={{ role: "heading" }}>
+            {t("app-details")}
+          </view>
+          {facts.map(([key, value]) => (
+            <view class="items-center gap-6 py-2">
+              <view class="text-muted text-[15px]">{t("app-" + key)}</view>
+              <view class="text-text text-sm w-0 grow text-right">{value}</view>
+            </view>
+          ))}
+        </view>
+      )}
+      {page?.homepage?.startsWith("https://") && (
+        <view>
+          <Button label={t("app-website")} onClick={() => open(page.homepage!)} />
+        </view>
+      )}
     </view>
   );
 }

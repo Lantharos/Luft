@@ -41,7 +41,9 @@ import {
   type Section,
 } from "./catalog.ts";
 import { Spotlight } from "./features.tsx";
-import { Details, Products } from "./products.tsx";
+import { Details } from "./products.tsx";
+import { Packages, Products } from "./browse/tiles.tsx";
+import { CollectionResults, EmptyResults } from "./browse/collection.tsx";
 
 import { FileDetails, installer, Parcel } from "./management/files.tsx";
 import { PreferenceDialog } from "./management/preferences.tsx";
@@ -73,7 +75,7 @@ function Shelf({ title, items, more, show }: { title: string; items: Item[]; mor
           <Icon name="go-next" size={14} />
         </view>
       </view>
-      <Products items={items} show={show} />
+      <Products items={items} show={show} compact={items.length === 3} />
     </view>
   );
 }
@@ -373,7 +375,7 @@ function Store({ parcel }: { parcel: boolean }) {
         {filters?.header}
         {items.length ? (
           <>
-            {() => <Products items={items.slice(0, limit())} show={show} />}
+            {() => <CollectionResults items={items.slice(0, limit())} show={show} page={current} library={filters?.section} />}
             {() =>
               (items.length > limit() || !!reply?.more) && (
                 <view class="justify-center">
@@ -398,14 +400,7 @@ function Store({ parcel }: { parcel: boolean }) {
         ) : (
           !items.length &&
           !packageItems.length &&
-          (!wantsPackages || !!system) && (
-            <view class="flex-col h-[310px] items-center justify-center gap-4">
-              <Icon name="system-search" size={38} />
-              <view class="text-base text-muted">
-                {current.query ? t("search-nothing", { query: current.query }) : t(filters?.empty ?? "store-empty")}
-              </view>
-            </view>
-          )
+          (!wantsPackages || !!system) && <EmptyResults page={current} library={filters?.section} />
         )}
         {wantsPackages && (!system || !!system.error || !!packageItems.length) && (
           <view class="flex-col mt-3 gap-2">
@@ -415,7 +410,7 @@ function Store({ parcel }: { parcel: boolean }) {
             ) : system.error ? (
               <view class="text-sm text-muted">{t("search-packages-failed", { error: system.error })}</view>
             ) : (
-              <Products items={packageItems} show={show} />
+              <Packages items={packageItems} show={show} />
             )}
           </view>
         )}

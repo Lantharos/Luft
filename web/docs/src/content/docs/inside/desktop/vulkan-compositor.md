@@ -348,6 +348,8 @@ The emoji picker uses the first directory in `XDG_DATA_DIRS` that contains `luft
 
 Adler watches desktop entries and icon directories, including Flatpak exports. It groups changes from an installation or update so Start, search and the taskbar can refresh together. If an icon arrives after its desktop entry or changes at the same path, it updates while the app is open.
 
+A name or icon the person gave an app in Schelf replaces the app's own, and the app can still be searched for by the name it came with. With the Tinted, Clear or Monochrome style, the wallpaper part draws every icon once into a new folder in `~/.cache/kestrel/app-icons` and then points `current` at it, so all icons change together and showing one costs the same as an original icon.
+
 The tray uses the icon an app supplies by name or as image data. If neither is available, Roof checks the app’s sandbox identity through its D-Bus connection and uses the installed app icon. That lets a Flatpak keep its temporary files private.
 
 ### Opening panels

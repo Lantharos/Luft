@@ -54,6 +54,7 @@ The same data is written to files shortly after each change:
 | `~/.config/kestrel/appearance.json` | `accentColor`, `accentName`, `dark`, `pureBlack`, `colors`, `terminal`, and `schemes.light` and `schemes.dark` |
 | `~/.config/kestrel/appearance.css` | `--luft-accent` and every role as a custom property, such as `--luft-on-surface-variant`, with dark values under `prefers-color-scheme: dark` |
 | `~/.cache/kestrel/app-glyphs` | A two-tone glyph per installed app, named by desktop ID and filling the picture: white where it takes the ink, black where it takes the shade. On a plate it fills 64% of the plate |
+| `~/.cache/kestrel/app-icons/current` | Every app's icon drawn in the chosen style, 150 pixels wide and named by desktop ID. With the original style the folder isn't there |
 
 With `theme-apps` in `com.lantharos.luft` on, Roof also writes colours for apps it doesn't draw: a marked block at the top of `~/.config/gtk-4.0/gtk.css` and `~/.config/gtk-3.0/gtk.css`, `Roof.conf` in `~/.config/qt6ct/colors` and `Roof.colors` in `~/.local/share/color-schemes` for Qt and KDE, and `Roof Light` and `Roof Dark` themes for Ghostty. It only touches blocks marked with a `Roof wallpaper colors` comment or files named Roof, and removes them when it's turned off. Either way, a block marked `Roof window edges` in both GTK files takes the line GTK draws along its windows' edges off floating windows, since Roof already outlines every window.
 

@@ -151,7 +151,7 @@ Keep the popup mounted for `fluidCloseMs` after setting the target to false. Can
 
 ## Apps and data
 
-- `apps()` reads desktop entries, `app(id)` one of them, and `appRunning(program)` the app whose entry runs a program file.
+- `apps()` reads desktop entries, `app(id)` one of them, both with the name and icon the person chose for the app and in their app icon style, and `appRunning(program)` the app whose entry runs a program file.
 - `launch` starts an app, with files for apps whose `opensFiles` is set, and marks it as starting. An app with `Terminal=true` opens in Luft's Terminal, or in another installed one when Luft's isn't there.
 - Programs started with `launch`, `open` and `run` get the person's environment from their systemd, not the shell's.
 - `open` opens a link or file in the app picked for it.

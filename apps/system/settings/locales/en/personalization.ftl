@@ -291,6 +291,7 @@ settings-appearance-glass-material = Material
 settings-appearance-glass-blurs = Glass blurs only the wallpaper
 settings-appearance-glass-power-saver = Wallpaper only in power saver
 settings-appearance-glass-frost = Frost
+settings-appearance-glass-window-frost = Frost in apps
 # How Start looks: a panel next to the taskbar, or a palette, a search bar in the middle of the screen
 settings-gust-look = Look
 settings-gust-look-panel = Panel

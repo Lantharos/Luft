@@ -17,7 +17,7 @@ A theme saves the appearance of the desktop as GSettings values. See [Appearance
 | `org.gnome.desktop.background` | `picture-uri`, `picture-uri-dark`, `picture-options` |
 | `com.lantharos.luft` | live wallpapers, wallpaper focus, shuffle folder and interval, dark schedule, accent, pure black, corners, the taskbar's arrangement, Start's look, app icon style and tint, `theme-apps`, and the lock screen's material and layout |
 | `com.lantharos.luft.taskbar.<edge>`, for `bottom`, `left`, `top` and `right` | `shape`, `look` and `size` of the bar on that edge |
-| `com.lantharos.luft.glass` | every material, `blurs` and `rina-frost` |
+| `com.lantharos.luft.glass` | every material, `blurs`, `rina-frost` and `rina-window-frost` |
 | `com.lantharos.luft.desktop` | `icons`, `arrangement`, `sort`, `size` |
 
 Text size, auto-hide, workspace and display filters, badges, pinning new apps, the search engine, tiling and see-through rules stay with the user.

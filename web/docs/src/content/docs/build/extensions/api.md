@@ -156,7 +156,7 @@ Content is a tree of Luft's own controls, so a pop-up looks and behaves like the
 
 | View | Has |
 | --- | --- |
-| `{ type: 'column' \| 'row', children, spacing?, align? }` | Children one under or beside the other. `align` is `start`, `center`, `end` or `fill` |
+| `{ type: 'column' \| 'row', children, spacing?, align? }` | Children one under or beside the other. `align` is `start`, `center`, `end` or `fill`. A column that fills also takes the room its row has left |
 | `{ type: 'text', text, style?, maxWidth?, marquee? }` | `title`, `body`, `caption`, or `number` for digits that keep their width. Text wider than `maxWidth` ends in an ellipsis, or with `marquee` slides along once when it changes and while the pointer is over it |
 | `{ type: 'icon', icon, size? }` | An icon |
 | `{ type: 'image', path, width, height, radius?, progress?, fill? }` | A picture from the extension's folders, or a player's artwork, with rounded corners. `progress`, 0 to 1, draws a thin ring around a round picture, such as how far along a track is. `fill` grows it to the room its stack gives it, cropped to cover, such as artwork filling a widget |
@@ -423,7 +423,7 @@ const print = ext.fileActions.add({
 | `key` | Names it among the extension's widgets, lowercase with dashes. Placed widgets are kept by this, so keep it across versions |
 | `name` | Its name in the picker and for screen readers |
 | `sizes` | Which of `small` (one cell), `wide` (two across), `tall` (two down), `large` (two by two), `extra-wide` (four across) and `extra-large` (four across, two down) it comes in, in the picker's order |
-| `content(layout)` | The view for a size. `layout` has `size`, and `width` and `height` in pixels for pictures and rings to fill |
+| `content(layout)` | The view for a size. It gets the whole widget apart from 20 pixels along each edge. `layout` has `size`, and the widget's `width` and `height` in pixels |
 | `onShownChanged(shown)` | Its widgets started showing, or the last one stopped: none are placed or in the picker, the desktop is covered or behind something full screen, or the display is off. Follow what they show only while it's on |
 | `menu` | Entries for its right-click menu on the desktop, after Roof's own |
 

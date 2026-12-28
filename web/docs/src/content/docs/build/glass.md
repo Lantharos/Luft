@@ -12,7 +12,7 @@ With `kestrel_glass_v1`, an app describes a glass surface as a window, a transie
 | `user` | The desktop material (default) |
 | `luca` | Luca |
 | `maris` | Maris |
-| `rina` | Rina, as frosted as people chose |
+| `rina` | Rina, as frosted as people chose for apps |
 
 A fixed material blurs only the wallpaper whenever people's glass does, such as while the power saver is on.
 

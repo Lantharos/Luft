@@ -94,7 +94,7 @@ pub const LOOK: &[Group] = &[
     },
     Group {
         schema: GLASS,
-        keys: &["material", "blurs", "rina-frost"],
+        keys: &["material", "blurs", "rina-frost", "rina-window-frost"],
     },
     Group {
         schema: DESKTOP,

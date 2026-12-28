@@ -8,7 +8,7 @@
 	import { GLASS_SCHEMA, glassLabels, type Glass, type GlassStyle } from './glass.js';
 	import GlassPreview from './GlassPreview.svelte';
 
-	const glass = useSettings<Glass>(GLASS_SCHEMA, ['material', 'blurs', 'wallpaper-on-power-saver', 'rina-frost']);
+	const glass = useSettings<Glass>(GLASS_SCHEMA, ['material', 'blurs', 'wallpaper-on-power-saver', 'rina-frost', 'rina-window-frost']);
 	const wallpaper = currentWallpaper();
 
 	let styles = $derived<{ value: GlassStyle; label: string }[]>([
@@ -17,6 +17,10 @@
 		{ value: 'rina', label: t(glassLabels.rina) }
 	]);
 	let frost = $derived(glass.values['rina-frost'] ?? 0);
+	const frosts = [
+		{ key: 'rina-frost', label: 'settings-appearance-glass-frost' },
+		{ key: 'rina-window-frost', label: 'settings-appearance-glass-window-frost' }
+	] as const;
 </script>
 
 <OptionTiles large title={t('settings-appearance-glass-material')} options={styles} value={glass.values.material ?? 'luca'} onchange={(material) => glass.set('material', material)}>
@@ -27,12 +31,15 @@
 
 <Section>
 	{#if glass.values.material === 'rina'}
-		<Row title={t('settings-appearance-glass-frost')}>
-			<span class="w-11 text-right tabular-nums">{percent(frost)}</span>
-			{#snippet below()}
-				<Slider label={t('settings-appearance-glass-frost')} min={0} max={1} value={frost} format={percent} onchange={(next) => glass.set('rina-frost', next)} />
-			{/snippet}
-		</Row>
+		{#each frosts as { key, label } (key)}
+			{@const value = glass.values[key] ?? 0}
+			<Row title={t(label)}>
+				<span class="w-11 text-right tabular-nums">{percent(value)}</span>
+				{#snippet below()}
+					<Slider label={t(label)} min={0} max={1} {value} format={percent} onchange={(next) => glass.set(key, next)} />
+				{/snippet}
+			</Row>
+		{/each}
 	{/if}
 	<Row title={t('settings-appearance-glass-blurs')}>
 		<Switch

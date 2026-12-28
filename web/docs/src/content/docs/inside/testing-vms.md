@@ -34,7 +34,7 @@ Kestrel and Roof build with their own lock files, which also list what Luft's sh
 
 ## D-Bus interfaces
 
-Run `bun .github/scripts/dbus/index.ts` to compare the XML installed by Fedora, the interfaces Luft exports and the calls clients make. The check reads the provider descriptions from the Kestrel and Roof revisions in `desktop/versions.env`. It reads those commits in sibling repositories when present and fetches missing commits into `target/dbus-desktop`. Fedora references are cached for a week in `target/dbus-references`.
+Run `bun .github/scripts/dbus/index.ts` to compare the XML installed by Fedora, the interfaces Luft exports and the calls clients make. The check reads the provider descriptions from the Kestrel and Roof revisions in `desktop/versions.env`. It reads those commits in sibling repositories when present and fetches missing commits into `target/stack/snapshot`. Fedora references are cached for a week in `target/dbus-references`.
 
 An interface document must cover every member. Proxies and stand-ins can use a subset, with matching signatures and property access. Bus policies can only name interfaces and methods that exist.
 

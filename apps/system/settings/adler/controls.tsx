@@ -16,8 +16,8 @@ export function change(values: Record<string, Setting>) {
 
 export function Heading({ title, action }: { title: string; action?: Child }) {
   return (
-    <view class="pt-5 pb-2.5 items-center justify-between gap-3">
-      <view class="text-[20px] font-semibold text-accent" accessibility={{ role: "heading" }}>
+    <view class="pt-5 pb-2.5 pl-1.5 items-center justify-between gap-3">
+      <view class="text-[17px] font-semibold text-text" accessibility={{ role: "heading" }}>
         {title}
       </view>
       {action}
@@ -111,27 +111,6 @@ export function select(name: string, id: string, values: string[], prefix = id) 
   );
 }
 
-export function motion() {
-  return segment(
-    "settings-accessibility-motion",
-    () => (!read("interface.enable-animations") ? "off" : read("seeing.reduced-motion") === "reduce" ? "reduced" : "full"),
-    [
-      ["full", "settings-accessibility-motion-full"],
-      ["reduced", "settings-accessibility-motion-reduced"],
-      ["off", "settings-accessibility-motion-off"],
-    ],
-    (mode) =>
-      change(
-        mode === "off"
-          ? { "interface.enable-animations": false }
-          : {
-              "interface.enable-animations": true,
-              "seeing.reduced-motion": mode === "reduced" ? "reduce" : "no-preference",
-            },
-      ),
-  );
-}
-
 export function stepper(
   id: string,
   value: () => number,
@@ -140,6 +119,7 @@ export function stepper(
   max: number,
   step: number,
   format: (v: number) => string,
+  valueWidth = 91,
 ) {
   const label = t(id);
   const adjust = (delta: number) => set(Math.min(max, Math.max(min, Math.round((value() + delta) * 100) / 100)));
@@ -152,7 +132,7 @@ export function stepper(
         onClick={() => adjust(-step)}
         disabled={() => value() <= min}
       />
-      <view class="min-w-[91px] px-1 justify-center">
+      <view class="px-1 justify-center" style={{ minWidth: valueWidth }}>
         <view class="text-sm font-semibold tabular-nums">{() => format(value())}</view>
       </view>
       <IconButton

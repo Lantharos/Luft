@@ -71,7 +71,7 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
   );
 }
 
-export function NavItem(props: Action & { quiet?: boolean }) {
+export function NavItem(props: Action & { quiet?: boolean; plate?: boolean }) {
   const style = (): Style => ({
     height: props.quiet ? 31 : 35,
     background: active(props.selected) ? colors.selected : undefined,
@@ -89,7 +89,13 @@ export function NavItem(props: Action & { quiet?: boolean }) {
       }}
       accessibility={{ role: "button", label: props.label }}
     >
-      <Icon name={props.icon} size={props.quiet ? 15 : 17} color={props.quiet ? colors.muted : colors.text} />
+      {props.plate ? (
+        <view class="items-center justify-center size-[22px] rounded-[7px] bg-selected">
+          <Icon name={props.icon} size={15} />
+        </view>
+      ) : (
+        <Icon name={props.icon} size={props.quiet ? 15 : 17} color={props.quiet ? colors.muted : colors.text} />
+      )}
       <view
         class="min-w-0 truncate"
         style={() => ({

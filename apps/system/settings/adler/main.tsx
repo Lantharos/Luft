@@ -167,6 +167,7 @@ function Settings() {
   };
   const nav = (id: Destination) => (
     <NavItem
+      plate
       icon={pages[id].icon}
       label={title(id)}
       onClick={() => open(id)}

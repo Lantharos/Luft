@@ -10,6 +10,7 @@ fn main() {
         "../../packages/web/taskbar/src",
         "../../packages/web/ui/src/security/strength/level.ts",
         "../system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts",
+        "../system/settings/src/lib/panels/personalization/windows/options.ts",
         "../system/settings/src/lib/panels/personalization/extensions/visibility.ts",
         "../system/settings/src/lib/panels/personalization/extensions/labels.ts",
         "../system/settings/src/lib/panels/devices/display/layout.ts",

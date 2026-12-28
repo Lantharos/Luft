@@ -1,3 +1,5 @@
+import { Motion, Seeing, CursorSize } from "./visual/accessibility";
+import { Windows } from "./visual/windows";
 import { Login } from "./accounts/login";
 import { KeyringPage } from "./privacy/keyring";
 import { Remote } from "./privacy/remote";
@@ -21,7 +23,7 @@ import { Apps, Defaults, System } from "./sections/system";
 import { WEB_SEARCH } from "../src/lib/panels/personalization/appearance/taskbar/gust/options";
 
 import { ClockStyles, TextSize, textSize } from "./previews";
-import { adjust, change, section, stepper, motion, options, read, select, toggle } from "./controls";
+import { adjust, change, section, options, read, select, toggle } from "./controls";
 
 interface Page {
   icon: string;
@@ -30,14 +32,6 @@ interface Page {
   description?(): string;
 }
 
-const cursorSize = () =>
-  options("interface.cursor-size", "settings-accessibility-cursor-size", [
-    [24, "settings-cursors-size-default"],
-    [32, "settings-cursors-size-medium"],
-    [48, "settings-cursors-size-large"],
-    [64, "settings-cursors-size-larger"],
-    [96, "settings-cursors-size-largest"],
-  ]);
 const glassName = () => t("settings-appearance-glass-" + read("glass.material"));
 const iconName = () => {
   const style = read("luft.app-icon-style");
@@ -111,7 +105,7 @@ export const details = {
     icon: "mouse-pointer-2",
     description: () => t("settings-taskbar-size-pixels", { size: read<number>("interface.cursor-size") }),
     body: () => [
-      cursorSize(),
+      <CursorSize />,
       toggle("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer"),
       toggle("interface.locate-pointer", "settings-accessibility-locate-pointer"),
     ],
@@ -147,7 +141,7 @@ export const details = {
         [true, "settings-appearance-corners-rounded"],
         [false, "settings-appearance-corners-square"],
       ]),
-      motion(),
+      <Motion />,
     ],
   },
 } satisfies Record<string, Page>;
@@ -190,51 +184,14 @@ export const panels = {
   windows: {
     title: "settings-page-windows",
     icon: "app-window",
-    body: () => [
-      toggle("luft.board", "settings-board"),
-      section(
-        "settings-page-tiling",
-        select("luft.window-tiling", "settings-tiling-mode", ["off", "tiling", "scrolling"]),
-        select("luft.tiling-layout", "settings-tiling-layout", ["dwindle", "master"]),
-        options("luft.tiling-new-windows", "settings-tiling-new-windows", [
-          ["beside-focused", "settings-tiling-new-beside"],
-          ["at-end", "settings-tiling-new-at-end"],
-        ]),
-        select("luft.tiling-gaps", "settings-tiling-gaps", ["none", "small", "medium", "large"]),
-      ),
-      section(
-        "settings-see-through",
-        stepper(
-          "settings-see-through-amount",
-          () => Math.round((1 - read<number>("luft.see-through-opacity")) * 100),
-          (v) => change({ "luft.see-through-opacity": (100 - v) / 100 }),
-          5,
-          80,
-          5,
-          (v) => v + "%",
-        ),
-        toggle("luft.see-through-keep-text", "settings-see-through-text"),
-      ),
-    ],
+    body: Windows,
   },
   accessibility: {
     title: "settings-page-accessibility",
     icon: "accessibility",
     body: () => [
-      section(
-        "settings-accessibility-seeing",
-        toggle("access.screen-reader-enabled", "settings-accessibility-screen-reader"),
-        toggle("access.screen-magnifier-enabled", "settings-accessibility-zoom"),
-        () =>
-          read("access.screen-magnifier-enabled") &&
-          adjust("magnifier.mag-factor", "settings-accessibility-zoom-level", 1.25, 8, 0.25, (factor) =>
-            t("settings-accessibility-zoom-factor", { factor }),
-          ),
-        toggle("interface.text-scaling-factor", "settings-accessibility-large-text", 1.25, 1),
-        toggle("seeing.high-contrast", "settings-accessibility-high-contrast"),
-        motion(),
-        cursorSize(),
-      ),
+      <Motion />,
+      <Seeing />,
       section(
         "settings-accessibility-hearing",
         toggle("wm.visual-bell", "settings-accessibility-flash"),

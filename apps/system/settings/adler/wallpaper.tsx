@@ -10,13 +10,13 @@ interface Picture {
 
 const library = feed<Picture[]>("wallpapers");
 
-function current() {
+export function currentWallpaper() {
   const suffix = read("interface.color-scheme") === "prefer-dark" ? "-dark" : "";
   return read<string>("background.picture-uri" + suffix) || null;
 }
 
 export function Desktop(props: { open?: () => void; compact?: boolean }) {
-  const path = createMemo(current);
+  const path = createMemo(currentWallpaper);
   const pinned = createMemo(() =>
     read<string[]>("luft.favorite-apps")
       .slice(0, 6)
@@ -66,13 +66,13 @@ export function Desktop(props: { open?: () => void; compact?: boolean }) {
 function samples(all: Picture[]) {
   const curated = ["Night", "Glass", "Dusk", "Paper", "Inversion", "Stack"];
   const priority = curated.flatMap((name) => all.filter((picture) => picture.name === name));
-  const selected = all.find((item) => item.path === current());
+  const selected = all.find((item) => item.path === currentWallpaper());
   if (selected && !priority.includes(selected)) priority.unshift(selected);
   return [...new Set([...priority, ...all])].slice(0, 6);
 }
 
 function grid(pictures: Picture[], columns: number, height: number) {
-  const path = createMemo(current);
+  const path = createMemo(currentWallpaper);
   return (
     <view class="flex-col gap-1">
       {Array.from({ length: Math.ceil(pictures.length / columns) }, (_, row) => {
@@ -133,7 +133,7 @@ export function Gallery() {
   const pictures = library()!;
   if (!pictures.length) return <view class="text-muted text-sm">{t("settings-no-wallpapers")}</view>;
   const groups = [...new Set(pictures.map((item) => item.group))];
-  const selected = pictures.find((item) => item.path === current());
+  const selected = pictures.find((item) => item.path === currentWallpaper());
   const [group, setGroup] = createSignal(selected?.group ?? groups[0]!);
   const chosen = createMemo(() => pictures.filter((item) => item.group === group()));
   const perPage = 12;

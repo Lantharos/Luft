@@ -110,6 +110,7 @@ pub(super) const SCOPES: &[Scope] = &[
             "cursor-size",
             "locate-pointer",
             "enable-animations",
+            "enable-hot-corners",
         ],
     },
     Scope {

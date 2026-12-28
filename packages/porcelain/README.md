@@ -6,6 +6,6 @@ Use `Shell` for the sidebar and title bar. Give it a title, optional leading con
 
 `TextField` takes a value accessor and an `onChange` callback. It supports pointer and keyboard selection, word movement and clipboard shortcuts. Set `secret` for passwords to mask the text and disable copying and cutting it. Check `textFocused()` and `dialogOpen()` before handling app shortcuts. Put a `Dialog` in the shell’s `overlay` and pass actions as `Button` children. A busy button disables input and shows its own spinner.
 
-`Search` uses Ctrl+F to focus and Escape to clear. `NavItem` and `IconButton` accept reactive selection state. Set `keepFocus` on an `IconButton` that adjusts a search filter so typing can continue in the field.
+`Search` uses Ctrl+F to focus and Escape to clear. `NavItem` and `IconButton` accept reactive selection state. Set `plate` on a group of `NavItem` entries to give their icons a rounded background. Set `keepFocus` on an `IconButton` that adjusts a search filter so typing can continue in the field.
 
 Use a [Mochi](../symbols) name for icons. The same palette supplies Tailwind classes and the `colors` export. The window follows the desktop’s light and dark style, high contrast and text size. Use `t` with a Fluent message from the app or shared controls.

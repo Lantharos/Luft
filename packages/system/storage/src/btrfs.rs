@@ -90,6 +90,22 @@ impl Volume {
         Ok(self.unallocated(size)? < CHUNKS_TO_KEEP * chunk(size))
     }
 
+    /// How often Btrfs found a block it couldn't read, or one that doesn't match its checksum, on
+    /// any of the volume's drives. It never counts back.
+    pub fn damage(&self) -> io::Result<u64> {
+        let mut damage = 0;
+        for drive in fs::read_dir(self.kernel.join("devinfo"))? {
+            let counts = fs::read_to_string(drive?.path().join("error_stats"))?;
+            damage += counts
+                .lines()
+                .filter_map(|line| line.split_once(' '))
+                .filter(|(kind, _)| matches!(*kind, "read_errs" | "corruption_errs"))
+                .filter_map(|(_, count)| count.parse::<u64>().ok())
+                .sum::<u64>();
+        }
+        Ok(damage)
+    }
+
     fn allocation(&self, name: &str) -> io::Result<u64> {
         fs::read_to_string(self.kernel.join("allocation").join(name))?
             .trim()

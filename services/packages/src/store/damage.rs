@@ -1,44 +1,18 @@
-use std::fs::{self, File};
+use std::fs;
 use std::io::ErrorKind;
+use std::path::Path;
 
 use anyhow::{Context, Result};
-use rustix::ioctl::{Updater, ioctl, opcode};
+use luft_storage::btrfs::Volume;
 
 use crate::state::{STATE, replace, state};
 
 const FILE: &str = "damage";
-const UNREADABLE: usize = 1;
-const CORRUPTED: usize = 3;
 
-#[repr(C)]
-struct DeviceStats {
-    device: u64,
-    items: u64,
-    flags: u64,
-    values: [u64; 5],
-    unused: [u64; 121],
-}
-
-/// How often btrfs found a block of the volume it couldn't read, or one that doesn't match its
-/// checksum. It never counts back.
 fn counted() -> Result<u64> {
-    let mut stats = DeviceStats {
-        device: 1,
-        items: 5,
-        flags: 0,
-        values: [0; 5],
-        unused: [0; 121],
-    };
-    // SAFETY: BTRFS_IOC_GET_DEV_STATS reads and fills a btrfs_ioctl_get_dev_stats, which
-    // DeviceStats matches.
-    unsafe {
-        ioctl(
-            File::open(STATE)?,
-            Updater::<{ opcode::read_write::<DeviceStats>(0x94, 52) }, _>::new(&mut stats),
-        )
-    }
-    .context("Asking for damage on the encrypted volume")?;
-    Ok(stats.values[UNREADABLE] + stats.values[CORRUPTED])
+    Volume::at(Path::new(STATE))
+        .and_then(|volume| volume.damage())
+        .context("Asking for damage on the encrypted volume")
 }
 
 fn noted() -> Result<u64> {

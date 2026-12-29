@@ -347,7 +347,7 @@ remove-folder = { $name } och dess mapp raderas. Dina filer och inställningar f
 
 remove-system = { $name } tas bort för alla, inklusive inställningar och data.
 
-remove-flatpak = { $name } tas bort från datorn och förlorar åtkomsten till de diskar och mappar du gav appen. Dina filer och inställningar finns kvar.
+remove-flatpak = { $name } tas bort från datorn och förlorar åtkomsten till de diskar och mappar som du gav appen åtkomst till. Dina filer och inställningar finns kvar.
 
 remove-cancel = Avbryt
 

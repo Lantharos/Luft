@@ -9,7 +9,7 @@ home-desktop-alt = Luft-skrivbordet med Rover, Inställningar och Terminal öppn
 home-intro = Luft är ett komplett system för din dator, byggt på Fedora. Det har ett eget skrivbord, egna appar och en kärna som håller sig själv hel, så att du kan ägna dig åt din dag.
 home-gust-heading = Start vet var allt finns.
 home-gust-text = Skriv några bokstäver så hittar Start appar, inställningar, filer och till och med orden i dem. Start räknar också ut summor, omvandlar enheter och slår på mörkt läge eller Wi-Fi när du ber om det.
-home-gust-alt = Start söker efter mörkt och visar åtgärden för mörkt läge och matchande inställningar
+home-gust-alt = Start söker efter mörkt läge och visar åtgärden för att aktivera det samt matchande inställningar
 
 
 home-essentials-heading = Det viktigaste, ett klick bort.
@@ -48,7 +48,7 @@ home-app-settings-detail = Varje reglage på ett ställe, från Wi-Fi och skärm
 home-app-magpie = Foton, video och musik
 home-app-magpie-detail = Öppnar foton, videor, låtar, PDF-filer och teckensnitt. Med piltangenterna når du resten av mappens innehåll.
 home-app-mailman = E-post
-home-app-mailman-detail = En inkorg för alla konton, en sållning av nya avsändare och sökning som fungerar offline.
+home-app-mailman-detail = En inkorg för alla konton, avsändargranskning för nya avsändare och sökning som fungerar offline.
 home-app-draft = Text och kod
 home-app-draft-detail = Över hundra språk, flera markörer och en Markdown-förhandsvisning, och den kommer ihåg var du slutade.
 home-app-terminal = Terminal

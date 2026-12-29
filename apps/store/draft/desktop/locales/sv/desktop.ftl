@@ -5,5 +5,5 @@ draft-error-unmappable = Vissa tecken kan inte sparas med { $encoding }. Spara m
 draft-error-nothing-to-save = Inget att spara
 draft-error-not-file-path = Inte en filsökväg
 draft-error-no-home = Det gick inte att hitta hemmappen
-draft-error-no-state-folder = Det gick inte att hitta tillståndsmappen
+draft-error-no-state-folder = Det gick inte att hitta mappen för programtillstånd
 draft-error-not-backup = Inte en säkerhetskopia

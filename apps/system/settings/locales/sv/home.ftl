@@ -2,7 +2,7 @@ settings-home-displays = { $count ->
     [one] { $count } skärm
    *[other] { $count } skärmar
 }
-settings-home-signal = Signal: { $quality }
+settings-home-signal = Signalstyrka: { $quality }
 settings-home-rates = ↓ { $down } ↑ { $up }
 settings-home-wifi-off = Wi-Fi är avstängt
 settings-home-offline = Inte ansluten

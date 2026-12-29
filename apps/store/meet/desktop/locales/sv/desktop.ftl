@@ -97,10 +97,11 @@ check-start-entries = { $count ->
     [one] En gammal startpost
    *[other] { $count } gamla startposter
 }
-check-start-entries-detail = { $count ->
-    [one] { $names } pekar på ett system som inte finns på den här datorn längre. Den kan städas bort.
-   *[other] { $names } pekar på system som inte finns på den här datorn längre. De kan städas bort.
-}
+check-start-entries-detail =
+    { $count ->
+        [one] { $names } pekar på ett system som inte längre finns på den här datorn. Startposten kan tas bort.
+       *[other] { $names } pekar på system som inte längre finns på den här datorn. Startposterna kan tas bort.
+    }
 check-download-unavailable = Luft kan inte hämtas just nu
 check-download-unavailable-detail = Kontrollera att du är ansluten till internet eller använd en ISO-fil för Luft som du redan har.
 
@@ -174,7 +175,7 @@ drive-new-partition-missing = Den nya partitionen hittades inte
 drive-new-partition-no-volume = Den nya partitionen har ingen volym
 drive-start-no-guid = Startpartitionen saknar GUID
 drive-live-no-guid = Live-partitionen saknar GUID
-drive-box-no-guid = Flyttlådan saknar GUID
+drive-box-no-guid = Flyttpartitionen saknar GUID
 drive-guid-unreadable = Partitionens GUID går inte att läsa
 drive-not-gpt = Diskens partitionstabell är inte GPT
 drive-start-no-volume = Startpartitionen har ingen volym
@@ -218,9 +219,9 @@ live-pointer-older = Servern erbjöd Luft { $offered }, som är äldre än { $se
 live-checksum-unreadable = Kontrollsummefilen går inte att läsa
 live-checksum-not-read = Det gick inte att läsa kontrollsumman för Luft: { $error }
 live-download-damaged = Hämtningen skadades på vägen. Försök igen.
-live-download-incomplete = { $file } saknas i det hämtade Luft
+live-download-incomplete = Den hämtade versionen av Luft saknar { $file }
 live-download-not-resumable = Servern kan inte fortsätta hämtningen
-live-not-signed = { $iso } är inte signerad
+live-not-signed = Signaturen saknas för { $iso }
 live-signature-unreadable = Signaturen för { $iso } går inte att läsa
 live-signature-wrong-key = { $iso } är inte signerad av Lantharos
 live-signature-other-iso = Signaturen gäller { $signed }, inte { $iso }
@@ -236,7 +237,7 @@ live-not-removed = Det gick inte att ta bort { $path }: { $error }
 stick-gone = USB-minnet finns inte längre. Anslut det igen och välj det på nytt.
 stick-too-small = Luft får inte plats på det här USB-minnet. Använd ett på 4 GB eller mer.
 stick-damaged = ISO-filen stämmer inte med sin kontrollsumma. Den kan ha skadats på vägen.
-stick-read-back-differs = USB-minnet gav inte tillbaka det som skrevs till det. Det kan vara utslitet, så prova ett annat.
+stick-read-back-differs = Det som lästes tillbaka från USB-minnet stämde inte med det som skrevs till det. Minnet kan vara utslitet. Prova ett annat.
 stick-download-unavailable = Luft kan inte hämtas just nu: { $error }
 stick-download-failed = Det gick inte att hämta Luft: { $error }
 stick-checksum-unreadable = Det går inte att läsa ISO-filens kontrollsumma: { $error }
@@ -250,7 +251,7 @@ stick-older-not-removed = Det gick inte att ta bort den äldre versionen av Luft
 stick-copy-stopped = Kopieringen av Luft till USB-minnet avbröts: { $error }
 stick-not-opened = Det gick inte att öppna USB-minnet: { $error }
 stick-write-stopped = Skrivningen till USB-minnet avbröts: { $error }
-stick-not-synced = USB-minnet tog inte emot allt: { $error }
+stick-not-synced = Det gick inte att skriva alla data till USB-minnet: { $error }
 stick-read-back-failed = Det gick inte att läsa tillbaka USB-minnet: { $error }
 stick-in-use = USB-minnet används fortfarande: { $error }
 stick-device-in-use = { $device } används fortfarande: { $error }

@@ -1,7 +1,7 @@
 luft-organization-unsigned = Filen är inte signerad av en organisation.
 luft-organization-tampered = Filen ändrades efter att organisationen signerade den.
 luft-organization-unreadable = Filen går inte att läsa: { $problem }
-luft-organization-not-enrollment = Det här är inte en organisationsfil för att ansluta till organisationen.
+luft-organization-not-enrollment = Det här är inte en fil för att ansluta till en organisation.
 luft-organization-not-release = Det här är ingen fil för att lämna en organisation.
 luft-organization-policy-mistakes = Organisationens policy innehåller fel: { $problems }
 luft-organization-unnamed = Organisationens policy anger inget namn.

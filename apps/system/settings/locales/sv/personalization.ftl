@@ -55,7 +55,7 @@ settings-cursors-view-online = Visa online
 
 settings-tiling-mode = Ordna fönster
 settings-tiling-mode-off = Av
-settings-tiling-mode-tiling = Plattor
+settings-tiling-mode-tiling = Fönsterkakling
 settings-tiling-mode-scrolling = Rullning
 settings-tiling-layout = Layout
 settings-tiling-layout-dwindle = Spiral
@@ -68,7 +68,7 @@ settings-tiling-gaps-large = Stora
 settings-tiling-new-windows = Nya fönster öppnas
 settings-tiling-new-beside = Bredvid det aktiva fönstret
 settings-tiling-new-at-end = Sist
-settings-tiling-shortcuts = Kortkommandon för plattor
+settings-tiling-shortcuts = Kortkommandon för fönsterkakling
 settings-board = Tavla
 settings-board-description = Tryck två gånger på Super eller svep uppåt med fyra fingrar för att lägga arbetsytans fönster sida vid sida
 settings-hot-corners = Aktiva hörn
@@ -79,7 +79,7 @@ settings-see-through-app = Genomskinliga fönster för { $app }
 settings-see-through-add = Lägg till en app
 settings-see-through-add-title = Gör en app genomskinlig
 settings-see-through-amount = Hur genomskinlig
-settings-see-through-text = Behåll texten heltäckande
+settings-see-through-text = Behåll texten ogenomskinlig
 settings-see-through-text-description = Bara fönstrets bakgrund blir genomskinlig
 
 ## Accessibility
@@ -267,10 +267,10 @@ settings-taskbar-bar-top = Överst
 settings-taskbar-bar-bottom = Nederst
 settings-taskbar-bar-left = Vänster
 settings-taskbar-bar-right = Höger
-settings-taskbar-look = Bakgrund
+settings-taskbar-look = Utseende
 settings-taskbar-look-glass = Glas
 settings-taskbar-look-gradient = Tonat
-settings-taskbar-look-solid = Enfärgat
+settings-taskbar-look-solid = Ogenomskinligt
 settings-taskbar-look-transparent = Genomskinligt
 settings-taskbar-look-accent = Accentfärg
 settings-taskbar-shape = Form
@@ -390,10 +390,11 @@ settings-appearance-wallpaper-shuffle-off = Av
 settings-appearance-wallpaper-yours = Dina bakgrundsbilder
 settings-appearance-wallpaper-shuffle-every = Byt var
 settings-appearance-wallpaper-shuffle-minutes = { $minutes } min
-settings-appearance-wallpaper-shuffle-hours = { $hours ->
-    [one] timme
-   *[other] { $hours } timmar
-}
+settings-appearance-wallpaper-shuffle-hours =
+    { $hours ->
+        [one] 1 timme
+       *[other] { $hours } timmar
+    }
 settings-appearance-wallpaper-shuffle-next = Nästa bakgrundsbild
 settings-themes-applied = { $name } har tillämpats
 settings-themes-undo = Ångra
@@ -416,7 +417,7 @@ settings-themes-exported = { $name } har exporterats
 settings-themes-from-wallpaper = Skapa ett tema från den här bakgrundsbilden
 settings-themes-added = { $name } har lagts till bland dina teman
 settings-themes-install-title = Installera { $name }?
-settings-themes-install-description = Det visas bland dina teman och kan sedan tillämpas.
+settings-themes-install-description = Temat visas bland dina teman och kan sedan tillämpas.
 settings-themes-install = Installera
 settings-lock-clock = Klocka
 settings-lock-picture = Bild
@@ -427,7 +428,7 @@ settings-lock-monument = Monument
 settings-lock-centered = Centrerad
 settings-lock-stacked = Staplad
 settings-lock-serif = Med seriffer
-settings-lock-heavy = Tjock
+settings-lock-heavy = Extra fet
 settings-lock-thin = Tunn
 settings-lock-size = Storlek
 settings-lock-date = Datum

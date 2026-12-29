@@ -322,9 +322,10 @@ settings-accounts-server = Server
 settings-accounts-storage = Lagring
 settings-accounts-storage-used = { $used } av { $total } används
 settings-accounts-on-device = På den här enheten
-settings-accounts-kept = { $count ->
-        [one] { $count } objekt sparat, resten hämtas när det öppnas
-       *[other] { $count } objekt sparade, resten hämtas när det öppnas
+settings-accounts-kept =
+    { $count ->
+        [one] { $count } objekt sparat, resten hämtas när objekten öppnas
+       *[other] { $count } objekt sparade, resten hämtas när objekten öppnas
     }
 settings-accounts-on-demand = Filerna hämtas när du öppnar dem
 settings-accounts-sign-in-again = Logga in igen
@@ -363,7 +364,7 @@ settings-accounts-apple-account = Apple-konto
 settings-accounts-password = Lösenord
 settings-accounts-app-password = Applösenord
 settings-accounts-user = Användarnamn
-settings-accounts-apple-note = Använd lösenordet för ditt Apple-konto, appspecifika lösenord fungerar inte här. Apple visar sedan en kod på din iPhone, iPad eller Mac.
+settings-accounts-apple-note = Använd lösenordet för ditt Apple-konto. Appspecifika lösenord fungerar inte här. Apple visar sedan en kod på din iPhone, iPad eller Mac.
 settings-accounts-nextcloud-browser = Webbläsaren öppnas så att du kan logga in på din server och ge Luft åtkomst.
 settings-accounts-use-app-password = Använd ett applösenord i stället
 settings-accounts-error-server = Ange serveradressen
@@ -455,7 +456,7 @@ settings-apps-location = Plats
 settings-apps-camera = Kamera
 settings-apps-clipboard = Urklipp i bakgrunden
 settings-apps-full-access = Full åtkomst
-settings-apps-full-access-hint = Den körs utanför sin sandlåda och kan allt ett program du startar själv kan. Borttagningen gäller från nästa gång den öppnas.
+settings-apps-full-access-hint = Appen körs utanför sin sandlåda och kan göra allt som ett program du startar själv kan göra. När du tar bort åtkomsten börjar ändringen gälla nästa gång appen öppnas.
 settings-apps-full-access-remove = Ta bort
 settings-apps-full-access-remove-app = Ta bort full åtkomst för { $app }
 settings-apps-passwords = Sparade lösenord
@@ -494,9 +495,9 @@ settings-apps-microphone = Mikrofon
 settings-apps-microphone-hint = Appen kan spela in ljud från mikrofonen och det som datorn spelar upp. Ändringen gäller direkt.
 settings-apps-camera-hint = Appen kan använda datorns kameror. Vissa appar hittar dem först nästa gång de öppnas.
 settings-apps-downloads = Mappen Hämtade filer
-settings-apps-downloads-hint = Den kan spara filer i mappen Hämtade filer och öppna de som ligger där, från nästa gång den öppnas.
+settings-apps-downloads-hint = Appen kan spara filer i mappen Hämtade filer och öppna filerna där från nästa gång den öppnas.
 settings-apps-internet = Internet
-settings-apps-internet-hint = Den kan gå ut på internet från nästa gång den öppnas.
+settings-apps-internet-hint = Appen kan ansluta till internet från nästa gång den öppnas.
 settings-apps-x11 = Äldre fönstersystem (X11)
 settings-apps-x11-hint = För appar som inte öppnas utan det. Appar som använder det kan också se vad du skriver i andra sådana appar.
 settings-apps-service-hint = En tjänst på skrivbordet som den kan prata med

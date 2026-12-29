@@ -100,8 +100,8 @@ desktop-shortcut-previous = Föregående spår
 desktop-shortcut-next = Nästa spår
 desktop-shortcut-playback-rewind = Hoppa bakåt i spåret
 desktop-shortcut-playback-forward = Hoppa framåt i spåret
-desktop-shortcut-playback-repeat = Upprepa spellistan eller inte
-desktop-shortcut-playback-random = Blanda eller inte
+desktop-shortcut-playback-repeat = Slå på eller stäng av upprepning av spellistan
+desktop-shortcut-playback-random = Slå på eller stäng av slumpmässig ordning
 desktop-shortcut-eject = Mata ut skivan
 desktop-shortcut-switch-applications = Växla mellan appar
 desktop-shortcut-switch-windows = Växla mellan fönster
@@ -135,7 +135,7 @@ desktop-shortcut-tiling-resize-left = Flytta fönsterkanten åt vänster
 desktop-shortcut-tiling-resize-right = Flytta fönsterkanten åt höger
 desktop-shortcut-tiling-resize-up = Flytta fönsterkanten uppåt
 desktop-shortcut-tiling-resize-down = Flytta fönsterkanten nedåt
-desktop-shortcut-tiling-toggle-floating = Låt fönstret flyta eller lägg det som platta
+desktop-shortcut-tiling-toggle-floating = Växla mellan fritt placerat fönster och fönster i layouten
 desktop-shortcut-tiling-cycle-width = Ändra kolumnbredd
 desktop-shortcut-tiling-center-column = Centrera kolumnen
 desktop-shortcut-tiling-maximize-column = Gör kolumnen lika bred som skärmen
@@ -144,9 +144,9 @@ desktop-shortcut-tiling-focus-first = Fokusera den första kolumnen
 desktop-shortcut-tiling-focus-last = Fokusera den sista kolumnen
 desktop-shortcut-tiling-move-first = Flytta kolumnen först
 desktop-shortcut-tiling-move-last = Flytta kolumnen sist
-desktop-shortcut-tiling-overview = Visa hela remsan
-desktop-shortcut-tiling-stack-left = Stapla i kolumnen till vänster
-desktop-shortcut-tiling-stack-right = Stapla i kolumnen till höger
+desktop-shortcut-tiling-overview = Visa hela fönsterfältet
+desktop-shortcut-tiling-stack-left = Lägg fönstret i stapeln i kolumnen till vänster
+desktop-shortcut-tiling-stack-right = Lägg fönstret i stapeln i kolumnen till höger
 
 ## Sound
 desktop-sound-meter-stream = Ingångsnivå
@@ -166,7 +166,7 @@ desktop-cursors-download-refused = GNOME-Look kunde inte skicka hämtningen. Fö
 desktop-cursors-download-too-large = Hämtningen är större än ett pekartema borde vara
 desktop-cursors-download-interrupted = Hämtningen avbröts innan den blev klar. Försök igen.
 desktop-cursors-unpacks-too-large = Hämtningen packas upp till mer än ett pekartema borde behöva
-desktop-cursors-archive-damaged = Hämtningen är skadad eller är inget arkiv som Inställningar kan öppna
+desktop-cursors-archive-damaged = Den hämtade filen är skadad eller så kan Inställningar inte öppna arkivformatet
 desktop-cursors-not-an-archive = Hämtningen är inget arkiv som Inställningar kan öppna
 desktop-cursors-no-linux-theme = Hämtningen innehåller inget pekartema för Linux
 desktop-cursors-theme-unnamed = Temat har inget namn
@@ -201,7 +201,7 @@ desktop-remote-login-unreadable = Filen kan inte läsas som en publik SSH-nyckel
 desktop-admin-required = Administratörsbehörighet krävs för att ändra det här
 
 ## About
-desktop-about-disks-missing = Diskar är inte installerad
+desktop-about-disks-missing = Appen Diskar är inte installerad
 
 ## Apps
 desktop-apps-uninstalled = Appen är inte längre installerad
@@ -241,7 +241,7 @@ desktop-themes-unreadable = Filen är inte ett Luft-tema
 desktop-themes-not-yours = Endast teman du har skapat kan ändras
 desktop-themes-missing = Temat finns inte längre
 desktop-themes-invalid = Temats inställning { $key } kan inte användas
-desktop-themes-copy = { $name } kopia
+desktop-themes-copy = Kopia av { $name }
 desktop-themes-export-title = Exportera tema
 desktop-themes-import-title = Importera tema
 desktop-themes-filter = Luft-teman

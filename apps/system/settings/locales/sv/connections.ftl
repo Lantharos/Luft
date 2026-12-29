@@ -29,11 +29,11 @@ settings-network-link-unplugged = Ingen kabel ansluten
 ## Network: Wi‑Fi security types
 
 settings-network-security-open = Ingen
-settings-network-security-owe = Förbättrat öppet
+settings-network-security-owe = Förbättrat öppet nätverk
 settings-network-security-wep = WEP
 settings-network-security-psk = WPA2-Personal
 settings-network-security-sae = WPA3-Personal
-settings-network-security-enterprise = Enterprise
+settings-network-security-enterprise = Företag (Enterprise)
 
 ## Network: signal and radio details
 
@@ -63,10 +63,10 @@ settings-network-up = Upp
 ## Network panel
 
 settings-network-wifi = Wi-Fi
-settings-network-wifi-hardware-off = Avstängt med en maskinvaruknapp
+settings-network-wifi-hardware-off = Avstängt med en fysisk omkopplare
 settings-network-wifi-connected = Ansluten till { $network }
 settings-network-airplane = Flygplansläge
-settings-network-airplane-hardware = Påslaget med en maskinvaruknapp
+settings-network-airplane-hardware = Påslaget med en fysisk omkopplare
 settings-network-known = Kända nätverk
 settings-network-known-count = { $count ->
         [one] { $count } sparat nätverk
@@ -290,7 +290,7 @@ settings-network-firewall-port-number = Port
 settings-network-firewall-protocol = Protokoll
 settings-network-firewall-open = Öppna
 settings-network-firewall-opening = Öppnar
-settings-network-firewall-error-port = Ange en port från 1 till 65535
+settings-network-firewall-error-port = Ange ett portnummer mellan 1 och 65535
 settings-post-visibility = Vem kan hitta den här datorn
 settings-post-visibility-no-one = Ingen
 settings-post-visibility-your-devices = Dina enheter
@@ -312,7 +312,7 @@ settings-post-pair = Lägg till en enhet
     .description = Skicka något till { $name } med LocalSend på den andra enheten och ange den här PIN-koden när du blir ombedd.
 settings-post-pair-waiting = Väntar på enheten
 settings-post-copy-text = Lägg text från dina enheter i urklipp
-settings-post-copy-picture = Lägg även en enskild bild som någon skickar i urklipp
+settings-post-copy-picture = Lägg även en enstaka bild som någon skickar i urklipp
 settings-post-localsend = Telefoner och andra datorer behöver ha LocalSend på samma nätverk.
 settings-post-localsend-link = Hämta LocalSend
 settings-post-cancel = Avbryt
@@ -346,9 +346,9 @@ settings-network-wireguard-preshared-key = I förväg delad nyckel
 settings-network-wireguard-no-preshared-key = Ingen i förväg delad nyckel
     .description = Trafik som spelas in i dag kan dekrypteras av framtida kvantdatorer
 settings-network-wireguard-add-preshared-key = Lägg till nyckel
-settings-network-wireguard-preshared-key-dialog = Be serverns ägare om samma nyckel som ägaren angav för dig.
+settings-network-wireguard-preshared-key-dialog = Be serverns ägare om den nyckel som ägaren har ställt in för dig.
 settings-network-wireguard-keepalive = Keepalive
-    .description = Hjälper anslutningen att hållas uppe bakom en router
+    .description = Hjälper till att hålla anslutningen öppen bakom en router
     .placeholder = Valfritt, i sekunder
 settings-network-wireguard-add = Lägg till
 settings-network-wireguard-adding = Lägger till
@@ -358,11 +358,11 @@ settings-network-wireguard-error-server-key = Ange serverns offentliga nyckel
 settings-network-wireguard-error-endpoint = Ange serverns adress och port
 settings-network-wireguard-error-allowed-ips = Ange minst ett intervall
 settings-network-wireguard-error-keepalive = Ange ett antal sekunder
-settings-network-wireguard-error-preshared-key = Ange hela nyckeln, 44 tecken
+settings-network-wireguard-error-preshared-key = Ange hela nyckeln på 44 tecken
 
 ## Bluetooth panel
 
-settings-bluetooth-hardware-off = Avstängt med en maskinvaruknapp
+settings-bluetooth-hardware-off = Avstängt med en fysisk omkopplare
 settings-bluetooth-power-on-failed = Det gick inte att slå på Bluetooth
 settings-bluetooth-power-off-failed = Det gick inte att stänga av Bluetooth
 settings-bluetooth-visible = Synlig för enheter i närheten
@@ -383,7 +383,7 @@ settings-bluetooth-blocked = Bluetooth är avstängt med en fysisk omkopplare
     .description = Slå på det med omkopplaren eller tangenten på datorn
 settings-bluetooth-details = Enhetsinformation
 settings-bluetooth-connected = Ansluten
-settings-bluetooth-connected-battery = Ansluten · batteri { $battery }
+settings-bluetooth-connected-battery = Ansluten · batterinivå { $battery }
 settings-bluetooth-connecting = Ansluter
 settings-bluetooth-disconnecting = Kopplar från
 settings-bluetooth-pairing = Parkopplar

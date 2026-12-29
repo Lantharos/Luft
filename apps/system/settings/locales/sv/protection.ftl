@@ -147,7 +147,7 @@ settings-security-restart-now = Starta om nu
 ## Security: hardware security level
 
 settings-security-hardware = Maskinvarusäkerhet
-settings-security-hardware-level-0 = Din maskinvara har få av de skydd den skulle kunna ha
+settings-security-hardware-level-0 = Din maskinvara har få av de skydd som den skulle kunna ha
 settings-security-hardware-level-1 = Din maskinvara har grundläggande skydd
 settings-security-hardware-level-2 = Din maskinvara har de viktiga skydden
 settings-security-hardware-level-3 = Din maskinvara är väl skyddad

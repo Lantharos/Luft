@@ -224,3 +224,178 @@ disks-format-partition-loss = Allt på ”{ $name }” på { $drive } raderas.
 disks-format-drive-loss = Alla partitioner och allt på { $drive } ({ $size }) raderas.
 disks-format-action = Radera och formatera
 disks-format-working = Formaterar
+disks-format-purpose = Använd med
+disks-format-purpose-everywhere = Alla datorer
+disks-format-purpose-linux = Bara Linux
+disks-format-purpose-other = Annat
+disks-format-hint-everywhere = exFAT · Windows, Mac, Linux, kameror och tv-apparater
+disks-format-hint-linux = ext4 · Snabbast på Linux, kan krypteras
+disks-format-filesystem = Format
+disks-format-needs = { $filesystem } (kräver { $missing })
+disks-format-needs-software = { $filesystem } (kräver extra programvara)
+disks-format-encrypt = Kryptera med en lösenfras
+    .tooltip = Ingen kan läsa innehållet utan lösenfrasen
+disks-format-overwrite = Skriv över gamla data
+    .tooltip = Då kan de inte återställas. Det tar mycket längre tid.
+disks-passphrase = Lösenfras
+disks-passphrase-confirm = Bekräfta lösenfrasen
+disks-passphrase-mismatch = Lösenfraserna stämmer inte överens
+disks-remember = Spara i min nyckelring
+disks-size-gigabytes = { $label } i gigabyte
+disks-size-gigabytes-unit = GB
+disks-typed-name = Disken är inbyggd i datorn. Skriv dess namn för att radera den: { $name }
+disks-typed-name-label = Diskens namn
+disks-delete-title = Radera ”{ $name }”?
+disks-delete-description = Partitionen och allt innehåll på den ({ $size }) tas bort från { $drive }. Detta kan inte ångras.
+disks-delete-action = Radera partition
+disks-discard-title = Förkasta de planerade ändringarna?
+disks-discard-description = Ingenting på disken har ändrats ännu.
+disks-discard-action = Förkasta
+disks-still-working = Diskar arbetar fortfarande
+disks-still-working-description = { $work ->
+    [writing] En diskavbildning håller fortfarande på att skrivas. Om du stoppar nu blir disken bara delvis skriven och avbildningen måste skrivas om.
+    [saving] En diskavbildning håller fortfarande på att sparas. Om du stoppar nu blir den ofullständig.
+   *[other] Programmet kan stängas när detta är klart. Om du stoppar mitt i arbetet kan disken bli oläsbar.
+}
+disks-still-working-stop = Stoppa
+disks-still-working-keep = Fortsätt
+disks-trash-title = Flytta ”{ $name }” till papperskorgen?
+disks-trash-description = { $kind ->
+    [folder] Mappen och allt i den tar upp { $size }, som frigörs när papperskorgen töms.
+   *[file] Filen tar upp { $size }, som frigörs när papperskorgen töms.
+}
+disks-trash-action = Flytta till papperskorgen
+disks-clean-trash = Tömma papperskorgen?
+disks-clean-trash-description = Allt i den, { $size }, raderas permanent.
+disks-clean-trash-action = Töm papperskorgen
+disks-clean-downloads = Flytta gamla objekt i Hämtade filer till papperskorgen?
+disks-clean-downloads-description = { $count ->
+    [one] { $count } objekt i Hämtade filer har inte ändrats på över 30 dagar. Det tar upp { $size }, som frigörs när papperskorgen töms.
+   *[other] { $count } objekt i Hämtade filer har inte ändrats på över 30 dagar. De tar upp { $size }, som frigörs när papperskorgen töms.
+}
+disks-clean-downloads-action = Flytta till papperskorgen
+disks-clean-caches = Rensa apparnas cacheminnen?
+disks-clean-caches-description = Detta frigör upp till { $size }. Vissa appar kan öppnas långsammare nästa gång.
+disks-clean-caches-action = Rensa cacheminnen
+disks-image-progress =
+    { $direction ->
+     [writing]
+     { $finished ->
+     [yes] Diskavbildningen har skrivits
+     *[no] Skriver diskavbildning
+     }
+     *[saving]
+     { $finished ->
+     [yes] Diskavbildningen har sparats
+     *[no] Sparar diskavbildning
+     }
+    }
+disks-image-copied = { $size } kopierat
+disks-image-progress-total = { $copied } av { $total }
+disks-image-progress-rate = { $copied } av { $total } · { $rate }/s
+disks-image-save-title = Spara som diskavbildning
+disks-image-file = Filnamn
+disks-image-folder = Mapp
+disks-image-change-folder = Ändra…
+disks-image-write-title = Skriv ”{ $name }” till en disk
+disks-image-write-none = Anslut en disk på minst { $size }.
+disks-image-write-confirm = Skriva ”{ $name }” till { $drive }?
+disks-image-write-loss = Allt på { $drive } ({ $size }) raderas och ersätts av avbildningen { $image }. Detta kan inte ångras.
+disks-restore-title = Skriva ”{ $name }”?
+disks-restore-drive = Allt på { $drive } ({ $size }) ersätts av avbildningen { $image }. Detta kan inte ångras.
+disks-restore-partition = Allt på ”{ $name }” på { $drive } ersätts av avbildningen { $image }. Detta kan inte ångras.
+disks-restore-action = Radera och skriv
+disks-encryption-title = ”{ $name }” är krypterad
+disks-encryption-title-encrypting = Krypterar ”{ $name }”
+disks-encryption-title-decrypting = Dekrypterar ”{ $name }”
+disks-encryption-unavailable = Kryptering av diskar är inte tillgänglig på den här datorn.
+disks-encryption-auto-unlock = Lås upp automatiskt
+    .hint = { $drive ->
+        [removable] Låses upp utan att fråga när du ansluter den
+       *[built-in] Låses upp utan att fråga när datorn startar
+    }
+disks-encryption-recovery-key = Återställningsnyckel
+    .hint = Låser upp den när inget annat fungerar
+disks-encryption-recovery-key-show = Visa
+disks-encryption-recovery-key-new = Ny nyckel…
+disks-encryption-passphrase = Lösenfras
+    .hint = Låser upp den på den här datorn och på andra datorer
+disks-encryption-passphrase-change = Ändra…
+disks-encryption-saved = Sparad i din nyckelring
+    .hint = Du behöver inte skriva något för att låsa upp den på den här datorn
+disks-encryption-forget = Glöm
+disks-encryption-turn-off-more = Stäng av kryptering…
+disks-encryption-turn-off-title = Stänga av krypteringen för ”{ $name }”?
+disks-encryption-turn-off-description = Därefter kan alla som har disken läsa innehållet.
+disks-encryption-turn-off = Stäng av kryptering
+disks-encryption-key-prompt = Lösenfras eller återställningsnyckel
+disks-encryption-own-key-prompt = Lösenord eller återställningsnyckel
+disks-encryption-wrong-key = Lösenfrasen eller återställningsnyckeln låser inte upp den
+disks-encryption-wrong-own-key = Lösenordet eller återställningsnyckeln är fel
+disks-encryption-row-running = { $change ->
+    [decrypt] Dekrypterar… { $progress }
+   *[encrypt] Krypterar… { $progress }
+}
+disks-encryption-row-paused = { $change ->
+    [decrypt] Dekryptering pausad
+   *[encrypt] Kryptering pausad
+}
+disks-encryption-row-waiting = { $change ->
+    [decrypt] Väntar på dekryptering
+   *[encrypt] Väntar på kryptering
+}
+disks-encryption-paused = Pausad vid { $progress }. Arbetet fortsätter när du återupptar det.
+disks-encryption-waiting = { $progress } klart. Arbetet fortsätter när disken är ansluten och upplåst.
+disks-encryption-progress = { $progress } klart
+disks-encryption-progress-seconds = { $progress } klart, mindre än en minut kvar
+disks-encryption-progress-minutes = { $count ->
+    [one] { $progress } klart, ungefär { $count } minut kvar
+   *[other] { $progress } klart, ungefär { $count } minuter kvar
+}
+disks-encryption-progress-hours = { $count ->
+    [one] { $progress } klart, ungefär { $count } timme kvar
+   *[other] { $progress } klart, ungefär { $count } timmar kvar
+}
+disks-recovery-key-title = Återställningsnyckel för ”{ $name }”
+disks-recovery-key-description = Förvara en kopia någon annanstans än på den här disken och datorn.
+disks-encrypt-title = Kryptera ”{ $name }”
+disks-encrypt-blocked = ”{ $name }” kan inte krypteras
+disks-encrypt-reformat = ”{ $name }” kan bara krypteras genom formatering
+disks-encrypt-description = Dina filer finns kvar där de är.
+disks-encrypt-reformat-description = Detta raderar allt på den. Kopiera först det du vill behålla.
+disks-encrypt-key = Spara återställningsnyckeln
+disks-encrypt-key-description = Förvara den någon annanstans än på den här disken och datorn.
+disks-encrypt-unlock = Hur den låses upp
+disks-encrypt-use-passphrase = Använd en lösenfras
+    .hint = { $drive ->
+        [removable] För att öppna den på andra datorer
+       *[built-in] Begärs när den inte låses upp automatiskt
+    }
+disks-encrypt-choose = Välj minst ett alternativ.
+disks-encrypt-ready = Redo att kryptera
+disks-encrypt-ready-reformat = Redo att radera och kryptera
+disks-encrypt-summary-erased = Allt på ”{ $name }” raderas.
+disks-encrypt-summary-formatted = Den formateras som ext4 och krypteras.
+disks-encrypt-summary-auto = { $drive ->
+    [removable] Den låses upp automatiskt när du ansluter den till den här datorn.
+   *[built-in] Den låses upp automatiskt när datorn startar.
+}
+disks-encrypt-summary-background = Den är otillgänglig i några sekunder och krypteras sedan i bakgrunden medan du använder den.
+disks-encrypt-summary-until-done = Tills det är klart öppnas den med återställningsnyckeln i stället för lösenfrasen.
+disks-encrypt-summary-keep-on = { $drive ->
+    [removable] Anslut datorn till strömmen och låt disken vara ansluten. Ett avbrott pausar bara arbetet.
+   *[built-in] Anslut datorn till strömmen. Ett avbrott pausar bara arbetet.
+}
+disks-encrypt-finish = Kryptera
+disks-encrypt-finish-reformat = Radera och kryptera
+disks-encrypt-starting = Startar
+disks-unlock-title = Lås upp ”{ $name }”
+disks-unlock-wrong = Lösenfrasen är fel
+disks-unlock-working = Låser upp
+disks-passphrase-change-title = Ändra lösenfras för ”{ $name }”
+disks-passphrase-current = Nuvarande lösenfras
+disks-passphrase-current-wrong = Den nuvarande lösenfrasen är fel
+disks-passphrase-new = Ny lösenfras
+disks-passphrase-new-confirm = Bekräfta ny lösenfras
+disks-passphrase-change-action = Ändra
+disks-image-choose-folder = Välj en mapp

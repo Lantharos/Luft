@@ -1,7 +1,7 @@
 import { createMemo, createSignal, feed, post, untrack } from "@lantharos/adler";
 import { Button, Dialog, Icon, Scroll, Spinner, t } from "@luft/porcelain";
 import { printableType } from "../../src/lib/utils/classify";
-import type { Entry } from "../model.ts";
+import type { Browser, Entry } from "../model.ts";
 
 interface App {
   id: string;
@@ -29,6 +29,13 @@ interface Action {
 const extensions = feed<Action[]>("rover.extensions");
 const convertible = feed<boolean>("rover.convertible");
 const applications = feed<[string, { default: App | null; others: App[] }]>("rover.applications");
+const fileApps = feed<App[]>("rover.fileApps");
+
+export function openIn(uri: string) {
+  show({ app: uri });
+  post("rover.applications", uri);
+}
+
 type Panel = { app: string; chooseDefault?: boolean } | { extension: string; uris: string[] };
 const [panel, show] = createSignal<Panel | null>(null);
 const close = () => show(null);
@@ -47,16 +54,6 @@ export function appActions(entries: Entry[]) {
   const items: { label: string; icon: string; run: () => void }[] = [];
   if (!entries.length || entries.some((entry) => entry.locked || !entry.uri.startsWith("file:"))) return items;
   const uris = entries.map((e) => e.uri);
-  if (entries.length === 1 && !entries[0]!.directory)
-    items.push({
-      label: t("rover-open-with") + "…",
-      icon: "app-window",
-      run: () => {
-        const uri = uris[0]!;
-        show({ app: uri });
-        post("rover.applications", uri);
-      },
-    });
   if (entries.every((e) => !e.directory && printableType(e.mimeType)))
     items.push({ label: t("rover-menu-print"), icon: "printer", run: () => post("rover.print", uris) });
   if (convertible() && entries.every((e) => !e.directory))
@@ -79,11 +76,13 @@ function Item({
   icon,
   label,
   disabled,
+  preferred,
   run,
 }: {
   icon: string | null;
   label: string;
   disabled?: boolean;
+  preferred?: boolean;
   run: () => void;
 }) {
   return (
@@ -96,7 +95,8 @@ function Item({
       }}
     >
       {icon ? <image class="size-6" src={icon} fit="contain" /> : <Icon name="app-window" />}
-      <view class="min-w-0 text-sm truncate">{label}</view>
+      <view class="grow min-w-0 text-sm truncate">{label}</view>
+      {preferred && <view class="text-[13px] text-muted">{t("rover-open-in-default")}</view>}
     </view>
   );
 }
@@ -119,44 +119,68 @@ export function DefaultApp({ uri, closeProperties }: { uri: string; closePropert
     );
   };
 }
-function picker(uri: string, chooseDefault = false) {
-  const items = createMemo(() => {
+function picker(browser: Browser, uri: string, chooseDefault = false) {
+  const [more, expand] = createSignal(false);
+  const suggested = createMemo(() => {
     const result = applications();
     if (result?.[0] !== uri) return null;
     const { default: preferred, others } = result[1];
     return preferred ? [preferred, ...others] : others;
   });
-  return (
-    <Dialog title={t(chooseDefault ? "rover-properties-choose-app" : "rover-open-with")} onClose={close}>
-      {() => {
-        const apps = items();
-        if (!apps) return <Spinner />;
-        if (!apps.length) return <view class="text-sm">{t("rover-no-app")}</view>;
-        return (
-          <view class="flex-col" style={{ height: Math.min(360, apps.length * 40) }}>
-            <Scroll>
-              {apps.map((app) => (
-                <Item
-                  icon={app.icon}
-                  label={app.name}
-                  run={() => {
-                    close();
-                    post(chooseDefault ? "rover.defaultApp" : "rover.launchWith", [uri, app.id]);
-                  }}
-                />
-              ))}
-            </Scroll>
-          </view>
-        );
-      }}
-    </Dialog>
-  );
+  const choose = (app: App) => {
+    close();
+    if (chooseDefault) post("rover.defaultApp", [uri, app.id]);
+    else if (app.id === "com.lantharos.rover.desktop") browser.execute({ action: "extract", uris: [uri] });
+    else post("rover.launchWith", [uri, app.id]);
+  };
+  return () => {
+    const other = more();
+    const title = other ? "rover-open-in-other" : chooseDefault ? "rover-properties-choose-app" : "rover-open-with";
+    return (
+      <Dialog title={t(title)} onClose={close}>
+        {() => {
+          const recommended = suggested();
+          if (!recommended || (other && !fileApps())) return <Spinner />;
+          const apps = other
+            ? fileApps()!.filter((app) => !recommended.some((item) => item.id === app.id))
+            : recommended;
+          const preferred = applications()?.[1].default?.id;
+          return (
+            <>
+              {apps.length ? (
+                <view class="flex-col" style={{ height: Math.min(320, apps.length * 40) }}>
+                  <Scroll>
+                    {apps.map((app) => (
+                      <Item icon={app.icon} label={app.name} preferred={app.id === preferred} run={() => choose(app)} />
+                    ))}
+                  </Scroll>
+                </view>
+              ) : (
+                <view class="text-sm text-muted">{t(other ? "rover-open-in-none" : "rover-no-app")}</view>
+              )}
+              {!chooseDefault && (
+                <view class="justify-start">
+                  <Button
+                    label={t(other ? "rover-toolbar-back" : "rover-open-in-other")}
+                    onClick={() => {
+                      if (!other) post("rover.fileApps", null);
+                      expand(!other);
+                    }}
+                  />
+                </view>
+              )}
+            </>
+          );
+        }}
+      </Dialog>
+    );
+  };
 }
-export function AppDialogs() {
+export function AppDialogs({ browser }: { browser: Browser }) {
   return () => {
     const state = panel();
     if (!state) return null;
-    if ("app" in state) return untrack(() => picker(state.app, state.chooseDefault));
+    if ("app" in state) return untrack(() => picker(browser, state.app, state.chooseDefault));
     const action = extensions()?.find((a) => a.id === state.extension);
     if (!action?.items) return null;
     return (

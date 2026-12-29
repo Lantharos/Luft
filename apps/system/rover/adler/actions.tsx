@@ -1,4 +1,4 @@
-import { appActions } from "./connections/apps.tsx";
+import { appActions, openIn } from "./connections/apps.tsx";
 import { Conflict, conflict } from "./files/progress.tsx";
 import { customize } from "./navigation/look.tsx";
 import { pins } from "./navigation/address.tsx";
@@ -51,9 +51,13 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
       add("rover-new-folder", "folder-plus", () => app.create("folder"), `${ctrl}+${shift}+N`);
       add("rover-new-file", "file-plus", () => app.create("file"));
     }
-    if (entries.length === 1) add("rover-open", "folder-open", () => app.activate(entries[0]!), "↵");
-    if (entries.length === 1 && entries[0]!.directory && !entries[0]!.locked && tabs)
-      add("rover-menu-open-in-tab", "windows", () => tabs.add(entries[0]!));
+    if (entries.length === 1) {
+      const entry = entries[0]!;
+      add("rover-open", entry.directory ? "folder-open" : "external-link", () => app.activate(entry), "↵");
+      if (entry.directory && !entry.locked && tabs) add("rover-menu-open-in-tab", "windows", () => tabs.add(entry));
+      if (!entry.directory && !entry.locked && entry.uri.startsWith("file:"))
+        add("rover-menu-open-in", "app-window", () => openIn(entry.uri));
+    }
     if (entries.length) {
       if (!app.virtual()) {
         if (entries.length === 1) add("rover-menu-rename", "pencil", app.rename, "F2");
@@ -174,16 +178,18 @@ function Menu({
           hint: `${ctrl}+H`,
         },
       );
-    if (result.length <= 11) return result;
-    const start = page() * 9;
-    const shown = result.slice(start, start + 9);
+    const limit = 11;
+    if (result.length <= limit) return result;
+    const start = page() ? 1 + page() * (limit - 2) : 0;
+    const capacity = start ? limit - 1 : limit;
+    const more = result.length > start + capacity;
+    const shown = result.slice(start, start + capacity - (more ? 1 : 0));
     const turn = (step: number) => {
       show(page() + step);
       pick(-1);
     };
     if (start) shown.unshift({ label: t("ui-dialog-back"), icon: "go-previous", submenu: "back", run: () => turn(-1) });
-    if (result.length > start + 9)
-      shown.push({ label: t("rover-menu-more"), icon: "ellipsis", submenu: "next", run: () => turn(1) });
+    if (more) shown.push({ label: t("rover-menu-more"), icon: "ellipsis", submenu: "next", run: () => turn(1) });
     return shown;
   });
   const showZoom = () => toolbar && tabs && !sorting() && !page() && !app.list() && !tabs.columns() && !app.searching();

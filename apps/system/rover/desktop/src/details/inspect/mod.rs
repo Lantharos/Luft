@@ -42,6 +42,7 @@ pub fn register(window: SabineWindow) -> SabineWindow {
         .command("apps_for_file", |Target { path }| {
             Ok(open_with::apps_for(&path))
         })
+        .command("file_apps", |Empty {}| Ok(open_with::file_apps()))
         .command("open_with_default", |Opening { path, token }| {
             open_with::launch_default(&path, token.as_deref())
         })

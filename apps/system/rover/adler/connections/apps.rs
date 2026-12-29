@@ -36,6 +36,10 @@ pub fn request(topic: &str, json: &str, out: &Sender) -> bool {
                 });
             }
         }
+        "rover.fileApps" => {
+            let out = out.clone();
+            gio::spawn_blocking(move || out.send("rover.fileApps", &open_with::file_apps()));
+        }
         "rover.space" => {
             if let Ok(uri) = serde_json::from_str::<String>(json)
                 && let Some(path) = local(&uri)

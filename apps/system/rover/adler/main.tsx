@@ -126,7 +126,7 @@ export function Main() {
           {() => !closing() && <FileDialogs app={app} />}
           <FolderStyle />
           <ConnectionDialogs app={app} />
-          <AppDialogs />
+          <AppDialogs browser={app} />
           <ServerDialogs />
           {() =>
             closing() && (

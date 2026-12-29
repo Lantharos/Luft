@@ -121,6 +121,9 @@ rover-details-free-space = Free space
 # $free and $total are sizes, such as "40 GB".
 rover-details-free-space-value = { $free } of { $total }
 rover-open-with = Open with
+rover-open-in-default = Default
+rover-open-in-other = Other apps
+rover-open-in-none = No other apps found.
 # Next to the app that opens the file by default.
 rover-open-with-default = Open
 rover-open-with-fewer = Show fewer
@@ -211,6 +214,7 @@ rover-chooser-missing-folder = There’s no folder at { $path }
 rover-menu-share = Share
 rover-menu-more = More
 rover-menu-quick-look = Quick Look
+rover-menu-open-in = Open in…
 rover-menu-open-in-tab = Open in tab
 rover-menu-remove-from-sidebar = Remove from sidebar
 rover-menu-add-to-sidebar = Add to sidebar

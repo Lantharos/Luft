@@ -3,6 +3,7 @@ import type { UnlockRequest } from './encryption.svelte';
 
 
 export type OpenDialog =
+	| { kind: 'open-in'; path: string }
 	| { kind: 'properties'; entries: FileEntry[] }
 	| { kind: 'rename'; entries: FileEntry[] }
 	| { kind: 'compress'; entries: FileEntry[]; destination: string }
@@ -21,6 +22,10 @@ export type OpenDialog =
 
 class Dialogs {
 	current = $state.raw<OpenDialog | null>(null);
+
+	openIn = (path: string) => {
+		this.current = { kind: 'open-in', path };
+	};
 
 	properties = (entries: FileEntry[]) => this.#open({ kind: 'properties', entries });
 

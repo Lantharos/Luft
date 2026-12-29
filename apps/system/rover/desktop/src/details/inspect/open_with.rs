@@ -38,9 +38,28 @@ pub fn apps_for(path: &str) -> OpenWithApps {
         .filter_map(|info| App::from_info(&info))
         .filter(|app| default.as_ref().is_none_or(|default| default.id != app.id))
         .collect();
-    others.sort_by_cached_key(|app| app.name.to_lowercase());
+    luft_app::apps::sort_by_name(&mut others);
     others.dedup_by(|a, b| a.id == b.id);
     OpenWithApps { default, others }
+}
+
+pub fn file_apps() -> Vec<App> {
+    let mut apps = gio::AppInfo::all()
+        .into_iter()
+        .filter(|info| {
+            info.should_show() && info.id().is_some_and(|id| !id.starts_with(crate::APP_ID))
+        })
+        .filter(|info| {
+            info.supports_files()
+                || (info.supports_uris()
+                    && info.supported_types().iter().any(|mime| {
+                        !mime.starts_with("x-scheme-handler/") && mime != "inode/directory"
+                    }))
+        })
+        .filter_map(|info| App::from_info(&info))
+        .collect::<Vec<_>>();
+    luft_app::apps::sort_by_name(&mut apps);
+    apps
 }
 
 pub fn launch(path: &str, app: &str, token: Option<&str>) -> Result<bool, String> {

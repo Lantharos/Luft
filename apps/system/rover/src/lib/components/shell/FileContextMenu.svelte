@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AppWindow from '@luft/symbols/icons/app-window';
 	import Archive from '@luft/symbols/icons/archive';
 	import ArrowLeftRight from '@luft/symbols/icons/arrow-left-right';
 	import ChartPie from '@luft/symbols/icons/chart-pie';
@@ -138,6 +139,9 @@
 		{#if target.isDir}
 			{@render item(Plus, t('rover-menu-open-in-tab'), () => manager.openTab(target.path))}
 		{:else}
+			{#if targets.length === 1 && plain && !manager.cloud.unreachable(target.path)}
+				{@render item(AppWindow, t('rover-menu-open-in'), () => dialogs.openIn(target.path))}
+			{/if}
 			{@render item(Eye, t('rover-menu-quick-look'), view.toggleQuickLook)}
 		{/if}
 		<MenuSeparator />

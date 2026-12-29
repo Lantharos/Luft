@@ -182,6 +182,7 @@ export const commands = {
 		id: string,
 	}, options?: CallOptions) => invoke<null>("file_action_opened", params, options),
 	fileActions: (options?: CallOptions) => invoke<FileAction[]>("file_actions", {}, options),
+	fileApps: (options?: CallOptions) => invoke<App[]>("file_apps", {}, options),
 	fileDetails: (params: {
 		path: string,
 	}, options?: CallOptions) => invoke<FileDetails>("file_details", params, options),

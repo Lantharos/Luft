@@ -435,13 +435,14 @@ export class FileManager {
 		else void this.openFile(entry.path);
 	};
 
-	openFile = async (path: string) => {
+	openFile = async (path: string, app?: string) => {
 		if (path.endsWith(`.${LOCKED_SUFFIX}`)) {
 			await commands.getFileInfo({ path }).then((entry) => encryption.open(this, entry), this.notify);
 			return;
 		}
 		try {
-			if (await api.openWithDefault(path)) await this.actions.extractNextTo(path);
+			const extract = app ? await api.openWithApp(path, app) : await api.openWithDefault(path);
+			if (extract) await this.actions.extractNextTo(path);
 		} catch (caught) {
 			this.notify(caught);
 		}

@@ -79,6 +79,8 @@ operation-downloading = Downloading
     .named = Downloading { $name }
 # $done and $total are sizes, such as 12 MB of 84 MB
 operation-transferred = { $done } of { $total }
+# Position of the operation in the current queue, alongside its percentage
+operation-position = ({ $index }/{ $total })
 # $count is how many more installs, updates or removals wait after this one
 operation-more-waiting = { $count ->
     [one] { $count } more waiting

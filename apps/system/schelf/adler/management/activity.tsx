@@ -189,12 +189,31 @@ function SidebarLine({ value }: { value: Accessor<number | null | undefined> }) 
   );
 }
 
+function queuePosition(current: Accessor<number | undefined>) {
+  const positions = new Map<number, number>();
+  const total = createMemo(() => {
+    const jobs = activity() ?? [];
+    if (!jobs.some((op) => op.state !== "failed" && positions.has(op.id))) positions.clear();
+    for (const op of jobs) {
+      if (op.state !== "failed" && !positions.has(op.id)) positions.set(op.id, positions.size + 1);
+    }
+    return positions.size;
+  });
+  return createMemo(() => {
+    const id = current();
+    if (id === undefined || total() < 2) return "";
+    const index = positions.get(id);
+    return index ? t("operation-position", { index, total: total() }) : "";
+  });
+}
+
 export function SidebarProgress() {
   const hidden = createMemo(() => activity()?.filter((op) => !inline().has(op.id)) ?? []);
   const current = createMemo(
     () => hidden().find((op) => op.state === "running") ?? hidden().find((op) => op.state === "failed"),
   );
   const id = createMemo(() => current()?.id);
+  const position = queuePosition(id);
   const failed = createMemo(() => current()?.state === "failed");
   return () => {
     const job = id();
@@ -210,12 +229,13 @@ export function SidebarProgress() {
     const label = createMemo(() => stage(op()));
     const title = untrack(op).title;
     const value = createMemo(() => fraction(op()));
-    const waiting = createMemo(() => hidden().filter((item) => item.state === "queued" && item.id !== job).length);
     return (
       <view class="flex-col gap-1.5 shrink-0 mx-3 py-2">
         <view class="items-center gap-2 text-[13px]">
           <view class="grow min-w-0 truncate">{() => t(label() + ".named", { name: title })}</view>
-          <view class="text-muted tabular-nums">{() => (value() == null ? "" : percent(value()!))}</view>
+          <view class="shrink-0 text-muted tabular-nums">
+            {() => [position(), value() == null ? "" : percent(value()!)].filter(Boolean).join(" ")}
+          </view>
           <view
             class="size-6 items-center justify-center rounded-full hover:bg-hover active:bg-selected"
             accessibility={{ role: "button", label: t("progress-cancel") }}
@@ -225,9 +245,6 @@ export function SidebarProgress() {
           </view>
         </view>
         <SidebarLine value={value} />
-        {() =>
-          waiting() > 0 && <view class="text-xs text-muted">{t("operation-more-waiting", { count: waiting() })}</view>
-        }
       </view>
     );
   };

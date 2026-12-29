@@ -162,6 +162,7 @@ A touchscreen takes the touchpad's gestures too, as if it were one big touchpad:
 | Gesture | Does |
 | --- | --- |
 | Three fingers sideways | Next or previous workspace |
+| Touch and hold | Opens the right-click menu |
 | Swipe up from the bottom edge | On-screen keyboard |
 | Swipe down from the top edge | Leave full screen |
 | Swipe up on the lock screen | Unlock |

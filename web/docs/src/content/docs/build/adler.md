@@ -77,10 +77,10 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onMiddleClick` | Middle button clicks |
 | `onDrag` | Drags, with their release velocity |
 | `onScroll` | Wheel and touchpad scrolling, down as the first value and right as the second |
-| `onMenu` | Right-clicks |
+| `onMenu` | Right-clicks, and touching and holding |
 | `onHover` | Hover |
 | `onMove` | Pointer movement |
-| `onLayout` | The size the node was laid out at |
+| `onLayout` | The size the node is laid out at, before it is drawn |
 | `onFiles` | Files dragged from other apps |
 | `givesFiles` | Lets the node be dragged out to other apps as files, with its icon under the pointer |
 | `placed` | Includes the view in what `places()` returns |
@@ -91,7 +91,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onKey` | Keys pressed while the app has the keyboard. `repeat` is set on the ones a held key sends |
 | `onKey` on a `<sheet>` or `<layer>` | Keys pressed while that surface has the keyboard |
 
-A finger on a touchscreen clicks and drags like the pointer.
+A finger on a touchscreen clicks and drags like the pointer. Holding it still for half a second runs `onMenu` instead of `onClick`, unless a view with `onDrag`, such as a slider, is closer to the finger than the one with `onMenu`. Moving on from there closes the menu and drags.
 
 Use `onDrag.cancel` to discard a preview when another surface takes the pointer before release. If you omit `cancel`, Adler calls `end` with zero velocity when the drag is interrupted.
 
@@ -103,7 +103,7 @@ An app can be one of three things:
 - **A layer-shell surface**, such as a panel or wallpaper. `hideLayer` takes it off the screen, and `showLayer` brings it back at a new size, exclusive zone and margin. `focusLayer` gives the keyboard to a `<layer>` that takes it on demand, and the layer’s `onBlur` runs once the keyboard goes elsewhere. Setting `keyboard` to `none` gives it back to the window that had it. `passive` lets clicks through along the top, right, bottom and left of a `<layer>`, by that many pixels, so it can draw past its own edge without covering what is behind.
 - **A lock screen**, which locks the session through `ext-session-lock-v1` until it calls `quit()`.
   - A lock screen that crashes leaves the session locked.
-  - Started with `LOCK_READY_FD` set, it writes a byte to that descriptor once the session is locked, and another when `revealSession()` starts showing it again.
+  - Started with `LOCK_READY_FD` set, it writes a byte to that descriptor once the session is locked and its lock screen drawn, and another when `revealSession()` starts showing it again.
   - `revealSession()` shows the session behind it, so it can fade away first.
 
 `outputs()` lists the displays. A `<cover output={id}>` fills another display with the app's content: as the lock surface there or, for a layer-shell app, as a copy placed the same way. When the main display goes away, the app moves to another one and that display's cover closes. An app that starts without a display, or loses its last one, waits for the next.

@@ -1,5 +1,5 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { Button, Dialog, Scroll, TextField, t } from "@luft/porcelain";
+import { Button, Dialog, Scroll, TextField, t, formats } from "@luft/porcelain";
 import { actionCard } from "../visual/choices";
 import { heading } from "../controls";
 import { info, jump, navigation } from "../sections/shared";
@@ -41,7 +41,7 @@ interface Hardware {
 
 export const about = feed<About>("settings.about");
 const problems = feed<Problem[]>("settings.problems");
-const time = (seconds: number) => new Date(seconds * 1000).toLocaleString();
+const time = (seconds: number) => new Date(seconds * 1000).toLocaleString(formats);
 
 export function rename(name: string) {
   openDialog(() => {
@@ -80,7 +80,7 @@ function incident(problem: Problem) {
                 <view class="text-sm text-muted">{item.detail}</view>
                 {item.action === "firmware-settings" &&
                   jump(t("settings-about-problem-firmware"), () =>
-                    confirm("settings-about-problem-firmware", "settings-adler-restart-warning", "settings-updates-restart", {
+                    confirm("settings-about-problem-firmware", "settings-restart-description", "settings-updates-restart", {
                       action: "firmware",
                     }),
                   )}
@@ -131,7 +131,7 @@ function protection(data: Hardware | null) {
           </Scroll>
         </view>
       ) : (
-        <view>{t("settings-adler-protection-unavailable")}</view>
+        <view>{t("settings-protection-unavailable")}</view>
       )}
     </Dialog>
   ));
@@ -139,9 +139,9 @@ function protection(data: Hardware | null) {
 
 function otherSystems(items: OtherSystem[]) {
   openDialog(() => (
-    <Dialog title={t("settings-adler-other-systems")} onClose={close}>
+    <Dialog title={t("settings-other-systems")} onClose={close}>
       {!items.length ? (
-        <view class="text-sm text-muted">{t("settings-adler-no-systems")}</view>
+        <view class="text-sm text-muted">{t("settings-no-systems")}</view>
       ) : (
         <view class="flex-col min-h-0" style={{ height: Math.min(310, 56 * items.length) }}>
           <Scroll>
@@ -204,9 +204,7 @@ export function RecentProblems() {
 export function Diagnostics() {
   return (
     <>
-      {jump(t("settings-adler-other-systems"), () =>
-        perform("settings-adler-other-systems", { action: "otherSystems" }, otherSystems),
-      )}
+      {jump(t("settings-other-systems"), () => perform("settings-other-systems", { action: "otherSystems" }, otherSystems))}
       {() => {
         const data = about();
         return (
@@ -219,7 +217,7 @@ export function Diagnostics() {
               )}
               {data.built && (
                 <view class="text-sm text-muted">
-                  {t("settings-about-built", { date: new Date(data.built * 1000).toLocaleDateString() })}
+                  {t("settings-about-built", { date: new Date(data.built * 1000).toLocaleDateString(formats) })}
                 </view>
               )}
               {info("settings-about-desktop", "Kestrel")}

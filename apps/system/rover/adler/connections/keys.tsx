@@ -72,7 +72,7 @@ export function Enroll({ added, cancel }: { added: (key: SecurityKey) => void; c
       onClose={back}
       actions={
         <>
-          <Button label={t("rover-cancel")} onClick={back} />
+          <Button label={t("ui-dialog-cancel")} onClick={back} />
           {() => (
             <Button
               primary
@@ -130,13 +130,13 @@ export function recovery(key: string, opens: string[]) {
           ))}
         </view>
         <view class="items-center gap-2">
-          <Button disabled={job.busy} label={t("rover-vault-recovery-save")} onClick={save} />
+          <Button disabled={job.busy} label={t("ui-recovery-key-save")} onClick={save} />
           <Button
             disabled={job.busy}
-            label={t("rover-vault-recovery-print")}
+            label={t("ui-recovery-key-print")}
             onClick={() => job.run<boolean>({ action: "print", key }, (printed) => confirm(printed))}
           />
-          <Button disabled={job.busy} label={t("rover-vault-recovery-copy")} onClick={() => copyText(key)} />
+          <Button disabled={job.busy} label={t("ui-recovery-key-copy")} onClick={() => copyText(key)} />
         </view>
         <Message text={job.error} />
       </Dialog>

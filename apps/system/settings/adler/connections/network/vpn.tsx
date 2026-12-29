@@ -43,7 +43,7 @@ export function wireguard() {
   const shared = field("settings-network-wireguard-preshared-key", "", true);
   const alive = field("settings-network-wireguard-keepalive");
   const mtu = field("settings-network-mtu");
-  const port = field("settings-adler-listen-port");
+  const port = field("settings-listen-port");
   const valid = () =>
     name.get().trim() &&
     privateKey.get().trim().length === 44 &&

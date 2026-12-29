@@ -48,7 +48,7 @@ export function ChannelDialog() {
       onClose={close}
       actions={
         <>
-          <Button label={t("remove-cancel")} onClick={close} />
+          <Button label={t("ui-dialog-cancel")} onClick={close} />
           <Button
             primary
             label={t("store-follow")}

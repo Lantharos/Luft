@@ -1,23 +1,23 @@
-import { createMemo, textScale, type Style } from "@lantharos/adler";
-import { IconButton, language, t } from "@luft/porcelain";
+import { createMemo, textScale } from "@lantharos/adler";
+import { IconButton, t, formats, percentPoints } from "@luft/porcelain";
 import { sample } from "./visual/samples";
 import { change, read, row } from "./controls";
 
-const faces = {
-  monument: { fontSize: 47, fontWeight: 600 },
-  centered: { fontSize: 34, fontWeight: 600 },
-  stacked: { fontSize: 32, fontWeight: 700 },
-  serif: { fontSize: 36, fontWeight: 300, fontFamily: "Noto Serif" },
-  heavy: { fontSize: 36, fontWeight: 900, fontFamily: "Noto Sans" },
-  thin: { fontSize: 38, fontWeight: 100, fontFamily: "Noto Sans" },
-} satisfies Record<string, Style>;
+export const faces = {
+  monument: { sample: 47, family: "Open Runde", weight: 600, height: 30, tracking: -0.035 },
+  centered: { sample: 34, family: "Open Runde", weight: 600, height: 20, tracking: -0.04 },
+  stacked: { sample: 32, family: "Open Runde", weight: 700, height: 26, tracking: -0.03 },
+  serif: { sample: 36, family: "Noto Serif", weight: 300, height: 21, tracking: -0.025 },
+  heavy: { sample: 36, family: "Noto Sans", weight: 900, height: 20, tracking: -0.05 },
+  thin: { sample: 38, family: "Noto Sans", weight: 100, height: 22, tracking: -0.03 },
+};
 
 type Face = keyof typeof faces;
 
 export function ClockStyles() {
   const now = new Date();
   const time = createMemo(() =>
-    new Intl.DateTimeFormat(language, {
+    new Intl.DateTimeFormat(formats, {
       hour: "2-digit",
       minute: "2-digit",
       hourCycle: read("interface.clock-format") === "12h" ? "h12" : "h23",
@@ -26,7 +26,7 @@ export function ClockStyles() {
       .filter((part) => part.type === "hour" || part.type === "minute")
       .map((part) => part.value),
   );
-  const date = new Intl.DateTimeFormat(language, { weekday: "short", month: "short", day: "numeric" }).format(now);
+  const date = new Intl.DateTimeFormat(formats, { weekday: "short", month: "short", day: "numeric" }).format(now);
   const above = createMemo(() => read("luft.lock-screen-date") === "above");
   const dateLine = () => <view class="text-white text-[12px] font-medium">{date}</view>;
   const names = Object.keys(faces) as Face[];
@@ -44,7 +44,12 @@ export function ClockStyles() {
                 {() => above() && dateLine()}
                 <view
                   class="text-white text-center tabular-nums"
-                  style={{ ...faces[face], textShadow: { y: 1, blur: 4, color: "#00000055" } }}
+                  style={{
+                    fontSize: faces[face].sample,
+                    fontFamily: faces[face].family,
+                    fontWeight: faces[face].weight,
+                    textShadow: { y: 1, blur: 4, color: "#00000055" },
+                  }}
                 >
                   {() => time().join(face === "stacked" ? "\n" : ":")}
                 </view>
@@ -83,7 +88,7 @@ export function TextSize() {
             disabled={() => textSize() <= 80}
             onClick={() => adjust(-5)}
           />
-          <view class="text-text text-center tabular-nums w-[70px]">{() => textSize() + "%"}</view>
+          <view class="text-text text-center tabular-nums w-[70px]">{() => percentPoints(textSize())}</view>
           <IconButton
             icon="plus"
             label={t("settings-datetime-increase", { label })}

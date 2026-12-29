@@ -20,6 +20,7 @@ fn main() {
         "../system/settings/src/lib/panels/system/language",
         "../system/settings/src/lib/panels/system/accounts/calendars",
         "../system/settings/src/lib/panels/devices/input/shortcuts/keys",
+        "../system/schelf/src/lib/developer/pages/release/details.ts",
         "../system/rover/src/lib/file-manager/chooser-filter.ts",
         "../system/rover/src/lib/file-manager/listing/grouping.ts",
         "../system/rover/src/lib/utils/classify.ts",

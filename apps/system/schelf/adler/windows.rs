@@ -6,6 +6,11 @@ use std::thread;
 use gio::{Application, ApplicationFlags, glib, prelude::*};
 use schelf_lib::native::{Installing, Launch};
 
+static SCHELF: luft_i18n::Localizer = luft_i18n::localizer!(
+    "../system/schelf/locales",
+    ["schelf", "pages", "install", "developer"]
+);
+
 struct Activation {
     page: Option<String>,
     token: Option<String>,
@@ -89,7 +94,11 @@ fn open(
         };
         let close = activations.clone();
         let result = luft_native::run_independent(
-            "Schelf",
+            luft_native::App {
+                slug: "schelf",
+                title: "Schelf".into(),
+                catalogs: &[&SCHELF],
+            },
             role,
             size,
             adler::interface!("schelf"),

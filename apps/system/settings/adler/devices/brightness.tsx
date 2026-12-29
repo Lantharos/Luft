@@ -1,5 +1,5 @@
 import { after, createEffect, createMemo, createSignal, feed, onCleanup } from "@lantharos/adler";
-import { colors, IconButton, t } from "@luft/porcelain";
+import { colors, IconButton, t, percent } from "@luft/porcelain";
 import type { Brightness } from "../../src/lib/bindings";
 import { run } from "../connections/common";
 import { heading, row } from "../controls";
@@ -21,8 +21,6 @@ interface SliderProps {
   format?: (value: number) => string;
   disabled?: () => boolean;
 }
-
-const percent = (value: number) => Math.round(value * 100) + "%";
 
 export function Slider({
   label,

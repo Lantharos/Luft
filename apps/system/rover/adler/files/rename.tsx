@@ -121,7 +121,7 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
       onClose={app.close}
       actions={
         <>
-          <Button label={t("rover-cancel")} onClick={app.close} />
+          <Button label={t("ui-dialog-cancel")} onClick={app.close} />
           {() => (
             <Button
               label={

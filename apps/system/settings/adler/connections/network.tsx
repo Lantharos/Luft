@@ -10,7 +10,7 @@ import { firewall } from "./network/firewall";
 import { Traffic } from "../visual/traffic";
 import { NavTile } from "../visual/navigation";
 import { createEffect, createMemo, createSignal, feed, type Child } from "@lantharos/adler";
-import { Button, Icon, language, Dialog, Switch, t, Spinner, IconButton } from "@luft/porcelain";
+import { Button, Icon, Dialog, Switch, t, Spinner, IconButton, formats, percentPoints } from "@luft/porcelain";
 import type { Network, Failure, Firewall, Wired } from "../../src/lib/bindings";
 import { heading, row } from "../controls";
 import { computer, Feature, dialog, setDialog, jump, info } from "../sections/shared";
@@ -31,7 +31,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
   });
   const { hidden, preview } = computer();
   const speed = (value: number) =>
-    new Intl.NumberFormat(language, {
+    new Intl.NumberFormat(formats, {
       style: "unit",
       unit: value >= 1000 ? "gigabit-per-second" : "megabit-per-second",
     }).format(value >= 1000 ? value / 1000 : value);
@@ -150,7 +150,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
     if (!data)
       return (
         <>
-          <Feature title={t("settings-adler-network-unavailable")} icon="wifi" />
+          <Feature title={t("settings-network-unavailable")} icon="wifi" />
           <view>{proxy()}</view>
         </>
       );
@@ -166,13 +166,13 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
               <>
                 <view class="items-center justify-between">
                   {heading("settings-network-known-in-range")}
-                  {!preview && <Action op="scan" label={t("settings-adler-scan")} data={() => wifi.device} />}
+                  {!preview && <Action op="scan" label={t("settings-scan")} data={() => wifi.device} />}
                 </view>
                 {wifi.networks.map((n) =>
                   row(
                     n.ssid,
                     <view class="items-center gap-3">
-                      <view class="text-sm text-muted">{n.strength + "%"}</view>
+                      <view class="text-sm text-muted">{percentPoints(n.strength)}</view>
                       {!preview && n.saved && known.some((k) => k.connection === n.saved && !k.managed) && edit(n.saved)}
                       {n.state === "connecting" ? (
                         <Spinner />

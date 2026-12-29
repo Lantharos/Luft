@@ -6,7 +6,7 @@ import { tile, toggleTile } from "../visual/choices";
 import { tint } from "../visual/tints";
 import { NavGrid, NavTile } from "../visual/navigation";
 import { createSignal, feed, type Child } from "@lantharos/adler";
-import { Button, Dialog, Icon, language, Spinner, Switch, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, Spinner, Switch, t, formats } from "@luft/porcelain";
 import type { CrashReportsState, Shared, Trust, UsbMode, UsbProtection } from "../../src/lib/bindings";
 import { adjust, change, Group, heading, read, row, section, toggle } from "../controls";
 import { chooseOption, empty, computer, info, jump, picker, setDialog } from "../sections/shared";
@@ -55,7 +55,7 @@ function Safety() {
 }
 
 export const timestamp = (seconds: number) =>
-  new Date(seconds * 1000).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" });
+  new Date(seconds * 1000).toLocaleString(formats, { dateStyle: "medium", timeStyle: "short" });
 export function ask(title: string, description: string, label: string, op: string, data: unknown) {
   setDialog(() => () => (
     <Dialog
@@ -125,7 +125,7 @@ function shared(item: Shared) {
 export function Sharing() {
   const data = feed<Shared[] | null>("settings.sharing"),
     tandem = feed<boolean | null>("settings.tandem");
-  if (computer().preview) return empty("monitor-up", "settings-adler-unavailable");
+  if (computer().preview) return empty("monitor-up", "settings-unavailable");
   return (
     <>
       {() => {
@@ -142,7 +142,7 @@ export function Sharing() {
       {() => {
         const items = data();
         if (items === undefined) return loading();
-        if (!items) return empty("monitor-up", "settings-adler-unavailable");
+        if (!items) return empty("monitor-up", "settings-unavailable");
         return items.length ? items.map(shared) : empty("monitor-up", "settings-sharing-empty");
       }}
     </>
@@ -188,7 +188,6 @@ function reports({ managed, reports, developer }: PrivacyState) {
       </Group>
       {developer !== null && (
         <>
-          {heading("settings-privacy-more")}
           <Group>
             {control(
               t("settings-developer-tools"),
@@ -286,7 +285,7 @@ function privacyDetails() {
   const days = (days: number) =>
     days === -1
       ? t("settings-privacy-keep-forever")
-      : new Intl.NumberFormat(language, { style: "unit", unit: "day", unitDisplay: "long" }).format(days);
+      : new Intl.NumberFormat(formats, { style: "unit", unit: "day", unitDisplay: "long" }).format(days);
   const clear = () =>
     confirm(
       t("settings-privacy-clear-title"),
@@ -318,9 +317,7 @@ function privacyDetails() {
         toggle("privacy.remove-old-trash-files", "settings-privacy-empty-trash"),
         toggle("privacy.remove-old-temp-files", "settings-privacy-delete-temp"),
         toggle("housekeeping.remove-old-screenshots", "settings-privacy-delete-screenshots"),
-        adjust("privacy.old-files-age", "settings-privacy-delete-after", 1, 365, 1, (days) =>
-          t("settings-adler-days", { days }),
-        ),
+        adjust("privacy.old-files-age", "settings-privacy-delete-after", 1, 365, 1, days),
       )}
       {section(
         "settings-privacy-screen-lock",
@@ -341,7 +338,7 @@ export function Privacy({ open, visible }: Navigation): Child {
     v === 0
       ? t("settings-privacy-lock-immediately")
       : v < 60
-        ? new Intl.NumberFormat(language, { style: "unit", unit: "second", unitDisplay: "long" }).format(v)
+        ? new Intl.NumberFormat(formats, { style: "unit", unit: "second", unitDisplay: "long" }).format(v)
         : duration(v);
   const choose = () =>
     chooseOption(
@@ -382,7 +379,7 @@ export function Privacy({ open, visible }: Navigation): Child {
       }
       {heading("settings-privacy-app-access")}
       <view class="gap-3 flex-wrap">
-        {tile("location.enabled", "settings-privacy-location-services", "map-pin", "settings-privacy-location-services-hint")}
+        {tile("location.enabled", "settings-apps-location", "map-pin")}
         {toggleTile(
           "settings-privacy-camera-allow",
           "camera",

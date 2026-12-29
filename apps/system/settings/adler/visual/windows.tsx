@@ -1,5 +1,5 @@
 import { app, apps, createSignal, createMemo } from "@lantharos/adler";
-import { colors, Dialog, Button, Switch, Icon, Scroll, t, enter } from "@luft/porcelain";
+import { colors, Dialog, Button, Switch, Icon, Scroll, t, enter, percentPoints } from "@luft/porcelain";
 import { change, heading, options, read, row } from "../controls";
 import { currentWallpaper } from "./desktop";
 import { optionTiles } from "./navigation";
@@ -102,7 +102,6 @@ const close = () => setDialog(null);
 const ids = () => read<string[]>("luft.see-through-apps");
 const seeThrough = (list: string[]) => change({ "luft.see-through-apps": list });
 const amount = () => Math.round((1 - read<number>("luft.see-through-opacity")) * 100);
-const percent = (n: number) => n + "%";
 
 function addApp() {
   const available = apps()
@@ -143,7 +142,7 @@ function more() {
       title={t("settings-windows-more")}
       width={580}
       onClose={close}
-      actions={<Button label={t("settings-more-done")} primary onClick={close} />}
+      actions={<Button label={t("ui-dialog-done")} primary onClick={close} />}
     >
       <view
         class="min-h-0 flex-col"
@@ -194,14 +193,14 @@ function more() {
           {() =>
             !!ids().length && (
               <view class="flex-col bg-raised px-4 rounded-[16px] mt-4">
-                {row(t("settings-see-through-amount"), <view class="tabular-nums">{() => percent(amount())}</view>)}
+                {row(t("settings-see-through-amount"), <view class="tabular-nums">{() => percentPoints(amount())}</view>)}
                 <Slider
                   label={t("settings-see-through-amount")}
                   current={amount}
                   min={5}
                   max={80}
                   step={1}
-                  format={percent}
+                  format={percentPoints}
                   apply={(v) => change({ "luft.see-through-opacity": (100 - v) / 100 })}
                 />
                 <view class="items-center py-3 gap-3">

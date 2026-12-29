@@ -109,7 +109,7 @@ export function editProfile(path: string) {
           <Action
             primary
             op="save"
-            label={t("settings-adler-save")}
+            label={t("settings-network-save")}
             disabled={() =>
               (eap !== null && !eap.valid()) || !name.get().trim() || !ipv4.valid() || !ipv6.valid() || !/^\d*$/.test(mtu.get())
             }
@@ -129,7 +129,7 @@ export function editProfile(path: string) {
               "settings-network-metered",
               metered,
               [
-                ["automatic", "settings-adler-automatic"],
+                ["automatic", "settings-network-automatic"],
                 ["yes", "settings-network-metered-yes"],
                 ["no", "settings-network-metered-no"],
               ],

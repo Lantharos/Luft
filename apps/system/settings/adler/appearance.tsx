@@ -1,5 +1,6 @@
+import { faces } from "./previews";
 import { createEffect, onCleanup, post, createMemo, createSignal, type Child } from "@lantharos/adler";
-import { colors, Icon, language, t } from "@luft/porcelain";
+import { colors, Icon, t, formats } from "@luft/porcelain";
 import { change, read, row, segment } from "./controls";
 import { details, type Destination, type Detail } from "./pages";
 import { mainEdge, presetIn } from "../../../../packages/web/taskbar/src/index";
@@ -89,15 +90,6 @@ export function appearanceStyle() {
   );
 }
 
-const faces = {
-  monument: { family: "Open Runde", weight: 600, height: 30, tracking: -0.035 },
-  centered: { family: "Open Runde", weight: 600, height: 20, tracking: -0.04 },
-  stacked: { family: "Open Runde", weight: 700, height: 26, tracking: -0.03 },
-  serif: { family: "Noto Serif", weight: 300, height: 21, tracking: -0.025 },
-  heavy: { family: "Noto Sans", weight: 900, height: 20, tracking: -0.05 },
-  thin: { family: "Noto Sans", weight: 100, height: 22, tracking: -0.03 },
-};
-
 function LockPicture() {
   const picture = createMemo(() => {
     const path = read<string>("luft.lock-screen-picture");
@@ -136,10 +128,10 @@ function LockClock() {
   const dark = () => read("interface.color-scheme") === "prefer-dark";
   const face = () => read<keyof typeof faces>("luft.lock-screen-clock");
   const above = () => read("luft.lock-screen-date") === "above";
-  const date = new Intl.DateTimeFormat(language, { weekday: "long", month: "long", day: "numeric" });
+  const date = new Intl.DateTimeFormat(formats, { weekday: "long", month: "long", day: "numeric" });
   const clock = createMemo(
     () =>
-      new Intl.DateTimeFormat(language, {
+      new Intl.DateTimeFormat(formats, {
         hour: face() === "stacked" ? "2-digit" : "numeric",
         minute: "2-digit",
         second: face() !== "stacked" && read("interface.clock-show-seconds") ? "2-digit" : undefined,

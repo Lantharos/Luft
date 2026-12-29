@@ -101,7 +101,7 @@ export function firewall() {
             </>,
           )
         ) : (
-          <view>{t("settings-adler-firewall-unavailable")}</view>
+          <view>{t("settings-firewall-unavailable")}</view>
         )}
       </Dialog>
     )),

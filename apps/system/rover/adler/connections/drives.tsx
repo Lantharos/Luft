@@ -92,7 +92,7 @@ function google() {
         }}
         actions={
           <>
-            <Button disabled={job.busy} label={t("rover-cancel")} onClick={cancel} />
+            <Button disabled={job.busy} label={t("ui-dialog-cancel")} onClick={cancel} />
             {() =>
               job.error() ? (
                 <Button primary label={t("rover-cloud-try-again")} onClick={start} />
@@ -145,7 +145,7 @@ function details(d: Drive) {
                 </view>
                 <view class="justify-end gap-2">
                   <Button
-                    label={t("rover-dismiss")}
+                    label={t("ui-toast-dismiss")}
                     onClick={() => cloudAction(d.name, { action: "dismiss", account: d.account, copy }, () => {})}
                   />
                   <Button

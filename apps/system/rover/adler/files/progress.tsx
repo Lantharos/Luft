@@ -1,6 +1,6 @@
 import { bytes } from "../listing/size.ts";
 import { createMemo, createSignal, feed, post } from "@lantharos/adler";
-import { Button, Dialog, Icon, Spinner, Switch, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, Spinner, Switch, colors, t, formats } from "@luft/porcelain";
 import type { Browser } from "../model.ts";
 
 interface ConflictItem {
@@ -39,7 +39,7 @@ function Details({ entry, heading }: { entry: ConflictItem; heading: string }) {
       <view class="flex-col gap-1 items-end">
         {!entry.isDir && <view class="text-sm">{bytes(entry.size)}</view>}
         <view class="text-muted text-[13px]">
-          {entry.modified ? new Date(entry.modified * 1000).toLocaleString() : t("rover-conflict-modified-unknown")}
+          {entry.modified ? new Date(entry.modified * 1000).toLocaleString(formats) : t("rover-conflict-modified-unknown")}
         </view>
       </view>
     </view>
@@ -131,7 +131,7 @@ function Running({ app }: { app: Browser }) {
               />
             )
           }
-          <Button label={t("rover-cancel")} disabled={stopped} onClick={app.cancel} />
+          <Button label={t("ui-dialog-cancel")} disabled={stopped} onClick={app.cancel} />
         </>
       }
     >

@@ -1,5 +1,5 @@
 import { createMemo, motion } from "@lantharos/adler";
-import { colors, Dialog, Icon, Button, language, t } from "@luft/porcelain";
+import { colors, Dialog, Icon, Button, t, formats } from "@luft/porcelain";
 import { change, heading, options, read } from "../controls";
 import { TypingOptions } from "../sections/input";
 import { chooseOption, computer, setDialog } from "../sections/shared";
@@ -221,7 +221,7 @@ function typing() {
       <Dialog
         title={title}
         width={540}
-        actions={<Button primary label={t("settings-more-done")} onClick={() => setDialog(null)} />}
+        actions={<Button primary label={t("ui-dialog-done")} onClick={() => setDialog(null)} />}
         onClose={() => setDialog(null)}
       >
         <view class="flex-col">
@@ -244,7 +244,7 @@ function typing() {
 }
 
 export function Accessibility() {
-  const seconds = new Intl.NumberFormat(language, {
+  const seconds = new Intl.NumberFormat(formats, {
     style: "unit",
     unit: "second",
     unitDisplay: "narrow",

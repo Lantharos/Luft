@@ -342,3 +342,66 @@ account-not-now = Not now
 # Shown instead of installing when the person's organization doesn't allow it
 schelf-managed = Managed by your organization
 schelf-managed-downloaded = Your organization lets only the apps that come with this computer run
+
+## Discovery and app management
+
+title-forward = Forward
+discover-picks = Our picks
+discover-desktop = For your desktop
+discover-show = View app
+discover-play = Try it
+discover-stop = Stop preview
+discover-failed = Couldn’t read the app collection.
+product-change-channel = Change channel…
+product-unavailable = No compatible release
+product-unavailable-channel = No compatible release on { $channel }
+feature-magpie = Open photos, films, music and PDFs.
+feature-easel = Edit pictures or sketch on a whiteboard.
+feature-strays = Little companions for your desktop.
+store-preview = Software and account changes are disabled in this preview.
+store-update-group = Update packages
+store-debian = Debian packages
+store-all-packages = All packages from this source will be updated together.
+store-more = Show more
+store-empty = No apps in this category.
+store-no-packages = No packages installed
+store-no-extensions = No extensions here yet.
+store-no-access = No additional permissions.
+store-all-access = This app can read and change your files and use your devices.
+store-read-only = { $place } (read only)
+store-follow = Follow channel
+store-check = Check for app and package updates
+store-no-sources = No software sources added.
+store-review-source = Review source
+store-extension-on = Use on the desktop
+store-on = On
+store-off = Off
+store-refresh = Refresh installed apps
+store-update-all = { $count ->
+    [one] Install { $count } update?
+   *[other] Install { $count } updates?
+}
+store-remote-trust = Add this source only if you trust the publisher to provide app updates.
+store-app-id = App ID
+store-branch = Branch
+store-signature = Signature
+store-ubuntu = Ubuntu space
+store-refresh-account = Refresh invitations
+store-verified = Verified publisher
+store-projects = Projects
+store-rollout-confirm = { $action } · { $version }
+store-promote = Offer on { $channel }
+store-download-count = { $installs ->
+    [one] { $installs } install
+   *[other] { $installs } installs
+} · { $updates ->
+    [one] { $updates } update
+   *[other] { $updates } updates
+}
+store-project-installs = { $count ->
+    [one] { $count } install this week
+   *[other] { $count } installs this week
+}
+store-give = Give access
+store-activity = Software activity
+store-refresh-developer = Refresh publisher details

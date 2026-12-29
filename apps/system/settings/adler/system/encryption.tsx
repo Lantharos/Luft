@@ -2,7 +2,7 @@ import { startupControls, type StartupState } from "./startup";
 import { homes } from "./homes";
 import { turnOn, unlocking } from "./unlocking";
 import { feed } from "@lantharos/adler";
-import { colors, Button, Spinner, t } from "@luft/porcelain";
+import { colors, Button, Spinner, t, percentPoints } from "@luft/porcelain";
 import { heading } from "../controls";
 import { computer, Feature, jump } from "../sections/shared";
 import { confirm, perform } from "./action";
@@ -43,7 +43,7 @@ function summary(disk: Disk, withoutKey: boolean) {
   if (disk.encrypting === "after-restart") return t("settings-encryption-after-restart");
   if (disk.encrypting !== "no")
     return t(disk.encrypting === "waiting" ? "settings-encryption-encrypting-paused" : "settings-encryption-encrypting", {
-      percent: Math.floor(disk.progress * 100) + "%",
+      percent: percentPoints(Math.floor(disk.progress * 100)),
     });
   if (!disk.encrypted)
     return t(disk.canEncrypt ? "settings-encryption-not-encrypted" : "settings-encryption-not-encrypted-reinstall");
@@ -65,7 +65,7 @@ export function Encryption() {
         <Feature
           title={t("settings-encryption")}
           icon="lock-keyhole"
-          description={state?.error || t("settings-adler-protection-unavailable")}
+          description={state?.error || t("settings-protection-unavailable")}
         />
       );
     const { disk, drives } = state.trust;
@@ -84,7 +84,7 @@ export function Encryption() {
               primary
               label={t("settings-protection-restart")}
               onClick={() =>
-                confirm("settings-adler-restart-title", "settings-adler-restart-warning", "settings-protection-restart", {
+                confirm("settings-restart", "settings-restart-description", "settings-protection-restart", {
                   action: "restart",
                 })
               }
@@ -99,12 +99,9 @@ export function Encryption() {
         {!state.required &&
           disk.encrypting === "after-restart" &&
           jump(t("settings-encryption-dont-encrypt"), () =>
-            confirm(
-              "settings-adler-cancel-encryption",
-              "settings-encryption-after-restart",
-              "settings-encryption-dont-encrypt",
-              { action: "cancel" },
-            ),
+            confirm("settings-cancel-encryption", "settings-encryption-after-restart", "settings-encryption-dont-encrypt", {
+              action: "cancel",
+            }),
           )}
         {(disk.encrypting === "encrypting" || disk.encrypting === "waiting") && (
           <view class="h-2 rounded-full bg-recess my-3 overflow-hidden">
@@ -124,7 +121,7 @@ export function Encryption() {
                     "settings-encryption-drive-" +
                       (drives.changing.change === "decrypt" ? "decrypting" : "encrypting") +
                       (drives.changing.state === "paused" ? "-paused" : ""),
-                    { percent: Math.floor(drives.changing.progress * 100) + "%" },
+                    { percent: percentPoints(Math.floor(drives.changing.progress * 100)) },
                   )
                 : drives.autoUnlock > 0
                   ? t("settings-encryption-drives-auto-unlock", { count: drives.autoUnlock })

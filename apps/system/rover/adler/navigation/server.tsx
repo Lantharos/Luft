@@ -101,7 +101,7 @@ function ServerDialog() {
       onClose={close}
       actions={
         <>
-          <Button label={t("rover-cancel")} onClick={close} />
+          <Button label={t("ui-dialog-cancel")} onClick={close} />
           <Button primary label={t("rover-connect")} busy={busy} disabled={() => !address().trim()} onClick={submit} />
         </>
       }
@@ -194,7 +194,7 @@ function authentication(prompt: Prompt, close: () => void) {
       onClose={cancel}
       actions={
         <>
-          <Button label={t("rover-cancel")} onClick={cancel} />
+          <Button label={t("ui-dialog-cancel")} onClick={cancel} />
           <Button primary label={t("rover-connect")} onClick={submit} />
         </>
       }

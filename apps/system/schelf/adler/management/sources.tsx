@@ -124,7 +124,7 @@ export function SourceDialog() {
         onClose={close}
         actions={
           <>
-            <Button label={t("sources-cancel")} onClick={close} disabled={pending} />
+            <Button label={t("ui-dialog-cancel")} onClick={close} disabled={pending} />
             <Button
               label={t(draft ? "source-trust-add" : "store-review-source")}
               onClick={proceed}

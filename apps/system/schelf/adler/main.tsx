@@ -51,6 +51,7 @@ import { KindDialog, filterLibrary } from "./management/library.tsx";
 import { Sources, SourceDialog } from "./management/sources.tsx";
 import { Dashboard, type DashboardPage } from "./developer/dashboard.tsx";
 import { observeAccount } from "./developer/resources.ts";
+import { CheckDialog } from "./developer/checks.tsx";
 import { ChangeDialog, reload } from "./developer/change.tsx";
 import { Account, AccessNotice, observeProfile } from "./store/account.tsx";
 import { route } from "./store/routing.ts";
@@ -309,7 +310,7 @@ function Store({ parcel }: { parcel: boolean }) {
   );
   const arrows = () => (
     <ToolbarGroup>
-      <IconButton icon="go-previous" label={t("title-back")} onClick={back} disabled={() => !previous().length} />
+      <IconButton icon="go-previous" label={t("ui-dialog-back")} onClick={back} disabled={() => !previous().length} />
       <IconButton icon="go-next" label={t("title-forward")} onClick={forward} disabled={() => !next().length} />
     </ToolbarGroup>
   );
@@ -322,7 +323,7 @@ function Store({ parcel }: { parcel: boolean }) {
       return current.dashboard ? (
         <Dashboard page={current.dashboard} visit={developer} />
       ) : (
-        <Account show={show} developer={() => developer({ title: t("store-developer"), view: "publishers" })} />
+        <Account show={show} developer={() => developer({ title: t("app-developer"), view: "publishers" })} />
       );
     }
     if (!current.query && current.section === "updates") return Updates;
@@ -427,6 +428,7 @@ function Store({ parcel }: { parcel: boolean }) {
   const overlay = () => (
     <>
       {FileDetails}
+      <CheckDialog />
       {ChangeDialog}
       {ActivityDialog}
       {() => AccessNotice({ open: () => go("account") })}

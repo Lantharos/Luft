@@ -85,7 +85,7 @@ export function cloudAction(title: string, request: unknown, success: (data: str
         onClose={job.finish}
         actions={
           <>
-            <Button onClick={job.finish} disabled={job.busy} label={t("rover-cancel")} />
+            <Button onClick={job.finish} disabled={job.busy} label={t("ui-dialog-cancel")} />
             <Button primary label={confirm ?? t("rover-cloud-try-again")} busy={job.busy} onClick={launch} />
           </>
         }

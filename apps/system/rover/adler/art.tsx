@@ -176,7 +176,7 @@ export function Inspector({ app }: { app: Browser }) {
                     {app.location() === "trash:///" ? (
                       <Button label={t("rover-trash-restore")} onClick={app.recover} disabled={() => !!app.busy()} />
                     ) : multi ? (
-                      <Button label={t("rover-menu-copy")} onClick={() => app.copy(false)} />
+                      <Button label={t("ui-edit-copy")} onClick={() => app.copy(false)} />
                     ) : (
                       <Button label={t("rover-open")} onClick={() => app.activate(entry!)} />
                     )}
@@ -268,7 +268,7 @@ export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; p
               <view class="grow" />
             </>
           )}
-          <Button label={t("rover-properties-done")} onClick={app.close} />
+          <Button label={t("ui-dialog-done")} onClick={app.close} />
           {!app.inTrash() && (
             <Button
               label={t("rover-open")}

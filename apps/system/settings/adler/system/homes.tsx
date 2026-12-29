@@ -58,11 +58,7 @@ function change(target: Target) {
   const setting = operation === "reset" || !!admin;
   const detail = admin ? "choose-password" : details[operation];
   const action =
-    adding || fresh
-      ? t("settings-homes-continue")
-      : operation === "fingerprint"
-        ? t("settings-homes-allow-fingerprint")
-        : title;
+    adding || fresh ? t("ui-dialog-continue") : operation === "fingerprint" ? t("settings-homes-allow-fingerprint") : title;
   openDialog(() => {
     const [name, setName] = createSignal(user);
     const [pass, setPass] = createSignal("");
@@ -207,7 +203,7 @@ function change(target: Target) {
               onChange={setPass}
             />
             <TextField secret label={t("settings-users-password-confirm")} value={confirm} onChange={repeat} />
-            <view class="text-sm text-muted">{t("settings-adler-passphrase-length")}</view>
+            <view class="text-sm text-muted">{t("settings-passphrase-length")}</view>
           </>
         )}
         {job.message}

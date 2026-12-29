@@ -1,5 +1,5 @@
 import { feed, post } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, Scroll, Spinner, Switch, language, t } from "@luft/porcelain";
+import { Button, colors, Dialog, Icon, Scroll, Spinner, Switch, t, formats, language } from "@luft/porcelain";
 import { heading, row } from "../controls";
 import { empty, computer, Feature, info, jump, picker, setDialog } from "../sections/shared";
 
@@ -31,7 +31,7 @@ const devices = feed<Firmware[] | null>("updates.firmware");
 const image = feed<Image | null>("updates.system");
 const problem = feed<string | null>("updates.problem");
 const size = (bytes: number) =>
-  new Intl.NumberFormat(undefined, {
+  new Intl.NumberFormat(formats, {
     style: "unit",
     unit: bytes >= 1e9 ? "gigabyte" : "megabyte",
     maximumFractionDigits: 1,
@@ -117,9 +117,7 @@ function updateActions(data: Image, primary = true) {
           busy={busy() === "restart"}
           disabled={() => !!busy()}
           onClick={() =>
-            confirm(t("settings-adler-restart"), t("settings-adler-restart-description"), "settings-updates-restart", () =>
-              run("restart"),
-            )
+            confirm(t("settings-restart"), t("settings-restart-description"), "settings-updates-restart", () => run("restart"))
           }
         />
       );
@@ -178,7 +176,7 @@ export function UpdateStatus() {
       {() => {
         const data = image();
         if (data === undefined) return <Spinner />;
-        if (!data) return <view class="text-sm text-muted">{t("settings-adler-updates-unavailable")}</view>;
+        if (!data) return <view class="text-sm text-muted">{t("settings-updates-unavailable")}</view>;
         const pending = data.status.returning || data.status.staged;
         const icon = data.status.returning ? "rotate-ccw" : pending ? "refresh-cw" : data.available ? "download" : "check";
         return (
@@ -279,7 +277,7 @@ function firmware(items: Firmware[]) {
   return (
     <>
       {heading("settings-updates-firmware")}
-      {!items.length && <view class="py-4 text-sm text-muted">{t("settings-adler-firmware-empty")}</view>}
+      {!items.length && <view class="py-4 text-sm text-muted">{t("settings-firmware-empty")}</view>}
       {items.map((item) => (
         <view class="py-2 gap-3 items-center">
           <view class="grow min-w-0 flex-col gap-1">
@@ -299,8 +297,8 @@ function firmware(items: Firmware[]) {
             disabled={() => !!busy()}
             onClick={() =>
               confirm(
-                t("settings-adler-firmware-confirm", { name: item.name }),
-                t("settings-adler-firmware-power"),
+                t("settings-firmware-confirm", { name: item.name }),
+                t("settings-firmware-power"),
                 "settings-updates-firmware-update",
                 () => run("firmware", { id: item.id, version: item.version }),
               )
@@ -322,7 +320,7 @@ export function Updates() {
         ) : image() ? (
           system(image()!)
         ) : (
-          empty("download", "settings-adler-updates-unavailable")
+          empty("download", "settings-updates-unavailable")
         )
       }
       {() =>
@@ -335,7 +333,7 @@ export function Updates() {
           </view>
         )
       }
-      {() => problem() != null && <view class="text-sm py-2">{problem() || t("settings-adler-updates-failed")}</view>}
+      {() => problem() != null && <view class="text-sm py-2">{problem() || t("settings-updates-failed")}</view>}
       {() => devices() && firmware(devices()!)}
     </>
   );

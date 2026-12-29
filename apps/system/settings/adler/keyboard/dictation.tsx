@@ -193,7 +193,7 @@ export function KeyboardTools() {
                     "settings-dictation-engine",
                     () => read("dictation.engine"),
                     [
-                      ["automatic", "settings-adler-automatic"],
+                      ["automatic", "settings-dictation-engine-automatic"],
                       ...data.engines.map((id): [string, string] => [id, engineName[id]]),
                     ],
                     (engine) => change({ "dictation.engine": engine }),

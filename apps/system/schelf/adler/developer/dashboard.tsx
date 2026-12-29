@@ -255,7 +255,7 @@ function Domain({ domain, id, project, manage }: { domain: PublisherDomain; id: 
             onClick={() =>
               change({
                 title: domain ? t("developer-domain-stop-using", { domain: domain.domain }) : t("developer-domain-use"),
-                label: t("developer-done"),
+                label: t("ui-dialog-done"),
                 field: domain ? undefined : t("developer-page-domain"),
                 submit: (value) => ({
                   view: "ask",

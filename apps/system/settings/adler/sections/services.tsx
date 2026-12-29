@@ -44,7 +44,7 @@ function manual() {
       <Dialog
         title={t("settings-page-proxy")}
         onClose={close}
-        actions={<Button primary label={t("settings-adler-save")} disabled={() => !valid()} onClick={save} />}
+        actions={<Button primary label={t("settings-network-save")} disabled={() => !valid()} onClick={save} />}
       >
         {servers.map(({ protocol, host, setHost, port, setPort }) => (
           <view class="flex-col gap-2">
@@ -61,7 +61,12 @@ function manual() {
         ))}
         <view class="flex-col gap-2">
           <view>{t("settings-network-proxy-skip")}</view>
-          <TextField label={t("settings-network-proxy-skip")} value={skip} onChange={setSkip} />
+          <TextField
+            label={t("settings-network-proxy-skip")}
+            placeholder="localhost, 127.0.0.1"
+            value={skip}
+            onChange={setSkip}
+          />
         </view>
       </Dialog>
     );
@@ -89,7 +94,7 @@ export function NetworkPage() {
               value={() =>
                 t(
                   mode() === "auto"
-                    ? "settings-adler-automatic"
+                    ? "settings-network-automatic"
                     : mode() === "manual"
                       ? "settings-network-proxy-manual"
                       : "settings-network-proxy-off",
@@ -104,7 +109,7 @@ export function NetworkPage() {
                       [
                         ["none", "settings-network-proxy-off"],
                         ["manual", "settings-network-proxy-manual"],
-                        ["auto", "settings-adler-automatic"],
+                        ["auto", "settings-network-automatic"],
                       ],
                       (next) => (next === "auto" ? setup() : next === "manual" ? manual() : change({ "proxy.mode": "none" })),
                     )}

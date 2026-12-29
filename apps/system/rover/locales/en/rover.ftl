@@ -531,3 +531,41 @@ rover-protocol-afc = iPhone or iPad
 # The name of a shared folder on a server; $folder is the folder, $host the server's address.
 rover-address-name = { $folder } on { $host }
 rover-connect-invalid-address = That doesn’t look like a server address
+
+## Files, connections and previews
+
+rover-create = Create
+rover-original-changed = The original changed while it was being copied, so both copies were kept.
+rover-apply-mode = Apply
+rover-archive-zip = ZIP
+rover-archive-tar = Tar + Zstandard
+rover-search-more = { $count ->
+    [one] First { $count } result
+   *[other] First { $count } results
+}
+rover-paste-into = Paste into folder
+rover-filter-folder = Search folder
+rover-history-changed = The item changed or moved. It was left untouched.
+rover-history-incomplete = Some names couldn’t be restored. Show hidden files to find items starting with .rover-rename-.
+rover-no-app = No apps can open this file.
+rover-vault-settings = Encryption…
+rover-vault-actions = Encryption
+rover-vault-lock-now = Lock { $name }
+rover-vault-input-current = Current password
+rover-vault-recovery-safe = I’ve kept my recovery key
+rover-vault-key-required = Plug in a security key, then try again.
+rover-cloud-online-document = Online document
+rover-cloud-remove-question = Move { $name } to Drive’s trash?
+rover-cloud-try-again = Try again
+rover-vault-confirm-recovery = Keep this key somewhere safe before closing.
+rover-cloud-remove-several = { $count ->
+    [one] Move { $count } item to Drive’s trash?
+   *[other] Move { $count } items to Drive’s trash?
+}
+rover-preview-unavailable = No preview available
+rover-preview-previous-page = Previous page
+rover-preview-next-page = Next page
+rover-preview-smaller = Zoom out
+rover-preview-larger = Zoom in
+rover-preview-previous-file = Previous file
+rover-preview-next-file = Next file

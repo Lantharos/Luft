@@ -2,6 +2,7 @@ import { open } from "@lantharos/adler";
 import { Button, t } from "@luft/porcelain";
 import type { Release, Stats } from "../../src/lib/developer/store.ts";
 import { size } from "../store/data.ts";
+import { Checks } from "./checks.tsx";
 import { change } from "./change.tsx";
 import { Line, Heading, type DashboardPage } from "./dashboard.tsx";
 
@@ -106,7 +107,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
                   detail: t("developer-rollout-dialog-description"),
                   field: t("developer-rollout-percentage"),
                   valid: (value) => /^[1-9][0-9]?$/.test(value),
-                  label: t("developer-done"),
+                  label: t("ui-dialog-done"),
                   submit: (value) => ({ view: "rollout", id, item, change: { action: "set", percent: Number(value) } }),
                 })
               }
@@ -162,9 +163,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
         </view>
       )}
       {release.notes && <Line title={t("developer-release-notes")} detail={release.notes} />}
-      {release.checks.map((check) => (
-        <Line title={t("developer-check-" + check.name)} detail={check.summary} />
-      ))}
+      <Checks release={release} />
       <Heading title={t("developer-release-files")} />
       {release.artifacts.map((file) => (
         <Line title={file.name} detail={t("developer-release-file", { platform: file.platform, size: size(file.size) })} />

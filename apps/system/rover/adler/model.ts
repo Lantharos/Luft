@@ -3,7 +3,7 @@ import { fileKind } from "../src/lib/utils/classify.ts";
 import { batch, createEffect, createMemo, createSignal, feed, forgetImage, onKey, open, post } from "@lantharos/adler";
 import { cloudListing, openLocked, isCloudDocument, documentShortcut } from "./connections/index.tsx";
 import { selection } from "./files/state.ts";
-import { focusSearch, searchFocused, textFocused, dialogOpen, t } from "@luft/porcelain";
+import { focusSearch, searchFocused, textFocused, dialogOpen, t, formats, language } from "@luft/porcelain";
 
 export interface Place {
   uri: string;
@@ -32,7 +32,7 @@ interface Folder {
   path: Place[];
   parent: string | null;
   entries: Entry[];
-  error: string | null;
+  error: { kind: "denied" | "missing" } | { kind: "other"; message: string } | null;
   free: string | null;
 }
 
@@ -72,7 +72,7 @@ export function browser() {
   const [previous, setPrevious] = createSignal<string[]>([]);
   const [next, setNext] = createSignal<string[]>([]);
 
-  const compare = new Intl.Collator(undefined, { numeric: true });
+  const compare = new Intl.Collator(language, { numeric: true });
   const ordered = createMemo(() => {
     const entries = cloudListing(folder()?.entries ?? [], location());
     const field = sort();
@@ -111,7 +111,7 @@ export function browser() {
       (entry) => fileKind({ isDir: entry.directory, mimeType: entry.mimeType ?? null }),
       (entry) => entry.timestamp || null,
       t,
-      (seconds) => new Date(seconds * 1000).toLocaleString(undefined, { month: "long" }),
+      (seconds) => new Date(seconds * 1000).toLocaleString(formats, { month: "long" }),
     ),
   );
   const files = createMemo(() => grouped().entries);

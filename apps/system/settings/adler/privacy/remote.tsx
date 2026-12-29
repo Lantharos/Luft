@@ -119,7 +119,7 @@ export function Remote() {
   return () => {
     const data = state(),
       rules = policy();
-    if (computer().preview || data === null) return empty("terminal", "settings-adler-unavailable");
+    if (computer().preview || data === null) return empty("terminal", "settings-unavailable");
     if (!data || !rules) return loading();
     const command = "ssh " + computer().login + "@" + data.hostname + ".local";
     const specific = (option: "passwords" | "public", checked: boolean) =>
@@ -139,7 +139,7 @@ export function Remote() {
           icon="terminal"
           description={text(data.enabled ? (data.publicNetworks ? "on-everywhere" : "on-home") : "off")}
         >
-          {data.enabled && <IconButton icon="copy" label={t("settings-copy")} onClick={() => copyText(command)} />}
+          {data.enabled && <IconButton icon="copy" label={t("ui-edit-copy")} onClick={() => copyText(command)} />}
         </Feature>
         {rules.allowed
           ? control(t("settings-remote-login"), data.enabled, "enabled", undefined, () =>

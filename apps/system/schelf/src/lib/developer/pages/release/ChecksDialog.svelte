@@ -3,7 +3,8 @@
 	import { Dialog } from '@luft/ui';
 	import { checkTitle } from '../../format';
 	import type { CheckResult, Release } from '../../store';
-	import { byConcern, CHECK_ICONS } from './checks';
+	import { CHECK_ICONS } from './checks';
+	import { byConcern } from './details';
 
 	let { release, onclose, ondetail }: { release: Release; onclose: () => void; ondetail: (check: CheckResult) => void } = $props();
 </script>

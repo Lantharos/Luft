@@ -2,7 +2,7 @@ import { Pairs } from "../visual/pairs";
 import { tint } from "../visual/tints";
 import { more } from "../sections/dashboard";
 import { createEffect, createSignal, feed, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, Switch, TextField, Spinner, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, IconButton, Switch, TextField, Spinner, t, percentPoints } from "@luft/porcelain";
 import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../../src/lib/bindings";
 import { heading, row } from "../controls";
 import { empty, computer, dialog, setDialog, info, picker, navigation } from "../sections/shared";
@@ -59,7 +59,7 @@ function details(device: BluetoothDevice) {
       <view class="flex-col">
         {info("settings-bluetooth-type", t("settings-bluetooth-kind-" + kind))}
         {info("settings-bluetooth-address", address)}
-        {battery !== null && info("settings-bluetooth-battery", battery + "%")}
+        {battery !== null && info("settings-bluetooth-battery", percentPoints(battery))}
         {row(
           t("settings-bluetooth-autoconnect"),
           <Switch
@@ -134,7 +134,7 @@ export function BluetoothPage() {
                 <view class="truncate text-[12.5px] text-muted">
                   {battery === null
                     ? t("settings-bluetooth-connected")
-                    : t("settings-bluetooth-connected-battery", { battery: battery + "%" })}
+                    : t("settings-bluetooth-connected-battery", { battery: percentPoints(battery) })}
                 </view>
               )}
             </view>
@@ -148,7 +148,7 @@ export function BluetoothPage() {
       <view class="items-center gap-3 pl-2 h-[58px]">
         <Icon name={icons[kind] ?? kind} size={18} />
         <view class="grow min-w-0 truncate">{name || device.address}</view>
-        {battery !== null && <view class="text-sm text-muted">{battery + "%"}</view>}
+        {battery !== null && <view class="text-sm text-muted">{percentPoints(battery)}</view>}
         {!preview && (
           <Action
             label={t("settings-bluetooth-" + op)}

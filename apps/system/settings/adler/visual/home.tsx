@@ -1,6 +1,6 @@
 import { tint, type Tint } from "./tints";
-import { createMemo, createSignal, feed, type Child } from "@lantharos/adler";
-import { Icon, colors, language, t } from "@luft/porcelain";
+import { createMemo, createSignal, feed, textScale, type Child } from "@lantharos/adler";
+import { Icon, colors, t, formats, percent, percentPoints } from "@luft/porcelain";
 import type { Bluetooth, Network, SoundSnapshot, Trust } from "../../src/lib/bindings";
 import { change, read } from "../controls";
 import { run } from "../connections/common";
@@ -37,6 +37,7 @@ interface Tile {
   picture?: string | null;
   visual?: () => Child;
 }
+
 function cardTint(id: Destination): Tint {
   if (id === "network") return "connections";
   if (id === "wallpaper") return "look";
@@ -50,7 +51,7 @@ function Card({ tile, open, large }: { tile: Tile; open: (id: Destination) => vo
   return (
     <view
       class="group grow min-w-0 w-0 flex-col rounded-[22px] bg-raised hover:bg-hover overflow-hidden py-4 px-[18px] gap-3"
-      style={{ pressed: { opacity: 0.84 }, height: large ? 308 : 148, width: large ? 314 : 0, shrink: large ? 1 : 0 }}
+      style={{ pressed: { opacity: 0.84 }, height: large ? 252 : 128, width: large ? 314 : 0, shrink: large ? 1 : 0 }}
       onClick={() => open(tile.id === "updates" ? "system" : tile.id)}
       accessibility={{ role: "button", label: title }}
     >
@@ -101,11 +102,12 @@ function connection(): Tile {
     id: "network",
     icon: active || !wired ? "wifi" : "ethernet-port",
     title:
-      active?.ssid ?? (wired ? wiredTitle : t(wifi?.enabled === false ? "settings-home-wifi-off" : "settings-home-offline")),
+      active?.ssid ??
+      (wired ? wiredTitle : t(wifi?.enabled === false ? "settings-network-wifi-off" : "settings-network-link-disconnected")),
     detail: active
       ? t("settings-home-signal", { quality: t("settings-network-signal-" + levels[signalLevel(active.strength)]) })
       : wired?.speed
-        ? new Intl.NumberFormat(language, {
+        ? new Intl.NumberFormat(formats, {
             style: "unit",
             unit: wired.speed >= 1000 ? "gigabit-per-second" : "megabit-per-second",
           }).format(wired.speed >= 1000 ? wired.speed / 1000 : wired.speed)
@@ -138,9 +140,7 @@ function smallTiles(): Tile[] {
       id: "sounds",
       icon: output.muted ? "volume-x" : "volume-2",
       title: output.description,
-      detail: output.muted
-        ? t("settings-home-muted")
-        : t("settings-home-volume", { volume: Math.round(output.volume * 100) + "%" }),
+      detail: output.muted ? t("settings-home-muted") : t("settings-home-volume", { volume: percent(output.volume) }),
       level: output.muted ? 0 : output.volume,
     });
   const { storage, os } = computer();
@@ -173,7 +173,7 @@ function smallTiles(): Tile[] {
     cards.push({
       id: "power",
       icon: battery.charge === "charging" ? "battery-charging" : "battery-full",
-      title: Math.round(battery.level) + "%",
+      title: percentPoints(battery.level),
       detail: t("settings-power-" + (battery.charge === "discharging" ? "on-battery" : battery.charge)),
       level: battery.level / 100,
     });
@@ -217,13 +217,14 @@ function quick(icon: string, id: string, checked: () => boolean, choose: (next: 
 }
 
 export function Home({ open, visible }: { open: (id: Destination) => void; visible: (id: Destination) => boolean }) {
-  const [wide, resize] = createSignal(true);
+  const [width, resize] = createSignal(0);
+  const columns = createMemo(() => Math.max(1, Math.min(4, Math.floor((width() + 12) / (210 * textScale())))));
   const { preview, hidden } = computer();
   const output = createMemo(() => smallTiles().filter((tile) => visible(tile.id)));
   const wifi = createMemo(() => network()?.wifi);
   const adapter = createMemo(() => bluetooth()?.adapter);
   return (
-    <view class="flex-col gap-3" onLayout={(w) => resize(w >= 640)}>
+    <view class="flex-col gap-3" onLayout={(w) => resize(w)}>
       <view class="gap-3 flex-wrap">
         {visible("network") && (() => <Card large open={open} tile={connection()} />)}
         {visible("wallpaper") &&
@@ -243,14 +244,18 @@ export function Home({ open, visible }: { open: (id: Destination) => void; visib
       </view>
       {() => {
         const tiles = output();
-        const columns = wide() ? 4 : 2;
-        return Array.from({ length: Math.ceil(tiles.length / columns) }, (_, i) => (
-          <view class="gap-3">
-            {tiles.slice(i * columns, i * columns + columns).map((tile) => (
-              <Card open={open} tile={tile} />
-            ))}
-          </view>
-        ));
+        const rows = Math.ceil(tiles.length / columns());
+        return Array.from({ length: rows }, (_, i) => {
+          const start = Math.ceil((i * tiles.length) / rows);
+          const end = Math.ceil(((i + 1) * tiles.length) / rows);
+          return (
+            <view class="gap-3">
+              {tiles.slice(start, end).map((tile) => (
+                <Card open={open} tile={tile} />
+              ))}
+            </view>
+          );
+        });
       }}
       <view class="gap-3 flex-wrap">
         {() =>

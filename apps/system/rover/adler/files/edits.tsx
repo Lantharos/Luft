@@ -15,7 +15,7 @@ export function Permissions({ app, edit }: Props<"permissions">) {
       onClose={app.close}
       actions={
         <>
-          <Button label={t("rover-cancel")} onClick={app.close} />
+          <Button label={t("ui-dialog-cancel")} onClick={app.close} />
           <Button label={t("rover-apply-mode")} primary disabled={() => mode() === edit.mode} onClick={save} />
         </>
       }
@@ -69,7 +69,7 @@ export function Compress({ app, edit }: Props<"compress">) {
       onClose={app.close}
       actions={
         <>
-          <Button label={t("rover-cancel")} onClick={app.close} />
+          <Button label={t("ui-dialog-cancel")} onClick={app.close} />
           <Button primary label={t("rover-compress-confirm")} disabled={invalid} onClick={submit} />
         </>
       }

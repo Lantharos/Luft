@@ -143,8 +143,8 @@ function configure(name: string, id: string) {
   setDialog(() => () => (
     <Dialog title={name} onClose={() => setDialog(null)}>
       <view class="flex-col">
-        {option("luft.favorite-apps", "settings-adler-pinned")}
-        {option("luft.floating-apps", "settings-adler-floating")}
+        {option("luft.favorite-apps", "settings-pinned")}
+        {option("luft.floating-apps", "settings-floating")}
         {option("luft.see-through-apps", "settings-see-through")}
       </view>
     </Dialog>
@@ -231,8 +231,7 @@ export function Apps({ visible }: Navigation): Child {
           <Defaults />
         </>
       )}
-      {heading("settings-apps-startup")}
-      {visible("startup") && <Startup inline />}
+      {visible("startup") ? <Startup inline /> : heading("settings-apps-startup")}
       <view class="mt-3">{tile("luft.reopen-apps", "settings-apps-reopen", "history")}</view>
       {() =>
         visible("permissions") &&
@@ -272,7 +271,7 @@ export function Defaults() {
   return () => {
     const data = handlers();
     if (!data) return loading();
-    if (!data.length) return empty("layout-grid", "settings-adler-defaults-empty");
+    if (!data.length) return empty("layout-grid", "settings-defaults-empty");
     const preview = computer().preview;
     return (
       <view class="flex-wrap gap-3" onLayout={(value) => resize(value)}>

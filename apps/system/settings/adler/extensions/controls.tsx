@@ -1,5 +1,5 @@
 import { createSignal, type Child } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, Scroll, Switch, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, IconButton, Scroll, Switch, colors, t, percent } from "@luft/porcelain";
 import type { Extension, ExtensionSetting, ExtensionSettingValue, PageOption } from "../../src/lib/bindings";
 import { close, run } from "../connections/common";
 import { row } from "../controls";
@@ -40,8 +40,7 @@ export function numberRow(
   set: (v: number) => void,
 ) {
   const adjust = (by: number) => set(Math.max(min, Math.min(max, Number((value + by * step).toFixed(6)))));
-  const display =
-    unit === "percent" && max > min ? Math.round((100 * (value - min)) / (max - min)) + "%" : String(value) + (unit ?? "");
+  const display = unit === "percent" && max > min ? percent((value - min) / (max - min)) : String(value) + (unit ?? "");
   return row(
     title,
     <view class="items-center gap-2 bg-recess rounded-xl p-0.5">
@@ -94,7 +93,7 @@ function multiple(setting: ExtensionSetting, values: string[], set: (next: strin
             actions={
               <Button
                 primary
-                label={t("settings-adler-save")}
+                label={t("settings-users-save")}
                 disabled={computer().preview || (() => selection().length < (setting.min ?? 0))}
                 onClick={() => {
                   set(selection());

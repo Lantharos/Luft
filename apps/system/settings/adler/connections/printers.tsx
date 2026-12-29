@@ -1,5 +1,5 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { Button, Dialog, Switch, t } from "@luft/porcelain";
+import { Button, Dialog, Switch, t, percentPoints } from "@luft/porcelain";
 import type { PrintersState, PrinterDevice, PrinterDriver, Printer } from "../../src/lib/bindings";
 import { papers, statusLabel, SIDES, COLOR_MODES } from "../../src/lib/panels/devices/printers/details";
 import { heading, row } from "../controls";
@@ -132,7 +132,7 @@ export function Printers() {
   return () => {
     const data = status();
     if (data === undefined) return loading();
-    if (!data) return empty("printer", "settings-adler-printers-unavailable");
+    if (!data) return empty("printer", "settings-printers-unavailable");
     return (
       <>
         {data.printers.map((p) => (
@@ -144,7 +144,9 @@ export function Printers() {
                 .filter(Boolean)
                 .join(" · ")}
             />
-            {p.markers.map(([name, level]) => row(name, level >= 0 ? level + "%" : t("settings-printers-supply-unknown")))}
+            {p.markers.map(([name, level]) =>
+              row(name, level >= 0 ? percentPoints(level) : t("settings-printers-supply-unknown")),
+            )}
             {!computer().preview && printerOptions(p)}
           </>
         ))}

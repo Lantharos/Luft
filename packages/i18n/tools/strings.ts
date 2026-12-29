@@ -69,5 +69,11 @@ export function hardCoded(file: string, content: string): Finding[] {
 	if (file.endsWith('.svelte')) return markupStrings(content, SVELTE_CODE);
 	if (file.endsWith('.astro')) return markupStrings(content, ASTRO_CODE);
 	if (file.endsWith('.rs')) return rustStrings(content);
-	return scriptStrings(content);
+	const found = scriptStrings(content);
+	if (file.endsWith('.tsx')) {
+		for (const match of content.matchAll(/>\s*([\p{L}][^<>{}\n]*)\s*<\//gu)) {
+			found.push({ line: lineAt(content, match.index), text: match[1].trim() });
+		}
+	}
+	return found;
 }

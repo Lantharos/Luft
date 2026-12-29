@@ -1,50 +1,34 @@
-use std::fs;
-use std::path::Path;
+use luft_i18n::{Localizer, PSEUDO_LOCALE, SOURCE_LOCALE, localizer, negotiate, requested};
+
+static UI: Localizer = localizer!("../../packages/web/ui/locales", ["ui"]);
+
+pub struct App<'a> {
+    pub slug: &'static str,
+    pub title: String,
+    pub catalogs: &'a [&'static Localizer],
+}
 
 #[derive(serde::Serialize)]
 pub struct Messages {
     language: &'static str,
+    formats: String,
     source: String,
 }
 
-fn append(source: &mut String, path: &Path) -> std::io::Result<()> {
-    source.push_str(&fs::read_to_string(path)?);
-    source.push('\n');
-    Ok(())
-}
-
-pub fn load(app: &str) -> std::io::Result<Messages> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let app_dir = root.join("../system").join(app);
-    let locales = app_dir.join("locales");
-    let language = luft_i18n::negotiate(&luft_i18n::requested());
-    let mut folders = vec![root.join("../../packages/web/ui/locales"), locales];
-    if app == "settings" {
-        folders.push(root.join("../../packages/web/settings-pages/locales"));
-    }
-    if app == "rover" {
-        folders.push(app_dir.join("desktop/locales"));
-    }
-    let mut source = String::new();
-    append_folder(&mut source, &app_dir.join("adler"))?;
-    let translation = (language != "en").then_some(language);
-    for tag in std::iter::once("en").chain(translation) {
-        for folder in &folders {
-            let dir = folder.join(tag);
-            if dir.is_dir() {
-                append_folder(&mut source, &dir)?;
+impl App<'_> {
+    pub(crate) fn messages(&self) -> Messages {
+        let language = negotiate(&requested());
+        let translation = (!matches!(language, SOURCE_LOCALE | PSEUDO_LOCALE)).then_some(language);
+        let mut source = String::new();
+        for tag in std::iter::once(SOURCE_LOCALE).chain(translation) {
+            for catalog in std::iter::once(&UI).chain(self.catalogs.iter().copied()) {
+                source.push_str(catalog.source(tag));
             }
         }
-    }
-    Ok(Messages { language, source })
-}
-
-fn append_folder(source: &mut String, dir: &Path) -> std::io::Result<()> {
-    for entry in fs::read_dir(dir)? {
-        let path = entry?.path();
-        if path.extension().is_some_and(|ext| ext == "ftl") {
-            append(source, &path)?;
+        Messages {
+            language,
+            formats: luft_i18n::formats(),
+            source,
         }
     }
-    Ok(())
 }

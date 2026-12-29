@@ -8,12 +8,11 @@ import { FORMATS, formatsSample } from "../../src/lib/panels/system/language/reg
 import { MonitorLayout } from "./displays";
 import { LANGUAGES, bcp47 } from "../../../../../packages/i18n/src/locales";
 import { feed, post, outputs, createMemo } from "@lantharos/adler";
-import { colors, Icon, language, Switch, t } from "@luft/porcelain";
+import { colors, Icon, language, Switch, t, percentPoints } from "@luft/porcelain";
 import { adjust, change, heading, options, read, row, toggle } from "../controls";
 import { Hardware, Peripherals, duration, power } from "../devices/power";
 import { computer, chooseOption } from "./shared";
 
-const percent = (v: number) => v + "%";
 const delay = (seconds: number) => (seconds ? duration(seconds) : t("settings-power-never"));
 
 export function Displays() {
@@ -36,7 +35,7 @@ export function Displays() {
                     })}
                   >
                     <view class="text-[13px] font-medium truncate">
-                      {display.description || display.name || t("settings-adler-display-number", { number: index + 1 })}
+                      {display.description || display.name || t("settings-display-number", { number: index + 1 })}
                     </view>
                     <view class="text-[13px] text-muted">{display.width + " × " + display.height}</view>
                   </view>
@@ -144,13 +143,13 @@ export function Power() {
                 {toggle("power.power-saver-profile-on-low-battery", "settings-power-saver-low-battery")}
                 {() =>
                   read("power.power-saver-profile-on-low-battery") === true &&
-                  adjust("power.power-saver-battery-level", "settings-power-saver-level", 20, 50, 5, percent)
+                  adjust("power.power-saver-battery-level", "settings-power-saver-level", 20, 50, 5, percentPoints)
                 }
               </>
             )
           }
           {toggle("power.idle-dim", "settings-power-dim")}
-          {() => read("power.idle-dim") === true && adjust("power.idle-brightness", "settings-adler-dim", 0, 100, 5, percent)}
+          {() => read("power.idle-dim") === true && adjust("power.idle-brightness", "settings-dim", 0, 100, 5, percentPoints)}
           {options("power.power-button-action", "settings-power-button", [
             ["suspend", "settings-power-button-suspend"],
             ["interactive", "settings-power-button-ask"],

@@ -208,7 +208,7 @@ export function Review(compact: boolean) {
       onClose={close}
       actions={
         <>
-          <Button label={t("remove-cancel")} onClick={cancel} />
+          <Button label={t("ui-dialog-cancel")} onClick={cancel} />
           <Button
             label={action.label ?? label}
             primary

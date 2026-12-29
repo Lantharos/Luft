@@ -145,7 +145,7 @@ export function KeyringPage() {
   });
   return () => {
     const current = status();
-    if (computer().preview) return empty("key-round", "settings-adler-unavailable");
+    if (computer().preview) return empty("key-round", "settings-unavailable");
     if (current === undefined) return loading();
     if (!current) return note(text("not-running"));
     const { locked, chip, tpmSealed, itemCount, lockWithScreen, fingerprintUnlock, pin, ssh } = current;
@@ -186,7 +186,7 @@ export function KeyringPage() {
                 {ssh.socket &&
                   row(
                     "export SSH_AUTH_SOCK=" + ssh.socket,
-                    <Button label={t("settings-copy")} onClick={() => copyText("export SSH_AUTH_SOCK=" + ssh.socket)} />,
+                    <Button label={t("ui-edit-copy")} onClick={() => copyText("export SSH_AUTH_SOCK=" + ssh.socket)} />,
                   )}
               </>
             )}

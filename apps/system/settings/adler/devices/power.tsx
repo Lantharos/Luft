@@ -1,12 +1,11 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { colors, Icon, language, Spinner, Switch, t } from "@luft/porcelain";
+import { colors, Icon, Spinner, Switch, t, formats, language, percentPoints } from "@luft/porcelain";
 import type { Battery, ChargeLimit, PowerState, Profiles } from "../../src/lib/bindings";
 import { run } from "../connections/common";
 import { heading, row, stepper } from "../controls";
 import { choices } from "./tiles";
 import { computer } from "../sections/shared";
 
-const percent = (n: number) => Math.round(n) + "%";
 const watts = (watts: number) => t("ui-power-watts", { watts: Math.round(watts * 10) / 10 });
 const wattHours = (value: number) => t("settings-power-watt-hours", { value });
 export function duration(seconds: number) {
@@ -41,12 +40,12 @@ function limitLabel(limit: ChargeLimit) {
   if (limit.elsewhere) {
     if (limit.applied === null) return t("settings-power-limit-elsewhere-off");
     return t(limit.enabled ? "settings-power-limit-elsewhere-changed" : "settings-power-limit-elsewhere-on", {
-      level: percent(limit.applied),
+      level: percentPoints(limit.applied),
     });
   }
   if (limit.stopsAt === null) return t(limit.enabled ? "settings-power-limit-automatic" : "settings-power-limit-description");
   return t(limit.enabled ? "settings-power-limit-stops-at" : "settings-power-limit-description-at", {
-    level: percent(limit.stopsAt),
+    level: percentPoints(limit.stopsAt),
   });
 }
 
@@ -54,7 +53,7 @@ function chargeLimit(limit: ChargeLimit) {
   if (!limit.adjustable)
     return (
       limit.applied !== null &&
-      row(t("settings-power-limit"), t("settings-power-limit-applied", { level: percent(limit.applied) }))
+      row(t("settings-power-limit"), t("settings-power-limit-applied", { level: percentPoints(limit.applied) }))
     );
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal(false);
@@ -90,12 +89,12 @@ function chargeLimit(limit: ChargeLimit) {
 function batteryInfo(battery: Battery) {
   const { capacity, cycles, limit } = battery;
   const health = [
-    capacity && percent(Math.min(100, (100 * capacity.full) / capacity.design)),
+    capacity && percentPoints(Math.min(100, (100 * capacity.full) / capacity.design)),
     capacity && t("settings-power-capacity", { full: wattHours(capacity.full), design: wattHours(capacity.design) }),
     cycles.length > 0 &&
       t("settings-power-cycles", {
         count: cycles.at(-1)!,
-        cycles: new Intl.ListFormat(language).format(cycles.map((n) => n.toLocaleString(language))),
+        cycles: new Intl.ListFormat(language).format(cycles.map((n) => n.toLocaleString(formats))),
       }),
   ]
     .filter(Boolean)
@@ -127,7 +126,7 @@ function batteryHero(battery: Battery) {
         <view class="w-[5px] h-4 rounded-full bg-selected" />
       </view>
       <view class="grow min-w-0 flex-col gap-0.5">
-        <view class="text-[28px] font-semibold tabular-nums">{percent(battery.level)}</view>
+        <view class="text-[28px] font-semibold tabular-nums">{percentPoints(battery.level)}</view>
         <view class="text-sm text-muted truncate">{status(battery)}</view>
       </view>
       {() => {
@@ -205,7 +204,7 @@ export function Peripherals() {
           row(
             device.name || t("settings-power-device-" + (device.kind === "gamepad" ? "controller" : device.kind)),
             <view class="text-sm text-muted">
-              {[device.charging && t("settings-power-charging"), percent(device.level)].filter(Boolean).join(" · ")}
+              {[device.charging && t("settings-power-charging"), percentPoints(device.level)].filter(Boolean).join(" · ")}
             </view>,
           ),
         )}
@@ -218,7 +217,7 @@ export function Peripherals() {
             0,
             keyboard.max,
             1,
-            (v) => (v ? percent((100 * v) / keyboard.max) : t("settings-power-backlight-off")),
+            (v) => (v ? percentPoints((100 * v) / keyboard.max) : t("settings-power-backlight-off")),
           )}
       </>
     );

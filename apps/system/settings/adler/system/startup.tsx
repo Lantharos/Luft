@@ -7,7 +7,7 @@ import { close, confirm, openDialog, perform, task } from "./action";
 
 export type StartupState = Pick<Trust, "secureBoot" | "signingKey" | "startup" | "tpm" | "antiCheat">;
 const restart = () =>
-  confirm("settings-adler-restart-title", "settings-adler-restart-warning", "settings-security-restart-now", {
+  confirm("settings-restart", "settings-restart-description", "settings-security-restart-now", {
     action: "restart",
   });
 

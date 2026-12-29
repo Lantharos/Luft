@@ -86,7 +86,7 @@ function details(account: Account, drive?: Drive) {
           <Button disabled={busy} label={t("settings-accounts-remove")} onClick={() => remove(account)} />
           <Button
             primary
-            label={t("settings-adler-save")}
+            label={t("settings-users-save")}
             disabled={() => !name.get().trim() || !picked.get().length || (passwordNeeded() && !password.get())}
             busy={busy}
             onClick={save}
@@ -152,7 +152,7 @@ export function Accounts() {
         }
         const { accounts, drives } = data.snapshot;
         const { preview } = computer();
-        if (preview && !accounts.length) return <view class="text-sm text-muted">{t("settings-adler-accounts-empty")}</view>;
+        if (preview && !accounts.length) return <view class="text-sm text-muted">{t("settings-accounts-empty")}</view>;
         const tiles = accounts.map((account) => {
           const drive = drives.find((d) => d.account === account.id);
           const usage = drive?.usage;

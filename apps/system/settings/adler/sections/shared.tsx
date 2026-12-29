@@ -47,9 +47,9 @@ export function edit(
       <Dialog
         title={label}
         onClose={close}
-        actions={<Button label={t("settings-adler-save")} primary disabled={() => !valid(value().trim())} onClick={submit} />}
+        actions={<Button label={t("settings-users-save")} primary disabled={() => !valid(value().trim())} onClick={submit} />}
       >
-        <TextField label={label} autoFocus selectAll value={value} onChange={set} onSubmit={submit} />
+        <TextField label={label} placeholder="" autoFocus selectAll value={value} onChange={set} onSubmit={submit} />
       </Dialog>
     );
   });

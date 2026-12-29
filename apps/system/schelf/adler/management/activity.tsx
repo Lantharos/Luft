@@ -30,7 +30,7 @@ export function ActivityDialog() {
   return (
     <Dialog title={t("store-activity")} onClose={() => display(false)}>
       {!items.length ? (
-        <view>{t("app-done")}</view>
+        <view>{t("ui-dialog-done")}</view>
       ) : (
         <view style={{ height: Math.min(300, items.length * 80) }}>
           <Scroll>
@@ -48,7 +48,7 @@ export function ActivityDialog() {
                       <Spinner />
                     ))}
                   <Button
-                    label={t(item.state === "failed" ? "store-dismiss" : "progress-cancel")}
+                    label={t(item.state === "failed" ? "ui-toast-dismiss" : "ui-dialog-cancel")}
                     onClick={() => post("schelf.stop", item.id)}
                   />
                 </view>
@@ -80,7 +80,7 @@ export function FailureDialog({ show }: { show: (item: Item) => void }) {
       onClose={close}
       actions={
         <>
-          <Button label={t("open-failed-close")} onClick={close} />
+          <Button label={t("ui-dialog-close")} onClick={close} />
           {name && (
             <Button
               primary

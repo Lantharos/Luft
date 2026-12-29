@@ -1,5 +1,7 @@
+import { formats } from "@luft/porcelain";
+
 const units = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte", "petabyte"].map(
-  (unit) => new Intl.NumberFormat(undefined, { style: "unit", unit, unitDisplay: "short", maximumFractionDigits: 1 }),
+  (unit) => new Intl.NumberFormat(formats, { style: "unit", unit, unitDisplay: "short", maximumFractionDigits: 1 }),
 );
 export function bytes(value: number) {
   let unit = 0;

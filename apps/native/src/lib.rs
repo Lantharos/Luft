@@ -8,18 +8,19 @@ use adler::{AppOptions, Interface, Role};
 
 use bridge::Bridge;
 pub use bridge::Sender;
+pub use locale::App;
 
 pub fn run<Handler: FnMut(&str, &str) + 'static>(
-    name: &'static str,
+    app: App<'_>,
     size: (u32, u32),
     interface: Interface,
     start: impl FnOnce(Sender) -> Handler + Send + 'static,
 ) -> Result<(), adler::Error> {
-    run_window(name, None, size, interface, start)
+    run_window(app, None, size, interface, start)
 }
 
 pub fn run_window<Handler: FnMut(&str, &str) + 'static>(
-    name: &'static str,
+    app: App<'_>,
     dialog: Option<(String, String)>,
     size: (u32, u32),
     interface: Interface,
@@ -27,11 +28,11 @@ pub fn run_window<Handler: FnMut(&str, &str) + 'static>(
 ) -> Result<(), adler::Error> {
     let role = dialog.map(|(title, parent)| Role::Dialog {
         title,
-        app_id: format!("com.lantharos.{}.adler", name.to_lowercase()),
+        app_id: format!("com.lantharos.{}.adler", app.slug),
         parent,
     });
     host(
-        name,
+        app,
         role,
         size,
         gio::glib::MainContext::default(),
@@ -41,14 +42,14 @@ pub fn run_window<Handler: FnMut(&str, &str) + 'static>(
 }
 
 pub fn run_independent<Handler: FnMut(&str, &str) + 'static>(
-    name: &'static str,
+    app: App<'_>,
     role: Option<Role>,
     size: (u32, u32),
     interface: Interface,
     start: impl FnOnce(Sender) -> Handler + Send + 'static,
 ) -> Result<(), adler::Error> {
     host(
-        name,
+        app,
         role,
         size,
         gio::glib::MainContext::new(),
@@ -58,14 +59,14 @@ pub fn run_independent<Handler: FnMut(&str, &str) + 'static>(
 }
 
 fn host<Handler: FnMut(&str, &str) + 'static>(
-    name: &'static str,
+    app: App<'_>,
     role: Option<Role>,
     (width, height): (u32, u32),
     context: gio::glib::MainContext,
     interface: Interface,
     start: impl FnOnce(Sender) -> Handler + Send + 'static,
 ) -> Result<(), adler::Error> {
-    let slug = name.to_lowercase();
+    let slug = app.slug;
     let app_id = format!("com.lantharos.{slug}.adler");
     let session = if role.is_none() {
         session::Session::start(&app_id)
@@ -75,13 +76,12 @@ fn host<Handler: FnMut(&str, &str) + 'static>(
         None
     };
     let role = role.unwrap_or_else(|| Role::Toplevel {
-        title: name.into(),
+        title: app.title.clone(),
         tag: session.as_ref().map(|window| window.tag.clone()),
         app_id,
     });
     let bridge = Bridge::new(start, session.as_ref(), context)?;
-    let messages = locale::load(&slug)?;
-    bridge.sender.send("porcelain.locale", &messages);
+    bridge.sender.send("porcelain.locale", &app.messages());
     if let Some(state) = bridge.sender.restored() {
         bridge.sender.send("window.restored", state);
     }

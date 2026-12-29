@@ -182,7 +182,7 @@ function edit(action: Action, entries: Entry[]) {
           onClose={cancel}
           actions={
             <>
-              <Button label={t("rover-cancel")} onClick={cancel} disabled={() => job.busy() && way() !== "key"} />
+              <Button label={t("ui-dialog-cancel")} onClick={cancel} disabled={() => job.busy() && way() !== "key"} />
               <Button primary label={submitLabel} disabled={invalid} busy={job.busy} onClick={submit} />
             </>
           }

@@ -3,23 +3,11 @@
 	import { Dialog } from '@luft/ui';
 	import { checkTitle } from '../../format';
 	import type { CheckResult, Release } from '../../store';
-	import { readable } from './checks';
-
-	const FIXES: Partial<Record<CheckResult['name'], string>> = {
-		namespace: 'developer-fix-namespace',
-		version: 'developer-fix-version',
-		platforms: 'developer-fix-platforms',
-		files: 'developer-fix-files',
-		attestation: 'developer-fix-attestation',
-		listing: 'developer-fix-listing',
-		permissions: 'developer-fix-permissions',
-		impersonation: 'developer-fix-impersonation',
-		licence: 'developer-fix-licence'
-	};
+	import { readable, suggestedFix } from './details';
 
 	let { check, release, onclose }: { check: CheckResult; release: Release; onclose: () => void } = $props();
 
-	const fix = $derived(check.status === 'passed' && !release.permissions_widened ? undefined : FIXES[check.name]);
+	const fix = $derived(suggestedFix(check, release));
 	const pairs = $derived(readable(check.detail));
 </script>
 

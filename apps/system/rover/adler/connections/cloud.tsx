@@ -1,5 +1,5 @@
 import { copyText, createSignal, feed, open, type Key } from "@lantharos/adler";
-import { Button, Dialog, Icon, NavItem, TextField, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, NavItem, TextField, colors, t, formats, language } from "@luft/porcelain";
 import type { Browser, Entry } from "../model.ts";
 import { addAccount, drives, holding } from "./drives.tsx";
 import { close, cloudAction, item, Message, path, show, task, uri, type Item } from "./state.tsx";
@@ -17,7 +17,7 @@ const listing = feed<{ folder: string; states: Record<string, "online" | "local"
 );
 const documents = new WeakMap<Entry, Document>();
 export const isCloudDocument = (entry: Entry) => documents.has(entry);
-const compare = new Intl.Collator(undefined, { numeric: true });
+const compare = new Intl.Collator(language, { numeric: true });
 type Mark = "online" | "local" | "syncing";
 const marks = new WeakMap<Entry, Mark>();
 const state = (entry: Entry) => marks.get(entry);
@@ -54,7 +54,7 @@ export function cloudListing(entries: Entry[], location: string | undefined): En
       hidden: false,
       thumbnail: null,
       kind: t("rover-cloud-online-document"),
-      modified: doc.modified ? new Date(doc.modified * 1000).toLocaleDateString() : null,
+      modified: doc.modified ? new Date(doc.modified * 1000).toLocaleDateString(formats) : null,
       timestamp: doc.modified,
       original: null,
       size: null,
@@ -103,7 +103,7 @@ function rename(entry: Entry) {
         onClose={job.finish}
         actions={
           <>
-            <Button label={t("rover-cancel")} onClick={job.finish} />
+            <Button label={t("ui-dialog-cancel")} onClick={job.finish} />
             <Button primary label={t("rover-rename-confirm")} disabled={invalid} busy={job.busy} onClick={submit} />
           </>
         }

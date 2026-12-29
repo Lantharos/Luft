@@ -1,8 +1,8 @@
 import { loading } from "../connections/common";
 import { app, apps, feed, post, type Child } from "@lantharos/adler";
 import { Button, colors, Dialog, Icon, IconButton, Switch, t } from "@luft/porcelain";
-import { AddTile, Dashboard } from "./dashboard";
-import { row } from "../controls";
+import { Dashboard } from "./dashboard";
+import { heading, row } from "../controls";
 import { chooseOption, computer, empty, setDialog, type Choice } from "./shared";
 
 export function appIcon(src: string, size = 34) {
@@ -65,38 +65,11 @@ export function Startup({ inline = false }: { inline?: boolean } = {}) {
           .map((item) => ({ id: item.id + ".desktop", label: item.name }))
           .sort((a, b) => a.label.localeCompare(b.label));
     const choose = () => chooseApp(t("settings-apps-startup-add-title"), choices, null, (id) => send(id, "add"));
-    if (inline) {
-      const tiles = entries.map((entry) => (
-        <view class="grow items-center gap-2.5 py-2.5 px-3.5 rounded-[18px] bg-raised" style={{ minHeight: 60 }}>
-          {appIcon(installedIcon(entry.id), 30)}
-          <view class="grow min-w-0 text-sm truncate">{entry.name}</view>
-          {!preview && entry.removable && (
-            <IconButton
-              icon="x"
-              label={t("settings-apps-startup-remove", { app: entry.name })}
-              onClick={() => send(entry.id, "remove")}
-            />
-          )}
-          {preview ? (
-            <view class="text-sm text-muted">
-              {t(entry.enabled ? "settings-sound-system-on" : "settings-sound-system-off")}
-            </view>
-          ) : (
-            <Switch
-              label={t("settings-apps-startup-app", { app: entry.name })}
-              checked={entry.enabled}
-              onChange={(on) => send(entry.id, on ? "enable" : "disable")}
-            />
-          )}
-        </view>
-      ));
-      if (choices.length) tiles.push(<AddTile label={t("settings-apps-startup-add")} onClick={choose} />);
-      return tiles.length > 0 && <Dashboard items={tiles} />;
-    }
     const add = choices.length > 0 && <Button label={t("settings-apps-startup-add")} onClick={choose} />;
-    if (!entries.length) return empty("app-window", "settings-adler-startup-empty", add);
+    if (!inline && !entries.length) return empty("app-window", "settings-startup-empty", add);
     return (
       <>
+        {inline && heading("settings-apps-startup", add)}
         {entries.map((entry) => (
           <AppRow icon={installedIcon(entry.id)} name={entry.name}>
             {preview ? (
@@ -121,7 +94,7 @@ export function Startup({ inline = false }: { inline?: boolean } = {}) {
             )}
           </AppRow>
         ))}
-        {add && <view class="pt-3 px-2">{add}</view>}
+        {!inline && add && <view class="pt-3 px-2">{add}</view>}
       </>
     );
   };
@@ -140,7 +113,7 @@ export function Permissions({ inline = false }: { inline?: boolean } = {}) {
               return row(
                 label,
                 computer().preview ? (
-                  t(allowed ? "settings-adler-allowed" : "settings-adler-denied")
+                  t(allowed ? "settings-allowed" : "settings-denied")
                 ) : (
                   <Switch
                     label={label}
@@ -157,8 +130,8 @@ export function Permissions({ inline = false }: { inline?: boolean } = {}) {
   return () => {
     const list = grants();
     if (list === undefined) return loading();
-    if (!list) return empty("shield-alert", "settings-adler-permissions-unavailable");
-    if (!Object.keys(list).length) return empty("shield-check", "settings-adler-permissions-empty");
+    if (!list) return empty("shield-alert", "settings-permissions-unavailable");
+    if (!Object.keys(list).length) return empty("shield-check", "settings-permissions-empty");
     const items = Object.entries(list)
       .map(([id, values]) => {
         const info = app(id);
@@ -191,7 +164,7 @@ export function Permissions({ inline = false }: { inline?: boolean } = {}) {
         const states = Object.values(values);
         const status =
           states.length === 1
-            ? t(states[0] ? "settings-adler-allowed" : "settings-adler-denied")
+            ? t(states[0] ? "settings-allowed" : "settings-denied")
             : t("settings-apps-permissions-allowed", { allowed: states.filter(Boolean).length, total: states.length });
         return (
           <AppRow icon={icon} name={name} detail={permissions.join(", ")} open={() => open(id, name)}>

@@ -41,5 +41,5 @@
 		<TrafficGraph down={traffic.down} up={traffic.up} />
 	</HomeCard>
 {:else}
-	<HomeCard icon={Wifi} tint="connections" link="network" size="large" title={wifiOff ? t('settings-home-wifi-off') : t('settings-home-offline')} />
+	<HomeCard icon={Wifi} tint="connections" link="network" size="large" title={wifiOff ? t('settings-network-wifi-off') : t('settings-network-link-disconnected')} />
 {/if}

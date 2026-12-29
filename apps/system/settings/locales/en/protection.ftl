@@ -39,8 +39,8 @@ settings-privacy-lock-immediately = Immediately
 settings-privacy-app-access = App access
 settings-privacy-location-services = Location services
 settings-privacy-location-services-hint = For maps, weather and time zones
-settings-privacy-camera-allow = Allow apps to use the camera
-settings-privacy-microphone-allow = Allow apps to use the microphone
+settings-privacy-camera-allow = Camera
+settings-privacy-microphone-allow = Microphone
 
 ## Privacy: things looked up online
 

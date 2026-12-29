@@ -1,5 +1,5 @@
 import { createSignal, textScale } from "@lantharos/adler";
-import { Icon, t } from "@luft/porcelain";
+import { Icon } from "@luft/porcelain";
 import type { Item } from "../catalog.ts";
 import { path } from "../store/data.ts";
 
@@ -7,13 +7,6 @@ export interface ListingProps {
   items: Item[];
   show: (item: Item) => void;
 }
-
-const captions = new Map(
-  ["easel", "draft", "mailman", "magpie", "heft", "Strays", "Focus", "NowPlaying", "Seasons"].map((name) => [
-    `com.lantharos.${name}`,
-    `product-${name.toLowerCase()}`,
-  ]),
-);
 
 export function Artwork({ item, size }: { item: Item; size: number }) {
   const src = path(item.icon ?? "");
@@ -44,8 +37,7 @@ export function Products({
       onLayout={(span) => setColumns(Math.max(1, Math.min(3, Math.floor(span / (width * textScale())))))}
     >
       {items.map((item, index) => {
-        const caption = captions.get(item.id);
-        const summary = caption ? t(caption) : item.summary;
+        const summary = item.summary?.trim();
         return (
           <view
             class="items-center rounded-xl gap-3 px-2 py-3 hover:bg-hover active:bg-selected"
@@ -57,7 +49,7 @@ export function Products({
             <Artwork size={compact ? 49 : 54} item={item} />
             <view class="flex-col w-0 grow gap-1">
               <view class="text-text text-base font-semibold">{item.name}</view>
-              {summary && summary !== item.name && <view class="text-muted text-[13px]">{summary}</view>}
+              {summary && summary !== item.name && <view class="text-muted text-[13px] truncate">{summary}</view>}
             </view>
           </view>
         );

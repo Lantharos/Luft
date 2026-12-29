@@ -8,4 +8,6 @@ Use `Shell` for the sidebar and title bar. Give it a title, optional leading con
 
 `Search` uses Ctrl+F to focus and Escape to clear. `NavItem` and `IconButton` accept reactive selection state. Pass a colour as `plate` on each `NavItem` in a sidebar to put its icon on a tinted background. Use `spacing={[top, bottom]}` to include space between groups in the clickable area of a tinted row. The selection slides between entries. Set `keepFocus` on an `IconButton` that adjusts a search filter so typing can continue in the field.
 
-Use a [Mochi](../symbols) name for icons. Use `colors.accent` and `colors.accentText` together for selected controls. These roles follow the current Roof palette while the window is open. Tailwind classes use the base tokens. The window follows the desktop’s light and dark style, high contrast and text size. Use `t` with a Fluent message from the app or shared controls.
+Use a [Mochi](../symbols) name for icons. Use `colors.accent` and `colors.accentText` together for selected controls. These roles follow the current Roof palette while the window is open. Tailwind classes use the base tokens. The window follows the desktop’s light and dark style, high contrast and text size.
+
+Use `t` with a Fluent message from the app or shared controls. Use `language` for text and `formats` for dates and numbers. For 75%, call `percent(0.75)` or `percentPoints(75)`.

@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createSignal, feed, onKey, post, type Accessor, For } from "@lantharos/adler";
 import { colors, dialogOpen, Icon, t, textFocused } from "@luft/porcelain";
 import { label, type Browser, type Entry, type Place } from "../model.ts";
+import { FolderFailure } from "../listing/empty.tsx";
 import { Art } from "../art.tsx";
 import { ContextMenu } from "../actions.tsx";
 import type { Tabs } from "./tabs.tsx";
@@ -51,7 +52,12 @@ function Column({
         onScroll={(dy) => scroll(Math.max(0, Math.min(limit(), y() + dy)))}
       >
         {() =>
-          !files().length && <view class="text-sm text-muted p-3">{app.folder()?.error ?? t("rover-empty-folder-title")}</view>
+          !files().length &&
+          (!parent && app.folder()?.error ? (
+            <FolderFailure app={app} />
+          ) : (
+            <view class="text-sm text-muted p-3">{t("rover-empty-folder-title")}</view>
+          ))
         }
         <For
           each={() =>

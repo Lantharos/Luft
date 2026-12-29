@@ -1,9 +1,0 @@
-settings-adler-other-systems = Other operating systems
-settings-adler-no-systems = No other systems found
-settings-adler-protection-unavailable = Device security information is unavailable
-settings-adler-restart-warning = Save your work before restarting.
-settings-adler-restart-title = Restart this computer?
-settings-adler-cancel-encryption = Cancel device encryption?
-settings-adler-passphrase-length = Use at least eight characters.
-settings-adler-finish-key = Save or print the key, or check your written copy first.
-settings-adler-key-back = Show the key again

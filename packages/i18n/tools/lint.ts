@@ -14,12 +14,18 @@ interface Component {
 }
 
 const ROOT = join(import.meta.dir, '../../..');
-const SHARED_BUNDLES: Record<string, string[]> = { settings: ['ui', 'settings-pages', 'organization'], setup: ['ui', 'organization'], meet: ['ui'], rover: ['ui'] };
-const SOURCE_FILE = /\.(ts|js|svelte|astro|rs|toml|json)$/;
+const SHARED_BUNDLES: Record<string, string[]> = {
+	settings: ['ui', 'settings-pages', 'organization'],
+	setup: ['ui', 'organization'],
+	meet: ['ui'],
+	rover: ['ui', 'rover-desktop'],
+	schelf: ['ui']
+};
+const SOURCE_FILE = /\.(tsx?|js|svelte|astro|rs|toml|json)$/;
 const TEST_FILE = /\.test\.ts$/;
 const ID = `([a-z][a-z0-9-]*)(?:\\.[a-z][a-z0-9-]*)?`;
 const REFERENCES = [
-	new RegExp(`(?<![\\w.$])t\\(\\s*['"\`]${ID}['"\`]`, 'g'),
+	new RegExp(`(?<![\\w.$])t\\(\\s*['"\`]${ID}['"\`](\\s*\\+)?`, 'g'),
 	new RegExp(`bindText\\([^,()]+,\\s*['"\`]${ID}['"\`]`, 'g'),
 	new RegExp(`\\bt!\\(\\s*[\\w:]+\\s*,\\s*"${ID}"`, 'g'),
 	new RegExp(`\\.(?:t|format)\\(\\s*"${ID}"`, 'g')
@@ -130,8 +136,11 @@ for (const component of components) {
 	}
 	for (const file of files) {
 		const content = readFileSync(file, 'utf8');
-		for (const id of REFERENCES.flatMap((pattern) => [...content.matchAll(pattern)].map((match) => match[1]))) {
-			if (!visible.has(id)) problems.push(`${relative(ROOT, file)}: ${id} has no English message`);
+		for (const pattern of REFERENCES) {
+			for (const [, id, prefix] of content.matchAll(pattern)) {
+				if (prefix ? [...visible].some((key) => key.startsWith(id)) : visible.has(id)) continue;
+				problems.push(`${relative(ROOT, file)}: ${id} has no English message`);
+			}
 		}
 		for (const { line, text: literal } of hardCoded(file, content)) {
 			const path = relative(ROOT, file);

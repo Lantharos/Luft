@@ -1,6 +1,6 @@
 export { colors, paletteColor } from "./colors.ts";
 export { Icon, IconButton, NavItem, Switch, ToolbarGroup } from "./controls.tsx";
-export { language, t } from "./locale.ts";
+export { formats, language, percent, percentPoints, t } from "./locale.ts";
 export { Search } from "./input/search.tsx";
 export { Shell, Scroll } from "./shell.tsx";
 export { TextField } from "./input/field.tsx";

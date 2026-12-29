@@ -13,6 +13,8 @@ bun run preview rover "$HOME/Pictures"
 bun run preview schelf
 ```
 
+The apps embed their Fluent catalogs at build time. Use `LUFT_LOCALE=de bun run preview settings` to try German or `LUFT_LOCALE=en-XA` to check text expansion. Missing messages use English.
+
 Each preview opens in nested Kestrel with an in-memory settings backend. System and software changes are disabled there. **Rover works on real files**, including when you use the preview command. Use a scratch folder to try file operations. Launchers and links also open real apps.
 
 - Settings opens on Home. Click a tile to open its page, or press Ctrl+F to search. In Appearance, try Wallpaper, Lock screen, Colors and Themes. In Devices, choose an illustration to open its controls. Pen appears when the computer has a built-in or connected pen tablet. Sidebar icons follow the desktop accent. Network and power controls depend on your hardware. Use Alt+Left and Alt+Right to move through your history. Accessibility controls how much motion you see.

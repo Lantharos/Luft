@@ -221,7 +221,7 @@ function picker(config: Config, places: Place[]) {
             onClose={close}
             actions={
               <>
-                <Button label={t("rover-cancel")} onClick={close} />
+                <Button label={t("ui-dialog-cancel")} onClick={close} />
                 <Button
                   destructive
                   label={t("rover-chooser-replace")}
@@ -387,7 +387,7 @@ function picker(config: Config, places: Place[]) {
             </view>
           )
         }
-        <Button label={t("rover-cancel")} onClick={quit} />
+        <Button label={t("ui-dialog-cancel")} onClick={quit} />
         <Button primary label={action} disabled={disabled} onClick={accept} />
       </view>
     </Shell>

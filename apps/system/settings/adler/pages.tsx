@@ -16,7 +16,7 @@ import { Taskbar } from "./sections/taskbar";
 import { SoundPage } from "./sections/audio";
 import { edit, jump, picker } from "./sections/shared";
 import { type Child } from "@lantharos/adler";
-import { t } from "@luft/porcelain";
+import { t, percent, percentPoints } from "@luft/porcelain";
 import { schedule } from "./devices/clock";
 import { Displays, Language, Power } from "./sections/devices";
 import { ExtensionsPage } from "./extensions/page";
@@ -45,7 +45,7 @@ const iconName = () => {
   const style = read("luft.app-icon-style");
   return t("settings-appearance-icons-" + (style === "default" ? "original" : style));
 };
-const size = () => textSize() + "%";
+const size = () => percentPoints(textSize());
 
 export const details = {
   themes: { title: "settings-page-themes", icon: "layers", body: Themes },
@@ -61,8 +61,7 @@ export const details = {
     body: () => [
       <Materials />,
       () =>
-        read("glass.material") === "rina" &&
-        adjust("glass.rina-frost", "settings-appearance-glass-frost", 0, 1, 0.05, (v) => Math.round(v * 100) + "%"),
+        read("glass.material") === "rina" && adjust("glass.rina-frost", "settings-appearance-glass-frost", 0, 1, 0.05, percent),
       toggle("glass.blurs", "settings-appearance-glass-blurs", "wallpaper", "everything"),
       toggle("glass.wallpaper-on-power-saver", "settings-appearance-glass-power-saver"),
     ],

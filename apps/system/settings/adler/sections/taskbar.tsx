@@ -64,7 +64,7 @@ export function Taskbar() {
           )
         }
         {segment(
-          "settings-adler-edge",
+          "settings-edge",
           current,
           EDGES.map((edge) => [edge, "settings-taskbar-bar-" + edge]),
           (next) => {

@@ -17,12 +17,7 @@ import { tabs, TabStrip, type Tabs } from "./navigation/tabs.tsx";
 function History({ app }: { app: Browser }) {
   return (
     <ToolbarGroup>
-      <IconButton
-        icon="go-previous"
-        label={t("rover-toolbar-back")}
-        disabled={() => !app.previous().length}
-        onClick={app.back}
-      />
+      <IconButton icon="go-previous" label={t("ui-dialog-back")} disabled={() => !app.previous().length} onClick={app.back} />
       <IconButton icon="go-next" label={t("rover-toolbar-forward")} disabled={() => !app.next().length} onClick={app.forward} />
       <IconButton icon="arrow-up" label={t("rover-toolbar-parent")} disabled={() => !app.folder()?.parent} onClick={app.up} />
     </ToolbarGroup>

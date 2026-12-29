@@ -1,5 +1,5 @@
 import { createMemo, createEffect, createSignal, displaysOn, feed, post, untrack, type Child } from "@lantharos/adler";
-import { colors, Switch, Dialog, Icon, IconButton, t } from "@luft/porcelain";
+import { colors, Switch, Dialog, Icon, IconButton, t, percent } from "@luft/porcelain";
 import { change, read, row, stepper, toggle } from "../controls";
 import { computer, chooseOption, picker, setDialog } from "./shared";
 import { close, loading, scroll } from "../connections/common";
@@ -35,7 +35,6 @@ interface Sound {
 
 const audio = (action: string, params: object) => post("settings.audio", { action, ...params });
 const options = (items: Choice[]) => items.map(({ name, description }) => ({ id: name, label: description }));
-const percent = (v: number) => Math.round(v * 100) + "%";
 const balance = (v: number) =>
   v === 0
     ? t("settings-sound-balance-center")
@@ -269,7 +268,7 @@ export function SoundPage() {
         state() === "loading" ? (
           loading()
         ) : state() === "unavailable" ? (
-          <view class="text-sm text-muted py-3">{t("settings-adler-audio-unavailable")}</view>
+          <view class="text-sm text-muted py-3">{t("settings-audio-unavailable")}</view>
         ) : (
           <view class="flex-wrap gap-3 mb-6">
             {deviceCard("output")}

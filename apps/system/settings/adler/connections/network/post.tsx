@@ -23,7 +23,7 @@ function pair() {
       <Dialog
         title={t("settings-post-pair")}
         onClose={close}
-        actions={<Button label={t("settings-post-cancel")} onClick={close} />}
+        actions={<Button label={t("ui-dialog-cancel")} onClick={close} />}
       >
         <view class="text-sm">{() => t("settings-post-pair.description", { name: name() })}</view>
         {() =>

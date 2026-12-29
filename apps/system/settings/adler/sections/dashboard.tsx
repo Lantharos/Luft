@@ -17,7 +17,7 @@ export function more(title: string, render: () => Child) {
               title={t(title)}
               width={590}
               onClose={close}
-              actions={<Button label={t("settings-more-done")} primary onClick={close} />}
+              actions={<Button label={t("ui-dialog-done")} primary onClick={close} />}
             >
               {scroll(render())}
             </Dialog>

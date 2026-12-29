@@ -1,12 +1,12 @@
 import { KeyboardTools } from "../keyboard/dictation";
 import { createSignal, feed, textScale, tone } from "@lantharos/adler";
-import { colors, Icon, IconButton, Switch, TextField, t } from "@luft/porcelain";
+import { colors, Icon, IconButton, Switch, TextField, t, formats, percent } from "@luft/porcelain";
 import { adjust, change, Group, heading, options, read, row, segment, select, stepper, toggle } from "../controls";
 import { MouseBody } from "../visual/devices";
 import { picker, type Choice } from "./shared";
 
-const delay = (time: number) => t("settings-adler-delay", { time });
-const speed = (v: number) => Math.round((v + 1) * 50) + "%";
+const delay = new Intl.NumberFormat(formats, { style: "unit", unit: "millisecond" }).format;
+const speed = (v: number) => percent((v + 1) / 2);
 
 function Inputs() {
   const layouts = feed<Choice<string>[]>("settings.layouts");
@@ -67,7 +67,7 @@ function Inputs() {
 
 export function Keyboard() {
   const [test, type] = createSignal("");
-  const label = t("settings-adler-test-typing");
+  const label = t("settings-test-typing");
   const caps = /^caps:|^ctrl:(nocaps|swapcaps)$/;
   const keys = () => read<string[]>("sources.xkb-options");
   const options = [
@@ -87,7 +87,7 @@ export function Keyboard() {
           label={label}
           placeholder={label}
           leading={<Icon name="keyboard" size={18} />}
-          trailing={() => test() && <IconButton label={t("settings-adler-clear-typing")} icon="x" onClick={() => type("")} />}
+          trailing={() => test() && <IconButton label={t("settings-clear-typing")} icon="x" onClick={() => type("")} />}
         />
       </view>
       <KeyboardTools />
@@ -206,14 +206,7 @@ function Touchpad() {
         enabled() && (
           <Group>
             {adjust("touchpad.speed", "settings-mouse-touchpad-speed", -1, 1, 0.1, speed)}
-            {adjust(
-              "touchpad.scroll-speed",
-              "settings-mouse-touchpad-scroll-speed",
-              0.35,
-              2.83,
-              0.1,
-              (v) => Math.round(v * 100) + "%",
-            )}
+            {adjust("touchpad.scroll-speed", "settings-mouse-touchpad-scroll-speed", 0.35, 2.83, 0.1, percent)}
             {toggle("touchpad.tap-to-click", "settings-mouse-touchpad-tap")}
             {toggle("touchpad.natural-scroll", "settings-mouse-touchpad-natural-scrolling")}
             {toggle("touchpad.disable-while-typing", "settings-mouse-touchpad-disable-typing")}
@@ -267,13 +260,13 @@ function PenTest() {
   return (
     <view
       class="relative h-[165px] rounded-[16px] overflow-hidden items-center justify-center bg-recess mb-3"
-      accessibility={{ role: "group", label: t("settings-adler-pen-test") }}
+      accessibility={{ role: "group", label: t("settings-pen-test") }}
     >
       {() =>
         !marked() && (
           <view class="text-sm text-muted gap-2 items-center">
             <Icon name="pen-line" color={colors.muted} size={17} />
-            <view>{t("settings-adler-pen-test")}</view>
+            <view>{t("settings-pen-test")}</view>
           </view>
         )
       }
@@ -293,7 +286,7 @@ function PenTest() {
           <view class="absolute top-2 right-2">
             <IconButton
               icon="eraser"
-              label={t("settings-adler-pen-clear")}
+              label={t("settings-pen-clear")}
               onClick={() => {
                 clear((n) => n + 1);
                 mark(false);

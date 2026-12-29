@@ -1,4 +1,4 @@
-import { EmptyState } from "./listing/empty.tsx";
+import { EmptyState, FolderFailure } from "./listing/empty.tsx";
 import { grid } from "./listing/groups";
 import { fields, Head, Cells } from "./listing/fields";
 import { For, batch, createEffect, createMemo, createSignal, onKey, tone, type Style } from "@lantharos/adler";
@@ -37,17 +37,7 @@ function Tile({ entry, app, size }: { entry: Entry; app: Browser; size: number }
 }
 
 function Empty({ app }: { app: Browser }) {
-  const error = app.folder()?.error;
-  if (error)
-    return (
-      <EmptyState
-        icon="circle-alert"
-        title={t("rover-empty-failed-title")}
-        message={error}
-        action={t("rover-more-refresh")}
-        run={app.reload}
-      />
-    );
+  if (app.folder()?.error) return <FolderFailure app={app} />;
   if (app.query())
     return (
       <EmptyState
@@ -58,10 +48,7 @@ function Empty({ app }: { app: Browser }) {
       />
     );
   if (app.inTrash()) return <EmptyState icon="user-trash" title={t("rover-trash-empty")} />;
-  if (app.location() === "recent:///")
-    return (
-      <EmptyState icon="document-open-recent" title={t("rover-empty-recent-title")} message={t("rover-empty-recent-message")} />
-    );
+  if (app.location() === "recent:///") return <EmptyState icon="document-open-recent" title={t("rover-empty-recent-title")} />;
   const title = t("rover-empty-folder-title");
   if (app.virtual()) return <EmptyState icon="folder-open" title={title} />;
   return <EmptyState icon="folder-open" title={title} action={t("rover-new-folder")} run={() => app.create("folder")} />;

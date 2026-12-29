@@ -4,6 +4,13 @@ use luft_native::{Sender, run};
 mod backend;
 
 fn main() -> Result<(), adler::Error> {
+    static ROVER: luft_i18n::Localizer =
+        luft_i18n::localizer!("../system/rover/locales", ["rover", "dialogs"]);
+    let app = luft_native::App {
+        slug: "rover",
+        title: "Rover".into(),
+        catalogs: &[&ROVER, &l10n::L10N],
+    };
     let command = std::env::args_os().nth(1);
     match command.as_deref().and_then(std::ffi::OsStr::to_str) {
         Some(rover_lib::HOLD_FILE) => rover_lib::hold_file()?,
@@ -21,19 +28,16 @@ fn main() -> Result<(), adler::Error> {
                 config.title.clone()
             };
             luft_native::run_window(
-                "Rover",
+                app,
                 Some((title, parent)),
                 (1036, 672),
                 adler::interface!("chooser"),
                 move |out| backend::chooser::start(config, out),
             )?;
         }
-        _ if !rover_lib::browsing_refused() => run(
-            "Rover",
-            (1036, 672),
-            adler::interface!("rover"),
-            backend::start,
-        )?,
+        _ if !rover_lib::browsing_refused() => {
+            run(app, (1036, 672), adler::interface!("rover"), backend::start)?
+        }
         _ => {}
     }
     Ok(())

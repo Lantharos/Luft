@@ -207,12 +207,30 @@ fn entries(folder: &File) -> Result<Vec<Entry>, glib::Error> {
 }
 
 #[derive(Serialize)]
+#[serde(tag = "kind", content = "message", rename_all = "lowercase")]
+enum FolderError {
+    Denied,
+    Missing,
+    Other(String),
+}
+
+impl From<glib::Error> for FolderError {
+    fn from(error: glib::Error) -> Self {
+        match error.kind::<gio::IOErrorEnum>() {
+            Some(gio::IOErrorEnum::PermissionDenied) => Self::Denied,
+            Some(gio::IOErrorEnum::NotFound) => Self::Missing,
+            _ => Self::Other(error.message().to_owned()),
+        }
+    }
+}
+
+#[derive(Serialize)]
 struct Folder {
     address: String,
     path: Vec<Place>,
     parent: Option<String>,
     entries: Vec<Entry>,
-    error: Option<String>,
+    error: Option<FolderError>,
     free: Option<String>,
 }
 
@@ -241,7 +259,7 @@ fn read(folder: &File, out: &Sender) {
     path.reverse();
     let (entries, error) = match entries(folder) {
         Ok(entries) => (entries, None),
-        Err(error) => (Vec::new(), Some(error.message().to_owned())),
+        Err(error) => (Vec::new(), Some(error.into())),
     };
     let free = folder
         .query_filesystem_info("filesystem::free", Cancellable::NONE)

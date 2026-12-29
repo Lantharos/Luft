@@ -32,7 +32,7 @@ function checkWritten(sheet: KeySheet) {
         onClose={back}
         actions={
           <>
-            <Button label={t("settings-adler-key-back")} onClick={back} />
+            <Button label={t("settings-key-back")} onClick={back} />
             <Button primary disabled={() => !ready()} label={t("settings-protection-continue")} onClick={next} />
           </>
         }
@@ -85,7 +85,7 @@ export function showKey(sheet: KeySheet) {
     const ready = () => !!kept() || !(sheet.required || sheet.next);
     const finish = () => {
       if (job.busy()) return;
-      if (sheet.required && !ready()) job.fail(t("settings-adler-finish-key"));
+      if (sheet.required && !ready()) job.fail(t("settings-finish-key"));
       else close();
     };
     return (

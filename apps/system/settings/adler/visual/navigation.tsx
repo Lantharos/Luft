@@ -31,7 +31,10 @@ export function NavTile({
       </view>
       <view class="grow min-w-0 flex-col gap-0.5">
         <view class="text-sm font-medium truncate">{title}</view>
-        {value && <view class="text-[12.5px] text-muted truncate">{value}</view>}
+        {() => {
+          const detail = typeof value === "function" ? value() : value;
+          return detail && <view class="text-[12.5px] text-muted truncate">{detail}</view>;
+        }}
       </view>
       <Icon name="chevron-right" size={14} color={colors.muted} />
     </view>

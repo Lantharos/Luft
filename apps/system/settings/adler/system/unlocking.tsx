@@ -229,7 +229,7 @@ function passphrase(key: string) {
         <TextField secret autoFocus label={t("ui-passphrase-field")} value={pass} onChange={set} />
         <TextField secret label={t("ui-passphrase-confirm")} value={again} onChange={repeat} onSubmit={submit} />
         <view class="text-sm text-muted">
-          {() => t(again() && pass() !== again() ? "ui-passphrase-mismatch" : "settings-adler-passphrase-length")}
+          {() => t(again() && pass() !== again() ? "ui-passphrase-mismatch" : "settings-passphrase-length")}
         </view>
       </Dialog>
     );

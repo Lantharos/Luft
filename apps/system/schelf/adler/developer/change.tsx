@@ -106,7 +106,7 @@ export function ChangeDialog() {
         actions={
           <>
             <Button
-              label={t(current && current.status !== "pending" ? "developer-done" : "developer-cancel")}
+              label={t(current && current.status !== "pending" ? "ui-dialog-done" : "ui-dialog-cancel")}
               onClick={close}
               disabled={pending}
             />

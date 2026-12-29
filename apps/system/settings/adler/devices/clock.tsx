@@ -1,5 +1,5 @@
 import { after, createEffect, createMemo, createSignal, displaysOn, feed, onCleanup } from "@lantharos/adler";
-import { colors, Icon, Button, Dialog, IconButton, language, Switch, t } from "@luft/porcelain";
+import { colors, Icon, Button, Dialog, IconButton, Switch, t, formats, language } from "@luft/porcelain";
 import type { Clock, Zone } from "../../src/lib/bindings";
 import {
   city,
@@ -126,7 +126,7 @@ export function schedule(key: string, id: string) {
   const title = t(id);
   const format = createMemo(
     () =>
-      new Intl.DateTimeFormat(language, {
+      new Intl.DateTimeFormat(formats, {
         hour: hour12() ? "numeric" : "2-digit",
         minute: "2-digit",
         hourCycle: hour12() ? "h12" : "h23",
@@ -135,7 +135,7 @@ export function schedule(key: string, id: string) {
   );
   const show = () => {
     const minutes = current();
-    const parts = timeFields({ hour: Math.floor(minutes / 60), minute: minutes % 60 }, language);
+    const parts = timeFields({ hour: Math.floor(minutes / 60), minute: minutes % 60 }, formats);
     const save = () => {
       const { hour, minute } = parts.value();
       change({ [key]: hour + minute / 60 });
@@ -209,7 +209,7 @@ export function ticker() {
 export function ClockSettings({ locale, now }: { locale: () => string; now: () => number }) {
   const clock = feed<Clock | null>("settings.clock"),
     zones = feed<Zone[] | null>("settings.zones");
-  const zone = createMemo(() => clock()?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const zone = createMemo(() => clock()?.timezone ?? Intl.DateTimeFormat(formats).resolvedOptions().timeZone);
 
   const date = createMemo(() => new Intl.DateTimeFormat(locale(), { dateStyle: "full", timeZone: zone() }));
   const time = createMemo(

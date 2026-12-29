@@ -119,7 +119,7 @@ function Locations({ data, send }: { data: Places; send: Send }) {
           <view class="text-muted">{t("app-places-no-drives")}</view>
         )}
         <view>
-          <Button label={t("app-places-cancel")} onClick={() => setGiving(false)} />
+          <Button label={t("ui-dialog-cancel")} onClick={() => setGiving(false)} />
         </view>
       </view>
     ) : (

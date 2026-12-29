@@ -1,5 +1,5 @@
 import { after, feed, onCleanup, post, type Child } from "@lantharos/adler";
-import { t } from "@luft/porcelain";
+import { t, formats } from "@luft/porcelain";
 import { isText } from "../../src/lib/utils/classify";
 import type { Entry } from "../model";
 import type { Text } from "./text";
@@ -82,7 +82,7 @@ export function Details({ data, Row }: { data: Data; Row: (props: { name: string
         )}
         {duration !== null && <Row name={t("rover-details-duration")} value={time(duration)} />}
         {details.created !== null && (
-          <Row name={t("rover-properties-created")} value={new Date(details.created * 1000).toLocaleDateString()} />
+          <Row name={t("rover-properties-created")} value={new Date(details.created * 1000).toLocaleDateString(formats)} />
         )}
         {details.linkTarget && <Row name={t("rover-properties-points-to")} value={details.linkTarget} />}
       </>

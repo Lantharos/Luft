@@ -245,7 +245,7 @@ export function PreferenceDialog() {
         actions={
           <>
             <Button
-              label={t(section === "main" ? "account-done" : "remove-cancel")}
+              label={t(section === "main" ? "ui-dialog-done" : "ui-dialog-cancel")}
               onClick={close}
               disabled={() => !!busy()}
             />

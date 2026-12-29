@@ -13,6 +13,10 @@ import type { Tabs } from "./navigation/tabs.tsx";
 import type { Browser } from "./model.ts";
 import type { DialogState } from "./files/state.ts";
 
+const ctrl = t("rover-key-ctrl");
+const alt = t("rover-key-alt");
+const shift = t("rover-key-shift");
+
 interface Item {
   label: string;
   icon: string;
@@ -28,8 +32,8 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
   const items: Item[] = [];
   const add = (label: string, icon: string, run: () => void, hint?: string) => items.push({ label: t(label), icon, run, hint });
   if (!entries.length) {
-    if (app.canUndo()) add("rover-history-undo", "undo-2", app.undo, "Ctrl Z");
-    if (app.canRedo()) add("rover-history-redo", "redo-2", app.redo, "Ctrl ⇧ Z");
+    if (app.canUndo()) add("ui-edit-undo", "undo-2", app.undo, `${ctrl}+Z`);
+    if (app.canRedo()) add("ui-edit-redo", "redo-2", app.redo, `${ctrl}+${shift}+Z`);
   }
   if (app.location() === "trash:///") {
     if (entries.length) {
@@ -40,7 +44,7 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
     }
   } else if (!app.inTrash()) {
     if (!app.virtual() && !entries.length) {
-      add("rover-new-folder", "folder-plus", () => app.create("folder"), "Ctrl ⇧ N");
+      add("rover-new-folder", "folder-plus", () => app.create("folder"), `${ctrl}+${shift}+N`);
       add("rover-new-file", "file-plus", () => app.create("file"));
     }
     if (entries.length === 1) add("rover-open", "folder-open", () => app.activate(entries[0]!), "↵");
@@ -51,16 +55,16 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
         if (entries.length === 1) add("rover-menu-rename", "pencil", app.rename, "F2");
         if (entries.length > 1 && app.location()?.startsWith("file:"))
           add("rover-menu-rename-several", "pencil", app.rename, "F2");
-        add("rover-menu-cut", "scissors", () => app.copy(true), "Ctrl X");
+        add("ui-edit-cut", "scissors", () => app.copy(true), `${ctrl}+X`);
       }
-      add("rover-menu-copy", "copy", () => app.copy(false), "Ctrl C");
+      add("ui-edit-copy", "copy", () => app.copy(false), `${ctrl}+C`);
       items.push({
         label: t("rover-menu-copy-paths", { count: entries.length }),
         icon: "copy",
         run: app.copyPaths,
-        hint: "Ctrl ⇧ C",
+        hint: `${ctrl}+${shift}+C`,
       });
-      if (!app.virtual()) add("rover-menu-duplicate", "copy-plus", app.duplicate, "Ctrl ⇧ D");
+      if (!app.virtual()) add("rover-menu-duplicate", "copy-plus", app.duplicate, `${ctrl}+${shift}+D`);
     }
     if (entries.length && app.location()?.startsWith("file:")) {
       if (entries.every((e) => e.archive))
@@ -70,7 +74,7 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
       add("rover-menu-compress", "archive", () => app.ask({ type: "compress", entries }));
     }
     if (!app.virtual() && app.canPasteFiles()) {
-      if (!entries.length) add("rover-menu-paste", "clipboard", app.paste, "Ctrl V");
+      if (!entries.length) add("ui-edit-paste", "clipboard", app.paste, `${ctrl}+V`);
       else if (entries.length === 1 && entries[0]!.directory && !entries[0]!.locked)
         add("rover-paste-into", "clipboard", () => app.paste(entries[0]!.uri));
     }
@@ -78,7 +82,7 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
   }
   if (entries.length === 1) {
     if (!entries[0]!.directory) add("rover-menu-quick-look", "eye", () => app.inspect(true), "␣");
-    add("rover-menu-properties", "info", () => app.inspect(false), "Alt ↵");
+    add("rover-menu-properties", "info", () => app.inspect(false), `${alt}+↵`);
   }
   if (!app.virtual() && app.location()?.startsWith("file:")) {
     const selected = entries[0];
@@ -142,7 +146,7 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
           icon: app.hidden() ? "check" : "view-reveal",
           label: t("rover-more-show-hidden"),
           run: () => app.showHidden(!app.hidden()),
-          hint: "Ctrl H",
+          hint: `${ctrl}+H`,
         },
       );
     if (result.length <= 11) return result;
@@ -152,7 +156,7 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
       show(page() + step);
       pick(-1);
     };
-    if (start) shown.unshift({ label: t("rover-toolbar-back"), icon: "go-previous", submenu: "back", run: () => turn(-1) });
+    if (start) shown.unshift({ label: t("ui-dialog-back"), icon: "go-previous", submenu: "back", run: () => turn(-1) });
     if (result.length > start + 9)
       shown.push({ label: t("rover-menu-more"), icon: "ellipsis", submenu: "next", run: () => turn(1) });
     return shown;
@@ -265,7 +269,7 @@ function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: 
       onClose={app.close}
       actions={
         <>
-          <Button label={t("rover-cancel")} onClick={app.close} />
+          <Button label={t("ui-dialog-cancel")} onClick={app.close} />
           <Button label={confirm} primary onClick={submit} disabled={invalid} />
         </>
       }
@@ -302,7 +306,7 @@ export function FileDialogs({ app }: { app: Browser }) {
         <Dialog
           title={t("rover-operation-failed")}
           onClose={app.close}
-          actions={<Button label={t("rover-close")} onClick={app.close} />}
+          actions={<Button label={t("ui-dialog-close")} onClick={app.close} />}
         >
           <view class="text-sm">{state.message.startsWith("rover-") ? t(state.message) : state.message}</view>
         </Dialog>
@@ -314,7 +318,7 @@ export function FileDialogs({ app }: { app: Browser }) {
           onClose={app.close}
           actions={
             <>
-              <Button label={t("rover-cancel")} onClick={app.close} />
+              <Button label={t("ui-dialog-cancel")} onClick={app.close} />
               <Button
                 label={t("rover-delete-forever-confirm")}
                 destructive

@@ -1,7 +1,7 @@
 import { dropdown } from "../devices/dropdown";
 import { BrightnessControls } from "../devices/brightness";
 import { createMemo, createSignal, feed, post, type Child } from "@lantharos/adler";
-import { Button, colors, IconButton, Switch, t } from "@luft/porcelain";
+import { Button, colors, IconButton, Switch, t, percent } from "@luft/porcelain";
 import { row } from "../controls";
 import { choices } from "../devices/tiles";
 import { computer, chooseOption, type Choice } from "./shared";
@@ -61,7 +61,7 @@ function closest(values: number[], target: number) {
 }
 
 function scaleTiles(scales: number[], current: number, select: (value: number) => void) {
-  const options = scales.map((id) => ({ id, label: Math.round(id * 100) + "%" }));
+  const options = scales.map((id) => ({ id, label: percent(id) }));
   const start = Math.min(Math.max(scales.indexOf(current) - 2, 0), Math.max(0, scales.length - 6));
   const visible = options.slice(start, start + 6);
   const first = visible[0].id;

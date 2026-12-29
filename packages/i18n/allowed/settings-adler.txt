@@ -1,0 +1,13 @@
+apps/system/settings/adler/extensions/service.rs	Extensions disconnected
+apps/system/settings/adler/previews.tsx	Aa
+apps/system/settings/adler/previews.tsx	Noto Sans
+apps/system/settings/adler/previews.tsx	Noto Serif
+apps/system/settings/adler/previews.tsx	Open Runde
+apps/system/settings/adler/sections/displays.tsx	Aa
+apps/system/settings/adler/services/startup.rs	Desktop Entry
+apps/system/settings/adler/system/startup.tsx	Delete MOK
+apps/system/settings/adler/system/startup.tsx	Delete the key(s)?
+apps/system/settings/adler/system/startup.tsx	Enroll MOK
+apps/system/settings/adler/system/startup.tsx	Enroll the key(s)?
+apps/system/settings/adler/system/startup.tsx	Password doesn't match
+apps/system/settings/adler/system/startup.tsx	Press any key to perform MOK management

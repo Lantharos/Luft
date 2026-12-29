@@ -62,7 +62,7 @@ export function AccessNotice({ open }: { open: () => void }) {
         onClose={dismiss}
         actions={
           <>
-            <Button primary={!!first} label={t(first ? "account-close" : "account-not-now")} onClick={dismiss} />
+            <Button primary={!!first} label={t(first ? "ui-dialog-close" : "account-not-now")} onClick={dismiss} />
             {!first && (
               <Button
                 primary
@@ -160,14 +160,14 @@ export function Account({ show, developer }: { developer: () => void; show: (ite
                 />
               </view>
               <view class="gap-2">
-                <Button label={t("store-developer")} onClick={developer} />
+                <Button label={t("app-developer")} onClick={developer} />
                 <Button
                   label={t("store-refresh-account")}
                   disabled={waiting}
                   onClick={() => refresh("schelf.refreshAccount")}
                 />
                 {!!current.notices.lost.length && (
-                  <Button label={t("store-dismiss")} disabled={waiting} onClick={() => refresh("schelf.dismiss")} />
+                  <Button label={t("ui-toast-dismiss")} disabled={waiting} onClick={() => refresh("schelf.dismiss")} />
                 )}
               </view>
               {current.notices.lost.map(({ name, channel }) => (
@@ -213,7 +213,7 @@ export function Account({ show, developer }: { developer: () => void; show: (ite
               <>
                 <view class="text-[26px] font-semibold">{pending.code}</view>
                 <view class="gap-2">
-                  <Button label={t("account-cancel")} onClick={stop} />
+                  <Button label={t("ui-dialog-cancel")} onClick={stop} />
                   {pending.page.startsWith("https://") && (
                     <Button label={t("account-open-page")} onClick={() => open(pending.page)} primary />
                   )}

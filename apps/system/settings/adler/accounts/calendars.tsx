@@ -115,7 +115,7 @@ function edit(initial: string, item?: CalendarInfo) {
             />
           )}
           <Button
-            label={t(item ? "settings-adler-save" : "settings-calendars-create")}
+            label={t(item ? "settings-users-save" : "settings-calendars-create")}
             primary
             busy={busy}
             disabled={disabled}

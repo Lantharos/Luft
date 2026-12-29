@@ -21,6 +21,7 @@ static WINDOWS: Mutex<Vec<Weak<Client>>> = Mutex::new(Vec::new());
 pub struct Client {
     out: Sender,
     active: AtomicU64,
+    updates: Mutex<HashMap<u64, Vec<String>>>,
 }
 
 impl Client {
@@ -46,7 +47,11 @@ fn report(event: Activity<'_>) {
                 out.send("schelf.progress", progress)
             }
             Activity::Notice(Notice::Finished { id, outcome, error }) => {
-                if client
+                if let Some(keys) = client.updates.lock().unwrap().remove(id) {
+                    if *outcome == Outcome::Done {
+                        out.send("schelf.updated", &keys);
+                    }
+                } else if client
                     .active
                     .compare_exchange(*id, 0, Ordering::AcqRel, Ordering::Acquire)
                     .is_ok()
@@ -75,6 +80,7 @@ pub fn start(out: Sender) -> Arc<Client> {
     let client = Arc::new(Client {
         out,
         active: AtomicU64::new(0),
+        updates: Mutex::default(),
     });
     WINDOWS.lock().unwrap().push(Arc::downgrade(&client));
     let queue = QUEUE.get_or_init(|| {
@@ -213,7 +219,7 @@ pub struct Plan {
     pub key: Option<String>,
 }
 
-pub fn run(client: &Client, plan: Plan, jobs: &Jobs, cancel: Cancel, id: &str, name: &str) {
+fn request(plan: Plan, jobs: &Jobs, id: &str, name: &str) -> Request {
     let members = if matches!(plan.job, Job::UpdateSystemPackages | Job::UpdateDebs) {
         jobs.values()
             .filter(|other| {
@@ -225,7 +231,7 @@ pub fn run(client: &Client, plan: Plan, jobs: &Jobs, cancel: Cancel, id: &str, n
     } else {
         Vec::new()
     };
-    let request = Request {
+    Request {
         key: plan.key.unwrap_or_else(|| match &plan.job {
             Job::InstallStore { id, .. } => format!("schelf:{id}"),
             Job::InstallFlathub { id } => format!("flathub:{id}"),
@@ -237,11 +243,45 @@ pub fn run(client: &Client, plan: Plan, jobs: &Jobs, cancel: Cancel, id: &str, n
         title: name.to_owned(),
         members,
         job: plan.job,
-    };
-    let queue = QUEUE
+    }
+}
+
+fn queue() -> &'static Queue {
+    QUEUE
         .get()
-        .expect("the operation queue starts before accepting jobs");
-    if let Err(error) = queue.submit(request, cancel, |id| {
+        .expect("the operation queue starts before accepting jobs")
+}
+
+pub fn enqueue_update(
+    client: &Client,
+    plan: Plan,
+    jobs: &Jobs,
+    id: &str,
+    name: &str,
+) -> Result<(), String> {
+    let request = request(plan, jobs, id, name);
+    let keys: Vec<_> = std::iter::once(&request.key)
+        .chain(&request.members)
+        .cloned()
+        .collect();
+    if client
+        .updates
+        .lock()
+        .unwrap()
+        .values()
+        .any(|pending| pending.contains(&request.key))
+    {
+        return Ok(());
+    }
+    queue().submit(request, Cancel::default(), |id| {
+        client.updates.lock().unwrap().insert(id, keys);
+    })?;
+    Ok(())
+}
+
+pub fn run(client: &Client, plan: Plan, jobs: &Jobs, cancel: Cancel, id: &str, name: &str) {
+    let request = request(plan, jobs, id, name);
+    if let Err(error) = queue().submit(request, cancel, |id| {
         client.active.store(id, Ordering::Release)
     }) {
         client.out.send("schelf.finished", &json!({"error":error}));

@@ -1,6 +1,11 @@
 import {
   after,
   batch,
+  createEffect,
+  displaysOn,
+  every,
+  highContrast,
+  tone,
   motion,
   createMemo,
   createSignal,
@@ -41,9 +46,42 @@ interface Action {
   selected?: Flag;
 }
 
-export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolean; size?: number }) {
+type Progress = Accessor<number | null | undefined>;
+
+function IconProgress({ value }: { value: Progress }) {
+  const [end, flip] = createSignal(false);
+  const indeterminate = createMemo(() => value() === null);
+  createEffect(() => {
+    if (indeterminate() && displaysOn() && motion() === "full") {
+      onCleanup(every(550, () => flip((at) => !at)));
+    }
+  });
+  return (
+    <view
+      class="absolute w-[21px] h-[3px] overflow-hidden rounded-full bg-selected"
+      style={{ inset: [27, null, null, 6] }}
+    >
+      <view
+        class="absolute h-[3px] rounded-full"
+        style={() => ({
+          background: colors.accent,
+          width: indeterminate() ? 8 : 21,
+          x: indeterminate() ? (end() ? 13 : 0) : Math.max(3, 21 * (value() ?? 0)) - 21,
+          settle: motion() === "full" ? "smooth" : undefined,
+          settleDuration: indeterminate() ? 530 : 160,
+        })}
+      />
+    </view>
+  );
+}
+
+export function IconButton(
+  props: Action & { disabled?: Flag; keepFocus?: boolean; size?: number; progress?: Progress },
+) {
   const disabled = () => active(props.disabled);
   const [visible, show] = createSignal(false);
+  const progress = props.progress;
+  const progressing = progress && createMemo(() => progress() !== undefined);
   let cancel: (() => void) | undefined;
   function hover(inside: boolean) {
     cancel?.();
@@ -71,9 +109,15 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
         }
       }}
     >
-      <view style={() => ({ groupPressed: !disabled() && motion() === "full" ? { scale: 0.84 } : undefined })}>
+      <view
+        style={() => ({
+          y: progressing && progressing() ? -2 : 0,
+          groupPressed: !disabled() && motion() === "full" ? { scale: 0.84 } : undefined,
+        })}
+      >
         <Icon name={props.icon} size={props.size ?? 18} />
       </view>
+      {progress && progressing && (() => progressing() && <IconProgress value={progress} />)}
       {() =>
         visible() && (
           <popup
@@ -120,23 +164,16 @@ export function NavItem(props: NavProps & { sidebar?: boolean; quiet?: boolean }
       }
       accessibility={() => ({ role: "button", label: props.label, checked: selected() })}
     >
-      {() =>
-        selected() ? (
-          <view
-            class="absolute rounded-[11px] bg-selected"
-            style={{ inset, layoutId: props.sidebar && motion() === "full" ? "sidebar-selection" : undefined }}
-          />
-        ) : (
-          <view
-            class="absolute rounded-[11px]"
-            style={{
-              inset,
-              groupHover: { background: colors.hover },
-              groupPressed: { background: colors.selected },
-            }}
-          />
-        )
-      }
+      <view
+        class="absolute rounded-[11px]"
+        style={() => ({
+          inset,
+          background: selected() ? colors.selected : undefined,
+          layoutId: props.sidebar && selected() && motion() === "full" ? "sidebar-selection" : undefined,
+          groupHover: selected() ? undefined : { background: colors.hover },
+          groupPressed: { background: colors.selected },
+        })}
+      />
       <view
         class="items-center justify-center size-6 rounded-[7px] shrink-0"
         style={() => ({ background: props.plate, groupPressed: motion() === "full" ? { scale: 0.88 } : undefined })}
@@ -228,15 +265,19 @@ export function Segmented<T extends string | number | boolean>({
             {() =>
               active() && (
                 <view
-                  class="absolute inset-0 rounded-full bg-pressed"
-                  style={{
+                  class="absolute inset-0 rounded-full"
+                  style={() => ({
+                    background: highContrast() ? colors.accent : tone(colors.accent) + "2b",
                     layoutId: motion() === "full" ? selection : undefined,
                     boxShadow: { y: 1, blur: 4, color: "#00000022" },
-                  }}
+                  })}
                 />
               )
             }
-            <view class="text-sm font-medium" style={() => ({ color: active() ? colors.text : colors.muted })}>
+            <view
+              class="text-sm font-medium"
+              style={() => ({ color: active() ? (highContrast() ? colors.accentText : colors.accent) : colors.muted })}
+            >
               {title}
             </view>
           </view>

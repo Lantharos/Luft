@@ -58,7 +58,8 @@ import { CheckDialog } from "./developer/checks.tsx";
 import { ChangeDialog, reload } from "./developer/change.tsx";
 import { Account, AccessNotice, observeProfile } from "./store/account.tsx";
 import { route } from "./store/routing.ts";
-import { checkOnce, listen, Review, Updates } from "./store/actions.tsx";
+import { checkOnce, listen, Review } from "./store/actions.tsx";
+import { Updates } from "./store/updates.tsx";
 import { ChannelDialog } from "./store/channel.tsx";
 import { loadImages, inventory, matches, discovery, packages, details, watchStore } from "./store/data.ts";
 
@@ -357,7 +358,7 @@ function Store({ parcel }: { parcel: boolean }) {
         <Account show={show} developer={() => developer({ title: t("app-developer"), view: "publishers" })} />
       );
     }
-    if (!current.query && current.section === "updates") return () => Updates({ go });
+    if (!current.query && current.section === "updates") return Updates;
     if (current.section === "discover" && !current.query) {
       return <Discover data={collection} show={show} go={go} selected={selected} select={select} />;
     }
@@ -497,11 +498,6 @@ function Store({ parcel }: { parcel: boolean }) {
                 <>
                   {ActivityButton}
                   <IconButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />
-                  <IconButton
-                    icon="view-refresh"
-                    label={t("store-refresh")}
-                    onClick={() => post("schelf.inventory", null)}
-                  />
                 </>
               );
             }}

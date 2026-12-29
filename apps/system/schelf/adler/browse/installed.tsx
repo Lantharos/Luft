@@ -3,7 +3,8 @@ import { colors, Icon, IconButton, t } from "@luft/porcelain";
 import { ActivityFor } from "../management/activity.tsx";
 import { launcher } from "../management/launcher.ts";
 import { locked } from "../permissions/policy.tsx";
-import { remove, shortcut } from "../store/actions.tsx";
+import { remove } from "../store/actions.tsx";
+import { shortcut } from "../store/updates.tsx";
 import { preview, type Installed } from "../store/data.ts";
 import { Artwork, type ListingProps } from "./tiles.tsx";
 

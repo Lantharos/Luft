@@ -83,6 +83,7 @@ pub fn start(
         let mut apps = Vec::new();
         let mut jobs = operations::Jobs::new();
         let mut sequence = 0;
+        let mut revision = 0_u64;
         let mut pending = sources::Pending::default();
         let mut policy = luft_policy::Policy::load();
         policy::publish(&out, &policy, &jobs, &parcels);
@@ -107,7 +108,9 @@ pub fn start(
                     policy::publish(&out, &policy, &jobs, &parcels);
                     continue;
                 }
-                Message::Updates(reply, plans) => {
+                Message::Updates(mut reply, plans) => {
+                    revision += 1;
+                    reply["revision"] = json!(revision);
                     jobs.retain(|key, _| !key.starts_with("update/"));
                     jobs.extend(plans);
                     policy::publish(&out, &policy, &jobs, &parcels);
@@ -246,6 +249,26 @@ pub fn start(
                     );
                     reply["id"] = json!(id);
                     out.send("schelf.detail", &reply);
+                }
+                "schelf.update" => {
+                    let id = arg["key"].as_str().unwrap_or_default();
+                    if arg["revision"] == revision
+                        && id.starts_with("update/")
+                        && let Some(plan) = jobs.get(id)
+                        && plan.job.allowed_by(&policy)
+                        && let Err(error) = operations::enqueue_update(
+                            client.as_deref().expect("active operation queue"),
+                            plan.clone(),
+                            &jobs,
+                            id,
+                            arg["title"].as_str().unwrap_or_default(),
+                        )
+                    {
+                        out.send(
+                            "schelf.updateError",
+                            &json!({"revision":revision, "error":error}),
+                        );
+                    }
                 }
                 "schelf.run" => {
                     let id = arg["key"].as_str().unwrap_or_default();

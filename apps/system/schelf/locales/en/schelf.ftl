@@ -360,7 +360,6 @@ feature-strays = Little companions for your desktop.
 store-preview = Software and account changes are disabled in this preview.
 store-update-group = Update packages
 store-debian = Debian packages
-store-all-packages = All packages from this source will be updated together.
 store-more = Show more
 store-empty = No apps in this category.
 store-no-packages = No packages installed
@@ -381,11 +380,6 @@ store-float-when-tiling = Float when tiling
 store-see-through = See-through windows
 store-on = On
 store-off = Off
-store-refresh = Refresh installed apps
-store-update-all = { $count ->
-    [one] Install { $count } update?
-   *[other] Install { $count } updates?
-}
 store-remote-trust = Add this source only if you trust the publisher to provide app updates.
 store-app-id = App ID
 store-branch = Branch

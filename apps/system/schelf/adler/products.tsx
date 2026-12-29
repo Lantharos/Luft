@@ -9,7 +9,8 @@ import { ExtensionControl } from "./management/extensions.tsx";
 import { locked, Managed, unavailable } from "./permissions/policy.tsx";
 import { Availability, Release } from "./store/release.tsx";
 import { Channels } from "./store/channel.tsx";
-import { AvailableUpdate, confirm, remove } from "./store/actions.tsx";
+import { confirm, remove } from "./store/actions.tsx";
+import { AvailableUpdate } from "./store/updates.tsx";
 import { Artwork } from "./browse/tiles.tsx";
 
 const [reading, read] = createSignal<(() => Child) | null>(null);

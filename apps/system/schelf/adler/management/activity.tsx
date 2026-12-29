@@ -32,6 +32,17 @@ const operations = createMemo(() => {
   return index;
 });
 const hasActivity = createMemo(() => operations().size > 0);
+const progress = createMemo(() => {
+  let count = 0,
+    total = 0;
+  for (const op of activity() ?? []) {
+    if (op.state !== "running") continue;
+    if (op.progress?.fraction == null) return null;
+    count++;
+    total += op.progress.fraction;
+  }
+  return count ? total / count : undefined;
+});
 
 export function activityFor(keys: string[]) {
   return createMemo(() => {
@@ -64,7 +75,7 @@ export function ActivityFor({ keys, idle }: { keys: string[]; idle: () => Child 
     if (!op) return idle();
     return (
       <view
-        class="items-center p-2 rounded-xl hover:bg-hover active:bg-selected"
+        class="items-center h-9 px-2 rounded-xl hover:bg-hover active:bg-selected"
         accessibility={{ role: "button", label: t("store-activity") }}
         onClick={() => display(true)}
       >
@@ -76,7 +87,7 @@ export function ActivityFor({ keys, idle }: { keys: string[]; idle: () => Child 
 
 export function ActivityButton() {
   if (!hasActivity()) return null;
-  return <IconButton icon="download" label={t("store-activity")} onClick={() => display(true)} />;
+  return <IconButton icon="download" progress={progress} label={t("store-activity")} onClick={() => display(true)} />;
 }
 export function ActivityDialog() {
   if (!visible()) return null;

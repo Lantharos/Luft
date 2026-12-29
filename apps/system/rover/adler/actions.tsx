@@ -111,7 +111,7 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
   items.push(...connectionItems(app, entries));
   if (toolbar) add("rover-connect-to-server", "network-server", openServer);
   if (connections && items[connections]) items[connections].divider = true;
-  if (!entries.length) add("rover-more-refresh", "refresh-cw", app.reload, "F5");
+  if (!toolbar && !entries.length) add("rover-more-refresh", "refresh-cw", app.reload, "F5");
   return items;
 }
 

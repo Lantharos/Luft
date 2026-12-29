@@ -12,6 +12,7 @@ pub fn installed() -> Vec<InstalledApp> {
             source: Source::StoreTool,
             id: name.clone(),
             desktop: None,
+            other_desktops: Vec::new(),
             name: name.clone(),
             summary: Some(t!(
                 L10N,

@@ -25,6 +25,11 @@ fn app(name: &str, packages: &SystemPackages) -> InstalledApp {
         source: Source::System,
         id: name.to_owned(),
         desktop: merged.and_then(|package| package.apps.first().cloned()),
+        other_desktops: merged
+            .into_iter()
+            .flat_map(|package| package.apps.iter().skip(1))
+            .cloned()
+            .collect(),
         name: name.to_owned(),
         summary: merged
             .map(|package| package.summary.clone())

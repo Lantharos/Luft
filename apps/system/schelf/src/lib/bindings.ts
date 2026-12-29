@@ -618,6 +618,7 @@ export type InstalledApp = {
 	source: Source,
 	id: string,
 	desktop: string | null,
+	otherDesktops: string[],
 	name: string,
 	summary: string | null,
 	icon: string | null,

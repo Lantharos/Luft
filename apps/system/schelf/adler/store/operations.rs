@@ -9,7 +9,7 @@ use luft_software::task::Cancel;
 use schelf_core::library::{InstalledApp, Source};
 use schelf_core::operations::{Job, Outcome, Request};
 use schelf_core::store::revocations::{self, Block};
-use schelf_core::updates::{self, AppUpdate};
+use schelf_core::updates::AppUpdate;
 use schelf_lib::native::{self, Activity, Notice, Queue};
 use serde_json::json;
 
@@ -144,28 +144,22 @@ pub fn inventory(out: &Sender, jobs: &mut Jobs) -> Vec<InstalledApp> {
 }
 
 pub fn check(out: &Sender, jobs: &mut Jobs) {
-    let found = runtime::block_on(updates::find());
+    let found = runtime::block_on(native::check_updates());
     jobs.retain(|key, _| !key.starts_with("update/"));
-    for item in &found.apps {
-        if let Some(job) = update(item) {
-            jobs.insert(
-                format!("update/{}", item.key),
-                Plan {
-                    job,
-                    key: Some(item.key.clone()),
-                },
-            );
+    if let Ok(updates) = &found {
+        for item in &updates.apps {
+            if let Some(job) = update(item) {
+                jobs.insert(
+                    format!("update/{}", item.key),
+                    Plan {
+                        job,
+                        key: Some(item.key.clone()),
+                    },
+                );
+            }
         }
     }
-    out.send(
-        "schelf.updates",
-        &json!({
-            "apps": found.apps,
-            "failed": found.failed,
-            "ahead": found.ahead,
-            "checked": gio::glib::real_time() / 1000,
-        }),
-    );
+    out.send("schelf.updates", &super::result(found));
 }
 
 fn remove(app: &InstalledApp) -> Option<Job> {

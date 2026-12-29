@@ -1,5 +1,6 @@
 pub use crate::background::{dispatch, integrate_apps};
 pub use crate::commands::files::program::run as run_program;
+pub use crate::commands::updates::check_updates;
 pub use crate::library::installed;
 pub use crate::library::opening::Failure;
 use crate::library::opening::{self, Opening};

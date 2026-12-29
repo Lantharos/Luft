@@ -18,6 +18,7 @@ pub fn installed() -> Vec<InstalledApp> {
             key: format!("appimage/{}", app.id),
             source: Source::AppImage,
             desktop: Some(format!("{}.desktop", app.id)),
+            other_desktops: Vec::new(),
             name: app.name,
             summary: app.summary,
             icon: app.icon.map(|icon| icon.to_string_lossy().into_owned()),

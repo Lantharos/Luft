@@ -21,6 +21,7 @@ pub fn installed() -> Vec<InstalledApp> {
                 key,
                 source,
                 desktop,
+                other_desktops: Vec::new(),
                 name: installed.name,
                 summary: None,
                 icon: installed.icon,

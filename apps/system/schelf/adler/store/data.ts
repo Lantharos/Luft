@@ -17,6 +17,7 @@ export interface Installed {
   key: string;
   id: string;
   desktop?: string;
+  otherDesktops: string[];
   listing?: string;
   source: string;
   origin: string;

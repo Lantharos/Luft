@@ -41,6 +41,7 @@ pub struct InstalledApp {
     pub source: Source,
     pub id: String,
     pub desktop: Option<String>,
+    pub other_desktops: Vec<String>,
     pub name: String,
     pub summary: Option<String>,
     pub icon: Option<String>,

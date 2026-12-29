@@ -1,4 +1,4 @@
-import { app, createSignal, launch, open, post, scheme, textScale, type Child } from "@lantharos/adler";
+import { app, createSignal, launch, onKey, open, post, scheme, textScale, type Child } from "@lantharos/adler";
 import { Button, colors, Dialog, DialogLayer, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
 import { categories, type Item, type Section } from "./catalog.ts";
 import { desktop, details, inventory, path, preview, size as bytes } from "./store/data.ts";
@@ -50,6 +50,45 @@ function Screenshots({ images }: { images: string[] }) {
   );
   const [count, setCount] = createSignal(4);
   const [height, setHeight] = createSignal(308);
+  const step = (by: number) => select((n) => (n + by + images.length) % images.length);
+  const arrow = (next: boolean) =>
+    images.length > 1 && (
+      <IconButton
+        icon={next ? "go-next" : "go-previous"}
+        label={t(next ? "screenshots-next" : "screenshots-previous")}
+        onClick={() => step(next ? 1 : -1)}
+      />
+    );
+  const expand = () =>
+    read(() => () => {
+      onKey((key) => {
+        if (key.key === "Left") step(-1);
+        if (key.key === "Right") step(1);
+      });
+      return (
+        <Dialog title={t("screenshots-one")} width={1120} onClose={close}>
+          <view class="items-center gap-2 min-h-0 h-[650px]">
+            {arrow(false)}
+            <view class="grow min-w-0 h-full items-center justify-center">
+              {() => {
+                const src = path(images[index()]!)();
+                return src ? (
+                  <image
+                    class="w-full h-full"
+                    src={src}
+                    fit="contain"
+                    accessibility={{ role: "image", label: t("screenshots-numbered", { number: index() + 1 }) }}
+                  />
+                ) : (
+                  <Spinner />
+                );
+              }}
+            </view>
+            {arrow(true)}
+          </view>
+        </Dialog>
+      );
+    });
   const thumbnails = () => {
     const shown = count();
     const start =
@@ -74,16 +113,16 @@ function Screenshots({ images }: { images: string[] }) {
   };
   return (
     <view class="flex-col gap-3" onLayout={(width) => setHeight(Math.min(368, Math.round(width * 0.46)))}>
-      <view class="w-full rounded-[16px] bg-raised items-center justify-center" style={() => ({ height: height() })}>
+      <view
+        class="w-full rounded-[16px] bg-raised items-center justify-center"
+        style={() => ({ height: height() })}
+        onClick={expand}
+        accessibility={() => ({ role: "button", label: t("screenshots-numbered", { number: index() + 1 }) })}
+      >
         {() => {
           const src = path(images[index()]!)();
           return src ? (
-            <image
-              src={src}
-              class="w-full h-full rounded-[16px]"
-              fit="contain"
-              accessibility={() => ({ role: "image", label: t("screenshots-numbered", { number: index() + 1 }) })}
-            />
+            <image src={src} class="w-full h-full rounded-[16px]" fit="contain" />
           ) : (
             <Icon name="image" size={40} color={colors.muted} />
           );
@@ -94,17 +133,9 @@ function Screenshots({ images }: { images: string[] }) {
           class="flex-row items-center justify-center gap-2"
           onLayout={(width) => setCount(Math.max(1, Math.floor((width - 82) / 82)))}
         >
-          <IconButton
-            icon="go-previous"
-            label={t("screenshots-previous")}
-            onClick={() => select((n) => (n + images.length - 1) % images.length)}
-          />
+          {arrow(false)}
           {thumbnails}
-          <IconButton
-            icon="go-next"
-            label={t("screenshots-next")}
-            onClick={() => select((n) => (n + 1) % images.length)}
-          />
+          {arrow(true)}
         </view>
       )}
     </view>
@@ -178,11 +209,13 @@ export function Details({
     item.record
       ? row.key === item.record
       : row.listing === item.id ||
-        row.id === item.id ||
-        desktop(row) === item.id ||
+        (row.source !== "system" && row.id === item.id) ||
+        row.desktop === item.id + ".desktop" ||
+        row.otherDesktops.includes(item.id + ".desktop") ||
         (item.origin === "fedora" && row.source === "system" && row.id === item.package),
   );
-  const launchId = record ? desktop(record) : item.id;
+  const secondary = record?.otherDesktops.includes(item.id + ".desktop");
+  const launchId = record && !secondary ? desktop(record) : item.id;
   const block = record?.block;
   const pulled = block?.action === "block";
   const ready = !!list && !pulled && app(launchId).launchable;
@@ -221,11 +254,11 @@ export function Details({
   const size = record?.size ?? page?.size;
   const developer = page?.developer ?? page?.listing?.developer ?? item.developer;
   const summary = item.summary !== item.name && item.summary !== source ? item.summary : "";
-  const publisher = developer || source;
+  const publisher = developer || (record && summary ? undefined : source);
   const body = description.startsWith(summary + "\n") ? description.slice(summary.length).trim() : description;
   const facts = [
-    ["app-source", developer ? source : undefined],
-    ["store-app-id", !publisher && item.id !== item.name ? item.id : undefined],
+    ["app-source", source !== publisher ? source : undefined],
+    ["store-app-id", !publisher && !source && item.id !== item.name ? item.id : undefined],
     ["app-channel", chooseChannel ? undefined : page?.channel],
     ["app-version", record?.version ?? page?.version],
     [
@@ -253,13 +286,15 @@ export function Details({
           (locked("remove/" + record.key) ? (
             <Managed />
           ) : (
-            <Button label={t("app-remove")} disabled={!!preview()} onClick={() => remove(record)} />
+            <Button label={t("app-remove")} disabled={!!preview()} onClick={() => remove(record, item.name)} />
           ))}
         {ready ? (
           <Button
             primary
             label={t("app-open")}
-            onClick={() => (record?.desktop && !preview() ? post("schelf.launch", record.key) : launch(launchId))}
+            onClick={() =>
+              record?.desktop && !secondary && !preview() ? post("schelf.launch", record.key) : launch(launchId)
+            }
           />
         ) : !record && item.kind !== "installed" ? (
           !response || !list ? (

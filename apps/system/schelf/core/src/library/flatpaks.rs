@@ -14,6 +14,7 @@ pub fn installed() -> Vec<InstalledApp> {
             name: item.name,
             icon: None,
             desktop: Some(format!("{}.desktop", item.id)),
+            other_desktops: Vec::new(),
             version: (!item.version.is_empty()).then(|| item.version.clone()),
             size: item.size,
             origin: item.origin,

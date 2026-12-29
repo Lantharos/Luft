@@ -28,6 +28,19 @@ struct FlatpakRef {
 pub fn installed() -> Vec<InstalledApp> {
     let mut apps = library::installed();
     for app in &mut apps {
+        if !app.other_desktops.is_empty()
+            && let Some(primary) = app.desktop.as_mut()
+        {
+            let visible = |id: &String| {
+                gio_unix::DesktopAppInfo::new(id)
+                    .is_some_and(|info| info.should_show() && !info.is_hidden())
+            };
+            if !visible(primary)
+                && let Some(other) = app.other_desktops.iter_mut().find(|id| visible(id))
+            {
+                std::mem::swap(primary, other);
+            }
+        }
         let Some(desktop) = app.desktop.clone() else {
             continue;
         };

@@ -2,7 +2,7 @@ import { locked, Managed } from "../permissions/policy.tsx";
 import { permissions as listPermissions, type Access } from "./access.ts";
 import { batch, createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
 import { colors, Button, Dialog, formats, Icon, Scroll, t } from "@luft/porcelain";
-import { preview, size, type Installed } from "./data.ts";
+import { preview, size, type Installed, type Response } from "./data.ts";
 
 interface Action extends Access {
   key: string;
@@ -30,7 +30,7 @@ const [busy, setBusy] = createSignal(false);
 const [error, setError] = createSignal("");
 const [progress, setProgress] = createSignal<Progress | null>(null);
 const [checking, setChecking] = createSignal(false);
-const found = feed<{ checked: number; apps: Update[]; failed: string[]; ahead: string[] }>("schelf.updates");
+const found = feed<Response<UpdateResult>>("schelf.updates");
 const finished = feed<{ error?: string; cancelled: boolean }>("schelf.finished");
 const report = feed<Progress>("schelf.progress");
 function perform(action: Action) {
@@ -46,15 +46,18 @@ export function confirm(action: Action) {
     setProgress(null);
   });
 }
-export function remove(record: Installed) {
+export function remove(record: Installed, name = record.name) {
   const source = record.source;
   const type =
     source === "appImage" ? "appimage" : ["folder", "system", "extension", "flatpak"].includes(source) ? source : "app";
   confirm({
     kind: "remove",
     key: "remove/" + record.key,
-    name: record.name,
-    message: t("remove-" + type, { name: record.name, folder: record.path ?? record.name }),
+    name,
+    message: t("remove-" + type, {
+      name: source === "system" && record.name.toLowerCase() !== name.toLowerCase() ? record.name : name,
+      folder: record.path ?? record.name,
+    }),
   });
 }
 export function checkOnce() {
@@ -230,6 +233,15 @@ export function Review(compact: boolean) {
   );
 }
 
+interface UpdateResult {
+  checked: number;
+  apps: Update[];
+  failed: string[];
+  ahead: string[];
+  sabine: { version: string; apps: string[] } | null;
+  stranded: string[];
+}
+
 interface Update {
   key: string;
   source: string;
@@ -237,15 +249,29 @@ interface Update {
   from?: string;
   to?: string;
   size: number;
-  store?: Access & { consent: Access; replacement?: string; widens: boolean };
+  platform: boolean;
+  store?: Access & { consent: Access; replacement?: string; widens: boolean; movesInside: boolean; movesOut: boolean };
 }
+
+function needsReview({ store }: Update) {
+  return !!(store?.widens || store?.replacement || store?.inShell || store?.consent.fullAccess);
+}
+
 function actionFor(entry: Update, group: Update[]) {
   const { key, store, source } = entry;
   return {
     kind: "update" as const,
     key: "update/" + key,
     name: group.length ? t(source === "system" ? "updates-system" : "store-debian") : entry.name,
-    message: group.length ? t("store-all-packages") : store?.widens ? t("updates-widens") : undefined,
+    message: group.length
+      ? t("store-all-packages")
+      : store?.movesInside
+        ? t("updates-moves-inside")
+        : store?.movesOut
+          ? t("updates-moves-out")
+          : store?.widens
+            ? t("updates-widens")
+            : undefined,
     size: group.length ? group.reduce((sum, item) => sum + item.size, 0) : entry.size,
     access: store?.access,
     inShell: store?.inShell,
@@ -257,7 +283,7 @@ function actionFor(entry: Update, group: Update[]) {
 
 export function AvailableUpdate({ record }: { record: Installed }) {
   return () => {
-    const items = found()?.apps ?? [];
+    const items = found()?.data?.apps ?? [];
     const match = items.find((entry) => entry.key === record.key);
     if (!match) return null;
     const group =
@@ -271,7 +297,7 @@ export function AvailableUpdate({ record }: { record: Installed }) {
           {[match.from, match.to].filter(Boolean).join(" → ")}
         </view>
         <Button
-          label={t(group.length ? "store-update-group" : "app-update")}
+          label={t(group.length ? "store-update-group" : needsReview(match) ? "updates-review" : "app-update")}
           onClick={() => confirm(action)}
           disabled={checking}
         />
@@ -283,36 +309,50 @@ export function AvailableUpdate({ record }: { record: Installed }) {
 type UpdateLink = "installed" | "sources";
 
 export function Updates({ go }: { go: (page: UpdateLink) => void }) {
-  const state = found();
+  const response = found();
+  const state = response?.data;
   const items = state?.apps ?? [];
   const groups = new Map(
     ["system", "debian"].map((source) => [source, items.filter((entry) => source === entry.source)]),
   );
-  const actions = items.flatMap((entry) => {
+  const rows = items.flatMap((entry) => {
     const group = groups.get(entry.source) ?? [];
-    return group.length && group[0] !== entry ? [] : [actionFor(entry, group)];
+    if (group.length && group[0] !== entry) return [];
+    return [{ entry, group, action: actionFor(entry, group) }];
   });
-  const canBatch =
-    actions.length > 1 &&
-    items.every(({ store }) => !store?.widens && !store?.replacement && !store?.inShell && !store?.consent.fullAccess);
-  const total = actions.reduce((sum, item) => sum + item.size, 0);
+  const eligible = rows
+    .filter(({ entry, action }) => !needsReview(entry) && !locked(action.key))
+    .map(({ action }) => action);
+  const total = items.reduce((sum, item) => sum + item.size, 0);
   const updateAll = () =>
     confirm({
       kind: "update",
-      key: actions[0]!.key,
+      key: eligible[0]!.key,
       name: t("updates-title"),
-      updates: actions,
-      size: total,
+      updates: eligible,
+      size: eligible.reduce((sum, item) => sum + item.size, 0),
     });
+  const held = !!(state?.sabine || state?.stranded.length);
   const summary = () => {
     if (preview()) return t("store-preview");
     if (checking()) return t("updates-checking");
-    if (!state) return t("store-check");
+    if (!state) return t(response?.error ? "updates-title" : "store-check");
     if (items.length) return t("updates-available", { count: items.length });
-    return t(state.failed.length ? "updates-none-found" : "updates-up-to-date");
+    return t(state.failed.length || held ? "updates-none-found" : "updates-up-to-date");
   };
-  const when = state && new Date(state.checked).toLocaleString(formats, { dateStyle: "short", timeStyle: "short" });
-  const current = state && !state.failed.length && !items.length;
+  const when =
+    state && new Date(state.checked * 1000).toLocaleString(formats, { dateStyle: "short", timeStyle: "short" });
+  const current = state && !held && !state.failed.length && !items.length;
+  const list = (names: string[]) => new Intl.ListFormat(formats).format(names);
+  const notice = (icon: string, title: string, message: string) => (
+    <view class="items-center gap-3 px-4 py-3 bg-raised rounded-[16px]">
+      <Icon name={icon} size={18} color={colors.muted} />
+      <view class="flex-col gap-1 grow min-w-0">
+        <view class="font-semibold">{title}</view>
+        <view class="text-sm text-muted">{message}</view>
+      </view>
+    </view>
+  );
   return (
     <view class="flex-col gap-3">
       <view class="items-center gap-3 p-4 bg-raised rounded-[18px] flex-wrap">
@@ -320,7 +360,11 @@ export function Updates({ go }: { go: (page: UpdateLink) => void }) {
           class="size-10 rounded-full items-center justify-center"
           style={{ borderColor: colors.selected, borderWidth: 2 }}
         >
-          <Icon name={current ? "check" : "download"} size={20} color={current ? colors.accent : colors.text} />
+          <Icon
+            name={current ? "check" : held && !items.length ? "hourglass" : "download"}
+            size={20}
+            color={current ? colors.accent : colors.text}
+          />
         </view>
         <view class="grow w-0 min-w-[168px] flex-col gap-1">
           <view class="text-base font-semibold">{summary}</view>
@@ -333,46 +377,63 @@ export function Updates({ go }: { go: (page: UpdateLink) => void }) {
             )
           }
         </view>
-        {canBatch && <Button primary label={t("updates-update-all")} onClick={updateAll} disabled={checking} />}
+        {eligible.length > 1 && (
+          <Button primary label={t("updates-update-all")} onClick={updateAll} disabled={checking} />
+        )}
         <Button label={t("updates-check-now")} onClick={check} disabled={!!preview()} busy={checking} />
       </view>
+      {response?.error && <view class="text-sm text-muted">{response.error}</view>}
       {state?.failed.map((problem) => (
         <view class="text-muted text-sm">{problem}</view>
       ))}
-      {!!state?.ahead.length && (
-        <view class="text-text">{t("updates-with-restart") + " · " + state.ahead.join(", ")}</view>
-      )}
-      {!!items.length && (
-        <view class="flex-col bg-raised rounded-[16px] px-4 py-1">
-          {items.map((entry) => {
-            const group = groups.get(entry.source) ?? [];
-            if (group.length && group[0] !== entry) return null;
-            const action = actionFor(entry, group);
-            const version = [entry.from, entry.to].filter(Boolean).join(" → ");
-            const subheading = [
-              group.length ? group.map((item) => item.name).join(", ") : version,
-              action.size ? size(action.size) : "",
-            ]
-              .filter(Boolean)
-              .join(" · ");
-            return (
-              <view class="gap-4 items-center py-3">
-                <view class="flex-col grow min-w-0 gap-1">
-                  <view class="font-semibold text-base truncate">{action.name}</view>
-                  {subheading && <view class="text-muted text-sm truncate">{subheading}</view>}
-                </view>
-                <Button
-                  label={t(
-                    group.length ? "store-update-group" : entry.store?.widens ? "updates-review" : "updates-update",
-                  )}
-                  disabled={checking}
-                  onClick={() => confirm(action)}
-                />
-              </view>
-            );
-          })}
-        </view>
-      )}
+      {state?.sabine &&
+        notice(
+          "layers",
+          t("updates-sabine-waiting", { version: state.sabine.version }),
+          t("updates-sabine-waiting-for", { apps: list(state.sabine.apps) }),
+        )}
+      {!!state?.stranded.length &&
+        notice(
+          "hourglass",
+          t("updates-sabine-stranded"),
+          t("updates-sabine-stranded-for", { apps: list(state.stranded) }),
+        )}
+      {!!state?.ahead.length && notice("view-refresh", t("updates-with-restart"), list(state.ahead))}
+      {[false, true].map((platform) => {
+        const section = rows.filter(({ entry }) => entry.platform === platform);
+        if (!section.length) return null;
+        return (
+          <view class="flex-col gap-2">
+            {platform && <view class="text-[17px] font-semibold pl-1.5 pt-2">{t("updates-platforms")}</view>}
+            <view class="flex-col bg-raised rounded-[16px] px-4 py-1">
+              {section.map(({ entry, group, action }) => {
+                const version = [entry.from, entry.to].filter(Boolean).join(" → ");
+                const subheading = [
+                  group.length ? group.map((item) => item.name).join(", ") : version,
+                  action.size ? size(action.size) : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
+                  <view class="gap-4 items-center py-3">
+                    <view class="flex-col grow min-w-0 gap-1">
+                      <view class="font-semibold text-base truncate">{action.name}</view>
+                      {subheading && <view class="text-muted text-sm truncate">{subheading}</view>}
+                    </view>
+                    <Button
+                      label={t(
+                        group.length ? "store-update-group" : needsReview(entry) ? "updates-review" : "updates-update",
+                      )}
+                      disabled={checking}
+                      onClick={() => confirm(action)}
+                    />
+                  </view>
+                );
+              })}
+            </view>
+          </view>
+        );
+      })}
       <view class="flex-wrap gap-3">
         {(["installed", "sources"] as const).map((target) => {
           const label = t("title-" + target);

@@ -11,8 +11,8 @@ use specta::Type;
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-struct Updates {
-    apps: Vec<AppUpdate>,
+pub struct Updates {
+    pub apps: Vec<AppUpdate>,
     checked: u64,
     failed: Vec<String>,
     /// Luft's own apps that update when the version of Luft waiting for the
@@ -59,7 +59,7 @@ fn named(mut apps: Vec<AppUpdate>) -> Vec<AppUpdate> {
     apps
 }
 
-async fn check(Empty {}: Empty) -> Result<Updates, String> {
+pub async fn check_updates() -> Result<Updates, String> {
     let Found {
         apps,
         failed,
@@ -84,6 +84,10 @@ async fn check(Empty {}: Empty) -> Result<Updates, String> {
         sabine: sabine_hold(),
         stranded,
     })
+}
+
+async fn check(Empty {}: Empty) -> Result<Updates, String> {
+    check_updates().await
 }
 
 pub fn register(window: SabineWindow) -> SabineWindow {

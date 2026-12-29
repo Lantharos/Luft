@@ -89,9 +89,10 @@ export function installedItems(apps: AppInfo[], store: Item[], records: Installe
     );
   const byId = new Map(entries.map((item) => [item.id, item]));
   for (const record of records) {
-    const id = record.listing ?? desktop(record);
-    const match = catalog.get(id) ?? byId.get(desktop(record));
-    byId.delete(desktop(record));
+    const system = record.source === "system";
+    const id = system ? record.id : record.listing ?? desktop(record);
+    const match = system ? undefined : catalog.get(id) ?? byId.get(desktop(record));
+    if (!system) byId.delete(desktop(record));
     byId.set(record.key, {
       name: record.name,
       summary: record.summary ?? record.origin,

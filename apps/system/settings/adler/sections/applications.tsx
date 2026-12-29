@@ -104,7 +104,7 @@ function installedApps() {
   );
 }
 
-export function Apps({ visible }: Navigation): Child {
+export function Apps({ visible, open }: Navigation): Child {
   return (
     <>
       {visible("defaults") && (
@@ -113,18 +113,10 @@ export function Apps({ visible }: Navigation): Child {
           <Defaults />
         </>
       )}
-      {visible("startup") ? <Startup inline /> : heading("settings-apps-startup")}
+      {visible("startup") ? <Startup seeAll={() => open("startup")} /> : heading("settings-apps-startup")}
       <view class="mt-3">{tile("luft.reopen-apps", "settings-apps-reopen", "history")}</view>
-      {() =>
-        visible("permissions") &&
-        !!grants()?.length && (
-          <>
-            {heading("settings-apps-permissions")}
-            <Permissions inline />
-          </>
-        )
-      }
-      {more("settings-page-apps", installedApps)}
+      {() => visible("permissions") && !!grants()?.length && <Permissions seeAll={() => open("permissions")} />}
+      {more("settings-apps-all", installedApps, "settings-apps-all")}
     </>
   );
 }

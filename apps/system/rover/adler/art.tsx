@@ -35,7 +35,7 @@ export function Art(props: { entry: Entry; size: number; height: number; app: Br
 
 function Attribute(props: { name: string; value: string }) {
   return (
-    <view class="flex-row items-center gap-3">
+    <view class="flex-row items-center gap-2">
       <view class="text-[13px] text-muted shrink-0">{props.name}</view>
       <view class="grow min-w-0 truncate text-right text-[13px] text-text">{props.value}</view>
     </view>
@@ -115,13 +115,13 @@ function Cover({ photos, icon }: { photos: string[]; icon: string }) {
 
 function Contents({ types }: Pick<ReturnType<typeof overview>, "types">) {
   return (
-    <view class="flex-col gap-3 mt-6">
-      <view class="text-sm font-semibold">{t("rover-details-contains")}</view>
+    <view class="flex-col gap-2.5 bg-raised rounded-[15px] mt-4 p-3">
+      <view class="text-sm font-semibold pb-1">{t("rover-details-contains")}</view>
       {types.map(([type, count]) => (
         <view class="items-center gap-2.5">
           <Icon name={symbols[type]} size={15} color={colors.muted} />
           <view class="grow min-w-0 truncate text-[13px]">{t("rover-group-" + type)}</view>
-          <view class="text-[13px] text-muted">{count}</view>
+          <view class="text-[13px] tabular-nums text-muted">{count}</view>
         </view>
       ))}
     </view>
@@ -133,7 +133,7 @@ export function Inspector({ app }: { app: Browser }) {
   return (
     <view class="flex-row shrink-0">
       <view class="w-px bg-line" />
-      <view class="flex-col w-[216px] px-[19px] py-4">
+      <view class="flex-col w-[216px] pl-3 pr-4 py-3">
         <Scroll>
           {() => {
             const folder = app.current();
@@ -146,30 +146,33 @@ export function Inspector({ app }: { app: Browser }) {
             const parent = selected.length ? folder : app.folder()?.path.at(-2);
             const icon = app.places()?.find((place) => place.uri === folder.uri)?.icon ?? folder.icon;
             const preview = entry && !entry.directory && !entry.locked;
-            const title = multi ? t("rover-chooser-selected", { count: selected.length }) : entry ? entry.name : label(folder);
-            const subtitle = entry
-              ? kind(entry)
-              : multi
-                ? group!.summary
-                : t("rover-details-items", { count: app.files().length });
+            const title = multi
+              ? t("rover-chooser-selected", { count: selected.length })
+              : entry
+                ? entry.name
+                : label(folder);
+            const subtitle = entry ? kind(entry) : multi ? group!.summary : null;
+            const showPreview = !!entry || !!group?.types.length;
             const size = entry?.size ?? group?.size;
             return (
               <view class="flex-col">
-                <view
-                  class="items-center justify-center h-[145px]"
-                  onClick={preview ? () => app.inspect(true) : undefined}
-                  accessibility={preview ? { role: "button", label: t("rover-menu-quick-look") } : undefined}
-                >
-                  {entry ? (
-                    <Snippet data={snippet}>
-                      <Art app={app} entry={entry} height={145} size={92} />
-                    </Snippet>
-                  ) : (
-                    <Cover photos={group!.photos} icon={multi ? "files" : icon} />
-                  )}
-                </view>
-                <view class="mt-3 text-[18px] font-semibold text-text text-center truncate">{title}</view>
-                <view class="mt-1 text-sm text-muted text-center truncate">{subtitle}</view>
+                {showPreview && (
+                  <view
+                    class="items-center justify-center h-[145px]"
+                    onClick={preview ? () => app.inspect(true) : undefined}
+                    accessibility={preview ? { role: "button", label: t("rover-menu-quick-look") } : undefined}
+                  >
+                    {entry ? (
+                      <Snippet data={snippet}>
+                        <Art app={app} entry={entry} height={145} size={92} />
+                      </Snippet>
+                    ) : (
+                      <Cover photos={group!.photos} icon={multi ? "files" : icon} />
+                    )}
+                  </view>
+                )}
+                <view class="mt-3 text-[17px] font-semibold text-text text-center truncate">{title}</view>
+                {subtitle && <view class="mt-1 text-sm text-muted text-center truncate">{subtitle}</view>}
                 {(entry || multi) && (
                   <view class="mt-4 items-center justify-center gap-1">
                     {app.location() === "trash:///" ? (
@@ -179,32 +182,39 @@ export function Inspector({ app }: { app: Browser }) {
                     ) : (
                       <Button label={t("rover-open")} onClick={() => app.activate(entry!)} />
                     )}
-                    {preview && <IconButton label={t("rover-menu-quick-look")} icon="eye" onClick={() => app.inspect(true)} />}
-                    {entry && <IconButton label={t("rover-menu-properties")} icon="info" onClick={() => app.inspect(false)} />}
+                    {preview && (
+                      <IconButton label={t("rover-menu-quick-look")} icon="eye" onClick={() => app.inspect(true)} />
+                    )}
+                    {entry && (
+                      <IconButton label={t("rover-menu-properties")} icon="info" onClick={() => app.inspect(false)} />
+                    )}
                   </view>
                 )}
                 {group && group.types.length > 0 && <Contents types={group.types} />}
-                <view class="flex-col gap-[13px] mt-5">
-                  {(parent || entry || size) && <view class="h-px bg-line" />}
-                  {size && <Attribute name={t("rover-details-size")} value={size} />}
-                  <Details data={snippet} Row={Attribute} />
-                  {entry?.modified && <Attribute name={t("rover-sort-modified")} value={entry.modified} />}
-                  {entry?.original ? (
-                    <view class="text-[13px] text-muted">{entry.original}</view>
-                  ) : parent && !selected.length ? (
-                    <view
-                      class="items-center gap-1.5 h-8 rounded-lg hover:bg-hover"
-                      accessibility={{ role: "button", label: t("rover-toolbar-parent") + " " + label(parent) }}
-                      onClick={() => app.revealIn(parent.uri, folder.uri)}
-                    >
-                      <view class="text-[13px] text-muted shrink-0">{t("rover-details-where")}</view>
-                      <view class="grow min-w-0 text-[13px] text-right truncate">{label(parent)}</view>
-                      <Icon name="go-next" size={13} color={colors.muted} />
-                    </view>
-                  ) : (
-                    parent && <Attribute name={t("rover-details-where")} value={label(parent)} />
-                  )}
-                </view>
+                {(entry || size || (parent && selected.length > 0)) && (
+                  <view class="flex-col gap-3 bg-raised rounded-[15px] mt-3 p-3">
+                    {size && <Attribute name={t("rover-details-size")} value={size} />}
+                    <Details data={snippet} Row={Attribute} />
+                    {entry?.modified && <Attribute name={t("rover-sort-modified")} value={entry.modified} />}
+                    {entry?.original ? (
+                      <view class="text-[13px] text-muted">{entry.original}</view>
+                    ) : (
+                      parent &&
+                      selected.length > 0 && <Attribute name={t("rover-details-where")} value={label(parent)} />
+                    )}
+                  </view>
+                )}
+                {parent && !selected.length && (
+                  <view
+                    class="items-center gap-2 h-11 mt-3 px-3 rounded-[14px] bg-raised hover:bg-hover"
+                    accessibility={{ role: "button", label: t("rover-toolbar-parent") + " " + label(parent) }}
+                    onClick={() => app.revealIn(parent.uri, folder.uri)}
+                  >
+                    <Icon name="arrow-up" size={15} color={colors.muted} />
+                    <view class="grow min-w-0 text-[13px] truncate">{label(parent)}</view>
+                    <Icon name="chevron-right" size={13} color={colors.muted} />
+                  </view>
+                )}
               </view>
             );
           }}
@@ -289,7 +299,11 @@ export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; p
         if (!info) return <view class="text-sm text-muted">{error}</view>;
         if (preview && entry.thumbnail) return <Art app={app} entry={entry} size={100} height={400} />;
         if (text)
-          return info.text ? <Reading text={info.text} /> : <view class="text-sm text-muted">{t("rover-preview-binary")}</view>;
+          return info.text ? (
+            <Reading text={info.text} />
+          ) : (
+            <view class="text-sm text-muted">{t("rover-preview-binary")}</view>
+          );
         return (
           <view class="flex-col gap-3">
             <view class="justify-center">
@@ -309,7 +323,9 @@ export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; p
             {info.owner && (
               <Attribute
                 name={t("rover-properties-owner")}
-                value={info.group ? t("rover-properties-owner-value", { owner: info.owner, group: info.group }) : info.owner}
+                value={
+                  info.group ? t("rover-properties-owner-value", { owner: info.owner, group: info.group }) : info.owner
+                }
               />
             )}
             {info.mode &&

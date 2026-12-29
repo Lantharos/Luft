@@ -1,5 +1,5 @@
-import { createMemo, feed, motion, post, type Child } from "@lantharos/adler";
-import { colors, IconButton, Switch, t } from "@luft/porcelain";
+import { feed, post, type Child } from "@lantharos/adler";
+import { Segmented, IconButton, Switch, t } from "@luft/porcelain";
 
 type Scalar = boolean | number | string;
 type Setting = Scalar | string[] | number[] | [string, string[]][] | [string, string][];
@@ -70,51 +70,18 @@ export function segment(id: string, current: () => Scalar, options: Option[], ch
   return segmentLabel(t(id), current, options, choose);
 }
 
-let segmentNumber = 0;
-
 export function segmentLabel(label: string, current: () => Scalar, options: Option[], choose: (next: Scalar) => void) {
   return row(label, segments(label, current, options, choose));
 }
 
 export function segments(label: string, current: () => Scalar, options: Option[], choose: (next: Scalar) => void) {
-  const selected = createMemo(current);
-  const selection = "segment-" + ++segmentNumber;
   return (
-    <view class="rounded-full bg-recess p-[3px] gap-0.5 items-center" accessibility={{ role: "group", label }}>
-      {options.map(([value, text]) => {
-        const active = () => selected() === value;
-        const title = text.startsWith("settings-") ? t(text) : text;
-        return (
-          <view
-            class="h-[31px] px-3 items-center justify-center rounded-full"
-            accessibility={() => ({ role: "button", label: title, checked: active() })}
-            style={() => ({
-              minWidth: options.length <= 3 ? 81 : 58,
-              pressed: { background: colors.selected },
-              hover: active() ? undefined : { background: colors.hover },
-            })}
-            onClick={() => {
-              if (!active()) choose(value);
-            }}
-          >
-            {() =>
-              active() && (
-                <view
-                  class="absolute inset-0 rounded-full bg-pressed"
-                  style={{
-                    layoutId: motion() === "full" ? selection : undefined,
-                    boxShadow: { y: 1, blur: 4, color: "#00000022" },
-                  }}
-                />
-              )
-            }
-            <view class="text-sm font-medium" style={() => ({ color: active() ? colors.text : colors.muted })}>
-              {title}
-            </view>
-          </view>
-        );
-      })}
-    </view>
+    <Segmented
+      label={label}
+      current={current}
+      choose={choose}
+      options={options.map(([value, text]) => [value, text.startsWith("settings-") ? t(text) : text] as const)}
+    />
   );
 }
 

@@ -1,5 +1,5 @@
 import { app, createSignal, launch, open, post, scheme, textScale, type Child } from "@lantharos/adler";
-import { Button, colors, Icon, IconButton, Spinner, t } from "@luft/porcelain";
+import { Button, colors, Dialog, DialogLayer, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
 import { categories, type Item, type Section } from "./catalog.ts";
 import { desktop, details, inventory, path, preview, size as bytes } from "./store/data.ts";
 import { Preferences } from "./management/preferences.tsx";
@@ -10,6 +10,36 @@ import { Channels } from "./store/channel.tsx";
 import { AvailableUpdate, confirm, remove } from "./store/actions.tsx";
 import { Artwork } from "./browse/tiles.tsx";
 
+const [reading, read] = createSignal<(() => Child) | null>(null);
+const close = () => read(null);
+
+export function ProductDialog() {
+  return <DialogLayer current={reading} />;
+}
+
+function readText(title: string, text: string) {
+  read(() => () => (
+    <Dialog title={title} onClose={close} width={540}>
+      <view class="min-h-0 h-[320px]">
+        <Scroll>
+          <view class="text-[15px] leading-[1.5]">{text}</view>
+        </Scroll>
+      </view>
+    </Dialog>
+  ));
+}
+
+function Description({ name, text }: { name: string; text: string }) {
+  const paragraph = text.split("\n")[0]!;
+  const intro = paragraph.length <= 210 ? paragraph : paragraph.slice(0, 210).replace(/\s+\S*$/, "") + "…";
+  return (
+    <view class="flex-col items-start gap-2">
+      <view class="text-text text-[15px] leading-[1.5]">{intro}</view>
+      {intro !== text && <Button label={t("store-more")} onClick={() => readText(name, text)} />}
+    </view>
+  );
+}
+
 function Screenshots({ images }: { images: string[] }) {
   const theme = scheme();
   const [index, select] = createSignal(
@@ -19,10 +49,11 @@ function Screenshots({ images }: { images: string[] }) {
     ),
   );
   const [count, setCount] = createSignal(4);
-  const [height, setHeight] = createSignal(368);
+  const [height, setHeight] = createSignal(308);
   const thumbnails = () => {
     const shown = count();
-    const start = images.length <= shown ? 0 : Math.min(images.length - shown, Math.max(0, index() - Math.floor(shown / 2)));
+    const start =
+      images.length <= shown ? 0 : Math.min(images.length - shown, Math.max(0, index() - Math.floor(shown / 2)));
     return images.slice(start, start + shown).map((image, offset) => {
       const i = start + offset;
       return (
@@ -36,20 +67,28 @@ function Screenshots({ images }: { images: string[] }) {
           })}
           onClick={() => select(i)}
         >
-          <image class="w-[68px] h-10 rounded-md" src={path(image)} />
+          <image class="w-[68px] h-10 rounded-md bg-raised" src={path(image)} />
         </view>
       );
     });
   };
   return (
-    <view class="flex-col gap-3" onLayout={(width) => setHeight(Math.min(440, Math.round(width * 0.49)))}>
-      <image
-        src={() => path(images[index()]!)()}
-        class="w-full rounded-xl"
-        style={() => ({ height: height() })}
-        fit="contain"
-        accessibility={() => ({ role: "image", label: t("screenshots-numbered", { number: index() + 1 }) })}
-      />
+    <view class="flex-col gap-3" onLayout={(width) => setHeight(Math.min(368, Math.round(width * 0.46)))}>
+      <view class="w-full rounded-[16px] bg-raised items-center justify-center" style={() => ({ height: height() })}>
+        {() => {
+          const src = path(images[index()]!)();
+          return src ? (
+            <image
+              src={src}
+              class="w-full h-full rounded-[16px]"
+              fit="contain"
+              accessibility={() => ({ role: "image", label: t("screenshots-numbered", { number: index() + 1 }) })}
+            />
+          ) : (
+            <Icon name="image" size={40} color={colors.muted} />
+          );
+        }}
+      </view>
       {images.length > 1 && (
         <view
           class="flex-row items-center justify-center gap-2"
@@ -61,7 +100,11 @@ function Screenshots({ images }: { images: string[] }) {
             onClick={() => select((n) => (n + images.length - 1) % images.length)}
           />
           {thumbnails}
-          <IconButton icon="go-next" label={t("screenshots-next")} onClick={() => select((n) => (n + 1) % images.length)} />
+          <IconButton
+            icon="go-next"
+            label={t("screenshots-next")}
+            onClick={() => select((n) => (n + 1) % images.length)}
+          />
         </view>
       )}
     </view>
@@ -119,7 +162,15 @@ function plain(text: string) {
     .replace(/&#39;/g, "'")
     .trim();
 }
-export function Details({ item, go, show }: { item: Item; show: (item: Item) => void; go: (section: Section) => void }) {
+export function Details({
+  item,
+  go,
+  show,
+}: {
+  item: Item;
+  show: (item: Item) => void;
+  go: (section: Section) => void;
+}) {
   const response = item.kind !== "installed" && details()?.id === item.id ? details() : undefined;
   const page = response?.data;
   const list = inventory();
@@ -171,6 +222,7 @@ export function Details({ item, go, show }: { item: Item; show: (item: Item) => 
   const developer = page?.developer ?? page?.listing?.developer ?? item.developer;
   const summary = item.summary !== item.name && item.summary !== source ? item.summary : "";
   const publisher = developer || source;
+  const body = description.startsWith(summary + "\n") ? description.slice(summary.length).trim() : description;
   const facts = [
     ["app-source", developer ? source : undefined],
     ["store-app-id", !publisher && item.id !== item.name ? item.id : undefined],
@@ -190,7 +242,7 @@ export function Details({ item, go, show }: { item: Item; show: (item: Item) => 
     .map((key) => key.toLowerCase())
     .filter((key): key is keyof typeof categories => Object.hasOwn(categories, key));
   return (
-    <view class="flex-col gap-6">
+    <view class="flex-col gap-4">
       <ProductHeader
         item={item}
         publisher={publisher || summary}
@@ -242,7 +294,9 @@ export function Details({ item, go, show }: { item: Item; show: (item: Item) => 
         <view class="flex-col gap-1">
           <view class="font-semibold">{t(pulled ? "app-pulled" : "app-warning", { name: item.name })}</view>
           <view class="text-muted text-sm">
-            {pulled ? t("app-pulled-description", { reason: block.note ?? block.reason }) : (block.note ?? block.reason)}
+            {pulled
+              ? t("app-pulled-description", { reason: block.note ?? block.reason })
+              : (block.note ?? block.reason)}
           </view>
         </view>
       )}
@@ -261,8 +315,8 @@ export function Details({ item, go, show }: { item: Item; show: (item: Item) => 
         </view>
       )}
       {gallery?.length ? <Screenshots images={gallery} /> : null}
-      {description && description !== item.summary && <view class="text-text text-[15px] leading-[1.5]">{description}</view>}
-      {page && <Release page={page} />}
+      {body && body !== item.summary && body !== item.name && <Description name={item.name} text={body} />}
+      {page && <Release page={page} readText={readText} />}
       {!!groups.length && (
         <view class="flex-col rounded-[16px] bg-raised p-1">
           {groups.map((key) => (
@@ -279,13 +333,15 @@ export function Details({ item, go, show }: { item: Item; show: (item: Item) => 
         </view>
       )}
       {!!facts.length && (
-        <view class="flex-col">
-          <view class="text-lg font-semibold text-text px-2 mb-2" accessibility={{ role: "heading" }}>
-            {t("app-details")}
-          </view>
-          <view class="flex-col bg-raised rounded-[16px] px-4 py-1">
+        <view class="flex-col gap-2.5">
+          {facts.length > 1 && (
+            <view class="text-[17px] font-semibold text-text pl-1.5" accessibility={{ role: "heading" }}>
+              {t("app-details")}
+            </view>
+          )}
+          <view class="flex-col rounded-[16px] bg-raised p-1">
             {facts.map(([key, value]) => (
-              <view class="items-center gap-6 py-3">
+              <view class="items-center gap-6 py-3 px-3">
                 <view class="text-muted text-[15px]">{t(key!)}</view>
                 <view class="text-text text-sm w-0 grow text-right">{value}</view>
               </view>

@@ -219,23 +219,20 @@ export function SearchResults({ app }: { app: Browser }) {
     scroll((y) => Math.min(next * row, Math.max(y, (next + 1) * row - height())));
   });
   return (
-    <view class="flex-col grow min-h-0 min-w-0 px-5 pb-3" onLayout={(w) => resize(w < 490)}>
-      <view class="items-center gap-3 shrink-0 mx-1 mt-1">
-        <view class="grow min-w-0 truncate text-[19px] font-semibold" accessibility={{ role: "heading" }}>
-          {() => (narrow() && hits().length ? count() : t("rover-search-title", { folder: label(app.current()!) }))}
-        </view>
-        <view class="min-w-0 truncate text-[13px]">{t("rover-search-contents")}</view>
-        <Switch label={t("rover-search-contents")} checked={contents} onChange={setContents} />
-      </view>
-      <view class="gap-2 items-center shrink-0 mt-3 mb-3 mx-1">
+    <view
+      class="flex-col grow min-h-0 min-w-0 px-5"
+      onLayout={(w) => resize(w < 540)}
+      accessibility={() => ({ role: "group", label: t("rover-search-title", { folder: label(app.current()!) }) })}
+    >
+      <view class="gap-2 items-center flex-wrap shrink-0 mt-1 mb-3">
         <Filter icon="files" name="kind" options={kinds} value={kind} set={setKind} narrow={narrow} />
         <Filter icon="calendar" name="modified" options={periods} value={period} set={setPeriod} narrow={narrow} />
         <Filter icon="drive-harddisk" name="size" options={sizes} value={size} set={setSize} narrow={narrow} />
-        <view class="grow min-w-0" />
-        {() => busy() && <Spinner />}
-        {() => !narrow() && hits().length > 0 && <view class="min-w-0 truncate text-[13px] text-muted">{count}</view>}
+        <view class="grow items-center justify-end gap-3">
+          <view class="min-w-0 truncate text-sm">{t("rover-search-contents")}</view>
+          <Switch label={t("rover-search-contents")} checked={contents} onChange={setContents} />
+        </view>
       </view>
-      <view class="h-px bg-line mx-1 mb-1.5 shrink-0" />
       <view
         class="flex-col overflow-hidden grow min-h-0"
         onLayout={(_, h) => measure(h)}
@@ -248,9 +245,14 @@ export function SearchResults({ app }: { app: Browser }) {
           !busy() &&
           !hits().length &&
           (ready() ? (
-            <EmptyState icon="search" title={t("rover-search-nothing")} action={t("rover-empty-clear-search")} run={reset} />
+            <EmptyState
+              icon="search"
+              title={t("rover-search-nothing")}
+              action={t("rover-empty-clear-search")}
+              run={reset}
+            />
           ) : (
-            <EmptyState icon="search" title={t("rover-search-start")} />
+            <EmptyState icon="search" title={t("rover-search-title", { folder: label(app.current()!) })} />
           ))
         }
         <For
@@ -266,7 +268,7 @@ export function SearchResults({ app }: { app: Browser }) {
             const path = hit.path || label(app.current()!);
             return (
               <view
-                class="absolute w-full px-2 items-center gap-3 rounded-[10px] hover:bg-hover"
+                class="absolute w-full px-2 items-center gap-2.5 rounded-[11px] hover:bg-hover"
                 onClick={() => visit(hit)}
                 style={() => ({
                   height: row,
@@ -291,18 +293,22 @@ export function SearchResults({ app }: { app: Browser }) {
                   {hit.snippet && <view class="text-[13px] truncate text-muted">{hit.snippet}</view>}
                 </view>
                 <view
-                  class="items-center gap-2 min-w-0 px-2.5 h-8 rounded-lg hover:bg-hover"
+                  class="items-center gap-1.5 min-w-0 px-2 h-8 rounded-lg hover:bg-hover"
                   style={{ maxWidth: "42%" }}
                   accessibility={{ role: "button", label: t("rover-toolbar-parent") + " " + path }}
                   onClick={() => visit(hit, true)}
                 >
-                  <Icon name="folder-open" size={15} color={colors.muted} />
                   <view class="text-[13px] min-w-0 truncate text-muted">{path}</view>
+                  <Icon name="chevron-right" size={13} color={colors.muted} />
                 </view>
               </view>
             );
           }}
         </For>
+      </view>
+      <view class="h-[39px] items-center gap-2 px-1 shrink-0">
+        {() => busy() && <Spinner />}
+        {() => hits().length > 0 && <view class="min-w-0 truncate text-[13px] text-muted">{count}</view>}
       </view>
     </view>
   );

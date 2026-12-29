@@ -1,5 +1,17 @@
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, IconButton, NavItem, Scroll, Switch, TextField, t } from "@luft/porcelain";
+import {
+  Button,
+  colors,
+  Dialog,
+  Icon,
+  IconButton,
+  NavItem,
+  SidebarItem,
+  Scroll,
+  Switch,
+  TextField,
+  t,
+} from "@luft/porcelain";
 
 interface Server {
   name: string;
@@ -41,7 +53,7 @@ export function SavedServers({ active }: { active: () => string | undefined }) {
     servers()?.[1]?.map((server) => (
       <view class="items-center">
         <view class="grow min-w-0 flex-col">
-          <NavItem
+          <SidebarItem
             icon="server"
             label={server.name}
             selected={() => active() === server.uri}
@@ -187,7 +199,11 @@ function authentication(prompt: Prompt, close: () => void) {
     [anonymous, guest] = createSignal(false),
     [remember, save] = createSignal(false);
   const submit = () =>
-    send(anonymous() ? { anonymous: true } : { user: user(), domain: domain(), password: password(), remember: remember() });
+    send(
+      anonymous()
+        ? { anonymous: true }
+        : { user: user(), domain: domain(), password: password(), remember: remember() },
+    );
   return (
     <Dialog
       title={t("rover-ask-title")}

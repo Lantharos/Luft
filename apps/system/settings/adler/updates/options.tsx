@@ -1,7 +1,7 @@
 import { feed, type Child } from "@lantharos/adler";
 import { Button, colors, Icon, Switch, t } from "@luft/porcelain";
 import type { Channel, ChannelChoice, Offer, StableRelease, UpdatePolicy } from "../../src/lib/bindings";
-import { heading } from "../controls";
+import { Group, heading } from "../controls";
 import { computer } from "../sections/shared";
 import { dropdown } from "../devices/dropdown";
 import { caption } from "../sections/dashboard";
@@ -70,7 +70,7 @@ export function ChannelSetting({ choice, managed }: { choice: ChannelChoice; man
   return (
     <>
       {heading("settings-updates-channel")}
-      {option(channelName(choice), description, action)}
+      <Group>{option(channelName(choice), description, action)}</Group>
       {() => busy() === "channel" && <ProgressLine />}
     </>
   );
@@ -85,16 +85,19 @@ export function GraphicsSetting() {
     const description = offer.size
       ? reason + " · " + t("settings-updates-download-size", { size: size(offer.size) })
       : reason;
-    const ask = () => confirm(title, description, "settings-updates-switch", () => run("switch", { variant: offer.to }));
+    const ask = () =>
+      confirm(title, description, "settings-updates-switch", () => run("switch", { variant: offer.to }));
     return (
       <>
-        {option(title, description, () =>
-          computer().preview ? null : busy() === "switch" ? (
-            <Stop />
-          ) : (
-            <Button label={t("settings-updates-switch")} disabled={() => !!busy()} onClick={ask} />
-          ),
-        )}
+        <Group spaced>
+          {option(title, description, () =>
+            computer().preview ? null : busy() === "switch" ? (
+              <Stop />
+            ) : (
+              <Button label={t("settings-updates-switch")} disabled={() => !!busy()} onClick={ask} />
+            ),
+          )}
+        </Group>
         {() => busy() === "switch" && <ProgressLine />}
       </>
     );

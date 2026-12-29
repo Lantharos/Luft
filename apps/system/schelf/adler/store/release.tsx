@@ -1,5 +1,5 @@
 import { open } from "@lantharos/adler";
-import { Button, language, t } from "@luft/porcelain";
+import { Button, colors, Icon, language, t } from "@luft/porcelain";
 import { combined, type Item } from "../catalog.ts";
 import type { Product } from "./data.ts";
 
@@ -18,7 +18,10 @@ export function Availability({ page, show }: ReleaseProps) {
             <view class="font-semibold">{t("app-replaced", { name: next.app.name })}</view>
             {next.note && <view class="text-sm text-muted">{next.note}</view>}
           </view>
-          <Button label={t("app-replaced-open", { name: next.app.name })} onClick={() => show(combined([], [next.app])[0]!)} />
+          <Button
+            label={t("app-replaced-open", { name: next.app.name })}
+            onClick={() => show(combined([], [next.app])[0]!)}
+          />
         </view>
       ) : (
         page.withdrawn && <view class="text-muted">{t("app-withdrawn")}</view>
@@ -44,39 +47,59 @@ export function Availability({ page, show }: ReleaseProps) {
   );
 }
 
-export function Release({ page }: { page: Product }) {
+export function Release({ page, readText }: { page: Product; readText: (title: string, text: string) => void }) {
   const source = page.provenance;
   const built = source?.origin === "github-actions";
   const repository = source?.repository;
   const commit = source?.commit?.slice(0, 7);
   const notes = page.notes?.trim();
+  const title = page.version && t("app-whats-new", { version: page.version });
   return (
     <>
-      {notes && page.version && (
-        <view class="flex-col gap-2">
-          <view class="font-semibold text-lg">{t("app-whats-new", { version: page.version })}</view>
-          <view class="text-[15px]">{notes}</view>
-        </view>
-      )}
-      {source && (
-        <view class="flex-col gap-2">
-          <view class="font-semibold text-lg">{t("app-provenance")}</view>
-          <view>{t(built ? "app-provenance-built" : "app-provenance-uploaded")}</view>
-          <view class="text-sm text-muted">
-            {!built
-              ? t("app-provenance-uploaded-description")
-              : !repository
-                ? t("app-provenance-built-description")
-                : commit
-                  ? t("app-provenance-built-commit", { repository, commit })
-                  : t("app-provenance-built-repository", { repository })}
+      {notes &&
+        title &&
+        (notes.length > 160 || notes.includes("\n") ? (
+          <view
+            class="items-center gap-3 h-[56px] px-4 bg-raised rounded-[16px] hover:bg-hover active:bg-selected"
+            accessibility={{ role: "button", label: title }}
+            onClick={() => readText(title, notes)}
+          >
+            <view class="grow text-[15px] font-medium truncate">{title}</view>
+            <Icon name="chevron-right" size={15} color={colors.muted} />
           </view>
-          <view class="gap-2">
-            {repository && (
-              <Button label={t("app-provenance-source")} onClick={() => open("https://github.com/" + repository)} />
-            )}
-            {built && source.run?.startsWith("https://") && (
-              <Button label={t("app-provenance-run")} onClick={() => open(source.run!)} />
+        ) : (
+          <view class="flex-col gap-2">
+            <view class="text-[17px] font-semibold" accessibility={{ role: "heading" }}>
+              {title}
+            </view>
+            <view class="text-[15px]">{notes}</view>
+          </view>
+        ))}
+      {source && (
+        <view class="flex-col gap-2.5">
+          <view class="text-[17px] font-semibold pl-1.5" accessibility={{ role: "heading" }}>
+            {t("app-provenance")}
+          </view>
+          <view class="flex-col gap-2 bg-raised rounded-[16px] p-4">
+            <view>{t(built ? "app-provenance-built" : "app-provenance-uploaded")}</view>
+            <view class="text-sm text-muted">
+              {!built
+                ? t("app-provenance-uploaded-description")
+                : !repository
+                  ? t("app-provenance-built-description")
+                  : commit
+                    ? t("app-provenance-built-commit", { repository, commit })
+                    : t("app-provenance-built-repository", { repository })}
+            </view>
+            {(repository || (built && source.run?.startsWith("https://"))) && (
+              <view class="gap-2 flex-wrap">
+                {repository && (
+                  <Button label={t("app-provenance-source")} onClick={() => open("https://github.com/" + repository)} />
+                )}
+                {built && source.run?.startsWith("https://") && (
+                  <Button label={t("app-provenance-run")} onClick={() => open(source.run!)} />
+                )}
+              </view>
             )}
           </view>
         </view>

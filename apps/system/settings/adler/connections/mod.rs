@@ -47,6 +47,7 @@ enum Page {
     Power,
     Display,
     Language,
+    Input,
     Keyboard,
     Accounts,
     #[serde(alias = "permissions")]
@@ -74,6 +75,7 @@ impl Page {
             Self::Power | Self::Lock => "settings.power",
             Self::Display => "settings.brightness",
             Self::Language => "settings.clock",
+            Self::Input => "settings.layouts",
             Self::Keyboard => "settings.dictation",
             Self::Accounts => "settings.accounts",
             Self::Apps => "settings.grants",
@@ -120,7 +122,7 @@ impl Page {
                 .await
             }
             Self::Language => hardware::observe_clock(out).await,
-            Self::Keyboard => speech::observe(out).await,
+            Self::Input | Self::Keyboard => speech::observe(out, self == Self::Input).await,
             Self::Accounts => accounts::observe(out).await,
             Self::Apps => {
                 settings_lib::app_permissions::observe(|apps| out.send("settings.grants", &apps))
@@ -243,7 +245,7 @@ impl Devices {
                     Page::Power => hardware::energy(request.command).await,
                     Page::Display => hardware::display(request.command).await,
                     Page::Language => hardware::clock(request.command).await,
-                    Page::Keyboard => speech::run(request.command).await,
+                    Page::Input | Page::Keyboard => speech::run(request.command).await,
                     Page::Accounts => accounts::run(request.command, &out).await,
                     Page::Apps => grants::run(request.command).await,
                     Page::Network => network::run(request.command).await,

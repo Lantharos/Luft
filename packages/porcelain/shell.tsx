@@ -12,6 +12,7 @@ import {
   windowAction,
   type Child,
 } from "@lantharos/adler";
+import { Search, type SearchProps } from "./input/search.tsx";
 import { enter } from "./motion.ts";
 import { Icon, IconButton } from "./controls.tsx";
 import { t } from "./locale.ts";
@@ -53,7 +54,11 @@ function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
   const close = ["close", requestClose] as const;
   const actions = closeOnly
     ? [close]
-    : ([["minimize", () => windowAction("minimize")], ["maximize", () => windowAction("toggle-maximize")], close] as const);
+    : ([
+        ["minimize", () => windowAction("minimize")],
+        ["maximize", () => windowAction("toggle-maximize")],
+        close,
+      ] as const);
   return (
     <view class="items-center shrink-0 gap-2 ml-2">
       {actions.map(([action, run]) => (
@@ -70,9 +75,65 @@ function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
   );
 }
 
+export function Sidebar({ children, footer, ...search }: SearchProps & { children: Child; footer?: Child }) {
+  return (
+    <>
+      <Search {...search} />
+      <Scroll>{children}</Scroll>
+      {footer}
+    </>
+  );
+}
+
+export function PageBody({ children }: { children: Child }) {
+  return <view class="flex-col px-8 pt-1.5 pb-6">{children}</view>;
+}
+
+export function PageTitle({ text }: { text: () => string | null }) {
+  return () => {
+    const title = text();
+    return (
+      <view class="min-w-0 truncate" style={enter(0, 4, 1, 170)}>
+        {title}
+      </view>
+    );
+  };
+}
+
+export function HistoryButtons(props: {
+  back: () => void;
+  forward: () => void;
+  backLabel: string;
+  forwardLabel: string;
+  canBack: () => boolean;
+  canForward: () => boolean;
+  children?: Child;
+}) {
+  return (
+    <view class="items-center gap-[7px] mr-2">
+      <IconButton
+        icon="chevron-left"
+        size={24}
+        label={props.backLabel}
+        disabled={() => !props.canBack()}
+        onClick={props.back}
+      />
+      <IconButton
+        icon="chevron-right"
+        size={24}
+        label={props.forwardLabel}
+        disabled={() => !props.canForward()}
+        onClick={props.forward}
+      />
+      {props.children}
+    </view>
+  );
+}
+
+const sidebarWidth = 280;
+
 interface ShellProps {
   sidebar?: Child;
-  sidebarWidth?: number;
   title?: Child;
   leading?: Child;
   actions?: Child;
@@ -84,11 +145,10 @@ interface ShellProps {
 export function Shell(props: ShellProps) {
   const [width, resize] = createSignal(1036);
   const hasSidebar = props.sidebar !== undefined;
-  const sidebarWidth = props.sidebarWidth ?? 232;
-  const narrow = createMemo(() => width() < (props.locationBar ? 950 : 593 + sidebarWidth));
-  const wrap = createMemo(() => !!props.locationBar && width() < 700);
-  const secondRow = createMemo(() => wrap() && width() < 560);
-  const thirdRow = createMemo(() => secondRow() && width() < 425);
+  const narrow = createMemo(() => width() < sidebarWidth + (props.locationBar ? 700 : 593));
+  const wrap = createMemo(() => !!props.locationBar && width() < 765);
+  const secondRow = createMemo(() => wrap() && width() < 590);
+  const thirdRow = createMemo(() => secondRow() && width() < 470);
   createEffect(() => {
     if (!narrow()) showSidebar(false);
     else if (searchFocused()) showSidebar(true);
@@ -129,7 +189,9 @@ export function Shell(props: ShellProps) {
             <view class="absolute inset-0" onDrag={{ start: () => windowAction("move") }} />
             {() =>
               hasSidebar &&
-              narrow() && <IconButton icon="sidebar-show" label={t("ui-window-sidebar")} onClick={() => showSidebar(true)} />
+              narrow() && (
+                <IconButton icon="sidebar-show" label={t("ui-window-sidebar")} onClick={() => showSidebar(true)} />
+              )
             }
             {props.leading}
             {() => wrap() && <view class="grow" />}
@@ -144,8 +206,10 @@ export function Shell(props: ShellProps) {
             </view>
             {props.actions && (
               <view
-                class="shrink-0 items-center"
-                style={() => (secondRow() ? { position: "absolute", inset: [thirdRow() ? 110 : 63, 17, null, null] } : {})}
+                class="shrink-0 items-center gap-1"
+                style={() =>
+                  secondRow() ? { position: "absolute", inset: [thirdRow() ? 110 : 63, 17, null, null] } : {}
+                }
               >
                 {props.actions}
               </view>

@@ -31,22 +31,25 @@ async fn extensions(out: &Sender) -> Result<(), String> {
         }
     }
 }
-pub async fn observe(out: &Sender) -> Result<(), String> {
-    let watch = async {
-        if speech(out).await.is_err() {
+async fn sources(out: &Sender) {
+    let (layouts, methods) = tokio::join!(
+        tokio::task::spawn_blocking(settings_lib::layouts::all),
+        settings_lib::methods::all()
+    );
+    if let Ok(layouts) = layouts {
+        out.send("settings.layouts", &(layouts, methods.unwrap_or_default()));
+    }
+}
+
+pub async fn observe(out: &Sender, input: bool) -> Result<(), String> {
+    let controls = async {
+        if input {
+            sources(out).await;
+        } else if speech(out).await.is_err() {
             out.send("settings.dictation", &Value::Null);
         }
     };
-    let sources = async {
-        let (layouts, methods) = tokio::join!(
-            tokio::task::spawn_blocking(settings_lib::layouts::all),
-            settings_lib::methods::all()
-        );
-        if let Ok(layouts) = layouts {
-            out.send("settings.layouts", &(layouts, methods.unwrap_or_default()));
-        }
-    };
-    tokio::join!(sources, watch, async {
+    tokio::join!(controls, async {
         if extensions(out).await.is_err() {
             out.send("settings.shortcut.extensions", &Value::Null);
         }

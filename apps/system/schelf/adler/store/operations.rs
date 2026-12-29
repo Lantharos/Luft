@@ -159,7 +159,12 @@ pub fn check(out: &Sender, jobs: &mut Jobs) {
     }
     out.send(
         "schelf.updates",
-        &json!({"apps":found.apps,"failed": found.failed,"ahead":found.ahead}),
+        &json!({
+            "apps": found.apps,
+            "failed": found.failed,
+            "ahead": found.ahead,
+            "checked": gio::glib::real_time() / 1000,
+        }),
     );
 }
 

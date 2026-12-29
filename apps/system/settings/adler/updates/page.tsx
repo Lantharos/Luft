@@ -1,7 +1,7 @@
 import { feed } from "@lantharos/adler";
 import { Button, colors, Dialog, Icon, Scroll, Spinner, t, language } from "@luft/porcelain";
 import { versionName } from "../system/diagnostics";
-import { heading, row } from "../controls";
+import { Group, heading, row } from "../controls";
 import { empty, computer, jump, setDialog } from "../sections/shared";
 
 import type { ImageOverview, Release, Status, UpdatePolicy } from "../../src/lib/bindings";
@@ -233,28 +233,28 @@ function system(data: Image) {
       )}
       {channel && <ChannelSetting choice={channel} managed={data.managed.channel} />}
       {!status.returning && !status.switching && <GraphicsSetting />}
-      {!status.returning &&
-        !status.switching &&
-        status.previous &&
-        !preview &&
-        row(
-          t("settings-updates-go-back-title"),
-          <Button
-            label={t("settings-updates-go-back")}
-            disabled={() => !!busy()}
-            busy={() => busy() === "rollback"}
-            onClick={() =>
-              confirm(
-                t("settings-updates-go-back-title"),
-                status.previous?.version
-                  ? t("settings-updates-version", { version: versionName(status.previous.version) })
-                  : t("settings-updates-previous-unversioned"),
-                "settings-updates-go-back",
-                () => run("rollback"),
-              )
-            }
-          />,
-        )}
+      {!status.returning && !status.switching && status.previous && !preview && (
+        <Group spaced>
+          {row(
+            t("settings-updates-go-back-title"),
+            <Button
+              label={t("settings-updates-go-back")}
+              disabled={() => !!busy()}
+              busy={() => busy() === "rollback"}
+              onClick={() =>
+                confirm(
+                  t("settings-updates-go-back-title"),
+                  status.previous?.version
+                    ? t("settings-updates-version", { version: versionName(status.previous.version) })
+                    : t("settings-updates-previous-unversioned"),
+                  "settings-updates-go-back",
+                  () => run("rollback"),
+                )
+              }
+            />,
+          )}
+        </Group>
+      )}
     </>
   );
 }

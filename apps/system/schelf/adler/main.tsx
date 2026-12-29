@@ -17,13 +17,15 @@ import {
 import {
   Button,
   Spinner,
-  ToolbarGroup,
+  HistoryButtons,
+  PageBody,
+  PageTitle,
   dialogOpen,
   Icon,
   IconButton,
-  NavItem,
+  SidebarItem,
   Scroll,
-  Search,
+  Sidebar,
   textFocused,
   Shell,
   t,
@@ -41,7 +43,7 @@ import {
   type Section,
 } from "./catalog.ts";
 import { Spotlight } from "./features.tsx";
-import { Details } from "./products.tsx";
+import { Details, ProductDialog } from "./products.tsx";
 import { Packages, Products } from "./browse/tiles.tsx";
 import { CollectionResults, EmptyResults } from "./browse/collection.tsx";
 
@@ -60,12 +62,22 @@ import { checkOnce, listen, Review, Updates } from "./store/actions.tsx";
 import { ChannelDialog } from "./store/channel.tsx";
 import { loadImages, inventory, matches, discovery, packages, details, watchStore } from "./store/data.ts";
 
-function Shelf({ title, items, more, show }: { title: string; items: Item[]; more: () => void; show: (item: Item) => void }) {
+function Shelf({
+  title,
+  items,
+  more,
+  show,
+}: {
+  title: string;
+  items: Item[];
+  more: () => void;
+  show: (item: Item) => void;
+}) {
   if (!items.length) return null;
   return (
-    <view class="flex-col mt-[30px] gap-2">
+    <view class="flex-col mt-5 gap-2.5">
       <view class="flex-row items-center justify-between pl-1">
-        <view class="text-xl text-text font-semibold" accessibility={{ role: "heading" }}>
+        <view class="text-[17px] text-text font-semibold" accessibility={{ role: "heading" }}>
           {title}
         </view>
         <view
@@ -74,7 +86,7 @@ function Shelf({ title, items, more, show }: { title: string; items: Item[]; mor
           onClick={more}
         >
           <view class="text-sm text-muted font-medium">{t("shelf-see-all")}</view>
-          <Icon name="go-next" size={14} />
+          <Icon name="chevron-right" size={14} />
         </view>
       </view>
       <Products items={items} show={show} compact={items.length === 3} />
@@ -104,7 +116,7 @@ function Discover({
     if (!data) return;
     const used = new Set([...selectedApps, ...desktop].map((item) => item.id));
     const take = (items: Item[]) => {
-      const chosen = items.filter((item) => !used.has(item.id)).slice(0, 6);
+      const chosen = items.filter((item) => !used.has(item.id)).slice(0, 4);
       for (const app of chosen) used.add(app.id);
       return combined([], chosen);
     };
@@ -115,11 +127,15 @@ function Discover({
       <Spotlight data={data} show={show} selected={selected} select={select} />
       <Shelf title={t("discover-picks")} items={selectedApps} show={show} more={() => go("apps")} />
       {() =>
-        shelves() && <Shelf title={t("title-popular")} items={shelves()!.popular} show={show} more={() => go("popular")} />
+        shelves() && (
+          <Shelf title={t("title-popular")} items={shelves()!.popular} show={show} more={() => go("popular")} />
+        )
       }
       <Shelf title={t("discover-desktop")} items={desktop} show={show} more={() => go("extensions")} />
       {() =>
-        shelves() && <Shelf title={t("title-updated")} items={shelves()!.updated} show={show} more={() => go("updated")} />
+        shelves() && (
+          <Shelf title={t("title-updated")} items={shelves()!.updated} show={show} more={() => go("updated")} />
+        )
       }
     </view>
   );
@@ -194,7 +210,8 @@ function Store({ parcel }: { parcel: boolean }) {
       section === "updated" ||
       section === "extensions"
     ) {
-      const browse = () => post("schelf.browse", { section, query: query?.trim() ?? "", limit: refresh ? limit() : undefined });
+      const browse = () =>
+        post("schelf.browse", { section, query: query?.trim() ?? "", limit: refresh ? limit() : undefined });
       if (query && !refresh) onCleanup(after(230, browse));
       else browse();
     }
@@ -238,7 +255,9 @@ function Store({ parcel }: { parcel: boolean }) {
       onCleanup(() => post("schelf.extensions", false));
     }
   });
-  const installed = createMemo(() => (usesLibrary() ? installedItems(library(), data()?.items ?? [], inventory() ?? []) : []));
+  const installed = createMemo(() =>
+    usesLibrary() ? installedItems(library(), data()?.items ?? [], inventory() ?? []) : [],
+  );
   let transition: "back" | "forward" | "section" | undefined;
   const visit = (destination: Page) =>
     batch(() => {
@@ -286,39 +305,43 @@ function Store({ parcel }: { parcel: boolean }) {
     if (key.key === "Escape" && !textFocused()) installing() ? requestClose() : back();
   });
 
-  const links = (map: typeof primary | typeof categories, quiet: boolean) =>
-    Object.entries(map).map(([id, icon]) => (
-      <NavItem
+  const links = (map: typeof primary | typeof categories) =>
+    Object.entries(map).map(([id, icon], index) => (
+      <SidebarItem
         icon={icon}
-        quiet={quiet}
-        label={t(quiet ? `category-${id}` : `sidebar-${id}`)}
+        groupStart={map === categories && index === 0}
+        label={t(map === categories ? `category-${id}` : `sidebar-${id}`)}
         selected={() => page().section === id && !page().query}
         onClick={() => go(id as Section)}
       />
     ));
   const sidebar = parcel ? undefined : (
-    <>
-      <Search value={() => page().query ?? ""} onChange={search} placeholder={t("sidebar-search")} />
-      <Scroll>
-        <view class="flex-col gap-0.5 pb-3">
-          {links(primary, false)}
-          <view class="h-5" />
-          {links(categories, true)}
-        </view>
-      </Scroll>
-      <NavItem
-        icon="user-info"
-        label={t("sidebar-account")}
-        selected={() => page().section === "account" && !page().query}
-        onClick={() => go("account")}
-      />
-    </>
+    <Sidebar
+      value={() => page().query ?? ""}
+      onChange={search}
+      placeholder={t("sidebar-search")}
+      footer={
+        <SidebarItem
+          icon="user-info"
+          label={t("sidebar-account")}
+          selected={() => page().section === "account" && !page().query}
+          onClick={() => go("account")}
+        />
+      }
+    >
+      {links(primary)}
+      {links(categories)}
+    </Sidebar>
   );
   const arrows = () => (
-    <ToolbarGroup>
-      <IconButton icon="go-previous" label={t("ui-dialog-back")} onClick={back} disabled={() => !previous().length} />
-      <IconButton icon="go-next" label={t("title-forward")} onClick={forward} disabled={() => !next().length} />
-    </ToolbarGroup>
+    <HistoryButtons
+      back={back}
+      forward={forward}
+      canBack={() => !!previous().length}
+      canForward={() => !!next().length}
+      backLabel={t("ui-dialog-back")}
+      forwardLabel={t("title-forward")}
+    />
   );
   const content = (current: Page) => {
     const item = current.product;
@@ -332,10 +355,15 @@ function Store({ parcel }: { parcel: boolean }) {
         <Account show={show} developer={() => developer({ title: t("app-developer"), view: "publishers" })} />
       );
     }
-    if (!current.query && current.section === "updates") return Updates;
+    if (!current.query && current.section === "updates") return () => Updates({ go });
     const collection = data();
     if (current.section === "discover" && !current.query) {
-      if (collection === undefined) return null;
+      if (collection === undefined)
+        return (
+          <view class="h-[260px] items-center justify-center">
+            <Spinner />
+          </view>
+        );
       if (collection === null)
         return (
           <view class="flex-col h-[260px] items-center justify-center gap-4">
@@ -392,7 +420,14 @@ function Store({ parcel }: { parcel: boolean }) {
         {error && <view class="text-sm text-muted">{error}</view>}
         {items.length ? (
           <>
-            {() => <CollectionResults items={items.slice(0, limit())} show={show} page={current} library={filters?.section} />}
+            {() => (
+              <CollectionResults
+                items={items.slice(0, limit())}
+                show={show}
+                page={current}
+                library={filters?.section}
+              />
+            )}
             {() =>
               (items.length > limit() || !!reply?.more) && (
                 <view class="justify-center">
@@ -439,6 +474,7 @@ function Store({ parcel }: { parcel: boolean }) {
     <>
       {FileDetails}
       <CheckDialog />
+      <ProductDialog />
       {ChangeDialog}
       {ActivityDialog}
       {() => AccessNotice({ open: () => go("account") })}
@@ -465,33 +501,37 @@ function Store({ parcel }: { parcel: boolean }) {
               const current = page();
               if (current.dashboard)
                 return (
-                  <ToolbarGroup>
+                  <>
                     {ActivityButton}
                     <IconButton
                       icon="view-refresh"
                       label={t("store-refresh-developer")}
                       onClick={() => reload((value) => value + 1)}
                     />
-                  </ToolbarGroup>
+                  </>
                 );
               if (current.query || current.product || current.section !== "installed") return ActivityButton();
               return (
-                <ToolbarGroup>
+                <>
                   {ActivityButton}
                   <IconButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />
-                  <IconButton icon="view-refresh" label={t("store-refresh")} onClick={() => post("schelf.inventory", null)} />
-                </ToolbarGroup>
+                  <IconButton
+                    icon="view-refresh"
+                    label={t("store-refresh")}
+                    onClick={() => post("schelf.inventory", null)}
+                  />
+                </>
               );
             }}
             leading={arrows}
             sidebar={sidebar}
-            title={() => (pastHeading() ? activeProduct()?.name : null) ?? pageTitle(page())}
+            title={<PageTitle text={() => (pastHeading() ? activeProduct()?.name : null) ?? pageTitle(page())} />}
           >
             {() => {
               const current = page();
               return (
                 <Scroll transition={transition} onOffset={current.product ? productOffset : undefined}>
-                  <view class="flex-col px-[26px] pb-7">{() => content(current)}</view>
+                  <PageBody>{() => content(current)}</PageBody>
                 </Scroll>
               );
             }}

@@ -3,8 +3,8 @@ import { Button, Dialog, Icon, colors, t } from "@luft/porcelain";
 import { close, scroll } from "../connections/common";
 import { setDialog } from "./shared";
 
-export function more(title: string, render: () => Child) {
-  const label = t("settings-more");
+export function more(title: string, render: () => Child, action = "settings-more") {
+  const label = t(action);
   return (
     <view class="mt-7">
       <view

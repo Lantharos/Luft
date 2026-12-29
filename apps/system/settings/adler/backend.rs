@@ -167,7 +167,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
                     Ok("updates") => updates.load(&out),
                     Ok(page @ ("home" | "system")) => updates.overview(&out, page == "system"),
                     Ok("startup") => startup::load(&out),
-                    Ok("keyboard") => {
+                    Ok("keyboard" | "input") => {
                         shortcuts = Some(shortcuts::Shortcuts::watch(out.clone()));
                     }
                     Ok("defaults") => preferences::defaults(&out),

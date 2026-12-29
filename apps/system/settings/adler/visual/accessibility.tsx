@@ -1,10 +1,10 @@
 import { createMemo, motion } from "@lantharos/adler";
-import { colors, Dialog, Icon, Button, t, formats } from "@luft/porcelain";
+import { colors, Icon, t, formats } from "@luft/porcelain";
 import { change, heading, options, read } from "../controls";
-import { TypingOptions } from "../sections/input";
-import { chooseOption, computer, setDialog } from "../sections/shared";
+import { TypingAssist } from "../sections/input";
+import { chooseOption, computer } from "../sections/shared";
 import { Slider } from "../devices/brightness";
-import { actionCard, showcase, tile, toggleTile, tileIcon } from "./choices";
+import { showcase, tile, toggleTile, tileIcon } from "./choices";
 
 const sizes = [
   [24, "default"],
@@ -69,7 +69,11 @@ function motionSample(mode: MotionMode) {
               height: 96,
               settle: "arrive",
               starting:
-                animate && !n ? (mode === "full" ? { scale: 0.65, x: -52, y: 18, opacity: 0 } : { opacity: 0 }) : undefined,
+                animate && !n
+                  ? mode === "full"
+                    ? { scale: 0.65, x: -52, y: 18, opacity: 0 }
+                    : { opacity: 0 }
+                  : undefined,
               x: steps * 6 - n * 19,
               y: n * 6 - steps * 2,
               opacity: n ? 0.62 - n * 0.12 : 1,
@@ -138,7 +142,9 @@ function cursorControl() {
       <view class="grow min-w-0 truncate text-sm">{title}</view>
       <view class="items-center rounded-[11px] bg-hover py-2 px-3 gap-2">
         <view class="text-sm">
-          {() => choices.find(({ id }) => id === current())?.label ?? t("settings-taskbar-size-pixels", { size: current() })}
+          {() =>
+            choices.find(({ id }) => id === current())?.label ?? t("settings-taskbar-size-pixels", { size: current() })
+          }
         </view>
         <Icon name="chevron-down" size={13} />
       </view>
@@ -197,35 +203,6 @@ function Seeing() {
   );
 }
 
-function typing() {
-  const title = t("settings-accessibility-typing-assist");
-  const open = () =>
-    setDialog(() => () => (
-      <Dialog
-        title={title}
-        width={540}
-        actions={<Button primary label={t("ui-dialog-done")} onClick={() => setDialog(null)} />}
-        onClose={() => setDialog(null)}
-      >
-        <view class="flex-col">
-          <TypingOptions />
-        </view>
-      </Dialog>
-    ));
-  const count = () => ["stickykeys", "slowkeys", "bouncekeys"].filter((id) => read("typing." + id + "-enable")).length;
-  return (
-    <view class="gap-3 flex-wrap">
-      {tile("access.screen-keyboard-enabled", "settings-accessibility-osk", "keyboard")}
-      {actionCard(
-        "settings-accessibility-typing-assist",
-        "text-select",
-        open,
-        <view class="text-sm truncate">{() => t("settings-accessibility-typing-assist-count", { count: count() })}</view>,
-      )}
-    </view>
-  );
-}
-
 export function Accessibility() {
   const seconds = new Intl.NumberFormat(formats, {
     style: "unit",
@@ -239,7 +216,7 @@ export function Accessibility() {
       <Motion />
       <Seeing />
       {group("typing")}
-      {typing()}
+      <TypingAssist />
       {group("pointing")}
       <view class="flex-col gap-3">
         <view class="flex-wrap gap-3">

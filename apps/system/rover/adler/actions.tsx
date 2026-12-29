@@ -30,7 +30,8 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
   const entries = toolbar ? [] : app.selectedEntries();
   if (entries.some(isCloudDocument)) return connectionItems(app, entries);
   const items: Item[] = [];
-  const add = (label: string, icon: string, run: () => void, hint?: string) => items.push({ label: t(label), icon, run, hint });
+  const add = (label: string, icon: string, run: () => void, hint?: string) =>
+    items.push({ label: t(label), icon, run, hint });
   if (!entries.length) {
     if (app.canUndo()) add("ui-edit-undo", "undo-2", app.undo, `${ctrl}+Z`);
     if (app.canRedo()) add("ui-edit-redo", "redo-2", app.redo, `${ctrl}+${shift}+Z`);
@@ -40,7 +41,9 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
       add("rover-trash-restore", "archive-restore", app.recover);
       add("rover-menu-delete-permanently", "trash", app.remove, "Del");
     } else if (app.folder()?.entries.length) {
-      add("rover-empty-trash", "trash", () => app.ask({ type: "empty", uris: app.folder()!.entries.map((e) => e.uri) }));
+      add("rover-empty-trash", "trash", () =>
+        app.ask({ type: "empty", uris: app.folder()!.entries.map((e) => e.uri) }),
+      );
     }
   } else if (!app.inTrash()) {
     if (!app.virtual() && !entries.length) {
@@ -100,8 +103,10 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
       );
   }
   if (!app.inTrash()) items.push(...appActions(entries));
+  const connections = items.length;
   items.push(...connectionItems(app, entries));
   if (toolbar) add("rover-connect-to-server", "network-server", openServer);
+  if (connections && items[connections]) items[connections].divider = true;
   if (!entries.length) add("rover-more-refresh", "refresh-cw", app.reload, "F5");
   return items;
 }
@@ -141,7 +146,13 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
     const result = commands(app, tabs, !!toolbar);
     if (toolbar || !app.selectedEntries().length)
       result.push(
-        { divider: true, icon: "arrow-down-wide-narrow", label: t("rover-sort"), run: () => changePage(true), submenu: "next" },
+        {
+          divider: true,
+          icon: "arrow-down-wide-narrow",
+          label: t("rover-sort"),
+          run: () => changePage(true),
+          submenu: "next",
+        },
         {
           icon: app.hidden() ? "check" : "view-reveal",
           label: t("rover-more-show-hidden"),
@@ -161,6 +172,7 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
       shown.push({ label: t("rover-menu-more"), icon: "ellipsis", submenu: "next", run: () => turn(1) });
     return shown;
   });
+  const showZoom = () => toolbar && tabs && !sorting() && !page() && !app.list() && !tabs.columns() && !app.searching();
   const [highlight, pick] = createSignal(-1);
   const close = () => app.setMenu(null);
   function activate(item: Item) {
@@ -169,6 +181,7 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
   }
   function key(event: Key) {
     if (event.key === "Escape") return close();
+    if (event.ctrl && tabs && showZoom()) return tabs.zoomKey(event.key);
     if (event.key === "Left" && sorting()) return changePage(false);
     if (event.key === "Left" && page() > 0) return items()[0]?.run();
     if (event.key === "Up") pick(highlight() <= 0 ? items().length - 1 : highlight() - 1);
@@ -184,13 +197,13 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
       gap={toolbar ? 6 : 0}
       onClose={close}
       onKey={key}
-      class="w-[246px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
+      class="w-[266px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
       style={{ borderWidth: 1, borderColor: colors.line }}
     >
       {() =>
         items().map((item, i) => (
           <>
-            {item.divider && <view class="h-px mx-2 my-1 bg-line shrink-0" />}
+            {i > 0 && item.divider && <view class="h-px mx-2 my-1 bg-line shrink-0" />}
             <view
               class="h-[34px] shrink-0 items-center px-2.5 gap-2.5 rounded-[9px] hover:bg-hover"
               style={() => ({ background: highlight() === i ? colors.selected : undefined })}
@@ -207,6 +220,31 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
             </view>
           </>
         ))
+      }
+      {() =>
+        tabs &&
+        showZoom() && (
+          <view class="h-[38px] items-center pl-2.5 pr-1 gap-2.5">
+            <Icon name="view-grid" size={15} />
+            <view class="grow min-w-0 text-sm truncate">{t("rover-more-icon-size")}</view>
+            <view class="items-center">
+              <IconButton
+                icon="minus"
+                size={15}
+                label={t("rover-more-smaller-icons")}
+                disabled={tabs.smallest}
+                onClick={() => tabs.zoom(-1)}
+              />
+              <IconButton
+                icon="plus"
+                size={15}
+                label={t("rover-more-larger-icons")}
+                disabled={tabs.largest}
+                onClick={() => tabs.zoom(1)}
+              />
+            </view>
+          </view>
+        )
       }
     </popup>
   );
@@ -257,7 +295,8 @@ function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: 
   const [value, setValue] = createSignal(original || t("rover-default-" + edit.type + "-name"));
   const title = t(edit.type === "rename" ? "rover-menu-rename" : "rover-new-" + edit.type);
   const confirm = edit.type === "rename" ? t("rover-rename-confirm") : t("rover-create");
-  const invalid = () => !value().trim() || value() === original || [".", ".."].includes(value()) || value().includes("/");
+  const invalid = () =>
+    !value().trim() || value() === original || [".", ".."].includes(value()) || value().includes("/");
   function submit() {
     if (invalid()) return;
     if (edit.type === "rename") app.execute({ action: "rename", uri: edit.item.uri, name: value() });
@@ -286,7 +325,15 @@ function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: 
             />
           )}
         </view>
-        <TextField label={title} value={value} onChange={setValue} autoFocus selectAll onSubmit={submit} onCancel={app.close} />
+        <TextField
+          label={title}
+          value={value}
+          onChange={setValue}
+          autoFocus
+          selectAll
+          onSubmit={submit}
+          onCancel={app.close}
+        />
       </view>
     </Dialog>
   );

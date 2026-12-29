@@ -2,7 +2,7 @@ import { AppDialogs } from "./connections/apps.tsx";
 import { FolderStyle } from "./navigation/look.tsx";
 import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
 import { searchShortcut, SearchResults } from "./navigation/search.tsx";
-import { enter, Button, Dialog, IconButton, Shell, ToolbarGroup, t } from "@luft/porcelain";
+import { enter, Button, Dialog, IconButton, Shell, HistoryButtons, t } from "@luft/porcelain";
 import { ActionsMenu, FileDialogs } from "./actions.tsx";
 import { Inspector } from "./art.tsx";
 import { Files } from "./files.tsx";
@@ -16,18 +16,28 @@ import { tabs, TabStrip, type Tabs } from "./navigation/tabs.tsx";
 
 function History({ app }: { app: Browser }) {
   return (
-    <ToolbarGroup>
-      <IconButton icon="go-previous" label={t("ui-dialog-back")} disabled={() => !app.previous().length} onClick={app.back} />
-      <IconButton icon="go-next" label={t("rover-toolbar-forward")} disabled={() => !app.next().length} onClick={app.forward} />
-      <IconButton icon="arrow-up" label={t("rover-toolbar-parent")} disabled={() => !app.folder()?.parent} onClick={app.up} />
-    </ToolbarGroup>
+    <HistoryButtons
+      back={app.back}
+      forward={app.forward}
+      canBack={() => !!app.previous().length}
+      canForward={() => !!app.next().length}
+      backLabel={t("ui-dialog-back")}
+      forwardLabel={t("rover-toolbar-forward")}
+    >
+      <IconButton
+        icon="arrow-up"
+        label={t("rover-toolbar-parent")}
+        disabled={() => !app.folder()?.parent}
+        onClick={app.up}
+      />
+    </HistoryButtons>
   );
 }
 
 function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
   return (
-    <view class="items-center gap-2 shrink-0">
-      <ToolbarGroup>
+    <view class="items-center gap-3 shrink-0">
+      <view class="items-center gap-1">
         <IconButton
           icon="view-grid"
           label={t("rover-view-grid")}
@@ -46,8 +56,8 @@ function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
           selected={tabs.columns}
           onClick={() => tabs.view("columns")}
         />
-      </ToolbarGroup>
-      <ToolbarGroup>
+      </view>
+      <view class="items-center gap-1">
         <IconButton
           icon="sidebar-show-right"
           label={t("rover-details")}
@@ -56,7 +66,7 @@ function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
         />
         <IconButton icon="plus" label={t("rover-new-tab")} onClick={() => tabs.add()} />
         <ActionsMenu app={app} tabs={tabs} />
-      </ToolbarGroup>
+      </view>
     </view>
   );
 }

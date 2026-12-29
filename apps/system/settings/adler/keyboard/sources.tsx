@@ -1,5 +1,5 @@
-import { app, createMemo, feed, open } from "@lantharos/adler";
-import { Button, Icon, IconButton, t } from "@luft/porcelain";
+import { app, createMemo, createSignal, feed, open } from "@lantharos/adler";
+import { Button, Icon, IconButton, TextField, t } from "@luft/porcelain";
 import type { InputMethod, Layout } from "../../src/lib/bindings";
 import { fromLayout, fromMethod, type Source } from "../../src/lib/panels/devices/input/keyboard/sources";
 import { change, Group, heading, read, row } from "../controls";
@@ -29,7 +29,27 @@ function add(options: Source[]) {
   );
 }
 
-export function Inputs() {
+export function InputSources() {
+  const [test, type] = createSignal("");
+  const label = t("settings-test-typing");
+  return (
+    <>
+      <Inputs />
+      <view class="mt-3 mb-2">
+        <TextField
+          value={test}
+          onChange={type}
+          label={label}
+          placeholder={label}
+          leading={<Icon name="keyboard" size={18} />}
+          trailing={() => test() && <IconButton label={t("settings-clear-typing")} icon="x" onClick={() => type("")} />}
+        />
+      </view>
+    </>
+  );
+}
+
+function Inputs() {
   const layouts = feed<[Layout[], InputMethod[]]>("settings.layouts");
   const catalog = createMemo(() => {
     const [layoutsList, methods] = layouts() ?? [[], []];

@@ -1,13 +1,13 @@
-import { tile, toggleTile } from "../visual/choices";
+import { actionCard, tile, toggleTile } from "../visual/choices";
 import { Slider } from "../devices/brightness";
 import { PenButtons, PenDevices } from "../devices/pen";
 import { KeyboardTools } from "../keyboard/dictation";
 import { createSignal, textScale, tone } from "@lantharos/adler";
-import { colors, Icon, IconButton, Switch, TextField, t, formats, percent } from "@luft/porcelain";
+import { colors, Dialog, Button, Icon, IconButton, Switch, t, formats, percent } from "@luft/porcelain";
 import { adjust, change, Group, heading, options, read, segment, select, stepper, toggle } from "../controls";
 import { MouseBody } from "../visual/devices";
-import { computer, hardware, picker } from "./shared";
-import { Inputs, OwnLayouts } from "../keyboard/sources";
+import { computer, hardware, picker, setDialog } from "./shared";
+import { OwnLayouts } from "../keyboard/sources";
 
 const delay = new Intl.NumberFormat(formats, { style: "unit", unit: "millisecond" }).format;
 const speed = (v: number) => percent((v + 1) / 2);
@@ -46,8 +46,6 @@ function repeatSlider(
 }
 
 export function Keyboard() {
-  const [test, type] = createSignal("");
-  const label = t("settings-test-typing");
   const caps = /^caps:|^ctrl:(nocaps|swapcaps)$/;
   const keys = () => read<string[]>("sources.xkb-options");
   const options = [
@@ -59,17 +57,6 @@ export function Keyboard() {
   ];
   return (
     <>
-      <Inputs />
-      <view class="mt-3 mb-2">
-        <TextField
-          value={test}
-          onChange={type}
-          label={label}
-          placeholder={label}
-          leading={<Icon name="keyboard" size={18} />}
-          trailing={() => test() && <IconButton label={t("settings-clear-typing")} icon="x" onClick={() => type("")} />}
-        />
-      </view>
       <KeyboardTools />
       {heading("settings-keyboard-typing")}
       <view class="flex-wrap gap-3">
@@ -103,25 +90,46 @@ export function Keyboard() {
           (id) => change({ "sources.xkb-options": [...keys().filter((s) => !caps.test(s)), ...(id ? [id] : [])] }),
         )}
       </Group>
-      <TypingAssist />
+      <view class="flex-col mt-3">
+        <TypingAssist />
+      </view>
       <OwnLayouts />
     </>
   );
 }
 
 export function TypingAssist() {
+  const title = t("settings-accessibility-typing-assist");
+  const open = () =>
+    setDialog(() => () => (
+      <Dialog
+        title={title}
+        width={540}
+        actions={<Button primary label={t("ui-dialog-done")} onClick={() => setDialog(null)} />}
+        onClose={() => setDialog(null)}
+      >
+        <view class="flex-col">
+          <TypingOptions />
+        </view>
+      </Dialog>
+    ));
+  const count = () => ["stickykeys", "slowkeys", "bouncekeys"].filter((id) => read("typing." + id + "-enable")).length;
   return (
-    <>
-      {heading("settings-accessibility-typing-assist")}
-      <Group>
-        {toggle("access.screen-keyboard-enabled", "settings-accessibility-osk")}
-        <TypingOptions />
-      </Group>
-    </>
+    <view class="gap-3 flex-wrap">
+      {tile("access.screen-keyboard-enabled", "settings-accessibility-osk", "keyboard")}
+      {actionCard(
+        "settings-accessibility-typing-assist",
+        "text-select",
+        open,
+        <view class="text-sm truncate">
+          {() => t("settings-accessibility-typing-assist-count", { count: count() })}
+        </view>,
+      )}
+    </view>
   );
 }
 
-export function TypingOptions() {
+function TypingOptions() {
   return (
     <>
       {toggle("typing.stickykeys-enable", "settings-accessibility-sticky-keys")}
@@ -238,12 +246,14 @@ function Touchpad() {
             <Group>
               {segment(
                 "settings-mouse-touchpad-scroll-with",
-                () => read<boolean>("touchpad.edge-scrolling-enabled") && !read("touchpad.two-finger-scrolling-enabled"),
+                () =>
+                  read<boolean>("touchpad.edge-scrolling-enabled") && !read("touchpad.two-finger-scrolling-enabled"),
                 [
                   [false, "settings-mouse-touchpad-two-fingers"],
                   [true, "settings-mouse-touchpad-scroll-edge"],
                 ],
-                (edge) => change({ "touchpad.edge-scrolling-enabled": edge, "touchpad.two-finger-scrolling-enabled": !edge }),
+                (edge) =>
+                  change({ "touchpad.edge-scrolling-enabled": edge, "touchpad.two-finger-scrolling-enabled": !edge }),
               )}
               {segment(
                 "settings-mouse-touchpad-secondary-click",

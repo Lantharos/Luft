@@ -5,6 +5,7 @@ import type { Destination } from "./pages";
 declare const settingsRows: { page: string; title: string; english: string }[];
 
 function destination(page: string, title: string): Destination {
+  if (title === "settings-keyboard-sources" || title === "settings-keyboard-switch-source") return "input";
   if (page === "input") return title.startsWith("settings-mouse-") ? "mouse" : "keyboard";
   if (page.startsWith("input/")) return "keyboard";
   if (page === "sound" || page === "sound/custom") {
@@ -50,7 +51,7 @@ export function rowSearch(visible: (id: Destination) => boolean) {
     for (const { page, title: key, english } of settingsRows) {
       if (computer().hidden.includes(page)) continue;
       const id = destination(page, key);
-      if (!visible(id)) continue;
+      if (!visible(id) || (id === "input" && !visible("keyboard"))) continue;
       const title = t(key);
       const identity = id + " " + title;
       if (!title || title === key || title.includes("{$") || seen.has(identity)) continue;

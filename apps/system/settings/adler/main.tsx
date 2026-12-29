@@ -8,12 +8,13 @@ import { batch, createEffect, post, createMemo, createSignal, feed, onKey, untra
 import {
   textFocused,
   dialogOpen,
-  enter,
+  HistoryButtons,
+  PageTitle,
+  PageBody,
   DialogLayer,
-  IconButton,
-  NavItem,
+  SidebarItem,
   Scroll,
-  Search,
+  Sidebar,
   Shell,
   t,
 } from "@luft/porcelain";
@@ -21,7 +22,7 @@ import { Home } from "./visual/home";
 import { Appearance } from "./appearance";
 import { details, panels, type Destination, type Page } from "./pages";
 import { tint, setActiveTint, type Tint } from "./visual/tints";
-import { computer, hardware, dialog, jump } from "./sections/shared";
+import { computer, hardware, dialog } from "./sections/shared";
 import { Gallery } from "./wallpaper";
 
 const pages = {
@@ -243,13 +244,12 @@ function Settings() {
       });
     return { id, terms: terms.join(" ").toLocaleLowerCase() };
   });
-  const link = (id: Destination) => visible(id) && jump(title(id), () => open(id));
   const body = (page: Page) => page.body({ open, visible });
-  const nav = (id: Destination, spacing?: [number, number], setting?: string) => {
+  const nav = (id: Destination, groupStart = false, setting?: string) => {
     return (
-      <NavItem
+      <SidebarItem
         plate={tint(category(id))}
-        spacing={spacing}
+        groupStart={groupStart}
         icon={id === "network" && wifi() === false ? "ethernet-port" : pages[id].icon}
         label={setting ?? title(id)}
         detail={setting ? title(id) : undefined}
@@ -282,63 +282,44 @@ function Settings() {
     if (first) open(first);
   };
   const sidebar = (
-    <view class="grow flex-col min-h-0">
-      <Search gap={6} value={query} onChange={setQuery} onSubmit={submit} placeholder={t("settings-search")} />
-      <Scroll>
-        {() => {
-          const term = query().trim().toLocaleLowerCase();
-          if (!term)
-            return (
-              <view class="flex-col">
-                {groups.map(({ ids }) => () => {
-                  const rows = ids.filter((id) => visible(id) && (id !== "bluetooth" || bluetooth() !== false));
-                  return rows.map((id, index) => nav(id, [index === 0 ? 6 : 1, index === rows.length - 1 ? 6 : 0]));
-                })}
-              </view>
-            );
-          const { results, matches } = found();
-          return results.length || matches.length ? (
-            <view class="flex-col pt-1.5">
-              {results.map((id) => nav(id))}
-              {matches.map((row) => nav(row.id, undefined, row.title))}
+    <Sidebar value={query} onChange={setQuery} onSubmit={submit} placeholder={t("settings-search")}>
+      {() => {
+        const term = query().trim().toLocaleLowerCase();
+        if (!term)
+          return (
+            <view class="flex-col">
+              {groups.map(({ ids }, group) => () => {
+                const rows = ids.filter((id) => visible(id) && (id !== "bluetooth" || bluetooth() !== false));
+                return rows.map((id, index) => nav(id, group > 0 && index === 0));
+              })}
             </view>
-          ) : (
-            <view class="text-sm text-muted p-3">{t("settings-search-empty")}</view>
           );
-        }}
-      </Scroll>
-    </view>
+        const { results, matches } = found();
+        return results.length || matches.length ? (
+          <view class="flex-col">
+            {results.map((id) => nav(id))}
+            {matches.map((row) => nav(row.id, undefined, row.title))}
+          </view>
+        ) : (
+          <view class="text-sm text-muted p-3">{t("settings-search-empty")}</view>
+        );
+      }}
+    </Sidebar>
   );
   const leading = (
-    <view class="items-center gap-[7px] mr-2">
-      <IconButton
-        icon="chevron-left"
-        size={24}
-        label={t("settings-navigate-back")}
-        disabled={() => !canBack()}
-        onClick={back}
-      />
-      <IconButton
-        icon="chevron-right"
-        size={24}
-        label={t("settings-navigate-forward")}
-        disabled={() => !canForward()}
-        onClick={forward}
-      />
-    </view>
+    <HistoryButtons
+      back={back}
+      forward={forward}
+      canBack={canBack}
+      canForward={canForward}
+      backLabel={t("settings-navigate-back")}
+      forwardLabel={t("settings-navigate-forward")}
+    />
   );
   const problem = feed<boolean>("settings.error");
   return (
     <Shell
-      title={() => {
-        const label = title(current());
-        return (
-          <view class="min-w-0 truncate" style={enter(0, 4, 1, 170)}>
-            {label}
-          </view>
-        );
-      }}
-      sidebarWidth={280}
+      title={<PageTitle text={() => title(current())} />}
       sidebar={sidebar}
       leading={leading}
       overlay={<DialogLayer current={dialog} />}
@@ -347,7 +328,7 @@ function Settings() {
         const id = current();
         return (
           <Scroll transition={transition}>
-            <view class="flex-col pl-8 pr-[42px] pt-1.5 pb-6">
+            <PageBody>
               {() => problem() && <view class="text-sm text-text py-2">{t("settings-change-failed")}</view>}
               {id === "appearance" ? (
                 <Appearance open={open} visible={visible} />
@@ -360,15 +341,19 @@ function Settings() {
               ) : (
                 <>
                   {() => body(pages[id])}
-                  {id === "taskbar" && link("gust")}
+                  {id === "taskbar" && visible("gust") && (
+                    <view class="mt-3">
+                      <NavGrid ids={["gust"]} open={open} />
+                    </view>
+                  )}
                   {id === "accounts" && visible("login") && (
-                    <view class="mt-7">
+                    <view class="mt-3">
                       <NavGrid ids={["login"]} open={open} />
                     </view>
                   )}
                 </>
               )}
-            </view>
+            </PageBody>
           </Scroll>
         );
       }}

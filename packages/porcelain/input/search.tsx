@@ -6,9 +6,8 @@ import { t } from "../locale.ts";
 import { dialogOpen, search, focusSearch } from "./focus.ts";
 import { TextField } from "./field.tsx";
 
-interface SearchProps {
+export interface SearchProps {
   placeholder: string;
-  gap?: number;
   onSubmit?: () => void;
   value: Accessor<string>;
   onChange: (value: string) => void;
@@ -23,7 +22,7 @@ export function Search(props: SearchProps) {
     focusSearch(false);
   };
   return (
-    <view class="shrink-0" style={{ margin: [0, 0, props.gap ?? 12, 0] }}>
+    <view class="shrink-0 mb-[11px]">
       <TextField
         id={search}
         label={props.placeholder}

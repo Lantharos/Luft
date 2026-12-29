@@ -1,4 +1,3 @@
-import { folderColor } from "../art.tsx";
 import { preferences } from "./preferences.ts";
 import {
   For,
@@ -139,11 +138,7 @@ export function tabs(app: Browser) {
     if (key.key === "1") layout.view("list");
     if (key.key === "2") layout.view("grid");
     if (key.key === "3") layout.view("columns");
-    if (!columns() && !app.list()) {
-      if (["plus", "equal", "KP_Add"].includes(key.key)) layout.zoom(1);
-      if (["minus", "KP_Subtract"].includes(key.key)) layout.zoom(-1);
-      if (key.key === "0") layout.zoom(0);
-    }
+    if (!columns() && !app.list()) layout.zoomKey(key.key);
     if (key.key.toLowerCase() === "t") {
       if (!key.shift) add();
       else if (closed.length) show([...saved(), closed.pop()!], items().length);
@@ -218,14 +213,10 @@ export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
                 }
                 {() => {
                   const target = place();
-                  const icon = query() ? "search" : (app.places()?.find((p) => p.uri === target.uri)?.icon ?? target.icon);
-                  return (
-                    <Icon
-                      name={icon}
-                      size={15}
-                      color={icon === "folder" ? folderColor : selected() ? colors.text : colors.muted}
-                    />
-                  );
+                  const icon = query()
+                    ? "search"
+                    : (app.places()?.find((p) => p.uri === target.uri)?.icon ?? target.icon);
+                  return <Icon name={icon} size={15} color={selected() ? colors.text : colors.muted} />;
                 }}
                 <view
                   class="grow min-w-0 text-sm truncate"

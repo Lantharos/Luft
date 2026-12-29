@@ -1,4 +1,15 @@
-import { createEffect, createMemo, createSignal, feed, For, onKey, onModifiers, post, quit, untrack } from "@lantharos/adler";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  feed,
+  For,
+  onKey,
+  onModifiers,
+  post,
+  quit,
+  untrack,
+} from "@lantharos/adler";
 import {
   Button,
   Dialog,
@@ -6,7 +17,8 @@ import {
   IconButton,
   NavItem,
   Scroll,
-  Search,
+  Sidebar,
+  SidebarItem,
   Shell,
   TextField,
   colors,
@@ -111,7 +123,8 @@ function picker(config: Config, places: Place[]) {
     config.acceptLabel.replace(/_(?=.)/g, "") ||
     t(save ? "rover-chooser-save" : directory ? "rover-chooser-select" : "rover-open");
   const title =
-    config.title || t(save ? "rover-chooser-save-as" : directory ? "rover-chooser-pick-folder" : "rover-chooser-pick-file");
+    config.title ||
+    t(save ? "rover-chooser-save-as" : directory ? "rover-chooser-pick-folder" : "rover-chooser-pick-file");
   const row = 44;
   let anchor = -1,
     cursor = -1;
@@ -210,7 +223,13 @@ function picker(config: Config, places: Place[]) {
             onClose={close}
             actions={<Button primary label={t("rover-create")} disabled={() => !newFolder().trim()} onClick={create} />}
           >
-            <TextField autoFocus label={t("rover-chooser-name")} value={newFolder} onChange={setFolder} onSubmit={create} />
+            <TextField
+              autoFocus
+              label={t("rover-chooser-name")}
+              value={newFolder}
+              onChange={setFolder}
+              onSubmit={create}
+            />
           </Dialog>
         );
       case "replace": {
@@ -270,25 +289,22 @@ function picker(config: Config, places: Place[]) {
   return (
     <Shell
       sidebar={
-        <>
-          <Search placeholder={t("rover-filter-folder")} value={query} onChange={search} />
-          <Scroll>
-            {places.map((p) => (
-              <NavItem
-                icon={p.icon}
-                label={
-                  p.icon === "user-home"
-                    ? t("rover-place-home")
-                    : p.icon === "drive-harddisk"
-                      ? t("rover-place-computer")
-                      : p.name
-                }
-                selected={() => folder()?.uri === p.uri}
-                onClick={() => visit(p.uri)}
-              />
-            ))}
-          </Scroll>
-        </>
+        <Sidebar placeholder={t("rover-filter-folder")} value={query} onChange={search}>
+          {places.map((p) => (
+            <SidebarItem
+              icon={p.icon}
+              label={
+                p.icon === "user-home"
+                  ? t("rover-place-home")
+                  : p.icon === "drive-harddisk"
+                    ? t("rover-place-computer")
+                    : p.name
+              }
+              selected={() => folder()?.uri === p.uri}
+              onClick={() => visit(p.uri)}
+            />
+          ))}
+        </Sidebar>
       }
       title={<view class="font-semibold truncate text-[19px]">{title}</view>}
       overlay={overlay}

@@ -23,13 +23,22 @@ function Row({ entry, app, layout }: { entry: Entry; app: Browser; layout: Retur
 }
 
 function Tile({ entry, app, size }: { entry: Entry; app: Browser; size: number }) {
+  const dot = entry.directory ? -1 : entry.name.lastIndexOf(".");
+  const stem = dot > 0 ? entry.name.slice(0, dot) : entry.name;
   return (
-    <view class="flex-col w-full px-2.5 gap-2.5">
-      <view class="items-center justify-center" style={{ height: size + 19 }}>
-        <Art entry={entry} app={app} size={size * 0.78} height={size + 19} />
+    <view class="flex-col w-full px-1.5 gap-1.5">
+      <view class="items-center justify-center" style={{ height: size + 6 }}>
+        <Art entry={entry} app={app} size={size * 0.78} height={size + 6} />
       </view>
       <view class="items-center justify-center gap-1.5">
-        <view class="min-w-0 text-sm text-text text-center truncate">{entry.name}</view>
+        <view class="items-center min-w-0 text-[13px] text-text">
+          <view class="min-w-0 truncate">{stem}</view>
+          {dot > 0 && (
+            <view class="shrink-0 truncate" style={{ maxWidth: "45%" }}>
+              {entry.name.slice(dot)}
+            </view>
+          )}
+        </view>
         <CloudMark entry={entry} />
       </view>
     </view>
@@ -48,10 +57,13 @@ function Empty({ app }: { app: Browser }) {
       />
     );
   if (app.inTrash()) return <EmptyState icon="user-trash" title={t("rover-trash-empty")} />;
-  if (app.location() === "recent:///") return <EmptyState icon="document-open-recent" title={t("rover-empty-recent-title")} />;
+  if (app.location() === "recent:///")
+    return <EmptyState icon="document-open-recent" title={t("rover-empty-recent-title")} />;
   const title = t("rover-empty-folder-title");
   if (app.virtual()) return <EmptyState icon="folder-open" title={title} />;
-  return <EmptyState icon="folder-open" title={title} action={t("rover-new-folder")} run={() => app.create("folder")} />;
+  return (
+    <EmptyState icon="folder-open" title={title} action={t("rover-new-folder")} run={() => app.create("folder")} />
+  );
 }
 
 export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
@@ -59,8 +71,9 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const [width, setWidth] = createSignal(0);
   const [height, setHeight] = createSignal(0);
   const [scroll, setScroll] = createSignal(0);
-  const columns = createMemo(() => (app.list() ? 1 : Math.max(1, Math.round(width() / (tabs.grid() + 94)))));
-  const rowHeight = () => (app.list() ? 40 : tabs.grid() + 78);
+  const columns = createMemo(() => (app.list() ? 1 : Math.max(1, Math.round(width() / (tabs.grid() + 44)))));
+  const rowHeight = () => (app.list() ? 40 : tabs.grid() + 50);
+  const showHead = createMemo(() => app.list() && app.files().length > 0);
   const layout = fields(tabs, width);
   const groups = grid(app, columns, rowHeight);
   const limit = createMemo(() => Math.max(0, groups.height() - height()));
@@ -138,7 +151,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
 
     return {
       width: size - (app.list() ? 0 : 6),
-      height: rowHeight() - (app.list() ? 0 : 10),
+      height: rowHeight() - (app.list() ? 0 : 6),
       inset: [top, null, null, left + (app.list() ? 0 : 3)],
       radius: app.list() ? 9 : 13,
       opacity: app.cutItems().has(entry.uri) ? 0.55 : 1,
@@ -150,9 +163,9 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
 
   return (
     <view class="flex-col grow min-w-0 w-0 pt-2">
-      {() => app.list() && <Head app={app} fields={layout} />}
+      {() => showHead() && <Head app={app} fields={layout} />}
       <view
-        class="relative grow min-h-0 overflow-hidden mx-[18px]"
+        class="relative grow min-h-0 overflow-hidden mx-5"
         accessibility={{ role: "list", label: t("rover-pane-label") }}
         onLayout={(w, h) =>
           batch(() => {
@@ -176,7 +189,10 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
         <ContextMenu tabs={tabs} app={app} id="pane" point={() => background} />
         <For each={() => groups.labels(offset(), height())} by={(g) => g.key}>
           {(group) => (
-            <view class="absolute w-full h-9 items-center px-2 gap-2 text-sm" style={() => ({ y: group().top - offset() })}>
+            <view
+              class="absolute w-full h-9 items-center px-2 gap-2 text-sm"
+              style={() => ({ y: group().top - offset() })}
+            >
               <view class="font-semibold">{() => group().label}</view>
               <view class="text-muted">{() => group().count}</view>
             </view>

@@ -1,4 +1,4 @@
-import { createEffect, createSignal, feed, onKey, post, untrack } from "@lantharos/adler";
+import { createEffect, createSignal, feed, measureText, onKey, post, untrack } from "@lantharos/adler";
 import { Icon, TextField, colors, dialogOpen, focus, focused, t, textFocused } from "@luft/porcelain";
 import { label, type Browser, type Place } from "../model.ts";
 import type { Tabs } from "./tabs.tsx";
@@ -10,11 +10,12 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const id = Symbol("location");
   let selectPath = true;
   const editing = () => focused() === id;
-  const [room, setRoom] = createSignal(300);
+  const [room, setRoom] = createSignal(0);
   const result = feed<[string]>("rover.destination");
   const error = feed<[string]>("rover.locationError");
   const saved = () => pins()?.some((place) => place.uri === app.location()) ?? false;
-  const canPin = () => !!app.location()?.startsWith("file:") && !app.places()?.some((place) => place.uri === app.location());
+  const canPin = () =>
+    !!app.location()?.startsWith("file:") && !app.places()?.some((place) => place.uri === app.location());
   const pin = () => post("rover.pin", app.location());
   const start = () => {
     if (!app.location()) return;
@@ -49,7 +50,7 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
     }
   });
   return (
-    <view class="w-0 grow min-w-0 items-center" onLayout={(w) => setRoom(w)}>
+    <view class="w-0 grow min-w-0 items-center">
       {() =>
         editing() ? (
           <TextField
@@ -72,16 +73,33 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
             accessibility={{ role: "button", label: t("rover-path-edit") }}
             onClick={start}
           >
-            <view class="grow min-w-0 items-center overflow-hidden gap-1">
+            <view class="grow min-w-0 items-center overflow-hidden gap-1" onLayout={(w) => setRoom(w)}>
               {() => {
                 const path = app.folder()?.path ?? [];
-                const shown = path.slice(-Math.max(1, Math.floor((room() - 35) / 115)));
+                let startAt = path.length - 1;
+                const space = Math.max(0, room() - 8);
+                const textWidth = (index: number) =>
+                  Math.ceil(
+                    measureText(label(path[index]!), {
+                      fontSize: 14.5,
+                      fontWeight: index === path.length - 1 ? 600 : 500,
+                    }).width,
+                  );
+                let remaining = startAt < 0 ? 0 : space - textWidth(startAt);
+                while (startAt > 0 && remaining >= 29) {
+                  const needed = textWidth(startAt - 1) + 29;
+                  if (needed > remaining) break;
+                  remaining -= needed;
+                  startAt--;
+                }
+                const shown = path.slice(startAt);
+                const showIcon = shown.length === 1 && space >= 64;
                 return shown.map((place, index) => {
                   const here = index === shown.length - 1;
                   const name = label(place);
                   return (
                     <view class="min-w-0 items-center gap-1">
-                      {index > 0 && <Icon name="go-next" color={colors.muted} size={13} />}
+                      {index > 0 && <Icon name="chevron-right" color={colors.muted} size={13} />}
                       <view
                         class="items-center h-7 px-1 rounded-lg gap-2 hover:bg-hover min-w-0"
                         onFiles={app.dropTarget(place.uri, () => app.visit(place.uri))}
@@ -89,7 +107,7 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
                         onMiddleClick={() => tabs.add(place)}
                         accessibility={{ role: "button", label: here ? t("rover-path-edit") : name }}
                       >
-                        {index === 0 && (
+                        {showIcon && (
                           <Icon
                             name={place.icon}
                             size={16}
@@ -101,7 +119,7 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
                           style={{
                             fontWeight: here ? 600 : 500,
                             color: here ? colors.text : colors.muted,
-                            maxWidth: Math.max(50, (room() - 74) / shown.length - 20),
+                            maxWidth: showIcon ? space - 24 : space,
                           }}
                         >
                           {name}
@@ -123,7 +141,11 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
                   onClick={pin}
                 >
                   {() => (
-                    <Icon name={saved() ? "star" : "star-outline"} size={15} color={saved() ? colors.accent : colors.muted} />
+                    <Icon
+                      name={saved() ? "star" : "star-outline"}
+                      size={15}
+                      color={saved() ? colors.accent : colors.muted}
+                    />
                   )}
                 </view>
               )

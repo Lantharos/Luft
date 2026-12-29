@@ -1,5 +1,5 @@
 import { batch, createSignal, open } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, ToolbarGroup, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, Segmented, t } from "@luft/porcelain";
 import type { Item } from "../catalog.ts";
 import { extensionNames } from "./extensions.tsx";
 import { inventory, size } from "../store/data.ts";
@@ -70,29 +70,32 @@ export function filterLibrary(items: Item[]) {
     );
     for (const { id, name } of extensionNames()) {
       if (listed.has(id)) continue;
-      visible.push({ id, name, kind: "extension", icon: "", summary: "", description: "", keywords: [], categories: [] });
+      visible.push({
+        id,
+        name,
+        kind: "extension",
+        icon: "",
+        summary: "",
+        description: "",
+        keywords: [],
+        categories: [],
+      });
     }
     visible.sort((a, b) => a.name.localeCompare(b.name));
   }
   const header = (
     <view class="items-center gap-3 justify-between flex-wrap py-1">
-      <ToolbarGroup>
-        {sections.map((key) => (
-          <view
-            class="h-8 px-3 items-center justify-center rounded-[10px] hover:bg-hover"
-            style={key === current ? { background: colors.pressed, boxShadow: { y: 1, blur: 3, color: "#00000016" } } : {}}
-            accessibility={{ role: "button", label: t("installed-" + key), checked: key === current }}
-            onClick={() =>
-              batch(() => {
-                choose(key);
-                filter("any");
-              })
-            }
-          >
-            <view class="text-sm font-semibold">{t("installed-" + key)}</view>
-          </view>
-        ))}
-      </ToolbarGroup>
+      <Segmented
+        label={t("title-installed")}
+        current={librarySection}
+        options={sections.map((key) => [key, t("installed-" + key)] as const)}
+        choose={(key) =>
+          batch(() => {
+            choose(key);
+            filter("any");
+          })
+        }
+      />
       <view class="items-center gap-3">
         {inventory() && (
           <view class="text-muted text-sm">
@@ -102,7 +105,9 @@ export function filterLibrary(items: Item[]) {
         {current === "extensions" && (
           <Button label={t("store-extension-settings")} onClick={() => open("luft-settings:extensions")} />
         )}
-        {current === "apps" && formats.size > 1 && <Button label={format(active)} onClick={() => offer([...formats])} />}
+        {current === "apps" && formats.size > 1 && (
+          <Button label={format(active)} onClick={() => offer([...formats])} />
+        )}
       </view>
     </view>
   );

@@ -78,5 +78,12 @@ export function preferences(app: Browser, apply: (mode: Mode) => void) {
   function zoom(by: number) {
     setGrid((size) => (by === 0 ? 88 : steps[Math.max(0, Math.min(steps.length - 1, steps.indexOf(size) + by))]!));
   }
-  return { view, grid, zoom, fields, setFields };
+  function zoomKey(key: string) {
+    if (["plus", "equal", "KP_Add"].includes(key)) zoom(1);
+    if (["minus", "KP_Subtract"].includes(key)) zoom(-1);
+    if (key === "0") zoom(0);
+  }
+  const smallest = () => grid() === steps[0];
+  const largest = () => grid() === steps.at(-1);
+  return { view, grid, zoom, zoomKey, smallest, largest, fields, setFields };
 }

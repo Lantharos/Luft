@@ -9,7 +9,6 @@ import {
   type Accessor,
   type Child,
   type Color,
-  type Style,
 } from "@lantharos/adler";
 import { enter } from "./motion.ts";
 import { focusSearch, showSidebar } from "./input/focus.ts";
@@ -92,74 +91,67 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
   );
 }
 
-export function NavItem(
-  props: Action & { quiet?: boolean; detail?: string; trailing?: Child; plate?: Color; spacing?: [number, number] },
-) {
+interface NavProps extends Action {
+  detail?: string;
+  trailing?: Child;
+  plate?: Color;
+  groupStart?: boolean;
+}
+
+export function SidebarItem(props: NavProps) {
+  return <NavItem {...props} sidebar />;
+}
+
+export function NavItem(props: NavProps & { sidebar?: boolean; quiet?: boolean }) {
   const selected = createMemo(() => active(props.selected));
-  const [top, bottom] = props.spacing ?? [0, 0];
-  const style = (): Style => ({
-    height: (props.detail ? 48 : props.quiet ? 31 : 36) + top + bottom,
-    padding: props.plate ? [top, 8, bottom, 8] : [0, 13, 0, 13],
-    background: !props.plate && selected() ? colors.selected : undefined,
-    hover: props.plate || selected() ? undefined : { background: colors.hover },
-    pressed: props.plate ? undefined : { background: colors.selected },
-  });
+  const top = props.groupStart ? 12 : props.sidebar ? 1 : 0;
+  const inset: [number, number, number, number] = [top, 0, 0, 0];
   return (
     <view
-      class="group items-center shrink-0 gap-[11px] rounded-[11px]"
-      style={style}
+      class="group items-center shrink-0 gap-[11px]"
+      style={{ height: (props.detail ? 48 : props.quiet ? 31 : 36) + top, padding: [top, 8, 0, 8] }}
       onClick={() =>
         batch(() => {
           focusSearch(false);
-          showSidebar(false);
+          if (props.sidebar) showSidebar(false);
           props.onClick();
         })
       }
       accessibility={() => ({ role: "button", label: props.label, checked: selected() })}
     >
-      {props.plate &&
-        (() =>
-          selected() ? (
-            <view
-              class="absolute rounded-[11px] bg-selected"
-              style={{ inset: [top, 0, bottom, 0], layoutId: motion() === "full" ? "sidebar-selection" : undefined }}
-            />
-          ) : (
-            <view
-              class="absolute rounded-[11px]"
-              style={{
-                inset: [top, 0, bottom, 0],
-                groupHover: { background: colors.hover },
-                groupPressed: { background: colors.selected },
-              }}
-            />
-          ))}
-      {props.plate ? (
-        <view
-          class="items-center justify-center size-6 rounded-[7px] shrink-0"
-          style={() => ({ background: props.plate, groupPressed: motion() === "full" ? { scale: 0.88 } : undefined })}
-        >
-          <Icon name={props.icon} size={14} color="#ffffff" />
-        </view>
-      ) : (
-        <Icon name={props.icon} size={props.quiet ? 15 : 17} color={props.quiet ? colors.muted : colors.text} />
-      )}
-      {props.detail ? (
-        <view class="grow min-w-0 flex-col gap-0.5">
-          <view class="text-sm font-medium truncate">{props.label}</view>
-          <view class="text-[12px] text-muted truncate">{props.detail}</view>
-        </view>
-      ) : (
-        <view
-          class="min-w-0 truncate"
-          style={() => ({
-            fontSize: props.quiet || props.plate ? 14 : 14.75,
-            fontWeight: selected() ? 600 : 500,
-          })}
-        >
+      {() =>
+        selected() ? (
+          <view
+            class="absolute rounded-[11px] bg-selected"
+            style={{ inset, layoutId: props.sidebar && motion() === "full" ? "sidebar-selection" : undefined }}
+          />
+        ) : (
+          <view
+            class="absolute rounded-[11px]"
+            style={{
+              inset,
+              groupHover: { background: colors.hover },
+              groupPressed: { background: colors.selected },
+            }}
+          />
+        )
+      }
+      <view
+        class="items-center justify-center size-6 rounded-[7px] shrink-0"
+        style={() => ({ background: props.plate, groupPressed: motion() === "full" ? { scale: 0.88 } : undefined })}
+      >
+        <Icon
+          name={props.icon}
+          size={props.plate ? 14 : props.quiet ? 15 : 18}
+          color={props.plate ? "#ffffff" : props.quiet ? colors.muted : colors.text}
+        />
+      </view>
+      <view class="min-w-0 grow flex-col gap-0.5">
+        <view class="text-sm truncate" style={() => ({ fontWeight: selected() ? 600 : 500 })}>
           {props.label}
         </view>
-      )}
+        {props.detail && <view class="text-[12px] text-muted truncate">{props.detail}</view>}
+      </view>
       {props.trailing}
     </view>
   );
@@ -193,17 +185,55 @@ export function Switch(props: { checked: Flag; label: string; onChange: (value: 
   );
 }
 
-export function ToolbarGroup(props: { children: Child }) {
+let segmentNumber = 0;
+
+export function Segmented<T extends string | number | boolean>({
+  label,
+  current,
+  options,
+  choose,
+}: {
+  label: string;
+  current: Accessor<T>;
+  options: readonly (readonly [T, string])[];
+  choose: (value: T) => void;
+}) {
+  const selected = createMemo(current);
+  const selection = "segment-" + ++segmentNumber;
   return (
-    <view
-      class="items-center shrink-0 rounded-[13px] p-0.5 bg-toolbar"
-      style={{
-        boxShadow: { y: 1, blur: 3, color: { light: "#00000013", dark: "#0000002a" } },
-        borderWidth: 1,
-        borderColor: colors.edge,
-      }}
-    >
-      {props.children}
+    <view class="rounded-full bg-recess p-[3px] gap-0.5 items-center" accessibility={{ role: "group", label }}>
+      {options.map(([value, title]) => {
+        const active = () => selected() === value;
+        return (
+          <view
+            class="h-[31px] px-3 items-center justify-center rounded-full"
+            accessibility={() => ({ role: "button", label: title, checked: active() })}
+            style={() => ({
+              minWidth: options.length <= 3 ? 81 : 58,
+              pressed: { background: colors.selected },
+              hover: active() ? undefined : { background: colors.hover },
+            })}
+            onClick={() => {
+              if (!active()) choose(value);
+            }}
+          >
+            {() =>
+              active() && (
+                <view
+                  class="absolute inset-0 rounded-full bg-pressed"
+                  style={{
+                    layoutId: motion() === "full" ? selection : undefined,
+                    boxShadow: { y: 1, blur: 4, color: "#00000022" },
+                  }}
+                />
+              )
+            }
+            <view class="text-sm font-medium" style={() => ({ color: active() ? colors.text : colors.muted })}>
+              {title}
+            </view>
+          </view>
+        );
+      })}
     </view>
   );
 }

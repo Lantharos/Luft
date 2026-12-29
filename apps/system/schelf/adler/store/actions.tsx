@@ -1,7 +1,7 @@
 import { locked, Managed } from "../permissions/policy.tsx";
 import { permissions as listPermissions, type Access } from "./access.ts";
 import { batch, createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
-import { colors, Button, Dialog, Icon, Scroll, t } from "@luft/porcelain";
+import { colors, Button, Dialog, formats, Icon, Scroll, t } from "@luft/porcelain";
 import { preview, size, type Installed } from "./data.ts";
 
 interface Action extends Access {
@@ -30,7 +30,7 @@ const [busy, setBusy] = createSignal(false);
 const [error, setError] = createSignal("");
 const [progress, setProgress] = createSignal<Progress | null>(null);
 const [checking, setChecking] = createSignal(false);
-const found = feed<{ apps: Update[]; failed: string[]; ahead: string[] }>("schelf.updates");
+const found = feed<{ checked: number; apps: Update[]; failed: string[]; ahead: string[] }>("schelf.updates");
 const finished = feed<{ error?: string; cancelled: boolean }>("schelf.finished");
 const report = feed<Progress>("schelf.progress");
 function perform(action: Action) {
@@ -190,11 +190,16 @@ export function Review(compact: boolean) {
           <view class="flex-col gap-2">
             <view>
               {t("operation-" + status)}
-              {transfer ? " · " + t("operation-transferred", { done: size(transfer.done), total: size(transfer.total) }) : ""}
+              {transfer
+                ? " · " + t("operation-transferred", { done: size(transfer.done), total: size(transfer.total) })
+                : ""}
             </view>
             {current?.fraction != null && (
               <view class="h-1 bg-hover rounded-full">
-                <view class="h-1 rounded-full" style={{ background: colors.accent, width: `${current.fraction * 100}%` }} />
+                <view
+                  class="h-1 rounded-full"
+                  style={{ background: colors.accent, width: `${current.fraction * 100}%` }}
+                />
               </view>
             )}
           </view>
@@ -256,11 +261,15 @@ export function AvailableUpdate({ record }: { record: Installed }) {
     const match = items.find((entry) => entry.key === record.key);
     if (!match) return null;
     const group =
-      match.source === "system" || match.source === "debian" ? items.filter((entry) => entry.source === match.source) : [];
+      match.source === "system" || match.source === "debian"
+        ? items.filter((entry) => entry.source === match.source)
+        : [];
     const action = actionFor(match, group);
     return (
-      <view class="items-center py-1 gap-3">
-        <view class="grow min-w-0 text-muted text-sm truncate">{[match.from, match.to].filter(Boolean).join(" → ")}</view>
+      <view class="items-center px-4 py-3 bg-raised rounded-[16px] gap-3">
+        <view class="grow min-w-0 text-muted text-sm truncate">
+          {[match.from, match.to].filter(Boolean).join(" → ")}
+        </view>
         <Button
           label={t(group.length ? "store-update-group" : "app-update")}
           onClick={() => confirm(action)}
@@ -271,10 +280,14 @@ export function AvailableUpdate({ record }: { record: Installed }) {
   };
 }
 
-export function Updates() {
+type UpdateLink = "installed" | "sources";
+
+export function Updates({ go }: { go: (page: UpdateLink) => void }) {
   const state = found();
   const items = state?.apps ?? [];
-  const groups = new Map(["system", "debian"].map((source) => [source, items.filter((entry) => source === entry.source)]));
+  const groups = new Map(
+    ["system", "debian"].map((source) => [source, items.filter((entry) => source === entry.source)]),
+  );
   const actions = items.flatMap((entry) => {
     const group = groups.get(entry.source) ?? [];
     return group.length && group[0] !== entry ? [] : [actionFor(entry, group)];
@@ -282,13 +295,14 @@ export function Updates() {
   const canBatch =
     actions.length > 1 &&
     items.every(({ store }) => !store?.widens && !store?.replacement && !store?.inShell && !store?.consent.fullAccess);
+  const total = actions.reduce((sum, item) => sum + item.size, 0);
   const updateAll = () =>
     confirm({
       kind: "update",
       key: actions[0]!.key,
       name: t("updates-title"),
       updates: actions,
-      size: actions.reduce((sum, item) => sum + item.size, 0),
+      size: total,
     });
   const summary = () => {
     if (preview()) return t("store-preview");
@@ -297,45 +311,84 @@ export function Updates() {
     if (items.length) return t("updates-available", { count: items.length });
     return t(state.failed.length ? "updates-none-found" : "updates-up-to-date");
   };
+  const when = state && new Date(state.checked).toLocaleString(formats, { dateStyle: "short", timeStyle: "short" });
+  const current = state && !state.failed.length && !items.length;
   return (
-    <view class="flex-col gap-4 pt-3">
-      <view class="items-center gap-4 py-3">
-        <view class="size-11 rounded-xl bg-hover items-center justify-center">
-          <Icon name={state && !state.failed.length && !items.length ? "circle-check" : "download"} size={22} />
+    <view class="flex-col gap-3">
+      <view class="items-center gap-3 p-4 bg-raised rounded-[18px] flex-wrap">
+        <view
+          class="size-10 rounded-full items-center justify-center"
+          style={{ borderColor: colors.selected, borderWidth: 2 }}
+        >
+          <Icon name={current ? "check" : "download"} size={20} color={current ? colors.accent : colors.text} />
         </view>
-        <view class="grow min-w-0 text-base font-semibold">{summary}</view>
+        <view class="grow w-0 min-w-[168px] flex-col gap-1">
+          <view class="text-base font-semibold">{summary}</view>
+          {() =>
+            !checking() &&
+            when && (
+              <view class="text-sm text-muted">
+                {total ? t("updates-checked-size", { size: size(total), when }) : t("updates-checked", { when })}
+              </view>
+            )
+          }
+        </view>
         {canBatch && <Button primary label={t("updates-update-all")} onClick={updateAll} disabled={checking} />}
-        <Button primary={!canBatch} label={t("updates-check-now")} onClick={check} disabled={!!preview()} busy={checking} />
+        <Button label={t("updates-check-now")} onClick={check} disabled={!!preview()} busy={checking} />
       </view>
       {state?.failed.map((problem) => (
         <view class="text-muted text-sm">{problem}</view>
       ))}
-      {!!state?.ahead.length && <view class="text-text">{t("updates-with-restart") + " · " + state.ahead.join(", ")}</view>}
-      {items.map((entry) => {
-        const group = groups.get(entry.source) ?? [];
-        if (group.length && group[0] !== entry) return null;
-        const action = actionFor(entry, group);
-        const version = [entry.from, entry.to].filter(Boolean).join(" → ");
-        const subheading = [
-          group.length ? group.map((item) => item.name).join(", ") : version,
-          action.size ? size(action.size) : "",
-        ]
-          .filter(Boolean)
-          .join(" · ");
-        return (
-          <view class="gap-4 items-center py-2">
-            <view class="flex-col grow min-w-0 gap-1">
-              <view class="font-semibold text-base truncate">{action.name}</view>
-              {subheading && <view class="text-muted text-sm truncate">{subheading}</view>}
+      {!!state?.ahead.length && (
+        <view class="text-text">{t("updates-with-restart") + " · " + state.ahead.join(", ")}</view>
+      )}
+      {!!items.length && (
+        <view class="flex-col bg-raised rounded-[16px] px-4 py-1">
+          {items.map((entry) => {
+            const group = groups.get(entry.source) ?? [];
+            if (group.length && group[0] !== entry) return null;
+            const action = actionFor(entry, group);
+            const version = [entry.from, entry.to].filter(Boolean).join(" → ");
+            const subheading = [
+              group.length ? group.map((item) => item.name).join(", ") : version,
+              action.size ? size(action.size) : "",
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            return (
+              <view class="gap-4 items-center py-3">
+                <view class="flex-col grow min-w-0 gap-1">
+                  <view class="font-semibold text-base truncate">{action.name}</view>
+                  {subheading && <view class="text-muted text-sm truncate">{subheading}</view>}
+                </view>
+                <Button
+                  label={t(
+                    group.length ? "store-update-group" : entry.store?.widens ? "updates-review" : "updates-update",
+                  )}
+                  disabled={checking}
+                  onClick={() => confirm(action)}
+                />
+              </view>
+            );
+          })}
+        </view>
+      )}
+      <view class="flex-wrap gap-3">
+        {(["installed", "sources"] as const).map((target) => {
+          const label = t("title-" + target);
+          return (
+            <view
+              class="grow w-0 min-w-[192px] h-[60px] px-4 gap-3 items-center bg-raised rounded-[16px] hover:bg-hover active:bg-selected"
+              accessibility={{ role: "button", label }}
+              onClick={() => go(target)}
+            >
+              <Icon name={target === "installed" ? "drive-harddisk" : "layers"} size={18} />
+              <view class="grow min-w-0 text-[15px] font-medium truncate">{label}</view>
+              <Icon name="chevron-right" size={15} color={colors.muted} />
             </view>
-            <Button
-              label={t(group.length ? "store-update-group" : entry.store?.widens ? "updates-review" : "updates-update")}
-              disabled={checking}
-              onClick={() => confirm(action)}
-            />
-          </view>
-        );
-      })}
+          );
+        })}
+      </view>
     </view>
   );
 }

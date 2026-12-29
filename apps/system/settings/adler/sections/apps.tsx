@@ -4,7 +4,7 @@ import { app, apps, feed, post, type Child } from "@lantharos/adler";
 import { Button, colors, Icon, IconButton, Switch, t } from "@luft/porcelain";
 import { Dashboard } from "./dashboard";
 import { Group, heading } from "../controls";
-import { chooseOption, computer, empty, type Choice } from "./shared";
+import { chooseOption, computer, empty, jump, type Choice } from "./shared";
 
 export function appIcon(src: string, size = 34) {
   return src ? (
@@ -56,7 +56,10 @@ interface Entry {
   enabled: boolean;
   removable: boolean;
 }
-export function Startup({ inline = false }: { inline?: boolean } = {}) {
+const overviewCount = 4;
+type OverviewProps = { seeAll?: () => void };
+
+export function Startup({ seeAll }: OverviewProps = {}) {
   const list = feed<Entry[]>("settings.startup");
   const send = (id: string, action: string) => post("settings.startup", { id, action });
   return () => {
@@ -72,13 +75,13 @@ export function Startup({ inline = false }: { inline?: boolean } = {}) {
           .sort((a, b) => a.label.localeCompare(b.label));
     const choose = () => chooseApp(t("settings-apps-startup-add-title"), choices, null, (id) => send(id, "add"));
     const add = choices.length > 0 && <Button label={t("settings-apps-startup-add")} onClick={choose} />;
-    if (!inline && !entries.length) return empty("app-window", "settings-startup-empty", add);
+    if (!seeAll && !entries.length) return empty("app-window", "settings-startup-empty", add);
     return (
       <>
-        {inline && heading("settings-apps-startup", add)}
+        {seeAll && heading("settings-apps-startup", add)}
         {!!entries.length && (
           <Group>
-            {entries.map((entry) => (
+            {(seeAll ? entries.slice(0, overviewCount) : entries).map((entry) => (
               <AppRow icon={installedIcon(entry.id)} name={entry.name}>
                 {preview ? (
                   <view class="text-muted text-sm">
@@ -102,25 +105,28 @@ export function Startup({ inline = false }: { inline?: boolean } = {}) {
                 )}
               </AppRow>
             ))}
+            {seeAll &&
+              entries.length > overviewCount &&
+              jump(t("settings-more-show", { count: entries.length - overviewCount }), seeAll)}
           </Group>
         )}
-        {!inline && add && <view class="pt-3 px-2">{add}</view>}
+        {!seeAll && add && <view class="pt-3 px-2">{add}</view>}
       </>
     );
   };
 }
 
-export function Permissions({ inline = false }: { inline?: boolean } = {}) {
+export function Permissions({ seeAll }: OverviewProps = {}) {
   return () => {
     const list = grants();
     if (list === undefined) return loading();
     if (!list) return empty("shield-alert", "settings-permissions-unavailable");
     if (!list.length) return empty("shield-check", "settings-permissions-empty");
-    const items = list.map((record) => {
+    const items = (seeAll ? list.slice(0, overviewCount) : list).map((record) => {
       const icon = record.icon ?? "";
       const detail = summary(record);
       const open = () => showAccess(record);
-      if (!inline) return <AppRow icon={icon} name={record.name} detail={detail} open={open} />;
+      if (!seeAll) return <AppRow icon={icon} name={record.name} detail={detail} open={open} />;
       return (
         <view
           class="grow items-center gap-3 p-3.5 rounded-[18px] bg-raised hover:bg-hover"
@@ -136,6 +142,17 @@ export function Permissions({ inline = false }: { inline?: boolean } = {}) {
         </view>
       );
     });
-    return inline ? <Dashboard columns={2} items={items} /> : items;
+    if (!seeAll) return items;
+    return (
+      <>
+        {heading(
+          "settings-apps-permissions",
+          list.length > overviewCount && (
+            <Button label={t("settings-more-show", { count: list.length - overviewCount })} onClick={seeAll} />
+          ),
+        )}
+        <Dashboard columns={Math.min(2, items.length)} items={items} />
+      </>
+    );
   };
 }

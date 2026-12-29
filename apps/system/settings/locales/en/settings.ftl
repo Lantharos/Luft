@@ -35,6 +35,7 @@ settings-more-show = { $count ->
 settings-more-done = Done
 # Button at the bottom of a page that opens its less used settings
 settings-more = More
+settings-apps-all = All apps
 # Button beside a command or value that puts it on the clipboard
 settings-copy = Copy
 # Shown on the copy button for a moment after copying

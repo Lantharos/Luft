@@ -35,9 +35,9 @@ function remove(source: Source) {
 export function Sources() {
   const response = list();
   return (
-    <view class="flex-col gap-5 pt-3">
-      <view class="items-center gap-4">
-        <view class="grow min-w-0 text-muted text-sm">{t("sources-intro")}</view>
+    <view class="flex-col gap-3">
+      <view class="items-center gap-3 p-4 bg-raised rounded-[16px] flex-wrap">
+        <view class="grow min-w-[190px] w-0 text-sm">{t("sources-intro")}</view>
         {sourceLocked() ? (
           <Managed />
         ) : unavailable() ? (
@@ -57,13 +57,15 @@ export function Sources() {
         </view>
       ) : response.data?.length ? (
         response.data.map((source) => (
-          <view class="gap-4 items-center">
+          <view class="gap-3 items-center bg-raised rounded-[16px] p-4">
             <Icon name="layers" size={24} />
             <view class="flex-col grow min-w-0 gap-1">
               <view class="font-semibold truncate">{source.name}</view>
               <view class="text-muted text-sm truncate">{source.url}</view>
               {!!source.packages.length && (
-                <view class="text-sm text-muted">{t("sources-installed-from", { packages: source.packages.join(", ") })}</view>
+                <view class="text-sm text-muted">
+                  {t("sources-installed-from", { packages: source.packages.join(", ") })}
+                </view>
               )}
             </view>
             <Button label={t("sources-remove")} disabled={!!preview()} onClick={() => remove(source)} />

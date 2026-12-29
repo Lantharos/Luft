@@ -1,9 +1,10 @@
 import { createSignal, scheme, textScale } from "@lantharos/adler";
 import { colors, Icon, t } from "@luft/porcelain";
+import { path } from "../store/data.ts";
 import { categories, type Item, type Page, type Section } from "../catalog.ts";
 import type { LibrarySection } from "../management/library.tsx";
 import { InstalledExtensions } from "../management/extensions.tsx";
-import { AppIcons, Artwork, InstalledApps, Packages, Products, type ListingProps } from "./tiles.tsx";
+import { Artwork, Packages, Products, type ListingProps } from "./tiles.tsx";
 
 const showcases: Partial<Record<Section, string>> = {
   office: "flatbed",
@@ -22,7 +23,7 @@ function Showcase({ item, show }: { item: Item; show: ListingProps["show"] }) {
   const screenshot = () => shots.find((shot) => shot.endsWith(`/${scheme()}.webp`)) ?? shots[0]!;
   return (
     <view
-      class="items-center rounded-2xl gap-5 px-3 py-3 hover:bg-hover active:bg-selected"
+      class="items-center bg-raised rounded-[18px] gap-5 px-5 py-4 hover:bg-hover active:bg-selected"
       accessibility={{ role: "button", label: item.name }}
       onClick={() => show(item)}
     >
@@ -32,10 +33,10 @@ function Showcase({ item, show }: { item: Item; show: ListingProps["show"] }) {
         {item.summary && item.summary !== item.name && <view class="text-muted text-[15px]">{item.summary}</view>}
         <view class="items-center gap-1 mt-2">
           <view class="text-sm text-text font-semibold">{t("app-details")}</view>
-          <Icon name="go-next" size={14} />
+          <Icon name="chevron-right" size={14} />
         </view>
       </view>
-      <image class="w-5/9 h-[216px] rounded-xl" src={screenshot} fit="contain" />
+      <image class="w-5/9 h-[196px] rounded-xl" src={() => path(screenshot())()} fit="contain" />
     </view>
   );
 }
@@ -43,7 +44,7 @@ function Showcase({ item, show }: { item: Item; show: ListingProps["show"] }) {
 function Match({ item, show }: { item: Item; show: ListingProps["show"] }) {
   return (
     <view
-      class="items-center gap-4 py-4 px-3 rounded-xl hover:bg-hover active:bg-selected"
+      class="items-center gap-4 p-4 bg-raised rounded-[16px] hover:bg-hover active:bg-selected"
       accessibility={{ role: "button", label: item.name }}
       onClick={() => show(item)}
     >
@@ -52,7 +53,7 @@ function Match({ item, show }: { item: Item; show: ListingProps["show"] }) {
         <view class="text-[21px] text-text font-semibold">{item.name}</view>
         {item.summary && item.summary !== item.name && <view class="text-[15px] text-muted">{item.summary}</view>}
       </view>
-      <Icon name="go-next" size={17} color={colors.muted} />
+      <Icon name="chevron-right" size={17} color={colors.muted} />
     </view>
   );
 }
@@ -83,7 +84,7 @@ export function EmptyResults(location: Location) {
 }
 
 export function CollectionResults({ items, show, page, library }: ListingProps & Location) {
-  if (library === "apps") return <InstalledApps items={items} show={show} />;
+  if (library === "apps") return <Products items={items} show={show} installed compact />;
   if (library === "extensions") return <InstalledExtensions items={items} show={show} />;
   if (library === "packages") return <Packages items={items} show={show} />;
   const query = page.query?.trim().toLowerCase();
@@ -93,29 +94,13 @@ export function CollectionResults({ items, show, page, library }: ListingProps &
   const featured = query
     ? items.find((item) => item.name.toLowerCase() === query)
     : name && items.find((item) => item.id === `com.lantharos.${name}` && item.screenshots?.length);
-  if (!category && !featured) return <Products items={items} show={show} ranked={!query && section === "popular"} />;
+  if (!featured) return <Products items={items} show={show} ranked={!query && section === "popular"} />;
   const [wide, setWide] = createSignal(true);
+  const remaining = items.filter((item) => item !== featured);
   return (
-    <view class="flex-col" onLayout={(width) => setWide(width >= 552 * textScale())}>
-      {() => {
-        const highlight = !featured && items.length >= 4 && wide();
-        const remaining = featured ? items.filter((item) => item !== featured) : highlight ? items.slice(4) : items;
-        return (
-          <>
-            {featured ? (
-              category && wide() ? (
-                <Showcase item={featured} show={show} />
-              ) : (
-                <Match item={featured} show={show} />
-              )
-            ) : highlight ? (
-              <AppIcons items={items.slice(0, 4)} show={show} />
-            ) : null}
-            {!!remaining.length && (featured || highlight) && <view class="h-px bg-line mx-2 my-4" />}
-            {!!remaining.length && <Products items={remaining} show={show} />}
-          </>
-        );
-      }}
+    <view class="flex-col gap-3" onLayout={(width) => setWide(width >= 552 * textScale())}>
+      {() => (category && wide() ? <Showcase item={featured} show={show} /> : <Match item={featured} show={show} />)}
+      {!!remaining.length && <Products items={remaining} show={show} />}
     </view>
   );
 }

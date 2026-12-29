@@ -1,5 +1,5 @@
 import { createSignal, createEffect, feed, open, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, IconButton, NavItem, Scroll, Spinner, colors, t } from "@luft/porcelain";
+import { Button, Dialog, IconButton, NavItem, SidebarItem, Scroll, Spinner, colors, t } from "@luft/porcelain";
 import type { Browser } from "../model.ts";
 import { close, cloudAction, Message, path, show, task, uri } from "./state.tsx";
 
@@ -108,7 +108,11 @@ function google() {
           !job.error() && (
             <view class="gap-3 items-center">
               <Spinner />
-              {() => browser() && <view class="grow min-w-0 text-sm text-muted">{t("rover-google-browser-description")}</view>}
+              {() =>
+                browser() && (
+                  <view class="grow min-w-0 text-sm text-muted">{t("rover-google-browser-description")}</view>
+                )
+              }
             </view>
           )
         }
@@ -205,7 +209,7 @@ export function CloudDrives({ app }: { app: Browser }) {
       <view class="flex-col mb-1">
         <view class="items-center">
           <view class="grow min-w-0 flex-col" onFiles={app.dropTarget(uri(d.path), () => app.visit(uri(d.path)))}>
-            <NavItem
+            <SidebarItem
               icon={d.state === "offline" ? "cloud-off" : "cloud"}
               label={d.name}
               selected={() => holding(current()) === d}

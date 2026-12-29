@@ -159,13 +159,15 @@ function copilot() {
     </>
   );
 }
+export const keyboardVisible = (page: "shortcuts" | "dictation") =>
+  !computer().hidden.some((id) => id.split("/").pop() === page);
+
 export function KeyboardTools() {
-  const hidden = (page: string) => computer().hidden.some((id) => id.split("/").pop() === page);
-  if (!hidden("shortcuts") && takeSection("input/shortcuts")) shortcuts();
+  if (keyboardVisible("shortcuts") && takeSection("input/shortcuts")) shortcuts();
   return (
     <>
-      {!hidden("shortcuts") && <Group>{jump(t("settings-shortcuts-title"), shortcuts)}</Group>}
-      {!hidden("dictation") && (
+      {keyboardVisible("shortcuts") && <Group>{jump(t("settings-shortcuts-title"), shortcuts)}</Group>}
+      {keyboardVisible("dictation") && (
         <Group spaced>
           {() => {
             const data = info();

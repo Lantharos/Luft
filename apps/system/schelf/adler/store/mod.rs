@@ -50,6 +50,7 @@ enum Message {
     Command(String, Value, Cancel),
     Policy(Box<luft_policy::Policy>),
     Listing(Box<catalog::Alternative>),
+    Updates(Value, operations::Jobs),
 }
 
 pub fn start(
@@ -104,6 +105,13 @@ pub fn start(
                     }
                     policy = *current;
                     policy::publish(&out, &policy, &jobs, &parcels);
+                    continue;
+                }
+                Message::Updates(reply, plans) => {
+                    jobs.retain(|key, _| !key.starts_with("update/"));
+                    jobs.extend(plans);
+                    policy::publish(&out, &policy, &jobs, &parcels);
+                    out.send("schelf.updates", &reply);
                     continue;
                 }
                 Message::Listing(listing) => {
@@ -228,7 +236,6 @@ pub fn start(
                     }
                     out.send("schelf.trusted", &result(response));
                 }
-                "schelf.check" => operations::check(&out, &mut jobs),
                 "schelf.channel" => {
                     let id = arg["id"].as_str().unwrap_or_default();
                     let channel = arg["channel"].as_str().unwrap_or_default();
@@ -253,6 +260,7 @@ pub fn start(
                         Ok(plan) => operations::run(
                             client.as_deref().expect("active operation queue"),
                             plan,
+                            &jobs,
                             token,
                             id,
                             arg["title"].as_str().unwrap_or_default(),
@@ -287,11 +295,7 @@ pub fn start(
             }
             if matches!(
                 topic.as_str(),
-                "schelf.inventory"
-                    | "schelf.product"
-                    | "schelf.parcel"
-                    | "schelf.channel"
-                    | "schelf.check"
+                "schelf.inventory" | "schelf.product" | "schelf.parcel" | "schelf.channel"
             ) {
                 policy::publish(&out, &policy, &jobs, &parcels);
             }
@@ -307,7 +311,13 @@ pub fn start(
             if topic == "schelf.browse" && arg["limit"].is_null() {
                 search(arg["query"].as_str().unwrap_or_default().to_owned());
             }
-            if topic == "schelf.extensions" {
+            if topic == "schelf.check" && !preview {
+                let sender = commands.sender.clone();
+                luft_dbus::runtime::spawn(async move {
+                    let (reply, plans) = operations::check().await;
+                    let _ = sender.send(Message::Updates(reply, plans));
+                });
+            } else if topic == "schelf.extensions" {
                 if arg.is_boolean() || !preview {
                     extensions(arg);
                 }

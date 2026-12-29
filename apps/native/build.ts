@@ -1,3 +1,4 @@
+import { collection } from "./collection";
 import { point, sample } from "../system/settings/adler/visual/spectrum";
 import { rows } from "../system/settings/rows";
 import { Catalog } from "../../packages/i18n/src/core";
@@ -47,7 +48,8 @@ const result = await Bun.build({
   jsx: { development: false, runtime: "automatic", importSource: "@lantharos/adler" },
   define: {
     settingsRows: JSON.stringify(await searchRows()),
-    mochi: JSON.stringify(await symbols(`${import.meta.dir}/target`)),
+    mochi: JSON.stringify(await symbols()),
+    schelfCollection: JSON.stringify(await collection(outdir)),
   },
   plugins: [tailwind({ colors })],
 });

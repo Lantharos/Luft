@@ -1,5 +1,5 @@
-import { createSignal, feed, post } from "@lantharos/adler";
-import { Button, Dialog, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
+import { createMemo, createSignal, feed, post, type Child } from "@lantharos/adler";
+import { colors, Button, Dialog, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
 import type { Item } from "../catalog.ts";
 import type { Response } from "../store/data.ts";
 
@@ -11,6 +11,8 @@ interface Failure {
 }
 interface Operation {
   id: number;
+  key: string;
+  members: string[];
   title: string;
   error?: string;
   state: "queued" | "running" | "failed";
@@ -20,8 +22,60 @@ const opened = feed<Response<Failure> & { name: string }>("schelf.opened");
 const activity = feed<Operation[]>("schelf.activity");
 const [visible, display] = createSignal(false);
 const [closed, dismiss] = createSignal<ReturnType<typeof opened>>(undefined);
+const operations = createMemo(() => {
+  const index = new Map<string, Operation>();
+  for (const op of activity() ?? []) {
+    for (const key of [op.key, ...op.members]) {
+      if (index.get(key)?.state !== "running") index.set(key, op);
+    }
+  }
+  return index;
+});
+const hasActivity = createMemo(() => operations().size > 0);
+
+export function activityFor(keys: string[]) {
+  return createMemo(() => {
+    const index = operations();
+    for (const key of keys) {
+      const op = index.get(key);
+      if (op) return op;
+    }
+  });
+}
+
+function Progress({ op }: { op: Operation }) {
+  if (op.state !== "running") return <Icon name={op.state === "queued" ? "hourglass" : "dialog-warning"} size={18} />;
+  const fraction = op.progress?.fraction;
+  if (fraction == null) return <Spinner />;
+  return (
+    <view class="flex-col items-end gap-1.5">
+      <view class="text-sm tabular-nums">{Math.round(fraction * 100)}%</view>
+      <view class="w-12 h-1 rounded-full bg-selected">
+        <view class="h-1 rounded-full" style={{ background: colors.accent, width: `${fraction * 100}%` }} />
+      </view>
+    </view>
+  );
+}
+
+export function ActivityFor({ keys, idle }: { keys: string[]; idle: () => Child }) {
+  const current = activityFor(keys);
+  return () => {
+    const op = current();
+    if (!op) return idle();
+    return (
+      <view
+        class="items-center p-2 rounded-xl hover:bg-hover active:bg-selected"
+        accessibility={{ role: "button", label: t("store-activity") }}
+        onClick={() => display(true)}
+      >
+        <Progress op={op} />
+      </view>
+    );
+  };
+}
+
 export function ActivityButton() {
-  if (!activity()?.length) return null;
+  if (!hasActivity()) return null;
   return <IconButton icon="download" label={t("store-activity")} onClick={() => display(true)} />;
 }
 export function ActivityDialog() {
@@ -41,12 +95,7 @@ export function ActivityDialog() {
                     <view class="font-medium truncate">{item.title}</view>
                     {item.error && <view class="text-sm text-muted">{item.error}</view>}
                   </view>
-                  {item.state === "running" &&
-                    (item.progress?.fraction != null ? (
-                      <view class="text-muted text-sm">{Math.round(item.progress.fraction * 100)}%</view>
-                    ) : (
-                      <Spinner />
-                    ))}
+                  <Progress op={item} />
                   <Button
                     label={t(item.state === "failed" ? "ui-toast-dismiss" : "ui-dialog-cancel")}
                     onClick={() => post("schelf.stop", item.id)}

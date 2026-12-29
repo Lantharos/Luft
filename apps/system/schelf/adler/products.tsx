@@ -1,7 +1,9 @@
-import { app, createSignal, launch, onKey, open, post, scheme, textScale, type Child } from "@lantharos/adler";
+import { launcher } from "./management/launcher.ts";
+import { ActivityFor } from "./management/activity.tsx";
+import { createSignal, onKey, open, post, scheme, textScale, type Child } from "@lantharos/adler";
 import { Button, colors, Dialog, DialogLayer, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
 import { categories, type Item, type Section } from "./catalog.ts";
-import { desktop, details, inventory, path, preview, size as bytes } from "./store/data.ts";
+import { details, inventory, path, preview, size as bytes } from "./store/data.ts";
 import { Preferences } from "./management/preferences.tsx";
 import { ExtensionControl } from "./management/extensions.tsx";
 import { locked, Managed, unavailable } from "./permissions/policy.tsx";
@@ -205,20 +207,10 @@ export function Details({
   const response = item.kind !== "installed" && details()?.id === item.id ? details() : undefined;
   const page = response?.data;
   const list = inventory();
-  const record = list?.find((row) =>
-    item.record
-      ? row.key === item.record
-      : row.listing === item.id ||
-        (row.source !== "system" && row.id === item.id) ||
-        row.desktop === item.id + ".desktop" ||
-        row.otherDesktops.includes(item.id + ".desktop") ||
-        (item.origin === "fedora" && row.source === "system" && row.id === item.package),
-  );
-  const secondary = record?.otherDesktops.includes(item.id + ".desktop");
-  const launchId = record && !secondary ? desktop(record) : item.id;
+  const { record, launchId, ready, start } = launcher(item);
   const block = record?.block;
   const pulled = block?.action === "block";
-  const ready = !!list && !pulled && app(launchId).launchable;
+
   const source =
     record?.origin ??
     (item.origin === "flathub"
@@ -282,35 +274,40 @@ export function Details({
         verified={!!developer && !!page?.verified}
         summary={publisher ? summary : ""}
       >
-        {record?.removable &&
-          (locked("remove/" + record.key) ? (
-            <Managed />
-          ) : (
-            <Button label={t("app-remove")} disabled={!!preview()} onClick={() => remove(record, item.name)} />
-          ))}
-        {ready ? (
-          <Button
-            primary
-            label={t("app-open")}
-            onClick={() =>
-              record?.desktop && !secondary && !preview() ? post("schelf.launch", record.key) : launch(launchId)
-            }
-          />
-        ) : !record && item.kind !== "installed" ? (
-          !response || !list ? (
-            <Spinner />
-          ) : plan ? (
-            locked(plan) ? (
-              <Managed app={item.origin !== "fedora"} />
-            ) : item.origin === "fedora" && unavailable() ? (
-              <view class="text-sm text-muted min-w-0">{unavailable()}</view>
-            ) : (
-              <Button primary disabled={!!preview()} label={t("app-install")} onClick={() => install(plan)} />
-            )
-          ) : download ? (
-            <Button label={t("app-download")} onClick={() => open(download)} />
-          ) : null
-        ) : null}
+        <ActivityFor
+          keys={
+            record
+              ? [record.key]
+              : ["schelf:" + item.id, "flathub:" + item.id, ...(item.package ? ["system/" + item.package] : [])]
+          }
+          idle={() => (
+            <>
+              {record?.removable &&
+                (locked("remove/" + record.key) ? (
+                  <Managed />
+                ) : (
+                  <Button label={t("app-remove")} disabled={!!preview()} onClick={() => remove(record, item.name)} />
+                ))}
+              {ready ? (
+                <Button primary label={t("app-open")} onClick={start} />
+              ) : !record && item.kind !== "installed" ? (
+                !response || !list ? (
+                  <Spinner />
+                ) : plan ? (
+                  locked(plan) ? (
+                    <Managed app={item.origin !== "fedora"} />
+                  ) : item.origin === "fedora" && unavailable() ? (
+                    <view class="text-sm text-muted min-w-0">{unavailable()}</view>
+                  ) : (
+                    <Button primary disabled={!!preview()} label={t("app-install")} onClick={() => install(plan)} />
+                  )
+                ) : download ? (
+                  <Button label={t("app-download")} onClick={() => open(download)} />
+                ) : null
+              ) : null}
+            </>
+          )}
+        />
       </ProductHeader>
       {page && <Availability page={page} show={show} />}
       {noRelease &&

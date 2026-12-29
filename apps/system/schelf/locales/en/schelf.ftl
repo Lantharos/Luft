@@ -351,7 +351,6 @@ discover-desktop = For your desktop
 discover-show = View app
 discover-play = Try it
 discover-stop = Stop preview
-discover-failed = Couldn’t read the app collection.
 product-change-channel = Change channel…
 product-unavailable = No compatible release
 product-unavailable-channel = No compatible release on { $channel }

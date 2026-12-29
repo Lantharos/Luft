@@ -28,8 +28,7 @@ export function Products({
   show,
   compact = false,
   ranked = false,
-  installed = false,
-}: ListingProps & { compact?: boolean; ranked?: boolean; installed?: boolean }) {
+}: ListingProps & { compact?: boolean; ranked?: boolean }) {
   const [width, resize] = createSignal(0);
   const tileWidth = createMemo(() => {
     const span = width() + 12;
@@ -54,7 +53,6 @@ export function Products({
               <view class="text-text text-[15px] font-medium truncate">{item.name}</view>
               {summary && summary !== item.name && <view class="text-muted text-[13px] truncate">{summary}</view>}
             </view>
-            {installed && <Icon name="chevron-right" color={colors.muted} size={15} />}
           </view>
         );
       })}

@@ -50,7 +50,6 @@ specta = { version = "=2.0.0-rc.29", features = ["derive", "serde_json1"] }
 tar = "0.4.47"
 tempfile = "3.27.0"
 tokio = { version = "1.55.0", features = ["sync", "time", "rt", "macros"] }
-toml = "1.2.3"
 url = "2.5.9"
 walkdir = "3.1.1"
 zbus = { version = "6.9.0", default-features = false, features = ["proxy", "tokio", "service"] }

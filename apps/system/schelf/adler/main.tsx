@@ -62,6 +62,9 @@ import { checkOnce, listen, Review, Updates } from "./store/actions.tsx";
 import { ChannelDialog } from "./store/channel.tsx";
 import { loadImages, inventory, matches, discovery, packages, details, watchStore } from "./store/data.ts";
 
+declare const schelfCollection: Collection;
+const collection = schelfCollection;
+
 function Shelf({
   title,
   items,
@@ -153,7 +156,6 @@ export function Main() {
 }
 
 function Store({ parcel }: { parcel: boolean }) {
-  const data = feed<Collection | null>("schelf.collection");
   const [selected, select] = createSignal(0);
   const stack = feed<Page[]>("window.restored")() ?? [];
   const [page, setPage] = createSignal<Page>(stack.at(-1) ?? { section: parcel ? "files" : "discover" });
@@ -193,7 +195,7 @@ function Store({ parcel }: { parcel: boolean }) {
     const { section, query, product } = current;
     if (refresh && (product || section === "sources" || section === "files")) return;
     if (usesLibrary() || product || section === "files") loadLibrary();
-    if (!product && !query && section === "updates") checkOnce();
+    if (!query && (section === "updates" || section === "installed")) checkOnce();
     if (!product && !query && section === "discover" && !loaded) {
       loaded = true;
       post("schelf.discover", null);
@@ -256,7 +258,7 @@ function Store({ parcel }: { parcel: boolean }) {
     }
   });
   const installed = createMemo(() =>
-    usesLibrary() ? installedItems(library(), data()?.items ?? [], inventory() ?? []) : [],
+    usesLibrary() ? installedItems(library(), collection.items, inventory() ?? []) : [],
   );
   let transition: "back" | "forward" | "section" | undefined;
   const visit = (destination: Page) =>
@@ -266,7 +268,7 @@ function Store({ parcel }: { parcel: boolean }) {
       setPage(destination);
       setNext([]);
     });
-  if (!parcel) route(visit, loadLibrary, data);
+  if (!parcel) route(visit, loadLibrary, collection.items);
   const go = (section: Section) => {
     const active = page();
     if (active.dashboard || active.product || active.query || active.section !== section) visit({ section });
@@ -356,30 +358,10 @@ function Store({ parcel }: { parcel: boolean }) {
       );
     }
     if (!current.query && current.section === "updates") return () => Updates({ go });
-    const collection = data();
     if (current.section === "discover" && !current.query) {
-      if (collection === undefined)
-        return (
-          <view class="h-[260px] items-center justify-center">
-            <Spinner />
-          </view>
-        );
-      if (collection === null)
-        return (
-          <view class="flex-col h-[260px] items-center justify-center gap-4">
-            <view class="text-muted text-base">{t("discover-failed")}</view>
-            <view
-              accessibility={{ role: "button", label: t("discover-try-again") }}
-              class="px-5 py-2 rounded-full bg-selected hover:bg-hover text-text text-sm"
-              onClick={() => post("schelf.reload", null)}
-            >
-              {t("discover-try-again")}
-            </view>
-          </view>
-        );
       return <Discover data={collection} show={show} go={go} selected={selected} select={select} />;
     }
-    const local = results(current, collection?.items ?? [], installed());
+    const local = results(current, collection.items, installed());
     const libraryOnly = current.section === "installed" && !current.query;
     const response = libraryOnly ? undefined : matches();
     const reply =

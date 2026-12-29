@@ -113,7 +113,7 @@ export function loadImages() {
   });
 }
 export function path(url: string) {
-  if (!url.startsWith("https://")) return () => url;
+  if (!url.startsWith("https://") && !url.startsWith("bundled:")) return () => url;
   let slot = images.get(url);
   if (!slot) {
     slot = createSignal("");

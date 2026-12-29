@@ -143,9 +143,9 @@ pub fn inventory(out: &Sender, jobs: &mut Jobs) -> Vec<InstalledApp> {
     apps
 }
 
-pub fn check(out: &Sender, jobs: &mut Jobs) {
-    let found = runtime::block_on(native::check_updates());
-    jobs.retain(|key, _| !key.starts_with("update/"));
+pub async fn check() -> (serde_json::Value, Jobs) {
+    let found = native::check_updates().await;
+    let mut jobs = Jobs::new();
     if let Ok(updates) = &found {
         for item in &updates.apps {
             if let Some(job) = update(item) {
@@ -159,7 +159,7 @@ pub fn check(out: &Sender, jobs: &mut Jobs) {
             }
         }
     }
-    out.send("schelf.updates", &super::result(found));
+    (super::result(found), jobs)
 }
 
 fn remove(app: &InstalledApp) -> Option<Job> {
@@ -213,7 +213,18 @@ pub struct Plan {
     pub key: Option<String>,
 }
 
-pub fn run(client: &Client, plan: Plan, cancel: Cancel, id: &str, name: &str) {
+pub fn run(client: &Client, plan: Plan, jobs: &Jobs, cancel: Cancel, id: &str, name: &str) {
+    let members = if matches!(plan.job, Job::UpdateSystemPackages | Job::UpdateDebs) {
+        jobs.values()
+            .filter(|other| {
+                std::mem::discriminant(&other.job) == std::mem::discriminant(&plan.job)
+                    && other.key != plan.key
+            })
+            .filter_map(|other| other.key.clone())
+            .collect()
+    } else {
+        Vec::new()
+    };
     let request = Request {
         key: plan.key.unwrap_or_else(|| match &plan.job {
             Job::InstallStore { id, .. } => format!("schelf:{id}"),
@@ -224,7 +235,7 @@ pub fn run(client: &Client, plan: Plan, cancel: Cancel, id: &str, name: &str) {
             _ => id.to_owned(),
         }),
         title: name.to_owned(),
-        members: Vec::new(),
+        members,
         job: plan.job,
     };
     let queue = QUEUE

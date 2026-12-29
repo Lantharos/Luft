@@ -14,7 +14,7 @@ import { enter } from "./motion.ts";
 import { focusSearch, showSidebar } from "./input/focus.ts";
 import { colors } from "./colors.ts";
 
-declare const mochi: { names: Record<string, string>; paths: Record<string, string> };
+declare const mochi: { names: Record<string, string>; sources: Record<string, string> };
 
 const icons = mochi;
 
@@ -26,7 +26,7 @@ export function Icon(props: { name: string; size?: number; color?: Color }) {
   const name = icons.names[props.name] ?? props.name;
   return (
     <image
-      src={icons.paths[name] ?? symbol(name)}
+      src={icons.sources[name] ?? symbol(name)}
       fit="contain"
       tint={props.color ?? colors.text}
       style={{ width: size, height: size, shrink: 0 }}

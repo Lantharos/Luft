@@ -5,6 +5,7 @@ fn main() {
     for path in [
         "src",
         "build.ts",
+        "collection.ts",
         "../system/settings/rows.ts",
         "../system/settings/src/lib/panels",
         "../system/settings/locales/en",

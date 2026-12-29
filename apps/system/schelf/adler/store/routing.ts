@@ -1,10 +1,10 @@
-import { createEffect, feed, untrack, type Accessor } from "@lantharos/adler";
-import { installedItems, type Collection, type Page } from "../catalog.ts";
+import { createEffect, feed, untrack } from "@lantharos/adler";
+import { installedItems, type Item, type Page } from "../catalog.ts";
 import { reviewAccess } from "../management/preferences.tsx";
 import { dialogOpen } from "@luft/porcelain";
 import { inventory } from "./data.ts";
 
-export function route(visit: (destination: Page) => void, load: () => void, data: Accessor<Collection | null | undefined>) {
+export function route(visit: (destination: Page) => void, load: () => void, items: Item[]) {
   const link = feed<{ target: string }>("schelf.route");
   let handled: ReturnType<typeof link>;
   createEffect(() => {
@@ -21,15 +21,22 @@ export function route(visit: (destination: Page) => void, load: () => void, data
       const id = target.slice(4);
       if (!id || id.includes("/")) return;
       load();
-      const collection = data();
       const records = inventory();
-      if (collection === undefined || !records) return;
-      const items = collection?.items ?? [];
+      if (!records) return;
       const record = records.find((app) => app.listing === id);
       const product = record ? installedItems([], items, [record])[0] : items.find((item) => item.id === id);
       return open({
         section: "discover",
-        product: product ?? { id, name: id, summary: "", icon: "", kind: "app", description: "", categories: [], keywords: [] },
+        product: product ?? {
+          id,
+          name: id,
+          summary: "",
+          icon: "",
+          kind: "app",
+          description: "",
+          categories: [],
+          keywords: [],
+        },
       });
     }
     const delimiter = target.indexOf("?");
@@ -46,7 +53,7 @@ export function route(visit: (destination: Page) => void, load: () => void, data
           (action === "full-access" ? records.find((item) => item.source === "flatpak" && item.id === id) : undefined));
     handled = request;
     if (!record) return;
-    open({ section: "installed", product: installedItems([], data()?.items ?? [], [record])[0] });
+    open({ section: "installed", product: installedItems([], items, [record])[0] });
     if (action !== "app") reviewAccess(record, action === "full-access");
   });
 }

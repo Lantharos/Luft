@@ -4101,7 +4101,6 @@ dependencies = [
  "tar",
  "tempfile",
  "tokio",
- "toml 1.2.3+spec-1.1.0",
  "url",
  "walkdir 3.1.1",
  "zbus 6.9.0",

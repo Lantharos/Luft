@@ -1,3 +1,4 @@
+import { path } from "./store/data.ts";
 import { after, createEffect, createSignal, displaysOn, onCleanup, type Accessor } from "@lantharos/adler";
 import { Icon, t } from "@luft/porcelain";
 import type { Collection, Item } from "./catalog.ts";
@@ -31,7 +32,7 @@ function Strays({ data, preview, stop }: { data: Collection; preview: Accessor<b
   });
   return (
     <view class="grow h-full items-center justify-center overflow-hidden">
-      <image class="absolute inset-0 size-full" src={`${data.backgrounds}/Landscapes/Inversion.jpg`} />
+      <image class="absolute inset-0 size-full" src={path(`${data.backgrounds}/Landscapes/Inversion.jpg`)} />
       <view class="absolute rounded-full" style={{ inset: [-151, null, -151, -528], width: 560, background: sky }} />
       <view class="flex-col items-center ml-7">
         <view class="flex-row gap-2 h-[72px] items-end">
@@ -39,7 +40,7 @@ function Strays({ data, preview, stop }: { data: Collection; preview: Accessor<b
             <view class="w-[68px] h-[69px] overflow-hidden">
               <image
                 class="absolute left-0 top-0 w-[288px] h-[504px]"
-                src={`${data.packs}/${name}/sheet.png`}
+                src={path(`${data.packs}/${name}/sheet.png`)}
                 style={() => ({
                   x: -2 - 72 * (step() % frames),
                   y: -3 - 72 * (preview() ? row : still),
@@ -51,7 +52,7 @@ function Strays({ data, preview, stop }: { data: Collection; preview: Accessor<b
         <view class="flex-row w-[244px] h-[53px] items-center justify-evenly bg-[#122137]/75 rounded-[17px]">
           <Icon name="view-grid" size={22} color="#ffffff" />
           {data.dock.map((icon) => (
-            <image class="size-[34px]" src={icon} fit="contain" />
+            <image class="size-[34px]" src={path(icon)} fit="contain" />
           ))}
         </view>
       </view>
@@ -72,7 +73,7 @@ function Photographs({ folder }: { folder: string }) {
           class="absolute w-[230px] h-[158px] rounded-xl"
           style={{ ...position, boxShadow: { y: 9, blur: 20, color: "#00000055" } }}
         >
-          <image class="size-full rounded-xl" src={`${folder}/${src}.jpg`} />
+          <image class="size-full rounded-xl" src={path(`${folder}/${src}.jpg`)} />
         </view>
       ))}
     </view>
@@ -101,7 +102,7 @@ export function Spotlight({ data, selected, select, show }: SpotlightProps) {
     return (
       <view class="h-[258px] flex-row items-center rounded-[18px] overflow-hidden" style={{ background: color }}>
         <view class="flex-col w-[310px] justify-center items-start pl-[30px] pr-3 pb-3">
-          <image class="size-[51px]" src={item.icon} fit="contain" />
+          <image class="size-[51px]" src={path(item.icon)} fit="contain" />
           <view class="text-white text-[29px] font-semibold mt-2 mb-1">{item.name}</view>
           <view class="text-white/90 text-[15px]">{t(copy)}</view>
           <view class="flex-row gap-3 items-center mt-5">
@@ -130,7 +131,7 @@ export function Spotlight({ data, selected, select, show }: SpotlightProps) {
           <Photographs folder={data.backgrounds} />
         ) : (
           <view class="grow h-full items-center justify-center">
-            <image class="w-full h-[206px] rounded-xl -rotate-3" fit="contain" src={item.screenshots![0]!} />
+            <image class="w-full h-[206px] rounded-xl -rotate-3" fit="contain" src={path(item.screenshots![0]!)} />
           </view>
         )}
         <view class="absolute bottom-1 left-[212px] flex-row">
@@ -145,7 +146,10 @@ export function Spotlight({ data, selected, select, show }: SpotlightProps) {
             >
               <view
                 class="h-[6px] rounded-full"
-                style={{ width: index === selected() ? 15 : 6, background: index === selected() ? "#ffffff" : "#ffffff70" }}
+                style={{
+                  width: index === selected() ? 15 : 6,
+                  background: index === selected() ? "#ffffff" : "#ffffff70",
+                }}
               />
             </view>
           ))}

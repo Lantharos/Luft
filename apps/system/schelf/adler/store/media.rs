@@ -9,10 +9,22 @@ use serde_json::json;
 
 use crate::Sender;
 
+fn bundled(url: &str) -> Option<(&'static str, &'static [u8])> {
+    include!(concat!(env!("OUT_DIR"), "/art.rs"))
+}
+
 fn cache(url: &str) -> Option<PathBuf> {
+    let dir = gio::glib::user_cache_dir().join("com.lantharos.schelf/art");
+    if url.starts_with("bundled:") {
+        let (name, bytes) = bundled(url)?;
+        let path = dir.join(name);
+        if path.is_file() {
+            return Some(path);
+        }
+        return save(path, bytes);
+    }
     let mut hash = DefaultHasher::new();
     url.hash(&mut hash);
-    let dir = gio::glib::user_cache_dir().join("com.lantharos.schelf/art");
     let suffix = if url.ends_with(".svg") {
         "svg"
     } else {
@@ -28,8 +40,11 @@ fn cache(url: &str) -> Option<PathBuf> {
     {
         return Some(path);
     }
-    let bytes = http::bytes(url).ok()?;
-    fs::create_dir_all(dir).ok()?;
+    save(path, &http::bytes(url).ok()?)
+}
+
+fn save(path: PathBuf, bytes: &[u8]) -> Option<PathBuf> {
+    fs::create_dir_all(path.parent()?).ok()?;
     let staging = path.with_extension(format!("{}.part", std::process::id()));
     fs::write(&staging, bytes).ok()?;
     fs::rename(staging, &path).ok()?;
@@ -54,16 +69,18 @@ pub fn loader(out: Sender) -> impl FnMut(String) {
         let host = url
             .strip_prefix("https://")
             .and_then(|s| s.split('/').next());
-        if matches!(
-            host,
-            Some(
-                "dl.schelf.store"
-                    | "schelf.store"
-                    | "flathub.org"
-                    | "dl.flathub.org"
-                    | "images.schelf.store"
-            )
-        ) && seen.insert(url.clone())
+        if (url.starts_with("bundled:")
+            || matches!(
+                host,
+                Some(
+                    "dl.schelf.store"
+                        | "schelf.store"
+                        | "flathub.org"
+                        | "dl.flathub.org"
+                        | "images.schelf.store"
+                )
+            ))
+            && seen.insert(url.clone())
         {
             let _ = tx.try_send(url);
         }

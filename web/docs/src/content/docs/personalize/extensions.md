@@ -1,6 +1,6 @@
 ---
 title: Extensions
-description: Seasons, Strays, Keystrokes, Phosphor, Soundscapes, Focus and other extensions that add to the desktop, and how to turn them off, set them up or remove them.
+description: Seasons, Strays, Phosphor, Soundscapes, Focus and other extensions that add to the desktop, and how to turn them off, set them up or remove them.
 sidebar:
   order: 5
 asks:
@@ -34,7 +34,7 @@ asks:
   - { ask: work timer, to: focus }
 ---
 
-Extensions add to the desktop: something on the wallpaper, a tile in quick settings, a button on the taskbar, results in search. You find them in [Schelf](/apps/schelf/), such as Seasons, [Strays](/personalize/strays/), [Keystrokes](/personalize/keystrokes/), Phosphor, Soundscapes and Focus.
+Extensions add to the desktop: something on the wallpaper, a tile in quick settings, a button on the taskbar, results in search. You find them in [Schelf](/apps/schelf/), such as Seasons, [Strays](/personalize/strays/), Phosphor, Soundscapes and Focus.
 
 **Settings → Extensions** lists them. The switch next to each turns it on or off; opening one shows what it can do, its own settings while it's on, and **Remove**.
 
@@ -74,10 +74,6 @@ Visualizer follows the sound playing on your desktop. Choose a glow, a wave or b
 ## Strays
 
 [Strays](/personalize/strays/) puts a few small creatures on your desktop that wander across the taskbar and your windows, and that you can pick up, or draw yourself. Its tile in [quick settings](/desktop/quick-settings/) switches them on and off and sets how many.
-
-## Keystrokes
-
-[Keystrokes](/personalize/keystrokes/) plays a soft sound as you type and click, from crisp mechanical switches to a typewriter, without seeing what you type. You can make your own set of sounds.
 
 ## Phosphor
 

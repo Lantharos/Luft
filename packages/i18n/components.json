@@ -5,7 +5,6 @@
 	{"name": "extension-now-playing", "bundle": "extension-now-playing", "mask": "extensions/now-playing/locales/*/now-playing.ftl", "sources": ["extensions/now-playing"]},
 	{"name": "extension-visualizer", "bundle": "extension-visualizer", "mask": "extensions/visualizer/locales/*/visualizer.ftl", "sources": ["extensions/visualizer"]},
 	{"name": "extension-strays", "bundle": "extension-strays", "mask": "extensions/strays/locales/*/strays.ftl", "sources": ["extensions/strays"]},
-	{"name": "extension-keystrokes", "bundle": "extension-keystrokes", "mask": "extensions/keystrokes/locales/*/keystrokes.ftl", "sources": ["extensions/keystrokes"]},
 	{"name": "extension-phosphor", "bundle": "extension-phosphor", "mask": "extensions/phosphor/locales/*/phosphor.ftl", "sources": ["extensions/phosphor"]},
 	{"name": "luft-settings", "bundle": "luft-settings", "mask": "services/settings/locales/*/settings.ftl", "sources": ["services/settings/src/modules/system/drives", "services/settings/src/modules/devices/power/discharge.rs", "services/settings/src/modules/system/security", "services/settings/src/modules/system/timezone.rs", "services/settings/src/modules/system/housekeeping/mod.rs", "services/settings/src/modules/devices/power/manager.rs", "services/settings/src/modules/devices/power/inhibitors.rs", "services/settings/src/modules/system/watchdog/mod.rs", "services/settings/src/modules/devices/printers"]},
 	{"name": "luft-accounts", "bundle": "luft-accounts", "mask": "services/accounts/locales/*/accounts.ftl", "sources": ["services/accounts/src"]},

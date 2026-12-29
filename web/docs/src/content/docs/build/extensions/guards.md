@@ -18,7 +18,7 @@ Wherever an extension [runs](/build/extensions/how-extensions-run/), inside Roof
 
 `input-sounds` lets an extension sound like a keyboard without learning anything about typing. The extension hands over sound files and levels, and Kestrel does the rest: as it reads each press, it sorts it as `key`, `space`, `enter`, `backspace` or `click`, and plays one of the extension's files for it. No JavaScript runs for a press, and there's no signal, callback or value an extension could read one from.
 
-Nothing plays while the desktop isn't active or locking, while a Roof prompt with a password character has the keyboard, or while an app's field says its text is hidden, through `text-input-v3`'s password purpose or its sensitive and hidden hints. That last one depends on the app: a terminal asking for a password and X11 apps don't say, so keys sound there, and Keystrokes says so on its page. The extension still learns nothing.
+Nothing plays while the desktop isn't active or locking, while a Roof prompt with a password character has the keyboard, or while an app's field says its text is hidden, through `text-input-v3`'s password purpose or its sensitive and hidden hints. That last one depends on the app: a terminal asking for a password and X11 apps don't say, so keys sound there, and an extension should say so on its settings page. The extension still learns nothing.
 
 Since a sound plays from the file the extension picked, an extension that could also hear the computer's output could count presses. The manifest refuses `input-sounds` together with `audio-levels`.
 

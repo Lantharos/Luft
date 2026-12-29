@@ -20,7 +20,7 @@ asks:
   - { ask: login sound, to: using-your-own-sounds }
 ---
 
-Luft plays short, soft sounds when something happens that you might not be looking at. Everything here is in Settings, under **Sound**, in **System sounds**. For a sound on every key and click, there's [Keystrokes](/personalize/keystrokes/).
+Luft plays short, soft sounds when something happens that you might not be looking at. Everything here is in Settings, under **Sound**, in **System sounds**.
 
 ## What plays when
 

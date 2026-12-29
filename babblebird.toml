@@ -145,10 +145,6 @@ name = "Focus"
 files = ["extensions/focus/locales/{lang}/*.ftl"]
 
 [[areas]]
-name = "Keystrokes"
-files = ["extensions/keystrokes/locales/{lang}/*.ftl"]
-
-[[areas]]
 name = "Now Playing"
 files = ["extensions/now-playing/locales/{lang}/*.ftl"]
 

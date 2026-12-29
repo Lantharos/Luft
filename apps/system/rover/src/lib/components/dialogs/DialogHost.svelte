@@ -28,7 +28,6 @@
 	import AskDialog from './network/AskDialog.svelte';
 	import ConnectDialog from './network/ConnectDialog.svelte';
 	import ConflictDialog from './conflict/ConflictDialog.svelte';
-	import OpenInDialog from './properties/OpenInDialog.svelte';
 	import PropertiesDialog from './properties/PropertiesDialog.svelte';
 	import BatchRenameDialog from './rename/BatchRenameDialog.svelte';
 	import SearchDialog from './search/SearchDialog.svelte';
@@ -85,11 +84,7 @@
 	{/key}
 {/if}
 
-{#if dialog?.kind === 'open-in'}
-	{#key dialog.path}
-		<OpenInDialog path={dialog.path} {manager} onclose={dialogs.close} />
-	{/key}
-{:else if dialog?.kind === 'properties'}
+{#if dialog?.kind === 'properties'}
 	<PropertiesDialog entries={dialog.entries} drive={driveAt(dialog.entries)} onclose={dialogs.close} />
 {:else if dialog?.kind === 'rename'}
 	<BatchRenameDialog entries={dialog.entries} siblings={manager.entries} onclose={dialogs.close} />

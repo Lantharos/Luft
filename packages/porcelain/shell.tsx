@@ -23,13 +23,22 @@ export function Scroll(props: {
   children: Child;
   fill?: boolean;
   onOffset?: (offset: number) => void;
+  reveal?: () => [top: number, height: number] | undefined;
   transition?: "back" | "forward" | "section";
 }) {
   const [visible, setVisible] = createSignal(0);
   const [height, setHeight] = createSignal(0);
   const [offset, setOffset] = createSignal(0);
-  const { onOffset, transition } = props;
+  const { onOffset, transition, reveal } = props;
   const entrance = transition === "section" ? enter(0, 9) : transition ? enter(transition === "back" ? -26 : 26) : {};
+  if (reveal)
+    createEffect(() => {
+      const item = reveal();
+      const viewport = visible();
+      if (!item || !viewport) return;
+      const [top, size] = item;
+      setOffset((value) => Math.min(top, Math.max(value, top + size - viewport)));
+    });
   if (onOffset) createEffect(() => onOffset(offset()));
   const end = createMemo(() => Math.max(0, height() - visible()));
   createEffect(() => setOffset((value) => Math.min(value, end())));

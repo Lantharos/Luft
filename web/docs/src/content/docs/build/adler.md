@@ -145,6 +145,27 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 - For a grabbed popup on a layer, give each clickable trigger a `popupTarget` name. With `onParentPress` on the popup, a primary press on the layer passes that name to the handler, or `undefined` elsewhere on the layer. Switch content or close the popup in that handler. The press does not activate the underlying button.
 - Set `onKey` on a popup to handle key presses while it has focus. Global key listeners won’t receive those events. For a submenu, place a popup inside the row that opens it and use `side="right"`.
 
+### Submenus
+
+Use `createSubmenu()` from `@lantharos/adler` for each row that opens a side menu. Pass its `hover` handler to both the row and the popup, and call `open()` on click. Use `open(true)` on Right Arrow so the child menu can read `focusFirst()` when it opens and highlight its first item. Call `close` on Left Arrow or Escape in the child menu.
+
+```tsx
+const menu = createSubmenu();
+
+<view onHover={menu.hover} onClick={menu.open}>
+  <view>Open in</view>
+  {() => menu.visible() && (
+    <popup side="right" align="start" onHover={menu.hover} onClose={menu.close}>
+      {choices}
+    </popup>
+  )}
+</view>
+```
+
+Adler keeps the row highlighted while the pointer moves diagonally toward the child popup. It uses the actual edge of the popup, including when the compositor flips it to the left. Moving away, pausing over a different row or clicking it lets that row take over.
+
+### Fluid popups
+
 For a panel that stretches out of its anchor, put the glass, radius and contents in one view inside `<popup fluid={() => !leaving()}>`. With a positive gap, a drop of the same material stretches between the panel and its anchor, then separates as the panel opens. The drop starts at the pointer’s position along the facing edge. For a context menu, use a 1 × 1 anchor at the click and `align="start"`. The drop tapers toward that point even when the menu flips to stay on screen.
 
 For taskbar panels, set `fluidShape="sheet"`. Wider panels spread farther along the anchor edge and leave a shorter connection as they pull away. Small menus use the default `"drop"` shape.

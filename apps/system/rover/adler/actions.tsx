@@ -1,8 +1,8 @@
-import { appActions, openIn } from "./connections/apps.tsx";
+import { appActions, OpenInMenu } from "./connections/apps.tsx";
 import { Conflict, conflict } from "./files/progress.tsx";
 import { customize } from "./navigation/look.tsx";
 import { pins } from "./navigation/address.tsx";
-import { post, createMemo, createSignal, onCleanup, type Key } from "@lantharos/adler";
+import { post, createSubmenu, createMemo, createSignal, onCleanup, type Key } from "@lantharos/adler";
 import { Button, Dialog, Icon, IconButton, TextField, colors, t } from "@luft/porcelain";
 import { connectionItems, isCloudDocument } from "./connections/index.tsx";
 import { openServer } from "./navigation/server.tsx";
@@ -23,11 +23,12 @@ export interface Item {
   icon: string;
   run: () => void;
   hint?: string;
+  openIn?: string;
   submenu?: "back" | "next";
   divider?: boolean;
 }
 
-function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[] {
+function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean, openApps: () => void): Item[] {
   const entries = toolbar ? [] : app.selectedEntries();
   if (entries.some(isCloudDocument)) return connectionItems(app, entries);
   const items: Item[] = [];
@@ -56,7 +57,13 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
       add("rover-open", entry.directory ? "folder-open" : "external-link", () => app.activate(entry), "↵");
       if (entry.directory && !entry.locked && tabs) add("rover-menu-open-in-tab", "windows", () => tabs.add(entry));
       if (!entry.directory && !entry.locked && entry.uri.startsWith("file:"))
-        add("rover-menu-open-in", "app-window", () => openIn(entry.uri));
+        items.push({
+          label: t("rover-menu-open-in"),
+          icon: "app-window",
+          openIn: entry.uri,
+          submenu: "next",
+          run: openApps,
+        });
     }
     if (entries.length) {
       if (!app.virtual()) {
@@ -130,6 +137,7 @@ function Menu({
   tabs?: Tabs;
   choices?: () => Item[];
 }) {
+  const apps = createSubmenu();
   const [sorting, sort] = createSignal(false);
   const [page, show] = createSignal(0);
   function changePage(value: boolean) {
@@ -161,7 +169,7 @@ function Menu({
         })),
       ];
     }
-    const result = choices ? choices() : commands(app, tabs, !!toolbar);
+    const result = choices ? choices() : commands(app, tabs, !!toolbar, apps.open);
     if (!choices && (toolbar || !app.selectedEntries().length))
       result.push(
         {
@@ -200,13 +208,17 @@ function Menu({
     item.run();
   }
   function key(event: Key) {
+    if (apps.visible() && (event.key === "Left" || event.key === "Escape")) return apps.close();
     if (event.key === "Escape") return close();
     if (event.ctrl && tabs && showZoom()) return tabs.zoomKey(event.key);
     if (event.key === "Left" && sorting()) return changePage(false);
     if (event.key === "Left" && page() > 0) return items()[0]?.run();
+    if (event.key === "Up" || event.key === "Down") apps.close();
     if (event.key === "Up") pick(highlight() <= 0 ? items().length - 1 : highlight() - 1);
     if (event.key === "Down") pick((highlight() + 1) % items().length);
     const item = items()[highlight()];
+    if (item?.openIn && (event.key === "Right" || event.key === "Return" || event.key === "KP_Enter"))
+      return apps.open(true);
     if (event.key === "Right" && item?.submenu === "next") return item.run();
     if (item && (event.key === "Return" || event.key === "KP_Enter")) activate(item);
   }
@@ -229,6 +241,8 @@ function Menu({
               style={() => ({ background: highlight() === i ? colors.selected : undefined })}
               accessibility={{ role: "menuitem", label: item.label }}
               onHover={(over) => {
+                if (item.openIn) apps.hover(over);
+                else if (over) apps.close();
                 if (over) pick(i);
               }}
               onClick={() => activate(item)}
@@ -236,6 +250,7 @@ function Menu({
               {item.icon ? <Icon name={item.icon} size={15} /> : <view class="w-[15px]" />}
               <view class="grow min-w-0 text-sm truncate">{item.label}</view>
               {item.submenu === "next" && <Icon name="go-next" size={13} color={colors.muted} />}
+              {item.openIn && (() => apps.visible() && <OpenInMenu uri={item.openIn!} browser={app} submenu={apps} />)}
               {item.hint && <view class="text-muted text-[12px]">{item.hint}</view>}
             </view>
           </>

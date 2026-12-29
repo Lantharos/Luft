@@ -1,5 +1,5 @@
-import { createMemo, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Icon, Scroll, Spinner, t } from "@luft/porcelain";
+import { createMemo, createSignal, feed, post, untrack, type createSubmenu, type Key } from "@lantharos/adler";
+import { Button, Dialog, Icon, Scroll, Spinner, colors, t } from "@luft/porcelain";
 import { printableType } from "../../src/lib/utils/classify";
 import type { Browser, Entry } from "../model.ts";
 
@@ -31,12 +31,7 @@ const convertible = feed<boolean>("rover.convertible");
 const applications = feed<[string, { default: App | null; others: App[] }]>("rover.applications");
 const fileApps = feed<App[]>("rover.fileApps");
 
-export function openIn(uri: string) {
-  show({ app: uri });
-  post("rover.applications", uri);
-}
-
-type Panel = { app: string; chooseDefault?: boolean } | { extension: string; uris: string[] };
+type Panel = { app: string } | { extension: string; uris: string[] };
 const [panel, show] = createSignal<Panel | null>(null);
 const close = () => show(null);
 function matches(action: Action, entry: Entry) {
@@ -112,75 +107,173 @@ export function DefaultApp({ uri, closeProperties }: { uri: string; closePropert
           label={data[1].default?.name ?? t("rover-properties-choose-app")}
           onClick={() => {
             closeProperties();
-            show({ app: uri, chooseDefault: true });
+            show({ app: uri });
           }}
         />
       </view>
     );
   };
 }
-function picker(browser: Browser, uri: string, chooseDefault = false) {
-  const [more, expand] = createSignal(false);
-  const suggested = createMemo(() => {
-    const result = applications();
-    if (result?.[0] !== uri) return null;
-    const { default: preferred, others } = result[1];
-    return preferred ? [preferred, ...others] : others;
-  });
-  const choose = (app: App) => {
-    close();
-    if (chooseDefault) post("rover.defaultApp", [uri, app.id]);
-    else if (app.id === "com.lantharos.rover.desktop") browser.execute({ action: "extract", uris: [uri] });
-    else post("rover.launchWith", [uri, app.id]);
-  };
-  return () => {
-    const other = more();
-    const title = other ? "rover-open-in-other" : chooseDefault ? "rover-properties-choose-app" : "rover-open-with";
-    return (
-      <Dialog title={t(title)} onClose={close}>
-        {() => {
-          const recommended = suggested();
-          if (!recommended || (other && !fileApps())) return <Spinner />;
-          const apps = other
-            ? fileApps()!.filter((app) => !recommended.some((item) => item.id === app.id))
-            : recommended;
-          const preferred = applications()?.[1].default?.id;
-          return (
-            <>
-              {apps.length ? (
-                <view class="flex-col" style={{ height: Math.min(320, apps.length * 40) }}>
-                  <Scroll>
-                    {apps.map((app) => (
-                      <Item icon={app.icon} label={app.name} preferred={app.id === preferred} run={() => choose(app)} />
-                    ))}
-                  </Scroll>
-                </view>
-              ) : (
-                <view class="text-sm text-muted">{t(other ? "rover-open-in-none" : "rover-no-app")}</view>
-              )}
-              {!chooseDefault && (
-                <view class="justify-start">
-                  <Button
-                    label={t(other ? "rover-toolbar-back" : "rover-open-in-other")}
-                    onClick={() => {
-                      if (!other) post("rover.fileApps", null);
-                      expand(!other);
-                    }}
-                  />
-                </view>
-              )}
-            </>
-          );
-        }}
-      </Dialog>
-    );
-  };
+function suggestedApps(uri: string) {
+  const result = applications();
+  if (result?.[0] !== uri) return null;
+  const { default: preferred, others } = result[1];
+  return preferred ? [preferred, ...others] : others;
 }
-export function AppDialogs({ browser }: { browser: Browser }) {
+
+function defaultPicker(uri: string) {
+  return (
+    <Dialog title={t("rover-properties-choose-app")} onClose={close}>
+      {() => {
+        const apps = suggestedApps(uri);
+        if (!apps) return <Spinner />;
+        if (!apps.length) return <view class="text-sm text-muted">{t("rover-no-app")}</view>;
+        return (
+          <view class="flex-col" style={{ height: Math.min(320, apps.length * 40) }}>
+            <Scroll>
+              {apps.map((app) => (
+                <Item
+                  icon={app.icon}
+                  label={app.name}
+                  preferred={app.id === applications()?.[1].default?.id}
+                  run={() => {
+                    close();
+                    post("rover.defaultApp", [uri, app.id]);
+                  }}
+                />
+              ))}
+            </Scroll>
+          </view>
+        );
+      }}
+    </Dialog>
+  );
+}
+
+export function OpenInMenu({
+  browser,
+  uri,
+  submenu,
+}: {
+  browser: Browser;
+  uri: string;
+  submenu: ReturnType<typeof createSubmenu>;
+}) {
+  post("rover.applications", uri);
+  const [more, expand] = createSignal(false);
+  const [highlight, pick] = createSignal(submenu.focusFirst() ? 0 : -1);
+  const [keyboard, navigating] = createSignal(submenu.focusFirst());
+  const list = createMemo(() => {
+    const suggested = suggestedApps(uri);
+    if (!suggested || !more()) return suggested;
+    const known = new Set(suggested.map((app) => app.id));
+    return fileApps()?.filter((app) => !known.has(app.id)) ?? null;
+  });
+  const switchList = () => {
+    if (!more()) post("rover.fileApps", null);
+    pick(keyboard() ? 0 : -1);
+    expand(!more());
+  };
+  function choose(app: App) {
+    browser.setMenu(null);
+    if (app.id === "com.lantharos.rover.desktop") browser.execute({ action: "extract", uris: [uri] });
+    else post("rover.launchWith", [uri, app.id]);
+  }
+  function key({ key }: Key) {
+    if (key === "Escape" || key === "Left") return more() ? switchList() : submenu.close();
+    const apps = list();
+    if (!apps) return;
+    const count = apps.length + 1;
+    const index = highlight();
+    navigating(true);
+    if (key === "Up") return pick(index <= 0 ? count - 1 : index - 1);
+    if (key === "Down") return pick((index + 1) % count);
+    if (key === "Home") return pick(0);
+    if (key === "End") return pick(count - 1);
+    if (key === "Right" && index === apps.length && !more()) return switchList();
+    if (key === "Return" || key === "KP_Enter") {
+      const app = apps[index];
+      if (app) choose(app);
+      else if (index === apps.length) switchList();
+    }
+  }
+  function row(index: number, label: string, app?: App) {
+    return (
+      <view
+        class="h-[34px] shrink-0 items-center px-2.5 gap-2.5 rounded-[9px] hover:bg-hover"
+        style={() => ({ background: highlight() === index ? colors.selected : undefined })}
+        accessibility={{ role: "menuitem", label }}
+        onHover={(over) => {
+          if (over) {
+            navigating(false);
+            pick(index);
+          }
+        }}
+        onClick={() => (app ? choose(app) : switchList())}
+      >
+        {app?.icon ? (
+          <image class="size-5" src={app.icon} fit="contain" />
+        ) : (
+          <Icon name={app ? "app-window" : more() ? "go-previous" : "ellipsis"} size={16} />
+        )}
+        <view class="grow min-w-0 text-sm truncate">{label}</view>
+        {app && app.id === applications()?.[1].default?.id && (
+          <view class="text-muted text-[12px]">{t("rover-open-in-default")}</view>
+        )}
+        {!app && !more() && <Icon name="go-next" size={13} color={colors.muted} />}
+      </view>
+    );
+  }
+  return (
+    <popup
+      side="right"
+      align="start"
+      gap={9}
+      shift={-7}
+      onHover={submenu.hover}
+      onClose={submenu.close}
+      onKey={key}
+      class="w-[250px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
+      style={{ borderWidth: 1, borderColor: colors.line }}
+    >
+      {() => {
+        const apps = list();
+        if (!apps)
+          return (
+            <view class="h-[34px] items-center justify-center">
+              <Spinner />
+            </view>
+          );
+        return (
+          <>
+            {apps.length ? (
+              <view class="flex-col" style={{ height: Math.min(9, apps.length) * 34 }}>
+                <Scroll
+                  reveal={() =>
+                    keyboard() && highlight() >= 0 && highlight() < apps.length ? [highlight() * 34, 34] : undefined
+                  }
+                >
+                  {apps.map((app, i) => row(i, app.name, app))}
+                </Scroll>
+              </view>
+            ) : (
+              <view class="text-sm text-muted p-2">
+                {t(more() ? "rover-open-in-none" : "rover-open-in-no-suggestions")}
+              </view>
+            )}
+            <view class="h-px mx-2 my-1 bg-line shrink-0" />
+            {row(apps.length, t(more() ? "rover-toolbar-back" : "rover-open-in-other"))}
+          </>
+        );
+      }}
+    </popup>
+  );
+}
+export function AppDialogs() {
   return () => {
     const state = panel();
     if (!state) return null;
-    if ("app" in state) return untrack(() => picker(browser, state.app, state.chooseDefault));
+    if ("app" in state) return untrack(() => defaultPicker(state.app));
     const action = extensions()?.find((a) => a.id === state.extension);
     if (!action?.items) return null;
     return (

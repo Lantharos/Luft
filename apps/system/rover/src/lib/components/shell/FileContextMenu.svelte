@@ -1,5 +1,4 @@
 <script lang="ts">
-	import AppWindow from '@luft/symbols/icons/app-window';
 	import Archive from '@luft/symbols/icons/archive';
 	import ArrowLeftRight from '@luft/symbols/icons/arrow-left-right';
 	import ChartPie from '@luft/symbols/icons/chart-pie';
@@ -44,6 +43,7 @@
 	import * as sidebar from '#lib/file-manager/places/sidebar.js';
 	import type { ViewState } from '#lib/file-manager/view/view-state.svelte.js';
 	import DocumentMenu from '../cloud/DocumentMenu.svelte';
+	import OpenInMenu from './OpenInMenu.svelte';
 	import SymbolicIcon from './SymbolicIcon.svelte';
 
 	interface Props {
@@ -140,7 +140,7 @@
 			{@render item(Plus, t('rover-menu-open-in-tab'), () => manager.openTab(target.path))}
 		{:else}
 			{#if targets.length === 1 && plain && !manager.cloud.unreachable(target.path)}
-				{@render item(AppWindow, t('rover-menu-open-in'), () => dialogs.openIn(target.path))}
+				<OpenInMenu path={target.path} choose={(id) => run(() => manager.openFile(target.path, id))} />
 			{/if}
 			{@render item(Eye, t('rover-menu-quick-look'), view.toggleQuickLook)}
 		{/if}

@@ -18,7 +18,7 @@ check-startup-mbr = Disken använder en gammal partitionstabell
 check-startup-mbr-windows = Luft behöver en GPT-disk. Windows kan konvertera den med MBR2GPT utan att förlora några filer.
 check-startup-mbr-linux = Luft behöver en GPT-disk att starta från.
 check-startup-no-esp = Ingen EFI-systempartition
-check-startup-no-esp-detail = Luft lägger sina startfiler bredvid dem som redan finns på EFI-systempartitionen, och den här datorn har ingen.
+check-startup-no-esp-detail = Luft behöver en EFI-systempartition för sina startfiler.
 check-startup-esp-full = EFI-systempartitionen är full
 check-startup-esp-full-detail = Luft behöver { $size } MB där för sina startfiler. Det är oftast gamla kärnor eller startposter som tar upp utrymmet.
 check-folder-fine = Inget partitioneras om
@@ -44,13 +44,13 @@ check-system-single = Dina filer delar partition med systemet, så det går änn
 check-system-encrypted = Det är krypterat, så det går ännu inte att ersätta det och behålla dina filer.
 check-system-unknown = Disken är indelad på ett sätt som gör att Luft ännu inte kan ersätta systemet och behålla dina filer.
 check-encryption-off = Windows är inte krypterat
-check-encryption-off-detail = Installera Luft kan läsa dess inställningar och dina Bluetooth-enheter.
+check-encryption-off-detail = Installera Luft kan läsa Windows inställningar och dina Bluetooth-enheter.
 check-encryption-on = Windows är krypterat med BitLocker
-check-encryption-on-detail = Det gör inget. Windows gör plats själv, och Meet Luft för över det som Luft inte kan läsa från en låst disk. Ha återställningsnyckeln nära till hands, för säkerhets skull.
+check-encryption-on-detail = Det är ingen fara. Ha återställningsnyckeln nära till hands för säkerhets skull.
 check-encryption-changing = BitLocker krypterar eller dekrypterar fortfarande
 check-encryption-changing-detail = Vänta tills Windows är klart och kom sedan tillbaka. Du ser hur långt det har kommit i Inställningar, under Enhetskryptering.
 check-fast-startup-on = Snabbstart är på
-check-fast-startup-on-detail = Windows går i viloläge i stället för att stängas av, och då förblir disken låst. Meet Luft erbjuder sig att stänga av Snabbstart före installationen.
+check-fast-startup-on-detail = Det kan göra att ljud och Wi-Fi inte fungerar i Luft. Meet Luft erbjuder sig att stänga av Snabbstart före omstarten.
 check-fast-startup-off = Snabbstart är av
 check-fast-startup-off-detail = Windows stängs av helt.
 check-secure-boot-on = Secure Boot är på
@@ -102,7 +102,7 @@ check-start-entries-detail = { $count ->
    *[other] { $names } pekar på system som inte finns på den här datorn längre. De kan städas bort.
 }
 check-download-unavailable = Luft kan inte hämtas just nu
-check-download-unavailable-detail = Meet Luft hämtar ungefär 3 GB. Se till att du är ansluten till internet och kontrollera igen, eller använd en ISO-fil för Luft som du redan har.
+check-download-unavailable-detail = Kontrollera att du är ansluten till internet eller använd en ISO-fil för Luft som du redan har.
 
 ## Choosing a Luft ISO file
 
@@ -213,6 +213,8 @@ live-no-home-folder = Det finns ingen hemmapp att spara Luft i
 live-no-app-data-folder = Det finns ingen lokal mapp för appdata att spara Luft i
 live-pointer-unreadable = Det går inte att läsa vilken version av Luft som är den senaste
 live-not-published = Luft är inte publicerat där
+live-pointer-not-signed = Listan över Luft-versioner är inte signerad av Lantharos, så inget hämtades
+live-pointer-older = Servern erbjöd Luft { $offered }, som är äldre än { $seen } som den erbjöd tidigare, så inget hämtades
 live-checksum-unreadable = Kontrollsummefilen går inte att läsa
 live-checksum-not-read = Det gick inte att läsa kontrollsumman för Luft: { $error }
 live-download-damaged = Hämtningen skadades på vägen. Försök igen.

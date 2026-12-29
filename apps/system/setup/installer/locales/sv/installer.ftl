@@ -27,8 +27,10 @@ installer-space-too-small = Det lediga utrymmet är för litet för Luft.
 ## Account and regional settings
 
 installer-user-name-invalid = Det användarnamnet kan inte användas.
+installer-user-name-taken = Systemet använder redan namnet { $name }. Välj ett annat användarnamn.
 installer-full-name-invalid = Ett namn får inte innehålla kolon, kommatecken eller radbrytningar.
 installer-password-missing = Välj ett lösenord.
+installer-private-password = Välj ett lösenord med minst 8 tecken som skiljer sig från återställningsnyckeln.
 installer-account-not-saved = Det nya kontot sparades inte
 installer-account-missing = Det nya kontot saknas
 installer-regional-invalid = De regionala inställningarna är ogiltiga.
@@ -39,6 +41,8 @@ installer-unknown-zone = Det nya systemet känner inte till tidszonen { $zone }.
 installer-esp-partition-failed = Det gick inte att skapa EFI-systempartitionen
 installer-startup-partition-failed = Det gick inte att skapa partitionen för Lufts startfiler
 installer-root-partition-failed = Det gick inte att skapa partitionen för Luft
+installer-recovery-key-invalid = Återställningsnyckeln är ogiltig
+installer-no-data = Ingen partition för Lufts data skapades
 installer-encryption-failed = Det gick inte att kryptera partitionen för Luft
 installer-shrink-failed = Det gick inte att krympa Windows
 installer-no-esp = Disken har ingen EFI-systempartition
@@ -49,17 +53,24 @@ installer-deployment-unnamed = Det nya systemets driftsättning har inget namn
 installer-deployment-unopened = Det gick inte att öppna det nya systemet
 installer-boot-menu-failed = Det gick inte att lägga Lufts startmeny på EFI-systempartitionen
 installer-key-queue-failed = Det gick inte att förbereda Lufts Secure Boot-nyckel för nästa omstart
+installer-replacing-for-owner = Luft kan inte ersätta ett system åt någon annan och samtidigt behålla dess konton.
 
 ## Replacing a Linux system
 
 installer-encryption-keeps-old = Luft kan inte krypteras när det behåller det gamla systemets filer bredvid sig.
 installer-leftovers-failed = Det gick inte att rensa det som ett tidigare försök lämnade kvar
 installer-default-failed = Det gick inte att göra Luft till systemet som startar
-installer-relabel-failed = Det gick inte att märka dina filer för Luft
+installer-relabel-failed = Det gick inte att uppdatera säkerhetsetiketterna för dina filer
 installer-set-aside-failed = Det gick inte att flytta undan det gamla systemet
 
 ## Things packed with Meet Luft
 
 installer-box-unopened = Det gick inte att öppna flyttlådan
+installer-box-wrong-code = Koden öppnar inte flyttlådan
+installer-box-unsealed = Flyttlådan är inte låst med en kod och packas därför inte upp
 installer-unpack-failed = Det gick inte att packa upp { $path }
 installer-wallpaper-unnamed = Bakgrundsbilden har inget namn
+installer-erase-failed = Det gick inte att radera datorn
+installer-managed-layout = Din organisation kräver en personlig installation med krypterade konton.
+installer-managed-recovery = Din organisation kräver en personlig återställningsnyckel.
+installer-managed-startup = Din organisation kräver betrodd start. Aktivera Secure Boot och en kompatibel TPM före installationen.

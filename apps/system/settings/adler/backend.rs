@@ -32,6 +32,7 @@ mod shortcuts;
 mod startup;
 #[path = "services/system.rs"]
 mod system;
+pub use system::{activate, arguments};
 #[path = "devices/tablets.rs"]
 mod tablets;
 use scopes::{SCOPES, Scope};
@@ -108,7 +109,7 @@ fn update(groups: &Groups, json: &str) -> Option<()> {
     Some(())
 }
 
-pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
+pub fn start(out: Sender, args: Vec<String>) -> impl FnMut(&str, &str) + 'static {
     let source = gio::SettingsSchemaSource::default().expect("desktop settings schemas");
     let ready = SCOPES.iter().all(|s| {
         source
@@ -130,7 +131,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
         for scope in SCOPES {
             groups.insert(scope.id, scope.observe(out.clone()));
         }
-        system::identify(&out);
+        system::identify(&out, args);
     }
     out.send("settings.ready", &ready);
     move |topic, json| {

@@ -7,14 +7,15 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use super::{Entry, Place, entries, places};
+use super::{Entry, Place, breadcrumbs, entries, inspect, locations, places, preview};
 use crate::{Sender, l10n::L10N};
 
 #[derive(Serialize)]
 struct Listing {
     uri: String,
     path: String,
-    parent: Option<String>,
+    parent: Option<Place>,
+    trail: Vec<Place>,
     writable: bool,
     entries: Vec<Entry>,
 }
@@ -25,6 +26,10 @@ enum Command {
     Visit {
         uri: String,
     },
+    Address {
+        path: String,
+    },
+    Parent,
     Create {
         name: String,
     },
@@ -72,22 +77,19 @@ impl Picker {
             return Err(invalid());
         }
         let folder = File::for_path(&path);
-        let mut entries = entries(&folder).map_err(|e| e.to_string())?;
-        entries.retain(|e| {
-            !e.locked
-                && (self.config.root.is_none()
-                    || File::for_uri(&e.uri)
-                        .path()
-                        .is_some_and(|p| chooser_confinement().allows(&p)))
-        });
+        let entries = self.contents(&folder)?;
         let parent = path
             .parent()
             .filter(|p| allowed(p))
-            .map(|p| File::for_path(p).uri().into());
+            .map(|p| Place::new(&File::for_path(p), "folder"));
         self.out.send(
             "chooser.folder",
             &Listing {
                 uri: folder.uri().into(),
+                trail: breadcrumbs(
+                    &folder,
+                    chooser_confinement().root().map(File::for_path).as_ref(),
+                ),
                 path: folder.parse_name().into(),
                 parent,
                 writable: writable(&path),
@@ -96,6 +98,18 @@ impl Picker {
         );
         self.folder = path;
         Ok(())
+    }
+
+    fn contents(&self, folder: &File) -> Result<Vec<Entry>, String> {
+        let mut items = entries(folder).map_err(|e| e.to_string())?;
+        items.retain(|e| {
+            !e.locked
+                && (self.config.root.is_none()
+                    || File::for_uri(&e.uri)
+                        .path()
+                        .is_some_and(|p| chooser_confinement().allows(&p)))
+        });
+        Ok(items)
     }
 
     fn submit(&mut self, response: ChooserResponse, replace: bool) -> Result<(), String> {
@@ -148,6 +162,26 @@ impl Picker {
         let local = |uri: &str| File::for_uri(uri).path().ok_or_else(invalid);
         match cmd {
             Command::Visit { uri } => self.visit(local(&uri)?),
+            Command::Address { path } => {
+                let base = File::for_path(&self.folder);
+                let destination = locations::location(&base.uri(), path.trim())
+                    .path()
+                    .ok_or_else(invalid)?;
+                self.visit(destination)
+            }
+            Command::Parent => {
+                let path = self
+                    .folder
+                    .parent()
+                    .filter(|p| allowed(p))
+                    .ok_or_else(invalid)?;
+                let folder = File::for_path(path);
+                let mut items = self.contents(&folder)?;
+                items.retain(|entry| entry.directory);
+                self.out
+                    .send("chooser.parent", &(folder.uri().as_str(), items));
+                Ok(())
+            }
             Command::Create { name } => {
                 let path = child(&self.folder, &name)?;
                 if !allowed(&path) {
@@ -255,13 +289,34 @@ pub fn start(mut config: ChooserConfig, out: Sender) -> impl FnMut(&str, &str) {
         let _ = picker.visit(picker.folder.clone());
         picker.out.send("chooser.error", &error);
     }
+    let mut media = preview::worker(picker.out.clone());
     move |topic, json| {
-        if topic == "chooser"
-            && !picker.finished
-            && let Ok(cmd) = serde_json::from_str(json)
-            && let Err(error) = picker.handle(cmd)
-        {
-            picker.out.send("chooser.error", &error);
+        if picker.finished {
+            return;
+        }
+        match topic {
+            "rover.complete" => locations::complete(picker.out.clone(), json),
+            "rover.preview" => media(json),
+            "rover.inspect" => {
+                if let Ok((uri, _, _)) = serde_json::from_str::<(String, bool, bool)>(json)
+                    && let Some(path) = File::for_uri(&uri).path()
+                    && path.parent() == Some(&picker.folder)
+                    && allowed(&path)
+                    && !vaults::is_locked(&path, path.is_dir())
+                {
+                    inspect::request(picker.out.clone(), json);
+                } else {
+                    picker.out.send("chooser.error", &invalid());
+                }
+            }
+            "chooser" => {
+                if let Ok(cmd) = serde_json::from_str(json)
+                    && let Err(error) = picker.handle(cmd)
+                {
+                    picker.out.send("chooser.error", &error);
+                }
+            }
+            _ => {}
         }
     }
 }

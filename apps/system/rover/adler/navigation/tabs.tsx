@@ -15,7 +15,10 @@ import {
 import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@luft/porcelain";
 import { type Browser, type Place, label } from "../model.ts";
 
+type Launch = [[Place, string[]][], "open" | "reveal" | "properties"];
+
 interface Tab {
+  reveal?: { uris: string[]; mode: Launch[1] };
   place: Place;
   back: string[];
   next: string[];
@@ -35,9 +38,8 @@ export function tabs(app: Browser) {
       app.showList(mode === "list");
     }),
   );
-  const launch = feed<[[Place, string[]][], "open" | "reveal" | "properties"]>("rover.launch");
-  const reveal = new Map<string, string[]>();
-  let initialized = false;
+  const launch = feed<Launch>("rover.launch");
+  const activation = feed<Launch>("rover.activate");
   const closed: Tab[] = [];
   let pending: string | null = null;
   const snapshot = (place: Place): Tab => ({
@@ -48,41 +50,63 @@ export function tabs(app: Browser) {
     columns: columns(),
     query: app.query(),
   });
+  const targets = ([places, mode]: Launch) =>
+    places.map(([place, uris]): Tab => ({
+      ...snapshot(place),
+      back: [],
+      next: [],
+      query: "",
+      reveal: uris.length ? { uris, mode } : undefined,
+    }));
   createEffect(() => {
     const place = app.current();
-    const request = launch();
-    if (!place) return;
+    if (!place || items().length) return;
+    const first = launch();
     untrack(() => {
-      if (request && !initialized) {
-        initialized = true;
-        const [targets] = request;
-        setItems(
-          targets.map(([target, uris]) => {
-            if (uris.length) reveal.set(target.uri, uris);
-            return snapshot(target.uri === place.uri ? place : target);
-          }),
-        );
-      }
-      if (!items().length) {
+      if (first) {
+        setCurrent(0);
+        setItems(targets(first));
+      } else {
         const tabs = restored?.tabs.length ? restored.tabs : [place];
-        setItems(tabs.map((tab) => snapshot(tab)));
+        setItems(tabs.map(snapshot));
       }
+    });
+  });
+  const waiting: Launch[] = [];
+  let handled: Launch | undefined;
+  createEffect(() => {
+    const request = activation();
+    if (request && request !== handled) {
+      waiting.push(request);
+      handled = request;
+    }
+    if (!waiting.length || !items().length || dialogOpen()) return;
+    untrack(() => {
+      const list = saved();
+      app.setMenu(null);
+      show([...list, ...waiting.splice(0).flatMap(targets)], list.length);
+    });
+  });
+  createEffect(() => {
+    const place = app.current();
+    const tab = items()[current()];
+    if (!place || !tab || (pending && pending !== place.uri)) return;
+    untrack(() => {
       if (pending === place.uri) {
         pending = null;
-        app.search(items()[current()]!.query);
+        app.search(tab.query);
       }
-      const uris = reveal.get(place.uri);
-      if (uris) {
-        reveal.delete(place.uri);
-        const targets = new Set(uris);
-        const entries = app.folder()!.entries.filter((entry) => targets.has(entry.uri));
-        if (entries.some((entry) => entry.hidden)) app.showHidden(true);
-        app.choose(uris);
-        if (request?.[1] === "properties") app.inspect(false, entries);
-        if (request?.[1] === "open") {
-          const archives = entries.filter((entry) => entry.archive && !entry.locked).map((entry) => entry.uri);
-          if (archives.length) app.execute({ action: "extract", uris: archives });
-        }
+      if (!tab.reveal || tab.place.uri !== place.uri) return;
+      const { uris, mode } = tab.reveal;
+      delete tab.reveal;
+      const selected = new Set(uris);
+      const entries = app.folder()!.entries.filter((entry) => selected.has(entry.uri));
+      if (entries.some((entry) => entry.hidden)) app.showHidden(true);
+      app.choose(uris);
+      if (mode === "properties") app.inspect(false, entries);
+      if (mode === "open") {
+        const archives = entries.filter((entry) => entry.archive && !entry.locked).map((entry) => entry.uri);
+        if (archives.length) app.execute({ action: "extract", uris: archives });
       }
     });
   });

@@ -34,6 +34,7 @@ fn inspect((uri, id, kind): Request) -> Option<(Snippet, Option<adler::Image>)> 
     let meta = path.symlink_metadata().ok()?;
     if !(meta.is_file() || meta.is_dir() || meta.is_symlink())
         || !file.is_native()
+        || !rover_lib::chooser_confinement().allows(&path)
         || rover_lib::vaults::inside_locked(&path)
         || rover_lib::vaults::is_locked(&path, meta.is_dir())
     {

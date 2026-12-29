@@ -200,7 +200,7 @@ fn navigate(out: &Sender, file: &File) {
     out.send("rover.destination", &[file.uri().as_str()]);
 }
 
-fn location(base: &str, address: &str) -> File {
+pub(super) fn location(base: &str, address: &str) -> File {
     if address == "~" || address.starts_with("~/") {
         File::for_path(glib::home_dir())
             .resolve_relative_path(address.trim_start_matches('~').trim_start_matches('/'))
@@ -211,7 +211,7 @@ fn location(base: &str, address: &str) -> File {
     }
 }
 
-fn complete(out: Sender, request: &str) {
+pub(super) fn complete(out: Sender, request: &str) {
     let Ok((id, base, path)) = serde_json::from_str::<(u64, String, String)>(request) else {
         return;
     };

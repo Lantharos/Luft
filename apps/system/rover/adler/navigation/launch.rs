@@ -2,10 +2,40 @@ use super::{Place, Sender};
 use gio::{Cancellable, File, FileQueryInfoFlags, FileType, glib, prelude::*};
 use std::env;
 
-pub(super) fn initial(out: &Sender) -> File {
+pub fn arguments() -> Vec<String> {
+    env::args_os()
+        .skip(1)
+        .map(|arg| {
+            if arg.as_encoded_bytes().starts_with(b"-") {
+                arg.to_string_lossy().into_owned()
+            } else {
+                File::for_commandline_arg(arg).uri().into()
+            }
+        })
+        .collect()
+}
+
+pub fn activate(out: &Sender, args: Vec<String>) {
+    targets(out, args, "rover.activate");
+}
+
+pub(super) fn initial(out: &Sender, args: Vec<String>) -> File {
+    if let Some(folder) = targets(out, args, "rover.launch") {
+        return folder;
+    }
+    if let Some(state) = out.restored()
+        && let Some(index) = state["active"].as_u64()
+        && let Some(uri) = state["tabs"][index as usize]["uri"].as_str()
+    {
+        return File::for_uri(uri);
+    }
+    File::for_path(glib::home_dir())
+}
+
+fn targets(out: &Sender, args: Vec<String>, topic: &'static str) -> Option<File> {
     let mut mode = "open";
     let mut targets: Vec<(File, Vec<String>)> = Vec::new();
-    for arg in env::args_os().skip(1) {
+    for arg in args {
         if arg == "--properties" {
             mode = "properties";
             continue;
@@ -16,10 +46,10 @@ pub(super) fn initial(out: &Sender) -> File {
             }
             continue;
         }
-        if arg.as_encoded_bytes().starts_with(b"-") {
+        if arg.starts_with('-') {
             continue;
         }
-        let file = File::for_commandline_arg(&arg);
+        let file = File::for_uri(&arg);
         let show = mode != "open"
             || (file.is_native()
                 && file.query_file_type(FileQueryInfoFlags::NONE, Cancellable::NONE)
@@ -40,19 +70,11 @@ pub(super) fn initial(out: &Sender) -> File {
             targets[index].1.push(file.uri().into());
         }
     }
-    if targets.is_empty() {
-        if let Some(state) = out.restored()
-            && let Some(index) = state["active"].as_u64()
-            && let Some(uri) = state["tabs"][index as usize]["uri"].as_str()
-        {
-            return File::for_uri(uri);
-        }
-        return File::for_path(glib::home_dir());
-    }
+    let first = targets.first()?.0.clone();
     let tabs: Vec<_> = targets
         .iter()
         .map(|(folder, uris)| (Place::new(folder, "folder"), uris))
         .collect();
-    out.send("rover.launch", &(tabs, mode));
-    targets.remove(0).0
+    out.send(topic, &(tabs, mode));
+    Some(first)
 }

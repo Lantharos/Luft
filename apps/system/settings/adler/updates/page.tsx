@@ -1,3 +1,4 @@
+import { allowedPath } from "../visibility";
 import { feed } from "@lantharos/adler";
 import { Button, colors, Dialog, Icon, Scroll, Spinner, t, language } from "@luft/porcelain";
 import { versionName } from "../system/diagnostics";
@@ -137,7 +138,7 @@ function lastChecked(at: number) {
 }
 export function updateSchedule() {
   const data = image();
-  if (!data || computer().hidden.includes("system/update-settings")) return "";
+  if (!data || !allowedPath("system/update-settings")) return "";
   const count = devices()?.length;
   if (count) return t("settings-system-firmware-count", { count });
   return [
@@ -228,9 +229,7 @@ function system(data: Image) {
         {() => busy() === "download" && <ProgressLine />}
         {notes(pending ?? available ?? status.current)}
       </view>
-      {policy && !computer().hidden.includes("system/update-settings") && (
-        <Preferences policy={policy} managed={data.managed} />
-      )}
+      {policy && allowedPath("system/update-settings") && <Preferences policy={policy} managed={data.managed} />}
       {channel && <ChannelSetting choice={channel} managed={data.managed.channel} />}
       {!status.returning && !status.switching && <GraphicsSetting />}
       {!status.returning && !status.switching && status.previous && !preview && (

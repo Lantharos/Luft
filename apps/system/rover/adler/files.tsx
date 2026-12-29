@@ -1,3 +1,4 @@
+import { typeSelect } from "./navigation/type-select.ts";
 import { EmptyState, FolderFailure } from "./listing/empty.tsx";
 import { gutter, marquee } from "./listing/marquee";
 import { grid } from "./listing/groups";
@@ -103,12 +104,14 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
     (extend ? app.extend : app.select)(app.files()[at]!.uri);
   }
 
+  const findName = typeSelect(app.files, app.selectedIndex, (index) => moveTo(index, false));
   let background: [number, number] = [0, 0];
   onKey((key) => {
     if (textFocused() || dialogOpen() || app.dialog() || app.menu()) return;
     const move = (index: number) => moveTo(index, key.shift);
     const entry = app.selected();
-    if (key.alt || key.ctrl || key.logo) return;
+    if (key.alt || key.ctrl || key.logo || findName(key)) return;
+    if (key.key === "space" && !key.repeat) return app.inspect(true);
     if (key.key === "Menu" || (key.shift && key.key === "F10")) {
       background = [10, 10];
       app.setMenu("pane");

@@ -1,3 +1,4 @@
+import { policy } from "../visibility";
 import { after, createEffect, createMemo, createSignal, displaysOn, feed, onCleanup } from "@lantharos/adler";
 import { colors, Icon, Button, Dialog, IconButton, Switch, t, formats, language } from "@luft/porcelain";
 import type { Clock, Zone } from "../../src/lib/bindings";
@@ -220,7 +221,7 @@ export function ClockSettings({ locale, now }: { locale: () => string; now: () =
         timeZone: zone(),
       }),
   );
-  const managed = computer().timezone !== null;
+  const managed = policy()!.timezone !== null;
   const names = new Intl.DisplayNames(language, { type: "region" });
   const choices = createMemo(() =>
     (zones() ?? [])

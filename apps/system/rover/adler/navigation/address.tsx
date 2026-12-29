@@ -1,4 +1,14 @@
-import { createEffect, createSignal, feed, measureText, onKey, post, untrack } from "@lantharos/adler";
+import {
+  type Accessor,
+  type Child,
+  createEffect,
+  createSignal,
+  feed,
+  measureText,
+  onKey,
+  post,
+  untrack,
+} from "@lantharos/adler";
 import { Icon, colors, dialogOpen, focus, focused, t, textFocused } from "@luft/porcelain";
 import { label, type Browser, type Place } from "../model.ts";
 import type { Tabs } from "./tabs.tsx";
@@ -16,7 +26,7 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const id = Symbol("location");
   let selectPath = true;
   const editing = () => focused() === id;
-  const [room, setRoom] = createSignal(0);
+
   const result = feed<[string]>("rover.destination");
   const error = feed<[string]>("rover.locationError");
   const saved = () => pins()?.some((place) => place.uri === app.location()) ?? false;
@@ -69,67 +79,14 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
             selectAll={selectPath}
           />
         ) : (
-          <view
-            class="grow min-w-0 h-[39px] pl-[11px] pr-[6px] gap-1 rounded-[12px] items-center bg-recess"
-            style={{
-              borderWidth: 1,
-              borderColor: colors.line,
-              boxShadow: { y: 1, blur: 1, color: { dark: "#ffffff0b", light: "#ffffff" } },
-            }}
-            accessibility={{ role: "button", label: t("rover-path-edit") }}
-            onClick={start}
+          <Breadcrumbs
+            trail={() => app.folder()?.path ?? []}
+            start={start}
+            visit={app.visit}
+            add={(place) => tabs.add(place)}
+            dropTarget={app.dropTarget}
+            reload={app.reload}
           >
-            <view class="grow min-w-0 items-center overflow-hidden gap-1" onLayout={(w) => setRoom(w)}>
-              {() => {
-                const path = app.folder()?.path ?? [];
-                let startAt = path.length - 1;
-                const space = Math.max(0, room() - 8);
-                const textWidth = (index: number) =>
-                  Math.ceil(
-                    measureText(label(path[index]!), {
-                      fontSize: 14.5,
-                      fontWeight: index === path.length - 1 ? 600 : 500,
-                    }).width,
-                  );
-                let remaining = startAt < 0 ? 0 : space - textWidth(startAt);
-                while (startAt > 0 && remaining >= 29) {
-                  const needed = textWidth(startAt - 1) + 29;
-                  if (needed > remaining) break;
-                  remaining -= needed;
-                  startAt--;
-                }
-                const shown = path.slice(startAt);
-                const showIcon = shown.length === 1 ? space >= 64 : remaining >= 24;
-                return shown.map((place, index) => {
-                  const here = index === shown.length - 1;
-                  const name = label(place);
-                  return (
-                    <view class="min-w-0 items-center gap-1">
-                      {index > 0 && <Icon name="chevron-right" color={colors.muted} size={13} />}
-                      <view
-                        class="items-center h-7 px-1 rounded-lg gap-2 hover:bg-hover min-w-0"
-                        onFiles={app.dropTarget(place.uri, () => app.visit(place.uri))}
-                        onClick={() => (here ? start() : app.visit(place.uri))}
-                        onMiddleClick={() => tabs.add(place)}
-                        accessibility={{ role: "button", label: here ? t("rover-path-edit") : name }}
-                      >
-                        {index === 0 && showIcon && <Icon name={place.icon} size={16} color={colors.accent} />}
-                        <view
-                          class="min-w-0 truncate text-[14.5px]"
-                          style={{
-                            fontWeight: here ? 600 : 500,
-                            color: here ? colors.text : colors.muted,
-                            maxWidth: showIcon ? space - 24 : space,
-                          }}
-                        >
-                          {name}
-                        </view>
-                      </view>
-                    </view>
-                  );
-                });
-              }}
-            </view>
             {() =>
               canPin() && (
                 <view
@@ -150,16 +107,101 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
                 </view>
               )
             }
-            <view
-              class="size-[27px] shrink-0 items-center justify-center rounded-lg hover:bg-hover"
-              onClick={app.reload}
-              accessibility={{ role: "button", label: t("rover-more-refresh") }}
-            >
-              <Icon name="view-refresh" size={15} color={colors.muted} />
-            </view>
-          </view>
+          </Breadcrumbs>
         )
       }
+    </view>
+  );
+}
+
+export function Breadcrumbs({
+  trail,
+  start,
+  visit,
+  add,
+  dropTarget,
+  reload,
+  children,
+}: {
+  trail: Accessor<Place[]>;
+  start: () => void;
+  visit: (uri: string) => void;
+  add?: (place: Place) => void;
+  dropTarget?: Browser["dropTarget"];
+  reload: () => void;
+  children?: Child;
+}) {
+  const [room, setRoom] = createSignal(0);
+  return (
+    <view
+      class="grow min-w-0 h-[39px] pl-[11px] pr-[6px] gap-1 rounded-[12px] items-center bg-recess"
+      style={{
+        borderWidth: 1,
+        borderColor: colors.line,
+        boxShadow: { y: 1, blur: 1, color: { dark: "#ffffff0b", light: "#ffffff" } },
+      }}
+      accessibility={{ role: "button", label: t("rover-path-edit") }}
+      onClick={start}
+    >
+      <view class="grow min-w-0 items-center overflow-hidden gap-1" onLayout={(w) => setRoom(w)}>
+        {() => {
+          const path = trail();
+          let startAt = path.length - 1;
+          const space = Math.max(0, room() - 8);
+          const textWidth = (index: number) =>
+            Math.ceil(
+              measureText(label(path[index]!), {
+                fontSize: 14.5,
+                fontWeight: index === path.length - 1 ? 600 : 500,
+              }).width,
+            );
+          let remaining = startAt < 0 ? 0 : space - textWidth(startAt);
+          while (startAt > 0 && remaining >= 29) {
+            const needed = textWidth(startAt - 1) + 29;
+            if (needed > remaining) break;
+            remaining -= needed;
+            startAt--;
+          }
+          const shown = path.slice(startAt);
+          const showIcon = shown.length === 1 ? space >= 64 : remaining >= 24;
+          return shown.map((place, index) => {
+            const here = index === shown.length - 1;
+            const name = label(place);
+            return (
+              <view class="min-w-0 items-center gap-1">
+                {index > 0 && <Icon name="chevron-right" color={colors.muted} size={13} />}
+                <view
+                  class="items-center h-7 px-1 rounded-lg gap-2 hover:bg-hover min-w-0"
+                  onFiles={dropTarget?.(place.uri, () => visit(place.uri))}
+                  onClick={() => (here ? start() : visit(place.uri))}
+                  onMiddleClick={add ? () => add(place) : undefined}
+                  accessibility={{ role: "button", label: here ? t("rover-path-edit") : name }}
+                >
+                  {index === 0 && showIcon && <Icon name={place.icon} size={16} color={colors.accent} />}
+                  <view
+                    class="min-w-0 truncate text-[14.5px]"
+                    style={{
+                      fontWeight: here ? 600 : 500,
+                      color: here ? colors.text : colors.muted,
+                      maxWidth: showIcon ? space - 24 : space,
+                    }}
+                  >
+                    {name}
+                  </view>
+                </view>
+              </view>
+            );
+          });
+        }}
+      </view>
+      {children}
+      <view
+        class="size-[27px] shrink-0 items-center justify-center rounded-lg hover:bg-hover"
+        onClick={reload}
+        accessibility={{ role: "button", label: t("rover-more-refresh") }}
+      >
+        <Icon name="view-refresh" size={15} color={colors.muted} />
+      </view>
     </view>
   );
 }

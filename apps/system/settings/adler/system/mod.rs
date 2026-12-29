@@ -57,7 +57,7 @@ impl Maintenance {
         self.enrollment = None;
         self.page = match page {
             "system" => Some(spawn(async move {
-                tokio::join!(management::follow(&out), async {
+                tokio::join!(management::publish(&out), async {
                     describe(&out).await;
                     if let Ok(problems) = about::problems::problems() {
                         out.send("settings.problems", &problems);

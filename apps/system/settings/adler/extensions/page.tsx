@@ -5,7 +5,7 @@ import { ORIGINS, PERMISSIONS } from "../../src/lib/panels/personalization/exten
 import { leftForAppearance, shown, subpageOf } from "../../src/lib/panels/personalization/extensions/visibility";
 import { confirm, run } from "../connections/common";
 import { Group, heading, row } from "../controls";
-import { launchPath, takeSection } from "../launch";
+import { onExtension } from "../launch";
 import { computer } from "../sections/shared";
 import { declared, labeled, note, toggle } from "./controls";
 import { sections } from "./items";
@@ -180,9 +180,8 @@ function back(label: string, go: () => void) {
 }
 
 export function ExtensionsPage() {
-  const path = launchPath();
-  const requested = path?.startsWith("extensions/") && takeSection(path) ? path.slice("extensions/".length) : "";
-  const [id, select] = createSignal(requested.toLowerCase());
+  const [id, select] = createSignal("");
+  onExtension(select);
   const [key, enter] = createSignal("");
   const [page, update] = createSignal<PageSection[]>([]);
   const selected = createMemo(() => state()?.[0].find((ext) => ext.id.toLowerCase() === id()));

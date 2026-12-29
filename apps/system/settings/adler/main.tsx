@@ -1,6 +1,7 @@
+import { policy, allowedPath, allowedPage } from "./visibility";
 import { SidebarProgress } from "./updates/activity";
-import { rowSearch, type SearchRow } from "./search";
-import { launchPath, requestSection } from "./launch";
+import { pageSearch, rowSearch, type SearchRow } from "./search";
+import { launchPath, requestSection, setThemeFiles } from "./launch";
 import { NavGrid } from "./visual/navigation";
 import { Devices } from "./visual/devices";
 import { useDevices } from "./connections/common";
@@ -22,7 +23,7 @@ import { Home } from "./visual/home";
 import { Appearance } from "./appearance";
 import { details, panels, type Destination, type Page } from "./pages";
 import { tint, setActiveTint, type Tint } from "./visual/tints";
-import { computer, hardware, dialog } from "./sections/shared";
+import { computer, hardware, dialog, setDialog } from "./sections/shared";
 import { Gallery } from "./wallpaper";
 
 const pages = {
@@ -104,37 +105,26 @@ const routeNames: Record<string, Destination> = {
   shortcuts: "keyboard",
   dictation: "keyboard",
 };
-const visible = (id: Destination) =>
-  (!computer().oneApp || ["network", "sounds", "custom", "effects"].includes(id)) &&
-  !computer().hidden.some((key) => {
-    const leaf = key.split("/").pop()!;
-    return (
-      leaf === id ||
-      (id === "remote" && leaf === "remote-login") ||
-      (parent(id) === "privacy" && leaf === "protection") ||
-      ((id === "keyring" || id === "remote") && leaf === "security") ||
-      leaf === parent(id) ||
-      (id === "encryption" && (leaf === "security" || leaf === "protection")) ||
-      (key === "sound" && parent(id) === "sounds") ||
-      (key === "system/update-settings" && id === "updates") ||
-      (leaf === "cursors" && (id === "pointer" || id === "cursorStore")) ||
-      (leaf === "fonts" && id === "text") ||
-      (key === "appearance/taskbar" && id === "gust")
-    );
-  });
-function start(): Destination {
-  const path = launchPath();
+const visible = (id: Destination) => allowedPage(id, parent(id));
+const topLevel = groups.flatMap((group) => group.ids);
+function destination(path?: string): Destination | undefined {
+  if (path && !allowedPath(path)) return;
   const page = path?.startsWith("extensions/")
     ? "extensions"
     : path === "sound/system"
       ? "effects"
       : (path?.split("/").pop() ?? feed<Destination>("window.restored")() ?? "home");
   const id = Object.hasOwn(routeNames, page) ? routeNames[page] : (page as Destination);
-  return Object.hasOwn(pages, id) && visible(id) ? id : (groups.flatMap((group) => group.ids).find(visible) ?? "home");
+  return Object.hasOwn(pages, id) && visible(id) ? id : undefined;
 }
 
 export function Main() {
   const ready = feed<boolean>("settings.ready");
+  const hasPages = createMemo(() => ready() && topLevel.some(visible));
+  let firstLaunch = true;
+  createEffect(() => {
+    if (ready() && !allowedPath("appearance/themes")) setThemeFiles([]);
+  });
   return (
     <view class="w-full h-full">
       {() => {
@@ -146,16 +136,29 @@ export function Main() {
             </view>
           );
         }
-        return <Settings />;
+        const initialLaunch = firstLaunch;
+        firstLaunch = false;
+        if (!hasPages()) {
+          requestSection();
+          setDialog(null);
+          post("settings.watch", "");
+          return (
+            <Shell title={<PageTitle text={() => t("settings-page-home")} />}>
+              <view class="grow items-center justify-center text-muted">{t("ui-row-managed")}</view>
+            </Shell>
+          );
+        }
+        return untrack(() => <Settings initialLaunch={initialLaunch} />);
       }}
     </view>
   );
 }
 
-function Settings() {
+function Settings({ initialLaunch }: { initialLaunch: boolean }) {
   const [query, setQuery] = createSignal("");
-  const first = start();
-  requestSection(launchPath());
+  const path = initialLaunch ? launchPath(computer().args) : undefined;
+  const first = destination(path) ?? topLevel.find(visible) ?? "home";
+  requestSection(path);
   const root = parent(first);
   const initial =
     root === first
@@ -171,11 +174,19 @@ function Settings() {
   const available = (id: Destination) => (id === "pen" ? pen() === true : id !== "mouse" || mouse());
   const current = createMemo(() => {
     const id = history()[index()]!;
+    if (!visible(id)) return visible(parent(id)) ? parent(id) : (topLevel.find(visible) ?? "home");
     return available(id) ? id : "input";
   });
+  let previousPolicy = policy();
   createEffect(() => {
-    if (pen() !== false && mouse()) return;
-    const missing = (id: Destination) => (id === "pen" && pen() === false) || (id === "mouse" && !mouse());
+    if (policy() !== previousPolicy) {
+      previousPolicy = policy();
+      requestSection();
+      setDialog(null);
+    }
+    const noPen = pen() === false;
+    const noMouse = !mouse();
+    const missing = (id: Destination) => !visible(id) || (id === "pen" && noPen) || (id === "mouse" && noMouse);
     const pages = untrack(history);
     if (!pages.some(missing)) return;
     const at = untrack(index);
@@ -183,7 +194,7 @@ function Settings() {
     let next = 0;
     for (const [i, id] of pages.entries()) {
       if (i !== at && missing(id)) continue;
-      const page = missing(id) ? "input" : id;
+      const page = missing(id) ? untrack(current) : id;
       if (remaining.at(-1) !== page) remaining.push(page);
       if (i === at) next = remaining.length - 1;
     }
@@ -194,6 +205,7 @@ function Settings() {
   });
   useDevices(current);
   createEffect(() => {
+    policy();
     setActiveTint(category(current()));
     post("settings.watch", current());
     post("window.keep", current());
@@ -217,7 +229,7 @@ function Settings() {
   };
   const open = (id: Destination, path?: string) =>
     batch(() => {
-      if (!visible(id) || !available(id)) return;
+      if (!visible(id) || !available(id) || (path && !allowedPath(path))) return;
       requestSection(path);
       if (current() !== id) {
         transition = parent(id) === id ? "section" : "forward";
@@ -226,6 +238,22 @@ function Settings() {
       }
       setQuery("");
     });
+  const activation = feed<string[]>("settings.activate");
+  let handled = initialLaunch ? undefined : untrack(activation);
+  const waiting: string[][] = [];
+  createEffect(() => {
+    const args = activation();
+    if (args && args !== handled) {
+      waiting.push(args);
+      handled = args;
+    }
+    if (!waiting.length || dialogOpen()) return;
+    untrack(() => {
+      const target = launchPath(waiting.splice(0).flat());
+      const id = destination(target);
+      if (id) open(id, target);
+    });
+  });
   onKey((key) => {
     if (textFocused() || dialogOpen()) return;
     if (key.alt && key.key === "Left") back();
@@ -236,18 +264,13 @@ function Settings() {
   const bluetooth = createMemo(() => hardware()?.bluetooth);
   const title = (id: Destination) =>
     t(id === "power" && battery() === false ? "settings-power-title" : pages[id].title);
-  const destinations = (Object.keys(pages) as Destination[]).filter(visible);
   const rowsFor = rowSearch(visible);
-  const search = destinations.map((id) => {
-    const keys = [pages[id].title, ...(aliases[id] ?? []).map((key) => "settings-page-" + key)];
-    const terms = keys
-      .flatMap((key) => [key, key + ".keywords"])
-      .flatMap((key) => {
-        const text = t(key);
-        return text === key ? [] : [text];
-      });
-    return { id, terms: terms.join(" ").toLocaleLowerCase() };
-  });
+  const search = createMemo(() =>
+    (Object.keys(pages) as Destination[]).filter(visible).map((id) => ({
+      id,
+      terms: pageSearch(pages[id].title, aliases[id]),
+    })),
+  );
   const body = (page: Page) => page.body({ open, visible });
   const nav = (id: Destination, groupStart = false, setting?: SearchRow) => {
     return (
@@ -269,7 +292,7 @@ function Settings() {
     const shown = (id: Destination) => available(id) && (id !== "bluetooth" || bluetooth() !== false);
     const matches = rowsFor(term).filter((row) => shown(row.id) && title(row.id) !== row.title);
     const specific = new Set(matches.map((row) => row.id));
-    const results = search
+    const results = search()
       .filter(
         (entry) =>
           shown(entry.id) &&
@@ -329,6 +352,7 @@ function Settings() {
       overlay={<DialogLayer current={dialog} />}
     >
       {() => {
+        policy();
         const id = current();
         return (
           <Scroll transition={transition}>

@@ -26,7 +26,7 @@ interface Layout {
 export function preferences(app: Browser, apply: (mode: Mode) => void) {
   const initial = feed<Layout>("rover.layout");
   const [fields, setFields] = createSignal(defaults);
-  const [grid, setGrid] = createSignal(88);
+  const sizing = gridSize();
   const modes = new Map<string, Mode>();
   createEffect(() => {
     const data = initial();
@@ -41,7 +41,7 @@ export function preferences(app: Browser, apply: (mode: Mode) => void) {
         app.sortBy(orders[data.sortBy ?? "name"]);
         app.reverse(data.sortAsc === false);
       });
-      if (data.gridSize && steps.includes(data.gridSize)) setGrid(data.gridSize);
+      if (data.gridSize && steps.includes(data.gridSize)) sizing.setGrid(data.gridSize);
     });
   });
   createEffect(() => {
@@ -60,7 +60,7 @@ export function preferences(app: Browser, apply: (mode: Mode) => void) {
       listColumns: fields(),
       detailsOpen: app.details(),
       showHidden: app.hidden(),
-      gridSize: grid(),
+      gridSize: sizing.grid(),
       sortBy: saved[app.sort()],
       sortAsc: !app.descending(),
     };
@@ -75,6 +75,12 @@ export function preferences(app: Browser, apply: (mode: Mode) => void) {
     modes.set(path, mode);
     post("rover.mode", [path, mode]);
   }
+  const { grid, zoom, zoomKey, smallest, largest } = sizing;
+  return { view, grid, zoom, zoomKey, smallest, largest, fields, setFields };
+}
+
+export function gridSize() {
+  const [grid, setGrid] = createSignal(88);
   function zoom(by: number) {
     setGrid((size) => (by === 0 ? 88 : steps[Math.max(0, Math.min(steps.length - 1, steps.indexOf(size) + by))]!));
   }
@@ -85,5 +91,5 @@ export function preferences(app: Browser, apply: (mode: Mode) => void) {
   }
   const smallest = () => grid() === steps[0];
   const largest = () => grid() === steps.at(-1);
-  return { view, grid, zoom, zoomKey, smallest, largest, fields, setFields };
+  return { grid, setGrid, zoom, zoomKey, smallest, largest };
 }

@@ -1,3 +1,4 @@
+import { allowedPath } from "../visibility";
 import { onSection } from "../launch";
 export { Accounts as AccountsPage } from "../accounts/online";
 import { choices } from "../devices/tiles";
@@ -152,7 +153,7 @@ export function NetworkPage() {
     <>
       <Connections
         proxy={() =>
-          !computer().hidden.includes("network/proxy") && (
+          allowedPath("network/proxy") && (
             <NavTile
               title={t("settings-network-proxy")}
               icon="globe"
@@ -170,7 +171,7 @@ export function NetworkPage() {
           )
         }
         post={
-          !computer().hidden.includes("post") &&
+          allowedPath("post") &&
           choices(
             "settings-post-visibility",
             ["no-one", "your-devices", "everyone"].map((id) => ({ id, label: t("settings-post-visibility-" + id) })),
@@ -185,7 +186,7 @@ export function NetworkPage() {
             ),
           )
         }
-        extras={!computer().hidden.includes("post") && (() => <PostOptions />)}
+        extras={allowedPath("post") && (() => <PostOptions />)}
       />
     </>
   );

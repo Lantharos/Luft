@@ -248,6 +248,9 @@ export function browser() {
     if (key.ctrl || key.logo) {
       if (key.repeat) return;
       switch (key.key.toLowerCase()) {
+        case "space":
+          if (entry) app.toggle(entry, true);
+          return;
         case "p":
           if (!key.shift && !app.inTrash()) printAction(app.selectedEntries())?.run();
           return;
@@ -273,7 +276,6 @@ export function browser() {
       if (key.key === "h") app.showHidden(!app.hidden());
       return;
     }
-    if (key.key === "space" && !key.repeat) app.inspect(true);
     if (key.key === "F5") post("refresh", null);
     if (!key.repeat && key.key === "F2") return app.rename();
     if (!key.repeat && key.key === "Delete") return app.remove();

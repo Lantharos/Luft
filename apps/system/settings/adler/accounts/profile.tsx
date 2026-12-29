@@ -4,10 +4,18 @@ import { PASSWORD_MINIMUM, passwordLevel } from "../../../../../packages/web/ui/
 import type { PasswordOutcome, Users, User } from "../../src/lib/bindings";
 import { computer, dialog, edit, setDialog } from "../sections/shared";
 import { close, field, run } from "../connections/common";
+import { policy } from "../visibility";
 import { caption } from "../sections/dashboard";
 
 const label = (user: User) =>
   t(user.hasPassword ? "settings-users-password-change-title" : "settings-users-password-set-title");
+
+function accountType({ userName, administrator }: User) {
+  const rules = policy()!;
+  if (rules.kiosk === userName) return t("settings-users-kiosk");
+  if (rules.oneAppAccounts.includes(userName)) return t("settings-users-one-app");
+  return t(administrator ? "settings-users-administrator" : "settings-users-standard");
+}
 
 function changePassword(user: User) {
   const old = field("settings-users-password-current", "", true),
@@ -127,7 +135,7 @@ export function People() {
             <view class="text-[24px] font-semibold truncate">{display}</view>
             <view class="text-sm text-muted truncate">
               {me
-                ? me.userName + " · " + t(me.administrator ? "settings-users-administrator" : "settings-users-standard")
+                ? me.userName + " · " + accountType(me)
                 : login}
             </view>
             {!preview && (
@@ -163,7 +171,7 @@ export function People() {
                 <view class="grow min-w-0 flex-col">
                   <view class="text-sm truncate">{person.realName || person.userName}</view>
                   <view class="text-[13px] text-muted truncate">
-                    {t(person.administrator ? "settings-users-administrator" : "settings-users-standard")}
+                    {accountType(person)}
                   </view>
                 </view>
               </view>

@@ -4,15 +4,11 @@ import { row, rowHeight } from "../controls";
 
 interface Computer {
   screenReader: boolean;
-  language: string | null;
-  timezone: string | null;
-  hidden: string[];
-  oneApp: boolean;
   user: string;
   login: string;
   name: string;
   os: string;
-  page: string | null;
+  args: string[];
   preview: boolean;
 }
 export const hardware = feed<{
@@ -77,7 +73,11 @@ function linkRow(label: string, go: () => void, value?: Child, icon?: string) {
   return (
     <view
       class="items-center rounded-[12px] px-2 gap-3 hover:bg-hover"
-      style={{ minHeight: rowHeight, pressed: { background: colors.selected }, margin: icon ? undefined : [0, -8, 0, -8] }}
+      style={{
+        minHeight: rowHeight,
+        pressed: { background: colors.selected },
+        margin: icon ? undefined : [0, -8, 0, -8],
+      }}
       onClick={go}
       accessibility={{ role: "button", label }}
     >

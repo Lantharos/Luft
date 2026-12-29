@@ -1,5 +1,6 @@
+import { allowedPath, policy } from "./visibility";
 import { t } from "@luft/porcelain";
-import { computer, hardware } from "./sections/shared";
+import { hardware } from "./sections/shared";
 import type { Destination } from "./pages";
 
 declare const settingsRows: { page: string; title: string; english: string }[];
@@ -46,13 +47,43 @@ export interface SearchRow {
   terms: string;
 }
 
+const related: Record<string, string> = {
+  wifi: "network/wifi",
+  post: "post",
+  dictation: "input/dictation",
+};
+
+export function pageSearch(title: string, aliases: string[] = []) {
+  const keys = [
+    title,
+    ...aliases.filter((key) => !related[key] || allowedPath(related[key])).map((key) => "settings-page-" + key),
+  ];
+  const terms = keys
+    .flatMap((key) => [key, key + ".keywords"])
+    .flatMap((key) => {
+      const text = t(key);
+      return text === key ? [] : [text];
+    });
+  if (title !== "settings-page-network") return terms.join(" ").toLocaleLowerCase();
+  const hidden = ["wifi", "ethernet", "vpn", "firewall", "proxy"]
+    .filter((key) => !allowedPath("network/" + key))
+    .flatMap((key) => [key, t("settings-page-" + key).toLocaleLowerCase()]);
+  return terms
+    .join(", ")
+    .toLocaleLowerCase()
+    .split(",")
+    .filter((word) => !hidden.includes(word.trim()))
+    .join(" ");
+}
+
 export function rowSearch(visible: (id: Destination) => boolean) {
   let entries: SearchRow[] | undefined;
+  let previousPolicy = policy();
   const index = () => {
     const seen = new Set<string>();
     const rows: SearchRow[] = [];
     for (const { page, title: key, english } of settingsRows) {
-      if (computer().hidden.includes(page)) continue;
+      if (!allowedPath(page)) continue;
       const id = destination(page, key);
       if (!visible(id) || (id === "input" && !visible("keyboard"))) continue;
       const title = t(key);
@@ -67,6 +98,10 @@ export function rowSearch(visible: (id: Destination) => boolean) {
     return rows;
   };
   return (term: string) => {
+    if (previousPolicy !== policy()) {
+      previousPolicy = policy();
+      entries = undefined;
+    }
     const words = term.split(/\s+/);
     return (entries ??= index()).filter(
       (item) => words.every((word) => item.terms.includes(word)) && present(item.key),

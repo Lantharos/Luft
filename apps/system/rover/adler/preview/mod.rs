@@ -125,6 +125,7 @@ fn local_file(file: &File) -> Option<std::path::PathBuf> {
     file.path().filter(|p| {
         file.is_native()
             && !rover_lib::vaults::inside_locked(p)
+            && rover_lib::chooser_confinement().allows(p)
             && !rover_lib::vaults::is_locked(p, false)
             && p.symlink_metadata().is_ok_and(|m| m.is_file())
     })

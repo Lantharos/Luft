@@ -1,3 +1,4 @@
+import { allowedPath } from "../visibility";
 import { onSection } from "../launch";
 import { apps, feed } from "@lantharos/adler";
 import { Button, Dialog, t, colors } from "@luft/porcelain";
@@ -159,8 +160,7 @@ function copilot() {
     </>
   );
 }
-export const keyboardVisible = (page: "shortcuts" | "dictation") =>
-  !computer().hidden.some((id) => id.split("/").pop() === page);
+export const keyboardVisible = (page: "shortcuts" | "dictation") => allowedPath("input/" + page);
 
 export function KeyboardTools() {
   if (keyboardVisible("shortcuts")) onSection("input/shortcuts", shortcuts);

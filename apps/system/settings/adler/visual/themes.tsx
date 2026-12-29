@@ -1,4 +1,5 @@
-import { createMemo, createSignal, feed, type Color } from "@lantharos/adler";
+import { allowedPath } from "../visibility";
+import { createEffect, createMemo, createSignal, feed, type Color } from "@lantharos/adler";
 import { Button, Dialog, IconButton, Spinner, colors, t } from "@luft/porcelain";
 import {
   EDGES,
@@ -14,7 +15,8 @@ import {
 import { layTaskbar, SCREEN_WIDTH } from "../../src/lib/panels/personalization/appearance/scene/taskbar";
 import type { Snapshot, Theme, Themes as Library } from "../../src/lib/bindings";
 import { close, run } from "../connections/common";
-import { computer, edit, setDialog } from "../sections/shared";
+import { themeFiles, setThemeFiles } from "../launch";
+import { computer, dialog, edit, setDialog } from "../sections/shared";
 import { wallpaperName } from "../wallpaper";
 import { currentWallpaper } from "./desktop";
 
@@ -29,7 +31,8 @@ function selection({ library, current }: Overview) {
     return Object.entries(theme.settings).every(([schema, values]) =>
       Object.entries(values).every(([key, value]) => {
         if (settings?.["wallpaper-shuffle"] && library.shuffled[schema]?.includes(key)) return true;
-        if (schema === desktop && key === "color-scheme" && (settings?.["dark-schedule"] ?? "off") !== "off") return true;
+        if (schema === desktop && key === "color-scheme" && (settings?.["dark-schedule"] ?? "off") !== "off")
+          return true;
         return JSON.stringify(value) === JSON.stringify(current[schema]?.[key]);
       }),
     );
@@ -104,7 +107,9 @@ function Scene({ theme, width }: { theme: Theme; width: number }) {
   });
   return (
     <view class="w-full rounded-[12px] overflow-hidden bg-raised" style={{ height }}>
-      {theme.wallpaper && <image class="absolute inset-0 w-full h-full rounded-[12px]" src={theme.wallpaper} fit="cover" />}
+      {theme.wallpaper && (
+        <image class="absolute inset-0 w-full h-full rounded-[12px]" src={theme.wallpaper} fit="cover" />
+      )}
       {sampleWindows(width, height, dark, background, rounded, accent)}
       {layout.map((bar) => {
         const paint = bar.look === "accent" ? accent : bar.look === "transparent" ? "#00000000" : background;
@@ -168,7 +173,8 @@ export function Themes() {
   };
   const apply = (theme: Theme) =>
     perform<Snapshot>("apply", theme.id, (snapshot) => setUndo({ snapshot, name: theme.name }));
-  const save = () => edit(t("settings-themes-save-as"), "", (name) => perform("save", name.trim(), () => setUndo(null)));
+  const save = () =>
+    edit(t("settings-themes-save-as"), "", (name) => perform("save", name.trim(), () => setUndo(null)));
   const fromWallpaper = () => {
     const path = currentWallpaper();
     if (path)
@@ -229,11 +235,45 @@ export function Themes() {
       </Dialog>
     ));
   };
-  const load = () =>
-    perform<string | null>("import", undefined, (id) => {
+  const load = (path?: string) =>
+    perform<string | null>("import", path ?? null, (id) => {
       const installed = catalog()?.library.themes.find((theme) => theme.id === id);
       if (installed) setNotice(t("settings-themes-added", { name: installed.name }));
     });
+  createEffect(() => {
+    const file = themeFiles()[0];
+    if (!file || busy() || dialog() || !allowedPath("appearance/themes")) return;
+    const name = file
+      .split("/")
+      .at(-1)!
+      .replace(/\.luft-theme$/i, "");
+    const dismiss = () => {
+      setThemeFiles((queue) => queue.slice(1));
+      close();
+    };
+    setDialog(() => () => (
+      <Dialog
+        title={t("settings-themes-install-title", { name })}
+        onClose={dismiss}
+        actions={
+          <>
+            <Button label={t("ui-dialog-cancel")} onClick={dismiss} />
+            <Button
+              primary
+              label={t("settings-themes-install")}
+              disabled={preview}
+              onClick={() => {
+                load(file);
+                dismiss();
+              }}
+            />
+          </>
+        }
+      >
+        <view class="text-sm text-muted">{t("settings-themes-install-description")}</view>
+      </Dialog>
+    ));
+  });
   return (
     <view class="flex-col gap-3" onLayout={(w) => resize(w)}>
       {!preview && (
@@ -241,11 +281,16 @@ export function Themes() {
           {() => busy() && <Spinner />}
           {() =>
             currentWallpaper() &&
-            !computer().hidden.includes("appearance/wallpaper") && (
-              <IconButton icon="image" label={t("settings-themes-from-wallpaper")} disabled={busy} onClick={fromWallpaper} />
+            allowedPath("appearance/wallpaper") && (
+              <IconButton
+                icon="image"
+                label={t("settings-themes-from-wallpaper")}
+                disabled={busy}
+                onClick={fromWallpaper}
+              />
             )
           }
-          <Button label={t("settings-themes-import")} disabled={busy} onClick={load} />
+          <Button label={t("settings-themes-import")} disabled={busy} onClick={() => load()} />
           {() => (
             <Button
               primary
@@ -283,7 +328,11 @@ export function Themes() {
                 {t("settings-themes-changed", { name: theme.name })}
               </view>
               {theme.user && !preview && (
-                <Button label={t("settings-themes-update")} disabled={busy} onClick={() => perform("update", theme.id)} />
+                <Button
+                  label={t("settings-themes-update")}
+                  disabled={busy}
+                  onClick={() => perform("update", theme.id)}
+                />
               )}
             </view>
           )

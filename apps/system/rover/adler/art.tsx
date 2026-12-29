@@ -11,7 +11,7 @@ import { kind, label, type Browser, type Entry, type Place } from "./model.ts";
 
 const photoShadow = { y: 2, blur: 5, color: "#00000024" };
 
-export function Art(props: { entry: Entry; size: number; height: number; app: Browser }) {
+export function Art(props: { entry: Entry; size: number; height: number; app: Pick<Browser, "places"> }) {
   const { entry, size, height, app } = props;
   if (entry.thumbnail) {
     return (
@@ -118,7 +118,10 @@ function Contents({ types }: Pick<ReturnType<typeof overview>, "types">) {
   );
 }
 
-export function Inspector({ app }: { app: Browser }) {
+type DetailsModel = Pick<Browser, "files" | "current" | "selectedEntries" | "places" | "inspect" | "revealIn"> & {
+  folder: () => { path: Place[] } | undefined;
+};
+export function Inspector({ app }: { app: Browser | DetailsModel }) {
   const all = createMemo(() => overview(app.files()));
   return (
     <view class="flex-row shrink-0">
@@ -130,7 +133,7 @@ export function Inspector({ app }: { app: Browser }) {
             if (!folder) return;
             const selected = app.selectedEntries();
             const multi = selected.length > 1;
-            const entry = multi ? undefined : app.selected();
+            const entry = multi ? undefined : selected[0];
             const group = entry ? undefined : multi ? overview(selected) : all();
             const snippet = loadSnippet(entry);
             const parent = selected.length ? folder : app.folder()?.path.at(-2);
@@ -163,7 +166,7 @@ export function Inspector({ app }: { app: Browser }) {
                 )}
                 <view class="mt-3 text-[17px] font-semibold text-text text-center truncate">{title}</view>
                 {subtitle && <view class="mt-1 text-sm text-muted text-center truncate">{subtitle}</view>}
-                {(entry || multi) && (
+                {"recover" in app && (entry || multi) && (
                   <view class="mt-4 items-center justify-center gap-1">
                     {app.location() === "trash:///" ? (
                       <Button label={t("rover-trash-restore")} onClick={app.recover} disabled={() => !!app.busy()} />
@@ -339,15 +342,22 @@ interface Metadata {
   text: Text | null;
 }
 
-export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; preview: boolean }) {
+type PickerPreview = Pick<Browser, "files" | "selectedIndex" | "places" | "close"> & {
+  previewAt: (index: number) => void;
+};
+type Inspection = { entry: Entry } & ({ app: Browser; preview: boolean } | { app: PickerPreview; preview: true });
+
+export function Inspect({ app, entry, preview }: Inspection) {
+  const browser = "previewAt" in app ? undefined : app;
   const result = feed<[string, boolean, Metadata | null, string | null]>("rover.metadata");
   const media = preview && previewKind(entry);
   const localChild = () =>
-    app.selected()?.uri === entry.uri || app.folder()?.entries.some((item) => item.uri === entry.uri);
+    browser?.selected()?.uri === entry.uri || browser?.folder()?.entries.some((item) => item.uri === entry.uri);
   const text = preview && !entry.thumbnail && !entry.directory && !media && !entry.locked;
   const step = (by: number) => {
     const next = app.files()[app.selectedIndex() + by];
     if (!next) return;
+    if ("previewAt" in app) return app.previewAt(app.selectedIndex() + by);
     app.select(next.uri);
     app.ask({ type: "inspect", entry: next, preview: true });
   };
@@ -383,12 +393,12 @@ export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; p
             </>
           )}
           <Button label={t("ui-dialog-done")} onClick={app.close} />
-          {!app.inTrash() && (
+          {browser && !browser.inTrash() && (
             <Button
               label={t("rover-open")}
               onClick={() => {
                 app.close();
-                app.activate(entry);
+                browser.activate(entry);
               }}
               primary
             />
@@ -436,10 +446,13 @@ export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; p
             {info.created && <Attribute name={t("rover-properties-created")} value={info.created} />}
             {info.modified && <Attribute name={t("rover-properties-modified")} value={info.modified} />}
             {info.accessed && <Attribute name={t("rover-properties-opened")} value={info.accessed} />}
-            {!preview && !entry.directory && !entry.locked && !app.virtual() && entry.uri.startsWith("file:") && (
-              <DefaultApp uri={entry.uri} closeProperties={app.close} />
-            )}
-            {info.allowed !== null && info.identity && !app.virtual() && localChild() && (
+            {!preview &&
+              !entry.directory &&
+              !entry.locked &&
+              browser &&
+              !browser.virtual() &&
+              entry.uri.startsWith("file:") && <DefaultApp uri={entry.uri} closeProperties={app.close} />}
+            {info.allowed !== null && info.identity && browser && !browser.virtual() && localChild() && (
               <view class="items-center gap-2">
                 <view class="grow text-[13px]">{t("rover-properties-allow-running")}</view>
                 <Switch
@@ -458,11 +471,11 @@ export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; p
               />
             )}
             {info.mode &&
-              (info.identity && !app.virtual() && localChild() ? (
+              (info.identity && browser && !browser.virtual() && localChild() ? (
                 <Button
                   label={t("rover-properties-permissions") + " · " + info.mode}
                   onClick={() =>
-                    app.ask({ type: "permissions", entry, mode: parseInt(info.mode!, 8), identity: info.identity! })
+                    browser.ask({ type: "permissions", entry, mode: parseInt(info.mode!, 8), identity: info.identity! })
                   }
                 />
               ) : (

@@ -19,7 +19,7 @@ enum Action {
     Delete(String),
     FromWallpaper { path: PathBuf, name: String },
     Export(String),
-    Import,
+    Import(Option<PathBuf>),
 }
 
 pub async fn overview() -> Result<Value, String> {
@@ -36,8 +36,12 @@ pub async fn run(command: Value) -> Result<Value, String> {
     let action: Action = serde_json::from_value(command).map_err(failed)?;
     match action {
         Action::Export(id) => export(ThemeId { id }).await.map(Value::Bool),
-        Action::Import => {
-            let Some(path) = import_path().await? else {
+        Action::Import(path) => {
+            let path = match path {
+                Some(path) => Some(path),
+                None => import_path().await?,
+            };
+            let Some(path) = path else {
                 return Ok(Value::Null);
             };
             blocking(move |source, folders| {
@@ -64,7 +68,7 @@ pub async fn run(command: Value) -> Result<Value, String> {
                         return ops::from_wallpaper(source, folders, &path, &name)
                             .map(Value::String);
                     }
-                    Action::Import | Action::Export(_) => unreachable!(),
+                    Action::Import(_) | Action::Export(_) => unreachable!(),
                 }
                 Ok(Value::Null)
             })

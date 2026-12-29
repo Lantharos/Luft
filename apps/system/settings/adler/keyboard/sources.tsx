@@ -1,3 +1,4 @@
+import { allowedPath } from "../visibility";
 import { app, createMemo, createSignal, feed, open } from "@lantharos/adler";
 import { Button, Icon, IconButton, TextField, t } from "@luft/porcelain";
 import type { InputMethod, Layout } from "../../src/lib/bindings";
@@ -107,7 +108,7 @@ function Inputs() {
             );
           })}
           {items.length > 1 &&
-            !computer().hidden.includes("input/shortcuts") &&
+            allowedPath("input/shortcuts") &&
             (() => {
               const binding = bindings().find(
                 (item) => item.id === "org.gnome.desktop.wm.keybindings/switch-input-source",

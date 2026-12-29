@@ -1,3 +1,4 @@
+import { policy } from "../visibility";
 import { dropdown } from "../devices/dropdown";
 import { more } from "./dashboard";
 import { choices, valueCard } from "../devices/tiles";
@@ -156,7 +157,7 @@ export function Power() {
 export function Language() {
   const updated = feed<string>("settings.language");
   const selected = () =>
-    computer().language ?? updated() ?? LANGUAGES.find((item) => item.tag === language)?.posix ?? LANGUAGES[0].posix;
+    policy()!.language ?? updated() ?? LANGUAGES.find((item) => item.tag === language)?.posix ?? LANGUAGES[0].posix;
   const available = LANGUAGES.map((item) => ({ id: item.posix, label: item.name }));
   const names = new Intl.DisplayNames(language, { type: "language" });
   const formats = [
@@ -188,7 +189,7 @@ export function Language() {
           "settings-region-language",
           "languages",
           () => available.find((item) => item.id === selected())?.label ?? selected(),
-          computer().preview || computer().language
+          computer().preview || policy()!.language
             ? undefined
             : () => chooseOption(t("settings-region-language"), available, selected, (next) => post("settings.language", next)),
           () => updated() && t("settings-region-language-next-sign-in"),

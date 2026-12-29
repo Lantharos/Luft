@@ -6,10 +6,11 @@ mod backend;
 fn main() -> Result<(), adler::Error> {
     static ROVER: luft_i18n::Localizer =
         luft_i18n::localizer!("../system/rover/locales", ["rover", "dialogs"]);
+    static CATALOGS: &[&luft_i18n::Localizer] = &[&ROVER, &l10n::L10N];
     let app = luft_native::App {
         slug: "rover",
         title: "Rover".into(),
-        catalogs: &[&ROVER, &l10n::L10N],
+        catalogs: CATALOGS,
     };
     let command = std::env::args_os().nth(1);
     match command.as_deref().and_then(std::ffi::OsStr::to_str) {
@@ -35,9 +36,14 @@ fn main() -> Result<(), adler::Error> {
                 move |out| backend::chooser::start(config, out),
             )?;
         }
-        _ if !rover_lib::browsing_refused() => {
-            run(app, (1200, 720), adler::interface!("rover"), backend::start)?
-        }
+        _ if !rover_lib::browsing_refused() => run(
+            app,
+            (1200, 720),
+            adler::interface!("rover"),
+            backend::arguments(),
+            backend::start,
+            backend::activate,
+        )?,
         _ => {}
     }
     Ok(())

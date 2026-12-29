@@ -1,3 +1,4 @@
+import { allowedPath } from "../visibility";
 import { onSection } from "../launch";
 import { Nearby } from "./network/post";
 import { Pairs } from "../visual/pairs";
@@ -25,28 +26,26 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
     const problem = failed();
     if (!problem || problem === previous) return;
     previous = problem;
-    const wifi = status()?.wifi;
-    const target = wifi?.networks.find((n) => n.ssid === problem.name);
+    const wifi = allowedPath("network/wifi") && status()?.wifi;
+    const target = wifi && wifi.networks.find((n) => n.ssid === problem.name);
     if (problem.reason === "password" && target && wifi) join(wifi.device, target);
     else message(t("settings-network-connect-failed"), problem.name);
   });
-  const { hidden, preview } = computer();
+  const { preview } = computer();
   const speed = (value: number) =>
     new Intl.NumberFormat(formats, {
       style: "unit",
       unit: value >= 1000 ? "gigabit-per-second" : "megabit-per-second",
     }).format(value >= 1000 ? value / 1000 : value);
-  const wifi = createMemo(() => (hidden.includes("network/wifi") ? null : status()?.wifi));
+  const wifi = createMemo(() => status()?.wifi);
   const wireless = createMemo(() => wifi()?.networks.find((n) => n.state === "connected"));
-  const wired = createMemo(() =>
-    wireless() || hidden.includes("network/ethernet") ? undefined : status()?.wired.find((n) => n.state === "connected"),
-  );
+  const wired = createMemo(() => wireless() ? undefined : status()?.wired.find((n) => n.state === "connected"));
   const device = createMemo(() => (wireless() ? wifi()?.device : wired()?.device));
   const profile = createMemo(() => wireless()?.saved ?? wired()?.connection);
   const [rules, setRules] = createSignal<Firewall | null>(null);
   const current = () => rules()?.networks[0];
   const reload = () => run<Firewall | null>("firewall", undefined, setRules, undefined, () => setRules(null));
-  if (!preview && (!hidden.includes("network/firewall") || !hidden.includes("post")))
+  if (!preview && (allowedPath("network/firewall") || allowedPath("post")))
     createEffect(() => {
       const active = profile();
       if (!active) setRules(null);
@@ -96,10 +95,15 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
             </view>
           </view>
           {() =>
-            !preview && profile() && <Button label={t("settings-network-details")} onClick={() => editProfile(profile()!)} />
+            !preview &&
+            profile() &&
+            allowedPath(wireless() ? "network/wifi" : "network/ethernet") && (
+              <Button label={t("settings-network-details")} onClick={() => editProfile(profile()!)} />
+            )
           }
           {() =>
             !preview &&
+            allowedPath("network/wifi") &&
             wifi()?.hardwareEnabled && (
               <Switch label={t("settings-network-wifi")} checked={() => !!wifi()?.enabled} onChange={(on) => run("wifi", on)} />
             )
@@ -245,7 +249,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
     );
     return (
       <>
-        {wifi?.enabled && !hidden.includes("network/wifi") && (
+        {wifi?.enabled && allowedPath("network/wifi") && (
           <>
             {heading(
               "settings-network-known-in-range",
@@ -286,7 +290,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
           </>
         )}
         <Pairs>
-          {!hidden.includes("network/vpn") && (!preview || vpns.length > 0) && (
+          {allowedPath("network/vpn") && (!preview || vpns.length > 0) && (
             <NavTile
               title={t("settings-network-vpn")}
               icon="shield"
@@ -296,7 +300,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
               onClick={vpn}
             />
           )}
-          {!preview && !hidden.includes("network/firewall") && (
+          {!preview && allowedPath("network/firewall") && (
             <NavTile
               title={t("settings-page-firewall")}
               icon="brick-wall-shield"
@@ -316,7 +320,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
             />
           )}
           {proxy()}
-          {!hidden.includes("network/ethernet") &&
+          {allowedPath("network/ethernet") &&
             wired.map((link) => (
               <NavTile
                 title={wiredTitle(link)}
@@ -333,10 +337,17 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
       </>
     );
   };
+  const hasMore = createMemo(() => {
+    if (extras) return true;
+    const data = status();
+    return (
+      !preview && !!data && !!(data.airplane || (allowedPath("network/wifi") && (data.known.length || data.wifi?.enabled)))
+    );
+  });
   const advanced = () => {
     const { wifi, airplane, known } = status() ?? { wifi: null, airplane: null, known: [] };
-    const showKnown = !hidden.includes("network/wifi") && known.length > 0;
-    const canJoin = !hidden.includes("network/wifi") && wifi?.enabled;
+    const showKnown = allowedPath("network/wifi") && known.length > 0;
+    const canJoin = allowedPath("network/wifi") && wifi?.enabled;
     const edit = (path: string) => (
       <IconButton icon="settings" label={t("settings-network-connection-settings")} onClick={() => editProfile(path)} />
     );
@@ -390,10 +401,8 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
       {overview}
       {connections}
       {post}
-      {!hidden.includes("post") && <Nearby network={current} reload={reload} />}
-      {more("settings-network-more", () => (
-        <view class="flex-col">{advanced}</view>
-      ))}
+      {allowedPath("post") && <Nearby network={current} reload={reload} />}
+      {() => hasMore() && more("settings-network-more", () => <view class="flex-col">{advanced}</view>)}
     </>
   );
 }

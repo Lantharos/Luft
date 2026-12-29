@@ -138,7 +138,7 @@ struct Playback {
     out: Sender,
     pipeline: gst::Element,
     ended: Cell<bool>,
-    clock: RefCell<Option<glib::SourceId>>,
+    clock: RefCell<Option<glib::JoinHandle<()>>>,
 }
 impl Playback {
     fn position(&self) {
@@ -166,20 +166,20 @@ impl Playback {
     }
     fn stop_clock(&self) {
         if let Some(timer) = self.clock.take() {
-            timer.remove();
+            timer.abort();
         }
     }
     fn running(self: &Rc<Self>, playing: bool) {
         self.stop_clock();
         if playing {
             let state = self.clone();
-            self.clock.replace(Some(glib::timeout_add_local(
-                Duration::from_millis(250),
-                move || {
-                    state.position();
-                    glib::ControlFlow::Continue
-                },
-            )));
+            self.clock
+                .replace(Some(glib::spawn_future_local(async move {
+                    loop {
+                        glib::timeout_future(Duration::from_millis(250)).await;
+                        state.position();
+                    }
+                })));
         }
         self.position();
     }

@@ -1,3 +1,4 @@
+mod activation;
 mod appearance;
 mod bridge;
 mod locale;
@@ -10,14 +11,7 @@ use bridge::Bridge;
 pub use bridge::Sender;
 pub use locale::App;
 
-pub fn run<Handler: FnMut(&str, &str) + 'static>(
-    app: App<'_>,
-    size: (u32, u32),
-    interface: Interface,
-    start: impl FnOnce(Sender) -> Handler + Send + 'static,
-) -> Result<(), adler::Error> {
-    run_window(app, None, size, interface, start)
-}
+pub use activation::run;
 
 pub fn run_window<Handler: FnMut(&str, &str) + 'static>(
     app: App<'_>,

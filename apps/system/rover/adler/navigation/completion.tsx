@@ -28,7 +28,7 @@ function prefix(names: string[]) {
 }
 
 interface LocationProps {
-  app: Browser;
+  app: Pick<Browser, "location" | "hidden">;
   id: symbol;
   value: Accessor<string>;
   change: (text: string) => void;

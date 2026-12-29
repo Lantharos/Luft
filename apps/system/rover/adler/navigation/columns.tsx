@@ -1,3 +1,4 @@
+import { typeSelect } from "./type-select.ts";
 import { createEffect, createMemo, createSignal, feed, onKey, post, type Accessor, For } from "@lantharos/adler";
 import { colors, dialogOpen, Icon, t, textFocused } from "@luft/porcelain";
 import { label, type Browser, type Entry, type Place } from "../model.ts";
@@ -76,13 +77,17 @@ function Column({
                 style={() => ({
                   height,
                   y: row().index * height - y(),
-                  background: (parent ? app.location() === entry.uri : app.contains(entry)) ? colors.selected : undefined,
+                  background: (parent ? app.location() === entry.uri : app.contains(entry))
+                    ? colors.selected
+                    : undefined,
                   hover: { background: colors.hover },
                 })}
                 onClick={() => activate(entry)}
                 onMiddleClick={() => entry.directory && !entry.locked && tabs.add(entry)}
                 givesFiles={() => ({ uris: parent ? [entry.uri] : app.dragging(entry) })}
-                onFiles={entry.directory && !entry.locked ? app.dropTarget(entry.uri, () => app.visit(entry.uri)) : undefined}
+                onFiles={
+                  entry.directory && !entry.locked ? app.dropTarget(entry.uri, () => app.visit(entry.uri)) : undefined
+                }
                 onMenu={
                   parent
                     ? undefined
@@ -119,15 +124,19 @@ export function Columns({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const siblings = createMemo(() =>
     ancestors()?.uri === parent()?.uri ? (ancestors()?.entries.filter((e) => app.hidden() || !e.hidden) ?? []) : [],
   );
+  const findName = typeSelect(app.files, app.selectedIndex, (index) => app.select(app.files()[index]!.uri));
   onKey((key) => {
-    if (textFocused() || dialogOpen() || key.ctrl || key.alt || key.logo) return;
+    if (textFocused() || dialogOpen() || app.menu() || app.dialog() || key.ctrl || key.alt || key.logo || findName(key))
+      return;
+    if (key.key === "space" && !key.repeat) return app.inspect(true);
     const selected = app.selected();
     if (key.key === "Left" || key.key === "BackSpace") app.up();
     if (key.key === "Return" && selected) app.activate(selected);
     if (key.key === "Right" && selected?.directory) app.activate(selected);
     if (key.key === "Up" || key.key === "Down") {
       const index = Math.max(0, Math.min(app.files().length - 1, app.selectedIndex() + (key.key === "Up" ? -1 : 1)));
-      app.select(app.files()[index]?.uri ?? null);
+      const entry = app.files()[index];
+      if (entry) (key.shift ? app.extend : app.select)(entry.uri);
     }
   });
   return (

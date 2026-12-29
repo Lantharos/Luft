@@ -3,7 +3,6 @@ import {
   createMemo,
   createSignal,
   feed,
-  For,
   onKey,
   onModifiers,
   post,
@@ -21,6 +20,8 @@ import {
   SidebarItem,
   Shell,
   TextField,
+  sidebarOpen,
+  enter as entrance,
   colors,
   dialogOpen,
   focusSearch,
@@ -29,6 +30,9 @@ import {
 } from "@luft/porcelain";
 import { completeName, filterMatcher } from "../../src/lib/file-manager/chooser-filter.ts";
 import type { Place, Entry } from "../model.ts";
+import { Inspect, Inspector } from "../art.tsx";
+import { Location } from "./location.tsx";
+import { Listing, layout } from "./listing.tsx";
 
 type Item = Entry & { mimeType: string | null };
 interface Config {
@@ -41,11 +45,12 @@ interface Config {
   filters: { name: string; patterns: string[]; mimeTypes: string[] }[];
   filter: number | null;
 }
-interface Folder {
+export interface Folder {
+  trail: Place[];
   entries: Item[];
   path: string;
   uri: string;
-  parent: string | null;
+  parent: Place | null;
   writable: boolean;
 }
 
@@ -73,8 +78,13 @@ function picker(config: Config, places: Place[]) {
   const [newFolder, setFolder] = createSignal("");
   const [filter, setFilter] = createSignal(config.filter ?? (config.filters.length ? 0 : null));
   const [selected, select] = createSignal(new Set<string>());
-  const [offset, scroll] = createSignal(0);
-  const [height, resize] = createSignal(0);
+  const { view, grid, controls } = layout();
+  const [details, setDetails] = createSignal(false);
+  const [compact, setCompact] = createSignal(false);
+  const toggleDetails = () => setDetails((value) => !value);
+  const [cursor, point] = createSignal(-1);
+  const [preview, inspect] = createSignal<number | null>(null);
+  const location = () => folder()?.uri;
   const save = config.mode === "save";
   const directory = config.directory || config.mode === "save_files";
   const matchers = config.filters.map(filterMatcher);
@@ -95,7 +105,10 @@ function picker(config: Config, places: Place[]) {
     !folder() ||
     (!enter() && (save ? !name().trim() : !directory && !chosen().length)) ||
     (config.mode !== "open" && !folder()?.writable && !chosen().some((e) => e.directory));
-  const close = () => show(null);
+  const close = () => {
+    inspect(null);
+    show(null);
+  };
   const command = (action: string, payload: object = {}) => post("chooser", { action, ...payload });
   function visit(uri: string) {
     focusSearch(false);
@@ -103,7 +116,7 @@ function picker(config: Config, places: Place[]) {
   }
   function up() {
     const parent = folder()?.parent;
-    if (parent) visit(parent);
+    if (parent) visit(parent.uri);
   }
   function accept() {
     if (disabled()) return;
@@ -125,9 +138,7 @@ function picker(config: Config, places: Place[]) {
   const title =
     config.title ||
     t(save ? "rover-chooser-save-as" : directory ? "rover-chooser-pick-folder" : "rover-chooser-pick-file");
-  const row = 44;
-  let anchor = -1,
-    cursor = -1;
+  let anchor = -1;
   let last = 0;
   let mods = { ctrl: false, shift: false };
   onModifiers((value) => (mods = value));
@@ -138,24 +149,27 @@ function picker(config: Config, places: Place[]) {
     if (collision()) show("replace");
   });
   createEffect(() => {
-    if (error()) show("error");
+    if (error()) {
+      inspect(null);
+      show("error");
+    }
   });
   createEffect(() => {
     folder();
     search("");
-    rename(config.currentName ?? "");
   });
   createEffect(() => {
     rows();
     select(new Set());
-    scroll(0);
-    anchor = cursor = -1;
+    point(-1);
+    anchor = -1;
     last = 0;
   });
   function pick(i: number, ctrl = false, shift = false) {
     const entry = rows()[i];
     if (!entry || (directory && !entry.directory)) return;
     const multi = config.multiple && !save;
+    focusSearch(false);
     if (multi && shift && anchor >= 0) {
       select(
         new Set(
@@ -166,39 +180,74 @@ function picker(config: Config, places: Place[]) {
         ),
       );
     } else {
-      const ids = multi && ctrl ? new Set(selected()) : new Set<string>();
+      const ids =
+        multi && ctrl && entry.directory === directory
+          ? new Set(
+              chosen()
+                .filter((e) => e.directory === directory)
+                .map((e) => e.uri),
+            )
+          : new Set<string>();
       if (!ids.delete(entry.uri)) ids.add(entry.uri);
       select(ids);
       anchor = i;
     }
-    cursor = i;
+    point(i);
     if (save && !entry.directory) rename(entry.name);
   }
   function click(i: number) {
     const entry = rows()[i]!;
     const now = Date.now();
-    if (cursor === i && now - last < 400 && !mods.ctrl && !mods.shift) {
+    if (directory && !entry.directory) return;
+    if (cursor() === i && now - last < 400 && !mods.ctrl && !mods.shift) {
       last = 0;
       if (entry.directory) visit(entry.uri);
+      else {
+        pick(i);
+        accept();
+      }
+      return;
+    }
+    last = mods.ctrl || mods.shift ? 0 : now;
+    pick(i, mods.ctrl, mods.shift);
+  }
+  function previewAt(index: number) {
+    const item = rows()[index];
+    if (!item) return;
+    if (!save && selected().size <= 1) pick(index);
+    inspect(index);
+  }
+  const quickLook = () => {
+    const current = rows()[cursor()];
+    const index =
+      current && selected().has(current.uri) ? cursor() : rows().findIndex((entry) => selected().has(entry.uri));
+    previewAt(Math.max(0, index));
+  };
+  const startCreate = () => {
+    setFolder("");
+    show("create");
+  };
+  onKey((key) => {
+    if (dialogOpen() || sidebarOpen()) return;
+    const primary = key.ctrl || key.logo;
+    if (primary && key.shift && key.key.toLowerCase() === "n" && folder()?.writable) return startCreate();
+    if (key.key === "F5" && folder()) return visit(folder()!.uri);
+    if (textFocused()) return;
+    if (key.key === "Escape") return quit();
+    if ((key.key === "Return" || key.key === "KP_Enter") && !key.repeat) {
+      const [item] = chosen();
+      if (item?.directory && chosen().length === 1) visit(item.uri);
       else accept();
       return;
     }
-    last = now;
-    pick(i, mods.ctrl, mods.shift);
-  }
-  onKey((key) => {
-    if (dialogOpen()) return;
-    if (key.ctrl && key.shift && key.key.toLowerCase() === "n" && folder()?.writable) {
-      setFolder("");
-      show("create");
-      return;
+    if ((key.alt && key.key === "Up") || key.key === "BackSpace") return up();
+    if (key.alt && key.key.toLowerCase() === "p") return toggleDetails();
+    if (key.alt && key.key === "Down") {
+      const item = rows()[cursor()];
+      if (item?.directory) visit(item.uri);
     }
-    if (textFocused()) return;
-    if (key.key === "Escape") return quit();
-    if (key.key === "Return" && !key.repeat) return accept();
-    if (key.alt && key.key === "Up") return up();
-    if (key.ctrl && key.key === "h") toggle(!hidden());
-    if (key.ctrl && key.key === "a" && config.multiple)
+    if (primary && key.key === "h") toggle(!hidden());
+    if (primary && key.key === "a" && config.multiple && !save)
       select(
         new Set(
           rows()
@@ -206,15 +255,18 @@ function picker(config: Config, places: Place[]) {
             .map((e) => e.uri),
         ),
       );
-    if (key.key === "Down" || key.key === "Up") {
-      const i = Math.max(0, Math.min(rows().length - 1, cursor + (key.key === "Up" ? -1 : 1)));
-      pick(i, false, key.shift);
-      scroll((y) => Math.min(i * row, Math.max(y, (i + 1) * row - height())));
-    }
   });
-  const first = createMemo(() => Math.floor(offset() / row)),
-    end = createMemo(() => Math.ceil((offset() + height()) / row));
   const overlay = () => {
+    const index = preview();
+    const entry = index === null ? undefined : rows()[index];
+    if (entry)
+      return (
+        <Inspect
+          preview
+          entry={entry}
+          app={{ places: () => places, files: rows, selectedIndex: () => preview() ?? -1, close, previewAt }}
+        />
+      );
     switch (mode()) {
       case "create":
         return (
@@ -310,68 +362,72 @@ function picker(config: Config, places: Place[]) {
         </Sidebar>
       }
       title={<view class="font-semibold truncate text-[19px]">{title}</view>}
+      actions={
+        <>
+          {controls}
+          <view class="w-1" />
+          <IconButton icon="sidebar-show-right" label={t("rover-details")} selected={details} onClick={toggleDetails} />
+          <IconButton
+            icon="eye"
+            label={t("rover-menu-quick-look")}
+            disabled={() => !rows().length}
+            onClick={quickLook}
+          />
+          <IconButton
+            icon="folder-new"
+            label={t("rover-new-folder")}
+            disabled={() => !folder()?.writable}
+            onClick={startCreate}
+          />
+        </>
+      }
       overlay={overlay}
     >
-      <view class="items-center mx-5 gap-2 pb-3 shrink-0">
-        <IconButton icon="arrow-up" label={t("rover-toolbar-parent")} disabled={() => !folder()?.parent} onClick={up} />
-        <view class="grow min-w-0 truncate text-sm text-muted">{() => folder()?.path}</view>
-        <IconButton
-          icon="folder-new"
-          label={t("rover-new-folder")}
-          disabled={() => !folder()?.writable}
-          onClick={() => {
-            setFolder("");
-            show("create");
-          }}
+      <Location folder={folder} hidden={hidden} visit={visit} up={up} />
+      <view class="grow min-h-0 overflow-hidden" onLayout={(width) => setCompact(width < 590)}>
+        <Listing
+          folder={folder}
+          rows={rows}
+          location={location}
+          places={() => places}
+          view={view}
+          grid={grid}
+          hidden={hidden}
+          onlyFolders={directory}
+          cursor={cursor}
+          selected={selected}
+          click={click}
+          pick={pick}
+          visit={visit}
+          up={up}
+          preview={quickLook}
+          empty={() => t(query() ? "rover-empty-no-matches-title" : "rover-empty-folder-title")}
         />
-      </view>
-      <view
-        class="flex-col grow min-h-0 mx-5 overflow-hidden"
-        onLayout={(_, h) => resize(h)}
-        onScroll={(dy) => scroll((y) => Math.max(0, Math.min(y + dy, rows().length * row - height())))}
-      >
+
         {() =>
-          folder() &&
-          !rows().length && (
-            <view class="grow items-center justify-center text-muted">
-              {t(query() ? "rover-empty-no-matches-title" : "rover-empty-folder-title")}
+          details() && (
+            <view
+              class="shrink-0"
+              style={() => ({
+                ...entrance(14),
+                background: colors.surface,
+                ...(compact() ? { position: "absolute", inset: [0, 0, 0, null] } : {}),
+              })}
+            >
+              <Inspector
+                app={{
+                  current: () => folder()?.trail.at(-1),
+                  folder: () => ({ path: folder()?.trail ?? [] }),
+                  files: rows,
+                  places: () => places,
+                  selectedEntries: chosen,
+                  inspect: quickLook,
+                  revealIn: visit,
+                }}
+              />
             </view>
           )
         }
-        <For
-          each={() =>
-            rows()
-              .slice(first(), end())
-              .map((entry, i) => ({ entry, i: first() + i }))
-          }
-          by={(it) => it.entry}
-        >
-          {(it) => {
-            const e = it().entry;
-            return (
-              <view
-                class="absolute items-center w-full gap-3 px-3 rounded-[11px] hover:bg-hover"
-                style={() => ({
-                  height: row,
-                  y: it().i * row - offset(),
-                  background: selected().has(e.uri) ? colors.selected : undefined,
-                  opacity: directory && !e.directory ? 0.45 : 1,
-                })}
-                onClick={() => click(it().i)}
-                accessibility={{ role: "button", label: e.name }}
-              >
-                {e.thumbnail ? (
-                  <image src={e.thumbnail} fit="cover" class="size-8 rounded-[6px]" />
-                ) : (
-                  <Icon name={e.icon} size={26} color={e.directory ? colors.accent : colors.muted} />
-                )}
-                <view class="grow min-w-0 truncate text-sm">{e.name}</view>
-                <view class="text-muted text-[13px]">{e.size}</view>
-                {e.directory && <IconButton icon="go-next" label={t("rover-open")} onClick={() => visit(e.uri)} />}
-              </view>
-            );
-          }}
-        </For>
       </view>
       <view class="items-center shrink-0 gap-2 p-5">
         <view class="grow min-w-0 flex-col">

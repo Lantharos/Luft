@@ -23,6 +23,7 @@ mod connections;
 mod inspect;
 #[path = "navigation/launch.rs"]
 mod launch;
+pub use launch::{activate, arguments};
 #[path = "locations.rs"]
 mod locations;
 #[path = "files/operations.rs"]
@@ -234,7 +235,7 @@ struct Folder {
     free: Option<String>,
 }
 
-fn read(folder: &File, out: &Sender) {
+fn breadcrumbs(folder: &File, root: Option<&File>) -> Vec<Place> {
     let home = File::for_path(glib::home_dir());
     let mut path = Vec::new();
     for part in std::iter::successors(Some(folder.clone()), |file| file.parent()) {
@@ -252,11 +253,15 @@ fn read(folder: &File, out: &Sender) {
             "folder"
         };
         path.push(Place::new(&part, icon));
-        if part.equal(&home) {
+        if part.equal(&home) || root.is_some_and(|root| part.equal(root)) {
             break;
         }
     }
     path.reverse();
+    path
+}
+
+fn read(folder: &File, out: &Sender) {
     let (entries, error) = match entries(folder) {
         Ok(entries) => (entries, None),
         Err(error) => (Vec::new(), Some(error.into())),
@@ -270,7 +275,7 @@ fn read(folder: &File, out: &Sender) {
         "folder",
         &Folder {
             address: folder.parse_name().into(),
-            path,
+            path: breadcrumbs(folder, None),
             parent: folder.parent().map(|file| file.uri().into()),
             entries,
             error,
@@ -316,8 +321,8 @@ fn watch(folder: &File, out: &Sender) -> Option<FileMonitor> {
     Some(monitor)
 }
 
-pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
-    let mut folder = launch::initial(&out);
+pub fn start(out: Sender, args: Vec<String>) -> impl FnMut(&str, &str) + 'static {
+    let mut folder = launch::initial(&out, args);
     out.send("places", &places());
     let mut monitor = watch(&folder, &out);
     read(&folder, &out);

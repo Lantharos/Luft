@@ -20,14 +20,17 @@ static ORGANIZATION: Localizer =
     localizer!("../../packages/web/organization/locales", ["organization"]);
 
 fn main() -> Result<(), adler::Error> {
+    static CATALOGS: &[&Localizer] = &[&SETTINGS, &PAGES, &ORGANIZATION];
     run(
         luft_native::App {
             slug: "settings",
             title: t!(settings_lib::L10N, "desktop-app-name"),
-            catalogs: &[&SETTINGS, &PAGES, &ORGANIZATION],
+            catalogs: CATALOGS,
         },
         (1060, 720),
         adler::interface!("settings"),
+        backend::arguments(),
         backend::start,
+        backend::activate,
     )
 }

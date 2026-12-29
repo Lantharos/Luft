@@ -120,12 +120,16 @@ export function selection(
   let modifiers = { ctrl: false, shift: false };
   onModifiers((value) => (modifiers = value));
   let last: { uri: string; when: number } | null = null;
+  function toggle(entry: Entry, keepFocus = false) {
+    last = null;
+    const { uri } = entry;
+    choose(contains(entry) ? uris().filter((id) => id !== uri) : [...uris(), uri], keepFocus ? uri : undefined);
+  }
   function click(entry: Entry) {
     focusSearch(false);
     const { uri } = entry;
     if (modifiers.ctrl) {
-      last = null;
-      choose(contains(entry) ? uris().filter((id) => id !== uri) : [...uris(), uri]);
+      toggle(entry);
     } else if (modifiers.shift) {
       last = null;
       extend(uri);
@@ -201,7 +205,8 @@ export function selection(
   }
   function inspect(preview: boolean, entries = selectedEntries()) {
     if (!preview && entries.length > 1) return ask({ type: "multiple", entries });
-    const entry = preview ? selected() : entries[0];
+    const entry = preview ? (selected() ?? entries[0] ?? files()[0]) : entries[0];
+    if (preview && entry && !contains(entry)) select(entry.uri);
     if (entry) ask({ type: "inspect", entry, preview });
   }
   function rename() {
@@ -290,6 +295,7 @@ export function selection(
     selectAll,
     contains,
     click,
+    toggle,
     dragging,
     selectedIndex,
     selectedEntries,

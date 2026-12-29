@@ -1,3 +1,4 @@
+import { allowedPath } from "../visibility";
 import { tint, type Tint } from "./tints";
 import { createMemo, createSignal, feed, textScale, type Child } from "@lantharos/adler";
 import { Icon, bytes, colors, t, formats, percent, percentPoints } from "@luft/porcelain";
@@ -221,7 +222,7 @@ function quick(icon: string, id: string, checked: () => boolean, choose: (next: 
 export function Home({ open, visible }: { open: (id: Destination) => void; visible: (id: Destination) => boolean }) {
   const [width, resize] = createSignal(0);
   const columns = createMemo(() => Math.max(1, Math.min(4, Math.floor((width() + 12) / (210 * textScale())))));
-  const { preview, hidden } = computer();
+  const { preview } = computer();
   const output = createMemo(() => smallTiles().filter((tile) => visible(tile.id)));
   const wifi = createMemo(() => network()?.wifi);
   const adapter = createMemo(() => bluetooth()?.adapter);
@@ -262,7 +263,7 @@ export function Home({ open, visible }: { open: (id: Destination) => void; visib
       <view class="gap-3 flex-wrap">
         {() =>
           visible("network") &&
-          !hidden.includes("network/wifi") &&
+          allowedPath("network/wifi") &&
           wifi() &&
           quick(
             "wifi",

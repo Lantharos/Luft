@@ -1,3 +1,4 @@
+import { allowedPath } from "../visibility";
 import { onSection } from "../launch";
 import { createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, Spinner, colors, t } from "@luft/porcelain";
@@ -184,7 +185,7 @@ export function Accounts() {
             </view>
           );
         });
-        if (!preview && !computer().hidden.includes("accounts/add"))
+        if (!preview && allowedPath("accounts/add"))
           tiles.push(<AddTile label={t("settings-page-add-account")} onClick={add} />);
         return <Dashboard columns={accounts.length ? 3 : 1} items={tiles} />;
       }}

@@ -4,17 +4,20 @@ set -euo pipefail
 stage="$1"
 usr="$stage/usr"
 build="$2"
+target=${CARGO_TARGET_DIR:-target}
+kestrel=${CARGO_TARGET_DIR:-../kestrel/target}
+roof=${CARGO_TARGET_DIR:-../roof/target}
 (cd ../kestrel && cargo build --workspace --locked)
 (cd ../roof && cargo build --workspace --locked --exclude wallpaper && cargo build --release --locked -p wallpaper)
 cargo build --locked -p kestrel-wrapper -p luft-session-manager -p luft-settings -p luft-search -p luft-post
 desktop/install.sh "$stage" "$build"
-install -s target/debug/{kestrel-wrapper,luft-session-manager,luft-settings,luft-search,luft-post} "$usr/libexec/"
-install -s ../kestrel/target/debug/kestrel "$usr/bin/"
+install -s "$target"/debug/{kestrel-wrapper,luft-session-manager,luft-settings,luft-search,luft-post} "$usr/libexec/"
+install -s "$kestrel"/debug/kestrel "$usr/bin/"
 mkdir -p "$usr/libexec/roof" "$usr/lib/luft-greeter" "$usr/lib/tmpfiles.d" "$usr/share/dbus-1"/{system-services,system.d}
-install -s ../roof/target/debug/{roof,parts,roof-live,guard,notices,daylight,screencast,tandem} "$usr/libexec/roof/"
+install -s "$roof"/debug/{roof,parts,roof-live,guard,notices,daylight,screencast,tandem} "$usr/libexec/roof/"
 ../roof/tools/link.sh "$usr/libexec/roof"
 rm "$usr/libexec/roof/parts"
-install -s ../roof/target/release/wallpaper "$usr/libexec/roof/"
+install -s "$roof"/release/wallpaper "$usr/libexec/roof/"
 ln -s ../libexec/roof/roof "$usr/bin/roof"
 
 data=security/crates/greeter/data

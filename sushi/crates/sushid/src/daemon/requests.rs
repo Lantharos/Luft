@@ -98,6 +98,7 @@ impl Daemon {
             let _ = terminal.listen();
         }
         self.look.loader.fade_to(0.0, now);
+        self.look.logo.fade_to(0.0, now);
         self.look.notice.fade_to(1.0, now);
         self.notice = Some(shown);
     }
@@ -111,6 +112,7 @@ impl Daemon {
             terminal.stop_listening();
         }
         self.look.notice.fade_to(0.0, now);
+        self.look.logo.fade_to(1.0, now);
         self.settle_loader(now);
         self.fading_notice = Some(shown.notice.clone());
         if let Some(stream) = shown.dismiss() {

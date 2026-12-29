@@ -13,8 +13,12 @@ use super::requirements::{managed, policy};
 use super::storage;
 use crate::disk::unlock::{account, startup};
 use crate::disk::{home, layout};
+use crate::paths;
 use crate::system::host::blocks;
 use crate::system::secrets::secret::Secret;
+
+/// There once someone opened their home since the computer started.
+const SIGNED_IN: &str = "/run/trustd/signed-in";
 
 pub fn serve() -> Result<()> {
     match wire::read(&mut std::io::stdin().lock())? {
@@ -201,6 +205,7 @@ pub(super) fn open_with(
             Ok(())
         },
     )?;
+    paths::write_private(Path::new(SIGNED_IN), b"")?;
     storage::activate();
     Ok(())
 }

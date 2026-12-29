@@ -21,6 +21,7 @@ work=$(realpath "$work")
 image=${LUFT_VM_CHECK_IMAGE:-localhost/luft:45}
 id=$(podman image inspect --format '{{.Id}}' "$image")
 cargo build -p trustd -p pam_luft_sign_in -p packager -p luft-sign-in -p luft-greeter-service
+target=${CARGO_TARGET_DIR:-target}
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 root="$scratch/root"
@@ -67,18 +68,18 @@ install -m644 "$here/login-check.toml" "$usr/libexec/"
 install -Dm644 security/data/sign-in/luft-sign-in.cil "$usr/share/selinux/packages/luft/luft-sign-in.cil"
 install -m644 "$here/luft-login-check.service" security/data/trust/systemd/trustd-{password,login,accounts,space,startup-keys,storage,kiosk}* services/packages/data/*.service "$units/"
 install -m644 security/data/trust/lock-home.conf "$units/user-runtime-dir@.service.d/luft-home.conf"
-install -s target/debug/trustctl "$usr/bin/"
+install -s "$target"/debug/trustctl "$usr/bin/"
 if [[ ${INSTALLER:-0} == 1 || ${TRUSTED:-0} == 1 ]]; then
     cargo build --locked -p appguard -p locksmith -p portguard -p remoted -p luft-organization-service -p luft-kiosk -p shield
-    install -s target/debug/{appguard,locksmith,portguard,remoted,luft-organization,luft-kiosk,shield} "$usr/libexec/"
+    install -s "$target"/debug/{appguard,locksmith,portguard,remoted,luft-organization,luft-kiosk,shield} "$usr/libexec/"
 fi
 if [[ ${INSTALLER:-0} == 1 ]]; then
     test_bin=$(cargo test --locked -p installer --no-run --message-format=json |
         python3 -c 'import json,sys; binary, = [m["executable"] for m in map(json.loads,sys.stdin) if m.get("executable") and m["target"]["name"] == "installer"]; print(binary)')
     install -s "$test_bin" "$usr/libexec/login-installer"
 fi
-install -s target/debug/{trustd,packager,luft-sign-in,luft-greeter-service} "$usr/libexec/"
-install -s target/debug/libpam_luft_sign_in.so "$usr/lib64/security/pam_luft_sign_in.so"
+install -s "$target"/debug/{trustd,packager,luft-sign-in,luft-greeter-service} "$usr/libexec/"
+install -s "$target"/debug/libpam_luft_sign_in.so "$usr/lib64/security/pam_luft_sign_in.so"
 gcc -O2 -fPIC -shared -DLUFT_AUTHENTICATE='"/usr/libexec/luft-authenticate"' desktop/authenticate/pam_luft_authenticate.c -lpam -o "$usr/lib64/security/pam_luft_authenticate.so"
 for service in greetd luft-password; do
     sed 's|@pamdir@|/usr/lib64/security|g' "security/crates/keyring/data/pam/$service" > "$usr/lib/pam.d/$service"

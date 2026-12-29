@@ -2,8 +2,12 @@ use std::io;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
+use super::systemctl;
+
 const ROOT: &str = "/dev/gpt-auto-root";
 const BLOCKS: &str = "/sys/class/block";
+const SWAP_SERVICE: &str = "luft-swap.service";
+const SWAP_FILES: &str = "/var/swap";
 const KEYLESS: [&str; 2] = ["CRYPT-VERITY-", "CRYPT-INTEGRITY-"];
 
 struct Unlocked {
@@ -100,6 +104,14 @@ pub fn forget_keys_of_lost_disks() -> bool {
         .filter(|unlocked| unlocked.lost_its_disk() && !unlocked.forget_key())
         .count()
         == 0
+}
+
+pub fn stop_writing() {
+    systemctl(&["stop", SWAP_SERVICE]);
+    for file in names_in(SWAP_FILES.to_owned()) {
+        succeeds("swapoff", &[&format!("{SWAP_FILES}/{file}")]);
+    }
+    succeeds("journalctl", &["--relinquish-var"]);
 }
 
 pub fn close_unlocked() -> io::Result<()> {

@@ -23,10 +23,29 @@ const VT_ACTIVATE: libc::c_ulong = 0x5606;
 const VT_WAITACTIVE: libc::c_ulong = 0x5607;
 const FIRST_CONSOLE: libc::c_int = 1;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Reach {
+    StartupImage,
+    BeforeSignIn,
+    AfterSignIn,
+}
+
 enum Gate {
     Password,
     Open,
     Closed,
+}
+
+impl Reach {
+    fn now(in_initrd: bool) -> Self {
+        if in_initrd {
+            Self::StartupImage
+        } else if keys::someone_signed_in() {
+            Self::AfterSignIn
+        } else {
+            Self::BeforeSignIn
+        }
+    }
 }
 
 fn root_has_password() -> bool {
@@ -44,10 +63,14 @@ fn presence_proven() -> bool {
 }
 
 impl Gate {
-    fn for_this_system(in_initrd: bool) -> Self {
-        if !in_initrd && root_has_password() {
+    fn at(reach: Reach) -> Self {
+        if reach == Reach::AfterSignIn && root_has_password() {
             Self::Password
-        } else if in_initrd || presence_proven() || disk::root_is_known() || started::from_stick() {
+        } else if reach == Reach::StartupImage
+            || presence_proven()
+            || disk::root_is_known()
+            || started::from_stick()
+        {
             Self::Open
         } else {
             Self::Closed
@@ -117,11 +140,23 @@ fn console(on_splash: bool) -> Option<PathBuf> {
     first_console()
 }
 
+fn lock(reach: Reach, gate: &Gate) -> std::io::Result<()> {
+    match (reach, gate) {
+        (Reach::AfterSignIn, Gate::Password) => return Ok(()),
+        (Reach::AfterSignIn, _) => return keys::forget_credentials(),
+        (Reach::BeforeSignIn, _) => disk::stop_writing(),
+        (Reach::StartupImage, _) => {}
+    }
+    disk::close_unlocked()?;
+    keys::forget_all()
+}
+
 pub fn open(on_splash: bool, in_initrd: bool) {
     if !in_initrd && !disk::forget_keys_of_lost_disks() {
         return refuse(on_splash, KEY_OF_LOST_DISK);
     }
-    let gate = Gate::for_this_system(in_initrd);
+    let reach = Reach::now(in_initrd);
+    let gate = Gate::at(reach);
     if matches!(gate, Gate::Closed) {
         return refuse(on_splash, UNKNOWN_DISK);
     }
@@ -133,7 +168,7 @@ pub fn open(on_splash: bool, in_initrd: bool) {
                 return refuse(on_splash, SILENT_TPM);
             }
         };
-    if in_initrd && let Err(error) = disk::close_unlocked().and_then(|()| keys::forget_all()) {
+    if let Err(error) = lock(reach, &gate) {
         eprintln!("Couldn't clear the keys kept in memory for the shell: {error}");
         return refuse(on_splash, KEYS_IN_MEMORY);
     }

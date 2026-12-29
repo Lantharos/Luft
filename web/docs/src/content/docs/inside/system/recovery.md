@@ -19,14 +19,19 @@ A system file that doesn't match the version that started is never read. The sta
 
 A shell can change Luft's own partition, which isn't encrypted, but it can't open what is. Until someone signs in, everyone's homes and the computer's private files are [locked](/inside/security/encrypting/#account-volumes), so what a shell must never get at is a key that's already in memory, or one the TPM would still give out.
 
-- When root has a password on the installed system, `sulogin` asks for it.
-- In the startup image, the shell opens without asking. If something encrypted is open, as after a [trusted startup](/inside/security/encryption/), Sushi closes it first: it unmounts the volume, removes its mapping, which makes the kernel drop the key, and deletes the credentials trustd took from the TPM for [fingerprints at startup](/inside/security/encrypting/#requiring-trusted-startup).
-- On a running system, from a stick and in Rescue, the shell opens without asking. Anyone at the computer can change the system partition from a USB stick anyway. When this happens after someone signed in, what they unlocked is still open to the shell.
-- When Luft can't tell which disk it started from, no shell opens.
+- In the startup image, the shell opens without asking. If something encrypted is open, as after a [trusted startup](/inside/security/encryption/), Sushi closes it first: it unmounts the volume, removes its mapping, which makes the kernel drop the key, and deletes the credentials trustd keeps in memory, such as those it took from the TPM for [fingerprints at startup](/inside/security/encrypting/#requiring-trusted-startup).
+- On a running system where nobody has signed in since it started, Sushi does the same before the shell opens. Trusted startup has opened the machine volume by then, and anyone with a USB stick can change the system partition so that Luft stops at this screen. On a [kiosk](/organizations/kiosks/), whose storage opens without anyone signing in, the journal goes back to memory and swapping to files stops first.
+- On a running system after someone signed in, what they unlocked is still open to the shell, and the machine volume stays open after they sign out too. The credentials trustd keeps in memory are deleted here as well, since they reach further: other people's homes with their fingerprints, and the machine volume after a restart.
+- When root has a password, `sulogin` asks for it on a running system. It only counts as proof after someone signed in, because until then `/etc/shadow` is what the system partition says. Before that, everything is locked first anyway.
+- When Luft can't tell which disk it started from, no shell opens, unless root's password protects it after someone signed in.
 
-A disk that was unlocked can be pulled out afterwards while the kernel goes on holding its key, which a copy of the disk shares. So before a shell on a running system, Sushi looks through the unlocked disks and replaces the mapping of each one whose partition is gone with one that fails (`dmsetup wipe_table`), which makes the kernel drop the key. A shell in the startup image starts with root's kernel keyring emptied. If any of this fails, no shell opens.
+Whether someone signed in comes from `/run/trustd/signed-in`, which trustd writes once a home has opened with a password, key, card or fingerprint. `/run` is in memory and starts empty, and only root can write there, so nothing on the drive can put the file in place.
 
-Before a shell in the startup image, and before any shell that opened without a password, Sushi extends PCR 11 and PCR 15. Trusted startup's token is bound to PCR 11 and Luft Keyring to PCR 15, so until the next restart neither opens by itself, signing in may ask for a recovery key, and the shell says so when it opens. When the TPM doesn't take the change, no shell opens.
+A shell opened before anyone signed in can't get the volume back. After it closes, Restart starts over with trusted startup as usual. If you continue starting Luft from the shell instead, signing in asks for a recovery key.
+
+A disk that was unlocked can be pulled out afterwards while the kernel goes on holding its key, which a copy of the disk shares. So before a shell on a running system, Sushi looks through the unlocked disks and replaces the mapping of each one whose partition is gone with one that fails (`dmsetup wipe_table`), which makes the kernel drop the key. A shell in the startup image, or before anyone signed in, starts with root's kernel keyring emptied. If any of this fails, for example because something still uses the volume, no shell opens and the screen stays.
+
+Before every shell except one that root's password protects after someone signed in, Sushi extends PCR 11 and PCR 15. Trusted startup's token is bound to PCR 11 and Luft Keyring to PCR 15, so until the next restart neither opens by itself, signing in may ask for a recovery key, and the shell says so when it opens. When the TPM doesn't take the change, no shell opens.
 
 ## Rescue
 

@@ -25,6 +25,7 @@ pub const FILES: &str = "@@";
 pub const URIS: &str = "@@u";
 pub const CHROMIUM: &str = "X-Luft-Chromium";
 pub const VERSION: &str = "X-AppImage-Version";
+pub const WINDOW_CLASS: &str = "StartupWMClass";
 const ACTION_GROUP: &str = "[Desktop Action ";
 const AUTOSTART_ARGUMENTS: &str = "X-Sabine-Autostart-Arguments";
 const LOCALIZED_KEYS: [&str; 4] = ["Name", "GenericName", "Comment", "Keywords"];
@@ -37,7 +38,7 @@ const MAIN_KEYS: [&str; 12] = [
     "Terminal",
     "NoDisplay",
     "StartupNotify",
-    "StartupWMClass",
+    WINDOW_CLASS,
     "SingleMainWindow",
     "PrefersNonDefaultGPU",
     VERSION,
@@ -241,7 +242,10 @@ fn icon_fits(icon: &Path) -> bool {
 
 pub fn repair() {
     for app in library::list() {
-        if app.launcher.as_deref() == launcher() && app.icon.as_deref().is_some_and(icon_fits) {
+        if app.launcher.as_deref() == launcher()
+            && app.icon.as_deref().is_some_and(icon_fits)
+            && app.window_class.is_some()
+        {
             continue;
         }
         if let Ok(bundle) = bundle::read(&app.path) {
@@ -338,6 +342,15 @@ impl Group {
     }
 }
 
+/// What the app's windows call themselves when it doesn't say: the name of
+/// its own desktop file, which its launcher here may not share.
+fn window_class(bundle: &Bundle) -> Option<&str> {
+    match bundle.entry.get(WINDOW_CLASS) {
+        Some(_) => None,
+        None => bundle.desktop_id.as_deref(),
+    }
+}
+
 fn desktop_entry(id: &str, bundle: &Bundle, executable: &Path, icon: Option<&str>) -> String {
     let mut lines = Vec::new();
     let mut group = Group::Other;
@@ -349,6 +362,9 @@ fn desktop_entry(id: &str, bundle: &Bundle, executable: &Path, icon: Option<&str
                 Group::Main => {
                     lines.push(trimmed.to_owned());
                     lines.push(format!("TryExec={}", executable.display()));
+                    if let Some(class) = window_class(bundle) {
+                        lines.push(format!("{WINDOW_CLASS}={class}"));
+                    }
                     if bundle.electron || bundle.chromium {
                         lines.push(format!("{CHROMIUM}=true"));
                     }

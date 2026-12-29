@@ -1,0 +1,16 @@
+cli-usage = Användning: { $usage }
+cli-help-commands = Kommandon:
+cli-help-options = Alternativ:
+cli-help-install = Installera appar, verktyg eller en fil
+cli-help-remove = Ta bort något du installerat
+cli-help-search = Sök efter appar och verktyg överallt
+cli-help-update = Uppdatera appar, AppImages och verktyg
+cli-help-list = Visa det du installerat
+cli-help-info = Visa detaljer
+cli-help-trust = Ge Flatpak-appar fullständig åtkomst
+cli-help-untrust = Lägg tillbaka dem i sin sandlåda
+cli-help-give = Låt en app använda en disk eller mapp
+cli-help-take = Ta tillbaka åtkomsten till en disk eller mapp
+cli-help-repo = Hantera programkällor för systempaket
+cli-help-option-only = Använd bara den här källan
+cli-help-option-read-only = Ge endast läsåtkomst till en disk eller mapp

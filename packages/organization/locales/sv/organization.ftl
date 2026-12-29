@@ -1,0 +1,15 @@
+luft-organization-unsigned = Filen är inte signerad av en organisation.
+luft-organization-tampered = Filen ändrades efter att organisationen signerade den.
+luft-organization-unreadable = Filen går inte att läsa: { $problem }
+luft-organization-not-enrollment = Det här är inte en organisationsfil för att ansluta till organisationen.
+luft-organization-not-release = Det här är ingen fil för att lämna en organisation.
+luft-organization-policy-mistakes = Organisationens policy innehåller fel: { $problems }
+luft-organization-unnamed = Organisationens policy anger inget namn.
+luft-organization-address = Organisationens adress måste börja med https://, inte { $address }.
+luft-organization-other-organization = Datorn tillhör redan { $name }.
+luft-organization-other-key = Filen signerades inte av { $name }.
+luft-organization-older = Datorn har redan en nyare policy från sin organisation.
+luft-organization-not-member = Datorn tillhör ingen organisation.
+luft-organization-other-computer = Filen låter en annan dator lämna organisationen, inte den här.
+luft-organization-code = Koden ser inte rätt ut. Den ska se ut som acme.example eller acme.example/k7q4m2.
+luft-organization-unreachable = Det gick inte att nå organisationen: { $problem }

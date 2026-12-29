@@ -1,0 +1,12 @@
+notice-fast-startup-title = Vill du stänga av Snabb start i Windows?
+notice-fast-startup = Funktionen kan göra att ljud, Wi-Fi och Bluetooth slutar fungera i Luft.
+notice-fast-startup-action = Stäng av
+notice-fast-startup-done = Snabb start är avstängd
+notice-fast-startup-failed = Snabb start är fortfarande aktiverad
+notice-not-shut-down-title = Windows stängdes inte av helt
+notice-not-shut-down = Stäng av Snabb start i Windows så att ljud, Wi-Fi och Bluetooth fungerar i Luft.
+notice-clock-title = Vill du att klockan ska visa rätt tid även i Windows?
+notice-clock = Tiden hoppar när du växlar mellan Luft och Windows.
+notice-clock-action = Ställ in rätt tid
+notice-clock-done = Klockan visar nu rätt tid i båda systemen
+notice-clock-failed = Klockan i Windows ändrades inte

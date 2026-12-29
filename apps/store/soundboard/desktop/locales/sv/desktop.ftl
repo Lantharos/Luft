@@ -1,0 +1,13 @@
+app-name = Soundboard
+open = Öppna Soundboard
+stop-all = Stoppa alla ljud
+quit = Avsluta
+first-board = Ljud
+error-sound-gone = Ljudet är borta
+error-board-gone = Tavlan är borta
+error-board-damaged = Tavelfilen är skadad
+error-too-long = Ljudet är för långt
+error-unreadable = Det går inte att läsa ljudet
+error-no-sound = Filen innehåller inget ljud
+error-no-sound-server = Ljudservern körs inte
+error-no-hotkeys = Det här skrivbordet har inga globala kortkommandon

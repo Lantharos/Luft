@@ -13,8 +13,8 @@ The patches are against bootc 1.17.5, and the build applies them in reverse alph
 
 ## Upstream
 
-`grub-started.patch` is [bootc-dev/bootc#2646](https://github.com/bootc-dev/bootc/pull/2646), which isn't merged yet: bootc 1.17.5 takes any `LoaderInfo` other than systemd-boot's or GRUB CC's for a GRUB system.
+`grub-started.patch` is [bootc-dev/bootc#2646](https://github.com/bootc-dev/bootc/pull/2646), which bootc 1.17.7 carries. It goes once Fedora has built that version.
 
-`follow-same-root.patch` and `image-version.patch` aren't upstream: bootc's main branch still refuses a switch to the running root and takes the entry's version from the startup image. [UPSTREAM.md](UPSTREAM.md) has the pull requests drafted for both.
+`image-version.patch` is proposed in [bootc-dev/bootc#2792](https://github.com/bootc-dev/bootc/pull/2792) and `boot-counting.patch` in [bootc-dev/bootc#2793](https://github.com/bootc-dev/bootc/pull/2793).
 
-`boot-counting.patch` isn't upstream: bootc's main branch writes its entries without a counter, though `kernel-install` gives new entries tries from `/etc/kernel/tries`.
+`follow-same-root.patch` stays here: bootc refuses a switch to the running root [on purpose](https://github.com/bootc-dev/bootc/issues/2756). [bootc-dev/bootc#2779](https://github.com/bootc-dev/bootc/pull/2779) adds `bootc switch --mutate-in-place` for it, which changes the reference that's followed but keeps the old image's version in `bootc status` and the boot entry.

@@ -43,9 +43,14 @@ step = 8
 
 [[settings]]
 key = "hide-paused"
-type = "switch"
+type = "choice"
 label = "hide-paused"
-default = false
+default = "later"
+options = [
+  { value = "never", label = "hide-paused-never" },
+  { value = "later", label = "hide-paused-later" },
+  { value = "now", label = "hide-paused-now" },
+]
 
 [[settings]]
 key = "expand-on-hover"

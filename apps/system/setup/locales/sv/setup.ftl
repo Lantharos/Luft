@@ -192,7 +192,7 @@ setup-replace-apps = Appar som är installerade där följer inte med. Hämta de
 
 setup-replace-blocked-encrypted = Systemet är krypterat, så det går ännu inte att ersätta det och behålla dina filer.
 setup-replace-blocked-single = Dina filer delar partition med systemet, så det går ännu inte att ersätta det och behålla dem.
-setup-replace-blocked-layout = Diskens partitionsindelning kan ännu inte ersättas av Luft.
+setup-replace-blocked-layout = Luft kan ännu inte ersätta systemet med den här partitionsindelningen.
 setup-replace-blocked-startup = EFI-systempartitionen är för liten för Luft, och det finns ingen /boot-partition att använda i stället.
 setup-replace-blocked-no-account = Det finns inget konto att ta med.
 setup-replace-blocked-full = Dess disk har för lite ledigt utrymme för Luft. Frigör ungefär { $size } på den och starta sedan Luft igen.

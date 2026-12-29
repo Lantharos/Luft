@@ -22,11 +22,11 @@
 	interface Props {
 		remote: RemoteLoginState;
 		current: RemoteLogin;
-		privateHomes: boolean | undefined;
+		encrypted: boolean | undefined;
 		onclose: () => void;
 	}
 
-	let { remote, current, privateHomes, onclose }: Props = $props();
+	let { remote, current, encrypted, onclose }: Props = $props();
 
 	let warning = $state<Warning | null>(null);
 	let checking = $state(false);
@@ -108,7 +108,7 @@
 		<p class="-mt-4 px-2 text-[13px] text-[var(--danger)]">{error}</p>
 	{/if}
 
-	{#if privateHomes}
+	{#if encrypted}
 		<p class="-mt-4 px-2 text-[13px] text-[var(--text-muted)]">{t('settings-remote-login-after-start')}</p>
 	{/if}
 

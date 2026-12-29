@@ -81,7 +81,7 @@ home-meet-download-text = Aip bheag do Windows agus Linux. Seiceálann sé do r�
 home-meet-room = Déanann sé spás
 home-meet-room-text = Ar Windows, laghdaíonn sé Windows le huirlisí Windows féin, mar sin níl fadhb ar bith le BitLocker. Ar Linux, coinníonn sé Luft i bhfillteán. Ní athraítear aon rud eile.
 home-meet-restart = Atosaigh isteach i Luft
-home-meet-restart-text = Bain triail as chomh fada agus is mian leat, ansin suiteáil é taobh le Windows, nó in áit do sheanchórais Linux agus do chomhaid á gcoinneáil. Filleann an chéad atosú eile ar a raibh agat.
+home-meet-restart-text = Bain triail as chomh fada agus is mian leat, ansin suiteáil é taobh le Windows. Filleann an chéad atosú eile ar a raibh agat.
 home-meet-usb = Cipín USB is fearr leat? Déanann Meet Luft ceann freisin, nó <a href="{ $iso }">scríobh an ISO tú féin</a>.
 home-meet-shot = Meet Luft, réidh chun triail a bhaint as Luft, do chuid rudaí a thabhairt leat nó é a shuiteáil
 

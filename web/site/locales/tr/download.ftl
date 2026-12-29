@@ -39,5 +39,5 @@ download-needs-usb-value = Kullanırsanız 4 GB veya üstü
 
 download-usb-heading = USB bellekle
 download-usb-write = ISO’yu Meet Luft, Fedora Media Writer, balenaEtcher ya da DD modunda Rufus ile yazın. Ventoy’lu bir bellek de olur: ISO’yu üzerine kopyalamanız yeterli.
-download-usb-start = Bilgisayarı önyükleme menüsünden bellekle başlatın; bu genellikle logo görünürken F12, F11 ya da Esc tuşudur. Luft’u yükle açılır; Luft’u Windows’un yanına, bütün bir sürücüye ya da başka bir Linux’un yerine yükleyebilir veya yalnızca denemenizi sağlar.
+download-usb-start = Bilgisayarı önyükleme menüsünden bellekle başlatın; bu genellikle logo görünürken F12, F11 ya da Esc tuşudur. Luft’u yükle açılır; Luft’u Windows’un yanına ya da bütün bir sürücüye yükleyebilir veya yalnızca denemenizi sağlar.
 download-usb-check = Bir indirmeyi denetlemek için sağlama toplamı dosyasını yanında tutun ve Linux’ta bu dosyayla <code>sha256sum -c</code> komutunu çalıştırın ya da Windows’ta <code>Get-FileHash</code> ile karşılaştırın.

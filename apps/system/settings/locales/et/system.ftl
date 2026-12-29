@@ -100,9 +100,6 @@ settings-login-signing-in = Sisselogimine
 settings-login-session = Vaikeseanss
 settings-login-session-description = Kasutatakse, kui keegi muud ei vali
 settings-login-session-automatic = Automaatne
-settings-login-automatic = Automaatne sisselogimine
-settings-login-automatic-description = Logib käivitamisel sisse ilma salasõnata
-settings-login-automatic-off = Väljas
 
 ## Updates
 
@@ -179,7 +176,6 @@ settings-about-memory = Mälu
 settings-about-storage = Salvestusruum
 settings-about-manage-drives = Halda kettaid
 settings-about-mount-internal = Haagi sisemised kettad sisselogimisel
-settings-about-old-system = Säilitati, kui Luft selle asendas · { $size }
 settings-about-other-system = Eemalda see, et anda Luftile { $size } ruumi
 settings-about-remove = Eemalda
 settings-about-software = Tarkvara
@@ -354,5 +350,4 @@ settings-apps-services-count =
     }
 settings-apps-full-access-off = See töötab liivakastis. Täielik ligipääs eemaldab liivakasti.
 settings-apps-full-access-give = Anna täielik ligipääs
-settings-about-earlier-luft = Jäänud andmekandjale, kust Luft teisaldati · { $size }
 settings-apps-folder-title = Vali rakendusele kaust

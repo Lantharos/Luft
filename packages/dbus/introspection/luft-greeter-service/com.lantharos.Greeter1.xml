@@ -45,15 +45,11 @@
     <method name="SetDefaultSession">
       <arg name="session" type="s" direction="in"/>
     </method>
-    <method name="SetAutomaticLogin">
-      <arg name="user" type="s" direction="in"/>
-    </method>
     <method name="RememberSession">
       <arg name="username" type="s" direction="in"/>
       <arg name="session" type="s" direction="in"/>
       <arg name="sign_in_method" type="s" direction="in"/>
     </method>
-    <property name="AutomaticLogin" type="s" access="read"/>
     <property name="DefaultSession" type="s" access="read"/>
     <property name="DeveloperTools" type="b" access="read"/>
     <property name="HiddenUsers" type="as" access="read"/>

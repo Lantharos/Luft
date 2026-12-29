@@ -1,6 +1,6 @@
 # Sushi
 
-Sushi is Luft's boot splash, in place of Plymouth. It keeps the firmware logo on screen from power-on to the login screen, asks for the disk passphrase when the TPM can't unlock it, shows update progress, and brings the logo back at shutdown, without the screen going black or showing text in between. SushiBoot, in the same folder, is the UEFI boot menu Luft starts through.
+Sushi is Luft's boot splash, in place of Plymouth. It keeps the firmware logo on screen from power-on to the login screen, asks for the recovery key or passphrase of a drive that needs one, explains why Luft couldn't start, and brings the logo back at shutdown, without the screen going black or showing text in between. SushiBoot, in the same folder, is the UEFI boot menu Luft starts through.
 
 How shim, SushiBoot, the signed startup images and the TPM fit together is in [Boot and recovery](https://docs.luft.computer/inside/system/boot/).
 

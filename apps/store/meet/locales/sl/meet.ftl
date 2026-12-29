@@ -41,8 +41,6 @@ problem-sticks = Pogonov USB ni bilo mogoče poiskati.
 problem-stick = Izdelava ključka se ni končala.
 problem-offer = Lufta trenutno ni mogoče prenesti. Preverite, ali ste povezani z internetom, ali pa uporabite ISO, ki ga že imate.
 problem-luft = Luftovega diska ni bilo mogoče pregledati.
-problem-resize = Spreminjanje velikosti Lufta se ni končalo.
-problem-cancel = Spremembe ni bilo mogoče preklicati.
 problem-give = Windows prostora ni mogel prevzeti nazaj.
 problem-declined = { $platform ->
     [linux] Meet Luft za delo z diskom potrebuje vaše dovoljenje. Ko se prikaže vprašanje, vnesite geslo.
@@ -52,7 +50,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Preizkusite Luft kar od tu, brez ključka USB. Če vam bo všeč, lahko Luft zamenja ta sistem in ohrani vaše datoteke.
+    [linux] Preizkusite Luft kar od tu, brez ključka USB.
    *[windows] Luft lahko živi kar ob sistemu Windows. Najprej ga preizkusite, ne da bi kar koli namestili, ko boste pripravljeni, pa vzemite s seboj svoje stvari.
 }
 hello-check = { $platform ->
@@ -157,12 +155,9 @@ linux-ready-description = Izberite, kako ga želite spoznati. Dokler se ne odlo�
 linux-ready-this-system = ta sistem
 linux-ready-update-description = Na voljo je novejša različica. Nadomesti tisto, ki jo hrani Meet Luft, in ohrani dnevnike preizkušanja.
 linux-ready-try-description = Znova zaženite v Luft, ne da bi kar koli spremenili. Naslednjič se kot običajno zažene { $system }.
-linux-ready-replace-title = Zamenjaj { $system }
-linux-ready-replace-description = Luft ga nadomesti in ohrani vaše datoteke, račun, omrežja Wi-Fi in druge diske. Stari sistem ostane, dokler ga ne odstranite.
 linux-ready-install-description = Znova zaženite v namestitveni program, da Luft namestite na drug disk ali v prosti prostor.
 linux-ready-remove = Odstrani Luft iz tega računalnika
 linux-ready-restart-try = Najprej shranite, kar delate. Luft se odpre v približno minuti, naslednji vnovični zagon pa vas vrne v { $system }.
-linux-ready-restart-replace = Najprej shranite, kar delate. Namestitveni program se odpre z že izbrano zamenjavo za { $system } in pokaže, kaj ostane, preden se kar koli spremeni.
 linux-ready-remove-title = Želite odstraniti Luft iz tega računalnika?
 linux-ready-remove-description = Izbrišejo se Luftove datoteke, njegove zagonske datoteke in zagonski vnos. Vse drugo ostane, kot je.
 
@@ -175,50 +170,17 @@ luft-checking = Pregledovanje Luftovega diska
 luft-description-beside = Luft je v tem računalniku nameščen ob sistemu Windows.
 luft-description-drive = Luft je nameščen na disku { $drive }.
 luft-bar-used = { $size }, zasedeno: { $used }
-luft-resize-title = Spremeni, koliko prostora ima Luft
-luft-resize-description = Luftu namenite več prostora sistema Windows ali pa ga nekaj vrnite sistemu Windows.
-luft-resize-passphrase = Luftov disk se odpre le s šifrirnim geslom, ki ga Luft med premikanjem ne more vnesti sam.
-luft-resize-start-first = Enkrat zaženite Luft, da lahko aplikaciji Meet Luft sporoči, kako poln je, nato se vrnite sem.
-luft-resize-apart = Med sistemom Windows in Luftom je druga particija, zato si prostora ne moreta deliti.
-luft-pending-grow = Luft se poveča ob naslednjem zagonu
-luft-pending-grow-description = Znova zaženite v Luft in ga pustite vklopljenega nekaj minut, da se preseli v novi prostor. Medtem ga lahko uporabljate.
-luft-pending-shrink = Luft naredi prostor ob naslednjem zagonu
-luft-pending-shrink-description = Znova zaženite v Luft in ga pustite vklopljenega nekaj minut, da premakne svoje datoteke. Nato v sistemu Windows znova odprite Meet Luft, da Windows dobi ta prostor.
-luft-pending-trim = Luft se zmanjša ob naslednjem zagonu
-luft-pending-trim-description = Znova zaženite v Luft in v približno minuti se bo zmanjšal.
 luft-windows-free-title = Prepusti prosti prostor sistemu Windows
 luft-windows-free-description = Prostora ({ $size }) takoj za sistemom Windows nič ne uporablja. Windows ga lahko vzame nazaj.
 luft-leftovers-title = Pospravi ostanke preizkusa Lufta
 luft-leftovers-description = Particije, ki jih je aplikacija Meet Luft ustvarila za zagon Lufta, so še vedno tukaj. Luft jih ne potrebuje več.
 luft-start = Znova zaženi v Luft
-luft-cancel = Prekliči spremembo
 luft-restart = Najprej shranite, kar delate. Luft se zažene v približno minuti, naslednji vnovični zagon pa vas vrne v Windows.
-luft-restart-pending = Najprej shranite, kar delate. Luft se zažene v približno minuti in sam premakne svoje datoteke, kar traja nekaj minut. Medtem ga lahko uporabljate.
 luft-remove = Odstrani Luft iz tega računalnika
 luft-remove-title = Želite odstraniti Luft iz tega računalnika?
 luft-remove-description = Luft in vse v njem se izbriše, skupaj { $size }, Windows pa dobi prostor nazaj. Računalnik bo kot prej zaganjal Windows. Tega ni mogoče razveljaviti.
 luft-remove-drive-description = Luft in vse v njem se izbriše z diska { $drive }, skupaj { $size }. Računalnik bo kot prej zaganjal Windows. Tega ni mogoče razveljaviti.
 luft-remove-confirm = Odstrani Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Koliko prostora za Luft?
-resize-description = Povlecite, da razdelite disk med sistem Windows in Luft. Luft spremembo izvede sam ob naslednjem zagonu.
-resize-measuring = Windows ugotavlja, koliko prostora lahko odstopi. Na velikem disku lahko to traja nekaj minut.
-resize-full = Luft je preveč zaseden, da bi ga bilo mogoče premakniti, Windows pa zanj ne more odstopiti dovolj prostora. Najprej sprostite nekaj prostora v Luftu ali v sistemu Windows.
-resize-drive-description = Povlecite, da izberete, koliko diska { $drive } zasede Luft. Luft spremembo izvede sam ob naslednjem zagonu.
-resize-drive-free = Prosto na disku { $drive }: { $size }
-resize-used = Luftove datoteke zasedajo { $size }.
-resize-least = Velikost spremenite za vsaj { $size }.
-resize-apply = Spremeni
-resize-grow-title = Želite Luftu nameniti še { $size }?
-resize-grow-description = Windows se takoj zmanjša. Luft se ob naslednjem zagonu preseli v novi prostor, kar traja nekaj minut. Računalnik naj ostane priključen na napajanje.
-resize-grow-drive-description = Luft ob naslednjem zagonu zasede prosti prostor na disku { $drive }, kar traja le trenutek.
-resize-trim-title = Želite Luft zmanjšati za { $size }?
-resize-trim-description = Luft se ob naslednjem zagonu zmanjša, prostor na disku { $drive } pa ostane prost.
-resize-shrink-title = Želite sistemu Windows vrniti { $size }?
-resize-shrink-description = Luft ob naslednjem zagonu premakne svoje datoteke, kar traja nekaj minut. Nato znova odprite Meet Luft in Windows bo prostor vzel nazaj. Računalnik naj ostane priključen na napajanje.
 
 ## Packing things to take along to Luft (the moving box)
 

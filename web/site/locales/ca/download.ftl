@@ -37,5 +37,5 @@ download-needs-usb-value = 4 GB o més, si en feu servir una
 
 download-usb-heading = Amb una memòria USB
 download-usb-write = Graveu la ISO amb Meet Luft, Fedora Media Writer, balenaEtcher o Rufus en mode DD. Una memòria amb Ventoy també serveix: només cal copiar-hi la ISO.
-download-usb-start = Engegueu l’ordinador des de la memòria amb el menú d’arrencada, normalment F12, F11 o Esc mentre es veu el logotip. S’obre Instal·la Luft, que pot posar Luft al costat de Windows, en una unitat sencera, en lloc d’un altre Linux, o simplement deixar-vos-el provar.
+download-usb-start = Engegueu l’ordinador des de la memòria amb el menú d’arrencada, normalment F12, F11 o Esc mentre es veu el logotip. S’obre Instal·la Luft, que pot posar Luft al costat de Windows, en una unitat sencera, o simplement deixar-vos-el provar.
 download-usb-check = Per comprovar una baixada, deseu el fitxer de suma de verificació al costat i executeu <code>sha256sum -c</code> amb aquest fitxer a Linux, o compareu-la amb <code>Get-FileHash</code> a Windows.

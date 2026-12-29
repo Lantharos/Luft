@@ -16,8 +16,8 @@
   </action>
 
   <action id="com.lantharos.trust.manage-encryption">
-    <description>Change how the disk is encrypted and unlocked</description>
-    <message>Authentication is required to change the disk's encryption</message>
+    <description>Manage accounts, their encrypted storage and trusted startup</description>
+    <message>Authentication is required to manage accounts and their encrypted storage</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
@@ -56,18 +56,8 @@
   </action>
 
   <action id="com.lantharos.trust.show-recovery-key">
-    <description>Show the recovery key of the disk or a drive</description>
-    <message>Authentication is required to show the recovery key</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin</allow_active>
-    </defaults>
-  </action>
-
-  <action id="com.lantharos.trust.accept-secure-boot-change">
-    <description>Let the TPM unlock the disk with this computer's new Secure Boot settings</description>
-    <message>Authentication is required to trust how this computer starts now</message>
+    <description>Show the recovery key of a drive</description>
+    <message>Authentication is required to show the drive's recovery key</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
@@ -88,26 +78,6 @@
   <action id="com.lantharos.trust.remove-other-systems">
     <description>Remove another system from this computer and give Luft its space</description>
     <message>Authentication is required to remove another system from this computer</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
-    </defaults>
-  </action>
-
-  <action id="com.lantharos.trust.resize-system">
-    <description>Change the size of Luft's partition</description>
-    <message>Authentication is required to change the size of Luft's partition</message>
-    <defaults>
-      <allow_any>auth_admin</allow_any>
-      <allow_inactive>auth_admin</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
-    </defaults>
-  </action>
-
-  <action id="com.lantharos.trust.move-system">
-    <description>Move Luft to another drive</description>
-    <message>Authentication is required to move Luft to another drive</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>

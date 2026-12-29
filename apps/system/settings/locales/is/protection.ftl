@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Hætta við
-settings-protection-continue = Halda áfram
 settings-protection-close = Loka
 settings-protection-restart = Endurræsa
 settings-protection-remove = Fjarlægja
@@ -51,9 +50,6 @@ settings-security-protections = Varnir
 settings-security-protected = Tækið þitt er varið
 settings-security-could-be-safer = Tækið þitt gæti verið öruggara
 settings-security-not-encrypted-description = Diskurinn í því er ekki dulritaður, svo hver sem tekur hann út getur lesið skrárnar þínar.
-settings-security-starts-differently-description = Ef þú breyttir Secure Boot-stillingum tölvunnar skaltu staðfesta það svo diskurinn opnist aftur sjálfkrafa.
-settings-security-needed-recovery-key = Diskurinn þurfti endurheimtarlykilinn
-settings-security-needed-recovery-key-description = Tengdu öryggiskubbinn aftur svo diskurinn opnist sjálfkrafa.
 settings-security-firmware-ready-description = Fastbúnaðaruppfærslur fyrir vélbúnaðinn þinn eru tilbúnar í Uppfærslum.
 settings-security-encrypted-secure-boot = Diskurinn þinn er dulritaður og Secure Boot athugar hvernig hann ræsist.
 settings-security-encrypted = Diskurinn þinn er dulritaður.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Þetta er ekki í boði á þessari tölvu:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Dulritun tækis
 settings-encryption-not-encrypted = Slökkt
-settings-encryption-not-encrypted-reinstall = Slökkt, og aðeins er hægt að dulrita þessa tölvu með því að setja Luft upp aftur
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Kveikja
-settings-encryption-after-restart = Byrjar að dulrita þegar þú endurræsir
-settings-encryption-encrypting = Dulritar, { $percent } lokið
-settings-encryption-encrypting-paused = Dulritar, hlé við { $percent } þar til tölvan er tengd við rafmagn
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Ekki dulrita
-settings-encryption-turn-on-title = Dulrita þessa tölvu
-settings-encryption-turn-on-blocked = Ekki er hægt að dulrita þessa tölvu núna
-settings-encryption-turn-on-description = Skrárnar þínar verða þar sem þær eru.
-settings-encryption-check-in-place = Luft getur dulritað disksneiðina sína þar sem hún er.
-settings-encryption-check-not-in-place = Ekki er hægt að dulrita disksneið Luft þar sem hún er. Settu Luft upp aftur til að dulrita hana.
-settings-encryption-check-plugged-in = Tölvan er tengd við rafmagn.
-settings-encryption-check-on-battery = Tengdu tölvuna við rafmagn. Dulritun tekur nokkra stund og tölvan ætti ekki að verða rafmagnslaus á miðri leið.
-settings-encryption-save-key-title = Vistaðu endurheimtarlykilinn
-settings-encryption-save-key-description = Geymdu hann annars staðar en á þessari tölvu.
-settings-encryption-unlock-title = Hvernig diskurinn opnast
-settings-encryption-unlock-chip = Öryggiskubburinn opnar diskinn sjálfkrafa þegar tölvan ræsist, svo lengi sem ekkert breytir því hvernig hún ræsist.
-settings-encryption-unlock-passphrase = Veldu lykilsetningu til að slá inn í hvert sinn sem tölvan ræsist.
-settings-encryption-ready-title = Tilbúið til að dulrita
-settings-encryption-summary-room = Luft býr núna til pláss á disksneiðinni sinni og byrjar að dulrita þegar þú endurræsir.
-settings-encryption-summary-background = Síðan dulritar það í bakgrunni á meðan þú notar tölvuna. Hafðu hana í sambandi. Truflun setur það aðeins á bið.
-settings-encryption-summary-chip = Þar til það er búið geymir öryggiskubburinn endurheimtarlykilinn, svo endurræsing biður ekki um neitt.
-settings-encryption-summary-recovery-key = Þar til það er búið biður það um endurheimtarlykilinn við ræsingu í stað lykilsetningarinnar þinnar.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Dulrita
-settings-encryption-making-room = Býr til pláss
-settings-encryption-unlocks-chip-pin = Opnast með öryggiskubbnum og PIN-númerinu þínu
-settings-encryption-unlocks-chip = Opnast sjálfkrafa með öryggiskubbnum
-settings-encryption-unlocks-passphrase = Biður um lykilsetninguna þína við ræsingu
-settings-encryption-unlocks-security-key = Opnast með öryggislyklinum þínum við ræsingu
-settings-encryption-unlocks-recovery-key = Biður um endurheimtarlykilinn þinn við ræsingu
+settings-encryption-starts-differently = Þessi tölva ræsist öðruvísi núna
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } dulritað drif opnast með þessari tölvu
    *[other] { $count } dulrituð drif opnast með þessari tölvu
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Þessi tölva ræsist öðruvísi núna
-settings-encryption-starts-differently-description = Secure Boot-stillingar hennar breyttust, svo diskurinn bað um endurheimtarlykilinn. Ef þú gerðir breytinguna skaltu staðfesta hana svo diskurinn opnist aftur sjálfkrafa
-settings-encryption-confirm = Staðfesta
-settings-encryption-asked-recovery-key = Diskurinn bað um endurheimtarlykilinn
-settings-encryption-relink-description = Tengdu öryggiskubbinn aftur svo diskurinn opnist sjálfkrafa
-settings-encryption-relink = Tengja aftur
-settings-encryption-chip-unlock = Opna með öryggiskubbnum
-settings-encryption-chip-unlock-on = Svo lengi sem ekkert breytir því hvernig tölvan ræsist
-settings-encryption-chip-unlock-off = Svo þú þurfir ekki að slá inn lykilsetningu við ræsingu
-settings-encryption-pin = PIN-númer við ræsingu
-settings-encryption-change = Breyta
-settings-encryption-add-pin-row = Bæta við PIN-númeri við ræsingu
-settings-encryption-add-pin-row-description = Heldur diskinum læstum jafnvel þótt tölvunni sé stolið
-settings-encryption-add-pin = Bæta við PIN-númeri
-settings-encryption-new-key-description = Diskurinn var ekki enn með endurheimtarlykil. Geymdu þennan annars staðar en á þessari tölvu.
-settings-encryption-stop-chip-title = Hætta að opna með öryggiskubbnum?
-settings-encryption-stop-chip-passphrase = Tölvan biður um lykilsetninguna þína í hvert sinn sem hún ræsist.
-settings-encryption-stop-chip-recovery-key = Tölvan biður um endurheimtarlykilinn þinn í hvert sinn sem hún ræsist, svo hafðu hann við höndina.
-settings-encryption-stop-chip = Hætta að opna
-settings-encryption-remove-pin-title = Fjarlægja PIN-númerið?
-settings-encryption-remove-pin-description = Diskurinn opnast aftur sjálfkrafa þegar tölvan ræsist.
-settings-encryption-remove-pin = Fjarlægja PIN-númer
-settings-encryption-unlock-disk-title = Opnaðu diskinn
-settings-encryption-unlock-disk-description = Þessi breyting krefst endurheimtarlykilsins eða lykilsetningarinnar sem þú slærð inn þegar tölvan ræsist.
-settings-encryption-unlock-disk-field = Endurheimtarlykill eða lykilsetning
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Biðja einnig um PIN-númer
-settings-encryption-chip-setup-description = Öryggiskubburinn í tölvunni opnar diskinn sjálfkrafa við ræsingu, svo þú þarft ekki lengur að slá inn lykilsetningu fyrst.
-settings-encryption-add-pin-title = Bæta við PIN-númeri
-settings-encryption-add-pin-description = Þú slærð það inn í hvert sinn sem tölvan ræsist. Án þess helst diskurinn læstur, jafnvel þótt einhver taki alla tölvuna.
-settings-encryption-change-pin-title = Breyta PIN-númerinu
-settings-encryption-change-pin-description = Þú slærð nýja PIN-númerið inn í hvert sinn sem tölvan ræsist.
-settings-encryption-change-pin = Breyta PIN-númeri
-settings-encryption-relink-title = Tengja öryggiskubbinn aftur
-settings-encryption-relink-pin-description = Sláðu inn PIN-númerið sem þú vilt nota við ræsingu.
-settings-encryption-ask-pin-step = Bætir við skrefi við ræsingu.
-settings-encryption-pin-field = PIN-númer
-settings-encryption-new-pin-field = Nýtt PIN-númer
-settings-encryption-pin-length = { $min } til { $max } tölustafir
-settings-encryption-pin-digits-only = Notaðu aðeins tölustafi
-settings-encryption-pin-too-short = { $min ->
-    [one] Notaðu að minnsta kosti { $min } tölustaf
-   *[other] Notaðu að minnsta kosti { $min } tölustafi
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Notaðu í mesta lagi { $max } tölustaf
-   *[other] Notaðu í mesta lagi { $max } tölustafi
-}
-settings-encryption-pins-differ = PIN-númerin passa ekki saman
-settings-encryption-confirm-field = Staðfesta
-settings-encryption-type-again = Sláðu það inn aftur
-
-## Recovery key
-
-settings-recovery-title = Endurheimtarlykill
-settings-recovery-description = Hleypir þér inn ef diskurinn getur ekki opnast sjálfkrafa
-settings-recovery-show = Sýna
-settings-recovery-replace = Skipta út
-settings-recovery-replace-title = Skipta út endurheimtarlyklinum?
-settings-recovery-replace-description = Núverandi lykill hættir að virka og þú færð nýjan til að vista.
-settings-recovery-replace-key = Skipta út lykli
-settings-recovery-shown-title = Endurheimtarlykillinn þinn
-settings-recovery-shown-description = Sláðu hann inn ef tölvan biður einhvern tímann um endurheimtarlykil við ræsingu. Geymdu afrit annars staðar en á þessari tölvu.
-settings-recovery-fresh-title = Vistaðu nýja endurheimtarlykilinn
-settings-recovery-fresh-description = Fyrri lykillinn virkar ekki lengur. Geymdu þennan á pappír eða í lykilorðastjóra.
 
 ## Passwords and keys (the keyring)
 

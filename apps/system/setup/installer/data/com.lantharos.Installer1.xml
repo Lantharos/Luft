@@ -12,7 +12,7 @@
     Progress: 0 to 1 over the whole install.
     SecureBootCode: once finished, the code to type when the computer next starts so Secure Boot trusts Luft's
       signing key, or empty when it already does or Secure Boot is off.
-    Erased: whether an install that failed had already erased the drive or the system it was replacing.
+    Erased: whether an install that failed had already erased the drive.
     Version: the version of Luft the USB stick installs, such as "1.2-nightly.21", or empty when it doesn't say.
     Early: whether this image's build marked Luft as still early, which Install Luft says before anything is written.
     StableReleased: whether a stable version of Luft was out when this image was built.
@@ -38,20 +38,18 @@
     <!-- JSON: drives with their free spaces, EFI system partition and Windows (size, used, smallest it can
          shrink to, room for Luft, version, fast startup, whether its clock is in UTC, how many
          Bluetooth devices it has paired, and why it can't shrink: "bitlocker", "hibernated",
-         "dirty" or "full"), drives Luft can't use ("running", "read-only", "too-small"), hints read from
-         Windows (time zone, keyboard, locale) and the smallest size Luft needs. -->
+         "dirty" or "full") and the names of the Linux systems installed on them, drives Luft can't use
+         ("running", "read-only", "too-small"), hints read from Windows (time zone, keyboard, locale) and
+         the smallest size Luft needs. -->
     <method name="Survey">
       <arg name="survey" type="s" direction="out"/>
     </method>
     <!-- JSON: {"target": {"kind": "whole", "drive"} | {"kind": "alongside", "drive", "size"} |
-         {"kind": "free", "drive", "offset"} | {"kind": "replace", "system"}, "variant": "default" | "nvidia",
-         "windows": {"fastStartupOff", "universalClock", "bluetooth"}, "encryption": {"recoveryKey", "passphrase"} | null,
-         "forSomeoneElse": true | false}.
-         Starts right away; the Windows choices apply to the Windows on that drive. With encryption, Luft's partition
-         is encrypted with the recovery key from trustd's GenerateRecoveryKey, and the passphrase too when the TPM
-         can't unlock it; replacing a system while keeping its files can't be encrypted. For someone else,
-         the install needs no account, leaves the partition for people's homes empty and starts in the
-         "handover" phase; it can't replace another system. -->
+         {"kind": "free", "drive", "offset"}}, "variant": "default" | "nvidia",
+         "windows": {"fastStartupOff", "universalClock", "bluetooth"}, "forSomeoneElse": true | false}.
+         Starts right away; the Windows choices apply to the Windows on that drive. For someone else, the
+         install needs no account, leaves the partition for people's homes empty and starts in the
+         "handover" phase. -->
     <method name="Install">
       <arg name="request" type="s" direction="in"/>
     </method>
@@ -67,7 +65,7 @@
     <method name="Configure">
       <arg name="regional" type="s" direction="in"/>
     </method>
-    <!-- The account signs in automatically once, into first-run setup. -->
+    <!-- The owner's account, whose first sign-in opens first-run setup. -->
     <method name="CreateAccount">
       <arg name="name" type="s" direction="in"/>
       <arg name="full_name" type="s" direction="in"/>
@@ -78,7 +76,7 @@
     <method name="UseLanguage">
       <arg name="language" type="s" direction="in"/>
     </method>
-    <!-- Only the account setup is pending for: stops signing in automatically. -->
+    <!-- Only the account setup is pending for: ends first-run setup. -->
     <method name="FinishFirstBoot"/>
     <!-- In the "handover" phase: makes the next start the owner's ("unclaimed"). -->
     <method name="LeaveToOwner"/>

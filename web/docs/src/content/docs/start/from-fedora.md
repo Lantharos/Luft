@@ -1,13 +1,19 @@
 ---
-title: Moving to Luft from Fedora
-description: Replace a Fedora installation with Luft and keep your home folder, accounts, network and the packages you installed.
+title: Moving from Fedora or another Linux
+description: Back up your files, install Luft on the drive or next to your current Linux, and bring your files, apps and packages over.
 sidebar:
-  order: 8
+  order: 6
 asks:
   - switch from fedora
   - upgrade fedora to luft
-  - { ask: keep my files from fedora, to: what-stays }
-  - { ask: where did my dnf packages go, to: what-stays }
+  - switch from ubuntu
+  - switch from arch
+  - { ask: keep my files from fedora, to: back-up-your-files }
+  - { ask: keep home folder, to: back-up-your-files }
+  - { ask: separate home partition, to: back-up-your-files }
+  - { ask: dual boot with linux, to: next-to-your-current-linux }
+  - { ask: install next to ubuntu, to: next-to-your-current-linux }
+  - { ask: where did my dnf packages go, to: bring-everything-over }
   - { ask: dnf install, to: whats-different, shared: true }
   - { ask: sudo dnf upgrade, to: whats-different }
   - { ask: rpm fusion, to: whats-different }
@@ -15,26 +21,40 @@ asks:
   - { ask: no grub, to: whats-different }
 ---
 
-Luft is built on Fedora, so moving over keeps most of what you're used to: the same kernel, drivers and command-line tools. What changes is how the system is put together. Fedora installs and updates packages one by one; Luft is one sealed image that updates as a whole, with your apps and tools kept apart from it.
+Luft is built on Fedora, so a lot of what you're used to stays: the same kernel, drivers and command-line tools. What changes is how the system is put together. Fedora installs and updates packages one by one; Luft is one sealed image that updates as a whole, with your apps and tools kept apart from it.
 
-## Moving over with Meet Luft
+Luft is always a fresh installation, with an encrypted home for each person. Your files come over as copies, from a backup or straight from the Linux you have now.
 
-1. Download [Meet Luft for Linux](https://dl.schelf.store/lantharos/meet/latest/linux-x86_64/app-image), make it executable and start it.
-2. It checks your computer and copies Luft into a folder, without touching your partitions.
-3. Choose **Replace** on *Luft is ready*. The computer restarts into the installer, which explains what stays and what changes. Nothing happens until you confirm.
+## Back up your files
 
-A [USB stick](/start/usb-stick/) works just as well: choose **Replace** under *Where Luft goes*.
+Installing Luft on a whole drive erases everything on it, a separate `/home` partition included. Copy what you want to keep to another drive first:
 
-Replacing works with Fedora Workstation's default layout, btrfs with separate `root` and `home` subvolumes, and with any system whose `/home` is its own partition. An encrypted `/home` can't be replaced.
+- Your documents, photos and other folders.
+- Hidden files and folders you'd miss, such as `~/.ssh`, `~/.gitconfig` and the settings of your apps in `~/.config` and `~/.var/app`. Rover, GNOME Files and Dolphin show them with <kbd>Ctrl</kbd>+<kbd>H</kbd>.
+- The names of your packages, to look through later. On Fedora, `dnf repoquery --userinstalled` lists the ones you asked for.
 
-## What stays
+Open a few of the copies before you go on. A backup is a good idea even when your current system stays, since installing changes the drive.
 
-- **Your home folder**, untouched: documents, dotfiles, app settings, and Flatpak apps you installed for your own account.
-- **Every account**, with the same user name, IDs and password.
-- **Network connections**, Wi-Fi passwords included, plus the computer's name and SSH host keys.
-- **Other drives** that Fedora mounted at startup.
+## Install Luft
 
-The old system is kept as a btrfs subvolume called `old-system` until you remove it, so its files are still there if you need something. [Removing the old system](/system/remove-other-systems/) frees its space.
+Start from a [USB stick](/start/usb-stick/). [Meet Luft](/start/meet-luft/#trying-luft-from-linux) lets you try Luft without one, and can install it on another drive, but not on the drive it runs from.
+
+### On the whole drive
+
+Choose **Use a whole drive** when it asks where Luft should go. Install Luft says which systems are on each drive, and nothing is erased until you confirm.
+
+### Next to your current Linux
+
+Choose **Custom**, make at least 32 GB of free space in Disks, for example by making your Linux partition smaller, then pick that space. Your Linux stays as it is, and you choose what starts in the firmware's boot menu.
+
+## Bring everything over
+
+- **Files.** Open the backup in [Rover](/apps/rover/) and copy them into your home folder. If your old Linux is still on the computer, its drive shows up in Rover too.
+- **Apps.** Get them from [Schelf](/apps/schelf/), which has Flathub's apps and AppImages.
+- **Packages.** `schelf install` adds command-line tools and services from Fedora. See [System packages](/system/system-packages/).
+- **Wi-Fi.** The networks you join while installing stay.
+
+When you no longer need the old system, [remove it](/system/remove-other-systems/) and use its space for [Luft or your files](/system/remove-other-systems/#where-the-space-goes).
 
 ## What's different
 
@@ -52,5 +72,3 @@ The old system is kept as a btrfs subvolume called `old-system` until you remove
 | GNOME | [Kestrel](/desktop/overview/), Luft's own desktop. GNOME apps keep working |
 
 Typing `dnf install` out of habit still works: Luft asks whether to install it with Schelf instead. Install scripts that run `sudo dnf install -y` get their packages as system packages, without a question.
-
-Packages you installed with dnf don't come over, and neither do system-wide Flatpak apps. Get the apps again from Schelf. A computer that kept its files [can't have system packages](/start/replace-linux/#what-doesnt-work-on-such-a-computer).

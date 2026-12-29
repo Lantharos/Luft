@@ -1,10 +1,7 @@
 #!/usr/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
-: "${LUFT_VM:?Set LUFT_VM to the running migrated test guest}"
-if [[ -f "$LUFT_VM/resumed.log" ]]; then
-    grep -aqF 'Account imported' "$LUFT_VM/resumed.log"
-fi
+: "${LUFT_VM:?Set LUFT_VM to the running test guest}"
 control() {
     python3 os/vm/control.py --vm "$LUFT_VM" "$@"
 }
@@ -24,14 +21,6 @@ fi
 capture greeter
 control key ret
 sleep 1
-if [[ ${1:-} == --activate ]]; then
-    shift
-    guest activation
-    capture activation
-    control type 'letter advice cage absurd amount doctor acoustic avoid letter advice cage above'
-    control key ret
-    sleep 1
-fi
 capture password
 guest trace
 control type owner-password

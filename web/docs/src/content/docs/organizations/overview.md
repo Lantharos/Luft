@@ -25,6 +25,6 @@ Luft runs the same way on one computer or on a thousand. An organization can tak
 
 People see what you decided. Settings shows a managed setting as it is and doesn't let them change it, and **System** says who manages the computer and lists everything you decided, in plain words.
 
-Your own Luft stays yours: it's signed with keys that never leave your hands, your computers only take updates you signed, and their disks only unlock for startup images you signed.
+Your own Luft stays yours: it's signed with keys that never leave your hands, your computers only take updates you signed, and with trusted startup they only accept startup images you signed.
 
 Questions, need a hand, or missing something you need? Write to us at [hello@lantharos.com](mailto:hello@lantharos.com).

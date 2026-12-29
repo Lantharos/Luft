@@ -5,8 +5,7 @@
 	import type { Drive, LuftGift } from '#lib/bindings.js';
 	import { CANCELLED, WAIT } from '#lib/bridge/index.js';
 	import { KeyRequest } from '#lib/encryption.svelte.js';
-	import { inner } from '#lib/format.js';
-	import { luftSize, luftVolume, roomAfter } from '#lib/luft.js';
+	import { luftSize } from '#lib/luft.js';
 	import { dialogs } from '../dialogs.svelte';
 	import KeyPrompt from '../encryption/KeyPrompt.svelte';
 
@@ -19,7 +18,7 @@
 
 	let { drive, offset, size, onclose }: Props = $props();
 
-	type Phase = 'loading' | 'confirm' | 'working' | 'key' | 'grown' | 'at-start' | 'failed';
+	type Phase = 'loading' | 'confirm' | 'working' | 'key' | 'grown' | 'failed';
 
 	const request = new KeyRequest(true);
 
@@ -29,31 +28,16 @@
 	let grown = $state(0);
 	let error = $state('');
 
-	let after = $derived(roomAfter(drive));
-	let luft = $derived(luftVolume(drive));
-	let used = $derived(luft ? inner(luft).used : null);
-	let growth = $derived(gift && gift.kind !== 'refused' ? gift.growth : null);
-	let alsoAfter = $derived(growth === 'at-start' && after !== null && after.offset !== offset ? after.size : 0);
-
 	let title = $derived.by(() => {
 		if (phase === 'grown') return t('disks-give-grown', { size: bytes(grown) });
-		if (phase === 'at-start') return t('disks-give-at-start');
 		if (phase === 'failed') return t('disks-give-failed');
 		if (gift?.kind === 'refused') return t('disks-give-refused');
-		return t('disks-give-title', { size: bytes(size + alsoAfter) });
+		return t('disks-give-title', { size: bytes(size) });
 	});
 
 	let moving = $derived.by(() => {
 		if (gift?.kind !== 'move-first') return '';
 		return `${t('disks-give-move-first', { name: gift.name, size: bytes(gift.size) })} ${t('disks-give-move-first-keep-on', { name: gift.name })}`;
-	});
-
-	let growing = $derived.by(() => {
-		if (growth === 'now') return t('disks-give-now');
-		if (growth !== 'at-start') return '';
-		const moves = alsoAfter ? t('disks-give-moves-then-grows', { size: bytes(alsoAfter) }) : t('disks-give-moves-then-fills');
-		const copies = used === null ? t('disks-give-copies') : t('disks-give-copies-size', { size: bytes(used) });
-		return `${moves} ${copies} ${t('disks-give-plugged-in')}`;
 	});
 
 	$effect(() => {
@@ -78,8 +62,6 @@
 			if (given.kind === 'grown') {
 				grown = given.bytes;
 				phase = 'grown';
-			} else if (given.kind === 'at-start') {
-				phase = 'at-start';
 			} else {
 				request.asking = true;
 				phase = 'key';
@@ -116,14 +98,6 @@
 		}
 	}
 
-	async function restart() {
-		try {
-			await commands.disksRestart(WAIT);
-		} catch (caught) {
-			error = errorText(caught);
-		}
-	}
-
 	function makePartition() {
 		dialogs.open({ kind: 'create', drive, offset, size });
 	}
@@ -142,7 +116,7 @@
 		{#if moving}
 			<p class="text-[13.5px] leading-relaxed">{moving}</p>
 		{/if}
-		<p class="text-[13.5px] leading-relaxed">{growing}</p>
+		<p class="text-[13.5px] leading-relaxed">{t('disks-give-now')}</p>
 	{:else if phase === 'working' && moved}
 		<div class="flex flex-col gap-2">
 			<ProgressBar fraction={moved.total ? moved.copied / moved.total : null} label={t('disks-give-moving')} />
@@ -153,11 +127,6 @@
 	{:else if phase === 'key'}
 		<p class="text-[13.5px] leading-relaxed">{t('disks-give-key')}</p>
 		<KeyPrompt {request} onsubmit={unlockAndGrow} />
-	{:else if phase === 'at-start'}
-		<p class="text-[13.5px] leading-relaxed">{growing}</p>
-		{#if error}
-			<p class="text-[13px] leading-relaxed text-[var(--danger)]">{error}</p>
-		{/if}
 	{:else if phase === 'grown'}
 		<p class="text-[13.5px] leading-relaxed">{t('disks-give-has', { size: bytes(luftSize(drive)) })}</p>
 	{:else if phase === 'failed'}
@@ -176,9 +145,6 @@
 		{:else if phase === 'key'}
 			<button type="button" class="button" onclick={onclose}>{t('disks-later')}</button>
 			<button type="button" class="button primary" disabled={!request.key} onclick={unlockAndGrow}>{t('disks-give-action')}</button>
-		{:else if phase === 'at-start'}
-			<button type="button" class="button" onclick={onclose}>{t('disks-later')}</button>
-			<button type="button" class="button primary" onclick={restart}>{t('disks-restart')}</button>
 		{:else}
 			<button type="button" class="button primary" onclick={onclose}>{t('disks-done')}</button>
 		{/if}

@@ -102,15 +102,6 @@ fn start_next(number: u16) -> Result<()> {
         .status()
 }
 
-pub fn start_label_next(label: &str) -> Result<()> {
-    let number = options::all()
-        .iter()
-        .find(|option| option.label == label)
-        .map(|option| option.number)
-        .context("The firmware lost the start entry")?;
-    start_next(number)
-}
-
 /// The partition the first of `entries` in the firmware's order starts from.
 pub fn first_partition(entries: &[Entry], options: &[LoadOption]) -> Option<String> {
     options::order()

@@ -54,10 +54,10 @@ pub fn erase() -> Result<()> {
     require_whole_drives()?;
     ensure!(
         login::installed(),
-        Unsupported("Upgrade this computer's storage before erasing it.".to_owned())
+        Unsupported("Nobody owns this computer yet, so there's nothing to erase.".to_owned())
     );
     remove_other_versions()?;
-    let top = TopLevel::mount(&SystemDisk::find()?)?;
+    let top = TopLevel::mount(&SystemDisk::find()?.source)?;
     let marker = Marker::at(top.path());
     marker
         .forget_chosen()

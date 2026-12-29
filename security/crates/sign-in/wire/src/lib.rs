@@ -9,60 +9,10 @@ pub use luft_keyring_wire::{FrameError, Secret, Token, read, write};
 
 pub const SOCKET: &str = "/run/luft-sign-in/verify";
 pub const STORAGE: &str = "/run/luft-sign-in/storage";
-pub const GATE: &str = "/run/luft-sign-in/migration";
 /// There once trustd has undone what was changed in the account files while storage was locked.
 pub const SETTLED: &str = "/run/trustd/accounts-settled";
 /// The PAM setting with the seconds until a password may be tried again.
 pub const DELAY: &CStr = c"LUFT_PASSWORD_DELAY";
-pub const MIGRATION: &str = "/run/luft-sign-in/migration/prepare";
-
-#[derive(Serialize, Deserialize)]
-pub enum Migration {
-    Check(String),
-    /// The digest of someone's key, to save it or to compare it with the one that's saved.
-    Enroll(String, [u8; 32]),
-    /// Someone doesn't have the key they saved any more.
-    Forget(String),
-    /// Which of the settings people made themselves the new system won't use.
-    Settings,
-    Prepare {
-        user: String,
-        personal: Secret,
-        /// What opens the drive when it's encrypted already.
-        disk: Option<Secret>,
-    },
-    /// Someone signs in because the upgrade can't go on. Nothing answers it.
-    Later,
-}
-
-#[derive(Serialize, Deserialize)]
-pub enum Preparation {
-    Personal,
-    /// Who still has to save a key.
-    Waiting(Vec<String>),
-    Enrolled,
-    Unencrypted,
-    /// The files in `/etc` that the new system brings itself.
-    LeftOut(Vec<String>),
-    /// How much of the new system is downloaded, in percent. Another answer follows.
-    Downloading(u8),
-    /// Only a restart is left.
-    Ready,
-    WrongKey,
-    Power,
-    /// The new system can't be downloaded without the internet.
-    Offline,
-    /// How many gigabytes have to be freed first.
-    Space(u64),
-    /// An update waits for a restart.
-    Update,
-    /// The recovery key is of the older kind, which has to be replaced first.
-    OlderKey,
-    /// The drive or the accounts are set up in a way that can't be upgraded.
-    Unsupported,
-    Failed,
-}
-
 pub const LEASES: &str = "/run/trustd/leases";
 
 pub fn exchange(message: Session) -> io::Result<Admission> {
@@ -84,7 +34,6 @@ pub enum Admission {
     Wait(u64),
     Ready,
     Machine,
-    Activate,
     Managed,
     CreateRecovery,
     ConfirmRecovery,

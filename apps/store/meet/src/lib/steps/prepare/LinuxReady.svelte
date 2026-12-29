@@ -1,5 +1,4 @@
 <script lang="ts">
-	import ArrowRightLeft from '@luft/symbols/icons/arrow-right-left';
 	import HardDriveDownload from '@luft/symbols/icons/hard-drive-download';
 	import RefreshCw from '@luft/symbols/icons/refresh-cw';
 	import Sparkles from '@luft/symbols/icons/sparkles';
@@ -12,20 +11,10 @@
 	import { session } from '#lib/state/meet.svelte.js';
 	import { maker } from '#lib/state/stick.svelte.js';
 
-	const REPLACEABLE = ['subvolumes', 'separateHome'];
-
 	let restarting = $state<Intent | null>(null);
 	let removing = $state(false);
 	let system = $derived(session.linux?.system ?? t('linux-ready-this-system'));
-	let replaceable = $derived(REPLACEABLE.includes(session.linux?.layout ?? ''));
-
-	let restartNote = $derived(
-		restarting === 'try'
-			? t('linux-ready-restart-try', { system })
-			: restarting === 'replace'
-				? t('linux-ready-restart-replace', { system })
-				: t('ready-restart-install')
-	);
+	let restartNote = $derived(restarting === 'try' ? t('linux-ready-restart-try', { system }) : t('ready-restart-install'));
 
 	function restart() {
 		const intent = restarting!;
@@ -50,21 +39,13 @@
 			/>
 		{/if}
 		<Choice icon={Sparkles} title={t('ready-try-title')} description={t('linux-ready-try-description', { system })} onclick={() => (restarting = 'try')} />
-		{#if replaceable}
-			<Choice
-				icon={ArrowRightLeft}
-				title={t('linux-ready-replace-title', { system })}
-				description={t('linux-ready-replace-description')}
-				onclick={() => (restarting = 'replace')}
-			/>
-		{/if}
 		<Choice
 			icon={HardDriveDownload}
 			title={t('ready-install-title')}
 			description={t('linux-ready-install-description')}
 			onclick={() => (restarting = 'install')}
 		/>
-		<Choice icon={Usb} title={t('stick-title')} description={t('ready-stick-description')} onclick={() => maker.open()} />
+		<Choice icon={Usb} title={t('stick-title')} description={t('linux-ready-stick-description', { system })} onclick={() => maker.open()} />
 	</div>
 	{#if session.failure}
 		<div class="mt-4"><Problem failure={session.failure} /></div>

@@ -165,7 +165,6 @@ fn open_image(
     mapping: &str,
     target: &str,
     credential: Credential<'_>,
-    home_recovery: Option<&Secret>,
 ) -> Result<()> {
     let directory = image
         .parent()
@@ -183,21 +182,13 @@ fn open_image(
     );
     let Credential { factor, keys } = credential;
     if opened(mapping)? {
-        if let Some(phrase) = home_recovery {
-            account::verify_recovery(image, phrase)?;
-        } else {
-            account::verify_credential(image, id, factor, &keys.home)?;
-        }
+        account::verify_credential(image, id, factor, &keys.home)?;
         if take_back(image, mapping)? {
             return mount_with(target, mapping, || Ok(()));
         }
     }
     mount_with(target, mapping, || {
-        if let Some(phrase) = home_recovery {
-            account::recover(image, mapping, phrase)?;
-        } else {
-            account::unlock(image, id, mapping, factor, &keys.home)?;
-        }
+        account::unlock(image, id, mapping, factor, &keys.home)?;
         if let Err(error) = skip_image_cache(mapping) {
             eprintln!("A home is kept in memory twice: {error:#}");
         }
@@ -217,7 +208,6 @@ pub fn open_session(device: &Path, id: &str, password: &Secret) -> Result<()> {
             keys: &keys,
         },
         startup::required(&startup::metadata(device)?)?,
-        None,
         None,
         |_| Ok(()),
     )
@@ -281,21 +271,12 @@ pub(super) fn lock_unused() -> Result<()> {
     Ok(())
 }
 
-pub(super) fn with_recovery<T>(
-    device: &Path,
-    recovery: &Secret,
-    action: impl FnOnce() -> Result<T>,
-) -> Result<T> {
-    with_access(device, &account::Access::initial(device, recovery)?, action)
-}
-
 pub(super) fn with_home(
     device: &Path,
     id: &str,
     credential: Credential<'_>,
     trusted: bool,
     recovery: Option<&account::Access>,
-    home_recovery: Option<&Secret>,
     publish: impl FnOnce(&str) -> Result<()>,
 ) -> Result<()> {
     let existing = machine_mounted(device)?;
@@ -320,14 +301,13 @@ pub(super) fn with_home(
     }
     let (target, mapping) = home(id);
     let image = Path::new(STATE).join("homes").join(format!("{id}.home"));
-    let opened =
-        open_image(&image, id, &mapping, &target, credential, home_recovery).and_then(|()| {
-            let result = publish(&target);
-            if result.is_err() {
-                close(&target, &mapping)?;
-            }
-            result
-        });
+    let opened = open_image(&image, id, &mapping, &target, credential).and_then(|()| {
+        let result = publish(&target);
+        if result.is_err() {
+            close(&target, &mapping)?;
+        }
+        result
+    });
     if opened.is_err() && !existing {
         if prepared {
             Tool::new("umount").arg(STATE).status()?;

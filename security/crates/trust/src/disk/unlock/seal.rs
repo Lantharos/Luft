@@ -1,11 +1,10 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use sha2::{Digest, Sha256};
 
-use super::{generations, keys, luks, volume};
-use crate::errors::Unsupported;
+use super::{generations, keys, luks, startup, volume};
 use crate::keys::mok;
 use crate::paths;
 use crate::system::firmware::efi::{self, SecureBoot};
@@ -17,7 +16,6 @@ const SEALED_FORBIDDEN: &str = "tpm-sealed-forbidden";
 const PREDICTED: &str = "tpm-predicted";
 const CHANGED: &str = "tpm-secure-boot-changed";
 const INSTALLED: &str = "tpm-sealed-when-installed";
-const SEALED_THIS_START: &str = "tpm-sealed";
 const AHEAD: &str = "tpm-sealed-ahead";
 const AHEAD_THIS_START: &str = "tpm-sealed-ahead";
 
@@ -64,7 +62,7 @@ fn mark_changed() -> Result<()> {
     if !secure_boot_changed() {
         write(CHANGED, "")?;
         eprintln!(
-            "Secure Boot settings changed in a way Luft didn't expect, so the TPM waits for an administrator to confirm them in Settings"
+            "Secure Boot settings changed in a way Luft didn't expect, so the TPM waits for an administrator to trust this startup in Settings"
         );
     }
     Ok(())
@@ -79,45 +77,14 @@ fn remember_seal(state: &Path, secure_boot_pcr: &str) -> Result<()> {
     )
 }
 
-pub fn sealed_this_start() -> bool {
-    Path::new(paths::RUNTIME).join(SEALED_THIS_START).exists()
-}
-
-pub(super) fn seal_to(
-    device: &Path,
-    unlock: &Secret,
-    pin: &Secret,
-    secure_boot_pcr: &str,
-) -> Result<()> {
+pub(super) fn seal_to(device: &Path, unlock: &Secret, secure_boot_pcr: &str) -> Result<()> {
     let state = volume::state();
-    generations::link(device, unlock, pin, secure_boot_pcr, &state)?;
-    write_in(Path::new(paths::RUNTIME), SEALED_THIS_START, "")?;
+    generations::link(device, unlock, secure_boot_pcr, &state)?;
     remember_seal(&state, secure_boot_pcr)?;
     forget(CHANGED);
     forget(INSTALLED);
     forget(AHEAD);
     Ok(())
-}
-
-pub fn enroll(device: &Path, unlock: &Secret, pin: &Secret) -> Result<()> {
-    if let Some(reason) = keys::tpm_unavailable_reason() {
-        bail!(Unsupported(reason));
-    }
-    let now = tpm::secure_boot_pcr().context("The TPM didn't say how this computer started.")?;
-    seal_to(device, unlock, pin, &now)
-}
-
-pub fn enroll_when_installed(device: &Path, unlock: &Secret, state: &Path) -> Result<()> {
-    let now = tpm::secure_boot_pcr().context("The TPM didn't say how this computer started.")?;
-    let installed = eventlog::secure_boot_pcr_with_keys(
-        &now,
-        &crate::keys::measured_certificates(true),
-        efi::secure_boot() == SecureBoot::On,
-    )
-    .unwrap_or(now);
-    generations::link(device, unlock, &Secret::default(), &installed, state)?;
-    remember_seal(state, &installed)?;
-    write_in(state, INSTALLED, "")
 }
 
 /// Lets the TPM also unlock the disk for the next image's startup, signed with `certificate`
@@ -216,12 +183,15 @@ fn settle_ahead(now: &str) -> Result<bool> {
     Ok(taken)
 }
 
+/// Whether the TPM is one of the ways the encrypted accounts' volume opens.
+pub fn trusted_startup() -> bool {
+    volume::device()
+        .and_then(|device| volume::header(&device).ok()?)
+        .is_some_and(|header| header.has(luks::TPM2))
+}
+
 fn tpm_sealed_disk() -> Option<(PathBuf, Secret)> {
-    if keys::tpm_unavailable_reason().is_some() {
-        return None;
-    }
-    let header = volume::header(&volume::device()?).ok()??;
-    if !header.has(luks::TPM2) || header.tpm_pin() {
+    if keys::tpm_unavailable_reason().is_some() || !trusted_startup() {
         return None;
     }
     unlockable()
@@ -251,14 +221,14 @@ fn first_measured_start(now: &str) -> Result<()> {
     let Some((device, unlock)) = tpm_sealed_disk() else {
         return Ok(());
     };
-    seal_to(&device, &unlock, &Secret::default(), now)?;
+    seal_to(&device, &unlock, now)?;
     eprintln!("Sealed the disk key to how this computer starts with Luft installed");
     Ok(())
 }
 
 /// Takes over a volume the TPM just opened without a note of what its keys are sealed to.
 fn note_first_start(device: &Path, now: &str) -> Result<()> {
-    if read(SEALED_TO).is_none() && volume::opened_by_tpm(device)? {
+    if read(SEALED_TO).is_none() && startup::verified(device)? {
         remember_seal(&volume::state(), now)?;
     }
     Ok(())
@@ -292,18 +262,9 @@ pub fn follow_up() -> Result<()> {
     if predicted.as_deref() != Some(now.as_str()) || revocations_removed() {
         return mark_changed();
     }
-    seal_to(&device, &unlock, &Secret::default(), &now)?;
+    seal_to(&device, &unlock, &now)?;
     eprintln!("The TPM unlocks the disk by itself again from the next start");
     Ok(())
-}
-
-pub fn accept_secure_boot_change() -> Result<()> {
-    let now = tpm::secure_boot_pcr().context("The TPM didn't say how this computer started.")?;
-    let (device, unlock) = sealed_disk().context(Unsupported(
-        "The disk can't be linked to the security chip right now. Link it again instead."
-            .to_owned(),
-    ))?;
-    seal_to(&device, &unlock, &Secret::default(), &now)
 }
 
 pub fn before_restart() -> Result<()> {
@@ -330,7 +291,7 @@ pub fn before_restart() -> Result<()> {
     let Some((device, unlock)) = sealed_disk() else {
         return Ok(());
     };
-    seal_to(&device, &unlock, &Secret::default(), &next)?;
+    seal_to(&device, &unlock, &next)?;
     eprintln!("Sealed the disk key to the Secure Boot settings the next start measures");
     Ok(())
 }

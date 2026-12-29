@@ -16,8 +16,6 @@ installer-write-failed = Kunne ikke skrive { $path }
 
 installer-drive-gone = Den disken er ikke tilkoblet lenger.
 installer-drive-unusable = Luft kan ikke installeres på den disken.
-installer-system-gone = Det systemet finnes ikke lenger.
-installer-system-unreplaceable = Luft kan ikke erstatte { $system } ennå.
 installer-drive-running = Luft starter fra den disken akkurat nå, så den kan ikke slettes.
 installer-windows-unshrinkable = Windows på den disken kan ikke gjøres mindre.
 installer-size-wont-fit = Den størrelsen får ikke plass ved siden av Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Det nye systemet kjenner ikke tidssonen { $zone }.
 installer-esp-partition-failed = Kunne ikke opprette EFI-systempartisjonen
 installer-startup-partition-failed = Kunne ikke opprette partisjonen for oppstartsfilene til Luft
 installer-root-partition-failed = Kunne ikke opprette partisjonen for Luft
-installer-encryption-failed = Kunne ikke kryptere partisjonen for Luft
 installer-shrink-failed = Windows kunne ikke gjøres mindre
 installer-no-esp = Disken har ingen EFI-systempartisjon
 installer-no-root = Ingen partisjon for Luft ble opprettet
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Utrullingen i det nye systemet har ikke noe navn
 installer-deployment-unopened = Det nye systemet kunne ikke åpnes
 installer-boot-menu-failed = Oppstartsmenyen til Luft kunne ikke legges på EFI-systempartisjonen
 installer-key-queue-failed = Secure Boot-nøkkelen til Luft kunne ikke klargjøres for neste omstart
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft kan ikke krypteres når det beholder filene til det gamle systemet ved siden av seg.
-installer-leftovers-failed = Det et tidligere forsøk etterlot, kunne ikke ryddes bort
-installer-default-failed = Luft kunne ikke gjøres til systemet som starter
-installer-relabel-failed = Filene dine kunne ikke merkes for Luft
-installer-set-aside-failed = Det gamle systemet kunne ikke legges til side
 
 ## Things packed with Meet Luft
 

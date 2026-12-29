@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Annuleren
-settings-protection-continue = Doorgaan
 settings-protection-close = Sluiten
 settings-protection-restart = Opnieuw opstarten
 settings-protection-remove = Verwijderen
@@ -51,9 +50,6 @@ settings-security-protections = Beveiligingen
 settings-security-protected = Je apparaat is beveiligd
 settings-security-could-be-safer = Je apparaat kan veiliger
 settings-security-not-encrypted-description = De schijf is niet versleuteld, dus iedereen die hem eruit haalt, kan je bestanden lezen.
-settings-security-starts-differently-description = Als je de Secure Boot-instellingen hebt gewijzigd, bevestig dit dan, zodat de schijf weer vanzelf ontgrendelt.
-settings-security-needed-recovery-key = Je schijf had de herstelsleutel nodig
-settings-security-needed-recovery-key-description = Koppel de beveiligingschip opnieuw, zodat de schijf vanzelf ontgrendelt.
 settings-security-firmware-ready-description = Firmware-updates voor je hardware staan klaar in Updates.
 settings-security-encrypted-secure-boot = Je schijf is versleuteld en Secure Boot controleert hoe de computer opstart.
 settings-security-encrypted = Je schijf is versleuteld.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Deze zijn niet beschikbaar op deze computer:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Apparaatversleuteling
 settings-encryption-not-encrypted = Uit
-settings-encryption-not-encrypted-reinstall = Uit, en deze computer kan alleen worden versleuteld door Luft opnieuw te installeren
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Aanzetten
-settings-encryption-after-restart = Begint met versleutelen als je opnieuw opstart
-settings-encryption-encrypting = Versleutelen, { $percent } klaar
-settings-encryption-encrypting-paused = Versleutelen, gepauzeerd bij { $percent } tot de computer is aangesloten
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Niet versleutelen
-settings-encryption-turn-on-title = Deze computer versleutelen
-settings-encryption-turn-on-blocked = Deze computer kan nu niet worden versleuteld
-settings-encryption-turn-on-description = Je bestanden blijven waar ze zijn.
-settings-encryption-check-in-place = Luft kan zijn partitie versleutelen waar die nu staat.
-settings-encryption-check-not-in-place = De partitie van Luft kan niet worden versleuteld waar die nu staat. Installeer Luft opnieuw om die te versleutelen.
-settings-encryption-check-plugged-in = De computer is aangesloten.
-settings-encryption-check-on-battery = Sluit de computer aan. Versleutelen duurt even en de stroom mag halverwege niet uitvallen.
-settings-encryption-save-key-title = Bewaar de herstelsleutel
-settings-encryption-save-key-description = Bewaar hem ergens anders dan op deze computer.
-settings-encryption-unlock-title = Hoe de schijf ontgrendelt
-settings-encryption-unlock-chip = De beveiligingschip ontgrendelt de schijf vanzelf als de computer opstart, zolang niets verandert aan hoe die opstart.
-settings-encryption-unlock-passphrase = Kies een wachtwoordzin die je typt telkens als de computer opstart.
-settings-encryption-ready-title = Klaar om te versleutelen
-settings-encryption-summary-room = Luft maakt nu ruimte op zijn partitie en begint met versleutelen als je opnieuw opstart.
-settings-encryption-summary-background = Daarna versleutelt het op de achtergrond terwijl je de computer gebruikt. Laat hem aangesloten. Een onderbreking pauzeert het alleen.
-settings-encryption-summary-chip = Tot het klaar is, bewaart de beveiligingschip de herstelsleutel, dus opnieuw opstarten vraagt nergens om.
-settings-encryption-summary-recovery-key = Tot het klaar is, wordt bij het opstarten om de herstelsleutel gevraagd in plaats van om je wachtwoordzin.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Versleutel
-settings-encryption-making-room = Ruimte maken
-settings-encryption-unlocks-chip-pin = Ontgrendelt met de beveiligingschip en je pincode
-settings-encryption-unlocks-chip = Ontgrendelt vanzelf met de beveiligingschip
-settings-encryption-unlocks-passphrase = Vraagt bij het opstarten om je wachtwoordzin
-settings-encryption-unlocks-security-key = Ontgrendelt bij het opstarten met je beveiligingssleutel
-settings-encryption-unlocks-recovery-key = Vraagt bij het opstarten om je herstelsleutel
+settings-encryption-starts-differently = Deze computer start nu anders op
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } versleutelde schijf ontgrendelt met deze computer
    *[other] { $count } versleutelde schijven ontgrendelen met deze computer
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Deze computer start nu anders op
-settings-encryption-starts-differently-description = De Secure Boot-instellingen zijn gewijzigd, dus vroeg de schijf om de herstelsleutel. Als jij dit hebt gewijzigd, bevestig het dan, zodat de schijf weer vanzelf ontgrendelt
-settings-encryption-confirm = Bevestigen
-settings-encryption-asked-recovery-key = Je schijf vroeg om de herstelsleutel
-settings-encryption-relink-description = Koppel de beveiligingschip opnieuw, zodat de schijf vanzelf ontgrendelt
-settings-encryption-relink = Opnieuw koppelen
-settings-encryption-chip-unlock = Ontgrendelen met de beveiligingschip
-settings-encryption-chip-unlock-on = Zolang er niets verandert aan hoe deze computer opstart
-settings-encryption-chip-unlock-off = Zodat je bij het opstarten geen wachtwoordzin hoeft te typen
-settings-encryption-pin = Pincode bij opstarten
-settings-encryption-change = Wijzigen
-settings-encryption-add-pin-row = Pincode bij opstarten toevoegen
-settings-encryption-add-pin-row-description = Houdt de schijf vergrendeld, zelfs als de computer wordt meegenomen
-settings-encryption-add-pin = Pincode toevoegen
-settings-encryption-new-key-description = Je schijf had nog geen herstelsleutel. Bewaar deze ergens anders dan op deze computer.
-settings-encryption-stop-chip-title = Niet meer ontgrendelen met de beveiligingschip?
-settings-encryption-stop-chip-passphrase = Je computer vraagt bij elke start om je wachtwoordzin.
-settings-encryption-stop-chip-recovery-key = Je computer vraagt bij elke start om je herstelsleutel, dus houd die bij de hand.
-settings-encryption-stop-chip = Niet meer ontgrendelen
-settings-encryption-remove-pin-title = Je pincode verwijderen?
-settings-encryption-remove-pin-description = De schijf ontgrendelt dan weer vanzelf als de computer opstart.
-settings-encryption-remove-pin = Pincode verwijderen
-settings-encryption-unlock-disk-title = Je schijf ontgrendelen
-settings-encryption-unlock-disk-description = Voor deze wijziging is je herstelsleutel nodig, of de wachtwoordzin die je typt als de computer opstart.
-settings-encryption-unlock-disk-field = Herstelsleutel of wachtwoordzin
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Ook om een pincode vragen
-settings-encryption-chip-setup-description = De beveiligingschip in je computer ontgrendelt de schijf vanzelf bij het opstarten, dus je hoeft niet eerst een wachtwoordzin te typen.
-settings-encryption-add-pin-title = Een pincode toevoegen
-settings-encryption-add-pin-description = Je typt hem elke keer dat de computer opstart. Zonder pincode blijft de schijf vergrendeld, zelfs als iemand de hele computer meeneemt.
-settings-encryption-change-pin-title = Je pincode wijzigen
-settings-encryption-change-pin-description = Je typt de nieuwe pincode elke keer dat de computer opstart.
-settings-encryption-change-pin = Pincode wijzigen
-settings-encryption-relink-title = Beveiligingschip opnieuw koppelen
-settings-encryption-relink-pin-description = Typ de pincode die je bij het opstarten wilt gebruiken.
-settings-encryption-ask-pin-step = Voegt een stap toe bij het opstarten.
-settings-encryption-pin-field = Pincode
-settings-encryption-new-pin-field = Nieuwe pincode
-settings-encryption-pin-length = { $min } tot { $max } cijfers
-settings-encryption-pin-digits-only = Gebruik alleen cijfers
-settings-encryption-pin-too-short = { $min ->
-    [one] Gebruik minstens { $min } cijfer
-   *[other] Gebruik minstens { $min } cijfers
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Gebruik hoogstens { $max } cijfer
-   *[other] Gebruik hoogstens { $max } cijfers
-}
-settings-encryption-pins-differ = De pincodes komen niet overeen
-settings-encryption-confirm-field = Bevestigen
-settings-encryption-type-again = Typ hem opnieuw
-
-## Recovery key
-
-settings-recovery-title = Herstelsleutel
-settings-recovery-description = Geeft je toegang als de schijf niet vanzelf kan ontgrendelen
-settings-recovery-show = Tonen
-settings-recovery-replace = Vervangen
-settings-recovery-replace-title = Je herstelsleutel vervangen?
-settings-recovery-replace-description = Je huidige sleutel werkt dan niet meer en je krijgt een nieuwe om te bewaren.
-settings-recovery-replace-key = Sleutel vervangen
-settings-recovery-shown-title = Je herstelsleutel
-settings-recovery-shown-description = Typ hem als je computer bij het opstarten ooit om een herstelsleutel vraagt. Bewaar een kopie ergens anders dan op deze computer.
-settings-recovery-fresh-title = Je nieuwe herstelsleutel bewaren
-settings-recovery-fresh-description = Je vorige sleutel werkt niet meer. Bewaar deze op papier of in een wachtwoordbeheerder.
 
 ## Passwords and keys (the keyring)
 

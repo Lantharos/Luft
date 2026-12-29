@@ -22,7 +22,7 @@ asks:
   - { ask: free up space, to: freeing-up-space }
   - { ask: what's taking up space, to: freeing-up-space }
   - { ask: storage full, to: freeing-up-space }
-  - { ask: give luft more space, to: giving-luft-more-space, shared: true }
+  - { ask: give luft more space, to: giving-luft-more-space }
   - { ask: use free space, to: giving-luft-more-space }
   - { ask: make luft partition bigger, to: giving-luft-more-space }
 ---
@@ -35,20 +35,19 @@ Disks shows the drives in your computer and the ones you plug in. Each drive is 
 
 ## What it does
 
-- **Mount and unmount**, rename, open in [Rover](/apps/rover/), and choose whether a partition mounts at startup, at a folder you pick, such as `/mnt/data`. When [each person's home is encrypted](/system/security/#device-encryption), the folder has to be in `/mnt` or `/media`. Data drives inside the computer [open on their own](/apps/rover/#drives) when you sign in.
+- **Mount and unmount**, rename, open in [Rover](/apps/rover/), and choose whether a partition mounts at startup, at a folder you pick in `/mnt` or `/media`, such as `/mnt/data`. Data drives inside the computer [open on their own](/apps/rover/#drives) when you sign in.
 - **Encryption**: unlock, lock, change the passphrase, and turn encryption on in place without losing data, with a recovery key. Encrypting runs in the background and can be paused. See [Security](/system/security/#encrypting-other-drives).
 - **Health** and self-tests for SATA and NVMe drives.
 - **Disk images**: save a drive or partition as an image, write one back, and make a bootable USB stick from an `.iso` file. Opening an `.iso` in Rover offers this.
 - **Safely remove** USB drives.
-- **Other systems**: Windows and other Linux systems show up below their drive's partitions, and can be removed to give Luft their space. See [Removing Windows or the old system](/system/remove-other-systems/).
-- **Move Luft to another drive**, such as a faster one, with your files, apps and settings, from the menu of the drive Luft runs from, if [Luft can move](#giving-luft-more-space). See [Moving Luft to another drive](/system/move-to-another-drive/).
+- **Other systems**: Windows and other Linux systems show up below their drive's partitions, and can be removed to free up their space. See [Removing Windows or another Linux](/system/remove-other-systems/).
 
 ## Formatting and partitioning
 
 - **Format by purpose**: *All computers* (exFAT), *Linux only* (ext4), or *Other* for Btrfs, NTFS and FAT32. Optionally encrypt it with a passphrase, or overwrite old data.
 - **Edit partitions…**: create, delete, grow, shrink and move them. Changes collect as a plan you can undo, and apply in one step.
 
-Anything that erases data asks first, and erasing a whole drive built into the computer asks you to type the drive's name. You can look at the drive Luft runs from, but the partitions it uses can't be changed. **Luft encrypted storage**, right after Luft, holds everyone's files, and while it's there Luft stays where it is and only grows at its end. Without it, Luft itself can grow, shrink and move. Formatting a USB drive or memory card asks for no password, or once for ext4. A drive built into the computer asks for an administrator's password once, and once more when it was set to mount at startup.
+Anything that erases data asks first, and erasing a whole drive built into the computer asks you to type the drive's name. You can look at the drive Luft runs from, but the partitions it uses can't be changed. **Luft encrypted storage**, right after Luft, holds everyone's files. Luft stays where it is and only grows at its end. Formatting a USB drive or memory card asks for no password, or once for ext4. A drive built into the computer asks for an administrator's password once, and once more when it was set to mount at startup.
 
 While Disks is formatting, moving partitions or copying a disk image, the computer doesn't go to sleep, turning it off asks first, and Disks stays open until it's done. Moving a partition keeps track of how far it got: if the power goes out or the drive is unplugged partway, Disks offers to finish the move the next time it opens with that drive connected. Until then the partition can't be opened and the drive can't be changed, but nothing on it is lost.
 
@@ -62,10 +61,9 @@ Luft looks after its own drive, so there's nothing to defragment or balance.
 
 ## Giving Luft more space
 
-Free space on the drive Luft runs from has **Give to Luft** next to it. When [each person's home is encrypted](/system/security/#device-encryption), as after a new installation, **Luft encrypted storage** comes right after Luft. Luft then grows by giving that storage the free space after it. It can't shrink or move, so Disks doesn't offer the space in front of Luft. You can make that a partition for your files.
+Free space after Luft on its drive has **Give to Luft** next to it. It goes to **Luft encrypted storage**, where everyone's files and apps are, while you keep working.
 
-- **Right after Luft**, Luft grows into it at once, while you keep working. Disks asks for your password or recovery key first, and only for the recovery key when trusted startup is on.
-- **Right in front of Luft**, on a computer where accounts don't have encrypted storage of their own, as when Windows gave up some space, Luft moves into it the next time the computer starts, then grows over any free space after it too. Moving copies all of Luft's files, which takes a few minutes, or up to an hour or more on a full drive, and you can use the computer meanwhile. Disks shows how far along it is, and a notification says when it's done. Keep it plugged in. If it turns off partway, Luft carries on where it left off at the next start. Before the restart, the free space says Luft moves in at the next start, and **Keep it free** calls it off. Dragging Luft's left edge into the space in the partition editor does the same.
+- **Right after Luft**, Luft takes the space at once. Disks asks for your password or recovery key first, and only for the recovery key when [trusted startup](/system/security/#trusted-startup) is on.
 - **Behind one other partition**, such as a data partition, Disks moves that partition to the other side of the free space first, then gives Luft the space. Partitions that belong to Windows or another system, that the computer needs to start, or that are in use stay where they are, and Disks says so.
 
-Luft needs room to move: a Luft that's very full can only move into a space bigger than what its files take up. An encrypted Luft that only opens with a passphrase can move as long as you type the passphrase when the computer starts. Luft stays on one drive, so free space on another drive can only become a partition of its own, or Luft can [move to that drive](/system/move-to-another-drive/) altogether.
+Luft can't move, shrink or spread over two drives. Free space in front of it, such as where Windows was, or on another drive can become a partition for your files.

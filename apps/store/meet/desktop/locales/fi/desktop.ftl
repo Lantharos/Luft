@@ -38,10 +38,6 @@ check-space-erase-drive = Levyllä { $drive } on sille tilaa, kun levy on tyhjen
 check-space-short = Vapaata tilaa ei ole tarpeeksi
 check-space-short-windows = Luft tarvitsee noin { $needed } Gt, jonka Windows voi luovuttaa. Vapauta Windowsissa { $missing } Gt esimerkiksi Levyn puhdistuksella ja tarkista sitten uudelleen.
 check-space-short-linux = Luft tarvitsee noin { $needed } Gt käynnistyäkseen. Vapauta { $missing } Gt ja tarkista sitten uudelleen.
-check-system-replaceable = Luft voi tulla sen tilalle ja säilyttää tiedostosi, tilisi ja asetuksesi.
-check-system-single = Tiedostosi ovat samalla osiolla kuin järjestelmä, joten sen korvaamista tiedostot säilyttäen ei vielä tueta. Luftin kokeilu ja asennus toimivat.
-check-system-encrypted = Se on salattu, joten sen korvaamista tiedostot säilyttäen ei vielä tueta.
-check-system-unknown = Sen levy on järjestetty tavalla, jota Luft ei vielä osaa korvata tiedostot säilyttäen.
 check-encryption-off = Windowsia ei ole salattu
 check-encryption-off-detail = Asenna Luft voi lukea sen asetukset ja Bluetooth-laitteesi.
 check-encryption-on = Windows on salattu BitLockerilla
@@ -196,9 +192,6 @@ drive-folder-not-startable = Kansiosta { $folder } ei voi käynnistää
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft ei ole enää tässä PC:ssä
-luft-not-resizable = Luftin kokoa ei voi muuttaa Windowsista juuri nyt
-luft-size-not-allowed = Luft ei voi olla tuon kokoinen
-luft-space-promised = Tila on varattu Luftille. Peru ensin muutos.
 luft-no-start-entry = Luftin käynnistysmerkintää ei löytynyt
 
 ## Errors while getting Luft

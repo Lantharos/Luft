@@ -38,10 +38,6 @@ check-space-erase-drive = Има място за него на { $drive }, сл�
 check-space-short = Няма достатъчно свободно място
 check-space-short-windows = Luft се нуждае от около { $needed } ГБ, които Windows може да отдели. Освободете { $missing } ГБ в Windows, например с Почистване на диска, и проверете отново.
 check-space-short-linux = Luft се нуждае от около { $needed } ГБ, от които да стартира. Освободете { $missing } ГБ и проверете отново.
-check-system-replaceable = Luft може да заеме мястото ѝ и да запази файловете, акаунта и настройките ви.
-check-system-single = Файловете ви са на един дял със системата, затова замяната ѝ със запазване на файловете все още не се поддържа. Пробването и инсталирането на Luft работят.
-check-system-encrypted = Шифрована е, затова замяната ѝ със запазване на файловете ви все още не се поддържа.
-check-system-unknown = Дискът ѝ е разделен по начин, който Luft все още не може да замени, като запази файловете ви.
 check-encryption-off = Windows не е шифрован
 check-encryption-off-detail = Инсталиране на Luft може да прочете настройките му и устройствата ви Bluetooth.
 check-encryption-on = Windows е шифрован с BitLocker
@@ -196,9 +192,6 @@ drive-folder-not-startable = Не може да се стартира от { $fo
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft вече не е на този компютър
-luft-not-resizable = В момента размерът на Luft не може да бъде променен от Windows
-luft-size-not-allowed = Luft не може да бъде с такъв размер
-luft-space-promised = Това място е заделено за Luft. Първо отменете промяната.
 luft-no-start-entry = Записът за стартиране на Luft не е намерен
 
 ## Errors while getting Luft

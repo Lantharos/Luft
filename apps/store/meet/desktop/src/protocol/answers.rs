@@ -1,5 +1,4 @@
 use luft_meet::moving_box::FolderKind;
-use luft_meet::resize::Change;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -32,42 +31,16 @@ pub struct Report {
     pub outdated: bool,
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
-#[serde(rename_all = "camelCase")]
-pub enum Blocked {
-    Accounts,
-    Busy,
-    Passphrase,
-    Apart,
-    Unreadable,
-}
-
 #[derive(Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Installed {
     pub drive: String,
     pub beside_windows: bool,
     pub size: u64,
-    pub allocated: Option<u64>,
-    pub free_before: u64,
-    pub free_after: u64,
     pub windows_size: u64,
     pub windows_used: u64,
-    pub blocked: Option<Blocked>,
-    pub pending: Option<Change>,
     pub windows_free: u64,
     pub leftovers: bool,
-}
-
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct Range {
-    pub smallest: u64,
-    pub most: u64,
-    pub free: u64,
-    pub free_alone: bool,
-    pub least_grow: u64,
-    pub least_shrink: u64,
 }
 
 #[derive(Serialize, Deserialize, Type)]

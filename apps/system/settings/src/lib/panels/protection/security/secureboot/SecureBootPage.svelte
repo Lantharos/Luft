@@ -92,6 +92,6 @@
 				<ShimSteps />
 			</Card>
 		</Dash>
-		<p class="-mt-4 px-2 text-[12.5px] text-[var(--text-muted)]">{t('settings-secure-boot-missed-note')}</p>
+		<p class="-mt-4 px-2 text-[12.5px] text-[var(--text-muted)]">{t(trust.disk.trusted ? 'settings-secure-boot-missed-note-trusted' : 'settings-secure-boot-missed-note')}</p>
 	{/if}
 </SubPage>

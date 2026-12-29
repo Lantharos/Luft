@@ -1,5 +1,6 @@
 use std::fs::File;
 use std::io::BufReader;
+use std::path::Path;
 
 use luft_disks::udisks::snapshot;
 use luft_disks::udisks::snapshot::Kind;
@@ -9,6 +10,7 @@ use luft_meet::Handoff;
 use luft_meet::regional::Hints;
 use luft_windows::bluetooth::Pairing;
 
+use super::linux;
 use super::room;
 use super::windows;
 use crate::install::drive::layout::{ESP_TYPE, Startup};
@@ -59,6 +61,7 @@ pub fn describe(
     drive: &snapshot::Drive,
     smallest_system: u64,
     handoff: Option<&Handoff>,
+    scratch: &Path,
 ) -> (Drive, Option<WindowsDetails>) {
     let esp = drive
         .volumes()
@@ -79,6 +82,13 @@ pub fn describe(
         find_windows(drive, smallest_system)
     }
     .unzip();
+    let blocked = blocked(drive, smallest_system, handoff);
+    let meet = drive.volumes().any(|volume| from_meet(volume, handoff));
+    let linux = if drive.removable || meet || blocked.is_some() {
+        Vec::new()
+    } else {
+        linux::find(drive, scratch)
+    };
     let described = Drive {
         block: drive.block.clone(),
         device: drive.device.clone(),
@@ -86,8 +96,8 @@ pub fn describe(
         size: drive.size,
         kind: drive.kind,
         removable: drive.removable,
-        blocked: blocked(drive, smallest_system, handoff),
-        meet: drive.volumes().any(|volume| from_meet(volume, handoff)),
+        blocked,
+        meet,
         partitions: drive.volumes().count(),
         esp,
         startup_space: Startup::for_esp(esp.map(|esp| esp.size)).space(),
@@ -103,6 +113,7 @@ pub fn describe(
             })
             .collect(),
         windows,
+        linux,
     };
     (described, details)
 }

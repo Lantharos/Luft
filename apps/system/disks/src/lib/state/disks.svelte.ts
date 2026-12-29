@@ -22,7 +22,7 @@ class Disks {
 	current = $state<string | null>(null);
 	hovered = $state<string | null>(null);
 	image = $state.raw<ImageProgress | null>(null);
-	protection = $state.raw<Protection>({ available: false, autoUnlock: '', drives: {}, canMove: false, systemResize: '', resizeProgress: 0, resizeDrive: '', resizeParts: [] });
+	protection = $state.raw<Protection>({ available: false, autoUnlock: '', drives: {} });
 	loaded = $state(false);
 	sysroot = $state('');
 	readonly busy = new SvelteSet<string>();
@@ -72,7 +72,7 @@ class Disks {
 	}
 
 	holdsLuft(volume: Volume) {
-		return inner(volume).mountPoints.includes(this.sysroot);
+		return volume.mountPoints.includes(this.sysroot);
 	}
 
 	exploreVolume(volume: Volume) {

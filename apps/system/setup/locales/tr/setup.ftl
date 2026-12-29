@@ -44,8 +44,6 @@ setup-destination-whole-title = Bir disk seçin
 setup-destination-whole-description = Luft diskin tamamını kullanır. Diskteki her şey silinir.
 setup-destination-custom-title = Luft için alan seçin
 setup-destination-custom-description = Sürücülerinizi Diskler’de istediğiniz gibi düzenleyin.
-setup-destination-replace-title = { $system } sisteminin yerine yükleyin
-setup-destination-replace-description = Luft onun yerini alır ve size ait olanları korur.
 setup-destination-meet-title = Windows’un yanında
 setup-destination-meet-description = Meet Luft bu yeri zaten açtı, Windows olduğu gibi kalır.
 setup-destination-meet-drive-title = { $drive } üzerinde
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = { $drive } üzerinde
 setup-destination-meet-drive-choice-description = Meet Luft’un { $drive } diskinde açtığı { $size } alanı kullanın.
 setup-destination-alongside-choice = { $windows } ile yan yana
 setup-destination-alongside-choice-description = Windows’u ve dosyalarını koruyun, diskinin bir bölümünü Luft’a verin.
-setup-destination-replace-choice = { $system } sisteminin yerine yükle
-setup-destination-replace-choice-description = Dosyalarınızı, hesabınızı ve ayarlarınızı koruyun, yerini Luft alsın.
 setup-destination-whole-choice = Diskin tamamını kullan
 setup-destination-whole-choice-description = Bir diski silin ve tamamını Luft’a verin.
 setup-destination-try-choice = Luft’u yalnızca dene
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Bölümleri Diskler’de kendiniz 
 
 setup-destination-more-options = Diğer seçenekler
 setup-destination-starting = Başlatılıyor
-setup-destination-replace = Değiştir
 setup-destination-install = Luft’u yükle
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Luft, { $system } sisteminin yerine yüklensin mi?
 setup-confirm-erase-title = { $drive } diski silinsin mi?
 setup-confirm-shrink-title = Windows { $size } boyutuna küçültülsün mü?
 setup-confirm-meet-title = Luft, Windows’un yanına yüklensin mi?
 setup-confirm-meet-drive-title = Luft, { $drive } diskine yüklensin mi?
 setup-confirm-free-title = Luft boş alana yüklensin mi?
-setup-confirm-replace-keep-old = Luft kopyalamaya hemen başlar. Eski sistem artık başlamaz, dosyaları ise siz kaldırana kadar kalır.
-setup-confirm-replace-erase-old = Luft kopyalamaya hemen başlar. Eski sistem kalıcı olarak silinir, dosyalarınız olduğu yerde kalır.
 setup-confirm-erase-description = Bu diskteki her şey, diğer sistemler ve dosyalar da dahil olmak üzere kalıcı olarak silinir.
 setup-confirm-install-description = Luft kopyalamaya hemen başlar. Bu sırada hesabınızı kurabilirsiniz.
 setup-confirm-erase = Sil ve yükle
@@ -114,7 +106,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Diskler
 setup-drives-none = Luft’un kullanabileceği bir disk yok. Bir disk bağlayıp yeniden bakın.
-setup-drive-has-windows = Üzerinde { $windows } var
+setup-drive-has-systems = Üzerinde { $systems } var
 setup-drive-empty = Boş
 setup-drive-partitions = { $count ->
     [one] { $count } bölüm var
@@ -130,35 +122,6 @@ setup-custom-free-label = Boş alan
 setup-custom-free-space = { $size } boş alan
 setup-custom-on-drive = { $drive } üzerinde
 setup-custom-none = Diskler’de en az { $size } boş alan açın, ardından yeniden bakın. Luft, boş bıraktığınız alana yüklenir.
-
-## Replacing a Linux system
-
-setup-replace-stays = Kalanlar
-setup-replace-changes = Değişenler
-setup-replace-keeps-account = Dosyalarınız ve { $account } hesabınız
-setup-replace-keeps-account-password = Dosyalarınız ve parolasıyla birlikte { $account } hesabınız
-setup-replace-keeps-accounts = { $count ->
-    [one] Üzerindeki diğer hesap, dosyalarıyla birlikte
-   *[other] Üzerindeki diğer { $count } hesap, dosyalarıyla birlikte
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } ağ bağlantısı, Wi-Fi parolasıyla birlikte
-   *[other] { $count } ağ bağlantısı, Wi-Fi parolalarıyla birlikte
-}
-setup-replace-keeps-drives = { $drives }, eskisi gibi başlangıçta bağlanır
-setup-replace-keeps-hostname = Bilgisayarın adı ({ $hostname }) ve SSH anahtarları
-setup-replace-keeps-old = { $system } artık başlamaz. Sistem dosyaları, siz Diskler’den ya da Ayarlar’dan kaldırana kadar old-system olarak saklanır.
-setup-replace-erases-system = { $system } sisteminin sistem bölümü silinir. Dosyalarınız kendi bölümlerindedir ve olduğu gibi kalır.
-setup-replace-clears-boot = /boot bölümü, Luft’un başlangıç dosyalarını tutmak için temizlenir.
-setup-replace-apps = Bu sisteme yüklenen uygulamalar taşınmaz. Onları Schelf’ten yeniden edinin.
-
-setup-replace-blocked-encrypted = Sistem şifreli olduğundan, dosyalarınızı koruyarak yerine yükleme henüz desteklenmiyor.
-setup-replace-blocked-single = Dosyalarınız sistemle aynı bölümde olduğundan, onları koruyarak yerine yükleme henüz desteklenmiyor.
-setup-replace-blocked-layout = Diskinin düzeni nedeniyle Luft henüz onun yerine yüklenemiyor.
-setup-replace-blocked-startup = EFI sistem bölümü Luft için çok küçük ve bunun yerine kullanılabilecek bir /boot bölümü yok.
-setup-replace-blocked-no-account = Taşınacak bir hesap yok.
-setup-replace-blocked-running = Luft şu anda bu sistemden başlatılıyor. Yerine yüklemek için Luft’u bir USB bellekten başlatın.
-setup-replace-blocked-read-only = Diski salt okunur durumda.
 
 ## Connecting to the internet
 
@@ -179,7 +142,6 @@ setup-network-join = Bağlan
 ## Account
 
 setup-account-title = Bu bilgisayarı kim kullanıyor?
-setup-account-description = Oturum açarken bu hesabı kullanırsınız. Daha sonra Ayarlar’dan başka kişiler ekleyebilirsiniz.
 setup-account-full-name = Adınız
 setup-account-full-name-example = Cahit Arf
 setup-account-user-name = Kullanıcı adı
@@ -215,15 +177,7 @@ setup-secure-boot-getting = Kodunuz alınıyor
 
 ## Encryption
 
-setup-protect-title = Dosyalarınızı koruyun
-setup-protect-tpm = Bu bilgisayarı şifreleyin. Böylece kaybolsa bile oturum açmadan kimse dosyalarınızı okuyamaz. Bilgisayar başlarken kilit kendiliğinden açılır.
-setup-protect-passphrase = Bu bilgisayarı şifreleyin. Böylece kaybolsa bile disk parolanız olmadan kimse dosyalarınızı okuyamaz.
 setup-protect-keep-safe = Bu kurtarma anahtarını bu bilgisayardan uzakta, güvenli bir yerde saklayın. Bilgisayarın kilidi bir gün kendiliğinden açılamazsa anahtara ihtiyacınız olur.
-setup-protect-passphrase-label = Disk parolası
-setup-protect-repeat = Yeniden yazın
-setup-protect-mismatch = Eşleşmiyor
-setup-protect-skip = Şifrelemeden kur
-setup-protect-encrypt = Şifrele
 
 ## Fingerprint
 

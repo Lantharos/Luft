@@ -41,8 +41,6 @@ problem-sticks = Το Meet Luft δεν μπόρεσε να αναζητήσει 
 problem-stick = Η δημιουργία του στικ δεν ολοκληρώθηκε.
 problem-offer = Δεν είναι δυνατή η λήψη του Luft αυτήν τη στιγμή. Ελέγξτε ότι είστε συνδεδεμένοι ή χρησιμοποιήστε ένα ISO που ήδη έχετε.
 problem-luft = Το Meet Luft δεν μπόρεσε να εξετάσει τον δίσκο του Luft.
-problem-resize = Η αλλαγή μεγέθους του Luft δεν ολοκληρώθηκε.
-problem-cancel = Το Meet Luft δεν μπόρεσε να ακυρώσει την αλλαγή.
 problem-give = Τα Windows δεν μπόρεσαν να πάρουν πίσω τον χώρο.
 problem-declined = { $platform ->
     [linux] Το Meet Luft χρειάζεται την άδειά σας για να εργαστεί στον δίσκο. Πληκτρολογήστε τον κωδικό πρόσβασής σας όταν σας ζητηθεί.
@@ -52,7 +50,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Δοκιμάστε το Luft κατευθείαν από εδώ, χωρίς στικ USB. Αν σας αρέσει, το Luft μπορεί να πάρει τη θέση αυτού του συστήματος και να κρατήσει τα αρχεία σας.
+    [linux] Δοκιμάστε το Luft κατευθείαν από εδώ, χωρίς στικ USB.
    *[windows] Το Luft μπορεί να ζει ακριβώς δίπλα στα Windows. Δοκιμάστε το πρώτα χωρίς να εγκαταστήσετε τίποτα και πάρτε μαζί τα πράγματά σας όταν είστε έτοιμοι.
 }
 hello-check = { $platform ->
@@ -157,12 +155,9 @@ linux-ready-description = Επιλέξτε πώς θέλετε να το γνω�
 linux-ready-this-system = αυτό το σύστημα
 linux-ready-update-description = Κυκλοφόρησε νεότερη έκδοση. Αντικαθιστά αυτήν που κρατά το Meet Luft και διατηρεί τα αρχεία καταγραφής από τις δοκιμές.
 linux-ready-try-description = Επανεκκίνηση στο Luft χωρίς καμία αλλαγή. Την επόμενη φορά θα ξεκινήσει κανονικά { $system }.
-linux-ready-replace-title = Αντικατάσταση: { $system }
-linux-ready-replace-description = Το Luft παίρνει τη θέση του και κρατά τα αρχεία, τον λογαριασμό, τα δίκτυα Wi-Fi και τους άλλους δίσκους σας. Το παλιό σύστημα μένει μέχρι να το αφαιρέσετε.
 linux-ready-install-description = Επανεκκίνηση στο πρόγραμμα εγκατάστασης για να βάλετε το Luft σε άλλον δίσκο ή σε ελεύθερο χώρο.
 linux-ready-remove = Αφαίρεση του Luft από αυτόν τον υπολογιστή
 linux-ready-restart-try = Αποθηκεύστε πρώτα ό,τι κάνετε. Το Luft ανοίγει σε περίπου ένα λεπτό, και με την επόμενη επανεκκίνηση θα ξεκινήσει πάλι { $system }.
-linux-ready-restart-replace = Αποθηκεύστε πρώτα ό,τι κάνετε. Το πρόγραμμα εγκατάστασης ανοίγει έτοιμο να αντικαταστήσει { $system } και δείχνει τι μένει πριν αλλάξει οτιδήποτε.
 linux-ready-remove-title = Αφαίρεση του Luft από αυτόν τον υπολογιστή;
 linux-ready-remove-description = Το Meet Luft διαγράφει τα αρχεία του Luft, τα αρχεία εκκίνησής του και την καταχώριση εκκίνησής του. Όλα τα άλλα μένουν ως έχουν.
 
@@ -175,50 +170,17 @@ luft-checking = Έλεγχος του δίσκου του Luft
 luft-description-beside = Το Luft είναι εγκατεστημένο δίπλα στα Windows σε αυτό το PC.
 luft-description-drive = Το Luft είναι εγκατεστημένο στο { $drive }.
 luft-bar-used = { $size }, σε χρήση { $used }
-luft-resize-title = Αλλαγή του χώρου του Luft
-luft-resize-description = Δώστε στο Luft περισσότερο από τον χώρο των Windows ή επιστρέψτε λίγο στα Windows.
-luft-resize-passphrase = Ο δίσκος του Luft ανοίγει μόνο με φράση πρόσβασης και το Luft δεν μπορεί να την πληκτρολογήσει μόνο του όσο μετακινείται.
-luft-resize-start-first = Ξεκινήστε το Luft μία φορά, ώστε να πει στο Meet Luft πόσο γεμάτο είναι, και μετά επιστρέψτε.
-luft-resize-apart = Ανάμεσα στα Windows και στο Luft υπάρχει άλλο διαμέρισμα, οπότε δεν μπορούν να μοιραστούν τον χώρο τους.
-luft-pending-grow = Το Luft μεγαλώνει την επόμενη φορά που θα ξεκινήσει
-luft-pending-grow-description = Κάντε επανεκκίνηση στο Luft και αφήστε το ανοιχτό για μερικά λεπτά, όσο μεταφέρεται στον νέο χώρο. Στο μεταξύ μπορείτε να το χρησιμοποιείτε.
-luft-pending-shrink = Το Luft κάνει χώρο την επόμενη φορά που θα ξεκινήσει
-luft-pending-shrink-description = Κάντε επανεκκίνηση στο Luft και αφήστε το ανοιχτό για μερικά λεπτά, όσο μετακινεί τα αρχεία του. Μετά ανοίξτε ξανά το Meet Luft στα Windows για να δώσετε τον χώρο στα Windows.
-luft-pending-trim = Το Luft μικραίνει την επόμενη φορά που θα ξεκινήσει
-luft-pending-trim-description = Κάντε επανεκκίνηση στο Luft και θα μικρύνει μέσα σε ένα λεπτό περίπου.
 luft-windows-free-title = Διάθεση του ελεύθερου χώρου στα Windows
 luft-windows-free-description = Τα { $size } ακριβώς μετά τα Windows δεν χρησιμοποιούνται από τίποτα. Τα Windows μπορούν να τα πάρουν πίσω.
 luft-leftovers-title = Καθαρισμός μετά τη δοκιμή του Luft
 luft-leftovers-description = Τα διαμερίσματα που δημιούργησε το Meet Luft για να ξεκινήσει το Luft είναι ακόμη εδώ. Το Luft δεν τα χρειάζεται πια.
 luft-start = Επανεκκίνηση στο Luft
-luft-cancel = Ακύρωση της αλλαγής
 luft-restart = Αποθηκεύστε πρώτα ό,τι κάνετε. Το Luft ξεκινά σε περίπου ένα λεπτό, και η επόμενη επανεκκίνηση σας επιστρέφει στα Windows.
-luft-restart-pending = Αποθηκεύστε πρώτα ό,τι κάνετε. Το Luft ξεκινά σε περίπου ένα λεπτό και μετακινεί μόνο του τα αρχεία του, κάτι που παίρνει μερικά λεπτά. Στο μεταξύ μπορείτε να το χρησιμοποιείτε.
 luft-remove = Αφαίρεση του Luft από αυτό το PC
 luft-remove-title = Αφαίρεση του Luft από αυτό το PC;
 luft-remove-description = Το Luft και ό,τι περιέχει διαγράφονται, { $size } συνολικά, και τα Windows παίρνουν πίσω τον χώρο. Το PC ξεκινά τα Windows όπως πριν. Δεν είναι δυνατή η αναίρεση.
 luft-remove-drive-description = Το Luft και ό,τι περιέχει διαγράφονται από το { $drive }, { $size } συνολικά. Το PC ξεκινά τα Windows όπως πριν. Δεν είναι δυνατή η αναίρεση.
 luft-remove-confirm = Αφαίρεση του Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Πόσος χώρος για το Luft;
-resize-description = Σύρετε για να μοιράσετε τον δίσκο ανάμεσα στα Windows και στο Luft. Το Luft κάνει μόνο του την αλλαγή την επόμενη φορά που θα ξεκινήσει.
-resize-measuring = Τα Windows υπολογίζουν πόσο χώρο μπορούν να διαθέσουν. Σε μεγάλο δίσκο αυτό μπορεί να πάρει μερικά λεπτά.
-resize-full = Το Luft είναι πολύ γεμάτο για να μετακινηθεί και τα Windows δεν μπορούν να διαθέσουν αρκετό χώρο γι’ αυτό. Κάντε πρώτα λίγο χώρο στο Luft ή στα Windows.
-resize-drive-description = Σύρετε για να επιλέξετε πόσο από το { $drive } θα πάρει το Luft. Το Luft κάνει μόνο του την αλλαγή την επόμενη φορά που θα ξεκινήσει.
-resize-drive-free = { $size } ελεύθερα στο { $drive }
-resize-used = Τα αρχεία του Luft πιάνουν { $size }.
-resize-least = Αλλάξτε το κατά τουλάχιστον { $size }.
-resize-apply = Αλλαγή
-resize-grow-title = Διάθεση ακόμη { $size } στο Luft;
-resize-grow-description = Τα Windows μικραίνουν αμέσως. Το Luft μεταφέρεται στον νέο χώρο την επόμενη φορά που θα ξεκινήσει, κάτι που παίρνει μερικά λεπτά. Κρατήστε το PC στην πρίζα.
-resize-grow-drive-description = Το Luft παίρνει τον ελεύθερο χώρο στο { $drive } την επόμενη φορά που θα ξεκινήσει, κάτι που διαρκεί λίγο.
-resize-trim-title = Σμίκρυνση του Luft κατά { $size };
-resize-trim-description = Το Luft μικραίνει την επόμενη φορά που θα ξεκινήσει και ο χώρος μένει ελεύθερος στο { $drive }.
-resize-shrink-title = Επιστροφή { $size } στα Windows;
-resize-shrink-description = Το Luft μετακινεί τα αρχεία του την επόμενη φορά που θα ξεκινήσει, κάτι που παίρνει μερικά λεπτά. Μετά ανοίξτε ξανά το Meet Luft και τα Windows παίρνουν πίσω τον χώρο. Κρατήστε το PC στην πρίζα.
 
 ## Packing things to take along to Luft (the moving box)
 

@@ -15,10 +15,6 @@ if [[ ${TRUSTED:-0} == 1 ]]; then
     [[ ${AUTHENTICATOR:-0} == 0 ]]
     variant=luft-login-tpm-vm
 fi
-if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
-    [[ $variant == luft-login-vm && ${INSTALLER:-0} == 0 ]]
-    variant=luft-login-gate-vm
-fi
 work=${LUFT_SESSION_VM:-"${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/$variant"}
 mkdir -p "$work"
 work=$(realpath "$work")
@@ -61,16 +57,11 @@ if [[ ${TRUSTED:-0} == 1 ]]; then
     install -Dm755 /usr/lib/systemd/systemd-measure "$usr/lib/systemd/systemd-measure"
     install -m755 /usr/bin/tpm2 "$usr/bin/tpm2"
 fi
-if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
-    cargo build -p luft-migration --bin luft-stage
-    install -s target/debug/luft-stage "$usr/libexec/"
-    install -m644 os/migration/luft-migration{.socket,@.service} "$units/"
-    install -Dm644 os/migration/luft-migration.cil "$usr/share/selinux/packages/luft/luft-migration.cil"
-fi
 gcc -O2 -Wall -Wextra -Werror "$here/passwords.c" -lpam -o "$usr/libexec/login-password-check"
 install -m755 "$here/check" "$usr/libexec/login-check"
 install -m755 "$here/greeter.py" "$usr/libexec/login-greeter"
 install -m755 "$here/logins.py" "$usr/libexec/login-others"
+install -m755 "$here/storage.py" "$usr/libexec/login-storage"
 install -m755 "$here/probe" "$usr/libexec/login-probe"
 install -m644 "$here/login-check.toml" "$usr/libexec/"
 install -Dm644 security/data/sign-in/luft-sign-in.cil "$usr/share/selinux/packages/luft/luft-sign-in.cil"
@@ -121,9 +112,7 @@ for module in dm_crypt loop erofs overlay; do
 done
 (cd "$root" && find . -print0 | cpio --owner=0:0 --quiet -o -0 -H newc) > "$scratch/initrd"
 unset DRIVES SECOND ISO SHARE SERIAL
-disk=$id
-if [[ ${PLAINTEXT:-0} == 1 ]]; then [[ ${MIGRATION_GATE:-0} == 1 ]]; disk+=-plain; fi
-export LUFT_VM="$work" INITRD="$scratch/initrd" DISK="$work/$disk.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT="${TIMEOUT:-1200}"
+export LUFT_VM="$work" INITRD="$scratch/initrd" DISK="$work/$id.raw" BIOS=1 HEADLESS=1 NETWORK=0 TPM=0 MEMORY=4096 TIMEOUT="${TIMEOUT:-1200}"
 export APPEND="console=ttyS0 panic=1 quiet luft.login-vm composefs.digest=sha256:login-vm selinux=1 enforcing=1 audit=1 systemd.unit=multi-user.target systemd.mask=luft-swap.service systemd.mask=efi.mount systemd.mask=efi.automount systemd.mask=boot.mount systemd.mask=boot.automount systemd.journald.forward_to_console=1 systemd.show_status=0"
 if [[ ${TRUSTED:-0} == 1 ]]; then
     export TPM=2 APPEND="$APPEND luft.trusted-vm"
@@ -134,18 +123,9 @@ if [[ ! -f "$DISK" ]]; then
         trap 'podman rm "$container" >/dev/null' EXIT
         podman export -o "$scratch/system.tar" "$container"
     )
-    if [[ ${MIGRATION_GATE:-0} == 1 ]]; then truncate -s 42G "$DISK"; else truncate -s 18G "$DISK"; fi
+    truncate -s 18G "$DISK"
     export DRIVES="$scratch/system.tar:ro" APPEND="$APPEND install"
     if [[ ${INSTALLER:-0} == 1 ]]; then APPEND+=" luft.install-owner"; fi
-fi
-if [[ ${MIGRATION_GATE:-0} == 1 ]]; then
-    APPEND+=" luft.migration-gate"
-    if [[ ${PLAINTEXT:-0} == 1 ]]; then APPEND+=" luft.plain"; fi
-    if [[ ${GRAPHICAL:-0} != 1 ]]; then
-        os/vm/qemu.sh -no-reboot
-        grep -aF 'Migration required before sign-in' "$work/serial.log"
-        exit
-    fi
 fi
 if [[ ${GRAPHICAL:-0} == 1 ]]; then
     if [[ ${RECOVER:-0} == 1 ]]; then

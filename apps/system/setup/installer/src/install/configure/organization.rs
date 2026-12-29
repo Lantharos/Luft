@@ -26,7 +26,6 @@ pub fn requirements(enrollment: Option<&Enrollment>) -> luft_policy::EncryptionP
     let mut policy = luft_policy::Policy::load().encryption;
     if let Some(enrollment) = enrollment {
         let joining = enrollment.decided();
-        policy.required |= joining.encryption.required;
         policy.recovery_key_required |= joining.encryption.recovery_key_required;
         policy.trusted_startup_required |= joining.encryption.trusted_startup_required;
     }

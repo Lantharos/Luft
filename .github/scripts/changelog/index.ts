@@ -3,13 +3,6 @@ import { PINS, pinned, repository } from '../affected/stack';
 import { place, stackPlace } from './places';
 import { busiest, markdown, merge, type Place, type Section } from './sections';
 
-const NOTICE = 'os/migration/notice.txt';
-
-function notice(revision: string): Section[] {
-	if (!git('diff', '--name-only', revision, 'HEAD', '--', NOTICE)) return [];
-	return [{ area: 'desktop', title: 'Before you update', changes: git('show', `HEAD:${NOTICE}`)!.split('\n') }];
-}
-
 type Commit = { time: number; section: Section };
 
 function commits(range: string, placeOf: (path: string) => Place | undefined, ...repository: string[]): Commit[] {
@@ -41,7 +34,7 @@ function since(revision: string): Section[] {
 		if (!changes.has(subject)) changes.set(subject, commit);
 	}
 	const newest = [...changes.values()].sort((left, right) => right.time - left.time);
-	return merge([notice(revision), ...newest.map(({ section }) => [section])]);
+	return merge(newest.map(({ section }) => [section]));
 }
 
 const input = async () => (await Bun.stdin.text()).split('\n').filter(Boolean);

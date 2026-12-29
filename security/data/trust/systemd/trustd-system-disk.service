@@ -1,5 +1,5 @@
 [Unit]
-Description=Carry on changing Luft's partition, and take back the space Meet Luft used
+Description=Take back the space Meet Luft used
 Documentation=https://docs.luft.computer/developers/system/resizing/
 ConditionKernelCommandLine=!rd.live.image
 After=local-fs.target dbus.service udisks2.service trustd-follow-up.service
@@ -14,7 +14,6 @@ SyslogIdentifier=trustd
 Nice=10
 IOSchedulingClass=idle
 TimeoutStopSec=1min
-KeyringMode=shared
 ProtectHome=read-only
 PrivateTmp=yes
 NoNewPrivileges=yes

@@ -1,26 +1,19 @@
 use std::path::Path;
 
-use anyhow::{Result, bail};
+use anyhow::{Result, bail, ensure};
 use luft_recovery_key::Reading;
 
 use super::generations;
 use super::luks::{self, Header};
-use crate::errors::{MistypedKey, NeedsKey, Unsupported, WrongKey};
+use crate::errors::{MistypedKey, Unsupported, WrongKey};
 use crate::keys as signing;
-use crate::paths;
 use crate::system::firmware::efi::{self, SecureBoot};
 use crate::system::firmware::tpm::{self, Tpm};
 use crate::system::host::command::Tool;
-use crate::system::secrets::creds::{self, Protection};
 use crate::system::secrets::scratch::Scratch;
 use crate::system::secrets::secret::Secret;
 
 pub const SHORTEST_PASSPHRASE: usize = 8;
-const ESCROW: &str = "recovery-key.cred";
-const NEW_ESCROW: &str = "recovery-key-new.cred";
-const ESCROW_NAME: &str = "trustd.recovery-key";
-const OLDER_KIND: &str = "recovery-key-older-kind";
-const NEW_PIN_CREDENTIAL: &str = "cryptenroll.new-tpm2-pin";
 
 pub fn generate_recovery_key() -> Result<Secret> {
     Ok(Secret::new(luft_recovery_key::generate()?))
@@ -48,57 +41,6 @@ pub fn is_recovery_key(key: &Secret) -> bool {
     matches!(luft_recovery_key::read(key.bytes()), Reading::Key(_))
 }
 
-pub fn escrow_in(state: &Path, key: &Secret) -> Result<()> {
-    paths::ensure_private(state)?;
-    creds::seal(ESCROW_NAME, key, Protection::Tpm, &state.join(ESCROW))?;
-    let _ = std::fs::remove_file(state.join(OLDER_KIND));
-    Ok(())
-}
-
-pub fn note_older_kind() -> Result<()> {
-    if escrowed().is_some_and(|key| !is_recovery_key(&key)) {
-        paths::write_private(&paths::state(OLDER_KIND), b"")?;
-    }
-    Ok(())
-}
-
-pub fn escrow_is_older_kind() -> bool {
-    paths::state(OLDER_KIND).exists()
-}
-
-pub fn escrow(key: &Secret) -> Result<()> {
-    escrow_in(Path::new(paths::STATE), key)
-}
-
-/// Writes the copy of a new recovery key beside the one in use.
-pub fn prepare_escrow(key: &Secret) -> Result<()> {
-    paths::ensure_private(paths::STATE)?;
-    creds::seal(ESCROW_NAME, key, Protection::Tpm, &paths::state(NEW_ESCROW))
-}
-
-pub fn use_prepared_escrow() -> Result<()> {
-    std::fs::rename(paths::state(NEW_ESCROW), paths::state(ESCROW))?;
-    let _ = std::fs::remove_file(paths::state(OLDER_KIND));
-    std::fs::File::open(paths::STATE)?.sync_all()?;
-    Ok(())
-}
-
-pub fn discard_prepared_escrow() {
-    let _ = std::fs::remove_file(paths::state(NEW_ESCROW));
-}
-
-pub fn escrowed() -> Option<Secret> {
-    creds::unseal(ESCROW_NAME, &paths::state(ESCROW)).ok()
-}
-
-pub fn forget_escrow() {
-    let _ = std::fs::remove_file(paths::state(ESCROW));
-}
-
-pub fn has_escrow() -> bool {
-    paths::state(ESCROW).exists()
-}
-
 pub fn opens(device: &Path, header: Option<&Path>, key: &Secret) -> bool {
     let check = Tool::new("cryptsetup").args(["open", "--test-passphrase", "--key-file", "-"]);
     let check = match header {
@@ -118,18 +60,8 @@ pub fn opens_slot(device: &Path, slot: u32, key: &Secret) -> bool {
 }
 
 pub fn unlock_key(device: &Path, header: Option<&Path>, typed: &Secret) -> Result<Secret> {
-    let key = if typed.is_empty() {
-        escrowed().ok_or(NeedsKey)?
-    } else {
-        normalize(typed)?
-    };
-    if !opens(device, header, &key) {
-        return Err(if typed.is_empty() {
-            NeedsKey.into()
-        } else {
-            WrongKey.into()
-        });
-    }
+    let key = normalize(typed)?;
+    ensure!(opens(device, header, &key), WrongKey);
     Ok(key)
 }
 
@@ -254,7 +186,7 @@ pub fn unavailable_reason(tpm: &Tpm) -> Option<String> {
         return Some("This version of Luft is older than the ones the TPM unlocks this disk for. Start the newest version, and the TPM unlocks the disk by itself again.".to_owned());
     }
     if generations::beyond_the_tpm_here() {
-        return Some("This computer's TPM can't check the key this version of Luft signs its startup with, so it can't tell Luft's startup from anything else. The disk opens with its passphrase or recovery key.".to_owned());
+        return Some("This computer's TPM can't check the key this version of Luft signs its startup with, so trusted startup can't be used with it.".to_owned());
     }
     None
 }
@@ -286,15 +218,10 @@ pub fn remove_slot(device: &Path, header: &Header, slot: u32) -> Result<()> {
 pub fn enroll_tpm(
     device: &Path,
     unlock: &Secret,
-    pin: &Secret,
     secure_boot_pcr: &str,
     public_key: &Path,
     replace: bool,
 ) -> Result<()> {
-    let credentials = Scratch::empty()?;
-    if !pin.is_empty() {
-        credentials.write(NEW_PIN_CREDENTIAL, pin)?;
-    }
     Tool::new("systemd-cryptenroll")
         .arg("--unlock-key-file=/dev/stdin")
         .args(replace.then_some("--wipe-slot=tpm2"))
@@ -303,22 +230,8 @@ pub fn enroll_tpm(
         .arg(format!("--tpm2-public-key={}", public_key.display()))
         .arg("--tpm2-public-key-pcrs=11")
         .arg("--tpm2-pcrlock=")
-        .arg(format!(
-            "--tpm2-with-pin={}",
-            if pin.is_empty() { "no" } else { "yes" }
-        ))
-        .env("CREDENTIALS_DIRECTORY", credentials.directory())
+        .arg("--tpm2-with-pin=no")
         .arg(device)
         .input(unlock)
         .status()
-}
-
-pub fn check_pin(pin: &Secret) -> Result<()> {
-    let digits = pin.text();
-    if !pin.is_empty()
-        && (!(6..=20).contains(&digits.len()) || !digits.bytes().all(|byte| byte.is_ascii_digit()))
-    {
-        bail!(Unsupported("A PIN is 6 to 20 digits.".to_owned()));
-    }
-    Ok(())
 }

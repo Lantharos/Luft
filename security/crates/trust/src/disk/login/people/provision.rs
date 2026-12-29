@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use super::registration;
 use crate::disk::login::account::{Account, DIRECTORY, PRIVATE, local};
-use crate::disk::login::credentials::activation;
+use crate::disk::login::credentials::admission;
 use crate::disk::login::partition::{MARKER, device};
 use crate::disk::unlock::{account, keys, luks, startup};
 use crate::disk::{encryption, home, layout, unclaimed};
@@ -63,7 +63,6 @@ struct Plan {
     owner: Account,
     machine: String,
     slot: u32,
-    import: bool,
 }
 
 const ADDING: &str = "/run/trustd/machine/accounts/.adding";
@@ -116,8 +115,7 @@ pub(in crate::disk::login) fn settle(partition: &Path) -> Result<()> {
     }
     let plan: Plan = serde_json::from_slice(&fs::read(&intent)?)?;
     let uid = plan.owner.uid;
-    if plan.import
-        || !Path::new(DIRECTORY).join(uid.to_string()).try_exists()?
+    if !Path::new(DIRECTORY).join(uid.to_string()).try_exists()?
         || startup::metadata(partition)?.has(luks::RECOVERY)
     {
         return Ok(());
@@ -144,7 +142,7 @@ pub(in crate::disk::login) fn discard_unpublished(
         let published = Path::new(DIRECTORY)
             .join(plan.owner.uid.to_string())
             .try_exists()?;
-        if plan.import || published {
+        if published {
             return Ok(());
         }
         let id = &plan.owner.id;
@@ -195,7 +193,7 @@ impl Plan {
         }
         account::verify_registration(&owner.image(), id, &password.home, recovery)?;
         if owner.trusted_startup {
-            let keys = activation::personal(owner, recovery.context("Recovery required")?)?;
+            let keys = admission::personal(owner, recovery.context("Recovery required")?)?;
             access.provision(
                 partition,
                 id,
@@ -215,8 +213,7 @@ impl Plan {
             },
             owner.trusted_startup,
             None,
-            None,
-            |_| registration::register_locked(&owner.user, id, self.import, recovery, password),
+            |_| registration::register_locked(&owner.user, id, recovery, password),
         )?;
         home::lock_home(id)
     }
@@ -226,22 +223,21 @@ pub(in crate::disk::login) enum Sponsor<'a> {
     New(&'a Path),
     Existing(&'a account::Access),
     Recovery(&'a str, &'a Secret),
-    Initial(Option<&'a Secret>),
+    Initial,
 }
 
 pub fn provision(
     user: &str,
     authorization: Option<(&str, &Secret)>,
-    previous: Option<&Secret>,
     recovery: &Secret,
-    password: Option<&Secret>,
+    password: &Secret,
     initialize: Option<&Path>,
 ) -> Result<String> {
     let sponsor = match (initialize, authorization) {
         (Some(path), None) => Sponsor::New(path),
         (Some(_), Some(_)) => anyhow::bail!("Unexpected authorization"),
         (_, Some((name, key))) => Sponsor::Recovery(name, key),
-        (_, None) => Sponsor::Initial(previous),
+        (_, None) => Sponsor::Initial,
     };
     enroll(user, sponsor, recovery, password)
 }
@@ -250,18 +246,10 @@ pub(in crate::disk::login) fn enroll(
     user: &str,
     sponsor: Sponsor<'_>,
     recovery: &Secret,
-    password: Option<&Secret>,
+    password: &Secret,
 ) -> Result<String> {
     let _lock = layout::wait_claim()?;
-    let import = password.is_none();
-    if let Some(password) = password {
-        account::check_password(password)?;
-    } else {
-        ensure!(
-            crate::disk::in_initrd()?,
-            "Import accounts during offline conversion"
-        );
-    }
+    account::check_password(password)?;
     let phrase = (!recovery.is_empty())
         .then(|| keys::recovery_key(recovery))
         .transpose()?;
@@ -269,10 +257,6 @@ pub(in crate::disk::login) fn enroll(
     ensure!(
         recovery.is_some() || !luft_policy::Policy::load().encryption.needs_recovery(),
         luft_policy::MANAGED
-    );
-    ensure!(
-        !import || recovery.is_some(),
-        "Import requires a personal recovery key"
     );
     let (uid, gid) = local(user)?;
     let partition = device()?;
@@ -288,7 +272,7 @@ pub(in crate::disk::login) fn enroll(
     let first = if let Sponsor::New(path) = sponsor {
         ensure!(!published, "Account already registered");
         let id = uuid::random()?;
-        let keys = account::DiskKeys::password(&id, password.context("Missing password")?)?;
+        let keys = account::DiskKeys::password(&id, password)?;
         initialize(path, |path| {
             account::initialize(path, &id, &keys.machine)?;
             account::unlock(path, &id, home::MACHINE, "", &keys.machine)
@@ -324,18 +308,13 @@ pub(in crate::disk::login) fn enroll(
             owned = Account::named(name)?.access(&partition, key)?;
             &owned
         }
-        Sponsor::Initial(previous) => {
+        Sponsor::Initial => {
             let personal = recovery.context("Missing personal recovery key")?;
             owned = if temporary.is_empty() {
                 ensure!(published, "Authorize this account first");
                 Account::named(user)?.access(&partition, personal)?
             } else {
-                let initial = previous.unwrap_or(personal);
-                ensure!(
-                    !import || keys::recovery_key(initial)? != *personal,
-                    "Choose a new personal recovery key"
-                );
-                account::Access::initial(&partition, initial)?
+                account::Access::initial(&partition, personal)?
             };
             &owned
         }
@@ -352,8 +331,7 @@ pub(in crate::disk::login) fn enroll(
                     && plan.owner.gid == gid
                     && uuid::is_uuid(&plan.owner.id)
                     && plan.owner.trusted_startup == trusted_startup
-                    && plan.machine == metadata.uuid
-                    && plan.import == import,
+                    && plan.machine == metadata.uuid,
                 "Finish the previous account first"
             );
             plan
@@ -362,7 +340,7 @@ pub(in crate::disk::login) fn enroll(
             startup::required(&metadata)?;
             ensure!(
                 metadata.passphrase_slots().is_empty(),
-                "Retire the previous startup passphrase before adding accounts"
+                "The encrypted storage has a key that belongs to no account"
             );
             ensure!(
                 metadata.keyslots.len() <= 29,
@@ -378,14 +356,10 @@ pub(in crate::disk::login) fn enroll(
                     None => uuid::random()?,
                 },
             };
-            let previous = Path::new(home::STATE)
-                .join("state/os/default/var/home")
-                .join(user);
-            if import {
-                owner.check_owner(&previous)?;
-            } else {
-                ensure!(!previous.try_exists()?, "Existing home requires import");
-            }
+            ensure!(
+                !registration::unencrypted(user).try_exists()?,
+                "Home already exists"
+            );
             let plan = Plan {
                 owner,
                 slot: if first.is_some() {
@@ -394,7 +368,6 @@ pub(in crate::disk::login) fn enroll(
                     metadata.free_slot()?
                 },
                 machine: metadata.uuid.clone(),
-                import,
             };
             paths::write_private(&intent, &serde_json::to_vec(&plan)?)?;
             File::open(PRIVATE)?.sync_all()?;
@@ -404,18 +377,9 @@ pub(in crate::disk::login) fn enroll(
         if !published {
             plan.owner.provision_password(password)?;
         }
-        let password = if let Some((_, keys)) = first {
-            keys
-        } else if let Some(password) = password {
-            account::DiskKeys::password(&plan.owner.id, password)?
-        } else {
-            plan.owner.queue()?;
-            let id = &plan.owner.id;
-            account::DiskKeys::from_seed(
-                id,
-                &account::DiskKeys::recovery_seed(id, recovery.context("Missing recovery key")?),
-                "import",
-            )?
+        let password = match first {
+            Some((_, keys)) => keys,
+            None => account::DiskKeys::password(&plan.owner.id, password)?,
         };
         if published {
             ensure!(Account::read(uid)? == plan.owner, "Account changed");

@@ -38,10 +38,6 @@ check-space-erase-drive = Diske { $drive } jai bus vietos, kai tas diskas bus i�
 check-space-short = Nepakanka laisvos vietos
 check-space-short-windows = Luft reikia apie { $needed } GB, kuriuos Windows gali atiduoti. Atlaisvinkite sistemoje Windows { $missing } GB, pavyzdžiui, naudodami Disko valymą, tada patikrinkite dar kartą.
 check-space-short-linux = Luft pasileisti reikia apie { $needed } GB. Atlaisvinkite { $missing } GB, tada patikrinkite dar kartą.
-check-system-replaceable = Luft gali užimti jos vietą ir išsaugoti jūsų failus, paskyrą ir nustatymus.
-check-system-single = Jūsų failai yra tame pačiame skaidinyje kaip sistema, todėl jos pakeitimas išsaugant failus dar nepalaikomas. Luft išbandymas ir diegimas veikia.
-check-system-encrypted = Ji šifruota, todėl jos pakeitimas išsaugant jūsų failus dar nepalaikomas.
-check-system-unknown = Jos diskas suskaidytas taip, kad Luft dar negali jos pakeisti išsaugodama jūsų failus.
 check-encryption-off = Windows nešifruota
 check-encryption-off-detail = Įdiegti Luft gali nuskaityti jos nustatymus ir jūsų Bluetooth įrenginius.
 check-encryption-on = Windows šifruota su BitLocker
@@ -200,9 +196,6 @@ drive-folder-not-startable = Iš { $folder } paleisti negalima
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft šiame kompiuteryje nebėra
-luft-not-resizable = Luft dydžio šiuo metu negalima pakeisti iš Windows
-luft-size-not-allowed = Luft negali būti tokio dydžio
-luft-space-promised = Ta vieta atidėta sistemai Luft. Pirmiausia atšaukite pakeitimą.
 luft-no-start-entry = Luft paleidimo įrašas nerastas
 
 ## Errors while getting Luft

@@ -168,7 +168,7 @@ fn check_staged() -> Result<()> {
         return Ok(());
     };
     let config = slot_config(&host, "staged");
-    let problem = if !storage::supported(config.as_ref())? {
+    let problem = if !storage::supported(config.as_ref()) {
         storage::INCOMPATIBLE
     } else if older_than_running(&host, config.as_ref()) {
         OLDER
@@ -209,7 +209,7 @@ fn available(host: &Value) -> Result<bool> {
         return Ok(false);
     }
     let offered = offered(&image)?;
-    if !storage::supported(Some(&offered))? {
+    if !storage::supported(Some(&offered)) {
         bail!(storage::INCOMPATIBLE);
     }
     if older_than_running(host, Some(&offered)) {
@@ -265,7 +265,7 @@ fn toward(host: &Value, target: Reference, keep_updating: bool) -> Result<Next> 
         Err(error) if not_published(&error) => None,
         Err(error) => return Err(error),
     };
-    if config.is_some() && !storage::supported(config.as_ref())? {
+    if config.is_some() && !storage::supported(config.as_ref()) {
         return if keep_updating {
             update(host)
         } else {
@@ -309,7 +309,7 @@ pub fn next_image(image: &str) -> Result<Next> {
 pub fn published(channel: Channel) -> Option<bool> {
     let target = on_channel(&host().ok()?, channel).ok()?;
     match offered(&target.image) {
-        Ok(config) => Some(storage::supported(Some(&config)).unwrap_or(false)),
+        Ok(config) => Some(storage::supported(Some(&config))),
         Err(error) if not_published(&error) => Some(false),
         Err(error) => {
             eprintln!("Looking for the {} channel: {error:#}", channel.name());
@@ -319,7 +319,7 @@ pub fn published(channel: Channel) -> Option<bool> {
 }
 
 fn check_rollback(host: &Value) -> Result<()> {
-    if !storage::supported(slot_config(host, "rollback").as_ref())? {
+    if !storage::supported(slot_config(host, "rollback").as_ref()) {
         bail!(storage::INCOMPATIBLE);
     }
     storage::check_accounts(verity(host, "rollback"))
@@ -393,7 +393,7 @@ pub fn switch_target(variant: Variant) -> Result<Reference> {
         .ok_or_else(|| anyhow!("This system follows one fixed build of its image."))?;
     if transport == REGISTRY {
         let config = offered(&image)?;
-        if !storage::supported(Some(&config))? {
+        if !storage::supported(Some(&config)) {
             bail!(storage::INCOMPATIBLE);
         }
     }

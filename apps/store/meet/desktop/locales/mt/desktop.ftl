@@ -38,10 +38,6 @@ check-space-erase-drive = Hemm spazju għalih fuq { $drive }, ladarba dak id-dra
 check-space-short = M’hemmx biżżejjed spazju ħieles
 check-space-short-windows = Luft għandu bżonn madwar { $needed } GB li Windows jista’ jċedi. Ħeles { $missing } GB f’Windows, pereżempju b’Disk Cleanup, imbagħad erġa’ ċċekkja.
 check-space-short-linux = Luft għandu bżonn madwar { $needed } GB biex jibda minnhom. Ħeles { $missing } GB, imbagħad erġa’ ċċekkja.
-check-system-replaceable = Luft jista’ jieħu postha u jżomm il-fajls, il-kont u s-settings tiegħek.
-check-system-single = Il-fajls tiegħek jaqsmu partizzjoni waħda mas-sistema, għalhekk il-bdil tagħha filwaqt li jinżammu għadu mhux appoġġjat. Il-prova u l-installazzjoni ta’ Luft jaħdmu.
-check-system-encrypted = Hija ċċifrata, għalhekk il-bdil tagħha filwaqt li jinżammu l-fajls tiegħek għadu mhux appoġġjat.
-check-system-unknown = Id-drajv tagħha huwa organizzat b’mod li Luft għadu ma jistax jibdel filwaqt li jżomm il-fajls tiegħek.
 check-encryption-off = Windows mhuwiex iċċifrat
 check-encryption-off-detail = Installa Luft jista’ jaqra s-settings tiegħu u l-apparati Bluetooth tiegħek.
 check-encryption-on = Windows huwa ċċifrat b’BitLocker
@@ -202,9 +198,6 @@ drive-folder-not-startable = Ma jistax jinbeda minn { $folder }
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft m’għadux fuq dan il-PC
-luft-not-resizable = Id-daqs ta’ Luft ma jistax jinbidel minn Windows bħalissa
-luft-size-not-allowed = Luft ma jistax ikun ta’ dak id-daqs
-luft-space-promised = Dak l-ispazju huwa mwarrab għal Luft. L-ewwel ikkanċella l-bidla.
 luft-no-start-entry = L-entrata tal-boot ta’ Luft ma nstabitx
 
 ## Errors while getting Luft

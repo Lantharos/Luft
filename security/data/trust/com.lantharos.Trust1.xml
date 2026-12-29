@@ -24,36 +24,19 @@
       WithoutKey (b, this boot came through the entry "Luft without its key", Fedora's GRUB, because shim doesn't
       trust Luft's key yet), Available (b), Reason (s).
 
-    Disk: Device (s), Encrypted (b),
+    Disk: Device (s), Encrypted (b, people's homes and this computer's settings are in encrypted storage of their own;
+      false while nobody owns the computer yet and on the USB stick, where Device can be missing too),
+      EncryptionCompliant (b, the encryption meets the policy's rules),
+      RecoveryUsers (as, who can open that storage with a personal recovery key),
       KeptHomes (a(sst), the name, id and size of each home an account left behind while someone is signed in),
-      Encrypting (s: "" when nothing is changing, "after-restart" once EncryptSystemDisk asked for it,
-      "encrypting" while it runs, "waiting" while it's stopped, such as on battery), Progress (d, 0 to 1),
-      Remaining (t, seconds),
-      CanEncrypt (b, Luft's partition can be encrypted in place),
-      TpmUnlocks (b, the TPM can unlock the disk, so a passphrase is optional),
-      Unlock (as, any of "tpm", "pin", "passphrase", "recovery-key", "security-key"),
-      RecoveryKeyStored (b, the recovery key can be shown again), OlderRecoveryKey (b, the key kept is one of
-      64 letters from before the 12 words, which ReplaceRecoveryKey swaps for words), TpmRefused (b, the TPM didn't unlock the disk
-      at the last startup, so the recovery key or passphrase was needed), SecureBootChanged (b, the Secure Boot
-      settings changed in a way Luft didn't expect, so the TPM stays sealed to the old ones until an administrator
-      confirms them with AcceptSecureBootChange), Resize (s: "" when nothing is waiting, or
-      "grow", "shrink" or "trim" when a change of Luft's size waits for the next start, asked for by
-      GrowSystemAtStart or Meet Luft), CanMove (b, Luft can move to another drive, which it can't while people's
-      encrypted homes have the partition after it),
-      Move (s: "" when nothing is waiting, "waiting" when Luft copies itself to another drive at the next start,
-      "copied" while it starts from there for the first time, or "failed"), MoveTo (s, that drive's name),
-      MoveRefused (s, why Luft can't move right now, or ""), MoveNeeds (t, the bytes Luft needs on the other drive),
-      MoveCopies (t, about how much it copies), MoveFailedTo and MoveFailed (s, the drive and why the last move
-      didn't happen, until ForgetSystemMoveFailure), EarlierCopy (as, the partition GUIDs of the copy left on the
-      drive Luft moved from), EarlierCopyDrive (s) and EarlierCopySize (t).
+      TpmUnlocks (b, the TPM can unlock the storage), Unlock (as, "tpm" when it does at startup),
+      SecureBootChanged (b, the Secure Boot settings changed in a way Luft didn't expect, so the TPM stays sealed to
+      the old ones until an administrator trusts this startup with ManagePrivateHome's "reseal").
 
     AntiCheat: what games with anti-cheat (such as Epic's Easy Anti-Cheat) check about how the computer started.
       Checks (a(sbs): id, met, a sentence for people saying what's missing, empty when met), for "signed-system",
       "tpm", "secure-boot", "measured-startup", "iommu", "lockdown", "kexec" and "bpf-lsm".
       UsesLuftKey (b, the computer starts with Luft's key, which Epic hasn't listed as well-known yet; nothing to fix).
-
-    Methods that change the disk take "unlock": a passphrase or recovery key typed by the person, or "" to use
-    the recovery key kept sealed by the TPM.
   -->
   <interface name="com.lantharos.Trust1">
     <property name="SecureBoot" type="s" access="read"/>
@@ -66,55 +49,14 @@
     <method name="GenerateRecoveryKey">
       <arg name="key" type="s" direction="out"/>
     </method>
-    <!-- Makes room for the encryption header and encrypts Luft's partition in place from the next restart.
-         With a TPM that can unlock the disk, the recovery key is the only key until it's done, kept sealed by
-         the TPM so restarts don't ask for it, and the passphrase and the TPM are added once it's done.
-         Otherwise a passphrase is required and is the only key until it's done: the restart asks for it
-         before it starts encrypting, each later restart asks for it to unlock, and the recovery key is added
-         once it's done. Neither key is kept anywhere in the clear. -->
     <!-- The credentials are the caller's password, a recovery key and a new password, or "" where an operation
          doesn't need one. "delete" removes an account with its home, "retire" keeps that home in KeptHomes.
          "erase" deletes a kept home and "restore" brings its account back with the password it had; both take
-         the home's id as the user. -->
+         the home's id as the user. "reseal" has the TPM trust how this computer started, after SecureBootChanged. -->
     <method name="ManagePrivateHome">
       <arg name="operation" type="s" direction="in"/>
       <arg name="user" type="s" direction="in"/>
       <arg name="credentials" type="(sss)" direction="in"/>
-    </method>
-    <method name="EncryptSystemDisk">
-      <arg name="recovery_key" type="s" direction="in"/>
-      <arg name="passphrase" type="s" direction="in"/>
-    </method>
-    <!--
-      Takes back an EncryptSystemDisk request before the restart that starts it. Fails with
-      com.lantharos.Trust1.Error.Managed while Luft's policy files (luft-policy) require
-      encryption. With that policy and a TPM that unlocks the disk, trustd asks for encryption
-      itself when it starts and when the policy changes, with a recovery key it keeps sealed.
-    -->
-    <method name="CancelSystemDiskEncryption"/>
-    <!-- Links the TPM again, adds, changes or removes the PIN (pin ""). Returns a new recovery key when the disk had none. -->
-    <method name="SetUpTpmUnlock">
-      <arg name="unlock" type="s" direction="in"/>
-      <arg name="pin" type="s" direction="in"/>
-      <arg name="recovery_key" type="s" direction="out"/>
-    </method>
-    <method name="RemoveTpmUnlock">
-      <arg name="unlock" type="s" direction="in"/>
-    </method>
-    <method name="ShowRecoveryKey">
-      <arg name="key" type="s" direction="out"/>
-    </method>
-    <!-- Whether the recovery key still opens the disk. An empty key checks the copy this computer keeps
-         (RecoveryKeyStored); otherwise the typed key is checked. The key itself is never returned. -->
-    <method name="CheckRecoveryKey">
-      <arg name="recovery_key" type="s" direction="in"/>
-      <arg name="works" type="b" direction="out"/>
-    </method>
-    <!-- Seals the disk key to the Secure Boot settings this start measured, after SecureBootChanged. -->
-    <method name="AcceptSecureBootChange"/>
-    <method name="ReplaceRecoveryKey">
-      <arg name="unlock" type="s" direction="in"/>
-      <arg name="key" type="s" direction="out"/>
     </method>
     <!-- Returns the one-time code to type in the key enrollment screen after the restart. -->
     <method name="EnrollSigningKey">
@@ -143,37 +85,15 @@
       <arg name="folders" type="a(ss)" direction="in"/>
       <arg name="partitions" type="as" direction="in"/>
     </method>
-    <!-- The bytes the old system that Install Luft kept takes on the drive. The first call adds them up, which can
-         take minutes on a hard drive. -->
-    <method name="OldSystemSize">
-      <arg name="size" type="t" direction="out"/>
-    </method>
-    <!-- Deletes the old system that Install Luft kept when it replaced it, as /var/lib/installer/old-system.json
-         records, then that record. -->
-    <method name="RemoveOldSystem"/>
-    <!-- Grows the system's partition into the free space right after it, then its encryption and file system.
-         Returns the bytes Luft gained. -->
+    <!-- Grows the encrypted storage into the free space right after it, with its file system. unlock: the caller's
+         password or a personal recovery key. Returns the bytes Luft gained. -->
     <method name="GrowSystem">
       <arg name="unlock" type="s" direction="in"/>
       <arg name="grown" type="t" direction="out"/>
     </method>
-    <!-- Asks for the system to move into the free space right before it at the next start, then grow over any free
-         space right after it, as Meet Luft's grow request does. Refuses when the move couldn't be done safely, such as
-         when Luft is too full or its disk only opens with a passphrase. -->
-    <method name="GrowSystemAtStart"/>
-    <!-- Takes back a change of the system's size that waits for the next start. -->
-    <method name="CancelSystemResize"/>
-    <!-- Shrinks the system's partition to size bytes, or grows it into the free space right after it, with its
-         encryption and file system. Returns the partition's new size. -->
-    <method name="ResizeSystem">
-      <arg name="size" type="t" direction="in"/>
-      <arg name="unlock" type="s" direction="in"/>
-      <arg name="resized" type="t" direction="out"/>
-    </method>
     <!-- Called by the login screen or the desktop once it has been shown for a moment, and accepted from anyone
          in the session at the screen. Completes the start, so systemd-bless-boot marks the running version's
-         boot entry as good, and an update that never gets this far goes back to the version before. When Luft
-         started from the drive it moved to, this also makes that drive the one the computer starts from. -->
+         boot entry as good, and an update that never gets this far goes back to the version before. -->
     <method name="ConfirmStartup"/>
     <!-- Called by kestrel-wrapper in kestrel.service, and refused from anything else. DesktopHeld once Kestrel
          has run a few minutes without crashing, which keeps this version from going back for the desktop's sake.
@@ -181,26 +101,6 @@
          with a version before it, Luft goes back to that version and restarts, and says why at the next start. -->
     <method name="DesktopHeld"/>
     <method name="DesktopFailed"/>
-    <!-- Lays out Luft's partitions in size bytes of free space at offset on another drive (a UDisks drive object
-         path), and asks for Luft to be copied there at the next start. The copy opens with the same keys, since it
-         gets the system disk's LUKS2 header. Refuses the drive Luft is on, removable drives and space that's too
-         small. -->
-    <method name="MoveSystem">
-      <arg name="drive" type="s" direction="in"/>
-      <arg name="offset" type="t" direction="in"/>
-      <arg name="size" type="t" direction="in"/>
-    </method>
-    <!-- The same on a whole drive, after erasing it. Refuses a drive another system starts from or that's in use. -->
-    <method name="EraseAndMoveSystem">
-      <arg name="drive" type="s" direction="in"/>
-    </method>
-    <!-- Takes back a move that waits for the next start, deleting the partitions it made. -->
-    <method name="CancelSystemMove"/>
-    <!-- Forgets why the last move didn't happen, once it has been shown. -->
-    <method name="ForgetSystemMoveFailure"/>
-    <!-- Takes Luft's earlier copy, the one left on the drive it moved from, out of the firmware's start entries,
-         removes its startup files and erases its encryption, so only deleting its partitions is left. -->
-    <method name="RemoveEarlierCopy"/>
   </interface>
 
   <!--

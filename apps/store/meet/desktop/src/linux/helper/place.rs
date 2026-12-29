@@ -1,7 +1,6 @@
 use std::path::{Component, Path, PathBuf};
 
 use luft_i18n::t;
-use luft_meet::Layout;
 
 use super::disks::{self, Block, Mount};
 use crate::L10N;
@@ -103,28 +102,5 @@ impl Spot {
             .as_deref()
             .filter(|uuid| !uuid.is_empty())
             .ok_or_else(|| t!(L10N, "drive-no-uuid"))
-    }
-}
-
-pub fn layout(blocks: &[Block]) -> Layout {
-    let (Ok(root), Ok(home)) = (
-        disks::mount_of(Path::new("/")),
-        disks::mount_of(Path::new("/home")),
-    ) else {
-        return Layout::Unknown;
-    };
-    match (readable(blocks, &root), readable(blocks, &home)) {
-        (Readable::Encrypted, _) | (_, Readable::Encrypted) => return Layout::Encrypted,
-        (Readable::Yes, Readable::Yes) => {}
-        _ => return Layout::Unknown,
-    }
-    if root.source != home.source {
-        Layout::SeparateHome
-    } else if root.fstype == "btrfs" && home.target != root.target && root.fsroot != "/" {
-        Layout::Subvolumes
-    } else if home.target == root.target {
-        Layout::Single
-    } else {
-        Layout::Unknown
     }
 }

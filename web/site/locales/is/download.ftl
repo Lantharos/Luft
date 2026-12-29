@@ -37,5 +37,5 @@ download-needs-usb-value = 4 GB eða meira, ef þú notar slíkan
 
 download-usb-heading = Með USB-lykli
 download-usb-write = Skrifaðu ISO-skrána með Meet Luft, Fedora Media Writer, balenaEtcher eða Rufus í DD-ham. Ventoy-lykill virkar líka: afritaðu ISO-skrána á hann.
-download-usb-start = Ræstu tölvuna af lyklinum í ræsivalmyndinni, yfirleitt með F12, F11 eða Esc á meðan merkið birtist. Þá opnast forritið Setja upp Luft, sem getur sett Luft við hlið Windows, á heilan disk, í stað annars Linux-kerfis, eða leyft þér bara að prófa það.
+download-usb-start = Ræstu tölvuna af lyklinum í ræsivalmyndinni, yfirleitt með F12, F11 eða Esc á meðan merkið birtist. Þá opnast forritið Setja upp Luft, sem getur sett Luft við hlið Windows, á heilan disk, eða leyft þér bara að prófa það.
 download-usb-check = Til að athuga niðurhal skaltu geyma gátsummuskrána við hlið þess og keyra <code>sha256sum -c</code> með gátsummuskránni í Linux, eða bera það saman við <code>Get-FileHash</code> í Windows.

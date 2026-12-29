@@ -39,5 +39,5 @@ download-needs-usb-value = 4 GB ar daugiau, jei jį naudojate
 
 download-usb-heading = Su USB atmintuku
 download-usb-write = Įrašykite ISO su Meet Luft, Fedora Media Writer, balenaEtcher arba Rufus DD režimu. Tinka ir Ventoy atmintukas: tiesiog nukopijuokite į jį ISO.
-download-usb-start = Paleiskite kompiuterį iš atmintuko per paleidimo meniu, dažniausiai F12, F11 arba Esc, kol rodomas logotipas. Atsidarys Įdiegti Luft, kuri gali įdiegti Luft šalia Windows, visame diske, vietoj kitos Linux arba tiesiog leisti ją išbandyti.
+download-usb-start = Paleiskite kompiuterį iš atmintuko per paleidimo meniu, dažniausiai F12, F11 arba Esc, kol rodomas logotipas. Atsidarys Įdiegti Luft, kuri gali įdiegti Luft šalia Windows, visame diske arba tiesiog leisti ją išbandyti.
 download-usb-check = Norėdami patikrinti atsisiuntimą, laikykite šalia jo kontrolinės sumos failą ir sistemoje Linux paleiskite <code>sha256sum -c</code> su kontrolinės sumos failu arba sistemoje Windows palyginkite su <code>Get-FileHash</code>.

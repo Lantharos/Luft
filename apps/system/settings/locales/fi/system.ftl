@@ -99,9 +99,6 @@ settings-login-signing-in = Kirjautuminen
 settings-login-session = Oletusistunto
 settings-login-session-description = Käytetään, ellei joku valitse muuta
 settings-login-session-automatic = Automaattinen
-settings-login-automatic = Automaattinen kirjautuminen
-settings-login-automatic-description = Kirjautuu käynnistyksessä ilman salasanaa
-settings-login-automatic-off = Pois
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Muisti
 settings-about-storage = Tallennustila
 settings-about-manage-drives = Hallitse asemia
 settings-about-mount-internal = Liitä sisäiset asemat kirjautuessa
-settings-about-old-system = Säilytetty, kun Luft korvasi sen · { $size }
 settings-about-other-system = Poista se, niin Luft saa käyttöönsä { $size }
 settings-about-remove = Poista
 settings-about-software = Ohjelmisto

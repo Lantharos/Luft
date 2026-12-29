@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Avbryt
-settings-protection-continue = Fortsätt
 settings-protection-close = Stäng
 settings-protection-restart = Starta om
 settings-protection-remove = Ta bort
@@ -76,9 +75,6 @@ settings-security-protections = Skydd
 settings-security-protected = Din enhet är skyddad
 settings-security-could-be-safer = Din enhet kan bli säkrare
 settings-security-not-encrypted-description = Disken är okrypterad. Den som tar ut den kan läsa dina filer.
-settings-security-starts-differently-description = Om du har ändrat inställningarna för Secure Boot kan du bekräfta det så att disken låses upp automatiskt igen.
-settings-security-needed-recovery-key = Disken behövde återställningsnyckeln
-settings-security-needed-recovery-key-description = Koppla säkerhetschippet igen så att disken låses upp av sig själv.
 settings-security-firmware-ready-description = Firmwareuppdateringar för din maskinvara finns i Uppdateringar.
 settings-security-encrypted-secure-boot = Disken är krypterad och Secure Boot kontrollerar hur den startar.
 settings-security-encrypted = Din disk är krypterad.
@@ -126,14 +122,12 @@ settings-secure-boot-none-title = Konfigurera Secure Boot för Luft
 settings-secure-boot-next-title = Lägg till Lufts nya nyckel för Secure Boot
 settings-secure-boot-none-description = Det krävs en omstart och en kod som du skriver på en blå skärm
 settings-secure-boot-gave-up-description = Konfigurationen slutfördes inte efter några omstarter. Försök igen när du är redo
-settings-secure-boot-without-key = Tills det är konfigurerat startar Luft utan sin startmeny, och disken kan begära sin återställningsnyckel efter uppdateringar.
 settings-secure-boot-without-key-unencrypted = Tills det är konfigurerat startar Luft utan sin startmeny.
 settings-secure-boot-steps = På den blå skärmen
 settings-secure-boot-steps-description = Den blå skärmen är alltid på engelska. Använd piltangenterna och Enter där.
 settings-secure-boot-code-hidden = Du behöver koden på den blå skärmen.
 settings-secure-boot-show-code = Visa kod
 settings-secure-boot-code-hint = Skriv alla åtta siffror utan mellanslag.
-settings-secure-boot-missed-note = Om du missar den startar Luft ändå, men disken kan be om sin återställningsnyckel en gång. Koden är densamma, så du kan försöka igen.
 settings-secure-boot-step-press = När den blå skärmen visar { $screen }, tryck på valfri tangent. Du har en minut på dig.
 settings-secure-boot-step-choose = Välj { $option }.
 settings-secure-boot-step-confirm = Vid { $question }, välj { $yes }. { $no } är markerat först.
@@ -208,46 +202,11 @@ settings-usb-forget = Glöm
 settings-usb-forget-device = Glöm { $device }
 settings-encryption-pending = Policyns krav är inte uppfyllda
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Enhetskryptering
 settings-encryption-not-encrypted = Av
-settings-encryption-not-encrypted-reinstall = Av, och den här datorn kan bara krypteras genom att installera Luft igen
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Slå på
-settings-encryption-after-restart = Börjar kryptera när du startar om
-settings-encryption-encrypting = Krypterar, { $percent } klart
-settings-encryption-encrypting-paused = Krypterar, pausad vid { $percent } tills datorn är ansluten
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Kryptera inte
-settings-encryption-turn-on-title = Kryptera den här datorn
-settings-encryption-turn-on-blocked = Den här datorn kan inte krypteras just nu
-settings-encryption-turn-on-description = Dina filer ligger kvar där de är.
-settings-encryption-check-in-place = Luft kan kryptera sin partition där den är.
-settings-encryption-check-not-in-place = Lufts partition kan inte krypteras där den är. Installera Luft igen för att kryptera den.
-settings-encryption-check-plugged-in = Datorn är ansluten.
-settings-encryption-check-on-battery = Anslut datorn. Krypteringen tar en stund och strömmen ska inte ta slut halvvägs.
-settings-encryption-save-key-title = Spara återställningsnyckeln
-settings-encryption-save-key-description = Förvara den någon annanstans än på den här datorn.
-settings-encryption-unlock-title = Så låses disken upp
-settings-encryption-unlock-chip = Säkerhetschippet låser upp disken av sig själv när datorn startar, så länge inget ändrar hur den startar.
-settings-encryption-unlock-passphrase = Välj en lösenfras som du skriver varje gång datorn startar.
-settings-encryption-ready-title = Redo att kryptera
-settings-encryption-summary-room = Luft gör plats på sin partition nu och börjar kryptera när du startar om.
-settings-encryption-summary-background = Sedan krypterar den i bakgrunden medan du använder datorn. Låt den vara ansluten. Ett avbrott pausar den bara.
-settings-encryption-summary-chip = Tills det är klart förvarar säkerhetschippet återställningsnyckeln, så omstart frågar inte efter något.
-settings-encryption-summary-recovery-key = Tills det är klart frågar den efter återställningsnyckeln vid start i stället för din lösenfras.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Kryptera
-settings-encryption-making-room = Gör plats
-settings-encryption-unlocks-chip-pin = Låses upp med säkerhetschippet och din PIN-kod
-settings-encryption-unlocks-chip = Låses upp av sig själv med säkerhetschippet
-settings-encryption-unlocks-without-secure-boot = Kan begära återställningsnyckeln tills Secure Boot har konfigurerats
-settings-encryption-unlocks-passphrase = Frågar efter din lösenfras vid start
-settings-encryption-unlocks-security-key = Låses upp med din säkerhetsnyckel vid start
-settings-encryption-unlocks-recovery-key = Frågar efter din återställningsnyckel vid start
+settings-encryption-starts-differently = Datorn startar på ett annat sätt nu
 
 ## Device encryption: other drives
 
@@ -261,77 +220,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } krypterad disk låses upp med den här datorn
    *[other] { $count } krypterade diskar låses upp med den här datorn
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Datorn startar på ett annat sätt nu
-settings-encryption-starts-differently-description = Inställningarna för Secure Boot har ändrats, så disken begärde sin återställningsnyckel. Om det var du som ändrade dem kan du bekräfta det så att disken låses upp automatiskt igen.
-settings-encryption-confirm = Bekräfta
-settings-encryption-asked-recovery-key = Disken bad om sin återställningsnyckel
-settings-encryption-relink-description = Koppla säkerhetschippet igen så att disken låses upp av sig själv
-settings-encryption-relink = Koppla igen
-settings-encryption-chip-unlock = Lås upp med säkerhetschippet
-settings-encryption-chip-unlock-on = Så länge inget ändrar hur datorn startar
-settings-encryption-chip-unlock-off = Så att du slipper skriva en lösenfras vid start
-settings-encryption-pin = PIN-kod vid start
-settings-encryption-change = Ändra
-settings-encryption-add-pin-row = Lägg till en PIN-kod vid start
-settings-encryption-add-pin-row-description = En PIN-kod håller disken låst även om någon tar datorn
-settings-encryption-add-pin = Lägg till PIN-kod
-settings-encryption-new-key-description = Disken hade ingen återställningsnyckel än. Förvara den här på en annan plats än på datorn.
-settings-encryption-stop-chip-title = Vill du sluta låsa upp med säkerhetschippet?
-settings-encryption-stop-chip-passphrase = Datorn frågar efter din lösenfras varje gång den startar.
-settings-encryption-stop-chip-recovery-key = Datorn frågar efter din återställningsnyckel varje gång den startar, så ha den nära till hands.
-settings-encryption-stop-chip = Sluta låsa upp
-settings-encryption-remove-pin-title = Vill du ta bort PIN-koden?
-settings-encryption-remove-pin-description = Disken låses automatiskt upp igen när datorn startar.
-settings-encryption-remove-pin = Ta bort PIN-kod
-settings-encryption-unlock-disk-title = Lås upp din disk
-settings-encryption-unlock-disk-description = Den här ändringen kräver din återställningsnyckel eller lösenfrasen du skriver när datorn startar.
-settings-encryption-unlock-disk-field = Återställningsnyckel eller lösenfras
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Fråga också efter en PIN-kod
-settings-encryption-chip-setup-description = Disken låses upp automatiskt vid start, så du behöver inte längre skriva en lösenfras först.
-settings-encryption-add-pin-title = Lägg till en PIN-kod
-settings-encryption-add-pin-description = Du skriver PIN-koden varje gång datorn startar. Utan den förblir disken låst, även om någon tar hela datorn.
-settings-encryption-change-pin-title = Ändra PIN-kod
-settings-encryption-change-pin-description = Du skriver den nya PIN-koden varje gång datorn startar.
-settings-encryption-change-pin = Ändra PIN-kod
-settings-encryption-relink-title = Koppla säkerhetschippet igen
-settings-encryption-relink-pin-description = Skriv PIN-koden du vill använda vid start.
-settings-encryption-ask-pin-step = Lägger till ett steg vid start.
-settings-encryption-pin-field = PIN-kod
-settings-encryption-new-pin-field = Ny PIN-kod
-settings-encryption-pin-length = { $min } till { $max } siffror
-settings-encryption-pin-digits-only = Använd bara siffror
-settings-encryption-pin-too-short = { $min ->
-    [one] Använd minst { $min } siffra
-   *[other] Använd minst { $min } siffror
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Använd högst { $max } siffra
-   *[other] Använd högst { $max } siffror
-}
-settings-encryption-pins-differ = PIN-koderna matchar inte
-settings-encryption-confirm-field = Bekräfta
-settings-encryption-type-again = Skriv den igen
-
-## Recovery key
-
-settings-recovery-title = Återställningsnyckel
-settings-recovery-description = Ger dig åtkomst om disken inte kan låsas upp automatiskt
-settings-recovery-show = Visa
-settings-recovery-replace = Ersätt
-settings-recovery-older-description = Ersätt den med en ny nyckel på 12 ord som är lättare att skriva
-settings-recovery-replace-title = Vill du ersätta återställningsnyckeln?
-settings-recovery-replace-description = Den nuvarande nyckeln slutar fungera och du får en ny att spara.
-settings-recovery-replace-key = Ersätt nyckeln
-settings-recovery-shown-title = Din återställningsnyckel
-settings-recovery-shown-description = Skriv den om datorn någon gång frågar efter en återställningsnyckel vid start. Förvara en kopia någon annanstans än på den här datorn.
-settings-recovery-fresh-title = Spara den nya återställningsnyckeln
-settings-recovery-fresh-description = Den tidigare nyckeln fungerar inte längre. Förvara den här på papper eller i en lösenordshanterare.
 
 ## Passwords and keys (the keyring)
 
@@ -484,19 +372,10 @@ settings-developer-tools = Utvecklarverktyg
 settings-developer-tools-description = Öppnar textkonsoler och tillåter testning av tillägg
 settings-developer-tools-title = Slå på utvecklarverktyg?
 settings-developer-tools-warning = Textkonsoler öppnas med Ctrl+Alt+F3 och tangenterna intill. Där kan alla vid datorn logga in med ett kontos lösenord och gå förbi inloggningsskärmen. Låt detta vara avstängt om du inte utvecklar appar för Luft.
-settings-recovery-check = Kontrollera
-settings-recovery-check-title = Kontrollera din återställningsnyckel
-settings-recovery-check-description = Skriv återställningsnyckeln från kopian du sparade. Ingenting ändras på datorn.
-settings-recovery-check-description-stored = Skriv återställningsnyckeln från kopian du sparade eller lämna fältet tomt för att kontrollera kopian som datorn förvarar. Ingenting ändras på datorn.
-settings-recovery-check-field = Återställningsnyckel
-settings-recovery-check-works = Den här nyckeln låser upp din disk. Förvara den där du hittade den.
-settings-recovery-check-works-older = Den här nyckeln låser upp disken men är av en äldre typ. Ersätt den med en nyckel på 12 ord och spara den nya.
-settings-recovery-check-fails = Den här nyckeln låser inte upp din disk. Kontrollera om du skrivit fel eller ersätt den med en ny nyckel och spara den.
 settings-usb-turn-off-title = Tillåta USB-enheter direkt?
 settings-usb-turn-off-warning = Allt som ansluts medan datorn är låst fungerar då direkt, även en enhet som utger sig för att vara ett tangentbord.
 settings-usb-turn-off = Tillåt direkt
 settings-security-secure-boot-off-description = Din disk är krypterad men Secure Boot är avstängt, så inget kontrollerar vad som startar före Luft. Aktivera funktionen i datorns inställningar för fast programvara.
-settings-encryption-chip-needs-secure-boot = Aktivera Secure Boot i datorns inställningar för fast programvara så att disken kan låsas upp automatiskt
 settings-privacy-more = Fler integritetsinställningar
 settings-homes-title = Krypterade konton
 settings-homes-signed-in = Ditt inloggningslösenord låser upp dina filer och installerade paket.

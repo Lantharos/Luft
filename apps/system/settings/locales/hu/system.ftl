@@ -99,9 +99,6 @@ settings-login-signing-in = Bejelentkezés
 settings-login-session = Alapértelmezett munkamenet
 settings-login-session-description = Akkor használatos, ha valaki nem választ másikat
 settings-login-session-automatic = Automatikus
-settings-login-automatic = Automatikus bejelentkezés
-settings-login-automatic-description = Indításkor jelszó nélkül jelentkezik be
-settings-login-automatic-off = Ki
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Memória
 settings-about-storage = Tárhely
 settings-about-manage-drives = Meghajtók kezelése
 settings-about-mount-internal = Belső meghajtók csatolása bejelentkezéskor
-settings-about-old-system = Megtartva, amikor a Luft lecserélte · { $size }
 settings-about-other-system = Ha eltávolítja, a Luft megkapja a helyét · { $size }
 settings-about-remove = Eltávolítás
 settings-about-software = Szoftver

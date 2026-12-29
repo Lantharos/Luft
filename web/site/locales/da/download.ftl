@@ -39,5 +39,5 @@ download-needs-usb-value = 4 GB eller mere, hvis du bruger et
 
 download-usb-heading = Med et USB-stik
 download-usb-write = Skriv ISO-filen med Meet Luft, Fedora Media Writer, balenaEtcher eller Rufus i DD-tilstand. Et Ventoy-stik virker også: kopier ISO-filen over på det.
-download-usb-start = Start computeren fra stikket via dens bootmenu, som regel F12, F11 eller Esc, mens logoet vises. Den åbner Installer Luft, som kan lægge Luft ved siden af Windows, på et helt drev eller i stedet for et andet Linux, eller bare lade dig prøve det.
+download-usb-start = Start computeren fra stikket via dens bootmenu, som regel F12, F11 eller Esc, mens logoet vises. Den åbner Installer Luft, som kan lægge Luft ved siden af Windows eller på et helt drev, eller bare lade dig prøve det.
 download-usb-check = Tjek en download ved at lægge dens kontrolsumfil ved siden af og køre <code>sha256sum -c</code> med kontrolsumfilen på Linux, eller sammenlign med <code>Get-FileHash</code> på Windows.

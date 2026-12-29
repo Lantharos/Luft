@@ -99,9 +99,6 @@ settings-login-signing-in = Anmeldung
 settings-login-session = Standardsitzung
 settings-login-session-description = Wird verwendet, sofern niemand eine andere wählt
 settings-login-session-automatic = Automatisch
-settings-login-automatic = Automatische Anmeldung
-settings-login-automatic-description = Meldet beim Start ohne Passwort an
-settings-login-automatic-off = Aus
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Arbeitsspeicher
 settings-about-storage = Speicherplatz
 settings-about-manage-drives = Laufwerke verwalten
 settings-about-mount-internal = Interne Laufwerke bei der Anmeldung einhängen
-settings-about-old-system = Beim Wechsel zu Luft behalten · { $size }
 settings-about-other-system = Entfern es, um Luft seine { $size } zu geben
 settings-about-remove = Entfernen
 settings-about-software = Software

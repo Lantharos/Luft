@@ -33,7 +33,7 @@ async fn check_encryption(enrollment: &Enrollment) -> Result<(), Error> {
         .map_err(|error| Error::Refused(error.to_string()))?
         .ok_or_else(|| Error::Refused(luft_trust::unavailable()))?;
     let disk = group(&properties, "Disk");
-    if get::<bool>(&disk, "PrivateHomes") != Some(true) {
+    if get::<bool>(&disk, "Encrypted") != Some(true) {
         return Err(Error::Refused(
             "This organization requires individually encrypted homes.".into(),
         ));

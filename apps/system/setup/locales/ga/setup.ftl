@@ -44,8 +44,6 @@ setup-destination-whole-title = Roghnaigh tiomántán
 setup-destination-whole-description = Glacann Luft an tiomántán ar fad. Scriostar gach rud atá air.
 setup-destination-custom-title = Roghnaigh an spás do Luft
 setup-destination-custom-description = Úsáid Dioscaí chun do thiomántáin a shocrú mar is mian leat.
-setup-destination-replace-title = Ionadaigh { $system }
-setup-destination-replace-description = Glacann Luft a áit agus coinníonn sé a bhfuil leatsa.
 setup-destination-meet-title = Taobh le Windows
 setup-destination-meet-description = Rinne Meet Luft an spás seo cheana, mar sin fanann Windows díreach mar atá.
 setup-destination-meet-drive-title = Ar { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Ar { $drive }
 setup-destination-meet-drive-choice-description = Úsáid an { $size } a rinne Meet Luft ar { $drive }.
 setup-destination-alongside-choice = Taobh le { $windows }
 setup-destination-alongside-choice-description = Coinnigh Windows agus a chomhaid, agus tabhair cuid dá thiomántán do Luft.
-setup-destination-replace-choice = Ionadaigh { $system }
-setup-destination-replace-choice-description = Coinnigh do chomhaid, do chuntas agus do shocruithe, agus lig do Luft a áit a ghlacadh.
 setup-destination-whole-choice = Úsáid tiomántán iomlán
 setup-destination-whole-choice-description = Glan tiomántán agus tabhair ar fad do Luft é.
 setup-destination-try-choice = Bain triail as Luft
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Socraigh na deighiltí tú féin s
 
 setup-destination-more-options = Tuilleadh roghanna
 setup-destination-starting = Ag tosú
-setup-destination-replace = Ionadaigh
 setup-destination-install = Suiteáil Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Ionadaigh { $system }?
 setup-confirm-erase-title = Glan { $drive }?
 setup-confirm-shrink-title = Laghdaigh Windows go dtí { $size }?
 setup-confirm-meet-title = Suiteáil Luft taobh le Windows?
 setup-confirm-meet-drive-title = Suiteáil Luft ar { $drive }?
 setup-confirm-free-title = Suiteáil Luft sa spás saor?
-setup-confirm-replace-keep-old = Tosóidh Luft ag cóipeáil láithreach. Ní thosóidh an seanchóras níos mó, agus fanfaidh a chomhaid go dtí go mbainfidh tú iad.
-setup-confirm-replace-erase-old = Tosóidh Luft ag cóipeáil láithreach. Glanfar an seanchóras go buan, agus fanfaidh do chomhaid mar a bhfuil siad.
 setup-confirm-erase-description = Glanfar gach rud ar an tiomántán seo go buan, córais agus comhaid eile san áireamh.
 setup-confirm-install-description = Tosóidh Luft ag cóipeáil láithreach. Is féidir leat do chuntas a shocrú fad atá sé ag obair.
 setup-confirm-erase = Glan agus suiteáil
@@ -117,7 +109,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Tiomántáin
 setup-drives-none = Níl aon tiomántán ann is féidir le Luft a úsáid. Ceangail ceann agus féach arís.
-setup-drive-has-windows = { $windows } air
+setup-drive-has-systems = { $systems } air
 setup-drive-empty = Folamh
 setup-drive-partitions = { $count ->
     [one] { $count } dheighilt air
@@ -136,41 +128,6 @@ setup-custom-free-label = Spás saor
 setup-custom-free-space = { $size } saor
 setup-custom-on-drive = Ar { $drive }
 setup-custom-none = Déan { $size } ar a laghad de spás saor san aip Dioscaí, ansin féach arís. Rachaidh Luft isteach sa spás a fhágann tú saor.
-
-## Replacing a Linux system
-
-setup-replace-stays = A bhfanfaidh
-setup-replace-changes = A n-athrófar
-setup-replace-keeps-account = Do chomhaid, agus do chuntas { $account }
-setup-replace-keeps-account-password = Do chomhaid, agus do chuntas { $account } lena phasfhocal
-setup-replace-keeps-accounts = { $count ->
-    [one] An cuntas eile air, lena chomhaid
-    [two] { $count } chuntas eile air, lena gcomhaid
-    [few] { $count } chuntas eile air, lena gcomhaid
-    [many] { $count } gcuntas eile air, lena gcomhaid
-   *[other] { $count } cuntas eile air, lena gcomhaid
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } cheangal líonra, lena phasfhocal Wi-Fi
-    [two] { $count } cheangal líonra, lena bpasfhocail Wi-Fi
-    [few] { $count } cheangal líonra, lena bpasfhocail Wi-Fi
-    [many] { $count } gceangal líonra, lena bpasfhocail Wi-Fi
-   *[other] { $count } ceangal líonra, lena bpasfhocail Wi-Fi
-}
-setup-replace-keeps-drives = { $drives }, feistithe ag an tosú mar a bhí
-setup-replace-keeps-hostname = Ainm an ríomhaire, { $hostname }, agus a eochracha SSH
-setup-replace-keeps-old = Ní thosóidh { $system } níos mó. Coinneofar a chomhaid chórais mar old-system go dtí go mbainfidh tú iad san aip Dioscaí nó sna Socruithe.
-setup-replace-erases-system = Glanfar deighilt chórais { $system }. Tá do chomhaid ar a ndeighilt féin agus fanfaidh siad mar atá siad.
-setup-replace-clears-boot = Glanfar a dheighilt /boot chun comhaid tosaithe Luft a choinneáil.
-setup-replace-apps = Ní thagann na haipeanna atá suiteáilte ann leat. Faigh arís iad ó Schelf.
-
-setup-replace-blocked-encrypted = Tá sé criptithe, mar sin ní féidir é a ionadú agus do chomhaid a choinneáil fós.
-setup-replace-blocked-single = Roinneann do chomhaid deighilt amháin leis an gcóras, mar sin ní féidir é a ionadú agus iad a choinneáil fós.
-setup-replace-blocked-layout = Tá a thiomántán leagtha amach ar bhealach nach féidir le Luft a ionadú fós.
-setup-replace-blocked-startup = Tá a dheighilt chóras EFI róbheag do Luft, agus níl deighilt /boot ann le húsáid ina háit.
-setup-replace-blocked-no-account = Níl aon chuntas air le tabhairt anall.
-setup-replace-blocked-running = Tá Luft ag tosú uaidh faoi láthair. Tosaigh Luft ó chipín USB chun é a ionadú.
-setup-replace-blocked-read-only = Tá a thiomántán inléite amháin.
 
 ## Connecting to the internet
 
@@ -191,7 +148,6 @@ setup-network-join = Ceangail
 ## Account
 
 setup-account-title = Cé atá ag úsáid an ríomhaire seo?
-setup-account-description = Seo an cuntas lena síneoidh tú isteach. Is féidir leat tuilleadh daoine a chur leis níos déanaí sna Socruithe.
 setup-account-full-name = D’ainm
 setup-account-full-name-example = Peig Sayers
 setup-account-user-name = Ainm úsáideora
@@ -227,15 +183,7 @@ setup-secure-boot-getting = Do chód á fháil
 
 ## Encryption
 
-setup-protect-title = Cosain do chomhaid
-setup-protect-tpm = Criptigh an ríomhaire seo ionas nach féidir le haon duine do chomhaid a léamh gan síniú isteach, fiú má chailltear é. Díghlasálann sé é féin nuair a thosaíonn sé.
-setup-protect-passphrase = Criptigh an ríomhaire seo ionas nach féidir le haon duine do chomhaid a léamh gan d’fhrása faire, fiú má chailltear é.
 setup-protect-keep-safe = Coinnigh an eochair athshlánaithe seo in áit shábháilte, i bhfad ón ríomhaire seo. Beidh sí ag teastáil uait mura féidir leis an ríomhaire é féin a dhíghlasáil choíche.
-setup-protect-passphrase-label = Frása faire
-setup-protect-repeat = Clóscríobh arís é
-setup-protect-mismatch = Ní hionann iad
-setup-protect-skip = Ná criptigh
-setup-protect-encrypt = Criptigh
 
 ## Fingerprint
 

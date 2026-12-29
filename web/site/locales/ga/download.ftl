@@ -37,5 +37,5 @@ download-needs-usb-value = 4 GB nó níos mó, má úsáideann tú ceann
 
 download-usb-heading = Le cipín USB
 download-usb-write = Scríobh an ISO le Meet Luft, Fedora Media Writer, balenaEtcher nó Rufus i mód DD. Oibríonn cipín Ventoy freisin: cóipeáil an ISO air.
-download-usb-start = Tosaigh an ríomhaire ón gcipín lena roghchlár tosaithe, de ghnáth le F12, F11 nó Esc fad atá an lógó ar taispeáint. Osclaíonn sé Suiteáil Luft, ar féidir leis Luft a chur taobh le Windows, ar thiomántán iomlán, in áit Linux eile, nó ligean duit triail a bhaint as.
+download-usb-start = Tosaigh an ríomhaire ón gcipín lena roghchlár tosaithe, de ghnáth le F12, F11 nó Esc fad atá an lógó ar taispeáint. Osclaíonn sé Suiteáil Luft, ar féidir leis Luft a chur taobh le Windows, ar thiomántán iomlán, nó ligean duit triail a bhaint as.
 download-usb-check = Chun íoslódáil a sheiceáil, coinnigh a comhad suime seiceála in aice léi agus rith <code>sha256sum -c</code> leis an gcomhad sin ar Linux, nó cuir í i gcomparáid le <code>Get-FileHash</code> ar Windows.

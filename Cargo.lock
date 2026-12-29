@@ -5374,6 +5374,7 @@ dependencies = [
  "luft-installer-contract",
  "luft-meet",
  "luft-organization",
+ "luft-partitions",
  "luft-policy",
  "luft-recovery-key",
  "luft-storage",
@@ -5867,7 +5868,7 @@ dependencies = [
 [[package]]
 name = "kestrel-protocols"
 version = "0.1.0"
-source = "git+https://github.com/Lantharos/Kestrel#3a01b70e4decdaa114f34087a7dc07fc95be03f7"
+source = "git+https://github.com/Lantharos/Kestrel#35d7e67c0ab6aeb4c33035531a2dd7b7da0daef6"
 dependencies = [
  "bitflags",
  "wayland-backend",
@@ -6674,6 +6675,7 @@ dependencies = [
  "libc",
  "luft-dbus",
  "luft-i18n",
+ "luft-partitions",
  "luft-storage",
  "luft-trust",
  "serde",
@@ -6681,14 +6683,6 @@ dependencies = [
  "specta",
  "tokio",
  "zbus 6.9.0",
-]
-
-[[package]]
-name = "luft-extents"
-version = "0.1.0"
-dependencies = [
- "libc",
- "rustix",
 ]
 
 [[package]]
@@ -6813,7 +6807,6 @@ dependencies = [
  "luft-meet",
  "serde",
  "specta",
- "zeroize",
 ]
 
 [[package]]
@@ -7048,36 +7041,11 @@ dependencies = [
  "getrandom 0.4.4",
  "icu_locale_core",
  "icu_time",
+ "luft-partitions",
  "roxmltree",
  "serde",
  "serde_json",
  "specta",
- "zeroize",
-]
-
-[[package]]
-name = "luft-migration"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "crc32fast",
- "hmac",
- "libc",
- "luft-extents",
- "luft-identity",
- "luft-meet",
- "luft-recovery-key",
- "luft-sign-in-wire",
- "luft-storage",
- "luft-variant",
- "rustix",
- "serde",
- "serde_json",
- "sha2",
- "sushi",
- "tempfile",
- "uuid",
  "zeroize",
 ]
 
@@ -7148,6 +7116,10 @@ dependencies = [
  "tokio",
  "zbus 6.9.0",
 ]
+
+[[package]]
+name = "luft-partitions"
+version = "0.1.0"
 
 [[package]]
 name = "luft-pinentry"
@@ -7822,6 +7794,7 @@ dependencies = [
  "libc",
  "luft-i18n",
  "luft-meet",
+ "luft-partitions",
  "luft-signature",
  "luft-tls",
  "luft-variant",
@@ -9021,7 +8994,6 @@ dependencies = [
  "luft-keyring-wire",
  "luft-recovery-key",
  "luft-sign-in-wire",
- "sha2",
  "zeroize",
 ]
 
@@ -11961,7 +11933,6 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 name = "sushi"
 version = "0.2.0"
 dependencies = [
- "base64 0.23.1",
  "drm",
  "drm-ffi",
  "libc",
@@ -11969,7 +11940,6 @@ dependencies = [
  "rustix",
  "serde",
  "serde_json",
- "sha2",
  "sushi-scene",
 ]
 
@@ -12724,13 +12694,12 @@ dependencies = [
  "getrandom 0.4.4",
  "hkdf",
  "libc",
- "luft-atomic",
  "luft-dbus",
  "luft-dbus-macros",
  "luft-disks",
- "luft-extents",
  "luft-identity",
  "luft-meet",
+ "luft-partitions",
  "luft-policy",
  "luft-recovery-key",
  "luft-sign-in-wire",

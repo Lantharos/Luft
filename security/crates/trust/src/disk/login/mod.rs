@@ -7,9 +7,8 @@ pub mod people;
 mod requirements;
 mod session;
 mod storage;
-pub mod upgrade;
 
-pub(super) use credentials::activation::volume_key;
+pub(super) use credentials::admission::volume_key;
 pub use kiosk::open_for_kiosk;
 pub(super) use partition::device;
 pub use partition::prepare_startup;

@@ -99,9 +99,6 @@ settings-login-signing-in = Connexion
 settings-login-session = Session par défaut
 settings-login-session-description = Utilisée sauf si quelqu’un en choisit une autre
 settings-login-session-automatic = Automatique
-settings-login-automatic = Connexion automatique
-settings-login-automatic-description = Se connecte sans mot de passe au démarrage
-settings-login-automatic-off = Désactivée
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Mémoire
 settings-about-storage = Stockage
 settings-about-manage-drives = Gérer les disques
 settings-about-mount-internal = Monter les disques internes à la connexion
-settings-about-old-system = Conservé quand Luft l’a remplacé · { $size }
 settings-about-other-system = Supprimez-le pour donner ses { $size } à Luft
 settings-about-remove = Supprimer
 settings-about-software = Logiciel

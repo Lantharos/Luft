@@ -1,5 +1,5 @@
 [Unit]
-Description=Remove Windows and the old system, then check Luft still starts
+Description=Remove Windows and Fedora, then check Luft still starts
 After=dbus.service local-fs.target
 ConditionPathExists=/var/lib/luft-remove-check/stage
 

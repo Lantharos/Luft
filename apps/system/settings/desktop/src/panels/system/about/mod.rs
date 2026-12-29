@@ -271,9 +271,6 @@ pub fn register(window: SabineWindow, _events: &Events) -> SabineWindow {
             launch_disks("file:///", token.as_deref())
         })
         .command_async("about_other_systems", |Empty {}| systems::list())
-        .command_async("about_measure_old_system", |Empty {}| {
-            luft_disks::systems::measure_old_system()
-        })
         .command("about_remove_system", systems::remove)
         .command("about_problems", |Empty {}| problems::problems())
         .command_async("about_report_problem", report::report)

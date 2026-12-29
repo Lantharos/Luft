@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Annuler
-settings-protection-continue = Continuer
 settings-protection-close = Fermer
 settings-protection-restart = Redémarrer
 settings-protection-remove = Supprimer
@@ -51,9 +50,6 @@ settings-security-protections = Protections
 settings-security-protected = Votre appareil est protégé
 settings-security-could-be-safer = Votre appareil pourrait être mieux protégé
 settings-security-not-encrypted-description = Son disque n’est pas chiffré, donc quiconque le retire peut lire vos fichiers.
-settings-security-starts-differently-description = Si vous avez modifié ses paramètres Secure Boot, confirmez-le pour que le disque se déverrouille de nouveau tout seul.
-settings-security-needed-recovery-key = Votre disque a demandé sa clé de récupération
-settings-security-needed-recovery-key-description = Associez de nouveau la puce de sécurité pour qu’il se déverrouille tout seul.
 settings-security-firmware-ready-description = Des mises à jour du micrologiciel de votre matériel sont prêtes dans Mises à jour.
 settings-security-encrypted-secure-boot = Votre disque est chiffré et Secure Boot vérifie son démarrage.
 settings-security-encrypted = Votre disque est chiffré.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Ces protections ne sont pas disponibles sur cet ordinateur :
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Chiffrement de l’appareil
 settings-encryption-not-encrypted = Désactivé
-settings-encryption-not-encrypted-reinstall = Désactivé, et cet ordinateur ne peut être chiffré qu’en réinstallant Luft
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Activer
-settings-encryption-after-restart = Le chiffrement commence au redémarrage
-settings-encryption-encrypting = Chiffrement en cours, terminé à { $percent }
-settings-encryption-encrypting-paused = Chiffrement en pause à { $percent } jusqu’à ce que l’ordinateur soit branché
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Ne pas chiffrer
-settings-encryption-turn-on-title = Chiffrer cet ordinateur
-settings-encryption-turn-on-blocked = Cet ordinateur ne peut pas être chiffré pour le moment
-settings-encryption-turn-on-description = Vos fichiers restent où ils sont.
-settings-encryption-check-in-place = Luft peut chiffrer sa partition sur place.
-settings-encryption-check-not-in-place = La partition de Luft ne peut pas être chiffrée sur place. Réinstallez Luft pour la chiffrer.
-settings-encryption-check-plugged-in = L’ordinateur est branché.
-settings-encryption-check-on-battery = Branchez l’ordinateur. Le chiffrement prend un moment et ne doit pas s’interrompre faute de courant.
-settings-encryption-save-key-title = Enregistrez la clé de récupération
-settings-encryption-save-key-description = Conservez-la ailleurs que sur cet ordinateur.
-settings-encryption-unlock-title = Déverrouillage
-settings-encryption-unlock-chip = La puce de sécurité déverrouille le disque toute seule au démarrage de l’ordinateur, tant que rien ne change la façon dont il démarre.
-settings-encryption-unlock-passphrase = Choisissez une phrase secrète à taper à chaque démarrage de l’ordinateur.
-settings-encryption-ready-title = Prêt à chiffrer
-settings-encryption-summary-room = Luft fait de la place sur sa partition maintenant, et le chiffrement commence au redémarrage.
-settings-encryption-summary-background = Ensuite, le chiffrement se poursuit en arrière-plan pendant que vous utilisez l’ordinateur. Gardez-le branché. Une interruption ne fait que le mettre en pause.
-settings-encryption-summary-chip = Tant qu’il n’est pas terminé, la puce de sécurité garde la clé de récupération, donc le redémarrage ne demande rien.
-settings-encryption-summary-recovery-key = Tant qu’il n’est pas terminé, la clé de récupération est demandée au démarrage à la place de votre phrase secrète.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Chiffrer
-settings-encryption-making-room = Libération d’espace
-settings-encryption-unlocks-chip-pin = Se déverrouille avec la puce de sécurité et votre code PIN
-settings-encryption-unlocks-chip = Se déverrouille tout seul avec la puce de sécurité
-settings-encryption-unlocks-passphrase = Demande votre phrase secrète au démarrage
-settings-encryption-unlocks-security-key = Se déverrouille avec votre clé de sécurité au démarrage
-settings-encryption-unlocks-recovery-key = Demande votre clé de récupération au démarrage
+settings-encryption-starts-differently = Cet ordinateur démarre différemment
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } lecteur chiffré se déverrouille avec cet ordinateur
    *[other] { $count } lecteurs chiffrés se déverrouillent avec cet ordinateur
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Cet ordinateur démarre différemment
-settings-encryption-starts-differently-description = Ses paramètres Secure Boot ont changé, le disque a donc demandé sa clé de récupération. Si vous êtes à l’origine du changement, confirmez-le pour qu’il se déverrouille de nouveau tout seul
-settings-encryption-confirm = Confirmer
-settings-encryption-asked-recovery-key = Votre disque a demandé sa clé de récupération
-settings-encryption-relink-description = Associez de nouveau la puce de sécurité pour qu’il se déverrouille tout seul
-settings-encryption-relink = Associer de nouveau
-settings-encryption-chip-unlock = Déverrouiller avec la puce de sécurité
-settings-encryption-chip-unlock-on = Tant que rien ne change dans le démarrage de cet ordinateur
-settings-encryption-chip-unlock-off = Pour ne pas taper de phrase secrète au démarrage
-settings-encryption-pin = Code PIN au démarrage
-settings-encryption-change = Modifier
-settings-encryption-add-pin-row = Ajouter un code PIN au démarrage
-settings-encryption-add-pin-row-description = Le disque reste verrouillé même si l’ordinateur est volé
-settings-encryption-add-pin = Ajouter un code PIN
-settings-encryption-new-key-description = Votre disque n’avait pas encore de clé de récupération. Conservez celle-ci ailleurs que sur cet ordinateur.
-settings-encryption-stop-chip-title = Ne plus déverrouiller avec la puce de sécurité ?
-settings-encryption-stop-chip-passphrase = Votre ordinateur demandera votre phrase secrète à chaque démarrage.
-settings-encryption-stop-chip-recovery-key = Votre ordinateur demandera votre clé de récupération à chaque démarrage, gardez-la donc à portée de main.
-settings-encryption-stop-chip = Ne plus déverrouiller
-settings-encryption-remove-pin-title = Supprimer votre code PIN ?
-settings-encryption-remove-pin-description = Le disque se déverrouillera de nouveau tout seul au démarrage de l’ordinateur.
-settings-encryption-remove-pin = Supprimer le code PIN
-settings-encryption-unlock-disk-title = Déverrouiller votre disque
-settings-encryption-unlock-disk-description = Cette modification nécessite votre clé de récupération ou la phrase secrète que vous tapez au démarrage.
-settings-encryption-unlock-disk-field = Clé de récupération ou phrase secrète
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Demander aussi un code PIN
-settings-encryption-chip-setup-description = La puce de sécurité de votre ordinateur déverrouille le disque toute seule au démarrage, vous n’avez donc plus à taper de phrase secrète.
-settings-encryption-add-pin-title = Ajouter un code PIN
-settings-encryption-add-pin-description = Vous le taperez à chaque démarrage de l’ordinateur. Sans lui, le disque reste verrouillé, même si quelqu’un emporte tout l’ordinateur.
-settings-encryption-change-pin-title = Modifier votre code PIN
-settings-encryption-change-pin-description = Vous taperez le nouveau code PIN à chaque démarrage de l’ordinateur.
-settings-encryption-change-pin = Modifier le code PIN
-settings-encryption-relink-title = Associer de nouveau la puce de sécurité
-settings-encryption-relink-pin-description = Tapez le code PIN que vous souhaitez utiliser au démarrage.
-settings-encryption-ask-pin-step = Ajoute une étape au démarrage.
-settings-encryption-pin-field = Code PIN
-settings-encryption-new-pin-field = Nouveau code PIN
-settings-encryption-pin-length = De { $min } à { $max } chiffres
-settings-encryption-pin-digits-only = Utilisez uniquement des chiffres
-settings-encryption-pin-too-short = { $min ->
-    [one] Utilisez au moins { $min } chiffre
-   *[other] Utilisez au moins { $min } chiffres
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Utilisez au plus { $max } chiffre
-   *[other] Utilisez au plus { $max } chiffres
-}
-settings-encryption-pins-differ = Les codes PIN ne correspondent pas
-settings-encryption-confirm-field = Confirmation
-settings-encryption-type-again = Répétez la saisie
-
-## Recovery key
-
-settings-recovery-title = Clé de récupération
-settings-recovery-description = Vous permet d’accéder au disque s’il ne peut pas se déverrouiller tout seul
-settings-recovery-show = Afficher
-settings-recovery-replace = Remplacer
-settings-recovery-replace-title = Remplacer votre clé de récupération ?
-settings-recovery-replace-description = Votre clé actuelle ne fonctionnera plus et vous en recevrez une nouvelle à enregistrer.
-settings-recovery-replace-key = Remplacer la clé
-settings-recovery-shown-title = Votre clé de récupération
-settings-recovery-shown-description = Tapez-la si votre ordinateur demande une clé de récupération au démarrage. Conservez-en une copie ailleurs que sur cet ordinateur.
-settings-recovery-fresh-title = Enregistrez votre nouvelle clé de récupération
-settings-recovery-fresh-description = Votre ancienne clé ne fonctionne plus. Conservez celle-ci sur papier ou dans un gestionnaire de mots de passe.
 
 ## Passwords and keys (the keyring)
 

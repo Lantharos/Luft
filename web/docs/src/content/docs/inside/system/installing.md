@@ -22,7 +22,7 @@ target = "ghcr.io/lantharos/luft:1"
 size = 5286520084
 ```
 
-The image itself ships only the settings above the tables, such as `smallest-system`, the size in bytes below which drives and free spaces aren't offered (32 GiB unless set). The stick's build in `os/iso` adds the rest: the version it carries, from the image's label, and an `[images.NAME]` table for each image with the size Podman reports for it. `[images.nvidia]` is picked on computers with an NVIDIA graphics card, and a stick with a single table installs that image everywhere. Another Linux can only be replaced where twice the largest of those sizes fits, for the version installed and the next one beside it.
+The image itself ships only the settings above the tables, such as `smallest-system`, the size in bytes below which drives and free spaces aren't offered (32 GiB unless set). The stick's build in `os/iso` adds the rest: the version it carries, from the image's label, and an `[images.NAME]` table for each image with the size Podman reports for it. `[images.nvidia]` is picked on computers with an NVIDIA graphics card, and a stick with a single table installs that image everywhere.
 
 `source` is where the stick holds the image, `target` where the installed system gets its updates: `ghcr.io/lantharos/luft:1` on a release's stick, `:1-nightly` on a nightly's, with `-nvidia` for the NVIDIA image. The image doesn't know its own channel, so a release can be exactly the image that was tested as a nightly.
 
@@ -49,17 +49,18 @@ The stick's kernel command line has `rd.live.image`, which is how the installer 
 
 - Setup's first screen starts from the language, formats, time zone and keyboard layouts Meet Luft wrote into `meet.json`, or else from a Windows it can read on the computer, and from the time zone Fedora's GeoIP service gives once it's online. It only says it guessed when one of these told it something.
 - Changing the language on that screen changes the live account's language through AccountsService, so Roof follows, and `UseLanguage` makes the service answer in it too. The service keeps the choice in `/run/installer/language` across its idle restarts.
+- To name the Linux systems on each drive, the service mounts its btrfs, ext4 and XFS partitions read-only, without replaying their journals, and reads `os-release`. Partitions it can't open, such as encrypted ones, only count as partitions.
 - After copying, `trustctl startup install` puts shim and SushiBoot on the EFI system partition and makes the new system the firmware's next start (`BootNext`), so a stick left in doesn't start setup again. With Secure Boot on and Luft's key not yet trusted, `trustctl secure-boot enroll --state` queues the key in the new system's `/var/lib/trustd`, and the service publishes its code as `SecureBootCode` so the restart screen can show it. [Boot and recovery](/inside/system/boot/) covers what happens to the request at the next start.
-- On a fresh personal installation, the account password protects the [encrypted volumes](/inside/security/encrypting/#account-volumes). Choosing **Create a recovery key** adds a 12-word phrase. Save it on a USB drive, print it or write it down, then check three of the words. Skipping this step leaves both volumes encrypted without recovery slots.
+- The account's password protects the [encrypted volumes](/inside/security/encrypting/#account-volumes). Choosing **Create a recovery key** adds a 12-word phrase. Save it on a USB drive, print it or write it down, then check three of the words. Skipping this step leaves both volumes encrypted without recovery slots.
 - Wi-Fi networks joined in the live session come along from `/etc/NetworkManager/system-connections` and `/run/NetworkManager/system-connections`. Before the account exists, passwords the session's keyring held move into NetworkManager's own files, readable by root alone, so the network belongs to everyone on the computer and connects at the first start.
 
 ## The first start
 
-After copying, the installer writes the locale, keyboard, time zone, computer name and account into the new system, and `/var/lib/installer/first-boot` with the account's name. On a fresh personal installation, the owner signs in with their password and Luft Keyring opens with that same password. For installations that use automatic first sign-in, greetd gets an `initial_session` and Keyring gets a one-time key in `/var/lib/luft-keyring`.
+After copying, the installer writes the locale, keyboard, time zone, computer name and account into the new system, and `/var/lib/installer/first-boot` with the account's name. The owner signs in with their password, which opens their encrypted home and Luft Keyring, and setup carries on from there.
 
 While setup is pending, the installer also enrolls Luft's Secure Boot key, adds fingerprints, has `luft-sign-in` add a security key (`EnrollSecurityKey`) and tells the firewall the first network's type (`SetNetworkType`), so the person isn't asked for the password they just chose. It does these only for the account setup is pending for, signed in at the computer, and only for programs outside a sandbox.
 
-`FinishFirstBoot`, which only that account may call, removes the `initial_session`, the marker and the keyring's one-time key, and the next start shows the login screen. Setup doesn't stay open forever: `installer-expire-setup.service` counts the starts, and after five, or a day after installing, it finishes setup the same way before the login screen appears. The service stops doing setup's work at the same limits.
+`FinishFirstBoot`, which only that account may call, removes the marker, so the next sign-in opens the desktop. Setup doesn't stay open forever: `installer-expire-setup.service` counts the starts, and after five, or a day after installing, it finishes setup the same way before the login screen appears. The service stops doing setup's work at the same limits.
 
 ## For someone else
 

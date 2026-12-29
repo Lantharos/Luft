@@ -16,8 +16,6 @@ installer-write-failed = Nie udało się zapisać { $path }
 
 installer-drive-gone = Ten dysk nie jest już podłączony.
 installer-drive-unusable = Na tym dysku nie można zainstalować systemu Luft.
-installer-system-gone = Tego systemu już nie ma.
-installer-system-unreplaceable = Luft nie potrafi jeszcze zastąpić systemu { $system }.
 installer-drive-running = Luft jest teraz uruchomiony z tego dysku, więc nie można go wymazać.
 installer-windows-unshrinkable = Nie można zmniejszyć systemu Windows na tym dysku.
 installer-size-wont-fit = Ten rozmiar nie zmieści się obok systemu Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Nowy system nie zna strefy czasowej { $zone }.
 installer-esp-partition-failed = Nie udało się utworzyć partycji systemowej EFI
 installer-startup-partition-failed = Nie udało się utworzyć partycji na pliki rozruchowe systemu Luft
 installer-root-partition-failed = Nie udało się utworzyć partycji dla systemu Luft
-installer-encryption-failed = Nie udało się zaszyfrować partycji dla systemu Luft
 installer-shrink-failed = Nie udało się zmniejszyć systemu Windows
 installer-no-esp = Dysk nie ma partycji systemowej EFI
 installer-no-root = Nie utworzono partycji dla systemu Luft
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Wdrożenie nowego systemu nie ma nazwy
 installer-deployment-unopened = Nie udało się otworzyć nowego systemu
 installer-boot-menu-failed = Nie udało się umieścić menu rozruchowego systemu Luft na partycji systemowej EFI
 installer-key-queue-failed = Nie udało się przygotować klucza Secure Boot systemu Luft do zainstalowania przy następnym uruchomieniu
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Systemu Luft nie można zaszyfrować, gdy zachowuje obok siebie pliki starego systemu.
-installer-leftovers-failed = Nie udało się usunąć pozostałości po wcześniejszej próbie
-installer-default-failed = Nie udało się ustawić systemu Luft jako uruchamianego domyślnie
-installer-relabel-failed = Nie udało się oznaczyć twoich plików dla systemu Luft
-installer-set-aside-failed = Nie udało się odłożyć starego systemu na bok
 
 ## Things packed with Meet Luft
 

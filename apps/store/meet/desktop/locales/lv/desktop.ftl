@@ -38,10 +38,6 @@ check-space-erase-drive = Diskā { $drive } tai ir vieta, kad šis disks būs iz
 check-space-short = Nepietiek brīvas vietas
 check-space-short-windows = Luft vajag aptuveni { $needed } GB, ko Windows var atvēlēt. Atbrīvojiet sistēmā Windows { $missing } GB, piemēram, ar Diska tīrīšanu, un pēc tam pārbaudiet vēlreiz.
 check-space-short-linux = Luft startēšanai vajag aptuveni { $needed } GB. Atbrīvojiet { $missing } GB un pēc tam pārbaudiet vēlreiz.
-check-system-replaceable = Luft var stāties tās vietā un paturēt jūsu failus, kontu un iestatījumus.
-check-system-single = Jūsu faili atrodas vienā nodalījumā ar sistēmu, tāpēc tās aizstāšana, saglabājot failus, vēl netiek atbalstīta. Luft izmēģināšana un instalēšana darbojas.
-check-system-encrypted = Tā ir šifrēta, tāpēc tās aizstāšana, saglabājot jūsu failus, vēl netiek atbalstīta.
-check-system-unknown = Tās disks ir sadalīts veidā, kuru Luft vēl nevar aizstāt, saglabājot jūsu failus.
 check-encryption-off = Windows nav šifrēta
 check-encryption-off-detail = Instalēt Luft var nolasīt tās iestatījumus un jūsu Bluetooth ierīces.
 check-encryption-on = Windows ir šifrēta ar BitLocker
@@ -198,9 +194,6 @@ drive-folder-not-startable = No { $folder } nevar startēt
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft vairs nav šajā datorā
-luft-not-resizable = Luft lielumu pašlaik nevar mainīt no Windows
-luft-size-not-allowed = Luft nevar būt šādā lielumā
-luft-space-promised = Šī vieta ir rezervēta sistēmai Luft. Vispirms atceliet izmaiņu.
 luft-no-start-entry = Luft startēšanas ieraksts netika atrasts
 
 ## Errors while getting Luft

@@ -50,7 +50,7 @@ Every change writes a new file beside the old one under a random name, opens it 
 
 Encrypting refuses links, files with more than one name, and folders that hold a mounted drive, a device, a socket or a pipe, since what can't be copied would be lost with the original.
 
-Removing a plaintext file doesn't overwrite the blocks it used. On an SSD or Btrfs they can't be overwritten reliably anyway, which is why Luft's disk encryption matters underneath. Earlier versions also stay wherever they were copied before, such as a cloud drive's version history or a snapshot.
+Removing a plaintext file doesn't overwrite the blocks it used. On an SSD or Btrfs they can't be overwritten reliably anyway, which is why your [encrypted home](/inside/security/encrypting/#account-volumes) matters underneath. Earlier versions also stay wherever they were copied before, such as a cloud drive's version history or a snapshot.
 
 ## Opening a file
 
@@ -67,7 +67,7 @@ What this can't promise:
 
 - An app that holds the file in memory keeps showing it after the copy goes, and unsaved changes made after the screen locked are lost when it can't save.
 - An app that shows the file without its name in the title and without keeping it open loses the copy after six seconds.
-- Memory can be swapped out. Luft's swap files are on the encrypted disk, so a copy that reaches them is still encrypted at rest, but only by the disk's key.
+- Memory can be swapped out. Luft's swap files are on the encrypted machine volume, so a copy that reaches them is still encrypted at rest, but only by that volume's key.
 - Another program running as the same person can read the copy while it exists. That person's own processes are outside what this protects against.
 
 ## Vaults

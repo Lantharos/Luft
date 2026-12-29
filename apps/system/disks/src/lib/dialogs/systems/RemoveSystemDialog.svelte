@@ -6,7 +6,7 @@
 	import { CANCELLED, WAIT, openFolder } from '#lib/bridge/index.js';
 	import { KeyRequest } from '#lib/encryption.svelte.js';
 	import { inner } from '#lib/format.js';
-	import { luftMoving, luftRoom } from '#lib/luft.js';
+	import { luftRoom } from '#lib/luft.js';
 	import { disks } from '#lib/state/disks.svelte.js';
 	import { systems } from '#lib/state/systems.svelte.js';
 	import { growStep, plannedSteps, shortName, stepKey } from '#lib/systems.js';
@@ -37,9 +37,7 @@
 
 	let steps = $derived([...plannedSteps(system), ...(growStarted ? [growStep()] : [])]);
 	let drive = $derived(disks.drives.find((candidate) => candidate.id === (removed?.drive ?? system.drive)) ?? null);
-	let room = $derived(drive && removed?.free && !luftMoving(disks.protection) ? luftRoom(drive, removed.free.offset) : null);
-	let canOpen = $derived(Boolean(system.folder || system.files));
-	let holdsFiles = $derived(system.parts.length > 0 || system.kept !== null);
+	let room = $derived(drive && removed?.free ? luftRoom(drive, removed.free.offset) : null);
 	let title = $derived(
 		t('disks-remove-title', { phase, name: system.name })
 	);
@@ -57,7 +55,6 @@
 
 	async function openFiles() {
 		try {
-			if (system.folder) return await openFolder(system.folder);
 			if (!system.files) return;
 			const mounted = contentsOf(system.files)?.mountPoints[0];
 			await openFolder(mounted ?? (await commands.disksMount({ block: system.files }, WAIT)));
@@ -146,11 +143,11 @@
 
 <Dialog {title} wide onclose={close}>
 	{#if phase === 'confirm'}
-		<p class="text-[13.5px] leading-relaxed">{holdsFiles ? t('disks-remove-deleted-files') : t('disks-remove-deleted')}</p>
+		<p class="text-[13.5px] leading-relaxed">{system.parts.length > 0 ? t('disks-remove-deleted-files') : t('disks-remove-deleted')}</p>
 		<WhatGoes {system} />
 		{#if system.bitlocker}
 			<p class="text-[13px] leading-relaxed text-[var(--danger)]">{t('disks-remove-bitlocker')}</p>
-		{:else if canOpen}
+		{:else if system.files}
 			<div class="flex items-center gap-3">
 				<p class="min-w-0 flex-1 text-[13px] leading-relaxed text-[var(--text-muted)]">{t('disks-remove-copy-first')}</p>
 				<button type="button" class="button" data-leaves onclick={openFiles}>{t('disks-remove-open')}</button>

@@ -1,6 +1,6 @@
 # luft-recovery-key
 
-Recovery keys for Luft's encrypted disks, shared by trustd and Sushi. A key is twelve words from the BIP39 English list: 128 random bits and a 4-bit checksum. The disk's passphrase is the twelve words in lower case with single spaces between them.
+The recovery keys of people's encrypted homes and of encrypted drives, shared by trustd and Sushi. A key is twelve words from the BIP39 English list: 128 random bits and a 4-bit checksum. Read back, a key is the twelve words in lower case with single spaces between them, which is also an encrypted drive's passphrase.
 
 ```toml
 luft-recovery-key.workspace = true

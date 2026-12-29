@@ -16,13 +16,6 @@ const STAYS_PUT: [(&str, &str); 3] = [
     ("de94bba4-06d1-4d40-a16a-bfd50179d6ac", "windows-recovery"),
 ];
 
-#[derive(Serialize, Clone, Copy, Debug, Type)]
-#[serde(rename = "LuftGrowth", rename_all = "kebab-case")]
-pub enum Growth {
-    Now,
-    AtStart,
-}
-
 #[derive(Serialize, Debug, Type)]
 #[serde(
     rename = "LuftGift",
@@ -31,27 +24,18 @@ pub enum Growth {
     rename_all_fields = "camelCase"
 )]
 pub enum Gift {
-    Ready {
-        growth: Growth,
-    },
-    MoveFirst {
-        name: String,
-        size: u64,
-        growth: Growth,
-    },
-    Refused {
-        reason: String,
-    },
+    Ready,
+    MoveFirst { name: String, size: u64 },
+    Refused { reason: String },
 }
 
 pub enum Route {
-    Ready(Growth),
+    Ready,
     Move {
         block: String,
         name: String,
         size: u64,
         to: u64,
-        growth: Growth,
     },
     Refused(String),
 }
@@ -194,20 +178,11 @@ async fn apart(drive: &Drive, room: &Room, between: &[String]) -> Result<Route, 
     if let Some(stays) = stays_put(drive, part, &systems) {
         return Ok(Route::Refused(refusal(title(part, Position::Start), stays)));
     }
-    let (to, growth) = if part.offset > room.offset {
-        (room.offset, Growth::AtStart)
-    } else {
-        (
-            (room.offset + room.size - part.size) / MIB * MIB,
-            Growth::Now,
-        )
-    };
     Ok(Route::Move {
         block: block.clone(),
         name: title(part, Position::Within),
         size: part.size,
-        to,
-        growth,
+        to: (room.offset + room.size - part.size) / MIB * MIB,
     })
 }
 
@@ -225,30 +200,19 @@ pub async fn route(offset: u64) -> Result<Route, String> {
         })
         .ok_or_else(|| t!(L10N, "luft-disks-luft-space-gone"))?;
     match &room.reach {
-        Reach::After => Ok(Route::Ready(Growth::Now)),
-        Reach::Before => Ok(Route::Ready(Growth::AtStart)),
+        Reach::After => Ok(Route::Ready),
         Reach::Apart { between } => apart(&drive, &room, between).await,
     }
 }
 
 pub async fn preview(offset: u64) -> Result<Gift, String> {
     Ok(match route(offset).await? {
-        Route::Ready(growth) => Gift::Ready { growth },
-        Route::Move {
-            name, size, growth, ..
-        } => Gift::MoveFirst { name, size, growth },
+        Route::Ready => Gift::Ready,
+        Route::Move { name, size, .. } => Gift::MoveFirst { name, size },
         Route::Refused(reason) => Gift::Refused { reason },
     })
 }
 
 pub async fn grow(unlock: &str) -> Result<Outcome<u64>, String> {
     luft_trust::unlocking(&TRUST, "GrowSystem", &(unlock,)).await
-}
-
-pub async fn grow_at_start() -> Result<(), String> {
-    luft_trust::call(&TRUST, "GrowSystemAtStart", &()).await
-}
-
-pub async fn cancel_resize() -> Result<(), String> {
-    luft_trust::call(&TRUST, "CancelSystemResize", &()).await
 }

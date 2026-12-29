@@ -83,7 +83,7 @@ home-meet-download-text = App żgħira għal Windows u Linux. L-ewwel jiċċekkj
 home-meet-room = Jagħmel spazju
 home-meet-room-text = Fuq Windows, iċekken lil Windows bl-għodod ta’ Windows stess, għalhekk BitLocker ma jkollux problemi. Fuq Linux, iżomm lil Luft ġo fowlder. Xejn iżjed ma jinbidel.
 home-meet-restart = Irristartja f’Luft
-home-meet-restart-text = Ipprovah kemm trid, imbagħad installah ħdejn Windows, jew minflok il-Linux il-qadim tiegħek bil-fajls tiegħek miżmuma. Ir-restart li jmiss imur lura għal dak li kellek.
+home-meet-restart-text = Ipprovah kemm trid, imbagħad installah ħdejn Windows. Ir-restart li jmiss imur lura għal dak li kellek.
 home-meet-usb = Tippreferi drajv USB? Meet Luft jagħmel wieħed ukoll, jew <a href="{ $iso }">ikteb l-ISO int stess</a>.
 home-meet-shot = Meet Luft, lest biex tipprova Luft, iġġib l-affarijiet tiegħek miegħek jew tinstallah
 

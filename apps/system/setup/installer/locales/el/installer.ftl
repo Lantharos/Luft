@@ -16,8 +16,6 @@ installer-write-failed = Δεν ήταν δυνατή η εγγραφή: { $path
 
 installer-drive-gone = Αυτός ο δίσκος δεν είναι πια συνδεδεμένος.
 installer-drive-unusable = Το Luft δεν μπορεί να εγκατασταθεί σε αυτόν τον δίσκο.
-installer-system-gone = Αυτό το σύστημα δεν υπάρχει πια.
-installer-system-unreplaceable = Το Luft δεν μπορεί ακόμη να αντικαταστήσει το { $system }.
 installer-drive-running = Το Luft εκτελείται από αυτόν τον δίσκο αυτήν τη στιγμή, οπότε δεν μπορεί να διαγραφεί.
 installer-windows-unshrinkable = Τα Windows σε αυτόν τον δίσκο δεν μπορούν να μικρύνουν.
 installer-size-wont-fit = Αυτό το μέγεθος δεν χωρά δίπλα στα Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Το νέο σύστημα δεν γνωρίζει τη
 installer-esp-partition-failed = Δεν ήταν δυνατή η δημιουργία του διαμερίσματος συστήματος EFI
 installer-startup-partition-failed = Δεν ήταν δυνατή η δημιουργία του διαμερίσματος για τα αρχεία εκκίνησης του Luft
 installer-root-partition-failed = Δεν ήταν δυνατή η δημιουργία του διαμερίσματος για το Luft
-installer-encryption-failed = Δεν ήταν δυνατή η κρυπτογράφηση του διαμερίσματος για το Luft
 installer-shrink-failed = Δεν ήταν δυνατή η σμίκρυνση των Windows
 installer-no-esp = Ο δίσκος δεν έχει διαμέρισμα συστήματος EFI
 installer-no-root = Δεν δημιουργήθηκε διαμέρισμα για το Luft
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Η ανάπτυξη του νέου συστήμ�
 installer-deployment-unopened = Δεν ήταν δυνατό το άνοιγμα του νέου συστήματος
 installer-boot-menu-failed = Δεν ήταν δυνατή η τοποθέτηση του μενού εκκίνησης του Luft στο διαμέρισμα συστήματος EFI
 installer-key-queue-failed = Δεν ήταν δυνατή η προετοιμασία του κλειδιού Secure Boot του Luft για την επόμενη επανεκκίνηση
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Το Luft δεν μπορεί να κρυπτογραφηθεί όταν κρατά δίπλα του τα αρχεία του παλιού συστήματος.
-installer-leftovers-failed = Δεν ήταν δυνατή η απαλοιφή όσων άφησε μια προηγούμενη προσπάθεια
-installer-default-failed = Δεν ήταν δυνατό να οριστεί το Luft ως το σύστημα που ξεκινά
-installer-relabel-failed = Δεν ήταν δυνατή η επισήμανση των αρχείων σας για το Luft
-installer-set-aside-failed = Δεν ήταν δυνατή η απομόνωση του παλιού συστήματος
 
 ## Things packed with Meet Luft
 

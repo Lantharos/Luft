@@ -31,7 +31,6 @@ members = [
     "sushi/crates/sushiboot",
     "sushi/crates/sushictl",
     "sushi/crates/sushid",
-    "os/migration",
     "os/vm/display",
     "desktop/wrapper",
     "packages/cursors",
@@ -66,7 +65,6 @@ members = [
     "packages/system/calendar",
     "packages/system/cups",
     "packages/system/disks",
-    "packages/system/extents",
     "packages/system/fido",
     "packages/system/fingerprint",
     "packages/system/handwriting",
@@ -76,6 +74,7 @@ members = [
     "packages/system/meet",
     "packages/system/models",
     "packages/system/network",
+    "packages/system/partitions",
     "packages/system/recovery-key",
     "packages/system/security-keys",
     "packages/system/sessions",
@@ -186,7 +185,6 @@ default-members = [
     "packages/system/calendar",
     "packages/system/cups",
     "packages/system/disks",
-    "packages/system/extents",
     "packages/system/fido",
     "packages/system/fingerprint",
     "packages/system/handwriting",
@@ -196,6 +194,7 @@ default-members = [
     "packages/system/meet",
     "packages/system/models",
     "packages/system/network",
+    "packages/system/partitions",
     "packages/system/recovery-key",
     "packages/system/security-keys",
     "packages/system/sessions",
@@ -264,7 +263,6 @@ luft-atomic = { path = "packages/atomic" }
 luft-dbus = { path = "packages/dbus" }
 luft-dbus-macros = { path = "packages/dbus/macros" }
 luft-disks = { path = "packages/system/disks" }
-luft-extents = { path = "packages/system/extents" }
 luft-files = { path = "services/files" }
 luft-fido = { path = "packages/system/fido" }
 luft-fingerprint = { path = "packages/system/fingerprint" }
@@ -277,6 +275,7 @@ luft-meet = { path = "packages/system/meet" }
 luft-joining = { path = "packages/system/joining" }
 luft-network = { path = "packages/system/network" }
 luft-organization = { path = "packages/organization" }
+luft-partitions = { path = "packages/system/partitions" }
 luft-policy = { path = "packages/policy" }
 luft-recovery-key = { path = "packages/system/recovery-key" }
 luft-security-keys = { path = "packages/system/security-keys" }
@@ -336,7 +335,6 @@ composefs = "0.10.1"
 composefs-oci = { version = "0.10.1", default-features = false }
 containers-image-proxy = "0.11.2"
 clap_complete = "4.6.12"
-crc32fast = "1.5.6"
 crossbeam-channel = "0.5.17"
 cryptoki = "0.12.1"
 crypto-bigint = "0.7.12"
@@ -496,7 +494,6 @@ unic-langid = "0.9.6"
 ureq = { version = "3.6.0", default-features = false, features = ["gzip", "platform-verifier", "rustls-no-provider"] }
 url = "2.5.9"
 usvg = "0.47.0"
-uuid = "1.30.0"
 uzers = "0.12.2"
 walkdir = "3.1.1"
 wayland-client = "0.31.15"

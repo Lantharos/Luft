@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
-: "${LUFT_VM:?Set LUFT_VM to a stopped migrated test guest}"
+: "${LUFT_VM:?Set LUFT_VM to a stopped test guest}"
 : "${LUFT_VM_UPDATE_ARCHIVE:?Set LUFT_VM_UPDATE_ARCHIVE to a different sealed test image archive}"
 here=os/vm/homes/bootc
 control() {
@@ -28,8 +28,8 @@ deployment() {
 }
 start
 original=$(deployment)
-"$here/check.sh" "$@" --storage
-guest 'test "$(cat /sys/class/block/vdb/ro)" = 1 && test "$(findmnt -nro FSTYPE --mountpoint /var/tmp)" = tmpfs && mount -o remount,size=5G /var/tmp && bootc switch --transport oci-archive /dev/vdb'
+"$here/check.sh" --storage
+guest 'test "$(cat /sys/class/block/vdb/ro)" = 1 && findmnt -nro SOURCE --mountpoint /var/tmp | grep -qF /dev/mapper/luft-machine && bootc switch --transport oci-archive /dev/vdb'
 stop original
 start
 updated=$(deployment)

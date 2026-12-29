@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = İptal
-settings-protection-continue = Devam et
 settings-protection-close = Kapat
 settings-protection-restart = Yeniden başlat
 settings-protection-remove = Kaldır
@@ -51,9 +50,6 @@ settings-security-protections = Korumalar
 settings-security-protected = Cihazınız korunuyor
 settings-security-could-be-safer = Cihazınız daha güvenli olabilir
 settings-security-not-encrypted-description = Diski şifrelenmemiş, bu yüzden onu çıkaran herkes dosyalarınızı okuyabilir.
-settings-security-starts-differently-description = Secure Boot ayarlarını siz değiştirdiyseniz diskin yeniden kendiliğinden açılması için bunu onaylayın.
-settings-security-needed-recovery-key = Diskiniz kurtarma anahtarını istedi
-settings-security-needed-recovery-key-description = Diskin kendiliğinden açılması için güvenlik çipini yeniden bağlayın.
 settings-security-firmware-ready-description = Donanımınız için üretici yazılımı güncellemeleri Güncellemeler sayfasında hazır.
 settings-security-encrypted-secure-boot = Diskiniz şifreli ve Secure Boot bilgisayarın nasıl başladığını denetliyor.
 settings-security-encrypted = Diskiniz şifreli.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Bu korumalar bu bilgisayarda yok:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Cihaz şifreleme
 settings-encryption-not-encrypted = Kapalı
-settings-encryption-not-encrypted-reinstall = Kapalı, bu bilgisayar yalnızca Luft yeniden yüklenerek şifrelenebilir
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Aç
-settings-encryption-after-restart = Yeniden başlattığınızda şifrelemeye başlar
-settings-encryption-encrypting = Şifreleniyor, { $percent } tamamlandı
-settings-encryption-encrypting-paused = Şifreleniyor, bilgisayar prize takılana kadar { $percent } noktasında duraklatıldı
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Şifrelemeyi iptal et
-settings-encryption-turn-on-title = Bu bilgisayarı şifrele
-settings-encryption-turn-on-blocked = Bu bilgisayar şu anda şifrelenemiyor
-settings-encryption-turn-on-description = Dosyalarınız olduğu yerde kalır.
-settings-encryption-check-in-place = Luft kendi bölümünü olduğu yerde şifreleyebilir.
-settings-encryption-check-not-in-place = Luft’ın bölümü olduğu yerde şifrelenemez. Şifrelemek için Luft’ı yeniden yükleyin.
-settings-encryption-check-plugged-in = Bilgisayar prize takılı.
-settings-encryption-check-on-battery = Bilgisayarı prize takın. Şifreleme biraz sürer, bilgisayarın yarıda gücü kesilmemeli.
-settings-encryption-save-key-title = Kurtarma anahtarını kaydedin
-settings-encryption-save-key-description = Bunu bu bilgisayar dışında bir yerde saklayın.
-settings-encryption-unlock-title = Kilidin nasıl açıldığı
-settings-encryption-unlock-chip = Güvenlik çipi, bilgisayar başlarken diski kendiliğinden açar; yeter ki bilgisayarın başlama şeklini hiçbir şey değiştirmesin.
-settings-encryption-unlock-passphrase = Bilgisayar her başladığında yazacağınız bir disk parolası seçin.
-settings-encryption-ready-title = Şifrelemeye hazır
-settings-encryption-summary-room = Luft şimdi kendi bölümünde yer açar ve yeniden başlattığınızda şifrelemeye başlar.
-settings-encryption-summary-background = Ardından siz bilgisayarı kullanırken arka planda şifreler. Prize takılı tutun. Kesinti yalnızca duraklatır.
-settings-encryption-summary-chip = İş bitene kadar güvenlik çipi kurtarma anahtarını saklar, bu yüzden yeniden başlatma hiçbir şey sormaz.
-settings-encryption-summary-recovery-key = İş bitene kadar başlangıçta disk parolanız yerine kurtarma anahtarı istenir.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Şifrele
-settings-encryption-making-room = Yer açılıyor
-settings-encryption-unlocks-chip-pin = Güvenlik çipi ve PIN’inizle açılır
-settings-encryption-unlocks-chip = Güvenlik çipiyle kendiliğinden açılır
-settings-encryption-unlocks-passphrase = Başlangıçta disk parolanızı ister
-settings-encryption-unlocks-security-key = Başlangıçta güvenlik anahtarınızla açılır
-settings-encryption-unlocks-recovery-key = Başlangıçta kurtarma anahtarınızı ister
+settings-encryption-starts-differently = Bu bilgisayar artık farklı başlıyor
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } şifreli sürücü bu bilgisayarla birlikte açılır
    *[other] { $count } şifreli sürücü bu bilgisayarla birlikte açılır
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Bu bilgisayar artık farklı başlıyor
-settings-encryption-starts-differently-description = Secure Boot ayarları değiştiği için disk kurtarma anahtarını istedi. Değişikliği siz yaptıysanız diskin yeniden kendiliğinden açılması için onaylayın
-settings-encryption-confirm = Onayla
-settings-encryption-asked-recovery-key = Diskiniz kurtarma anahtarını istedi
-settings-encryption-relink-description = Diskin kendiliğinden açılması için güvenlik çipini yeniden bağlayın
-settings-encryption-relink = Yeniden bağla
-settings-encryption-chip-unlock = Güvenlik çipiyle kilidi aç
-settings-encryption-chip-unlock-on = Bilgisayarın başlama biçimini hiçbir şey değiştirmediği sürece
-settings-encryption-chip-unlock-off = Başlangıçta disk parolası yazmamak için
-settings-encryption-pin = Başlangıçta PIN
-settings-encryption-change = Değiştir
-settings-encryption-add-pin-row = Başlangıçta PIN ekle
-settings-encryption-add-pin-row-description = Bilgisayar alınsa bile disk kilitli kalır
-settings-encryption-add-pin = PIN ekle
-settings-encryption-new-key-description = Diskinizin henüz bir kurtarma anahtarı yoktu. Bunu bu bilgisayar dışında bir yerde saklayın.
-settings-encryption-stop-chip-title = Güvenlik çipiyle kilit açma durdurulsun mu?
-settings-encryption-stop-chip-passphrase = Bilgisayarınız her başladığında disk parolanızı ister.
-settings-encryption-stop-chip-recovery-key = Bilgisayarınız her başladığında kurtarma anahtarınızı ister, bu yüzden onu yakınınızda tutun.
-settings-encryption-stop-chip = Kilit açmayı durdur
-settings-encryption-remove-pin-title = PIN’iniz kaldırılsın mı?
-settings-encryption-remove-pin-description = Disk, bilgisayar başladığında yeniden kendiliğinden açılır.
-settings-encryption-remove-pin = PIN’i kaldır
-settings-encryption-unlock-disk-title = Diskinizin kilidini açın
-settings-encryption-unlock-disk-description = Bu değişiklik için kurtarma anahtarınız ya da bilgisayar başlarken yazdığınız disk parolası gerekir.
-settings-encryption-unlock-disk-field = Kurtarma anahtarı ya da disk parolası
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = PIN de iste
-settings-encryption-chip-setup-description = Bilgisayarınızdaki güvenlik çipi başlangıçta diski kendiliğinden açar, böylece önce disk parolası yazmanız gerekmez.
-settings-encryption-add-pin-title = PIN ekle
-settings-encryption-add-pin-description = Bilgisayar her başladığında bunu yazarsınız. PIN olmadan, biri bilgisayarın tamamını alsa bile disk kilitli kalır.
-settings-encryption-change-pin-title = PIN’inizi değiştirin
-settings-encryption-change-pin-description = Bilgisayar her başladığında yeni PIN’i yazarsınız.
-settings-encryption-change-pin = PIN’i değiştir
-settings-encryption-relink-title = Güvenlik çipini yeniden bağla
-settings-encryption-relink-pin-description = Başlangıçta kullanmak istediğiniz PIN’i yazın.
-settings-encryption-ask-pin-step = Başlangıca bir adım ekler.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = Yeni PIN
-settings-encryption-pin-length = { $min }–{ $max } rakam
-settings-encryption-pin-digits-only = Yalnızca rakam kullanın
-settings-encryption-pin-too-short = { $min ->
-    [one] En az { $min } rakam kullanın
-   *[other] En az { $min } rakam kullanın
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] En fazla { $max } rakam kullanın
-   *[other] En fazla { $max } rakam kullanın
-}
-settings-encryption-pins-differ = PIN’ler eşleşmiyor
-settings-encryption-confirm-field = Doğrula
-settings-encryption-type-again = Yeniden yazın
-
-## Recovery key
-
-settings-recovery-title = Kurtarma anahtarı
-settings-recovery-description = Disk kendiliğinden açılamazsa erişmenizi sağlar
-settings-recovery-show = Göster
-settings-recovery-replace = Değiştir
-settings-recovery-replace-title = Kurtarma anahtarınız değiştirilsin mi?
-settings-recovery-replace-description = Geçerli anahtarınız çalışmayı bırakır ve kaydetmeniz için yeni bir anahtar alırsınız.
-settings-recovery-replace-key = Anahtarı değiştir
-settings-recovery-shown-title = Kurtarma anahtarınız
-settings-recovery-shown-description = Bilgisayarınız başlangıçta kurtarma anahtarı isterse bunu yazın. Bir kopyasını bu bilgisayar dışında bir yerde saklayın.
-settings-recovery-fresh-title = Yeni kurtarma anahtarınızı kaydedin
-settings-recovery-fresh-description = Önceki anahtarınız artık çalışmıyor. Bunu kâğıt üzerinde ya da bir parola yöneticisinde saklayın.
 
 ## Passwords and keys (the keyring)
 

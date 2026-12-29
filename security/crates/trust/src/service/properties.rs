@@ -1,15 +1,11 @@
 use std::collections::HashMap;
 
-use luft_meet::resize::Change;
 use zbus::{OwnedVariant, Variant};
 
 use super::status::{SigningKey, Startup};
 use crate::anticheat::Readiness;
 use crate::disk::DiskStatus;
-use crate::disk::encrypting::Encrypting;
-use crate::disk::layout::{Changing, Stage};
 use crate::disk::login::people::Kept;
-use crate::drives::reencrypt::Progress;
 use crate::keys::mok;
 use crate::system::firmware::tpm::Tpm;
 
@@ -78,38 +74,6 @@ pub fn startup(startup: &Startup) -> Dict {
     ])
 }
 
-fn encrypting(
-    state: Option<Encrypting>,
-    running: Option<Option<Progress>>,
-) -> (&'static str, f64, u64) {
-    let live = running.flatten();
-    match state {
-        None => ("", 0.0, 0),
-        Some(Encrypting::AfterRestart) => ("after-restart", 0.0, 0),
-        Some(Encrypting::Underway(done)) => (
-            if running.is_some() {
-                "encrypting"
-            } else {
-                "waiting"
-            },
-            live.map_or(done, |live| live.done),
-            live.map_or(0, |live| live.remaining_seconds),
-        ),
-    }
-}
-
-fn resize(waiting: Option<Change>, changing: Option<&Changing>) -> &'static str {
-    match (changing.map(|changing| changing.stage), waiting) {
-        (Some(Stage::Moving), _) => "moving",
-        (Some(Stage::Finishing), _) => "finishing",
-        (Some(Stage::Paused), _) => "paused",
-        (None, None) => "",
-        (None, Some(Change::Grow)) => "grow",
-        (None, Some(Change::Shrink { .. })) => "shrink",
-        (None, Some(Change::Trim { .. })) => "trim",
-    }
-}
-
 fn kept(homes: &[Kept]) -> Vec<(String, String, u64)> {
     homes
         .iter()
@@ -117,92 +81,18 @@ fn kept(homes: &[Kept]) -> Vec<(String, String, u64)> {
         .collect()
 }
 
-pub fn disk(
-    disk: Option<&DiskStatus>,
-    running: Option<Option<Progress>>,
-    changing: Option<&Changing>,
-) -> Dict {
+pub fn disk(disk: Option<&DiskStatus>) -> Dict {
     let Some(disk) = disk else {
         return dict([("Encrypted", false.into())]);
     };
-    let (state, progress, remaining) = encrypting(disk.encrypting, running);
-    let moving = &disk.moving;
-    let (failed, earlier) = (moving.failed.as_ref(), moving.earlier.as_ref());
     dict([
         ("Device", disk.device.as_str().into()),
         ("Encrypted", disk.encrypted.into()),
-        ("PrivateHomes", disk.private_homes.into()),
         ("EncryptionCompliant", disk.encryption_compliant.into()),
         ("RecoveryUsers", disk.recovery_users.clone().into()),
         ("KeptHomes", kept(&disk.kept_homes).into()),
-        ("Encrypting", state.into()),
-        ("Progress", progress.into()),
-        ("Remaining", remaining.into()),
-        ("CanEncrypt", disk.can_encrypt.into()),
         ("TpmUnlocks", disk.tpm_unlocks.into()),
         ("Unlock", disk.unlock.clone().into()),
-        ("RecoveryKeyStored", disk.recovery_key_stored.into()),
-        ("OlderRecoveryKey", disk.older_recovery_key.into()),
-        ("TpmRefused", disk.tpm_refused.into()),
         ("SecureBootChanged", disk.secure_boot_changed.into()),
-        ("Resize", resize(disk.resize, changing).into()),
-        (
-            "ResizeProgress",
-            changing.map_or(0.0, |changing| changing.progress).into(),
-        ),
-        (
-            "ResizeDrive",
-            changing
-                .map_or("", |changing| changing.drive.as_str())
-                .into(),
-        ),
-        (
-            "ResizeParts",
-            changing
-                .map(|changing| changing.parts.clone())
-                .unwrap_or_default()
-                .into(),
-        ),
-        ("CanMove", (!disk.private_homes).into()),
-        ("Move", moving.stage.unwrap_or_default().into()),
-        ("MoveTo", moving.to.as_str().into()),
-        (
-            "MoveRefused",
-            moving.refused.as_deref().unwrap_or_default().into(),
-        ),
-        ("MoveNeeds", moving.needs.luft.into()),
-        ("MoveCopies", moving.needs.copies.into()),
-        (
-            "MoveFailedTo",
-            failed
-                .map(|failed| failed.drive.as_str())
-                .unwrap_or_default()
-                .into(),
-        ),
-        (
-            "MoveFailed",
-            failed
-                .map(|failed| failed.reason.as_str())
-                .unwrap_or_default()
-                .into(),
-        ),
-        (
-            "EarlierCopy",
-            earlier
-                .map(|earlier| earlier.partitions())
-                .unwrap_or_default()
-                .into(),
-        ),
-        (
-            "EarlierCopyDrive",
-            earlier
-                .map(|earlier| earlier.drive.as_str())
-                .unwrap_or_default()
-                .into(),
-        ),
-        (
-            "EarlierCopySize",
-            earlier.map_or(0, |earlier| earlier.size).into(),
-        ),
     ])
 }

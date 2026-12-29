@@ -2,11 +2,11 @@ use std::fs::{self, File};
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Result, ensure};
 use luft_sign_in_wire::{self as wire, Session};
 
-use super::account::{Account, DIRECTORY, PRIVATE, local, private_dir};
-use super::credentials::{activation, devices, fingerprint, password, recovery};
+use super::account::{Account, DIRECTORY, local, private_dir};
+use super::credentials::{devices, fingerprint, password, recovery};
 use super::partition::device_fast;
 use super::people::identity;
 use super::requirements::{managed, policy};
@@ -119,13 +119,13 @@ pub(super) fn open_with(
         (factor == fingerprint::FACTOR) == material.is_empty(),
         "A credential is required to unlock your home"
     );
-    let pending = account.pending(DIRECTORY)?;
     ensure!(
-        recovery.is_none() || ((account.trusted_startup || pending) && factor.is_empty()),
+        recovery.is_none() || (account.trusted_startup && factor.is_empty()),
         "Recovery requires an account password"
     );
     let pre_id = account.id.clone();
-    let precomputed = (!pending && factor.is_empty())
+    let precomputed = factor
+        .is_empty()
         .then(|| match derived {
             Some(seed) => account::DiskKeys::from_seed(&account.id, seed, "password"),
             None => account::DiskKeys::password(&account.id, material),
@@ -143,17 +143,7 @@ pub(super) fn open_with(
             "Enter your personal recovery key"
         );
     }
-    let pending = account.pending(DIRECTORY)?;
-    let keys = if pending {
-        ensure!(
-            factor.is_empty() && !account.trusted_startup,
-            "Activate this account with a password"
-        );
-        activation::personal(
-            &account,
-            recovery.context("Enter your personal recovery key")?,
-        )?
-    } else if factor.is_empty() {
+    let keys = if factor.is_empty() {
         match precomputed.filter(|_| account.id == pre_id) {
             Some(keys) => keys,
             None => account::DiskKeys::password(&account.id, material)?,
@@ -164,25 +154,19 @@ pub(super) fn open_with(
         devices::derive(&account.id, factor, material)?
     };
     let credential = home::Credential {
-        factor: if pending {
-            account::RECOVERY_FACTOR
-        } else {
-            factor
-        },
+        factor,
         keys: &keys,
     };
     let access = recovery
         .filter(|_| account.trusted_startup)
         .map(|phrase| account.access(&partition, phrase))
         .transpose()?;
-    let home_recovery = pending.then_some(recovery).flatten();
     home::with_home(
         &partition,
         &account.id,
         credential,
         account.trusted_startup,
         access.as_ref(),
-        home_recovery,
         |mount| {
             ensure!(!identity::settle()?, "Accounts restored; sign in again");
             account.verify()?;
@@ -191,23 +175,10 @@ pub(super) fn open_with(
                 "Finish changing your password first"
             );
             devices::reconcile(&account, Path::new(mount), factor)?;
-            if pending {
-                ensure!(account.pending(PRIVATE)?, "Unexpected account activation");
-                password::activate(
-                    &account,
-                    &partition,
-                    &keys,
-                    recovery.context("Enter your personal recovery key")?,
-                    material,
-                )?;
-                account.complete_activation()?;
-            } else if factor.is_empty() {
+            if factor.is_empty() {
                 password::reconcile(&account, &keys, &partition)?;
                 recovery::resume(&account, Path::new(mount), &keys, &partition)?;
                 devices::finish_rotation(Path::new(mount), &account, &keys, &partition)?;
-                if account.pending(PRIVATE)? {
-                    account.complete_activation()?;
-                }
             }
             if let Some(id) = new_id {
                 ensure!(id == account.id, "Different installation account");

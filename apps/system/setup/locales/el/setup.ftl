@@ -44,8 +44,6 @@ setup-destination-whole-title = Επιλογή δίσκου
 setup-destination-whole-description = Το Luft καταλαμβάνει ολόκληρο τον δίσκο. Όλα όσα υπάρχουν σε αυτόν διαγράφονται.
 setup-destination-custom-title = Επιλογή χώρου για το Luft
 setup-destination-custom-description = Οργανώστε τους δίσκους σας όπως θέλετε με την εφαρμογή Δίσκοι.
-setup-destination-replace-title = Αντικατάσταση του { $system }
-setup-destination-replace-description = Το Luft παίρνει τη θέση του και κρατά ό,τι σας ανήκει.
 setup-destination-meet-title = Δίπλα στα Windows
 setup-destination-meet-description = Το Meet Luft έχει ήδη κάνει χώρο, οπότε τα Windows μένουν ακριβώς όπως είναι.
 setup-destination-meet-drive-title = Στον δίσκο { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Στον δίσκο { $drive }
 setup-destination-meet-drive-choice-description = Χρήση των { $size } που δημιούργησε το Meet Luft στον δίσκο { $drive }.
 setup-destination-alongside-choice = Δίπλα στα { $windows }
 setup-destination-alongside-choice-description = Διατηρήστε τα Windows και τα αρχεία τους και δώστε στο Luft ένα μέρος του δίσκου τους.
-setup-destination-replace-choice = Αντικατάσταση του { $system }
-setup-destination-replace-choice-description = Κρατήστε τα αρχεία, τον λογαριασμό και τις ρυθμίσεις σας και αφήστε το Luft να πάρει τη θέση του.
 setup-destination-whole-choice = Χρήση ολόκληρου δίσκου
 setup-destination-whole-choice-description = Διαγράψτε έναν δίσκο και δώστε τον ολόκληρο στο Luft.
 setup-destination-try-choice = Απλώς δοκιμή του Luft
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Οργανώστε μόνοι σα
 
 setup-destination-more-options = Περισσότερες επιλογές
 setup-destination-starting = Έναρξη
-setup-destination-replace = Αντικατάσταση
 setup-destination-install = Εγκατάσταση Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Αντικατάσταση του { $system };
 setup-confirm-erase-title = Διαγραφή του δίσκου { $drive };
 setup-confirm-shrink-title = Σμίκρυνση των Windows στα { $size };
 setup-confirm-meet-title = Εγκατάσταση του Luft δίπλα στα Windows;
 setup-confirm-meet-drive-title = Εγκατάσταση του Luft στον δίσκο { $drive };
 setup-confirm-free-title = Εγκατάσταση του Luft στον ελεύθερο χώρο;
-setup-confirm-replace-keep-old = Η αντιγραφή του Luft ξεκινά αμέσως. Το παλιό σύστημα δεν θα ξεκινά πια, και τα αρχεία του μένουν μέχρι να τα αφαιρέσετε.
-setup-confirm-replace-erase-old = Η αντιγραφή του Luft ξεκινά αμέσως. Το παλιό σύστημα διαγράφεται οριστικά, και τα αρχεία σας μένουν εκεί που είναι.
 setup-confirm-erase-description = Όλα όσα υπάρχουν σε αυτόν τον δίσκο διαγράφονται οριστικά, μαζί με άλλα συστήματα και αρχεία.
 setup-confirm-install-description = Η αντιγραφή του Luft ξεκινά αμέσως. Στο μεταξύ μπορείτε να ρυθμίσετε τον λογαριασμό σας.
 setup-confirm-erase = Διαγραφή και εγκατάσταση
@@ -114,7 +106,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Δίσκοι
 setup-drives-none = Δεν υπάρχει δίσκος που μπορεί να χρησιμοποιήσει το Luft. Συνδέστε έναν και ελέγξτε ξανά.
-setup-drive-has-windows = Με { $windows }
+setup-drive-has-systems = Με { $systems }
 setup-drive-empty = Κενός
 setup-drive-partitions = { $count ->
     [one] Έχει { $count } διαμέρισμα
@@ -130,35 +122,6 @@ setup-custom-free-label = Ελεύθερος χώρος
 setup-custom-free-space = Ελεύθερος χώρος { $size }
 setup-custom-on-drive = Στον δίσκο { $drive }
 setup-custom-none = Δημιουργήστε τουλάχιστον { $size } ελεύθερου χώρου στην εφαρμογή Δίσκοι και ελέγξτε ξανά. Το Luft εγκαθίσταται στον χώρο που αφήνετε ελεύθερο.
-
-## Replacing a Linux system
-
-setup-replace-stays = Τι μένει
-setup-replace-changes = Τι αλλάζει
-setup-replace-keeps-account = Τα αρχεία σας και ο λογαριασμός σας { $account }
-setup-replace-keeps-account-password = Τα αρχεία σας και ο λογαριασμός σας { $account } με τον κωδικό πρόσβασής του
-setup-replace-keeps-accounts = { $count ->
-    [one] Ο άλλος λογαριασμός, με τα αρχεία του
-   *[other] Οι άλλοι { $count } λογαριασμοί, με τα αρχεία τους
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } σύνδεση δικτύου, με τον κωδικό του Wi-Fi
-   *[other] { $count } συνδέσεις δικτύου, με τους κωδικούς του Wi-Fi
-}
-setup-replace-keeps-drives = { $drives }, με προσάρτηση κατά την εκκίνηση όπως πριν
-setup-replace-keeps-hostname = Το όνομα του υπολογιστή, { $hostname }, και τα κλειδιά SSH του
-setup-replace-keeps-old = Το { $system } δεν θα ξεκινά πια. Τα αρχεία συστήματός του διατηρούνται ως old-system μέχρι να τα αφαιρέσετε από τους Δίσκους ή τις Ρυθμίσεις.
-setup-replace-erases-system = Το διαμέρισμα συστήματος του { $system } διαγράφεται. Τα αρχεία σας βρίσκονται σε δικό τους διαμέρισμα και μένουν όπως είναι.
-setup-replace-clears-boot = Το διαμέρισμα /boot του συστήματος αδειάζει για να χωρέσει τα αρχεία εκκίνησης του Luft.
-setup-replace-apps = Οι εφαρμογές που είναι εγκατεστημένες σε αυτό δεν μεταφέρονται. Εγκαταστήστε τις ξανά από το Schelf.
-
-setup-replace-blocked-encrypted = Είναι κρυπτογραφημένο, οπότε η αντικατάστασή του με διατήρηση των αρχείων σας δεν υποστηρίζεται ακόμη.
-setup-replace-blocked-single = Τα αρχεία σας βρίσκονται στο ίδιο διαμέρισμα με το σύστημα, οπότε η αντικατάστασή του με διατήρησή τους δεν υποστηρίζεται ακόμη.
-setup-replace-blocked-layout = Ο δίσκος του είναι οργανωμένος με τρόπο που το Luft δεν μπορεί ακόμη να αντικαταστήσει.
-setup-replace-blocked-startup = Το διαμέρισμα συστήματος EFI του είναι πολύ μικρό για το Luft, και δεν υπάρχει διαμέρισμα /boot για να χρησιμοποιηθεί στη θέση του.
-setup-replace-blocked-no-account = Δεν έχει λογαριασμό για μεταφορά.
-setup-replace-blocked-running = Το Luft εκτελείται από αυτό αυτήν τη στιγμή. Ξεκινήστε το Luft από ένα στικ USB για να το αντικαταστήσετε.
-setup-replace-blocked-read-only = Ο δίσκος του είναι μόνο για ανάγνωση.
 
 ## Connecting to the internet
 
@@ -179,7 +142,6 @@ setup-network-join = Σύνδεση
 ## Account
 
 setup-account-title = Ποιος χρησιμοποιεί αυτόν τον υπολογιστή;
-setup-account-description = Με αυτόν τον λογαριασμό θα συνδέεστε. Μπορείτε να προσθέσετε και άλλα άτομα αργότερα στις Ρυθμίσεις.
 setup-account-full-name = Το όνομά σας
 setup-account-full-name-example = Νίκος Καζαντζάκης
 setup-account-user-name = Όνομα χρήστη
@@ -215,15 +177,7 @@ setup-secure-boot-getting = Λήψη του κωδικού σας
 
 ## Encryption
 
-setup-protect-title = Προστασία των αρχείων σας
-setup-protect-tpm = Κρυπτογραφήστε αυτόν τον υπολογιστή, ώστε κανείς να μην μπορεί να διαβάσει τα αρχεία σας χωρίς να συνδεθεί, ακόμη κι αν χαθεί. Ξεκλειδώνει μόνος του κατά την εκκίνηση.
-setup-protect-passphrase = Κρυπτογραφήστε αυτόν τον υπολογιστή, ώστε κανείς να μην μπορεί να διαβάσει τα αρχεία σας χωρίς τη φράση πρόσβασής σας, ακόμη κι αν χαθεί.
 setup-protect-keep-safe = Φυλάξτε αυτό το κλειδί αποκατάστασης σε ασφαλές μέρος, μακριά από αυτόν τον υπολογιστή. Θα το χρειαστείτε αν ο υπολογιστής δεν μπορέσει ποτέ να ξεκλειδώσει μόνος του.
-setup-protect-passphrase-label = Φράση πρόσβασης
-setup-protect-repeat = Πληκτρολογήστε την ξανά
-setup-protect-mismatch = Δεν ταιριάζουν
-setup-protect-skip = Χωρίς κρυπτογράφηση
-setup-protect-encrypt = Κρυπτογράφηση
 
 ## Fingerprint
 

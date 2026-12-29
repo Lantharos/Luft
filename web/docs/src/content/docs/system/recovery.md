@@ -16,8 +16,9 @@ asks:
   - { ask: damaged system, to: luft-couldnt-start }
   - { ask: safe mode, to: rescue }
   - { ask: recovery mode, to: rescue }
-  - { ask: asks for recovery key, to: the-disk-asks-for-its-recovery-key }
-  - { ask: enter recovery key, to: the-disk-asks-for-its-recovery-key }
+  - { ask: asks for recovery key, to: luft-asks-for-your-recovery-key }
+  - { ask: enter recovery key, to: luft-asks-for-your-recovery-key }
+  - { ask: couldn't verify startup, to: luft-asks-for-your-recovery-key }
   - { ask: black screen booting usb, to: the-screen-stays-dark-from-a-usb-stick, shared: true }
   - { ask: basic graphics mode, to: the-screen-stays-dark-from-a-usb-stick }
   - { ask: security violation, to: the-firmware-forgot-its-settings }
@@ -47,29 +48,35 @@ Your files and settings stay as they are either way. See [How updates work](/sys
 
 ## Luft couldn't start
 
-When something stops Luft from starting, such as a disk that won't unlock or a damaged system file, a screen says **Luft couldn't start**, with the reason when Luft can tell, and offers:
+When something stops Luft from starting, such as a drive that's missing or a damaged system file, a screen says **Luft couldn't start**, with the reason when Luft can tell, and offers:
 
-- **Enter recovery key**, when the disk couldn't be unlocked
 - **Restart**
 - **Start the previous version**, when the computer has one. Luft goes back to it, and keeps it until the next update
 - **Show details**, what didn't start and the errors behind it, handy when asking for help
-- **Open a shell**, to fix things by hand. It asks for the disk's recovery key or passphrase first, or for root's password if you gave root one
+- **Open a shell**, to fix things by hand. It asks for root's password if you gave root one
 
-Choose with the arrow keys and <kbd>Enter</kbd>. None of them change your files. [When Luft can't start](/inside/system/recovery/) explains why a shell asks first and what it locks afterwards.
+Choose with the arrow keys and <kbd>Enter</kbd>. None of them change your files. [When Luft can't start](/inside/system/recovery/) explains what a shell can reach and what it locks first.
 
 ## Rescue
 
-**Rescue**, under the newest version in the boot menu, starts a minimal system with messages on screen. It asks for the disk's recovery key or passphrase, since the TPM never unlocks the disk in Rescue, then shows the same screen, where **Open a shell** opens a root shell right away.
+**Rescue**, under the newest version in the boot menu, starts a minimal system with messages on screen, then shows the same screen, where **Open a shell** opens a root shell. It doesn't ask for a recovery key, only for root's password if you gave root one, so usually anyone at the computer can use it.
 
-The prompt shows the keyboard layout it uses. Type the 12 words in any case, with spaces between them; the first four letters of each are enough. Words typed with Y and Z swapped, as happens between German and English keyboards, still work, and a mistyped word is caught before the disk is tried.
+It can repair Luft's own files, its startup and drives that aren't encrypted. Everyone's files, passwords and saved networks stay locked there, and nothing in Rescue opens them. To get at your files, start Luft and sign in, or start the previous version.
 
-## The disk asks for its recovery key
+## Luft asks for your recovery key
 
-An encrypted disk normally unlocks by itself with the TPM. It asks for the recovery key when the way the computer starts has changed, such as Secure Boot being turned off, keys being added to or removed from the firmware, or another boot loader starting Luft, and once after an update that moved Luft to a newer key for unlocking. The prompt says why it's asking.
+With [trusted startup](/system/security/#trusted-startup) on, signing in normally takes only your password. When Luft couldn't verify how the computer started, it asks for your recovery key first, then your password. That happens when:
 
-Type the 12 words of the recovery key you saved, in order. The first four letters of each word are enough: the rest fills in, and Space or Tab goes to the next word. If one of the words isn't right, it says so before trying. An older recovery key of 64 letters in groups of eight works too when you type it exactly as you saved it, dashes included, and Settings then offers to replace it with one of 12 words. Once the desktop is up, Settings, under Privacy and security, says the computer starts differently now when its Secure Boot keys changed. If you made the change, confirm it there with your password so the disk unlocks by itself next time. If you didn't, leave it: the disk keeps asking for the recovery key, and someone may have changed how your computer starts. With Secure Boot off, Settings offers to link the TPM again instead.
+- Secure Boot is off, or keys were added to or removed from the firmware
+- something other than Luft's own boot menu started Luft, or files were added next to its startup image
+- the computer started **Luft without its key**, because it doesn't [trust Luft's key](/start/first-start/#the-blue-screen)
+- the TPM was cleared or replaced
 
-During the upgrade to encrypted homes, have this key at hand: see [Moving to encrypted homes](/system/updates/#moving-to-encrypted-homes).
+Type the 12 words you saved, in order. The first four letters of each are enough, and Space goes to the next word. Everyone uses their own words, and Luft asks again at the next start for as long as the computer starts this way.
+
+Once you're in, undo the change if you can, such as turning Secure Boot on again. If you want to keep it, such as new Secure Boot keys or a new TPM, an administrator chooses **Trust this startup** in Settings, under Privacy and security, **Device encryption**, and enters their recovery key. From the next start a password is enough again. If you don't know what changed, leave it: someone may have changed how your computer starts.
+
+Without trusted startup, signing in only takes your password, and the key is there in case you forget it.
 
 ## The screen stays dark from a USB stick
 
@@ -80,7 +87,7 @@ Hold <kbd>Esc</kbd> while the stick starts and choose **Luft with basic graphics
 | What you see | What to do |
 | --- | --- |
 | The computer starts but the boot entry for Luft is gone | Nothing. The firmware's fallback starts Luft, and Luft puts its entry back |
-| *Verification failed: (0x1A) Security Violation* | The firmware's keys were reset. On the blue screen, choose **Enroll key from disk**, then the EFI partition, `EFI`, `luft`, `luft.cer`, **Continue**, **Yes** and **Reboot**. The disk unlocks by itself again afterwards |
+| *Verification failed: (0x1A) Security Violation* | The firmware's keys were reset. On the blue screen, choose **Enroll key from disk**, then the EFI partition, `EFI`, `luft`, `luft.cer`, **Continue**, **Yes** and **Reboot** |
 
 ## The graphics stopped responding
 

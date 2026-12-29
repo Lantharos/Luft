@@ -428,9 +428,7 @@ pub fn restore() -> Result<()> {
             reprobe(&record.device());
         }
     }
-    if login::installed() {
-        generator::start(&records)?;
-    }
+    generator::start(&records)?;
     paths::write_private(Path::new(RESTORED), b"")?;
     Ok(())
 }

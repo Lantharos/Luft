@@ -24,14 +24,10 @@ pub struct Unlock {
 #[derive(Default)]
 pub struct Answered {
     last: Option<(String, Ask)>,
-    pins: Vec<String>,
 }
 
 impl Answered {
     fn record(&mut self, request: &Request, ask: &Ask) {
-        if matches!(ask, Ask::Pin { .. }) && !self.pins.contains(&request.id) {
-            self.pins.push(request.id.clone());
-        }
         self.last = Some((request.id.clone(), ask.clone()));
     }
 
@@ -45,7 +41,7 @@ impl Answered {
 impl Unlock {
     pub fn next(requests: &PasswordRequests, answered: &Answered, now: f32) -> Option<Self> {
         let request = requests.pending().into_iter().next()?;
-        let ask = Ask::of(&request, answered.pins.contains(&request.id));
+        let ask = Ask::of(&request);
         let rejected = answered.rejects(&request, &ask);
         let mut unlock = Self {
             prompt: Prompt {
@@ -101,7 +97,6 @@ impl Unlock {
         let copy = self.ask.copy();
         let reads_words = self.reads_words();
         self.prompt.title = copy.title;
-        self.prompt.explanation = copy.explanation;
         self.prompt.placeholder = copy.placeholder.to_owned();
         self.prompt.typed = self.secret.characters();
         self.prompt.key = reads_words.then(|| words::shown(self.secret.bytes()));
@@ -112,9 +107,7 @@ impl Unlock {
         } else if reads_words {
             Some(self.words_note(words::read(self.secret.bytes())))
         } else {
-            self.ask
-                .can_go_back()
-                .then(|| ("Press Esc to go back".to_owned(), 0.5))
+            None
         };
     }
 
@@ -171,11 +164,6 @@ impl Unlock {
                 Key::Clear => {
                     self.incomplete = false;
                     self.secret.clear();
-                }
-                Key::Escape if self.ask.can_go_back() => {
-                    let _ = self.request.cancel();
-                    self.secret.clear();
-                    return true;
                 }
                 Key::Enter if !self.ready_to_answer() => {
                     self.incomplete = true;

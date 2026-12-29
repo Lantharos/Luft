@@ -29,6 +29,7 @@ rfd.workspace = true
 libc.workspace = true
 
 [target.'cfg(windows)'.dependencies]
+luft-partitions.workspace = true
 raw-window-handle.workspace = true
 wmi.workspace = true
 windows = { workspace = true, features = [

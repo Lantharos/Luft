@@ -1,45 +1,24 @@
-use luft_meet::resize::{ROOT_NAME, ROOT_TYPE, SPACE, STARTUP_TYPE, STATE_TYPE, Space, VENDOR};
-
-use super::luks::{self, Encryption};
+use luft_partitions::{ROOT_NAME, ROOT_TYPE, STATE_TYPE, XBOOTLDR_TYPE};
 
 use crate::boot::gpt::Entry;
-use crate::boot::load_option::{guid_bytes, guid_text};
+use crate::boot::load_option::guid_bytes;
 use crate::plan::layout::Span;
 use crate::windows::helper::drive::raw::RawDisk;
 use crate::windows::helper::drive::storage::{MSFT_Disk, MSFT_Partition, Storage};
-use crate::windows::helper::system::firmware;
-
-const SUPERBLOCK: u64 = 0x10000;
-const BTRFS: &[u8] = b"_BHRfS_M";
-const MAGIC: usize = 0x40;
-const DEVICES: usize = 0x88;
-const DEVICE_ALLOCATED: usize = 0xc9 + 16;
 
 pub struct Luft {
     pub disk: MSFT_Disk,
     pub root: Span,
-    pub partition: String,
     pub startup: Option<Span>,
     pub accounts: Option<Span>,
-    pub encryption: Option<Encryption>,
-    pub allocated: Option<u64>,
 }
 
 impl Luft {
-    pub fn block(&self) -> Span {
-        match self.startup {
-            Some(startup) => Span {
-                offset: startup.offset,
-                size: self.end() - startup.offset,
-            },
-            None => Span {
-                offset: self.root.offset,
-                size: self.size(),
-            },
-        }
+    pub fn start(&self) -> u64 {
+        self.startup.unwrap_or(self.root).offset
     }
 
-    pub fn end(&self) -> u64 {
+    fn end(&self) -> u64 {
         self.accounts.unwrap_or(self.root).end()
     }
 
@@ -70,29 +49,10 @@ fn span(entry: &Entry, sector: u64) -> Span {
     }
 }
 
-fn number(bytes: &[u8], at: usize) -> Option<u64> {
-    Some(u64::from_le_bytes(bytes.get(at..at + 8)?.try_into().ok()?))
-}
-
-fn allocated(raw: &mut RawDisk, root: Span) -> Option<u64> {
-    let superblock = raw.read(root.offset + SUPERBLOCK, 4096).ok()?;
-    if superblock.get(MAGIC..MAGIC + BTRFS.len())? != BTRFS || number(&superblock, DEVICES)? != 1 {
-        return None;
-    }
-    number(&superblock, DEVICE_ALLOCATED)
-}
-
-fn reported(partition: &str) -> Option<u64> {
-    let bytes = firmware::read_variable(&format!("{{{VENDOR}}}"), SPACE).ok()??;
-    Space::parse(&bytes)
-        .filter(|space| space.partition == partition)
-        .map(|space| space.allocated)
-}
-
 fn on_disk(disk: MSFT_Disk) -> Option<Luft> {
     let mut raw = RawDisk::open(disk.Number, disk.LogicalSectorSize).ok()?;
     let entries = raw.entries().ok()?;
-    let (root_type, startup_type) = (guid_bytes(ROOT_TYPE)?, guid_bytes(STARTUP_TYPE)?);
+    let (root_type, startup_type) = (guid_bytes(ROOT_TYPE)?, guid_bytes(XBOOTLDR_TYPE)?);
     let accounts_type = guid_bytes(STATE_TYPE)?;
     let entry = entries
         .iter()
@@ -108,20 +68,11 @@ fn on_disk(disk: MSFT_Disk) -> Option<Luft> {
         .filter(|other| other.kind == accounts_type)
         .map(|other| span(other, raw.sector))
         .find(|accounts| accounts.offset == root.end());
-    let encryption = luks::read(&mut raw, root.offset)?;
-    let partition = guid_text(&entry.guid);
     Some(Luft {
-        allocated: match encryption {
-            _ if accounts.is_some() => None,
-            Some(_) => reported(&partition),
-            None => allocated(&mut raw, root),
-        },
-        accounts,
-        encryption,
-        partition,
+        disk,
         root,
         startup,
-        disk,
+        accounts,
     })
 }
 

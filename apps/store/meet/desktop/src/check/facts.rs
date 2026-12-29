@@ -1,4 +1,3 @@
-use luft_meet::Layout;
 use luft_variant::Variant;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -112,7 +111,6 @@ pub struct LinuxFacts {
     #[serde(flatten)]
     pub machine: Machine,
     pub system: String,
-    pub layout: Layout,
     pub esp_free: Option<u64>,
     pub place: LinuxPlace,
 }

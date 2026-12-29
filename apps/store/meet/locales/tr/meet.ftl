@@ -41,8 +41,6 @@ problem-sticks = Meet Luft USB bellekleri arayamadı.
 problem-stick = USB bellek hazırlama işlemi tamamlanmadı.
 problem-offer = Luft şu anda indirilemiyor. İnternete bağlı olduğunuzu denetleyin ya da elinizdeki bir ISO’yu kullanın.
 problem-luft = Meet Luft, Luft’un diskini inceleyemedi.
-problem-resize = Luft’un boyutunu değiştirme işlemi tamamlanmadı.
-problem-cancel = Meet Luft değişikliği iptal edemedi.
 problem-give = Windows alanı geri alamadı.
 problem-declined = { $platform ->
     [linux] Meet Luft’un diskte çalışmak için izninize ihtiyacı var. Sorulduğunda parolanızı girin.
@@ -52,7 +50,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Luft’u USB bellek olmadan doğrudan buradan deneyin. Beğenirseniz Luft bu sistemin yerini alabilir ve dosyalarınızı korur.
+    [linux] Luft’u USB bellek olmadan doğrudan buradan deneyin.
    *[windows] Luft, Windows’un hemen yanında yaşayabilir. Önce hiçbir şey yüklemeden deneyin, hazır olduğunuzda eşyalarınızı da getirin.
 }
 hello-check = { $platform ->
@@ -157,12 +155,9 @@ linux-ready-description = Onunla nasıl tanışmak istediğinizi seçin. Siz aks
 linux-ready-this-system = bu sistem
 linux-ready-update-description = Daha yeni bir sürüm çıktı. Meet Luft’un tuttuğu sürümün yerini alır ve denemelerin günlüklerini korur.
 linux-ready-try-description = Hiçbir şeyi değiştirmeden Luft’ta yeniden başlatın. Bir sonraki sefer her zamanki gibi açılacak sistem: { $system }.
-linux-ready-replace-title = Yerine yükle: { $system }
-linux-ready-replace-description = Luft onun yerini alır; dosyalarınızı, hesabınızı, Wi-Fi ağlarınızı ve diğer sürücüleri korur. Eski sistem siz kaldırana kadar kalır.
 linux-ready-install-description = Luft’u başka bir sürücüye ya da boş alana yüklemek için yükleyicide yeniden başlatın.
 linux-ready-remove = Luft’u bu bilgisayardan kaldır
 linux-ready-restart-try = Önce üzerinde çalıştığınız her şeyi kaydedin. Luft yaklaşık bir dakika içinde açılır, bir sonraki yeniden başlatmada şu sisteme dönersiniz: { $system }.
-linux-ready-restart-replace = Önce üzerinde çalıştığınız her şeyi kaydedin. Yükleyici, yerine yüklenecek sistem seçili olarak açılır ({ $system }) ve bir şey değişmeden önce neyin kalacağını gösterir.
 linux-ready-remove-title = Luft bu bilgisayardan kaldırılsın mı?
 linux-ready-remove-description = Meet Luft, Luft’un dosyalarını, önyükleme dosyalarını ve önyükleme girdisini siler. Geri kalan her şey olduğu gibi kalır.
 
@@ -175,50 +170,17 @@ luft-checking = Luft’un diski inceleniyor
 luft-description-beside = Luft bu bilgisayarda Windows’un yanında yüklü.
 luft-description-drive = Luft, { $drive } diskinde yüklü.
 luft-bar-used = { $size }, { $used } kullanılıyor
-luft-resize-title = Luft’un alanını değiştir
-luft-resize-description = Luft’a Windows’un alanından daha fazlasını verin ya da bir kısmını Windows’a geri verin.
-luft-resize-passphrase = Luft’un diski yalnızca disk parolasıyla açılıyor ve Luft taşınırken bu parolayı kendisi yazamaz.
-luft-resize-start-first = Meet Luft’a ne kadar dolu olduğunu bildirebilmesi için Luft’u bir kez başlatın, sonra geri gelin.
-luft-resize-apart = Windows ile Luft arasında başka bir bölüm var, bu yüzden alanlarını paylaşamazlar.
-luft-pending-grow = Luft bir sonraki başlangıçta büyür
-luft-pending-grow-description = Luft’ta yeniden başlatın ve yeni alana yerleşirken birkaç dakika açık bırakın. Bu sırada onu kullanmaya devam edebilirsiniz.
-luft-pending-shrink = Luft bir sonraki başlangıçta yer açar
-luft-pending-shrink-description = Luft’ta yeniden başlatın ve dosyalarını taşırken birkaç dakika açık bırakın. Ardından alanı Windows’a vermek için Windows’ta Meet Luft’u yeniden açın.
-luft-pending-trim = Luft bir sonraki başlangıçta küçülür
-luft-pending-trim-description = Luft’ta yeniden başlatın; Luft bir dakika kadar içinde küçülür.
 luft-windows-free-title = Boş alanı Windows’a ver
 luft-windows-free-description = Windows’un hemen ardındaki { $size } alanı hiçbir şey kullanmıyor. Windows bu alanı geri alabilir.
 luft-leftovers-title = Luft denemesinden kalanları temizle
 luft-leftovers-description = Meet Luft’un Luft’u başlatmak için oluşturduğu bölümler hâlâ duruyor. Luft’un artık bunlara ihtiyacı yok.
 luft-start = Luft’ta yeniden başlat
-luft-cancel = Değişikliği iptal et
 luft-restart = Önce üzerinde çalıştığınız her şeyi kaydedin. Luft yaklaşık bir dakika içinde başlar, bir sonraki yeniden başlatma sizi Windows’a döndürür.
-luft-restart-pending = Önce üzerinde çalıştığınız her şeyi kaydedin. Luft yaklaşık bir dakika içinde başlar ve dosyalarını kendisi taşır; bu birkaç dakika sürer. Bu sırada onu kullanabilirsiniz.
 luft-remove = Luft’u bu bilgisayardan kaldır
 luft-remove-title = Luft bu bilgisayardan kaldırılsın mı?
 luft-remove-description = Luft ve içindeki her şey, toplam { $size }, silinir ve alan Windows’a geri verilir. Bilgisayar Windows’u eskisi gibi başlatır. Bu işlem geri alınamaz.
 luft-remove-drive-description = Luft ve içindeki her şey { $drive } diskinden silinir, toplam { $size }. Bilgisayar Windows’u eskisi gibi başlatır. Bu işlem geri alınamaz.
 luft-remove-confirm = Luft’u kaldır
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Luft’a ne kadar yer?
-resize-description = Diski Windows ile Luft arasında paylaştırmak için sürükleyin. Luft değişikliği bir sonraki başlangıçta kendisi yapar.
-resize-measuring = Windows ne kadar yer ayırabileceğini hesaplıyor. Büyük bir diskte bu birkaç dakika sürebilir.
-resize-full = Luft taşınamayacak kadar dolu ve Windows ona yeterli yer ayıramıyor. Önce Luft’ta ya da Windows’ta yer açın.
-resize-drive-description = { $drive } diskinin ne kadarını Luft’un alacağını seçmek için sürükleyin. Luft değişikliği bir sonraki başlangıçta kendisi yapar.
-resize-drive-free = { $drive } diskinde { $size } boş
-resize-used = Luft’un dosyaları { $size } yer kaplıyor.
-resize-least = En az { $size } değiştirin.
-resize-apply = Değiştir
-resize-grow-title = Luft’a { $size } daha verilsin mi?
-resize-grow-description = Windows hemen küçülür. Luft bir sonraki başlangıçta yeni alana yerleşir; bu birkaç dakika sürer. Bilgisayarı prize takılı tutun.
-resize-grow-drive-description = Luft, { $drive } diskindeki boş alanı bir sonraki başlangıçta alır; bu kısa sürer.
-resize-trim-title = Luft { $size } küçültülsün mü?
-resize-trim-description = Luft bir sonraki başlangıçta küçülür ve alan { $drive } diskinde boş kalır.
-resize-shrink-title = Windows’a { $size } geri verilsin mi?
-resize-shrink-description = Luft bir sonraki başlangıçta dosyalarını taşır; bu birkaç dakika sürer. Ardından Meet Luft’u yeniden açın, Windows alanı geri alır. Bilgisayarı prize takılı tutun.
 
 ## Packing things to take along to Luft (the moving box)
 

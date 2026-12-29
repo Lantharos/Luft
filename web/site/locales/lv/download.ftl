@@ -39,5 +39,5 @@ download-needs-usb-value = 4 GB vai vairāk, ja to izmantojat
 
 download-usb-heading = Ar USB zibatmiņu
 download-usb-write = Ierakstiet ISO ar Meet Luft, Fedora Media Writer, balenaEtcher vai Rufus DD režīmā. Der arī Ventoy zibatmiņa: vienkārši nokopējiet uz to ISO.
-download-usb-start = Startējiet datoru no zibatmiņas, izmantojot sāknēšanas izvēlni, parasti ar F12, F11 vai Esc, kamēr redzams logotips. Atvērsies Instalēt Luft, kas var novietot Luft blakus Windows, visā diskā, citas Linux vietā vai vienkārši ļaut to izmēģināt.
+download-usb-start = Startējiet datoru no zibatmiņas, izmantojot sāknēšanas izvēlni, parasti ar F12, F11 vai Esc, kamēr redzams logotips. Atvērsies Instalēt Luft, kas var novietot Luft blakus Windows, visā diskā vai vienkārši ļaut to izmēģināt.
 download-usb-check = Lai pārbaudītu lejupielādi, turiet tās kontrolsummas failu blakus un sistēmā Linux palaidiet <code>sha256sum -c</code> ar kontrolsummas failu vai sistēmā Windows salīdziniet ar <code>Get-FileHash</code>.

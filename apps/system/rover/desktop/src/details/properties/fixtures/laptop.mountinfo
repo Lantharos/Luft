@@ -1,7 +1,7 @@
 52 1 0:40 / / ro,relatime shared:1 - overlay composefs:faa04a99cdbc04031f92effe39b0aa74d49e608282832fd20fb195699f2705219f776944558d1a71ac7b970d1d699494892f61c75abca5c489d4ca932e9cac8d ro,seclabel,lowerdir=/proc/self/fd/5::/proc/self/fd/6,redirect_dir=on,metacopy=on,verity=require
-48 52 0:37 / /sysroot ro,nodev,relatime shared:2 - btrfs /dev/mapper/root rw,seclabel,ssd,space_cache=v2,subvolid=5,subvol=/
-54 52 0:37 /state/deploy/faa04a99cdbc04031f92effe39b0aa74d49e608282832fd20fb195699f2705219f776944558d1a71ac7b970d1d699494892f61c75abca5c489d4ca932e9cac8d/etc /etc rw,nodev,relatime shared:3 - btrfs /dev/mapper/root rw,seclabel,ssd,space_cache=v2,subvolid=5,subvol=/
-72 52 0:37 /state/os/default/var /var rw,nodev,relatime shared:4 - btrfs /dev/mapper/root rw,seclabel,ssd,space_cache=v2,subvolid=5,subvol=/
+48 52 0:37 / /sysroot ro,nodev,relatime shared:2 - btrfs /dev/nvme0n1p3 rw,seclabel,ssd,space_cache=v2,subvolid=5,subvol=/
+54 52 0:37 /state/deploy/faa04a99cdbc04031f92effe39b0aa74d49e608282832fd20fb195699f2705219f776944558d1a71ac7b970d1d699494892f61c75abca5c489d4ca932e9cac8d/etc /etc rw,nodev,relatime shared:3 - btrfs /dev/nvme0n1p3 rw,seclabel,ssd,space_cache=v2,subvolid=5,subvol=/
+72 52 0:37 /state/os/default/var /var rw,nodev,relatime shared:4 - btrfs /dev/nvme0n1p3 rw,seclabel,ssd,space_cache=v2,subvolid=5,subvol=/
 39 52 0:7 / /dev rw,nosuid shared:5 - devtmpfs devtmpfs rw,seclabel,size=6902752k,nr_inodes=1725688,mode=755,inode64
 42 39 0:27 / /dev/shm rw,nosuid,nodev shared:6 - tmpfs tmpfs rw,seclabel,inode64,usrquota
 44 39 0:28 / /dev/pts rw,nosuid,noexec,relatime shared:7 - devpts devpts rw,seclabel,gid=5,mode=600,ptmxmode=000

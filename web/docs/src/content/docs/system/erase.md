@@ -19,8 +19,6 @@ Afterwards the computer [welcomes its next owner](/start/for-someone-else/#when-
 
 Nothing that was on the drive can be read again, not with your password, your recovery key or the computer's TPM, and not by looking at the drive with other tools. Luft doesn't delete your files one by one: everyone's homes, networks and other secrets are on an encrypted part of the drive, and Luft destroys its keys.
 
-On a computer that doesn't encrypt [each person's home](/system/security/#device-encryption) on its own, Settings doesn't offer this. Install Luft [for someone else](/start/for-someone-else/) onto the whole drive instead, from [a USB stick](/start/usb-stick/).
-
 ## What goes and what stays
 
 | Gone | Kept |
@@ -30,7 +28,7 @@ On a computer that doesn't encrypt [each person's home](/system/security/#device
 | Wi-Fi networks, VPNs, printers, Bluetooth devices and firewall choices | Luft's key in Secure Boot, so there's no blue screen again |
 | Security keys, smart cards and USB devices you allowed | Firmware settings and firmware updates |
 | The computer's name, language, time zone, machine ID and SSH host keys | |
-| Recovery keys and what the TPM held for the drive | |
+| Recovery keys and what the TPM held for them | |
 | The version of Luft before this one | |
 
 Other drives aren't touched. Erase or format them in [Disks](/apps/disks/).

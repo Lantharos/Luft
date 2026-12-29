@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Otkaži
-settings-protection-continue = Nastavi
 settings-protection-close = Zatvori
 settings-protection-restart = Ponovo pokreni
 settings-protection-remove = Ukloni
@@ -51,9 +50,6 @@ settings-security-protections = Zaštite
 settings-security-protected = Vaš uređaj je zaštićen
 settings-security-could-be-safer = Vaš uređaj bi mogao biti sigurniji
 settings-security-not-encrypted-description = Njegov disk nije šifriran, pa svako ko ga izvadi može čitati vaše datoteke.
-settings-security-starts-differently-description = Ako ste promijenili postavke za Secure Boot, potvrdite to da se disk ponovo sam otključava.
-settings-security-needed-recovery-key = Vaš disk je tražio ključ za oporavak
-settings-security-needed-recovery-key-description = Ponovo povežite sigurnosni čip da se disk sam otključava.
 settings-security-firmware-ready-description = Ažuriranja firmvera za vaš hardver čekaju u odjeljku Ažuriranja.
 settings-security-encrypted-secure-boot = Vaš disk je šifriran, a Secure Boot provjerava kako se pokreće.
 settings-security-encrypted = Vaš disk je šifriran.
@@ -127,45 +123,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Ovo nije dostupno na ovom računaru:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Šifriranje uređaja
 settings-encryption-not-encrypted = Isključeno
-settings-encryption-not-encrypted-reinstall = Isključeno, a ovaj računar se može šifrirati samo ponovnim instaliranjem Lufta
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Uključi
-settings-encryption-after-restart = Šifriranje počinje pri ponovnom pokretanju
-settings-encryption-encrypting = Šifriranje, završeno { $percent }
-settings-encryption-encrypting-paused = Šifriranje, pauzirano na { $percent } dok se računar ne priključi na napajanje
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Ne šifriraj
-settings-encryption-turn-on-title = Šifriraj ovaj računar
-settings-encryption-turn-on-blocked = Ovaj računar trenutno nije moguće šifrirati
-settings-encryption-turn-on-description = Vaše datoteke ostaju gdje jesu.
-settings-encryption-check-in-place = Luft može šifrirati svoju particiju na mjestu.
-settings-encryption-check-not-in-place = Luftova particija se ne može šifrirati na mjestu. Instalirajte Luft ponovo da biste je šifrirali.
-settings-encryption-check-plugged-in = Računar je priključen na napajanje.
-settings-encryption-check-on-battery = Priključite računar na napajanje. Šifriranje traje neko vrijeme i ne bi trebalo ostati bez struje usred postupka.
-settings-encryption-save-key-title = Sačuvajte ključ za oporavak
-settings-encryption-save-key-description = Čuvajte ga negdje drugdje, ne na ovom računaru.
-settings-encryption-unlock-title = Kako se otključava
-settings-encryption-unlock-chip = Sigurnosni čip sam otključava disk pri pokretanju računara, sve dok ništa ne promijeni način na koji se pokreće.
-settings-encryption-unlock-passphrase = Odaberite pristupnu frazu koju ćete upisivati pri svakom pokretanju računara.
-settings-encryption-ready-title = Spremno za šifriranje
-settings-encryption-summary-room = Luft sada oslobađa prostor na svojoj particiji, a šifriranje počinje pri ponovnom pokretanju.
-settings-encryption-summary-background = Zatim šifrira u pozadini dok koristite računar. Neka ostane priključen. Prekid ga samo pauzira.
-settings-encryption-summary-chip = Dok se ne završi, sigurnosni čip čuva ključ za oporavak, pa ponovno pokretanje ne traži ništa.
-settings-encryption-summary-recovery-key = Dok se ne završi, pri pokretanju traži ključ za oporavak umjesto vaše pristupne fraze.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Šifriraj
-settings-encryption-making-room = Oslobađanje prostora
-settings-encryption-unlocks-chip-pin = Otključava se sigurnosnim čipom i vašim PIN-om
-settings-encryption-unlocks-chip = Otključava se sam pomoću sigurnosnog čipa
-settings-encryption-unlocks-passphrase = Pri pokretanju traži vašu pristupnu frazu
-settings-encryption-unlocks-security-key = Pri pokretanju se otključava vašim sigurnosnim ključem
-settings-encryption-unlocks-recovery-key = Pri pokretanju traži vaš ključ za oporavak
+settings-encryption-starts-differently = Ovaj računar se sada drugačije pokreće
 
 ## Device encryption: other drives
 
@@ -180,78 +142,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [few] { $count } šifrirana diska se otključavaju s ovim računarom
    *[other] { $count } šifriranih diskova se otključava s ovim računarom
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Ovaj računar se sada drugačije pokreće
-settings-encryption-starts-differently-description = Njegove postavke za Secure Boot su se promijenile, pa je disk tražio ključ za oporavak. Ako ste vi napravili promjenu, potvrdite je da se disk ponovo sam otključava
-settings-encryption-confirm = Potvrdi
-settings-encryption-asked-recovery-key = Vaš disk je tražio ključ za oporavak
-settings-encryption-relink-description = Ponovo povežite sigurnosni čip da se disk sam otključava
-settings-encryption-relink = Poveži ponovo
-settings-encryption-chip-unlock = Otključavaj sigurnosnim čipom
-settings-encryption-chip-unlock-on = Dok god se ništa ne promijeni u načinu na koji se računar pokreće
-settings-encryption-chip-unlock-off = Da ne morate upisivati pristupnu frazu pri pokretanju
-settings-encryption-pin = PIN pri pokretanju
-settings-encryption-change = Promijeni
-settings-encryption-add-pin-row = Dodaj PIN pri pokretanju
-settings-encryption-add-pin-row-description = Disk ostaje zaključan čak i ako neko uzme računar
-settings-encryption-add-pin = Dodaj PIN
-settings-encryption-new-key-description = Vaš disk još nije imao ključ za oporavak. Čuvajte ovaj negdje drugdje, ne na ovom računaru.
-settings-encryption-stop-chip-title = Prestati otključavati sigurnosnim čipom?
-settings-encryption-stop-chip-passphrase = Računar će tražiti vašu pristupnu frazu pri svakom pokretanju.
-settings-encryption-stop-chip-recovery-key = Računar će tražiti vaš ključ za oporavak pri svakom pokretanju, zato ga držite pri ruci.
-settings-encryption-stop-chip = Prestani otključavati
-settings-encryption-remove-pin-title = Ukloniti PIN?
-settings-encryption-remove-pin-description = Disk će se ponovo sam otključavati kad se računar pokrene.
-settings-encryption-remove-pin = Ukloni PIN
-settings-encryption-unlock-disk-title = Otključajte disk
-settings-encryption-unlock-disk-description = Za ovu promjenu potreban je ključ za oporavak ili pristupna fraza koju upisujete pri pokretanju računara.
-settings-encryption-unlock-disk-field = Ključ za oporavak ili pristupna fraza
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Traži i PIN
-settings-encryption-chip-setup-description = Sigurnosni čip u vašem računaru sam otključava disk pri pokretanju, pa više ne morate prvo upisivati pristupnu frazu.
-settings-encryption-add-pin-title = Dodajte PIN
-settings-encryption-add-pin-description = Upisivat ćete ga pri svakom pokretanju računara. Bez njega disk ostaje zaključan, čak i ako neko uzme cijeli računar.
-settings-encryption-change-pin-title = Promijenite PIN
-settings-encryption-change-pin-description = Novi PIN ćete upisivati pri svakom pokretanju računara.
-settings-encryption-change-pin = Promijeni PIN
-settings-encryption-relink-title = Ponovo povežite sigurnosni čip
-settings-encryption-relink-pin-description = Upišite PIN koji želite koristiti pri pokretanju.
-settings-encryption-ask-pin-step = Dodaje korak pri pokretanju.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = Novi PIN
-settings-encryption-pin-length = Od { $min } do { $max } cifara
-settings-encryption-pin-digits-only = Koristite samo cifre
-settings-encryption-pin-too-short = { $min ->
-    [one] Koristite najmanje { $min } cifru
-    [few] Koristite najmanje { $min } cifre
-   *[other] Koristite najmanje { $min } cifara
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Koristite najviše { $max } cifru
-    [few] Koristite najviše { $max } cifre
-   *[other] Koristite najviše { $max } cifara
-}
-settings-encryption-pins-differ = PIN-ovi se ne podudaraju
-settings-encryption-confirm-field = Potvrda
-settings-encryption-type-again = Upišite ponovo
-
-## Recovery key
-
-settings-recovery-title = Ključ za oporavak
-settings-recovery-description = Vraća vam pristup ako se disk ne može sam otključati
-settings-recovery-show = Prikaži
-settings-recovery-replace = Zamijeni
-settings-recovery-replace-title = Zamijeniti ključ za oporavak?
-settings-recovery-replace-description = Vaš trenutni ključ prestaje raditi, a dobit ćete novi koji trebate sačuvati.
-settings-recovery-replace-key = Zamijeni ključ
-settings-recovery-shown-title = Vaš ključ za oporavak
-settings-recovery-shown-description = Upišite ga ako računar ikad pri pokretanju zatraži ključ za oporavak. Čuvajte kopiju negdje drugdje, ne na ovom računaru.
-settings-recovery-fresh-title = Sačuvajte novi ključ za oporavak
-settings-recovery-fresh-description = Vaš prethodni ključ više ne radi. Čuvajte ovaj na papiru ili u upravitelju lozinki.
 
 ## Passwords and keys (the keyring)
 

@@ -1,6 +1,6 @@
 # Security
 
-Luft's device security services. **trustd** adds Luft's Secure Boot key to shim, keeps shim and SushiBoot up to date, unlocks the disk with the TPM, changes the size and place of Luft's partition, and encrypts or decrypts other drives in place; Settings shows it on its Security page and `trustctl` from the command line. **portguard** decides which new USB and Thunderbolt devices may connect: none but plain keyboards and mice, and the security keys and card readers people sign in with, while the screen is locked, and, if chosen, no drives or only devices someone trusted. **shield** keeps devices on the network from connecting to the computer, except to the apps people allowed, on home networks or everywhere. **remoted** turns SSH on and off for Settings, with Luft's defaults, and changes who may sign in and with which keys. **luft-sign-in** signs people in and confirms administrators with security keys and smart cards. **appguard** keeps the apps an organization blocked from running for anyone but administrators, and kiosk and one-app accounts to the apps they're allowed.
+Luft's device security services. **trustd** adds Luft's Secure Boot key to shim, keeps shim and SushiBoot up to date, keeps people's homes and the computer's settings in encrypted storage that their passwords and the TPM open, and encrypts or decrypts other drives in place; Settings shows it on its Security page and `trustctl` from the command line. **portguard** decides which new USB and Thunderbolt devices may connect: none but plain keyboards and mice, and the security keys and card readers people sign in with, while the screen is locked, and, if chosen, no drives or only devices someone trusted. **shield** keeps devices on the network from connecting to the computer, except to the apps people allowed, on home networks or everywhere. **remoted** turns SSH on and off for Settings, with Luft's defaults, and changes who may sign in and with which keys. **luft-sign-in** signs people in and confirms administrators with security keys and smart cards. **appguard** keeps the apps an organization blocked from running for anyone but administrators, and kiosk and one-app accounts to the apps they're allowed.
 
 How the pieces protect the computer is in [Security](https://docs.luft.computer/inside/security/keys/), boot and recovery in [Boot and recovery](https://docs.luft.computer/inside/system/boot/), and what people see on [the Security page](https://docs.luft.computer/system/security/).
 
@@ -28,12 +28,10 @@ All commands need root.
 | `trustctl secure-boot remove-others` / `keep-others` | Asks shim to remove keys added from elsewhere at the next restart, or withdraws that |
 | `trustctl anti-cheat` | Checks what games with anti-cheat look for ([details](https://docs.luft.computer/inside/security/hardening/#games-with-anti-cheat)) |
 | `trustctl startup install [--esp DIR]` | Puts shim and SushiBoot on the EFI system partition and makes Luft the firmware's boot entry |
-| `trustctl tpm enroll [--pin]` / `remove` | Lets the TPM unlock the encrypted disk, optionally with a PIN, or removes that |
-| `trustctl recovery-key show` / `replace` | Shows or replaces the disk's recovery key |
-| `trustctl recovery-key check` | Checks that the recovery key still opens the disk |
-| `trustctl encryption format` / `seal` | What Install Luft uses to encrypt Luft's partition and link the TPM before the first start |
-| `trustctl system-disk continue` | Carries on with the plan in `/var/lib/trustd/system-disk.json`, or makes one from what Meet Luft asked for ([details](https://docs.luft.computer/inside/system/resizing/)) |
-| `trustctl system-disk move` | The startup step that copies Luft to the drive Disks asked it to move to ([details](https://docs.luft.computer/inside/system/boot/#moving-to-another-drive)) |
+| `trustctl encryption initialize-machine` / `provision-home` / `require-trusted-startup` | What Install Luft uses to encrypt this computer's storage, make the first home and link the TPM ([details](https://docs.luft.computer/inside/security/encrypting/)) |
+| `trustctl encryption reset-login` / `replace-personal-key` | Sets a new password with someone's recovery key, or gives them a new recovery key |
+| `trustctl system-disk continue` | Removes what Meet Luft put on the drive to install Luft from |
+| `trustctl system-disk erase` | Erases everything people keep on this computer at the next restart, and leaves it to its next owner |
 
 ## D-Bus
 
@@ -45,4 +43,4 @@ All commands need root.
 | `com.lantharos.RemoteLogin1` | `data/remote-login/com.lantharos.RemoteLogin1.xml` | `com.lantharos.remote-login.*` |
 | `com.lantharos.SignIn1` | `data/sign-in/com.lantharos.SignIn1.xml` | `com.lantharos.sign-in.*` |
 
-Reading state is open to everyone. USB protection asks an administrator at the computer before a device nobody trusted connects, and the firewall asks the person at the computer to confirm before an app is allowed or a network becomes a home network. Showing the recovery key asks every time, and confirming that a version started is allowed for the active session. Other drives are on `com.lantharos.Trust1.Drives` at the same object.
+Reading state is open to everyone. USB protection asks an administrator at the computer before a device nobody trusted connects, and the firewall asks the person at the computer to confirm before an app is allowed or a network becomes a home network. Showing a drive's recovery key asks every time, and confirming that a version started is allowed for the active session. Other drives are on `com.lantharos.Trust1.Drives` at the same object.

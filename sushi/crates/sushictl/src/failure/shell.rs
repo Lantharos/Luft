@@ -3,16 +3,14 @@ use std::io::Write;
 use std::os::fd::AsRawFd;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 
-use sushi::ipc::password::{SHELL, Secret};
 use sushi::started;
 
-use super::disk::{self, SystemDisk};
-use super::{keys, splash, text, tpm};
+use super::{disk, keys, splash, text, tpm};
 
 const GREETING: &str = "\x1b[H\x1b[2JThis shell can change anything on this computer.\nType exit to go back to the Luft screen.\n";
-const ASKS_FOR_KEY: &str = "Until the next restart, this computer asks for its recovery key or passphrase\nin place of unlocking by itself.\n";
+const TPM_LOCKED: &str = "Until the next restart, the TPM keeps this computer's keys to itself,\nso signing in may ask for a recovery key.\n";
 const NO_SHELL: &str = "A shell can't open here";
 const UNKNOWN_DISK: &str =
     "Luft can't tell which disk it started from, so it can't check who is asking.";
@@ -27,7 +25,6 @@ const FIRST_CONSOLE: libc::c_int = 1;
 
 enum Gate {
     Password,
-    Key(Vec<PathBuf>),
     Open,
     Closed,
 }
@@ -49,70 +46,11 @@ fn presence_proven() -> bool {
 impl Gate {
     fn for_this_system(in_initrd: bool) -> Self {
         if !in_initrd && root_has_password() {
-            return Self::Password;
-        }
-        if presence_proven() {
-            return Self::Open;
-        }
-        match SystemDisk::find(in_initrd) {
-            SystemDisk::Encrypted(partitions) => Self::Key(partitions),
-            SystemDisk::Plain => Self::Open,
-            SystemDisk::Unknown if in_initrd || started::from_stick() => Self::Open,
-            SystemDisk::Unknown => Self::Closed,
-        }
-    }
-
-    fn proves_who_asks(&self, in_initrd: bool) -> bool {
-        !in_initrd && matches!(self, Self::Password | Self::Key(_))
-    }
-}
-
-fn ask_for_key(on_splash: bool) -> Option<Secret> {
-    let mut asking = Command::new("systemd-ask-password");
-    asking.args([&format!("--id={SHELL}"), "--timeout=0", "--echo=masked"]);
-    if on_splash {
-        asking.arg("--no-tty");
-    }
-    let mut asking = asking
-        .arg("Enter the recovery key or the disk's passphrase to open a shell:")
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
-    let answer = Secret::read_line(asking.stdout.take()?);
-    let answered = asking.wait().is_ok_and(|status| status.success());
-    let mut key = answer.ok().filter(|_| answered)?;
-    key.tidy_recovery_key();
-    Some(key)
-}
-
-fn opens(disk: &Path, key: &Secret) -> bool {
-    let Ok(mut checking) = Command::new("cryptsetup")
-        .args(["open", "--test-passphrase", "--key-file=-"])
-        .arg(disk)
-        .stdin(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-    else {
-        return false;
-    };
-    if let Some(mut input) = checking.stdin.take() {
-        let _ = input.write_all(key.bytes());
-    }
-    checking.wait().is_ok_and(|status| status.success())
-}
-
-fn unlocked_by_person(disks: &[PathBuf], on_splash: bool) -> bool {
-    loop {
-        let Some(key) = ask_for_key(on_splash) else {
-            return false;
-        };
-        if disks.iter().all(|disk| opens(disk, &key)) {
-            return true;
-        }
-        if !on_splash {
-            println!("That didn't unlock the disk. Try again.");
+            Self::Password
+        } else if in_initrd || presence_proven() || disk::root_is_known() || started::from_stick() {
+            Self::Open
+        } else {
+            Self::Closed
         }
     }
 }
@@ -136,11 +74,11 @@ fn login_shell() -> Command {
     shell
 }
 
-fn greet(console: &Path, asks_for_key: bool) -> std::io::Result<()> {
+fn greet(console: &Path, tpm_locked: bool) -> std::io::Result<()> {
     let mut console = OpenOptions::new().write(true).open(console)?;
     console.write_all(GREETING.as_bytes())?;
-    if asks_for_key {
-        console.write_all(ASKS_FOR_KEY.as_bytes())?;
+    if tpm_locked {
+        console.write_all(TPM_LOCKED.as_bytes())?;
     }
     console.write_all(b"\n")
 }
@@ -180,35 +118,30 @@ fn console(on_splash: bool) -> Option<PathBuf> {
 }
 
 pub fn open(on_splash: bool, in_initrd: bool) {
-    if !disk::forget_keys_of_lost_disks() {
+    if !in_initrd && !disk::forget_keys_of_lost_disks() {
         return refuse(on_splash, KEY_OF_LOST_DISK);
     }
     let gate = Gate::for_this_system(in_initrd);
-    match &gate {
-        Gate::Closed => return refuse(on_splash, UNKNOWN_DISK),
-        Gate::Key(disks) if !unlocked_by_person(disks, on_splash) => return,
-        _ => {}
+    if matches!(gate, Gate::Closed) {
+        return refuse(on_splash, UNKNOWN_DISK);
     }
-    if in_initrd && let Err(error) = keys::forget_all() {
-        eprintln!("Couldn't clear the keys kept in memory for the shell: {error}");
-        return refuse(on_splash, KEYS_IN_MEMORY);
-    }
-    let asks_for_key = if gate.proves_who_asks(in_initrd) {
-        false
-    } else {
-        match tpm::stop_unlocking() {
+    let tpm_locked = !matches!(gate, Gate::Password)
+        && match tpm::stop_unlocking() {
             Ok(stopped) => stopped,
             Err(error) => {
                 eprintln!("Couldn't keep the TPM from unlocking for the shell: {error}");
                 return refuse(on_splash, SILENT_TPM);
             }
-        }
-    };
+        };
+    if in_initrd && let Err(error) = disk::close_unlocked().and_then(|()| keys::forget_all()) {
+        eprintln!("Couldn't clear the keys kept in memory for the shell: {error}");
+        return refuse(on_splash, KEYS_IN_MEMORY);
+    }
     let Some(console) = console(on_splash) else {
         eprintln!("There's no console to open the shell on");
         return;
     };
-    let _ = greet(&console, asks_for_key);
+    let _ = greet(&console, tpm_locked);
     let mut shell = if in_initrd {
         login_shell()
     } else {

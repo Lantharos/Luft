@@ -161,7 +161,7 @@ pub fn protected(path: &Path) -> Option<&'static str> {
         .copied()
 }
 
-/// Whether a drive may be mounted at `folder` at startup when homes are encrypted.
+/// Whether a drive may be mounted at `folder` at startup.
 pub fn holds_drives(folder: &Path) -> bool {
     folder
         .components()

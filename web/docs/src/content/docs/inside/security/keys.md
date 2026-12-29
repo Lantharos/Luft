@@ -17,9 +17,9 @@ A startup image holds the kernel, the initramfs and the command line in one sign
 
 ## The TPM policy key
 
-A second key signs the TPM policy of each startup image, which is what lets the TPM unlock the disk for that image and no other. Keeping it apart from the Secure Boot key means a leaked Secure Boot key alone can't make a startup image the TPM would unlock the disk for. The policy key comes in generations, so older images can be cut off, or the key made stronger, without cutting off the version an update would go back to; [Disk encryption and the TPM](/inside/security/encryption/#older-signed-startup-images) explains how. Each image ships the public half of every generation it's signed with in `/usr/lib/luft/pcr-keys`.
+A second key signs the TPM policy of each startup image, which is what [trusted startup](/inside/security/encryption/) goes by: the TPM opens the encrypted storage for that image and no other. Keeping it apart from the Secure Boot key means a leaked Secure Boot key alone can't make a startup image the TPM would accept. The policy key comes in generations, so older images can be cut off, or the key made stronger, without cutting off the version an update would go back to; [Trusted startup and the TPM](/inside/security/encryption/#older-signed-startup-images) explains how. Each image ships the public half of every generation it's signed with in `/usr/lib/luft/pcr-keys`.
 
-The policy key is RSA because systemd checks these signatures in the TPM as RSA with SHA-256 and nothing else. Generation 2 is RSA 2048, which every TPM 2.0 has. Generation 3 is RSA 3072, which only newer TPMs take, so images are signed with both, and each computer's disk goes by the strongest one its TPM can check.
+The policy key is RSA because systemd checks these signatures in the TPM as RSA with SHA-256 and nothing else. Generation 2 is RSA 2048, which every TPM 2.0 has. Generation 3 is RSA 3072, which only newer TPMs take, so images are signed with both, and each computer goes by the strongest one its TPM can check.
 
 ## System images
 

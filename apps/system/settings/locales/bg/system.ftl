@@ -99,9 +99,6 @@ settings-login-signing-in = Вход
 settings-login-session = Сесия по подразбиране
 settings-login-session-description = Използва се, освен ако някой не избере друга
 settings-login-session-automatic = Автоматично
-settings-login-automatic = Автоматичен вход
-settings-login-automatic-description = Влиза без парола при стартиране
-settings-login-automatic-off = Изключен
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Памет
 settings-about-storage = Хранилище
 settings-about-manage-drives = Управление на дисковете
 settings-about-mount-internal = Монтиране на вътрешните дискове при вход
-settings-about-old-system = Запазена, когато Luft я замени · { $size }
 settings-about-other-system = Премахнете я, за да дадете нейните { $size } на Luft
 settings-about-remove = Премахни
 settings-about-software = Софтуер

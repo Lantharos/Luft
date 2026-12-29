@@ -6,7 +6,7 @@ use anyhow::{Context, Result, ensure};
 use hkdf::Hkdf;
 use sha2::Sha256;
 
-use super::activation;
+use super::admission;
 use crate::disk::login::account::Account;
 use crate::disk::login::session::open_with;
 use crate::disk::unlock::account;
@@ -56,7 +56,7 @@ pub(in crate::disk::login) fn prepare(
     )?;
     if let Some(machine) = user.machine()? {
         if let Some(phrase) = recovery {
-            let personal = activation::personal(user, phrase)?;
+            let personal = admission::personal(user, phrase)?;
             account::attach(
                 &machine,
                 &user.id,

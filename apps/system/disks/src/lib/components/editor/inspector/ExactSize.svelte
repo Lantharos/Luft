@@ -27,7 +27,7 @@
 			label={t('disks-editor-free-before-label')}
 			exact
 			value={before}
-			min={limits.movable ? limits.before - around.before : limits.movesAtStart ? 0 : before}
+			min={limits.movable ? limits.before - around.before : before}
 			max={limits.movable ? limits.after - part.size - around.before : before}
 			oncommit={(next) => place(part, around.before + next, part.size)}
 		/>

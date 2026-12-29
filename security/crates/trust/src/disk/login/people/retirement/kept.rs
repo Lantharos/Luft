@@ -234,11 +234,10 @@ pub(in crate::disk::login) fn restore(
             },
             owner.trusted_startup,
             None,
-            None,
             |root| enroll(&owner, Path::new(root), &partition, access, &keys),
         )?;
         home::lock_home(id)?;
-        owner.provision_password(Some(password))?;
+        owner.provision_password(password)?;
         let record = serde_json::to_vec(&owner)?;
         paths::write_private(&owner.private(), &record)?;
         syncfs(File::open(PRIVATE)?)?;

@@ -44,8 +44,6 @@ setup-destination-whole-title = Izaberite disk
 setup-destination-whole-description = Luft zauzima ceo disk. Sve na njemu se briše.
 setup-destination-custom-title = Izaberite prostor za Luft
 setup-destination-custom-description = Rasporedite diskove po svom u aplikaciji Diskovi.
-setup-destination-replace-title = Zamena sistema { $system }
-setup-destination-replace-description = Luft zauzima njegovo mesto i zadržava ono što je vaše.
 setup-destination-meet-title = Pored sistema Windows
 setup-destination-meet-description = Aplikacija Meet Luft je već napravila mesto, pa Windows ostaje onakav kakav je.
 setup-destination-meet-drive-title = Na disku { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Na disku { $drive }
 setup-destination-meet-drive-choice-description = Prostor od { $size } koji je aplikacija Meet Luft napravila na disku { $drive }.
 setup-destination-alongside-choice = Pored sistema { $windows }
 setup-destination-alongside-choice-description = Windows i njegove datoteke ostaju, a Luft dobija deo njegovog diska.
-setup-destination-replace-choice = Zameni sistem { $system }
-setup-destination-replace-choice-description = Vaše datoteke, nalog i podešavanja ostaju, a Luft zauzima mesto starog sistema.
 setup-destination-whole-choice = Koristi ceo disk
 setup-destination-whole-choice-description = Disk se briše i ceo se predaje sistemu Luft.
 setup-destination-try-choice = Samo isprobaj Luft
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Sami rasporedite particije u aplik
 
 setup-destination-more-options = Više opcija
 setup-destination-starting = Pokretanje
-setup-destination-replace = Zameni
 setup-destination-install = Instaliraj Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Zameniti sistem { $system }?
 setup-confirm-erase-title = Izbrisati disk { $drive }?
 setup-confirm-shrink-title = Smanjiti Windows na { $size }?
 setup-confirm-meet-title = Instalirati Luft pored sistema Windows?
 setup-confirm-meet-drive-title = Instalirati Luft na disk { $drive }?
 setup-confirm-free-title = Instalirati Luft u slobodan prostor?
-setup-confirm-replace-keep-old = Luft odmah počinje kopiranje. Stari sistem se više neće pokretati, a njegove datoteke ostaju dok ih ne uklonite.
-setup-confirm-replace-erase-old = Luft odmah počinje kopiranje. Stari sistem se trajno briše, a vaše datoteke ostaju gde jesu.
 setup-confirm-erase-description = Sve na ovom disku se trajno briše, uključujući druge sisteme i datoteke.
 setup-confirm-install-description = Luft odmah počinje kopiranje. Dok radi, možete da podesite nalog.
 setup-confirm-erase = Izbriši i instaliraj
@@ -115,7 +107,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Diskovi
 setup-drives-none = Nema diska koji Luft može da koristi. Povežite disk i potražite ponovo.
-setup-drive-has-windows = Ima { $windows }
+setup-drive-has-systems = Ima { $systems }
 setup-drive-empty = Prazan
 setup-drive-partitions = { $count ->
     [one] Ima { $count } particiju
@@ -132,37 +124,6 @@ setup-custom-free-label = Slobodan prostor
 setup-custom-free-space = { $size } slobodnog prostora
 setup-custom-on-drive = Na disku { $drive }
 setup-custom-none = Napravite bar { $size } slobodnog prostora u aplikaciji Diskovi, pa potražite ponovo. Luft se instalira u prostor koji ostavite slobodnim.
-
-## Replacing a Linux system
-
-setup-replace-stays = Šta ostaje
-setup-replace-changes = Šta se menja
-setup-replace-keeps-account = Vaše datoteke i vaš nalog { $account }
-setup-replace-keeps-account-password = Vaše datoteke i vaš nalog { $account } sa lozinkom
-setup-replace-keeps-accounts = { $count ->
-    [one] Još { $count } nalog na njemu, sa svojim datotekama
-    [few] Još { $count } naloga na njemu, sa svojim datotekama
-   *[other] Još { $count } naloga na njemu, sa svojim datotekama
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } mrežna veza, sa lozinkom za Wi-Fi
-    [few] { $count } mrežne veze, sa lozinkama za Wi-Fi
-   *[other] { $count } mrežnih veza, sa lozinkama za Wi-Fi
-}
-setup-replace-keeps-drives = { $drives }, koji se kao i do sada montiraju pri pokretanju
-setup-replace-keeps-hostname = Naziv računara, { $hostname }, i njegovi SSH ključevi
-setup-replace-keeps-old = Sistem { $system } se više ne pokreće. Njegove sistemske datoteke čuvaju se kao old-system dok ih ne uklonite u aplikaciji Diskovi ili u Podešavanjima.
-setup-replace-erases-system = Sistemska particija sistema { $system } se briše. Vaše datoteke su na zasebnoj particiji i ostaju netaknute.
-setup-replace-clears-boot = Njegova particija /boot se prazni za datoteke kojima se Luft pokreće.
-setup-replace-apps = Aplikacije instalirane u njemu ne prelaze. Ponovo ih preuzmite u aplikaciji Schelf.
-
-setup-replace-blocked-encrypted = Šifrovan je, pa zamena uz zadržavanje datoteka još nije podržana.
-setup-replace-blocked-single = Vaše datoteke dele particiju sa sistemom, pa zamena uz njihovo zadržavanje još nije podržana.
-setup-replace-blocked-layout = Njegov disk je raspoređen na način koji Luft još ne može da zameni.
-setup-replace-blocked-startup = Njegova EFI sistemska particija je premala za Luft, a nema ni particije /boot koja bi se koristila umesto nje.
-setup-replace-blocked-no-account = Nema nalog koji bi se preneo.
-setup-replace-blocked-running = Luft se trenutno pokreće sa njega. Pokrenite Luft sa USB fleša da biste ga zamenili.
-setup-replace-blocked-read-only = Njegov disk je samo za čitanje.
 
 ## Connecting to the internet
 
@@ -183,7 +144,6 @@ setup-network-join = Poveži
 ## Account
 
 setup-account-title = Ko koristi ovaj računar?
-setup-account-description = Ovim nalogom se prijavljujete. Kasnije možete da dodate još ljudi u Podešavanjima.
 setup-account-full-name = Vaše ime
 setup-account-full-name-example = Nikola Tesla
 setup-account-user-name = Korisničko ime
@@ -219,15 +179,7 @@ setup-secure-boot-getting = Pribavljanje koda
 
 ## Encryption
 
-setup-protect-title = Zaštitite svoje datoteke
-setup-protect-tpm = Šifrujte ovaj računar da niko ne bi mogao da pročita vaše datoteke bez prijave, čak i ako se računar izgubi. Pri pokretanju se otključava sam.
-setup-protect-passphrase = Šifrujte ovaj računar da niko ne bi mogao da pročita vaše datoteke bez vaše pristupne fraze, čak i ako se računar izgubi.
 setup-protect-keep-safe = Čuvajte ovaj ključ za oporavak na sigurnom mestu, dalje od ovog računara. Biće vam potreban ako se računar ikada ne otključa sam.
-setup-protect-passphrase-label = Pristupna fraza
-setup-protect-repeat = Unesite je ponovo
-setup-protect-mismatch = Ne poklapaju se
-setup-protect-skip = Ne šifruj
-setup-protect-encrypt = Šifruj
 
 ## Fingerprint
 

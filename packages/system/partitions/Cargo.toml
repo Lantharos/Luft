@@ -1,0 +1,11 @@
+[package]
+name = "luft-partitions"
+version = "0.1.0"
+description = "The partitions Luft lives on: their types, names and places, shared by the installer, trustd, Disks and Meet Luft"
+authors = ["Kristof"]
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true

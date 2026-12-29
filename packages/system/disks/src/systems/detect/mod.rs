@@ -1,10 +1,7 @@
 use std::collections::HashSet;
 
-use luft_i18n::t;
-
-use super::facts::{EarlierLuft, Facts, OldSystem, OtherStartup};
-use super::{Kept, Kind, Part, Role, Startup, System, names};
-use crate::L10N;
+use super::facts::{Facts, OtherStartup};
+use super::{Kind, Part, Role, Startup, System, names};
 use crate::udisks::snapshot::{Drive, Snapshot};
 use crate::udisks::volumes::Volume;
 
@@ -101,48 +98,6 @@ fn named<'a>(snapshot: &'a Snapshot, uuids: &[String]) -> Vec<(&'a Drive, &'a Vo
         .collect()
 }
 
-fn old_system(snapshot: &Snapshot, facts: &Facts, record: &OldSystem) -> Option<System> {
-    let found = named(snapshot, &record.partitions);
-    let parts: Vec<Part> = found
-        .iter()
-        .filter(|(_, volume)| removable(volume))
-        .map(|(_, volume)| part(volume, Role::System))
-        .collect();
-    let startups: Vec<Startup> = facts
-        .startups
-        .iter()
-        .filter(|found| {
-            record
-                .startups
-                .iter()
-                .any(|folder| folder.eq_ignore_ascii_case(&found.folder))
-        })
-        .map(startup)
-        .collect();
-    let kept = record
-        .subvolume
-        .as_ref()
-        .map(|_| Kept { size: record.size });
-    if parts.is_empty() && kept.is_none() && startups.is_empty() {
-        return None;
-    }
-    Some(System {
-        id: "old-system".to_owned(),
-        kind: Kind::OldSystem,
-        name: record.name.clone(),
-        drive: found
-            .first()
-            .map_or_else(|| system_drive(snapshot), |(drive, _)| drive.id.clone()),
-        size: kept.as_ref().and_then(|kept| kept.size).unwrap_or(0) + total(&parts),
-        files: found.iter().find_map(|(_, volume)| files_of(volume)),
-        folder: record.folder.clone(),
-        bitlocker: false,
-        parts,
-        kept,
-        startups,
-    })
-}
-
 struct WindowsDrive<'a> {
     drive: &'a Drive,
     main: Vec<&'a Volume>,
@@ -153,14 +108,10 @@ struct WindowsDrive<'a> {
 fn windows_on<'a>(
     drive: &'a Drive,
     facts: &Facts,
-    taken: &HashSet<String>,
     named: &HashSet<String>,
     store_read: bool,
 ) -> WindowsDrive<'a> {
-    let candidates: Vec<&Volume> = drive
-        .volumes()
-        .filter(|volume| removable(volume) && !taken.contains(&uuid(volume)))
-        .collect();
+    let candidates: Vec<&Volume> = drive.volumes().filter(|volume| removable(volume)).collect();
     let mut main: Vec<&Volume> = candidates
         .iter()
         .copied()
@@ -222,7 +173,7 @@ fn windows_on<'a>(
     }
 }
 
-fn windows(snapshot: &Snapshot, facts: &Facts, taken: &HashSet<String>) -> Vec<System> {
+fn windows(snapshot: &Snapshot, facts: &Facts) -> Vec<System> {
     let loaders: Vec<&OtherStartup> = facts
         .startups
         .iter()
@@ -235,7 +186,7 @@ fn windows(snapshot: &Snapshot, facts: &Facts, taken: &HashSet<String>) -> Vec<S
     let store_read = loaders.iter().any(|found| !found.partitions.is_empty());
     let mut systems = Vec::new();
     for drive in snapshot.drives.iter().filter(|drive| !drive.removable) {
-        let found = windows_on(drive, facts, taken, &named, store_read);
+        let found = windows_on(drive, facts, &named, store_read);
         for volume in &found.main {
             let version = facts
                 .windows
@@ -254,8 +205,6 @@ fn windows(snapshot: &Snapshot, facts: &Facts, taken: &HashSet<String>) -> Vec<S
                 size: total(&parts),
                 bitlocker: volume.fs_type == BITLOCKER,
                 files: files_of(volume),
-                folder: None,
-                kept: None,
                 startups: Vec::new(),
                 parts,
             });
@@ -269,8 +218,6 @@ fn windows(snapshot: &Snapshot, facts: &Facts, taken: &HashSet<String>) -> Vec<S
                 size: total(&found.extras),
                 bitlocker: false,
                 files: None,
-                folder: None,
-                kept: None,
                 startups: Vec::new(),
                 parts: found.extras,
             });
@@ -293,21 +240,11 @@ fn windows(snapshot: &Snapshot, facts: &Facts, taken: &HashSet<String>) -> Vec<S
     systems
 }
 
-fn linux(
-    snapshot: &Snapshot,
-    facts: &Facts,
-    taken: &HashSet<String>,
-    kept_folders: &[String],
-) -> Vec<System> {
+fn linux(snapshot: &Snapshot, facts: &Facts) -> Vec<System> {
     facts
         .startups
         .iter()
         .filter(|found| found.kind == GRUB_STARTUP)
-        .filter(|found| {
-            !kept_folders
-                .iter()
-                .any(|folder| folder.eq_ignore_ascii_case(&found.folder))
-        })
         .filter_map(|found| {
             let volumes = named(snapshot, &found.partitions);
             if volumes.iter().any(|(_, volume)| volume.in_use_by_system()) {
@@ -315,7 +252,7 @@ fn linux(
             }
             let parts: Vec<Part> = volumes
                 .iter()
-                .filter(|(_, volume)| removable(volume) && !taken.contains(&uuid(volume)))
+                .filter(|(_, volume)| removable(volume))
                 .map(|(_, volume)| part(volume, Role::System))
                 .collect();
             let drive = volumes
@@ -333,9 +270,7 @@ fn linux(
                 name: names::linux(&found.folder, &found.entries),
                 size: total(&parts),
                 files: volumes.iter().find_map(|(_, volume)| files_of(volume)),
-                folder: None,
                 bitlocker: false,
-                kept: None,
                 startups: vec![startup(found)],
                 parts,
                 drive,
@@ -344,58 +279,12 @@ fn linux(
         .collect()
 }
 
-fn earlier_luft(snapshot: &Snapshot, earlier: &EarlierLuft) -> Option<System> {
-    let found = named(snapshot, &earlier.partitions);
-    let (drive, _) = found.first()?;
-    let parts: Vec<Part> = found
-        .iter()
-        .filter(|(_, volume)| !volume.in_use_by_system())
-        .map(|(_, volume)| part(volume, Role::System))
-        .collect();
-    Some(System {
-        id: "earlier-luft".to_owned(),
-        kind: Kind::EarlierLuft,
-        name: t!(L10N, "luft-disks-system-earlier-luft"),
-        drive: drive.id.clone(),
-        size: total(&parts),
-        files: None,
-        folder: None,
-        bitlocker: false,
-        kept: None,
-        startups: Vec::new(),
-        parts,
-    })
-}
-
 pub fn systems(snapshot: &Snapshot, facts: &Facts) -> Vec<System> {
     if !facts.luft_starts {
         return Vec::new();
     }
-    let record = facts.old_system.as_ref();
-    let taken: HashSet<String> = record
-        .map(|record| {
-            record
-                .partitions
-                .iter()
-                .map(|uuid| uuid.to_ascii_lowercase())
-                .collect()
-        })
-        .unwrap_or_default();
-    let kept_folders = record
-        .map(|record| record.startups.as_slice())
-        .unwrap_or_default();
-    let mut systems: Vec<System> = record
-        .and_then(|record| old_system(snapshot, facts, record))
-        .into_iter()
-        .chain(
-            facts
-                .earlier
-                .as_ref()
-                .and_then(|earlier| earlier_luft(snapshot, earlier)),
-        )
-        .collect();
-    systems.extend(windows(snapshot, facts, &taken));
-    systems.extend(linux(snapshot, facts, &taken, kept_folders));
+    let mut systems = windows(snapshot, facts);
+    systems.extend(linux(snapshot, facts));
     systems
 }
 

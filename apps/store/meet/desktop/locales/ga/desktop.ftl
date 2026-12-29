@@ -36,10 +36,6 @@ check-space-erase-drive = Tá spás dó ar { $drive }, nuair a bheidh an tiomán
 check-space-short = Níl go leor spáis saor
 check-space-short-windows = Teastaíonn timpeall { $needed } GB ó Luft ar féidir le Windows a thabhairt uaidh. Saor { $missing } GB i Windows, mar shampla le Glantachán Diosca, ansin seiceáil arís.
 check-space-short-linux = Teastaíonn timpeall { $needed } GB ó Luft le tosú uaidh. Saor { $missing } GB, ansin seiceáil arís.
-check-system-replaceable = Is féidir le Luft a áit a ghlacadh agus do chomhaid, do chuntas agus do shocruithe a choinneáil.
-check-system-single = Roinneann do chomhaid deighilt amháin leis an gcóras, mar sin ní féidir é a ionadú agus iad a choinneáil fós. Is féidir triail a bhaint as Luft agus é a shuiteáil.
-check-system-encrypted = Tá sé criptithe, mar sin ní féidir é a ionadú agus do chomhaid a choinneáil fós.
-check-system-unknown = Tá a thiomántán leagtha amach ar bhealach nach féidir le Luft a ionadú fós agus do chomhaid a choinneáil.
 check-encryption-off = Níl Windows criptithe
 check-encryption-off-detail = Is féidir le Suiteáil Luft a shocruithe agus do ghléasanna Bluetooth a léamh.
 check-encryption-on = Tá Windows criptithe le BitLocker
@@ -182,9 +178,6 @@ drive-folder-unreadable = Ní féidir le Luft tosú ón tiomántán ar a bhfuil 
 drive-folder-not-startable = Ní féidir tosú ó { $folder }
 
 luft-gone = Níl Luft ar an ríomhaire seo níos mó
-luft-not-resizable = Ní féidir méid Luft a athrú ó Windows faoi láthair
-luft-size-not-allowed = Ní féidir le Luft a bheith ar an méid sin
-luft-space-promised = Tá an spás sin curtha i leataobh do Luft. Cealaigh an t-athrú ar dtús.
 luft-no-start-entry = Níor aimsíodh iontráil tosaithe Luft
 
 live-no-home-folder = Níl fillteán baile ann le Luft a choinneáil ann

@@ -5,7 +5,6 @@ import { invoke, listen, type CallOptions } from "@lantharos/sabine";
 export const commands = {
 	about: (options?: CallOptions) => invoke<About>("about", {}, options),
 	aboutFirmwareRestart: (options?: CallOptions) => invoke<null>("about_firmware_restart", {}, options),
-	aboutMeasureOldSystem: (options?: CallOptions) => invoke<number>("about_measure_old_system", {}, options),
 	aboutOpenDisks: (params: {
 		token?: string | null,
 	}, options?: CallOptions) => invoke<null>("about_open_disks", params, options),
@@ -419,9 +418,6 @@ export const commands = {
 	loginChooseWallpaper: (options?: CallOptions) => invoke<boolean>("login_choose_wallpaper", {}, options),
 	loginClearWallpaper: (options?: CallOptions) => invoke<null>("login_clear_wallpaper", {}, options),
 	loginScreen: (options?: CallOptions) => invoke<LoginScreen | null>("login_screen", {}, options),
-	loginSetAutomaticLogin: (params: {
-		user: string,
-	}, options?: CallOptions) => invoke<null>("login_set_automatic_login", params, options),
 	loginSetDefaultSession: (params: {
 		session: string,
 	}, options?: CallOptions) => invoke<null>("login_set_default_session", params, options),
@@ -623,22 +619,13 @@ export const commands = {
 	remoteLoginSetPublic: (params: {
 		on: boolean,
 	}, options?: CallOptions) => invoke<null>("remote_login_set_public", params, options),
-	securityAcceptSecureBoot: (options?: CallOptions) => invoke<null>("security_accept_secure_boot", {}, options),
 	securityAllowUsb: (params: {
 		id: string,
 	}, options?: CallOptions) => invoke<null>("security_allow_usb", params, options),
-	securityCancelEncryption: (options?: CallOptions) => invoke<null>("security_cancel_encryption", {}, options),
 	securityCancelEnrollment: (options?: CallOptions) => invoke<null>("security_cancel_enrollment", {}, options),
 	securityCheckHomeKey: (params: {
 		key: string,
 	}, options?: CallOptions) => invoke<boolean>("security_check_home_key", params, options),
-	securityCheckKey: (params: {
-		key: string,
-	}, options?: CallOptions) => invoke<Outcome<boolean>>("security_check_key", params, options),
-	securityEncryptDisk: (params: {
-		recoveryKey: string,
-		passphrase: string,
-	}, options?: CallOptions) => invoke<null>("security_encrypt_disk", params, options),
 	securityEnrollKey: (options?: CallOptions) => invoke<string>("security_enroll_key", {}, options),
 	securityForgetUsb: (params: {
 		id: string,
@@ -658,29 +645,17 @@ export const commands = {
 		phrase: string,
 		password: string,
 	}, options?: CallOptions) => invoke<null>("security_manage_home", params, options),
-	securityOnBattery: (options?: CallOptions) => invoke<boolean>("security_on_battery", {}, options),
 	securityPrintKey: (params: {
 		key: string,
 	}, options?: CallOptions) => invoke<boolean>("security_print_key", params, options),
 	securityRemoveOtherKeys: (options?: CallOptions) => invoke<string>("security_remove_other_keys", {}, options),
-	securityRemoveTpm: (params: {
-		unlock: string,
-	}, options?: CallOptions) => invoke<Outcome<null>>("security_remove_tpm", params, options),
-	securityReplaceKey: (params: {
-		unlock: string,
-	}, options?: CallOptions) => invoke<Outcome<string>>("security_replace_key", params, options),
 	securityRestart: (options?: CallOptions) => invoke<null>("security_restart", {}, options),
 	securitySaveKey: (params: {
 		key: string,
 	}, options?: CallOptions) => invoke<boolean>("security_save_key", params, options),
-	securitySetUpTpm: (params: {
-		unlock: string,
-		pin: string,
-	}, options?: CallOptions) => invoke<Outcome<string>>("security_set_up_tpm", params, options),
 	securitySetUsb: (params: {
 		mode: UsbMode,
 	}, options?: CallOptions) => invoke<null>("security_set_usb", params, options),
-	securityShowKey: (options?: CallOptions) => invoke<string>("security_show_key", {}, options),
 	securityTrust: (options?: CallOptions) => invoke<Trust | null>("security_trust", {}, options),
 	securityUsb: (options?: CallOptions) => invoke<UsbProtection | null>("security_usb", {}, options),
 	settingsRead: (params: {
@@ -895,7 +870,6 @@ export type Account = {
 export type AccountsPolicy = {
 	add: boolean,
 	administrators: boolean,
-	"automatic-sign-in": boolean,
 };
 
 export type AccountsSnapshot = {
@@ -1255,18 +1229,11 @@ export type Direction = "output" | "input";
 export type Disk = {
 	device: string,
 	encrypted: boolean,
-	encrypting: EncryptingState,
-	progress: number,
-	canEncrypt: boolean,
-	privateHomes: boolean,
 	recoveryUsers: string[],
 	keptHomes: KeptHome[],
 	encryptionCompliant: boolean,
 	tpmUnlocks: boolean,
-	unlock: UnlockMethod[],
-	recoveryKeyStored: boolean,
-	olderRecoveryKey: boolean,
-	tpmRefused: boolean,
+	trusted: boolean,
 	secureBootChanged: boolean,
 };
 
@@ -1310,12 +1277,9 @@ export type Drives = {
 
 export type EapMethod = "peap" | "ttls" | "tls";
 
-export type EncryptingState = "no" | "after-restart" | "encrypting" | "waiting";
-
 export type EncryptionChange = "encrypt" | "decrypt";
 
 export type EncryptionPolicy = {
-	required: boolean,
 	"recovery-key-required": boolean,
 	"trusted-startup-required": boolean,
 };
@@ -1713,7 +1677,6 @@ export type LoginScreen = {
 	showUsers: boolean,
 	hiddenUsers: string[],
 	defaultSession: string,
-	automaticLogin: string,
 	sessions: LoginSession[],
 };
 
@@ -1846,10 +1809,8 @@ export type OtherSystem = {
 	id: string,
 	kind: SystemKind,
 	name: string,
-	size: number | null,
+	size: number,
 };
-
-export type Outcome<T> = ({ done: T }) & { wrongKey?: never } | ({ wrongKey: string }) & { done?: never };
 
 export type Output = {
 	connector: string,
@@ -2415,7 +2376,7 @@ export type SuggestionAction = "firmware-settings";
 
 export type Switchable = "location" | "camera" | "clipboard";
 
-export type SystemKind = "windows" | "linux" | "old-system" | "earlier-luft";
+export type SystemKind = "windows" | "linux";
 
 export type SystemUpdatesPolicy = {
 	schedule: UpdateSchedule | null,
@@ -2477,8 +2438,6 @@ export type Typography = {
 	monospace: string | null,
 	textScale: number,
 };
-
-export type UnlockMethod = "tpm" | "pin" | "passphrase" | "recovery-key" | "security-key";
 
 export type UpdateKind = "check" | "download" | "firmware" | "rollback" | "switch" | "channel";
 

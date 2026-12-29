@@ -39,10 +39,6 @@ check-space-erase-drive = Er is ruimte voor op { $drive }, zodra die schijf is g
 check-space-short = Niet genoeg vrije ruimte
 check-space-short-windows = Luft heeft ongeveer { $needed } GB nodig die Windows kan missen. Maak { $missing } GB vrij in Windows, bijvoorbeeld met Schijfopruiming, en controleer daarna opnieuw.
 check-space-short-linux = Luft heeft ongeveer { $needed } GB nodig om vanaf te starten. Maak { $missing } GB vrij en controleer daarna opnieuw.
-check-system-replaceable = Luft kan de plaats ervan innemen en je bestanden, je account en je instellingen houden.
-check-system-single = Je bestanden delen één partitie met het systeem, dus vervangen met behoud van je bestanden wordt nog niet ondersteund. Luft uitproberen en installeren werkt wel.
-check-system-encrypted = Het is versleuteld, dus vervangen met behoud van je bestanden wordt nog niet ondersteund.
-check-system-unknown = De schijf is zo ingedeeld dat Luft het systeem nog niet kan vervangen met behoud van je bestanden.
 check-encryption-off = Windows is niet versleuteld
 check-encryption-off-detail = Luft installeren kan de instellingen en je Bluetooth-apparaten lezen.
 check-encryption-on = Windows is versleuteld met BitLocker
@@ -202,9 +198,6 @@ drive-folder-not-startable = Er kan niet worden gestart vanaf { $folder }
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft staat niet meer op deze pc
-luft-not-resizable = De grootte van Luft kan nu niet vanuit Windows worden gewijzigd
-luft-size-not-allowed = Luft kan niet zo groot of zo klein zijn
-luft-space-promised = Die ruimte is gereserveerd voor Luft. Annuleer eerst de wijziging.
 luft-no-start-entry = De opstartvermelding van Luft is niet gevonden
 
 ## Errors while getting Luft

@@ -38,10 +38,6 @@ check-space-erase-drive = Для него есть место на диске { 
 check-space-short = Недостаточно свободного места
 check-space-short-windows = Luft нужно около { $needed } ГБ, которые может отдать Windows. Освободите в Windows { $missing } ГБ, например с помощью «Очистки диска», а затем проверьте снова.
 check-space-short-linux = Для загрузки Luft нужно около { $needed } ГБ. Освободите { $missing } ГБ, а затем проверьте снова.
-check-system-replaceable = Luft может занять её место и сохранить ваши файлы, учётную запись и настройки.
-check-system-single = Ваши файлы находятся в одном разделе с системой, поэтому заменить её с сохранением файлов пока нельзя. Попробовать и установить Luft можно.
-check-system-encrypted = Система зашифрована, поэтому заменить её с сохранением файлов пока нельзя.
-check-system-unknown = Её диск размечен так, что Luft пока не может заменить её с сохранением файлов.
 check-encryption-off = Windows не зашифрована
 check-encryption-off-detail = Приложение «Установить Luft» сможет прочитать её настройки и ваши устройства Bluetooth.
 check-encryption-on = Windows зашифрована с помощью BitLocker
@@ -202,9 +198,6 @@ drive-folder-not-startable = С { $folder } нельзя загрузиться
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft больше нет на этом компьютере
-luft-not-resizable = Сейчас размер Luft нельзя изменить из Windows
-luft-size-not-allowed = Luft не может быть такого размера
-luft-space-promised = Это место зарезервировано для Luft. Сначала отмените изменение.
 luft-no-start-entry = Загрузочная запись Luft не найдена
 
 ## Errors while getting Luft

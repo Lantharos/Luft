@@ -16,8 +16,6 @@ installer-write-failed = Nije moguće zapisati { $path }
 
 installer-drive-gone = Taj disk više nije priključen.
 installer-drive-unusable = Luft se ne može instalirati na taj disk.
-installer-system-gone = Taj sistem više ne postoji.
-installer-system-unreplaceable = Luft još ne može zamijeniti { $system }.
 installer-drive-running = Luft se upravo pokreće s tog diska, pa se on ne može izbrisati.
 installer-windows-unshrinkable = Windows na tom disku se ne može smanjiti.
 installer-size-wont-fit = Ta veličina ne staje pored Windowsa.
@@ -39,7 +37,6 @@ installer-unknown-zone = Novi sistem ne poznaje vremensku zonu { $zone }.
 installer-esp-partition-failed = Nije moguće napraviti EFI sistemsku particiju
 installer-startup-partition-failed = Nije moguće napraviti particiju za fajlove za pokretanje Lufta
 installer-root-partition-failed = Nije moguće napraviti particiju za Luft
-installer-encryption-failed = Nije moguće šifrirati particiju za Luft
 installer-shrink-failed = Windows nije bilo moguće smanjiti
 installer-no-esp = Disk nema EFI sistemsku particiju
 installer-no-root = Particija za Luft nije napravljena
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Instanca novog sistema nema naziv
 installer-deployment-unopened = Novi sistem nije bilo moguće otvoriti
 installer-boot-menu-failed = Meni za pokretanje Lufta nije bilo moguće postaviti na EFI sistemsku particiju
 installer-key-queue-failed = Luftov Secure Boot ključ nije bilo moguće pripremiti za sljedeće pokretanje
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft se ne može šifrirati kada pored sebe zadržava datoteke starog sistema.
-installer-leftovers-failed = Ostatke ranijeg pokušaja nije bilo moguće ukloniti
-installer-default-failed = Luft nije bilo moguće postaviti kao sistem koji se pokreće
-installer-relabel-failed = Vaše fajlove nije bilo moguće označiti za Luft
-installer-set-aside-failed = Stari sistem nije bilo moguće skloniti
 
 ## Things packed with Meet Luft
 

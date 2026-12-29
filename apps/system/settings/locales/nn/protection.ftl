@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Avbryt
-settings-protection-continue = Hald fram
 settings-protection-close = Lukk
 settings-protection-restart = Start på nytt
 settings-protection-remove = Fjern
@@ -51,9 +50,6 @@ settings-security-protections = Vern
 settings-security-protected = Eininga di er verna
 settings-security-could-be-safer = Eininga di kunne vore tryggare
 settings-security-not-encrypted-description = Disken er ikkje kryptert, så alle som tek han ut, kan lese filene dine.
-settings-security-starts-differently-description = Dersom du har endra Secure Boot-innstillingane, stadfest det, så blir disken låst opp av seg sjølv igjen.
-settings-security-needed-recovery-key = Disken din trong gjenopprettingsnøkkelen
-settings-security-needed-recovery-key-description = Kople til tryggleiksbrikka igjen, så blir disken låst opp av seg sjølv.
 settings-security-firmware-ready-description = Fastvareoppdateringar for maskinvara di er klare under Oppdateringar.
 settings-security-encrypted-secure-boot = Disken din er kryptert, og Secure Boot kontrollerer korleis datamaskinen startar.
 settings-security-encrypted = Disken din er kryptert.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Desse er ikkje tilgjengelege på denne datamaskinen:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Einingskryptering
 settings-encryption-not-encrypted = Av
-settings-encryption-not-encrypted-reinstall = Av, og denne datamaskinen kan berre krypterast ved å installere Luft på nytt
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Slå på
-settings-encryption-after-restart = Byrjar å kryptere når du startar på nytt
-settings-encryption-encrypting = Krypterer, { $percent } ferdig
-settings-encryption-encrypting-paused = Krypterer, sett på pause ved { $percent } til datamaskinen er kopla til straum
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Ikkje krypter
-settings-encryption-turn-on-title = Krypter denne datamaskinen
-settings-encryption-turn-on-blocked = Denne datamaskinen kan ikkje krypterast akkurat no
-settings-encryption-turn-on-description = Filene dine blir verande der dei er.
-settings-encryption-check-in-place = Luft kan kryptere partisjonen sin der ho er.
-settings-encryption-check-not-in-place = Partisjonen til Luft kan ikkje krypterast der ho er. Installer Luft på nytt for å kryptere ho.
-settings-encryption-check-plugged-in = Datamaskinen er kopla til straum.
-settings-encryption-check-on-battery = Kopla datamaskinen til straum. Krypteringa tek ei stund og bør ikkje gå tom for straum undervegs.
-settings-encryption-save-key-title = Lagre gjenopprettingsnøkkelen
-settings-encryption-save-key-description = Oppbevar han ein annan stad enn på denne datamaskinen.
-settings-encryption-unlock-title = Slik blir disken låst opp
-settings-encryption-unlock-chip = Tryggleiksbrikka låser opp disken av seg sjølv når datamaskinen startar, så lenge ingenting endrar korleis han startar.
-settings-encryption-unlock-passphrase = Vel ein passfrase som du skriv inn kvar gong datamaskinen startar.
-settings-encryption-ready-title = Klar til å kryptere
-settings-encryption-summary-room = Luft frigjer plass på partisjonen sin no og byrjar å kryptere når du startar på nytt.
-settings-encryption-summary-background = Deretter blir det kryptert i bakgrunnen medan du brukar datamaskinen. La datamaskinen stå kopla til straum. Eit avbrot set berre krypteringa på pause.
-settings-encryption-summary-chip = Til det er ferdig, oppbevarer tryggleiksbrikka gjenopprettingsnøkkelen, så omstart ber ikkje om noko.
-settings-encryption-summary-recovery-key = Til det er ferdig blir det spurt etter gjenopprettingsnøkkelen ved oppstart i staden for passfrasen din.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Krypter
-settings-encryption-making-room = Frigjer plass
-settings-encryption-unlocks-chip-pin = Blir låst opp med tryggleiksbrikka og PIN-koden din
-settings-encryption-unlocks-chip = Blir låst opp av seg sjølv med tryggleiksbrikka
-settings-encryption-unlocks-passphrase = Spør etter passfrasen din ved oppstart
-settings-encryption-unlocks-security-key = Blir låst opp med tryggleiksnøkkelen din ved oppstart
-settings-encryption-unlocks-recovery-key = Spør etter gjenopprettingsnøkkelen din ved oppstart
+settings-encryption-starts-differently = Denne datamaskinen startar annleis no
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } kryptert stasjon blir låst opp saman med denne datamaskinen
    *[other] { $count } krypterte stasjonar blir låste opp saman med denne datamaskinen
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Denne datamaskinen startar annleis no
-settings-encryption-starts-differently-description = Secure Boot-innstillingane er endra, så disken spurde etter gjenopprettingsnøkkelen. Dersom du gjorde endringa, stadfest ho, så blir disken låst opp av seg sjølv igjen
-settings-encryption-confirm = Stadfest
-settings-encryption-asked-recovery-key = Disken din spurde etter gjenopprettingsnøkkelen
-settings-encryption-relink-description = Kople til tryggleiksbrikka igjen, så blir disken låst opp av seg sjølv
-settings-encryption-relink = Kople til igjen
-settings-encryption-chip-unlock = Lås opp med tryggleiksbrikka
-settings-encryption-chip-unlock-on = Så lenge ingenting endrar korleis denne datamaskinen startar
-settings-encryption-chip-unlock-off = Så du slepp å skrive ein passfrase ved oppstart
-settings-encryption-pin = PIN-kode ved oppstart
-settings-encryption-change = Endre
-settings-encryption-add-pin-row = Legg til PIN-kode ved oppstart
-settings-encryption-add-pin-row-description = Held disken låst sjølv om nokon tek datamaskinen
-settings-encryption-add-pin = Legg til PIN-kode
-settings-encryption-new-key-description = Disken din hadde ingen gjenopprettingsnøkkel enno. Ta vare på denne ein annan stad enn på denne datamaskinen.
-settings-encryption-stop-chip-title = Slutte å låse opp med tryggleiksbrikka?
-settings-encryption-stop-chip-passphrase = Datamaskinen kjem til å spørje etter passfrasen din kvar gong han startar.
-settings-encryption-stop-chip-recovery-key = Datamaskinen kjem til å spørje etter gjenopprettingsnøkkelen din kvar gong han startar, så ha han lett tilgjengeleg.
-settings-encryption-stop-chip = Slutt å låse opp
-settings-encryption-remove-pin-title = Fjerne PIN-koden?
-settings-encryption-remove-pin-description = Disken blir igjen låst opp av seg sjølv når datamaskinen startar.
-settings-encryption-remove-pin = Fjern PIN-kode
-settings-encryption-unlock-disk-title = Lås opp disken
-settings-encryption-unlock-disk-description = Denne endringa krev gjenopprettingsnøkkelen, eller passfrasen du skriv når datamaskinen startar.
-settings-encryption-unlock-disk-field = Gjenopprettingsnøkkel eller passfrase
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Spør òg etter ein PIN-kode
-settings-encryption-chip-setup-description = Tryggleiksbrikka i datamaskinen låser opp disken av seg sjølv ved oppstart, så du slepp å skrive ein passfrase først.
-settings-encryption-add-pin-title = Legg til ein PIN-kode
-settings-encryption-add-pin-description = Du skriv han inn kvar gong datamaskinen startar. Utan han blir disken verande låst, sjølv om nokon tek heile datamaskinen.
-settings-encryption-change-pin-title = Endre PIN-koden
-settings-encryption-change-pin-description = Du skriv inn den nye PIN-koden kvar gong datamaskinen startar.
-settings-encryption-change-pin = Endre PIN-kode
-settings-encryption-relink-title = Kople til tryggleiksbrikka igjen
-settings-encryption-relink-pin-description = Skriv inn PIN-koden du vil bruke ved oppstart.
-settings-encryption-ask-pin-step = Legg til eit steg ved oppstart.
-settings-encryption-pin-field = PIN-kode
-settings-encryption-new-pin-field = Ny PIN-kode
-settings-encryption-pin-length = { $min } til { $max } siffer
-settings-encryption-pin-digits-only = Bruk berre siffer
-settings-encryption-pin-too-short = { $min ->
-    [one] Bruk minst { $min } siffer
-   *[other] Bruk minst { $min } siffer
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Bruk høgst { $max } siffer
-   *[other] Bruk høgst { $max } siffer
-}
-settings-encryption-pins-differ = PIN-kodane er ikkje like
-settings-encryption-confirm-field = Stadfest
-settings-encryption-type-again = Skriv han inn igjen
-
-## Recovery key
-
-settings-recovery-title = Gjenopprettingsnøkkel
-settings-recovery-description = Gjev deg tilgang om disken ikkje kan låsast opp av seg sjølv
-settings-recovery-show = Vis
-settings-recovery-replace = Byt ut
-settings-recovery-replace-title = Byte ut gjenopprettingsnøkkelen?
-settings-recovery-replace-description = Den noverande nøkkelen sluttar å verke, og du får ein ny som du må lagre.
-settings-recovery-replace-key = Byt ut nøkkelen
-settings-recovery-shown-title = Gjenopprettingsnøkkelen din
-settings-recovery-shown-description = Skriv han inn dersom datamaskinen ein gong spør etter ein gjenopprettingsnøkkel ved oppstart. Ta vare på ein kopi ein annan stad enn på denne datamaskinen.
-settings-recovery-fresh-title = Lagre den nye gjenopprettingsnøkkelen
-settings-recovery-fresh-description = Den førre nøkkelen verkar ikkje lenger. Ta vare på denne på papir eller i ein passordhandsamar.
 
 ## Passwords and keys (the keyring)
 

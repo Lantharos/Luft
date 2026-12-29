@@ -20,9 +20,6 @@ installer-write-failed = Couldn't write { $path }
 
 installer-drive-gone = That drive isn't connected anymore.
 installer-drive-unusable = Luft can't be installed on that drive.
-installer-system-gone = That system isn't there anymore.
-# $system is the name of a Linux system, like "Fedora Linux 42"
-installer-system-unreplaceable = Luft can't replace { $system } yet.
 installer-drive-running = Luft is starting from that drive right now, so it can't be erased.
 installer-windows-unshrinkable = Windows on that drive can't be made smaller.
 installer-size-wont-fit = That size doesn't fit next to Windows.
@@ -49,7 +46,6 @@ installer-startup-partition-failed = Couldn't make the partition for Luft's star
 installer-root-partition-failed = Couldn't make the partition for Luft
 installer-recovery-key-invalid = The recovery key is invalid
 installer-no-data = No partition for Luft's data was made
-installer-encryption-failed = Luft's partition couldn't be encrypted
 installer-shrink-failed = Windows couldn't be made smaller
 installer-no-esp = The drive has no EFI system partition
 installer-no-root = No partition for Luft was made
@@ -59,15 +55,6 @@ installer-deployment-unnamed = The new system's deployment has no name
 installer-deployment-unopened = The new system couldn't be opened
 installer-boot-menu-failed = Luft's boot menu couldn't be put on the EFI system partition
 installer-key-queue-failed = Luft's Secure Boot key couldn't be queued for the next restart
-
-## Replacing a Linux system
-
-installer-replacing-for-owner = Luft can't replace a system for someone else and keep its accounts.
-installer-encryption-keeps-old = Luft can't be encrypted when it keeps the old system's files next to it.
-installer-leftovers-failed = What an earlier attempt left couldn't be cleared
-installer-default-failed = Luft couldn't be made the system that starts
-installer-relabel-failed = Your files couldn't be labelled for Luft
-installer-set-aside-failed = The old system couldn't be set aside
 
 ## Things packed with Meet Luft
 
@@ -80,6 +67,5 @@ installer-box-unsealed = The moving box isn't locked with a code, so it isn't un
 installer-unpack-failed = Couldn't unpack { $path }
 installer-wallpaper-unnamed = The wallpaper has no name
 installer-erase-failed = This computer couldn’t be erased
-installer-managed-layout = Your organization requires a personal installation with encrypted accounts.
 installer-managed-recovery = Your organization requires a personal recovery key.
 installer-managed-startup = Your organization requires trusted startup. Enable Secure Boot and a compatible TPM before installing.

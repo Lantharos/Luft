@@ -102,9 +102,6 @@ settings-login-signing-in = Síniú isteach
 settings-login-session = Seisiún réamhshocraithe
 settings-login-session-description = Úsáidtear é mura roghnaíonn duine seisiún eile
 settings-login-session-automatic = Uathoibríoch
-settings-login-automatic = Síniú isteach uathoibríoch
-settings-login-automatic-description = Síníonn sé isteach gan pasfhocal ag an tosú
-settings-login-automatic-off = As
 
 ## Updates
 
@@ -183,7 +180,6 @@ settings-about-memory = Cuimhne
 settings-about-storage = Stóras
 settings-about-manage-drives = Bainistigh tiomántáin
 settings-about-mount-internal = Feistigh tiomántáin inmheánacha nuair a shíníonn tú isteach
-settings-about-old-system = Coinníodh é nuair a tháinig Luft ina áit · { $size }
 settings-about-other-system = Bain é chun a spás ({ $size }) a thabhairt do Luft
 settings-about-remove = Bain
 settings-about-software = Bogearraí

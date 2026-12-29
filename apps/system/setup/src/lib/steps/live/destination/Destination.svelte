@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { appWindow } from '@lantharos/sabine';
-	import ArrowRightLeft from '@luft/symbols/icons/arrow-right-left';
 	import HardDrive from '@luft/symbols/icons/hard-drive';
 	import Windows from '@luft/symbols/icons/windows';
 	import Sparkles from '@luft/symbols/icons/sparkles';
@@ -9,36 +8,25 @@
 	import { bytes, Choice, Spinner } from '@luft/ui';
 	import type { Drive, Target, WindowsVolume } from '#lib/bindings.js';
 	import StepFrame from '#lib/components/StepFrame.svelte';
-	import { flow } from '#lib/state/flow.svelte.js';
 	import { install } from '#lib/state/install.svelte.js';
 	import Alongside from './Alongside.svelte';
 	import Custom from './Custom.svelte';
 	import MeetRoom from './MeetRoom.svelte';
 	import MovingBox from './MovingBox.svelte';
-	import Replace from './Replace.svelte';
 	import WholeDrive from './WholeDrive.svelte';
 	import WindowsOptions from './WindowsOptions.svelte';
 	import { begin } from '../begin.js';
 	import ConfirmInstall from '../ConfirmInstall.svelte';
-	import { whyNotReplaced, windowsName } from './explain.js';
+	import { windowsName } from './explain.js';
 
-	type View = 'choose' | 'alongside' | 'whole' | 'custom' | 'replace';
+	type View = 'choose' | 'alongside' | 'whole' | 'custom';
 
-	let systems = $derived(install.forSomeoneElse || install.recoveryRequired ? [] : install.systems);
-	let replaceable = $derived(systems.filter((system) => !system.blocked));
 	let view = $state<View>(install.meet ? 'alongside' : 'choose');
 	let trail = $state<View[]>([]);
-	let replacing = $state<string | null>(null);
 	let choicesSeen = $derived(view === 'choose' || trail.includes('choose'));
 
 	$effect(() => {
-		if (view !== 'choose' || trail.length > 0) return;
-		if (install.meet) {
-			view = 'alongside';
-		} else if (install.intent === 'replace' && !replacing && replaceable.length === 1) {
-			replacing = replaceable[0].id;
-			view = 'replace';
-		}
+		if (install.meet && view === 'choose' && trail.length === 0) view = 'alongside';
 	});
 
 	let size = $state(0);
@@ -56,21 +44,15 @@
 		if (view === 'alongside' && meet?.space) return { kind: 'free', drive: meet.drive, offset: meet.space.offset };
 		if (view === 'alongside' && windowsDrive && size > 0) return { kind: 'alongside', drive: windowsDrive.block, size };
 		if (view === 'whole' && wholeDrive) return { kind: 'whole', drive: wholeDrive };
-		if (view === 'replace' && replacing) return { kind: 'replace', system: replacing };
 		if (view === 'custom' && freeSpace) {
 			const [drive, offset] = freeSpace.split('@');
 			return { kind: 'free', drive, offset: Number(offset) };
 		}
 		return null;
 	});
-	let buttonLabel = $derived.by(() => {
-		if (install.starting) return 'setup-destination-starting';
-		if (target && install.needsProtectionStep(target)) return 'setup-continue';
-		return view === 'replace' ? 'setup-destination-replace' : 'setup-destination-install';
-	});
-	let chosenSystem = $derived(install.systems.find((system) => system.id === replacing) ?? null);
+	let startedHere = $derived(install.usableDrives.length === 0 && !!survey?.drives.some((drive) => drive.blocked === 'running' && !drive.removable));
 
-	const TITLES: Record<Exclude<View, 'replace'>, [string, string]> = {
+	const TITLES: Record<View, [string, string]> = {
 		choose: ['setup-destination-choose-title', 'setup-destination-choose-description'],
 		alongside: ['setup-destination-alongside-title', 'setup-destination-alongside-description'],
 		whole: ['setup-destination-whole-title', 'setup-destination-whole-description'],
@@ -82,7 +64,6 @@
 			return [t('setup-destination-meet-drive-title', { drive: meetDrive!.name }), t('setup-destination-meet-drive-description')];
 		}
 		if (view === 'alongside' && meet?.space) return [t('setup-destination-meet-title'), t('setup-destination-meet-description')];
-		if (view === 'replace') return [t('setup-destination-replace-title', { system: chosenSystem?.name ?? 'Linux' }), t('setup-destination-replace-description')];
 		return TITLES[view].map((id) => t(id));
 	});
 
@@ -90,21 +71,9 @@
 		await appWindow.close();
 	}
 
-	function choose() {
-		if (!target) return;
-		flow.restore(['protect']);
-		if (!install.needsProtectionStep(target)) {
-			confirming = true;
-			return;
-		}
-		install.target = target;
-		flow.next();
-	}
-
 	async function start(chosen: Target) {
 		confirming = false;
-		flow.skip('protect');
-		await begin(chosen, null);
+		await begin(chosen);
 	}
 
 	function open(next: View) {
@@ -149,22 +118,10 @@
 					onclick={() => open('alongside')}
 				/>
 			{/if}
-			{#each systems as system (system.id)}
-				<Choice
-					icon={ArrowRightLeft}
-					title={t('setup-destination-replace-choice', { system: system.name })}
-					description={system.blocked ? whyNotReplaced(system, survey.smallestRoot) : t('setup-destination-replace-choice-description')}
-					disabled={!!system.blocked}
-					onclick={() => {
-						replacing = system.id;
-						open('replace');
-					}}
-				/>
-			{/each}
 			<Choice
 				icon={HardDrive}
 				title={t('setup-destination-whole-choice')}
-				description={t('setup-destination-whole-choice-description')}
+				description={t(startedHere ? 'setup-destination-whole-choice-started-here' : 'setup-destination-whole-choice-description')}
 				disabled={install.usableDrives.length === 0}
 				onclick={() => open('whole')}
 			/>
@@ -176,12 +133,10 @@
 		<Alongside drive={windowsDrive} smallest={survey.smallestSystem} onsize={(next) => (size = next)} />
 	{:else if view === 'whole'}
 		<WholeDrive selected={wholeDrive} onselect={(block) => (wholeDrive = block)} />
-	{:else if view === 'replace' && chosenSystem}
-		<Replace system={chosenSystem} />
 	{:else if view === 'custom'}
 		<Custom selected={freeSpace} onselect={(key) => (freeSpace = key)} />
 	{/if}
-	{#if target && target.kind !== 'replace'}
+	{#if target}
 		<WindowsOptions windows={install.windowsStaying(target)} />
 	{/if}
 	{#if install.startError}
@@ -195,8 +150,8 @@
 			<button type="button" class="plain-button large" disabled={install.starting} onclick={() => open('choose')}>{t('setup-destination-more-options')}</button>
 		{/if}
 		{#if view !== 'choose'}
-			<button type="button" class="button primary large px-6" disabled={!target || install.starting} onclick={choose}>
-				{#if install.starting}<Spinner />{/if}{t(buttonLabel)}
+			<button type="button" class="button primary large px-6" disabled={!target || install.starting} onclick={() => (confirming = true)}>
+				{#if install.starting}<Spinner />{/if}{t(install.starting ? 'setup-destination-starting' : 'setup-destination-install')}
 			</button>
 		{/if}
 	{/snippet}

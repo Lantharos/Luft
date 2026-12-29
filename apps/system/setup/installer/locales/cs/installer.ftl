@@ -16,8 +16,6 @@ installer-write-failed = Nepodařilo se zapsat { $path }
 
 installer-drive-gone = Tento disk už není připojený.
 installer-drive-unusable = Na tento disk nelze Luft nainstalovat.
-installer-system-gone = Tento systém už tu není.
-installer-system-unreplaceable = Luft zatím neumí nahradit systém { $system }.
 installer-drive-running = Luft se z tohoto disku právě spouští, takže ho nelze vymazat.
 installer-windows-unshrinkable = Systém Windows na tomto disku nelze zmenšit.
 installer-size-wont-fit = Tato velikost se vedle systému Windows nevejde.
@@ -39,7 +37,6 @@ installer-unknown-zone = Nový systém nezná časové pásmo { $zone }.
 installer-esp-partition-failed = Systémový oddíl EFI se nepodařilo vytvořit
 installer-startup-partition-failed = Oddíl pro spouštěcí soubory Luftu se nepodařilo vytvořit
 installer-root-partition-failed = Oddíl pro Luft se nepodařilo vytvořit
-installer-encryption-failed = Oddíl pro Luft se nepodařilo zašifrovat
 installer-shrink-failed = Systém Windows se nepodařilo zmenšit
 installer-no-esp = Disk nemá systémový oddíl EFI
 installer-no-root = Nebyl vytvořen žádný oddíl pro Luft
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Nasazení nového systému nemá název
 installer-deployment-unopened = Nový systém se nepodařilo otevřít
 installer-boot-menu-failed = Spouštěcí nabídku Luftu se nepodařilo uložit do systémového oddílu EFI
 installer-key-queue-failed = Klíč Secure Boot pro Luft se nepodařilo připravit pro příští restart
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft nelze zašifrovat, když si vedle sebe ponechává soubory starého systému.
-installer-leftovers-failed = Zbytky předchozího pokusu se nepodařilo odstranit
-installer-default-failed = Luft se nepodařilo nastavit jako systém, který se spouští
-installer-relabel-failed = Vaše soubory se nepodařilo označit pro Luft
-installer-set-aside-failed = Starý systém se nepodařilo odložit stranou
 
 ## Things packed with Meet Luft
 

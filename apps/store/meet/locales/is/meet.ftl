@@ -37,8 +37,6 @@ problem-sticks = Meet Luft tókst ekki að leita að USB-drifum.
 problem-stick = Ekki tókst að ljúka við að búa til lykilinn.
 problem-offer = Ekki er hægt að sækja Luft eins og er. Athugaðu nettenginguna eða notaðu ISO-skrá sem þú átt nú þegar.
 problem-luft = Meet Luft tókst ekki að skoða disk Luft.
-problem-resize = Ekki tókst að ljúka við að breyta stærð Luft.
-problem-cancel = Meet Luft tókst ekki að hætta við breytinguna.
 problem-give = Windows tókst ekki að taka plássið aftur.
 problem-declined = { $platform ->
     [linux] Meet Luft þarf leyfi til að vinna á drifinu. Sláðu inn lykilorðið þitt þegar beðið er um það.
@@ -46,7 +44,7 @@ problem-declined = { $platform ->
 }
 
 hello-intro = { $platform ->
-    [linux] Prófaðu Luft beint héðan, án USB-lykils. Ef þér líkar það getur Luft komið í stað þessa kerfis og haldið skránum þínum.
+    [linux] Prófaðu Luft beint héðan, án USB-lykils.
    *[windows] Luft getur verið rétt við hlið Windows. Prófaðu það fyrst án þess að setja neitt upp og taktu dótið þitt með þegar þú vilt.
 }
 hello-check = { $platform ->
@@ -140,12 +138,9 @@ linux-ready-description = Veldu hvernig þú vilt kynnast því. { $system } hel
 linux-ready-this-system = þetta kerfi
 linux-ready-update-description = Nýrri útgáfa er komin. Hún kemur í stað þeirrar sem Meet Luft geymir og heldur atvikaskránum úr prufukeyrslunum.
 linux-ready-try-description = Endurræstu í Luft án þess að breyta neinu. { $system } ræsist eins og venjulega næst.
-linux-ready-replace-title = Skipta út { $system }
-linux-ready-replace-description = Luft kemur í staðinn og heldur skránum þínum, aðganginum, Wi-Fi-netum og öðrum diskum. Gamla kerfið helst þar til þú fjarlægir það.
 linux-ready-install-description = Endurræstu í uppsetninguna til að setja Luft á annan disk eða á laust pláss.
 linux-ready-remove = Fjarlægja Luft af þessari tölvu
 linux-ready-restart-try = Vistaðu fyrst það sem þú ert að vinna í. Luft opnast eftir um það bil mínútu og næsta endurræsing fer aftur í { $system }.
-linux-ready-restart-replace = Vistaðu fyrst það sem þú ert að vinna í. Uppsetningin opnast með { $system } valið til að skipta út og sýnir hvað helst áður en nokkru er breytt.
 linux-ready-remove-title = Fjarlægja Luft af þessari tölvu?
 linux-ready-remove-description = Meet Luft eyðir skrám Luft, ræsiskrám þess og ræsifærslu. Allt annað helst eins og það er.
 
@@ -155,47 +150,17 @@ luft-checking = Skoðar disk Luft
 luft-description-beside = Luft er sett upp við hlið Windows á þessari tölvu.
 luft-description-drive = Luft er sett upp á { $drive }.
 luft-bar-used = { $size }, { $used } í notkun
-luft-resize-title = Breyta plássinu sem Luft hefur
-luft-resize-description = Gefðu Luft meira af plássi Windows eða skilaðu hluta af því til Windows.
-luft-resize-passphrase = Diskur Luft opnast aðeins með lykilsetningu og Luft getur ekki slegið hana inn sjálft á meðan það flytur sig.
-luft-resize-start-first = Ræstu Luft einu sinni svo það geti sagt Meet Luft hve fullt það er og komdu svo aftur.
-luft-resize-apart = Önnur disksneið er á milli Windows og Luft, svo þau geta ekki deilt plássi.
-luft-pending-grow = Luft stækkar næst þegar það ræsist
-luft-pending-grow-description = Endurræstu í Luft og hafðu kveikt á því í nokkrar mínútur á meðan það flytur sig yfir í nýja plássið. Þú getur notað það á meðan.
-luft-pending-shrink = Luft rýmir til næst þegar það ræsist
-luft-pending-shrink-description = Endurræstu í Luft og hafðu kveikt á því í nokkrar mínútur á meðan það færir skrárnar sínar. Opnaðu svo Meet Luft aftur í Windows til að gefa Windows plássið.
-luft-pending-trim = Luft minnkar næst þegar það ræsist
-luft-pending-trim-description = Endurræstu í Luft og það minnkar sig á um það bil mínútu.
 luft-windows-free-title = Gefa Windows lausa plássið
 luft-windows-free-description = Ekkert notar { $size } strax á eftir Windows. Windows getur tekið það aftur.
 luft-leftovers-title = Taka til eftir prufukeyrslu Luft
 luft-leftovers-description = Disksneiðarnar sem Meet Luft bjó til til að ræsa Luft eru enn hér. Luft þarf ekki lengur á þeim að halda.
 luft-start = Endurræsa í Luft
-luft-cancel = Hætta við breytinguna
 luft-restart = Vistaðu fyrst það sem þú ert að vinna í. Luft ræsist eftir um það bil mínútu og næsta endurræsing fer aftur í Windows.
-luft-restart-pending = Vistaðu fyrst það sem þú ert að vinna í. Luft ræsist eftir um það bil mínútu og færir skrárnar sínar sjálft, sem tekur nokkrar mínútur. Þú getur notað það á meðan.
 luft-remove = Fjarlægja Luft af þessari tölvu
 luft-remove-title = Fjarlægja Luft af þessari tölvu?
 luft-remove-description = Luft og öllu í því er eytt, { $size } alls, og Windows fær plássið aftur. Tölvan ræsir Windows eins og áður. Ekki er hægt að afturkalla þetta.
 luft-remove-drive-description = Luft og öllu í því er eytt af { $drive }, { $size } alls. Tölvan ræsir Windows eins og áður. Ekki er hægt að afturkalla þetta.
 luft-remove-confirm = Fjarlægja Luft
-
-resize-title = Hve mikið pláss fyrir Luft?
-resize-description = Dragðu til að skipta disknum á milli Windows og Luft. Luft gerir breytinguna sjálft næst þegar það ræsist.
-resize-measuring = Windows er að reikna út hve mikið pláss það getur látið af hendi. Á stórum diski getur það tekið nokkrar mínútur.
-resize-full = Luft er of fullt til að hægt sé að færa það og Windows getur ekki látið nóg pláss af hendi. Búðu fyrst til pláss í Luft eða í Windows.
-resize-drive-description = Dragðu til að velja hve mikið af { $drive } Luft fær. Luft gerir breytinguna sjálft næst þegar það ræsist.
-resize-drive-free = { $size } laus á { $drive }
-resize-used = Skrár Luft taka { $size }.
-resize-least = Breyttu stærðinni um að minnsta kosti { $size }.
-resize-apply = Breyta
-resize-grow-title = Gefa Luft { $size } í viðbót?
-resize-grow-description = Windows minnkar sig strax. Luft flytur sig yfir í nýja plássið næst þegar það ræsist, sem tekur nokkrar mínútur. Hafðu tölvuna í sambandi við rafmagn.
-resize-grow-drive-description = Luft tekur lausa plássið á { $drive } næst þegar það ræsist, sem tekur smástund.
-resize-trim-title = Minnka Luft um { $size }?
-resize-trim-description = Luft minnkar sig næst þegar það ræsist og plássið á { $drive } verður áfram laust.
-resize-shrink-title = Skila { $size } til Windows?
-resize-shrink-description = Luft færir skrárnar sínar næst þegar það ræsist, sem tekur nokkrar mínútur. Opnaðu svo Meet Luft aftur og Windows tekur plássið til baka. Hafðu tölvuna í sambandi við rafmagn.
 
 box-title = Taktu dótið þitt með
 box-description = Veldu hvað á að fylgja með. Luft tekur það upp í nýja aðganginn þinn þegar það hefur verið sett upp og engu er eytt úr Windows.

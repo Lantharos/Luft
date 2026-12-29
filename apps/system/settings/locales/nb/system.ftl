@@ -99,9 +99,6 @@ settings-login-signing-in = Pålogging
 settings-login-session = Standardøkt
 settings-login-session-description = Brukes med mindre noen velger en annen
 settings-login-session-automatic = Automatisk
-settings-login-automatic = Automatisk pålogging
-settings-login-automatic-description = Logger inn uten passord ved oppstart
-settings-login-automatic-off = Av
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Minne
 settings-about-storage = Lagring
 settings-about-manage-drives = Administrer disker
 settings-about-mount-internal = Monter interne disker når du logger inn
-settings-about-old-system = Beholdt da Luft erstattet det · { $size }
 settings-about-other-system = Fjern det for å gi plassen på { $size } til Luft
 settings-about-remove = Fjern
 settings-about-software = Programvare

@@ -22,45 +22,6 @@ extend() {
 }
 recovery="legal winner thank year wave sausage worth useful legal winner thank yellow"
 other_key="letter advice cage absurd amount doctor acoustic avoid letter advice cage above"
-if grep -qw luft.migration-gate /proc/cmdline; then
-    id owner &>/dev/null || useradd -M -d /var/home/owner -u 1000 -G wheel owner
-    id guest &>/dev/null || useradd -M -d /var/home/guest -u 1001 guest
-    id newcomer &>/dev/null || useradd -M -d /var/home/newcomer -u 1002 -G wheel newcomer
-    printf 'owner:owner-password\nguest:guest-password\nnewcomer:newcomer-password\n' | chpasswd
-    source=/dev/vda3
-    if ! grep -qw luft.plain /proc/cmdline; then
-        if grep -qw install /proc/cmdline; then
-            printf %s "$recovery" | cryptsetup luksFormat --batch-mode --type luks2 --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 --key-file - /dev/vda3
-            echo '{"type":"systemd-recovery","keyslots":["0"]}' | cryptsetup token import --json-file - /dev/vda3
-            printf %s startup-passphrase >/run/startup-key
-            printf %s "$recovery" | cryptsetup luksAddKey --key-file - --pbkdf argon2id --pbkdf-memory 65536 --iter-time 100 /dev/vda3 /run/startup-key
-        fi
-        printf %s "$recovery" | cryptsetup open /dev/vda3 old --key-file -
-        source=/dev/mapper/old
-    fi
-    if grep -qw install /proc/cmdline; then mkfs.btrfs -q "$source"; fi
-    mount "$source" /sysroot
-    chcon --reference=/ /sysroot
-    rm -rf /var/lib/luft-migration
-    mkdir -p /sysroot/state/os/default/var/home/{owner,guest}
-    for person in owner guest; do chown "$person:" "/sysroot/state/os/default/var/home/$person"; done
-    mount -o remount,bind,ro /sysroot
-    semodule -i /usr/share/selinux/packages/luft/luft-migration.cil
-    systemctl start luft-sign-in.socket
-    /usr/libexec/luft-stage gate
-    if grep -qw luft.monument /proc/cmdline; then
-        systemctl start greetd.service
-        exec /usr/libexec/login-display
-    fi
-    systemctl is-active luft-migration.socket
-    timeout 30 systemd-run --wait --unit=guest-greetd --property=RuntimeDirectory=greetd /usr/bin/greetd --config /usr/libexec/login-check.toml
-    journalctl -b -t login-greeter -g 'Migration cancelled'
-    journalctl -b -t luft-stage -g 'Cannot determine the running system'
-    [[ ! -e /run/user/1000 && ! -e /dev/mapper/luft-machine ]]
-    echo "Migration required before sign-in"
-    systemctl poweroff --no-block
-    exit
-fi
 mount --bind / /sysroot
 if [[ ! -e /var/lib/luft-accounts/1000 ]]; then
     rules=/etc/luft/policy.d/99-session.toml
@@ -69,6 +30,20 @@ if [[ ! -e /var/lib/luft-accounts/1000 ]]; then
         local -a document
         mapfile -d '' -t document <"/run/$2.toml"
         busctl --system call com.lantharos.Organization1 /com/lantharos/Organization1 com.lantharos.Organization1 "$1" s "${document[0]}"
+    }
+    keep_policy() {
+        local account storage=/run/trustd/machine
+        account=$(python3 -c 'import json; print(json.load(open("/var/lib/luft-accounts/1000"))["id"])')
+        echo owner-password | trustctl encryption open-account /dev/vda3 "$account" joining
+        mkdir -m700 "$storage"
+        mount /dev/mapper/joining "$storage"
+        touch /run/trustd/accounts-settled
+        systemctl start trustd-accounts.service
+        timeout 15 bash -c "until grep -Fq ${rules##*/} $storage/accounts/.databases; do sleep 0.2; done"
+        systemctl stop trustd-accounts.service
+        umount "$storage"
+        rmdir "$storage"
+        cryptsetup close joining
     }
     if grep -qw luft.install-owner /proc/cmdline; then
         mkdir -p /etc/luft/policy.d
@@ -84,6 +59,7 @@ if [[ ! -e /var/lib/luft-accounts/1000 ]]; then
             [[ $reason == *"requires trusted startup"* ]]
             organization Join recovery
             printf '[accounts]\nadd = false\n' >"$rules"
+            keep_policy
         fi
     else
         id owner &>/dev/null || useradd -p '*' -M -d /var/home/owner -G wheel -u 1000 owner
@@ -357,9 +333,10 @@ done
 if ! grep -Eq 'luft.(recover|fingerprint|enroll-key|use-key|enroll-card|use-card)' /proc/cmdline; then
     cat >/etc/polkit-1/rules.d/40-account-test.rules <<'RULE'
 polkit.addRule(function(action, subject) {
-    if ((action.id === "com.lantharos.trust.manage-encryption" ||
-         action.id === "com.lantharos.trust.manage-own-home") &&
-        subject.user === "owner")
+    if (((action.id === "com.lantharos.trust.manage-encryption" ||
+          action.id === "com.lantharos.trust.manage-own-home") &&
+         subject.user === "owner") ||
+        (action.id === "com.lantharos.password.change" && subject.user === "second"))
         return polkit.Result.YES;
 });
 RULE
@@ -381,11 +358,15 @@ RULE
         echo "The TPM's keys can follow the startup"
         mkdir -p /var/lib/fprint/owner/test/0
         printf 'virtual reader' >/var/lib/fprint/owner/test/0/1
+        account=$(python3 -c 'import json;print(json.load(open("/var/lib/luft-accounts/1000"))["id"])')
+        manage fingerprint owner owner-password "" ""
+        manage forget-fingerprint owner owner-password "" ""
+        [[ ! -e /run/trustd/machine/accounts/$account.fingerprint ]]
+        echo "Revoked the startup fingerprint"
         manage fingerprint owner owner-password "" ""
         ways() {
             busctl --system call com.lantharos.SignIn1 /com/lantharos/SignIn1 com.lantharos.SignIn1 Ways u 1000
         }
-        account=$(python3 -c 'import json;print(json.load(open("/var/lib/luft-accounts/1000"))["id"])')
         verifier="/run/trustd/machine/accounts/$account.password"
         [[ $(ways) == *fingerprint* ]]
         touch -d '8 days ago' "$verifier"
@@ -412,6 +393,9 @@ RULE
             manage create owner "" "$recovery" owner-password
             echo "Optional recovery verified"
         fi
+        identity() {
+            python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "/var/lib/luft-accounts/$1"
+        }
         manage add second owner-password "" second-password
         uid=$(id -u second)
         [[ -f /var/lib/luft-accounts/$uid ]]
@@ -429,11 +413,10 @@ RULE
         [[ -f /var/lib/luft-accounts/$uid ]]
         if mountpoint -q /var/home/second; then exit 1; fi
         manage reset second "" "$other_key" reset-password
+        home=$(identity "$uid")
         manage retire second owner-password "" ""
         [[ ! -e /var/lib/luft-accounts/$uid ]]
         if id second; then exit 1; fi
-        kept() { grep -l '"user":"second","uid":'"$uid," /run/trustd/machine/retired/*-????????????; }
-        home=$(basename "$(kept)")
         if manage restore "$home" owner-password "" second-password; then exit 1; fi
         if id second; then exit 1; fi
         manage restore "$home" owner-password "" reset-password
@@ -446,11 +429,18 @@ RULE
         manage erase "$home" owner-password "" ""
         [[ ! -e /run/trustd/machine/retired/$home && ! -e /run/trustd/machine/retired/$home.home ]]
         manage add second owner-password "" second-password
-        home=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "/var/lib/luft-accounts/$(id -u second)")
+        home=$(identity "$(id -u second)")
         manage delete second owner-password "" ""
         if id second; then exit 1; fi
         [[ ! -e /run/trustd/machine/retired/$home && ! -e /run/trustd/machine/retired/$home.home ]]
         echo "Removed accounts restored and deleted"
+        manage add second owner-password "$other_key" second-password
+        uid=$(id -u second)
+        home=$(identity "$uid")
+        /usr/libexec/login-storage check "$uid" "$recovery" "$other_key"
+        manage retire second owner-password "" ""
+        /usr/libexec/login-storage retired "$home"
+        manage erase "$home" owner-password "" ""
         /usr/libexec/login-password-check
     fi
     echo "Account management verified"

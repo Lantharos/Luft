@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use luft_meet::resize::ROOT_TYPE;
+use luft_partitions::ROOT_TYPE;
 use serde::de::DeserializeOwned;
 use wmi::{Variant, WMIConnection};
 

@@ -27,11 +27,6 @@ function amount(from: number, to: number) {
 
 function placement(part: Part, offset: number, size: number) {
 	const name = part.title;
-	if (part.system && offset < part.offset) {
-		const rest = offset + size - (part.offset + part.size);
-		const room = amount(part.offset, offset);
-		return rest > 0 ? t('disks-plan-move-system-grow', { name, room, rest: bytes(rest) }) : t('disks-plan-move-system', { name, room });
-	}
 	const change = amount(part.size, size);
 	if (offset === part.offset) return t(size > part.size ? 'disks-plan-grow' : 'disks-plan-shrink', { name, change });
 	return t('disks-plan-move', {
@@ -84,11 +79,11 @@ function describe(layout: Layout, step: Step): Described {
 			};
 		}
 		case 'place': {
-			const moves = step.offset !== part.offset && !part.system;
+			const moves = step.offset !== part.offset;
 			return {
 				sentence: placement(part, step.offset, step.size),
 				loss: moves && holds ? t('disks-plan-loss-moving', { name: part.title, size: bytes(Math.min(part.size, step.size)) }) : null,
-				unmounts: part.mounted && !part.system
+				unmounts: part.mounted
 			};
 		}
 		case 'change':

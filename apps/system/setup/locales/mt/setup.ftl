@@ -44,8 +44,6 @@ setup-destination-whole-title = Agħżel diska
 setup-destination-whole-description = Luft jieħu d-diska kollha. Kull ma fiha jitħassar.
 setup-destination-custom-title = Agħżel l-ispazju għal Luft
 setup-destination-custom-description = Uża Diski biex torganizza d-diski kif trid.
-setup-destination-replace-title = Ibdel { $system }
-setup-destination-replace-description = Luft jieħu postha u jżomm dak li hu tiegħek.
 setup-destination-meet-title = Ħdejn Windows
 setup-destination-meet-description = Meet Luft diġà għamel dan l-ispazju, għalhekk Windows jibqa’ eżatt kif inhu.
 setup-destination-meet-drive-title = Fuq { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Fuq { $drive }
 setup-destination-meet-drive-choice-description = Uża l-ispazju ta’ { $size } li għamel Meet Luft fuq { $drive }.
 setup-destination-alongside-choice = Ħdejn { $windows }
 setup-destination-alongside-choice-description = Żomm Windows u l-fajls tiegħu, u agħti lil Luft parti mid-diska tiegħu.
-setup-destination-replace-choice = Ibdel { $system }
-setup-destination-replace-choice-description = Żomm il-fajls, il-kont u s-settings, u ħalli lil Luft jieħu postha.
 setup-destination-whole-choice = Uża diska sħiħa
 setup-destination-whole-choice-description = Ħassar diska u agħtiha kollha lil Luft.
 setup-destination-try-choice = Ipprova Luft biss
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Organizza l-partizzjonijiet int st
 
 setup-destination-more-options = Aktar għażliet
 setup-destination-starting = Qed jibda
-setup-destination-replace = Ibdel
 setup-destination-install = Installa Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Tibdel { $system }?
 setup-confirm-erase-title = Tħassar { $drive }?
 setup-confirm-shrink-title = Tċekken Windows għal { $size }?
 setup-confirm-meet-title = Tinstalla Luft ħdejn Windows?
 setup-confirm-meet-drive-title = Tinstalla Luft fuq { $drive }?
 setup-confirm-free-title = Tinstalla Luft fl-ispazju ħieles?
-setup-confirm-replace-keep-old = Luft jibda jikkopja minnufih. Is-sistema l-qadima ma tibqax tibda, u l-fajls tagħha jibqgħu sakemm tneħħihom.
-setup-confirm-replace-erase-old = Luft jibda jikkopja minnufih. Is-sistema l-qadima titħassar għal kollox, u l-fajls jibqgħu fejn huma.
 setup-confirm-erase-description = Kull ma hemm fuq din id-diska jitħassar għal kollox, inklużi sistemi u fajls oħra.
 setup-confirm-install-description = Luft jibda jikkopja minnufih. Tista’ tissettja l-kont waqt li jaħdem.
 setup-confirm-erase = Ħassar u installa
@@ -117,7 +109,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Diski
 setup-drives-none = M’hemm l-ebda diska li jista’ juża Luft. Qabbad waħda u erġa’ ħares.
-setup-drive-has-windows = Fiha { $windows }
+setup-drive-has-systems = Fiha { $systems }
 setup-drive-empty = Vojta
 setup-drive-partitions = { $count ->
     [one] Fiha { $count } partizzjoni
@@ -136,41 +128,6 @@ setup-custom-free-label = Spazju ħieles
 setup-custom-free-space = { $size } spazju ħieles
 setup-custom-on-drive = Fuq { $drive }
 setup-custom-none = Agħmel mill-inqas { $size } spazju ħieles f’Diski, imbagħad erġa’ ħares. Luft imur fl-ispazju li tħalli ħieles.
-
-## Replacing a Linux system
-
-setup-replace-stays = X’jibqa’
-setup-replace-changes = X’jinbidel
-setup-replace-keeps-account = Il-fajls, u l-kont { $account }
-setup-replace-keeps-account-password = Il-fajls, u l-kont { $account } bil-password tiegħu
-setup-replace-keeps-accounts = { $count ->
-    [one] Il-kont l-ieħor fiha, bil-fajls tiegħu
-    [two] { $count } kontijiet oħra fiha, bil-fajls tagħhom
-    [few] { $count } kontijiet oħra fiha, bil-fajls tagħhom
-    [many] { $count } kont ieħor fiha, bil-fajls tagħhom
-   *[other] { $count } kont ieħor fiha, bil-fajls tagħhom
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } konnessjoni tan-netwerk, bil-password tal-Wi-Fi tagħha
-    [two] { $count } konnessjonijiet tan-netwerk, bil-passwords tal-Wi-Fi
-    [few] { $count } konnessjonijiet tan-netwerk, bil-passwords tal-Wi-Fi
-    [many] { $count } konnessjoni tan-netwerk, bil-passwords tal-Wi-Fi
-   *[other] { $count } konnessjoni tan-netwerk, bil-passwords tal-Wi-Fi
-}
-setup-replace-keeps-drives = { $drives }, immuntati fl-istartjar bħal qabel
-setup-replace-keeps-hostname = L-isem tal-kompjuter, { $hostname }, u ċ-ċwievet SSH tiegħu
-setup-replace-keeps-old = { $system } ma tibqax tibda. Il-fajls tas-sistema tagħha jinżammu bħala old-system sakemm tneħħihom f’Diski jew fis-Settings.
-setup-replace-erases-system = Il-partizzjoni tas-sistema ta’ { $system } titħassar. Il-fajls tiegħek jinsabu fuq partizzjoni għalihom u jibqgħu kif inhuma.
-setup-replace-clears-boot = Il-partizzjoni /boot tagħha titbattal biex iżżomm il-fajls tal-istartjar ta’ Luft.
-setup-replace-apps = L-apps installati fiha ma jiġux miegħek. Erġa’ niżżilhom minn Schelf.
-
-setup-replace-blocked-encrypted = Hija ċċifrata, għalhekk għadu ma jistax isir li tinbidel u jinżammu l-fajls.
-setup-replace-blocked-single = Il-fajls jaqsmu partizzjoni waħda mas-sistema, għalhekk għadu ma jistax isir li tinbidel u jinżammu l-fajls.
-setup-replace-blocked-layout = Id-diska tagħha hija organizzata b’mod li Luft għadu ma jistax jibdel.
-setup-replace-blocked-startup = Il-partizzjoni tas-sistema EFI tagħha żgħira wisq għal Luft, u m’hemmx partizzjoni /boot x’tintuża minflokha.
-setup-replace-blocked-no-account = M’għandha l-ebda kont x’tinġieb.
-setup-replace-blocked-running = Luft qed jibda minnha bħalissa. Ibda Luft minn drajv USB biex tibdilha.
-setup-replace-blocked-read-only = Id-diska tagħha hija read-only.
 
 ## Connecting to the internet
 
@@ -191,7 +148,6 @@ setup-network-join = Ikkonnettja
 ## Account
 
 setup-account-title = Min se juża dan il-kompjuter?
-setup-account-description = Dan huwa l-kont li bih tidħol. Tista’ żżid aktar nies aktar tard fis-Settings.
 setup-account-full-name = Ismek
 setup-account-full-name-example = Marija Borg
 setup-account-user-name = Isem tal-utent
@@ -227,15 +183,7 @@ setup-secure-boot-getting = Qed jinġieb il-kodiċi
 
 ## Encryption
 
-setup-protect-title = Ipproteġi l-fajls
-setup-protect-tpm = Iċċifra dan il-kompjuter biex ħadd ma jkun jista’ jaqra l-fajls mingħajr ma jidħol, anke jekk jintilef. Jiżblokka waħdu meta jinxtegħel.
-setup-protect-passphrase = Iċċifra dan il-kompjuter biex ħadd ma jkun jista’ jaqra l-fajls mingħajr il-passphrase, anke jekk jintilef.
 setup-protect-keep-safe = Żomm din iċ-ċavetta tal-irkupru x’imkien sigur, ’il bogħod minn dan il-kompjuter. Ikollok bżonnha jekk xi darba l-kompjuter ma jkunx jista’ jiżblokka waħdu.
-setup-protect-passphrase-label = Passphrase
-setup-protect-repeat = Erġa’ ttajpjaha
-setup-protect-mismatch = Ma jaqblux
-setup-protect-skip = Iċċifrax
-setup-protect-encrypt = Iċċifra
 
 ## Fingerprint
 

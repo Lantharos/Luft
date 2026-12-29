@@ -15,7 +15,13 @@ fn say(updated: Updated, name: &str) {
 /// Joins the organization this Luft was built for, or takes the policy it carries when that
 /// is newer than the computer's.
 pub fn image() -> Result<(), Error> {
-    let enrollment = Enrollment::read(&fs::read_to_string(IMAGE_ENROLLMENT)?)?;
+    let enrollment = Enrollment::open(&fs::read_to_string(IMAGE_ENROLLMENT)?)?;
+    if !enrollment.mistakes.is_empty() {
+        eprintln!(
+            "Leaving out part of the policy in {IMAGE_ENROLLMENT}: {}",
+            enrollment.mistakes.join("; ")
+        );
+    }
     let name = enrollment.name.clone();
     match Membership::system().join(enrollment) {
         Err(Error::Older) => Ok(()),

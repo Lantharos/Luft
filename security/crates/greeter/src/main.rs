@@ -98,6 +98,5 @@ async fn follow_policy(connection: &zbus::Connection) -> zbus::Result<()> {
         policy.changed().await?;
         let emitter = greeter.signal_emitter();
         greeter.get().await.developer_tools_changed(emitter).await?;
-        greeter.get().await.automatic_login_changed(emitter).await?;
     }
 }

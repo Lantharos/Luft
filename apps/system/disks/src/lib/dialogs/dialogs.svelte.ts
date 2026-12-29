@@ -25,7 +25,6 @@ export type OpenDialog =
 	| { kind: 'recovery-key'; key: string; name: string; fresh: boolean }
 	| { kind: 'remove-system'; system: OtherSystem }
 	| { kind: 'give-luft'; drive: Drive; offset: number; size: number }
-	| { kind: 'move-luft' }
 	| { kind: 'finish-move'; move: InterruptedMove }
 	| { kind: 'still-working' };
 

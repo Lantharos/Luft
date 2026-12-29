@@ -129,12 +129,6 @@ settings-login-signing-in = Inloggning
 settings-login-session = Standardsession
 settings-login-session-description = Används om ingen väljer en annan
 settings-login-session-automatic = Automatisk
-settings-login-automatic = Automatisk inloggning
-settings-login-automatic-description = Loggar in utan lösenord vid start
-settings-login-automatic-off = Av
-settings-login-automatic-title = Logga in { $name } automatiskt?
-settings-login-automatic-warning = Alla som kan slå på datorn får åtkomst till skrivbordet och filerna för { $name } utan lösenord. Sparade lösenord och nycklar förblir låsta tills lösenordet anges. Låsskärmen frågar fortfarande efter det efter vila, men en omstart kringgår frågan.
-settings-login-automatic-confirm = Logga in automatiskt
 
 ## Updates
 
@@ -242,9 +236,6 @@ settings-about-storage = Lagring
 settings-system-storage-of = ledigt av { $total }
 settings-about-manage-drives = Hantera diskar
 settings-about-mount-internal = Montera interna diskar när du loggar in
-settings-about-old-system = Behölls när Luft ersatte det · { $size }
-settings-about-old-system-unmeasured = Behölls när Luft ersatte det
-settings-about-earlier-luft = Kvar på disken som Luft flyttades från · { $size }
 settings-about-other-system = Ta bort det för att ge dess { $size } till Luft
 settings-about-remove = Ta bort
 settings-about-software = Programvara

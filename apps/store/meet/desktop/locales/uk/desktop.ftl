@@ -38,10 +38,6 @@ check-space-erase-drive = Для нього є місце на диску { $dri
 check-space-short = Недостатньо вільного місця
 check-space-short-windows = Luft потрібно приблизно { $needed } ГБ, які може віддати Windows. Звільніть у Windows { $missing } ГБ, наприклад за допомогою «Очищення диска», а потім перевірте знову.
 check-space-short-linux = Для запуску Luft потрібно приблизно { $needed } ГБ. Звільніть { $missing } ГБ, а потім перевірте знову.
-check-system-replaceable = Luft може зайняти її місце й зберегти ваші файли, обліковий запис і параметри.
-check-system-single = Ваші файли зберігаються на одному розділі із системою, тому заміна зі збереженням файлів поки що не підтримується. Спробувати й установити Luft можна.
-check-system-encrypted = Систему зашифровано, тому заміна зі збереженням файлів поки що не підтримується.
-check-system-unknown = Її диск розмічено так, що Luft поки не може замінити її зі збереженням файлів.
 check-encryption-off = Windows не зашифровано
 check-encryption-off-detail = Програма «Встановлення Luft» зможе прочитати її параметри та ваші пристрої Bluetooth.
 check-encryption-on = Windows зашифровано за допомогою BitLocker
@@ -202,9 +198,6 @@ drive-folder-not-startable = З { $folder } не можна запуститис
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft більше немає на цьому ПК
-luft-not-resizable = Зараз розмір Luft не можна змінити з Windows
-luft-size-not-allowed = Luft не може мати такий розмір
-luft-space-promised = Це місце зарезервовано для Luft. Спершу скасуйте зміну.
 luft-no-start-entry = Запис запуску Luft не знайдено
 
 ## Errors while getting Luft

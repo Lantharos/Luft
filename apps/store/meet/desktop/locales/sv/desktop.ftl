@@ -39,10 +39,6 @@ check-space-erase-drive = Det finns plats för det på { $drive } när den diske
 check-space-short = Inte tillräckligt med ledigt utrymme
 check-space-short-windows = Luft behöver ungefär { $needed } GB som Windows kan avvara. Frigör { $missing } GB i Windows, till exempel med Diskrensning, och kontrollera sedan igen.
 check-space-short-linux = Luft behöver ungefär { $needed } GB att starta från. Frigör { $missing } GB och kontrollera sedan igen.
-check-system-replaceable = Luft kan ta dess plats och behålla dina filer, ditt konto och dina inställningar.
-check-system-single = Dina filer delar partition med systemet, så det går ännu inte att ersätta det och behålla dem. Det går bra att prova och installera Luft.
-check-system-encrypted = Det är krypterat, så det går ännu inte att ersätta det och behålla dina filer.
-check-system-unknown = Disken är indelad på ett sätt som gör att Luft ännu inte kan ersätta systemet och behålla dina filer.
 check-encryption-off = Windows är inte krypterat
 check-encryption-off-detail = Installera Luft kan läsa Windows inställningar och dina Bluetooth-enheter.
 check-encryption-on = Windows är krypterat med BitLocker
@@ -202,9 +198,6 @@ drive-folder-not-startable = Det går inte att starta från { $folder }
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft finns inte längre på den här datorn
-luft-not-resizable = Lufts storlek kan inte ändras från Windows just nu
-luft-size-not-allowed = Luft kan inte ha den storleken
-luft-space-promised = Det utrymmet är reserverat för Luft. Avbryt ändringen först.
 luft-no-start-entry = Lufts startpost hittades inte
 
 ## Errors while getting Luft

@@ -41,8 +41,6 @@ problem-sticks = A Meet Luft nem tudott USB-meghajtókat keresni.
 problem-stick = A pendrive elkészítése nem fejeződött be.
 problem-offer = A Luft most nem tölthető le. Ellenőrizze, hogy van-e internetkapcsolat, vagy használjon egy meglévő ISO-t.
 problem-luft = A Meet Luft nem tudta átnézni a Luft meghajtóját.
-problem-resize = A Luft méretének módosítása nem fejeződött be.
-problem-cancel = A Meet Luft nem tudta visszavonni a módosítást.
 problem-give = A Windows nem tudta visszavenni a helyet.
 problem-declined = { $platform ->
     [linux] A Meet Luftnak engedély kell a meghajtó módosításához. Adja meg a jelszavát, amikor kéri.
@@ -52,7 +50,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Próbálja ki a Luftot közvetlenül innen, pendrive nélkül. Ha tetszik, a Luft átveheti ennek a rendszernek a helyét, és megtartja a fájljait.
+    [linux] Próbálja ki a Luftot közvetlenül innen, pendrive nélkül.
    *[windows] A Luft elfér a Windows mellett. Először próbálja ki telepítés nélkül, és hozza át a dolgait, amikor készen áll.
 }
 hello-check = { $platform ->
@@ -157,12 +155,9 @@ linux-ready-description = Válassza ki, hogyan ismerkedne meg vele. A rendszer (
 linux-ready-this-system = ez a rendszer
 linux-ready-update-description = Megjelent egy újabb build. Leváltja a Meet Luft által tárolt verziót, és megtartja a kipróbálás naplóit.
 linux-ready-try-description = Újraindítás a Luftba, változtatás nélkül. Legközelebb a rendszer ({ $system }) a szokásos módon indul.
-linux-ready-replace-title = Csere: { $system }
-linux-ready-replace-description = A Luft átveszi a helyét, és megtartja a fájljait, a fiókját, a Wi-Fi-hálózatokat és a többi meghajtót. A régi rendszer megmarad, amíg el nem távolítja.
 linux-ready-install-description = Újraindítás a telepítőbe, hogy a Luftot egy másik meghajtóra vagy szabad helyre tegye.
 linux-ready-remove = A Luft eltávolítása erről a számítógépről
 linux-ready-restart-try = Előbb mentse, amin dolgozik. A Luft nagyjából egy perc múlva megnyílik, a következő újraindítás pedig visszaviszi ide: { $system }.
-linux-ready-restart-replace = Előbb mentse, amin dolgozik. A telepítő úgy nyílik meg, hogy a lecserélendő rendszer már ki van választva ({ $system }), és minden változtatás előtt megmutatja, mi marad meg.
 linux-ready-remove-title = Eltávolítja a Luftot erről a számítógépről?
 linux-ready-remove-description = A Meet Luft törli a Luft fájljait, indítófájljait és indítási bejegyzését. Minden más változatlan marad.
 
@@ -175,50 +170,17 @@ luft-checking = A Luft meghajtójának átnézése
 luft-description-beside = A Luft a Windows mellé van telepítve ezen a PC-n.
 luft-description-drive = A Luft telepítési helye: { $drive }.
 luft-bar-used = { $size }, ebből { $used } foglalt
-luft-resize-title = A Luft helyének módosítása
-luft-resize-description = Adjon a Luftnak több helyet a Windowséból, vagy adjon vissza belőle a Windowsnak.
-luft-resize-passphrase = A Luft meghajtója csak jelmondattal nyílik meg, és a Luft költözés közben nem tudja maga beírni.
-luft-resize-start-first = Indítsa el egyszer a Luftot, hogy közölhesse a Meet Lufttal, mennyire van tele, aztán térjen vissza.
-luft-resize-apart = A Windows és a Luft között egy másik partíció van, ezért nem tudnak osztozni a helyükön.
-luft-pending-grow = A Luft a következő indításkor megnő
-luft-pending-grow-description = Indítsa újra a gépet a Luftba, és hagyja bekapcsolva néhány percig, amíg beköltözik az új helyre. Közben nyugodtan használhatja.
-luft-pending-shrink = A Luft a következő indításkor helyet csinál
-luft-pending-shrink-description = Indítsa újra a gépet a Luftba, és hagyja bekapcsolva néhány percig, amíg áthelyezi a fájljait. Utána nyissa meg újra a Meet Luftot a Windowsban, hogy a Windows megkapja a helyet.
-luft-pending-trim = A Luft a következő indításkor kisebb lesz
-luft-pending-trim-description = Indítsa újra a gépet a Luftba, és nagyjából egy percen belül kisebbre zsugorítja magát.
 luft-windows-free-title = A szabad hely átadása a Windowsnak
 luft-windows-free-description = Közvetlenül a Windows után { $size } hely semmire sincs használva. A Windows visszaveheti.
 luft-leftovers-title = Rendrakás a Luft kipróbálása után
 luft-leftovers-description = Azok a partíciók, amelyeket a Meet Luft a Luft indításához készített, még megvannak. A Luftnak már nincs rájuk szüksége.
 luft-start = Újraindítás a Luftba
-luft-cancel = Módosítás visszavonása
 luft-restart = Előbb mentse, amin dolgozik. A Luft nagyjából egy perc múlva elindul, a következő újraindítás pedig visszaviszi a Windowsba.
-luft-restart-pending = Előbb mentse, amin dolgozik. A Luft nagyjából egy perc múlva elindul, és magától áthelyezi a fájljait, ami néhány percig tart. Közben használhatja.
 luft-remove = A Luft eltávolítása erről a PC-ről
 luft-remove-title = Eltávolítja a Luftot erről a PC-ről?
 luft-remove-description = A Luft és minden, ami rajta van, törlődik, összesen { $size }, és a Windows visszakapja a helyet. A PC ugyanúgy a Windowst indítja, mint korábban. Ez nem vonható vissza.
 luft-remove-drive-description = A Luft és minden, ami rajta van, törlődik erről a meghajtóról: { $drive }, összesen { $size }. A PC ugyanúgy a Windowst indítja, mint korábban. Ez nem vonható vissza.
 luft-remove-confirm = Luft eltávolítása
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Mennyi hely jusson a Luftnak?
-resize-description = Húzással ossza fel a meghajtót a Windows és a Luft között. A módosítást a Luft maga végzi el a következő indításkor.
-resize-measuring = A Windows kiszámolja, mennyi helyet tud átadni. Nagy meghajtón ez néhány percig is eltarthat.
-resize-full = A Luft túl tele van ahhoz, hogy áthelyezhető legyen, és a Windows nem tud neki elég helyet átadni. Előbb csináljon helyet a Luftban vagy a Windowsban.
-resize-drive-description = Húzással válassza ki, mennyit foglaljon el a Luft ebből a meghajtóból: { $drive }. A módosítást a Luft maga végzi el a következő indításkor.
-resize-drive-free = { $size } szabad ezen a meghajtón: { $drive }
-resize-used = A Luft fájljai { $size } helyet foglalnak.
-resize-least = Legalább { $size } változtatás szükséges.
-resize-apply = Módosítás
-resize-grow-title = Még { $size } helyet ad a Luftnak?
-resize-grow-description = A Windows azonnal kisebbre zsugorítja magát. A Luft a következő indításkor költözik be az új helyre, ami néhány percig tart. A PC maradjon áramforráshoz csatlakoztatva.
-resize-grow-drive-description = A Luft a következő indításkor elfoglalja a szabad helyet ezen a meghajtón: { $drive }. Ez csak egy pillanatig tart.
-resize-trim-title = Csökkenti a Luft méretét { $size } értékkel?
-resize-trim-description = A Luft a következő indításkor kisebbre zsugorítja magát, a hely pedig szabad marad ezen a meghajtón: { $drive }.
-resize-shrink-title = Visszaad { $size } helyet a Windowsnak?
-resize-shrink-description = A Luft a következő indításkor áthelyezi a fájljait, ami néhány percig tart. Utána nyissa meg újra a Meet Luftot, és a Windows visszaveszi a helyet. A PC maradjon áramforráshoz csatlakoztatva.
 
 ## Packing things to take along to Luft (the moving box)
 

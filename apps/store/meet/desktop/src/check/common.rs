@@ -31,7 +31,6 @@ pub enum Topic {
     Download,
     Folder,
     StartFiles,
-    System,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Type)]

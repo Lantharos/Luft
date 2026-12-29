@@ -41,8 +41,6 @@ problem-sticks = Meet Luft nie może wyszukać pamięci USB.
 problem-stick = Nie udało się dokończyć tworzenia pamięci USB.
 problem-offer = Nie można teraz pobrać systemu Luft. Sprawdź połączenie z internetem albo użyj pobranego wcześniej obrazu ISO.
 problem-luft = Meet Luft nie może sprawdzić dysku systemu Luft.
-problem-resize = Nie udało się dokończyć zmiany rozmiaru systemu Luft.
-problem-cancel = Meet Luft nie może anulować zmiany.
 problem-give = Windows nie może odzyskać tego miejsca.
 problem-declined = { $platform ->
     [linux] Meet Luft potrzebuje twojej zgody na zmiany na dysku. Wpisz hasło, gdy pojawi się prośba.
@@ -52,7 +50,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Wypróbuj Luft prosto stąd, bez pamięci USB. Jeśli ci się spodoba, Luft może zastąpić ten system i zachować twoje pliki.
+    [linux] Wypróbuj Luft prosto stąd, bez pamięci USB.
    *[windows] Luft może działać tuż obok systemu Windows. Najpierw wypróbuj go bez instalowania czegokolwiek, a gdy przyjdzie pora, zabierz ze sobą swoje rzeczy.
 }
 hello-check = { $platform ->
@@ -157,12 +155,9 @@ linux-ready-description = Wybierz, jak chcesz go poznać. Dopóki nie zdecydujes
 linux-ready-this-system = ten system
 linux-ready-update-description = Jest nowsza kompilacja. Zastąpi tę, którą przechowuje Meet Luft, i zachowa dzienniki z wypróbowywania.
 linux-ready-try-description = Uruchom ponownie w systemie Luft bez zmieniania czegokolwiek. Następnym razem uruchomi się { $system }, jak zwykle.
-linux-ready-replace-title = Zastąp system { $system }
-linux-ready-replace-description = Luft zajmie jego miejsce i zachowa twoje pliki, konto, sieci Wi-Fi i inne dyski. Stary system zostaje, dopóki go nie usuniesz.
 linux-ready-install-description = Uruchom ponownie w instalatorze, aby umieścić Luft na innym dysku lub w wolnym miejscu.
 linux-ready-remove = Usuń Luft z tego komputera
 linux-ready-restart-try = Najpierw zapisz to, nad czym pracujesz. Luft otworzy się mniej więcej po minucie, a przy następnym uruchomieniu wróci { $system }.
-linux-ready-restart-replace = Najpierw zapisz to, nad czym pracujesz. Instalator otworzy się z wybranym do zastąpienia systemem { $system } i pokaże, co zostanie, zanim cokolwiek się zmieni.
 linux-ready-remove-title = Usunąć Luft z tego komputera?
 linux-ready-remove-description = Meet Luft usunie pliki systemu Luft, jego pliki rozruchowe i wpis rozruchowy. Wszystko inne zostanie bez zmian.
 
@@ -175,50 +170,17 @@ luft-checking = Sprawdzanie dysku systemu Luft
 luft-description-beside = Luft jest zainstalowany obok systemu Windows na tym komputerze.
 luft-description-drive = Luft jest zainstalowany na dysku { $drive }.
 luft-bar-used = { $size }, zajęte: { $used }
-luft-resize-title = Zmień ilość miejsca dla systemu Luft
-luft-resize-description = Przydziel systemowi Luft więcej miejsca z systemu Windows albo oddaj jego część systemowi Windows.
-luft-resize-passphrase = Dysk systemu Luft można otworzyć tylko frazą hasła, a Luft nie może sam jej wpisać podczas przenoszenia.
-luft-resize-start-first = Uruchom raz system Luft, aby mógł przekazać aplikacji Meet Luft, jak bardzo jest zapełniony, a potem wróć tutaj.
-luft-resize-apart = Między systemami Windows i Luft jest inna partycja, więc nie mogą dzielić się miejscem.
-luft-pending-grow = Luft powiększy się przy następnym uruchomieniu
-luft-pending-grow-description = Uruchom ponownie w systemie Luft i nie wyłączaj go przez kilka minut, aż przeniesie się na nowe miejsce. W tym czasie możesz z niego korzystać.
-luft-pending-shrink = Luft zwolni miejsce przy następnym uruchomieniu
-luft-pending-shrink-description = Uruchom ponownie w systemie Luft i nie wyłączaj go przez kilka minut, aż przeniesie swoje pliki. Potem ponownie otwórz Meet Luft w systemie Windows, aby Windows odzyskał to miejsce.
-luft-pending-trim = Luft zmniejszy się przy następnym uruchomieniu
-luft-pending-trim-description = Uruchom ponownie w systemie Luft, a zmniejszy się w ciągu mniej więcej minuty.
 luft-windows-free-title = Oddaj wolne miejsce systemowi Windows
 luft-windows-free-description = Tuż za partycją systemu Windows jest { $size } nieużywanego miejsca. Windows może je odzyskać.
 luft-leftovers-title = Posprzątaj po wypróbowywaniu systemu Luft
 luft-leftovers-description = Partycje utworzone przez Meet Luft do uruchamiania systemu Luft wciąż tu są. Luft już ich nie potrzebuje.
 luft-start = Uruchom ponownie w systemie Luft
-luft-cancel = Anuluj zmianę
 luft-restart = Najpierw zapisz to, nad czym pracujesz. Luft uruchomi się mniej więcej po minucie, a następne uruchomienie przywróci system Windows.
-luft-restart-pending = Najpierw zapisz to, nad czym pracujesz. Luft uruchomi się mniej więcej po minucie i sam przeniesie swoje pliki, co potrwa kilka minut. W tym czasie możesz z niego korzystać.
 luft-remove = Usuń Luft z tego komputera
 luft-remove-title = Usunąć Luft z tego komputera?
 luft-remove-description = System Luft zostanie usunięty razem z całą zawartością (łącznie { $size }), a Windows odzyska to miejsce. Komputer będzie uruchamiać system Windows tak jak wcześniej. Tego nie można cofnąć.
 luft-remove-drive-description = System Luft zostanie usunięty z dysku { $drive } razem z całą zawartością (łącznie { $size }). Komputer będzie uruchamiać system Windows tak jak wcześniej. Tego nie można cofnąć.
 luft-remove-confirm = Usuń Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Ile miejsca dla systemu Luft?
-resize-description = Przeciągnij, aby podzielić dysk między systemy Windows i Luft. Luft sam wprowadzi zmianę przy następnym uruchomieniu.
-resize-measuring = Windows sprawdza, ile miejsca może oddać. Na dużym dysku może to potrwać kilka minut.
-resize-full = Luft jest zbyt zapełniony, aby go przenieść, a Windows nie może oddać mu wystarczająco dużo miejsca. Najpierw zwolnij trochę miejsca w systemie Luft lub w systemie Windows.
-resize-drive-description = Przeciągnij, aby wybrać, ile miejsca na dysku { $drive } zajmie Luft. Luft sam wprowadzi zmianę przy następnym uruchomieniu.
-resize-drive-free = Wolne miejsce na dysku { $drive }: { $size }
-resize-used = Pliki systemu Luft zajmują { $size }.
-resize-least = Zmień rozmiar o co najmniej { $size }.
-resize-apply = Zmień
-resize-grow-title = Przydzielić systemowi Luft jeszcze { $size }?
-resize-grow-description = Windows od razu się zmniejszy. Luft przeniesie się na nowe miejsce przy następnym uruchomieniu, co potrwa kilka minut. Nie odłączaj komputera od zasilania.
-resize-grow-drive-description = Luft zajmie wolne miejsce na dysku { $drive } przy następnym uruchomieniu, co potrwa tylko chwilę.
-resize-trim-title = Zmniejszyć system Luft o { $size }?
-resize-trim-description = Luft zmniejszy się przy następnym uruchomieniu, a zwolnione miejsce pozostanie wolne na dysku { $drive }.
-resize-shrink-title = Oddać systemowi Windows { $size }?
-resize-shrink-description = Luft przeniesie swoje pliki przy następnym uruchomieniu, co potrwa kilka minut. Potem ponownie otwórz Meet Luft, a Windows odzyska to miejsce. Nie odłączaj komputera od zasilania.
 
 ## Packing things to take along to Luft (the moving box)
 

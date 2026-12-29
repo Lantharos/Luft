@@ -39,5 +39,5 @@ download-needs-usb-value = Vähintään 4 Gt, jos käytät sellaista
 
 download-usb-heading = USB-tikulla
 download-usb-write = Kirjoita ISO-tiedosto Meet Luftilla, Fedora Media Writerilla, balenaEtcherillä tai Rufuksella DD-tilassa. Myös Ventoy-tikku käy: kopioi ISO-tiedosto sille.
-download-usb-start = Käynnistä tietokone tikulta sen käynnistysvalikosta, yleensä F12, F11 tai Esc logon näkyessä. Tikulta avautuu Asenna Luft, joka voi asentaa Luftin Windowsin rinnalle, koko levylle tai toisen Linuxin tilalle, tai antaa sinun vain kokeilla sitä.
+download-usb-start = Käynnistä tietokone tikulta sen käynnistysvalikosta, yleensä F12, F11 tai Esc logon näkyessä. Tikulta avautuu Asenna Luft, joka voi asentaa Luftin Windowsin rinnalle tai koko levylle, tai antaa sinun vain kokeilla sitä.
 download-usb-check = Tarkista lataus pitämällä sen tarkistussummatiedosto samassa kansiossa ja suorittamalla Linuxissa <code>sha256sum -c</code> tarkistussummatiedoston kanssa, tai vertaa Windowsissa <code>Get-FileHash</code>-komennon tulosta.

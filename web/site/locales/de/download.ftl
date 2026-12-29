@@ -39,5 +39,5 @@ download-needs-usb-value = 4 GB oder mehr, falls du einen nutzt
 
 download-usb-heading = Mit einem USB-Stick
 download-usb-write = Schreib die ISO mit Meet Luft, Fedora Media Writer, balenaEtcher oder Rufus im DD-Modus. Ein Ventoy-Stick geht auch: Kopier die ISO einfach darauf.
-download-usb-start = Starte den Computer über sein Bootmenü vom Stick, meist mit F12, F11 oder Esc, während das Logo zu sehen ist. Es öffnet sich „Luft installieren“, womit du Luft neben Windows, auf einem ganzen Datenträger oder anstelle eines anderen Linux installieren oder einfach ausprobieren kannst.
+download-usb-start = Starte den Computer über sein Bootmenü vom Stick, meist mit F12, F11 oder Esc, während das Logo zu sehen ist. Es öffnet sich „Luft installieren“, womit du Luft neben Windows oder auf einem ganzen Datenträger installieren oder einfach ausprobieren kannst.
 download-usb-check = Um einen Download zu prüfen, leg seine Prüfsummendatei daneben und führ unter Linux <code>sha256sum -c</code> mit der Prüfsummendatei aus, oder vergleich ihn unter Windows mit <code>Get-FileHash</code>.

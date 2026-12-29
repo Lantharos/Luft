@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Cancelar
-settings-protection-continue = Continuar
 settings-protection-close = Cerrar
 settings-protection-restart = Reiniciar
 settings-protection-remove = Quitar
@@ -51,9 +50,6 @@ settings-security-protections = Protecciones
 settings-security-protected = Tu dispositivo está protegido
 settings-security-could-be-safer = Tu dispositivo podría estar más seguro
 settings-security-not-encrypted-description = Su disco no está cifrado, así que cualquiera que lo saque puede leer tus archivos.
-settings-security-starts-differently-description = Si has cambiado su configuración de Secure Boot, confírmalo para que el disco vuelva a desbloquearse solo.
-settings-security-needed-recovery-key = Tu disco ha necesitado su clave de recuperación
-settings-security-needed-recovery-key-description = Vuelve a vincular el chip de seguridad para que se desbloquee solo.
 settings-security-firmware-ready-description = Hay actualizaciones de firmware para tu hardware listas en Actualizaciones.
 settings-security-encrypted-secure-boot = Tu disco está cifrado y Secure Boot comprueba cómo arranca.
 settings-security-encrypted = Tu disco está cifrado.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Estas protecciones no están disponibles en este ordenador:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Cifrado de dispositivo
 settings-encryption-not-encrypted = Desactivado
-settings-encryption-not-encrypted-reinstall = Desactivado; este ordenador solo se puede cifrar volviendo a instalar Luft
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Activar
-settings-encryption-after-restart = Empieza a cifrar al reiniciar
-settings-encryption-encrypting = Cifrando, { $percent } completado
-settings-encryption-encrypting-paused = Cifrando, en pausa al { $percent } hasta que conectes el ordenador a la corriente
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = No cifrar
-settings-encryption-turn-on-title = Cifrar este ordenador
-settings-encryption-turn-on-blocked = Este ordenador no se puede cifrar ahora mismo
-settings-encryption-turn-on-description = Tus archivos se quedan donde están.
-settings-encryption-check-in-place = Luft puede cifrar su partición donde está.
-settings-encryption-check-not-in-place = La partición de Luft no se puede cifrar donde está. Vuelve a instalar Luft para cifrarla.
-settings-encryption-check-plugged-in = El ordenador está enchufado.
-settings-encryption-check-on-battery = Enchufa el ordenador. Cifrar tarda un rato y no debería quedarse sin energía a medias.
-settings-encryption-save-key-title = Guarda la clave de recuperación
-settings-encryption-save-key-description = Guárdala en un lugar distinto a este ordenador.
-settings-encryption-unlock-title = Cómo se desbloquea
-settings-encryption-unlock-chip = El chip de seguridad desbloquea el disco solo cuando el ordenador arranca, mientras nada cambie la forma en que arranca.
-settings-encryption-unlock-passphrase = Elige una frase de contraseña para escribirla cada vez que arranque el ordenador.
-settings-encryption-ready-title = Listo para cifrar
-settings-encryption-summary-room = Luft hace sitio ahora en su partición y empieza a cifrar al reiniciar.
-settings-encryption-summary-background = Después cifra en segundo plano mientras usas el ordenador. Mantenlo enchufado. Una interrupción solo lo pausa.
-settings-encryption-summary-chip = Hasta que termine, el chip de seguridad guarda la clave de recuperación, así que reiniciar no pide nada.
-settings-encryption-summary-recovery-key = Hasta que termine, pide la clave de recuperación al arrancar en lugar de tu frase de contraseña.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Cifrar
-settings-encryption-making-room = Haciendo sitio
-settings-encryption-unlocks-chip-pin = Se desbloquea con el chip de seguridad y tu PIN
-settings-encryption-unlocks-chip = Se desbloquea solo con el chip de seguridad
-settings-encryption-unlocks-passphrase = Pide tu frase de contraseña al arrancar
-settings-encryption-unlocks-security-key = Se desbloquea con tu llave de seguridad al arrancar
-settings-encryption-unlocks-recovery-key = Pide tu clave de recuperación al arrancar
+settings-encryption-starts-differently = Este ordenador ahora arranca de otra forma
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } unidad cifrada se desbloquea con este ordenador
    *[other] { $count } unidades cifradas se desbloquean con este ordenador
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Este ordenador ahora arranca de otra forma
-settings-encryption-starts-differently-description = Su configuración de Secure Boot ha cambiado, así que el disco ha pedido su clave de recuperación. Si has hecho tú el cambio, confírmalo para que vuelva a desbloquearse solo
-settings-encryption-confirm = Confirmar
-settings-encryption-asked-recovery-key = Tu disco ha pedido su clave de recuperación
-settings-encryption-relink-description = Vuelve a vincular el chip de seguridad para que se desbloquee solo
-settings-encryption-relink = Volver a vincular
-settings-encryption-chip-unlock = Desbloquear con el chip de seguridad
-settings-encryption-chip-unlock-on = Mientras nada cambie la forma en que arranca este ordenador
-settings-encryption-chip-unlock-off = Para no tener que escribir una frase de contraseña al arrancar
-settings-encryption-pin = PIN al arrancar
-settings-encryption-change = Cambiar
-settings-encryption-add-pin-row = Añadir un PIN al arrancar
-settings-encryption-add-pin-row-description = Mantiene el disco bloqueado aunque alguien se lleve el ordenador
-settings-encryption-add-pin = Añadir PIN
-settings-encryption-new-key-description = Tu disco aún no tenía clave de recuperación. Guarda esta en un lugar que no sea este ordenador.
-settings-encryption-stop-chip-title = ¿Dejar de desbloquear con el chip de seguridad?
-settings-encryption-stop-chip-passphrase = Tu ordenador te pedirá la frase de contraseña cada vez que arranque.
-settings-encryption-stop-chip-recovery-key = Tu ordenador te pedirá la clave de recuperación cada vez que arranque, así que tenla a mano.
-settings-encryption-stop-chip = Dejar de desbloquear
-settings-encryption-remove-pin-title = ¿Quitar tu PIN?
-settings-encryption-remove-pin-description = El disco volverá a desbloquearse solo al arrancar el ordenador.
-settings-encryption-remove-pin = Quitar PIN
-settings-encryption-unlock-disk-title = Desbloquea tu disco
-settings-encryption-unlock-disk-description = Para este cambio se necesita tu clave de recuperación o la frase de contraseña que escribes al arrancar el ordenador.
-settings-encryption-unlock-disk-field = Clave de recuperación o frase de contraseña
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Pedir también un PIN
-settings-encryption-chip-setup-description = El chip de seguridad de tu ordenador desbloquea el disco solo al arrancar, así que ya no tienes que escribir antes una frase de contraseña.
-settings-encryption-add-pin-title = Añadir un PIN
-settings-encryption-add-pin-description = Lo escribirás cada vez que arranque el ordenador. Sin él, el disco sigue bloqueado aunque alguien se lleve el ordenador entero.
-settings-encryption-change-pin-title = Cambiar tu PIN
-settings-encryption-change-pin-description = Escribirás el PIN nuevo cada vez que arranque el ordenador.
-settings-encryption-change-pin = Cambiar PIN
-settings-encryption-relink-title = Volver a vincular el chip de seguridad
-settings-encryption-relink-pin-description = Escribe el PIN que quieres usar al arrancar.
-settings-encryption-ask-pin-step = Añade un paso al arrancar.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = PIN nuevo
-settings-encryption-pin-length = De { $min } a { $max } dígitos
-settings-encryption-pin-digits-only = Usa solo dígitos
-settings-encryption-pin-too-short = { $min ->
-    [one] Usa al menos { $min } dígito
-   *[other] Usa al menos { $min } dígitos
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Usa como máximo { $max } dígito
-   *[other] Usa como máximo { $max } dígitos
-}
-settings-encryption-pins-differ = Los PIN no coinciden
-settings-encryption-confirm-field = Confirmar
-settings-encryption-type-again = Vuelve a escribirlo
-
-## Recovery key
-
-settings-recovery-title = Clave de recuperación
-settings-recovery-description = Te permite entrar si el disco no puede desbloquearse solo
-settings-recovery-show = Mostrar
-settings-recovery-replace = Sustituir
-settings-recovery-replace-title = ¿Sustituir tu clave de recuperación?
-settings-recovery-replace-description = Tu clave actual dejará de funcionar y recibirás una nueva para guardarla.
-settings-recovery-replace-key = Sustituir clave
-settings-recovery-shown-title = Tu clave de recuperación
-settings-recovery-shown-description = Escríbela si alguna vez tu ordenador te pide una clave de recuperación al arrancar. Guarda una copia en un lugar que no sea este ordenador.
-settings-recovery-fresh-title = Guarda tu nueva clave de recuperación
-settings-recovery-fresh-description = Tu clave anterior ya no funciona. Guarda esta en papel o en un gestor de contraseñas.
 
 ## Passwords and keys (the keyring)
 

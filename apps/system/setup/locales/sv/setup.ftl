@@ -67,8 +67,6 @@ setup-destination-whole-title = Välj en disk
 setup-destination-whole-description = Luft tar hela disken. Allt på den raderas.
 setup-destination-custom-title = Välj utrymmet för Luft
 setup-destination-custom-description = Använd Diskar för att ordna diskarna som du vill.
-setup-destination-replace-title = Ersätt { $system }
-setup-destination-replace-description = Luft tar dess plats och behåller det som är ditt.
 setup-destination-meet-title = Bredvid Windows
 setup-destination-meet-description = Meet Luft har redan gjort plats, så Windows förblir precis som det är.
 setup-destination-meet-drive-title = På { $drive }
@@ -81,8 +79,6 @@ setup-destination-meet-drive-choice = På { $drive }
 setup-destination-meet-drive-choice-description = Använd de { $size } som Meet Luft har gjort plats för på { $drive }.
 setup-destination-alongside-choice = Bredvid { $windows }
 setup-destination-alongside-choice-description = Behåll Windows och dess filer och ge Luft en del av disken.
-setup-destination-replace-choice = Ersätt { $system }
-setup-destination-replace-choice-description = Behåll dina filer, ditt konto och dina inställningar och låt Luft ta det gamla systemets plats.
 setup-destination-whole-choice = Använd en hel disk
 setup-destination-whole-choice-description = Radera en disk och ge hela den till Luft.
 setup-destination-try-choice = Prova bara Luft
@@ -91,19 +87,15 @@ setup-destination-custom-choice-description = Ordna partitionerna själv i Diska
 
 setup-destination-more-options = Fler alternativ
 setup-destination-starting = Startar
-setup-destination-replace = Ersätt
 setup-destination-install = Installera Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Vill du ersätta { $system }?
 setup-confirm-erase-title = Vill du radera { $drive }?
 setup-confirm-shrink-title = Vill du krympa Windows till { $size }?
 setup-confirm-meet-title = Vill du installera Luft bredvid Windows?
 setup-confirm-meet-drive-title = Vill du installera Luft på { $drive }?
 setup-confirm-free-title = Vill du installera Luft på det lediga utrymmet?
-setup-confirm-replace-keep-old = Luft börjar kopiera direkt. Det gamla systemet startar inte längre, och dess filer finns kvar tills du tar bort dem. Luft kan inte krypteras på det här sättet, så den som får tag i disken kan läsa dina filer.
-setup-confirm-replace-erase-old = Luft börjar kopiera direkt. Det gamla systemet raderas för gott, och dina filer stannar där de är.
 setup-confirm-erase-description = Allt på disken raderas för gott, även andra system och filer.
 setup-confirm-empty-title = Installera Luft på { $drive }?
 setup-confirm-empty-description = Disken är tom, så ingenting går förlorat. Luft börjar kopiera direkt.
@@ -148,7 +140,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Diskar
 setup-drives-none = Det finns ingen disk som Luft kan använda. Anslut en och leta igen.
-setup-drive-has-windows = Har { $windows }
+setup-drive-has-systems = Har { $systems }
 setup-drive-empty = Tom
 setup-drive-partitions = { $count ->
     [one] Har { $count } partition
@@ -164,41 +156,6 @@ setup-custom-free-label = Ledigt utrymme
 setup-custom-free-space = { $size } ledigt utrymme
 setup-custom-on-drive = På { $drive }
 setup-custom-none = Frigör minst { $size } i Diskar och sök sedan igen.
-
-## Replacing a Linux system
-
-setup-replace-stays = Det här behålls
-setup-replace-changes = Det här ändras
-setup-replace-keeps-account = Dina filer och ditt konto { $account }
-setup-replace-keeps-account-password = Dina filer och ditt konto { $account } med lösenordet
-setup-replace-keeps-accounts = { $count ->
-    [one] Det andra kontot på systemet, med dess filer
-   *[other] De { $count } andra kontona på systemet, med deras filer
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } nätverksanslutning, med Wi-Fi-lösenordet
-   *[other] { $count } nätverksanslutningar, med Wi-Fi-lösenorden
-}
-setup-replace-keeps-drives = { $drives }, monteras vid start som förut
-setup-replace-keeps-hostname = Datorns namn, { $hostname }, och dess SSH-nycklar
-setup-replace-keeps-old = { $system } startar inte längre. Systemfilerna sparas som old-system tills du tar bort dem i Diskar eller Inställningar.
-setup-replace-erases-system = Systempartitionen för { $system } raderas. Dina filer ligger på en egen partition och förblir som de är.
-setup-replace-clears-boot = Dess /boot-partition töms för att rymma Lufts startfiler.
-setup-replace-leaves-packages = { $count ->
-    [one] { $count } paket som du installerade från Fedora följer inte med.
-   *[other] { $count } paket som du installerade från Fedora följer inte med.
-}
-setup-replace-apps = Appar som är installerade där följer inte med. Hämta dem igen från Schelf.
-
-setup-replace-blocked-encrypted = Systemet är krypterat, så det går ännu inte att ersätta det och behålla dina filer.
-setup-replace-blocked-single = Dina filer delar partition med systemet, så det går ännu inte att ersätta det och behålla dem.
-setup-replace-blocked-layout = Disken är indelad på ett sätt som Luft inte kan ersätta ännu.
-setup-replace-blocked-startup = EFI-systempartitionen är för liten för Luft, och det finns ingen /boot-partition att använda i stället.
-setup-replace-blocked-no-account = Det finns inget konto att ta med.
-setup-replace-blocked-full = Dess disk har för lite ledigt utrymme för Luft. Frigör ungefär { $size } på den och starta sedan Luft igen.
-setup-replace-blocked-too-small = Dess systempartition är för liten. Luft behöver minst { $size }.
-setup-replace-blocked-running = Luft startar från systemet just nu. Starta Luft från ett USB-minne för att ersätta det.
-setup-replace-blocked-read-only = Disken är skrivskyddad.
 
 ## Connecting to the internet
 
@@ -221,8 +178,6 @@ setup-network-join = Anslut
 ## Account
 
 setup-account-title = Vem använder den här datorn?
-setup-account-password-title = Välj ett lösenord för { $name }
-setup-account-description = Du kan lägga till fler personer senare i Inställningar.
 setup-account-full-name = Ditt namn
 setup-account-full-name-example = Astrid Lindgren
 setup-account-user-name = Användarnamn
@@ -289,14 +244,7 @@ setup-secure-boot-get-code = Hämta en kod
 
 ## Encryption
 
-setup-protect-title = Skydda dina filer
-setup-protect-tpm = Kryptera datorn så att ingen kan läsa dina filer utan att logga in, även om den kommer bort. Den låses upp av sig själv när den startar.
-setup-protect-passphrase = Kryptera datorn så att ingen kan läsa dina filer utan din lösenfras, även om den kommer bort.
-setup-protect-passphrase-secure-boot-off = Kryptera datorn så att ingen kan läsa dina filer utan lösenfrasen, även om datorn kommer bort. Aktivera Secure Boot i datorns startinställningar så kan Luft låsa upp sig självt.
 setup-protect-keep-safe = Förvara återställningsnyckeln på ett säkert ställe, skilt från den här datorn.
-setup-protect-passphrase-label = Lösenfras
-setup-protect-repeat = Skriv den igen
-setup-protect-mismatch = De stämmer inte överens
 setup-protect-key-label = Återställningsnyckel { $key }
 setup-protect-save-usb = Spara på en USB-disk…
 setup-protect-print = Skriv ut…
@@ -311,8 +259,6 @@ setup-protect-printed = Skickat till skrivaren. Förvara sidan på en säker pla
 setup-protect-written = Nedskrivet och kontrollerat. Förvara papperet på en säker plats.
 setup-protect-print-failed = Nyckeln kunde inte skrivas ut
 setup-protect-close = Stäng
-setup-protect-skip = Kryptera inte
-setup-protect-encrypt = Kryptera
 setup-protect-claiming = Förbereder
 
 ## Fingerprint
@@ -345,7 +291,6 @@ setup-ready-start = Börja använda Luft
 setup-handed-over-title = Redo för ägaren
 setup-handed-over-description = När datorn startas väljer ägaren språk, konto och lösenord.
 setup-handed-over-secure-boot = Secure Boot är aktiverat
-setup-handed-over-sealed = Disken är förseglad
 setup-shut-down = Stäng av
 setup-welcome-title = Välkommen till din nya dator
 setup-welcome-line = Några frågor, sedan är den din.

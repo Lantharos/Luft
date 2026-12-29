@@ -1,4 +1,4 @@
-use std::io::{self, Read};
+use std::io;
 use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
 use std::os::unix::net::UnixDatagram;
 use std::path::{Path, PathBuf};
@@ -8,7 +8,6 @@ use rustix::fs::inotify::{self, CreateFlags, WatchFlags};
 use rustix::time::{ClockId, clock_gettime};
 
 const REQUESTS: &str = "/run/systemd/ask-password";
-pub const SHELL: &str = "sushi:shell";
 const LONGEST_SECRET: usize = 1024;
 
 pub struct Secret(Vec<u8>);
@@ -33,31 +32,6 @@ impl Default for Secret {
 }
 
 impl Secret {
-    pub fn read_line(mut source: impl Read) -> io::Result<Self> {
-        let mut secret = Self::default();
-        secret.0.resize(LONGEST_SECRET, 0);
-        let mut length = 0;
-        while length < LONGEST_SECRET {
-            match source.read(&mut secret.0[length..])? {
-                0 => break,
-                read => length += read,
-            }
-        }
-        secret.wipe_from(length);
-        let mut beyond = [0u8; 1];
-        if source.read(&mut beyond)? > 0 {
-            wipe(&mut beyond);
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                format!("the answer is longer than {LONGEST_SECRET} bytes"),
-            ));
-        }
-        while secret.0.last() == Some(&b'\n') {
-            secret.0.pop();
-        }
-        Ok(secret)
-    }
-
     pub fn push(&mut self, character: char) {
         let mut encoded = [0u8; 4];
         let encoded = character.encode_utf8(&mut encoded).as_bytes();
@@ -256,8 +230,5 @@ mod tests {
         (0..LONGEST_SECRET).for_each(|_| secret.push('ë'));
         assert_eq!(secret.0.len(), LONGEST_SECRET);
         assert_eq!(secret.0.as_ptr(), allocated);
-        assert!(Secret::read_line([b'a'; LONGEST_SECRET + 1].as_slice()).is_err());
-        let line = Secret::read_line(b"correct horse\n".as_slice()).unwrap();
-        assert_eq!(line.bytes(), b"correct horse");
     }
 }

@@ -44,8 +44,6 @@ setup-destination-whole-title = Kies een schijf
 setup-destination-whole-description = Luft gebruikt de hele schijf. Alles wat erop staat, wordt gewist.
 setup-destination-custom-title = Kies de ruimte voor Luft
 setup-destination-custom-description = Gebruik Schijven om je schijven zelf in te delen.
-setup-destination-replace-title = { $system } vervangen
-setup-destination-replace-description = Luft neemt de plaats in en houdt wat van jou is.
 setup-destination-meet-title = Naast Windows
 setup-destination-meet-description = Meet Luft heeft deze ruimte al gemaakt, dus Windows blijft precies zoals het is.
 setup-destination-meet-drive-title = Op { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Op { $drive }
 setup-destination-meet-drive-choice-description = De { $size } gebruiken die Meet Luft op { $drive } heeft gemaakt.
 setup-destination-alongside-choice = Naast { $windows }
 setup-destination-alongside-choice-description = Windows en de bestanden houden, en Luft een deel van de schijf geven.
-setup-destination-replace-choice = { $system } vervangen
-setup-destination-replace-choice-description = Je bestanden, je account en je instellingen houden, en Luft de plaats laten innemen.
 setup-destination-whole-choice = Een hele schijf gebruiken
 setup-destination-whole-choice-description = Een schijf wissen en helemaal aan Luft geven.
 setup-destination-try-choice = Luft alleen uitproberen
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Zelf partities indelen in Schijven
 
 setup-destination-more-options = Meer opties
 setup-destination-starting = Starten
-setup-destination-replace = Vervangen
 setup-destination-install = Luft installeren
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = { $system } vervangen?
 setup-confirm-erase-title = { $drive } wissen?
 setup-confirm-shrink-title = Windows verkleinen tot { $size }?
 setup-confirm-meet-title = Luft naast Windows installeren?
 setup-confirm-meet-drive-title = Luft op { $drive } installeren?
 setup-confirm-free-title = Luft in de vrije ruimte installeren?
-setup-confirm-replace-keep-old = Luft begint meteen met kopiëren. Het oude systeem start daarna niet meer, en de bestanden ervan blijven tot je ze verwijdert.
-setup-confirm-replace-erase-old = Luft begint meteen met kopiëren. Het oude systeem wordt definitief gewist, en je bestanden blijven waar ze zijn.
 setup-confirm-erase-description = Alles op deze schijf wordt definitief gewist, ook andere systemen en bestanden.
 setup-confirm-install-description = Luft begint meteen met kopiëren. Ondertussen kun je je account instellen.
 setup-confirm-erase = Wissen en installeren
@@ -114,7 +106,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Schijven
 setup-drives-none = Er is geen schijf die Luft kan gebruiken. Sluit er een aan en kijk opnieuw.
-setup-drive-has-windows = Bevat { $windows }
+setup-drive-has-systems = Bevat { $systems }
 setup-drive-empty = Leeg
 setup-drive-partitions = { $count ->
     [one] Bevat { $count } partitie
@@ -130,35 +122,6 @@ setup-custom-free-label = Vrije ruimte
 setup-custom-free-space = { $size } vrije ruimte
 setup-custom-on-drive = Op { $drive }
 setup-custom-none = Maak in Schijven minstens { $size } vrije ruimte en kijk dan opnieuw. Luft komt in de ruimte die je vrijlaat.
-
-## Replacing a Linux system
-
-setup-replace-stays = Wat blijft
-setup-replace-changes = Wat verandert
-setup-replace-keeps-account = Je bestanden en je account { $account }
-setup-replace-keeps-account-password = Je bestanden en je account { $account } met het wachtwoord
-setup-replace-keeps-accounts = { $count ->
-    [one] Het andere account erop, met de bestanden
-   *[other] De { $count } andere accounts erop, met hun bestanden
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } netwerkverbinding, met het wifiwachtwoord
-   *[other] { $count } netwerkverbindingen, met de wifiwachtwoorden
-}
-setup-replace-keeps-drives = { $drives }, net als eerst gekoppeld bij het opstarten
-setup-replace-keeps-hostname = De naam van de computer, { $hostname }, en de SSH-sleutels
-setup-replace-keeps-old = { $system } start niet meer. De systeembestanden blijven bewaard als old-system tot je ze verwijdert in Schijven of Instellingen.
-setup-replace-erases-system = De systeempartitie van { $system } wordt gewist. Je bestanden staan op een eigen partitie en blijven zoals ze zijn.
-setup-replace-clears-boot = De /boot-partitie wordt leeggemaakt voor de opstartbestanden van Luft.
-setup-replace-apps = Apps die erin zijn geïnstalleerd, gaan niet mee. Haal ze opnieuw op in Schelf.
-
-setup-replace-blocked-encrypted = Het is versleuteld, dus vervangen met behoud van je bestanden wordt nog niet ondersteund.
-setup-replace-blocked-single = Je bestanden delen één partitie met het systeem, dus vervangen met behoud van je bestanden wordt nog niet ondersteund.
-setup-replace-blocked-layout = De schijf is zo ingedeeld dat Luft het systeem nog niet kan vervangen.
-setup-replace-blocked-startup = De EFI-systeempartitie is te klein voor Luft en er is geen /boot-partitie om in plaats daarvan te gebruiken.
-setup-replace-blocked-no-account = Er is geen account om mee te nemen.
-setup-replace-blocked-running = Luft start op dit moment vanaf dit systeem. Start Luft vanaf een usb-stick om het te vervangen.
-setup-replace-blocked-read-only = De schijf is alleen-lezen.
 
 ## Connecting to the internet
 
@@ -179,7 +142,6 @@ setup-network-join = Verbinden
 ## Account
 
 setup-account-title = Wie gebruikt deze computer?
-setup-account-description = Met dit account meld je je aan. Je kunt later meer mensen toevoegen in Instellingen.
 setup-account-full-name = Je naam
 setup-account-full-name-example = Rembrandt van Rijn
 setup-account-user-name = Gebruikersnaam
@@ -215,15 +177,7 @@ setup-secure-boot-getting = Je code wordt opgehaald
 
 ## Encryption
 
-setup-protect-title = Je bestanden beschermen
-setup-protect-tpm = Versleutel deze computer, zodat niemand je bestanden kan lezen zonder zich aan te melden, ook niet als je hem kwijtraakt. Hij ontgrendelt vanzelf bij het opstarten.
-setup-protect-passphrase = Versleutel deze computer, zodat niemand je bestanden kan lezen zonder je wachtwoordzin, ook niet als je de computer kwijtraakt.
 setup-protect-keep-safe = Bewaar deze herstelsleutel op een veilige plek, niet bij deze computer. Je hebt hem nodig als de computer zichzelf ooit niet kan ontgrendelen.
-setup-protect-passphrase-label = Wachtwoordzin
-setup-protect-repeat = Typ hem opnieuw
-setup-protect-mismatch = Ze komen niet overeen
-setup-protect-skip = Niet versleutelen
-setup-protect-encrypt = Versleutelen
 
 ## Fingerprint
 

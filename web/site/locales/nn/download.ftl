@@ -40,5 +40,5 @@ download-needs-usb-value = 4 GB eller meir, viss du brukar ein
 
 download-usb-heading = Med minnepinne
 download-usb-write = Skriv ISO-fila med Meet Luft, Fedora Media Writer, balenaEtcher eller Rufus i DD-modus. Ein Ventoy-pinne verkar òg: kopier ISO-fila over på han.
-download-usb-start = Start datamaskinen frå pinnen via oppstartsmenyen, vanlegvis F12, F11 eller Esc medan logoen blir vist. Han opnar Installer Luft, som kan leggje Luft ved sida av Windows, på ein heil disk eller i staden for eit anna Linux-system, eller berre la deg prøve det.
+download-usb-start = Start datamaskinen frå pinnen via oppstartsmenyen, vanlegvis F12, F11 eller Esc medan logoen blir vist. Han opnar Installer Luft, som kan leggje Luft ved sida av Windows eller på ein heil disk, eller berre la deg prøve det.
 download-usb-check = For å sjekke ei nedlasting legg du kontrollsumfila ved sida av og køyrer <code>sha256sum -c</code> med kontrollsumfila på Linux, eller samanliknar med <code>Get-FileHash</code> på Windows.

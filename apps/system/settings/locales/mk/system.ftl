@@ -99,9 +99,6 @@ settings-login-signing-in = Најавување
 settings-login-session = Стандардна сесија
 settings-login-session-description = Се користи освен ако некој не избере друга
 settings-login-session-automatic = Автоматски
-settings-login-automatic = Автоматска најава
-settings-login-automatic-description = Најавува без лозинка при стартување
-settings-login-automatic-off = Исклучено
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Меморија
 settings-about-storage = Складиште
 settings-about-manage-drives = Управувај со дисковите
 settings-about-mount-internal = Монтирај ги внатрешните дискови при најава
-settings-about-old-system = Зачуван кога Luft го замени · { $size }
 settings-about-other-system = Отстранете го за Luft да добие { $size }
 settings-about-remove = Отстрани
 settings-about-software = Софтвер

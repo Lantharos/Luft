@@ -38,10 +38,6 @@ check-space-erase-drive = { $drive } diski silinirse o diskte ona yer var.
 check-space-short = Yeterli boş alan yok
 check-space-short-windows = Luft’un, Windows’un ayırabileceği yaklaşık { $needed } GB alana ihtiyacı var. Windows’ta örneğin Disk Temizleme ile { $missing } GB yer açın ve yeniden denetleyin.
 check-space-short-linux = Luft’un başlayabilmesi için yaklaşık { $needed } GB alan gerekir. { $missing } GB yer açın ve yeniden denetleyin.
-check-system-replaceable = Luft onun yerini alabilir ve dosyalarınızı, hesabınızı ve ayarlarınızı korur.
-check-system-single = Dosyalarınız sistemle aynı bölümde, bu yüzden dosyaları koruyarak sistemin yerine yükleme henüz desteklenmiyor. Luft’u denemek ve yüklemek mümkün.
-check-system-encrypted = Sistem şifreli, bu yüzden dosyalarınızı koruyarak yerine yükleme henüz desteklenmiyor.
-check-system-unknown = Diski, Luft’un dosyalarınızı koruyarak henüz yerine geçemeyeceği bir düzende.
 check-encryption-off = Windows şifreli değil
 check-encryption-off-detail = Luft’u yükle, Windows ayarlarını ve Bluetooth cihazlarınızı okuyabilir.
 check-encryption-on = Windows BitLocker ile şifrelenmiş
@@ -196,9 +192,6 @@ drive-folder-not-startable = Bu klasörden başlatılamaz: { $folder }
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft artık bu bilgisayarda değil
-luft-not-resizable = Luft’un boyutu şu anda Windows’tan değiştirilemiyor
-luft-size-not-allowed = Luft bu boyutta olamaz
-luft-space-promised = Bu alan Luft için ayrıldı. Önce değişikliği iptal edin.
 luft-no-start-entry = Luft’un önyükleme girdisi bulunamadı
 
 ## Errors while getting Luft

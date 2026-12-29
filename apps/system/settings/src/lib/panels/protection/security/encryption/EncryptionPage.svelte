@@ -6,7 +6,6 @@
 	import DrivesCard from './DrivesCard.svelte';
 	import Homes from './homes/Homes.svelte';
 	import EncryptionHero from './EncryptionHero.svelte';
-	import UnlockCards from './unlocking/UnlockCards.svelte';
 
 	let { trust, onclose }: { trust: Trust; onclose: () => void } = $props();
 
@@ -14,14 +13,12 @@
 </script>
 
 <SubPage title={t('settings-encryption')} {onclose}>
-	<EncryptionHero {disk} withoutKey={trust.startup.withoutKey} />
+	<EncryptionHero {disk} />
 
 	{#if disk.encrypted || trust.drives.available}
 		<Dash>
-			{#if disk.encrypted && disk.privateHomes}
-				<Homes ready={disk.recoveryUsers} kept={disk.keptHomes} available={disk.tpmUnlocks} trusted={disk.unlock.includes('tpm')} />
-			{:else if disk.encrypted}
-				<UnlockCards {trust} />
+			{#if disk.encrypted}
+				<Homes ready={disk.recoveryUsers} kept={disk.keptHomes} available={disk.tpmUnlocks} trusted={disk.trusted} />
 			{/if}
 			{#if trust.drives.available}
 				<DrivesCard drives={trust.drives} />

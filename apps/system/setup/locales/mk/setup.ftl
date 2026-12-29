@@ -44,8 +44,6 @@ setup-destination-whole-title = Избор на диск
 setup-destination-whole-description = Luft го зазема целиот диск. Сè на него се брише.
 setup-destination-custom-title = Избор на простор за Luft
 setup-destination-custom-description = Распоредете ги дисковите по ваша волја во Дискови.
-setup-destination-replace-title = Замена на системот { $system }
-setup-destination-replace-description = Luft го зазема неговото место и го задржува она што е ваше.
 setup-destination-meet-title = Покрај Windows
 setup-destination-meet-description = Meet Luft веќе го направи ова место, па Windows останува токму каков што е.
 setup-destination-meet-drive-title = На дискот { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = На дискот { $drive }
 setup-destination-meet-drive-choice-description = Користете ги { $size } што Meet Luft ги направи на дискот { $drive }.
 setup-destination-alongside-choice = Покрај { $windows }
 setup-destination-alongside-choice-description = Задржете го Windows и неговите датотеки, а на Luft дајте му дел од неговиот диск.
-setup-destination-replace-choice = Замени го системот { $system }
-setup-destination-replace-choice-description = Задржете ги датотеките, сметката и поставките, а Luft нека го заземе неговото место.
 setup-destination-whole-choice = Користи цел диск
 setup-destination-whole-choice-description = Избришете диск и дајте му го целиот на Luft.
 setup-destination-try-choice = Само пробај го Luft
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Сами распоредете г
 
 setup-destination-more-options = Повеќе опции
 setup-destination-starting = Се стартува
-setup-destination-replace = Замени
 setup-destination-install = Инсталирај Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Да се замени системот { $system }?
 setup-confirm-erase-title = Да се избрише дискот { $drive }?
 setup-confirm-shrink-title = Да се намали Windows на { $size }?
 setup-confirm-meet-title = Да се инсталира Luft до Windows?
 setup-confirm-meet-drive-title = Да се инсталира Luft на дискот { $drive }?
 setup-confirm-free-title = Да се инсталира Luft во слободниот простор?
-setup-confirm-replace-keep-old = Luft веднаш почнува со копирање. Стариот систем повеќе нема да се стартува, а неговите датотеки остануваат додека не ги отстраните.
-setup-confirm-replace-erase-old = Luft веднаш почнува со копирање. Стариот систем се брише засекогаш, а вашите датотеки остануваат каде што се.
 setup-confirm-erase-description = Сè на овој диск се брише засекогаш, вклучувајќи други системи и датотеки.
 setup-confirm-install-description = Luft веднаш почнува со копирање. Во меѓувреме можете да ја поставите сметката.
 setup-confirm-erase = Избриши и инсталирај
@@ -114,7 +106,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Дискови
 setup-drives-none = Нема диск што Luft може да го користи. Поврзете еден и прегледајте повторно.
-setup-drive-has-windows = Има { $windows }
+setup-drive-has-systems = Има { $systems }
 setup-drive-empty = Празен
 setup-drive-partitions = { $count ->
     [one] Има { $count } партиција
@@ -130,35 +122,6 @@ setup-custom-free-label = Слободен простор
 setup-custom-free-space = { $size } слободен простор
 setup-custom-on-drive = На дискот { $drive }
 setup-custom-none = Направете најмалку { $size } слободен простор во Дискови, па прегледајте повторно. Luft се инсталира во просторот што ќе го оставите слободен.
-
-## Replacing a Linux system
-
-setup-replace-stays = Што останува
-setup-replace-changes = Што се менува
-setup-replace-keeps-account = Вашите датотеки и вашата сметка { $account }
-setup-replace-keeps-account-password = Вашите датотеки и вашата сметка { $account } со нејзината лозинка
-setup-replace-keeps-accounts = { $count ->
-    [one] Другата сметка во системот, со своите датотеки
-   *[other] Другите { $count } сметки во системот, со своите датотеки
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } мрежна врска, со својата лозинка за Wi-Fi
-   *[other] { $count } мрежни врски, со лозинките за Wi-Fi
-}
-setup-replace-keeps-drives = { $drives }, кои се приклучуваат при стартување како досега
-setup-replace-keeps-hostname = Името на компјутерот, { $hostname }, и неговите SSH-клучеви
-setup-replace-keeps-old = Системот { $system } повеќе не се стартува. Неговите системски датотеки се чуваат како old-system додека не ги отстраните во Дискови или Поставки.
-setup-replace-erases-system = Системската партиција на { $system } се брише. Вашите датотеки се на посебна партиција и остануваат какви што се.
-setup-replace-clears-boot = Неговата партиција /boot се празни за да ги собере датотеките за стартување на Luft.
-setup-replace-apps = Апликациите инсталирани во него не се пренесуваат. Преземете ги повторно од Schelf.
-
-setup-replace-blocked-encrypted = Шифриран е, па замената со задржување на датотеките сè уште не е поддржана.
-setup-replace-blocked-single = Вашите датотеки делат една партиција со системот, па замената со нивно задржување сè уште не е поддржана.
-setup-replace-blocked-layout = Неговиот диск е распореден на начин што Luft сè уште не може да го замени.
-setup-replace-blocked-startup = Неговата EFI-системска партиција е премала за Luft, а нема партиција /boot што би се користела наместо неа.
-setup-replace-blocked-no-account = Нема сметка што може да се пренесе.
-setup-replace-blocked-running = Luft моментално се стартува од него. Стартувајте го Luft од USB-меморија за да го замените.
-setup-replace-blocked-read-only = Неговиот диск е само за читање.
 
 ## Connecting to the internet
 
@@ -179,7 +142,6 @@ setup-network-join = Поврзи се
 ## Account
 
 setup-account-title = Кој го користи овој компјутер?
-setup-account-description = Со оваа сметка се најавувате. Подоцна можете да додадете други луѓе во Поставки.
 setup-account-full-name = Вашето име
 setup-account-full-name-example = Блаже Конески
 setup-account-user-name = Корисничко име
@@ -215,15 +177,7 @@ setup-secure-boot-getting = Се зема кодот
 
 ## Encryption
 
-setup-protect-title = Заштита на датотеките
-setup-protect-tpm = Шифрирајте го компјутерот за никој да не може да ги чита вашите датотеки без најава, дури и ако го изгубите. Се отклучува сам при стартување.
-setup-protect-passphrase = Шифрирајте го компјутерот за никој да не може да ги чита вашите датотеки без вашата тајна фраза, дури и ако го изгубите.
 setup-protect-keep-safe = Чувајте го овој клуч за обновување на безбедно место, подалеку од овој компјутер. Ќе ви треба ако компјутерот некогаш не може да се отклучи сам.
-setup-protect-passphrase-label = Тајна фраза
-setup-protect-repeat = Внесете ја повторно
-setup-protect-mismatch = Не се совпаѓаат
-setup-protect-skip = Не шифрирај
-setup-protect-encrypt = Шифрирај
 
 ## Fingerprint
 

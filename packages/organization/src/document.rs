@@ -35,6 +35,8 @@ pub struct Enrollment {
     pub serial: u64,
     pub policy: Table,
     pub text: String,
+    /// What Luft leaves out of the policy, and why.
+    pub mistakes: Vec<String>,
     endorsement: Option<String>,
 }
 
@@ -68,7 +70,7 @@ fn body(signed: &Signed) -> Result<Table, Error> {
 impl Document {
     /// Reads a release only when `key` signed it, directly or by signing it again, and an
     /// enrollment file when the key it names signed it, leaving whether to trust that key to
-    /// the caller.
+    /// the caller. An enrollment file's policy may have mistakes.
     pub fn read(text: &str, key: &PublicKey) -> Result<Self, Error> {
         let signed = Signed::open(text)?;
         match body(&signed)?.remove(RELEASE) {
@@ -80,14 +82,20 @@ impl Document {
                 })?;
                 Release::from(release).map(Self::Release)
             }
-            None => Enrollment::read(text).map(|enrollment| Self::Enrollment(Box::new(enrollment))),
+            None => Enrollment::open(text).map(|enrollment| Self::Enrollment(Box::new(enrollment))),
         }
     }
 }
 
 impl Enrollment {
-    /// Reads an enrollment file signed by the key it names, or a rotation that carries one.
+    /// Reads an enrollment file handed to this computer, refusing one whose policy has mistakes.
     pub fn read(text: &str) -> Result<Self, Error> {
+        Self::open(text)?.without_mistakes()
+    }
+
+    /// Reads an enrollment file signed by the key it names, or a rotation that carries one,
+    /// leaving mistakes out of its policy.
+    pub fn open(text: &str) -> Result<Self, Error> {
         let signed = Signed::open(text)?;
         let carried =
             Signed::open(signed.body).and_then(|inner| Self::signed_by_its_key(inner, signed.body));
@@ -104,6 +112,14 @@ impl Enrollment {
         let enrollment = Self::from(body(&signed)?, text)?;
         enrollment.key.verify(&signed)?;
         Ok(enrollment)
+    }
+
+    pub(crate) fn without_mistakes(self) -> Result<Self, Error> {
+        if self.mistakes.is_empty() {
+            Ok(self)
+        } else {
+            Err(Error::Policy(self.mistakes))
+        }
     }
 
     /// Whether `key` signed this file again, handing its computers over to the key it names.
@@ -123,9 +139,8 @@ impl Enrollment {
         if !header.address.starts_with("https://") || header.address.contains(char::is_whitespace) {
             return Err(Error::Address(header.address));
         }
-        let policy = luft_policy::check(&toml::to_string(&table).map_err(unreadable)?)
-            .map_err(Error::Policy)?;
-        let name = policy
+        let mistakes = luft_policy::leave_out_mistakes(&mut table);
+        let name = table
             .get("organization")
             .and_then(|organization| organization.get("name"))
             .and_then(Value::as_str)
@@ -138,8 +153,9 @@ impl Enrollment {
             key,
             address: header.address,
             serial: header.serial,
-            policy,
+            policy: table,
             text: text.to_owned(),
+            mistakes,
             endorsement: None,
         })
     }

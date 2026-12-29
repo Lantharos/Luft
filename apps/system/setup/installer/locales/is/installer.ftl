@@ -16,8 +16,6 @@ installer-write-failed = Ekki tókst að skrifa { $path }
 
 installer-drive-gone = Þessi diskur er ekki lengur tengdur.
 installer-drive-unusable = Ekki er hægt að setja Luft upp á þessum diski.
-installer-system-gone = Þetta kerfi er ekki lengur til staðar.
-installer-system-unreplaceable = Luft getur ekki enn komið í stað { $system }.
 installer-drive-running = Luft er ræst af þessum diski núna, svo ekki er hægt að eyða honum.
 installer-windows-unshrinkable = Ekki er hægt að minnka Windows á þessum diski.
 installer-size-wont-fit = Þessi stærð kemst ekki fyrir við hlið Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Nýja kerfið þekkir ekki tímabeltið { $zone }.
 installer-esp-partition-failed = Ekki tókst að búa til EFI-kerfisdisksneiðina
 installer-startup-partition-failed = Ekki tókst að búa til disksneiðina fyrir ræsiskrár Luft
 installer-root-partition-failed = Ekki tókst að búa til disksneiðina fyrir Luft
-installer-encryption-failed = Ekki tókst að dulrita disksneiðina fyrir Luft
 installer-shrink-failed = Ekki tókst að minnka Windows
 installer-no-esp = Diskurinn er ekki með EFI-kerfisdisksneið
 installer-no-root = Engin disksneið var búin til fyrir Luft
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Uppsetning nýja kerfisins hefur ekkert heiti
 installer-deployment-unopened = Ekki tókst að opna nýja kerfið
 installer-boot-menu-failed = Ekki tókst að setja ræsivalmynd Luft á EFI-kerfisdisksneiðina
 installer-key-queue-failed = Ekki tókst að setja Secure Boot-lykil Luft í biðröð fyrir næstu endurræsingu
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Ekki er hægt að dulrita Luft þegar það heldur skrám gamla kerfisins við hliðina á sér.
-installer-leftovers-failed = Ekki tókst að hreinsa það sem fyrri tilraun skildi eftir
-installer-default-failed = Ekki tókst að gera Luft að kerfinu sem ræsist
-installer-relabel-failed = Ekki tókst að merkja skrárnar þínar fyrir Luft
-installer-set-aside-failed = Ekki tókst að leggja gamla kerfið til hliðar
 
 ## Things packed with Meet Luft
 

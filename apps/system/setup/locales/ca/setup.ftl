@@ -44,8 +44,6 @@ setup-destination-whole-title = Trieu un disc
 setup-destination-whole-description = Luft ocupa tot el disc. S’esborra tot el que hi ha.
 setup-destination-custom-title = Trieu l’espai per a Luft
 setup-destination-custom-description = Feu servir Discs per organitzar els discs com vulgueu.
-setup-destination-replace-title = Substitueix { $system }
-setup-destination-replace-description = Luft n’ocupa el lloc i conserva el que és vostre.
 setup-destination-meet-title = Al costat de Windows
 setup-destination-meet-description = Meet Luft ja ha fet aquest espai, així que Windows es queda tal com està.
 setup-destination-meet-drive-title = A { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = A { $drive }
 setup-destination-meet-drive-choice-description = Fes servir els { $size } que Meet Luft ha preparat a { $drive }.
 setup-destination-alongside-choice = Al costat de { $windows }
 setup-destination-alongside-choice-description = Conserva Windows i els seus fitxers, i dona a Luft part del seu disc.
-setup-destination-replace-choice = Substitueix { $system }
-setup-destination-replace-choice-description = Conserva els fitxers, el compte i la configuració, i deixa que Luft n’ocupi el lloc.
 setup-destination-whole-choice = Fes servir un disc sencer
 setup-destination-whole-choice-description = Esborra un disc i dona’l sencer a Luft.
 setup-destination-try-choice = Prova Luft sense instal·lar-lo
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Organitza les particions manualmen
 
 setup-destination-more-options = Més opcions
 setup-destination-starting = S’està iniciant
-setup-destination-replace = Substitueix
 setup-destination-install = Instal·la Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Voleu substituir { $system }?
 setup-confirm-erase-title = Voleu esborrar { $drive }?
 setup-confirm-shrink-title = Voleu reduir Windows a { $size }?
 setup-confirm-meet-title = Voleu instal·lar Luft al costat de Windows?
 setup-confirm-meet-drive-title = Voleu instal·lar Luft a { $drive }?
 setup-confirm-free-title = Voleu instal·lar Luft a l’espai lliure?
-setup-confirm-replace-keep-old = Luft comença a copiar-se de seguida. El sistema antic ja no s’iniciarà, i els seus fitxers es conserven fins que els suprimiu.
-setup-confirm-replace-erase-old = Luft comença a copiar-se de seguida. El sistema antic s’esborra definitivament, i els vostres fitxers es queden on són.
 setup-confirm-erase-description = S’esborra definitivament tot el que hi ha en aquest disc, inclosos altres sistemes i fitxers.
 setup-confirm-install-description = Luft comença a copiar-se de seguida. Mentrestant podeu configurar el compte.
 setup-confirm-erase = Esborra i instal·la
@@ -114,7 +106,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Discs
 setup-drives-none = No hi ha cap disc que Luft pugui fer servir. Connecteu-ne un i torneu a mirar.
-setup-drive-has-windows = Té { $windows }
+setup-drive-has-systems = Té { $systems }
 setup-drive-empty = Buit
 setup-drive-partitions = { $count ->
     [one] Té { $count } partició
@@ -130,35 +122,6 @@ setup-custom-free-label = Espai lliure
 setup-custom-free-space = { $size } d’espai lliure
 setup-custom-on-drive = A { $drive }
 setup-custom-none = Deixeu almenys { $size } d’espai lliure a Discs i torneu a mirar. Luft s’instal·la a l’espai que deixeu lliure.
-
-## Replacing a Linux system
-
-setup-replace-stays = Què es conserva
-setup-replace-changes = Què canvia
-setup-replace-keeps-account = Els vostres fitxers i el compte { $account }
-setup-replace-keeps-account-password = Els vostres fitxers i el compte { $account } amb la seva contrasenya
-setup-replace-keeps-accounts = { $count ->
-    [one] L’altre compte que hi ha, amb els seus fitxers
-   *[other] Els altres { $count } comptes que hi ha, amb els seus fitxers
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } connexió de xarxa, amb la contrasenya del Wi-Fi
-   *[other] { $count } connexions de xarxa, amb les contrasenyes del Wi-Fi
-}
-setup-replace-keeps-drives = { $drives }, muntats en arrencar com abans
-setup-replace-keeps-hostname = El nom de l’ordinador, { $hostname }, i les seves claus SSH
-setup-replace-keeps-old = { $system } deixa d’iniciar-se. Els seus fitxers de sistema es conserven com a old-system fins que els suprimiu a Discs o a la Configuració.
-setup-replace-erases-system = S’esborra la partició del sistema de { $system }. Els vostres fitxers són en una partició pròpia i es queden com estan.
-setup-replace-clears-boot = Es buida la partició /boot per guardar-hi els fitxers d’arrencada de Luft.
-setup-replace-apps = Les aplicacions que hi tenia instal·lades no es traspassen. Torneu-les a obtenir a Schelf.
-
-setup-replace-blocked-encrypted = Està xifrat, així que encara no es pot substituir conservant els vostres fitxers.
-setup-replace-blocked-single = Els vostres fitxers comparteixen partició amb el sistema, així que encara no es pot substituir conservant-los.
-setup-replace-blocked-layout = El seu disc està organitzat d’una manera que Luft encara no pot substituir.
-setup-replace-blocked-startup = La seva partició del sistema EFI és massa petita per a Luft, i no hi ha cap partició /boot per fer servir en lloc seu.
-setup-replace-blocked-no-account = No té cap compte per traspassar.
-setup-replace-blocked-running = Luft s’està executant des d’aquest sistema ara mateix. Inicieu Luft des d’una memòria USB per substituir-lo.
-setup-replace-blocked-read-only = El seu disc és només de lectura.
 
 ## Connecting to the internet
 
@@ -179,7 +142,6 @@ setup-network-join = Connecta
 ## Account
 
 setup-account-title = Qui farà servir aquest ordinador?
-setup-account-description = Aquest és el compte amb què inicieu la sessió. Podeu afegir més persones més endavant a la Configuració.
 setup-account-full-name = El vostre nom
 setup-account-full-name-example = Mercè Rodoreda
 setup-account-user-name = Nom d’usuari
@@ -215,15 +177,7 @@ setup-secure-boot-getting = S’està obtenint el codi
 
 ## Encryption
 
-setup-protect-title = Protegiu els vostres fitxers
-setup-protect-tpm = Xifreu aquest ordinador perquè ningú pugui llegir els vostres fitxers sense iniciar la sessió, encara que el perdeu. Es desbloqueja sol en arrencar.
-setup-protect-passphrase = Xifreu aquest ordinador perquè ningú pugui llegir els vostres fitxers sense la vostra frase de pas, encara que el perdeu.
 setup-protect-keep-safe = Guardeu aquesta clau de recuperació en un lloc segur, lluny d’aquest ordinador. La necessitareu si algun dia l’ordinador no es pot desbloquejar sol.
-setup-protect-passphrase-label = Frase de pas
-setup-protect-repeat = Torneu-la a escriure
-setup-protect-mismatch = No coincideixen
-setup-protect-skip = No xifris
-setup-protect-encrypt = Xifra
 
 ## Fingerprint
 

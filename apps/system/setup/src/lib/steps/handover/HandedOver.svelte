@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Lock from '@luft/symbols/icons/lock';
 	import ShieldCheck from '@luft/symbols/icons/shield-check';
 	import { t } from '@luft/i18n';
 	import { commands } from '#lib/bindings.js';
@@ -11,12 +10,7 @@
 	let left = $state(false);
 	let problem = $state('');
 
-	let facts = $derived(
-		[
-			{ icon: ShieldCheck, title: t('setup-handed-over-secure-boot'), holds: setup.trust?.secureBoot === 'on' && setup.trust.key === 'enrolled' },
-			{ icon: Lock, title: t('setup-handed-over-sealed'), holds: setup.trust?.sealed ?? false }
-		].filter((fact) => fact.holds)
-	);
+	let secured = $derived(setup.trust?.secureBoot === 'on' && setup.trust.key === 'enrolled');
 
 	async function shutDown() {
 		problem = '';
@@ -35,14 +29,12 @@
 </script>
 
 <StepFrame title={t('setup-handed-over-title')} description={t('setup-handed-over-description')}>
-	<ul class="flex flex-col gap-1">
-		{#each facts as fact (fact.title)}
-			<li class="flex items-center gap-4 px-1 py-2.5">
-				<span class="grid h-10 w-10 flex-none place-items-center rounded-full bg-[var(--surface)] text-[var(--text-soft)]"><fact.icon size={19} /></span>
-				<span class="text-[15px] font-medium">{fact.title}</span>
-			</li>
-		{/each}
-	</ul>
+	{#if secured}
+		<div class="flex items-center gap-4 px-1 py-2.5">
+			<span class="grid h-10 w-10 flex-none place-items-center rounded-full bg-[var(--surface)] text-[var(--text-soft)]"><ShieldCheck size={19} /></span>
+			<span class="text-[15px] font-medium">{t('setup-handed-over-secure-boot')}</span>
+		</div>
+	{/if}
 	{#if problem}
 		<p class="mt-5 text-[13.5px] text-[var(--danger)]">{problem}</p>
 	{/if}

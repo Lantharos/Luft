@@ -57,7 +57,7 @@
 			title={t('settings-encryption')}
 			icon={HardDrive}
 			tint="protection"
-			value={encryptionSummary(security.trust.disk, security.trust.startup.withoutKey)}
+			value={encryptionSummary(security.trust.disk)}
 			onclick={() => onopen('encryption')}
 		/>
 	{/if}

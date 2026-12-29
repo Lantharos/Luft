@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Peruuta
-settings-protection-continue = Jatka
 settings-protection-close = Sulje
 settings-protection-restart = Käynnistä uudelleen
 settings-protection-remove = Poista
@@ -51,9 +50,6 @@ settings-security-protections = Suojaukset
 settings-security-protected = Laitteesi on suojattu
 settings-security-could-be-safer = Laitteesi voisi olla paremmin suojattu
 settings-security-not-encrypted-description = Sen levyä ei ole salattu, joten kuka tahansa sen irrottava voi lukea tiedostosi.
-settings-security-starts-differently-description = Jos muutit sen Secure Boot -asetuksia, vahvista muutos, niin levyn lukitus avautuu taas itsestään.
-settings-security-needed-recovery-key = Levysi tarvitsi palautusavaimen
-settings-security-needed-recovery-key-description = Yhdistä suojaussiru uudelleen, niin levyn lukitus avautuu itsestään.
 settings-security-firmware-ready-description = Laitteistosi laiteohjelmistopäivitykset odottavat Päivitykset-sivulla.
 settings-security-encrypted-secure-boot = Levysi on salattu, ja Secure Boot valvoo sen käynnistystä.
 settings-security-encrypted = Levysi on salattu.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Nämä eivät ole käytettävissä tässä tietokoneessa:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Laitteen salaus
 settings-encryption-not-encrypted = Pois päältä
-settings-encryption-not-encrypted-reinstall = Pois päältä, ja tämän tietokoneen voi salata vain asentamalla Luftin uudelleen
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Ota käyttöön
-settings-encryption-after-restart = Salaus alkaa, kun käynnistät uudelleen
-settings-encryption-encrypting = Salataan, { $percent } valmiina
-settings-encryption-encrypting-paused = Salataan, keskeytetty kohdassa { $percent }, kunnes tietokone kytketään virtaan
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Älä salaa
-settings-encryption-turn-on-title = Salaa tämä tietokone
-settings-encryption-turn-on-blocked = Tätä tietokonetta ei voi salata juuri nyt
-settings-encryption-turn-on-description = Tiedostosi pysyvät paikoillaan.
-settings-encryption-check-in-place = Luft voi salata osionsa paikallaan.
-settings-encryption-check-not-in-place = Luftin osiota ei voi salata paikallaan. Asenna Luft uudelleen, jotta se voidaan salata.
-settings-encryption-check-plugged-in = Tietokone on kytketty virtaan.
-settings-encryption-check-on-battery = Kytke tietokone virtaan. Salaus kestää hetken, eikä virran pitäisi loppua kesken.
-settings-encryption-save-key-title = Tallenna palautusavain
-settings-encryption-save-key-description = Säilytä sitä jossain muualla kuin tällä tietokoneella.
-settings-encryption-unlock-title = Näin lukitus avataan
-settings-encryption-unlock-chip = Suojaussiru avaa levyn lukituksen itsestään, kun tietokone käynnistyy, kunhan mikään ei muuta käynnistystapaa.
-settings-encryption-unlock-passphrase = Valitse tunnuslause, jonka kirjoitat aina, kun tietokone käynnistyy.
-settings-encryption-ready-title = Valmis salattavaksi
-settings-encryption-summary-room = Luft tekee nyt tilaa osiossaan ja aloittaa salauksen, kun käynnistät uudelleen.
-settings-encryption-summary-background = Sen jälkeen salaus jatkuu taustalla, kun käytät tietokonetta. Pidä tietokone kytkettynä virtaan. Keskeytys vain pysäyttää salauksen hetkeksi.
-settings-encryption-summary-chip = Siihen asti suojaussiru säilyttää palautusavainta, joten uudelleenkäynnistys ei kysy mitään.
-settings-encryption-summary-recovery-key = Siihen asti käynnistyksessä kysytään palautusavainta tunnuslauseen sijaan.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Salaa
-settings-encryption-making-room = Tehdään tilaa
-settings-encryption-unlocks-chip-pin = Lukitus avataan suojaussirulla ja PIN-koodilla
-settings-encryption-unlocks-chip = Lukitus avautuu itsestään suojaussirulla
-settings-encryption-unlocks-passphrase = Kysyy tunnuslausetta käynnistyksessä
-settings-encryption-unlocks-security-key = Lukitus avataan käynnistyksessä suojausavaimella
-settings-encryption-unlocks-recovery-key = Kysyy palautusavainta käynnistyksessä
+settings-encryption-starts-differently = Tietokone käynnistyy nyt eri tavalla
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } salattu asema avautuu tämän tietokoneen mukana
    *[other] { $count } salattua asemaa avautuu tämän tietokoneen mukana
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Tietokone käynnistyy nyt eri tavalla
-settings-encryption-starts-differently-description = Sen Secure Boot -asetukset muuttuivat, joten levy kysyi palautusavainta. Jos teit muutoksen itse, vahvista se, niin lukitus avautuu taas itsestään
-settings-encryption-confirm = Vahvista
-settings-encryption-asked-recovery-key = Levysi kysyi palautusavainta
-settings-encryption-relink-description = Yhdistä suojaussiru uudelleen, niin lukitus avautuu itsestään
-settings-encryption-relink = Yhdistä uudelleen
-settings-encryption-chip-unlock = Avaa lukitus suojaussirulla
-settings-encryption-chip-unlock-on = Kunhan mikään ei muuta tietokoneen käynnistystapaa
-settings-encryption-chip-unlock-off = Tunnuslausetta ei tarvitse kirjoittaa käynnistyksessä
-settings-encryption-pin = PIN-koodi käynnistyksessä
-settings-encryption-change = Vaihda
-settings-encryption-add-pin-row = Lisää PIN-koodi käynnistykseen
-settings-encryption-add-pin-row-description = Pitää levyn lukittuna, vaikka tietokone vietäisiin
-settings-encryption-add-pin = Lisää PIN-koodi
-settings-encryption-new-key-description = Levylläsi ei ollut vielä palautusavainta. Säilytä tätä muualla kuin tässä tietokoneessa.
-settings-encryption-stop-chip-title = Lopetetaanko lukituksen avaus suojaussirulla?
-settings-encryption-stop-chip-passphrase = Tietokone kysyy tunnuslausettasi joka käynnistyksessä.
-settings-encryption-stop-chip-recovery-key = Tietokone kysyy palautusavaintasi joka käynnistyksessä, joten pidä se lähettyvillä.
-settings-encryption-stop-chip = Lopeta
-settings-encryption-remove-pin-title = Poistetaanko PIN-koodi?
-settings-encryption-remove-pin-description = Levyn lukitus avautuu taas itsestään, kun tietokone käynnistyy.
-settings-encryption-remove-pin = Poista PIN-koodi
-settings-encryption-unlock-disk-title = Avaa levyn lukitus
-settings-encryption-unlock-disk-description = Tämä muutos vaatii palautusavaimen tai tunnuslauseen, jonka kirjoitat tietokoneen käynnistyessä.
-settings-encryption-unlock-disk-field = Palautusavain tai tunnuslause
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Kysy myös PIN-koodia
-settings-encryption-chip-setup-description = Tietokoneesi suojaussiru avaa levyn lukituksen itsestään käynnistyksessä, joten tunnuslausetta ei enää tarvitse kirjoittaa ensin.
-settings-encryption-add-pin-title = Lisää PIN-koodi
-settings-encryption-add-pin-description = Kirjoitat sen aina, kun tietokone käynnistyy. Ilman sitä levy pysyy lukittuna, vaikka joku veisi koko tietokoneen.
-settings-encryption-change-pin-title = Vaihda PIN-koodi
-settings-encryption-change-pin-description = Kirjoitat uuden PIN-koodin aina, kun tietokone käynnistyy.
-settings-encryption-change-pin = Vaihda PIN-koodi
-settings-encryption-relink-title = Yhdistä suojaussiru uudelleen
-settings-encryption-relink-pin-description = Kirjoita PIN-koodi, jota haluat käyttää käynnistyksessä.
-settings-encryption-ask-pin-step = Lisää käynnistykseen yhden vaiheen.
-settings-encryption-pin-field = PIN-koodi
-settings-encryption-new-pin-field = Uusi PIN-koodi
-settings-encryption-pin-length = { $min }–{ $max } numeroa
-settings-encryption-pin-digits-only = Käytä vain numeroita
-settings-encryption-pin-too-short = { $min ->
-    [one] Käytä vähintään { $min } numero
-   *[other] Käytä vähintään { $min } numeroa
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Käytä enintään { $max } numero
-   *[other] Käytä enintään { $max } numeroa
-}
-settings-encryption-pins-differ = PIN-koodit eivät täsmää
-settings-encryption-confirm-field = Vahvista
-settings-encryption-type-again = Kirjoita uudelleen
-
-## Recovery key
-
-settings-recovery-title = Palautusavain
-settings-recovery-description = Pääset sisään, jos levyn lukitus ei avaudu itsestään
-settings-recovery-show = Näytä
-settings-recovery-replace = Vaihda
-settings-recovery-replace-title = Vaihdetaanko palautusavain?
-settings-recovery-replace-description = Nykyinen avaimesi lakkaa toimimasta, ja saat tallennettavaksi uuden.
-settings-recovery-replace-key = Vaihda avain
-settings-recovery-shown-title = Palautusavaimesi
-settings-recovery-shown-description = Kirjoita se, jos tietokone joskus kysyy palautusavainta käynnistyksessä. Säilytä kopiota muualla kuin tässä tietokoneessa.
-settings-recovery-fresh-title = Tallenna uusi palautusavain
-settings-recovery-fresh-description = Edellinen avaimesi ei enää toimi. Säilytä tätä paperilla tai salasanojen hallintasovelluksessa.
 
 ## Passwords and keys (the keyring)
 

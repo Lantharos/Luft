@@ -28,7 +28,7 @@ impl Installer {
     ) -> Result<(), Error> {
         polkit::authorize(connection, header, INSTALL).await?;
         let request = Zeroizing::new(request);
-        let mut request: InstallPlan = serde_json::from_str(&request).map_err(|error| {
+        let request: InstallPlan = serde_json::from_str(&request).map_err(|error| {
             Error::Failed(t!(
                 L10N,
                 "installer-request-invalid",
@@ -43,33 +43,18 @@ impl Installer {
             .transpose()
             .map_err(|error| Error::Failed(error.to_string()))?;
         let requirements = install::configure::organization::requirements(organization.as_ref());
-        let (for_someone_else, encryption) = (request.for_someone_else, request.encryption.take());
+        let for_someone_else = request.for_someone_else;
         let config = self.config.clone();
         let handoff = self.meet.clone();
         let scratch = self.options.target.with_extension("moving-box");
-        let (destination, windows) = Self::blocking(move || {
+        let (plan, windows) = Self::blocking(move || {
             let survey =
                 survey::take(&config, handoff.as_ref(), &scratch).map_err(anyhow::Error::msg)?;
-            let destination = plan::resolve(&survey, &request.target)?;
-            let windows = match destination {
-                Destination::Partitions(ref plan) => {
-                    Windows::staying(&survey, plan, request.windows)
-                }
-                Destination::Replace(_) => Vec::new(),
-            };
-            Ok((destination, windows))
+            let plan = plan::resolve(&survey, &request.target)?;
+            let windows = Windows::staying(&survey, &plan, request.windows);
+            Ok((plan, windows))
         })
         .await?;
-        let private = matches!(destination, Destination::Partitions(_));
-        if for_someone_else && !private {
-            return Err(Error::Failed(t!(L10N, "installer-replacing-for-owner")));
-        }
-        if requirements.needs_recovery() && !private {
-            return Err(Error::Managed(t!(L10N, "installer-managed-layout")));
-        }
-        if requirements.needs_encryption() && !private && encryption.is_none() {
-            return Err(Error::managed());
-        }
         if requirements.trusted_startup_required {
             install::configure::trust::check_startup().await?;
         }
@@ -77,9 +62,7 @@ impl Installer {
             return Err(Error::Busy(t!(L10N, "installer-busy")));
         }
         let box_code = self.box_code.lock().expect("box code lock").clone();
-        let keeps_account = matches!(destination, Destination::Replace(_));
-        self.answers
-            .begin(private, keeps_account, requirements.needs_recovery());
+        self.answers.begin(requirements.needs_recovery());
         let (sender, updates) = watch::channel(Status::idle());
         let installer = server.interface::<_, Installer>(PATH).await?;
         tokio::spawn(forward(installer, updates));
@@ -96,12 +79,11 @@ impl Installer {
             let installed = tokio::task::spawn_blocking(move || {
                 let job = Job {
                     image: &image,
-                    destination,
+                    plan,
                     target: &options.target,
                     answers: &answers,
                     windows,
                     meet,
-                    encryption,
                     for_someone_else,
                     box_code: box_code.as_deref().and_then(|code| Code::parse(code)),
                     organization,

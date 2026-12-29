@@ -99,9 +99,6 @@ settings-login-signing-in = Σύνδεση
 settings-login-session = Προεπιλεγμένη περίοδος λειτουργίας
 settings-login-session-description = Χρησιμοποιείται εκτός αν κάποιος επιλέξει άλλη
 settings-login-session-automatic = Αυτόματα
-settings-login-automatic = Αυτόματη σύνδεση
-settings-login-automatic-description = Σύνδεση χωρίς κωδικό πρόσβασης κατά την εκκίνηση
-settings-login-automatic-off = Ανενεργή
 
 ## Updates
 
@@ -177,7 +174,6 @@ settings-about-memory = Μνήμη
 settings-about-storage = Αποθηκευτικός χώρος
 settings-about-manage-drives = Διαχείριση μονάδων δίσκου
 settings-about-mount-internal = Προσάρτηση εσωτερικών μονάδων δίσκου κατά τη σύνδεση
-settings-about-old-system = Διατηρήθηκε όταν το αντικατέστησε το Luft · { $size }
 settings-about-other-system = Αφαιρέστε το για να δώσετε { $size } στο Luft
 settings-about-remove = Αφαίρεση
 settings-about-software = Λογισμικό

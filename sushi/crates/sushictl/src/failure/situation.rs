@@ -23,18 +23,16 @@ const REQUESTED: [&str; 11] = [
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
-    Unlock,
     Restart,
     Previous,
     Shell,
 }
 
 impl Action {
-    const ALL: [Self; 4] = [Self::Unlock, Self::Restart, Self::Previous, Self::Shell];
+    const ALL: [Self; 3] = [Self::Restart, Self::Previous, Self::Shell];
 
     fn id(self) -> &'static str {
         match self {
-            Self::Unlock => "unlock",
             Self::Restart => "restart",
             Self::Previous => "previous",
             Self::Shell => "shell",
@@ -43,7 +41,6 @@ impl Action {
 
     fn label(self) -> &'static str {
         match self {
-            Self::Unlock => "Enter recovery key",
             Self::Restart => "Restart",
             Self::Previous => "Start the previous version",
             Self::Shell => "Open a shell",
@@ -57,11 +54,11 @@ impl Action {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Reason {
-    Locked,
     Missing,
     Unopened,
     Damaged,
     Update,
+    Locked,
     Drive,
     Requested,
     Unknown,
@@ -70,11 +67,11 @@ enum Reason {
 impl Reason {
     fn text(self) -> &'static str {
         match self {
-            Self::Locked => "The disk couldn't be unlocked.",
             Self::Missing => "The system disk couldn't be found.",
             Self::Unopened => "The system disk couldn't be opened.",
             Self::Damaged => "A system file is damaged.",
             Self::Update => "An update didn't finish starting.",
+            Self::Locked => "A drive couldn't be unlocked.",
             Self::Drive => "A drive couldn't be mounted.",
             Self::Requested => "Rescue was chosen when the computer started.",
             Self::Unknown => "Part of the system didn't start.",
@@ -170,10 +167,6 @@ fn reason(
         Some(Reason::Requested)
     } else if !refused.is_empty() || failed(|name| name == "bootc-root-setup.service") {
         Some(Reason::Damaged)
-    } else if failed(|name| {
-        name.starts_with("systemd-cryptsetup@") || name == "trustd-move.service"
-    }) {
-        Some(Reason::Locked)
     } else if timed_out {
         Some(if in_initrd {
             Reason::Missing
@@ -182,6 +175,8 @@ fn reason(
         })
     } else if failed(|name| name.starts_with("sysroot") || name.starts_with("initrd-root")) {
         Some(Reason::Unopened)
+    } else if failed(|name| name.starts_with("systemd-cryptsetup@")) {
+        Some(Reason::Locked)
     } else if failed(|name| {
         name.ends_with(".mount") || name.starts_with("systemd-fsck") || name == "local-fs.target"
     }) {
@@ -192,7 +187,7 @@ fn reason(
         None
     };
     match found {
-        Some(Reason::Locked | Reason::Missing | Reason::Requested | Reason::Damaged) => found,
+        Some(Reason::Missing | Reason::Requested | Reason::Damaged) => found,
         _ if boot::on_trial() => Some(Reason::Update),
         _ => found,
     }
@@ -243,20 +238,11 @@ impl Situation {
         let refused = refused::system_files();
         let journal = journal_errors();
         let reason = reason(&units, &refused, &journal, in_initrd);
-        let mut actions = Vec::new();
-        if in_initrd && reason == Some(Reason::Locked) {
-            actions.push(Action::Unlock);
-        }
-        actions.push(Action::Restart);
+        let mut actions = vec![Action::Restart, Action::Shell];
         if boot::previous_version().is_some() {
-            let at = if reason == Some(Reason::Update) {
-                actions.len() - 1
-            } else {
-                actions.len()
-            };
+            let at = usize::from(reason != Some(Reason::Update));
             actions.insert(at, Action::Previous);
         }
-        actions.push(Action::Shell);
         Self {
             reason,
             actions,

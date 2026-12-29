@@ -18,7 +18,7 @@ A computer for a friend, a customer or a colleague doesn't need your account on 
 
 Start from [the USB stick](/start/usb-stick/) as usual. After the note that Luft isn't finished yet, Install Luft asks **Who's this computer for?** Choose **Someone else**.
 
-1. **Where Luft goes.** A whole drive, next to Windows, or free space. Replacing another Linux isn't offered, since that keeps someone's files and account.
+1. **Where Luft goes.** A whole drive, next to Windows, or free space.
 2. **Wi-Fi**, if you like. The network isn't kept: the owner joins their own.
 3. **Restart.** With Secure Boot on, Install Luft shows the code for [the blue screen](/start/first-start/#the-blue-screen) that comes after the restart. Type it there, so the owner never sees that screen.
 4. **Ready for its owner.** Luft starts once more and says the computer is ready. Choose **Shut down**.

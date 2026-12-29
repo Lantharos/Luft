@@ -1,5 +1,5 @@
 use luft_app::Events;
-use luft_disks::systems::luft::{self, Growth, Route};
+use luft_disks::systems::luft::{self, Route};
 use luft_trust::Outcome;
 use serde::Serialize;
 use specta::Type;
@@ -17,28 +17,21 @@ use super::plan::moving;
 )]
 pub enum Given {
     Grown { bytes: u64 },
-    AtStart,
     NeedsKey { message: String },
 }
 
 pub async fn give(events: &Events, offset: u64) -> Result<Given, String> {
-    let growth = match luft::route(offset).await? {
-        Route::Ready(growth) => growth,
+    match luft::route(offset).await? {
+        Route::Ready => {}
         Route::Refused(reason) => return Err(reason),
-        Route::Move {
-            block, to, growth, ..
-        } => {
+        Route::Move { block, to, .. } => {
             let guard = Guard::volume(&block).await?;
             mounting::release(&block).await?;
             moving::shift(events, &block, to, guard.label()).await?;
-            growth
         }
-    };
-    match growth {
-        Growth::Now => Ok(match luft::grow("").await? {
-            Outcome::Done(bytes) => Given::Grown { bytes },
-            Outcome::WrongKey(message) => Given::NeedsKey { message },
-        }),
-        Growth::AtStart => luft::grow_at_start().await.map(|()| Given::AtStart),
     }
+    Ok(match luft::grow("").await? {
+        Outcome::Done(bytes) => Given::Grown { bytes },
+        Outcome::WrongKey(message) => Given::NeedsKey { message },
+    })
 }

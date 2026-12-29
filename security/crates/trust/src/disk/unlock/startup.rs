@@ -10,7 +10,6 @@ use crate::paths;
 use crate::system::firmware::tpm;
 use crate::system::host::command::Tool;
 use crate::system::host::{blocks, uuid};
-use crate::system::secrets::secret::Secret;
 
 const VERIFIED: &str = "/run/trustd/trusted-startup";
 
@@ -158,7 +157,7 @@ pub(crate) fn enroll(device: &Path, access: &account::Access) -> Result<()> {
     }
     let pcr = tpm::secure_boot_pcr().context("Missing Secure Boot measurement")?;
     if home::machine_mounted(device)? {
-        seal::seal_to(device, access.key(), &Secret::default(), &pcr)?;
+        seal::seal_to(device, access.key(), &pcr)?;
         return validate_tpm(&metadata(device)?);
     }
     let header = metadata(device)?;
@@ -168,7 +167,6 @@ pub(crate) fn enroll(device: &Path, access: &account::Access) -> Result<()> {
     keys::enroll_tpm(
         device,
         access.key(),
-        &Secret::default(),
         &pcr,
         &generations::public_key(generation),
         header.has(luks::TPM2),

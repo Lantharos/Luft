@@ -39,5 +39,5 @@ download-needs-usb-value = 4 GB lub więcej, jeśli z niej korzystasz
 
 download-usb-heading = Z pamięci USB
 download-usb-write = Zapisz obraz ISO za pomocą Meet Luft, Fedora Media Writer, balenaEtcher lub Rufusa w trybie DD. Pamięć z Ventoy też się nada: wystarczy skopiować na nią obraz ISO.
-download-usb-start = Uruchom komputer z pamięci USB przez menu rozruchu, zwykle klawiszem F12, F11 lub Esc, gdy widać logo. Otworzy się aplikacja Zainstaluj Luft, która może umieścić Luft obok systemu Windows, na całym dysku, w miejscu innego Linuksa albo po prostu pozwolić go wypróbować.
+download-usb-start = Uruchom komputer z pamięci USB przez menu rozruchu, zwykle klawiszem F12, F11 lub Esc, gdy widać logo. Otworzy się aplikacja Zainstaluj Luft, która może umieścić Luft obok systemu Windows, na całym dysku albo po prostu pozwolić go wypróbować.
 download-usb-check = Aby sprawdzić pobrany plik, trzymaj obok niego plik sumy kontrolnej i uruchom <code>sha256sum -c</code> z tym plikiem w systemie Linux albo porównaj sumy za pomocą <code>Get-FileHash</code> w systemie Windows.

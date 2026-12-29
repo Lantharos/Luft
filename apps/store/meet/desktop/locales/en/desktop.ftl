@@ -52,10 +52,6 @@ check-space-short = Not enough free space
 check-space-short-windows = Luft needs about { $needed } GB that Windows can give up. Free up { $missing } GB in Windows, for example with Disk Cleanup, then check again.
 # $needed and $missing are numbers of gigabytes
 check-space-short-linux = Luft needs about { $needed } GB to start from. Free up { $missing } GB, then check again.
-check-system-replaceable = Luft can take its place and keep your files, your account and your settings.
-check-system-single = Your files share one partition with the system, so replacing it while keeping them isn't supported yet. Trying and installing Luft work.
-check-system-encrypted = It's encrypted, so replacing it while keeping your files isn't supported yet.
-check-system-unknown = Its drive is laid out in a way Luft can't replace yet while keeping your files.
 check-encryption-off = Windows isn't encrypted
 check-encryption-off-detail = Install Luft can read its settings and your Bluetooth devices.
 check-encryption-on = Windows is encrypted with BitLocker
@@ -244,9 +240,6 @@ drive-folder-not-startable = { $folder } can't be started from
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft isn't on this PC anymore
-luft-not-resizable = Luft's size can't be changed from Windows right now
-luft-size-not-allowed = Luft can't be that size
-luft-space-promised = That space is set aside for Luft. Cancel the change first.
 luft-no-start-entry = Luft's start entry wasn't found
 
 ## Errors while getting Luft

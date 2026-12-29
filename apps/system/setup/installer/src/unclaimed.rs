@@ -3,7 +3,7 @@ use std::path::Path;
 use anyhow::{Context, Result, ensure};
 use luft_i18n::t;
 use luft_installer_contract::Regional;
-use luft_meet::resize::STATE_TYPE;
+use luft_partitions::STATE_TYPE;
 use luft_storage::unclaimed::Marker;
 
 use crate::L10N;

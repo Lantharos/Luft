@@ -14,7 +14,7 @@ use file::Organization;
 pub struct Joined {
     pub image: String,
     pub code: Option<String>,
-    pub tpm_linked: bool,
+    pub needs_recovery_keys: bool,
 }
 
 /// Switches this computer to an organization's own image, the way `description` says, and
@@ -30,15 +30,14 @@ pub fn join(description: &Path) -> Result<Joined> {
         return Ok(Joined {
             image,
             code: None,
-            tpm_linked: false,
+            needs_recovery_keys: false,
         });
     }
     let code = mok::request_for_next_image(&organization.certificate_file)?;
-    let tpm_linked =
-        seal::link_for_next_image(&organization.certificate, &organization.policy_keys)?;
+    let linked = seal::link_for_next_image(&organization.certificate, &organization.policy_keys)?;
     Ok(Joined {
         image,
         code: Some(code),
-        tpm_linked,
+        needs_recovery_keys: !linked && seal::trusted_startup(),
     })
 }

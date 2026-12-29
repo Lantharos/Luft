@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Ikkanċella
-settings-protection-continue = Kompli
 settings-protection-close = Agħlaq
 settings-protection-restart = Irristartja
 settings-protection-remove = Neħħi
@@ -51,9 +50,6 @@ settings-security-protections = Protezzjonijiet
 settings-security-protected = L-apparat huwa protett
 settings-security-could-be-safer = L-apparat jista’ jkun aktar sigur
 settings-security-not-encrypted-description = Id-diska tiegħu mhix iċċifrata, għalhekk kulmin joħroġha jista’ jaqra l-fajls tiegħek.
-settings-security-starts-differently-description = Jekk biddilt is-settings tas-Secure Boot, ikkonferma l-bidla biex id-diska terġa’ tiżblokka waħedha.
-settings-security-needed-recovery-key = Id-diska kellha bżonn iċ-ċavetta tal-irkupru
-settings-security-needed-recovery-key-description = Erġa’ orbot iċ-ċippa tas-sigurtà biex tiżblokka waħedha.
 settings-security-firmware-ready-description = Aġġornamenti tal-firmware għall-hardware huma lesti f’Aġġornamenti.
 settings-security-encrypted-secure-boot = Id-diska hija ċċifrata u Secure Boot jiċċekkja kif tistartja.
 settings-security-encrypted = Id-diska hija ċċifrata.
@@ -141,45 +137,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Dawn mhumiex disponibbli fuq dan il-kompjuter:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Ċċifrar tal-apparat
 settings-encryption-not-encrypted = Mitfi
-settings-encryption-not-encrypted-reinstall = Mitfi, u dan il-kompjuter jista’ jiġi ċċifrat biss billi terġa’ tinstalla Luft
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Ixgħel
-settings-encryption-after-restart = Jibda jiċċifra meta tirristartja
-settings-encryption-encrypting = Qed jiġi ċċifrat, { $percent } lest
-settings-encryption-encrypting-paused = Iċċifrar waqaf f’{ $percent } sakemm il-kompjuter jitqabbad mal-elettriku
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Tiċċifrax
-settings-encryption-turn-on-title = Iċċifra dan il-kompjuter
-settings-encryption-turn-on-blocked = Dan il-kompjuter ma jistax jiġi ċċifrat bħalissa
-settings-encryption-turn-on-description = Il-fajls tiegħek jibqgħu fejn huma.
-settings-encryption-check-in-place = Luft jista’ jiċċifra l-partizzjoni tiegħu fejn hi.
-settings-encryption-check-not-in-place = Il-partizzjoni ta’ Luft ma tistax tiġi ċċifrata fejn hi. Erġa’ installa Luft biex tiċċifraha.
-settings-encryption-check-plugged-in = Il-kompjuter huwa mqabbad mal-elettriku.
-settings-encryption-check-on-battery = Qabbad il-kompjuter mal-elettriku. L-iċċifrar jieħu ftit żmien u m’għandux jispiċċa mingħajr elettriku f’nofs triq.
-settings-encryption-save-key-title = Issejvja ċ-ċavetta tal-irkupru
-settings-encryption-save-key-description = Żommha x’imkien ieħor, mhux fuq dan il-kompjuter.
-settings-encryption-unlock-title = Kif tiżblokka
-settings-encryption-unlock-chip = Iċ-ċippa tas-sigurtà tiżblokka d-diska waħedha meta jistartja l-kompjuter, sakemm xejn ma jbiddel kif jistartja.
-settings-encryption-unlock-passphrase = Agħżel passphrase li tittajpja kull darba li jistartja l-kompjuter.
-settings-encryption-ready-title = Lest biex jiġi ċċifrat
-settings-encryption-summary-room = Luft issa jagħmel spazju fuq il-partizzjoni tiegħu, u jibda jiċċifra meta tirristartja.
-settings-encryption-summary-background = Imbagħad jiċċifra fl-isfond waqt li tuża l-kompjuter. Żommu mqabbad mal-elettriku. Interruzzjoni twaqqfu biss għal ftit.
-settings-encryption-summary-chip = Sakemm jitlesta, iċ-ċippa tas-sigurtà żżomm iċ-ċavetta tal-irkupru, għalhekk ir-ristart ma jitlob xejn.
-settings-encryption-summary-recovery-key = Sakemm jitlesta, jitlob iċ-ċavetta tal-irkupru meta jistartja minflok il-passphrase tiegħek.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Iċċifra
-settings-encryption-making-room = Qed jinħoloq l-ispazju
-settings-encryption-unlocks-chip-pin = Tiżblokka biċ-ċippa tas-sigurtà u l-PIN
-settings-encryption-unlocks-chip = Tiżblokka waħedha biċ-ċippa tas-sigurtà
-settings-encryption-unlocks-passphrase = Titlob il-passphrase meta tistartja
-settings-encryption-unlocks-security-key = Tiżblokka biċ-ċavetta tas-sigurtà meta tistartja
-settings-encryption-unlocks-recovery-key = Titlob iċ-ċavetta tal-irkupru meta tistartja
+settings-encryption-starts-differently = Dan il-kompjuter issa jistartja b’mod differenti
 
 ## Device encryption: other drives
 
@@ -196,82 +158,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [many] { $count } drajv iċċifrat jiżblokka ma’ dan il-kompjuter
    *[other] { $count } drajv iċċifrat jiżblokka ma’ dan il-kompjuter
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Dan il-kompjuter issa jistartja b’mod differenti
-settings-encryption-starts-differently-description = Is-settings tas-Secure Boot inbidlu, għalhekk id-diska talbet iċ-ċavetta tal-irkupru. Jekk int għamilt il-bidla, ikkonfermaha biex terġa’ tiżblokka waħedha
-settings-encryption-confirm = Ikkonferma
-settings-encryption-asked-recovery-key = Id-diska talbet iċ-ċavetta tal-irkupru
-settings-encryption-relink-description = Erġa’ orbot iċ-ċippa tas-sigurtà biex tiżblokka waħedha
-settings-encryption-relink = Erġa’ orbot
-settings-encryption-chip-unlock = Żblokka biċ-ċippa tas-sigurtà
-settings-encryption-chip-unlock-on = Sakemm xejn ma jibdel kif jistartja dan il-kompjuter
-settings-encryption-chip-unlock-off = Biex ma tittajpjax passphrase meta jistartja
-settings-encryption-pin = PIN meta jistartja
-settings-encryption-change = Ibdel
-settings-encryption-add-pin-row = Żid PIN meta jistartja
-settings-encryption-add-pin-row-description = Iżżomm id-diska msakkra anke jekk il-kompjuter jittieħed
-settings-encryption-add-pin = Żid PIN
-settings-encryption-new-key-description = Id-diska kienet għad m’għandhiex ċavetta tal-irkupru. Żomm din x’imkien għajr f’dan il-kompjuter.
-settings-encryption-stop-chip-title = Tieqaf tiżblokka biċ-ċippa tas-sigurtà?
-settings-encryption-stop-chip-passphrase = Il-kompjuter se jitlob il-passphrase kull darba li jistartja.
-settings-encryption-stop-chip-recovery-key = Il-kompjuter se jitlob iċ-ċavetta tal-irkupru kull darba li jistartja, għalhekk żommha qrib.
-settings-encryption-stop-chip = Ieqaf iżblokka
-settings-encryption-remove-pin-title = Tneħħi l-PIN?
-settings-encryption-remove-pin-description = Id-diska terġa’ tiżblokka waħedha meta jistartja l-kompjuter.
-settings-encryption-remove-pin = Neħħi l-PIN
-settings-encryption-unlock-disk-title = Żblokka d-diska
-settings-encryption-unlock-disk-description = Din il-bidla teħtieġ iċ-ċavetta tal-irkupru, jew il-passphrase li tittajpja meta jistartja l-kompjuter.
-settings-encryption-unlock-disk-field = Ċavetta tal-irkupru jew passphrase
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Itlob ukoll PIN
-settings-encryption-chip-setup-description = Iċ-ċippa tas-sigurtà fil-kompjuter tiżblokka d-diska waħedha meta jistartja, għalhekk ma tibqax tittajpja passphrase l-ewwel.
-settings-encryption-add-pin-title = Żid PIN
-settings-encryption-add-pin-description = Se tittajpjah kull darba li jistartja l-kompjuter. Mingħajru, id-diska tibqa’ msakkra, anke jekk xi ħadd jieħu l-kompjuter kollu.
-settings-encryption-change-pin-title = Ibdel il-PIN
-settings-encryption-change-pin-description = Se tittajpja l-PIN il-ġdid kull darba li jistartja l-kompjuter.
-settings-encryption-change-pin = Ibdel il-PIN
-settings-encryption-relink-title = Erġa’ orbot iċ-ċippa tas-sigurtà
-settings-encryption-relink-pin-description = Ittajpja l-PIN li trid tuża meta jistartja.
-settings-encryption-ask-pin-step = Iżżid pass meta jistartja.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = PIN ġdid
-settings-encryption-pin-length = Minn { $min } sa { $max } ċifri
-settings-encryption-pin-digits-only = Uża ċifri biss
-settings-encryption-pin-too-short = { $min ->
-    [one] Uża mill-inqas { $min } ċifra
-    [two] Uża mill-inqas { $min } ċifri
-    [few] Uża mill-inqas { $min } ċifri
-    [many] Uża mill-inqas { $min } ċifra
-   *[other] Uża mill-inqas { $min } ċifra
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Uża l-aktar { $max } ċifra
-    [two] Uża l-aktar { $max } ċifri
-    [few] Uża l-aktar { $max } ċifri
-    [many] Uża l-aktar { $max } ċifra
-   *[other] Uża l-aktar { $max } ċifra
-}
-settings-encryption-pins-differ = Il-PINs ma jaqblux
-settings-encryption-confirm-field = Ikkonferma
-settings-encryption-type-again = Erġa’ ittajpjah
-
-## Recovery key
-
-settings-recovery-title = Ċavetta tal-irkupru
-settings-recovery-description = Iddaħħlek jekk id-diska ma tistax tiżblokka waħedha
-settings-recovery-show = Uri
-settings-recovery-replace = Ibdel
-settings-recovery-replace-title = Tibdel iċ-ċavetta tal-irkupru?
-settings-recovery-replace-description = Iċ-ċavetta attwali tieqaf taħdem, u tingħata waħda ġdida biex tissejvjaha.
-settings-recovery-replace-key = Ibdel iċ-ċavetta
-settings-recovery-shown-title = Iċ-ċavetta tal-irkupru
-settings-recovery-shown-description = Ittajpjaha jekk xi darba l-kompjuter jitlob ċavetta tal-irkupru meta jistartja. Żomm kopja x’imkien għajr f’dan il-kompjuter.
-settings-recovery-fresh-title = Issejvja ċ-ċavetta tal-irkupru l-ġdida
-settings-recovery-fresh-description = Iċ-ċavetta ta’ qabel ma tibqax taħdem. Żomm din fuq il-karta jew f’password manager.
 
 ## Passwords and keys (the keyring)
 

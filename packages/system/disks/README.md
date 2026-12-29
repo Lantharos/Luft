@@ -12,6 +12,6 @@ luft-disks.workspace = true
 | `mounting` | Mount, unmount, label, release a partition before changing it, and startup mounts |
 | `resize` | Grow or shrink a partition and its file system in the right order |
 | `partitions` | Delete a partition after releasing it |
-| `systems` | Other systems on the drives (Windows, other Linux, the old system Luft replaced) and removing one, with trustd for start entries, boot files and growing Luft |
+| `systems` | Other systems on the drives (Windows and other Linux) and removing one, with trustd for start entries, boot files and growing Luft |
 
 `cargo run --example other-systems -- list` prints the other systems as JSON; `remove ID` removes one.

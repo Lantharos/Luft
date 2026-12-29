@@ -1,5 +1,5 @@
 [Unit]
-Description=Bring Luft's key, startup files and TPM disk key in line with how this computer started
+Description=Bring Luft's key, startup files and the TPM's keys in line with how this computer started
 Documentation=https://docs.luft.computer/developers/system/boot/
 ConditionKernelCommandLine=!rd.live.image
 After=local-fs.target tpm2.target
@@ -8,7 +8,6 @@ Before=trustd.service
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/trustctl follow-up
-KeyringMode=shared
 ProtectHome=read-only
 PrivateTmp=yes
 NoNewPrivileges=yes

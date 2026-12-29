@@ -1,6 +1,6 @@
 [package]
 name = "trustd"
-description = "Secure Boot signing, TPM disk unlock and device encryption for Luft"
+description = "Secure Boot signing, encrypted storage and drive encryption for Luft"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
@@ -17,19 +17,18 @@ constant_time_eq = "0.6.2"
 getrandom.workspace = true
 hkdf.workspace = true
 libc.workspace = true
-luft-atomic.workspace = true
 luft-dbus.workspace = true
 luft-dbus-macros.workspace = true
 luft-policy = { workspace = true, features = ["follow"] }
 luft-identity.workspace = true
 luft-disks.workspace = true
-luft-extents.workspace = true
 luft-meet.workspace = true
+luft-partitions.workspace = true
 luft-recovery-key.workspace = true
 luft-sign-in-wire.workspace = true
 luft-storage.workspace = true
 luft-variant.workspace = true
-rustix = { workspace = true, features = ["event", "fs", "mount", "process", "termios"] }
+rustix = { workspace = true, features = ["event", "fs", "mount", "process"] }
 tempfile.workspace = true
 serde.workspace = true
 serde_json.workspace = true

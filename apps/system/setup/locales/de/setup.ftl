@@ -44,8 +44,6 @@ setup-destination-whole-title = Datenträger wählen
 setup-destination-whole-description = Luft nutzt den ganzen Datenträger. Alles darauf wird gelöscht.
 setup-destination-custom-title = Platz für Luft wählen
 setup-destination-custom-description = Teil deine Datenträger in der App Datenträger nach deinen Wünschen auf.
-setup-destination-replace-title = { $system } ersetzen
-setup-destination-replace-description = Luft tritt an seine Stelle und behält, was dir gehört.
 setup-destination-meet-title = Neben Windows
 setup-destination-meet-description = Meet Luft hat schon Platz gemacht, Windows bleibt also genau, wie es ist.
 setup-destination-meet-drive-title = Auf { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Auf { $drive }
 setup-destination-meet-drive-choice-description = Die { $size } nutzen, die Meet Luft auf { $drive } freigemacht hat.
 setup-destination-alongside-choice = Neben { $windows }
 setup-destination-alongside-choice-description = Windows und seine Dateien behalten und Luft einen Teil des Datenträgers geben.
-setup-destination-replace-choice = { $system } ersetzen
-setup-destination-replace-choice-description = Deine Dateien, dein Konto und deine Einstellungen behalten und Luft an seine Stelle setzen.
 setup-destination-whole-choice = Ganzen Datenträger verwenden
 setup-destination-whole-choice-description = Einen Datenträger löschen und ihn ganz Luft geben.
 setup-destination-try-choice = Luft nur ausprobieren
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Partitionen selbst in der App Date
 
 setup-destination-more-options = Weitere Optionen
 setup-destination-starting = Wird gestartet
-setup-destination-replace = Ersetzen
 setup-destination-install = Luft installieren
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = { $system } ersetzen?
 setup-confirm-erase-title = { $drive } löschen?
 setup-confirm-shrink-title = Windows auf { $size } verkleinern?
 setup-confirm-meet-title = Luft neben Windows installieren?
 setup-confirm-meet-drive-title = Luft auf { $drive } installieren?
 setup-confirm-free-title = Luft im freien Speicherplatz installieren?
-setup-confirm-replace-keep-old = Luft beginnt sofort mit dem Kopieren. Das alte System startet danach nicht mehr, seine Dateien bleiben aber, bis du sie entfernst.
-setup-confirm-replace-erase-old = Luft beginnt sofort mit dem Kopieren. Das alte System wird endgültig gelöscht, deine Dateien bleiben, wo sie sind.
 setup-confirm-erase-description = Alles auf diesem Datenträger wird endgültig gelöscht, auch andere Systeme und Dateien.
 setup-confirm-install-description = Luft beginnt sofort mit dem Kopieren. Währenddessen kannst du dein Konto einrichten.
 setup-confirm-erase = Löschen und installieren
@@ -114,7 +106,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Datenträger
 setup-drives-none = Es gibt keinen Datenträger, den Luft verwenden kann. Schließ einen an und such erneut.
-setup-drive-has-windows = Mit { $windows }
+setup-drive-has-systems = Mit { $systems }
 setup-drive-empty = Leer
 setup-drive-partitions = { $count ->
     [one] { $count } Partition
@@ -130,35 +122,6 @@ setup-custom-free-label = Freier Speicherplatz
 setup-custom-free-space = { $size } freier Speicherplatz
 setup-custom-on-drive = Auf { $drive }
 setup-custom-none = Schaff in der App Datenträger mindestens { $size } freien Speicherplatz und such dann erneut. Luft kommt in den Platz, den du frei lässt.
-
-## Replacing a Linux system
-
-setup-replace-stays = Was bleibt
-setup-replace-changes = Was sich ändert
-setup-replace-keeps-account = Deine Dateien und dein Konto { $account }
-setup-replace-keeps-account-password = Deine Dateien und dein Konto { $account } mit seinem Passwort
-setup-replace-keeps-accounts = { $count ->
-    [one] Das andere Konto darauf, mit seinen Dateien
-   *[other] Die { $count } anderen Konten darauf, mit ihren Dateien
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } Netzwerkverbindung, mit ihrem WLAN-Passwort
-   *[other] { $count } Netzwerkverbindungen, mit WLAN-Passwörtern
-}
-setup-replace-keeps-drives = { $drives }, wie bisher beim Start eingebunden
-setup-replace-keeps-hostname = Der Name des Computers, { $hostname }, und seine SSH-Schlüssel
-setup-replace-keeps-old = { $system } startet nicht mehr. Seine Systemdateien bleiben als old-system erhalten, bis du sie in Datenträger oder Einstellungen entfernst.
-setup-replace-erases-system = Die Systempartition von { $system } wird gelöscht. Deine Dateien liegen auf einer eigenen Partition und bleiben, wie sie sind.
-setup-replace-clears-boot = Seine /boot-Partition wird geleert, um die Startdateien von Luft aufzunehmen.
-setup-replace-apps = Darin installierte Apps kommen nicht mit. Hol sie dir erneut aus Schelf.
-
-setup-replace-blocked-encrypted = Es ist verschlüsselt, daher wird das Ersetzen mit Beibehalten deiner Dateien noch nicht unterstützt.
-setup-replace-blocked-single = Deine Dateien liegen auf derselben Partition wie das System, daher wird das Ersetzen mit Beibehalten deiner Dateien noch nicht unterstützt.
-setup-replace-blocked-layout = Sein Datenträger ist so aufgeteilt, dass Luft ihn noch nicht ersetzen kann.
-setup-replace-blocked-startup = Seine EFI-Systempartition ist zu klein für Luft und es gibt keine /boot-Partition, die stattdessen verwendet werden kann.
-setup-replace-blocked-no-account = Es hat kein Konto, das übernommen werden kann.
-setup-replace-blocked-running = Luft startet gerade davon. Starte Luft von einem USB-Stick, um es zu ersetzen.
-setup-replace-blocked-read-only = Sein Datenträger ist schreibgeschützt.
 
 ## Connecting to the internet
 
@@ -179,7 +142,6 @@ setup-network-join = Verbinden
 ## Account
 
 setup-account-title = Wer nutzt diesen Computer?
-setup-account-description = Mit diesem Konto meldest du dich an. Weitere Personen kannst du später in den Einstellungen hinzufügen.
 setup-account-full-name = Dein Name
 setup-account-full-name-example = Konrad Zuse
 setup-account-user-name = Benutzername
@@ -215,15 +177,7 @@ setup-secure-boot-getting = Code wird abgerufen
 
 ## Encryption
 
-setup-protect-title = Deine Dateien schützen
-setup-protect-tpm = Verschlüssle diesen Computer, damit niemand deine Dateien ohne Anmeldung lesen kann, selbst wenn er verloren geht. Beim Start entsperrt er sich von selbst.
-setup-protect-passphrase = Verschlüssle diesen Computer, damit niemand deine Dateien ohne deine Passphrase lesen kann, selbst wenn er verloren geht.
 setup-protect-keep-safe = Bewahre diesen Wiederherstellungsschlüssel an einem sicheren Ort auf, nicht bei diesem Computer. Du brauchst ihn, falls sich der Computer einmal nicht von selbst entsperren kann.
-setup-protect-passphrase-label = Passphrase
-setup-protect-repeat = Erneut eingeben
-setup-protect-mismatch = Sie stimmen nicht überein
-setup-protect-skip = Nicht verschlüsseln
-setup-protect-encrypt = Verschlüsseln
 
 ## Fingerprint
 

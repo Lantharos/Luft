@@ -39,5 +39,5 @@ download-needs-usb-value = 4 GB nebo více, pokud ho použijete
 
 download-usb-heading = S flash diskem
 download-usb-write = Zapište obraz ISO pomocí Meet Luft, Fedora Media Writer, balenaEtcher nebo Rufus v režimu DD. Funguje i flash disk s Ventoy: stačí na něj obraz ISO zkopírovat.
-download-usb-start = Spusťte počítač z flash disku přes jeho nabídku spouštění, obvykle klávesou F12, F11 nebo Esc, dokud je vidět logo. Otevře se aplikace Instalovat Luft, která umí dát Luft vedle Windows, na celý disk nebo místo jiného Linuxu, případně vám ho nechá jen vyzkoušet.
+download-usb-start = Spusťte počítač z flash disku přes jeho nabídku spouštění, obvykle klávesou F12, F11 nebo Esc, dokud je vidět logo. Otevře se aplikace Instalovat Luft, která umí dát Luft vedle Windows nebo na celý disk, případně vám ho nechá jen vyzkoušet.
 download-usb-check = Pro kontrolu staženého souboru mějte vedle něj soubor s kontrolním součtem a v Linuxu spusťte <code>sha256sum -c</code> s tímto souborem, nebo ve Windows porovnejte součet pomocí <code>Get-FileHash</code>.

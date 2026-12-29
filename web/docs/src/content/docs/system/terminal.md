@@ -44,7 +44,7 @@ Most settings, like the style or the taskbar, are yours to change, so luft chang
 
 When a set of changes includes one of those, Luft shows the whole set on the screen in one window: every setting, what it is now and what it becomes, the warning Settings would show, and the program that asked. Nothing changes until you choose **Change**, and an administrator's password follows. **Don't change** leaves everything as it was. The window only appears while the screen is unlocked, one at a time, and only for the real `luft` that comes with Luft, so no other program can show it, fake it or change what it lists after you've seen it.
 
-Some things stay in Settings, where it can explain them properly: online accounts, the login screen and automatic login, remote login, encryption and the recovery key, Luft Keyring, the firewall and running an extension from its folder. luft says where to find them.
+Some things stay in Settings, where it can explain them properly: online accounts, the login screen, remote login, encryption and recovery keys, Luft Keyring, the firewall and running an extension from its folder. luft says where to find them.
 
 ### Putting changes back
 

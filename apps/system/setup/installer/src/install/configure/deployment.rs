@@ -27,17 +27,6 @@ pub(super) fn bind(source: &Path, target: &Path) -> Result<()> {
         .run()
 }
 
-fn relabel_in(root: &Path, contexts: &Path, flags: &[&str], paths: &[PathBuf]) -> Result<()> {
-    if paths.is_empty() || !contexts.exists() {
-        return Ok(());
-    }
-    let mut setfiles = Tool::new("setfiles").args(flags);
-    if root != Path::new("/") {
-        setfiles = setfiles.arg("-r").arg(root);
-    }
-    setfiles.arg(contexts).args(paths).run()
-}
-
 impl Deployment {
     pub fn running() -> Self {
         Self {
@@ -106,19 +95,15 @@ impl Deployment {
     }
 
     pub fn relabel(&self, paths: &[PathBuf]) -> Result<()> {
-        self.set_contexts(&["-F"], paths)
-    }
-
-    pub fn relabel_kept(&self, paths: &[PathBuf]) -> Result<()> {
-        self.set_contexts(&[], paths)
-    }
-
-    fn contexts(&self) -> PathBuf {
-        self.root.join(CONTEXTS)
-    }
-
-    fn set_contexts(&self, flags: &[&str], paths: &[PathBuf]) -> Result<()> {
-        relabel_in(&self.root, &self.contexts(), flags, paths)
+        let contexts = self.root.join(CONTEXTS);
+        if paths.is_empty() || !contexts.exists() {
+            return Ok(());
+        }
+        let mut setfiles = Tool::new("setfiles").arg("-F");
+        if self.root != Path::new("/") {
+            setfiles = setfiles.arg("-r").arg(&self.root);
+        }
+        setfiles.arg(contexts).args(paths).run()
     }
 }
 

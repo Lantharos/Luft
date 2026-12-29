@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Ακύρωση
-settings-protection-continue = Συνέχεια
 settings-protection-close = Κλείσιμο
 settings-protection-restart = Επανεκκίνηση
 settings-protection-remove = Αφαίρεση
@@ -51,9 +50,6 @@ settings-security-protections = Προστασίες
 settings-security-protected = Η συσκευή σας προστατεύεται
 settings-security-could-be-safer = Η συσκευή σας θα μπορούσε να είναι πιο ασφαλής
 settings-security-not-encrypted-description = Ο δίσκος της δεν είναι κρυπτογραφημένος, οπότε όποιος τον αφαιρέσει μπορεί να διαβάσει τα αρχεία σας.
-settings-security-starts-differently-description = Αν αλλάξατε τις ρυθμίσεις Secure Boot, επιβεβαιώστε το για να ξεκλειδώνει ξανά ο δίσκος μόνος του.
-settings-security-needed-recovery-key = Ο δίσκος σας χρειάστηκε το κλειδί αποκατάστασης
-settings-security-needed-recovery-key-description = Συνδέστε ξανά το τσιπ ασφαλείας ώστε ο δίσκος να ξεκλειδώνει μόνος του.
 settings-security-firmware-ready-description = Υπάρχουν ενημερώσεις υλικολογισμικού για το υλικό σας στη σελίδα «Ενημερώσεις».
 settings-security-encrypted-secure-boot = Ο δίσκος σας είναι κρυπτογραφημένος και το Secure Boot ελέγχει πώς ξεκινά.
 settings-security-encrypted = Ο δίσκος σας είναι κρυπτογραφημένος.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Δεν είναι διαθέσιμες σε αυτόν τον υπολογιστή:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Κρυπτογράφηση συσκευής
 settings-encryption-not-encrypted = Ανενεργή
-settings-encryption-not-encrypted-reinstall = Ανενεργή, και ο υπολογιστής μπορεί να κρυπτογραφηθεί μόνο με νέα εγκατάσταση του Luft
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Ενεργοποίηση
-settings-encryption-after-restart = Ξεκινά η κρυπτογράφηση όταν κάνετε επανεκκίνηση
-settings-encryption-encrypting = Κρυπτογράφηση, ολοκληρώθηκε { $percent }
-settings-encryption-encrypting-paused = Κρυπτογράφηση, σε παύση στο { $percent } μέχρι να συνδεθεί ο υπολογιστής στην πρίζα
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Να μην κρυπτογραφηθεί
-settings-encryption-turn-on-title = Κρυπτογράφηση αυτού του υπολογιστή
-settings-encryption-turn-on-blocked = Αυτός ο υπολογιστής δεν μπορεί να κρυπτογραφηθεί αυτή τη στιγμή
-settings-encryption-turn-on-description = Τα αρχεία σας μένουν εκεί που είναι.
-settings-encryption-check-in-place = Το Luft μπορεί να κρυπτογραφήσει το διαμέρισμά του στη θέση του.
-settings-encryption-check-not-in-place = Το διαμέρισμα του Luft δεν μπορεί να κρυπτογραφηθεί στη θέση του. Εγκαταστήστε ξανά το Luft για να το κρυπτογραφήσετε.
-settings-encryption-check-plugged-in = Ο υπολογιστής είναι συνδεδεμένος στην πρίζα.
-settings-encryption-check-on-battery = Συνδέστε τον υπολογιστή στην πρίζα. Η κρυπτογράφηση διαρκεί λίγο και δεν πρέπει να μείνει από ρεύμα στη μέση.
-settings-encryption-save-key-title = Αποθηκεύστε το κλειδί αποκατάστασης
-settings-encryption-save-key-description = Φυλάξτε το κάπου αλλού, όχι σε αυτόν τον υπολογιστή.
-settings-encryption-unlock-title = Πώς ξεκλειδώνει
-settings-encryption-unlock-chip = Το τσιπ ασφαλείας ξεκλειδώνει τον δίσκο αυτόματα όταν ξεκινά ο υπολογιστής, εφόσον τίποτα δεν αλλάζει τον τρόπο εκκίνησής του.
-settings-encryption-unlock-passphrase = Επιλέξτε μια φράση πρόσβασης που θα πληκτρολογείτε κάθε φορά που ξεκινά ο υπολογιστής.
-settings-encryption-ready-title = Έτοιμο για κρυπτογράφηση
-settings-encryption-summary-room = Το Luft δημιουργεί τώρα χώρο στο διαμέρισμά του και ξεκινά την κρυπτογράφηση όταν κάνετε επανεκκίνηση.
-settings-encryption-summary-background = Μετά κρυπτογραφεί στο παρασκήνιο όσο χρησιμοποιείτε τον υπολογιστή. Κρατήστε τον συνδεδεμένο στην πρίζα. Μια διακοπή απλώς την σταματά προσωρινά.
-settings-encryption-summary-chip = Μέχρι να ολοκληρωθεί, το τσιπ ασφαλείας φυλάσσει το κλειδί αποκατάστασης, οπότε η επανεκκίνηση δεν ζητά τίποτα.
-settings-encryption-summary-recovery-key = Μέχρι να ολοκληρωθεί, ζητά το κλειδί αποκατάστασης κατά την εκκίνηση αντί για τη φράση πρόσβασής σας.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Κρυπτογράφηση
-settings-encryption-making-room = Δημιουργία χώρου
-settings-encryption-unlocks-chip-pin = Ξεκλειδώνει με το τσιπ ασφαλείας και το PIN σας
-settings-encryption-unlocks-chip = Ξεκλειδώνει αυτόματα με το τσιπ ασφαλείας
-settings-encryption-unlocks-passphrase = Ζητά τη φράση πρόσβασης κατά την εκκίνηση
-settings-encryption-unlocks-security-key = Ξεκλειδώνει με το κλειδί ασφαλείας σας κατά την εκκίνηση
-settings-encryption-unlocks-recovery-key = Ζητά το κλειδί αποκατάστασης κατά την εκκίνηση
+settings-encryption-starts-differently = Ο υπολογιστής ξεκινά πλέον διαφορετικά
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } κρυπτογραφημένη μονάδα δίσκου ξεκλειδώνει μαζί με τον υπολογιστή
    *[other] { $count } κρυπτογραφημένες μονάδες δίσκου ξεκλειδώνουν μαζί με τον υπολογιστή
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Ο υπολογιστής ξεκινά πλέον διαφορετικά
-settings-encryption-starts-differently-description = Οι ρυθμίσεις Secure Boot άλλαξαν, γι’ αυτό ο δίσκος ζήτησε το κλειδί αποκατάστασης. Αν κάνατε εσείς την αλλαγή, επιβεβαιώστε την για να ξεκλειδώνει ξανά μόνος του
-settings-encryption-confirm = Επιβεβαίωση
-settings-encryption-asked-recovery-key = Ο δίσκος σας ζήτησε το κλειδί αποκατάστασης
-settings-encryption-relink-description = Συνδέστε ξανά το τσιπ ασφαλείας ώστε ο δίσκος να ξεκλειδώνει μόνος του
-settings-encryption-relink = Επανασύνδεση
-settings-encryption-chip-unlock = Ξεκλείδωμα με το τσιπ ασφαλείας
-settings-encryption-chip-unlock-on = Εφόσον δεν αλλάξει τίποτα στον τρόπο εκκίνησης του υπολογιστή
-settings-encryption-chip-unlock-off = Για να μην πληκτρολογείτε φράση πρόσβασης κατά την εκκίνηση
-settings-encryption-pin = PIN κατά την εκκίνηση
-settings-encryption-change = Αλλαγή
-settings-encryption-add-pin-row = Προσθήκη PIN κατά την εκκίνηση
-settings-encryption-add-pin-row-description = Ο δίσκος μένει κλειδωμένος ακόμη κι αν κάποιος πάρει τον υπολογιστή
-settings-encryption-add-pin = Προσθήκη PIN
-settings-encryption-new-key-description = Ο δίσκος σας δεν είχε ακόμη κλειδί αποκατάστασης. Φυλάξτε αυτό κάπου αλλού, όχι σε αυτόν τον υπολογιστή.
-settings-encryption-stop-chip-title = Διακοπή ξεκλειδώματος με το τσιπ ασφαλείας;
-settings-encryption-stop-chip-passphrase = Ο υπολογιστής θα ζητά τη φράση πρόσβασης σε κάθε εκκίνηση.
-settings-encryption-stop-chip-recovery-key = Ο υπολογιστής θα ζητά το κλειδί αποκατάστασης σε κάθε εκκίνηση, οπότε κρατήστε το κοντά σας.
-settings-encryption-stop-chip = Διακοπή ξεκλειδώματος
-settings-encryption-remove-pin-title = Αφαίρεση του PIN;
-settings-encryption-remove-pin-description = Ο δίσκος θα ξεκλειδώνει ξανά μόνος του κατά την εκκίνηση του υπολογιστή.
-settings-encryption-remove-pin = Αφαίρεση PIN
-settings-encryption-unlock-disk-title = Ξεκλείδωμα του δίσκου σας
-settings-encryption-unlock-disk-description = Αυτή η αλλαγή χρειάζεται το κλειδί αποκατάστασης ή τη φράση πρόσβασης που πληκτρολογείτε κατά την εκκίνηση.
-settings-encryption-unlock-disk-field = Κλειδί αποκατάστασης ή φράση πρόσβασης
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Να ζητείται και PIN
-settings-encryption-chip-setup-description = Το τσιπ ασφαλείας του υπολογιστή σας ξεκλειδώνει τον δίσκο μόνο του κατά την εκκίνηση, οπότε δεν χρειάζεται πια να πληκτρολογείτε πρώτα φράση πρόσβασης.
-settings-encryption-add-pin-title = Προσθήκη PIN
-settings-encryption-add-pin-description = Θα το πληκτρολογείτε σε κάθε εκκίνηση του υπολογιστή. Χωρίς αυτό, ο δίσκος μένει κλειδωμένος, ακόμη κι αν κάποιος πάρει ολόκληρο τον υπολογιστή.
-settings-encryption-change-pin-title = Αλλαγή του PIN
-settings-encryption-change-pin-description = Θα πληκτρολογείτε το νέο PIN σε κάθε εκκίνηση του υπολογιστή.
-settings-encryption-change-pin = Αλλαγή PIN
-settings-encryption-relink-title = Επανασύνδεση του τσιπ ασφαλείας
-settings-encryption-relink-pin-description = Πληκτρολογήστε το PIN που θέλετε να χρησιμοποιείτε κατά την εκκίνηση.
-settings-encryption-ask-pin-step = Προσθέτει ένα βήμα στην εκκίνηση.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = Νέο PIN
-settings-encryption-pin-length = { $min } έως { $max } ψηφία
-settings-encryption-pin-digits-only = Χρησιμοποιήστε μόνο ψηφία
-settings-encryption-pin-too-short = { $min ->
-    [one] Χρησιμοποιήστε τουλάχιστον { $min } ψηφίο
-   *[other] Χρησιμοποιήστε τουλάχιστον { $min } ψηφία
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Χρησιμοποιήστε έως { $max } ψηφίο
-   *[other] Χρησιμοποιήστε έως { $max } ψηφία
-}
-settings-encryption-pins-differ = Τα PIN δεν ταιριάζουν
-settings-encryption-confirm-field = Επιβεβαίωση
-settings-encryption-type-again = Πληκτρολογήστε το ξανά
-
-## Recovery key
-
-settings-recovery-title = Κλειδί αποκατάστασης
-settings-recovery-description = Σας επιτρέπει να μπείτε αν ο δίσκος δεν μπορεί να ξεκλειδώσει μόνος του
-settings-recovery-show = Εμφάνιση
-settings-recovery-replace = Αντικατάσταση
-settings-recovery-replace-title = Αντικατάσταση του κλειδιού αποκατάστασης;
-settings-recovery-replace-description = Το τρέχον κλειδί σας παύει να λειτουργεί και θα λάβετε ένα νέο για αποθήκευση.
-settings-recovery-replace-key = Αντικατάσταση κλειδιού
-settings-recovery-shown-title = Το κλειδί αποκατάστασής σας
-settings-recovery-shown-description = Πληκτρολογήστε το αν ο υπολογιστής σας ζητήσει ποτέ κλειδί αποκατάστασης κατά την εκκίνηση. Φυλάξτε ένα αντίγραφο κάπου αλλού, όχι σε αυτόν τον υπολογιστή.
-settings-recovery-fresh-title = Αποθήκευση του νέου κλειδιού αποκατάστασης
-settings-recovery-fresh-description = Το προηγούμενο κλειδί σας δεν λειτουργεί πια. Φυλάξτε αυτό σε χαρτί ή σε μια εφαρμογή διαχείρισης κωδικών πρόσβασης.
 
 ## Passwords and keys (the keyring)
 

@@ -92,18 +92,18 @@ Checks of single parts live in a `vm` folder next to their code and share `os/vm
 | `security/vm/sign-in/run.sh` | Enrolling a software FIDO2 key and QEMU's emulated smart card, signing in with each through greetd, the keyring unlocking without a TPM, wrong PINs, taking the card out, plugging the reader in while Luft waits for it, pcscd stopping, the reader held back while locked until it's enrolled, and an organization's rules for which ways and whose cards sign in | 13 min |
 | `security/vm/apps/run.sh` | Blocked apps don't run for anyone but administrators, from a terminal, through the dynamic loader or as a Flatpak installed anywhere; hidden apps leave the menus; who counts as an administrator follows the group; with only the system's programs allowed, copies, scripts, downloaded programs, the dynamic loader and Flatpaks installed for one person are refused while Flatpaks installed for everyone run | 3 min |
 | `security/vm/usb/run.sh` | Only known devices with sticks plugged into other ports, approval, No USB drives, a stick plugged in before start, a stick used before connecting at start while a new one waits for the first sign-in, and starting from a USB drive | 9 min |
-| `services/locksmith/vm/run.sh` | A changed policy reaching a running session's locked settings, keeping accounts from being added, automatic sign-in, required encryption, read-only USB drives, Bluetooth, the time zone, the wallpaper, Wi-Fi networks, certificate authorities and hidden apps | 3 min |
+| `services/locksmith/vm/run.sh` | A changed policy reaching a running session's locked settings, keeping accounts from being added, read-only USB drives, Bluetooth, the time zone, the wallpaper, Wi-Fi networks, certificate authorities and hidden apps | 3 min |
 | `services/kiosk/vm/run.sh` | The kiosk account made without a password and signed in by itself, the kiosk and one-app accounts running only their apps from anywhere, no way out without an administrator, an administrator's security key opening the way out and another key not, unlocking, starting over clean, leaving the kiosk, and a web kiosk's browser policy reaching only the kiosk | 4 min |
 | `services/organization/vm/run.sh` | Joining from a USB stick and an organization's own image, newer policy from its web server and when a network connects, refusing changed, unsigned, foreign and older files, leaving with a release, and rotating to a new key | 4 min |
 | `services/crashes/vm/run.sh` | Core dumps and panics become reports for the first person who asks | 1.5 min |
 | `services/packages/vm/run.sh` | An unreviewed extension is copied only with an administrator's approval, out of the account's reach | 1 min |
 | `services/packages/vm/plain/run.sh` | On an installed drive with the network, command-line tools come and go without a password, packages with a service or a setuid program, or whose scriptlets make one, need an administrator either way, and a package that can't be built doesn't hold back the others | 4 min |
 | `services/printers/vm/run.sh` | A network printer and a USB one set themselves up and print | 2 min |
-| `services/swap/vm/run.sh` | zram and no swap files on a drive without encryption and on the live USB, then `check.py memory` on an encrypted install with 6 GB of memory | 50 min |
+| `services/swap/vm/run.sh` | zram and no swap files on a drive nobody owns yet and on the live USB, then `check.py memory` on an encrypted install with 6 GB of memory | 50 min |
 | `services/sleep/vm/run.sh` | Sleeping and waking, and shutting down instead of sleeping on with a low battery | 14 min |
 | `services/windows/vm/run.sh` | Fast Startup, the clock, Bluetooth pairings and a hibernated Windows on a real NTFS drive | 1 min |
 | `sushi/vm/run.sh` | Starting without a display reaches the login screen, with the graphics driver loading before and after it | 4 min |
-| `apps/system/disks/vm/run.sh`, `grow/run.sh`, `move/run.sh` | Removing other systems, growing Luft, and moving it across drives with a power cut in the middle | up to 2 h each |
+| `apps/system/disks/vm/run.sh` | Removing Windows and another Linux, growing Luft into the space after it, and starting it again | up to 2 h |
 
 A drive started directly with the image's kernel has SELinux off, since its files carry no labels; `relabel_root_drive` labels it once, after which `SELINUX="selinux=1 enforcing=1"` starts it enforcing, so a check fails on anything SELinux denies. The Shelter, firewall and remote login checks take `LUFT_VM_CHECK_IMAGE=IMAGE` to check a built image as it is, without this checkout's programs on top, as the nightly does.
 
@@ -130,14 +130,6 @@ os/vm/frames.py frames                                     # when the screen wen
 os/vm/control.py shell 'journalctl -b -1 -u sushi'         # the previous start's journal
 ```
 
-On an installed Luft, the boot splash's update screen can be previewed with Plymouth's commands, which Sushi answers:
-
-```sh
-sudo plymouth change-mode --updates
-sudo plymouth system-update --progress=40
-sudo plymouth display-message --text="Upgrading firefox"
-```
-
 ## CI
 
 On every push and pull request, `.github/workflows/checks.yml` runs only what a change can reach: Clippy and the tests of the crates it touches, through their own files, their dependencies or the locked packages they build with, and `bun run check` for the interface packages. It fails when an app's bindings no longer match its Rust side, and runs the D-Bus and units consistency scripts when what they read changes. The `/etc` and image component scripts run on every push, and the extension permissions are compared with the store's when the extension API's types change.
@@ -154,76 +146,9 @@ Run `check.py rollback` and `check.py desktop-rollback` by hand. The rollback an
 
 `run.sh off` does the same without trustd, to show what happens then: files are refused and threads wait. `run.sh full` starts with no room for metadata at all and checks that trustd gets going once some files are deleted. The files hold only zeros, which QEMU doesn't store, so the drive takes about 1 GB of `$TMPDIR`.
 
-## Single-drive migration
+## Sign-in with encrypted storage
 
-Run `KERNEL=/path/to/vmlinuz os/vm/migration/run.sh` with a kernel matching the host's installed modules. The script builds an initramfs and boots it eleven times with KVM, one disposable disk and no TPM. Set `SECTOR_SIZE=4096` for a disk with 4 KiB logical and physical sectors. It needs the Fedora tools for LUKS, Btrfs, FAT, ext4 and EROFS.
-
-The first boot checks that trustd rejects an oversized shrink, prepares the same smaller split twice and records SHA-256 digests of the encrypted blocks that will move. It resets as soon as the runner has validated the journal on the FAT EFI partition. The second boot copies from the end toward the beginning and forces a reset halfway through. Each restart checks each destination against the manifest before deciding whether to copy its source again. Writes must reach the disk before the next batch can overwrite their sources.
-
-The guest preserves the disk GUID, the system partition GUID and the other partitions. The public partition takes the front of the old system partition. Encrypted state occupies the rest. The mover requires a matching pair of GPTs with 128 entries of 128 bytes. It flushes and reads back each write before continuing.
-
-After the copy is durable, the mover clears and verifies the future public partition, including the original LUKS header, before publishing either partition table. The guest resets halfway through clearing, then checks the entire region is zero before formatting it. This checks the logical blocks. Storage firmware may keep older physical copies.
-
-The VM also resets after writing the backup entries, the backup header, the primary entries and the primary header. During recovery, the `gpt` kernel argument lets Linux find the journal through the backup GPT if the primary header and entries disagree. The last boot uses normal partition discovery.
-
-The source volume has a startup passphrase and a 12-word recovery key. After the split the guest starts a journaled LUKS2 volume key change and resets again. On the next boot it resumes the key change and checks that the startup passphrase is refused. It uses the original recovery key to import the owner’s home and checks that the old key stops working once the personal recovery slot takes over.
-
-The guest verifies the disk and startup partition identities, checks the relocated files, mounts an EROFS extension, and exercises account enrollment, revocation and home recovery. It rejects recovery with another account’s phrase and checks that the personal phrase alone can reset its owner’s password. It checks that network and fingerprint data disappear from the public mount points and return with the machine volume. It imports a home containing a sparse file, hard links and a symbolic link into a private volume. During import a guest process waits for the old copy of a large file to release its blocks, flushes that file and resets the VM. The next boot checks that the source reads as zeros, resumes the import and verifies the encrypted copy against the file’s original checksum. At first sign-in the guest resets after cryptsetup adds the new home password slot, before trustd records it in the account token. The next boot checks for the pending change and retries activation with the personal recovery phrase and the password, which the guest first types wrong. It also adds the owner to the administrators in `/etc/group` before signing in and checks that they’re taken out again.
-
-The guest also runs two PAM sessions for the same account, checks that a rejected login keeps the disk closed, changes the password through PAM and opens the disk again with the new password. With the system mount read-only, it adds a second account, refuses to retire the active home, retires it after logout and checks the encrypted archive with the second account’s recovery key. It then signs in as the original owner. All partition changes happen in the guest.
-
-The manifest authenticates the original GPT, partition identifiers, shift and block digests with HMAC-SHA256 under the original disk’s recovery key. The guest supplies a synthetic key from its initramfs on every boot and checks rejection of an altered request before relocation and an altered manifest during recovery. The final GPT write runs through the standalone `luft-migration` command. The tag cannot detect a replay of a previously valid manifest by itself. These resets exercise the boundaries between writes. The test does not simulate torn sectors, firmware recovery or a signed bootc deployment.
-
-### Signed recovery during a partition table update
-
-First run [signed startup with encrypted homes](#signed-startup-with-encrypted-homes) and shut down the guest. Point `FIRMWARE_VM` at its directory and use a local system image with the same throwaway Secure Boot certificate.
-
-```sh
-export FIRMWARE_VM="${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/signed-login"
-export LUFT_VM_CHECK_IMAGE=localhost/luft-login-vm-system:45
-KERNEL=/path/to/vmlinuz os/vm/migration/firmware/run.sh
-```
-
-The test copies just the firmware variables. It builds a separate signed UKI containing the offline runner, then seeds a disposable disk with shim, that UKI and an encrypted system. The firmware starts the UKI from EFI with Secure Boot enabled. Sushi displays upgrade progress while the runner moves the encrypted blocks. The VM resets after the primary GPT entries change and before the primary header is written. On the next start the firmware must find the same UKI. The runner verifies the journal, finishes the update and checks both the moved LUKS UUID and the contents of a file inside it.
-
-The small disk test also checks that a different public image of the right size is refused before the first write. It checks that the staged copy cannot be released early, writes an 11 MiB prefix of the intended image and checks that the runner can finish and verify the partition. It checks that the relocation files are removed from EFI after release and that the other file survives.
-
-For a desktop boot, use a new directory for `MIGRATED_VM`. Set `LUFT_VM_INSTALL_IMAGE` to the sealed image containing the signed UKI. Use the same signing keys for this image and the firmware variables. The preparation guest needs space for its image archive, exported root and helper disk. The archive and helper disk use the local cache directory, separate from the temporary overlay. The runner discards the export after unpacking it. Check the per-user quota with `quota -s` when using a memory-backed directory for the VM. Set `LUFT_BOOTC_MEDIA` to a dedicated directory to keep the archive and clean helper disk between runs.
-
-```sh
-export LUFT_VM_INSTALL_IMAGE=localhost/luft-login-vm:45
-export MIGRATED_VM="${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/migrated-login"
-KERNEL=/path/to/vmlinuz os/vm/migration/firmware/run.sh
-LUFT_VM="$MIGRATED_VM" os/vm/homes/bootc/start.sh
-```
-
-The runner unpacks a clean helper disk once per image. Each installation uses its own disposable qcow2 overlay, so test accounts and pending changes stay with that run. The guest creates the test account on the source installation. The staging tool transfers the account and its group memberships to the new bootc deployment inside encrypted storage. It authenticates the final image digest and disk layout with the test recovery key, then shuts down. The harness disconnects the preparation media before starting the migration. Only the encrypted test disk remains. After the forced restart the guest publishes the staged file system, changes the machine volume key, imports the owner's document into a new encrypted home and applies the target SELinux contexts before restoring the desktop boot loader. To test sign-in, run the following in a second terminal with the same `MIGRATED_VM` while the guest is at the clock.
-
-```sh
-LUFT_VM="$MIGRATED_VM" os/vm/homes/bootc/check.sh --activate
-```
-
-The first sign-in uses the synthetic personal recovery phrase and password. On later boots omit `--activate`. The preparation guest writes a failing greeter override and a denying PAM rule into the writable deployment. The check verifies that the running system sees the image’s copies instead, and that network profiles, fingerprint templates and packages are on encrypted storage after login.
-
-The check uses the test account and writes `greeter.png`, `activation.png` on first sign-in, `password.png` and `desktop.png` to the VM directory. It checks both sides of the display handoff, Keyring, the package mount, the imported document and its SELinux label. It signs out and waits for the private home device to disappear. The display check fails if the monitor missed a refresh. A gap means the trace is incomplete. Run this check without other VMs competing for CPU and storage.
-
-To test an update and rollback, start with the stopped, freshly migrated VM before its first desktop boot. Supply a second sealed test image as an OCI archive, signed with the same test keys and containing a different system. The runner attaches the archive read-only. It gives the test VM 10 GiB of RAM and allows the temporary file system at /var/tmp to use up to 5 GiB for unpacking. It checks the imported document, Keyring, encrypted packages and sign-out on all three boots and compares the booted composefs identifiers.
-
-```sh
-LUFT_VM="$MIGRATED_VM" LUFT_VM_UPDATE_ARCHIVE=/path/to/update.oci os/vm/homes/bootc/rollback.sh --activate
-```
-
-Omit `--activate` if the owner has already signed in. The test uses a local bootc switch. It does not fetch from the update channel. It records display samples for each boot but checks storage independently of timing. Run `check.sh` separately to require a complete display trace.
-
-This exercises OVMF and synthetic credentials. The signed migration test image only runs on the designated virtual machine. The host supplies the expected digest of the local OCI archive. The test does not establish the provenance of a release image.
-
-To exercise the transition image’s own startup service, seal a test system built with `LUFT_MIGRATE_HOMES=1`. Set `LUFT_VM_CHECK_IMAGE` to the sealed image, `FIRMWARE_VM` to a stopped VM with its disposable signing keys enrolled and `LUFT_VM` to a fresh directory. Run `OFFLINE=1 KERNEL=/path/to/vmlinuz os/vm/homes/bootc/run.sh`, then `os/vm/homes/bootc/start.sh`. The preparation guest queues a synthetic enrollment using the local archive. Use the original and personal test phrases from the VM fixtures. Set `PLAINTEXT=1` alongside `OFFLINE=1` to start with a dedicated unencrypted Btrfs partition. Only the personal test phrase is needed. The offline boot encrypts the whole partition before moving it. On slower drives, use `TIMEOUT=2400 os/vm/homes/bootc/start.sh` to allow 40 minutes for this boot. After the restart, run `os/vm/homes/bootc/check.sh --activate`. Keep the signing keys and disks confined to the test environment.
-
-### Sign-in with encrypted storage
-
-Run `KERNEL=/path/to/vmlinuz os/vm/homes/session/run.sh` for a systemd boot with greetd. The guest unpacks the local Luft image, by default `localhost/luft:45`, from read-only installation media. It creates a disposable disk and reuses it on later runs. The exported installation archive lives in the temporary directory for the first run only. Set `LUFT_SESSION_VM` to an empty directory to start over. The runner uses a synthetic local account and a test extension for the package activation service. It checks the disabled public password field and shares five failed password attempts across PAM services. It then checks that screen unlock and sudo both refuse the correct password during the wait and accept it afterwards. With `TRUSTED=1` it splits the attempts across a reboot and fingerprint sign-in. It then starts with a kiosk, which must get its home on encrypted storage before anyone signs in, start over clean, and leave the owner's sign-in working. It checks that the session can write to its encrypted home, that Keyring unlocks and that the package appears under `/opt`. With SELinux enforcing it signs the same person in over SSH and on a text console, and after sign-out checks that both say the files are locked. Wrong passwords from another address have their own count, so they don't hold up the lock screen. After sign-out it waits for the home mapping to disappear and checks the home is unmounted. The root is a labeled ext4 copy with read-only `/usr`, a test deployment ID and SELinux enforcing. This checks the services independently of the signed startup image.
-
-Set `MIGRATION_GATE=1` for the upgrade screens at sign-in. An administrator without a home yet must be able to upgrade later. Two accounts save and confirm different personal keys. The second one then makes a new key in place of the first and chooses to upgrade later, which must let them in. The administrator must wait for both accounts, then supply the original disk key. A wrong key must be refused. A correct key must reach the bootc check, where the guest has no signed deployment. Cancelling must leave the desktop closed. This exercises PAM and the socket with SELinux enforcing. With `PLAINTEXT=1` the administrator confirms encryption and reaches the bootc check with their new personal key alone. Add `GRAPHICAL=1` to interact with Monument instead.
+Run `KERNEL=/path/to/vmlinuz os/vm/homes/session/run.sh` for a systemd boot with greetd. The guest unpacks the local Luft image, by default `localhost/luft:45`, from read-only installation media. It creates a disposable disk and reuses it on later runs. The exported installation archive lives in the temporary directory for the first run only. Set `LUFT_SESSION_VM` to an empty directory to start over. The runner uses a synthetic local account and a test extension for the package activation service. It checks the disabled public password field and shares five failed password attempts across PAM services. It then checks that screen unlock and sudo both refuse the correct password during the wait and accept it afterwards. With `TRUSTED=1` it splits the attempts across a reboot and fingerprint sign-in. It then starts with a kiosk, which must get its home on encrypted storage before anyone signs in, start over clean, and leave the owner's sign-in working. It checks that the session can write to its encrypted home, that Keyring unlocks and that the package appears under `/opt`. It adds a second account and changes its password, opens its home with an authenticator and revokes that, signs in while another process still holds the home, replaces the personal recovery key and refuses every credential that no longer applies. After removing the account it opens the archived home with the recovery key. With SELinux enforcing it signs the same person in over SSH and on a text console, and after sign-out checks that both say the files are locked. Wrong passwords from another address have their own count, so they don't hold up the lock screen. After sign-out it waits for the home mapping to disappear and checks the home is unmounted. The root is a labeled ext4 copy with read-only `/usr`, a test deployment ID and SELinux enforcing. This checks the services independently of the signed startup image.
 
 With `AUTHENTICATOR=1`, the runner uses a separate guest disk and emulates a FIDO2 key over UHID. It enrolls the key in a password session, powers off and boots three times to exercise the key PIN, built-in verification and a blocked verifier with PIN entry. Each startup checks the saved document, Keyring and the package. The authenticator stores synthetic credentials on the test disk.
 
@@ -235,7 +160,7 @@ With `INSTALLER=1`, the guest creates the owner without a recovery key. It refus
 
 Combine `INSTALLER=1 TRUSTED=1` to provision the owner under a trusted startup requirement before the first sign-in.
 
-With `TRUSTED=1` alone, the guest requires trusted startup for two existing accounts. It checks that enrollment waits for the second account to create a key, that a non-administrator cannot finish enrollment and that an unsigned boot is refused, then uses a test signing key and software TPM to complete enrollment. It checks that removing a key or creating an account without one fails and replaces a lost key using the owner’s password. It signs its current PCR 11 with a test key and enrolls the machine volume with that policy and PCR 7. After a password sign-in it enrolls a synthetic fingerprint through the account service. On the next boot a simulated reader match exercises the PAM handoff, TPM credential and private home without a password prompt. A third boot extends PCR 7 and verifies that the measurement changed and the fingerprint is unavailable. The guest resets two accounts with their own phrases and checks that the other account’s phrase fails. During recovery the greeter refuses the guest’s phrase for the owner before asking for a password. It then accepts the owner’s personal recovery phrase and account password. All three boots start the machine storage unit, extend PCR 11 and confirm the token can no longer unseal before launching the greeter. After recovery the guest checks that the LUKS policy is unchanged. The guest creates its own signature to test the policy independently of Secure Boot and the firmware.
+With `TRUSTED=1` alone, the guest requires trusted startup for two existing accounts. It checks that enrollment waits for the second account to create a key, that a non-administrator cannot finish enrollment and that an unsigned boot is refused, then uses a test signing key and software TPM to complete enrollment. It checks that removing a key or creating an account without one fails and replaces a lost key using the owner’s password. It signs its current PCR 11 with a test key and enrolls the machine volume with that policy and PCR 7. After a password sign-in it enrolls a synthetic fingerprint through the account service, revokes it and enrolls it again. On the next boot a simulated reader match exercises the PAM handoff, TPM credential and private home without a password prompt. A third boot extends PCR 7 and verifies that the measurement changed and the fingerprint is unavailable. The guest resets two accounts with their own phrases and checks that the other account’s phrase fails. During recovery the greeter refuses the guest’s phrase for the owner before asking for a password. It then accepts the owner’s personal recovery phrase and account password. All three boots start the machine storage unit, extend PCR 11 and confirm the token can no longer unseal before launching the greeter. After recovery the guest checks that the LUKS policy is unchanged. The guest creates its own signature to test the policy independently of Secure Boot and the firmware.
 
 Set `DUAL=1` with `GRAPHICAL=1` to attach a second display using QEMU’s advertised modes. Use `DUAL=1080p` to give the second display a 1920×1080 monitor profile. Send `trace` through `display.in` just before signing in. A dual-display trace must measure both outputs. The monitor follows DRM refresh events and checks the framebuffer on each output. It rejects a sample if the next refresh has already occurred. The trace cannot distinguish black content from an intentional frame.
 
@@ -255,7 +180,23 @@ KERNEL=/path/to/vmlinuz os/vm/homes/bootc/run.sh
 os/vm/homes/bootc/start.sh
 ```
 
-In a second terminal with the same `LUFT_VM`, run `python3 os/vm/control.py enroll luft-vm` during the first startup. The VM starts through firmware with Secure Boot, SELinux enforcing and no TPM. Sign in as `owner` with `owner-password`. The serial console accepts the VM root password `luft-vm`. Keep this test disk isolated.
+In a second terminal with the same `LUFT_VM`, run `python3 os/vm/control.py enroll luft-vm` during the first startup. The VM starts through firmware with Secure Boot, SELinux enforcing and no TPM. Sign in as `owner` with `owner-password`. The serial console is a root shell, before anyone signs in too. Keep this test disk isolated.
+
+`os/vm/homes/bootc/check.sh` signs in by itself while the guest is at the clock:
+
+```sh
+LUFT_VM="${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/signed-login" os/vm/homes/bootc/check.sh
+```
+
+The preparation guest writes a failing greeter override and a denying PAM rule into the writable deployment. The check verifies that the running system sees the image’s copies instead, and that network profiles, fingerprint templates and packages are on encrypted storage after sign-in. It checks both sides of the display handoff, Keyring, the package mount and a document with its SELinux label, then signs out and waits for the private home device to disappear. It writes `greeter.png`, `password.png` and `desktop.png` to the VM directory. The display check fails if the monitor missed a refresh, so run it without other VMs competing for CPU and storage.
+
+To test an update and rollback, start with the stopped VM and supply a second sealed test image as an OCI archive, signed with the same test keys and containing a different system. The runner attaches the archive read-only and installs the update after signing in, when `/var/tmp` is on the machine volume and has room for unpacking. It checks the document, Keyring, encrypted packages and sign-out on all three boots and compares the booted composefs identifiers.
+
+```sh
+LUFT_VM="${XDG_CACHE_HOME:-$HOME/.cache}/luft/vm/signed-login" LUFT_VM_UPDATE_ARCHIVE=/path/to/update.oci os/vm/homes/bootc/rollback.sh
+```
+
+The update test uses a local bootc switch and doesn’t fetch from the update channel. It checks storage independently of display timing.
 
 To observe the display during sign-in, start the following in the guest’s root serial console just before signing in. The check runs for 18 seconds.
 

@@ -38,10 +38,6 @@ check-space-erase-drive = Ka vend për të në { $drive }, pasi të fshihet ai d
 check-space-short = Nuk ka hapësirë të mjaftueshme
 check-space-short-windows = Luft ka nevojë për rreth { $needed } GB që Windows mund t’i lirojë. Liro { $missing } GB në Windows, për shembull me Disk Cleanup, pastaj kontrollo sërish.
 check-space-short-linux = Luft ka nevojë për rreth { $needed } GB për t’u nisur. Liro { $missing } GB, pastaj kontrollo sërish.
-check-system-replaceable = Luft mund të zërë vendin e tij dhe të mbajë skedarët, llogarinë dhe cilësimet e tua.
-check-system-single = Skedarët e tu ndajnë një ndarje me sistemin, ndaj zëvendësimi i tij duke i mbajtur ata nuk mbështetet ende. Provimi dhe instalimi i Luft funksionojnë.
-check-system-encrypted = Është i enkriptuar, ndaj zëvendësimi i tij duke mbajtur skedarët nuk mbështetet ende.
-check-system-unknown = Disku i tij është organizuar në një mënyrë që Luft nuk mund ta zëvendësojë ende duke mbajtur skedarët.
 check-encryption-off = Windows nuk është i enkriptuar
 check-encryption-off-detail = Instalo Luft mund të lexojë cilësimet e tij dhe pajisjet e tua Bluetooth.
 check-encryption-on = Windows është i enkriptuar me BitLocker
@@ -196,9 +192,6 @@ drive-folder-not-startable = Nuk mund të niset nga { $folder }
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft nuk është më në këtë PC
-luft-not-resizable = Madhësia e Luft nuk mund të ndryshohet nga Windows tani
-luft-size-not-allowed = Luft nuk mund të ketë këtë madhësi
-luft-space-promised = Ajo hapësirë është lënë mënjanë për Luft. Anulo fillimisht ndryshimin.
 luft-no-start-entry = Hyrja e nisjes së Luft nuk u gjet
 
 ## Errors while getting Luft

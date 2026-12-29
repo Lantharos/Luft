@@ -10,9 +10,6 @@ use crate::disk::home;
 use crate::disk::login::account::{Account, DIRECTORY, PRIVATE, local, private_dir};
 use crate::disk::login::credentials::devices;
 use crate::disk::login::partition::{MARKER, device};
-use crate::disk::login::upgrade::import;
-use crate::disk::moving::copy::{self, Progress};
-use crate::disk::splash::Bar;
 use crate::disk::unlock::{account, keys, luks, startup};
 use crate::paths;
 use crate::system::host::{blocks, uuid};
@@ -98,100 +95,57 @@ impl Account {
         Ok(())
     }
 
-    fn prepare_home(
-        &self,
-        root: &Path,
-        from: &Path,
-        import: bool,
-        progress: &Progress,
-    ) -> Result<()> {
+    fn prepare_home(&self, root: &Path) -> Result<()> {
         let pending = root.join(".incoming");
         let ready = root.join("home");
-        if !ready.try_exists()? {
+        ensure!(
+            !unencrypted(&self.user).try_exists()?,
+            "Home already exists"
+        );
+        if ready.try_exists()? {
+            ensure!(
+                fs::read_dir(&ready)?.next().is_none(),
+                "Home already contains files"
+            );
+        } else {
             if !pending.try_exists()? {
                 directory(&pending)?;
             }
-            ensure!(pending.symlink_metadata()?.is_dir(), "Invalid pending home");
-            if import {
-                self.check_owner(from)?;
-                copy::import(from, &pending, progress)?;
-                copy::verify::tree(from, &pending, progress)?;
-            } else {
-                ensure!(
-                    !from.try_exists()? && fs::read_dir(&pending)?.next().is_none(),
-                    "Existing home requires import"
-                );
-                chown(&pending, Some(self.uid), Some(self.gid))?;
-            }
+            ensure!(
+                pending.symlink_metadata()?.is_dir() && fs::read_dir(&pending)?.next().is_none(),
+                "Invalid pending home"
+            );
+            chown(&pending, Some(self.uid), Some(self.gid))?;
             fs::rename(&pending, &ready)?;
             sync(root)?;
-        } else if import {
-            self.check_owner(from)?;
-            copy::check(from, &ready, progress)?;
-        } else {
-            ensure!(
-                !from.try_exists()? && fs::read_dir(&ready)?.next().is_none(),
-                "Home already contains files"
-            );
         }
         self.check_owner(&ready)
     }
 
-    fn publish_home(
-        &self,
-        root: &Path,
-        old: &Path,
-        import: bool,
-        progress: &Progress,
-    ) -> Result<()> {
-        let private = PathBuf::from(format!("{PRIVATE}/{}", self.id));
-        if private.try_exists()? {
-            self.verify()?;
-            if import && old.try_exists()? {
-                self.check_owner(old)?;
-                copy::check(old, &root.join("home"), progress)?;
-            }
-        } else {
-            self.prepare_home(root, old, import, progress)?;
+    fn publish_home(&self, root: &Path) -> Result<()> {
+        let private = Path::new(PRIVATE).join(&self.id);
+        if !private.try_exists()? {
+            self.prepare_home(root)?;
             sync(Path::new(home::STATE))?;
             identity::record()?;
             paths::write_private(&private, &serde_json::to_vec(self)?)?;
             sync(Path::new(PRIVATE))?;
         }
         self.verify()?;
-        self.check_owner(&root.join("home"))?;
-        if import {
-            self.retire_home(root, old, progress)?;
-        }
-        Ok(())
+        self.check_owner(&root.join("home"))
     }
+}
 
-    fn retire_home(&self, root: &Path, old: &Path, progress: &Progress) -> Result<()> {
-        let retired = self.retired(old);
-        if old.try_exists()? {
-            self.check_owner(old)?;
-            ensure!(!retired.try_exists()?, "Previous home still being retired");
-            fs::rename(old, &retired)?;
-            sync(Path::new(home::STATE))?;
-        }
-        if retired.try_exists()? {
-            self.check_owner(&retired)?;
-            copy::removal::remove(&retired, progress)?;
-            sync(Path::new(home::STATE))?;
-        }
-        copy::transfer::finish(root)?;
-        sync(root)
-    }
-
-    fn retired(&self, old: &Path) -> PathBuf {
-        old.with_file_name(format!(".retiring-{}", self.id))
-    }
+/// Where a home would be if it weren't encrypted.
+pub(in crate::disk::login) fn unencrypted(user: &str) -> PathBuf {
+    Path::new(home::STATE)
+        .join("state/os/default/var/home")
+        .join(user)
 }
 
 pub(in crate::disk::login) fn register_locked(
     user: &str,
     id: &str,
-    import: bool,
     home_key: Option<&Secret>,
     password: &account::DiskKeys,
 ) -> Result<()> {
@@ -221,9 +175,6 @@ pub(in crate::disk::login) fn register_locked(
     let root = Path::new(&mount);
     let public = PathBuf::from(format!("{DIRECTORY}/{uid}"));
     let private = PathBuf::from(format!("{PRIVATE}/{id}"));
-    let old = Path::new(home::STATE)
-        .join("state/os/default/var/home")
-        .join(user);
     let record = serde_json::to_vec(&account)?;
     directory(Path::new(PRIVATE))?;
     mark_system()?;
@@ -235,43 +186,24 @@ pub(in crate::disk::login) fn register_locked(
         "Account already active"
     );
     let intent = root.join(".registration");
-    let requested = serde_json::to_vec(&(&account, import))?;
     if intent.try_exists()? {
         ensure!(
-            fs::read(&intent)? == requested,
+            fs::read(&intent)? == record,
             "Different registration in progress"
         );
     } else {
-        if import {
-            account.check_owner(&old)?;
-        } else {
-            ensure!(!old.try_exists()?, "Existing home requires import");
-        }
         ensure!(
             !private.try_exists()?
-                && !account.retired(&old).try_exists()?
+                && !unencrypted(user).try_exists()?
                 && !root.join("home").try_exists()?
                 && !root.join(".incoming").try_exists()?,
             "Home already in use"
         );
-        paths::write_private(&intent, &requested)?;
+        paths::write_private(&intent, &record)?;
         sync(root)?;
     }
     devices::prepare(root, &account, password, home_key)?;
-    if import {
-        let progress = Progress::default();
-        let (moved, all) = import::moved(user)?;
-        Bar::new("Moving homes").follow(
-            || {
-                progress
-                    .percent()
-                    .map(|percent| (moved * 100 + percent) / all)
-            },
-            || account.publish_home(root, &old, true, &progress),
-        )?;
-    } else {
-        account.publish_home(root, &old, false, &Progress::default())?;
-    }
+    account.publish_home(root)?;
     paths::write_private(&public, &record)?;
     sync(Path::new(DIRECTORY))?;
     fs::remove_file(intent)?;

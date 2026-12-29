@@ -46,9 +46,9 @@ Every image carries its version in its configuration, which the image's signatur
 
 ### Storage compatibility
 
-The image label `com.lantharos.storage-layouts` lists the layouts a version can boot. An image that supports both the original system partition and separate encrypted homes lists `system account-v2`. Older images without this label can boot the original layout only.
+Every image says in its `com.lantharos.storage-layouts` label how it expects the drive to be laid out, `account-v2` for the public system partition with [everyone's encrypted storage](/inside/security/encrypting/#account-volumes) after it. The updater refuses an image without it, whether it's offered, staged by bootc or kept from before.
 
-The updater checks the offered image, the signed deployment staged by bootc and the version kept for rollback. On a machine with encrypted homes it refuses to select a deployment without `account-v2`. Before switching to a kept deployment, it also compares local users, password records and group memberships. A rollback that restores a previous password could otherwise leave the encrypted home inaccessible. This check applies to updates through Luft. Direct bootc commands and firmware boot entries are outside the updater.
+`/etc/passwd`, `/etc/shadow` and `/etc/group` belong to each version, so before going back the updater also compares people, passwords and groups with the version it would start, and refuses when they differ. Otherwise an old password could come back that no longer opens someone's home. Direct bootc commands and the boot menu are outside the updater.
 
 ### The schedule
 

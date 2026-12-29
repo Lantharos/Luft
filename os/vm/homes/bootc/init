@@ -21,10 +21,6 @@ mount /dev/vda /target
 cd /target
 mkdir -p proc sys dev run etc/systemd/system/multi-user.target.wants
 cp /install /queue-key.sh .
-if grep -qw luft.stage-conversion /proc/cmdline; then
-    cp /luft-migration /luft-stage /stage.sh /conversion .
-    if [[ -f /migration.efi ]]; then cp /migration.efi .; fi
-fi
 cp /luft-bootc-setup.service etc/systemd/system/
 ln -sf ../luft-bootc-setup.service etc/systemd/system/multi-user.target.wants/
 for path in dev proc sys; do mount --move "/$path" "$path"; done

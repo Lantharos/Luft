@@ -38,10 +38,6 @@ check-space-erase-drive = Místo pro něj je na disku { $drive }, až se tento d
 check-space-short = Nedostatek volného místa
 check-space-short-windows = Luft potřebuje asi { $needed } GB, které mohou Windows uvolnit. Uvolněte ve Windows { $missing } GB, třeba pomocí Vyčištění disku, a pak zkontrolujte znovu.
 check-space-short-linux = Luft potřebuje ke spuštění asi { $needed } GB. Uvolněte { $missing } GB a pak zkontrolujte znovu.
-check-system-replaceable = Luft může zaujmout jeho místo a zachovat vaše soubory, účet i nastavení.
-check-system-single = Vaše soubory sdílejí jeden oddíl se systémem, takže nahrazení se zachováním souborů zatím není podporované. Vyzkoušení i instalace systému Luft fungují.
-check-system-encrypted = Systém je šifrovaný, takže nahrazení se zachováním souborů zatím není podporované.
-check-system-unknown = Jeho disk je uspořádaný tak, že ho Luft zatím neumí nahradit se zachováním souborů.
 check-encryption-off = Windows nejsou šifrované
 check-encryption-off-detail = Aplikace Instalovat Luft může načíst jejich nastavení a vaše zařízení Bluetooth.
 check-encryption-on = Windows jsou šifrované nástrojem BitLocker
@@ -200,9 +196,6 @@ drive-folder-not-startable = Z { $folder } nelze spustit systém
 ## Errors while changing Luft once it's installed
 
 luft-gone = Luft už v tomto počítači není
-luft-not-resizable = Velikost systému Luft teď nelze z Windows změnit
-luft-size-not-allowed = Luft nemůže mít takovou velikost
-luft-space-promised = Toto místo je vyhrazené pro Luft. Nejdřív zrušte změnu.
 luft-no-start-entry = Spouštěcí položka systému Luft nebyla nalezena
 
 ## Errors while getting Luft

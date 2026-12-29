@@ -19,7 +19,7 @@ pub use panels::failure::Failure;
 pub use panels::key::{Shown, ShownKey, Slot};
 pub use panels::notice::Notice;
 pub use panels::prompt::{Prompt, is_shaking};
-pub use panels::status::{Progress, Status};
+pub use panels::status::Status;
 pub use scene::{Scene, Visuals};
 pub use tiny_skia;
 

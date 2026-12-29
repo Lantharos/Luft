@@ -59,7 +59,6 @@ pub fn check(source: &Source) -> Result<Report, String> {
     let facts = LinuxFacts {
         machine: machine::gather(esp.as_ref().is_some_and(|esp| esp.gpt)),
         system: machine::system_name(),
-        layout: place::layout(&blocks),
         esp_free,
         place: spot.describe(),
     };

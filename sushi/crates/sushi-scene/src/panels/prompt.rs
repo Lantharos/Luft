@@ -1,5 +1,4 @@
 use alloc::string::String;
-use alloc::vec::Vec;
 
 use tiny_skia::{FillRule, PathBuilder, PixmapMut, Rect as SkRect, Transform};
 
@@ -11,10 +10,8 @@ const FIELD_HEIGHT: f32 = 46.0;
 const KEY_FIELD_ABOVE_CENTER: f32 = 48.0;
 const KEY_FIELD_WIDTH: f32 = 560.0;
 const TITLE_SIZE: f32 = 17.0;
-const EXPLANATION_SIZE: f32 = 14.0;
+const TITLE_GAP: f32 = 20.0;
 const NOTE_SIZE: f32 = 13.0;
-const LINE_HEIGHT: f32 = 20.0;
-const MOST_LINES: usize = 3;
 const DOT_RADIUS: f32 = 3.5;
 const DOT_SPACING: f32 = 14.0;
 const PADDING: f32 = 20.0;
@@ -23,7 +20,6 @@ const SHAKE_SECONDS: f32 = 0.42;
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Prompt {
     pub title: String,
-    pub explanation: Vec<String>,
     pub placeholder: String,
     pub typed: usize,
     pub key: Option<ShownKey>,
@@ -62,20 +58,13 @@ fn geometry(layout: &Layout, for_key: bool) -> Geometry {
     }
 }
 
-fn explanation_baseline(geometry: &Geometry, lines: usize, index: usize) -> f32 {
-    geometry.field.top()
-        - 20.0 * geometry.scale
-        - (lines - 1 - index) as f32 * LINE_HEIGHT * geometry.scale
-}
-
-fn title_baseline(geometry: &Geometry, lines: usize) -> f32 {
-    let gap = if lines == 0 { 20.0 } else { 32.0 };
-    geometry.field.top() - (gap + lines as f32 * LINE_HEIGHT) * geometry.scale
+fn title_baseline(geometry: &Geometry) -> f32 {
+    geometry.field.top() - TITLE_GAP * geometry.scale
 }
 
 pub fn bounds(layout: &Layout) -> Rect {
     let geometry = geometry(layout, true);
-    let top = title_baseline(&geometry, MOST_LINES) - TITLE_SIZE * geometry.scale * 1.4;
+    let top = title_baseline(&geometry) - TITLE_SIZE * geometry.scale * 1.4;
     let bottom = geometry.note_baseline + NOTE_SIZE * geometry.scale * 0.6;
     Rect {
         x: 0,
@@ -140,26 +129,15 @@ pub fn draw(
     let scale = geometry.scale;
     let shift = view.pre_translate(shake_offset(prompt, seconds, scale), 0.0);
     let center = layout.loader_center.0;
-    let lines = prompt.explanation.len().min(MOST_LINES);
 
     text::centered(
         pixmap,
         view,
         &prompt.title,
-        (center, title_baseline(&geometry, lines)),
+        (center, title_baseline(&geometry)),
         TITLE_SIZE * scale,
         0.92 * alpha,
     );
-    for (index, line) in prompt.explanation.iter().take(MOST_LINES).enumerate() {
-        text::centered(
-            pixmap,
-            view,
-            line,
-            (center, explanation_baseline(&geometry, lines, index)),
-            EXPLANATION_SIZE * scale,
-            0.6 * alpha,
-        );
-    }
 
     let field = geometry.field;
     let paint = white(0.18 * alpha);

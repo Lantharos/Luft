@@ -19,7 +19,7 @@ Each row below is marked one of three ways:
 | --- | --- | --- |
 | Shim | RSA 2048, Microsoft's UEFI certificate authority | Classical. Microsoft's and the firmware's to change |
 | SushiBoot, startup images and NVIDIA's modules, signed with [Luft's Secure Boot key](/inside/security/keys/#the-secure-boot-key) | RSA 2048 with SHA-256, [moving to RSA 4096](/inside/system/boot/#moving-to-a-new-key) | Classical. Neither UEFI firmware, shim nor the kernel's module loader checks ML-DSA signatures |
-| The [TPM policy](/inside/security/keys/#the-tpm-policy-key) that lets the TPM unlock the disk | RSA 3072 with SHA-256, RSA 2048 on [TPMs that stop there](/inside/security/encryption/#a-tpm-that-cant-check-a-key) | Classical. systemd checks these in the TPM as RSA only, and TPMs with ML-DSA aren't sold yet |
+| The [TPM policy](/inside/security/keys/#the-tpm-policy-key) behind [trusted startup](/inside/security/encryption/) | RSA 3072 with SHA-256, RSA 2048 on [TPMs that stop there](/inside/security/encryption/#a-tpm-that-cant-check-a-key) | Classical. systemd checks these in the TPM as RSA only, and TPMs with ML-DSA aren't sold yet |
 | What the TPM measures | SHA-256 | Post-quantum |
 | Every file of the system | SHA-512, through fs-verity and composefs | Post-quantum |
 
@@ -58,9 +58,10 @@ Luft's certificate never reaches the firmware's own key lists: shim checks it, s
 
 | What | Algorithm | Standing |
 | --- | --- | --- |
-| [The disk](/inside/security/encryption/) | LUKS2 with AES-256-XTS, passphrases through Argon2id | Post-quantum |
-| The recovery key | 128 random bits as 12 words, through Argon2id | Post-quantum in practice: a quantum search still runs Argon2id 2^64 times |
-| The disk key in the TPM | Sealed under the TPM's P-256 storage key with AES-128, sessions encrypted the same way | Classical. TPM hardware |
+| [Homes and the computer's private files](/inside/security/encrypting/#account-volumes) | LUKS2 with AES-256-XTS, keys from the password through Argon2id and HKDF-SHA-256 | Post-quantum |
+| Other encrypted drives | LUKS2 with AES-256-XTS, passphrases through Argon2id | Post-quantum |
+| Recovery keys | 128 random bits as 12 words, through Argon2id | Post-quantum in practice: a quantum search still runs Argon2id 2^64 times |
+| Trusted startup's key in the TPM | Sealed under the TPM's P-256 storage key with AES-128, sessions encrypted the same way | Classical. TPM hardware |
 | [Luft Keyring](/inside/security/keyring/) | XChaCha20-Poly1305, keys from Argon2id and HKDF-SHA-256 | Post-quantum. Its TPM seal is the TPM's P-256 |
 | [Encrypted files](/inside/desktop/encrypted-files/) | age with ML-KEM-768 and X25519 | Hybrid. Sharing to a plain `age1…` recipient is X25519 only |
 | Encrypted folders | gocryptfs, AES-256-GCM | Post-quantum |

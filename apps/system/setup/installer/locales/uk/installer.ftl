@@ -16,8 +16,6 @@ installer-write-failed = Не вдалося записати { $path }
 
 installer-drive-gone = Цей диск більше не під’єднано.
 installer-drive-unusable = На цей диск не можна встановити Luft.
-installer-system-gone = Цієї системи більше немає.
-installer-system-unreplaceable = Luft поки що не може замінити { $system }.
 installer-drive-running = Luft зараз запущено з цього диска, тому його не можна стерти.
 installer-windows-unshrinkable = Windows на цьому диску не можна зменшити.
 installer-size-wont-fit = Такий розмір не вміщується поруч із Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Нова система не знає часового 
 installer-esp-partition-failed = Не вдалося створити системний розділ EFI
 installer-startup-partition-failed = Не вдалося створити розділ для файлів запуску Luft
 installer-root-partition-failed = Не вдалося створити розділ для Luft
-installer-encryption-failed = Не вдалося зашифрувати розділ для Luft
 installer-shrink-failed = Не вдалося зменшити Windows
 installer-no-esp = На диску немає системного розділу EFI
 installer-no-root = Розділ для Luft не створено
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Розгортання нової системи 
 installer-deployment-unopened = Не вдалося відкрити нову систему
 installer-boot-menu-failed = Не вдалося записати меню завантаження Luft на системний розділ EFI
 installer-key-queue-failed = Не вдалося підготувати ключ Secure Boot для Luft до наступного перезавантаження
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft не можна зашифрувати, якщо поруч із ним залишаються файли старої системи.
-installer-leftovers-failed = Не вдалося очистити залишки попередньої спроби
-installer-default-failed = Не вдалося зробити Luft системою, яка запускається
-installer-relabel-failed = Не вдалося позначити ваші файли для Luft
-installer-set-aside-failed = Не вдалося відкласти стару систему
 
 ## Things packed with Meet Luft
 

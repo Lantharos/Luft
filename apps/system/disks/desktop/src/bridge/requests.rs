@@ -186,11 +186,6 @@ pub struct Grow {
 }
 
 #[derive(Deserialize, Type)]
-pub struct MoveLuft {
-    pub choice: luft_disks::moving::Choice,
-}
-
-#[derive(Deserialize, Type)]
 pub struct GiveBack {
     pub block: String,
     pub size: u64,

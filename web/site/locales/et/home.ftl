@@ -71,7 +71,7 @@ home-meet-download-text = Väike rakendus Windowsile ja Linuxile. See kontrollib
 home-meet-room = See teeb ruumi
 home-meet-room-text = Windowsis kahandab see Windowsit Windowsi enda tööriistadega, nii et BitLocker pole probleem. Linuxis hoiab see Lufti kaustas. Midagi muud ei muutu.
 home-meet-restart = Taaskäivita Lufti
-home-meet-restart-text = Proovi nii kaua, kui soovid, ja installi see siis Windowsi kõrvale või vana Linuxi asemele, failid alles jättes. Järgmine taaskäivitus viib tagasi selle juurde, mis sul oli.
+home-meet-restart-text = Proovi nii kaua, kui soovid, ja installi see siis Windowsi kõrvale. Järgmine taaskäivitus viib tagasi selle juurde, mis sul oli.
 home-meet-usb = Eelistad USB-mälupulka? Meet Luft teeb ka selle, või <a href="{ $iso }">kirjuta ISO ise</a>.
 home-meet-shot = Meet Luft, valmis Lufti proovima, sinu asju kaasa võtma või seda installima
 home-questions-heading = Küsimused

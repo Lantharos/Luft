@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use super::luks::{self, Header};
-use super::{keys, seal, volume, without_key};
+use super::{keys, seal, volume};
 use crate::paths;
 use crate::system::firmware::{eventlog, tpm};
 use crate::system::host::command::Tool;
@@ -217,12 +217,7 @@ impl Record {
 }
 
 fn signed_slots(header: &Header) -> BTreeSet<u32> {
-    header
-        .tokens
-        .iter()
-        .filter(|(_, token)| token.kind == luks::TPM2 && !without_key::sealed_here(token))
-        .flat_map(|(_, token)| token.keyslots.iter().filter_map(|slot| slot.parse().ok()))
-        .collect()
+    header.slots_of(luks::TPM2).into_iter().collect()
 }
 
 fn read(device: &Path) -> Result<Header> {
@@ -232,13 +227,12 @@ fn read(device: &Path) -> Result<Header> {
 fn enroll(
     device: &Path,
     unlock: &Secret,
-    pin: &Secret,
     secure_boot_pcr: &str,
     public_key: &Path,
     replace: bool,
 ) -> Result<u32> {
     let before = signed_slots(&read(device)?);
-    keys::enroll_tpm(device, unlock, pin, secure_boot_pcr, public_key, replace)?;
+    keys::enroll_tpm(device, unlock, secure_boot_pcr, public_key, replace)?;
     signed_slots(&read(device)?)
         .into_iter()
         .find(|slot| replace || !before.contains(slot))
@@ -259,13 +253,7 @@ pub fn beyond_the_tpm_here() -> bool {
     })
 }
 
-pub fn link(
-    device: &Path,
-    unlock: &Secret,
-    pin: &Secret,
-    secure_boot_pcr: &str,
-    state: &Path,
-) -> Result<()> {
+pub fn link(device: &Path, unlock: &Secret, secure_boot_pcr: &str, state: &Path) -> Result<()> {
     let mut record = Record::load(state);
     record.slots.clear();
     record.ahead.clear();
@@ -275,7 +263,6 @@ pub fn link(
         let slot = enroll(
             device,
             unlock,
-            pin,
             secure_boot_pcr,
             &public_key(generation),
             index == 0,
@@ -308,7 +295,6 @@ pub fn link_ahead(
         let slot = enroll(
             device,
             unlock,
-            &Secret::default(),
             secure_boot_pcr,
             &public_key(generation),
             false,
@@ -348,14 +334,7 @@ pub fn link_also(
         if let Some(slot) = record.slots.remove(generation) {
             remove(device, slot)?;
         }
-        let slot = enroll(
-            device,
-            unlock,
-            &Secret::default(),
-            secure_boot_pcr,
-            public_key,
-            false,
-        )?;
+        let slot = enroll(device, unlock, secure_boot_pcr, public_key, false)?;
         record.slots.insert(*generation, slot);
         record.retired.remove(generation);
         record.save(state)?;
@@ -394,7 +373,7 @@ pub fn follow_up() -> Result<()> {
     if signed.is_empty() {
         record.slots.clear();
     }
-    if signed.is_empty() || header.tpm_pin() {
+    if signed.is_empty() {
         return record.save(state);
     }
     let tracked: BTreeSet<u32> = record
@@ -408,13 +387,7 @@ pub fn follow_up() -> Result<()> {
         let (device, unlock) = seal::unlockable().context(
             "The TPM's disk keys aren't the ones Luft keeps track of, and nothing here opens the disk to link them again",
         )?;
-        return link(
-            &device,
-            &unlock,
-            &Secret::default(),
-            &secure_boot_pcr,
-            state,
-        );
+        return link(&device, &unlock, &secure_boot_pcr, state);
     }
     let beyond = beyond_the_tpm()?;
     for generation in &beyond {
@@ -428,7 +401,6 @@ pub fn follow_up() -> Result<()> {
         let slot = enroll(
             &device,
             &unlock,
-            &Secret::default(),
             &secure_boot_pcr,
             &public_key(generation),
             false,

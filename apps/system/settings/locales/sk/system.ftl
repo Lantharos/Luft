@@ -101,9 +101,6 @@ settings-login-signing-in = Prihlasovanie
 settings-login-session = Predvolená relácia
 settings-login-session-description = Používa sa, ak si niekto nevyberie inú
 settings-login-session-automatic = Automaticky
-settings-login-automatic = Automatické prihlásenie
-settings-login-automatic-description = Pri spustení prihlási bez hesla
-settings-login-automatic-off = Vypnuté
 
 ## Updates
 
@@ -181,7 +178,6 @@ settings-about-memory = Pamäť
 settings-about-storage = Úložisko
 settings-about-manage-drives = Spravovať jednotky
 settings-about-mount-internal = Pripojiť interné jednotky po prihlásení
-settings-about-old-system = Ponechaný pri inštalácii Luftu · { $size }
 settings-about-other-system = Odstráňte ho a jeho { $size } získa Luft
 settings-about-remove = Odstrániť
 settings-about-software = Softvér

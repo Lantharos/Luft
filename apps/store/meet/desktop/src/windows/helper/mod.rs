@@ -15,7 +15,7 @@ use windows::Win32::System::Threading::{
 };
 use windows::core::{Owned, w};
 
-use crate::protocol::{Call, Fitting, Preparing, Resizing, Restarting, Searching, Sourced};
+use crate::protocol::{Call, Fitting, Preparing, Restarting, Searching, Sourced};
 pub use crate::serving::Context;
 use setup::{pack, prepare, refresh, undo};
 
@@ -83,9 +83,6 @@ fn handle(context: &Context, call: Call) -> Result<Value, String> {
         Call::FirmwareSettings => serde_json::to_value(system::firmware::restart_into_settings()?),
         Call::Undo => serde_json::to_value(undo::undo(context)?),
         Call::Luft => serde_json::to_value(luft::details()?),
-        Call::LuftRange => serde_json::to_value(luft::range()?),
-        Call::ResizeLuft(Resizing { size }) => serde_json::to_value(luft::resize(context, size)?),
-        Call::CancelResize => serde_json::to_value(luft::cancel()?),
         Call::GiveWindows => serde_json::to_value(luft::give_windows()?),
         Call::StartLuft => serde_json::to_value(luft::start()?),
         Call::RemoveLuft => serde_json::to_value(luft::remove(context)?),

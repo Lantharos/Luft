@@ -5,17 +5,19 @@ use anyhow::{Context, Result};
 use luft_storage::unclaimed::{self, CHOSEN, Marker, RUNNING};
 use rustix::mount::{MountFlags, mount};
 
-use super::{machine, remove};
+use super::{emptying, machine, remove};
 use crate::disk::layout::TopLevel;
 use crate::disk::login::{self, boot};
-use crate::disk::moving::copy::{self, Progress};
-use crate::disk::splash::show;
 use crate::paths;
 use crate::system::host::blocks;
 use crate::system::host::command::Tool;
 
 const RENEWED: [&str; 2] = ["etc", "var"];
 const RULES: &str = "/run/tmpfiles.d";
+
+fn show(arguments: &[&str]) {
+    let _ = Tool::new("sushictl").args(arguments).status();
+}
 
 fn copy_whole(from: &Path, to: &Path) -> Result<()> {
     Tool::new("cp")
@@ -28,7 +30,7 @@ fn copy_whole(from: &Path, to: &Path) -> Result<()> {
 fn renew_from(image: &Path) -> Result<()> {
     for name in RENEWED {
         let folder = Path::new(boot::SYSTEM).join(name);
-        copy::removal::empty(&folder, &Progress::default())
+        emptying::empty(&folder)
             .and_then(|()| copy_whole(&image.join(name), &folder))
             .with_context(|| format!("Could not renew /{name}"))?;
     }
@@ -83,13 +85,13 @@ pub fn renew() -> Result<()> {
         show(&["show", "erasing"]);
         machine::destroy(&partition)?;
     }
-    let top = TopLevel::mount_from(&root.source, false)?;
+    let top = TopLevel::mount(&root.source)?;
     remove(&top.path().join(login::ACCOUNTS))?;
     boot::with_image(renew_from)?;
     boot::distrust_public()?;
     restore_chosen(&Marker::at(top.path()).chosen())?;
     if erasing {
-        if let Err(error) = copy::give_back(top.path()) {
+        if let Err(error) = emptying::give_back(top.path()) {
             eprintln!("The drive wasn't told about the space that's free now: {error:#}");
         }
         show(&["show", "boot-up"]);

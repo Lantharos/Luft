@@ -41,8 +41,6 @@ problem-sticks = Meet Luft ma setax ifittex drajvs USB.
 problem-stick = Il-preparazzjoni tad-drajv USB ma tlestietx.
 problem-offer = Luft ma jistax jitniżżel bħalissa. Iċċekkja li int online, jew uża ISO li diġà għandek.
 problem-luft = Meet Luft ma setax iħares lejn id-drajv ta’ Luft.
-problem-resize = It-tibdil tad-daqs ta’ Luft ma tlestiex.
-problem-cancel = Meet Luft ma setax jikkanċella l-bidla.
 problem-give = Windows ma setax jieħu l-ispazju lura.
 problem-declined = { $platform ->
     [linux] Meet Luft għandu bżonn il-permess tiegħek biex jaħdem fuq id-drajv. Daħħal il-password meta jitolbok.
@@ -52,7 +50,7 @@ problem-declined = { $platform ->
 ## First screen
 
 hello-intro = { $platform ->
-    [linux] Ipprova Luft dritt minn hawn, mingħajr drajv USB. Jekk togħġbok, Luft jista’ jieħu post din is-sistema u jżomm il-fajls tiegħek.
+    [linux] Ipprova Luft dritt minn hawn, mingħajr drajv USB.
    *[windows] Luft jista’ jgħix eżatt ħdejn Windows. L-ewwel ipprovah mingħajr ma tinstalla xejn, u ġib l-affarijiet tiegħek miegħek meta tkun lest.
 }
 hello-check = { $platform ->
@@ -157,12 +155,9 @@ linux-ready-description = Agħżel kif tixtieq issir tafu. { $system } jibqa’ 
 linux-ready-this-system = din is-sistema
 linux-ready-update-description = Ħareġ build ġdid. Jieħu post dak li jżomm Meet Luft u jżomm il-logs ta’ meta pprovajtu.
 linux-ready-try-description = Irristartja f’Luft mingħajr ma tibdel xejn. Id-darba li jmiss jibda { $system } bħas-soltu.
-linux-ready-replace-title = Ibdel { $system }
-linux-ready-replace-description = Luft jieħu postha u jżomm il-fajls, il-kont, in-netwerks Wi-Fi u d-drajvs l-oħra tiegħek. Is-sistema l-qadima tibqa’ sakemm tneħħiha.
 linux-ready-install-description = Irristartja fl-installatur biex tpoġġi lil Luft fuq drajv ieħor jew fi spazju ħieles.
 linux-ready-remove = Neħħi lil Luft minn dan il-kompjuter
 linux-ready-restart-try = L-ewwel issejvja dak li qed taħdem fuqu. Luft jinfetaħ f’xi minuta, u r-restart li jmiss jerġa’ jibda { $system }.
-linux-ready-restart-replace = L-ewwel issejvja dak li qed taħdem fuqu. L-installatur jinfetaħ b’{ $system } magħżula biex tinbidel, u juri x’jibqa’ qabel ma jinbidel xejn.
 linux-ready-remove-title = Tneħħi lil Luft minn dan il-kompjuter?
 linux-ready-remove-description = Meet Luft iħassar il-fajls ta’ Luft, il-fajls tal-boot tiegħu u l-entrata tal-boot tiegħu. Kull ħaġa oħra tibqa’ kif inhi.
 
@@ -175,50 +170,17 @@ luft-checking = Qed jiġi ċċekkjat id-drajv ta’ Luft
 luft-description-beside = Luft huwa installat ħdejn Windows fuq dan il-PC.
 luft-description-drive = Luft huwa installat fuq { $drive }.
 luft-bar-used = { $size }, { $used } użati
-luft-resize-title = Ibdel kemm għandu spazju Luft
-luft-resize-description = Agħti lil Luft aktar mill-ispazju ta’ Windows, jew agħti ftit lura lil Windows.
-luft-resize-passphrase = Id-drajv ta’ Luft jinfetaħ biss b’passphrase, u Luft ma jistax jiktibha hu stess waqt li jiċċaqlaq.
-luft-resize-start-first = Ħaddem lil Luft darba, biex ikun jista’ jgħid lil Meet Luft kemm hu mimli, u mbagħad erġa’ lura.
-luft-resize-apart = Hemm partizzjoni oħra bejn Windows u Luft, għalhekk ma jistgħux jaqsmu l-ispazju tagħhom.
-luft-pending-grow = Luft jikber id-darba li jmiss li jibda
-luft-pending-grow-description = Irristartja f’Luft u ħallih mixgħul għal ftit minuti waqt li jidħol fl-ispazju l-ġdid. Tista’ tibqa’ tużah sadanittant.
-luft-pending-shrink = Luft jagħmel spazju id-darba li jmiss li jibda
-luft-pending-shrink-description = Irristartja f’Luft u ħallih mixgħul għal ftit minuti waqt li jċaqlaq il-fajls tiegħu. Imbagħad erġa’ iftaħ Meet Luft f’Windows biex Windows jieħu l-ispazju.
-luft-pending-trim = Luft jiċċekken id-darba li jmiss li jibda
-luft-pending-trim-description = Irristartja f’Luft, u jiċċekken f’xi minuta.
 luft-windows-free-title = Agħti l-ispazju ħieles lil Windows
 luft-windows-free-description = { $size } eżatt wara Windows mhuma użati minn xejn. Windows jista’ jeħodhom lura.
 luft-leftovers-title = Naddaf wara li pprovajt Luft
 luft-leftovers-description = Il-partizzjonijiet li għamel Meet Luft biex jibda lil Luft għadhom hawn. Luft m’għandux bżonnhom aktar.
 luft-start = Irristartja f’Luft
-luft-cancel = Ikkanċella l-bidla
 luft-restart = L-ewwel issejvja dak li qed taħdem fuqu. Luft jibda f’xi minuta, u r-restart li jmiss iġibek lura f’Windows.
-luft-restart-pending = L-ewwel issejvja dak li qed taħdem fuqu. Luft jibda f’xi minuta u jċaqlaq il-fajls tiegħu waħdu, u dan jieħu ftit minuti. Tista’ tużah sadanittant.
 luft-remove = Neħħi lil Luft minn dan il-PC
 luft-remove-title = Tneħħi lil Luft minn dan il-PC?
 luft-remove-description = Luft u kull ma fih jitħassru, { $size } b’kollox, u Windows jieħu l-ispazju lura. Il-PC jibda Windows bħal qabel. Dan ma jistax jitreġġa’ lura.
 luft-remove-drive-description = Luft u kull ma fih jitħassru minn { $drive }, { $size } b’kollox. Il-PC jibda Windows bħal qabel. Dan ma jistax jitreġġa’ lura.
 luft-remove-confirm = Neħħi lil Luft
-
-## Changing how much space Luft has
-## $size is a size, like "20 GB"
-
-resize-title = Kemm spazju għal Luft?
-resize-description = Kaxkar biex taqsam id-drajv bejn Windows u Luft. Luft jagħmel il-bidla hu stess id-darba li jmiss li jibda.
-resize-measuring = Windows qed jikkalkula kemm jista’ jagħti spazju. Fuq drajv kbir dan jista’ jieħu ftit minuti.
-resize-full = Luft huwa mimli wisq biex jiċċaqlaq, u Windows ma jistax jagħtih biżżejjed spazju. L-ewwel agħmel ftit spazju f’Luft jew f’Windows.
-resize-drive-description = Kaxkar biex tagħżel kemm jieħu Luft minn { $drive }. Luft jagħmel il-bidla hu stess id-darba li jmiss li jibda.
-resize-drive-free = { $size } ħielsa fuq { $drive }
-resize-used = Il-fajls ta’ Luft jieħdu { $size }.
-resize-least = Ibdlu b’mill-inqas { $size }.
-resize-apply = Ibdlu
-resize-grow-title = Tagħti { $size } oħra lil Luft?
-resize-grow-description = Windows jiċċekken minnufih. Luft jidħol fl-ispazju l-ġdid id-darba li jmiss li jibda, u dan jieħu ftit minuti. Żomm il-PC imqabbad mad-dawl.
-resize-grow-drive-description = Luft jieħu l-ispazju ħieles fuq { $drive } id-darba li jmiss li jibda, u dan jieħu ftit ħin biss.
-resize-trim-title = Tnaqqas { $size } minn Luft?
-resize-trim-description = Luft jiċċekken id-darba li jmiss li jibda, u l-ispazju jibqa’ ħieles fuq { $drive }.
-resize-shrink-title = Tagħti { $size } lura lil Windows?
-resize-shrink-description = Luft iċaqlaq il-fajls tiegħu id-darba li jmiss li jibda, u dan jieħu ftit minuti. Imbagħad erġa’ iftaħ Meet Luft, u Windows jieħu l-ispazju lura. Żomm il-PC imqabbad mad-dawl.
 
 ## Packing things to take along to Luft (the moving box)
 

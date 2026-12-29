@@ -44,8 +44,6 @@ setup-destination-whole-title = Alegeți o unitate
 setup-destination-whole-description = Luft ocupă întreaga unitate. Tot ce se află pe ea se șterge.
 setup-destination-custom-title = Alegeți spațiul pentru Luft
 setup-destination-custom-description = Folosiți Discuri pentru a aranja unitățile cum doriți.
-setup-destination-replace-title = Înlocuiește { $system }
-setup-destination-replace-description = Luft îi ia locul și păstrează tot ce vă aparține.
 setup-destination-meet-title = Lângă Windows
 setup-destination-meet-description = Meet Luft a făcut deja acest loc, așa că Windows rămâne exact cum este.
 setup-destination-meet-drive-title = Pe { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Pe { $drive }
 setup-destination-meet-drive-choice-description = Folosiți spațiul de { $size } pregătit de Meet Luft pe { $drive }.
 setup-destination-alongside-choice = Alături de { $windows }
 setup-destination-alongside-choice-description = Păstrați Windows și fișierele lui și dați sistemului Luft o parte din unitate.
-setup-destination-replace-choice = Înlocuiește { $system }
-setup-destination-replace-choice-description = Păstrați fișierele, contul și setările și lăsați Luft să îi ia locul.
 setup-destination-whole-choice = Folosește o unitate întreagă
 setup-destination-whole-choice-description = Ștergeți o unitate și dați-o în întregime sistemului Luft.
 setup-destination-try-choice = Doar încearcă Luft
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Aranjați manual partițiile în D
 
 setup-destination-more-options = Mai multe opțiuni
 setup-destination-starting = Se pornește
-setup-destination-replace = Înlocuiește
 setup-destination-install = Instalează Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Înlocuiți { $system }?
 setup-confirm-erase-title = Ștergeți { $drive }?
 setup-confirm-shrink-title = Micșorați Windows la { $size }?
 setup-confirm-meet-title = Instalați Luft lângă Windows?
 setup-confirm-meet-drive-title = Instalați Luft pe { $drive }?
 setup-confirm-free-title = Instalați Luft în spațiul liber?
-setup-confirm-replace-keep-old = Copierea începe imediat. Vechiul sistem nu va mai porni, iar fișierele lui rămân până le eliminați.
-setup-confirm-replace-erase-old = Copierea începe imediat. Vechiul sistem se șterge definitiv, iar fișierele rămân unde sunt.
 setup-confirm-erase-description = Tot ce se află pe această unitate se șterge definitiv, inclusiv alte sisteme și fișiere.
 setup-confirm-install-description = Copierea începe imediat. Între timp puteți configura contul.
 setup-confirm-erase = Șterge și instalează
@@ -115,7 +107,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Unități
 setup-drives-none = Nu există nicio unitate pe care Luft să o poată folosi. Conectați una și căutați din nou.
-setup-drive-has-windows = Conține { $windows }
+setup-drive-has-systems = Conține { $systems }
 setup-drive-empty = Goală
 setup-drive-partitions = { $count ->
     [one] { $count } partiție
@@ -132,37 +124,6 @@ setup-custom-free-label = Spațiu liber
 setup-custom-free-space = Spațiu liber: { $size }
 setup-custom-on-drive = Pe { $drive }
 setup-custom-none = Eliberați cel puțin { $size } în Discuri, apoi căutați din nou. Luft se instalează în spațiul lăsat liber.
-
-## Replacing a Linux system
-
-setup-replace-stays = Ce rămâne
-setup-replace-changes = Ce se schimbă
-setup-replace-keeps-account = Fișierele și contul { $account }
-setup-replace-keeps-account-password = Fișierele și contul { $account }, cu parola lui
-setup-replace-keeps-accounts = { $count ->
-    [one] Celălalt cont de pe sistem, cu fișierele lui
-    [few] Celelalte { $count } conturi de pe sistem, cu fișierele lor
-   *[other] Celelalte { $count } de conturi de pe sistem, cu fișierele lor
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } conexiune de rețea, cu parola Wi-Fi
-    [few] { $count } conexiuni de rețea, cu parolele Wi-Fi
-   *[other] { $count } de conexiuni de rețea, cu parolele Wi-Fi
-}
-setup-replace-keeps-drives = { $drives }, montate la pornire ca înainte
-setup-replace-keeps-hostname = Numele computerului, { $hostname }, și cheile lui SSH
-setup-replace-keeps-old = { $system } nu va mai porni. Fișierele lui de sistem se păstrează în old-system până le eliminați din Discuri sau Setări.
-setup-replace-erases-system = Partiția de sistem din { $system } se șterge. Fișierele sunt pe o partiție separată și rămân neschimbate.
-setup-replace-clears-boot = Partiția /boot se golește pentru a primi fișierele de pornire ale sistemului Luft.
-setup-replace-apps = Aplicațiile instalate în el nu sunt preluate. Le puteți instala din nou din Schelf.
-
-setup-replace-blocked-encrypted = Este criptat, așa că înlocuirea lui cu păstrarea fișierelor nu este acceptată încă.
-setup-replace-blocked-single = Fișierele se află pe aceeași partiție cu sistemul, așa că înlocuirea lui cu păstrarea lor nu este acceptată încă.
-setup-replace-blocked-layout = Unitatea lui este organizată într-un mod pe care Luft nu îl poate înlocui încă.
-setup-replace-blocked-startup = Partiția de sistem EFI este prea mică pentru Luft și nu există o partiție /boot care să fie folosită în schimb.
-setup-replace-blocked-no-account = Nu are niciun cont de preluat.
-setup-replace-blocked-running = Luft pornește chiar acum de pe el. Porniți Luft de pe un stick USB pentru a-l înlocui.
-setup-replace-blocked-read-only = Unitatea lui este doar în citire.
 
 ## Connecting to the internet
 
@@ -183,7 +144,6 @@ setup-network-join = Conectează
 ## Account
 
 setup-account-title = Cine folosește acest computer?
-setup-account-description = Acesta este contul cu care vă conectați. Puteți adăuga alte persoane mai târziu în Setări.
 setup-account-full-name = Numele
 setup-account-full-name-example = Ana Aslan
 setup-account-user-name = Nume de utilizator
@@ -219,15 +179,7 @@ setup-secure-boot-getting = Se obține codul
 
 ## Encryption
 
-setup-protect-title = Protejați-vă fișierele
-setup-protect-tpm = Criptați acest computer ca nimeni să nu vă poată citi fișierele fără conectare, chiar dacă îl pierdeți. Se deblochează singur la pornire.
-setup-protect-passphrase = Criptați acest computer ca nimeni să nu vă poată citi fișierele fără fraza de acces, chiar dacă îl pierdeți.
 setup-protect-keep-safe = Păstrați această cheie de recuperare într-un loc sigur, departe de acest computer. Veți avea nevoie de ea dacă computerul nu se mai poate debloca singur.
-setup-protect-passphrase-label = Frază de acces
-setup-protect-repeat = Introduceți-o din nou
-setup-protect-mismatch = Nu se potrivesc
-setup-protect-skip = Nu cripta
-setup-protect-encrypt = Criptează
 
 ## Fingerprint
 

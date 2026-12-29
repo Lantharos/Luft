@@ -44,8 +44,6 @@ setup-destination-whole-title = Izvēlieties disku
 setup-destination-whole-description = Luft aizņem visu disku. Viss tajā esošais tiek izdzēsts.
 setup-destination-custom-title = Izvēlieties vietu sistēmai Luft
 setup-destination-custom-description = Izmantojiet lietotni Diski, lai sakārtotu diskus pēc saviem ieskatiem.
-setup-destination-replace-title = Aizstāt sistēmu { $system }
-setup-destination-replace-description = Luft ieņem tās vietu un saglabā to, kas pieder jums.
 setup-destination-meet-title = Blakus Windows
 setup-destination-meet-description = Meet Luft jau ir atbrīvojusi vietu, tāpēc Windows paliek tieši tāda, kāda ir.
 setup-destination-meet-drive-title = Diskā { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Diskā { $drive }
 setup-destination-meet-drive-choice-description = Izmantot { $size }, ko Meet Luft atbrīvoja diskā { $drive }.
 setup-destination-alongside-choice = Blakus sistēmai { $windows }
 setup-destination-alongside-choice-description = Paturēt Windows un tās failus un atdot daļu tās diska sistēmai Luft.
-setup-destination-replace-choice = Aizstāt sistēmu { $system }
-setup-destination-replace-choice-description = Paturēt failus, kontu un iestatījumus un ļaut sistēmai Luft ieņemt tās vietu.
 setup-destination-whole-choice = Izmantot visu disku
 setup-destination-whole-choice-description = Izdzēst disku un atdot to visu sistēmai Luft.
 setup-destination-try-choice = Tikai izmēģināt Luft
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Sakārtot nodalījumus pašam liet
 
 setup-destination-more-options = Vairāk opciju
 setup-destination-starting = Notiek palaišana
-setup-destination-replace = Aizstāt
 setup-destination-install = Instalēt Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Vai aizstāt sistēmu { $system }?
 setup-confirm-erase-title = Vai izdzēst disku { $drive }?
 setup-confirm-shrink-title = Vai samazināt Windows līdz { $size }?
 setup-confirm-meet-title = Vai instalēt Luft blakus Windows?
 setup-confirm-meet-drive-title = Vai instalēt Luft diskā { $drive }?
 setup-confirm-free-title = Vai instalēt Luft brīvajā vietā?
-setup-confirm-replace-keep-old = Luft uzreiz sāk kopēšanu. Vecā sistēma vairs netiks palaista, un tās faili paliks, līdz tos noņemsiet.
-setup-confirm-replace-erase-old = Luft uzreiz sāk kopēšanu. Vecā sistēma tiek neatgriezeniski izdzēsta, un jūsu faili paliek savā vietā.
 setup-confirm-erase-description = Viss šajā diskā tiek neatgriezeniski izdzēsts, arī citas sistēmas un faili.
 setup-confirm-install-description = Luft uzreiz sāk kopēšanu. Tikmēr varat iestatīt savu kontu.
 setup-confirm-erase = Izdzēst un instalēt
@@ -115,7 +107,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Diski
 setup-drives-none = Nav neviena diska, ko Luft varētu izmantot. Pievienojiet disku un meklējiet vēlreiz.
-setup-drive-has-windows = Satur { $windows }
+setup-drive-has-systems = Satur { $systems }
 setup-drive-empty = Tukšs
 setup-drive-partitions = { $count ->
     [zero] { $count } nodalījumi
@@ -132,37 +124,6 @@ setup-custom-free-label = Brīvā vieta
 setup-custom-free-space = Brīvā vieta: { $size }
 setup-custom-on-drive = Diskā { $drive }
 setup-custom-none = Lietotnē Diski atbrīvojiet vismaz { $size } un meklējiet vēlreiz. Luft tiks instalēta atstātajā brīvajā vietā.
-
-## Replacing a Linux system
-
-setup-replace-stays = Kas paliek
-setup-replace-changes = Kas mainās
-setup-replace-keeps-account = Jūsu faili un konts { $account }
-setup-replace-keeps-account-password = Jūsu faili un konts { $account } ar tā paroli
-setup-replace-keeps-accounts = { $count ->
-    [zero] Vēl { $count } konti ar saviem failiem
-    [one] Vēl { $count } konts ar saviem failiem
-   *[other] Vēl { $count } konti ar saviem failiem
-}
-setup-replace-keeps-networks = { $count ->
-    [zero] { $count } tīkla savienojumi ar Wi-Fi parolēm
-    [one] { $count } tīkla savienojums ar Wi-Fi paroli
-   *[other] { $count } tīkla savienojumi ar Wi-Fi parolēm
-}
-setup-replace-keeps-drives = { $drives }, kas startēšanas laikā tiek pievienoti tāpat kā līdz šim
-setup-replace-keeps-hostname = Datora nosaukums { $hostname } un tā SSH atslēgas
-setup-replace-keeps-old = { $system } vairs netiek palaista. Tās sistēmas faili tiek saglabāti kā old-system, līdz tos noņemsiet lietotnē Diski vai Iestatījumos.
-setup-replace-erases-system = Sistēmas { $system } sistēmas nodalījums tiek izdzēsts. Jūsu faili atrodas atsevišķā nodalījumā un paliek neskarti.
-setup-replace-clears-boot = Tās /boot nodalījums tiek iztīrīts, lai tajā glabātu Luft startēšanas failus.
-setup-replace-apps = Tajā instalētās lietotnes netiek pārnestas. Instalējiet tās vēlreiz no Schelf.
-
-setup-replace-blocked-encrypted = Sistēma ir šifrēta, tāpēc tās aizstāšana, saglabājot failus, vēl netiek atbalstīta.
-setup-replace-blocked-single = Jūsu faili atrodas vienā nodalījumā ar sistēmu, tāpēc tās aizstāšana, saglabājot failus, vēl netiek atbalstīta.
-setup-replace-blocked-layout = Tās disks ir sadalīts tā, ka Luft to vēl nevar aizstāt.
-setup-replace-blocked-startup = Tās EFI sistēmas nodalījums ir pārāk mazs sistēmai Luft, un nav /boot nodalījuma, ko izmantot tā vietā.
-setup-replace-blocked-no-account = Tajā nav konta, ko pārnest.
-setup-replace-blocked-running = Luft pašlaik tiek palaista no tās. Lai to aizstātu, palaidiet Luft no USB zibatmiņas.
-setup-replace-blocked-read-only = Tās disks ir tikai lasāms.
 
 ## Connecting to the internet
 
@@ -183,7 +144,6 @@ setup-network-join = Pievienoties
 ## Account
 
 setup-account-title = Kas izmanto šo datoru?
-setup-account-description = Ar šo kontu jūs pierakstīsieties. Vēlāk Iestatījumos varat pievienot vēl citus cilvēkus.
 setup-account-full-name = Jūsu vārds
 setup-account-full-name-example = Krišjānis Barons
 setup-account-user-name = Lietotājvārds
@@ -219,15 +179,7 @@ setup-secure-boot-getting = Notiek koda iegūšana
 
 ## Encryption
 
-setup-protect-title = Aizsargājiet savus failus
-setup-protect-tpm = Šifrējiet šo datoru, lai neviens nevarētu lasīt jūsu failus bez pierakstīšanās, pat ja dators pazūd. Startējot tas atbloķējas pats.
-setup-protect-passphrase = Šifrējiet šo datoru, lai neviens nevarētu lasīt jūsu failus bez jūsu paroles frāzes, pat ja dators pazūd.
 setup-protect-keep-safe = Glabājiet šo atkopšanas atslēgu drošā vietā, atsevišķi no šī datora. Tā būs vajadzīga, ja dators kādreiz nevarēs atbloķēties pats.
-setup-protect-passphrase-label = Paroles frāze
-setup-protect-repeat = Ievadiet vēlreiz
-setup-protect-mismatch = Tās nesakrīt
-setup-protect-skip = Nešifrēt
-setup-protect-encrypt = Šifrēt
 
 ## Fingerprint
 

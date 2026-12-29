@@ -16,8 +16,6 @@ installer-write-failed = Neizdevās ierakstīt { $path }
 
 installer-drive-gone = Šis disks vairs nav pievienots.
 installer-drive-unusable = Šajā diskā nevar instalēt Luft.
-installer-system-gone = Šīs sistēmas vairs nav.
-installer-system-unreplaceable = Luft vēl nevar aizstāt sistēmu { $system }.
 installer-drive-running = Luft pašlaik tiek palaista no šī diska, tāpēc to nevar izdzēst.
 installer-windows-unshrinkable = Windows šajā diskā nevar samazināt.
 installer-size-wont-fit = Šis izmērs neietilpst blakus Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Jaunā sistēma nepazīst laika joslu { $zone }.
 installer-esp-partition-failed = Neizdevās izveidot EFI sistēmas nodalījumu
 installer-startup-partition-failed = Neizdevās izveidot nodalījumu Luft startēšanas failiem
 installer-root-partition-failed = Neizdevās izveidot nodalījumu sistēmai Luft
-installer-encryption-failed = Neizdevās šifrēt nodalījumu sistēmai Luft
 installer-shrink-failed = Windows neizdevās samazināt
 installer-no-esp = Diskā nav EFI sistēmas nodalījuma
 installer-no-root = Nodalījums sistēmai Luft netika izveidots
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Jaunās sistēmas izvietojumam nav nosaukuma
 installer-deployment-unopened = Jauno sistēmu neizdevās atvērt
 installer-boot-menu-failed = Luft sāknēšanas izvēlni neizdevās ievietot EFI sistēmas nodalījumā
 installer-key-queue-failed = Luft Secure Boot atslēgu neizdevās sagatavot nākamajai restartēšanai
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft nevar šifrēt, ja blakus tam paliek vecās sistēmas faili.
-installer-leftovers-failed = Neizdevās notīrīt iepriekšējā mēģinājuma atlikumus
-installer-default-failed = Neizdevās iestatīt Luft kā sistēmu, kas tiek palaista
-installer-relabel-failed = Neizdevās marķēt jūsu failus sistēmai Luft
-installer-set-aside-failed = Veco sistēmu neizdevās novietot malā
 
 ## Things packed with Meet Luft
 

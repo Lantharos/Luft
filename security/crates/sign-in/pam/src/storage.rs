@@ -175,7 +175,7 @@ pub(super) fn startup(handle: &Handle) -> c_int {
         Ok(None) => return locked::system(handle),
         Err(status) => return status,
     };
-    let activation = match exchange(Session::Startup {
+    match exchange(Session::Startup {
         user: user.clone(),
         recovery: None,
     }) {
@@ -187,18 +187,10 @@ pub(super) fn startup(handle: &Handle) -> c_int {
                 PAM_SERVICE_ERR
             };
         }
-        Ok(Admission::Machine) => false,
-        Ok(Admission::Activate) => true,
+        Ok(Admission::Machine) => (),
         _ => return failed(handle),
-    };
-    handle.tell(
-        if activation {
-            "Finish setting up your encrypted home"
-        } else {
-            "Startup could not be verified"
-        },
-        false,
-    );
+    }
+    handle.tell("Startup could not be verified", false);
     let Some(words) = handle.ask("Recovery key: ", false) else {
         return super::PAM_CONV_ERR;
     };

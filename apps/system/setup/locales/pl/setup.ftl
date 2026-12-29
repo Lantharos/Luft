@@ -44,8 +44,6 @@ setup-destination-whole-title = Wybierz dysk
 setup-destination-whole-description = Luft zajmie cały dysk. Wszystko, co się na nim znajduje, zostanie usunięte.
 setup-destination-custom-title = Wybierz miejsce na Luft
 setup-destination-custom-description = Użyj aplikacji Dyski, aby samodzielnie rozplanować dyski.
-setup-destination-replace-title = Zastąp system { $system }
-setup-destination-replace-description = Luft zajmie jego miejsce i zachowa twoje dane.
 setup-destination-meet-title = Obok systemu Windows
 setup-destination-meet-description = Aplikacja Meet Luft już przygotowała to miejsce, więc Windows pozostanie dokładnie taki, jaki jest.
 setup-destination-meet-drive-title = Na dysku { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Na dysku { $drive }
 setup-destination-meet-drive-choice-description = Użyj miejsca ({ $size }) przygotowanego przez aplikację Meet Luft na dysku { $drive }.
 setup-destination-alongside-choice = Obok systemu { $windows }
 setup-destination-alongside-choice-description = Zachowaj Windows i jego pliki, a część dysku przeznacz na Luft.
-setup-destination-replace-choice = Zastąp system { $system }
-setup-destination-replace-choice-description = Zachowaj swoje pliki, konto i ustawienia, a Luft zajmie miejsce starego systemu.
 setup-destination-whole-choice = Użyj całego dysku
 setup-destination-whole-choice-description = Wymaż dysk i przeznacz go w całości na Luft.
 setup-destination-try-choice = Tylko wypróbuj Luft
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Samodzielnie rozmieść partycje w
 
 setup-destination-more-options = Więcej opcji
 setup-destination-starting = Uruchamianie
-setup-destination-replace = Zastąp
 setup-destination-install = Zainstaluj Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Zastąpić system { $system }?
 setup-confirm-erase-title = Wymazać dysk { $drive }?
 setup-confirm-shrink-title = Zmniejszyć Windows do { $size }?
 setup-confirm-meet-title = Zainstalować Luft obok systemu Windows?
 setup-confirm-meet-drive-title = Zainstalować Luft na dysku { $drive }?
 setup-confirm-free-title = Zainstalować Luft w wolnym miejscu?
-setup-confirm-replace-keep-old = Kopiowanie systemu Luft rozpocznie się od razu. Stary system przestanie się uruchamiać, a jego pliki pozostaną, dopóki ich nie usuniesz.
-setup-confirm-replace-erase-old = Kopiowanie systemu Luft rozpocznie się od razu. Stary system zostanie trwale usunięty, a twoje pliki pozostaną na swoim miejscu.
 setup-confirm-erase-description = Wszystko na tym dysku zostanie trwale usunięte, w tym inne systemy i pliki.
 setup-confirm-install-description = Kopiowanie systemu Luft rozpocznie się od razu. W tym czasie możesz skonfigurować konto.
 setup-confirm-erase = Wymaż i zainstaluj
@@ -116,7 +108,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Dyski
 setup-drives-none = Brak dysku, którego Luft może użyć. Podłącz dysk i sprawdź ponownie.
-setup-drive-has-windows = Zawiera { $windows }
+setup-drive-has-systems = Zawiera { $systems }
 setup-drive-empty = Pusty
 setup-drive-partitions = { $count ->
     [one] { $count } partycja
@@ -134,39 +126,6 @@ setup-custom-free-label = Wolne miejsce
 setup-custom-free-space = Wolne miejsce: { $size }
 setup-custom-on-drive = Na dysku { $drive }
 setup-custom-none = Zwolnij co najmniej { $size } w aplikacji Dyski, a następnie sprawdź ponownie. Luft zostanie zainstalowany w pozostawionym wolnym miejscu.
-
-## Replacing a Linux system
-
-setup-replace-stays = Co zostanie
-setup-replace-changes = Co się zmieni
-setup-replace-keeps-account = Twoje pliki i konto { $account }
-setup-replace-keeps-account-password = Twoje pliki i konto { $account } wraz z hasłem
-setup-replace-keeps-accounts = { $count ->
-    [one] Drugie konto w tym systemie wraz z jego plikami
-    [few] Pozostałe { $count } konta w tym systemie wraz z ich plikami
-    [many] Pozostałych { $count } kont w tym systemie wraz z ich plikami
-   *[other] Pozostałe { $count } konta w tym systemie wraz z ich plikami
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } połączenie sieciowe wraz z hasłem Wi-Fi
-    [few] { $count } połączenia sieciowe wraz z hasłami Wi-Fi
-    [many] { $count } połączeń sieciowych wraz z hasłami Wi-Fi
-   *[other] { $count } połączenia sieciowego wraz z hasłami Wi-Fi
-}
-setup-replace-keeps-drives = { $drives }, montowane przy uruchamianiu tak jak dotąd
-setup-replace-keeps-hostname = Nazwa komputera ({ $hostname }) i jego klucze SSH
-setup-replace-keeps-old = System { $system } przestanie się uruchamiać. Jego pliki systemowe zostaną zachowane w folderze old-system, dopóki nie usuniesz ich w aplikacji Dyski lub w Ustawieniach.
-setup-replace-erases-system = Partycja z systemem { $system } zostanie wymazana. Twoje pliki znajdują się na osobnej partycji i pozostaną bez zmian.
-setup-replace-clears-boot = Partycja /boot zostanie wyczyszczona, aby pomieścić pliki rozruchowe systemu Luft.
-setup-replace-apps = Zainstalowane w nim aplikacje nie zostaną przeniesione. Pobierz je ponownie z aplikacji Schelf.
-
-setup-replace-blocked-encrypted = System jest zaszyfrowany, więc zastąpienie go z zachowaniem plików nie jest jeszcze obsługiwane.
-setup-replace-blocked-single = Twoje pliki znajdują się na jednej partycji z systemem, więc zastąpienie go z zachowaniem plików nie jest jeszcze obsługiwane.
-setup-replace-blocked-layout = Dysk tego systemu ma układ, którego Luft nie potrafi jeszcze zastąpić.
-setup-replace-blocked-startup = Partycja systemowa EFI jest za mała dla systemu Luft, a nie ma partycji /boot, której można by użyć zamiast niej.
-setup-replace-blocked-no-account = System nie ma konta, które można przenieść.
-setup-replace-blocked-running = Luft jest teraz uruchomiony z tego dysku. Aby go zastąpić, uruchom Luft z pamięci USB.
-setup-replace-blocked-read-only = Dysk tego systemu jest tylko do odczytu.
 
 ## Connecting to the internet
 
@@ -187,7 +146,6 @@ setup-network-join = Połącz
 ## Account
 
 setup-account-title = Kto korzysta z tego komputera?
-setup-account-description = Na to konto będziesz się logować. Więcej osób możesz dodać później w Ustawieniach.
 setup-account-full-name = Imię i nazwisko
 setup-account-full-name-example = Maria Skłodowska
 setup-account-user-name = Nazwa użytkownika
@@ -223,15 +181,7 @@ setup-secure-boot-getting = Pobieranie kodu
 
 ## Encryption
 
-setup-protect-title = Chroń swoje pliki
-setup-protect-tpm = Zaszyfruj ten komputer, aby nikt nie mógł odczytać twoich plików bez zalogowania się, nawet jeśli komputer zginie. Przy uruchamianiu odblokuje się sam.
-setup-protect-passphrase = Zaszyfruj ten komputer, aby nikt nie mógł odczytać twoich plików bez twojej frazy hasła, nawet jeśli komputer zginie.
 setup-protect-keep-safe = Przechowuj ten klucz odzyskiwania w bezpiecznym miejscu, z dala od tego komputera. Będzie potrzebny, jeśli komputer kiedyś nie odblokuje się sam.
-setup-protect-passphrase-label = Fraza hasła
-setup-protect-repeat = Wpisz ponownie
-setup-protect-mismatch = Wpisy nie są zgodne
-setup-protect-skip = Nie szyfruj
-setup-protect-encrypt = Zaszyfruj
 
 ## Fingerprint
 

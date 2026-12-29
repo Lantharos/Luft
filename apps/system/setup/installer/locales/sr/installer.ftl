@@ -16,8 +16,6 @@ installer-write-failed = Уписивање „{ $path }“ није успел�
 
 installer-drive-gone = Тај диск више није повезан.
 installer-drive-unusable = Luft не може да се инсталира на тај диск.
-installer-system-gone = Тај систем више не постоји.
-installer-system-unreplaceable = Luft још не може да замени систем { $system }.
 installer-drive-running = Luft се тренутно покреће са тог диска, па он не може да се избрише.
 installer-windows-unshrinkable = Windows на том диску не може да се смањи.
 installer-size-wont-fit = Та величина не стаје поред система Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Нови систем не познаје времен�
 installer-esp-partition-failed = EFI системска партиција није могла да се направи
 installer-startup-partition-failed = Партиција за датотеке којима се Luft покреће није могла да се направи
 installer-root-partition-failed = Партиција за Luft није могла да се направи
-installer-encryption-failed = Партиција за Luft није могла да се шифрује
 installer-shrink-failed = Windows није могао да се смањи
 installer-no-esp = Диск нема EFI системску партицију
 installer-no-root = Партиција за Luft није направљена
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Инсталација новог система 
 installer-deployment-unopened = Нови систем није могао да се отвори
 installer-boot-menu-failed = Мени за покретање система Luft није могао да се смести на EFI системску партицију
 installer-key-queue-failed = Secure Boot кључ система Luft није могао да се припреми за следеће поновно покретање
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft не може да се шифрује када поред себе задржава датотеке старог система.
-installer-leftovers-failed = Остаци ранијег покушаја нису могли да се уклоне
-installer-default-failed = Luft није могао да постане систем који се покреће
-installer-relabel-failed = Ваше датотеке нису могле да се обележе за Luft
-installer-set-aside-failed = Стари систем није могао да се склони
 
 ## Things packed with Meet Luft
 

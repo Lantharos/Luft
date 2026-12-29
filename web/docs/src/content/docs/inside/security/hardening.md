@@ -5,7 +5,7 @@ sidebar:
   order: 6
 ---
 
-Beyond the signed startup and the encrypted disk, Luft closes the smaller ways into a running computer. Each measure here was chosen because it costs nothing noticeable and breaks nothing Luft ships: games and their anti-cheat, containers, Waydroid and debuggers keep working.
+Beyond the signed startup and the encrypted homes, Luft closes the smaller ways into a running computer. Each measure here was chosen because it costs nothing noticeable and breaks nothing Luft ships: games and their anti-cheat, containers, Waydroid and debuggers keep working.
 
 ## Kernel settings
 
@@ -63,7 +63,7 @@ While the screen is locked, and at the login screen, new USB devices wait until 
 - A device that switches to a different set of parts while locked, as a phone does once it trusts the computer, keeps its connected parts, and the new ones wait like those of a new device.
 - At unlock, everything that waited connects, Roof names it in a notification, and each device that waited as a whole is announced again as if just plugged in, so what sets devices up, such as printer setup, sees it. A device whose new parts waited isn't announced again, since that would switch it back. An iPhone that waited isn't handed to `usbmuxd` until it connects, so it pairs at unlock instead of being left half set up.
 - Roof's guard says when the screen locks and unlocks with `SetLocked` on `com.lantharos.UsbProtection1`, following the compositor's own `kestrel_lock_manager_v1`, which also says so to a guard that starts while the screen is locked. The service only believes that the screen is unlocked from the guard itself, installed with the system and running in the desktop's own unit of the person whose session is on screen ([Who an app is](/inside/security/identity/)). logind's lock hint, which any program in the session may set, plays no part. A desktop counts as locked until its shell says otherwise, and again the moment that shell leaves the bus, so a shell that crashes while locked lets nothing in. A text console has no lock screen, so whoever signed in there counts as unlocked.
-- Devices plugged in before the computer starts connect before portguard runs, so `portguard-early` in the startup image holds them back once the system disk is open. Each device connected while someone is signed in is remembered in `/var/lib/portguard/seen` by its identity and port, the latest 256 of them. At start, a device that is neither remembered nor trusted, nor built in, keeps only what would connect at the login screen; its other parts wait for the first unlock, where they connect and are named like any that waited. A drive that is in use, with a partition mounted or opened by an encrypted volume, stays, so Luft can run from a USB drive. Remembered devices connect whole, so a Bluetooth adapter or a sound card someone relies on at the login screen keeps working after a restart. Copying a remembered device's identity and plugging it into the same port gets past this, as it does for trusted devices.
+- Devices plugged in before the computer starts connect before portguard runs, so `portguard-early` in the startup image holds them back once the system is mounted. Each device connected while someone is signed in is remembered in `/var/lib/portguard/seen` by its identity and port, the latest 256 of them. At start, a device that is neither remembered nor trusted, nor built in, keeps only what would connect at the login screen; its other parts wait for the first unlock, where they connect and are named like any that waited. A drive that is in use, with a partition mounted or opened by an encrypted volume, stays, so Luft can run from a USB drive. Remembered devices connect whole, so a Bluetooth adapter or a sound card someone relies on at the login screen keeps working after a restart. Copying a remembered device's identity and plugging it into the same port gets past this, as it does for trusted devices.
 - Stopped on purpose, the service lets everything that waited connect, except in `known-only`, where new devices wait until it is back. When it fails, what waited keeps waiting, and systemd starts it again a second later.
 
 ### No USB drives
@@ -91,7 +91,7 @@ Thunderbolt and USB4 devices that tunnel PCIe are approved by boltd, which conne
 
 ### Rescue
 
-A desktop whose only keyboard is no longer known could not be used. The Rescue profile of the startup image starts with `systemd.unit=rescue.target` on its signed command line, which no other boot can claim with Secure Boot on, and both `portguard-early` and `portguard` have `ConditionKernelCommandLine=!systemd.unit=rescue.target`, so nothing is held back there. Rescue asks for the recovery key before anything else, so this opens no way in that the recovery key doesn't already.
+A desktop whose only keyboard is no longer known could not be used. The Rescue profile of the startup image starts with `systemd.unit=rescue.target` on its signed command line, which no other boot can claim with Secure Boot on, and both `portguard-early` and `portguard` have `ConditionKernelCommandLine=!systemd.unit=rescue.target`, so nothing is held back there. Everyone's homes stay [locked in Rescue](/inside/system/recovery/#rescue), so a device that connects there reaches no more than someone at the computer with a USB stick does.
 
 ## Changing files that aren't yours
 

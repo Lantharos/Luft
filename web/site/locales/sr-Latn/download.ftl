@@ -39,5 +39,5 @@ download-needs-usb-value = 4 GB ili više, ako ga koristite
 
 download-usb-heading = Sa USB flešom
 download-usb-write = Upišite ISO pomoću aplikacije Meet Luft, Fedora Media Writer, balenaEtcher ili Rufus u DD režimu. Radi i fleš sa alatkom Ventoy: samo kopirajte ISO na njega.
-download-usb-start = Pokrenite računar sa fleša preko menija za pokretanje, obično tasterom F12, F11 ili Esc dok se prikazuje logo. Otvoriće se Instaliraj Luft, koji može da postavi Luft pored sistema Windows, na ceo disk, umesto drugog sistema Linux ili da vam samo omogući da ga isprobate.
+download-usb-start = Pokrenite računar sa fleša preko menija za pokretanje, obično tasterom F12, F11 ili Esc dok se prikazuje logo. Otvoriće se Instaliraj Luft, koji može da postavi Luft pored sistema Windows, na ceo disk ili da vam samo omogući da ga isprobate.
 download-usb-check = Da biste proverili preuzimanje, držite datoteku kontrolnog zbira pored njega i na sistemu Linux pokrenite <code>sha256sum -c</code> sa tom datotekom ili ga na sistemu Windows uporedite pomoću <code>Get-FileHash</code>.

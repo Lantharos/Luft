@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
 
-use super::{activation, devices, recovery};
+use super::{admission, devices, recovery};
 use crate::disk::login::account::{Account, PRIVATE};
 use crate::disk::login::partition::device;
 use crate::disk::unlock::account::{self, Authority, DiskKeys, Reservation};
@@ -151,7 +151,7 @@ pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
     account::check_password(new)?;
     let home = keys::recovery_key(home)?;
     let account = Account::named(user)?;
-    let admin = activation::personal(&account, &home)?;
+    let admin = admission::personal(&account, &home)?;
     let new_keys = DiskKeys::password(&account.id, new)?;
     let _lock = layout::wait_claim()?;
     let account = Account::named(user)?;
@@ -179,29 +179,8 @@ pub fn reset(user: &str, home: &Secret, new: &Secret) -> Result<()> {
             &verifier::generate(new)?,
             || Ok(true),
         )?;
-        account.clear_failures()?;
-        account.complete_activation()
+        account.clear_failures()
     })
-}
-
-pub(in crate::disk::login) fn activate(
-    user: &Account,
-    partition: &Path,
-    admin: &DiskKeys,
-    phrase: &Secret,
-    password: &Secret,
-) -> Result<()> {
-    let phrase = keys::recovery_key(phrase)?;
-    replace(
-        user,
-        partition,
-        Authority::PersonalRecovery(&admin.machine),
-        Authority::Recovery(&phrase),
-        &DiskKeys::password(&user.id, password)?,
-        &verifier::generate(password)?,
-        || Ok(true),
-    )?;
-    Ok(())
 }
 
 fn replace(

@@ -44,8 +44,6 @@ setup-destination-whole-title = Valitse levy
 setup-destination-whole-description = Luft käyttää koko levyn. Kaikki levyllä oleva poistetaan.
 setup-destination-custom-title = Valitse tila Luftille
 setup-destination-custom-description = Järjestä levysi haluamallasi tavalla Levyt-sovelluksessa.
-setup-destination-replace-title = Korvaa { $system }
-setup-destination-replace-description = Luft tulee sen tilalle ja säilyttää kaiken, mikä on sinun.
 setup-destination-meet-title = Windowsin rinnalle
 setup-destination-meet-description = Meet Luft on jo tehnyt tilan valmiiksi, joten Windows pysyy täysin ennallaan.
 setup-destination-meet-drive-title = Levy: { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = Levy: { $drive }
 setup-destination-meet-drive-choice-description = Käytä tilaa, jonka Meet Luft teki levylle { $drive } ({ $size }).
 setup-destination-alongside-choice = { $windows } -järjestelmän rinnalle
 setup-destination-alongside-choice-description = Säilytä Windows ja sen tiedostot ja anna Luftille osa sen levystä.
-setup-destination-replace-choice = Korvaa { $system }
-setup-destination-replace-choice-description = Säilytä tiedostosi, tilisi ja asetuksesi, ja anna Luftin tulla sen tilalle.
 setup-destination-whole-choice = Käytä koko levyä
 setup-destination-whole-choice-description = Tyhjennä levy ja anna se kokonaan Luftille.
 setup-destination-try-choice = Kokeile vain Luftia
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Järjestä osiot itse Levyt-sovell
 
 setup-destination-more-options = Lisää vaihtoehtoja
 setup-destination-starting = Käynnistetään
-setup-destination-replace = Korvaa
 setup-destination-install = Asenna Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Korvataanko { $system }?
 setup-confirm-erase-title = Tyhjennetäänkö { $drive }?
 setup-confirm-shrink-title = Pienennetäänkö Windows kokoon { $size }?
 setup-confirm-meet-title = Asennetaanko Luft Windowsin rinnalle?
 setup-confirm-meet-drive-title = Asennetaanko Luft levylle { $drive }?
 setup-confirm-free-title = Asennetaanko Luft vapaaseen tilaan?
-setup-confirm-replace-keep-old = Luft alkaa kopioida heti. Vanha järjestelmä ei enää käynnisty, ja sen tiedostot säilyvät, kunnes poistat ne.
-setup-confirm-replace-erase-old = Luft alkaa kopioida heti. Vanha järjestelmä poistetaan pysyvästi, ja tiedostosi pysyvät paikallaan.
 setup-confirm-erase-description = Kaikki tällä levyllä oleva poistetaan pysyvästi, myös muut järjestelmät ja tiedostot.
 setup-confirm-install-description = Luft alkaa kopioida heti. Voit määrittää tilisi sillä aikaa.
 setup-confirm-erase = Tyhjennä ja asenna
@@ -114,7 +106,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Levyt
 setup-drives-none = Luft ei löydä levyä, jota se voisi käyttää. Liitä levy ja etsi uudelleen.
-setup-drive-has-windows = { $windows } asennettuna
+setup-drive-has-systems = { $systems } asennettuna
 setup-drive-empty = Tyhjä
 setup-drive-partitions = { $count ->
     [one] { $count } osio
@@ -130,35 +122,6 @@ setup-custom-free-label = Vapaa tila
 setup-custom-free-space = { $size } vapaata tilaa
 setup-custom-on-drive = Levy: { $drive }
 setup-custom-none = Vapauta Levyt-sovelluksessa vähintään { $size } tilaa ja etsi sitten uudelleen. Luft asennetaan jättämääsi vapaaseen tilaan.
-
-## Replacing a Linux system
-
-setup-replace-stays = Mikä säilyy
-setup-replace-changes = Mikä muuttuu
-setup-replace-keeps-account = Tiedostosi ja tilisi { $account }
-setup-replace-keeps-account-password = Tiedostosi sekä tilisi { $account } ja sen salasana
-setup-replace-keeps-accounts = { $count ->
-    [one] Järjestelmän toinen tili tiedostoineen
-   *[other] Järjestelmän muut { $count } tiliä tiedostoineen
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } verkkoyhteys Wi-Fi-salasanoineen
-   *[other] { $count } verkkoyhteyttä Wi-Fi-salasanoineen
-}
-setup-replace-keeps-drives = { $drives }, liitetään käynnistyksessä kuten ennenkin
-setup-replace-keeps-hostname = Tietokoneen nimi { $hostname } ja sen SSH-avaimet
-setup-replace-keeps-old = { $system } ei enää käynnisty. Sen järjestelmätiedostot säilytetään nimellä old-system, kunnes poistat ne Levyt-sovelluksessa tai Asetuksissa.
-setup-replace-erases-system = { $system } -järjestelmän osio tyhjennetään. Tiedostosi ovat omalla osiollaan ja pysyvät ennallaan.
-setup-replace-clears-boot = Sen /boot-osio tyhjennetään Luftin käynnistystiedostoja varten.
-setup-replace-apps = Siihen asennetut sovellukset eivät tule mukaan. Asenna ne uudelleen Schelfistä.
-
-setup-replace-blocked-encrypted = Se on salattu, joten sen korvaamista tiedostot säilyttäen ei vielä tueta.
-setup-replace-blocked-single = Tiedostosi ovat samalla osiolla järjestelmän kanssa, joten sen korvaamista tiedostot säilyttäen ei vielä tueta.
-setup-replace-blocked-layout = Luft ei vielä osaa korvata järjestelmää, jonka levy on osioitu näin.
-setup-replace-blocked-startup = Sen EFI-järjestelmäosio on liian pieni Luftille, eikä sen tilalle ole käytettävissä /boot-osiota.
-setup-replace-blocked-no-account = Siinä ei ole tiliä, jonka voisi siirtää.
-setup-replace-blocked-running = Luft on käynnistetty siitä juuri nyt. Käynnistä Luft USB-tikulta, niin voit korvata sen.
-setup-replace-blocked-read-only = Sen levy on kirjoitussuojattu.
 
 ## Connecting to the internet
 
@@ -179,7 +142,6 @@ setup-network-join = Liity
 ## Account
 
 setup-account-title = Kuka käyttää tätä tietokonetta?
-setup-account-description = Tällä tilillä kirjaudut sisään. Voit lisätä muita käyttäjiä myöhemmin Asetuksissa.
 setup-account-full-name = Nimesi
 setup-account-full-name-example = Minna Canth
 setup-account-user-name = Käyttäjänimi
@@ -215,15 +177,7 @@ setup-secure-boot-getting = Haetaan koodia
 
 ## Encryption
 
-setup-protect-title = Suojaa tiedostosi
-setup-protect-tpm = Salaa tämä tietokone, jotta kukaan ei voi lukea tiedostojasi kirjautumatta sisään, vaikka tietokone katoaisi. Lukitus avautuu itsestään käynnistettäessä.
-setup-protect-passphrase = Salaa tämä tietokone, jotta kukaan ei voi lukea tiedostojasi ilman tunnuslausettasi, vaikka tietokone katoaisi.
 setup-protect-keep-safe = Säilytä tämä palautusavain turvallisessa paikassa erillään tästä tietokoneesta. Tarvitset sitä, jos tietokone ei joskus pysty avaamaan lukitusta itse.
-setup-protect-passphrase-label = Tunnuslause
-setup-protect-repeat = Kirjoita se uudelleen
-setup-protect-mismatch = Ne eivät täsmää
-setup-protect-skip = Älä salaa
-setup-protect-encrypt = Salaa
 
 ## Fingerprint
 

@@ -55,26 +55,6 @@ pub struct AntiCheat {
     uses_luft_key: bool,
 }
 
-#[derive(Serialize, Deserialize, Type)]
-#[serde(rename_all = "kebab-case")]
-enum UnlockMethod {
-    Tpm,
-    Pin,
-    Passphrase,
-    RecoveryKey,
-    SecurityKey,
-}
-
-#[derive(Serialize, Deserialize, Default, Type)]
-#[serde(rename_all = "kebab-case")]
-enum EncryptingState {
-    #[default]
-    No,
-    AfterRestart,
-    Encrypting,
-    Waiting,
-}
-
 /// The home of an account that was removed.
 #[derive(Serialize, Type)]
 struct KeptHome {
@@ -88,18 +68,11 @@ struct KeptHome {
 pub struct Disk {
     device: String,
     encrypted: bool,
-    encrypting: EncryptingState,
-    progress: f64,
-    can_encrypt: bool,
-    private_homes: bool,
     recovery_users: Vec<String>,
     kept_homes: Vec<KeptHome>,
     encryption_compliant: bool,
     tpm_unlocks: bool,
-    unlock: Vec<UnlockMethod>,
-    recovery_key_stored: bool,
-    older_recovery_key: bool,
-    tpm_refused: bool,
+    trusted: bool,
     secure_boot_changed: bool,
 }
 
@@ -197,10 +170,6 @@ fn disk(map: &Map) -> Disk {
     Disk {
         device: text(map, "Device"),
         encrypted: flag(map, "Encrypted"),
-        encrypting: parse(text(map, "Encrypting")).unwrap_or_default(),
-        progress: get(map, "Progress").unwrap_or_default(),
-        can_encrypt: flag(map, "CanEncrypt"),
-        private_homes: flag(map, "PrivateHomes"),
         encryption_compliant: get::<bool>(map, "EncryptionCompliant").unwrap_or_default(),
         recovery_users: get::<Vec<String>>(map, "RecoveryUsers").unwrap_or_default(),
         kept_homes: get::<Vec<(String, String, u64)>>(map, "KeptHomes")
@@ -209,14 +178,9 @@ fn disk(map: &Map) -> Disk {
             .map(|(user, id, size)| KeptHome { user, id, size })
             .collect(),
         tpm_unlocks: flag(map, "TpmUnlocks"),
-        unlock: get::<Vec<String>>(map, "Unlock")
+        trusted: get::<Vec<String>>(map, "Unlock")
             .unwrap_or_default()
-            .into_iter()
-            .filter_map(parse)
-            .collect(),
-        recovery_key_stored: flag(map, "RecoveryKeyStored"),
-        older_recovery_key: flag(map, "OlderRecoveryKey"),
-        tpm_refused: flag(map, "TpmRefused"),
+            .contains(&"tpm".to_owned()),
         secure_boot_changed: flag(map, "SecureBootChanged"),
     }
 }

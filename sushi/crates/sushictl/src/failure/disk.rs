@@ -1,16 +1,10 @@
-use std::path::{Path, PathBuf};
+use std::io;
+use std::path::Path;
 use std::process::{Command, Stdio};
 
-const ENCRYPTED_ROOT: &str = "/dev/gpt-auto-root-luks";
 const ROOT: &str = "/dev/gpt-auto-root";
 const BLOCKS: &str = "/sys/class/block";
 const KEYLESS: [&str; 2] = ["CRYPT-VERITY-", "CRYPT-INTEGRITY-"];
-
-pub enum SystemDisk {
-    Encrypted(Vec<PathBuf>),
-    Plain,
-    Unknown,
-}
 
 struct Unlocked {
     device: String,
@@ -45,8 +39,8 @@ fn partitions_under(device: &str) -> Vec<String> {
         .collect()
 }
 
-fn dmsetup(arguments: &[&str]) -> bool {
-    Command::new("dmsetup")
+fn succeeds(program: &str, arguments: &[&str]) -> bool {
+    Command::new(program)
         .args(arguments)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -75,14 +69,28 @@ impl Unlocked {
                 .any(|partition| !Path::new(BLOCKS).join(partition).exists())
     }
 
+    fn name(&self) -> io::Result<String> {
+        let name = std::fs::read_to_string(format!("{BLOCKS}/{}/dm/name", self.device))?;
+        Ok(name.trim_end().to_owned())
+    }
+
     fn forget_key(&self) -> bool {
-        let Ok(name) = std::fs::read_to_string(format!("{BLOCKS}/{}/dm/name", self.device)) else {
+        let Ok(name) = self.name() else {
             return false;
         };
-        let name = name.trim_end();
-        let forgotten = dmsetup(&["wipe_table", "--nolockfs", name]);
-        dmsetup(&["remove", name]);
+        let forgotten = succeeds("dmsetup", &["wipe_table", "--nolockfs", &name]);
+        succeeds("dmsetup", &["remove", &name]);
         forgotten
+    }
+
+    fn close(&self) -> io::Result<()> {
+        let name = self.name()?;
+        succeeds("umount", &["--all-targets", &format!("/dev/mapper/{name}")]);
+        if succeeds("dmsetup", &["remove", "--retry", &name]) {
+            Ok(())
+        } else {
+            Err(io::Error::other(format!("{name} is still in use")))
+        }
     }
 }
 
@@ -94,32 +102,10 @@ pub fn forget_keys_of_lost_disks() -> bool {
         == 0
 }
 
-fn node(device: &str) -> PathBuf {
-    Path::new("/dev").join(device.replace('!', "/"))
+pub fn close_unlocked() -> io::Result<()> {
+    Unlocked::all().iter().try_for_each(Unlocked::close)
 }
 
-impl SystemDisk {
-    pub fn find(in_initrd: bool) -> Self {
-        let root = std::fs::canonicalize(ROOT)
-            .ok()
-            .and_then(|root| Some(root.file_name()?.to_string_lossy().into_owned()));
-        let mut partitions: Vec<PathBuf> =
-            std::fs::canonicalize(ENCRYPTED_ROOT).into_iter().collect();
-        let holding_luft = Unlocked::all().into_iter().filter(|unlocked| {
-            !unlocked.lost_its_disk() && (in_initrd || Some(&unlocked.device) == root.as_ref())
-        });
-        for partition in holding_luft.flat_map(|unlocked| unlocked.partitions) {
-            let partition = node(&partition);
-            if !partitions.contains(&partition) {
-                partitions.push(partition);
-            }
-        }
-        if !partitions.is_empty() {
-            Self::Encrypted(partitions)
-        } else if root.is_some_and(|root| !holds_a_key(&root)) {
-            Self::Plain
-        } else {
-            Self::Unknown
-        }
-    }
+pub fn root_is_known() -> bool {
+    Path::new(ROOT).exists()
 }

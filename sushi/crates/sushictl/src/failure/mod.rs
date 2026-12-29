@@ -16,21 +16,6 @@ use situation::{Action, Situation};
 
 const RETRY_WAIT: Duration = Duration::from_secs(2);
 
-struct Place {
-    in_initrd: bool,
-    returns_to_caller: bool,
-}
-
-impl Place {
-    fn here() -> Self {
-        let unit = std::fs::read_to_string("/proc/self/cgroup").unwrap_or_default();
-        Self {
-            in_initrd: Path::new("/etc/initrd-release").exists(),
-            returns_to_caller: unit.trim_end().ends_with("/dracut-emergency.service"),
-        }
-    }
-}
-
 fn systemctl(arguments: &[&str]) -> bool {
     Command::new("systemctl")
         .args(arguments)
@@ -47,15 +32,6 @@ fn restart() -> ! {
     }
 }
 
-fn try_again(place: &Place) -> ExitCode {
-    keys::forget_typed();
-    if !place.returns_to_caller {
-        systemctl(&["reset-failed"]);
-        systemctl(&["--no-block", "isolate", "default.target"]);
-    }
-    ExitCode::SUCCESS
-}
-
 pub fn check_files() -> ExitCode {
     let refused = refused::system_files();
     refused.iter().for_each(|message| eprintln!("{message}"));
@@ -66,10 +42,10 @@ pub fn check_files() -> ExitCode {
     }
 }
 
-pub fn run() -> ExitCode {
-    let place = Place::here();
+pub fn run() -> ! {
+    let in_initrd = Path::new("/etc/initrd-release").exists();
     loop {
-        let screen = Situation::read(place.in_initrd).screen();
+        let screen = Situation::read(in_initrd).screen();
         let (chosen, on_splash) = match splash::ask(&screen) {
             Some(chosen) => (Some(chosen), true),
             None => (text::ask(&screen), false),
@@ -84,8 +60,7 @@ pub fn run() -> ExitCode {
                 Ok(()) => restart(),
                 Err(error) => eprintln!("Couldn't choose the previous version: {error}"),
             },
-            Action::Shell => shell::open(on_splash, place.in_initrd),
-            Action::Unlock => return try_again(&place),
+            Action::Shell => shell::open(on_splash, in_initrd),
         }
     }
 }

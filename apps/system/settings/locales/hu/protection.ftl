@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Mégse
-settings-protection-continue = Tovább
 settings-protection-close = Bezárás
 settings-protection-restart = Újraindítás
 settings-protection-remove = Eltávolítás
@@ -51,9 +50,6 @@ settings-security-protections = Védelmek
 settings-security-protected = Az eszköz védett
 settings-security-could-be-safer = Az eszköz lehetne biztonságosabb
 settings-security-not-encrypted-description = A lemeze nincs titkosítva, így bárki, aki kiveszi, elolvashatja a fájlokat.
-settings-security-starts-differently-description = Ha módosította a Secure Boot beállításait, erősítse meg a változást, hogy a lemez ismét magától feloldódjon.
-settings-security-needed-recovery-key = A lemez a helyreállítási kulcsot kérte
-settings-security-needed-recovery-key-description = Kapcsolja össze újra a biztonsági chippel, hogy magától feloldódjon.
 settings-security-firmware-ready-description = A hardverhez firmware-frissítések várnak a Frissítések oldalon.
 settings-security-encrypted-secure-boot = A lemez titkosítva van, és a Secure Boot ellenőrzi a rendszerindítást.
 settings-security-encrypted = A lemez titkosítva van.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Ezek nem érhetők el ezen a számítógépen:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Eszköztitkosítás
 settings-encryption-not-encrypted = Kikapcsolva
-settings-encryption-not-encrypted-reinstall = Kikapcsolva, és ez a számítógép csak a Luft újratelepítésével titkosítható
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Bekapcsolás
-settings-encryption-after-restart = Újraindításkor elkezdi a titkosítást
-settings-encryption-encrypting = Titkosítás folyamatban, { $percent } kész
-settings-encryption-encrypting-paused = Titkosítás szüneteltetve, { $percent } kész, amíg a számítógép nincs csatlakoztatva
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Ne titkosítsa
-settings-encryption-turn-on-title = A számítógép titkosítása
-settings-encryption-turn-on-blocked = Ez a számítógép most nem titkosítható
-settings-encryption-turn-on-description = A fájlok a helyükön maradnak.
-settings-encryption-check-in-place = A Luft a saját partícióját a helyén titkosíthatja.
-settings-encryption-check-not-in-place = A Luft partíciója nem titkosítható a helyén. Telepítse újra a Luftot a titkosításhoz.
-settings-encryption-check-plugged-in = A számítógép csatlakoztatva van.
-settings-encryption-check-on-battery = Csatlakoztassa a számítógépet. A titkosítás eltart egy ideig, és nem szabad, hogy félúton elfogyjon az áram.
-settings-encryption-save-key-title = Mentse el a helyreállítási kulcsot
-settings-encryption-save-key-description = Tárolja máshol, ne ezen a számítógépen.
-settings-encryption-unlock-title = Hogyan oldódik fel
-settings-encryption-unlock-chip = A biztonsági chip a számítógép indításakor magától feloldja a lemezt, amíg semmi nem változtatja meg az indítás módját.
-settings-encryption-unlock-passphrase = Válasszon jelmondatot, amelyet a számítógép minden indításakor meg kell adnia.
-settings-encryption-ready-title = Készen áll a titkosításra
-settings-encryption-summary-room = A Luft most helyet csinál a partícióján, és újraindításkor elkezdi a titkosítást.
-settings-encryption-summary-background = Ezután a háttérben titkosít, miközben Ön használja a számítógépet. Hagyja csatlakoztatva. Egy megszakítás csak szünetelteti.
-settings-encryption-summary-chip = Amíg el nem készül, a biztonsági chip őrzi a helyreállítási kulcsot, így az újraindítás nem kér semmit.
-settings-encryption-summary-recovery-key = Amíg el nem készül, indításkor a jelmondat helyett a helyreállítási kulcsot kéri.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Titkosítás
-settings-encryption-making-room = Hely felszabadítása
-settings-encryption-unlocks-chip-pin = A biztonsági chippel és a PIN-kóddal oldódik fel
-settings-encryption-unlocks-chip = A biztonsági chippel magától oldódik fel
-settings-encryption-unlocks-passphrase = Indításkor a jelmondatot kéri
-settings-encryption-unlocks-security-key = Indításkor a biztonsági kulccsal oldódik fel
-settings-encryption-unlocks-recovery-key = Indításkor a helyreállítási kulcsot kéri
+settings-encryption-starts-differently = A számítógép most másképp indul
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } titkosított meghajtó oldódik fel ezzel a számítógéppel
    *[other] { $count } titkosított meghajtó oldódik fel ezzel a számítógéppel
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = A számítógép most másképp indul
-settings-encryption-starts-differently-description = A Secure Boot beállításai megváltoztak, ezért a lemez a helyreállítási kulcsot kérte. Ha a módosítást saját maga végezte, erősítse meg, hogy a lemez ismét magától oldódjon fel
-settings-encryption-confirm = Megerősítés
-settings-encryption-asked-recovery-key = A lemez a helyreállítási kulcsot kérte
-settings-encryption-relink-description = Kapcsolja össze újra a biztonsági chippel, hogy magától oldódjon fel
-settings-encryption-relink = Újbóli összekapcsolás
-settings-encryption-chip-unlock = Feloldás a biztonsági chippel
-settings-encryption-chip-unlock-on = Amíg semmi sem változtat a számítógép indításán
-settings-encryption-chip-unlock-off = Így indításkor nem kell jelmondatot beírnia
-settings-encryption-pin = PIN-kód indításkor
-settings-encryption-change = Módosítás
-settings-encryption-add-pin-row = PIN-kód hozzáadása indításhoz
-settings-encryption-add-pin-row-description = A lemez zárolva marad akkor is, ha elviszik a számítógépet
-settings-encryption-add-pin = PIN-kód hozzáadása
-settings-encryption-new-key-description = A lemeznek még nem volt helyreállítási kulcsa. Ezt ne ezen a számítógépen tárolja.
-settings-encryption-stop-chip-title = Leállítja a feloldást a biztonsági chippel?
-settings-encryption-stop-chip-passphrase = A számítógép minden indításkor kérni fogja a jelmondatot.
-settings-encryption-stop-chip-recovery-key = A számítógép minden indításkor kérni fogja a helyreállítási kulcsot, ezért tartsa kéznél.
-settings-encryption-stop-chip = Feloldás leállítása
-settings-encryption-remove-pin-title = Eltávolítja a PIN-kódot?
-settings-encryption-remove-pin-description = A lemez ismét magától oldódik fel a számítógép indításakor.
-settings-encryption-remove-pin = PIN-kód eltávolítása
-settings-encryption-unlock-disk-title = A lemez feloldása
-settings-encryption-unlock-disk-description = Ehhez a módosításhoz szükség van a helyreállítási kulcsra vagy az indításkor beírt jelmondatra.
-settings-encryption-unlock-disk-field = Helyreállítási kulcs vagy jelmondat
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = PIN-kód kérése is
-settings-encryption-chip-setup-description = Indításkor a számítógép biztonsági chipje magától feloldja a lemezt, így nem kell előtte jelmondatot beírnia.
-settings-encryption-add-pin-title = PIN-kód hozzáadása
-settings-encryption-add-pin-description = Minden indításkor be kell írnia. Nélküle a lemez zárolva marad, még akkor is, ha valaki az egész számítógépet elviszi.
-settings-encryption-change-pin-title = PIN-kód módosítása
-settings-encryption-change-pin-description = Minden indításkor az új PIN-kódot kell beírnia.
-settings-encryption-change-pin = PIN-kód módosítása
-settings-encryption-relink-title = A biztonsági chip újbóli összekapcsolása
-settings-encryption-relink-pin-description = Írja be az indításkor használni kívánt PIN-kódot.
-settings-encryption-ask-pin-step = Egy további lépés indításkor.
-settings-encryption-pin-field = PIN-kód
-settings-encryption-new-pin-field = Új PIN-kód
-settings-encryption-pin-length = { $min }–{ $max } számjegy
-settings-encryption-pin-digits-only = Csak számjegyeket használjon
-settings-encryption-pin-too-short = { $min ->
-    [one] Legalább { $min } számjegyet használjon
-   *[other] Legalább { $min } számjegyet használjon
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Legfeljebb { $max } számjegyet használjon
-   *[other] Legfeljebb { $max } számjegyet használjon
-}
-settings-encryption-pins-differ = A PIN-kódok nem egyeznek
-settings-encryption-confirm-field = Megerősítés
-settings-encryption-type-again = Írja be újra
-
-## Recovery key
-
-settings-recovery-title = Helyreállítási kulcs
-settings-recovery-description = Hozzáférést biztosít, ha a lemez nem tud magától feloldódni
-settings-recovery-show = Megjelenítés
-settings-recovery-replace = Csere
-settings-recovery-replace-title = Lecseréli a helyreállítási kulcsot?
-settings-recovery-replace-description = A jelenlegi kulcs nem fog tovább működni, és kap egy újat, amelyet el kell mentenie.
-settings-recovery-replace-key = Kulcs cseréje
-settings-recovery-shown-title = A helyreállítási kulcs
-settings-recovery-shown-description = Írja be, ha a számítógép indításkor helyreállítási kulcsot kér. Tartson róla egy másolatot máshol, ne ezen a számítógépen.
-settings-recovery-fresh-title = Az új helyreállítási kulcs mentése
-settings-recovery-fresh-description = Az előző kulcs már nem működik. Ezt tartsa papíron vagy egy jelszókezelőben.
 
 ## Passwords and keys (the keyring)
 

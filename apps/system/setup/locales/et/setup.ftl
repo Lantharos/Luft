@@ -44,8 +44,6 @@ setup-destination-whole-title = Vali ketas
 setup-destination-whole-description = Luft võtab kogu ketta enda alla. Kõik sellel olev kustutatakse.
 setup-destination-custom-title = Vali Lufti jaoks ruum
 setup-destination-custom-description = Korralda kettad rakenduses Kettad oma äranägemise järgi.
-setup-destination-replace-title = Asenda { $system }
-setup-destination-replace-description = Luft asub selle asemele ja jätab alles kõik, mis on sinu oma.
 setup-destination-meet-title = Windowsi kõrval
 setup-destination-meet-description = Meet Luft on selle ruumi juba teinud, nii et Windows jääb täpselt selliseks, nagu see on.
 setup-destination-meet-drive-title = Kettal { $drive }
@@ -57,8 +55,6 @@ setup-destination-meet-drive-choice = Kettal { $drive }
 setup-destination-meet-drive-choice-description = Kasuta { $size } ruumi, mille Meet Luft kettale { $drive } tegi.
 setup-destination-alongside-choice = Koos süsteemiga { $windows }
 setup-destination-alongside-choice-description = Jäta Windows ja selle failid alles ning anna Luftile osa selle kettast.
-setup-destination-replace-choice = Asenda { $system }
-setup-destination-replace-choice-description = Jäta alles oma failid, konto ja seadistused ning lase Luftil selle asemele asuda.
 setup-destination-whole-choice = Kasuta tervet ketast
 setup-destination-whole-choice-description = Kustuta ketas ja anna see tervenisti Luftile.
 setup-destination-try-choice = Proovi Lufti
@@ -66,19 +62,15 @@ setup-destination-custom-choice = Kohandatud
 setup-destination-custom-choice-description = Korralda partitsioonid ise rakenduses Kettad.
 setup-destination-more-options = Rohkem valikuid
 setup-destination-starting = Käivitamine
-setup-destination-replace = Asenda
 setup-destination-install = Installi Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Kas asendada { $system }?
 setup-confirm-erase-title = Kas kustutada ketas { $drive }?
 setup-confirm-shrink-title = Kas kahandada Windows { $size } suuruseks?
 setup-confirm-meet-title = Kas installida Luft Windowsi kõrvale?
 setup-confirm-meet-drive-title = Kas installida Luft kettale { $drive }?
 setup-confirm-free-title = Kas installida Luft vabasse ruumi?
-setup-confirm-replace-keep-old = Luft alustab kopeerimist kohe. Vana süsteem ei käivitu enam ja selle failid jäävad alles, kuni need eemaldad.
-setup-confirm-replace-erase-old = Luft alustab kopeerimist kohe. Vana süsteem kustutatakse jäädavalt ja sinu failid jäävad oma kohale.
 setup-confirm-erase-description = Kõik sellel kettal olev kustutatakse jäädavalt, sealhulgas teised süsteemid ja failid.
 setup-confirm-install-description = Luft alustab kopeerimist kohe. Selle ajal saad oma konto seadistada.
 setup-confirm-erase = Kustuta ja installi
@@ -113,7 +105,7 @@ setup-windows-bluetooth-description =
 
 setup-drives-label = Kettad
 setup-drives-none = Pole ühtegi ketast, mida Luft saaks kasutada. Ühenda ketas ja otsi uuesti.
-setup-drive-has-windows = Sisaldab: { $windows }
+setup-drive-has-systems = Sisaldab: { $systems }
 setup-drive-empty = Tühi
 setup-drive-partitions =
     { $count ->
@@ -130,36 +122,6 @@ setup-custom-free-label = Vaba ruum
 setup-custom-free-space = { $size } vaba ruumi
 setup-custom-on-drive = Kettal { $drive }
 setup-custom-none = Tee rakenduses Kettad vähemalt { $size } vaba ruumi ja otsi uuesti. Luft installitakse vabaks jäetud ruumi.
-
-## Replacing a Linux system
-
-setup-replace-stays = Mis jääb alles
-setup-replace-changes = Mis muutub
-setup-replace-keeps-account = Sinu failid ja konto { $account }
-setup-replace-keeps-account-password = Sinu failid ja konto { $account } koos salasõnaga
-setup-replace-keeps-accounts =
-    { $count ->
-        [one] Teine konto koos failidega
-       *[other] Ülejäänud { $count } kontot koos failidega
-    }
-setup-replace-keeps-networks =
-    { $count ->
-        [one] { $count } võrguühendus koos selle Wi-Fi-salasõnaga
-       *[other] { $count } võrguühendust koos Wi-Fi-salasõnadega
-    }
-setup-replace-keeps-drives = { $drives }, mis ühendatakse käivitamisel nagu varem
-setup-replace-keeps-hostname = Arvuti nimi { $hostname } ja selle SSH-võtmed
-setup-replace-keeps-old = { $system } ei käivitu enam. Selle süsteemifailid jäävad alles kaustas old-system, kuni eemaldad need rakenduses Kettad või Sätetes.
-setup-replace-erases-system = Süsteemi { $system } süsteemipartitsioon kustutatakse. Sinu failid on eraldi partitsioonil ja jäävad nii, nagu on.
-setup-replace-clears-boot = Selle /boot-partitsioon tühjendatakse Lufti käivitusfailide jaoks.
-setup-replace-apps = Sellesse installitud rakendused kaasa ei tule. Hangi need uuesti rakendusest Schelf.
-setup-replace-blocked-encrypted = See on krüptitud, seega ei saa seda veel failide säilitamisega asendada.
-setup-replace-blocked-single = Sinu failid on süsteemiga samal partitsioonil, seega ei saa seda veel failide säilitamisega asendada.
-setup-replace-blocked-layout = Selle ketta paigutus on selline, mida Luft veel asendada ei saa.
-setup-replace-blocked-startup = Selle EFI-süsteemipartitsioon on Lufti jaoks liiga väike ja selle asemel pole kasutada ka /boot-partitsiooni.
-setup-replace-blocked-no-account = Sellel pole ühtegi kontot, mida üle tuua.
-setup-replace-blocked-running = Luft käivitub praegu sellelt. Selle asendamiseks käivita Luft USB-mälupulgalt.
-setup-replace-blocked-read-only = Selle ketas on kirjutuskaitstud.
 
 ## Connecting to the internet
 
@@ -180,7 +142,6 @@ setup-network-join = Ühenda
 ## Account
 
 setup-account-title = Kes seda arvutit kasutab?
-setup-account-description = Selle kontoga logid sisse. Rohkem inimesi saad hiljem lisada Sätetes.
 setup-account-full-name = Sinu nimi
 setup-account-full-name-example = Lydia Koidula
 setup-account-user-name = Kasutajanimi
@@ -216,18 +177,10 @@ setup-secure-boot-getting = Koodi hankimine
 
 ## Encryption
 
-setup-protect-title = Kaitse oma faile
-setup-protect-tpm = Krüpti see arvuti, et keegi ei saaks sinu faile ilma sisselogimiseta lugeda, isegi kui arvuti kaob. Käivitamisel avaneb see iseenesest.
-setup-protect-passphrase = Krüpti see arvuti, et keegi ei saaks sinu faile ilma sinu paroolifraasita lugeda, isegi kui arvuti kaob.
 setup-protect-keep-safe = Hoia see taastevõti turvalises kohas, sellest arvutist eraldi. Seda on vaja, kui arvuti ei peaks kunagi suutma iseenesest avaneda.
-setup-protect-passphrase-label = Paroolifraas
-setup-protect-repeat = Tipi uuesti
-setup-protect-mismatch = Need ei ühti
 setup-protect-usb-save = Salvesta
 setup-protect-usb-done = Salvestatud
 setup-protect-usb-close-saved = Valmis
-setup-protect-skip = Ära krüpti
-setup-protect-encrypt = Krüpti
 
 ## Fingerprint
 

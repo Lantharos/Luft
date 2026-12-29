@@ -1,6 +1,6 @@
 ---
 title: Try Luft with Meet Luft
-description: Get a Windows or Linux computer ready for Luft without a USB stick, then try it, install it, or replace the old system.
+description: Get a Windows or Linux computer ready for Luft without a USB stick, then try it or install it.
 sidebar:
   order: 3
 asks:
@@ -14,15 +14,14 @@ asks:
   - { ask: transfer wifi passwords from windows, to: trying-luft-from-windows }
   - { ask: lost moving box code, to: trying-luft-from-windows }
   - { ask: lvm, to: trying-luft-from-linux }
-  - { ask: give space back to windows, to: resizing-or-removing-luft-from-windows }
-  - { ask: uninstall luft, to: resizing-or-removing-luft-from-windows }
-  - { ask: give luft more space, to: resizing-or-removing-luft-from-windows, shared: true }
+  - { ask: give space back to windows, to: removing-luft-from-windows }
+  - { ask: uninstall luft, to: removing-luft-from-windows }
   - { ask: meet luft nightly, to: getting-a-newer-luft }
   - { ask: make usb on windows, to: making-a-usb-stick }
   - { ask: ventoy, to: ventoy-sticks }
 ---
 
-Meet Luft is a small app for Windows and Linux. It checks your computer, puts Luft next to the system you already have, and restarts into Luft once. From there you can try the desktop, install Luft, or on Linux let it take the old system's place. Until you decide in the installer, your computer keeps starting the way it always has.
+Meet Luft is a small app for Windows and Linux. It checks your computer, puts Luft next to the system you already have, and restarts into Luft once. From there you can try the desktop or install Luft. Until you decide in the installer, your computer keeps starting the way it always has.
 
 | | Download |
 | --- | --- |
@@ -60,19 +59,20 @@ Meet Luft for Linux repartitions nothing. It keeps Luft as files in a folder, `/
 
 Opened on a computer that already runs Luft, Meet Luft doesn't set anything up. It offers to give Luft more space in Disks, to look for the newest Luft in Settings, or to make a USB stick.
 
-It asks for your password once, when it first looks at the computer. When Luft is ready, there are three ways in:
+It asks for your password once, when it first looks at the computer. When Luft is ready, there are two ways in:
 
 - **Try Luft** opens the desktop.
-- **Replace** opens the installer with your current system chosen, explains what stays and what changes, and does nothing until you confirm. See [Replacing another Linux](/start/replace-linux/).
-- **Install Luft** opens the installer to put Luft on another drive or in free space.
+- **Install Luft** opens the installer to put Luft on another drive.
 
-## Resizing or removing Luft from Windows
+Luft can't be installed on the drive it's starting from. To put it there, on its own or next to your current Linux, **Make a USB stick** and start from that. [Moving from Fedora or another Linux](/start/from-fedora/) goes through it, and how to bring your files along.
+
+## Removing Luft from Windows
 
 When you open Meet Luft on a PC that has Luft, it shows **Your Luft**:
 
-- **Change how much space Luft has** gives Luft more of Windows' space, or gives some back. Free space right before or after Luft always goes to Luft first, so Windows only gives what's missing, and when that's enough Windows doesn't change at all. Otherwise Windows makes itself smaller right away; Luft moves into the space the next time it starts and takes a few minutes, while you can keep using it. To give space back, Luft moves its files first, then Meet Luft hands the space to Windows when you open it again. Luft needs some free room to move. An encrypted Luft moves with its own keys, so you won't need the recovery key; one that opens only with a passphrase can't move by itself. When Luft has a drive of its own, or another partition sits between it and Windows, it can take all the free space right before and after it, or become smaller. A Luft that encrypts each person's files keeps its size, because those files come right after it on the drive.
 - **Give Windows the free space** extends Windows into unused space right after it.
-- **Remove Luft from this PC** deletes Luft, its start files and its start entry, and gives Windows the space back. It asks first, and doesn't need a recovery key even when Luft is encrypted.
+- **Restart into Luft** starts Luft once. The restart after that goes back to Windows.
+- **Remove Luft from this PC** deletes Luft with everyone's files, its start files and its start entry, and gives Windows the space back. It asks first, and needs no recovery key.
 
 ## Getting a newer Luft
 
@@ -100,4 +100,4 @@ When Luft runs from Meet Luft, it saves its logs where Meet Luft keeps it, so a 
 
 ## Removing what Meet Luft added
 
-**Remove Luft from this PC** deletes everything Meet Luft added and gives Windows its space back. On Linux, **Remove Luft from this computer** deletes the folder and the start entry. Once Luft is installed, its first start removes Meet Luft's leftovers in the background, and grows into their space when it can change its size. To take out an installed Luft, see [Resizing or removing Luft from Windows](#resizing-or-removing-luft-from-windows).
+**Remove Luft from this PC** deletes everything Meet Luft added and gives Windows its space back. On Linux, **Remove Luft from this computer** deletes the folder and the start entry. Once Luft is installed, its first start removes Meet Luft's leftovers in the background, and [Disks](/apps/disks/) can give Luft their space. To take out an installed Luft, see [Removing Luft from Windows](#removing-luft-from-windows).

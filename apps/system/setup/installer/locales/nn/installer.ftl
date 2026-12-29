@@ -16,8 +16,6 @@ installer-write-failed = Kunne ikkje skrive { $path }
 
 installer-drive-gone = Den disken er ikkje kopla til lenger.
 installer-drive-unusable = Luft kan ikkje installerast på den disken.
-installer-system-gone = Det systemet finst ikkje lenger.
-installer-system-unreplaceable = Luft kan ikkje erstatte { $system } enno.
 installer-drive-running = Luft startar frå den disken no, så han kan ikkje slettast.
 installer-windows-unshrinkable = Windows på den disken kan ikkje gjerast mindre.
 installer-size-wont-fit = Den storleiken får ikkje plass ved sida av Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Det nye systemet kjenner ikkje tidssona { $zone }.
 installer-esp-partition-failed = Kunne ikkje lage EFI-systempartisjonen
 installer-startup-partition-failed = Kunne ikkje lage partisjonen for oppstartsfilene til Luft
 installer-root-partition-failed = Kunne ikkje lage partisjonen for Luft
-installer-encryption-failed = Kunne ikkje kryptere partisjonen for Luft
 installer-shrink-failed = Windows kunne ikkje gjerast mindre
 installer-no-esp = Disken har ingen EFI-systempartisjon
 installer-no-root = Ingen partisjon for Luft vart laga
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Utrullinga i det nye systemet har ikkje noko namn
 installer-deployment-unopened = Det nye systemet kunne ikkje opnast
 installer-boot-menu-failed = Oppstartsmenyen til Luft kunne ikkje leggjast på EFI-systempartisjonen
 installer-key-queue-failed = Secure Boot-nøkkelen til Luft kunne ikkje setjast i kø til neste omstart
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft kan ikkje krypterast når det held på filene til det gamle systemet ved sida av seg.
-installer-leftovers-failed = Det eit tidlegare forsøk let etter seg, kunne ikkje ryddast bort
-installer-default-failed = Luft kunne ikkje gjerast til systemet som startar
-installer-relabel-failed = Filene dine kunne ikkje merkjast for Luft
-installer-set-aside-failed = Det gamle systemet kunne ikkje leggjast til side
 
 ## Things packed with Meet Luft
 

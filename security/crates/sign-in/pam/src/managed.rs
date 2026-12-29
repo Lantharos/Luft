@@ -23,7 +23,7 @@ pub(super) fn apply(
             Admission::Ready => return Ok(None),
             Admission::Machine => return phrase.map(Some).ok_or(PAM_SERVICE_ERR),
             Admission::CreateRecovery => {
-                phrase = Some(recovery::save(handle, "luft-managed")?);
+                phrase = Some(recovery::save(handle)?);
                 continue;
             }
             Admission::ConfirmRecovery => {

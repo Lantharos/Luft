@@ -1,7 +1,6 @@
 ## Shared buttons
 
 settings-protection-cancel = Anulo
-settings-protection-continue = Vazhdo
 settings-protection-close = Mbyll
 settings-protection-restart = Rinis
 settings-protection-remove = Hiq
@@ -51,9 +50,6 @@ settings-security-protections = Mbrojtjet
 settings-security-protected = Pajisja jote është e mbrojtur
 settings-security-could-be-safer = Pajisja jote mund të ishte më e sigurt
 settings-security-not-encrypted-description = Disku i saj nuk është i enkriptuar, ndaj kushdo që e nxjerr mund të lexojë skedarët e tu.
-settings-security-starts-differently-description = Nëse ndryshove cilësimet e Secure Boot, konfirmoje që disku të zhbllokohet sërish vetë.
-settings-security-needed-recovery-key = Disku yt kërkoi çelësin e rikuperimit
-settings-security-needed-recovery-key-description = Lidhe sërish çipin e sigurisë që të zhbllokohet vetë.
 settings-security-firmware-ready-description = Përditësimet e firmware për harduerin tënd janë gati te Përditësimet.
 settings-security-encrypted-secure-boot = Disku yt është i enkriptuar dhe Secure Boot kontrollon si niset.
 settings-security-encrypted = Disku yt është i enkriptuar.
@@ -126,45 +122,11 @@ settings-security-hardware-fix-unknown = { $count ->
    *[other] Këto nuk ofrohen në këtë kompjuter:
 }
 
-## Security: USB protection
-
 ## Device encryption
 
 settings-encryption = Enkriptimi i pajisjes
 settings-encryption-not-encrypted = Joaktiv
-settings-encryption-not-encrypted-reinstall = Joaktiv, dhe ky kompjuter mund të enkriptohet vetëm duke instaluar Luft sërish
-# Button that opens the steps to encrypt this computer
-settings-encryption-turn-on = Aktivizo
-settings-encryption-after-restart = Fillon enkriptimin kur të rinisësh
-settings-encryption-encrypting = Po enkriptohet, { $percent } kryer
-settings-encryption-encrypting-paused = Po enkriptohet, ndalur në { $percent } derisa kompjuteri të lidhet në prizë
-# Button that takes back the request to encrypt before the computer restarts
-settings-encryption-dont-encrypt = Mos enkripto
-settings-encryption-turn-on-title = Enkripto këtë kompjuter
-settings-encryption-turn-on-blocked = Ky kompjuter nuk mund të enkriptohet tani
-settings-encryption-turn-on-description = Skedarët e tu mbeten aty ku janë.
-settings-encryption-check-in-place = Luft mund ta enkriptojë ndarjen e vet aty ku është.
-settings-encryption-check-not-in-place = Ndarja e Luft nuk mund të enkriptohet aty ku është. Instaloje Luft sërish që ta enkriptosh.
-settings-encryption-check-plugged-in = Kompjuteri është lidhur në prizë.
-settings-encryption-check-on-battery = Lidhe kompjuterin në prizë. Enkriptimi zgjat pak dhe nuk duhet të mbetet pa energji në mes.
-settings-encryption-save-key-title = Ruaje çelësin e rikuperimit
-settings-encryption-save-key-description = Mbaje diku tjetër, jo në këtë kompjuter.
-settings-encryption-unlock-title = Si zhbllokohet
-settings-encryption-unlock-chip = Çipi i sigurisë e zhbllokon diskun vetë kur niset kompjuteri, për sa kohë asgjë nuk e ndryshon mënyrën si niset.
-settings-encryption-unlock-passphrase = Zgjidh një frazëkalim që do ta shkruash sa herë niset kompjuteri.
-settings-encryption-ready-title = Gati për enkriptim
-settings-encryption-summary-room = Luft tani bën vend në ndarjen e vet dhe fillon enkriptimin kur të rinisësh.
-settings-encryption-summary-background = Pastaj enkripton në sfond ndërsa ti e përdor kompjuterin. Mbaje në prizë. Një ndërprerje vetëm e ndalon përkohësisht.
-settings-encryption-summary-chip = Derisa të mbarojë, çipi i sigurisë e ruan çelësin e rikuperimit, ndaj rinisja nuk kërkon asgjë.
-settings-encryption-summary-recovery-key = Derisa të mbarojë, në nisje kërkon çelësin e rikuperimit në vend të frazëkalimit tënd.
-# Button, verb: starts encrypting this computer
-settings-encryption-encrypt = Enkripto
-settings-encryption-making-room = Po krijohet vend
-settings-encryption-unlocks-chip-pin = Zhbllokohet me çipin e sigurisë dhe PIN-in tënd
-settings-encryption-unlocks-chip = Zhbllokohet vetë me çipin e sigurisë
-settings-encryption-unlocks-passphrase = Kërkon frazëkalimin tënd në nisje
-settings-encryption-unlocks-security-key = Zhbllokohet me çelësin tënd të sigurisë në nisje
-settings-encryption-unlocks-recovery-key = Kërkon çelësin tënd të rikuperimit në nisje
+settings-encryption-starts-differently = Ky kompjuter tani niset ndryshe
 
 ## Device encryption: other drives
 
@@ -178,76 +140,6 @@ settings-encryption-drives-auto-unlock = { $count ->
     [one] { $count } disk i enkriptuar zhbllokohet me këtë kompjuter
    *[other] { $count } disqe të enkriptuar zhbllokohen me këtë kompjuter
 }
-
-## Device encryption: unlocking the disk
-
-settings-encryption-starts-differently = Ky kompjuter tani niset ndryshe
-settings-encryption-starts-differently-description = Cilësimet e tij të Secure Boot ndryshuan, ndaj disku kërkoi çelësin e rikuperimit. Nëse e bëre ti ndryshimin, konfirmoje që të zhbllokohet sërish vetë
-settings-encryption-confirm = Konfirmo
-settings-encryption-asked-recovery-key = Disku yt kërkoi çelësin e rikuperimit
-settings-encryption-relink-description = Lidhe sërish çipin e sigurisë që të zhbllokohet vetë
-settings-encryption-relink = Lidhe sërish
-settings-encryption-chip-unlock = Zhblloko me çipin e sigurisë
-settings-encryption-chip-unlock-on = Për sa kohë asgjë nuk ndryshon mënyrën si niset ky kompjuter
-settings-encryption-chip-unlock-off = Që të mos shkruash frazëkalim në nisje
-settings-encryption-pin = PIN në nisje
-settings-encryption-change = Ndrysho
-settings-encryption-add-pin-row = Shto një PIN në nisje
-settings-encryption-add-pin-row-description = E mban diskun të bllokuar edhe nëse kompjuteri merret
-settings-encryption-add-pin = Shto PIN
-settings-encryption-new-key-description = Disku yt nuk kishte ende çelës rikuperimi. Mbaje këtë diku tjetër, jo në këtë kompjuter.
-settings-encryption-stop-chip-title = Të mos zhbllokohet më me çipin e sigurisë?
-settings-encryption-stop-chip-passphrase = Kompjuteri yt do të kërkojë frazëkalimin sa herë niset.
-settings-encryption-stop-chip-recovery-key = Kompjuteri yt do të kërkojë çelësin e rikuperimit sa herë niset, ndaj mbaje afër.
-settings-encryption-stop-chip = Ndalo zhbllokimin
-settings-encryption-remove-pin-title = Të hiqet PIN-i yt?
-settings-encryption-remove-pin-description = Disku do të zhbllokohet sërish vetë kur niset kompjuteri.
-settings-encryption-remove-pin = Hiq PIN-in
-settings-encryption-unlock-disk-title = Zhbllokoje diskun
-settings-encryption-unlock-disk-description = Ky ndryshim kërkon çelësin e rikuperimit ose frazëkalimin që shkruan kur niset kompjuteri.
-settings-encryption-unlock-disk-field = Çelësi i rikuperimit ose frazëkalimi
-
-## Device encryption: security chip and PIN
-
-settings-encryption-ask-pin = Kërko edhe një PIN
-settings-encryption-chip-setup-description = Çipi i sigurisë në kompjuterin tënd e zhbllokon diskun vetë në nisje, ndaj nuk shkruan më frazëkalim më parë.
-settings-encryption-add-pin-title = Shto një PIN
-settings-encryption-add-pin-description = Do ta shkruash sa herë niset kompjuteri. Pa të, disku mbetet i bllokuar, edhe nëse dikush e merr gjithë kompjuterin.
-settings-encryption-change-pin-title = Ndrysho PIN-in
-settings-encryption-change-pin-description = Do ta shkruash PIN-in e ri sa herë niset kompjuteri.
-settings-encryption-change-pin = Ndrysho PIN-in
-settings-encryption-relink-title = Lidhe sërish çipin e sigurisë
-settings-encryption-relink-pin-description = Shkruaj PIN-in që do të përdorësh në nisje.
-settings-encryption-ask-pin-step = Shton një hap në nisje.
-settings-encryption-pin-field = PIN
-settings-encryption-new-pin-field = PIN-i i ri
-settings-encryption-pin-length = { $min } deri në { $max } shifra
-settings-encryption-pin-digits-only = Përdor vetëm shifra
-settings-encryption-pin-too-short = { $min ->
-    [one] Përdor të paktën { $min } shifër
-   *[other] Përdor të paktën { $min } shifra
-}
-settings-encryption-pin-too-long = { $max ->
-    [one] Përdor të shumtën { $max } shifër
-   *[other] Përdor të shumtën { $max } shifra
-}
-settings-encryption-pins-differ = PIN-et nuk përputhen
-settings-encryption-confirm-field = Konfirmo
-settings-encryption-type-again = Shkruaje sërish
-
-## Recovery key
-
-settings-recovery-title = Çelësi i rikuperimit
-settings-recovery-description = Të kthen brenda nëse disku nuk mund të zhbllokohet vetë
-settings-recovery-show = Shfaq
-settings-recovery-replace = Zëvendëso
-settings-recovery-replace-title = Të zëvendësohet çelësi i rikuperimit?
-settings-recovery-replace-description = Çelësi aktual nuk funksionon më dhe merr një të ri për ta ruajtur.
-settings-recovery-replace-key = Zëvendëso çelësin
-settings-recovery-shown-title = Çelësi yt i rikuperimit
-settings-recovery-shown-description = Shkruaje nëse kompjuteri të kërkon ndonjëherë çelës rikuperimi në nisje. Mbaj një kopje diku tjetër, jo në këtë kompjuter.
-settings-recovery-fresh-title = Ruaj çelësin e ri të rikuperimit
-settings-recovery-fresh-description = Çelësi yt i mëparshëm nuk funksionon më. Mbaje këtë në letër ose në një menaxher fjalëkalimesh.
 
 ## Passwords and keys (the keyring)
 

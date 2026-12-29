@@ -13,15 +13,11 @@ pub const SOCKET: &str = "/run/sushi/control";
 /// Exists while the splash holds the display.
 pub const PID_FILE: &str = "/run/sushi/pid";
 pub const FAILURE: &str = "/run/sushi/failure";
-/// Exists while the versions in the boot menu can't start what's on the drive any more.
-pub const NO_PREVIOUS: &str = "/run/luft-no-previous-version";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
     Boot,
     Shutdown,
-    Upgrade,
-    Moving,
     Erasing,
 }
 
@@ -30,8 +26,6 @@ impl Mode {
         match self {
             Self::Boot => "boot-up",
             Self::Shutdown => "shutdown",
-            Self::Upgrade => "system-upgrade",
-            Self::Moving => "moving",
             Self::Erasing => "erasing",
         }
     }
@@ -44,7 +38,6 @@ impl FromStr for Mode {
         Ok(match name {
             "boot-up" => Self::Boot,
             "shutdown" | "reboot" => Self::Shutdown,
-            "system-upgrade" => Self::Upgrade,
             "erasing" => Self::Erasing,
             _ => return Err(format!("{name} isn't something the splash can show")),
         })
@@ -68,16 +61,10 @@ pub enum Command {
     ShowNotice(PathBuf),
     ShowFailure(PathBuf),
     LoadDrivers,
-    Moving(String),
-    Step { number: u8, of: u8 },
-    Progress(Option<u8>),
 }
 
 impl Command {
     pub fn parse(line: &str) -> Option<Self> {
-        if let Some(name) = line.trim().strip_prefix("moving ") {
-            return Some(Self::Moving(name.trim().to_owned()));
-        }
         let mut words = line.split_whitespace();
         let command = match words.next()? {
             "deactivate" => Self::Deactivate,
@@ -86,14 +73,6 @@ impl Command {
             "show" => Self::Show(words.next()?.parse().ok()?),
             "status" => Self::Status,
             "load-drivers" => Self::LoadDrivers,
-            "step" => Self::Step {
-                number: words.next()?.parse().ok()?,
-                of: words.next()?.parse().ok()?,
-            },
-            "progress" => Self::Progress(match words.next()? {
-                "waiting" => None,
-                value => Some(value.parse().ok().filter(|percent| *percent <= 100)?),
-            }),
             "notice" => match words.next()? {
                 "key-enrollment" => Self::KeyEnrollmentNotice(Some(KeyEnrollment {
                     code: words
@@ -134,10 +113,6 @@ impl Command {
             Self::ShowNotice(path) => format!("notice show {}", path.display()),
             Self::ShowFailure(path) => format!("failure show {}", path.display()),
             Self::LoadDrivers => "load-drivers".into(),
-            Self::Moving(name) => format!("moving {name}"),
-            Self::Step { number, of } => format!("step {number} {of}"),
-            Self::Progress(Some(percent)) => format!("progress {percent}"),
-            Self::Progress(None) => "progress waiting".into(),
         }
     }
 }
@@ -190,7 +165,6 @@ mod tests {
             Command::Quit,
             Command::Status,
             Command::UpdateRoot("/sysroot".into()),
-            Command::Show(Mode::Upgrade),
             Command::Show(Mode::Erasing),
             Command::KeyEnrollmentNotice(Some(KeyEnrollment {
                 code: "48217730".into(),
@@ -204,10 +178,6 @@ mod tests {
             Command::ShowNotice("/run/luft-watchdog/notice".into()),
             Command::ShowFailure("/run/sushi/failure".into()),
             Command::LoadDrivers,
-            Command::Moving("Samsung SSD 990 PRO".into()),
-            Command::Step { number: 2, of: 6 },
-            Command::Progress(Some(42)),
-            Command::Progress(None),
         ] {
             assert_eq!(Command::parse(&command.encode()), Some(command));
         }

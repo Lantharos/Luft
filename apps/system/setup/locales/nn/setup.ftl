@@ -44,8 +44,6 @@ setup-destination-whole-title = Vel ein disk
 setup-destination-whole-description = Luft tek heile disken. Alt som ligg på han, blir sletta.
 setup-destination-custom-title = Vel plassen til Luft
 setup-destination-custom-description = Bruk Diskar for å ordne diskane slik du vil.
-setup-destination-replace-title = Erstatt { $system }
-setup-destination-replace-description = Luft tek plassen og held på det som er ditt.
 setup-destination-meet-title = Ved sida av Windows
 setup-destination-meet-description = Meet Luft har alt laga denne plassen, så Windows blir verande akkurat som det er.
 setup-destination-meet-drive-title = På { $drive }
@@ -58,8 +56,6 @@ setup-destination-meet-drive-choice = På { $drive }
 setup-destination-meet-drive-choice-description = Bruk dei { $size } som Meet Luft laga på { $drive }.
 setup-destination-alongside-choice = Ved sida av { $windows }
 setup-destination-alongside-choice-description = Behald Windows og filene der, og gje Luft ein del av disken.
-setup-destination-replace-choice = Erstatt { $system }
-setup-destination-replace-choice-description = Behald filene, kontoen og innstillingane dine, og la Luft ta plassen.
 setup-destination-whole-choice = Bruk ein heil disk
 setup-destination-whole-choice-description = Slett ein disk og gje heile disken til Luft.
 setup-destination-try-choice = Berre prøv Luft
@@ -68,19 +64,15 @@ setup-destination-custom-choice-description = Ordne partisjonane sjølv i Diskar
 
 setup-destination-more-options = Fleire val
 setup-destination-starting = Startar
-setup-destination-replace = Erstatt
 setup-destination-install = Installer Luft
 
 ## Confirming where Luft goes
 
-setup-confirm-replace-title = Vil du erstatte { $system }?
 setup-confirm-erase-title = Vil du slette { $drive }?
 setup-confirm-shrink-title = Vil du krympe Windows til { $size }?
 setup-confirm-meet-title = Vil du installere Luft ved sida av Windows?
 setup-confirm-meet-drive-title = Vil du installere Luft på { $drive }?
 setup-confirm-free-title = Vil du installere Luft på den ledige plassen?
-setup-confirm-replace-keep-old = Luft byrjar å kopiere med ein gong. Det gamle systemet startar ikkje lenger, og filene til systemet blir liggjande til du fjernar dei.
-setup-confirm-replace-erase-old = Luft byrjar å kopiere med ein gong. Det gamle systemet blir sletta for godt, og filene dine blir liggjande der dei er.
 setup-confirm-erase-description = Alt på denne disken blir sletta for godt, òg andre system og filer.
 setup-confirm-install-description = Luft byrjar å kopiere med ein gong. Du kan setje opp kontoen din medan det held på.
 setup-confirm-erase = Slett og installer
@@ -114,7 +106,7 @@ setup-windows-bluetooth-description = { $count ->
 
 setup-drives-label = Diskar
 setup-drives-none = Det finst ingen disk som Luft kan bruke. Kople til ein og sjå etter igjen.
-setup-drive-has-windows = Har { $windows }
+setup-drive-has-systems = Har { $systems }
 setup-drive-empty = Tom
 setup-drive-partitions = { $count ->
     [one] Har { $count } partisjon
@@ -130,35 +122,6 @@ setup-custom-free-label = Ledig plass
 setup-custom-free-space = { $size } ledig plass
 setup-custom-on-drive = På { $drive }
 setup-custom-none = Lag minst { $size } ledig plass i Diskar, og sjå etter igjen. Luft blir lagt på plassen du lèt stå ledig.
-
-## Replacing a Linux system
-
-setup-replace-stays = Dette blir verande
-setup-replace-changes = Dette blir endra
-setup-replace-keeps-account = Filene dine og kontoen din { $account }
-setup-replace-keeps-account-password = Filene dine og kontoen din { $account } med passordet
-setup-replace-keeps-accounts = { $count ->
-    [one] Den andre kontoen på systemet, med filene sine
-   *[other] Dei { $count } andre kontoane på systemet, med filene sine
-}
-setup-replace-keeps-networks = { $count ->
-    [one] { $count } nettverkstilkopling, med Wi-Fi-passordet
-   *[other] { $count } nettverkstilkoplingar, med Wi-Fi-passorda
-}
-setup-replace-keeps-drives = { $drives }, monterte ved oppstart som før
-setup-replace-keeps-hostname = Namnet på datamaskinen, { $hostname }, og SSH-nøklane
-setup-replace-keeps-old = { $system } blir ikkje starta lenger. Systemfilene blir tekne vare på som old-system til du fjernar dei i Diskar eller Innstillingar.
-setup-replace-erases-system = Systempartisjonen til { $system } blir sletta. Filene dine ligg på ein eigen partisjon og blir verande som dei er.
-setup-replace-clears-boot = /boot-partisjonen blir tømd, så han kan halde oppstartsfilene til Luft.
-setup-replace-apps = Appar som er installerte der, blir ikkje med. Hent dei på nytt frå Schelf.
-
-setup-replace-blocked-encrypted = Systemet er kryptert, så det er enno ikkje mogleg å erstatte det og samtidig behalde filene dine.
-setup-replace-blocked-single = Filene dine deler partisjon med systemet, så det er enno ikkje mogleg å erstatte det og samtidig behalde filene.
-setup-replace-blocked-layout = Disken er sett opp på ein måte som Luft ikkje kan erstatte enno.
-setup-replace-blocked-startup = EFI-systempartisjonen er for liten for Luft, og det finst ingen /boot-partisjon å bruke i staden.
-setup-replace-blocked-no-account = Systemet har ingen konto å ta med over.
-setup-replace-blocked-running = Luft startar frå dette systemet no. Start Luft frå ein minnepinne for å erstatte det.
-setup-replace-blocked-read-only = Disken er skriveverna.
 
 ## Connecting to the internet
 
@@ -179,7 +142,6 @@ setup-network-join = Kople til
 ## Account
 
 setup-account-title = Kven brukar denne datamaskinen?
-setup-account-description = Dette er kontoen du loggar inn med. Du kan leggje til fleire personar seinare i Innstillingar.
 setup-account-full-name = Namnet ditt
 setup-account-full-name-example = Kari Nordmann
 setup-account-user-name = Brukarnamn
@@ -215,15 +177,7 @@ setup-secure-boot-getting = Hentar koden din
 
 ## Encryption
 
-setup-protect-title = Vern filene dine
-setup-protect-tpm = Krypter denne datamaskinen, så ingen kan lese filene dine utan å logge inn, sjølv om han blir borte. Han låser seg opp sjølv når han startar.
-setup-protect-passphrase = Krypter denne datamaskinen, så ingen kan lese filene dine utan passfrasen din, sjølv om han blir borte.
 setup-protect-keep-safe = Ta vare på denne gjenopprettingsnøkkelen ein trygg stad, borte frå denne datamaskinen. Du treng han viss datamaskinen ein gong ikkje kan låse seg opp sjølv.
-setup-protect-passphrase-label = Passfrase
-setup-protect-repeat = Skriv han ein gong til
-setup-protect-mismatch = Dei er ikkje like
-setup-protect-skip = Ikkje krypter
-setup-protect-encrypt = Krypter
 
 ## Fingerprint
 

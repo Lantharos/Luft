@@ -16,8 +16,6 @@ installer-write-failed = Impossibile scrivere { $path }
 
 installer-drive-gone = Quel disco non è più collegato.
 installer-drive-unusable = Luft non può essere installato su quel disco.
-installer-system-gone = Quel sistema non c’è più.
-installer-system-unreplaceable = Luft non può ancora sostituire { $system }.
 installer-drive-running = Luft è in esecuzione proprio da quel disco, quindi non può essere cancellato.
 installer-windows-unshrinkable = Impossibile ridurre Windows su quel disco.
 installer-size-wont-fit = Questa dimensione non entra accanto a Windows.
@@ -39,7 +37,6 @@ installer-unknown-zone = Il nuovo sistema non conosce il fuso orario { $zone }.
 installer-esp-partition-failed = Impossibile creare la partizione di sistema EFI
 installer-startup-partition-failed = Impossibile creare la partizione per i file di avvio di Luft
 installer-root-partition-failed = Impossibile creare la partizione per Luft
-installer-encryption-failed = Impossibile crittografare la partizione per Luft
 installer-shrink-failed = Impossibile ridurre Windows
 installer-no-esp = Il disco non ha una partizione di sistema EFI
 installer-no-root = Non è stata creata nessuna partizione per Luft
@@ -49,14 +46,6 @@ installer-deployment-unnamed = Il deployment del nuovo sistema non ha un nome
 installer-deployment-unopened = Impossibile aprire il nuovo sistema
 installer-boot-menu-failed = Impossibile aggiungere il menu di avvio di Luft alla partizione di sistema EFI
 installer-key-queue-failed = Impossibile preparare la chiave Secure Boot di Luft per il prossimo riavvio
-
-## Replacing a Linux system
-
-installer-encryption-keeps-old = Luft non può essere crittografato se conserva accanto a sé i file del vecchio sistema.
-installer-leftovers-failed = Impossibile eliminare ciò che un tentativo precedente ha lasciato
-installer-default-failed = Impossibile impostare Luft come sistema che si avvia
-installer-relabel-failed = Impossibile etichettare i tuoi file per Luft
-installer-set-aside-failed = Impossibile mettere da parte il vecchio sistema
 
 ## Things packed with Meet Luft
 

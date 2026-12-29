@@ -30,7 +30,7 @@ use crate::first_boot::fingerprint::Enrolling;
 use crate::install::configure::regional;
 use crate::install::drive::plan;
 use crate::install::windows::Windows;
-use crate::install::{self, Account, Answers, Destination, Job, Stage, Status};
+use crate::install::{self, Account, Answers, Job, Stage, Status};
 use crate::options::Options;
 use crate::phase::Phase;
 use crate::system::accounts::uid_of;

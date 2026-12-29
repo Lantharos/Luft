@@ -193,6 +193,11 @@ impl Devices {
             return;
         };
         runtime::spawn(async move {
+            let sensitive = page == Page::Network
+                && matches!(
+                    request.command["op"].as_str(),
+                    Some("profileSecret" | "keys")
+                );
             let result = if matches!(page, Page::Home | Page::Network)
                 && request.command["op"] == "traffic"
             {
@@ -257,6 +262,9 @@ impl Devices {
                 "settings.device.result",
                 &json!({"id": request.id,"result":result}),
             );
+            if sensitive {
+                out.send("settings.device.result", &Value::Null);
+            }
         });
     }
 }

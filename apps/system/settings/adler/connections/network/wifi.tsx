@@ -2,6 +2,7 @@ import { createSignal } from "@lantharos/adler";
 import { Dialog, Switch, t } from "@luft/porcelain";
 import type { Enterprise, WifiNetwork, Security } from "../../../src/lib/bindings";
 import { segment, row } from "../../controls";
+import { dropdown } from "../../devices/dropdown";
 import { setDialog } from "../../sections/shared";
 import { Action, close, field, scroll } from "../common";
 
@@ -27,7 +28,25 @@ function certificate(purpose: string, label: string, initial: string | null = nu
   return { get, render };
 }
 
-export function enterprise(initial?: Enterprise) {
+export function minimumPassword(security: Security, tls: boolean) {
+  if (security === "enterprise") return tls ? 0 : 1;
+  if (security === "wep") return 5;
+  return security === "psk" || security === "sae" ? 8 : 0;
+}
+
+export function securityChoice(choices: Security[], security: () => Security, change: (choice: Security) => void) {
+  return row(
+    t("settings-network-security"),
+    dropdown(
+      t("settings-network-security-type"),
+      choices.map((id) => ({ id, label: t("settings-network-security-" + id) })),
+      security,
+      change,
+    ),
+  );
+}
+
+export function enterprise(initial: Enterprise | undefined, resetSecret: () => void) {
   const username = field("settings-network-username", initial?.identity);
   const anonymous = field("settings-network-anonymous-identity", initial?.anonymousIdentity);
   const domain = field("settings-network-server-domain", initial?.domain);
@@ -62,6 +81,7 @@ export function enterprise(initial?: Enterprise) {
           ["tls", "TLS"],
         ],
         (v) => {
+          if (tls() !== (v === "tls")) resetSecret();
           setMethod(v as Enterprise["method"]);
           setInner("mschapv2");
         },
@@ -95,12 +115,13 @@ export function enterprise(initial?: Enterprise) {
 export function join(device: string, network?: WifiNetwork) {
   const name = field("settings-network-hidden-name", network?.ssid);
   const password = field("settings-network-password", "", true);
-  const eap = enterprise();
+  const eap = enterprise(undefined, () => password.set(""));
   const [security, set] = createSignal<Security>(network?.security ?? "psk");
   const secured = () => !["open", "owe"].includes(security());
-  const minimum = () => (security() === "enterprise" ? (eap.tls() ? 0 : 1) : security() === "wep" ? 5 : 8);
   const invalid = () =>
-    !name.get().trim() || (secured() && password.get().length < minimum()) || (security() === "enterprise" && !eap.valid());
+    !name.get().trim() ||
+    password.get().length < minimumPassword(security(), eap.tls()) ||
+    (security() === "enterprise" && !eap.valid());
   const data = () => ({
     device,
     ssid: name.get(),
@@ -115,23 +136,16 @@ export function join(device: string, network?: WifiNetwork) {
       width={network && network.security !== "enterprise" ? 422 : 572}
       title={network ? t("settings-network-join", { network: network.ssid }) : t("settings-network-hidden")}
       onClose={close}
-      actions={<Action primary op="join" label={t("settings-network-connect")} data={data} disabled={invalid} done={close} />}
+      actions={
+        <Action primary op="join" label={t("settings-network-connect")} data={data} disabled={invalid} done={close} />
+      }
     >
       {!network && name.render()}
       {!network &&
-        segment(
-          "settings-network-security",
-          security,
-          [
-            ["open", "settings-network-security-open"],
-            ["owe", "OWE"],
-            ["wep", "WEP"],
-            ["psk", "WPA2"],
-            ["sae", "WPA3"],
-            ["enterprise", "EAP"],
-          ],
-          (v) => set(v as Security),
-        )}
+        securityChoice(["open", "owe", "wep", "psk", "sae", "enterprise"], security, (choice) => {
+          password.set("");
+          set(choice);
+        })}
       {() =>
         security() === "enterprise"
           ? scroll(

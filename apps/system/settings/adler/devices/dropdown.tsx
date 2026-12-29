@@ -8,6 +8,7 @@ export function dropdown<T extends string | number>(
   current: () => T,
   choose: (id: T) => void,
   wide = false,
+  menuWidth = 214,
 ) {
   const [open, show] = createSignal(false);
   const index = () => options.findIndex((option) => option.id === current());
@@ -34,8 +35,8 @@ export function dropdown<T extends string | number>(
           pick(next);
           scroll(Math.max(next - count + 1, Math.min(first(), next)));
         }}
-        class="w-[214px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
-        style={{ borderWidth: 1, borderColor: colors.line }}
+        class="flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
+        style={{ width: menuWidth, borderWidth: 1, borderColor: colors.line }}
       >
         <view
           class="flex-col overflow-hidden"

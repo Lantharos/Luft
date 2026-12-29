@@ -38,9 +38,11 @@ enum Command {
     Remove(String),
     Import,
     Keys,
+    PublicKey(String),
     Add(wireguard::WireGuard),
     Preshared(wireguard::PresharedKey),
     Profile(String),
+    ProfileSecret(String),
     Save(Box<profile::Save>),
     Certificate(certificate::Purpose),
     PostState,
@@ -49,6 +51,7 @@ enum Command {
     StopPairing,
     GetLocalsend,
     Firewall,
+    FirewallDetails,
     Classify(firewall::Classify),
     OpenPort(firewall::OpenPort),
     ClosePort(firewall::OpenPort),
@@ -69,9 +72,11 @@ pub async fn run(command: Value) -> Result<Value, String> {
         Remove(path) => network::remove(&path).await?,
         Import => return Ok(json!(vpn::import().await?)),
         Keys => return Ok(json!(wireguard::generate()?)),
+        PublicKey(key) => return Ok(json!(wireguard::public_key(&key)?)),
         Add(config) => wireguard::add(config).await?,
         Preshared(key) => wireguard::set_preshared_key(key).await?,
         Profile(path) => return Ok(json!(profile::load(&path).await?)),
+        ProfileSecret(path) => return Ok(json!(profile::secret(&path).await?)),
         Save(save) => profile::save(*save).await?,
         Certificate(purpose) => return Ok(json!(certificate::choose(purpose).await?)),
         PostState => return Ok(json!(settings_lib::post::state(luft_app::Empty {}).await?)),
@@ -96,6 +101,17 @@ pub async fn run(command: Value) -> Result<Value, String> {
         StopPairing => settings_lib::post::stop_pairing(luft_app::Empty {}).await?,
         GetLocalsend => settings_lib::post::get_localsend(luft_app::launch::Token { token: None })?,
         Firewall => return Ok(json!(firewall::read(luft_app::Empty {}).await?)),
+        FirewallDetails => {
+            let (rules, extensions) = tokio::join!(
+                firewall::read(luft_app::Empty {}),
+                settings_lib::extensions::list()
+            );
+            return Ok(json!({
+                "rules": rules?,
+                "extensions": extensions.ok(),
+                "policy": luft_policy::Policy::load().firewall,
+            }));
+        }
         Classify(data) => firewall::classify(data).await?,
         OpenPort(data) => firewall::open_port(data).await?,
         ClosePort(data) => firewall::close_port(data).await?,

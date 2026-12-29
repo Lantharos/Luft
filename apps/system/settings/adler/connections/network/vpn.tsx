@@ -1,8 +1,8 @@
-import { copyText, createSignal } from "@lantharos/adler";
-import { Button, Dialog, t } from "@luft/porcelain";
+import { batch, copyText, createSignal } from "@lantharos/adler";
+import { Button, Dialog, TextField, t } from "@luft/porcelain";
 import type { WireGuardKeys } from "../../../src/lib/bindings";
 import { setDialog } from "../../sections/shared";
-import { Action, close, field, scroll } from "../common";
+import { Action, close, field, run, scroll } from "../common";
 
 export function preshared(path: string) {
   const key = field("settings-network-wireguard-preshared-key", "", true);
@@ -31,10 +31,79 @@ export const list = (text: string) =>
     .trim()
     .split(/[,\s]+/)
     .filter(Boolean);
+function keyEditor() {
+  const [value, set] = createSignal("");
+  const [publicKey, show] = createSignal("");
+  const [copied, mark] = createSignal(false);
+  const [invalid, fail] = createSignal(false);
+  let revision = 0;
+  function change(text: string, generated = "") {
+    const id = ++revision;
+    batch(() => {
+      set(text);
+      show(generated);
+      mark(false);
+      fail(false);
+    });
+    if (generated || text.trim().length !== 44) return;
+    run<string>(
+      "publicKey",
+      text.trim(),
+      (key) => {
+        if (id === revision) show(key);
+      },
+      undefined,
+      () => {
+        if (id === revision) fail(true);
+      },
+    );
+  }
+  const label = t("settings-network-private-key");
+  return {
+    privateKey: () => value().trim(),
+    publicKey,
+    render: () => (
+      <>
+        <view class="flex-col gap-1 shrink-0">
+          <view class="text-sm text-muted">{label}</view>
+          <view class="shrink-0">
+            <TextField secret label={label} value={value} onChange={change} placeholder="" />
+          </view>
+          {() =>
+            invalid() && <view class="text-sm text-muted">{t("settings-network-wireguard-error-private-key")}</view>
+          }
+          {() =>
+            publicKey() && (
+              <view class="text-sm text-muted">{t("settings-network-wireguard-public-key", { key: publicKey() })}</view>
+            )
+          }
+        </view>
+        <view class="items-center gap-2">
+          <Action<WireGuardKeys>
+            op="keys"
+            label={t("settings-network-wireguard-generate")}
+            done={(pair) => change(pair.privateKey, pair.publicKey)}
+          />
+          {() =>
+            publicKey() && (
+              <Button
+                label={t(copied() ? "settings-network-wireguard-copied" : "settings-network-wireguard-copy")}
+                onClick={() => {
+                  copyText(publicKey());
+                  mark(true);
+                }}
+              />
+            )
+          }
+        </view>
+      </>
+    ),
+  };
+}
+
 export function wireguard() {
   const name = field("settings-network-name");
-  const privateKey = field("settings-network-private-key", "", true);
-  const [keys, setKeys] = createSignal<WireGuardKeys | null>(null);
+  const key = keyEditor();
   const addresses = field("settings-network-wireguard-addresses");
   const dns = field("settings-network-dns-servers");
   const server = field("settings-network-wireguard-server-key");
@@ -46,7 +115,7 @@ export function wireguard() {
   const port = field("settings-listen-port");
   const valid = () =>
     name.get().trim() &&
-    privateKey.get().trim().length === 44 &&
+    key.publicKey() &&
     server.get().trim().length === 44 &&
     endpoint.get().trim() &&
     list(allowed.get()).length &&
@@ -55,7 +124,7 @@ export function wireguard() {
     [alive, mtu, port].every((f) => /^\d*$/.test(f.get()) && Number(f.get()) <= 65535);
   const data = () => ({
     name: name.get().trim(),
-    privateKey: privateKey.get().trim(),
+    privateKey: key.privateKey(),
     addresses: list(addresses.get()),
     dns: list(dns.get()),
     mtu: Number(mtu.get()) || null,
@@ -89,22 +158,7 @@ export function wireguard() {
       {scroll(
         <>
           {name.render()}
-          {privateKey.render()}
-          <view class="items-center gap-2">
-            <Action<WireGuardKeys>
-              op="keys"
-              label={t("settings-network-wireguard-generate")}
-              done={(pair) => {
-                privateKey.set(pair.privateKey);
-                setKeys(pair);
-              }}
-            />
-            {() =>
-              keys()?.privateKey === privateKey.get() && (
-                <Button label={t("settings-network-wireguard-copy")} onClick={() => copyText(keys()!.publicKey)} />
-              )
-            }
-          </view>
+          {key.render()}
           {addresses.render()}
           {server.render()}
           {endpoint.render()}

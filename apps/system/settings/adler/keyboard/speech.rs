@@ -37,7 +37,16 @@ pub async fn observe(out: &Sender) -> Result<(), String> {
             out.send("settings.dictation", &Value::Null);
         }
     };
-    tokio::join!(watch, async {
+    let sources = async {
+        let (layouts, methods) = tokio::join!(
+            tokio::task::spawn_blocking(settings_lib::layouts::all),
+            settings_lib::methods::all()
+        );
+        if let Ok(layouts) = layouts {
+            out.send("settings.layouts", &(layouts, methods.unwrap_or_default()));
+        }
+    };
+    tokio::join!(sources, watch, async {
         if extensions(out).await.is_err() {
             out.send("settings.shortcut.extensions", &Value::Null);
         }

@@ -14,9 +14,12 @@ use luft_app::{Commands, Empty, Events};
 use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
 
-use install::InstallState;
+pub use install::{InstallState, install as install_theme};
 use installed::UserThemes;
+pub use preview::preview;
 use specta::Type;
+pub use store::browse;
+pub use themes::list;
 
 const INSTALL_PROGRESS: AppEvent<InstallEvent> = AppEvent::new("appearance.cursorInstall");
 
@@ -26,7 +29,7 @@ struct ThemeName {
 }
 
 #[derive(Deserialize, Type)]
-struct Product {
+pub struct Product {
     id: u64,
     token: Option<String>,
 }
@@ -62,14 +65,18 @@ fn launch(uri: &str, token: Option<&str>) -> Result<(), String> {
     launch::open(uri, token).map_err(|error| error.to_string())
 }
 
-fn open_page(Product { id, token }: Product) -> Result<(), String> {
+pub fn open_page(Product { id, token }: Product) -> Result<(), String> {
     launch(&store::product_page(id), token.as_deref())
 }
 
-fn open_folder(Token { token }: Token) -> Result<(), String> {
+pub fn open_folder(Token { token }: Token) -> Result<(), String> {
     let user = UserThemes::new()?;
     std::fs::create_dir_all(user.icons()).map_err(|error| error.to_string())?;
     launch(&gio::File::for_path(user.icons()).uri(), token.as_deref())
+}
+
+pub fn remove(name: &str) -> Result<(), String> {
+    UserThemes::new()?.remove(name)
 }
 
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
@@ -78,7 +85,7 @@ pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
         .command("appearance_cursor_themes", |Empty {}| Ok(themes::list()))
         .command("appearance_cursor_preview", preview::preview)
         .command("appearance_cursor_remove", |ThemeName { name }| {
-            UserThemes::new()?.remove(&name)
+            remove(&name)
         })
         .command("appearance_cursor_store", store::browse)
         .with("appearance_cursor_install", events, install)

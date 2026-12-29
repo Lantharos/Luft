@@ -1,3 +1,4 @@
+pub use luft_disks::systems::measure_old_system;
 use luft_disks::systems::{self, Kept, Kind, Role};
 use serde::{Deserialize, Serialize};
 use specta::Type;

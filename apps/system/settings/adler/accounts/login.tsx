@@ -1,9 +1,10 @@
 import { feed, forgetImage } from "@lantharos/adler";
-import { Dialog, t } from "@luft/porcelain";
+import { Dialog, Icon, t } from "@luft/porcelain";
 import type { LoginScreen, Users, User } from "../../src/lib/bindings";
 import { Action, close, loading, run } from "../connections/common";
 import { empty, computer, info, picker, setDialog } from "../sections/shared";
-import { Group, heading, segment } from "../controls";
+import { Group, heading } from "../controls";
+import { choices as wallpaperChoices } from "../devices/tiles";
 import { control, note } from "../privacy/controls";
 
 const displayName = (user: User) => user.realName || user.userName;
@@ -40,19 +41,23 @@ export function Login() {
     ];
     return (
       <>
-        {segment(
+        {wallpaperChoices(
           "settings-login-wallpaper",
-          () => !!wallpaper,
-          [
-            [false, "settings-login-wallpaper-own"],
-            [true, "settings-login-wallpaper-shared"],
-          ],
-          (next) => run(next ? "wallpaper" : "individual"),
+          ["own", "shared"].map((id) => ({ id, label: t("settings-login-wallpaper-" + id) })),
+          () => (wallpaper ? "shared" : "own"),
+          (next) => run(next === "shared" ? "wallpaper" : "individual"),
+          (id) => (
+            <Icon name={id === "own" ? "user-round" : "users-round"} size={26} />
+          ),
+          undefined,
+          true,
         )}
+        <view class="h-2" />
         {note(t(wallpaper ? "settings-login-wallpaper-shared-description" : "settings-login-wallpaper-own-description"))}
         {wallpaper && (
           <view class="items-center py-3 gap-4">
-            <image class="grow h-32 rounded-xl" src={wallpaper} fit="cover" />
+            <view class="grow text-[15px] font-medium">{t("settings-login-picture")}</view>
+            <image class="w-[96px] h-[60px] rounded-xl" src={wallpaper} fit="cover" />
             <Action<boolean>
               label={t("settings-login-picture-change")}
               op="wallpaper"

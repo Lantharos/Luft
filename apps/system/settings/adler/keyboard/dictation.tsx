@@ -1,3 +1,4 @@
+import { takeSection } from "../launch";
 import { apps, feed } from "@lantharos/adler";
 import { Button, Dialog, Switch, t, colors } from "@luft/porcelain";
 import type { Model, Overview } from "../../src/lib/bindings";
@@ -152,6 +153,7 @@ function copilot() {
 }
 export function KeyboardTools() {
   const hidden = (page: string) => computer().hidden.some((id) => id.split("/").pop() === page);
+  if (!hidden("shortcuts") && takeSection("input/shortcuts")) shortcuts();
   return (
     <>
       {!hidden("shortcuts") && jump(t("settings-shortcuts-title"), shortcuts)}

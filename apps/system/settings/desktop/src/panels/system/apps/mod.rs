@@ -1,6 +1,6 @@
 mod defaults;
 pub mod permissions;
-mod sounds;
+pub mod sounds;
 mod startup;
 
 use luft_app::{Commands, Empty, Events};

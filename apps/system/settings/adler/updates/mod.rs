@@ -40,10 +40,15 @@ struct State {
 pub struct Updates(Arc<Mutex<State>>);
 
 impl Updates {
-    pub fn overview(&self, out: &Sender) {
+    pub fn overview(&self, out: &Sender, system: bool) {
         let updates = self.clone();
         let out = out.clone();
-        runtime::handle().spawn_blocking(move || updates.refresh(&out, false));
+        runtime::handle().spawn_blocking(move || {
+            updates.refresh(&out, false);
+            if system && !super::system::preview() {
+                out.send("updates.firmware", &block_on(firmware::list()).ok());
+            }
+        });
     }
 
     pub fn load(&self, out: &Sender) {

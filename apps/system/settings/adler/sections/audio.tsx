@@ -1,11 +1,11 @@
 import { createMemo, createEffect, createSignal, displaysOn, feed, post, untrack, type Child } from "@lantharos/adler";
 import { colors, Switch, Dialog, Icon, IconButton, t, percent } from "@luft/porcelain";
-import { change, read, row, stepper, toggle } from "../controls";
+import { change, read, row, stepper } from "../controls";
 import { computer, chooseOption, picker, setDialog } from "./shared";
 import { close, loading, scroll } from "../connections/common";
 import { more } from "./dashboard";
 import { tint } from "../visual/tints";
-import { levelControl, Slider } from "../devices/brightness";
+import { Slider } from "../devices/brightness";
 import { NavTile } from "../visual/navigation";
 
 interface Choice {
@@ -161,26 +161,6 @@ function deviceCard(target: "input" | "output") {
   };
 }
 
-function systemSounds() {
-  return (
-    <>
-      {toggle("loudness.event-sounds", "settings-sound-system")}
-      {row(
-        t("settings-sound-system-volume"),
-        levelControl(
-          t("settings-sound-system-volume"),
-          () => read<number>("sounds.volume"),
-          (volume) => change({ "sounds.volume": volume }),
-        ),
-      )}
-      {toggle("notifications.show-banners", "settings-home-do-not-disturb", false, true)}
-      {["notifications", "devices", "volume-feedback", "screenshots", "recording", "sign-in", "keyboard"].map((key) =>
-        toggle("sounds." + key, "settings-sound-kind-" + (key === "volume-feedback" ? "volume" : key)),
-      )}
-    </>
-  );
-}
-
 function apps() {
   return () =>
     sound()?.apps.map(({ name, index, muted, volume, output }) => (
@@ -250,7 +230,7 @@ function details(title: string, icon: string, content: () => Child, value?: Chil
   );
 }
 
-export function SoundPage() {
+export function SoundPage({ open }: import("../pages").Navigation) {
   const appCount = createMemo(() => sound()?.apps.length ?? 0);
   const profilesVisible = createMemo(() => !preview() && !!sound()?.cards.length);
   const state = createMemo(() => (sound() === undefined ? "loading" : sound() ? "ready" : "unavailable"));
@@ -282,13 +262,17 @@ export function SoundPage() {
             appCount() > 0 &&
             details("settings-sound-apps", "layout-grid", apps, t("settings-sound-apps-playing", { count: appCount() }))
           }
-          {details("settings-sound-system", "bell", systemSounds, () =>
-            t(read("loudness.event-sounds") ? "settings-sound-system-on" : "settings-sound-system-off"),
-          )}
+          <NavTile
+            title={t("settings-sound-system")}
+            icon="bell"
+            onClick={() => open("effects")}
+            value={() => t(read("loudness.event-sounds") ? "settings-sound-system-on" : "settings-sound-system-off")}
+          />
           {() => !appCount() && profilesVisible() && details("settings-sound-profiles", "sliders-horizontal", profiles)}
         </view>
         {() =>
-          !!appCount() && profilesVisible() && <view>{details("settings-sound-profiles", "sliders-horizontal", profiles)}</view>
+          !!appCount() &&
+          profilesVisible() && <view>{details("settings-sound-profiles", "sliders-horizontal", profiles)}</view>
         }
       </view>
       {() => hasOutput() && <MixOptions hasBalance={hasBalance} output={output} />}

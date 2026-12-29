@@ -1,3 +1,5 @@
+mod management;
+
 use crate::Sender;
 use futures_util::StreamExt;
 use luft_app::{Empty, launch::Token};
@@ -12,7 +14,10 @@ use settings_lib::{
 use tokio::task::JoinHandle;
 
 #[derive(Default)]
-pub(super) struct Maintenance(Option<JoinHandle<()>>);
+pub(super) struct Maintenance {
+    page: Option<JoinHandle<()>>,
+    enrollment: Option<tokio::sync::watch::Receiver<()>>,
+}
 
 async fn describe(out: &Sender) {
     match about::about(Empty {}).await {
@@ -34,19 +39,30 @@ async fn publish(out: &Sender) {
 
 impl Maintenance {
     pub(super) fn watch(&mut self, out: &Sender, page: &str) {
-        if let Some(task) = self.0.take() {
+        if let Some(task) = self.page.take() {
             task.abort();
         }
-        if super::system::preview() {
-            return;
+        if page == "home" {
+            let target = out.clone();
+            luft_dbus::runtime::handle()
+                .spawn_blocking(move || target.send("settings.storage", &about::storage()));
         }
         let out = out.clone();
-        self.0 = match page {
+        if super::system::preview() {
+            if page == "system" {
+                self.page = Some(spawn(async move { describe(&out).await }));
+            }
+            return;
+        }
+        self.enrollment = None;
+        self.page = match page {
             "system" => Some(spawn(async move {
-                describe(&out).await;
-                if let Ok(problems) = about::problems::problems() {
-                    out.send("settings.problems", &problems);
-                }
+                tokio::join!(management::follow(&out), async {
+                    describe(&out).await;
+                    if let Ok(problems) = about::problems::problems() {
+                        out.send("settings.problems", &problems);
+                    }
+                });
             })),
             "encryption" | "home" | "privacy" => Some(spawn(async move {
                 let (trust, drives) = tokio::join!(TRUST.changes(), DRIVES.changes());
@@ -91,7 +107,12 @@ enum Action {
     Users,
     Disks,
     Rename { name: String },
+    Enrollment(settings_lib::joining::Code),
+    Join(settings_lib::joining::Join),
+    Leave(settings_lib::joining::Leave),
+    Erase,
     OtherSystems,
+    MeasureSystem,
     RemoveSystem(about::systems::Removal),
 }
 
@@ -145,6 +166,11 @@ async fn perform(out: &Sender, action: Action) -> Result<Value, String> {
             describe(out).await;
             Value::Null
         }
+        Action::Enrollment(code) => json!(settings_lib::joining::from_code(code).await?),
+        Action::Join(data) => json!(settings_lib::joining::join(data).await?),
+        Action::Leave(data) => json!(settings_lib::joining::leave(data).await?),
+        Action::Erase => json!(settings_lib::erase::erase(Empty {}).await?),
+        Action::MeasureSystem => json!(about::systems::measure_old_system().await?),
         Action::OtherSystems => json!(about::systems::list().await?),
         Action::RemoveSystem(removal) => json!(about::systems::remove(removal)?),
     })

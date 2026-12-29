@@ -18,23 +18,24 @@ async fn status(out: &Sender) -> Result<(), String> {
     Ok(())
 }
 
+pub async fn follow(out: &Sender) -> Result<(), String> {
+    let changes = service::REMOTE_LOGIN.changes().await;
+    if let Err(error) = status(out).await {
+        out.send("settings.remote", &Value::Null);
+        return Err(error);
+    }
+    let mut changes = changes?;
+    while changes.next().await.is_some() {
+        status(out).await?;
+    }
+    Ok(())
+}
+
 pub async fn observe(out: &Sender) -> Result<(), String> {
     out.send(
         "settings.remote.policy",
         &luft_policy::Policy::load().remote_login,
     );
-    let follow = async {
-        let changes = service::REMOTE_LOGIN.changes().await;
-        if let Err(error) = status(out).await {
-            out.send("settings.remote", &Value::Null);
-            return Err(error);
-        }
-        let mut changes = changes?;
-        while changes.next().await.is_some() {
-            status(out).await?;
-        }
-        Ok(())
-    };
     let (_, result, _, _, _, _) = tokio::join!(
         async {
             out.send(
@@ -42,7 +43,7 @@ pub async fn observe(out: &Sender) -> Result<(), String> {
                 &luft_network::network().await.ok(),
             );
         },
-        follow,
+        follow(out),
         keys(out),
         async {
             out.send(

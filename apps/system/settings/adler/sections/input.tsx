@@ -1,68 +1,48 @@
+import { tile, toggleTile } from "../visual/choices";
+import { Slider } from "../devices/brightness";
+import { PenButtons, PenDevices } from "../devices/pen";
 import { KeyboardTools } from "../keyboard/dictation";
-import { createSignal, feed, textScale, tone } from "@lantharos/adler";
+import { createSignal, textScale, tone } from "@lantharos/adler";
 import { colors, Icon, IconButton, Switch, TextField, t, formats, percent } from "@luft/porcelain";
-import { adjust, change, Group, heading, options, read, row, segment, select, stepper, toggle } from "../controls";
+import { adjust, change, Group, heading, options, read, segment, select, stepper, toggle } from "../controls";
 import { MouseBody } from "../visual/devices";
-import { picker, type Choice } from "./shared";
+import { computer, hardware, picker } from "./shared";
+import { Inputs, OwnLayouts } from "../keyboard/sources";
 
 const delay = new Intl.NumberFormat(formats, { style: "unit", unit: "millisecond" }).format;
 const speed = (v: number) => percent((v + 1) / 2);
 
-function Inputs() {
-  const layouts = feed<Choice<string>[]>("settings.layouts");
-  const sources = () => read<[string, string][]>("sources.sources");
-  const move = (index: number, direction: number) => {
-    const next = [...sources()];
-    [next[index], next[index + direction]] = [next[index + direction], next[index]];
-    change({ "sources.sources": next });
-  };
-  return () => {
-    const catalog = layouts();
-    if (!catalog) return;
-    const names = new Map(catalog.map(({ id, label }) => [id, label]));
-    const items = sources();
-    const active = new Set(items.filter(([type]) => type === "xkb").map(([, id]) => id));
-    const choices = catalog.filter((layout) => !active.has(layout.id));
-    return (
-      <>
-        {heading("settings-keyboard-sources")}
-        <view class="flex-col px-1.5">
-          {items.map(([type, id], i) =>
-            row(
-              type === "xkb" ? (names.get(id) ?? id) : id,
-              <view class="gap-1 items-center">
-                <IconButton
-                  icon="arrow-up"
-                  label={t("settings-keyboard-source-up")}
-                  disabled={i === 0}
-                  onClick={() => move(i, -1)}
-                />
-                <IconButton
-                  icon="arrow-down"
-                  label={t("settings-keyboard-source-down")}
-                  disabled={i === items.length - 1}
-                  onClick={() => move(i, 1)}
-                />
-                <IconButton
-                  icon="x"
-                  label={t("settings-keyboard-source-remove")}
-                  disabled={items.length === 1}
-                  onClick={() => change({ "sources.sources": items.filter((_, n) => n !== i) })}
-                />
-              </view>,
-            ),
-          )}
-          {choices.length > 0 &&
-            picker(
-              t("settings-keyboard-add-source"),
-              choices,
-              () => null,
-              (id) => change({ "sources.sources": [...items, ["xkb", id]] }),
-            )}
-        </view>
-      </>
-    );
-  };
+function repeatSlider(
+  id: string,
+  min: number,
+  max: number,
+  step: number,
+  current: () => number,
+  apply: (v: number) => void,
+  reverse = false,
+) {
+  const label = t(id);
+  const value = () => (reverse ? min + max - current() : current());
+  return (
+    <view class="grow w-0 min-w-[180px] gap-2 flex-col">
+      <view class="items-center justify-between gap-2">
+        <view class="grow min-w-0 text-sm font-medium truncate">{label}</view>
+        <view class="text-sm text-muted tabular-nums">{() => delay(current())}</view>
+      </view>
+      <view>
+        <Slider
+          label={label}
+          min={min}
+          max={max}
+          step={step}
+          current={value}
+          apply={(v) => apply(reverse ? min + max - v : v)}
+          disabled={() => !read("keyboard.repeat")}
+          format={(v) => delay(reverse ? min + max - v : v)}
+        />
+      </view>
+    </view>
+  );
 }
 
 export function Keyboard() {
@@ -92,27 +72,39 @@ export function Keyboard() {
       </view>
       <KeyboardTools />
       {heading("settings-keyboard-typing")}
-      <Group>
-        {toggle("keyboard.repeat", "settings-keyboard-repeat")}
-        {adjust("keyboard.delay", "settings-keyboard-repeat-delay", 100, 2000, 50, delay)}
-        {stepper(
+      <view class="flex-wrap gap-3">
+        {tile("keyboard.repeat", "settings-keyboard-repeat", "repeat")}
+        {tile("media.lock-key-notices", "settings-keyboard-lock-notices", "lock-keyhole")}
+      </view>
+      <view class="flex-wrap gap-6 px-1.5 mt-5">
+        {repeatSlider(
+          "settings-keyboard-repeat-delay",
+          100,
+          2000,
+          50,
+          () => read<number>("keyboard.delay"),
+          (v) => change({ "keyboard.delay": v }),
+        )}
+        {repeatSlider(
           "settings-keyboard-repeat-speed",
-          () => 120 - read<number>("keyboard.repeat-interval"),
-          (v) => change({ "keyboard.repeat-interval": 120 - v }),
           10,
           110,
           5,
-          (v) => delay(120 - v),
+          () => read<number>("keyboard.repeat-interval"),
+          (v) => change({ "keyboard.repeat-interval": v }),
+          true,
         )}
+      </view>
+      <view class="flex-col px-1.5">
         {picker(
           t("settings-keyboard-caps-lock"),
           options.map(([id, name]) => ({ id, label: t(name) })),
           () => keys().find((s) => caps.test(s)) ?? "",
           (id) => change({ "sources.xkb-options": [...keys().filter((s) => !caps.test(s)), ...(id ? [id] : [])] }),
         )}
-        {toggle("media.lock-key-notices", "settings-keyboard-lock-notices")}
-      </Group>
+      </view>
       <TypingAssist />
+      <OwnLayouts />
     </>
   );
 }
@@ -150,9 +142,34 @@ export function TypingOptions() {
 export function Mouse() {
   return (
     <>
-      <MouseControls />
-      <Touchpad />
+      {() => (hardware()?.mouse || computer().preview) && <MouseControls />}
+      {() => (hardware()?.touchpad || computer().preview) && <Touchpad />}
     </>
+  );
+}
+
+function pointerSlider(name: string, id: string) {
+  const scroll = name === "touchpad.scroll-speed";
+  const range = scroll ? 1.5 : 1;
+  const label = t(id);
+  const value = () => read<number>(name);
+  return (
+    <view class="grow min-w-[190px] flex-col gap-1 py-2">
+      <view class="text-[15px] font-medium">{label}</view>
+      <view class="items-center gap-3 text-[12.5px] text-muted">
+        <view>{t("settings-mouse-slower")}</view>
+        <Slider
+          label={label}
+          min={-range}
+          max={range}
+          step={0.05}
+          current={() => (scroll ? Math.log2(value()) : value())}
+          apply={(v) => change({ [name]: scroll ? 2 ** v : v })}
+          format={(v) => (scroll ? percent(2 ** v) : speed(v))}
+        />
+        <view>{t("settings-mouse-faster")}</view>
+      </view>
+    </view>
   );
 }
 
@@ -174,17 +191,23 @@ function MouseControls() {
             [false, "settings-mouse-primary-button-left"],
             [true, "settings-mouse-primary-button-right"],
           ])}
-          {adjust("mouse.speed", "settings-mouse-speed", -1, 1, 0.1, speed)}
-          {row(
-            t("settings-mouse-acceleration"),
-            <Switch
-              label={t("settings-mouse-acceleration")}
-              checked={() => read("mouse.accel-profile") !== "flat"}
-              onChange={(on) => change({ "mouse.accel-profile": on ? "default" : "flat" })}
-            />,
-          )}
-          {toggle("mouse.natural-scroll", "settings-mouse-natural-scrolling")}
+          {pointerSlider("mouse.speed", "settings-mouse-speed")}
         </view>
+      </view>
+      <view class="flex-wrap gap-3 mt-4">
+        {toggleTile(
+          "settings-mouse-acceleration",
+          "gauge",
+          () => read("mouse.accel-profile") !== "flat",
+          (on) => change({ "mouse.accel-profile": on ? "default" : "flat" }),
+          "settings-mouse-acceleration-description",
+        )}
+        {tile(
+          "mouse.natural-scroll",
+          "settings-mouse-natural-scrolling",
+          "mouse",
+          "settings-mouse-natural-scrolling-description",
+        )}
       </view>
     </>
   );
@@ -204,31 +227,37 @@ function Touchpad() {
       )}
       {() =>
         enabled() && (
-          <Group>
-            {adjust("touchpad.speed", "settings-mouse-touchpad-speed", -1, 1, 0.1, speed)}
-            {adjust("touchpad.scroll-speed", "settings-mouse-touchpad-scroll-speed", 0.35, 2.83, 0.1, percent)}
-            {toggle("touchpad.tap-to-click", "settings-mouse-touchpad-tap")}
-            {toggle("touchpad.natural-scroll", "settings-mouse-touchpad-natural-scrolling")}
-            {toggle("touchpad.disable-while-typing", "settings-mouse-touchpad-disable-typing")}
-            {segment(
-              "settings-mouse-touchpad-scroll-with",
-              () => read<boolean>("touchpad.edge-scrolling-enabled") && !read("touchpad.two-finger-scrolling-enabled"),
-              [
-                [false, "settings-mouse-touchpad-two-fingers"],
-                [true, "settings-mouse-touchpad-scroll-edge"],
-              ],
-              (edge) => change({ "touchpad.edge-scrolling-enabled": edge, "touchpad.two-finger-scrolling-enabled": !edge }),
-            )}
-            {segment(
-              "settings-mouse-touchpad-secondary-click",
-              () => read("touchpad.click-method") === "areas",
-              [
-                [false, "settings-mouse-touchpad-two-fingers"],
-                [true, "settings-mouse-touchpad-click-corner"],
-              ],
-              (corner) => change({ "touchpad.click-method": corner ? "areas" : "fingers" }),
-            )}
-          </Group>
+          <>
+            <view class="flex-wrap px-1.5 gap-5">
+              {pointerSlider("touchpad.speed", "settings-mouse-touchpad-speed")}
+              {pointerSlider("touchpad.scroll-speed", "settings-mouse-touchpad-scroll-speed")}
+            </view>
+            <view class="gap-3 flex-wrap my-3">
+              {tile("touchpad.tap-to-click", "settings-mouse-touchpad-tap", "hand")}
+              {tile("touchpad.natural-scroll", "settings-mouse-touchpad-natural-scrolling", "square-mouse-pointer")}
+              {tile("touchpad.disable-while-typing", "settings-mouse-touchpad-disable-typing", "keyboard")}
+            </view>
+            <view class="flex-col px-1.5">
+              {segment(
+                "settings-mouse-touchpad-scroll-with",
+                () => read<boolean>("touchpad.edge-scrolling-enabled") && !read("touchpad.two-finger-scrolling-enabled"),
+                [
+                  [false, "settings-mouse-touchpad-two-fingers"],
+                  [true, "settings-mouse-touchpad-scroll-edge"],
+                ],
+                (edge) => change({ "touchpad.edge-scrolling-enabled": edge, "touchpad.two-finger-scrolling-enabled": !edge }),
+              )}
+              {segment(
+                "settings-mouse-touchpad-secondary-click",
+                () => read("touchpad.click-method") === "areas",
+                [
+                  [false, "settings-mouse-touchpad-two-fingers"],
+                  [true, "settings-mouse-touchpad-click-corner"],
+                ],
+                (corner) => change({ "touchpad.click-method": corner ? "areas" : "fingers" }),
+              )}
+            </view>
+          </>
         )
       }
     </>
@@ -300,18 +329,6 @@ function PenTest() {
 }
 
 export function Pen() {
-  const button = (name: string, id: string) => {
-    const choices = ["right", "middle", "eraser", "screenshot", "gust", "back", "forward", "switch-monitor", "nothing"].filter(
-      (action) => name !== "eraser-button" || action !== "eraser",
-    );
-    const key = "pen." + name + "-action";
-    return picker(
-      t(id),
-      choices.map((id) => ({ id, label: t("settings-pen-action-" + id) })),
-      () => read<string>(key),
-      (action) => change({ [key]: action }),
-    );
-  };
   return (
     <>
       <PenTest />
@@ -320,13 +337,8 @@ export function Pen() {
         {pressure("pen.pressure-curve", "settings-pen-tip-feel")}
         {pressure("pen.eraser-pressure-curve", "settings-pen-eraser-feel")}
       </view>
-      {heading("settings-pen-buttons")}
-      <Group>
-        {button("button", "settings-pen-lower-button")}
-        {button("secondary-button", "settings-pen-upper-button")}
-        {toggle("pen.eraser-button-mode", "settings-pen-eraser-erases", "default", "button")}
-        {() => read("pen.eraser-button-mode") === "button" && button("eraser-button", "settings-pen-eraser")}
-      </Group>
+      <PenButtons />
+      <PenDevices />
     </>
   );
 }

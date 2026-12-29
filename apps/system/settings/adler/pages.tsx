@@ -1,7 +1,8 @@
+import { Effects, CustomSounds, NotificationSounds } from "./audio/effects";
 import { Themes } from "./visual/themes";
 import { DesktopOptions, StartLooks } from "./visual/launcher";
 import { AppIcons, Materials } from "./visual/styles";
-import { Motion, Accessibility, CursorSize } from "./visual/accessibility";
+import { Accessibility } from "./visual/accessibility";
 import { Windows } from "./visual/windows";
 import { Login } from "./accounts/login";
 import { KeyringPage } from "./privacy/keyring";
@@ -14,20 +15,22 @@ import { Updates } from "./updates/page";
 import { Startup, Permissions } from "./sections/apps";
 import { Taskbar } from "./sections/taskbar";
 import { SoundPage } from "./sections/audio";
-import { edit, jump, picker } from "./sections/shared";
+import { picker } from "./sections/shared";
 import { type Child } from "@lantharos/adler";
 import { t, percent, percentPoints } from "@luft/porcelain";
-import { schedule } from "./devices/clock";
+import { Colors } from "./visual/colors";
+import { Cursors, CursorStore } from "./visual/cursors";
 import { Displays, Language, Power } from "./sections/devices";
 import { ExtensionsPage } from "./extensions/page";
 import { AccountsPage, NetworkPage } from "./sections/services";
 import { Keyboard, Mouse, Pen } from "./sections/input";
-import { Apps, Defaults, System } from "./sections/system";
+import { Apps, Defaults } from "./sections/applications";
+import { System } from "./system/overview";
 import { WEB_SEARCH } from "../src/lib/panels/personalization/appearance/taskbar/gust/options";
 
 import { LockScreen } from "./lock/page";
-import { TextSize, textSize } from "./previews";
-import { adjust, change, options, read, toggle } from "./controls";
+import { Fonts, TextSize, textSize } from "./previews";
+import { adjust, change, read, toggle } from "./controls";
 
 export interface Navigation {
   open(id: Destination): void;
@@ -62,7 +65,8 @@ export const details = {
     body: () => [
       <Materials />,
       () =>
-        read("glass.material") === "rina" && adjust("glass.rina-frost", "settings-appearance-glass-frost", 0, 1, 0.05, percent),
+        read("glass.material") === "rina" &&
+        adjust("glass.rina-frost", "settings-appearance-glass-frost", 0, 1, 0.05, percent),
       toggle("glass.blurs", "settings-appearance-glass-blurs", "wallpaper", "everything"),
       toggle("glass.wallpaper-on-power-saver", "settings-appearance-glass-power-saver"),
     ],
@@ -82,7 +86,7 @@ export const details = {
     title: "settings-appearance-text",
     icon: "type",
     description: size,
-    body: () => [<TextSize />, toggle("seeing.high-contrast", "settings-accessibility-high-contrast")],
+    body: () => [<TextSize />, toggle("seeing.high-contrast", "settings-accessibility-high-contrast"), <Fonts />],
   },
   icons: {
     title: "settings-appearance-icons",
@@ -94,46 +98,10 @@ export const details = {
     title: "settings-page-cursors",
     icon: "mouse-pointer-2",
     description: () => t("settings-taskbar-size-pixels", { size: read<number>("interface.cursor-size") }),
-    body: () => [
-      <CursorSize />,
-      toggle("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer"),
-      toggle("interface.locate-pointer", "settings-accessibility-locate-pointer"),
-    ],
+    body: Cursors,
   },
-  colors: {
-    title: "settings-page-colors",
-    icon: "palette",
-    body: () => [
-      jump(
-        t("settings-appearance-accent-custom"),
-        () =>
-          edit(
-            t("settings-appearance-accent-custom"),
-            read<string>("luft.accent-color") || "#ebcd98",
-            (value) => change({ "luft.accent": "custom", "luft.accent-color": value }),
-            (value) => /^#[0-9a-f]{6}$/i.test(value),
-          ),
-        () => (read("luft.accent") === "custom" ? read<string>("luft.accent-color") : ""),
-      ),
-      options("luft.dark-schedule", "settings-appearance-schedule", [
-        ["off", "settings-network-proxy-off"],
-        ["sunset", "settings-appearance-schedule-sunset"],
-        ["custom", "settings-appearance-schedule-custom"],
-      ]),
-      () =>
-        read("luft.dark-schedule") === "custom" && [
-          schedule("luft.dark-schedule-from", "settings-appearance-dark-from"),
-          schedule("luft.dark-schedule-to", "settings-appearance-light-from"),
-        ],
-      toggle("luft.theme-apps", "settings-appearance-theme-apps"),
-      toggle("luft.pure-black", "settings-appearance-pure-black"),
-      options("luft.rounded-window-corners", "settings-appearance-corners", [
-        [true, "settings-appearance-corners-rounded"],
-        [false, "settings-appearance-corners-square"],
-      ]),
-      <Motion />,
-    ],
-  },
+  cursorStore: { title: "settings-cursors-store", icon: "download", body: CursorStore },
+  colors: { title: "settings-page-colors", icon: "palette", body: Colors },
 };
 
 export const panels = {
@@ -165,6 +133,9 @@ export const panels = {
       ),
     ],
   },
+  effects: { title: "settings-sound-system", icon: "bell", body: Effects },
+  custom: { title: "settings-page-custom-sounds", icon: "music", body: CustomSounds },
+  notificationSounds: { title: "settings-sound-notification-apps", icon: "layout-grid", body: NotificationSounds },
   sounds: { title: "settings-page-sound", icon: "volume-2", body: SoundPage },
   keyboard: { title: "settings-page-keyboard", icon: "keyboard", body: Keyboard },
   mouse: { title: "settings-page-mouse", icon: "mouse", body: () => <Mouse /> },

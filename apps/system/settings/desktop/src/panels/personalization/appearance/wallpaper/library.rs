@@ -32,7 +32,7 @@ pub struct Wallpaper {
 #[serde(rename_all = "camelCase")]
 pub struct WallpaperGroup {
     name: String,
-    path: String,
+    pub path: String,
     wallpapers: Vec<Wallpaper>,
 }
 
@@ -40,9 +40,9 @@ pub struct WallpaperGroup {
 #[serde(rename_all = "camelCase")]
 pub struct Library {
     system: Vec<WallpaperGroup>,
-    folder: String,
+    pub folder: String,
     wallpapers: Vec<Wallpaper>,
-    groups: Vec<WallpaperGroup>,
+    pub groups: Vec<WallpaperGroup>,
 }
 
 pub fn extensions() -> impl Iterator<Item = &'static str> {

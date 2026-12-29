@@ -21,9 +21,15 @@ pub struct Choice {
     kind: WallpaperChoice,
 }
 
+impl Choice {
+    pub const WALLPAPER: Self = Self {
+        kind: WallpaperChoice::Wallpaper,
+    };
+}
+
 #[derive(Serialize, Type)]
 pub struct ChosenPicture {
-    uri: String,
+    pub uri: String,
     shown: String,
 }
 

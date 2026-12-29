@@ -1,9 +1,8 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, Scroll, TextField, t } from "@luft/porcelain";
+import { bytes, Button, Dialog, Scroll, TextField, t } from "@luft/porcelain";
 import { jump, navigation } from "../sections/shared";
 import { close, openDialog, perform, task } from "./action";
 import { showKey } from "./key";
-import { size } from "./diagnostics";
 import type { Disk } from "./encryption";
 
 type Operation =
@@ -219,7 +218,9 @@ function people(disk: Disk, required: boolean, data: People) {
   const missing = others.filter((item) => !hasKey(item));
   const label = (account: Account) => account.realName || account.userName;
   const option = (operation: Operation, icon: string, user = me.userName, home?: string) =>
-    navigation(t("settings-homes-" + operation), icon, () => change({ operation, user, home, required: required || trusted }));
+    navigation(t("settings-homes-" + operation), icon, () =>
+      change({ operation, user, home, required: required || trusted }),
+    );
   openDialog(() => (
     <Dialog title={t("settings-homes-title")} onClose={close} width={520}>
       <view class="flex-col h-[370px] min-h-0">
@@ -258,7 +259,7 @@ function people(disk: Disk, required: boolean, data: People) {
                 {disk.keptHomes.map((home) => (
                   <>
                     <view class="font-semibold pt-3">{home.user}</view>
-                    <view class="text-sm text-muted">{t("settings-homes-kept", { size: size(home.size) })}</view>
+                    <view class="text-sm text-muted">{t("settings-homes-kept", { size: bytes(home.size) })}</view>
                     {data.add && option("restore", "archive-restore", home.user, home.id)}
                     {option("erase", "trash", home.user, home.id)}
                   </>

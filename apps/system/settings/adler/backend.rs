@@ -32,6 +32,8 @@ mod shortcuts;
 mod startup;
 #[path = "services/system.rs"]
 mod system;
+#[path = "devices/tablets.rs"]
+mod tablets;
 use scopes::{SCOPES, Scope};
 
 impl Scope {
@@ -43,7 +45,10 @@ impl Scope {
                 .iter()
                 .map(|&key| {
                     let value = match key {
-                        "picture-uri" | "picture-uri-dark" => {
+                        "picture-uri"
+                        | "picture-uri-dark"
+                        | "live-wallpaper"
+                        | "live-wallpaper-dark" => {
                             let file = gio::File::for_uri(&settings.string(key));
                             Value::from(
                                 file.path()
@@ -77,7 +82,16 @@ fn update(groups: &Groups, json: &str) -> Option<()> {
         let scope = SCOPES
             .iter()
             .find(|s| s.id == id && s.keys.contains(&key))?;
-        if id == "background" {
+        if (id == "background" && key != "picture-options")
+            || (id == "luft"
+                && matches!(
+                    key,
+                    "live-wallpaper"
+                        | "live-wallpaper-dark"
+                        | "wallpaper-focus"
+                        | "wallpaper-focus-dark"
+                ))
+        {
             return None;
         }
         let settings = &groups[scope.id];
@@ -102,7 +116,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
             .is_some_and(|schema| s.keys.iter().all(|key| schema.has_key(key)))
     });
     let mut groups = Groups::new();
-    let library = wallpaper::library();
+    let mut gallery = None;
     let mut glass = lock::Glass::default();
     let mut samples = lock::Samples::default();
     let mut displays = bus::Displays::new(out.clone());
@@ -111,11 +125,11 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
     let updates = updates::Updates::default();
     let mut maintenance = maintenance::Maintenance::default();
     let mut shortcuts = None;
+    let mut tablets = None;
     if ready {
         for scope in SCOPES {
             groups.insert(scope.id, scope.observe(out.clone()));
         }
-        out.send("wallpapers", &library);
         system::identify(&out);
     }
     out.send("settings.ready", &ready);
@@ -127,21 +141,26 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
             "settings.lock.samples" => return samples.change(&out, json),
             "settings.lock" => return glass.change(&out, json),
             "settings.change" => update(&groups, json),
-            "settings.wallpaper" => {
-                wallpaper::choose(&groups["luft"], &groups["background"], &library, json)
-            }
+            "settings.wallpaper" => wallpaper::choose(&groups["luft"], &groups["background"], json),
             "settings.watch" => {
                 devices.watch(json);
                 let page = serde_json::from_str::<String>(json);
-                displays.watch(matches!(page.as_deref(), Ok("display" | "home")));
+                displays.watch(matches!(
+                    page.as_deref(),
+                    Ok("display" | "home" | "pen" | "wallpaper")
+                ));
+                drop(gallery.take());
+                gallery = matches!(page.as_deref(), Ok("wallpaper"))
+                    .then(|| wallpaper::Gallery::watch(out.clone()));
                 maintenance.watch(&out, page.as_deref().unwrap_or_default());
+                tablets = matches!(page.as_deref(), Ok("pen"))
+                    .then(|| tablets::Tablets::watch(out.clone()));
                 drop(shortcuts.take());
                 match page.as_deref() {
                     Ok("updates") => updates.load(&out),
-                    Ok("home" | "system") => updates.overview(&out),
+                    Ok(page @ ("home" | "system")) => updates.overview(&out, page == "system"),
                     Ok("startup") => startup::load(&out),
                     Ok("keyboard") => {
-                        preferences::layouts(&out);
                         shortcuts = Some(shortcuts::Shortcuts::watch(out.clone()));
                     }
                     Ok("defaults") => preferences::defaults(&out),
@@ -163,10 +182,12 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
                 return;
             }
             "settings.audio" => sound.as_mut().and_then(|stream| stream.send(json)),
+            "settings.tablet" => tablets.as_ref().and_then(|state| state.apply(json)),
             "settings.language" => return preferences::account(out.clone(), "SetLanguage", json),
             "settings.name" => return preferences::account(out.clone(), "SetRealName", json),
             "settings.default" => preferences::set_default(&out, json),
             "settings.startup" => startup::change(&out, json),
+            "settings.enrollment" => return maintenance.sticks(&out, json),
             "settings.maintenance" => return maintenance::request(&out, json),
             "settings.maintenanceForget" => {
                 return out.send("settings.maintenanceResult", &Value::Null);

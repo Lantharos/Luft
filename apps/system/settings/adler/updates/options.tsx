@@ -1,8 +1,10 @@
 import { feed, type Child } from "@lantharos/adler";
 import { Button, colors, Icon, Switch, t } from "@luft/porcelain";
 import type { Channel, ChannelChoice, Offer, StableRelease, UpdatePolicy } from "../../src/lib/bindings";
-import { heading, row } from "../controls";
-import { computer, info, picker } from "../sections/shared";
+import { heading } from "../controls";
+import { computer } from "../sections/shared";
+import { dropdown } from "../devices/dropdown";
+import { caption } from "../sections/dashboard";
 import { busy, confirm, ProgressLine, run, size, Stop } from "./activity";
 
 const stable = feed<StableRelease | null>("updates.stable");
@@ -80,7 +82,9 @@ export function GraphicsSetting() {
     if (!offer) return null;
     const title = t("settings-updates-variant-" + offer.to);
     const reason = t("settings-updates-variant-" + offer.to + "-reason");
-    const description = offer.size ? reason + " · " + t("settings-updates-download-size", { size: size(offer.size) }) : reason;
+    const description = offer.size
+      ? reason + " · " + t("settings-updates-download-size", { size: size(offer.size) })
+      : reason;
     const ask = () => confirm(title, description, "settings-updates-switch", () => run("switch", { variant: offer.to }));
     return (
       <>
@@ -101,37 +105,48 @@ export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed
   const { schedule, download } = policy;
   const preview = computer().preview;
   const current = t("settings-updates-schedule-" + schedule);
-  const automatic = t(download ? "settings-sound-system-on" : "settings-sound-system-off");
+  const label = t("settings-updates-background");
+  const look = t("settings-updates-look");
+  const locked = () => preview || !!busy();
   return (
     <>
       {heading("settings-page-update-settings")}
-      {() =>
-        managed.schedule
-          ? option(t("settings-updates-look"), current, <ManagedLabel />)
-          : preview || busy()
-            ? info("settings-updates-look", current)
-            : picker(
-                t("settings-updates-look"),
+      <view class="flex-wrap gap-3">
+        <view class="grow w-0 min-w-[212px] bg-raised rounded-[18px] p-4 flex-col gap-3">
+          {caption("clock", look, false, managed.schedule && <ManagedLabel />)}
+          {() =>
+            managed.schedule || locked() ? (
+              <view class="font-medium h-9 items-center">{current}</view>
+            ) : (
+              dropdown(
+                look,
                 ["daily", "weekly", "never"].map((id) => ({ id, label: t("settings-updates-schedule-" + id) })),
                 () => schedule,
                 (value) => run("schedule", { policy: { ...policy, schedule: value } }),
+                true,
               )
-      }
-      {() =>
-        schedule !== "never" &&
-        (managed.download
-          ? option(t("settings-updates-background"), automatic, <ManagedLabel />)
-          : preview || busy()
-            ? info("settings-updates-background", automatic)
-            : row(
-                t("settings-updates-background"),
-                <Switch
-                  label={t("settings-updates-background")}
-                  checked={download}
-                  onChange={(download) => run("schedule", { policy: { ...policy, download } })}
-                />,
-              ))
-      }
+            )
+          }
+        </view>
+        {schedule !== "never" && (
+          <view class="grow w-0 min-w-[212px] bg-raised rounded-[18px] p-4 flex-col gap-3">
+            {caption("download", label, false, managed.download && <ManagedLabel />)}
+            <view class="items-center h-9 justify-between gap-2">
+              <view class="font-medium">{t(download ? "settings-sound-system-on" : "settings-sound-system-off")}</view>
+              {() =>
+                !managed.download &&
+                !locked() && (
+                  <Switch
+                    label={label}
+                    checked={download}
+                    onChange={(download) => run("schedule", { policy: { ...policy, download } })}
+                  />
+                )
+              }
+            </view>
+          </view>
+        )}
+      </view>
     </>
   );
 }

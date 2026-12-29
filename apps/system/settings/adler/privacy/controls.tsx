@@ -7,7 +7,7 @@ import { tint } from "../visual/tints";
 import { NavGrid, NavTile } from "../visual/navigation";
 import { createSignal, feed, type Child } from "@lantharos/adler";
 import { Button, Dialog, Icon, Spinner, Switch, t, formats } from "@luft/porcelain";
-import type { CrashReportsState, Shared, Trust, UsbMode, UsbProtection } from "../../src/lib/bindings";
+import type { CrashReportsState, Keyring, RemoteLogin, Shared, Trust, UsbMode, UsbProtection } from "../../src/lib/bindings";
 import { adjust, change, Group, heading, read, row, section, toggle } from "../controls";
 import { chooseOption, empty, computer, info, jump, picker, setDialog } from "../sections/shared";
 import { Action, close, confirm, loading, run, scroll } from "../connections/common";
@@ -322,7 +322,7 @@ function privacyDetails() {
       {section(
         "settings-privacy-screen-lock",
         toggle("notifications.show-in-lock-screen", "settings-lock-show-notifications"),
-        toggle("luft.lock-screen-content", "settings-lock-show-content"),
+        () => read("notifications.show-in-lock-screen") && toggle("luft.lock-screen-content", "settings-lock-show-content"),
       )}
     </>
   );
@@ -331,6 +331,8 @@ function privacyDetails() {
 export function Privacy({ open, visible }: Navigation): Child {
   const usb = feed<UsbProtection | null>("settings.usb");
   const trust = feed<{ trust?: Trust }>("settings.trust");
+  const keyring = feed<Keyring | null>("settings.keyring");
+  const remote = feed<RemoteLogin | null>("settings.remote");
   const locking = () => read<boolean>("screensaver.lock-enabled");
   const idle = () => read<number>("session.idle-delay");
   const delay = () => read<number>("screensaver.lock-delay");
@@ -363,6 +365,23 @@ export function Privacy({ open, visible }: Navigation): Child {
         ids={ids.filter(visible)}
         open={open}
         values={{
+          keyring: () => {
+            const state = keyring();
+            if (state === undefined) return "";
+            if (state === null) return t("settings-passwords-not-running");
+            if (state.locked) return t("settings-passwords-locked");
+            return t(
+              state.chip === "ready" && state.tpmSealed
+                ? "settings-passwords-protected-chip"
+                : "settings-passwords-protected",
+            );
+          },
+          remote: () => {
+            const state = remote();
+            if (!state) return "";
+            if (!state.enabled) return t("settings-remote-login-off");
+            return t(state.publicNetworks ? "settings-remote-login-on-everywhere" : "settings-remote-login-on-home");
+          },
           encryption: () => {
             const disk = trust()?.trust?.disk;
             return disk?.device ? t(disk.encrypted ? "settings-home-encrypted" : "settings-home-not-encrypted") : "";
@@ -373,7 +392,17 @@ export function Privacy({ open, visible }: Navigation): Child {
         usb() &&
         !computer().preview && (
           <view class="mt-3">
-            <NavTile title={t("settings-security-protections")} icon="shield-check" onClick={protections} />
+            <NavTile
+              title={t("settings-security-protections")}
+              icon="shield-check"
+              onClick={protections}
+              value={() => {
+                const state = usb();
+                if (!state) return "";
+                if (state.waiting.length) return t("settings-usb-waiting-count", { count: state.waiting.length });
+                return t("settings-usb-mode-" + state.mode);
+              }}
+            />
           </view>
         )
       }

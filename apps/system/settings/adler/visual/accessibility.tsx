@@ -35,7 +35,7 @@ export function CursorSize() {
               })}
             >
               <view class="items-center justify-center h-10">
-                <Icon name="mouse-pointer-2" size={12 + size * 0.3} />
+                <Icon name="mouse-pointer-2" size={Math.round(12 + size * 0.3)} />
               </view>
               <view class="text-[13px] text-center">{label}</view>
             </view>

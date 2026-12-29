@@ -38,7 +38,7 @@ pub struct About {
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-struct Storage {
+pub struct Storage {
     total: u64,
     free: u64,
     manageable: bool,
@@ -105,7 +105,10 @@ fn memory() -> Option<u64> {
         .map(|value| value * 1024)
 }
 
-fn storage() -> Option<Storage> {
+pub fn storage() -> Option<Storage> {
+    if luft_app::sample_system() {
+        return Some(sample::storage());
+    }
     let root = CString::new(gio::glib::home_dir().into_os_string().into_encoded_bytes()).ok()?;
     let mut stats = std::mem::MaybeUninit::<libc::statvfs>::uninit();
     if unsafe { libc::statvfs(root.as_ptr(), stats.as_mut_ptr()) } != 0 {
@@ -146,17 +149,25 @@ fn graphics() -> Vec<String> {
 }
 
 fn pci_name(names: &str, vendor: &str, device: &str) -> Option<String> {
-    let mut lines = names.lines().skip_while(|line| !line.starts_with(vendor));
+    let mut lines = names
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.is_empty())
+        .skip_while(|line| !line.starts_with(vendor));
     let vendor_line = lines.next()?;
     let vendor_name = vendor_line[vendor.len()..].trim();
     let device_name = lines
         .take_while(|line| line.starts_with('\t'))
         .find_map(|line| line.strip_prefix('\t')?.strip_prefix(device).map(str::trim))?;
-    let short_vendor = vendor_name
-        .split(['[', ','])
-        .next()
-        .unwrap_or(vendor_name)
-        .trim();
+    let short_vendor = match vendor {
+        "10de" => "NVIDIA",
+        "1002" => "AMD",
+        "8086" => "Intel",
+        _ => vendor_name
+            .split(['[', ','])
+            .next()
+            .unwrap_or(vendor_name)
+            .trim(),
+    };
     let device_name = device_name
         .rsplit_once('[')
         .and_then(|(_, bracket)| bracket.strip_suffix(']'))
@@ -259,20 +270,14 @@ pub async fn rename(ComputerRename { name }: ComputerRename) -> Result<(), Strin
 pub fn register(window: SabineWindow, _events: &Events) -> SabineWindow {
     window
         .command_async("about", about)
-        .command("about_storage", |Empty {}| {
-            Ok::<_, String>(if luft_app::sample_system() {
-                Some(sample::storage())
-            } else {
-                storage()
-            })
-        })
+        .command("about_storage", |Empty {}| Ok::<_, String>(storage()))
         .command_async("about_rename", rename)
         .command("about_open_disks", |Token { token }| {
             launch_disks("file:///", token.as_deref())
         })
         .command_async("about_other_systems", |Empty {}| systems::list())
         .command_async("about_measure_old_system", |Empty {}| {
-            luft_disks::systems::measure_old_system()
+            systems::measure_old_system()
         })
         .command("about_remove_system", systems::remove)
         .command("about_problems", |Empty {}| problems::problems())

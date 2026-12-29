@@ -71,7 +71,7 @@ function titles(source: string): string[] {
 	return [...source.matchAll(TITLE)].filter((title) => TITLED.has(tags.findLast((tag) => tag.index < title.index)?.[1] ?? '')).map((title) => title[1]);
 }
 
-function rows() {
+export function rows() {
 	const seen = new Set<string>();
 	return sources(PANELS).flatMap((file) => {
 		const page = pageOf(file);

@@ -1,7 +1,8 @@
 import { feed } from "@lantharos/adler";
 import { Button, colors, Dialog, Icon, Scroll, Spinner, t, language } from "@luft/porcelain";
+import { versionName } from "../system/diagnostics";
 import { heading, row } from "../controls";
-import { empty, computer, Feature, info, jump, setDialog } from "../sections/shared";
+import { empty, computer, jump, setDialog } from "../sections/shared";
 
 import type { ImageOverview, Release, Status, UpdatePolicy } from "../../src/lib/bindings";
 import { busy, confirm, description, ProgressBar, ProgressLine, run, size, Stop, transferring } from "./activity";
@@ -34,29 +35,36 @@ function summary(data: Image) {
   } = data;
   if (returning)
     return returning.version
-      ? t("settings-updates-returning", { version: returning.version })
+      ? t("settings-updates-returning", { version: versionName(returning.version) })
       : t("settings-updates-returning-unversioned");
   if (switching) return t(switching === "nvidia" ? "settings-updates-nvidia-ready" : "settings-updates-standard-ready");
   if (staged)
     return staged.version
-      ? t("settings-updates-version-staged", { version: staged.version })
+      ? t("settings-updates-version-staged", { version: versionName(staged.version) })
       : t("settings-updates-version-staged-new");
   if (available)
     return available.version
-      ? t("settings-updates-version-available", { version: available.version })
+      ? t("settings-updates-version-available", { version: versionName(available.version) })
       : t("settings-updates-version-available-new");
   return t(data.checked ? "settings-updates-up-to-date" : "settings-updates-never-checked");
 }
 function notes(release: Release) {
   if (!release.notes?.length) return;
   const title = release.version
-    ? t("settings-updates-notes-title", { version: release.version })
+    ? t("settings-updates-notes-title", { version: versionName(release.version) })
     : t("settings-updates-notes-title-new");
   return jump(t("settings-updates-see-new"), () =>
     setDialog(() => () => (
       <Dialog title={title} onClose={() => setDialog(null)}>
         <view class="flex-col h-[355px] min-h-0">
           <Scroll>
+            {!!release.released && (
+              <view class="text-sm text-muted mb-3">
+                {t("settings-updates-released", {
+                  when: new Date(release.released * 1000).toLocaleDateString(language, { dateStyle: "long" }),
+                })}
+              </view>
+            )}
             {release.notes!.map((section) => (
               <view class="flex-col mb-3 gap-2">
                 <view class="font-semibold">{section.title}</view>
@@ -73,7 +81,7 @@ function notes(release: Release) {
 }
 function updateActions(data: Image, primary = true) {
   const { status, available } = data;
-  const pending = status.returning || status.staged;
+  const pending = status.returning || status.staged || status.switching;
   const preview = computer().preview;
   return () => {
     if (preview) return null;
@@ -86,7 +94,9 @@ function updateActions(data: Image, primary = true) {
           busy={busy() === "restart"}
           disabled={() => !!busy()}
           onClick={() =>
-            confirm(t("settings-restart"), t("settings-restart-description"), "settings-updates-restart", () => run("restart"))
+            confirm(t("settings-restart"), t("settings-restart-description"), "settings-updates-restart", () =>
+              run("restart"),
+            )
           }
         />
       );
@@ -111,7 +121,8 @@ export function appUpdates() {
 }
 function lastChecked(at: number) {
   const delta = at - Date.now() / 1000;
-  const unit = Math.abs(delta) < 60 ? "second" : Math.abs(delta) < 3600 ? "minute" : Math.abs(delta) < 86400 ? "hour" : "day";
+  const unit =
+    Math.abs(delta) < 60 ? "second" : Math.abs(delta) < 3600 ? "minute" : Math.abs(delta) < 86400 ? "hour" : "day";
   const scale = { second: 1, minute: 60, hour: 3600, day: 86400 };
   const when =
     Math.abs(delta) < 45
@@ -122,6 +133,8 @@ function lastChecked(at: number) {
 export function updateSchedule() {
   const data = image();
   if (!data || computer().hidden.includes("system/update-settings")) return "";
+  const count = devices()?.length;
+  if (count) return t("settings-system-firmware-count", { count });
   return [data.policy && t("settings-updates-schedule-" + data.policy.schedule), data.channel && channelName(data.channel)]
     .filter(Boolean)
     .join(" · ");
@@ -129,37 +142,36 @@ export function updateSchedule() {
 
 export function UpdateStatus() {
   return (
-    <view class="grow w-0 p-6 gap-3 flex-col bg-raised" style={{ minWidth: 206 }}>
+    <view class="mt-4 px-2 py-2 items-center gap-3 flex-wrap" style={{ minHeight: 60 }}>
       {() => {
         const data = image();
         if (data === undefined) return <Spinner />;
         if (!data) return <view class="text-sm text-muted">{t("settings-updates-unavailable")}</view>;
-        const pending = data.status.returning || data.status.staged;
+        const pending = data.status.returning || data.status.staged || data.status.switching;
         const icon = data.status.returning ? "rotate-ccw" : pending ? "refresh-cw" : data.available ? "download" : "check";
         return (
           <>
             <view
-              class="size-11 rounded-full items-center justify-center"
-              style={{ borderWidth: 2.5, borderColor: colors.selected }}
+              class="size-10 items-center justify-center rounded-full"
+              style={{ borderColor: colors.selected, borderWidth: 2 }}
             >
               <Icon name={icon} size={20} color={icon === "check" ? colors.accent : colors.text} />
             </view>
-            <view class="text-[17px] font-semibold">
-              {() => (transferring() || busy() === "rollback" ? description() : summary(data))}
+            <view class="grow w-0 min-w-[168px] gap-1 flex-col">
+              <view class="text-[16px] font-semibold">
+                {() => (transferring() || busy() === "rollback" ? description() : summary(data))}
+              </view>
+              {() => {
+                if (problem()) return <view class="text-sm text-muted">{problem()}</view>;
+                if (transferring()) return <ProgressBar />;
+                if (pending) return;
+                const detail = data.available?.size
+                  ? t("settings-updates-download-size", { size: size(data.available.size) })
+                  : data.checked && lastChecked(data.checked);
+                return detail && <view class="text-sm text-muted">{detail}</view>;
+              }}
             </view>
-            {() =>
-              !busy() &&
-              !problem() &&
-              !pending &&
-              data.checked && <view class="text-sm text-muted">{lastChecked(data.checked)}</view>
-            }
-            {() => transferring() && <ProgressBar />}
-            {!!data.available?.size && (
-              <view class="text-sm text-muted">{t("settings-updates-download-size", { size: size(data.available.size) })}</view>
-            )}
-            {() => problem() && <view class="text-sm text-muted">{problem()}</view>}
-            <view class="grow" />
-            <view class="items-center">{updateActions(data, false)}</view>
+            {updateActions(data, false)}
           </>
         );
       }}
@@ -171,23 +183,42 @@ function system(data: Image) {
   const pending = status.returning || status.staged;
   const actions = updateActions(data);
   const preview = computer().preview;
+  const installed = status.current.version
+    ? t("settings-about-version", { system: computer().os, version: versionName(status.current.version) })
+    : computer().os;
+  const detail = available?.size
+    ? t("settings-updates-download-size", { size: size(available.size) })
+    : data.checked && !pending && !available
+      ? lastChecked(data.checked)
+      : null;
   return (
     <>
-      <Feature
-        icon="download"
-        title={summary(data)}
-        description={available?.size ? t("settings-updates-download-size", { size: size(available.size) }) : computer().os}
-      >
-        {actions}
-      </Feature>
-      {() => busy() === "download" && <ProgressLine />}
-      {notes(pending ?? available ?? status.current)}
-      {status.current.version && info("settings-about-system", status.current.version)}
-      {channel && <ChannelSetting choice={channel} managed={data.managed.channel} />}
-      {!status.returning && !status.switching && <GraphicsSetting />}
+      <view class="bg-raised rounded-[20px] px-5 py-4 flex-col">
+        <view class="items-center gap-4 flex-wrap">
+          <view
+            class="items-center justify-center size-12 rounded-full"
+            style={{ borderWidth: 2, borderColor: colors.selected }}
+          >
+            <Icon
+              name={pending || status.switching ? "refresh-cw" : available ? "download" : "check"}
+              size={24}
+              color={colors.accent}
+            />
+          </view>
+          <view class="grow w-0 min-w-[205px] flex-col gap-1.5">
+            <view class="text-[19px] font-semibold">{summary(data)}</view>
+            <view class="text-sm text-muted">{[installed, detail].filter(Boolean).join(" · ")}</view>
+          </view>
+          {actions}
+        </view>
+        {() => busy() === "download" && <ProgressLine />}
+        {notes(pending ?? available ?? status.current)}
+      </view>
       {policy && !computer().hidden.includes("system/update-settings") && (
         <Preferences policy={policy} managed={data.managed} />
       )}
+      {channel && <ChannelSetting choice={channel} managed={data.managed.channel} />}
+      {!status.returning && !status.switching && <GraphicsSetting />}
       {!status.returning &&
         !status.switching &&
         status.previous &&
@@ -202,7 +233,7 @@ function system(data: Image) {
               confirm(
                 t("settings-updates-go-back-title"),
                 status.previous?.version
-                  ? t("settings-updates-version", { version: status.previous.version })
+                  ? t("settings-updates-version", { version: versionName(status.previous.version) })
                   : t("settings-updates-previous-unversioned"),
                 "settings-updates-go-back",
                 () => run("rollback"),
@@ -218,7 +249,7 @@ function firmware(items: Firmware[]) {
   return (
     <>
       {heading("settings-updates-firmware")}
-      {!items.length && <view class="py-4 text-sm text-muted">{t("settings-firmware-empty")}</view>}
+
       {items.map((item) => (
         <view class="py-2 gap-3 items-center">
           <view class="grow min-w-0 flex-col gap-1">
@@ -266,7 +297,7 @@ export function Updates() {
       }
       {() => busy() === "firmware" && <ProgressLine />}
       {() => problem() != null && <view class="text-sm py-2">{problem() || t("settings-updates-failed")}</view>}
-      {() => devices() && firmware(devices()!)}
+      {() => !!devices()?.length && firmware(devices()!)}
     </>
   );
 }

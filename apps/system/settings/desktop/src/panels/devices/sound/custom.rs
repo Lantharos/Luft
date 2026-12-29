@@ -149,6 +149,18 @@ fn named_files(folder: &Path, names: &[String]) -> Vec<(String, PathBuf)> {
     found.into_iter().collect()
 }
 
+pub async fn choose_set(title: String, names: Vec<String>) -> Result<Option<SoundSet>, String> {
+    let picker = portal::FileChooser {
+        title: &title,
+        ..Default::default()
+    };
+    let Some(uri) = picker.open_folder().await? else {
+        return Ok(None);
+    };
+    let folder = local_path(&uri)?;
+    use_set(SoundFolder { folder, names }).await.map(Some)
+}
+
 pub async fn use_set(SoundFolder { folder, names }: SoundFolder) -> Result<SoundSet, String> {
     let found = named_files(&folder, &names);
     if found.is_empty() {

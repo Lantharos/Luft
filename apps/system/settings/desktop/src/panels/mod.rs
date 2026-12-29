@@ -9,21 +9,26 @@ use luft_app::Events;
 use sabine::SabineWindow;
 
 pub use connections::{bluetooth, post, traffic};
+pub use devices::sound as effects;
 pub use devices::{
     display::brightness,
     hardware,
-    input::{dictation, shortcuts},
-    power, printers,
+    input::{dictation, layouts, methods, shortcuts},
+    pen, power, printers,
     sound::{Direction as SoundDirection, Meters},
 };
 pub use personalization::appearance::wallpaper::choose as lock_picture;
+pub use personalization::appearance::{cursors, fonts, wallpaper};
 pub use personalization::{appearance::themes::native as themes, extensions};
+pub use policy::{Confinement, confinement};
 pub use protection::security;
 pub use system::accounts::{
     login, online,
     users::{choose_picture, password, sign_in, users},
 };
 pub use system::apps::permissions as app_permissions;
+pub use system::apps::sounds as app_sounds;
+pub use system::erase;
 pub use system::updates::{
     CHECK_GRAPHICS_ARGUMENT, Checked as UpdateCheck, Found as UpdateOffer, check_graphics,
 };

@@ -15,7 +15,7 @@ const INSTALLER: Service = Service {
 };
 const INSTALLED: &str = "installed";
 
-async fn erasable(Empty {}: Empty) -> Result<bool, String> {
+pub async fn erasable(Empty {}: Empty) -> Result<bool, String> {
     let (installer, trust) = join(INSTALLER.read(), TRUST.read()).await;
     let private_homes = trust?
         .and_then(|properties| get(&group(&properties, "Disk"), "PrivateHomes"))
@@ -26,7 +26,13 @@ async fn erasable(Empty {}: Empty) -> Result<bool, String> {
             .is_some_and(|phase| phase == INSTALLED))
 }
 
-async fn erase(Empty {}: Empty) -> Result<(), String> {
+pub async fn erase(Empty {}: Empty) -> Result<(), String> {
+    if luft_policy::Policy::load().erase.allowed == Some(luft_policy::Erasing::NoOne) {
+        return Err(luft_policy::MANAGED.to_owned());
+    }
+    if !erasable(Empty {}).await? {
+        return Err(t!(L10N, "desktop-erase-unavailable"));
+    }
     INSTALLER.change("Erase", &()).await.map_err(|error| {
         let refused = error_name(&error).is_some_and(|name| name.ends_with("NotAuthorized"));
         match error_message(&error) {

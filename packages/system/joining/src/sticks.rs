@@ -82,7 +82,7 @@ pub async fn find() -> Result<Option<Stick>, String> {
         .cloned())
 }
 
-pub async fn watch(emit: impl Fn(Option<Stick>)) {
+pub async fn watch(emit: impl Fn(Option<Stick>), stop: impl Future) {
     let Ok(connection) = dbus::system().await else {
         return;
     };
@@ -90,7 +90,12 @@ pub async fn watch(emit: impl Fn(Option<Stick>)) {
         return;
     };
     let mut shown = None;
-    while objects::settle(&mut changes).await {
+    tokio::pin!(stop);
+    loop {
+        tokio::select! {
+            _ = &mut stop => break,
+            changed = objects::settle(&mut changes) => if !changed { break },
+        }
         if let Ok(found) = find().await
             && found != shown
         {

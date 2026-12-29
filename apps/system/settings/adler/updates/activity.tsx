@@ -1,5 +1,5 @@
 import { feed, post } from "@lantharos/adler";
-import { Button, colors, Dialog, Spinner, t, formats } from "@luft/porcelain";
+import { Button, colors, Dialog, Spinner, t, formats, percent } from "@luft/porcelain";
 import type { Channel, Progress, UpdateKind, Variant } from "../../src/lib/bindings";
 import { setDialog } from "../sections/shared";
 
@@ -88,4 +88,17 @@ export function ProgressLine() {
       }
     </view>
   );
+}
+
+export function SidebarProgress() {
+  return () => {
+    const action = busy();
+    if (!action || action === "status" || action === "schedule") return;
+    const fraction = progress()?.fraction;
+    return (
+      <view class="grow justify-end items-center">
+        {fraction == null ? <Spinner /> : <view class="tabular-nums text-[13px] text-muted">{percent(fraction)}</view>}
+      </view>
+    );
+  };
 }

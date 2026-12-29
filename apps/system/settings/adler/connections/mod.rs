@@ -1,11 +1,15 @@
 #[path = "../accounts/mod.rs"]
 mod accounts;
 mod bluetooth;
+#[path = "../audio/effects.rs"]
+mod effects;
 #[path = "../extensions/service.rs"]
 mod extensions;
 #[path = "../services/grants.rs"]
 mod grants;
 mod hardware;
+#[path = "../visual/library.rs"]
+mod library;
 mod network;
 mod printers;
 #[path = "../privacy/mod.rs"]
@@ -23,8 +27,14 @@ use tokio::sync::watch;
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 enum Page {
+    #[serde(alias = "custom", alias = "notificationSounds")]
+    Effects,
     Home,
     Themes,
+    Wallpaper,
+    Text,
+    #[serde(alias = "cursorStore")]
+    Pointer,
     Extensions,
     Appearance,
     Login,
@@ -32,6 +42,7 @@ enum Page {
     Sharing,
     Keyring,
     Remote,
+    #[serde(alias = "pen")]
     Lock,
     Power,
     Display,
@@ -48,8 +59,12 @@ enum Page {
 impl Page {
     fn topic(self) -> &'static str {
         match self {
+            Self::Effects => "settings.effects",
             Self::Home => "settings.home",
             Self::Themes => "settings.themes",
+            Self::Wallpaper => "wallpapers",
+            Self::Text => "settings.fonts",
+            Self::Pointer => "settings.cursors",
             Self::Extensions | Self::Appearance => "settings.extensions",
             Self::Privacy => "settings.privacy",
             Self::Sharing => "settings.sharing",
@@ -77,7 +92,11 @@ impl Page {
 
     async fn observe(self, out: &Sender) -> Result<(), String> {
         match self {
+            Self::Effects => Ok(()),
             Self::Themes => load_themes(out).await,
+            Self::Wallpaper => Ok(()),
+            Self::Text => library::fonts(out).await,
+            Self::Pointer => library::cursors(out).await,
             Self::Home => {
                 tokio::join!(
                     Self::Network.report(out, network::observe(out, false)),
@@ -181,10 +200,18 @@ impl Devices {
                 settings_lib::traffic::sample(device)
                     .await
                     .map(|sample| json!(sample))
-            } else if preview() && page != Page::Extensions {
+            } else if preview()
+                && page != Page::Extensions
+                && !(page == Page::Wallpaper
+                    && matches!(request.command["op"].as_str(), Some("preview" | "position")))
+            {
                 Err(String::new())
             } else {
                 match page {
+                    Page::Effects => effects::run(request.command).await,
+                    Page::Wallpaper => super::wallpaper::run(request.command).await,
+                    Page::Text => library::font_command(request.command, &out).await,
+                    Page::Pointer => library::cursor_command(request.command, &out).await,
                     Page::Themes => {
                         let export = request.command["op"] == "export";
                         let result = settings_lib::themes::run(request.command).await;

@@ -1,6 +1,6 @@
 pub mod dictation;
-mod layouts;
-mod methods;
+pub mod layouts;
+pub mod methods;
 mod names;
 pub mod shortcuts;
 

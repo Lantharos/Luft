@@ -18,7 +18,7 @@ pub enum Confinement {
     OneApp,
 }
 
-fn confinement() -> Option<Confinement> {
+pub fn confinement() -> Option<Confinement> {
     if luft_policy::kiosk_unlocked(uzers::get_current_uid()) {
         return None;
     }

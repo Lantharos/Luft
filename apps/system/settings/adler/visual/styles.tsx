@@ -1,6 +1,6 @@
 import { app, createMemo, createSignal, type Color } from "@lantharos/adler";
 import { colors, Icon, t } from "@luft/porcelain";
-import { change, read, row } from "../controls";
+import { change, read, row, toggle } from "../controls";
 import { sample } from "./samples";
 
 const tints = [
@@ -114,6 +114,7 @@ export function AppIcons() {
         ));
       }}
       {() => read("luft.app-icon-style") === "tinted" && <Tint />}
+      {toggle("luft.theme-apps", "settings-appearance-theme-apps")}
     </view>
   );
 }

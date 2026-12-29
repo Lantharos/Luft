@@ -7,15 +7,13 @@ interface Computer {
   language: string | null;
   timezone: string | null;
   hidden: string[];
+  oneApp: boolean;
   user: string;
   login: string;
   name: string;
-  cpu: string | null;
-  memory: string | null;
   os: string;
   page: string | null;
   preview: boolean;
-  storage: { size: string; free: string; used: number } | null;
 }
 export const hardware = feed<{
   bluetooth: boolean;
@@ -23,6 +21,7 @@ export const hardware = feed<{
   wifi: boolean;
   mouse: boolean;
   touchpad: boolean;
+  copilotKey: boolean;
   pen: boolean;
 }>("settings.hardware");
 export const computer = () => feed<Computer>("settings.system")()!;
@@ -47,7 +46,9 @@ export function edit(
       <Dialog
         title={label}
         onClose={close}
-        actions={<Button label={t("settings-users-save")} primary disabled={() => !valid(value().trim())} onClick={submit} />}
+        actions={
+          <Button label={t("settings-users-save")} primary disabled={() => !valid(value().trim())} onClick={submit} />
+        }
       >
         <TextField label={label} placeholder="" autoFocus selectAll value={value} onChange={set} onSubmit={submit} />
       </Dialog>

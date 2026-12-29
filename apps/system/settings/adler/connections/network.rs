@@ -1,5 +1,6 @@
 use super::{decode, preview};
 use crate::Sender;
+use luft_app::portal::{self, FileChooser};
 use luft_network::{
     self as network, actions, airplane, certificate, firewall, profile,
     vpn::{self, wireguard},
@@ -43,6 +44,7 @@ enum Command {
     Save(Box<profile::Save>),
     Certificate(certificate::Purpose),
     PostState,
+    PostFolder { title: String, from: String },
     StartPairing,
     StopPairing,
     GetLocalsend,
@@ -73,6 +75,19 @@ pub async fn run(command: Value) -> Result<Value, String> {
         Save(save) => profile::save(*save).await?,
         Certificate(purpose) => return Ok(json!(certificate::choose(purpose).await?)),
         PostState => return Ok(json!(settings_lib::post::state(luft_app::Empty {}).await?)),
+        PostFolder { title, from } => {
+            let chooser = FileChooser {
+                title: &title,
+                current_folder: (!from.is_empty()).then(|| std::path::Path::new(&from)),
+                ..Default::default()
+            };
+            if let Some(uri) = chooser.open_folder().await? {
+                let path = portal::uri_path(&uri)
+                    .and_then(|path| path.into_os_string().into_string().ok())
+                    .ok_or_else(String::new)?;
+                return Ok(Value::String(path));
+            }
+        }
         StartPairing => {
             return Ok(json!(
                 settings_lib::post::start_pairing(luft_app::Empty {}).await?

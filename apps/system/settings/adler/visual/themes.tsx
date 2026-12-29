@@ -1,4 +1,4 @@
-import { createMemo, createSignal, feed } from "@lantharos/adler";
+import { createMemo, createSignal, feed, type Color } from "@lantharos/adler";
 import { Button, Dialog, IconButton, Spinner, colors, t } from "@luft/porcelain";
 import {
   EDGES,
@@ -38,26 +38,14 @@ function selection({ library, current }: Overview) {
   return { selected: applied ?? library.themes.find(matches), changed: applied && !matches(applied) ? applied : null };
 }
 
-function Scene({ theme, width }: { theme: Theme; width: number }) {
-  const settings = theme.settings[kestrel];
-  const dark = theme.settings[desktop]?.["color-scheme"] === "prefer-dark";
-  const background = dark ? (settings?.["pure-black"] ? "#000000" : "#1c1c1a") : "#fbfbf9";
-  const rounded = settings?.["rounded-window-corners"] !== false;
-  const accent =
-    settings?.accent === "white"
-      ? "#ffffff"
-      : settings?.accent === "custom"
-        ? String(settings["accent-color"])
-        : (theme.wallpaperAccent ?? colors.accent);
-  const height = Math.round((width * 9) / 16);
-  const stored = settings?.["taskbar-arrangement"] as StoredArrangement | undefined;
-  const arrangement = completeArrangement(stored ? parseArrangement(stored) : DEFAULT_ARRANGEMENT, BUILT_IN_ELEMENTS);
-  const bars = Object.fromEntries(
-    EDGES.map((edge) => [edge, { ...DEFAULT_BAR, ...theme.settings[kestrel + ".taskbar." + edge] }]),
-  ) as Bars;
-  const scale = width / SCREEN_WIDTH;
-  const layout = layTaskbar({ arrangement, bars, shown: true, gust: true }, (SCREEN_WIDTH * 9) / 16);
-  const box = ({ x, y, width, height }: Box) => ({ x: x * scale, y: y * scale, width: width * scale, height: height * scale });
+export function sampleWindows(
+  width: number,
+  height: number,
+  dark: boolean,
+  background: string,
+  rounded: boolean,
+  accent: Color,
+) {
   const line = dark ? "#f3f3ef29" : "#1b1b1924";
   const frame = (back: boolean) => (
     <view
@@ -79,16 +67,45 @@ function Scene({ theme, width }: { theme: Theme; width: number }) {
         <view style={{ height: "9%" }} />
         <view class="rounded-full ml-2" style={{ background: line, width: "49%", height: "7%" }} />
         <view class="grow" />
-        {!back && <view class="ml-2" style={{ background: accent, width: "35%", height: "13%", radius: rounded ? 10 : 0 }} />}
+        {!back && (
+          <view class="ml-2" style={{ background: accent, width: "35%", height: "13%", radius: rounded ? 10 : 0 }} />
+        )}
         <view style={{ height: "14%" }} />
       </view>
     </view>
   );
+  return [frame(true), frame(false)];
+}
+
+function Scene({ theme, width }: { theme: Theme; width: number }) {
+  const settings = theme.settings[kestrel];
+  const dark = theme.settings[desktop]?.["color-scheme"] === "prefer-dark";
+  const background = dark ? (settings?.["pure-black"] ? "#000000" : "#1c1c1a") : "#fbfbf9";
+  const rounded = settings?.["rounded-window-corners"] !== false;
+  const accent =
+    settings?.accent === "white"
+      ? "#ffffff"
+      : settings?.accent === "custom"
+        ? String(settings["accent-color"])
+        : (theme.wallpaperAccent ?? colors.accent);
+  const height = Math.round((width * 9) / 16);
+  const stored = settings?.["taskbar-arrangement"] as StoredArrangement | undefined;
+  const arrangement = completeArrangement(stored ? parseArrangement(stored) : DEFAULT_ARRANGEMENT, BUILT_IN_ELEMENTS);
+  const bars = Object.fromEntries(
+    EDGES.map((edge) => [edge, { ...DEFAULT_BAR, ...theme.settings[kestrel + ".taskbar." + edge] }]),
+  ) as Bars;
+  const scale = width / SCREEN_WIDTH;
+  const layout = layTaskbar({ arrangement, bars, shown: true, gust: true }, (SCREEN_WIDTH * 9) / 16);
+  const box = ({ x, y, width, height }: Box) => ({
+    x: x * scale,
+    y: y * scale,
+    width: width * scale,
+    height: height * scale,
+  });
   return (
     <view class="w-full rounded-[12px] overflow-hidden bg-raised" style={{ height }}>
       {theme.wallpaper && <image class="absolute inset-0 w-full h-full rounded-[12px]" src={theme.wallpaper} fit="cover" />}
-      {frame(true)}
-      {frame(false)}
+      {sampleWindows(width, height, dark, background, rounded, accent)}
       {layout.map((bar) => {
         const paint = bar.look === "accent" ? accent : bar.look === "transparent" ? "#00000000" : background;
         const radius = rounded ? (8 + bar.pad) * scale : 0;
@@ -149,7 +166,8 @@ export function Themes() {
     setNotice("");
     run<T>(op, data, done, () => setPending(""));
   };
-  const apply = (theme: Theme) => perform<Snapshot>("apply", theme.id, (snapshot) => setUndo({ snapshot, name: theme.name }));
+  const apply = (theme: Theme) =>
+    perform<Snapshot>("apply", theme.id, (snapshot) => setUndo({ snapshot, name: theme.name }));
   const save = () => edit(t("settings-themes-save-as"), "", (name) => perform("save", name.trim(), () => setUndo(null)));
   const fromWallpaper = () => {
     const path = currentWallpaper();
@@ -185,7 +203,9 @@ export function Themes() {
           {user && (
             <Button
               label={t("settings-themes-rename")}
-              onClick={() => edit(t("settings-themes-rename"), name, (value) => perform("rename", { id, name: value.trim() }))}
+              onClick={() =>
+                edit(t("settings-themes-rename"), name, (value) => perform("rename", { id, name: value.trim() }))
+              }
             />
           )}
           <Button
@@ -259,7 +279,9 @@ export function Themes() {
         return (
           theme && (
             <view class="gap-2 items-center px-1">
-              <view class="grow min-w-0 text-sm text-muted truncate">{t("settings-themes-changed", { name: theme.name })}</view>
+              <view class="grow min-w-0 text-sm text-muted truncate">
+                {t("settings-themes-changed", { name: theme.name })}
+              </view>
               {theme.user && !preview && (
                 <Button label={t("settings-themes-update")} disabled={busy} onClick={() => perform("update", theme.id)} />
               )}
@@ -292,7 +314,12 @@ export function Themes() {
                       hover: active ? undefined : { borderColor: colors.line },
                       pressed: preview ? undefined : { opacity: 0.76 },
                     }}
-                    accessibility={() => ({ role: "button", label: theme.name, checked: active, disabled: preview || busy() })}
+                    accessibility={() => ({
+                      role: "button",
+                      label: theme.name,
+                      checked: active,
+                      disabled: preview || busy(),
+                    })}
                     onClick={preview ? undefined : () => apply(theme)}
                   >
                     <Scene theme={theme} width={size - 8} />

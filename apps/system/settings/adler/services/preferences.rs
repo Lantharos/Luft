@@ -1,37 +1,6 @@
 use crate::Sender;
 use gio::{glib, prelude::*};
 use serde_json::{Value, json};
-use std::fs;
-
-pub fn layouts(out: &Sender) {
-    let locale = luft_i18n::negotiate(&luft_i18n::requested());
-    let names = luft_i18n::SystemCatalog::load(&["xkeyboard-config-2", "xkeyboard-config"], locale);
-    let data = fs::read_to_string("/usr/share/X11/xkb/rules/evdev.lst").unwrap_or_default();
-    let mut section = "";
-    let mut choices = Vec::new();
-    for line in data.lines() {
-        if let Some(heading) = line.strip_prefix('!') {
-            section = heading.trim();
-            continue;
-        }
-        let Some((key, description)) = line.trim().split_once(char::is_whitespace) else {
-            continue;
-        };
-        let description = description.trim();
-        let (id, name) = match section {
-            "layout" if key != "custom" => (key.to_owned(), description),
-            "variant" => {
-                let Some((base, name)) = description.split_once(": ") else {
-                    continue;
-                };
-                (format!("{base}+{key}"), name)
-            }
-            _ => continue,
-        };
-        choices.push(json!({"id":id,"label":names.translate(name)}));
-    }
-    out.send("settings.layouts", &choices);
-}
 
 const ACCOUNTS: &str = "org.freedesktop.Accounts";
 const USER: &str = "org.freedesktop.Accounts.User";

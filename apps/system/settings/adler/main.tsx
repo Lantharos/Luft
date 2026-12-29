@@ -1,10 +1,13 @@
+import { SidebarProgress } from "./updates/activity";
+import { rowSearch } from "./search";
+import { launchPath } from "./launch";
 import { NavGrid } from "./visual/navigation";
 import { Devices } from "./visual/devices";
 import { useDevices } from "./connections/common";
 import { batch, createEffect, post, createMemo, createSignal, feed, onKey, untrack } from "@lantharos/adler";
 import { textFocused, dialogOpen, enter, DialogLayer, IconButton, NavItem, Scroll, Search, Shell, t } from "@luft/porcelain";
 import { Home } from "./visual/home";
-import { Appearance, appearanceStyle, Swatches } from "./appearance";
+import { Appearance } from "./appearance";
 import { details, panels, type Destination, type Page } from "./pages";
 import { tint, setActiveTint, type Tint } from "./visual/tints";
 import { computer, hardware, dialog, jump } from "./sections/shared";
@@ -28,6 +31,9 @@ const groups: { group: Tint; ids: Destination[] }[] = [
   { group: "system", ids: ["apps", "language", "system"] },
 ];
 const section: Partial<Record<Destination, Destination>> = {
+  effects: "sounds",
+  custom: "sounds",
+  notificationSounds: "sounds",
   login: "accounts",
   keyring: "privacy",
   sharing: "privacy",
@@ -47,7 +53,10 @@ const section: Partial<Record<Destination, Destination>> = {
 const parent = (id: Destination): Destination => (id in details ? "appearance" : (section[id] ?? id));
 const category = (id: Destination) => groups.find(({ ids }) => ids.includes(parent(id)))!.group;
 const aliases: Partial<Record<Destination, string[]>> = {
+  accounts: ["users", "add-account"],
   language: ["datetime", "region"],
+  text: ["fonts"],
+  updates: ["update-settings"],
   system: ["about"],
   encryption: ["security"],
   network: ["wifi", "ethernet", "post", "proxy", "vpn", "firewall"],
@@ -65,6 +74,10 @@ const routeNames: Record<string, Destination> = {
   "secure-boot": "encryption",
   "update-settings": "updates",
   sound: "sounds",
+  fonts: "text",
+  cursors: "pointer",
+  add: "accounts",
+  region: "language",
   datetime: "language",
   about: "system",
   security: "encryption",
@@ -80,6 +93,7 @@ const routeNames: Record<string, Destination> = {
   dictation: "keyboard",
 };
 const visible = (id: Destination) =>
+  (!computer().oneApp || ["network", "sounds", "custom", "effects"].includes(id)) &&
   !computer().hidden.some((key) => {
     const leaf = key.split("/").pop()!;
     return (
@@ -89,12 +103,17 @@ const visible = (id: Destination) =>
       ((id === "keyring" || id === "remote") && leaf === "security") ||
       leaf === parent(id) ||
       (id === "encryption" && (leaf === "security" || leaf === "protection")) ||
-      (key === "sound" && id === "sounds") ||
+      (key === "sound" && parent(id) === "sounds") ||
+      (key === "system/update-settings" && id === "updates") ||
+      (leaf === "cursors" && (id === "pointer" || id === "cursorStore")) ||
+      (leaf === "fonts" && id === "text") ||
       (key === "appearance/taskbar" && id === "gust")
     );
   });
 function start(): Destination {
-  const page = computer().page?.split("/").pop() ?? feed<Destination>("window.restored")() ?? "home";
+  const path = launchPath();
+  const page =
+    path === "sound/system" ? "effects" : (path?.split("/").pop() ?? feed<Destination>("window.restored")() ?? "home");
   const id = Object.hasOwn(routeNames, page) ? routeNames[page] : (page as Destination);
   return Object.hasOwn(pages, id) && visible(id) ? id : (groups.flatMap((group) => group.ids).find(visible) ?? "home");
 }
@@ -120,24 +139,35 @@ export function Main() {
 
 function Settings() {
   const [query, setQuery] = createSignal("");
-  const [history, setHistory] = createSignal<Destination[]>([start()]);
-  const [index, setIndex] = createSignal(0);
+  const first = start();
+  const root = parent(first);
+  const initial =
+    root === first
+      ? [first]
+      : [root, ...(["custom", "notificationSounds"].includes(first) ? ["effects" as const] : []), first];
+  const [history, setHistory] = createSignal<Destination[]>(initial);
+  const [index, setIndex] = createSignal(initial.length - 1);
   const pen = createMemo(() => hardware()?.pen);
-  const available = (id: Destination) => id !== "pen" || pen() === true;
+  const mouse = createMemo(() => {
+    const state = hardware();
+    return !state || state.mouse || state.touchpad;
+  });
+  const available = (id: Destination) => (id === "pen" ? pen() === true : id !== "mouse" || mouse());
   const current = createMemo(() => {
     const id = history()[index()]!;
     return available(id) ? id : "input";
   });
   createEffect(() => {
-    if (pen() !== false) return;
+    if (pen() !== false && mouse()) return;
+    const missing = (id: Destination) => (id === "pen" && pen() === false) || (id === "mouse" && !mouse());
     const pages = untrack(history);
-    if (!pages.includes("pen")) return;
+    if (!pages.some(missing)) return;
     const at = untrack(index);
     const remaining: Destination[] = [];
     let next = 0;
     for (const [i, id] of pages.entries()) {
-      if (i !== at && id === "pen") continue;
-      const page = id === "pen" ? "input" : id;
+      if (i !== at && missing(id)) continue;
+      const page = missing(id) ? "input" : id;
       if (remaining.at(-1) !== page) remaining.push(page);
       if (i === at) next = remaining.length - 1;
     }
@@ -187,6 +217,7 @@ function Settings() {
   const bluetooth = createMemo(() => hardware()?.bluetooth);
   const title = (id: Destination) => t(id === "power" && battery() === false ? "settings-power-title" : pages[id].title);
   const destinations = (Object.keys(pages) as Destination[]).filter(visible);
+  const rowsFor = rowSearch(visible);
   const search = destinations.map((id) => {
     const keys = [pages[id].title, ...(aliases[id] ?? []).map((key) => "settings-page-" + key)];
     const terms = keys
@@ -199,21 +230,44 @@ function Settings() {
   });
   const link = (id: Destination) => visible(id) && jump(title(id), () => open(id));
   const body = (page: Page) => page.body({ open, visible });
-  const nav = (id: Destination, spacing?: [number, number]) => {
+  const nav = (id: Destination, spacing?: [number, number], setting?: string) => {
     return (
       <NavItem
         plate={tint(category(id))}
         spacing={spacing}
         icon={id === "network" && wifi() === false ? "ethernet-port" : pages[id].icon}
-        label={title(id)}
+        label={setting ?? title(id)}
+        detail={setting ? title(id) : undefined}
+        trailing={id === "system" && !setting && (() => parent(current()) !== "system" && <SidebarProgress />)}
         onClick={() => open(id)}
-        selected={() => current() === id || (!query() && parent(current()) === id)}
+        selected={() => !setting && (current() === id || (!query() && parent(current()) === id))}
       />
     );
   };
+  const found = createMemo(() => {
+    const term = query().trim().toLocaleLowerCase();
+    if (!term) return { results: [], matches: [] };
+    const shown = (id: Destination) => available(id) && (id !== "bluetooth" || bluetooth() !== false);
+    const matches = rowsFor(term).filter((row) => shown(row.id) && title(row.id) !== row.title);
+    const specific = new Set(matches.map((row) => row.id));
+    const results = search
+      .filter(
+        (entry) =>
+          shown(entry.id) &&
+          (title(entry.id).toLocaleLowerCase().includes(term) || (!specific.has(entry.id) && entry.terms.includes(term))),
+      )
+      .map((entry) => entry.id);
+
+    return { results, matches };
+  });
+  const submit = () => {
+    const { results, matches } = found();
+    const first = results[0] ?? matches[0]?.id;
+    if (first) open(first);
+  };
   const sidebar = (
     <view class="grow flex-col min-h-0">
-      <Search gap={6} value={query} onChange={setQuery} placeholder={t("settings-search")} />
+      <Search gap={6} value={query} onChange={setQuery} onSubmit={submit} placeholder={t("settings-search")} />
       <Scroll>
         {() => {
           const term = query().trim().toLocaleLowerCase();
@@ -226,9 +280,12 @@ function Settings() {
                 })}
               </view>
             );
-          const results = search.filter((entry) => entry.terms.includes(term) && available(entry.id)).map((entry) => entry.id);
-          return results.length ? (
-            results.map((id, i) => nav(id, [i === 0 ? 6 : 0, 0]))
+          const { results, matches } = found();
+          return results.length || matches.length ? (
+            <view class="flex-col pt-1.5">
+              {results.map((id) => nav(id))}
+              {matches.map((row) => nav(row.id, undefined, row.title))}
+            </view>
           ) : (
             <view class="text-sm text-muted p-3">{t("settings-search-empty")}</view>
           );
@@ -286,12 +343,6 @@ function Settings() {
                 <Devices visible={(id) => visible(id) && available(id)} open={open} />
               ) : (
                 <>
-                  {id === "colors" && (
-                    <view class="flex-col">
-                      {appearanceStyle()}
-                      <Swatches />
-                    </view>
-                  )}
                   {() => body(pages[id])}
                   {id === "taskbar" && link("gust")}
                   {id === "accounts" && visible("login") && (

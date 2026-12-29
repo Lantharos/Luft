@@ -92,11 +92,13 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
   );
 }
 
-export function NavItem(props: Action & { quiet?: boolean; plate?: Color; spacing?: [number, number] }) {
+export function NavItem(
+  props: Action & { quiet?: boolean; detail?: string; trailing?: Child; plate?: Color; spacing?: [number, number] },
+) {
   const selected = createMemo(() => active(props.selected));
   const [top, bottom] = props.spacing ?? [0, 0];
   const style = (): Style => ({
-    height: (props.quiet ? 31 : 36) + top + bottom,
+    height: (props.detail ? 48 : props.quiet ? 31 : 36) + top + bottom,
     padding: props.plate ? [top, 8, bottom, 8] : [0, 13, 0, 13],
     background: !props.plate && selected() ? colors.selected : undefined,
     hover: props.plate || selected() ? undefined : { background: colors.hover },
@@ -142,15 +144,23 @@ export function NavItem(props: Action & { quiet?: boolean; plate?: Color; spacin
       ) : (
         <Icon name={props.icon} size={props.quiet ? 15 : 17} color={props.quiet ? colors.muted : colors.text} />
       )}
-      <view
-        class="min-w-0 truncate"
-        style={() => ({
-          fontSize: props.quiet || props.plate ? 14 : 14.75,
-          fontWeight: selected() ? 600 : 500,
-        })}
-      >
-        {props.label}
-      </view>
+      {props.detail ? (
+        <view class="grow min-w-0 flex-col gap-0.5">
+          <view class="text-sm font-medium truncate">{props.label}</view>
+          <view class="text-[12px] text-muted truncate">{props.detail}</view>
+        </view>
+      ) : (
+        <view
+          class="min-w-0 truncate"
+          style={() => ({
+            fontSize: props.quiet || props.plate ? 14 : 14.75,
+            fontWeight: selected() ? 600 : 500,
+          })}
+        >
+          {props.label}
+        </view>
+      )}
+      {props.trailing}
     </view>
   );
 }

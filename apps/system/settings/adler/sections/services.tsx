@@ -1,10 +1,12 @@
+import { takeSection } from "../launch";
 export { Accounts as AccountsPage } from "../accounts/online";
 import { choices } from "../devices/tiles";
 import { NavTile } from "../visual/navigation";
 import { Connections } from "../connections/network";
 import { createSignal } from "@lantharos/adler";
 import { Button, Icon, colors, Dialog, TextField, t } from "@luft/porcelain";
-import { change, read, segment, toggle } from "../controls";
+import { Action } from "../connections/common";
+import { change, heading, read, segment, toggle } from "../controls";
 import { computer, edit, jump, setDialog } from "./shared";
 
 function manual() {
@@ -73,6 +75,49 @@ function manual() {
   });
 }
 
+function PostOptions() {
+  const folder = () => read<string>("post.folder");
+  const save = (path: string | null) => {
+    if (path !== null) change({ "post.folder": path });
+  };
+  const name = t("settings-post-name");
+  return (
+    <>
+      {heading("settings-page-post")}
+      {jump(
+        name,
+        () =>
+          edit(
+            name,
+            read("post.name"),
+            (value) => change({ "post.name": value }),
+            () => true,
+          ),
+        () => read<string>("post.name") || computer().name,
+      )}
+      <view class="gap-2 py-2 items-center flex-wrap">
+        <view class="grow min-w-0 flex-col gap-1">
+          <view class="text-[15px] font-medium">{t("settings-post-folder")}</view>
+          <view class="text-sm text-muted truncate">
+            {() => folder().split("/").filter(Boolean).at(-1) || t("settings-post-folder-default")}
+          </view>
+        </view>
+        {() => folder() && <Button label={t("settings-post-folder-downloads")} onClick={() => save("")} />}
+        {!computer().preview && (
+          <Action
+            op="postFolder"
+            label={t("settings-post-folder-change")}
+            data={() => ({ title: t("settings-post-choose-folder"), from: folder() })}
+            done={save}
+          />
+        )}
+      </view>
+      {toggle("post.copy-text", "settings-post-copy-text")}
+      {toggle("post.copy-picture", "settings-post-copy-picture")}
+    </>
+  );
+}
+
 export function NetworkPage() {
   const mode = () => read<string>("proxy.mode");
   const address = () => read<string>("proxy.autoconfig-url");
@@ -83,6 +128,24 @@ export function NetworkPage() {
       (url) => change({ "proxy.mode": "auto", "proxy.autoconfig-url": url }),
       (s) => /^https?:\/\/[^\s/]+/i.test(s),
     );
+  const proxy = () =>
+    setDialog(() => () => (
+      <Dialog title={t("settings-network-proxy")} onClose={() => setDialog(null)} width={480}>
+        {segment(
+          "settings-network-proxy",
+          mode,
+          [
+            ["none", "settings-network-proxy-off"],
+            ["manual", "settings-network-proxy-manual"],
+            ["auto", "settings-network-automatic"],
+          ],
+          (next) => (next === "auto" ? setup() : next === "manual" ? manual() : change({ "proxy.mode": "none" })),
+        )}
+        {() => mode() === "manual" && jump(t("settings-network-connection-settings"), manual)}
+        {() => mode() === "auto" && jump(t("settings-network-proxy-url"), setup, address)}
+      </Dialog>
+    ));
+  if (takeSection("network/proxy")) proxy();
   return (
     <>
       <Connections
@@ -100,24 +163,7 @@ export function NetworkPage() {
                       : "settings-network-proxy-off",
                 )
               }
-              onClick={() =>
-                setDialog(() => () => (
-                  <Dialog title={t("settings-network-proxy")} onClose={() => setDialog(null)} width={480}>
-                    {segment(
-                      "settings-network-proxy",
-                      mode,
-                      [
-                        ["none", "settings-network-proxy-off"],
-                        ["manual", "settings-network-proxy-manual"],
-                        ["auto", "settings-network-automatic"],
-                      ],
-                      (next) => (next === "auto" ? setup() : next === "manual" ? manual() : change({ "proxy.mode": "none" })),
-                    )}
-                    {() => mode() === "manual" && jump(t("settings-network-connection-settings"), manual)}
-                    {() => mode() === "auto" && jump(t("settings-network-proxy-url"), setup, address)}
-                  </Dialog>
-                ))
-              }
+              onClick={proxy}
             />
           )
         }
@@ -137,21 +183,7 @@ export function NetworkPage() {
             ),
           )
         }
-        extras={
-          !computer().hidden.includes("post") &&
-          (() => (
-            <>
-              {jump(
-                t("settings-post-name"),
-                () => edit(t("settings-post-name"), read("post.name"), (name) => change({ "post.name": name })),
-                () => read<string>("post.name") || computer().name,
-              )}
-
-              {toggle("post.copy-text", "settings-post-copy-text")}
-              {toggle("post.copy-picture", "settings-post-copy-picture")}
-            </>
-          ))
-        }
+        extras={!computer().hidden.includes("post") && (() => <PostOptions />)}
       />
     </>
   );

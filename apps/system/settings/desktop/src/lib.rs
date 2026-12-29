@@ -9,14 +9,20 @@ use sabine::SabineWindow;
 
 use gsettings::Watcher;
 pub use luft_calendar::{client as calendars, types::CalendarChange};
+pub use luft_joining as joining;
+pub use panels::{Confinement, app_sounds, confinement, effects, erase};
 pub use panels::{
-    Meters, SoundDirection, UpdateCheck, UpdateOffer, about, brightness, datetime, hardware, power,
-    protection, security, users,
+    Meters, SoundDirection, UpdateCheck, UpdateOffer, about, brightness, datetime, hardware, pen,
+    power, protection, security, users,
 };
 pub use panels::{
     app_permissions, choose_picture, lock_picture, login, password, post, themes, traffic,
 };
-pub use panels::{bluetooth, dictation, extensions, online, printers, shortcuts, sign_in};
+pub use panels::{
+    bluetooth, dictation, extensions, layouts, methods, online, printers, shortcuts, sign_in,
+};
+
+pub use panels::{cursors, fonts, wallpaper};
 
 pub static L10N: Localizer = localizer!("locales", ["desktop"]);
 

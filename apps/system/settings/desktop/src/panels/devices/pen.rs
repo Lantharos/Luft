@@ -20,12 +20,12 @@ pub enum PenKind {
 
 #[derive(Serialize, Clone, PartialEq, Eq, Type)]
 pub struct PenDevice {
-    id: String,
-    name: String,
-    kind: PenKind,
+    pub id: String,
+    pub name: String,
+    pub kind: PenKind,
 }
 
-async fn read() -> Result<Vec<PenDevice>, String> {
+pub async fn read() -> Result<Vec<PenDevice>, String> {
     let proxy = Proxy::new(dbus::session().await?, PENS, PATH, PENS)
         .await
         .map_err(failed)?;

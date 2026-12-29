@@ -1,3 +1,4 @@
+import { takeSection } from "../launch";
 import { createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, Spinner, colors, t } from "@luft/porcelain";
 import type { Account, Drive, OnlineAccounts, Provider, Removal } from "../../src/lib/bindings";
@@ -146,10 +147,13 @@ export function Accounts() {
           return (
             <view class="flex-col gap-2.5 p-4 bg-raised rounded-[20px]">
               {caption("cloud-off", t(message))}
-              <view class="text-muted text-[13px]">{data?.state === "failed" ? data.error : t(message + ".description")}</view>
+              <view class="text-muted text-[13px]">
+                {data?.state === "failed" ? data.error : t(message + ".description")}
+              </view>
             </view>
           );
         }
+        if (!computer().preview && takeSection("accounts/add")) add();
         const { accounts, drives } = data.snapshot;
         const { preview } = computer();
         if (preview && !accounts.length) return <view class="text-sm text-muted">{t("settings-accounts-empty")}</view>;
@@ -180,7 +184,8 @@ export function Accounts() {
             </view>
           );
         });
-        if (!preview) tiles.push(<AddTile label={t("settings-page-add-account")} onClick={add} />);
+        if (!preview && !computer().hidden.includes("accounts/add"))
+          tiles.push(<AddTile label={t("settings-page-add-account")} onClick={add} />);
         return <Dashboard columns={accounts.length ? 3 : 1} items={tiles} />;
       }}
       <Calendars />

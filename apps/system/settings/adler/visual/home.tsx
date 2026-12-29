@@ -1,7 +1,7 @@
 import { tint, type Tint } from "./tints";
 import { createMemo, createSignal, feed, textScale, type Child } from "@lantharos/adler";
-import { Icon, colors, t, formats, percent, percentPoints } from "@luft/porcelain";
-import type { Bluetooth, Network, SoundSnapshot, Trust } from "../../src/lib/bindings";
+import { Icon, bytes, colors, t, formats, percent, percentPoints } from "@luft/porcelain";
+import type { Bluetooth, Network, SoundSnapshot, Storage, Trust } from "../../src/lib/bindings";
 import { change, read } from "../controls";
 import { run } from "../connections/common";
 import { power } from "../devices/power";
@@ -26,6 +26,7 @@ const network = feed<Network | null>("settings.network");
 const bluetooth = feed<Bluetooth | null>("settings.bluetooth");
 const audio = feed<SoundSnapshot | null>("settings.audio");
 const updates = feed<Update | null>("updates.system");
+const homeStorage = feed<Storage | null>("settings.storage");
 const security = feed<{ trust?: Trust }>("settings.trust");
 
 interface Tile {
@@ -143,14 +144,15 @@ function smallTiles(): Tile[] {
       detail: output.muted ? t("settings-home-muted") : t("settings-home-volume", { volume: percent(output.volume) }),
       level: output.muted ? 0 : output.volume,
     });
-  const { storage, os } = computer();
-  if (storage)
+  const { os } = computer();
+  const storage = homeStorage();
+  if (storage?.total)
     cards.push({
       id: "system",
       icon: "hard-drive",
-      title: t("settings-home-free", { free: storage.free }),
-      detail: t("settings-home-total", { total: storage.size }),
-      level: storage.used,
+      title: t("settings-home-free", { free: bytes(storage.free) }),
+      detail: t("settings-home-total", { total: bytes(storage.total) }),
+      level: 1 - storage.free / storage.total,
     });
   const update = updates();
   const [release, number] = (update?.status.current.version || os).split("-nightly.");

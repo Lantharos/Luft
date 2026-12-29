@@ -4,7 +4,7 @@ import { oklchOf, rgbOf, toHex } from "../../src/lib/components/pickers/color/ok
 import { Slider } from "../devices/brightness";
 import { setDialog } from "../sections/shared";
 
-export function chooseColor(initial: string, save: (color: string) => void) {
+export function chooseColor(initial: string, save: (color: string) => void, title = t("settings-lock-color")) {
   const close = () => setDialog(null);
   setDialog(() => () => {
     const [value, set] = createSignal(initial);
@@ -19,7 +19,7 @@ export function chooseColor(initial: string, save: (color: string) => void) {
     };
     return (
       <Dialog
-        title={t("settings-lock-color")}
+        title={title}
         onClose={close}
         actions={
           <>
@@ -62,7 +62,7 @@ export function chooseColor(initial: string, save: (color: string) => void) {
         <view class="items-center gap-3">
           <view class="size-9 rounded-[10px]" style={() => ({ background: valid() ? value() : initial })} />
           <view class="grow w-0">
-            <TextField label={t("settings-lock-color")} value={value} onChange={set} onSubmit={done} />
+            <TextField label={title} value={value} onChange={set} onSubmit={done} />
           </view>
         </view>
       </Dialog>

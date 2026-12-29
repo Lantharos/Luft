@@ -131,7 +131,7 @@ export function replace(
   assign(other, keep, () => apply((error) => assign(other, other.values, () => report(error))), report);
 }
 
-export function capture(event: Key) {
+export function accelerator(event: Key) {
   if (
     event.repeat ||
     !event.pressed ||
@@ -147,7 +147,12 @@ export function capture(event: Key) {
   if (!mods && event.key === "BackSpace") return "";
   if (event.key === "Escape") return;
   const key = event.key === "ISO_Left_Tab" ? "Tab" : event.key.length === 1 ? event.key.toLowerCase() : event.key;
-  const value = mods + key;
+  return mods + key;
+}
+
+export function capture(event: Key) {
+  const value = accelerator(event);
+  if (!value) return value;
   return typesText(value) || (!event.ctrl && !event.alt && !event.logo && event.text?.length === 1 && event.text >= " ")
     ? null
     : value;

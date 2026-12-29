@@ -19,7 +19,7 @@ luft-policy.workspace = true
 sabine.workspace = true
 serde.workspace = true
 specta.workspace = true
-tokio = { workspace = true, features = ["fs", "rt", "sync"] }
+tokio = { workspace = true, features = ["fs", "macros", "rt", "sync"] }
 zbus = { workspace = true, features = ["tokio"] }
 
 [lints]

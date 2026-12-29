@@ -1,7 +1,8 @@
 mod member;
 mod sticks;
 
-pub use sticks::find as on_sticks;
+pub use member::{Join, Leave, Member, current, join, leave};
+pub use sticks::{find as on_sticks, watch};
 
 use std::sync::Once;
 
@@ -47,11 +48,11 @@ pub enum Stick {
 }
 
 #[derive(Deserialize, Type)]
-struct Code {
+pub struct Code {
     code: String,
 }
 
-async fn from_code(Code { code }: Code) -> Result<Joining, String> {
+pub async fn from_code(Code { code }: Code) -> Result<Joining, String> {
     let address = luft_organization::address(&code).map_err(|error| error.to_string())?;
     tokio::task::spawn_blocking(move || {
         let text = luft_organization::fetch(&address)?;
@@ -72,9 +73,12 @@ fn found_and_watched(
 ) -> impl Future<Output = Result<Option<Stick>, String>> + use<> {
     WATCHING.call_once(|| {
         let events = events.clone();
-        luft_app::spawn(sticks::watch(move |found| {
-            events.emit(STICKS_CHANGED, found);
-        }));
+        luft_app::spawn(sticks::watch(
+            move |found| {
+                events.emit(STICKS_CHANGED, found);
+            },
+            std::future::pending::<()>(),
+        ));
     });
     sticks::find()
 }

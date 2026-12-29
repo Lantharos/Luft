@@ -2,6 +2,7 @@ import { createSignal, type Child } from "@lantharos/adler";
 import { Button, Dialog, Icon, IconButton, Scroll, Switch, colors, t, percent } from "@luft/porcelain";
 import type { Extension, ExtensionSetting, ExtensionSettingValue, PageOption } from "../../src/lib/bindings";
 import { close, run } from "../connections/common";
+import { chooseColor } from "../lock/color";
 import { row } from "../controls";
 import { computer, edit, jump, picker, setDialog } from "../sections/shared";
 
@@ -44,7 +45,12 @@ export function numberRow(
   return row(
     title,
     <view class="items-center gap-2 bg-recess rounded-xl p-0.5">
-      <IconButton icon="minus" label={title + " −"} disabled={computer().preview || value <= min} onClick={() => adjust(-1)} />
+      <IconButton
+        icon="minus"
+        label={title + " −"}
+        disabled={computer().preview || value <= min}
+        onClick={() => adjust(-1)}
+      />
       <view class="text-sm tabular-nums text-text">{display}</view>
       <IconButton icon="plus" label={title + " +"} disabled={computer().preview || value >= max} onClick={() => adjust(1)} />
     </view>,
@@ -145,7 +151,7 @@ function swatches(setting: ExtensionSetting, set: (color: string) => void) {
       <IconButton
         icon="plus"
         label={custom}
-        onClick={() => edit(custom, value.startsWith("#") ? value : "#808080", set, (v) => /^#[0-9a-f]{6}$/i.test(v))}
+        onClick={() => chooseColor(/^#[0-9a-f]{6}$/i.test(value) ? value : "#808080", set, custom)}
       />
     </view>,
   );

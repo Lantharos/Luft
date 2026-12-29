@@ -40,7 +40,12 @@ pub async fn observe(out: &Sender) -> Result<(), String> {
             }
         }
     };
-    tokio::join!(status(out), devices);
+    let _ = tokio::join!(
+        status(out),
+        devices,
+        keyring::observe(out),
+        remote::follow(out)
+    );
     Ok(())
 }
 

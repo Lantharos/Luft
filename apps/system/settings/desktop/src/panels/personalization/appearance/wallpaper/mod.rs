@@ -25,7 +25,7 @@ fn wallpapers(events: &Events, Empty {}: Empty) -> Result<Library, String> {
     library::list()
 }
 
-async fn add_wallpapers(Empty {}: Empty) -> Result<(), String> {
+pub async fn add_wallpapers(Empty {}: Empty) -> Result<(), String> {
     let title = t!(L10N, "desktop-wallpaper-add-title");
     let filter = t!(L10N, "desktop-wallpaper-add-filter");
     let chosen = portal::open_files(

@@ -1,32 +1,29 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { Button, Dialog, Scroll, TextField, t, formats } from "@luft/porcelain";
+import { bytes, Button, Dialog, Scroll, TextField, t, formats } from "@luft/porcelain";
 import { actionCard } from "../visual/choices";
 import { heading } from "../controls";
 import { info, jump, navigation } from "../sections/shared";
 import { close, confirm, openDialog, perform, task } from "./action";
 
-interface About {
-  deviceName: string;
-  hostname: string;
-  system: string;
-  kernel: string;
-  version: string | null;
-  built: number | null;
-  graphics: string[];
-  storage: { manageable: boolean } | null;
+import type { About, OtherSystem } from "../../src/lib/bindings";
+
+export function versionName(version: string) {
+  const [release, number] = version.split("-nightly.");
+  return number ? t("settings-version-nightly", { release: release!, number }) : version;
 }
+
+export function systemName(data: About) {
+  return data.version
+    ? t("settings-about-version", { system: data.system, version: versionName(data.version) })
+    : data.system;
+}
+
 interface Problem {
   time: number;
   restart: string;
   graphics: string[];
   evidence: string[];
   suggestions: { step: string; detail: string; action: string | null }[];
-}
-interface OtherSystem {
-  id: string;
-  name: string;
-  size: number | null;
-  kind: string;
 }
 interface Protection {
   name: string;
@@ -39,7 +36,7 @@ interface Hardware {
   runtime: Protection[];
 }
 
-export const about = feed<About>("settings.about");
+export const about = feed<About | { error: string }>("settings.about");
 const problems = feed<Problem[]>("settings.problems");
 const time = (seconds: number) => new Date(seconds * 1000).toLocaleString(formats);
 
@@ -58,7 +55,14 @@ export function rename(name: string) {
         actions={<Button label={t("settings-about-rename")} primary busy={job.busy} disabled={invalid} onClick={submit} />}
       >
         <view class="text-sm text-muted">{t("settings-about-rename-description")}</view>
-        <TextField label={t("settings-about-device-name")} autoFocus selectAll value={value} onChange={set} onSubmit={submit} />
+        <TextField
+          label={t("settings-about-device-name")}
+          autoFocus
+          selectAll
+          value={value}
+          onChange={set}
+          onSubmit={submit}
+        />
         {job.message}
       </Dialog>
     );
@@ -124,7 +128,9 @@ function protection(data: Hardware | null) {
                   highest: data.highest,
                 })}
               </view>
-              {data.level === data.highest && <view class="text-sm text-muted">{t("settings-security-hardware-highest")}</view>}
+              {data.level === data.highest && (
+                <view class="text-sm text-muted">{t("settings-security-hardware-highest")}</view>
+              )}
               {entries("settings-security-hardware-next", data.missing)}
               {entries("settings-security-hardware-inactive", data.runtime)}
             </view>
@@ -138,31 +144,47 @@ function protection(data: Hardware | null) {
 }
 
 function otherSystems(items: OtherSystem[]) {
-  openDialog(() => (
-    <Dialog title={t("settings-other-systems")} onClose={close}>
-      {!items.length ? (
-        <view class="text-sm text-muted">{t("settings-no-systems")}</view>
-      ) : (
-        <view class="flex-col min-h-0" style={{ height: Math.min(310, 56 * items.length) }}>
-          <Scroll>
-            <view class="flex-col">
-              {items.map((item) =>
-                navigation(
-                  item.name,
-                  "hard-drive",
-                  () => perform("settings-about-manage-drives", { action: "removeSystem", id: item.id, token: null }),
-                  item.size === null ? "" : size(item.size),
-                ),
-              )}
-            </view>
-          </Scroll>
-        </view>
-      )}
-    </Dialog>
-  ));
+  openDialog(() => {
+    const [measured, setMeasured] = createSignal<number | undefined>(undefined);
+    const job = task();
+    if (items.some((item) => item.size === null)) job.run<number>({ action: "measureSystem" }, setMeasured);
+    const describe = (item: OtherSystem) => {
+      const value = item.size ?? measured();
+      if (value === undefined) return t("settings-about-old-system-unmeasured");
+      const id = item.kind === "old-system" || item.kind === "earlier-luft" ? item.kind : "other-system";
+      return t("settings-about-" + id, { size: bytes(value) });
+    };
+    return (
+      <Dialog title={t("settings-other-systems")} onClose={close}>
+        {!items.length ? (
+          <view class="text-sm text-muted">{t("settings-no-systems")}</view>
+        ) : (
+          <view class="flex-col min-h-0" style={{ height: Math.min(320, 80 * items.length) }}>
+            <Scroll>
+              <view class="flex-col">
+                {items.map((item) => (
+                  <view class="items-center gap-3 py-3">
+                    <view class="grow min-w-0 flex-col gap-1">
+                      <view class="font-medium">{item.name}</view>
+                      <view class="text-sm text-muted">{() => describe(item)}</view>
+                    </view>
+                    <Button
+                      label={t("settings-about-remove")}
+                      onClick={() =>
+                        perform("settings-about-manage-drives", { action: "removeSystem", id: item.id, token: null })
+                      }
+                    />
+                  </view>
+                ))}
+              </view>
+            </Scroll>
+          </view>
+        )}
+        {job.message}
+      </Dialog>
+    );
+  });
 }
-
-export const size = (bytes: number) => (bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + " GB" : (bytes / 1e6).toFixed(1) + " MB");
 
 export function manageDrives() {
   perform("settings-about-manage-drives", { action: "disks" });
@@ -208,18 +230,23 @@ export function Diagnostics() {
       {() => {
         const data = about();
         return (
-          data?.system && (
+          data &&
+          "system" in data && (
             <>
               {heading("settings-about-software")}
-              {info(
-                "settings-about-system",
-                data.version ? t("settings-about-version", { system: data.system, version: data.version }) : data.system,
-              )}
-              {data.built && (
-                <view class="text-sm text-muted">
-                  {t("settings-about-built", { date: new Date(data.built * 1000).toLocaleDateString(formats) })}
+              <view class="items-center gap-3 py-2.5">
+                <view class="grow text-[15px]">{t("settings-about-system")}</view>
+                <view class="items-end flex-col gap-1">
+                  <view class="text-sm">{systemName(data)}</view>
+                  {!!data.built && (
+                    <view class="text-[13px] text-muted">
+                      {t("settings-about-built", {
+                        date: new Date(data.built * 1000).toLocaleDateString(formats, { dateStyle: "long" }),
+                      })}
+                    </view>
+                  )}
                 </view>
-              )}
+              </view>
               {info("settings-about-desktop", "Kestrel")}
               {info("settings-about-kernel", data.kernel)}
               {info("settings-about-hostname", data.hostname)}
@@ -227,7 +254,9 @@ export function Diagnostics() {
           )
         );
       }}
-      {jump(t("settings-security-hardware"), () => perform("settings-security-hardware", { action: "hardware" }, protection))}
+      {jump(t("settings-security-hardware"), () =>
+        perform("settings-security-hardware", { action: "hardware" }, protection),
+      )}
       {jump(t("settings-about-report"), () =>
         confirm("settings-about-report", "settings-about-report-description", "settings-protection-continue", {
           action: "report",

@@ -9,6 +9,7 @@ import { TextField } from "./field.tsx";
 interface SearchProps {
   placeholder: string;
   gap?: number;
+  onSubmit?: () => void;
   value: Accessor<string>;
   onChange: (value: string) => void;
 }
@@ -28,7 +29,10 @@ export function Search(props: SearchProps) {
         label={props.placeholder}
         value={props.value}
         onChange={props.onChange}
-        onSubmit={() => focusSearch(false)}
+        onSubmit={() => {
+          focusSearch(false);
+          props.onSubmit?.();
+        }}
         onCancel={clear}
         leading={<Icon name="search" color={colors.muted} />}
         trailing={() =>

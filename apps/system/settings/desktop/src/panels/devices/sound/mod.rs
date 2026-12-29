@@ -1,5 +1,6 @@
 mod card;
-mod custom;
+pub mod custom;
+pub use roof::{Sound as Sample, preview};
 mod meter;
 pub use meter::Meters;
 mod model;

@@ -44,7 +44,9 @@ export function ExtensionRows({ page }: { page: string }) {
       return (
         <view class="flex-col gap-2">
           <view class="text-[15px] font-semibold px-2">{extension.name}</view>
-          <view class="flex-col bg-raised rounded-[16px] px-4">{settings.map((setting) => declared(extension, setting))}</view>
+          <view class="flex-col bg-raised rounded-[16px] px-4">
+            {settings.map((setting) => declared(extension, setting))}
+          </view>
           {note(warning(extension, data))}
         </view>
       );
@@ -67,7 +69,8 @@ function permissions(extension: Extension) {
       {heading("settings-extensions-permissions")}
       {permissions.map((key) => note(PERMISSIONS[key] ? t(PERMISSIONS[key]) : key))}
       {!!network.length && note(t("settings-extensions-permission-network", { hosts: network.join(", ") }))}
-      {!!listen.length && note(t("settings-extensions-permission-listen", { count: listen.length, ports: listen.join(", ") }))}
+      {!!listen.length &&
+        note(t("settings-extensions-permission-listen", { count: listen.length, ports: listen.join(", ") }))}
     </view>
   );
 }
@@ -120,9 +123,12 @@ function management(extension: Extension, [, developer, allowed, add]: State) {
               t("settings-extensions-reload-description"),
             )}
           {labeled(
-            t("settings-extensions-stop-inside"),
-            <Button label={t("settings-extensions-stop")} onClick={() => run("stop", { id })} />,
-            t("settings-extensions-stop-" + origin + "-description"),
+            t(developer ? "settings-extensions-stop-inside" : "settings-extensions-forget"),
+            <Button
+              label={t(developer ? "settings-extensions-stop" : "settings-extensions-forget-action")}
+              onClick={() => run("stop", { id })}
+            />,
+            t(developer ? "settings-extensions-stop-" + origin + "-description" : "settings-extensions-forget-description"),
           )}
         </>
       )}

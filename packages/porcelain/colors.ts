@@ -20,6 +20,7 @@ export const colors = {
   surface: paletteColor("surface", tokens.surface),
   glass: paletteColor("glass", tokens.glass),
   text: paletteColor("text", tokens.text),
+  soft: paletteColor("soft", { light: "#4b4b4b", dark: "#c4c4c4" }),
   muted: paletteColor("muted", tokens.muted),
   accent: paletteColor("accent", tokens.accent),
   accentText: paletteColor("accentText", tokens.accentText),

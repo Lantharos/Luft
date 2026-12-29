@@ -17,7 +17,7 @@ const ctrl = t("rover-key-ctrl");
 const alt = t("rover-key-alt");
 const shift = t("rover-key-shift");
 
-interface Item {
+export interface Item {
   label: string;
   icon: string;
   run: () => void;
@@ -111,7 +111,17 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
   return items;
 }
 
-function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: Tabs }) {
+function Menu({
+  app,
+  toolbar,
+  tabs,
+  choices,
+}: {
+  app: Browser;
+  toolbar?: boolean;
+  tabs?: Tabs;
+  choices?: () => Item[];
+}) {
   const [sorting, sort] = createSignal(false);
   const [page, show] = createSignal(0);
   function changePage(value: boolean) {
@@ -143,8 +153,8 @@ function Menu({ app, toolbar, tabs }: { app: Browser; toolbar?: boolean; tabs?: 
         })),
       ];
     }
-    const result = commands(app, tabs, !!toolbar);
-    if (toolbar || !app.selectedEntries().length)
+    const result = choices ? choices() : commands(app, tabs, !!toolbar);
+    if (!choices && (toolbar || !app.selectedEntries().length))
       result.push(
         {
           divider: true,
@@ -269,12 +279,14 @@ export function ContextMenu({
   app,
   id,
   point,
+  choices,
   tabs,
 }: {
   app: Browser;
   tabs?: Tabs;
   id: string;
   point: () => [number, number];
+  choices?: () => Item[];
 }) {
   onCleanup(() => {
     if (app.menu() === id) app.setMenu(null);
@@ -284,7 +296,7 @@ export function ContextMenu({
     const [x, y] = point();
     return (
       <view class="absolute w-px h-px" style={{ inset: [y, null, null, x] }}>
-        <Menu app={app} tabs={tabs} />
+        <Menu app={app} tabs={tabs} choices={choices} />
       </view>
     );
   };

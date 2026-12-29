@@ -331,7 +331,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
     move |topic, json| {
         if apps::request(topic, json, &out)
             || connections(topic, json, &folder)
-            || locations(topic, json)
+            || locations(topic, json, &folder)
             || operations(topic, json, &folder)
         {
             return;
@@ -344,26 +344,6 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
                     && let Err(error) = rover_lib::open_terminal(&path.to_string_lossy(), None)
                 {
                     out.send("rover.locationError", &[error]);
-                }
-                return;
-            }
-            "rover.look" => {
-                if let Ok((uris, look)) =
-                    serde_json::from_str::<(Vec<String>, Option<rover_lib::FolderLook>)>(json)
-                {
-                    for uri in uris {
-                        let file = File::for_uri(&uri);
-                        if file.parent().as_ref() != Some(&folder) {
-                            continue;
-                        }
-                        if let Some(path) = file.path()
-                            && !rover_lib::vaults::inside_locked(&path)
-                            && let Err(error) = rover_lib::set_folder_look(&path, look.as_ref())
-                        {
-                            out.send("rover.locationError", &[error]);
-                            break;
-                        }
-                    }
                 }
                 return;
             }

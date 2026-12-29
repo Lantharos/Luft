@@ -7,8 +7,8 @@ import { Preview, previewKind } from "./preview/view";
 import { bytes, colors, Button, Dialog, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
 import { kind, label, type Browser, type Entry } from "./model.ts";
 
-export const folderColor = { light: "#cc8438", dark: "#ebb870" };
-export const fileColor = { light: "#6685ae", dark: "#a8c4e6" };
+export const folderColor = colors.accent;
+export const fileColor = colors.soft;
 const photoShadow = { y: 2, blur: 5, color: "#00000024" };
 
 export function Art(props: { entry: Entry; size: number; height: number; app: Browser }) {
@@ -133,7 +133,7 @@ export function Inspector({ app }: { app: Browser }) {
   return (
     <view class="flex-row shrink-0">
       <view class="w-px bg-line" />
-      <view class="flex-col w-[216px] pl-3 pr-4 py-3">
+      <view class="flex-col w-[244px] pl-3 pr-4 py-3">
         <Scroll>
           {() => {
             const folder = app.current();
@@ -239,6 +239,8 @@ interface Metadata {
 export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; preview: boolean }) {
   const result = feed<[string, boolean, Metadata | null, string | null]>("rover.metadata");
   const media = preview && previewKind(entry);
+  const localChild = () =>
+    app.selected()?.uri === entry.uri || app.folder()?.entries.some((item) => item.uri === entry.uri);
   const text = preview && !entry.thumbnail && !entry.directory && !media && !entry.locked;
   const step = (by: number) => {
     const next = app.files()[app.selectedIndex() + by];
@@ -329,7 +331,7 @@ export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; p
               />
             )}
             {info.mode &&
-              (info.identity && !app.virtual() ? (
+              (info.identity && !app.virtual() && localChild() ? (
                 <Button
                   label={t("rover-properties-permissions") + " · " + info.mode}
                   onClick={() =>

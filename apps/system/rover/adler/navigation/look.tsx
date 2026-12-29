@@ -100,11 +100,11 @@ function dialog(entries: Entry[]) {
         {["default", ...Object.keys(palette)].map((key) => (
           <view
             class="items-center justify-center size-8 rounded-full"
-            style={{ background: folderTint(key) ?? colors.muted }}
+            style={{ background: folderTint(key) ?? colors.accent }}
             accessibility={{ role: "button", label: t("rover-look-color-" + key) }}
             onClick={() => tint(key)}
           >
-            {() => key === color() && <Icon name="check" color="#ffffff" />}
+            {() => key === color() && <Icon name="check" color={key === "default" ? colors.accentText : "#ffffff"} />}
           </view>
         ))}
       </view>
@@ -118,7 +118,7 @@ function dialog(entries: Entry[]) {
                 style={() => ({ background: icon() === key ? colors.selected : undefined })}
                 onClick={() => choose(key)}
               >
-                {() => <Icon name={key} color={folderTint(color()) ?? colors.text} size={21} />}
+                {() => <Icon name={key} color={folderTint(color()) ?? colors.accent} size={21} />}
               </view>
             ))}
           </view>

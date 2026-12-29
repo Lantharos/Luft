@@ -95,6 +95,7 @@ interface NavProps extends Action {
   detail?: string;
   trailing?: Child;
   plate?: Color;
+  tint?: Color;
   groupStart?: boolean;
 }
 
@@ -140,11 +141,18 @@ export function NavItem(props: NavProps & { sidebar?: boolean; quiet?: boolean }
         class="items-center justify-center size-6 rounded-[7px] shrink-0"
         style={() => ({ background: props.plate, groupPressed: motion() === "full" ? { scale: 0.88 } : undefined })}
       >
-        <Icon
-          name={props.icon}
-          size={props.plate ? 14 : props.quiet ? 15 : 18}
-          color={props.plate ? "#ffffff" : props.quiet ? colors.muted : colors.text}
-        />
+        {() => (
+          <Icon
+            name={props.icon}
+            size={props.plate ? 14 : props.quiet ? 15 : 18}
+            color={
+              props.plate
+                ? "#ffffff"
+                : (props.tint ??
+                  (props.quiet ? colors.muted : props.sidebar && selected() ? colors.accent : colors.text))
+            }
+          />
+        )}
       </view>
       <view class="min-w-0 grow flex-col gap-0.5">
         <view class="text-sm truncate" style={() => ({ fontWeight: selected() ? 600 : 500 })}>

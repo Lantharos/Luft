@@ -3,8 +3,13 @@ import { Icon, TextField, colors, dialogOpen, focus, focused, t, textFocused } f
 import { label, type Browser, type Place } from "../model.ts";
 import type { Tabs } from "./tabs.tsx";
 
-export type Pin = Place & { directory: boolean; look: { icon: string | null; color: string | null } | null };
-export const pins = feed<Pin[]>("rover.pins");
+export type Pin = Place & {
+  key: string;
+  directory: boolean;
+  look: { icon: string | null; color: string | null } | null;
+};
+export const sidebar = feed<{ keys: string[]; pins: Pin[] }>("rover.sidebar");
+export const pins = () => sidebar()?.pins;
 export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const [address, update] = createSignal("");
   const id = Symbol("location");
@@ -93,7 +98,7 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
                   startAt--;
                 }
                 const shown = path.slice(startAt);
-                const showIcon = shown.length === 1 && space >= 64;
+                const showIcon = shown.length === 1 ? space >= 64 : remaining >= 24;
                 return shown.map((place, index) => {
                   const here = index === shown.length - 1;
                   const name = label(place);
@@ -107,13 +112,7 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
                         onMiddleClick={() => tabs.add(place)}
                         accessibility={{ role: "button", label: here ? t("rover-path-edit") : name }}
                       >
-                        {showIcon && (
-                          <Icon
-                            name={place.icon}
-                            size={16}
-                            color={place.icon === "folder" ? { light: "#af702e", dark: "#edbc7a" } : colors.muted}
-                          />
-                        )}
+                        {index === 0 && showIcon && <Icon name={place.icon} size={16} color={colors.accent} />}
                         <view
                           class="min-w-0 truncate text-[14.5px]"
                           style={{

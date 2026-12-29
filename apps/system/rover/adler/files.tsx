@@ -28,10 +28,10 @@ function Tile({ entry, app, size }: { entry: Entry; app: Browser; size: number }
   return (
     <view class="flex-col w-full px-1.5 gap-1.5">
       <view class="items-center justify-center" style={{ height: size + 6 }}>
-        <Art entry={entry} app={app} size={size * 0.78} height={size + 6} />
+        <Art entry={entry} app={app} size={size * 0.9} height={size + 6} />
       </view>
       <view class="items-center justify-center gap-1.5">
-        <view class="items-center min-w-0 text-[13px] text-text">
+        <view class="items-center min-w-0 text-sm text-text">
           <view class="min-w-0 truncate">{stem}</view>
           {dot > 0 && (
             <view class="shrink-0 truncate" style={{ maxWidth: "45%" }}>
@@ -71,8 +71,8 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const [width, setWidth] = createSignal(0);
   const [height, setHeight] = createSignal(0);
   const [scroll, setScroll] = createSignal(0);
-  const columns = createMemo(() => (app.list() ? 1 : Math.max(1, Math.round(width() / (tabs.grid() + 44)))));
-  const rowHeight = () => (app.list() ? 40 : tabs.grid() + 50);
+  const columns = createMemo(() => (app.list() ? 1 : Math.max(1, Math.round(width() / (tabs.grid() + 72)))));
+  const rowHeight = () => (app.list() ? 40 : tabs.grid() + 64);
   const showHead = createMemo(() => app.list() && app.files().length > 0);
   const layout = fields(tabs, width);
   const groups = grid(app, columns, rowHeight);

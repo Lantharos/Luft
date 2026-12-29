@@ -28,6 +28,7 @@ fn scheme(proxy: &DBusProxy, key: &str) -> Option<Value> {
         "surface": colors.get(if key == "DarkColors" { "surfaceContainer" } else { "surface" })?,
         "glass": format!("{}{}", colors.get("surface")?, if key == "DarkColors" { "85" } else { "a8" }),
         "text": colors.get("onSurface")?,
+        "soft": colors.get("onSurfaceVariant")?,
         "muted": colors.get("outline")?,
         "accentText": colors.get("onPrimary")?,
         "home": plate(0.06, 1.0),

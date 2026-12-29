@@ -21,6 +21,7 @@ import { focusSearch, sidebarOpen, showSidebar, searchFocused, dialogOpen } from
 
 export function Scroll(props: {
   children: Child;
+  fill?: boolean;
   onOffset?: (offset: number) => void;
   transition?: "back" | "forward" | "section";
 }) {
@@ -41,7 +42,11 @@ export function Scroll(props: {
     >
       <view
         class="flex-col shrink-0"
-        style={() => ({ y: -offset(), settleDuration: motion() === "full" ? 135 : 0 })}
+        style={() => ({
+          minHeight: props.fill ? visible() : undefined,
+          y: -offset(),
+          settleDuration: motion() === "full" ? 135 : 0,
+        })}
         onLayout={(_, h) => setHeight(h)}
       >
         {props.children}
@@ -79,7 +84,7 @@ export function Sidebar({ children, footer, ...search }: SearchProps & { childre
   return (
     <>
       <Search {...search} />
-      <Scroll>{children}</Scroll>
+      <Scroll fill>{children}</Scroll>
       {footer}
     </>
   );

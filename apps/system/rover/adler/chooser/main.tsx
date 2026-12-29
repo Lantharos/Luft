@@ -291,18 +291,21 @@ function picker(config: Config, places: Place[]) {
       sidebar={
         <Sidebar placeholder={t("rover-filter-folder")} value={query} onChange={search}>
           {places.map((p) => (
-            <SidebarItem
-              icon={p.icon}
-              label={
-                p.icon === "user-home"
-                  ? t("rover-place-home")
-                  : p.icon === "drive-harddisk"
-                    ? t("rover-place-computer")
-                    : p.name
-              }
-              selected={() => folder()?.uri === p.uri}
-              onClick={() => visit(p.uri)}
-            />
+            <>
+              {p.icon === "drive-harddisk" && <view class="grow min-h-3" />}
+              <SidebarItem
+                icon={p.icon}
+                label={
+                  p.icon === "user-home"
+                    ? t("rover-place-home")
+                    : p.icon === "drive-harddisk"
+                      ? t("rover-place-computer")
+                      : p.name
+                }
+                selected={() => folder()?.uri === p.uri}
+                onClick={() => visit(p.uri)}
+              />
+            </>
           ))}
         </Sidebar>
       }

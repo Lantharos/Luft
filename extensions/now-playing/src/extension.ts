@@ -31,7 +31,8 @@ const enable: Enable<Granted> = extension => {
     keepCoverRingMoving();
     element.update({ shown: shown() });
     desk.refresh();
-    if (popup?.open) popup.update(nowPlaying(extension, following));
+    if (!following.player) popup?.dispose();
+    else if (popup?.open) popup.update(nowPlaying(extension, following));
   };
   const following = new Following(extension, () => changed());
   const hoverView = () => settings.get<boolean>('expand-on-hover') ? (layout: ElementLayout) => expanded(extension, following, layout) : undefined;

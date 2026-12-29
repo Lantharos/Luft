@@ -87,6 +87,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `places()` | The `placed` views of the surface a key was pressed on, with each one's node, position and size, for moving focus with the arrow keys. Views that are faded out aren't in it |
 | `holds(ancestor, node)` | Whether a node is inside another |
 | `cursor(shape)` | Use `text` for the I-beam over editable text, `crosshair` for precise pointing, `hidden` to hide the pointer and `default` to restore the arrow |
+| `refreshHover()` | Looks again at what is under a resting pointer once the next frame is drawn. Call it when something new appears where the pointer may be, since hover otherwise only follows movement and scrolling |
 | `onModifiers` | Which modifier keys are held while the app has the keyboard |
 | `onKey` | Keys pressed while the app has the keyboard. `repeat` is set on the ones a held key sends |
 | `onKey` on a `<sheet>` or `<layer>` | Keys pressed while that surface has the keyboard |

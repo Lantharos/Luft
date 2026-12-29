@@ -1,23 +1,21 @@
 import { type Child, tw, copyText, open } from "@lantharos/adler";
 import { Button, Icon, Spinner, t } from "@luft/porcelain";
 import type {
-  Account,
   ChannelAccess,
   DashboardPublisher,
   Members,
   Namespaces,
   Project,
-  Projects,
   PublisherDomain,
+  ProjectTool,
   PublisherTools,
   Release,
-  Releases,
   VerificationState,
 } from "../../src/lib/developer/store.ts";
 import { resource } from "./resources.ts";
 import { change, type Query } from "./change.tsx";
 import { ReleasePage } from "./release.tsx";
-import { StatsPage } from "./stats.tsx";
+import { ProjectPage, type ProjectTab } from "./project.tsx";
 
 export interface DashboardPage extends Query {
   title: string;
@@ -25,7 +23,7 @@ export interface DashboardPage extends Query {
   channels?: string[];
   previous?: string;
   latest?: boolean;
-  downloads?: boolean;
+  tab?: ProjectTab;
 }
 export function Heading({ title }: { title: string }) {
   return <view class="text-lg font-semibold mt-3">{title}</view>;
@@ -60,11 +58,7 @@ export function Line({
 export function Dashboard({ page, visit }: { page: DashboardPage; visit: (page: DashboardPage) => void }) {
   return (
     <view class="flex-col gap-2 pt-3">
-      {page.view === "stats" ? (
-        <StatsPage id={page.id!} downloads={!!page.downloads} />
-      ) : (
-        <Loaded page={page} render={(data) => render(page, data, visit)} />
-      )}
+      <Loaded page={page} render={(data) => render(page, data, visit)} />
     </view>
   );
 }
@@ -95,106 +89,21 @@ export function Loaded({ page, render }: { page: Query; render: (data: unknown) 
 }
 function render(page: DashboardPage, data: unknown, visit: (page: DashboardPage) => void) {
   const id = page.id!;
-  const entry = (title: string, view: string, detail?: string, fields: Partial<DashboardPage> = {}) => (
-    <Line title={title} detail={detail} onClick={() => visit({ id, publisher: page.publisher, title, view, ...fields })} />
-  );
   const empty = <view class="text-muted px-3 py-4">{t("developer-nothing-yet")}</view>;
-  if (Array.isArray(data) && !data.length && page.view !== "projects") return empty;
+  if (Array.isArray(data) && !data.length) return empty;
   switch (page.view) {
-    case "publishers": {
-      const { publishers } = data as Account;
-      return publishers.length
-        ? publishers.map((publisher) =>
-            entry(publisher.name, "projects", t("developer-role-" + publisher.role), { id: publisher.id, publisher }),
-          )
-        : empty;
-    }
-    case "projects": {
-      const apps = data as Projects;
-      return (
-        <>
-          <Heading title={t("store-projects")} />
-          {apps.length
-            ? apps.map((app) =>
-                entry(
-                  app.name,
-                  "project",
-                  [
-                    app.version,
-                    app.release_status ? t("developer-status-" + app.release_status) : "",
-                    t("store-project-installs", { count: app.installs_7d }),
-                  ]
-                    .filter(Boolean)
-                    .join(" · "),
-                  { id: app.id },
-                ),
-              )
-            : empty}
-          <Heading title={page.title} />
-          {["members", "tools", "verification", "domain"].map((key) => entry(t("developer-page-" + key), key))}
-          {entry(t("developer-verification-namespaces"), "namespaces")}
-        </>
-      );
-    }
-    case "project": {
-      const project = data as Project;
-      const { app, links, channels } = project;
-      return (
-        <>
-          <Line title={app.id} detail={[app.version, app.licence].filter(Boolean).join(" · ")}>
-            {links.page.startsWith("https://") && <Button label={t("app-visit")} onClick={() => open(links.page)} />}
-          </Line>
-          {entry(t("developer-tab-releases"), "releases", undefined, {
-            channels: channels.filter((channel) => !channel.ended_into).map((channel) => channel.name),
-          })}
-          {entry(t("developer-tab-stats"), "stats", undefined, { downloads: app.format === "files" })}
-          <Heading title={t("developer-tab-channels")} />
-          {channels.map((channel) =>
-            channel.invite_only ? (
-              entry(channel.name, "people", t("developer-invite-only"), { channel: channel.name })
-            ) : (
-              <Line title={channel.name} detail={channel.ended_into ?? undefined} />
-            ),
-          )}
-          <Heading title={t("developer-tab-files")} />
-          {[links.latest, links.json, ...links.feeds.map((feed) => feed.url)].filter(Boolean).map((url) => (
-            <Line title={url}>
-              <Button label={t("developer-copy-link")} onClick={() => copyText(url)} />
-            </Line>
-          ))}
-          {app.domain && <Domain domain={app.domain} project id={id} />}
-        </>
-      );
-    }
-    case "releases": {
-      const releases = data as Releases;
-      const live = new Set<string>();
-      return releases.map((release, index) => {
-        const active = ["live", "rolling-out"].includes(release.status) && !live.has(release.channel);
-        if (active) live.add(release.channel);
-        const previous = active
-          ? releases.slice(index + 1).find((item) => item.channel === release.channel && item.status === "live")?.version
-          : undefined;
-        return entry(release.version, "release", release.channel + " · " + t("developer-status-" + release.status), {
-          item: release.id,
-          channels: page.channels,
-          previous,
-          latest: active,
-        });
-      });
-    }
+    case "project":
+      return <ProjectPage project={data as Project} page={page} visit={visit} />;
     case "release":
       return <ReleasePage page={page} release={data as Release} />;
     case "tools":
-      return (data as PublisherTools).map((tool) => (
-        <Line title={tool.name} detail={tool.project_name + " · " + tool.address}>
-          <Button label={t("developer-tools-copy-install")} onClick={() => copyText(tool.install)} />
-          <Button label={t("developer-tools-copy-schelf")} onClick={() => copyText(tool.add)} />
-        </Line>
-      ));
+      return <Tools tools={data as PublisherTools} />;
     case "namespaces":
       return (data as Namespaces).map((item) => (
-        <Line title={item.prefix} detail={t(item.verified ? "developer-verification-proven" : "developer-not-proven")} />
+        <Line
+          title={item.prefix}
+          detail={t(item.verified ? "developer-verification-proven" : "developer-not-proven")}
+        />
       ));
     case "verification": {
       const { verified, current } = data as VerificationState;
@@ -219,6 +128,10 @@ function render(page: DashboardPage, data: unknown, visit: (page: DashboardPage)
               />
             )}
           </Line>
+          <Line
+            title={t("developer-verification-namespaces")}
+            onClick={() => visit({ id, view: "namespaces", title: t("developer-verification-namespaces") })}
+          />
           {current && (
             <>
               <Line title={current.legal_name} detail={current.reason ?? undefined} />
@@ -231,15 +144,30 @@ function render(page: DashboardPage, data: unknown, visit: (page: DashboardPage)
       );
     }
     case "domain":
-      return <Domain domain={data as PublisherDomain} project={false} id={id} manage={page.publisher?.role !== "developer"} />;
+      return (
+        <Domain
+          domain={data as PublisherDomain}
+          project={false}
+          id={id}
+          manage={page.publisher?.role !== "developer"}
+        />
+      );
     case "members":
       return <Team team={data as Members} publisher={page.publisher!} />;
-    case "people":
-      return <People people={data as ChannelAccess} id={id} />;
   }
 }
 
-function Domain({ domain, id, project, manage }: { domain: PublisherDomain; id: string; project: boolean; manage?: boolean }) {
+export function Domain({
+  domain,
+  id,
+  project,
+  manage,
+}: {
+  domain: PublisherDomain;
+  id: string;
+  project: boolean;
+  manage?: boolean;
+}) {
   const check = t("developer-domain-check-again");
   return (
     <>
@@ -305,7 +233,10 @@ function Team({ team, publisher }: { team: Members; publisher: DashboardPublishe
                     type: "member.invite",
                     publisher: id,
                     role,
-                    to: value.includes("@") && !value.startsWith("@") ? { email: value } : { github: value.replace(/^@/, "") },
+                    to:
+                      value.includes("@") && !value.startsWith("@")
+                        ? { email: value }
+                        : { github: value.replace(/^@/, "") },
                   },
                 }),
               })
@@ -369,8 +300,25 @@ function Team({ team, publisher }: { team: Members; publisher: DashboardPublishe
     </>
   );
 }
-function People({ people, id }: { people: ChannelAccess; id: string }) {
+export function Tools({ tools }: { tools: ProjectTool[] }) {
+  return (
+    <view class="flex-col bg-raised rounded-2xl p-1">
+      {tools.map((tool) => (
+        <Line
+          title={tool.name}
+          detail={"project_name" in tool ? tool.project_name + " · " + tool.address : tool.address}
+        >
+          <Button label={t("developer-tools-copy-install")} onClick={() => copyText(tool.install)} />
+          <Button label={t("developer-tools-copy-schelf")} onClick={() => copyText(tool.add)} />
+        </Line>
+      ))}
+    </view>
+  );
+}
+
+export function People({ people, id }: { people: ChannelAccess; id: string }) {
   const channel = people.channel;
+  const tokens = people.tokens.filter((token) => !token.revoked_at);
   const remove = (item: string, name: string, token: boolean) => {
     const key = token ? "developer-people-revoke" : "developer-people-remove";
     return (
@@ -389,7 +337,8 @@ function People({ people, id }: { people: ChannelAccess; id: string }) {
   };
   return (
     <>
-      <view>
+      <view class="items-center gap-3 px-3">
+        <view class="grow min-w-0 text-sm text-muted">{!people.invites.length && t("developer-people-nobody")}</view>
         <Button
           label={t("developer-invite")}
           onClick={() =>
@@ -408,11 +357,10 @@ function People({ people, id }: { people: ChannelAccess; id: string }) {
           {remove(invite.id, invite.email, false)}
         </Line>
       ))}
-      {people.tokens
-        .filter((token) => !token.revoked_at)
-        .map((token) => (
-          <Line title={token.name}>{remove(token.id, token.name, true)}</Line>
-        ))}
+      {!!tokens.length && <Heading title={t("developer-people-tokens")} />}
+      {tokens.map((token) => (
+        <Line title={token.name}>{remove(token.id, token.name, true)}</Line>
+      ))}
     </>
   );
 }

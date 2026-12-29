@@ -254,7 +254,7 @@ export function Shell(props: ShellProps) {
       }
       {hasSidebar && (
         <view
-          class="absolute h-full flex-col p-2 gap-[2px]"
+          class="absolute h-full flex-col p-2 gap-[2px] overflow-hidden"
           style={() => ({
             inset: [0, null, 0, 0],
             width: sidebarWidth,

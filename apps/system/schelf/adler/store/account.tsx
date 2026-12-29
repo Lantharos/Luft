@@ -1,7 +1,8 @@
 import { after, createEffect, createSignal, feed, onCleanup, open, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Icon, dialogOpen, t } from "@luft/porcelain";
+import { Button, Dialog, IconButton, NavItem, Scroll, Spinner, dialogOpen, t } from "@luft/porcelain";
 import { channelName } from "../../src/lib/account/channels.ts";
 import { preview, type Response } from "./data.ts";
+import type { DeveloperSession } from "../developer/session.ts";
 import type { Item } from "../catalog.ts";
 
 interface Profile {
@@ -82,7 +83,7 @@ export function AccessNotice({ open }: { open: () => void }) {
   };
 }
 
-export function Account({ show, developer }: { developer: () => void; show: (item: Item) => void }) {
+export function Account({ show, session }: { session: DeveloperSession; show: (item: Item) => void }) {
   const [active, setActive] = createSignal<Approval | null>(null);
   const [error, setError] = createSignal("");
   const [waiting, setWaiting] = createSignal(false);
@@ -136,102 +137,130 @@ export function Account({ show, developer }: { developer: () => void; show: (ite
   });
   if (!untrack(preview) && untrack(profile)) post("schelf.account", null);
   onCleanup(stop);
-  return (
-    <view class="flex-col pt-8 gap-5">
-      {() => {
-        const current = profile()?.data;
-        const pending = active();
-        if (current?.account) {
-          return (
+  return () => {
+    const current = profile()?.data;
+    const pending = active();
+    const user = current?.account;
+    const title = user
+      ? user.name || user.email
+      : t(pending ? "account-approve-title" : current?.notices.ended ? "account-ended" : "account-sign-in-title");
+    return (
+      <Dialog
+        title={title}
+        onClose={session.close}
+        actions={
+          user ? (
             <>
-              <view class="items-center gap-4">
-                <Icon name="user-info" size={40} />
-                <view class="flex-col gap-1 grow">
-                  <view class="text-xl font-semibold">{current.account.name}</view>
-                  <view class="text-sm text-muted">{current.account.email}</view>
-                </view>
-                <Button
-                  label={t("account-sign-out")}
-                  busy={waiting}
-                  onClick={() => {
-                    setWaiting(true);
-                    post("schelf.signout", null);
-                  }}
-                />
-              </view>
-              <view class="gap-2">
-                <Button label={t("app-developer")} onClick={developer} />
-                <Button
-                  label={t("store-refresh-account")}
-                  disabled={waiting}
-                  onClick={() => refresh("schelf.refreshAccount")}
-                />
-                {!!current.notices.lost.length && (
-                  <Button label={t("ui-toast-dismiss")} disabled={waiting} onClick={() => refresh("schelf.dismiss")} />
-                )}
-              </view>
-              {current.notices.lost.map(({ name, channel }) => (
-                <view class="text-sm text-muted">{t("account-lost", { name, channel })}</view>
-              ))}
-              {!!current.notices.lost.length && <view class="text-sm text-muted">{t("account-lost-description")}</view>}
-              {!current.invitations.length && <view class="text-muted text-sm">{t("account-no-invitations")}</view>}
-              {current.invitations.map((invite) => (
-                <view
-                  class="items-center rounded-xl px-3 py-3 hover:bg-hover gap-3"
-                  accessibility={{ role: "button", label: invite.name }}
-                  onClick={() =>
-                    show({
-                      id: invite.app,
-                      name: invite.name,
-                      summary: invite.channel,
-                      description: "",
-                      icon: "",
-                      kind: "app",
-                      categories: [],
-                      keywords: [],
-                    })
-                  }
-                >
-                  <view class="grow font-medium">{invite.name}</view>
-                  <view class="text-muted">{invite.channel}</view>
-                  <Icon name="go-next" size={16} />
-                </view>
-              ))}
+              <Button label={t("account-sign-out")} busy={waiting} onClick={() => refresh("schelf.signout")} />
+              <Button label={t("account-done")} primary onClick={session.close} />
             </>
-          );
+          ) : (
+            <>
+              <Button label={t("account-cancel")} onClick={session.close} />
+              {pending ? (
+                pending.page.startsWith("https://") && (
+                  <Button label={t("account-open-page")} onClick={() => open(pending.page)} primary />
+                )
+              ) : (
+                <Button
+                  primary
+                  label={t("account-sign-in")}
+                  onClick={begin}
+                  busy={waiting}
+                  disabled={() => !!preview() || !profile()}
+                />
+              )}
+            </>
+          )
         }
-        return (
-          <view class="flex-col items-center gap-4 pt-6">
-            <Icon name="user-info" size={44} />
-            <view class="text-xl font-semibold">
-              {t(pending ? "account-approve-title" : current?.notices.ended ? "account-ended" : "account-sign-in-title")}
+      >
+        {user && current ? (
+          <>
+            <view class="items-center gap-2">
+              <view class="grow min-w-0 text-sm text-muted truncate">{user.email}</view>
+              <IconButton
+                icon="view-refresh"
+                label={t("store-refresh-account")}
+                disabled={waiting}
+                onClick={() => {
+                  refresh("schelf.refreshAccount");
+                  session.lookup()?.refresh();
+                }}
+              />
             </view>
+            {() => {
+              const publishers = session.publishers();
+              const lookup = session.lookup();
+              const count = publishers.length + current.invitations.length;
+              return (
+                <>
+                  {lookup?.problem() && (
+                    <view class="items-center gap-3">
+                      <view class="grow min-w-0 text-sm">{lookup.problem()}</view>
+                      <Button label={t("account-try-again")} onClick={lookup.refresh} />
+                    </view>
+                  )}
+                  {count ? (
+                    <view
+                      class="flex-col"
+                      style={{ height: Math.min(270, count * 48) }}
+                    >
+                      <Scroll>
+                        {publishers.map((p) => (
+                          <NavItem
+                            icon={p.kind === "person" ? "user-round" : "building-2"}
+                            label={p.name}
+                            detail={t("developer-role-" + p.role)}
+                            selected={session.active() && p.id === session.publisher()?.id}
+                            onClick={() => session.choose(p)}
+                          />
+                        ))}
+                        {current.invitations.map((invite) => (
+                          <NavItem
+                            icon="app-window"
+                            label={invite.name}
+                            detail={channelName(invite.channel)}
+                            onClick={() =>
+                              show({
+                                id: invite.app,
+                                name: invite.name,
+                                summary: invite.channel,
+                                description: "",
+                                icon: "",
+                                kind: "app",
+                                categories: [],
+                                keywords: [],
+                              })
+                            }
+                          />
+                        ))}
+                      </Scroll>
+                    </view>
+                  ) : lookup?.loading() ? (
+                    <Spinner />
+                  ) : (
+                    <view class="text-muted text-sm">{t("account-no-invitations")}</view>
+                  )}
+                </>
+              );
+            }}
+            {current.notices.lost.map(({ name, channel }) => (
+              <view class="text-sm text-muted">{t("account-lost", { name, channel: channelName(channel) })}</view>
+            ))}
+            {!!current.notices.lost.length && (
+              <Button label={t("ui-toast-dismiss")} disabled={waiting} onClick={() => refresh("schelf.dismiss")} />
+            )}
+          </>
+        ) : (
+          <>
             <view class="text-muted text-sm">
               {t(preview() ? "store-preview" : pending ? "account-approve-description" : "account-sign-in-description")}
             </view>
-            {pending ? (
-              <>
-                <view class="text-[26px] font-semibold">{pending.code}</view>
-                <view class="gap-2">
-                  <Button label={t("ui-dialog-cancel")} onClick={stop} />
-                  {pending.page.startsWith("https://") && (
-                    <Button label={t("account-open-page")} onClick={() => open(pending.page)} primary />
-                  )}
-                </view>
-              </>
-            ) : (
-              <Button
-                primary
-                label={t("account-sign-in")}
-                onClick={begin}
-                busy={waiting}
-                disabled={() => !!preview() || !profile()}
-              />
-            )}
-          </view>
-        );
-      }}
-      {() => error() && <view class="text-muted text-sm">{error()}</view>}
-    </view>
-  );
+            {pending && <view class="text-[26px] font-semibold">{pending.code}</view>}
+          </>
+        )}
+        {() => error() && <view class="text-muted text-sm">{error()}</view>}
+      </Dialog>
+    );
+  };
 }

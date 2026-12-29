@@ -26,6 +26,7 @@ import {
   SidebarItem,
   Scroll,
   Sidebar,
+  sidebarOpen,
   textFocused,
   Shell,
   t,
@@ -54,11 +55,11 @@ import { extensionStatus } from "./management/extensions.tsx";
 import { PreferenceDialog } from "./management/preferences.tsx";
 import { KindDialog, filterLibrary, librarySection } from "./management/library.tsx";
 import { Sources, SourceDialog } from "./management/sources.tsx";
-import { Dashboard, type DashboardPage } from "./developer/dashboard.tsx";
-import { observeAccount } from "./developer/resources.ts";
+import { Developer } from "./developer/mode.tsx";
+import { developerSession } from "./developer/session.ts";
 import { CheckDialog } from "./developer/checks.tsx";
-import { ChangeDialog, reload } from "./developer/change.tsx";
-import { Account, AccessNotice, observeProfile } from "./store/account.tsx";
+import { ChangeDialog } from "./developer/change.tsx";
+import { Account, AccessNotice, observeProfile, profile } from "./store/account.tsx";
 import { route } from "./store/routing.ts";
 import { checkOnce, listen, Review } from "./store/actions.tsx";
 import { Updates } from "./store/updates.tsx";
@@ -167,16 +168,10 @@ function Store({ parcel }: { parcel: boolean }) {
   const [next, setNext] = createSignal<Page[]>([]);
   if (!parcel)
     createEffect(() => {
-      const pages = [...previous(), page()].filter((item) => !item.dashboard && item.section !== "files");
+      const pages = [...previous(), page()].filter((item) => item.section !== "files");
       post("window.keep", pages.slice(-32));
     });
-  observeAccount(() =>
-    batch(() => {
-      setPrevious((list) => list.filter((item) => !item.dashboard));
-      setNext((list) => list.filter((item) => !item.dashboard));
-      if (page().dashboard) setPage({ section: "account" });
-    }),
-  );
+  const developer = developerSession();
   loadImages();
   observeProfile();
   listen();
@@ -268,15 +263,17 @@ function Store({ parcel }: { parcel: boolean }) {
   let transition: "back" | "forward" | "section" | undefined;
   const visit = (destination: Page) =>
     batch(() => {
+      developer.leave();
+      developer.close();
       setPrevious([...previous(), page()]);
-      transition = destination.product || destination.dashboard ? "forward" : "section";
+      transition = destination.product ? "forward" : "section";
       setPage(destination);
       setNext([]);
     });
   if (!parcel) route(visit, loadLibrary, collection.items);
   const go = (section: Section) => {
     const active = page();
-    if (active.dashboard || active.product || active.query || active.section !== section) visit({ section });
+    if (active.product || active.query || active.section !== section) visit({ section });
   };
   const show = (product: Item) => visit({ section: page().section, product });
   const back = () =>
@@ -306,7 +303,7 @@ function Store({ parcel }: { parcel: boolean }) {
     } else visit({ section: active.section, query });
   };
   onKey((key) => {
-    if (dialogOpen()) return;
+    if (dialogOpen() || sidebarOpen() || developer.active()) return;
     if (key.alt && key.key === "Left") back();
     if (key.alt && key.key === "Right") forward();
     if (key.key === "Escape" && !textFocused()) installing() ? requestClose() : back();
@@ -322,7 +319,7 @@ function Store({ parcel }: { parcel: boolean }) {
         onClick={() => go(id as Section)}
       />
     ));
-  const sidebar = parcel ? undefined : (
+  const sidebar = () => (
     <Sidebar
       value={() => page().query ?? ""}
       onChange={search}
@@ -330,12 +327,17 @@ function Store({ parcel }: { parcel: boolean }) {
       footer={
         <>
           <SidebarProgress />
-          <SidebarItem
-            icon="user-round"
-            label={t("sidebar-account")}
-            selected={() => page().section === "account" && !page().query}
-            onClick={() => go("account")}
-          />
+          {() => {
+            const user = profile()?.data?.account;
+            return (
+              <SidebarItem
+                icon="user-round"
+                label={user?.name || user?.email || t("sidebar-account")}
+                trailing={() => developer.checking() && <Spinner />}
+                onClick={developer.enter}
+              />
+            );
+          }}
         </>
       }
     >
@@ -357,14 +359,6 @@ function Store({ parcel }: { parcel: boolean }) {
     const item = current.product;
     if (item) return () => Details({ item: activeProduct() ?? item, go, show });
     if (!current.query && current.section === "sources") return Sources;
-    if (!current.query && current.section === "account") {
-      const developer = (dashboard: DashboardPage) => visit({ section: "account", dashboard });
-      return current.dashboard ? (
-        <Dashboard page={current.dashboard} visit={developer} />
-      ) : (
-        <Account show={show} developer={() => developer({ title: t("app-developer"), view: "publishers" })} />
-      );
-    }
     if (current.section === "discover" && !current.query) {
       return <Discover data={collection} show={show} go={go} selected={selected} select={select} />;
     }
@@ -450,7 +444,8 @@ function Store({ parcel }: { parcel: boolean }) {
       <ProductDialog />
       {ChangeDialog}
       {OperationError}
-      {() => AccessNotice({ open: () => go("account") })}
+      {() => AccessNotice({ open: developer.account })}
+      {() => developer.accountOpen() && <Account show={show} session={developer} />}
       {() => FailureDialog({ show })}
       {OptionsDialog}
       {() => Review(parcel)}
@@ -463,7 +458,9 @@ function Store({ parcel }: { parcel: boolean }) {
   return (
     <>
       {() =>
-        installing() ? (
+        developer.active() && developer.publisher() ? (
+          <Developer session={developer} publisher={developer.publisher()!} overlay={overlay} />
+        ) : installing() ? (
           <Shell overlay={overlay}>
             <Parcel show={show} />
           </Shell>
@@ -472,20 +469,12 @@ function Store({ parcel }: { parcel: boolean }) {
             overlay={overlay}
             actions={() => {
               const current = page();
-              if (current.dashboard)
-                return (
-                  <IconButton
-                    icon="view-refresh"
-                    label={t("store-refresh-developer")}
-                    onClick={() => reload((value) => value + 1)}
-                  />
-                );
               if (!current.query && !current.product && current.section === "installed")
                 return <IconButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />;
               return null;
             }}
             leading={arrows}
-            sidebar={sidebar}
+            sidebar={parcel ? undefined : sidebar}
             title={<PageTitle text={() => (pastHeading() ? activeProduct()?.name : null) ?? pageTitle(page())} />}
           >
             {() => {

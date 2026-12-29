@@ -3,6 +3,6 @@ export { Icon, IconButton, NavItem, Switch, SidebarItem, Segmented } from "./con
 export { bytes, formats, language, percent, percentPoints, t } from "./locale.ts";
 export { Shell, Scroll, Sidebar, HistoryButtons, PageBody, PageTitle } from "./shell.tsx";
 export { TextField } from "./input/field.tsx";
-export { searchFocused, focusSearch, focus, focused, dialogOpen, textFocused } from "./input/focus.ts";
+export { searchFocused, focusSearch, focus, focused, dialogOpen, sidebarOpen, textFocused } from "./input/focus.ts";
 export { Button, Dialog, DialogLayer, Spinner } from "./dialog.tsx";
 export { enter } from "./motion.ts";

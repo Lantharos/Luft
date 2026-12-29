@@ -20,6 +20,10 @@ const platforms: Record<Platform, string> = {
   "luft-aarch64": "luft-arm",
 };
 
+export function platformName(platform: Platform) {
+  return t("developer-platform-" + platforms[platform]);
+}
+
 type Measure = keyof Stats["total"];
 
 function Breakdown({ title, rows }: { title: string; rows: [string, number][] }) {
@@ -109,7 +113,7 @@ function Results({
             />
             <Breakdown
               title={t("developer-stats-by-system")}
-              rows={stats.platforms.map((row) => [t("developer-platform-" + platforms[row.platform]), row[key]])}
+              rows={stats.platforms.map((row) => [platformName(row.platform), row[key]])}
             />
             <Breakdown
               title={t("developer-stats-by-source")}

@@ -1,21 +1,12 @@
 import { createEffect, createSignal, displaysOn, untrack } from "@lantharos/adler";
-import { profile } from "../store/account.tsx";
 import { listen, revision, send, type Query } from "./change.tsx";
 
 const freshFor = 30_000;
 type Entry = { data: unknown; time: number; revision: number };
 const saved = new Map<string, Entry>();
 
-export function observeAccount(reset: () => void) {
-  let owner: string | undefined;
-  createEffect(() => {
-    const account = profile()?.data?.account?.email;
-    if (owner && account !== owner) {
-      saved.clear();
-      untrack(reset);
-    }
-    owner = account;
-  });
+export function clearDeveloperCache() {
+  saved.clear();
 }
 
 export function resource({ view, id, item, channel, days }: Query) {

@@ -1,5 +1,5 @@
 import { feed, post } from "@lantharos/adler";
-import { Button, Dialog, Scroll, Spinner, Switch, t } from "@luft/porcelain";
+import { Button, colors, Dialog, Icon, Scroll, Spinner, Switch, language, t } from "@luft/porcelain";
 import { heading, row } from "../controls";
 import { empty, computer, Feature, info, jump, picker, setDialog } from "../sections/shared";
 
@@ -9,7 +9,8 @@ interface Release {
 }
 interface Image {
   status: { current: Release; previous: Release | null; staged: Release | null; returning: Release | null };
-  checked: boolean;
+  checked: number | null;
+  apps: number | null;
   available: (Release & { size: number }) | null;
   channel: { chosen: string; waiting: boolean } | null;
   policy: { schedule: string; download: boolean } | null;
@@ -101,11 +102,11 @@ function notes(release: Release) {
     )),
   );
 }
-function system(data: Image) {
-  const { status, available, policy, channel } = data;
+function updateActions(data: Image, primary = true) {
+  const { status, available } = data;
   const pending = status.returning || status.staged;
   const preview = computer().preview;
-  const actions = () => {
+  return () => {
     if (preview) return null;
     if (busy() === "download") return <Button label={t("settings-updates-stop")} onClick={() => run("cancel")} />;
     if (pending)
@@ -128,14 +129,91 @@ function system(data: Image) {
       );
     return (
       <Button
-        primary
-        label={t("settings-updates-check")}
+        primary={primary}
+        label={t(busy() === "check" ? "settings-updates-checking-button" : "settings-updates-check")}
         busy={busy() === "check"}
         disabled={() => !!busy()}
         onClick={() => run("check")}
       />
     );
   };
+}
+export function appUpdates() {
+  const count = image()?.apps;
+  return count == null ? "" : t("settings-updates-apps-count", { count });
+}
+function lastChecked(at: number) {
+  const delta = at - Date.now() / 1000;
+  const unit = Math.abs(delta) < 60 ? "second" : Math.abs(delta) < 3600 ? "minute" : Math.abs(delta) < 86400 ? "hour" : "day";
+  const scale = { second: 1, minute: 60, hour: 3600, day: 86400 };
+  const when =
+    Math.abs(delta) < 45
+      ? t("ui-time-just-now")
+      : new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(Math.round(delta / scale[unit]), unit);
+  return t("settings-updates-last-checked", { when });
+}
+export function updateSchedule() {
+  const policy = image()?.policy;
+  return policy && !computer().hidden.includes("system/update-settings")
+    ? t("settings-updates-schedule-" + policy.schedule)
+    : "";
+}
+function downloading() {
+  return t(progress()?.stage === "installing" ? "settings-updates-building" : "settings-updates-downloading");
+}
+
+function progressBar() {
+  return (
+    <view class="h-2 bg-recess rounded-full overflow-hidden">
+      <view
+        class="rounded-full"
+        style={() => ({ background: colors.accent, width: `${Math.round(100 * (progress()?.fraction ?? 0))}%` })}
+      />
+    </view>
+  );
+}
+export function UpdateStatus() {
+  return (
+    <view class="grow w-0 p-6 gap-3 flex-col bg-raised" style={{ minWidth: 206 }}>
+      {() => {
+        const data = image();
+        if (data === undefined) return <Spinner />;
+        if (!data) return <view class="text-sm text-muted">{t("settings-adler-updates-unavailable")}</view>;
+        const pending = data.status.returning || data.status.staged;
+        const icon = data.status.returning ? "rotate-ccw" : pending ? "refresh-cw" : data.available ? "download" : "check";
+        return (
+          <>
+            <view
+              class="size-11 rounded-full items-center justify-center"
+              style={{ borderWidth: 2.5, borderColor: colors.selected }}
+            >
+              <Icon name={icon} size={20} color={icon === "check" ? colors.accent : colors.text} />
+            </view>
+            <view class="text-[17px] font-semibold">{() => (busy() === "download" ? downloading() : summary(data))}</view>
+            {() =>
+              !busy() &&
+              !problem() &&
+              !pending &&
+              data.checked && <view class="text-sm text-muted">{lastChecked(data.checked)}</view>
+            }
+            {() => busy() === "download" && progressBar()}
+            {!!data.available?.size && (
+              <view class="text-sm text-muted">{t("settings-updates-download-size", { size: size(data.available.size) })}</view>
+            )}
+            {() => problem() && <view class="text-sm text-muted">{problem()}</view>}
+            <view class="grow" />
+            <view class="items-center">{updateActions(data, false)}</view>
+          </>
+        );
+      }}
+    </view>
+  );
+}
+function system(data: Image) {
+  const { status, available, policy, channel } = data;
+  const pending = status.returning || status.staged;
+  const actions = updateActions(data);
+  const preview = computer().preview;
   return (
     <>
       <Feature
@@ -252,21 +330,8 @@ export function Updates() {
         (busy() === "download" || busy() === "firmware") && (
           <view class="h-12 items-center gap-3">
             <Spinner />
-            <view>
-              {t(
-                busy() === "firmware"
-                  ? "settings-updates-firmware-installing"
-                  : progress()?.stage === "installing"
-                    ? "settings-updates-building"
-                    : "settings-updates-downloading",
-              )}
-            </view>
-            <view class="grow h-2 bg-recess rounded-full overflow-hidden">
-              <view
-                class="bg-accent rounded-full"
-                style={() => ({ width: `${Math.round(100 * (progress()?.fraction ?? 0))}%` })}
-              />
-            </view>
+            <view>{busy() === "firmware" ? t("settings-updates-firmware-installing") : downloading()}</view>
+            <view class="grow flex-col">{progressBar()}</view>
           </view>
         )
       }

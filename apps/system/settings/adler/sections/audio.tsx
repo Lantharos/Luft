@@ -1,9 +1,11 @@
-import { createMemo, feed, post, type Child } from "@lantharos/adler";
-import { colors, Dialog, Icon, IconButton, t } from "@luft/porcelain";
+import { createMemo, createEffect, createSignal, displaysOn, feed, post, untrack, type Child } from "@lantharos/adler";
+import { colors, Switch, Dialog, Icon, IconButton, t } from "@luft/porcelain";
 import { change, read, row, stepper, toggle } from "../controls";
 import { computer, chooseOption, picker, setDialog } from "./shared";
 import { close, loading, scroll } from "../connections/common";
-import { levelControl } from "../devices/brightness";
+import { more } from "./dashboard";
+import { tint } from "../visual/tints";
+import { levelControl, Slider } from "../devices/brightness";
 import { NavTile } from "../visual/navigation";
 
 interface Choice {
@@ -48,6 +50,41 @@ const active = (target: "input" | "output") => {
   return items.find((item) => item.name === (target === "input" ? data.defaultInput : data.defaultOutput)) ?? items[0];
 };
 
+const maximum = () => (read("loudness.allow-volume-above-100-percent") ? 1.5 : 1);
+function meter(input: boolean, muted: () => boolean) {
+  const sample = feed<[number]>(input ? "settings.level.input" : "settings.level.output");
+  const peak = () => {
+    const raw = sample()?.[0] ?? 0;
+    return raw > 0 && !muted() ? Math.max(0, 1 + Math.log10(raw) / 3) : 0;
+  };
+  if (input) {
+    const dots = createMemo(() => Math.round(peak() * 24));
+    return (
+      <view class="h-[26px] items-center gap-1">
+        {Array.from({ length: 24 }, (_, i) => (
+          <view class="h-2 rounded-full grow" style={() => ({ background: i < dots() ? colors.accent : colors.selected })} />
+        ))}
+      </view>
+    );
+  }
+  const [levels, set] = createSignal<number[]>([]);
+  createEffect(() => {
+    const level = peak();
+    if (!level && !untrack(levels).some(Boolean)) return;
+    set((previous) => (muted() ? [] : [...previous.slice(-27), level]));
+  });
+  return (
+    <view class="h-[26px] items-end gap-1">
+      {Array.from({ length: 28 }, (_, i) => (
+        <view
+          class="rounded-[2px] grow opacity-85"
+          style={() => ({ height: 3 + 23 * (levels().at(i - 28) ?? 0), background: colors.accent })}
+        />
+      ))}
+    </view>
+  );
+}
+
 function deviceCard(target: "input" | "output") {
   const input = target === "input";
   const title = t("settings-sound-" + target + "-device");
@@ -60,57 +97,66 @@ function deviceCard(target: "input" | "output") {
     if (id === undefined) return;
     const device = () => current()!;
     const muted = createMemo(() => device().muted);
-    const description = createMemo(() => device().description);
-    const icon = () => (input ? (muted() ? "mic-off" : "mic") : muted() ? "volume-x" : "volume-2");
-
+    const port = createMemo(() => device().ports.find((p) => p.name === device().port)?.description);
+    const max = createMemo(() => (input ? 1 : maximum()));
+    const icon = input ? "mic" : "speaker";
+    const volume = () => device().volume;
     return (
-      <view class="grow w-0 flex-col gap-3 bg-raised p-4 rounded-[18px]" style={{ minWidth: 248 }}>
-        <view class="items-center gap-2">
-          <view class="text-sm text-muted grow min-w-0 truncate">{title}</view>
-          {() =>
-            preview() ? (
-              <Icon name={icon()} size={20} />
-            ) : (
-              <IconButton
-                icon={icon()}
-                selected={muted}
-                label={t(muted() ? "settings-sound-unmute" : "settings-sound-mute", { name: description() })}
-                onClick={() => audio("mute", { target, index: id, muted: !device().muted })}
-              />
-            )
-          }
-        </view>
-        {() => (
+      <view class="grow w-0 flex-col gap-[18px] bg-raised p-[18px] rounded-[22px]" style={{ minWidth: 260, minHeight: 212 }}>
+        <view class="gap-3.5 items-center">
           <view
-            class="gap-2 items-center rounded-[10px] py-1"
-            style={{ hover: canChoose() ? { background: colors.hover } : undefined }}
-            accessibility={canChoose() ? { role: "button", label: title } : undefined}
-            onClick={
-              canChoose()
-                ? () =>
-                    chooseOption(
-                      title,
-                      options(items()),
-                      () => current()?.name ?? null,
-                      (name) => audio("default", { target, name }),
-                    )
-                : undefined
-            }
+            class="size-11 items-center justify-center rounded-[13px] shrink-0"
+            style={() => ({ background: tint("devices") })}
           >
-            <view class="text-lg font-semibold grow min-w-0 truncate">{() => device().description}</view>
-            {canChoose() && <Icon name="chevron-down" size={15} />}
+            <Icon name={icon} size={24} color="#ffffff" />
           </view>
-        )}
-        {preview() ? (
-          <view class="text-sm text-muted">{() => percent(device().volume)}</view>
-        ) : (
-          levelControl(
-            t(input ? "settings-sound-input-level" : "settings-sound-volume"),
-            () => device().volume,
-            (volume) => audio("volume", { target, index: id, volume }),
-            true,
-          )
-        )}
+          <view class="flex-col grow min-w-0 gap-1">
+            {() => (
+              <view
+                class="gap-1.5 items-center rounded-lg"
+                style={{ hover: canChoose() ? { background: colors.hover } : undefined }}
+                accessibility={canChoose() ? { role: "button", label: title } : undefined}
+                onClick={
+                  canChoose()
+                    ? () =>
+                        chooseOption(
+                          title,
+                          options(items()),
+                          () => current()?.name ?? null,
+                          (name) => audio("default", { target, name }),
+                        )
+                    : undefined
+                }
+              >
+                <view class="text-[17px] font-semibold min-w-0 truncate">{() => device().description}</view>
+                {canChoose() && <Icon name="chevron-down" size={14} color={colors.muted} />}
+              </view>
+            )}
+            {() => port() && <view class="text-[13px] text-muted truncate">{port}</view>}
+          </view>
+        </view>
+        <view class="grow flex-col justify-end">{meter(input, muted)}</view>
+        <view class="items-center gap-3">
+          {() => (
+            <IconButton
+              icon={muted() ? (input ? "mic-off" : "volume-x") : icon}
+              disabled={preview}
+              selected={muted}
+              label={t(muted() ? "settings-sound-unmute" : "settings-sound-mute", { name: device().description })}
+              onClick={() => audio("mute", { target, index: id, muted: !muted() })}
+            />
+          )}
+          {() => (
+            <Slider
+              label={t(input ? "settings-sound-input-level" : "settings-sound-volume")}
+              current={volume}
+              apply={(volume) => audio("volume", { target, index: id, volume })}
+              max={max()}
+              disabled={() => preview() || muted()}
+            />
+          )}
+          <view class="w-10 justify-end text-[13px] tabular-nums">{() => percent(volume())}</view>
+        </view>
       </view>
     );
   };
@@ -119,6 +165,7 @@ function deviceCard(target: "input" | "output") {
 function systemSounds() {
   return (
     <>
+      {toggle("loudness.event-sounds", "settings-sound-system")}
       {row(
         t("settings-sound-system-volume"),
         levelControl(
@@ -158,7 +205,7 @@ function apps() {
             () => volume,
             (v) => audio("volume", { target: "app", index, volume: v }),
             0,
-            1,
+            maximum(),
             0.05,
             percent,
           )}
@@ -208,6 +255,14 @@ export function SoundPage() {
   const appCount = createMemo(() => sound()?.apps.length ?? 0);
   const profilesVisible = createMemo(() => !preview() && !!sound()?.cards.length);
   const state = createMemo(() => (sound() === undefined ? "loading" : sound() ? "ready" : "unavailable"));
+  const output = createMemo(() => active("output"));
+  const hasOutput = createMemo(() => !!output());
+  const hasBalance = createMemo(() => output()?.balance != null);
+  const hasPorts = createMemo(() => [active("input"), output()].some((d) => d && d.ports.length > 1));
+  if (!preview())
+    createEffect(() => {
+      if (state() === "ready") audio("meter", { enabled: displaysOn() });
+    });
   return (
     <>
       {() =>
@@ -216,51 +271,89 @@ export function SoundPage() {
         ) : state() === "unavailable" ? (
           <view class="text-sm text-muted py-3">{t("settings-adler-audio-unavailable")}</view>
         ) : (
-          <view class="flex-wrap gap-3 mb-3">
+          <view class="flex-wrap gap-3 mb-6">
             {deviceCard("output")}
             {deviceCard("input")}
           </view>
         )
       }
-      <view class="flex-wrap gap-2">
+      <view class="flex-col gap-2">
+        <view class="gap-2 flex-wrap">
+          {() =>
+            appCount() > 0 &&
+            details("settings-sound-apps", "layout-grid", apps, t("settings-sound-apps-playing", { count: appCount() }))
+          }
+          {details("settings-sound-system", "bell", systemSounds, () =>
+            t(read("loudness.event-sounds") ? "settings-sound-system-on" : "settings-sound-system-off"),
+          )}
+          {() => !appCount() && profilesVisible() && details("settings-sound-profiles", "sliders-horizontal", profiles)}
+        </view>
         {() =>
-          appCount() > 0 &&
-          details("settings-sound-apps", "layout-grid", apps, t("settings-sound-apps-playing", { count: appCount() }))
+          !!appCount() && profilesVisible() && <view>{details("settings-sound-profiles", "sliders-horizontal", profiles)}</view>
         }
-        {details("settings-sound-system", "bell", systemSounds)}
-        {() => profilesVisible() && details("settings-sound-profiles", "sliders-horizontal", profiles)}
       </view>
-      {() => {
-        const output = active("output");
-        if (!output || preview() || output.balance === null) return;
-        return (
-          <view class="mt-3 flex-col">
-            {stepper(
-              "settings-sound-balance",
-              () => output.balance!,
-              (balance) => audio("balance", { index: output.index, balance }),
-              -1,
-              1,
-              0.05,
-              balance,
-            )}
-          </view>
-        );
-      }}
-      {!preview() &&
-        (["output", "input"] as const).map((target) => () => {
-          const device = active(target);
-          return (
-            device &&
-            device.ports.length > 1 &&
-            picker(
-              t("settings-sound-" + target + "-connection"),
-              options(device.ports),
-              () => device.port,
-              (name) => audio("port", { target, index: device.index, name }),
-            )
-          );
-        })}
+      {() => hasOutput() && <MixOptions hasBalance={hasBalance} output={output} />}
+      {() =>
+        !preview() &&
+        hasPorts() &&
+        more("settings-sound-more", () =>
+          (["output", "input"] as const).map((target) => () => {
+            const device = active(target);
+            return (
+              device &&
+              device.ports.length > 1 &&
+              picker(
+                t("settings-sound-" + target + "-connection"),
+                options(device.ports),
+                () => device.port,
+                (name) => audio("port", { target, index: device.index, name }),
+              )
+            );
+          }),
+        )
+      }
     </>
+  );
+}
+
+function MixOptions({ output, hasBalance }: { output: () => Device | undefined; hasBalance: () => boolean }) {
+  const current = () => output()?.balance ?? 0;
+  return (
+    <view class="mt-6 gap-3 flex-wrap">
+      {() =>
+        hasBalance() && (
+          <view class="w-0 flex-col gap-3 p-4 rounded-[18px] bg-raised" style={{ grow: 2, minWidth: 244 }}>
+            <view class="justify-between text-sm">
+              <view>{t("settings-sound-balance")}</view>
+              <view class="text-muted">{() => balance(current())}</view>
+            </view>
+            <view class="items-center gap-3">
+              <Icon name="speaker" size={16} color={colors.muted} />
+              <Slider
+                min={-1}
+                label={t("settings-sound-balance")}
+                current={current}
+                format={balance}
+                apply={(value) => audio("balance", { index: output()!.index, balance: value })}
+                disabled={preview}
+              />
+              <Icon name="speaker" size={16} color={colors.muted} />
+            </view>
+          </view>
+        )
+      }
+      <view class="grow w-0 flex-col gap-2 bg-raised rounded-[18px] p-4" style={{ minWidth: 180 }}>
+        <view class="items-center justify-between">
+          <Icon name="volume-2" size={18} />
+          <Switch
+            label={t("settings-sound-louder")}
+            checked={() => maximum() > 1}
+            onChange={(on) => change({ "loudness.allow-volume-above-100-percent": on })}
+          />
+        </view>
+        <view class="text-sm">{t("settings-sound-louder")}</view>
+        <view class="text-[13px] text-muted">{t("settings-sound-louder-description")}</view>
+      </view>
+    </view>
   );
 }

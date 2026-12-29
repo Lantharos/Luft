@@ -1,5 +1,6 @@
+import { tint, type Tint } from "./tints";
 import { createMemo, createSignal, feed, type Child } from "@lantharos/adler";
-import { Icon, colors, t } from "@luft/porcelain";
+import { Icon, colors, language, t } from "@luft/porcelain";
 import type { Bluetooth, Network, SoundSnapshot, Trust } from "../../src/lib/bindings";
 import { change, read } from "../controls";
 import { run } from "../connections/common";
@@ -19,7 +20,7 @@ type Head = [
   number[],
   [string, number, number, number, boolean, boolean, boolean][],
 ];
-type Update = { status: { staged: unknown; current: { version: string | null } }; checked: boolean; available: unknown };
+type Update = { status: { staged: unknown; current: { version: string | null } }; checked: number | null; available: unknown };
 const monitors = feed<[number, boolean, Head[]] | null>("settings.display");
 const network = feed<Network | null>("settings.network");
 const bluetooth = feed<Bluetooth | null>("settings.bluetooth");
@@ -36,30 +37,38 @@ interface Tile {
   picture?: string | null;
   visual?: () => Child;
 }
+function cardTint(id: Destination): Tint {
+  if (id === "network") return "connections";
+  if (id === "wallpaper") return "look";
+  if (id === "system" || id === "updates") return "system";
+  if (id === "privacy") return "protection";
+  return "devices";
+}
+
 function Card({ tile, open, large }: { tile: Tile; open: (id: Destination) => void; large?: boolean }) {
   const { icon, title, detail, level, picture, visual } = tile;
   return (
     <view
       class="group grow min-w-0 w-0 flex-col rounded-[22px] bg-raised hover:bg-hover overflow-hidden py-4 px-[18px] gap-3"
       style={{ pressed: { opacity: 0.84 }, height: large ? 308 : 148, width: large ? 314 : 0, shrink: large ? 1 : 0 }}
-      onClick={() => open(tile.id)}
+      onClick={() => open(tile.id === "updates" ? "system" : tile.id)}
       accessibility={{ role: "button", label: title }}
     >
       {picture && (
         <image class="absolute inset-0 w-full h-full rounded-[22px] group-hover:opacity-90" src={picture} fit="cover" />
       )}
       <view>
-        <view
-          class="size-8 items-center justify-center rounded-[10px]"
-          style={{ background: picture ? "#15151577" : colors.selected }}
-        >
-          <Icon name={icon} size={19} color={picture ? "#ffffff" : colors.text} />
+        <view class="size-8 items-center justify-center rounded-[10px]" style={{ background: tint(cardTint(tile.id)) }}>
+          <Icon name={icon} size={19} color="#ffffff" />
         </view>
       </view>
       {visual ? visual() : <view class="grow" />}
       {level !== undefined && (
         <view class="h-2 rounded-full bg-selected">
-          <view class="rounded-full bg-accent" style={{ width: `${Math.min(1, Math.max(level, 0)) * 100}%` }} />
+          <view
+            class="rounded-full"
+            style={{ background: colors.accent, width: `${Math.min(1, Math.max(level, 0)) * 100}%` }}
+          />
         </view>
       )}
       <view class="flex-col gap-px" style={picture ? { textShadow: { y: 1, blur: 6, color: "#00000099" } } : undefined}>
@@ -82,15 +91,24 @@ function connection(): Tile {
   const active = wifi?.networks.find((n) => n.state === "connected");
   const wired = data?.wired.find((n) => n.state === "connected");
   const device = active ? wifi?.device : wired?.device;
+  const wiredTitle = wired?.phone
+    ? wired.name || t("settings-network-phone")
+    : data && data.wired.filter((item) => !item.phone).length > 1 && wired
+      ? t("settings-network-ethernet-named", { name: wired.name })
+      : t("settings-network-ethernet");
   const levels = { excellent: "excellent", good: "good", ok: "fair", weak: "weak", none: "weak" };
   return {
     id: "network",
     icon: active || !wired ? "wifi" : "ethernet-port",
-    title: active?.ssid ?? wired?.name ?? t(wifi?.enabled === false ? "settings-home-wifi-off" : "settings-home-offline"),
+    title:
+      active?.ssid ?? (wired ? wiredTitle : t(wifi?.enabled === false ? "settings-home-wifi-off" : "settings-home-offline")),
     detail: active
       ? t("settings-home-signal", { quality: t("settings-network-signal-" + levels[signalLevel(active.strength)]) })
       : wired?.speed
-        ? wired.speed + " Mb/s"
+        ? new Intl.NumberFormat(language, {
+            style: "unit",
+            unit: wired.speed >= 1000 ? "gigabit-per-second" : "megabit-per-second",
+          }).format(wired.speed >= 1000 ? wired.speed / 1000 : wired.speed)
         : undefined,
     visual: device ? () => <Traffic device={device} /> : undefined,
   };
@@ -135,6 +153,7 @@ function smallTiles(): Tile[] {
       level: storage.used,
     });
   const update = updates();
+  const [release, number] = (update?.status.current.version || os).split("-nightly.");
   cards.push({
     id: "updates",
     icon: "refresh-cw",
@@ -147,7 +166,7 @@ function smallTiles(): Tile[] {
             ? "settings-home-up-to-date"
             : "settings-home-never-checked",
     ),
-    detail: update?.status.current.version || os,
+    detail: number ? t("settings-version-nightly", { release: release!, number }) : release,
   });
   const battery = power()?.battery;
   if (battery)
@@ -163,7 +182,7 @@ function smallTiles(): Tile[] {
     const { disk, secureBoot, startup } = trust;
     const safe = disk.encrypted && !disk.secureBootChanged && !disk.tpmRefused && secureBoot !== "off" && !startup.withoutKey;
     cards.push({
-      id: "encryption",
+      id: "privacy",
       icon: safe ? "shield-check" : "shield-alert",
       title: t(safe ? "settings-home-protected" : "settings-home-could-be-safer"),
       detail: t(disk.encrypted ? "settings-home-encrypted" : "settings-home-not-encrypted"),
@@ -190,7 +209,7 @@ function quick(icon: string, id: string, checked: () => boolean, choose: (next: 
         class="size-[34px] items-center justify-center rounded-full"
         style={() => ({ background: checked() ? colors.accent : colors.selected })}
       >
-        {() => <Icon name={icon} size={16} color={checked() ? { light: "#ffffff", dark: "#30241b" } : colors.text} />}
+        {() => <Icon name={icon} size={16} color={checked() ? colors.accentText : colors.text} />}
       </view>
       <view class="grow w-0 text-sm font-medium">{label}</view>
     </view>
@@ -224,7 +243,7 @@ export function Home({ open, visible }: { open: (id: Destination) => void; visib
       </view>
       {() => {
         const tiles = output();
-        const columns = !wide() ? 2 : tiles.length === 5 || tiles.length === 6 ? 3 : 4;
+        const columns = wide() ? 4 : 2;
         return Array.from({ length: Math.ceil(tiles.length / columns) }, (_, i) => (
           <view class="gap-3">
             {tiles.slice(i * columns, i * columns + columns).map((tile) => (

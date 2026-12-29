@@ -126,7 +126,7 @@ export function NavItem(props: Action & { quiet?: boolean; plate?: Color }) {
           class="items-center justify-center size-6 rounded-[7px] shrink-0"
           style={() => ({ background: props.plate, groupPressed: motion() === "full" ? { scale: 0.88 } : undefined })}
         >
-          <Icon name={props.icon} size={16} color="#ffffff" />
+          <Icon name={props.icon} size={14} color="#ffffff" />
         </view>
       ) : (
         <Icon name={props.icon} size={props.quiet ? 15 : 17} color={props.quiet ? colors.muted : colors.text} />
@@ -148,7 +148,7 @@ export function Switch(props: { checked: Flag; label: string; onChange: (value: 
   const checked = () => active(props.checked);
   return (
     <view
-      class="w-[42px] h-[24px] p-[3px] rounded-full shrink-0 group"
+      class="w-[52px] h-[30px] p-[3px] rounded-full shrink-0 group"
       style={() => ({
         background: checked() ? colors.accent : colors.selected,
         hover: { opacity: 0.9 },
@@ -158,14 +158,14 @@ export function Switch(props: { checked: Flag; label: string; onChange: (value: 
       accessibility={() => ({ role: "switch", label: props.label, checked: checked() })}
     >
       <view
-        class="w-[18px] h-[18px] rounded-full"
+        class="size-6 rounded-full"
         style={() => ({
-          x: checked() ? 18 : 0,
+          x: checked() ? 22 : 0,
           groupPressed: motion() === "full" ? { scale: 0.84 } : undefined,
           settle: "arrive",
           settleDuration: 270,
           boxShadow: { y: 1, blur: 3, color: "#00000028" },
-          background: checked() ? { light: "#ffffff", dark: "#30241b" } : colors.text,
+          background: checked() ? colors.accentText : "#ffffff",
         })}
       />
     </view>

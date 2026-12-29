@@ -1,9 +1,11 @@
-import { createMemo, createSignal, type Child } from "@lantharos/adler";
+import { createEffect, onCleanup, post, createMemo, createSignal, type Child } from "@lantharos/adler";
 import { colors, Icon, language, t } from "@luft/porcelain";
 import { change, read, row, segment } from "./controls";
 import { details, type Destination, type Detail } from "./pages";
 import { mainEdge, presetIn } from "../../../../packages/web/taskbar/src/index";
 import { arrangement, bars, currentWallpaper } from "./visual/desktop";
+import { ticker } from "./devices/clock";
+import { ExtensionRows } from "./extensions/page";
 import { NavGrid } from "./visual/navigation";
 
 const accents = [
@@ -87,35 +89,109 @@ export function appearanceStyle() {
   );
 }
 
-function LockClock() {
-  const now = new Date();
-  const date = new Intl.DateTimeFormat(language, { weekday: "long", month: "long", day: "numeric" }).format(now);
-  const time = createMemo(() =>
-    new Intl.DateTimeFormat(language, {
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: read("interface.clock-format") === "12h" ? "h12" : "h23",
-    })
-      .formatToParts(now)
-      .filter(({ type }) => type === "hour" || type === "minute")
-      .map(({ value }) => value),
-  );
-  const face = () => read<string>("luft.lock-screen-clock");
-  const above = () => read("luft.lock-screen-date") === "above";
-  const caption = () => <view class="text-[11px] font-medium text-white">{date}</view>;
+const faces = {
+  monument: { family: "Open Runde", weight: 600, height: 30, tracking: -0.035 },
+  centered: { family: "Open Runde", weight: 600, height: 20, tracking: -0.04 },
+  stacked: { family: "Open Runde", weight: 700, height: 26, tracking: -0.03 },
+  serif: { family: "Noto Serif", weight: 300, height: 21, tracking: -0.025 },
+  heavy: { family: "Noto Sans", weight: 900, height: 20, tracking: -0.05 },
+  thin: { family: "Noto Sans", weight: 100, height: 22, tracking: -0.03 },
+};
+
+function LockPicture() {
+  const picture = createMemo(() => {
+    const path = read<string>("luft.lock-screen-picture");
+    return (path.endsWith("/") ? read<string>("luft.lock-screen-picture-shown") : path) || currentWallpaper();
+  });
+  const material = () => read<string>("luft.lock-screen-material");
+  createEffect(() => {
+    if (picture() && material() !== "clear")
+      post("settings.lock", {
+        picture: picture(),
+        material: material(),
+        dark: read("interface.color-scheme") === "prefer-dark",
+      });
+    else post("settings.lock", null);
+  });
+  onCleanup(() => post("settings.lock", null));
   return (
-    <view class="absolute inset-0 flex-col items-center justify-center bg-black/30">
+    <>
+      {() =>
+        picture() && (
+          <image
+            class="absolute inset-0 w-full h-full group-hover:opacity-90"
+            src={material() === "clear" ? picture()! : "frame:settings.lock"}
+            fit="cover"
+          />
+        )
+      }
+      <LockClock />
+    </>
+  );
+}
+
+function LockClock() {
+  const now = ticker();
+  const [height, resize] = createSignal(180);
+  const dark = () => read("interface.color-scheme") === "prefer-dark";
+  const face = () => read<keyof typeof faces>("luft.lock-screen-clock");
+  const above = () => read("luft.lock-screen-date") === "above";
+  const date = new Intl.DateTimeFormat(language, { weekday: "long", month: "long", day: "numeric" });
+  const clock = createMemo(
+    () =>
+      new Intl.DateTimeFormat(language, {
+        hour: face() === "stacked" ? "2-digit" : "numeric",
+        minute: "2-digit",
+        second: face() !== "stacked" && read("interface.clock-show-seconds") ? "2-digit" : undefined,
+        hourCycle: read("interface.clock-format") === "12h" ? "h12" : "h23",
+      }),
+  );
+  const time = () =>
+    face() === "stacked"
+      ? clock()
+          .formatToParts(now())
+          .filter(({ type }) => type === "hour" || type === "minute")
+          .map((part) => part.value)
+          .join("\n")
+      : clock().format(now());
+  const color = () => read<string>("luft.lock-screen-clock-color") || (dark() ? "#f8f5eb" : "#24211e");
+  const caption = () => (
+    <view style={() => ({ color: color(), fontWeight: 500, fontSize: Math.max(7, height() * 0.0215) })}>
+      {() => date.format(now())}
+    </view>
+  );
+  return (
+    <view
+      class="absolute inset-0 flex-col"
+      onLayout={(_, h) => resize(h)}
+      style={() => {
+        const place = read<string>("luft.lock-screen-clock-place");
+        const edge = height() * 0.05;
+        return {
+          gap: height() * 0.02,
+          padding: [edge, edge, edge, edge],
+          justify: place.startsWith("middle") ? "center" : place.startsWith("top") ? "start" : "end",
+          align: place.endsWith("center") ? "center" : place.endsWith("end") ? "end" : "start",
+        };
+      }}
+    >
       {() => above() && caption()}
       <view
-        class="text-white text-center tabular-nums"
-        style={() => ({
-          fontSize: face() === "stacked" ? 30 : 38,
-          fontWeight: face() === "thin" ? 200 : face() === "heavy" ? 900 : 600,
-          fontFamily: face() === "serif" ? "Noto Serif" : undefined,
-          textShadow: { y: 1, blur: 5, color: "#00000065" },
-        })}
+        class="text-center tabular-nums"
+        style={() => {
+          const selected = faces[face()];
+          const size = selected.height * read<number>("luft.lock-screen-clock-size") * 0.009 * height();
+          return {
+            fontSize: size,
+            fontFamily: selected.family,
+            fontWeight: selected.weight,
+            tracking: selected.tracking,
+            color: color(),
+            textShadow: { y: 1, blur: 3, color: "#00000033" },
+          };
+        }}
       >
-        {() => time().join(face() === "stacked" ? "\n" : ":")}
+        {time}
       </view>
       {() => !above() && caption()}
     </view>
@@ -173,10 +249,12 @@ export function Appearance({ open, visible }: { open: (id: Destination) => void;
                 class="overflow-hidden bg-recess"
                 style={() => ({ height: Math.round(((pictures.length === 1 ? width() * 2 + 8 : width()) * 9) / 16) })}
               >
-                {() =>
-                  path() && <image class="absolute inset-0 w-full h-full group-hover:opacity-90" src={path()!} fit="cover" />
-                }
-                {id === "lock" && <LockClock />}
+                {id === "lock" ? (
+                  <LockPicture />
+                ) : (
+                  () =>
+                    path() && <image class="absolute inset-0 w-full h-full group-hover:opacity-90" src={path()!} fit="cover" />
+                )}
               </view>,
             ),
           )}
@@ -234,12 +312,10 @@ export function Appearance({ open, visible }: { open: (id: Destination) => void;
           values={{
             taskbar: taskbarName,
             glass: details.glass.description,
-            icons: details.icons.description,
-            pointer: details.pointer.description,
-            text: details.text.description,
           }}
         />
       </view>
+      {visible("extensions") && <ExtensionRows page="appearance" />}
     </view>
   );
 }

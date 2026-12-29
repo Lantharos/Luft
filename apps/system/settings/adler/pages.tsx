@@ -2,7 +2,6 @@ import { Themes } from "./visual/themes";
 import { DesktopOptions, StartLooks } from "./visual/launcher";
 import { AppIcons, Materials } from "./visual/styles";
 import { Motion, Accessibility, CursorSize } from "./visual/accessibility";
-import { tile, toggleTile } from "./visual/choices";
 import { Windows } from "./visual/windows";
 import { Login } from "./accounts/login";
 import { KeyringPage } from "./privacy/keyring";
@@ -27,12 +26,17 @@ import { Apps, Defaults, System } from "./sections/system";
 import { WEB_SEARCH } from "../src/lib/panels/personalization/appearance/taskbar/gust/options";
 
 import { ClockStyles, TextSize, textSize } from "./previews";
-import { adjust, change, heading, section, options, read, select, toggle } from "./controls";
+import { adjust, change, options, read, select, toggle } from "./controls";
 
-interface Page {
+export interface Navigation {
+  open(id: Destination): void;
+  visible(id: Destination): boolean;
+}
+
+export interface Page {
   icon: string;
   title: string;
-  body(): Child;
+  body(navigation: Navigation): Child;
   description?(): string;
 }
 
@@ -74,12 +78,21 @@ export const details = {
     description: () => t("settings-lock-" + read("luft.lock-screen-clock")),
     body: () => [
       <ClockStyles />,
+      picker(
+        t("settings-lock-material"),
+        ["frosted", "fluted", "luca", "maris", "rina", "clear"].map((id) => ({
+          id,
+          label: t((["frosted", "fluted", "clear"].includes(id) ? "settings-lock-" : "settings-appearance-glass-") + id),
+        })),
+        () => read<string>("luft.lock-screen-material"),
+        (value) => change({ "luft.lock-screen-material": value }),
+      ),
       select("luft.lock-screen-date", "settings-lock-date", ["above", "below"], "settings-lock"),
       select("luft.lock-screen-transition", "settings-lock-transition", ["fade", "slide"], "settings-lock"),
     ],
   },
   text: {
-    title: "settings-appearance-text-size",
+    title: "settings-appearance-text",
     icon: "type",
     description: size,
     body: () => [<TextSize />, toggle("seeing.high-contrast", "settings-accessibility-high-contrast")],
@@ -91,7 +104,7 @@ export const details = {
     body: AppIcons,
   },
   pointer: {
-    title: "settings-pointer",
+    title: "settings-page-cursors",
     icon: "mouse-pointer-2",
     description: () => t("settings-taskbar-size-pixels", { size: read<number>("interface.cursor-size") }),
     body: () => [
@@ -134,13 +147,13 @@ export const details = {
       <Motion />,
     ],
   },
-} satisfies Record<string, Page>;
+};
 
 export const panels = {
   encryption: { title: "settings-page-encryption", icon: "lock-keyhole", body: Encryption },
   updates: { title: "settings-page-updates", icon: "download", body: Updates },
-  startup: { title: "settings-apps-startup", icon: "app-window", body: Startup },
-  permissions: { title: "settings-apps-permissions", icon: "shield-check", body: Permissions },
+  startup: { title: "settings-apps-startup", icon: "app-window", body: () => <Startup /> },
+  permissions: { title: "settings-apps-permissions", icon: "shield-check", body: () => <Permissions /> },
   network: { title: "settings-page-network", icon: "wifi", body: NetworkPage },
   bluetooth: { title: "settings-page-bluetooth", icon: "bluetooth", body: BluetoothPage },
   display: { title: "settings-page-display", icon: "monitor", body: Displays },
@@ -167,7 +180,7 @@ export const panels = {
   },
   sounds: { title: "settings-page-sound", icon: "volume-2", body: SoundPage },
   keyboard: { title: "settings-page-keyboard", icon: "keyboard", body: Keyboard },
-  mouse: { title: "settings-page-mouse", icon: "mouse", body: Mouse },
+  mouse: { title: "settings-page-mouse", icon: "mouse", body: () => <Mouse /> },
   printers: { title: "settings-page-printers", icon: "printer", body: Printers },
   pen: { title: "settings-page-pen", icon: "input-tablet", body: Pen },
   defaults: { title: "settings-apps-defaults", icon: "layout-grid", body: Defaults },
@@ -188,46 +201,9 @@ export const panels = {
   privacy: {
     title: "settings-page-privacy-security",
     icon: "shield-check",
-    body: () => [
-      heading("settings-privacy-app-access"),
-      <view class="gap-2 flex-wrap">
-        {tile("location.enabled", "settings-privacy-location-services", "map-pin")}
-        {toggleTile(
-          "settings-privacy-camera-allow",
-          "camera",
-          () => !read("privacy.disable-camera"),
-          (on) => change({ "privacy.disable-camera": !on }),
-        )}
-        {toggleTile(
-          "settings-privacy-microphone-allow",
-          "mic",
-          () => !read("privacy.disable-microphone"),
-          (on) => change({ "privacy.disable-microphone": !on }),
-        )}
-      </view>,
-      section(
-        "settings-privacy-screen-lock",
-        toggle("screensaver.lock-enabled", "settings-privacy-lock-when-off"),
-        adjust("screensaver.lock-delay", "settings-privacy-lock-after", 0, 3600, 60, (v) =>
-          v ? t("settings-power-duration-minutes", { minutes: v / 60 }) : t("settings-privacy-lock-immediately"),
-        ),
-        toggle("notifications.show-in-lock-screen", "settings-lock-show-notifications"),
-        toggle("luft.lock-screen-content", "settings-lock-show-content"),
-      ),
-      section("settings-privacy-online", toggle("luft.online-lookups", "settings-privacy-lookups")),
-      section(
-        "settings-privacy-cleanup",
-        toggle("privacy.remove-old-trash-files", "settings-privacy-empty-trash"),
-        toggle("privacy.remove-old-temp-files", "settings-privacy-delete-temp"),
-        toggle("housekeeping.remove-old-screenshots", "settings-privacy-delete-screenshots"),
-        adjust("privacy.old-files-age", "settings-privacy-delete-after", 1, 365, 1, (days) =>
-          t("settings-adler-days", { days }),
-        ),
-      ),
-      <Privacy />,
-    ],
+    body: Privacy,
   },
-} satisfies Record<string, Page>;
+};
 
 export type Detail = keyof typeof details;
 export type Destination = keyof typeof panels | Detail | "appearance" | "wallpaper" | "home" | "input";

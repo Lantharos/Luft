@@ -2,7 +2,7 @@ import { startupControls, type StartupState } from "./startup";
 import { homes } from "./homes";
 import { turnOn, unlocking } from "./unlocking";
 import { feed } from "@lantharos/adler";
-import { Button, Spinner, t } from "@luft/porcelain";
+import { colors, Button, Spinner, t } from "@luft/porcelain";
 import { heading } from "../controls";
 import { computer, Feature, jump } from "../sections/shared";
 import { confirm, perform } from "./action";
@@ -108,7 +108,7 @@ export function Encryption() {
           )}
         {(disk.encrypting === "encrypting" || disk.encrypting === "waiting") && (
           <view class="h-2 rounded-full bg-recess my-3 overflow-hidden">
-            <view class="bg-accent rounded-full" style={{ width: `${disk.progress * 100}%` }} />
+            <view class="rounded-full" style={{ background: colors.accent, width: `${disk.progress * 100}%` }} />
           </view>
         )}
         {disk.encrypted && disk.privateHomes && homes(disk, state.needsRecovery)}

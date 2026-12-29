@@ -1,5 +1,5 @@
 import { after, createEffect, createMemo, createSignal, feed, onCleanup } from "@lantharos/adler";
-import { IconButton, t } from "@luft/porcelain";
+import { colors, IconButton, t } from "@luft/porcelain";
 import type { Brightness } from "../../src/lib/bindings";
 import { run } from "../connections/common";
 import { heading, row } from "../controls";
@@ -11,12 +11,35 @@ interface Monitor {
   builtin: boolean;
 }
 
-export function levelControl(label: string, current: () => number, apply: (value: number) => void, full = false) {
-  const [width, resize] = createSignal(0),
-    [draft, setDraft] = createSignal<number | null>(null);
+interface SliderProps {
+  label: string;
+  current: () => number;
+  apply: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  format?: (value: number) => string;
+  disabled?: () => boolean;
+}
+
+const percent = (value: number) => Math.round(value * 100) + "%";
+
+export function Slider({
+  label,
+  current,
+  apply,
+  min = 0,
+  max = 1,
+  step = 0.01,
+  format = percent,
+  disabled = () => false,
+}: SliderProps) {
+  const [width, resize] = createSignal(0);
+  const [draft, setDraft] = createSignal<number | null>(null);
   const value = () => draft() ?? current();
-  let start = 0,
-    pointer = 0;
+  const ratio = () => Math.min(1, Math.max(0, (value() - min) / (max - min)));
+  let pointer = 0,
+    start = 0;
   let stop: (() => void) | undefined;
   const clear = () => {
     stop?.();
@@ -26,59 +49,69 @@ export function levelControl(label: string, current: () => number, apply: (value
   onCleanup(() => stop?.());
   createEffect(() => {
     const pending = draft();
-    if (pending !== null && Math.abs(current() - pending) < 0.005) clear();
+    if (pending !== null && Math.abs(current() - pending) < step / 2) clear();
   });
-  const change = (next: number) => {
-    const amount = Math.round(Math.max(0, Math.min(1, next)) * 100) / 100;
+  const at = (x: number) => {
+    if (disabled()) return;
+    const position = Math.min(1, Math.max(0, (x - 7) / Math.max(1, width() - 14)));
+    const amount = Number(Math.min(max, min + Math.round((position * (max - min)) / step) * step).toFixed(5));
     if (amount === value()) return;
     stop?.();
     stop = after(1500, clear);
     setDraft(amount);
     apply(amount);
   };
-  const at = (x: number) => change((x - 7) / Math.max(1, width() - 14));
+  return (
+    <view
+      class="grow min-w-0 h-8 items-center group"
+      style={() => ({ opacity: disabled() ? 0.5 : 1 })}
+      onLayout={resize}
+      onMove={(x) => (pointer = x)}
+      onClick={() => at(pointer)}
+      onDrag={{
+        start: (x) => {
+          start = pointer = x;
+          at(x);
+        },
+        move: (dx) => at(start + dx),
+      }}
+      accessibility={() => ({ role: "slider", label: label + " " + format(value()), disabled: disabled() })}
+    >
+      <view class="grow h-1.5 rounded-full bg-selected">
+        <view class="h-full rounded-full" style={() => ({ background: colors.accent, width: `${ratio() * 100}%` })} />
+      </view>
+      <view
+        class="absolute size-[14px] rounded-full"
+        style={() => ({
+          background: colors.accent,
+          x: ratio() * (width() - 14),
+          groupPressed: disabled() ? undefined : { scale: 1.13 },
+          settle: "follow",
+          boxShadow: { y: 1, blur: 3, color: "#00000044" },
+        })}
+      />
+    </view>
+  );
+}
+
+export function levelControl(label: string, current: () => number, apply: (value: number) => void, full = false) {
+  const step = (amount: number) => apply(Math.min(1, Math.max(0, Math.round((current() + amount) * 100) / 100)));
   return (
     <view class="items-center gap-2" style={full ? { width: "100%" } : { width: 312, maxWidth: "63%" }}>
       <IconButton
         icon="minus"
         label={t("settings-datetime-decrease", { label })}
-        disabled={() => value() <= 0}
-        onClick={() => change(value() - 0.05)}
+        disabled={() => current() <= 0}
+        onClick={() => step(-0.05)}
       />
-      <view
-        class="grow h-8 items-center group"
-        onLayout={resize}
-        onMove={(x) => (pointer = x)}
-        onClick={() => at(pointer)}
-        onDrag={{
-          start: (x) => {
-            start = x;
-            at(x);
-          },
-          move: (dx) => at(start + dx),
-        }}
-        accessibility={() => ({ role: "slider", label: label + " " + Math.round(value() * 100) + "%" })}
-      >
-        <view class="grow h-1.5 rounded-full bg-selected">
-          <view class="h-full bg-accent rounded-full" style={() => ({ width: `${value() * 100}%` })} />
-        </view>
-        <view
-          class="absolute size-[14px] bg-accent rounded-full"
-          style={() => ({
-            x: value() * (width() - 14),
-            groupPressed: { scale: 1.13 },
-            settle: "follow",
-            boxShadow: { y: 1, blur: 3, color: "#00000044" },
-          })}
-        />
-      </view>
+      <Slider label={label} current={current} apply={apply} />
       <IconButton
         icon="plus"
         label={t("settings-datetime-increase", { label })}
-        disabled={() => value() >= 1}
-        onClick={() => change(value() + 0.05)}
+        disabled={() => current() >= 1}
+        onClick={() => step(0.05)}
       />
-      <view class="text-sm text-muted tabular-nums w-11 justify-end">{() => Math.round(value() * 100) + "%"}</view>
+      <view class="text-sm text-muted tabular-nums w-11 justify-end">{() => percent(current())}</view>
     </view>
   );
 }

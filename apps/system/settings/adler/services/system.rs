@@ -40,6 +40,7 @@ pub(super) fn identify(out: &Sender) {
         "settings.system",
         &json!({
             "name":glib::host_name().as_str(),
+            "screenReader":glib::find_program_in_path("orca").is_some(),
             "user":glib::real_name().to_string_lossy(),
             "login":glib::user_name().to_string_lossy(),
             "os":glib::os_info("PRETTY_NAME").as_deref(),

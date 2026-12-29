@@ -22,7 +22,7 @@ async fn post() -> Result<Proxy<'static>, String> {
         .map_err(failed)
 }
 
-async fn state(Empty {}: Empty) -> Result<PostState, String> {
+pub async fn state(Empty {}: Empty) -> Result<PostState, String> {
     let post = post().await?;
     Ok(PostState {
         alias: post.get_property("Alias").await.map_err(failed)?,
@@ -30,24 +30,26 @@ async fn state(Empty {}: Empty) -> Result<PostState, String> {
     })
 }
 
+pub async fn start_pairing(Empty {}: Empty) -> Result<String, String> {
+    post()
+        .await?
+        .call("StartPairing", &())
+        .await
+        .map_err(failed)
+}
+
+pub async fn stop_pairing(Empty {}: Empty) -> Result<(), String> {
+    post().await?.call("StopPairing", &()).await.map_err(failed)
+}
+
+pub fn get_localsend(Token { token }: Token) -> Result<(), String> {
+    launch::open_web_link(LOCALSEND, token.as_deref())
+}
+
 pub fn register(window: SabineWindow) -> SabineWindow {
     window
         .command_async("post_state", state)
-        .command_async("post_start_pairing", |Empty {}| async move {
-            post()
-                .await?
-                .call::<_, _, String>("StartPairing", &())
-                .await
-                .map_err(failed)
-        })
-        .command_async("post_stop_pairing", |Empty {}| async move {
-            post()
-                .await?
-                .call::<_, _, ()>("StopPairing", &())
-                .await
-                .map_err(failed)
-        })
-        .command("post_get_localsend", |Token { token }| {
-            launch::open_web_link(LOCALSEND, token.as_deref())
-        })
+        .command_async("post_start_pairing", start_pairing)
+        .command_async("post_stop_pairing", stop_pairing)
+        .command("post_get_localsend", get_localsend)
 }

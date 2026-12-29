@@ -11,7 +11,7 @@ use luft_app::Events;
 use sabine::AppEvent;
 
 use super::card::Card;
-use super::meter::Meter;
+use super::meter::{Level, Meters, SOUND_LEVEL};
 use super::model::{App, Device, SoundSnapshot, State, scaled};
 use super::service::Command;
 use super::{Direction, Target};
@@ -25,7 +25,7 @@ type Done = Box<dyn FnOnce(&Pulse)>;
 pub struct Pulse {
     context: Rc<RefCell<Context>>,
     state: Rc<RefCell<State>>,
-    meters: Rc<RefCell<[Option<Meter>; 2]>>,
+    meters: Rc<RefCell<Meters>>,
     metering: Rc<Cell<bool>>,
     events: Events,
 }
@@ -265,20 +265,16 @@ impl Pulse {
 
     fn sync_meter(&self) {
         let state = self.state.borrow();
-        let devices = [
-            (Direction::Output, state.default_output.clone()),
-            (Direction::Input, state.default_input.clone()),
-        ];
-        drop(state);
-        let mut meters = self.meters.borrow_mut();
-        for ((direction, device), meter) in devices.into_iter().zip(meters.iter_mut()) {
-            if !self.metering.get() || device.is_empty() {
-                *meter = None;
-            } else if meter.as_ref().is_none_or(|meter| meter.device() != device) {
-                *meter = None;
-                *meter = Meter::start(direction, device, self.events.clone());
-            }
-        }
+        let devices = self
+            .metering
+            .get()
+            .then_some((state.default_output.as_str(), state.default_input.as_str()));
+        let events = self.events.clone();
+        self.meters
+            .borrow_mut()
+            .follow(devices, move |direction, peak| {
+                events.emit(SOUND_LEVEL, Level { direction, peak });
+            });
     }
 
     fn current_volume(&self, target: Target, index: u32) -> Option<ChannelVolumes> {

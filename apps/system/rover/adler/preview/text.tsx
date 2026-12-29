@@ -84,7 +84,8 @@ function paragraph([style, value]: Block) {
     case "link":
       return (
         <view
-          class="text-[13px] text-accent truncate"
+          class="text-[13px] truncate"
+          style={{ color: colors.accent }}
           accessibility={{ role: "button", label: value }}
           onClick={() => open(value)}
         >

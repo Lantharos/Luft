@@ -1,8 +1,11 @@
+import { Pairs } from "../visual/pairs";
+import { tint } from "../visual/tints";
+import { more } from "../sections/dashboard";
 import { createEffect, createSignal, feed, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, Icon, Switch, TextField, Spinner, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, IconButton, Switch, TextField, Spinner, t } from "@luft/porcelain";
 import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../../src/lib/bindings";
 import { heading, row } from "../controls";
-import { empty, computer, Feature, dialog, setDialog, info, picker, navigation } from "../sections/shared";
+import { empty, computer, dialog, setDialog, info, picker, navigation } from "../sections/shared";
 import { Action, close, confirm, loading, run } from "./common";
 
 function pairing(request: PairingRequest) {
@@ -86,7 +89,7 @@ export function BluetoothPage() {
     });
   });
   const preview = computer().preview;
-  const item = (device: BluetoothDevice, paired: boolean) => {
+  const item = (device: BluetoothDevice, paired: boolean, powered = true) => {
     const { kind, name, path, battery, connected } = device;
     const icons: Record<string, string> = {
       gamepad: "gamepad-2",
@@ -96,12 +99,56 @@ export function BluetoothPage() {
       other: "bluetooth",
     };
     const op = paired ? (connected ? "disconnect" : "connect") : "pair";
+    if (paired) {
+      const [busy, setBusy] = createSignal(false);
+      const toggle = () => {
+        if (!powered || preview || busy()) return;
+        setBusy(true);
+        run(op, path, undefined, () => setBusy(false));
+      };
+      const label = name || device.address;
+      return (
+        <view
+          class="grow w-0 h-[68px] rounded-[16px] bg-raised hover:bg-hover items-center gap-1.5 pr-2.5"
+          style={{ minWidth: 208 }}
+        >
+          <view
+            class="grow min-w-0 h-full pl-3.5 gap-3 items-center"
+            style={{ opacity: powered ? 1 : 0.45 }}
+            accessibility={() => ({
+              role: "button",
+              label: label + " " + t("settings-bluetooth-" + op),
+              disabled: preview || !powered || busy(),
+            })}
+            onClick={toggle}
+          >
+            <view
+              class="size-9 shrink-0 rounded-[11px] items-center justify-center"
+              style={() => ({ background: tint(connected ? "connections" : "system") })}
+            >
+              <Icon name={icons[kind] ?? kind} size={20} color="#ffffff" />
+            </view>
+            <view class="flex-col gap-0.5 min-w-0 grow">
+              <view class="truncate text-sm font-medium">{label}</view>
+              {connected && (
+                <view class="truncate text-[12.5px] text-muted">
+                  {battery === null
+                    ? t("settings-bluetooth-connected")
+                    : t("settings-bluetooth-connected-battery", { battery: battery + "%" })}
+                </view>
+              )}
+            </view>
+          </view>
+          {() => busy() && <Spinner />}
+          {!preview && <IconButton icon="info" label={t("settings-bluetooth-details")} onClick={() => details(device)} />}
+        </view>
+      );
+    }
     return (
       <view class="items-center gap-3 pl-2 h-[58px]">
         <Icon name={icons[kind] ?? kind} size={18} />
         <view class="grow min-w-0 truncate">{name || device.address}</view>
         {battery !== null && <view class="text-sm text-muted">{battery + "%"}</view>}
-        {paired && !preview && <Button label={t("settings-network-details")} onClick={() => details(device)} />}
         {!preview && (
           <Action
             label={t("settings-bluetooth-" + op)}
@@ -125,45 +172,61 @@ export function BluetoothPage() {
       s ? t("settings-bluetooth-visible-for", { minutes: s / 60 }) : t("settings-bluetooth-visible-until-off");
     return (
       <>
-        <Feature
-          icon="bluetooth"
-          title={a.name}
-          description={
-            data.hardwareBlocked
-              ? t("settings-bluetooth-hardware-off")
-              : a.discovering
-                ? t("settings-bluetooth-searching")
-                : undefined
-          }
-        >
-          {a.discovering && <Spinner />}
+        <view class="items-center gap-5 p-5 rounded-[22px] bg-raised">
+          <view
+            class="size-[58px] shrink-0 items-center justify-center rounded-[16px]"
+            style={() => ({ background: tint("connections") })}
+          >
+            <Icon name="bluetooth" size={30} color="#ffffff" />
+          </view>
+          <view class="grow min-w-0 flex-col gap-0.5">
+            <view class="truncate text-[22px] font-semibold">{t("settings-page-bluetooth")}</view>
+            {(data.hardwareBlocked || a.discoverable) && (
+              <view class="truncate text-sm text-muted">
+                {data.hardwareBlocked
+                  ? t("settings-bluetooth-hardware-off")
+                  : t("settings-bluetooth-visible-as", { name: a.name })}
+              </view>
+            )}
+          </view>
           {!preview && !data.hardwareBlocked && (
             <Switch label={t("settings-page-bluetooth")} checked={a.powered} onChange={(on) => run("power", on)} />
           )}
-        </Feature>
+        </view>
+        {!!data.paired.length && heading("settings-bluetooth-paired")}
+        <Pairs>{data.paired.map((d) => item(d, true, a.powered))}</Pairs>
         {a.powered && (
           <>
-            {!preview &&
-              row(
-                t("settings-bluetooth-visible"),
-                <Switch
-                  label={t("settings-bluetooth-visible")}
-                  checked={a.discoverable}
-                  onChange={(visible) => run("visible", { visible, timeout: a.discoverableTimeout || 120 })}
-                />,
-              )}
-            {!preview &&
-              a.discoverable &&
-              picker(
-                t("settings-bluetooth-visible-duration"),
-                [120, 300, 600, 0].map((id) => ({ id, label: duration(id) })),
-                () => a.discoverableTimeout,
-                (timeout) => run("visible", { visible: true, timeout }),
-              )}
-            {!!data.paired.length && heading("settings-bluetooth-paired")}
-            {data.paired.map((d) => item(d, true))}
-            {heading("settings-bluetooth-nearby")}
+            {heading("settings-bluetooth-nearby", a.discovering && <Spinner />)}
             {data.nearby.map((d) => item(d, false))}
+            {!preview &&
+              more("settings-bluetooth-more", () => (
+                <view class="flex-col">
+                  {() => {
+                    const adapter = state()?.adapter;
+                    if (!adapter?.powered) return;
+                    return (
+                      <>
+                        {row(
+                          t("settings-bluetooth-visible"),
+                          <Switch
+                            label={t("settings-bluetooth-visible")}
+                            checked={adapter.discoverable}
+                            onChange={(visible) => run("visible", { visible, timeout: adapter.discoverableTimeout })}
+                          />,
+                        )}
+                        {adapter.discoverable &&
+                          picker(
+                            t("settings-bluetooth-visible-duration"),
+                            [120, 300, 600, 0].map((id) => ({ id, label: duration(id) })),
+                            () => adapter.discoverableTimeout,
+                            (timeout) => run("visible", { visible: true, timeout }),
+                          )}
+                      </>
+                    );
+                  }}
+                </view>
+              ))}
             {!preview &&
               !!windows()?.length &&
               !imported() &&

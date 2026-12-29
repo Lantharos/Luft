@@ -1,9 +1,16 @@
+import type { Navigation } from "../pages";
+import { more } from "../sections/dashboard";
+import { valueCard } from "../devices/tiles";
+import { duration } from "../devices/power";
+import { tile, toggleTile } from "../visual/choices";
+import { tint } from "../visual/tints";
+import { NavGrid, NavTile } from "../visual/navigation";
 import { createSignal, feed, type Child } from "@lantharos/adler";
 import { Button, Dialog, Icon, language, Spinner, Switch, t } from "@luft/porcelain";
 import type { CrashReportsState, Shared, Trust, UsbMode, UsbProtection } from "../../src/lib/bindings";
-import { change, Group, heading, read, row, toggle } from "../controls";
-import { empty, computer, info, jump, picker, setDialog } from "../sections/shared";
-import { Action, close, confirm, loading, run } from "../connections/common";
+import { adjust, change, Group, heading, read, row, section, toggle } from "../controls";
+import { chooseOption, empty, computer, info, jump, picker, setDialog } from "../sections/shared";
+import { Action, close, confirm, loading, run, scroll } from "../connections/common";
 
 function protectionSummary({ disk, startup, secureBoot }: Trust): [string, string] | undefined {
   if (startup.withoutKey)
@@ -23,7 +30,7 @@ function protectionSummary({ disk, startup, secureBoot }: Trust): [string, strin
   ];
 }
 
-export function Safety() {
+function Safety() {
   const state = feed<{ trust?: Trust }>("settings.trust");
   return () => {
     const trust = state()?.trust;
@@ -31,9 +38,12 @@ export function Safety() {
     if (!summary) return;
     const [title, message] = summary;
     return (
-      <view class="items-center gap-5 p-5 mb-2 rounded-[22px] bg-raised">
-        <view class="size-[58px] items-center justify-center rounded-[18px] bg-selected">
-          <Icon name={title === "settings-security-protected" ? "shield-check" : "shield-alert"} size={34} />
+      <view class="items-center gap-5 p-5 mb-5 rounded-[22px] bg-raised">
+        <view
+          class="size-[58px] items-center justify-center rounded-[18px]"
+          style={() => ({ background: tint(title === "settings-security-protected" ? "home" : "protection") })}
+        >
+          <Icon color="#ffffff" name={title === "settings-security-protected" ? "shield-check" : "shield-alert"} size={34} />
         </view>
         <view class="grow min-w-0 flex-col gap-1">
           <view class="text-[22px] font-semibold">{t(title)}</view>
@@ -231,7 +241,6 @@ function UsbControls() {
     const { mode, trusted, waiting } = state;
     return (
       <>
-        {heading("settings-security-protections")}
         <Group>
           {managed()
             ? info("settings-usb-mode", t("settings-usb-mode-" + mode))
@@ -271,7 +280,7 @@ function UsbControls() {
   };
 }
 
-export function Privacy() {
+function privacyDetails() {
   const data = feed<PrivacyState | null>("settings.privacy");
   const age = () => read<number>("privacy.recent-files-max-age");
   const days = (days: number) =>
@@ -288,7 +297,8 @@ export function Privacy() {
     );
   return (
     <>
-      <UsbControls />
+      {section("settings-privacy-online", toggle("luft.online-lookups", "settings-privacy-lookups"))}
+      {() => !computer().preview && data() && reports(data()!)}
       {heading("settings-privacy-file-history")}
       <Group>
         {toggle("privacy.remember-recent-files", "settings-privacy-remember-files")}
@@ -303,7 +313,109 @@ export function Privacy() {
         }
         {!computer().preview && jump(t("settings-privacy-clear-history"), clear)}
       </Group>
-      {() => !computer().preview && data() && reports(data()!)}
+      {section(
+        "settings-privacy-cleanup",
+        toggle("privacy.remove-old-trash-files", "settings-privacy-empty-trash"),
+        toggle("privacy.remove-old-temp-files", "settings-privacy-delete-temp"),
+        toggle("housekeeping.remove-old-screenshots", "settings-privacy-delete-screenshots"),
+        adjust("privacy.old-files-age", "settings-privacy-delete-after", 1, 365, 1, (days) =>
+          t("settings-adler-days", { days }),
+        ),
+      )}
+      {section(
+        "settings-privacy-screen-lock",
+        toggle("notifications.show-in-lock-screen", "settings-lock-show-notifications"),
+        toggle("luft.lock-screen-content", "settings-lock-show-content"),
+      )}
+    </>
+  );
+}
+
+export function Privacy({ open, visible }: Navigation): Child {
+  const usb = feed<UsbProtection | null>("settings.usb");
+  const trust = feed<{ trust?: Trust }>("settings.trust");
+  const locking = () => read<boolean>("screensaver.lock-enabled");
+  const idle = () => read<number>("session.idle-delay");
+  const delay = () => read<number>("screensaver.lock-delay");
+  const label = (v: number) =>
+    v === 0
+      ? t("settings-privacy-lock-immediately")
+      : v < 60
+        ? new Intl.NumberFormat(language, { style: "unit", unit: "second", unitDisplay: "long" }).format(v)
+        : duration(v);
+  const choose = () =>
+    chooseOption(
+      t("settings-privacy-lock-after"),
+      [...new Set([0, 30, 60, 120, 180, 300, 1800, 3600, delay()])]
+        .sort((a, b) => a - b)
+        .map((id) => ({ id, label: label(id) })),
+      delay,
+      (v) => change({ "screensaver.lock-delay": v }),
+    );
+  const protections = () =>
+    setDialog(() => () => (
+      <Dialog width={540} title={t("settings-security-protections")} onClose={close}>
+        {scroll(<UsbControls />)}
+      </Dialog>
+    ));
+  const ids = ["encryption", "keyring", "remote", "sharing"] as const;
+  return (
+    <>
+      {visible("encryption") && <Safety />}
+      <NavGrid
+        ids={ids.filter(visible)}
+        open={open}
+        values={{
+          encryption: () => {
+            const disk = trust()?.trust?.disk;
+            return disk?.device ? t(disk.encrypted ? "settings-home-encrypted" : "settings-home-not-encrypted") : "";
+          },
+        }}
+      />
+      {() =>
+        usb() &&
+        !computer().preview && (
+          <view class="mt-3">
+            <NavTile title={t("settings-security-protections")} icon="shield-check" onClick={protections} />
+          </view>
+        )
+      }
+      {heading("settings-privacy-app-access")}
+      <view class="gap-3 flex-wrap">
+        {tile("location.enabled", "settings-privacy-location-services", "map-pin", "settings-privacy-location-services-hint")}
+        {toggleTile(
+          "settings-privacy-camera-allow",
+          "camera",
+          () => !read("privacy.disable-camera"),
+          (on) => change({ "privacy.disable-camera": !on }),
+        )}
+        {toggleTile(
+          "settings-privacy-microphone-allow",
+          "mic",
+          () => !read("privacy.disable-microphone"),
+          (on) => change({ "privacy.disable-microphone": !on }),
+        )}
+      </view>
+      {heading("settings-privacy-screen-lock")}
+      <view class="gap-3 flex-wrap">
+        {valueCard(
+          "settings-privacy-screen-off",
+          "monitor",
+          () => (idle() ? duration(idle()) : t("settings-privacy-screen-off-never")),
+          visible("power") ? () => open("power") : undefined,
+        )}
+        {tile("screensaver.lock-enabled", "settings-privacy-lock-when-off", "lock")}
+        {() =>
+          valueCard(
+            "settings-privacy-lock-after",
+            "hourglass",
+            () => label(delay()),
+            locking() ? choose : undefined,
+            t("settings-privacy-lock-after-hint"),
+          )
+        }
+      </view>
+      {more("settings-privacy-more", privacyDetails)}
     </>
   );
 }

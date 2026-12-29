@@ -7,6 +7,8 @@ use crate::Sender;
 
 #[path = "audio/mod.rs"]
 mod audio;
+#[path = "visual/lock.rs"]
+mod lock;
 #[path = "updates/mod.rs"]
 mod updates;
 #[path = "../desktop/src/gsettings/value.rs"]
@@ -103,6 +105,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
     });
     let mut groups = Groups::new();
     let library = wallpaper::library();
+    let mut glass = lock::Glass::default();
     let mut displays = bus::Displays::new(out.clone());
     let mut devices = connections::Devices::new(out.clone());
     let mut sound = None;
@@ -123,6 +126,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
             return;
         }
         let result = match topic {
+            "settings.lock" => return glass.change(&out, json),
             "settings.change" => update(&groups, json),
             "settings.wallpaper" => {
                 wallpaper::choose(&groups["luft"], &groups["background"], &library, json)
@@ -136,15 +140,19 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
                 drop(shortcuts.take());
                 match page.as_deref() {
                     Ok("updates") => updates.load(&out),
-                    Ok("home") => updates.overview(&out),
-                    Ok("input") => preferences::layouts(&out),
+                    Ok("home" | "system") => updates.overview(&out),
                     Ok("startup") => startup::load(&out),
                     Ok("permissions") => permissions = grants::watch(&out),
                     Ok("keyboard") => {
                         preferences::layouts(&out);
                         shortcuts = Some(shortcuts::Shortcuts::watch(out.clone()));
                     }
-                    Ok("defaults" | "apps") => preferences::defaults(&out),
+                    Ok("defaults") => preferences::defaults(&out),
+                    Ok("apps") => {
+                        preferences::defaults(&out);
+                        startup::load(&out);
+                        permissions = grants::watch(&out);
+                    }
                     _ => (),
                 }
                 sound = if matches!(page.as_deref(), Ok("sounds" | "home")) {

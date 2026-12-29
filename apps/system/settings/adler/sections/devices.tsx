@@ -1,3 +1,5 @@
+import { dropdown } from "../devices/dropdown";
+import { more } from "./dashboard";
 import { choices, valueCard } from "../devices/tiles";
 import { tile } from "../visual/choices";
 import { levelControl } from "../devices/brightness";
@@ -6,9 +8,8 @@ import { FORMATS, formatsSample } from "../../src/lib/panels/system/language/reg
 import { MonitorLayout } from "./displays";
 import { LANGUAGES, bcp47 } from "../../../../../packages/i18n/src/locales";
 import { feed, post, outputs, createMemo } from "@lantharos/adler";
-import { language, Switch, t } from "@luft/porcelain";
-import { adjust, change, Group, heading, options, read, row, toggle } from "../controls";
-import { Desktop } from "../visual/desktop";
+import { colors, Icon, language, Switch, t } from "@luft/porcelain";
+import { adjust, change, heading, options, read, row, toggle } from "../controls";
 import { Hardware, Peripherals, duration, power } from "../devices/power";
 import { computer, chooseOption } from "./shared";
 
@@ -20,26 +21,24 @@ export function Displays() {
     <>
       <MonitorLayout
         fallback={() => (
-          <view class="gap-3">
+          <view class="gap-3 items-center bg-raised h-[256px] rounded-[22px] px-6">
             {() =>
               outputs().map((display, index) => (
-                <view class="grow w-0 flex-col gap-3">
-                  <view class="items-center justify-center h-[198px] flex-col gap-2">
-                    <view
-                      class="p-1.5 bg-[#24242a] rounded-[12px]"
-                      style={{
-                        maxWidth: "90%",
-                        width: Math.min(260, (136 * display.width) / display.height),
-                        height: 136,
-                        boxShadow: { y: 4, blur: 12, color: "#00000033" },
-                      }}
-                    >
-                      <Desktop compact />
-                    </view>
-                    <view class="font-semibold text-sm truncate" style={{ maxWidth: "90%" }}>
+                <view class="grow w-0 justify-center">
+                  <view
+                    class="items-center justify-center flex-col gap-1 bg-hover rounded-[12px] px-3"
+                    style={() => ({
+                      maxWidth: "100%",
+                      width: (176 * display.width) / display.height,
+                      height: 176,
+                      borderWidth: 2,
+                      borderColor: index === 0 ? colors.accent : colors.selected,
+                    })}
+                  >
+                    <view class="text-[13px] font-medium truncate">
                       {display.description || display.name || t("settings-adler-display-number", { number: index + 1 })}
                     </view>
-                    <view class="text-sm text-muted">{display.width + " × " + display.height}</view>
+                    <view class="text-[13px] text-muted">{display.width + " × " + display.height}</view>
                   </view>
                 </view>
               ))
@@ -88,11 +87,16 @@ export function Displays() {
 function delayCard(id: string, icon: string, current: () => number, max: number, step: number, set: (value: number) => void) {
   const options = () =>
     Array.from({ length: max / step + 1 }, (_, index) => ({ id: index * step, label: delay(index * step) }));
-  return valueCard(
-    id,
-    icon,
-    () => delay(current()),
-    () => chooseOption(t(id), options(), current, set),
+  const values = options();
+  if (!values.some((item) => item.id === current())) values.push({ id: current(), label: delay(current()) });
+  return (
+    <view class="grow w-0 gap-3 flex-col p-[18px] bg-raised rounded-[22px]" style={{ minWidth: 176 }}>
+      <view class="gap-2 items-center">
+        <Icon name={icon} size={15} color={colors.muted} />
+        <view class="grow min-w-0 text-[13px] text-muted truncate">{t(id)}</view>
+      </view>
+      {dropdown(t(id), values, current, set, true)}
+    </view>
   );
 }
 
@@ -119,7 +123,7 @@ export function Power() {
       <Hardware />
       {() => power()?.battery && toggle("interface.show-battery-percentage", "settings-power-show-percentage")}
       <Peripherals />
-      <view class="gap-3 flex-wrap mt-4">
+      <view class="gap-2 flex-wrap mt-7">
         {delayCard(
           "settings-power-screen-off",
           "monitor",
@@ -131,28 +135,29 @@ export function Power() {
         {() => sleep(false)}
         {() => power()?.battery && sleep(true)}
       </view>
-      {heading("settings-power-more")}
-      <Group>
-        {() =>
-          power()?.battery &&
-          (power()?.profiles?.available.length ?? 0) > 1 && (
-            <>
-              {toggle("power.power-saver-profile-on-low-battery", "settings-power-saver-low-battery")}
-              {() =>
-                read("power.power-saver-profile-on-low-battery") === true &&
-                adjust("power.power-saver-battery-level", "settings-power-saver-level", 20, 50, 5, percent)
-              }
-            </>
-          )
-        }
-        {toggle("power.idle-dim", "settings-power-dim")}
-        {() => read("power.idle-dim") === true && adjust("power.idle-brightness", "settings-adler-dim", 0, 100, 5, percent)}
-        {options("power.power-button-action", "settings-power-button", [
-          ["suspend", "settings-power-button-suspend"],
-          ["interactive", "settings-power-button-ask"],
-          ["nothing", "settings-power-button-nothing"],
-        ])}
-      </Group>
+      {more("settings-power-more", () => (
+        <view class="flex-col">
+          {() =>
+            power()?.battery &&
+            (power()?.profiles?.available.length ?? 0) > 1 && (
+              <>
+                {toggle("power.power-saver-profile-on-low-battery", "settings-power-saver-low-battery")}
+                {() =>
+                  read("power.power-saver-profile-on-low-battery") === true &&
+                  adjust("power.power-saver-battery-level", "settings-power-saver-level", 20, 50, 5, percent)
+                }
+              </>
+            )
+          }
+          {toggle("power.idle-dim", "settings-power-dim")}
+          {() => read("power.idle-dim") === true && adjust("power.idle-brightness", "settings-adler-dim", 0, 100, 5, percent)}
+          {options("power.power-button-action", "settings-power-button", [
+            ["suspend", "settings-power-button-suspend"],
+            ["interactive", "settings-power-button-ask"],
+            ["nothing", "settings-power-button-nothing"],
+          ])}
+        </view>
+      ))}
     </>
   );
 }
@@ -172,11 +177,22 @@ export function Language() {
   const weekday = createMemo(() => new Intl.DateTimeFormat(locale(), { weekday: "narrow", timeZone: "UTC" }));
   const now = ticker();
   const clock = feed<{ timezone: string } | null>("settings.clock");
+  const taskbar = createMemo(
+    () =>
+      new Intl.DateTimeFormat(locale(), {
+        weekday: read("interface.clock-show-weekday") ? "short" : undefined,
+        hour: "numeric",
+        minute: "2-digit",
+        second: read("interface.clock-show-seconds") ? "2-digit" : undefined,
+        hourCycle: read("interface.clock-format") === "12h" ? "h12" : "h23",
+        timeZone: clock()?.timezone,
+      }),
+  );
   const minute = createMemo(() => Math.floor(now() / 60000) * 60000);
   return (
     <>
       <ClockSettings locale={locale} now={now} />
-      <view class="gap-3 flex-wrap mt-3">
+      <view class="gap-3 flex-wrap mt-5">
         {valueCard(
           "settings-region-language",
           "languages",
@@ -197,7 +213,7 @@ export function Language() {
               : formatsSample(selected()),
         )}
       </view>
-      <view class="gap-4 flex-wrap">
+      <view class="gap-6 flex-wrap">
         <view class="flex-col w-0 grow" style={{ minWidth: 215 }}>
           {choices(
             "settings-datetime-time-format",
@@ -229,14 +245,28 @@ export function Language() {
               const format = weekday();
               return (
                 <view class="text-[11px] font-medium">
-                  {Array.from({ length: 7 }, (_, i) => format.format(Date.UTC(2023, 0, 1 + start + i))).join(" ")}
+                  {Array.from({ length: 7 }, (_, i) => (
+                    <view
+                      class="size-[15px] items-center justify-center rounded-full"
+                      style={{ background: i === 0 ? colors.selected : undefined }}
+                    >
+                      {format.format(Date.UTC(2023, 0, 1 + start + i))}
+                    </view>
+                  ))}
                 </view>
               );
             },
           )}
         </view>
       </view>
-      <view class="gap-3 flex-wrap mt-4">
+      {heading("settings-datetime-clock")}
+      <view class="gap-3 flex-wrap">
+        <view
+          class="w-0 grow items-center justify-end px-5 rounded-[18px] bg-raised text-sm font-medium tabular-nums"
+          style={{ minWidth: 160, minHeight: 60 }}
+        >
+          {() => taskbar().format(now())}
+        </view>
         {tile("interface.clock-show-seconds", "settings-datetime-seconds", "clock")}
         {tile("interface.clock-show-weekday", "settings-datetime-weekday", "calendar")}
       </view>

@@ -3,6 +3,7 @@ import { Button, Dialog, Icon, IconButton, Scroll, TextField, colors, t } from "
 import { row, rowHeight } from "../controls";
 
 interface Computer {
+  screenReader: boolean;
   language: string | null;
   timezone: string | null;
   hidden: string[];

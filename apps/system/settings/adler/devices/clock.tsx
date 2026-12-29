@@ -249,7 +249,7 @@ export function ClockSettings({ locale, now }: { locale: () => string; now: () =
   const editable = () => !computer().preview && clock() && !managed && !automatic() && choices().length > 0;
   return (
     <view class="gap-3 flex-wrap" onLayout={(w) => resize(w >= 620)}>
-      <view class="items-center gap-4 p-5 bg-raised rounded-[18px] w-0" style={{ grow: 1.7, minWidth: 278 }}>
+      <view class="items-center gap-6 px-6 py-[22px] bg-raised rounded-[22px] w-0" style={{ grow: 2, minWidth: 278 }}>
         {() =>
           wide() && (
             <view class="relative size-[86px] rounded-full bg-surface shrink-0 items-center justify-center">
@@ -263,12 +263,12 @@ export function ClockSettings({ locale, now }: { locale: () => string; now: () =
               ))}
               {hand(() => hands().hour * 30 + hands().minute / 2, 21, 4)}
               {hand(() => hands().minute * 6, 31, 3)}
-              <view class="size-2 rounded-full bg-accent" />
+              <view class="size-2 rounded-full" style={{ background: colors.accent }} />
             </view>
           )
         }
         <view class="flex-col grow min-w-0 gap-1">
-          <view class="font-semibold tabular-nums truncate" style={() => ({ fontSize: wide() && !hour12() ? 40 : 32 })}>
+          <view class="font-semibold tabular-nums truncate" style={() => ({ fontSize: wide() && !hour12() ? 44 : 32 })}>
             {() => time().format(now())}
           </view>
           <view class="text-sm text-muted truncate">{() => date().format(minute())}</view>
@@ -277,7 +277,7 @@ export function ClockSettings({ locale, now }: { locale: () => string; now: () =
             if (!data || computer().preview) return;
             const label = t("settings-datetime-automatic");
             return (
-              <view class="gap-2 mt-2 items-center flex-wrap">
+              <view class="gap-3 mt-3 items-center flex-wrap">
                 {data.canAutomatic && (
                   <>
                     <Switch label={label} checked={data.automatic} onChange={(enabled) => run("automatic", { enabled })} />
@@ -292,7 +292,7 @@ export function ClockSettings({ locale, now }: { locale: () => string; now: () =
           }}
         </view>
       </view>
-      <view class="w-0 grow flex-col gap-2 p-4 rounded-[16px] bg-raised" style={{ minWidth: 208 }}>
+      <view class="w-0 grow flex-col gap-2.5 p-4 rounded-[20px] bg-raised" style={{ minWidth: 208 }}>
         <view class="items-center gap-2 text-sm">
           <Icon name="globe" size={16} color={colors.muted} />
           {t("settings-datetime-zone")}

@@ -5,6 +5,7 @@ mod notice;
 mod overview;
 mod state;
 mod store;
+pub use store::{Checked, Found};
 
 use luft_app::dbus::power;
 use luft_app::launch::{self, Token};

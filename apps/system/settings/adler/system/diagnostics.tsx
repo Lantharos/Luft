@@ -1,5 +1,6 @@
 import { createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, Scroll, TextField, t } from "@luft/porcelain";
+import { actionCard } from "../visual/choices";
 import { heading } from "../controls";
 import { info, jump, navigation } from "../sections/shared";
 import { close, confirm, openDialog, perform, task } from "./action";
@@ -163,13 +164,46 @@ function otherSystems(items: OtherSystem[]) {
 
 export const size = (bytes: number) => (bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + " GB" : (bytes / 1e6).toFixed(1) + " MB");
 
+export function manageDrives() {
+  perform("settings-about-manage-drives", { action: "disks" });
+}
+
+export function RecentProblems() {
+  return () => {
+    const items = problems();
+    const last = items?.[0];
+    if (!last) return;
+    const choose = () => {
+      if (items.length === 1) return incident(last);
+      openDialog(() => (
+        <Dialog title={t("settings-about-problems")} onClose={close}>
+          <view class="flex-col min-h-0" style={{ height: Math.min(320, 64 * items.length) }}>
+            <Scroll>
+              <view class="flex-col">
+                {items.map((problem) =>
+                  navigation(t("settings-about-problem-gpu"), "monitor-x", () => incident(problem), time(problem.time)),
+                )}
+              </view>
+            </Scroll>
+          </view>
+        </Dialog>
+      ));
+    };
+    return actionCard(
+      "settings-about-problems",
+      "monitor-x",
+      choose,
+      <>
+        <view class="text-[22px] font-semibold tabular-nums">{items.length}</view>
+        <view class="text-[13px] text-muted truncate">{time(last.time)}</view>
+      </>,
+    );
+  };
+}
+
 export function Diagnostics() {
   return (
     <>
-      {() =>
-        about()?.storage?.manageable &&
-        jump(t("settings-about-manage-drives"), () => perform("settings-about-manage-drives", { action: "disks" }))
-      }
       {jump(t("settings-adler-other-systems"), () =>
         perform("settings-adler-other-systems", { action: "otherSystems" }, otherSystems),
       )}
@@ -188,6 +222,7 @@ export function Diagnostics() {
                   {t("settings-about-built", { date: new Date(data.built * 1000).toLocaleDateString() })}
                 </view>
               )}
+              {info("settings-about-desktop", "Kestrel")}
               {info("settings-about-kernel", data.kernel)}
               {info("settings-about-hostname", data.hostname)}
             </>
@@ -195,14 +230,6 @@ export function Diagnostics() {
         );
       }}
       {jump(t("settings-security-hardware"), () => perform("settings-security-hardware", { action: "hardware" }, protection))}
-      {() =>
-        !!problems()?.length && (
-          <>
-            {heading("settings-about-problems")}
-            {problems()!.map((problem) => jump(t("settings-about-problem-gpu"), () => incident(problem), time(problem.time)))}
-          </>
-        )
-      }
       {jump(t("settings-about-report"), () =>
         confirm("settings-about-report", "settings-about-report-description", "settings-protection-continue", {
           action: "report",

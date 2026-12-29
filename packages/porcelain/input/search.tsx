@@ -21,7 +21,7 @@ export function Search(props: SearchProps) {
     focusSearch(false);
   };
   return (
-    <view class="mb-[10px] shrink-0">
+    <view class="mb-3 shrink-0">
       <TextField
         id={search}
         label={props.placeholder}

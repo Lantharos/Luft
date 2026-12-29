@@ -1,10 +1,11 @@
 import { createMemo, motion } from "@lantharos/adler";
-import { colors, Dialog, Icon, t } from "@luft/porcelain";
-import { adjust, change, heading, options, read } from "../controls";
+import { colors, Dialog, Icon, Button, language, t } from "@luft/porcelain";
+import { change, heading, options, read } from "../controls";
 import { TypingOptions } from "../sections/input";
-import { setDialog } from "../sections/shared";
-import { NavTile, optionTiles } from "./navigation";
-import { showcase, tile, toggleTile } from "./choices";
+import { chooseOption, computer, setDialog } from "../sections/shared";
+import { Slider } from "../devices/brightness";
+import { optionTiles } from "./navigation";
+import { actionCard, showcase, tile, toggleTile, tileIcon } from "./choices";
 
 const sizes = [
   [24, "default"],
@@ -106,7 +107,13 @@ export function Motion({ compact = false }: { compact?: boolean }) {
     );
   return (
     <>
-      {heading("settings-accessibility-motion")}
+      {compact ? (
+        <view class="px-2 pb-2.5 text-[15px] font-semibold" accessibility={{ role: "heading" }}>
+          {t("settings-accessibility-motion")}
+        </view>
+      ) : (
+        heading("settings-accessibility-motion")
+      )}
       {compact
         ? optionTiles(modes, selected, choose, (value, active) => (
             <view class="items-center h-[46px] justify-center">
@@ -124,32 +131,85 @@ export function Motion({ compact = false }: { compact?: boolean }) {
   );
 }
 
+function group(key: string) {
+  return (
+    <view class="mt-5 mb-2.5 h-8 items-center px-2 text-[15px] font-semibold" accessibility={{ role: "heading" }}>
+      {t("settings-accessibility-" + key)}
+    </view>
+  );
+}
+
+function cursorControl() {
+  const title = t("settings-accessibility-cursor-size");
+  const choices = sizes.map(([id, key]) => ({ id, label: t("settings-cursors-size-" + key) }));
+  const current = () => read<number>("interface.cursor-size");
+  const pick = () => chooseOption<number>(title, choices, current, (id) => change({ "interface.cursor-size": id }));
+  return (
+    <view
+      class="grow w-0 gap-3 px-3.5 py-2.5 items-center bg-raised rounded-[18px] hover:bg-hover"
+      style={{ minHeight: 60, minWidth: 235, pressed: { background: colors.selected } }}
+      onClick={pick}
+      accessibility={{ role: "button", label: title }}
+    >
+      {tileIcon("mouse-pointer-2")}
+      <view class="grow min-w-0 truncate text-sm">{title}</view>
+      <view class="items-center rounded-[11px] bg-hover py-2 px-3 gap-2">
+        <view class="text-sm">
+          {() => choices.find(({ id }) => id === current())?.label ?? t("settings-taskbar-size-pixels", { size: current() })}
+        </view>
+        <Icon name="chevron-down" size={13} />
+      </view>
+    </view>
+  );
+}
+
+function sliderCard(key: string, id: string, min: number, max: number, step: number, format: (n: number) => string) {
+  const current = () => read<number>(key);
+  const label = t(id);
+  return (
+    <view class="flex-col p-4 gap-2 rounded-[18px] bg-raised">
+      <view class="text-[13px] text-muted">{label}</view>
+      <view class="text-[22px] font-semibold tabular-nums">{() => format(current())}</view>
+      <Slider
+        label={label}
+        current={current}
+        apply={(n) => change({ [key]: n })}
+        min={min}
+        max={max}
+        step={step}
+        format={format}
+      />
+    </view>
+  );
+}
+
 function Seeing() {
   return (
     <>
-      {heading("settings-accessibility-seeing")}
+      {group("seeing")}
       <view class="flex-col gap-2">
-        <view class="gap-2" style={{ wrap: true }}>
-          {tile("access.screen-reader-enabled", "settings-accessibility-screen-reader", "audio-lines")}
+        <view class="gap-2 flex-wrap">
+          {computer().screenReader &&
+            tile("access.screen-reader-enabled", "settings-accessibility-screen-reader", "audio-lines")}
           {tile("access.screen-magnifier-enabled", "settings-accessibility-zoom", "search")}
-        </view>
-        {() =>
-          read("access.screen-magnifier-enabled") &&
-          adjust("magnifier.mag-factor", "settings-accessibility-zoom-level", 1.25, 8, 0.25, (factor) =>
-            t("settings-accessibility-zoom-factor", { factor }),
-          )
-        }
-        <view class="gap-2" style={{ wrap: true }}>
           {toggleTile(
             "settings-accessibility-large-text",
             "type",
             () => read<number>("interface.text-scaling-factor") > 1,
             (large) => change({ "interface.text-scaling-factor": large ? 1.25 : 1 }),
           )}
+        </view>
+        {() =>
+          read("access.screen-magnifier-enabled") &&
+          sliderCard("magnifier.mag-factor", "settings-accessibility-zoom-level", 1.25, 8, 0.25, (factor) =>
+            t("settings-accessibility-zoom-factor", { factor }),
+          )
+        }
+        <view class="gap-2 flex-wrap">
           {tile("seeing.high-contrast", "settings-accessibility-high-contrast", "eye")}
+          {cursorControl()}
         </view>
       </view>
-      <CursorSize />
     </>
   );
 }
@@ -158,7 +218,12 @@ function typing() {
   const title = t("settings-accessibility-typing-assist");
   const open = () =>
     setDialog(() => () => (
-      <Dialog title={title} width={480} onClose={() => setDialog(null)}>
+      <Dialog
+        title={title}
+        width={540}
+        actions={<Button primary label={t("settings-more-done")} onClick={() => setDialog(null)} />}
+        onClose={() => setDialog(null)}
+      >
         <view class="flex-col">
           <TypingOptions />
         </view>
@@ -168,51 +233,62 @@ function typing() {
   return (
     <view class="gap-2 flex-wrap">
       {tile("access.screen-keyboard-enabled", "settings-accessibility-osk", "keyboard")}
-      <NavTile
-        title={title}
-        icon="text-select"
-        value={() => t("settings-accessibility-typing-assist-count", { count: count() })}
-        onClick={open}
-      />
+      {actionCard(
+        "settings-accessibility-typing-assist",
+        "text-select",
+        open,
+        <view class="text-sm truncate">{() => t("settings-accessibility-typing-assist-count", { count: count() })}</view>,
+      )}
     </view>
   );
 }
 
 export function Accessibility() {
-  const delay = (value: number) => t("settings-adler-delay", { time: Math.round(value * 1000) });
+  const seconds = new Intl.NumberFormat(language, {
+    style: "unit",
+    unit: "second",
+    unitDisplay: "narrow",
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
   return (
     <>
       <Motion compact />
       <Seeing />
-      {heading("settings-accessibility-typing")}
+      {group("typing")}
       {typing()}
-      {heading("settings-accessibility-pointing")}
-      <view class="flex-wrap gap-2">
-        {tile("typing.mousekeys-enable", "settings-accessibility-mouse-keys", "mouse")}
-        {tile("pointing.dwell-click-enabled", "settings-accessibility-dwell", "hourglass")}
-        {tile("pointing.secondary-click-enabled", "settings-accessibility-hold", "square-mouse-pointer")}
+      {group("pointing")}
+      <view class="flex-col gap-2">
+        <view class="flex-wrap gap-2">
+          {tile("typing.mousekeys-enable", "settings-accessibility-mouse-keys", "mouse")}
+          {tile("pointing.dwell-click-enabled", "settings-accessibility-dwell", "hourglass")}
+          {tile("pointing.secondary-click-enabled", "settings-accessibility-hold", "square-mouse-pointer")}
+        </view>
+        {() =>
+          read("pointing.dwell-click-enabled") &&
+          sliderCard("pointing.dwell-time", "settings-accessibility-dwell-time", 0.2, 3, 0.1, seconds.format)
+        }
+        {() =>
+          read("pointing.secondary-click-enabled") &&
+          sliderCard("pointing.secondary-click-time", "settings-accessibility-hold-time", 0.5, 3, 0.1, seconds.format)
+        }
+        <view class="flex-wrap gap-2">
+          {tile("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer", "move")}
+          {tile("interface.locate-pointer", "settings-accessibility-locate-pointer", "scan-line")}
+        </view>
       </view>
-      {() =>
-        read("pointing.dwell-click-enabled") &&
-        adjust("pointing.dwell-time", "settings-accessibility-dwell-time", 0.2, 3, 0.1, delay)
-      }
-      {() =>
-        read("pointing.secondary-click-enabled") &&
-        adjust("pointing.secondary-click-time", "settings-accessibility-hold-time", 0.5, 3, 0.1, delay)
-      }
-      <view class="flex-wrap gap-2 mt-2">
-        {tile("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer", "move")}
-        {tile("interface.locate-pointer", "settings-accessibility-locate-pointer", "scan-line")}
-      </view>
-      {heading("settings-accessibility-hearing")}
+      {group("hearing")}
       <view class="flex-wrap gap-2">
         {tile("wm.visual-bell", "settings-accessibility-flash", "zap")}
         {() =>
-          read("wm.visual-bell") &&
-          options("wm.visual-bell-type", "settings-accessibility-flash-type", [
-            ["frame-flash", "settings-accessibility-flash-window"],
-            ["fullscreen-flash", "settings-accessibility-flash-screen"],
-          ])
+          read("wm.visual-bell") && (
+            <view class="grow rounded-[18px] bg-raised px-4 justify-center items-center">
+              {options("wm.visual-bell-type", "settings-accessibility-flash-type", [
+                ["frame-flash", "settings-accessibility-flash-window"],
+                ["fullscreen-flash", "settings-accessibility-flash-screen"],
+              ])}
+            </view>
+          )
         }
       </view>
     </>

@@ -11,6 +11,7 @@ use libpulse_binding::context::{
 };
 use libpulse_binding::volume::ChannelVolumes;
 use serde::Deserialize;
+use settings_lib::{Meters, SoundDirection};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -25,6 +26,9 @@ pub enum Target {
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "lowercase")]
 pub enum Command {
+    Meter {
+        enabled: bool,
+    },
     Default {
         target: Target,
         name: String,
@@ -63,6 +67,7 @@ pub struct Mixer {
     client: Rc<RefCell<Context>>,
     state: Rc<RefCell<State>>,
     loading: Rc<Cell<usize>>,
+    meters: Rc<RefCell<Option<Meters>>>,
     out: Sender,
 }
 
@@ -72,6 +77,7 @@ impl Mixer {
             client,
             state: Rc::default(),
             loading: Rc::new(Cell::new(5)),
+            meters: Rc::default(),
             out,
         }
     }
@@ -112,6 +118,25 @@ impl Mixer {
         if state.ready {
             self.out.send("settings.audio", &state.snapshot());
         }
+    }
+
+    fn sync_meter(&self) {
+        let mut active = self.meters.borrow_mut();
+        let Some(meters) = active.as_mut() else {
+            return;
+        };
+        let state = self.state.borrow();
+        let out = self.out.clone();
+        meters.follow(
+            Some((&state.default_output, &state.default_input)),
+            move |direction, peak| {
+                let topic = match direction {
+                    SoundDirection::Input => "settings.level.input",
+                    SoundDirection::Output => "settings.level.output",
+                };
+                out.send(topic, &[peak]);
+            },
+        );
     }
 
     fn read(&self, facility: Facility, index: Option<u32>, removed: bool) {
@@ -187,6 +212,7 @@ impl Mixer {
                         .unwrap_or_default()
                         .to_owned();
                     drop(state);
+                    mixer.sync_meter();
                     mixer.publish(index.is_none());
                 });
             }
@@ -212,6 +238,10 @@ impl Mixer {
         let done = move |ok: bool| out.send("settings.error", &!ok);
         let callback = Some(Box::new(done.clone()) as Box<dyn FnMut(bool)>);
         match command {
+            Command::Meter { enabled } => {
+                *self.meters.borrow_mut() = enabled.then(Meters::default);
+                self.sync_meter();
+            }
             Command::Default { target, name } => {
                 match target {
                     Target::Output => self.client.borrow_mut().set_default_sink(&name, done),
@@ -227,7 +257,12 @@ impl Mixer {
                 let Some(before) = self.volume(target, index) else {
                     return;
                 };
-                let volume = scaled(&before, volume.clamp(0.0, 1.0));
+                let maximum = if matches!(target, Target::Input) {
+                    1.0
+                } else {
+                    1.5
+                };
+                let volume = scaled(&before, volume.clamp(0.0, maximum));
                 match target {
                     Target::Output => api.set_sink_volume_by_index(index, &volume, callback),
                     Target::Input => api.set_source_volume_by_index(index, &volume, callback),

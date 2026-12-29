@@ -68,8 +68,14 @@ pub(super) const SCOPES: &[Scope] = &[
             "app-icon-style",
             "app-icon-tint",
             "lock-screen-date",
+            "lock-screen-material",
+            "lock-screen-picture",
+            "lock-screen-picture-shown",
             "lock-screen-transition",
             "lock-screen-clock",
+            "lock-screen-clock-size",
+            "lock-screen-clock-place",
+            "lock-screen-clock-color",
             "taskbar-shown",
             "taskbar-arrangement",
             "taskbar-show-pinned",
@@ -142,6 +148,11 @@ pub(super) const SCOPES: &[Scope] = &[
             "blurs",
             "wallpaper-on-power-saver",
         ],
+    },
+    Scope {
+        id: "loudness",
+        schema: "org.gnome.desktop.sound",
+        keys: &["allow-volume-above-100-percent", "event-sounds"],
     },
     Scope {
         id: "sounds",
@@ -264,7 +275,7 @@ pub(super) const SCOPES: &[Scope] = &[
     Scope {
         id: "post",
         schema: "com.lantharos.luft.post",
-        keys: &["visibility", "name", "copy-text", "copy-picture"],
+        keys: &["visibility", "name", "devices", "copy-text", "copy-picture"],
     },
     Scope {
         id: "housekeeping",

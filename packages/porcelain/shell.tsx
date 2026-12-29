@@ -105,19 +105,20 @@ export function Shell(props: ShellProps) {
   return (
     <view
       onLayout={(w) => resize(w)}
-      class="w-full h-full glass bg-glass text-text text-[15px] font-medium rounded-[19px] overflow-hidden"
+      class="w-full h-full glass text-[15px] font-medium rounded-[15px] overflow-hidden"
+      style={{ background: colors.glass, color: colors.text }}
     >
       <view class="shrink-0" style={() => ({ width: !hasSidebar || narrow() ? 8 : sidebarWidth })} />
       <view
-        class="grow min-w-0 flex-col my-2 mr-2 rounded-xl bg-surface overflow-hidden"
+        class="grow min-w-0 flex-col my-2 mr-2 rounded-[9px] overflow-hidden"
         onClick={() => focusSearch(false)}
-        style={{ boxShadow: { y: 2, blur: 13, color: "#00000018" } }}
+        style={{ background: colors.surface, boxShadow: { y: 2, blur: 13, color: "#00000018" } }}
       >
         {props.title !== undefined && (
           <view
             class="shrink-0 items-center gap-[12px] pl-[19px] pr-[17px]"
             style={() => ({
-              height: thirdRow() ? 161 : wrap() ? 115 : 71,
+              height: thirdRow() ? 161 : wrap() ? 115 : 68,
               padding: [0, 17, thirdRow() ? 90 : wrap() ? 44 : 0, 19],
             })}
           >

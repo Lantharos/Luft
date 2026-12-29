@@ -4,7 +4,7 @@ import { PASSWORD_MINIMUM, passwordLevel } from "../../../../../packages/web/ui/
 import type { PasswordOutcome, Users, User } from "../../src/lib/bindings";
 import { computer, dialog, edit, setDialog } from "../sections/shared";
 import { close, field, run } from "../connections/common";
-import { heading, row } from "../controls";
+import { caption } from "../sections/dashboard";
 
 const label = (user: User) =>
   t(user.hasPassword ? "settings-users-password-change-title" : "settings-users-password-set-title");
@@ -97,10 +97,10 @@ export function People() {
     };
     const canEdit = me && !preview;
     return (
-      <>
-        <view class="items-center gap-5 p-[22px] rounded-[18px] bg-raised mb-3">
+      <view class="gap-3 flex-wrap mb-3">
+        <view class="w-0 items-center gap-5 p-[22px] rounded-[22px] bg-raised" style={{ minWidth: 320, grow: 2 }}>
           <view
-            class="relative size-[76px] shrink-0 rounded-full items-center justify-center bg-selected"
+            class="group relative size-[76px] shrink-0 rounded-full items-center justify-center bg-selected"
             accessibility={canEdit ? { role: "button", label: t("settings-users-picture-edit") } : undefined}
             onClick={canEdit ? picture : undefined}
           >
@@ -110,9 +110,17 @@ export function People() {
               <view class="text-[30px] font-semibold">{() => display().trim().slice(0, 1).toLocaleUpperCase()}</view>
             )}
             {canEdit && (
-              <view class="absolute bottom-0 right-0 size-7 rounded-full items-center justify-center bg-surface">
-                {() => (busy() ? <Spinner /> : <Icon name="camera" size={14} />)}
-              </view>
+              <>
+                <view class="absolute inset-0 rounded-full items-center justify-center bg-black/50 text-white text-xs font-semibold opacity-0 group-hover:opacity-100">
+                  {t("settings-users-picture-edit")}
+                </view>
+                <view
+                  class="absolute bottom-0 right-0 size-6 rounded-full items-center justify-center bg-surface"
+                  style={{ groupHover: { background: colors.selected } }}
+                >
+                  {() => (busy() ? <Spinner /> : <Icon name="camera" size={13} />)}
+                </view>
+              </>
             )}
           </view>
           <view class="grow min-w-0 flex-col gap-1">
@@ -141,19 +149,28 @@ export function People() {
           </view>
         </view>
         {!preview && others.length > 0 && (
-          <>
-            {heading("settings-users-others")}
-            {others.map((person) =>
-              row(
-                person.realName || person.userName,
-                <view class="text-muted text-sm">
-                  {t(person.administrator ? "settings-users-administrator" : "settings-users-standard")}
-                </view>,
-              ),
-            )}
-          </>
+          <view class="w-0 grow flex-col gap-3 p-4 bg-raised rounded-[20px]" style={{ minWidth: 185 }}>
+            {caption("users", t("settings-users-others"))}
+            {others.map((person) => (
+              <view class="items-center gap-2">
+                {person.picture ? (
+                  <image src={person.picture} fit="cover" class="size-8 rounded-full" />
+                ) : (
+                  <view class="size-8 rounded-full items-center justify-center bg-selected">
+                    <Icon name="user" size={16} />
+                  </view>
+                )}
+                <view class="grow min-w-0 flex-col">
+                  <view class="text-sm truncate">{person.realName || person.userName}</view>
+                  <view class="text-[13px] text-muted truncate">
+                    {t(person.administrator ? "settings-users-administrator" : "settings-users-standard")}
+                  </view>
+                </view>
+              </view>
+            ))}
+          </view>
         )}
-      </>
+      </view>
     );
   };
 }

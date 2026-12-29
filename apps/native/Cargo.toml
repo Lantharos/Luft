@@ -11,6 +11,7 @@ publish = false
 adler = { path = "../../../adler/crates/adler" }
 async-channel = "2"
 cairo-rs = { version = "0.22.11", features = ["pdf"] }
+color = "0.3.3"
 dirs = "7.0.0"
 futures-util = "0.3.34"
 gdk-pixbuf = "0.22.11"
@@ -19,6 +20,7 @@ gio-unix = "0.22.11"
 gstreamer = "0.25.4"
 gstreamer-app = "0.25.2"
 gstreamer-video = "0.25.4"
+image = { version = "0.25.10", default-features = false }
 hayro = "0.10.0"
 libc = "0.2"
 libpulse-binding = "2.30.1"

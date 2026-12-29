@@ -7,6 +7,7 @@ use luft_software::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
+use settings_lib::{UpdateCheck, UpdateOffer};
 use std::sync::{Arc, Mutex};
 
 #[derive(Deserialize)]
@@ -24,7 +25,6 @@ enum Action {
 
 #[derive(Default)]
 struct State {
-    checked: bool,
     offer: Option<Update>,
     active: Option<Cancel>,
 }
@@ -114,13 +114,10 @@ impl Updates {
         };
         let policy = block_on(image::policy()).ok();
         let mut state = self.0.lock().unwrap();
-        if state
-            .offer
-            .as_ref()
-            .is_some_and(|update| !deployments.lacks(update))
-        {
-            state.offer = None;
-        }
+        let checked = UpdateCheck::load().at;
+        state.offer = UpdateOffer::load()
+            .update
+            .filter(|update| deployments.lacks(update));
         let available = state.offer.as_ref().map(|item| {
             json!({
                 "version":item.release.version,
@@ -131,7 +128,8 @@ impl Updates {
         let data = json!({
             "status":deployments.status(),
             "available":available,
-            "checked":state.checked,
+            "checked":checked,
+            "apps":luft_software::apps::updates::waiting().ok(),
             "policy":policy,
             "channel":deployments.channel_choice()
         });
@@ -143,9 +141,8 @@ impl Updates {
             Action::Status | Action::Cancel => Ok(()),
             Action::Check => {
                 let update = block_on(Deployments::load())?.check()?;
-                let mut state = self.0.lock().unwrap();
-                state.offer = update;
-                state.checked = true;
+                UpdateOffer { update }.save()?;
+                UpdateCheck::now()?;
                 Ok(())
             }
             Action::Download => {

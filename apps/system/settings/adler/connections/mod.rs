@@ -24,6 +24,7 @@ enum Page {
     Home,
     Themes,
     Extensions,
+    Appearance,
     Login,
     Privacy,
     Sharing,
@@ -44,7 +45,7 @@ impl Page {
         match self {
             Self::Home => "settings.home",
             Self::Themes => "settings.themes",
-            Self::Extensions => "settings.extensions",
+            Self::Extensions | Self::Appearance => "settings.extensions",
             Self::Privacy => "settings.privacy",
             Self::Sharing => "settings.sharing",
             Self::Remote => "settings.remote",
@@ -79,7 +80,7 @@ impl Page {
                 );
                 Ok(())
             }
-            Self::Extensions => extensions::observe(out).await,
+            Self::Extensions | Self::Appearance => extensions::observe(out).await,
             Self::Privacy => privacy::observe(out).await,
             Self::Sharing => privacy::watch_sharing(out).await,
             Self::Remote => privacy::watch_remote(out).await,
@@ -186,7 +187,7 @@ impl Devices {
                         Some("power") => bluetooth::run(request.command).await,
                         _ => return,
                     },
-                    Page::Extensions => extensions::run(request.command).await,
+                    Page::Extensions | Page::Appearance => extensions::run(request.command).await,
                     Page::Privacy => privacy::run(request.command, &out).await,
                     Page::Sharing => privacy::share(request.command).await,
                     Page::Remote => privacy::remote(request.command, &out).await,

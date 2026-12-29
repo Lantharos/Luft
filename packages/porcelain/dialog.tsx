@@ -124,7 +124,7 @@ export function Button(props: {
       class="shrink-0 h-9 items-center justify-center rounded-[11px] px-4 gap-2"
       style={() => ({
         background: props.destructive ? { light: "#b73731", dark: "#bb4640" } : props.primary ? colors.accent : colors.raised,
-        color: props.destructive ? "#ffffff" : props.primary ? colors.surface : colors.text,
+        color: props.destructive ? "#ffffff" : props.primary ? colors.accentText : colors.text,
         opacity: active(props.disabled) ? 0.48 : 1,
         hover: disabled() ? undefined : props.primary || props.destructive ? { opacity: 0.9 } : { background: colors.selected },
         pressed: disabled() ? undefined : { opacity: 0.8, squeeze: motion() === "full" },

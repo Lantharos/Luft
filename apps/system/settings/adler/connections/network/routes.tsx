@@ -1,5 +1,5 @@
 import { createSignal, For } from "@lantharos/adler";
-import { Button, IconButton, TextField, t } from "@luft/porcelain";
+import { colors, Button, IconButton, TextField, t } from "@luft/porcelain";
 import type { Route } from "../../../src/lib/bindings";
 import { row } from "../../controls";
 
@@ -29,7 +29,13 @@ function draft(route: Route) {
           </view>
           <IconButton icon="x" label={t("settings-network-route-remove")} onClick={remove} />
         </view>
-        {() => !validPriority() && <view class="text-sm text-accent">{t("settings-network-error-priority")}</view>}
+        {() =>
+          !validPriority() && (
+            <view class="text-sm" style={{ color: colors.accent }}>
+              {t("settings-network-error-priority")}
+            </view>
+          )
+        }
       </view>
     ),
   };

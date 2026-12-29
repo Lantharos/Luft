@@ -1,6 +1,7 @@
 mod appearance;
 mod bridge;
 mod locale;
+mod palette;
 mod session;
 
 use adler::{AppOptions, Interface, Role};

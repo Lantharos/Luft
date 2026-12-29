@@ -96,6 +96,7 @@ impl Bridge {
             .spawn(move || {
                 context.block_on(async move {
                     let _appearance = crate::appearance::observe(out.clone());
+                    let _palette = crate::palette::observe(out.clone()).await;
                     let mut handle = start(out);
                     while let Ok((topic, json)) = queue.recv().await {
                         handle(&topic, &json);

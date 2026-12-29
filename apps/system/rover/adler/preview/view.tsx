@@ -200,9 +200,12 @@ function Player({ id, video }: { id: number; video: boolean }) {
           }}
         >
           <view class="grow h-[5px] bg-selected rounded-full">
-            <view class="h-full bg-accent rounded-full" style={() => ({ width: `${fraction() * 100}%` })} />
+            <view class="h-full rounded-full" style={() => ({ background: colors.accent, width: `${fraction() * 100}%` })} />
           </view>
-          <view class="absolute size-3 bg-accent rounded-full" style={() => ({ x: fraction() * (width() - 12) })} />
+          <view
+            class="absolute size-3 rounded-full"
+            style={() => ({ background: colors.accent, x: fraction() * (width() - 12) })}
+          />
         </view>
         <view class="tabular-nums text-sm text-muted">{() => time(duration())}</view>
         {() =>

@@ -1,0 +1,71 @@
+import { createSignal, textScale, type Child } from "@lantharos/adler";
+import { Button, Dialog, Icon, colors, t } from "@luft/porcelain";
+import { close, scroll } from "../connections/common";
+import { setDialog } from "./shared";
+
+export function more(title: string, render: () => Child) {
+  const label = t("settings-more");
+  return (
+    <view class="mt-7">
+      <view
+        class="items-center gap-2 h-[38px] px-4 rounded-full bg-hover hover:bg-selected"
+        style={{ pressed: { background: colors.selected } }}
+        accessibility={{ role: "button", label }}
+        onClick={() =>
+          setDialog(() => () => (
+            <Dialog
+              title={t(title)}
+              width={590}
+              onClose={close}
+              actions={<Button label={t("settings-more-done")} primary onClick={close} />}
+            >
+              {scroll(render())}
+            </Dialog>
+          ))
+        }
+      >
+        <Icon name="ellipsis" size={15} color={colors.muted} />
+        <view class="text-sm font-medium">{label}</view>
+      </view>
+    </view>
+  );
+}
+
+export function Dashboard({ items, columns = 3 }: { items: Child[]; columns?: number }) {
+  const [width, resize] = createSignal(0);
+  const count = () => Math.max(1, Math.min(columns, Math.floor((width() + 12) / (218 * textScale()))));
+  return (
+    <view class="flex-wrap gap-3" onLayout={(w) => resize(w)}>
+      {items.map((item) => (
+        <view class="flex-col" style={() => ({ width: Math.max(0, Math.floor((width() + 12) / count()) - 12) })}>
+          {item}
+        </view>
+      ))}
+    </view>
+  );
+}
+
+export function AddTile({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <view
+      class="grow items-center justify-center px-3 gap-2 bg-raised hover:bg-hover rounded-[18px]"
+      style={{ minHeight: 60, pressed: { background: colors.selected } }}
+      onClick={onClick}
+      accessibility={{ role: "button", label }}
+    >
+      <Icon name="plus" size={17} />
+      <view class="truncate text-sm font-medium">{label}</view>
+    </view>
+  );
+}
+
+export function caption(icon: string, label: string, arrow = false, action?: Child) {
+  return (
+    <view class="items-center gap-2">
+      <Icon name={icon} size={15} color={colors.muted} />
+      <view class="grow min-w-0 truncate text-[13px] text-muted">{label}</view>
+      {action}
+      {arrow && <Icon name="chevron-right" size={14} color={colors.muted} />}
+    </view>
+  );
+}

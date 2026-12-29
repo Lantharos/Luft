@@ -42,6 +42,10 @@ enum Command {
     Profile(String),
     Save(Box<profile::Save>),
     Certificate(certificate::Purpose),
+    PostState,
+    StartPairing,
+    StopPairing,
+    GetLocalsend,
     Firewall,
     Classify(firewall::Classify),
     OpenPort(firewall::OpenPort),
@@ -68,6 +72,14 @@ pub async fn run(command: Value) -> Result<Value, String> {
         Profile(path) => return Ok(json!(profile::load(&path).await?)),
         Save(save) => profile::save(*save).await?,
         Certificate(purpose) => return Ok(json!(certificate::choose(purpose).await?)),
+        PostState => return Ok(json!(settings_lib::post::state(luft_app::Empty {}).await?)),
+        StartPairing => {
+            return Ok(json!(
+                settings_lib::post::start_pairing(luft_app::Empty {}).await?
+            ));
+        }
+        StopPairing => settings_lib::post::stop_pairing(luft_app::Empty {}).await?,
+        GetLocalsend => settings_lib::post::get_localsend(luft_app::launch::Token { token: None })?,
         Firewall => return Ok(json!(firewall::read(luft_app::Empty {}).await?)),
         Classify(data) => firewall::classify(data).await?,
         OpenPort(data) => firewall::open_port(data).await?,

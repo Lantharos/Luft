@@ -1,11 +1,12 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { Button, Dialog, t } from "@luft/porcelain";
+import { Button, Dialog, Spinner, colors, t } from "@luft/porcelain";
 import type { Account, Drive, OnlineAccounts, Provider, Removal } from "../../src/lib/bindings";
 import { heading } from "../controls";
 import { computer, dialog, info, navigation, setDialog } from "../sections/shared";
 import { Action, close, field, loading, scroll, run } from "../connections/common";
 import { names, offered, services, signIn } from "./session";
 import { Prints } from "./prints";
+import { AddTile, Dashboard, caption } from "../sections/dashboard";
 import { People } from "./profile";
 import { Calendars } from "./calendars";
 import { Keys } from "./keys";
@@ -117,10 +118,11 @@ function details(account: Account, drive?: Drive) {
 function status(account: Account, drive?: Drive) {
   if (account.standing.kind === "signInAgain") return t("settings-accounts-sign-in-again-needed");
   if (drive?.paused) return t("settings-accounts-paused-" + drive.paused);
-  if (drive?.problem) return drive.problem;
+  if (drive?.state === "problem") return drive.problem ?? t("settings-accounts-not-connected");
+  if (drive?.state === "offline" && drive.kept.length) return t("settings-accounts-offline-kept");
   if (drive?.syncing) return t("settings-accounts-syncing", { count: drive.syncing });
   if (drive?.state === "offline" || drive?.state === "connecting") return t("settings-accounts-" + drive.state);
-  return account.user;
+  return names[account.provider];
 }
 
 export function Accounts() {
@@ -134,34 +136,52 @@ export function Accounts() {
       {() => {
         const data = online();
         if (data === undefined) return loading();
-        if (data?.state !== "ready")
+        if (data?.state !== "ready") {
+          const message =
+            data?.state === "refused"
+              ? "settings-accounts-refused"
+              : data?.state === "failed"
+                ? "settings-accounts-failed"
+                : "settings-accounts-unavailable";
           return (
-            <view class="text-muted py-3">
-              {t(
-                data?.state === "refused"
-                  ? "settings-accounts-refused"
-                  : data?.state === "failed"
-                    ? "settings-accounts-failed"
-                    : "settings-accounts-unavailable",
+            <view class="flex-col gap-2.5 p-4 bg-raised rounded-[20px]">
+              {caption("cloud-off", t(message))}
+              <view class="text-muted text-[13px]">{data?.state === "failed" ? data.error : t(message + ".description")}</view>
+            </view>
+          );
+        }
+        const { accounts, drives } = data.snapshot;
+        const { preview } = computer();
+        if (preview && !accounts.length) return <view class="text-sm text-muted">{t("settings-adler-accounts-empty")}</view>;
+        const tiles = accounts.map((account) => {
+          const drive = drives.find((d) => d.account === account.id);
+          const usage = drive?.usage;
+          const icon = account.provider === "caldav" ? "calendar" : account.provider === "webdav" ? "server" : "cloud";
+          return (
+            <view
+              class="grow flex-col gap-2.5 p-4 bg-raised rounded-[20px]"
+              style={preview ? undefined : { hover: { background: colors.hover }, pressed: { background: colors.selected } }}
+              accessibility={preview ? undefined : { role: "button", label: account.name }}
+              onClick={preview ? undefined : () => details(account, drive)}
+            >
+              {caption(icon, account.name, false, drive?.state === "connecting" && <Spinner />)}
+              <view class="flex-col">
+                <view class="text-sm truncate">{account.user}</view>
+                <view class="text-[13px] text-muted truncate">{status(account, drive)}</view>
+              </view>
+              {usage && usage.total > 0 && (
+                <view class="bg-selected h-1 rounded-full">
+                  <view
+                    class="rounded-full"
+                    style={{ width: `${Math.min(100, (100 * usage.used) / usage.total)}%`, background: colors.accent }}
+                  />
+                </view>
               )}
             </view>
           );
-        const { accounts, drives } = data.snapshot;
-        return (
-          <>
-            {accounts.map((account) => {
-              const drive = drives.find((d) => d.account === account.id);
-              const text = status(account, drive);
-              return computer().preview
-                ? info("settings-accounts-name", account.name)
-                : navigation(account.name, "globe", () => details(account, drive), text);
-            })}
-            {computer().preview && !accounts.length && (
-              <view class="text-sm text-muted">{t("settings-adler-accounts-empty")}</view>
-            )}
-            {!computer().preview && navigation(t("settings-page-add-account"), "plus", add)}
-          </>
-        );
+        });
+        if (!preview) tiles.push(<AddTile label={t("settings-page-add-account")} onClick={add} />);
+        return <Dashboard columns={accounts.length ? 3 : 1} items={tiles} />;
       }}
       <Calendars />
     </>

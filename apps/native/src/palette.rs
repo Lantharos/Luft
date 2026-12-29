@@ -1,0 +1,62 @@
+use std::collections::HashMap;
+
+use color::{Oklch, OpaqueColor};
+use gio::{BusType, DBusProxy, DBusProxyFlags, prelude::*};
+use serde_json::{Value, json};
+
+use crate::Sender;
+
+const SERVICE: &str = "com.lantharos.Roof.Appearance";
+
+fn scheme(proxy: &DBusProxy, key: &str) -> Option<Value> {
+    let colors = proxy
+        .cached_property(key)?
+        .get::<HashMap<String, String>>()?;
+    let primary = colors.get("primary")?;
+    let [light, chroma, hue] = primary.parse::<OpaqueColor<Oklch>>().ok()?.components;
+    let plate = |offset: f32, saturation: f32| {
+        let rgb = OpaqueColor::<Oklch>::new([
+            (light.min(0.56) + offset).max(0.0),
+            chroma.min(0.14) * saturation,
+            hue,
+        ])
+        .to_rgba8();
+        format!("#{:02x}{:02x}{:02x}", rgb.r, rgb.g, rgb.b)
+    };
+    Some(json!({
+        "accent": primary,
+        "surface": colors.get(if key == "DarkColors" { "surfaceContainer" } else { "surface" })?,
+        "glass": format!("{}{}", colors.get("surface")?, if key == "DarkColors" { "85" } else { "a8" }),
+        "text": colors.get("onSurface")?,
+        "muted": colors.get("outline")?,
+        "accentText": colors.get("onPrimary")?,
+        "home": plate(0.06, 1.0),
+        "connections": plate(-0.07, 1.0),
+        "devices": plate(0.0, 1.0),
+        "look": plate(0.1, 0.8),
+        "protection": plate(-0.14, 1.0),
+        "system": plate(-0.2, 0.5),
+    }))
+}
+
+fn publish(proxy: &DBusProxy, out: &Sender) {
+    if let (Some(light), Some(dark)) = (scheme(proxy, "LightColors"), scheme(proxy, "DarkColors")) {
+        out.send("porcelain.palette", &json!({"light":light,"dark":dark}));
+    }
+}
+
+pub async fn observe(out: Sender) -> Option<DBusProxy> {
+    let proxy = DBusProxy::for_bus_future(
+        BusType::Session,
+        DBusProxyFlags::DO_NOT_AUTO_START,
+        None,
+        SERVICE,
+        "/com/lantharos/Roof/Appearance",
+        SERVICE,
+    )
+    .await
+    .ok()?;
+    publish(&proxy, &out);
+    proxy.connect_g_properties_changed(move |proxy, _, _| publish(proxy, &out));
+    Some(proxy)
+}

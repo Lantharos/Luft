@@ -1,7 +1,7 @@
 import { locked, Managed } from "../permissions/policy.tsx";
 import { permissions as listPermissions, type Access } from "./access.ts";
 import { batch, createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, Icon, Scroll, t } from "@luft/porcelain";
+import { colors, Button, Dialog, Icon, Scroll, t } from "@luft/porcelain";
 import { preview, size, type Installed } from "./data.ts";
 
 interface Action extends Access {
@@ -194,7 +194,7 @@ export function Review(compact: boolean) {
             </view>
             {current?.fraction != null && (
               <view class="h-1 bg-hover rounded-full">
-                <view class="h-1 bg-accent rounded-full" style={{ width: `${current.fraction * 100}%` }} />
+                <view class="h-1 rounded-full" style={{ background: colors.accent, width: `${current.fraction * 100}%` }} />
               </view>
             )}
           </view>

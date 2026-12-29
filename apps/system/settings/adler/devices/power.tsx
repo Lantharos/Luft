@@ -4,7 +4,7 @@ import type { Battery, ChargeLimit, PowerState, Profiles } from "../../src/lib/b
 import { run } from "../connections/common";
 import { heading, row, stepper } from "../controls";
 import { choices } from "./tiles";
-import { computer, Feature } from "../sections/shared";
+import { computer } from "../sections/shared";
 
 const percent = (n: number) => Math.round(n) + "%";
 const watts = (watts: number) => t("ui-power-watts", { watts: Math.round(watts * 10) / 10 });
@@ -88,7 +88,6 @@ function chargeLimit(limit: ChargeLimit) {
 }
 
 function batteryInfo(battery: Battery) {
-  const history = feed<number[] | null>("settings.history");
   const { capacity, cycles, limit } = battery;
   const health = [
     capacity && percent(Math.min(100, (100 * capacity.full) / capacity.design)),
@@ -101,38 +100,55 @@ function batteryInfo(battery: Battery) {
   ]
     .filter(Boolean)
     .join(" · ");
-  const [wide, resize] = createSignal(false);
   return (
     <>
-      <view class="flex-col" onLayout={(w) => resize(w >= 540)}>
-        <Feature
-          icon={battery.charge === "charging" ? "battery-charging" : "battery-medium"}
-          title={percent(battery.level)}
-          description={status(battery)}
-        >
-          {() => {
-            const samples = history();
-            if (!wide() || !samples || samples.length < 2) return;
-            return (
-              <view class="w-[158px] h-[48px] items-end gap-0.5">
-                {samples.slice(-24).map((value) => (
-                  <view
-                    class="w-0 grow rounded-[3px]"
-                    style={{ height: Math.max(2, Math.min(48, value * 0.48)), background: colors.accent }}
-                  />
-                ))}
-              </view>
-            );
-          }}
-        </Feature>
-      </view>
       {health && row(t("settings-power-health"), <view class="text-muted text-sm truncate">{health}</view>)}
       {!computer().preview && limit && chargeLimit(limit)}
     </>
   );
 }
 
-function profiles({ active, available, degraded }: Profiles) {
+function batteryHero(battery: Battery) {
+  const history = feed<number[] | null>("settings.history");
+  const [wide, resize] = createSignal(false);
+  const low = battery.charge === "discharging" && battery.level <= 10;
+  return (
+    <view class="gap-6 items-center p-5 rounded-[22px] bg-raised mb-3" onLayout={(w) => resize(w >= 560)}>
+      <view class="shrink-0 items-center gap-[3px]">
+        <view class="w-[96px] h-[50px] p-0.5 rounded-[14px]" style={{ borderWidth: 3, borderColor: colors.selected }}>
+          <view
+            class="h-full rounded-[9px]"
+            style={() => ({
+              width: `${battery.level}%`,
+              background: low ? { light: "#b73731", dark: "#bb4640" } : colors.accent,
+            })}
+          />
+        </view>
+        <view class="w-[5px] h-4 rounded-full bg-selected" />
+      </view>
+      <view class="grow min-w-0 flex-col gap-0.5">
+        <view class="text-[28px] font-semibold tabular-nums">{percent(battery.level)}</view>
+        <view class="text-sm text-muted truncate">{status(battery)}</view>
+      </view>
+      {() => {
+        const samples = history();
+        if (!wide() || !samples || samples.length < 2) return;
+        return (
+          <view class="w-[158px] h-[48px] items-end gap-0.5">
+            {samples.slice(-24).map((value) => (
+              <view
+                class="w-0 grow rounded-[3px]"
+                style={() => ({ height: Math.max(2, Math.min(48, value * 0.48)), background: colors.accent })}
+              />
+            ))}
+          </view>
+        );
+      }}
+    </view>
+  );
+}
+
+function profiles({ active, available, degraded }: Profiles, first: boolean) {
   const names: Record<string, string> = {
     "power-saver": "settings-power-profile-saver",
     balanced: "settings-power-profile-balanced",
@@ -150,6 +166,8 @@ function profiles({ active, available, degraded }: Profiles) {
         () => active,
         (profile) => run("profile", { profile }),
         (id, on) => () => <Icon name={icons[id] ?? "gauge"} size={26} color={on() ? colors.accent : colors.muted} />,
+        undefined,
+        first,
       )}
       {active === "performance" && degraded.length > 0 && (
         <view class="text-sm text-muted mb-2">{t("settings-power-limited" + (lap ? "-lap" : "") + (hot ? "-hot" : ""))}</view>
@@ -166,8 +184,9 @@ export function Hardware() {
     const { battery } = state;
     return (
       <>
+        {battery && batteryHero(battery)}
+        {state.profiles && profiles(state.profiles, !battery)}
         {battery && batteryInfo(battery)}
-        {state.profiles && profiles(state.profiles)}
       </>
     );
   };

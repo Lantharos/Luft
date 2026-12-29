@@ -5,13 +5,52 @@ import { ORIGINS, PERMISSIONS } from "../../src/lib/panels/personalization/exten
 import { leftForAppearance, shown, subpageOf } from "../../src/lib/panels/personalization/extensions/visibility";
 import { confirm, run } from "../connections/common";
 import { heading, row } from "../controls";
-import { empty, computer } from "../sections/shared";
+import { computer } from "../sections/shared";
 import { declared, labeled, note, toggle } from "./controls";
 import { sections } from "./items";
 
 type State = [Extension[], boolean, boolean, boolean];
 const state = feed<State | null>("settings.extensions");
 const changed = feed<[string]>("settings.extension.changed");
+
+function warning({ origin }: Extension, [, developer, allowed]: State) {
+  if (!allowed && !["store", "store-sandboxed", "development"].includes(origin))
+    return t("settings-extensions-unreviewed-managed");
+  if (origin === "copy" || origin === "folder")
+    return t("settings-extensions-unreviewed-" + origin + (developer ? "" : "-sandboxed"));
+  return null;
+}
+
+function summary(item: Extension, data: State) {
+  const note = warning(item, data);
+  const detail = () => {
+    if (item.state === "needs-newer-luft") return t("settings-extensions-needs-newer-luft", { version: item.luft });
+    if (item.state === "store-only" && note) return t("settings-extensions-store-only-unreviewed");
+    if (["failed", "crashed", "invalid", "store-only"].includes(item.state)) return t("settings-extensions-" + item.state);
+    return item.description;
+  };
+  const rest = detail();
+  return note && rest ? t("settings-extensions-unreviewed-summary", { note, rest }) : note || rest;
+}
+
+export function ExtensionRows({ page }: { page: string }) {
+  return () => {
+    const data = state();
+    if (!data) return null;
+    return data[0].map((extension) => {
+      if (extension.state !== "running") return null;
+      const settings = extension.settings.filter((setting) => setting.page === page && shown(extension, setting));
+      if (!settings.length) return null;
+      return (
+        <view class="flex-col gap-2">
+          <view class="text-[15px] font-semibold px-2">{extension.name}</view>
+          <view class="flex-col bg-raised rounded-[16px] px-4">{settings.map((setting) => declared(extension, setting))}</view>
+          {note(warning(extension, data))}
+        </view>
+      );
+    });
+  };
+}
 
 function enabled(extension: Extension) {
   if (computer().preview || extension.state === "invalid") return;
@@ -153,19 +192,19 @@ export function ExtensionsPage() {
   return (): Child => {
     const data = state();
     if (data === undefined) return <Spinner />;
-    if (!data) return empty("puzzle", "settings-extensions-unavailable");
+    if (!data) return note(t("settings-extensions-unavailable"));
     const ext = selected();
     if (!ext)
       return (
         <>
-          {!data[0].length ? (
-            empty("puzzle", "settings-extensions-none")
-          ) : (
-            <view class="flex-col bg-raised rounded-[16px] py-1">
-              {data[0].map((item) => (
-                <view class="items-center gap-2 pr-4">
+          <view class="flex-col bg-raised rounded-[16px] overflow-hidden">
+            {data[0].length ? (
+              data[0].map((item, index) => (
+                <view class="flex-col">
+                  {index > 0 && <view class="mx-4 h-[1px] bg-line" />}
                   <view
-                    class="grow min-w-0 rounded-[12px] hover:bg-hover items-center px-4 py-3 gap-3"
+                    class="items-center px-4 py-3 gap-3 hover:bg-hover"
+                    style={{ minHeight: 64, pressed: { background: colors.selected } }}
                     accessibility={{ role: "button", label: item.name }}
                     onClick={() => {
                       enter("");
@@ -173,19 +212,19 @@ export function ExtensionsPage() {
                     }}
                   >
                     <view class="grow min-w-0 flex-col gap-0.5">
-                      <view class="text-[15px] font-medium truncate">{item.name}</view>
-                      {(item.problem || item.description) && (
-                        <view class="text-[13px] text-muted truncate">{item.problem || item.description}</view>
-                      )}
+                      <view class="text-sm font-medium truncate">{item.name}</view>
+                      <view class="text-[13px] text-muted truncate">{summary(item, data)}</view>
                     </view>
-                    <Icon name="chevron-right" size={14} color={colors.muted} />
+                    {enabled(item)}
+                    <Icon name="chevron-right" size={15} color={colors.muted} />
                   </view>
-                  {enabled(item)}
                 </view>
-              ))}
-            </view>
-          )}
-          {!data[3] && note(t("settings-extensions-needs-volume"))}
+              ))
+            ) : (
+              <view class="p-4">{t("settings-extensions-none")}</view>
+            )}
+          </view>
+          {!data[3] && <view class="px-2 pt-2 text-[13px] text-muted">{t("settings-extensions-needs-volume")}</view>}
         </>
       );
     const custom = page();

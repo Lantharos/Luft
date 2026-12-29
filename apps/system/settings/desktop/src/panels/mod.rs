@@ -8,12 +8,13 @@ mod system;
 use luft_app::Events;
 use sabine::SabineWindow;
 
-pub use connections::{bluetooth, traffic};
+pub use connections::{bluetooth, post, traffic};
 pub use devices::{
     display::brightness,
     hardware,
     input::{dictation, shortcuts},
     power, printers,
+    sound::{Direction as SoundDirection, Meters},
 };
 pub use personalization::{appearance::themes::native as themes, extensions};
 pub use protection::security;
@@ -21,7 +22,9 @@ pub use system::accounts::{
     login, online,
     users::{choose_picture, password, sign_in, users},
 };
-pub use system::updates::{CHECK_GRAPHICS_ARGUMENT, check_graphics};
+pub use system::updates::{
+    CHECK_GRAPHICS_ARGUMENT, Checked as UpdateCheck, Found as UpdateOffer, check_graphics,
+};
 pub use system::{about, language::datetime};
 
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {

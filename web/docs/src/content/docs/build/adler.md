@@ -57,6 +57,10 @@ Nodes move on springs:
 
 Porcelain’s `Scroll` accepts a `transition` when a page opens. Use `"section"` for a sidebar selection, `"forward"` to open a subpage and `"back"` to return. Keep the scroll view mounted while its data updates so the page keeps its position.
 
+Porcelain’s `TextField` blinks the caret every 530 ms with full motion. The caret stays steady with reduced motion or animations off. Selecting text replaces it with a highlight.
+
+Use `colors.accent` for the background of an active control and `colors.accentText` for its label or icon. Porcelain follows the desktop palette as it changes. Pass these colours directly to styles so Adler can update the control while it’s on screen.
+
 ## Accessibility
 
 Adler exposes the main window’s AccessKit tree to Linux assistive technology through AT-SPI. Tandem reads the same roles, names, states and bounds through its window permission system. Text becomes a label and a view with `onClick` becomes a button named from its contents.

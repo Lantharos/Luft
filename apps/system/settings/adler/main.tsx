@@ -1,12 +1,12 @@
+import { NavGrid } from "./visual/navigation";
 import { Devices } from "./visual/devices";
 import { useDevices } from "./connections/common";
 import { batch, createEffect, post, createMemo, createSignal, feed, onKey } from "@lantharos/adler";
 import { textFocused, dialogOpen, enter, DialogLayer, IconButton, NavItem, Scroll, Search, Shell, t } from "@luft/porcelain";
 import { Home } from "./visual/home";
 import { Appearance, appearanceStyle, Swatches } from "./appearance";
-import { details, panels, type Destination } from "./pages";
-import { Safety } from "./privacy/controls";
-import { NavGrid } from "./visual/navigation";
+import { details, panels, type Destination, type Page } from "./pages";
+import { tint, setActiveTint, type Tint } from "./visual/tints";
 import { computer, hardware, dialog, jump } from "./sections/shared";
 import { Gallery } from "./wallpaper";
 
@@ -19,13 +19,13 @@ const pages = {
   ...details,
 };
 
-const groups: { plate: string; ids: Destination[] }[] = [
-  { plate: "#737c8c", ids: ["home"] },
-  { plate: "#357bb8", ids: ["network", "bluetooth"] },
-  { plate: "#258279", ids: ["display", "sounds", "power", "input"] },
-  { plate: "#9563b2", ids: ["appearance", "windows", "extensions", "accessibility"] },
-  { plate: "#bd6947", ids: ["privacy", "accounts"] },
-  { plate: "#616d88", ids: ["apps", "language", "system"] },
+const groups: { group: Tint; ids: Destination[] }[] = [
+  { group: "home", ids: ["home"] },
+  { group: "connections", ids: ["network", "bluetooth"] },
+  { group: "devices", ids: ["display", "sounds", "power", "input"] },
+  { group: "look", ids: ["appearance", "windows", "extensions", "accessibility"] },
+  { group: "protection", ids: ["privacy", "accounts"] },
+  { group: "system", ids: ["apps", "language", "system"] },
 ];
 const section: Partial<Record<Destination, Destination>> = {
   login: "accounts",
@@ -45,6 +45,7 @@ const section: Partial<Record<Destination, Destination>> = {
   permissions: "apps",
 };
 const parent = (id: Destination): Destination => (id in details ? "appearance" : (section[id] ?? id));
+const category = (id: Destination) => groups.find(({ ids }) => ids.includes(parent(id)))!.group;
 const aliases: Partial<Record<Destination, string[]>> = {
   language: ["datetime", "region"],
   system: ["about"],
@@ -124,6 +125,7 @@ function Settings() {
   const current = createMemo(() => history()[index()]!);
   useDevices(current);
   createEffect(() => {
+    setActiveTint(category(current()));
     post("settings.watch", current());
     post("window.keep", current());
   });
@@ -173,12 +175,11 @@ function Settings() {
     return { id, terms: terms.join(" ").toLocaleLowerCase() };
   });
   const link = (id: Destination) => visible(id) && jump(title(id), () => open(id));
-  const navigationGroup = (...ids: (keyof typeof panels)[]) => <NavGrid ids={ids.filter(visible)} open={open} />;
+  const body = (page: Page) => page.body({ open, visible });
   const nav = (id: Destination) => {
-    const group = groups.find(({ ids }) => ids.includes(parent(id)))!;
     return (
       <NavItem
-        plate={group.plate}
+        plate={tint(category(id))}
         icon={id === "network" && wifi() === false ? "ethernet-port" : pages[id].icon}
         label={title(id)}
         onClick={() => open(id)}
@@ -196,7 +197,7 @@ function Settings() {
             return (
               <view class="flex-col gap-3">
                 {groups.map(({ ids }) => (
-                  <view class="flex-col">
+                  <view class="flex-col gap-px">
                     {ids.filter(visible).map((id) => () => (id !== "bluetooth" || bluetooth() !== false) && nav(id))}
                   </view>
                 ))}
@@ -209,7 +210,7 @@ function Settings() {
     </view>
   );
   const leading = (
-    <view class="items-center gap-1">
+    <view class="items-center gap-[7px] mr-2">
       <IconButton
         icon="chevron-left"
         size={24}
@@ -246,7 +247,7 @@ function Settings() {
         const id = current();
         return (
           <Scroll transition={transition}>
-            <view class="flex-col px-[26px] pt-1 pb-6">
+            <view class="flex-col pl-8 pr-[42px] pt-1.5 pb-6">
               {() => problem() && <view class="text-sm text-text py-2">{t("settings-change-failed")}</view>}
               {id === "appearance" ? (
                 <Appearance open={open} visible={visible} />
@@ -258,20 +259,19 @@ function Settings() {
                 <Devices visible={visible} open={open} />
               ) : (
                 <>
-                  {id === "apps" && <view class="flex-col mb-3">{navigationGroup("startup", "permissions")}</view>}
-                  {id === "privacy" && visible("encryption") && <Safety />}
-                  {id === "privacy" && navigationGroup("permissions", "keyring", "sharing", "remote", "encryption")}
                   {id === "colors" && (
                     <view class="flex-col">
                       {appearanceStyle()}
                       <Swatches />
                     </view>
                   )}
-                  {id === "system" && <view class="flex-col mb-3">{navigationGroup("updates", "encryption")}</view>}
-                  {() => pages[id].body()}
+                  {() => body(pages[id])}
                   {id === "taskbar" && link("gust")}
-                  {id === "accounts" && link("login")}
-                  {id === "windows" && link("apps")}
+                  {id === "accounts" && visible("login") && (
+                    <view class="mt-7">
+                      <NavGrid ids={["login"]} open={open} />
+                    </view>
+                  )}
                 </>
               )}
             </view>

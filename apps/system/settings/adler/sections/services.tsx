@@ -1,9 +1,10 @@
 export { Accounts as AccountsPage } from "../accounts/online";
+import { choices } from "../devices/tiles";
 import { NavTile } from "../visual/navigation";
 import { Connections } from "../connections/network";
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, TextField, t } from "@luft/porcelain";
-import { change, heading, read, segment, select, toggle } from "../controls";
+import { Button, Icon, colors, Dialog, TextField, t } from "@luft/porcelain";
+import { change, read, segment, toggle } from "../controls";
 import { computer, edit, jump, setDialog } from "./shared";
 
 function manual() {
@@ -115,20 +116,38 @@ export function NetworkPage() {
             />
           )
         }
+        post={
+          !computer().hidden.includes("post") &&
+          choices(
+            "settings-post-visibility",
+            ["no-one", "your-devices", "everyone"].map((id) => ({ id, label: t("settings-post-visibility-" + id) })),
+            () => read<string>("post.visibility"),
+            (id) => change({ "post.visibility": id }),
+            (id, on) => () => (
+              <Icon
+                name={id === "no-one" ? "eye-off" : id === "everyone" ? "globe" : "users-round"}
+                size={26}
+                color={on() ? colors.accent : colors.muted}
+              />
+            ),
+          )
+        }
+        extras={
+          !computer().hidden.includes("post") &&
+          (() => (
+            <>
+              {jump(
+                t("settings-post-name"),
+                () => edit(t("settings-post-name"), read("post.name"), (name) => change({ "post.name": name })),
+                () => read<string>("post.name") || computer().name,
+              )}
+
+              {toggle("post.copy-text", "settings-post-copy-text")}
+              {toggle("post.copy-picture", "settings-post-copy-picture")}
+            </>
+          ))
+        }
       />
-      {!computer().hidden.includes("post") && (
-        <>
-          {heading("settings-page-post")}
-          {jump(
-            t("settings-post-name"),
-            () => edit(t("settings-post-name"), read("post.name"), (name) => change({ "post.name": name })),
-            () => read<string>("post.name") || computer().name,
-          )}
-          {select("post.visibility", "settings-post-visibility", ["no-one", "your-devices", "everyone"])}
-          {toggle("post.copy-text", "settings-post-copy-text")}
-          {toggle("post.copy-picture", "settings-post-copy-picture")}
-        </>
-      )}
     </>
   );
 }

@@ -7,6 +7,9 @@ import {
   createSignal,
   untrack,
   cursor,
+  displaysOn,
+  every,
+  motion,
   measureText,
   onCleanup,
   onKey,
@@ -43,6 +46,13 @@ export function TextField(props: FieldProps) {
   const [extent, setExtent] = createSignal(0);
   const [anchor, setAnchor] = createSignal(0);
   const [caret, setCaret] = createSignal(0);
+  const [lit, illuminate] = createSignal(true);
+  createEffect(() => {
+    illuminate(true);
+    if (!active() || !displaysOn() || motion() !== "full" || anchor() !== caret()) return;
+    props.value();
+    onCleanup(every(530, () => illuminate((on) => !on)));
+  });
   const begin = () => Math.min(anchor(), caret());
   const end = () => Math.max(anchor(), caret());
   const shown = (value: string) => (props.secret ? "•".repeat(Array.from(boundaries.segment(value)).length) : value);
@@ -163,10 +173,10 @@ export function TextField(props: FieldProps) {
       class="grow min-w-0 shrink-0 items-center h-[38px] px-3 gap-2"
       style={() => ({
         radius: round ? 19 : 12,
-        background: active() ? colors.recess : round ? colors.hover : colors.field,
+        background: active() ? colors.recess : round ? colors.selected : colors.field,
         borderWidth: 1.5,
         borderColor: active() ? colors.accent : round ? "#00000000" : colors.line,
-        hover: active() ? undefined : { background: round ? colors.selected : colors.hover },
+        hover: active() ? undefined : { background: round ? { light: "#0000001a", dark: "#ffffff2b" } : colors.hover },
       })}
       accessibility={{ role: "group", label: props.label }}
       onClick={() => focus(id)}
@@ -206,7 +216,8 @@ export function TextField(props: FieldProps) {
               <view
                 class="absolute h-[19px] rounded-[3px]"
                 style={() => ({
-                  ...enter(0, 0, 1, 110),
+                  opacity: lit() ? 1 : 0,
+                  settle: "follow",
                   x: before(),
                   width: Math.max(1.5, after() - before()),
                   background: anchor() === caret() ? colors.text : colors.selected,

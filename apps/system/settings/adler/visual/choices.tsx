@@ -7,44 +7,60 @@ export function tileIcon(icon: string, on: () => boolean = () => false) {
   return (
     <view
       class="items-center justify-center rounded-full size-[34px] shrink-0"
-      style={() => ({ background: on() ? colors.text : colors.hover })}
+      style={() => ({
+        background: on() ? colors.accent : colors.hover,
+        groupPressed: motion() === "full" ? { scale: 0.86 } : undefined,
+      })}
     >
-      {() => <Icon name={icon} size={17} color={on() ? colors.surface : colors.text} />}
+      {() => <Icon name={icon} size={16} color={on() ? colors.accentText : colors.text} />}
     </view>
   );
 }
 
-export function tile(key: string, id: string, icon: string) {
+export function tile(key: string, id: string, icon: string, description?: string) {
   return toggleTile(
     id,
     icon,
     () => read<boolean>(key),
     (value) => change({ [key]: value }),
+    description,
   );
 }
 
-export function toggleTile(id: string, icon: string, checked: () => boolean, set: (on: boolean) => void) {
+export function toggleTile(id: string, icon: string, checked: () => boolean, set: (on: boolean) => void, description?: string) {
   const label = t(id);
   const on = createMemo(checked);
   return (
     <view
-      class="grow w-0 gap-3 px-3 py-2 items-center rounded-[16px] bg-raised hover:bg-hover"
-      style={{ minHeight: 58, minWidth: 204, pressed: { background: colors.selected } }}
+      class="group grow w-0 gap-3 pl-3.5 pr-4 py-2.5 items-center rounded-[18px] bg-raised hover:bg-hover"
+      style={{ minHeight: 60, minWidth: 174, pressed: { background: colors.selected } }}
       accessibility={() => ({ role: "switch", label, checked: on() })}
       onClick={() => set(!on())}
     >
       {tileIcon(icon, on)}
-      <view class="grow min-w-0 text-[14px]">{label}</view>
-      <view
-        style={() => ({
-          opacity: on() ? 1 : 0,
-          scale: on() || motion() !== "full" ? 1 : 0.65,
-          settle: "arrive",
-          settleDuration: 220,
-        })}
-      >
-        <Icon name="check" size={16} />
+      <view class="grow min-w-0 flex-col gap-0.5">
+        <view class="text-sm font-medium">{label}</view>
+        {description && <view class="text-[12.5px] text-muted">{t(description)}</view>}
       </view>
+    </view>
+  );
+}
+
+export function actionCard(id: string, icon: string, onClick: () => void, content?: Child) {
+  const title = t(id);
+  return (
+    <view
+      class="grow w-0 flex-col justify-center gap-2 p-4 bg-raised rounded-[18px] hover:bg-hover"
+      style={{ minHeight: 60, minWidth: 190, pressed: { background: colors.selected } }}
+      accessibility={{ role: "button", label: title }}
+      onClick={onClick}
+    >
+      <view class="items-center gap-2">
+        <Icon name={icon} size={16} color={colors.muted} />
+        <view class="grow min-w-0 truncate text-[13px] text-muted">{title}</view>
+        <Icon name="chevron-right" size={14} color={colors.muted} />
+      </view>
+      {content}
     </view>
   );
 }

@@ -1,15 +1,13 @@
 import { EmptyState } from "./listing/empty.tsx";
 import { grid } from "./listing/groups";
 import { fields, Head, Cells } from "./listing/fields";
-import { For, batch, createEffect, createMemo, createSignal, onKey, tw, type Style } from "@lantharos/adler";
+import { For, batch, createEffect, createMemo, createSignal, onKey, tone, type Style } from "@lantharos/adler";
 import { colors, textFocused, dialogOpen, t } from "@luft/porcelain";
 import { ContextMenu } from "./actions.tsx";
 import type { Tabs } from "./navigation/tabs.tsx";
 import { Art } from "./art.tsx";
 import { CloudMark } from "./connections/index.tsx";
 import { type Browser, type Entry } from "./model.ts";
-
-const selection = tw("bg-accent/20").background;
 
 function Row({ entry, app, layout }: { entry: Entry; app: Browser; layout: ReturnType<typeof fields> }) {
   return (
@@ -148,6 +146,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
     const point = groups.position(index);
     const top = point.top - offset();
     const left = point.column * size;
+    const selection = tone(colors.accent) + "33";
     const selected = app.contains(entry) || over() === entry.uri;
 
     return {

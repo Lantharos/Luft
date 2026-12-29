@@ -1,8 +1,9 @@
 import { createSignal, createEffect, feed, untrack } from "@lantharos/adler";
 import { Button, Dialog, IconButton, Switch, t, Spinner } from "@luft/porcelain";
 import type { FoundSecurityKey, FoundSmartCard, SignInWay, SignInMethods, SignInChange } from "../../src/lib/bindings";
+import { caption } from "../sections/dashboard";
 import { heading, row } from "../controls";
-import { computer, dialog, jump, setDialog } from "../sections/shared";
+import { computer, dialog, setDialog } from "../sections/shared";
 import { Action, field, message, run, close, loading } from "../connections/common";
 
 export const allowed = (way: SignInWay) => feed<SignInWay[] | null>("settings.signin.ways")()?.includes(way) ?? true;
@@ -144,57 +145,64 @@ export function Keys() {
     if (!data || (preview && !data.securityKeys.length && !data.smartCards.length)) return null;
     return (
       <>
-        {heading("settings-users-keys")}
-        {data.securityKeys.map((key) => {
-          const name = key.name || t("settings-users-keys-key");
-          return (
-            <>
-              {row(
-                name,
-                !preview && (
-                  <IconButton
-                    label={t("settings-users-keys-remove-key")}
-                    icon="trash"
-                    onClick={() => remove(true, key.id, name)}
-                  />
-                ),
-              )}
-              {key.standing === "counts" ? (
-                !preview &&
-                row(
-                  t("settings-users-keys-lock"),
-                  <Switch
-                    checked={key.lockOnRemoval}
-                    label={t("settings-users-keys-lock")}
-                    onChange={(lock) => run<SignInChange>("lock", { id: key.id, lock }, changed)}
-                  />,
-                )
-              ) : (
-                <view class="items-center gap-3">
-                  <view class="grow min-w-0 text-sm text-muted">{t("settings-users-keys-standing-" + key.standing)}</view>
-                  {key.standing === "add-again" && allowed("security-key") && !preview && (
-                    <Button label={t("settings-users-keys-add-again")} onClick={() => add(true)} />
-                  )}
-                </view>
-              )}
-            </>
-          );
-        })}
-        {data.smartCards.map((card) => {
-          const name = card.name || t("settings-users-keys-card");
-          return row(
-            name,
-            !preview && (
-              <IconButton
-                icon="trash"
-                label={t("settings-users-keys-remove-card")}
-                onClick={() => remove(false, card.id, name)}
-              />
-            ),
-          );
-        })}
-        {!preview && allowed("security-key") && jump(t("settings-users-keys-add-key-open"), () => add(true))}
-        {!preview && allowed("smart-card") && jump(t("settings-users-keys-add-card-open"), () => add(false))}
+        {heading("settings-users-sign-in")}
+        <view class="flex-col p-4 gap-3 rounded-[18px] bg-raised">
+          {caption("key-round", t("settings-users-keys"))}
+          {data.securityKeys.map((key) => {
+            const name = key.name || t("settings-users-keys-key");
+            return (
+              <>
+                {row(
+                  name,
+                  !preview && (
+                    <IconButton
+                      label={t("settings-users-keys-remove-key")}
+                      icon="trash"
+                      onClick={() => remove(true, key.id, name)}
+                    />
+                  ),
+                )}
+                {key.standing === "counts" ? (
+                  !preview &&
+                  row(
+                    t("settings-users-keys-lock"),
+                    <Switch
+                      checked={key.lockOnRemoval}
+                      label={t("settings-users-keys-lock")}
+                      onChange={(lock) => run<SignInChange>("lock", { id: key.id, lock }, changed)}
+                    />,
+                  )
+                ) : (
+                  <view class="items-center gap-3">
+                    <view class="grow min-w-0 text-sm text-muted">{t("settings-users-keys-standing-" + key.standing)}</view>
+                    {key.standing === "add-again" && allowed("security-key") && !preview && (
+                      <Button label={t("settings-users-keys-add-again")} onClick={() => add(true)} />
+                    )}
+                  </view>
+                )}
+              </>
+            );
+          })}
+          {data.smartCards.map((card) => {
+            const name = card.name || t("settings-users-keys-card");
+            return row(
+              name,
+              !preview && (
+                <IconButton
+                  icon="trash"
+                  label={t("settings-users-keys-remove-card")}
+                  onClick={() => remove(false, card.id, name)}
+                />
+              ),
+            );
+          })}
+          {!preview && (
+            <view class="flex-wrap gap-2">
+              {allowed("security-key") && <Button label={t("settings-users-keys-add-key-open")} onClick={() => add(true)} />}
+              {allowed("smart-card") && <Button label={t("settings-users-keys-add-card-open")} onClick={() => add(false)} />}
+            </view>
+          )}
+        </view>
       </>
     );
   };

@@ -8,8 +8,8 @@ import { FORMATS, formatsSample } from "../../src/lib/panels/system/language/reg
 import { MonitorLayout } from "./displays";
 import { LANGUAGES, bcp47 } from "../../../../../packages/i18n/src/locales";
 import { feed, post, outputs, createMemo } from "@lantharos/adler";
-import { colors, Icon, language, Switch, t, percentPoints } from "@luft/porcelain";
-import { adjust, change, heading, options, read, row, toggle } from "../controls";
+import { colors, Icon, language, t, percentPoints } from "@luft/porcelain";
+import { adjust, change, Group, heading, options, read, row, toggle } from "../controls";
 import { Hardware, Peripherals, duration, power } from "../devices/power";
 import { computer, chooseOption } from "./shared";
 
@@ -45,15 +45,8 @@ export function Displays() {
           </view>
         )}
       />
-      {heading(
-        "settings-display-night-light",
-        <Switch
-          label={t("settings-display-night-light")}
-          checked={() => read<boolean>("night.enabled")}
-          onChange={(on) => change({ "night.enabled": on })}
-        />,
-      )}
-      <view class="flex-col px-1.5">
+      <Group spaced>
+        {toggle("night.enabled", "settings-display-night-light")}
         {() =>
           read("night.enabled") && (
             <>
@@ -78,7 +71,7 @@ export function Displays() {
             </>
           )
         }
-      </view>
+      </Group>
     </>
   );
 }
@@ -120,9 +113,8 @@ export function Power() {
   return (
     <>
       <Hardware />
-      {() => power()?.battery && toggle("interface.show-battery-percentage", "settings-power-show-percentage")}
       <Peripherals />
-      <view class="gap-2 flex-wrap mt-7">
+      <view class="gap-3 flex-wrap mt-3">
         {delayCard(
           "settings-power-screen-off",
           "monitor",
@@ -135,7 +127,7 @@ export function Power() {
         {() => power()?.battery && sleep(true)}
       </view>
       {more("settings-power-more", () => (
-        <view class="flex-col">
+        <Group>
           {() =>
             power()?.battery &&
             (power()?.profiles?.available.length ?? 0) > 1 && (
@@ -155,7 +147,7 @@ export function Power() {
             ["interactive", "settings-power-button-ask"],
             ["nothing", "settings-power-button-nothing"],
           ])}
-        </view>
+        </Group>
       ))}
     </>
   );
@@ -191,7 +183,7 @@ export function Language() {
   return (
     <>
       <ClockSettings locale={locale} now={now} />
-      <view class="gap-3 flex-wrap mt-5">
+      <view class="gap-3 flex-wrap mt-3">
         {valueCard(
           "settings-region-language",
           "languages",
@@ -199,7 +191,7 @@ export function Language() {
           computer().preview || computer().language
             ? undefined
             : () => chooseOption(t("settings-region-language"), available, selected, (next) => post("settings.language", next)),
-          () => t(updated() ? "settings-region-language-next-sign-in" : "settings-region-language-description"),
+          () => updated() && t("settings-region-language-next-sign-in"),
         )}
         {valueCard(
           "settings-region-formats",
@@ -212,7 +204,7 @@ export function Language() {
               : formatsSample(selected()),
         )}
       </view>
-      <view class="gap-6 flex-wrap">
+      <view class="gap-3 flex-wrap">
         <view class="flex-col w-0 grow" style={{ minWidth: 215 }}>
           {choices(
             "settings-datetime-time-format",

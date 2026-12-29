@@ -42,8 +42,7 @@ export function Taskbar() {
       <view class="h-[214px]">
         <Desktop />
       </view>
-      <view class="h-4" />
-      <view class="flex-col px-1.5">
+      <Group spaced>
         {toggle("luft.taskbar-shown", "settings-taskbar-shown")}
         {picker(
           t("settings-taskbar-presets"),
@@ -91,7 +90,7 @@ export function Taskbar() {
             select(edge + ".auto-hide", "settings-taskbar-auto-hide", ["never", "windows", "always"], "settings-taskbar-hide"),
           ];
         }}
-      </view>
+      </Group>
       {heading("settings-page-windows")}
       <Group>
         {toggle("luft.taskbar-show-pinned", "settings-taskbar-show-pinned")}

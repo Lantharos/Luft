@@ -2,7 +2,7 @@ import { copyText, createEffect, createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, Switch, t } from "@luft/porcelain";
 import type { Access, Keyring, SshKey } from "../../src/lib/bindings";
 import { Action, close, confirm, field, loading, run, scroll } from "../connections/common";
-import { heading, row, segment } from "../controls";
+import { Group, heading, row, segment } from "../controls";
 import { empty, computer, Feature, jump, setDialog } from "../sections/shared";
 import { control, note, timestamp } from "./controls";
 
@@ -161,33 +161,37 @@ export function KeyringPage() {
         </Feature>
         {!locked && (
           <>
-            {chip === "ready" && !sealed && row(text("seal-title"), <Action label={text("seal")} op="reseal" />)}
-            {fingerprintUnlock && note(text("fingerprint-on"))}
-            {control(text("lock-with-screen"), lockWithScreen, "screen")}
-            {sealed && (fingerprintUnlock || pin) && control(text("pin"), pin, "setPin")}
-            {jump(text("apps"), () =>
-              run<Access | null>("access", undefined, (data) => {
-                if (data && status()?.locked === false) access(data);
-              }),
-            )}
+            <Group>
+              {chip === "ready" && !sealed && row(text("seal-title"), <Action label={text("seal")} op="reseal" />)}
+              {fingerprintUnlock && note(text("fingerprint-on"))}
+              {control(text("lock-with-screen"), lockWithScreen, "screen")}
+              {sealed && (fingerprintUnlock || pin) && control(text("pin"), pin, "setPin")}
+              {jump(text("apps"), () =>
+                run<Access | null>("access", undefined, (data) => {
+                  if (data && status()?.locked === false) access(data);
+                }),
+              )}
+            </Group>
             {ssh && (
               <>
                 {heading("settings-passwords-ssh")}
-                {[...ssh.keys]
-                  .sort((a, b) => b.added - a.added)
-                  .map((key) =>
-                    jump(
-                      key.name || text("ssh-unnamed"),
-                      () => showKey(key),
-                      key.loaded ? key.kind && kinds[key.kind] : text("ssh-put-away"),
-                    ),
-                  )}
-                {jump(text("ssh-add-row"), () => createKey(ssh.chipKeys))}
-                {ssh.socket &&
-                  row(
-                    "export SSH_AUTH_SOCK=" + ssh.socket,
-                    <Button label={t("ui-edit-copy")} onClick={() => copyText("export SSH_AUTH_SOCK=" + ssh.socket)} />,
-                  )}
+                <Group>
+                  {[...ssh.keys]
+                    .sort((a, b) => b.added - a.added)
+                    .map((key) =>
+                      jump(
+                        key.name || text("ssh-unnamed"),
+                        () => showKey(key),
+                        key.loaded ? key.kind && kinds[key.kind] : text("ssh-put-away"),
+                      ),
+                    )}
+                  {jump(text("ssh-add-row"), () => createKey(ssh.chipKeys))}
+                  {ssh.socket &&
+                    row(
+                      "export SSH_AUTH_SOCK=" + ssh.socket,
+                      <Button label={t("ui-edit-copy")} onClick={() => copyText("export SSH_AUTH_SOCK=" + ssh.socket)} />,
+                    )}
+                </Group>
               </>
             )}
           </>

@@ -83,7 +83,7 @@ export function showcase<T extends string>(
   const shown = createMemo(() => hover() ?? selected());
   const [stacked, stack] = createSignal(false);
   return (
-    <view class="gap-4" onLayout={(width) => stack(width < 480)} style={() => ({ direction: stacked() ? "column" : "row" })}>
+    <view class="gap-3" onLayout={(width) => stack(width < 480)} style={() => ({ direction: stacked() ? "column" : "row" })}>
       <view
         class="bg-raised h-[160px] rounded-[14px] overflow-hidden"
         onLayout={(w) => resize(w)}
@@ -92,15 +92,18 @@ export function showcase<T extends string>(
         {() => wallpaper() && <image class="absolute inset-0 w-full h-full rounded-[14px]" src={wallpaper()!} fit="cover" />}
         {() => width() > 0 && preview(shown(), width())}
       </view>
-      <view class="flex-col gap-1 justify-center" style={() => ({ width: stacked() ? "100%" : "40%" })}>
+      <view
+        class="flex-col gap-1 justify-center bg-raised p-1 rounded-[16px]"
+        style={() => ({ width: stacked() ? "100%" : "40%" })}
+      >
         {items.map(({ value, label, icon }) => {
           const active = () => value === selected();
           const text = t(label);
           return (
             <view
-              class="px-4 gap-3 items-center rounded-[14px]"
+              class="px-3 gap-3 items-center rounded-[12px]"
               style={() => ({
-                minHeight: 50,
+                minHeight: 48,
                 background: active() ? colors.selected : shown() === value ? colors.hover : undefined,
               })}
               onClick={() => select(value)}

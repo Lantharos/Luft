@@ -1,7 +1,7 @@
 import { app, feed, onKey, post } from "@lantharos/adler";
 import { Button, Dialog, percentPoints, t } from "@luft/porcelain";
 import { close } from "../connections/common";
-import { change, heading, read, row } from "../controls";
+import { change, Group, heading, read, row } from "../controls";
 import { accelerator, keys } from "../keyboard/bindings";
 import type { DisplayState } from "../sections/displays";
 import { chooseOption, jump, setDialog } from "../sections/shared";
@@ -41,7 +41,9 @@ function mapping({ id, name, output, proportions }: Tablet) {
     );
   return (
     <view class="gap-3 flex-wrap mb-3">
-      <view class="grow w-0 min-w-[180px] flex-col">{jump(title, choose, current.label)}</view>
+      <view class="grow w-0 min-w-[180px] flex-col rounded-[18px] px-4 bg-raised justify-center">
+        {jump(title, choose, current.label)}
+      </view>
       {toggleTile(
         "settings-pen-tablet-proportions",
         "frame",
@@ -56,16 +58,23 @@ function mapping({ id, name, output, proportions }: Tablet) {
 export function PenDevices() {
   return (
     <>
-      {() =>
-        power()
-          ?.devices.filter((item) => item.kind === "pen")
-          .map((item) =>
-            row(
-              item.name || t("settings-pen-battery"),
-              [item.charging && t("settings-pen-battery-charging"), percentPoints(item.level)].filter(Boolean).join(" · "),
-            ),
+      {() => {
+        const pens = power()?.devices.filter((item) => item.kind === "pen");
+        return (
+          !!pens?.length && (
+            <Group spaced>
+              {pens.map((item) =>
+                row(
+                  item.name || t("settings-pen-battery"),
+                  [item.charging && t("settings-pen-battery-charging"), percentPoints(item.level)]
+                    .filter(Boolean)
+                    .join(" · "),
+                ),
+              )}
+            </Group>
           )
-      }
+        );
+      }}
       {() => {
         const items = tablets();
         return !!items?.length && [heading("settings-pen-tablets"), items.map(mapping)];

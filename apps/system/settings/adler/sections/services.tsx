@@ -6,7 +6,7 @@ import { Connections } from "../connections/network";
 import { createSignal } from "@lantharos/adler";
 import { Button, Icon, colors, Dialog, TextField, t } from "@luft/porcelain";
 import { Action } from "../connections/common";
-import { change, heading, read, segment, toggle } from "../controls";
+import { change, Group, heading, read, segment, toggle } from "../controls";
 import { computer, edit, jump, setDialog } from "./shared";
 
 function manual() {
@@ -84,36 +84,38 @@ function PostOptions() {
   return (
     <>
       {heading("settings-page-post")}
-      {jump(
-        name,
-        () =>
-          edit(
-            name,
-            read("post.name"),
-            (value) => change({ "post.name": value }),
-            () => true,
-          ),
-        () => read<string>("post.name") || computer().name,
-      )}
-      <view class="gap-2 py-2 items-center flex-wrap">
-        <view class="grow min-w-0 flex-col gap-1">
-          <view class="text-[15px] font-medium">{t("settings-post-folder")}</view>
-          <view class="text-sm text-muted truncate">
-            {() => folder().split("/").filter(Boolean).at(-1) || t("settings-post-folder-default")}
-          </view>
-        </view>
-        {() => folder() && <Button label={t("settings-post-folder-downloads")} onClick={() => save("")} />}
-        {!computer().preview && (
-          <Action
-            op="postFolder"
-            label={t("settings-post-folder-change")}
-            data={() => ({ title: t("settings-post-choose-folder"), from: folder() })}
-            done={save}
-          />
+      <Group>
+        {jump(
+          name,
+          () =>
+            edit(
+              name,
+              read("post.name"),
+              (value) => change({ "post.name": value }),
+              () => true,
+            ),
+          () => read<string>("post.name") || computer().name,
         )}
-      </view>
-      {toggle("post.copy-text", "settings-post-copy-text")}
-      {toggle("post.copy-picture", "settings-post-copy-picture")}
+        <view class="gap-2 py-2 items-center flex-wrap">
+          <view class="grow min-w-0 flex-col gap-1">
+            <view class="text-[15px] font-medium">{t("settings-post-folder")}</view>
+            <view class="text-sm text-muted truncate">
+              {() => folder().split("/").filter(Boolean).at(-1) || t("settings-post-folder-default")}
+            </view>
+          </view>
+          {() => folder() && <Button label={t("settings-post-folder-downloads")} onClick={() => save("")} />}
+          {!computer().preview && (
+            <Action
+              op="postFolder"
+              label={t("settings-post-folder-change")}
+              data={() => ({ title: t("settings-post-choose-folder"), from: folder() })}
+              done={save}
+            />
+          )}
+        </view>
+        {toggle("post.copy-text", "settings-post-copy-text")}
+        {toggle("post.copy-picture", "settings-post-copy-picture")}
+      </Group>
     </>
   );
 }

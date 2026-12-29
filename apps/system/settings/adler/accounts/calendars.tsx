@@ -2,7 +2,7 @@ import { createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, Icon, Switch, t, colors } from "@luft/porcelain";
 import type { CalendarInfo, CalendarProblem } from "../../src/lib/bindings";
 import { NAMED, PROBLEMS, deletable, unusedColor } from "../../src/lib/panels/system/accounts/calendars/choices";
-import { heading, row } from "../controls";
+import { Group, heading, row } from "../controls";
 import { computer, dialog, setDialog } from "../sections/shared";
 import { close, field, message, run } from "../connections/common";
 
@@ -203,7 +203,7 @@ export function Calendars() {
     return (
       <>
         {heading("settings-calendars")}
-        {items.map(calendarRow)}
+        {!!items.length && <Group>{items.map(calendarRow)}</Group>}
         <view class="gap-2 pt-3">
           <Button label={t("settings-calendars-new-open")} onClick={() => edit(unusedColor(items))} />
           <Button label={t("settings-calendars-subscribe")} onClick={subscribe} />

@@ -2,7 +2,8 @@ import { createSignal, scheme, textScale } from "@lantharos/adler";
 import { colors, Icon, t } from "@luft/porcelain";
 import { categories, type Item, type Page, type Section } from "../catalog.ts";
 import type { LibrarySection } from "../management/library.tsx";
-import { AppIcons, Artwork, Packages, Products, type ListingProps } from "./tiles.tsx";
+import { InstalledExtensions } from "../management/extensions.tsx";
+import { AppIcons, Artwork, InstalledApps, Packages, Products, type ListingProps } from "./tiles.tsx";
 
 const showcases: Partial<Record<Section, string>> = {
   office: "flatbed",
@@ -63,8 +64,7 @@ interface Location {
 
 function emptyMessage({ page, library }: Location) {
   if (page.query) return { symbol: "system-search", title: t("search-nothing", { query: page.query }) };
-  if (library === "packages")
-    return { symbol: "package-open", title: t("store-no-packages"), note: t("installed-empty-packages") };
+  if (library === "packages") return { symbol: "package-open", title: t("store-no-packages") };
   if (library === "extensions" || page.section === "extensions")
     return { symbol: "application-x-addon", title: t("store-no-extensions") };
   if (library) return { symbol: "drive-harddisk", title: t("installed-empty") };
@@ -73,20 +73,18 @@ function emptyMessage({ page, library }: Location) {
 }
 
 export function EmptyResults(location: Location) {
-  const { symbol, title, note } = emptyMessage(location);
+  const { symbol, title } = emptyMessage(location);
   return (
     <view class="flex-col min-h-[320px] items-center justify-center gap-4">
       <Icon name={symbol} size={48} color={colors.muted} />
-      <view class="flex-col gap-2 max-w-[360px]">
-        <view class="text-text text-lg font-semibold text-center">{title}</view>
-        {note && <view class="text-muted text-sm text-center">{note}</view>}
-      </view>
+      <view class="text-text text-lg font-semibold text-center max-w-[360px]">{title}</view>
     </view>
   );
 }
 
 export function CollectionResults({ items, show, page, library }: ListingProps & Location) {
-  if (library === "apps") return <AppIcons items={items} show={show} />;
+  if (library === "apps") return <InstalledApps items={items} show={show} />;
+  if (library === "extensions") return <InstalledExtensions items={items} show={show} />;
   if (library === "packages") return <Packages items={items} show={show} />;
   const query = page.query?.trim().toLowerCase();
   const section = page.section;
@@ -111,7 +109,7 @@ export function CollectionResults({ items, show, page, library }: ListingProps &
                 <Match item={featured} show={show} />
               )
             ) : highlight ? (
-              <AppIcons items={items.slice(0, 4)} show={show} featured />
+              <AppIcons items={items.slice(0, 4)} show={show} />
             ) : null}
             {!!remaining.length && (featured || highlight) && <view class="h-px bg-line mx-2 my-4" />}
             {!!remaining.length && <Products items={remaining} show={show} />}

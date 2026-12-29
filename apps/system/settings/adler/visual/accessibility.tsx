@@ -4,7 +4,6 @@ import { change, heading, options, read } from "../controls";
 import { TypingOptions } from "../sections/input";
 import { chooseOption, computer, setDialog } from "../sections/shared";
 import { Slider } from "../devices/brightness";
-import { optionTiles } from "./navigation";
 import { actionCard, showcase, tile, toggleTile, tileIcon } from "./choices";
 
 const sizes = [
@@ -92,7 +91,7 @@ function motionSample(mode: MotionMode) {
   );
 }
 
-export function Motion({ compact = false }: { compact?: boolean }) {
+function Motion() {
   const selected = createMemo<MotionMode>(() =>
     !read("interface.enable-animations") ? "off" : read("seeing.reduced-motion") === "reduce" ? "reduced" : "full",
   );
@@ -107,26 +106,10 @@ export function Motion({ compact = false }: { compact?: boolean }) {
     );
   return (
     <>
-      {compact ? (
-        <view class="px-2 pb-2.5 text-[15px] font-semibold" accessibility={{ role: "heading" }}>
-          {t("settings-accessibility-motion")}
-        </view>
-      ) : (
-        heading("settings-accessibility-motion")
-      )}
-      {compact
-        ? optionTiles(modes, selected, choose, (value, active) => (
-            <view class="items-center h-[46px] justify-center">
-              {() => (
-                <Icon
-                  name={modes.find((item) => item.value === value)!.icon}
-                  size={26}
-                  color={active() ? colors.accent : colors.muted}
-                />
-              )}
-            </view>
-          ))
-        : showcase(modes, selected, choose, motionSample)}
+      <view class="px-2 pb-2.5 text-[15px] font-semibold" accessibility={{ role: "heading" }}>
+        {t("settings-accessibility-motion")}
+      </view>
+      {showcase(modes, selected, choose, motionSample)}
     </>
   );
 }
@@ -187,8 +170,8 @@ function Seeing() {
   return (
     <>
       {group("seeing")}
-      <view class="flex-col gap-2">
-        <view class="gap-2 flex-wrap">
+      <view class="flex-col gap-3">
+        <view class="gap-3 flex-wrap">
           {computer().screenReader &&
             tile("access.screen-reader-enabled", "settings-accessibility-screen-reader", "audio-lines")}
           {tile("access.screen-magnifier-enabled", "settings-accessibility-zoom", "search")}
@@ -205,7 +188,7 @@ function Seeing() {
             t("settings-accessibility-zoom-factor", { factor }),
           )
         }
-        <view class="gap-2 flex-wrap">
+        <view class="gap-3 flex-wrap">
           {tile("seeing.high-contrast", "settings-accessibility-high-contrast", "eye")}
           {cursorControl()}
         </view>
@@ -231,7 +214,7 @@ function typing() {
     ));
   const count = () => ["stickykeys", "slowkeys", "bouncekeys"].filter((id) => read("typing." + id + "-enable")).length;
   return (
-    <view class="gap-2 flex-wrap">
+    <view class="gap-3 flex-wrap">
       {tile("access.screen-keyboard-enabled", "settings-accessibility-osk", "keyboard")}
       {actionCard(
         "settings-accessibility-typing-assist",
@@ -253,13 +236,13 @@ export function Accessibility() {
   });
   return (
     <>
-      <Motion compact />
+      <Motion />
       <Seeing />
       {group("typing")}
       {typing()}
       {group("pointing")}
-      <view class="flex-col gap-2">
-        <view class="flex-wrap gap-2">
+      <view class="flex-col gap-3">
+        <view class="flex-wrap gap-3">
           {tile("typing.mousekeys-enable", "settings-accessibility-mouse-keys", "mouse")}
           {tile("pointing.dwell-click-enabled", "settings-accessibility-dwell", "hourglass")}
           {tile("pointing.secondary-click-enabled", "settings-accessibility-hold", "square-mouse-pointer")}
@@ -272,13 +255,13 @@ export function Accessibility() {
           read("pointing.secondary-click-enabled") &&
           sliderCard("pointing.secondary-click-time", "settings-accessibility-hold-time", 0.5, 3, 0.1, seconds.format)
         }
-        <view class="flex-wrap gap-2">
+        <view class="flex-wrap gap-3">
           {tile("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer", "move")}
           {tile("interface.locate-pointer", "settings-accessibility-locate-pointer", "scan-line")}
         </view>
       </view>
       {group("hearing")}
-      <view class="flex-wrap gap-2">
+      <view class="flex-wrap gap-3">
         {tile("wm.visual-bell", "settings-accessibility-flash", "zap")}
         {() =>
           read("wm.visual-bell") && (

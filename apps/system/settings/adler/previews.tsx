@@ -4,7 +4,7 @@ import type { FontFamily, Role, Defaults } from "../src/lib/bindings";
 import { Action, close, loading, run } from "./connections/common";
 import { computer, jump, setDialog } from "./sections/shared";
 import { pagination } from "./visual/cursors";
-import { change, heading, read, row } from "./controls";
+import { change, Group, heading, read, row, toggle } from "./controls";
 
 export const textSize = () => Math.round(read<number>("interface.text-scaling-factor") * 100);
 
@@ -22,24 +22,27 @@ export function TextSize() {
           {t("settings-fonts-sample")}
         </view>
       </view>
-      {row(
-        label,
-        <view class="items-center gap-2">
-          <IconButton
-            icon="minus"
-            label={t("settings-datetime-decrease", { label })}
-            disabled={() => textSize() <= 80}
-            onClick={() => adjust(-5)}
-          />
-          <view class="text-text text-center tabular-nums w-[70px]">{() => percentPoints(textSize())}</view>
-          <IconButton
-            icon="plus"
-            label={t("settings-datetime-increase", { label })}
-            disabled={() => textSize() >= 160}
-            onClick={() => adjust(5)}
-          />
-        </view>,
-      )}
+      <Group>
+        {row(
+          label,
+          <view class="items-center gap-2">
+            <IconButton
+              icon="minus"
+              label={t("settings-datetime-decrease", { label })}
+              disabled={() => textSize() <= 80}
+              onClick={() => adjust(-5)}
+            />
+            <view class="text-text text-center tabular-nums w-[70px]">{() => percentPoints(textSize())}</view>
+            <IconButton
+              icon="plus"
+              label={t("settings-datetime-increase", { label })}
+              disabled={() => textSize() >= 160}
+              onClick={() => adjust(5)}
+            />
+          </view>,
+        )}
+        {toggle("seeing.high-contrast", "settings-accessibility-high-contrast")}
+      </Group>
     </view>
   );
 }
@@ -55,7 +58,9 @@ function fontDetails(font: FontFamily) {
         {t("settings-fonts-sample")}
       </view>
       <view class="flex-col">
-        {jump(t("settings-fonts-open", { family: font.name }), () => run("open", { file: font.file, token: null }, close))}
+        {jump(t("settings-fonts-open", { family: font.name }), () =>
+          run("open", { file: font.file, token: null }, close),
+        )}
         {roles
           .filter((role) => role === "interface" || font.monospace)
           .map((role) => jump(t("settings-fonts-use-" + role), () => run("use", { role, family: font.name }, close)))}
@@ -128,7 +133,9 @@ function browse(role?: Role) {
                         () => current()?.[role] === font.name && <Icon name="check" color={colors.accent} />
                       ) : (
                         <>
-                          <view class="text-[13px] text-muted">{t("settings-fonts-styles", { count: font.styles })}</view>
+                          <view class="text-[13px] text-muted">
+                            {t("settings-fonts-styles", { count: font.styles })}
+                          </view>
                           <Icon name="chevron-right" color={colors.muted} size={15} />
                         </>
                       )}
@@ -173,7 +180,7 @@ export function Fonts() {
                 </view>
               ))}
             </view>
-            {!computer().preview && jump(t("settings-fonts-all"), () => browse())}
+            {!computer().preview && <Group spaced>{jump(t("settings-fonts-all"), () => browse())}</Group>}
           </>
         );
       }}

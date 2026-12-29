@@ -1,6 +1,6 @@
 import { app, apps, createSignal, createMemo } from "@lantharos/adler";
 import { colors, Dialog, Button, Switch, Icon, Scroll, t, enter, percentPoints } from "@luft/porcelain";
-import { change, heading, options, read, row } from "../controls";
+import { change, Group, heading, options, read, row, toggle } from "../controls";
 import { currentWallpaper } from "./desktop";
 import { optionTiles } from "./navigation";
 import { actionCard, tile, tileIcon } from "./choices";
@@ -105,8 +105,8 @@ const amount = () => Math.round((1 - read<number>("luft.see-through-opacity")) *
 
 function addApp() {
   const available = apps()
-    .filter((item) => item.launchable && !ids().includes(item.id))
-    .map(({ id, name }) => ({ id, label: name }))
+    .filter((item) => item.launchable && !ids().includes(item.id + ".desktop"))
+    .map(({ id, name }) => ({ id: id + ".desktop", label: name }))
     .sort((a, b) => a.label.localeCompare(b.label));
   chooseApp(t("settings-see-through-add-title"), available, null, (id) => {
     seeThrough([...ids(), id]);
@@ -125,7 +125,11 @@ function placement() {
               change({ "luft.tiling-new-windows": value });
               more();
             }}
-            accessibility={() => ({ role: "button", label: t(label), checked: read("luft.tiling-new-windows") === value })}
+            accessibility={() => ({
+              role: "button",
+              label: t(label),
+              checked: read("luft.tiling-new-windows") === value,
+            })}
           >
             <view class="grow text-sm">{t(label)}</view>
             {() => read("luft.tiling-new-windows") === value && <Icon name="check" color={colors.accent} />}
@@ -149,22 +153,22 @@ function more() {
         style={() => ({
           height: Math.min(
             440,
-            160 + (read("luft.window-tiling") === "off" ? 0 : 66) + (ids().length ? 170 + 54 * ids().length : 0),
+            112 + (read("luft.window-tiling") === "off" ? 0 : 66) + (ids().length ? 150 + 54 * ids().length : 0),
           ),
         })}
       >
         <Scroll>
           {() =>
             read("luft.window-tiling") !== "off" && (
-              <view class="flex-col bg-raised px-4 rounded-[16px]">
+              <Group>
                 {jump(t("settings-tiling-new-windows"), placement, () =>
                   t(NEW_WINDOWS.find(({ value }) => value === read("luft.tiling-new-windows"))!.label),
                 )}
-              </view>
+              </Group>
             )
           }
           {heading("settings-see-through")}
-          <view class="flex-col bg-raised px-4 rounded-[16px]">
+          <Group>
             {() =>
               ids().map((id) => {
                 const info = app(id);
@@ -188,12 +192,14 @@ function more() {
               <Icon name="plus" />
               {t("settings-see-through-add")}
             </view>
-          </view>
-          <view class="px-2 pt-2 text-[13px] text-muted">{t("settings-see-through-description")}</view>
+          </Group>
           {() =>
             !!ids().length && (
-              <view class="flex-col bg-raised px-4 rounded-[16px] mt-4">
-                {row(t("settings-see-through-amount"), <view class="tabular-nums">{() => percentPoints(amount())}</view>)}
+              <Group spaced>
+                {row(
+                  t("settings-see-through-amount"),
+                  <view class="tabular-nums">{() => percentPoints(amount())}</view>,
+                )}
                 <Slider
                   label={t("settings-see-through-amount")}
                   current={amount}
@@ -203,18 +209,8 @@ function more() {
                   format={percentPoints}
                   apply={(v) => change({ "luft.see-through-opacity": (100 - v) / 100 })}
                 />
-                <view class="items-center py-3 gap-3">
-                  <view class="flex-col grow min-w-0 gap-0.5">
-                    <view>{t("settings-see-through-text")}</view>
-                    <view class="text-[13px] text-muted">{t("settings-see-through-text-description")}</view>
-                  </view>
-                  <Switch
-                    label={t("settings-see-through-text")}
-                    checked={() => read<boolean>("luft.see-through-keep-text")}
-                    onChange={(v) => change({ "luft.see-through-keep-text": v })}
-                  />
-                </view>
-              </view>
+                {toggle("luft.see-through-keep-text", "settings-see-through-text")}
+              </Group>
             )
           }
         </Scroll>
@@ -253,10 +249,10 @@ export function Windows({ visible, open }: Navigation) {
           </view>
         )
       }
-      <view class="flex-col gap-2">
+      <view class="flex-col gap-3">
         {() =>
           selected() !== "off" && (
-            <view class="gap-2 flex-wrap">
+            <view class="gap-3 flex-wrap">
               <view
                 class="grow min-w-0 items-center bg-raised rounded-[18px] px-3 gap-2"
                 style={{ minHeight: 60, minWidth: 384 }}
@@ -280,7 +276,12 @@ export function Windows({ visible, open }: Navigation) {
         }
         <view>{tile("luft.board", "settings-board", "layout-grid", "settings-board-description")}</view>
         <view>
-          {tile("interface.enable-hot-corners", "settings-hot-corners", "mouse-pointer-2", "settings-hot-corners-description")}
+          {tile(
+            "interface.enable-hot-corners",
+            "settings-hot-corners",
+            "mouse-pointer-2",
+            "settings-hot-corners-description",
+          )}
         </view>
       </view>
       <view>

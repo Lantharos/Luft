@@ -76,33 +76,33 @@ export function Keyboard() {
         {tile("keyboard.repeat", "settings-keyboard-repeat", "repeat")}
         {tile("media.lock-key-notices", "settings-keyboard-lock-notices", "lock-keyhole")}
       </view>
-      <view class="flex-wrap gap-6 px-1.5 mt-5">
-        {repeatSlider(
-          "settings-keyboard-repeat-delay",
-          100,
-          2000,
-          50,
-          () => read<number>("keyboard.delay"),
-          (v) => change({ "keyboard.delay": v }),
-        )}
-        {repeatSlider(
-          "settings-keyboard-repeat-speed",
-          10,
-          110,
-          5,
-          () => read<number>("keyboard.repeat-interval"),
-          (v) => change({ "keyboard.repeat-interval": v }),
-          true,
-        )}
-      </view>
-      <view class="flex-col px-1.5">
+      <Group spaced>
+        <view class="flex-wrap gap-6 pt-3">
+          {repeatSlider(
+            "settings-keyboard-repeat-delay",
+            100,
+            2000,
+            50,
+            () => read<number>("keyboard.delay"),
+            (v) => change({ "keyboard.delay": v }),
+          )}
+          {repeatSlider(
+            "settings-keyboard-repeat-speed",
+            10,
+            110,
+            5,
+            () => read<number>("keyboard.repeat-interval"),
+            (v) => change({ "keyboard.repeat-interval": v }),
+            true,
+          )}
+        </view>
         {picker(
           t("settings-keyboard-caps-lock"),
           options.map(([id, name]) => ({ id, label: t(name) })),
           () => keys().find((s) => caps.test(s)) ?? "",
           (id) => change({ "sources.xkb-options": [...keys().filter((s) => !caps.test(s)), ...(id ? [id] : [])] }),
         )}
-      </view>
+      </Group>
       <TypingAssist />
       <OwnLayouts />
     </>
@@ -178,36 +178,32 @@ function MouseControls() {
   return (
     <>
       {heading("settings-mouse-mouse")}
-      <view class="items-center gap-6" onLayout={(w) => resize(w)}>
-        {() =>
-          width() > 540 * textScale() && (
-            <view class="px-6">
-              <MouseBody />
-            </view>
-          )
-        }
-        <view class="flex-col grow min-w-0 px-1.5">
-          {options("mouse.left-handed", "settings-mouse-primary-button", [
-            [false, "settings-mouse-primary-button-left"],
-            [true, "settings-mouse-primary-button-right"],
-          ])}
-          {pointerSlider("mouse.speed", "settings-mouse-speed")}
+      <Group>
+        <view class="items-center gap-6" onLayout={(w) => resize(w)}>
+          {() =>
+            width() > 540 * textScale() && (
+              <view class="px-6">
+                <MouseBody />
+              </view>
+            )
+          }
+          <view class="flex-col grow min-w-0">
+            {options("mouse.left-handed", "settings-mouse-primary-button", [
+              [false, "settings-mouse-primary-button-left"],
+              [true, "settings-mouse-primary-button-right"],
+            ])}
+            {pointerSlider("mouse.speed", "settings-mouse-speed")}
+          </view>
         </view>
-      </view>
-      <view class="flex-wrap gap-3 mt-4">
+      </Group>
+      <view class="flex-wrap gap-3 mt-3">
         {toggleTile(
           "settings-mouse-acceleration",
           "gauge",
           () => read("mouse.accel-profile") !== "flat",
           (on) => change({ "mouse.accel-profile": on ? "default" : "flat" }),
-          "settings-mouse-acceleration-description",
         )}
-        {tile(
-          "mouse.natural-scroll",
-          "settings-mouse-natural-scrolling",
-          "mouse",
-          "settings-mouse-natural-scrolling-description",
-        )}
+        {tile("mouse.natural-scroll", "settings-mouse-natural-scrolling", "mouse")}
       </view>
     </>
   );
@@ -228,16 +224,18 @@ function Touchpad() {
       {() =>
         enabled() && (
           <>
-            <view class="flex-wrap px-1.5 gap-5">
-              {pointerSlider("touchpad.speed", "settings-mouse-touchpad-speed")}
-              {pointerSlider("touchpad.scroll-speed", "settings-mouse-touchpad-scroll-speed")}
-            </view>
+            <Group>
+              <view class="flex-wrap gap-5">
+                {pointerSlider("touchpad.speed", "settings-mouse-touchpad-speed")}
+                {pointerSlider("touchpad.scroll-speed", "settings-mouse-touchpad-scroll-speed")}
+              </view>
+            </Group>
             <view class="gap-3 flex-wrap my-3">
               {tile("touchpad.tap-to-click", "settings-mouse-touchpad-tap", "hand")}
               {tile("touchpad.natural-scroll", "settings-mouse-touchpad-natural-scrolling", "square-mouse-pointer")}
               {tile("touchpad.disable-while-typing", "settings-mouse-touchpad-disable-typing", "keyboard")}
             </view>
-            <view class="flex-col px-1.5">
+            <Group>
               {segment(
                 "settings-mouse-touchpad-scroll-with",
                 () => read<boolean>("touchpad.edge-scrolling-enabled") && !read("touchpad.two-finger-scrolling-enabled"),
@@ -256,7 +254,7 @@ function Touchpad() {
                 ],
                 (corner) => change({ "touchpad.click-method": corner ? "areas" : "fingers" }),
               )}
-            </view>
+            </Group>
           </>
         )
       }
@@ -332,11 +330,11 @@ export function Pen() {
   return (
     <>
       <PenTest />
-      <view class="flex-col px-1.5">
+      <Group>
         {select("pen.hand", "settings-pen-hand", ["left", "right"])}
         {pressure("pen.pressure-curve", "settings-pen-tip-feel")}
         {pressure("pen.eraser-pressure-curve", "settings-pen-eraser-feel")}
-      </view>
+      </Group>
       <PenButtons />
       <PenDevices />
     </>

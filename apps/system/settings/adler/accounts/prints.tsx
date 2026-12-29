@@ -1,7 +1,7 @@
 import { createSignal, createEffect, feed, untrack } from "@lantharos/adler";
 import { Button, Dialog, Icon, IconButton, t, colors } from "@luft/porcelain";
 import type { Fingerprints, EnrollProgress } from "../../src/lib/bindings";
-import { heading, row } from "../controls";
+import { Group, heading, row } from "../controls";
 import { computer, jump, navigation, setDialog } from "../sections/shared";
 import { run, confirm, scroll, close } from "../connections/common";
 import { allowed } from "./keys";
@@ -85,6 +85,8 @@ export function Prints() {
     const reader = data();
     if (!reader) return;
     const free = fingers.filter((f) => !reader.enrolled.includes(f));
+    const canAdd = !computer().preview && allowed("fingerprint") && free.length > 0;
+    if (!canAdd && !reader.enrolled.length) return;
     const choose = () =>
       setDialog(() => () => (
         <Dialog title={t("settings-users-fingerprint-choose")} onClose={close}>
@@ -94,30 +96,29 @@ export function Prints() {
     return (
       <>
         {heading("settings-users-fingerprints")}
-        {reader.enrolled.map((f) =>
-          row(
-            label(f),
-            !computer().preview && (
-              <IconButton
-                icon="trash"
-                label={t("settings-users-fingerprint-remove", { finger: label(f, true) })}
-                onClick={() =>
-                  confirm(
-                    t("settings-users-fingerprint-remove-title"),
-                    t("settings-users-fingerprint-remove-description", { finger: label(f, true) }),
-                    t("settings-users-remove"),
-                    "delete",
-                    f,
-                  )
-                }
-              />
+        <Group>
+          {reader.enrolled.map((f) =>
+            row(
+              label(f),
+              !computer().preview && (
+                <IconButton
+                  icon="trash"
+                  label={t("settings-users-fingerprint-remove", { finger: label(f, true) })}
+                  onClick={() =>
+                    confirm(
+                      t("settings-users-fingerprint-remove-title"),
+                      t("settings-users-fingerprint-remove-description", { finger: label(f, true) }),
+                      t("settings-users-remove"),
+                      "delete",
+                      f,
+                    )
+                  }
+                />
+              ),
             ),
-          ),
-        )}
-        {!computer().preview &&
-          allowed("fingerprint") &&
-          !!free.length &&
-          jump(t("settings-users-fingerprint-add-open"), choose)}
+          )}
+          {canAdd && jump(t("settings-users-fingerprint-add-open"), choose)}
+        </Group>
       </>
     );
   };

@@ -4,7 +4,8 @@ import type { Extension, PageSection } from "../../src/lib/bindings";
 import { ORIGINS, PERMISSIONS } from "../../src/lib/panels/personalization/extensions/labels";
 import { leftForAppearance, shown, subpageOf } from "../../src/lib/panels/personalization/extensions/visibility";
 import { confirm, run } from "../connections/common";
-import { heading, row } from "../controls";
+import { Group, heading, row } from "../controls";
+import { launchPath, takeSection } from "../launch";
 import { computer } from "../sections/shared";
 import { declared, labeled, note, toggle } from "./controls";
 import { sections } from "./items";
@@ -26,7 +27,8 @@ function summary(item: Extension, data: State) {
   const detail = () => {
     if (item.state === "needs-newer-luft") return t("settings-extensions-needs-newer-luft", { version: item.luft });
     if (item.state === "store-only" && note) return t("settings-extensions-store-only-unreviewed");
-    if (["failed", "crashed", "invalid", "store-only"].includes(item.state)) return t("settings-extensions-" + item.state);
+    if (["failed", "crashed", "invalid", "store-only"].includes(item.state))
+      return t("settings-extensions-" + item.state);
     return item.description;
   };
   const rest = detail();
@@ -55,7 +57,12 @@ export function ExtensionRows({ page }: { page: string }) {
 }
 
 function enabled(extension: Extension) {
-  if (computer().preview || extension.state === "invalid") return;
+  if (computer().preview || extension.state === "invalid")
+    return (
+      <view class="text-sm text-muted">
+        {t(extension.enabled ? "settings-sound-system-on" : "settings-sound-system-off")}
+      </view>
+    );
   return toggle(t("settings-extensions-on", { name: extension.name }), extension.enabled, (on) =>
     run(on ? "enable" : "disable", { id: extension.id }),
   );
@@ -128,14 +135,19 @@ function management(extension: Extension, [, developer, allowed, add]: State) {
               label={t(developer ? "settings-extensions-stop" : "settings-extensions-forget-action")}
               onClick={() => run("stop", { id })}
             />,
-            t(developer ? "settings-extensions-stop-" + origin + "-description" : "settings-extensions-forget-description"),
+            t(
+              developer
+                ? "settings-extensions-stop-" + origin + "-description"
+                : "settings-extensions-forget-description",
+            ),
           )}
         </>
       )}
       <view class="flex-col mt-4 gap-1">
         {note(t(ORIGINS[origin] ?? ORIGINS.own))}
         {version && note(t("settings-extensions-installed", { version }))}
-        {!!ignored.length && labeled(t("settings-extensions-ignored", { count: ignored.length }), null, ignored.join(", "))}
+        {!!ignored.length &&
+          labeled(t("settings-extensions-ignored", { count: ignored.length }), null, ignored.join(", "))}
         {!computer().preview && (
           <view>
             <Button
@@ -168,10 +180,12 @@ function back(label: string, go: () => void) {
 }
 
 export function ExtensionsPage() {
-  const [id, select] = createSignal("");
+  const path = launchPath();
+  const requested = path?.startsWith("extensions/") && takeSection(path) ? path.slice("extensions/".length) : "";
+  const [id, select] = createSignal(requested.toLowerCase());
   const [key, enter] = createSignal("");
   const [page, update] = createSignal<PageSection[]>([]);
-  const selected = createMemo(() => state()?.[0].find((ext) => ext.id === id()));
+  const selected = createMemo(() => state()?.[0].find((ext) => ext.id.toLowerCase() === id()));
   createEffect(() => {
     const ext = selected();
     update([]);
@@ -214,7 +228,7 @@ export function ExtensionsPage() {
                     accessibility={{ role: "button", label: item.name }}
                     onClick={() => {
                       enter("");
-                      select(item.id);
+                      select(item.id.toLowerCase());
                     }}
                   >
                     <view class="grow min-w-0 flex-col gap-0.5">
@@ -242,19 +256,26 @@ export function ExtensionsPage() {
           {sections(ext, sub.sections, enter)}
         </>
       );
+    const alert = ext.problem || (ext.state === "running" ? warning(ext, data) : summary(ext, data));
     const settings = custom.length
       ? leftForAppearance(ext, custom)
       : ext.settings.filter((setting) => !setting.hidden && shown(ext, setting));
     return (
       <>
         {back(ext.name, () => select(""))}
-        {row(t("settings-extensions-enabled"), enabled(ext))}
-        {note(ext.problem || ext.description)}
+        <Group>
+          {row(t("settings-extensions-enabled"), enabled(ext))}
+          {alert && <view class="pb-2">{note(alert)}</view>}
+        </Group>
         {ext.state === "running" && (
           <>
             {sections(ext, custom, enter)}
-            {!!settings.length && heading("settings-extensions-settings")}
-            {settings.map((setting) => declared(ext, setting))}
+            {!!settings.length && (
+              <>
+                {heading("settings-extensions-settings")}
+                <Group>{settings.map((setting) => declared(ext, setting))}</Group>
+              </>
+            )}
           </>
         )}
         {permissions(ext)}

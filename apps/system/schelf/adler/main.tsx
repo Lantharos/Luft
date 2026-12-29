@@ -46,8 +46,9 @@ import { Packages, Products } from "./browse/tiles.tsx";
 import { CollectionResults, EmptyResults } from "./browse/collection.tsx";
 
 import { FileDetails, installer, Parcel } from "./management/files.tsx";
+import { extensionStatus } from "./management/extensions.tsx";
 import { PreferenceDialog } from "./management/preferences.tsx";
-import { KindDialog, filterLibrary } from "./management/library.tsx";
+import { KindDialog, filterLibrary, librarySection } from "./management/library.tsx";
 import { Sources, SourceDialog } from "./management/sources.tsx";
 import { Dashboard, type DashboardPage } from "./developer/dashboard.tsx";
 import { observeAccount } from "./developer/resources.ts";
@@ -226,8 +227,13 @@ function Store({ parcel }: { parcel: boolean }) {
       package: data?.listing?.package ?? item.package,
     };
   });
+  const watchingExtensions = createMemo(() => {
+    const { section, query, product } = page();
+    if (product) return activeProduct()?.kind === "extension";
+    return section === "installed" && !query && librarySection() === "extensions";
+  });
   createEffect(() => {
-    if (activeProduct()?.kind === "extension") {
+    if (watchingExtensions()) {
       post("schelf.extensions", true);
       onCleanup(() => post("schelf.extensions", false));
     }
@@ -377,10 +383,13 @@ function Store({ parcel }: { parcel: boolean }) {
           keywords: [],
           categories: [],
         })) ?? [];
-    const loading = libraryOnly ? !inventory() : !reply;
+    const extensions = filters?.section === "extensions";
+    const error = extensions && extensionStatus();
+    const loading = libraryOnly ? !inventory() || error === undefined : !reply;
     return (
       <view class="flex-col gap-4">
         {filters?.header}
+        {error && <view class="text-sm text-muted">{error}</view>}
         {items.length ? (
           <>
             {() => <CollectionResults items={items.slice(0, limit())} show={show} page={current} library={filters?.section} />}
@@ -407,6 +416,7 @@ function Store({ parcel }: { parcel: boolean }) {
           </view>
         ) : (
           !items.length &&
+          !error &&
           !packageItems.length &&
           (!wantsPackages || !!system) && <EmptyResults page={current} library={filters?.section} />
         )}

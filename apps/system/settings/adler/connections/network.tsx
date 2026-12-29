@@ -13,7 +13,7 @@ import { NavTile } from "../visual/navigation";
 import { createEffect, createMemo, createSignal, feed, type Child } from "@lantharos/adler";
 import { Button, Icon, Dialog, Switch, t, Spinner, IconButton, formats, percentPoints } from "@luft/porcelain";
 import type { Network, Failure, Firewall, Wired } from "../../src/lib/bindings";
-import { heading, row } from "../controls";
+import { Group, heading, row } from "../controls";
 import { computer, Feature, dialog, setDialog, jump, info } from "../sections/shared";
 import { Action, loading, close, confirm, run, scroll, message } from "./common";
 
@@ -65,7 +65,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
   const available = createMemo(() => !!status());
   const overview = () =>
     available() && (
-      <view class="flex-col gap-[18px] p-5 mb-7 rounded-[22px] bg-raised">
+      <view class="flex-col gap-[18px] p-5 mb-3 rounded-[22px] bg-raised">
         <view class="items-center gap-5">
           <view
             class="size-[58px] items-center justify-center rounded-[16px] shrink-0"
@@ -101,11 +101,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
           {() =>
             !preview &&
             wifi()?.hardwareEnabled && (
-              <Switch
-                label={t("settings-network-wifi")}
-                checked={() => !!wifi()?.enabled}
-                onChange={(on) => run("wifi", on)}
-              />
+              <Switch label={t("settings-network-wifi")} checked={() => !!wifi()?.enabled} onChange={(on) => run("wifi", on)} />
             )
           }
         </view>
@@ -225,9 +221,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
                     {details.mac && info("settings-network-detail-mac", details.mac)}
                   </>
                 )}
-                {!preview &&
-                  n.connection &&
-                  jump(t("settings-network-connection-settings"), () => editProfile(n.connection!))}
+                {!preview && n.connection && jump(t("settings-network-connection-settings"), () => editProfile(n.connection!))}
                 {!preview && n.state !== "unplugged" && (
                   <view class="justify-end">
                     <Action
@@ -251,39 +245,42 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
     );
     return (
       <>
-        {wifi && !hidden.includes("network/wifi") && (
+        {wifi?.enabled && !hidden.includes("network/wifi") && (
           <>
-            {wifi.enabled && (
+            {heading(
+              "settings-network-known-in-range",
+              !preview && <Action op="scan" label={t("settings-scan")} data={() => wifi.device} />,
+            )}
+            {!!wifi.networks.length && (
               <>
-                <view class="items-center justify-between">
-                  {heading("settings-network-known-in-range")}
-                  {!preview && <Action op="scan" label={t("settings-scan")} data={() => wifi.device} />}
-                </view>
-                {wifi.networks.map((n) =>
-                  row(
-                    n.ssid,
-                    <view class="items-center gap-3">
-                      <view class="text-sm text-muted">{percentPoints(n.strength)}</view>
-                      {!preview && n.saved && known.some((k) => k.connection === n.saved && !k.managed) && edit(n.saved)}
-                      {n.state === "connecting" ? (
-                        <Spinner />
-                      ) : (
-                        !preview && (
-                          <Button
-                            label={t(n.state === "connected" ? "settings-network-disconnect" : "settings-network-connect")}
-                            onClick={() =>
-                              n.state === "connected"
-                                ? run("disconnect", wifi.device)
-                                : n.saved
-                                  ? run("activate", { device: wifi.device, connection: n.saved })
-                                  : join(wifi.device, n)
-                            }
-                          />
-                        )
-                      )}
-                    </view>,
-                  ),
-                )}
+                <Group>
+                  {wifi.networks.map((n) =>
+                    row(
+                      n.ssid,
+                      <view class="items-center gap-3">
+                        <view class="text-sm text-muted">{percentPoints(n.strength)}</view>
+                        {!preview && n.saved && known.some((k) => k.connection === n.saved && !k.managed) && edit(n.saved)}
+                        {n.state === "connecting" ? (
+                          <Spinner />
+                        ) : (
+                          !preview && (
+                            <Button
+                              label={t(n.state === "connected" ? "settings-network-disconnect" : "settings-network-connect")}
+                              onClick={() =>
+                                n.state === "connected"
+                                  ? run("disconnect", wifi.device)
+                                  : n.saved
+                                    ? run("activate", { device: wifi.device, connection: n.saved })
+                                    : join(wifi.device, n)
+                              }
+                            />
+                          )
+                        )}
+                      </view>,
+                    ),
+                  )}
+                </Group>
+                <view class="h-3" />
               </>
             )}
           </>
@@ -338,52 +335,52 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
   };
   const advanced = () => {
     const { wifi, airplane, known } = status() ?? { wifi: null, airplane: null, known: [] };
+    const showKnown = !hidden.includes("network/wifi") && known.length > 0;
+    const canJoin = !hidden.includes("network/wifi") && wifi?.enabled;
     const edit = (path: string) => (
       <IconButton icon="settings" label={t("settings-network-connection-settings")} onClick={() => editProfile(path)} />
     );
     return (
       <>
-        {!hidden.includes("network/wifi") &&
-          !!known.length &&
-          !preview &&
-          jump(t("settings-network-known"), () =>
-            setDialog(() => () => (
-              <Dialog title={t("settings-network-known")} onClose={close}>
-                {scroll(
-                  known.map((n) =>
-                    row(
-                      n.ssid,
-                      !n.managed && (
-                        <view class="gap-2 items-center">
-                          {edit(n.connection)}
-                          <Button label={t("settings-network-forget")} onClick={() => remove(n.connection, n.ssid)} />
-                        </view>
+        {!preview && (airplane || showKnown || canJoin) && (
+          <Group>
+            {showKnown &&
+              jump(t("settings-network-known"), () =>
+                setDialog(() => () => (
+                  <Dialog title={t("settings-network-known")} onClose={close}>
+                    {scroll(
+                      known.map((n) =>
+                        row(
+                          n.ssid,
+                          !n.managed && (
+                            <view class="gap-2 items-center">
+                              {edit(n.connection)}
+                              <Button label={t("settings-network-forget")} onClick={() => remove(n.connection, n.ssid)} />
+                            </view>
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                )}
-              </Dialog>
-            )),
-          )}
-        {!preview &&
-          airplane &&
-          row(
-            t("settings-network-airplane"),
-            airplane.hardware ? (
-              t("settings-network-airplane-hardware")
-            ) : (
-              <Switch
-                label={t("settings-network-airplane")}
-                checked={airplane.enabled}
-                onChange={(on) => run("airplane", on)}
-              />
-            ),
-          )}
+                    )}
+                  </Dialog>
+                )),
+              )}
+            {airplane &&
+              row(
+                t("settings-network-airplane"),
+                airplane.hardware ? (
+                  t("settings-network-airplane-hardware")
+                ) : (
+                  <Switch
+                    label={t("settings-network-airplane")}
+                    checked={airplane.enabled}
+                    onChange={(on) => run("airplane", on)}
+                  />
+                ),
+              )}
 
-        {!preview &&
-          wifi?.enabled &&
-          !hidden.includes("network/wifi") &&
-          jump(t("settings-network-hidden-open"), () => join(wifi.device))}
+            {canJoin && jump(t("settings-network-hidden-open"), () => join(wifi.device))}
+          </Group>
+        )}
         {extras}
       </>
     );

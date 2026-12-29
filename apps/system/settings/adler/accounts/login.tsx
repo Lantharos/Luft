@@ -52,25 +52,24 @@ export function Login() {
           undefined,
           true,
         )}
-        <view class="h-2" />
-        {note(t(wallpaper ? "settings-login-wallpaper-shared-description" : "settings-login-wallpaper-own-description"))}
         {wallpaper && (
-          <view class="items-center py-3 gap-4">
-            <view class="grow text-[15px] font-medium">{t("settings-login-picture")}</view>
-            <image class="w-[96px] h-[60px] rounded-xl" src={wallpaper} fit="cover" />
-            <Action<boolean>
-              label={t("settings-login-picture-change")}
-              op="wallpaper"
-              done={(changed) => {
-                if (changed) forgetImage(wallpaper);
-              }}
-            />
-          </view>
+          <Group spaced>
+            <view class="items-center py-2 gap-4">
+              <view class="grow text-[15px] font-medium">{t("settings-login-picture")}</view>
+              <image class="w-[96px] h-[60px] rounded-xl" src={wallpaper} fit="cover" />
+              <Action<boolean>
+                label={t("settings-login-picture-change")}
+                op="wallpaper"
+                done={(changed) => {
+                  if (changed) forgetImage(wallpaper);
+                }}
+              />
+            </view>
+          </Group>
         )}
         {heading("settings-login-people")}
         <Group>
           {control(t("settings-login-show-people"), screen.showUsers, "showUsers")}
-          {note(t(screen.showUsers ? "settings-login-show-people-on" : "settings-login-show-people-off"))}
           {screen.showUsers &&
             people.map((person) => {
               const user = person.userName;
@@ -105,7 +104,6 @@ export function Login() {
                 "settings-login-automatic",
                 allowed() ? screen.automaticLogin || t("settings-login-automatic-off") : t("ui-row-managed"),
               )}
-          {note(t("settings-login-automatic-description"))}
         </Group>
       </>
     );

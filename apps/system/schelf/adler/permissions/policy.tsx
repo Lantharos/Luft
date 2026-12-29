@@ -1,11 +1,12 @@
 import { createMemo, feed } from "@lantharos/adler";
 import { Icon, t } from "@luft/porcelain";
-const policy = feed<{ downloaded: boolean; sources: boolean; blocked: string[] }>("schelf.policy");
+const policy = feed<{ desktop: boolean; downloaded: boolean; sources: boolean; blocked: string[] }>("schelf.policy");
 export const unavailable = feed<string | null>("schelf.unavailable");
 const blocked = createMemo(() => new Set(policy()?.blocked));
 export function locked(key: string) {
   return blocked().has(key);
 }
+export const desktopAllowed = () => policy()?.desktop;
 export const sourceLocked = () => policy()?.sources === false;
 export function Managed({ app = false }: { app?: boolean }) {
   return (

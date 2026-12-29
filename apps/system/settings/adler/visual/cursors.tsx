@@ -2,7 +2,7 @@ import { after, batch, createEffect, createMemo, createSignal, feed, onCleanup }
 import { Button, Icon, IconButton, TextField, bytes, colors, formats, percent, t } from "@luft/porcelain";
 import type { CursorTheme, InstallState, Order, StoreItem, StorePage } from "../../src/lib/bindings";
 import { confirm, loading, run } from "../connections/common";
-import { change, read, segments, toggle } from "../controls";
+import { Group, change, read, segments, toggle } from "../controls";
 import type { Navigation } from "../pages";
 import { chooseOption, computer, empty } from "../sections/shared";
 import { CursorSize } from "./accessibility";
@@ -88,7 +88,10 @@ export function Cursors({ open, visible }: Navigation) {
   const page = createMemo(() =>
     Math.max(
       0,
-      Math.min(pages() - 1, offset() ?? Math.floor((themes()?.findIndex((item) => item.name === current()) ?? 0) / count())),
+      Math.min(
+        pages() - 1,
+        offset() ?? Math.floor((themes()?.findIndex((item) => item.name === current()) ?? 0) / count()),
+      ),
     ),
   );
 
@@ -121,10 +124,10 @@ export function Cursors({ open, visible }: Navigation) {
         </view>
       )}
       <CursorSize />
-      <view class="flex-col mt-2">
+      <Group spaced>
         {toggle("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer")}
         {toggle("interface.locate-pointer", "settings-accessibility-locate-pointer")}
-      </view>
+      </Group>
     </>
   );
 }
@@ -265,7 +268,11 @@ export function CursorStore() {
       {pagination(page, () => result()?.pages ?? 0, turn)}
       {() => {
         if (failed())
-          return empty("download", "settings-cursors-load-failed", <Button label={label("try-again")} onClick={load} />);
+          return empty(
+            "download",
+            "settings-cursors-load-failed",
+            <Button label={label("try-again")} onClick={load} />,
+          );
         const data = result();
         if (!data) return loading();
         if (!data.items.length)

@@ -2,7 +2,7 @@ import { createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, Switch, t, percentPoints } from "@luft/porcelain";
 import type { PrintersState, PrinterDevice, PrinterDriver, Printer } from "../../src/lib/bindings";
 import { papers, statusLabel, SIDES, COLOR_MODES } from "../../src/lib/panels/devices/printers/details";
-import { heading, row } from "../controls";
+import { Group, heading, row } from "../controls";
 import { empty, Feature, computer, picker, setDialog, jump, navigation } from "../sections/shared";
 import { Action, close, confirm, loading, run, scroll, field } from "./common";
 
@@ -144,27 +144,40 @@ export function Printers() {
                 .filter(Boolean)
                 .join(" · ")}
             />
-            {p.markers.map(([name, level]) =>
-              row(name, level >= 0 ? percentPoints(level) : t("settings-printers-supply-unknown")),
+            {(p.markers.length > 0 || !computer().preview) && (
+              <>
+                <Group>
+                  {p.markers.map(([name, level]) =>
+                    row(name, level >= 0 ? percentPoints(level) : t("settings-printers-supply-unknown")),
+                  )}
+                  {!computer().preview && printerOptions(p)}
+                </Group>
+                <view class="h-3" />
+              </>
             )}
-            {!computer().preview && printerOptions(p)}
           </>
         ))}
-        {!computer().preview && jump(t("settings-printers-add-open"), () => addPrinter(data.available))}
-        {!!data.jobs.length && heading("settings-printers-queue")}
-        {data.jobs.map((job) =>
-          row(
-            job.name || t("settings-printers-job-untitled"),
-            job.mine && !computer().preview ? (
-              <Action
-                op="cancel"
-                label={t("settings-printers-job-cancel")}
-                data={() => ({ printer: job.printer, job: job.id })}
-              />
-            ) : (
-              job.owner
-            ),
-          ),
+        {!computer().preview && <Group>{jump(t("settings-printers-add-open"), () => addPrinter(data.available))}</Group>}
+        {!!data.jobs.length && (
+          <>
+            {heading("settings-printers-queue")}
+            <Group>
+              {data.jobs.map((job) =>
+                row(
+                  job.name || t("settings-printers-job-untitled"),
+                  job.mine && !computer().preview ? (
+                    <Action
+                      op="cancel"
+                      label={t("settings-printers-job-cancel")}
+                      data={() => ({ printer: job.printer, job: job.id })}
+                    />
+                  ) : (
+                    job.owner
+                  ),
+                ),
+              )}
+            </Group>
+          </>
         )}
       </>
     );

@@ -5,7 +5,18 @@ import { NavGrid } from "./visual/navigation";
 import { Devices } from "./visual/devices";
 import { useDevices } from "./connections/common";
 import { batch, createEffect, post, createMemo, createSignal, feed, onKey, untrack } from "@lantharos/adler";
-import { textFocused, dialogOpen, enter, DialogLayer, IconButton, NavItem, Scroll, Search, Shell, t } from "@luft/porcelain";
+import {
+  textFocused,
+  dialogOpen,
+  enter,
+  DialogLayer,
+  IconButton,
+  NavItem,
+  Scroll,
+  Search,
+  Shell,
+  t,
+} from "@luft/porcelain";
 import { Home } from "./visual/home";
 import { Appearance } from "./appearance";
 import { details, panels, type Destination, type Page } from "./pages";
@@ -112,8 +123,11 @@ const visible = (id: Destination) =>
   });
 function start(): Destination {
   const path = launchPath();
-  const page =
-    path === "sound/system" ? "effects" : (path?.split("/").pop() ?? feed<Destination>("window.restored")() ?? "home");
+  const page = path?.startsWith("extensions/")
+    ? "extensions"
+    : path === "sound/system"
+      ? "effects"
+      : (path?.split("/").pop() ?? feed<Destination>("window.restored")() ?? "home");
   const id = Object.hasOwn(routeNames, page) ? routeNames[page] : (page as Destination);
   return Object.hasOwn(pages, id) && visible(id) ? id : (groups.flatMap((group) => group.ids).find(visible) ?? "home");
 }
@@ -215,7 +229,8 @@ function Settings() {
   const battery = createMemo(() => hardware()?.battery);
   const wifi = createMemo(() => hardware()?.wifi);
   const bluetooth = createMemo(() => hardware()?.bluetooth);
-  const title = (id: Destination) => t(id === "power" && battery() === false ? "settings-power-title" : pages[id].title);
+  const title = (id: Destination) =>
+    t(id === "power" && battery() === false ? "settings-power-title" : pages[id].title);
   const destinations = (Object.keys(pages) as Destination[]).filter(visible);
   const rowsFor = rowSearch(visible);
   const search = destinations.map((id) => {
@@ -254,7 +269,8 @@ function Settings() {
       .filter(
         (entry) =>
           shown(entry.id) &&
-          (title(entry.id).toLocaleLowerCase().includes(term) || (!specific.has(entry.id) && entry.terms.includes(term))),
+          (title(entry.id).toLocaleLowerCase().includes(term) ||
+            (!specific.has(entry.id) && entry.terms.includes(term))),
       )
       .map((entry) => entry.id);
 

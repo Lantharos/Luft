@@ -2,7 +2,7 @@ import { app, createMemo, feed, open } from "@lantharos/adler";
 import { Button, Icon, IconButton, t } from "@luft/porcelain";
 import type { InputMethod, Layout } from "../../src/lib/bindings";
 import { fromLayout, fromMethod, type Source } from "../../src/lib/panels/devices/input/keyboard/sources";
-import { change, heading, read, row } from "../controls";
+import { change, Group, heading, read, row } from "../controls";
 import { chooseOption, jump, computer } from "../sections/shared";
 import { NavTile } from "../visual/navigation";
 import { close } from "../connections/common";
@@ -49,9 +49,11 @@ export function Inputs() {
       <>
         {heading(
           "settings-keyboard-sources",
-          options.length > 0 && <Button label={t("settings-keyboard-add-source-button")} onClick={() => add(options)} />,
+          options.length > 0 && (
+            <Button label={t("settings-keyboard-add-source-button")} onClick={() => add(options)} />
+          ),
         )}
-        <view class="flex-col px-1.5">
+        <Group>
           {items.map(([type, id], i) => {
             const item = catalog().find((item) => item.id === id && item.type === type);
             return row(
@@ -87,12 +89,15 @@ export function Inputs() {
           {items.length > 1 &&
             !computer().hidden.includes("input/shortcuts") &&
             (() => {
-              const binding = bindings().find((item) => item.id === "org.gnome.desktop.wm.keybindings/switch-input-source");
+              const binding = bindings().find(
+                (item) => item.id === "org.gnome.desktop.wm.keybindings/switch-input-source",
+              );
               return (
-                binding && jump(t("settings-keyboard-switch-source"), () => record(binding, close), shown(binding.values))
+                binding &&
+                jump(t("settings-keyboard-switch-source"), () => record(binding, close), shown(binding.values))
               );
             })}
-        </view>
+        </Group>
       </>
     );
   };
@@ -110,7 +115,11 @@ export function OwnLayouts() {
             title={t("settings-keyboard-own-layout")}
             onClick={() => open("luft-keyboards:layout/new?from=" + encodeURIComponent(layout()))}
           />
-          <NavTile icon="languages" title={t("settings-keyboard-own-method")} onClick={launch("luft-keyboards:method/new")} />
+          <NavTile
+            icon="languages"
+            title={t("settings-keyboard-own-method")}
+            onClick={launch("luft-keyboards:method/new")}
+          />
           <NavTile icon="type" title={t("settings-keyboard-own-open")} onClick={launch("luft-keyboards:")} />
         </view>
       </>

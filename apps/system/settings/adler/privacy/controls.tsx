@@ -38,7 +38,7 @@ function Safety() {
     if (!summary) return;
     const [title, message] = summary;
     return (
-      <view class="items-center gap-5 p-5 mb-5 rounded-[22px] bg-raised">
+      <view class="items-center gap-5 p-5 mb-3 rounded-[22px] bg-raised">
         <view
           class="size-[58px] items-center justify-center rounded-[18px]"
           style={() => ({ background: tint(title === "settings-security-protected" ? "home" : "protection") })}
@@ -132,10 +132,10 @@ export function Sharing() {
         const current = tandem();
         if (current == null) return;
         return (
-          <>
+          <Group>
             {control(t("settings-tandem"), current, "tandem", (enabled) => ({ enabled }))}
-            {note(t("settings-tandem-description"))}
-          </>
+            <view class="pb-2">{note(t("settings-tandem-description"))}</view>
+          </Group>
         );
       }}
       {heading("settings-sharing-apps")}
@@ -143,7 +143,7 @@ export function Sharing() {
         const items = data();
         if (items === undefined) return loading();
         if (!items) return empty("monitor-up", "settings-unavailable");
-        return items.length ? items.map(shared) : empty("monitor-up", "settings-sharing-empty");
+        return items.length ? <Group>{items.map(shared)}</Group> : empty("monitor-up", "settings-sharing-empty");
       }}
     </>
   );
@@ -187,25 +187,22 @@ function reports({ managed, reports, developer }: PrivacyState) {
         )}
       </Group>
       {developer !== null && (
-        <>
-          <Group>
-            {control(
-              t("settings-developer-tools"),
-              developer,
-              "developer",
-              (on) => ({ on }),
-              () =>
-                ask(
-                  "settings-developer-tools-title",
-                  "settings-developer-tools-warning",
-                  "settings-protection-turn-on",
-                  "developer",
-                  { on: true },
-                ),
-            )}
-            {note(t("settings-developer-tools-description"))}
-          </Group>
-        </>
+        <Group spaced>
+          {control(
+            t("settings-developer-tools"),
+            developer,
+            "developer",
+            (on) => ({ on }),
+            () =>
+              ask(
+                "settings-developer-tools-title",
+                "settings-developer-tools-warning",
+                "settings-protection-turn-on",
+                "developer",
+                { on: true },
+              ),
+          )}
+        </Group>
       )}
     </>
   );
@@ -371,9 +368,7 @@ export function Privacy({ open, visible }: Navigation): Child {
             if (state === null) return t("settings-passwords-not-running");
             if (state.locked) return t("settings-passwords-locked");
             return t(
-              state.chip === "ready" && state.tpmSealed
-                ? "settings-passwords-protected-chip"
-                : "settings-passwords-protected",
+              state.chip === "ready" && state.tpmSealed ? "settings-passwords-protected-chip" : "settings-passwords-protected",
             );
           },
           remote: () => {
@@ -431,15 +426,7 @@ export function Privacy({ open, visible }: Navigation): Child {
           visible("power") ? () => open("power") : undefined,
         )}
         {tile("screensaver.lock-enabled", "settings-privacy-lock-when-off", "lock")}
-        {() =>
-          valueCard(
-            "settings-privacy-lock-after",
-            "hourglass",
-            () => label(delay()),
-            locking() ? choose : undefined,
-            t("settings-privacy-lock-after-hint"),
-          )
-        }
+        {() => valueCard("settings-privacy-lock-after", "hourglass", () => label(delay()), locking() ? choose : undefined)}
       </view>
       {more("settings-privacy-more", privacyDetails)}
     </>

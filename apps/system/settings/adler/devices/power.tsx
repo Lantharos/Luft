@@ -2,7 +2,7 @@ import { createSignal, feed } from "@lantharos/adler";
 import { colors, Icon, Spinner, Switch, t, formats, language, percentPoints } from "@luft/porcelain";
 import type { Battery, ChargeLimit, PowerState, Profiles } from "../../src/lib/bindings";
 import { run } from "../connections/common";
-import { heading, row, stepper } from "../controls";
+import { Group, heading, row, stepper, toggle } from "../controls";
 import { choices } from "./tiles";
 import { computer } from "../sections/shared";
 
@@ -112,7 +112,7 @@ function batteryHero(battery: Battery) {
   const [wide, resize] = createSignal(false);
   const low = battery.charge === "discharging" && battery.level <= 10;
   return (
-    <view class="gap-6 items-center p-5 rounded-[22px] bg-raised mb-3" onLayout={(w) => resize(w >= 560)}>
+    <view class="gap-6 items-center p-5 rounded-[22px] bg-raised" onLayout={(w) => resize(w >= 560)}>
       <view class="shrink-0 items-center gap-[3px]">
         <view class="w-[96px] h-[50px] p-0.5 rounded-[14px]" style={{ borderWidth: 3, borderColor: colors.selected }}>
           <view
@@ -185,7 +185,12 @@ export function Hardware() {
       <>
         {battery && batteryHero(battery)}
         {state.profiles && profiles(state.profiles, !battery)}
-        {battery && batteryInfo(battery)}
+        {battery && (
+          <Group spaced>
+            {batteryInfo(battery)}
+            {toggle("interface.show-battery-percentage", "settings-power-show-percentage")}
+          </Group>
+        )}
       </>
     );
   };
@@ -200,25 +205,27 @@ export function Peripherals() {
     return (
       <>
         {heading("settings-power-devices")}
-        {devices.map((device) =>
-          row(
-            device.name || t("settings-power-device-" + (device.kind === "gamepad" ? "controller" : device.kind)),
-            <view class="text-sm text-muted">
-              {[device.charging && t("settings-power-charging"), percentPoints(device.level)].filter(Boolean).join(" · ")}
-            </view>,
-          ),
-        )}
-        {keyboard &&
-          !computer().preview &&
-          stepper(
-            "settings-power-backlight",
-            () => keyboard.level,
-            (level) => run("backlight", { id: keyboard.id, level }),
-            0,
-            keyboard.max,
-            1,
-            (v) => (v ? percentPoints((100 * v) / keyboard.max) : t("settings-power-backlight-off")),
+        <Group>
+          {devices.map((device) =>
+            row(
+              device.name || t("settings-power-device-" + (device.kind === "gamepad" ? "controller" : device.kind)),
+              <view class="text-sm text-muted">
+                {[device.charging && t("settings-power-charging"), percentPoints(device.level)].filter(Boolean).join(" · ")}
+              </view>,
+            ),
           )}
+          {keyboard &&
+            !computer().preview &&
+            stepper(
+              "settings-power-backlight",
+              () => keyboard.level,
+              (level) => run("backlight", { id: keyboard.id, level }),
+              0,
+              keyboard.max,
+              1,
+              (v) => (v ? percentPoints((100 * v) / keyboard.max) : t("settings-power-backlight-off")),
+            )}
+        </Group>
       </>
     );
   };

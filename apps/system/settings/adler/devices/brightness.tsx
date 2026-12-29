@@ -2,7 +2,7 @@ import { after, createEffect, createMemo, createSignal, feed, onCleanup } from "
 import { colors, IconButton, t, percent } from "@luft/porcelain";
 import type { Brightness } from "../../src/lib/bindings";
 import { run } from "../connections/common";
-import { heading, row } from "../controls";
+import { Group, heading, row } from "../controls";
 import { computer } from "../sections/shared";
 
 interface Monitor {
@@ -136,22 +136,24 @@ export function BrightnessControls({ monitors }: { monitors: Monitor[] }) {
     return (
       <>
         {heading("settings-display-brightness")}
-        {monitors.map(({ name, id: connector }, i) => {
-          const state = reasons[i];
-          if (!state) return;
-          if (state !== "ready") return message(name, state);
-          const current = () => {
-            const reading = data()?.displays[connector];
-            return reading?.state === "ready" ? reading.level : 0;
-          };
-          return row(
-            name,
-            levelControl(t("settings-display-brightness-label", { name }), current, (level) =>
-              run("brightness", { connector, level }),
-            ),
-          );
-        })}
-        {help && message(waiting.length === 1 ? waiting[0].name : t("settings-display-brightness-external"), reason)}
+        <Group>
+          {monitors.map(({ name, id: connector }, i) => {
+            const state = reasons[i];
+            if (!state) return;
+            if (state !== "ready") return message(name, state);
+            const current = () => {
+              const reading = data()?.displays[connector];
+              return reading?.state === "ready" ? reading.level : 0;
+            };
+            return row(
+              name,
+              levelControl(t("settings-display-brightness-label", { name }), current, (level) =>
+                run("brightness", { connector, level }),
+              ),
+            );
+          })}
+          {help && message(waiting.length === 1 ? waiting[0].name : t("settings-display-brightness-external"), reason)}
+        </Group>
       </>
     );
   };

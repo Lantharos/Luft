@@ -30,7 +30,7 @@ import { WEB_SEARCH } from "../src/lib/panels/personalization/appearance/taskbar
 
 import { LockScreen } from "./lock/page";
 import { Fonts, TextSize, textSize } from "./previews";
-import { adjust, change, read, toggle } from "./controls";
+import { Group, adjust, change, read, toggle } from "./controls";
 
 export interface Navigation {
   open(id: Destination): void;
@@ -64,11 +64,14 @@ export const details = {
     description: glassName,
     body: () => [
       <Materials />,
-      () =>
-        read("glass.material") === "rina" &&
-        adjust("glass.rina-frost", "settings-appearance-glass-frost", 0, 1, 0.05, percent),
-      toggle("glass.blurs", "settings-appearance-glass-blurs", "wallpaper", "everything"),
-      toggle("glass.wallpaper-on-power-saver", "settings-appearance-glass-power-saver"),
+      <Group>
+        {() =>
+          read("glass.material") === "rina" &&
+          adjust("glass.rina-frost", "settings-appearance-glass-frost", 0, 1, 0.05, percent)
+        }
+        {toggle("glass.blurs", "settings-appearance-glass-blurs", "wallpaper", "everything")}
+        {toggle("glass.wallpaper-on-power-saver", "settings-appearance-glass-power-saver")}
+      </Group>,
     ],
   },
   desktop: {
@@ -86,7 +89,7 @@ export const details = {
     title: "settings-appearance-text",
     icon: "type",
     description: size,
-    body: () => [<TextSize />, toggle("seeing.high-contrast", "settings-accessibility-high-contrast"), <Fonts />],
+    body: () => [<TextSize />, <Fonts />],
   },
   icons: {
     title: "settings-appearance-icons",
@@ -123,14 +126,16 @@ export const panels = {
     icon: "layout-grid",
     body: () => [
       <StartLooks />,
-      toggle("luft.taskbar-gust-button", "settings-gust-button"),
-      toggle("luft.gust-pin-new-apps", "settings-gust-pin-new-apps"),
-      picker(
-        t("settings-gust-web"),
-        WEB_SEARCH.map(({ value, label }) => ({ id: value, label })),
-        () => read<string>("luft.search-web-engine"),
-        (value) => change({ "luft.search-web-engine": value }),
-      ),
+      <Group>
+        {toggle("luft.taskbar-gust-button", "settings-gust-button")}
+        {toggle("luft.gust-pin-new-apps", "settings-gust-pin-new-apps")}
+        {picker(
+          t("settings-gust-web"),
+          WEB_SEARCH.map(({ value, label }) => ({ id: value, label })),
+          () => read<string>("luft.search-web-engine"),
+          (value) => change({ "luft.search-web-engine": value }),
+        )}
+      </Group>,
     ],
   },
   effects: { title: "settings-sound-system", icon: "bell", body: Effects },

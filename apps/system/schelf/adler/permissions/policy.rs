@@ -21,6 +21,14 @@ async fn observe(changed: impl Fn(Policy) -> bool) -> std::io::Result<()> {
     Ok(())
 }
 
+pub fn desktop_allowed(policy: &Policy) -> bool {
+    !policy
+        .settings
+        .hidden
+        .iter()
+        .any(|page| matches!(page.as_str(), "apps" | "windows"))
+}
+
 pub fn publish(out: &Sender, policy: &Policy, jobs: &Jobs, files: &HashMap<String, Parcel>) {
     let mut blocked: Vec<_> = jobs
         .iter()
@@ -34,6 +42,7 @@ pub fn publish(out: &Sender, policy: &Policy, jobs: &Jobs, files: &HashMap<Strin
     out.send(
         "schelf.policy",
         &json!({
+            "desktop":desktop_allowed(policy),
             "downloaded":policy.apps.downloaded,
             "sources":policy.software.package_sources,
             "blocked":blocked,

@@ -1,5 +1,5 @@
 import { createSignal, textScale } from "@lantharos/adler";
-import { Icon } from "@luft/porcelain";
+import { colors, Icon } from "@luft/porcelain";
 import type { Item } from "../catalog.ts";
 import { path } from "../store/data.ts";
 
@@ -58,22 +58,42 @@ export function Products({
   );
 }
 
-export function AppIcons({ items, show, featured = false }: ListingProps & { featured?: boolean }) {
-  const [columns, setColumns] = createSignal(featured ? 4 : 5);
+export function AppIcons({ items, show }: ListingProps) {
   return (
-    <view
-      class="flex-row flex-wrap"
-      onLayout={featured ? undefined : (width) => setColumns(Math.max(1, Math.floor(width / (136 * textScale()))))}
-    >
+    <view>
       {items.map((item) => (
         <view
-          class="flex-col items-center gap-3 py-4 px-2 rounded-xl hover:bg-hover active:bg-selected"
-          style={() => ({ width: `${100 / columns()}%` })}
+          class="flex-col w-1/4 items-center gap-3 py-4 px-2 rounded-xl hover:bg-hover active:bg-selected"
           accessibility={{ role: "button", label: item.name }}
           onClick={() => show(item)}
         >
-          <Artwork item={item} size={featured ? 82 : 64} />
+          <Artwork item={item} size={82} />
           <view class="text-text text-center text-[15px] font-semibold w-full">{item.name}</view>
+        </view>
+      ))}
+    </view>
+  );
+}
+
+export function InstalledApps({ items, show }: ListingProps) {
+  const [width, resize] = createSignal(0);
+  const tileWidth = () => {
+    const span = width() + 8;
+    const columns = Math.max(1, Math.floor(span / (232 * textScale())));
+    return Math.max(0, Math.floor(span / columns) - 8);
+  };
+  return (
+    <view class="flex-wrap gap-2" onLayout={(width) => resize(Math.floor(width))}>
+      {items.map((item) => (
+        <view
+          class="items-center gap-3 h-[68px] px-3 rounded-[16px] bg-raised hover:bg-hover active:bg-selected"
+          style={() => ({ width: tileWidth(), settle: "snappy" })}
+          accessibility={{ role: "button", label: item.name }}
+          onClick={() => show(item)}
+        >
+          <Artwork item={item} size={40} />
+          <view class="grow w-0 truncate font-medium text-[15px]">{item.name}</view>
+          <Icon name="chevron-right" color={colors.muted} size={14} />
         </view>
       ))}
     </view>
@@ -82,7 +102,7 @@ export function AppIcons({ items, show, featured = false }: ListingProps & { fea
 
 export function Packages({ items, show }: ListingProps) {
   return (
-    <view class="flex-col">
+    <view class="flex-col bg-raised rounded-[16px] p-1">
       {items.map((item) => (
         <view
           class="items-center py-3 px-2 gap-4 rounded-xl hover:bg-hover active:bg-selected"

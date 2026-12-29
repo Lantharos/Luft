@@ -88,13 +88,6 @@ settings-home-do-not-disturb = Do not disturb
 
 settings-change-failed = Couldn’t save this setting.
 settings-schemas-unavailable = Some desktop settings aren’t available.
-settings-accent-honey = Honey
-settings-accent-coral = Coral
-settings-accent-rose = Rose
-settings-accent-iris = Iris
-settings-accent-sky = Sky
-settings-accent-sea = Sea
-settings-accent-leaf = Leaf
 settings-pinned = Pin to Start
 settings-floating = Float when tiling
 settings-accounts-empty = No online accounts

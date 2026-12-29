@@ -250,14 +250,14 @@ export function SoundPage({ open }: import("../pages").Navigation) {
         ) : state() === "unavailable" ? (
           <view class="text-sm text-muted py-3">{t("settings-audio-unavailable")}</view>
         ) : (
-          <view class="flex-wrap gap-3 mb-6">
+          <view class="flex-wrap gap-3 mb-3">
             {deviceCard("output")}
             {deviceCard("input")}
           </view>
         )
       }
-      <view class="flex-col gap-2">
-        <view class="gap-2 flex-wrap">
+      <view class="flex-col gap-3">
+        <view class="gap-3 flex-wrap">
           {() =>
             appCount() > 0 &&
             details("settings-sound-apps", "layout-grid", apps, t("settings-sound-apps-playing", { count: appCount() }))
@@ -271,8 +271,7 @@ export function SoundPage({ open }: import("../pages").Navigation) {
           {() => !appCount() && profilesVisible() && details("settings-sound-profiles", "sliders-horizontal", profiles)}
         </view>
         {() =>
-          !!appCount() &&
-          profilesVisible() && <view>{details("settings-sound-profiles", "sliders-horizontal", profiles)}</view>
+          !!appCount() && profilesVisible() && <view>{details("settings-sound-profiles", "sliders-horizontal", profiles)}</view>
         }
       </view>
       {() => hasOutput() && <MixOptions hasBalance={hasBalance} output={output} />}
@@ -302,7 +301,7 @@ export function SoundPage({ open }: import("../pages").Navigation) {
 function MixOptions({ output, hasBalance }: { output: () => Device | undefined; hasBalance: () => boolean }) {
   const current = () => output()?.balance ?? 0;
   return (
-    <view class="mt-6 gap-3 flex-wrap">
+    <view class="mt-3 gap-3 flex-wrap">
       {() =>
         hasBalance() && (
           <view class="w-0 flex-col gap-3 p-4 rounded-[18px] bg-raised" style={{ grow: 2, minWidth: 244 }}>

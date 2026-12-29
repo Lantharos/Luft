@@ -1,6 +1,6 @@
 import { takeSection } from "../launch";
 import { apps, feed } from "@lantharos/adler";
-import { Button, Dialog, Switch, t, colors } from "@luft/porcelain";
+import { Button, Dialog, t, colors } from "@luft/porcelain";
 import type { Model, Overview } from "../../src/lib/bindings";
 import { Group, heading, change, read, segment, toggle } from "../controls";
 import { computer, jump, navigation, picker, setDialog } from "../sections/shared";
@@ -15,7 +15,10 @@ const size = (n: number) => (n >= 1073741824 ? (n / 1073741824).toFixed(1) + " G
 function description(m: Model) {
   if (m.download?.problem) return t("settings-dictation-model-failed", { reason: m.download.problem });
   if (m.download)
-    return t("settings-dictation-model-downloading", { received: size(m.download.received), total: size(m.download.total) });
+    return t("settings-dictation-model-downloading", {
+      received: size(m.download.received),
+      total: size(m.download.total),
+    });
   if (m.installed) return t("settings-dictation-model-installed", { size: size(m.usage) });
   if (m.usage) return t("settings-dictation-model-partial", { received: size(m.usage), total: size(m.size) });
   return t("settings-dictation-model-size", { size: size(m.size) });
@@ -51,7 +54,10 @@ function model(m: Model) {
         <view class="h-1.5 bg-recess rounded-full">
           <view
             class="rounded-full"
-            style={{ background: colors.accent, width: `${Math.min(100, (100 * download.received) / download.total)}%` }}
+            style={{
+              background: colors.accent,
+              width: `${Math.min(100, (100 * download.received) / download.total)}%`,
+            }}
           />
         </view>
       )}
@@ -108,7 +114,9 @@ function dictationKeys() {
               <Dialog
                 title={keys(chord)}
                 onClose={dictationKeys}
-                actions={<Button primary label={t("settings-shortcuts-replace")} disabled={!editable(other)} onClick={save} />}
+                actions={
+                  <Button primary label={t("settings-shortcuts-replace")} disabled={!editable(other)} onClick={save} />
+                }
               >
                 <view>{t("settings-shortcuts-record-taken", { name: other.name })}</view>
               </Dialog>
@@ -156,30 +164,28 @@ export function KeyboardTools() {
   if (!hidden("shortcuts") && takeSection("input/shortcuts")) shortcuts();
   return (
     <>
-      {!hidden("shortcuts") && jump(t("settings-shortcuts-title"), shortcuts)}
+      {!hidden("shortcuts") && <Group>{jump(t("settings-shortcuts-title"), shortcuts)}</Group>}
       {!hidden("dictation") && (
-        <>
-          {heading(
-            "settings-dictation-title",
-            () =>
-              !!info() && (
-                <Switch
-                  label={t("settings-dictation-title")}
-                  checked={() => read<boolean>("dictation.enabled")}
-                  onChange={(enabled) => change({ "dictation.enabled": enabled })}
-                />
-              ),
-          )}
+        <Group spaced>
           {() => {
             const data = info();
             if (data === undefined) return;
-            if (!data) return <view class="text-sm text-muted py-2">{t("settings-dictation-not-installed")}</view>;
+            if (!data)
+              return (
+                <view class="items-center justify-between py-3 gap-3">
+                  <view class="text-[15px] font-medium">{t("settings-dictation-title")}</view>
+                  <view class="text-sm text-muted">{t("settings-dictation-not-installed")}</view>
+                </view>
+              );
             const options = [
               { id: "", label: t("settings-dictation-language-automatic-current", { language: data.language.name }) },
-              ...data.languages.filter((l) => data.engines.includes(l.engine)).map((l) => ({ id: l.code, label: l.name })),
+              ...data.languages
+                .filter((l) => data.engines.includes(l.engine))
+                .map((l) => ({ id: l.code, label: l.name })),
             ];
             return (
-              <Group>
+              <>
+                {toggle("dictation.enabled", "settings-dictation-title")}
                 {() => {
                   const binding = dictate();
                   return binding && jump(t("settings-dictation-shortcut"), dictationKeys, shown(binding.values));
@@ -206,10 +212,10 @@ export function KeyboardTools() {
                   const m = data.models.find((m) => m.engine === engine);
                   return m ? m.name : t("settings-dictation-language-unavailable", { language: language.name });
                 })}
-              </Group>
+              </>
             );
           }}
-        </>
+        </Group>
       )}
       {() => hasCopilot() && copilot()}
     </>

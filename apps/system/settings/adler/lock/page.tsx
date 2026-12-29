@@ -9,7 +9,7 @@ import {
   type Part,
   type Place,
 } from "../../src/lib/panels/personalization/appearance/lock/options";
-import { change, read, row, segments, select, toggle } from "../controls";
+import { Group, change, read, row, segments, select, toggle } from "../controls";
 import { Slider } from "../devices/brightness";
 import { run } from "../connections/common";
 import { computer } from "../sections/shared";
@@ -90,33 +90,35 @@ function Clock() {
           </view>
         ),
       )}
-      <view class="items-center h-[56px] gap-4">
-        <view class="text-[15px] font-medium">{label("size")}</view>
-        <Slider
-          label={label("size")}
-          current={size}
-          min={0.3}
-          max={1}
-          step={0.05}
-          apply={(n) => change({ "luft.lock-screen-clock-size": n })}
-        />
-        <view class="tabular-nums text-sm text-muted w-[56px] text-right">{() => percent(size())}</view>
-      </view>
-      {row(
-        label("color"),
-        <view class="items-center gap-2">
-          <Button label={label("auto")} disabled={() => !color()} onClick={() => setColor("")} />
-          <view
-            class="items-center gap-2 px-3.5 h-9 bg-raised hover:bg-hover rounded-[11px]"
-            onClick={() => chooseColor(color() || "#f8f5eb", setColor)}
-            accessibility={{ role: "button", label: label("custom") }}
-          >
-            <view class="size-4 rounded-full" style={() => ({ background: color() || colors.text })} />
-            <view class="text-sm font-medium">{label("custom")}</view>
-          </view>
-        </view>,
-      )}
-      {select("luft.lock-screen-date", "settings-lock-date", ["above", "below"], "settings-lock")}
+      <Group spaced>
+        <view class="items-center h-[56px] gap-4">
+          <view class="text-[15px] font-medium">{label("size")}</view>
+          <Slider
+            label={label("size")}
+            current={size}
+            min={0.3}
+            max={1}
+            step={0.05}
+            apply={(n) => change({ "luft.lock-screen-clock-size": n })}
+          />
+          <view class="tabular-nums text-sm text-muted w-[56px] text-right">{() => percent(size())}</view>
+        </view>
+        {row(
+          label("color"),
+          <view class="items-center gap-2">
+            <Button label={label("auto")} disabled={() => !color()} onClick={() => setColor("")} />
+            <view
+              class="items-center gap-2 px-3.5 h-9 bg-raised hover:bg-hover rounded-[11px]"
+              onClick={() => chooseColor(color() || "#f8f5eb", setColor)}
+              accessibility={{ role: "button", label: label("custom") }}
+            >
+              <view class="size-4 rounded-full" style={() => ({ background: color() || colors.text })} />
+              <view class="text-sm font-medium">{label("custom")}</view>
+            </view>
+          </view>,
+        )}
+        {select("luft.lock-screen-date", "settings-lock-date", ["above", "below"], "settings-lock")}
+      </Group>
     </>
   );
 }
@@ -182,8 +184,11 @@ function Picture() {
         3,
       )}
       {() =>
-        material() !== "clear" &&
-        select("luft.lock-screen-transition", "settings-lock-transition", ["fade", "slide"], "settings-lock")
+        material() !== "clear" && (
+          <Group>
+            {select("luft.lock-screen-transition", "settings-lock-transition", ["fade", "slide"], "settings-lock")}
+          </Group>
+        )
       }
     </view>
   );
@@ -247,8 +252,12 @@ function Layout({ showSignIn }: { showSignIn: (show: boolean) => void }) {
           );
         })}
       </view>
-      {toggle("notifications.show-in-lock-screen", "settings-lock-show-notifications")}
-      {() => read("notifications.show-in-lock-screen") && toggle("luft.lock-screen-content", "settings-lock-show-content")}
+      <Group>
+        {toggle("notifications.show-in-lock-screen", "settings-lock-show-notifications")}
+        {() =>
+          read("notifications.show-in-lock-screen") && toggle("luft.lock-screen-content", "settings-lock-show-content")
+        }
+      </Group>
     </>
   );
 }

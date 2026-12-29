@@ -1,11 +1,13 @@
-import { batch, createSignal } from "@lantharos/adler";
+import { batch, createSignal, open } from "@lantharos/adler";
 import { Button, colors, Dialog, Icon, ToolbarGroup, t } from "@luft/porcelain";
 import type { Item } from "../catalog.ts";
+import { extensionNames } from "./extensions.tsx";
 import { inventory, size } from "../store/data.ts";
 
 const sections = ["apps", "packages", "extensions"] as const;
 export type LibrarySection = (typeof sections)[number];
-const [section, choose] = createSignal<LibrarySection>("apps");
+const [librarySection, choose] = createSignal<LibrarySection>("apps");
+export { librarySection };
 const [kind, filter] = createSignal("any");
 const [choices, offer] = createSignal<string[]>([]);
 
@@ -45,11 +47,12 @@ export function filterLibrary(items: Item[]) {
   const records = new Map((inventory() ?? []).map((record) => [record.key, record]));
   const formats = new Set(["any"]);
   let total = 0;
-  const current = section();
+  const current = librarySection();
   const relevant = items.map((item) => {
     const record = records.get(item.record ?? "");
     const source = record?.source;
-    const group = source === "extension" ? "extensions" : source === "system" || source === "storeTool" ? "packages" : "apps";
+    const group =
+      source === "extension" ? "extensions" : source === "system" || source === "storeTool" ? "packages" : "apps";
     const format = record?.listing ? "store" : source;
     if (group === "apps" && format) formats.add(format);
     return { item, group, format, bytes: record?.size ?? 0 };
@@ -61,6 +64,16 @@ export function filterLibrary(items: Item[]) {
       total += entry.bytes;
       return entry.item;
     });
+  if (current === "extensions") {
+    const listed = new Set(
+      [...records.values()].filter((record) => record.source === "extension").map((record) => record.id),
+    );
+    for (const { id, name } of extensionNames()) {
+      if (listed.has(id)) continue;
+      visible.push({ id, name, kind: "extension", icon: "", summary: "", description: "", keywords: [], categories: [] });
+    }
+    visible.sort((a, b) => a.name.localeCompare(b.name));
+  }
   const header = (
     <view class="items-center gap-3 justify-between flex-wrap py-1">
       <ToolbarGroup>
@@ -85,6 +98,9 @@ export function filterLibrary(items: Item[]) {
           <view class="text-muted text-sm">
             {t("installed-count-" + current + (total ? "-size" : ""), { count: visible.length, size: size(total) })}
           </view>
+        )}
+        {current === "extensions" && (
+          <Button label={t("store-extension-settings")} onClick={() => open("luft-settings:extensions")} />
         )}
         {current === "apps" && formats.size > 1 && <Button label={format(active)} onClick={() => offer([...formats])} />}
       </view>

@@ -29,8 +29,12 @@ export function heading(id: string, action?: Child) {
   return <Heading title={t(id)} action={action} />;
 }
 
-export function Group({ children }: { children: Child }) {
-  return <view class="flex-col bg-raised rounded-[16px] px-4 py-1">{children}</view>;
+export function Group({ children, spaced }: { children: Child; spaced?: boolean }) {
+  return (
+    <view class="flex-col bg-raised rounded-[16px] px-4 py-1" style={{ margin: spaced ? [12, 0, 0, 0] : undefined }}>
+      {children}
+    </view>
+  );
 }
 
 export function section(id: string, ...rows: Child[]) {
@@ -54,7 +58,11 @@ export function toggle(name: string, id: string, on: Scalar = true, off: Scalar 
   const label = t(id);
   return row(
     label,
-    <Switch label={label} checked={() => read(name) === on} onChange={(checked) => change({ [name]: checked ? on : off })} />,
+    <Switch
+      label={label}
+      checked={() => read(name) === on}
+      onChange={(checked) => change({ [name]: checked ? on : off })}
+    />,
   );
 }
 

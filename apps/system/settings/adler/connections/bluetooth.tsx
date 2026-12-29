@@ -4,7 +4,7 @@ import { more } from "../sections/dashboard";
 import { createEffect, createSignal, feed, untrack, type Child } from "@lantharos/adler";
 import { Button, Dialog, Icon, IconButton, Switch, TextField, Spinner, t, percentPoints } from "@luft/porcelain";
 import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../../src/lib/bindings";
-import { heading, row } from "../controls";
+import { Group, heading, row } from "../controls";
 import { empty, computer, dialog, setDialog, info, picker, navigation } from "../sections/shared";
 import { Action, close, confirm, loading, run } from "./common";
 
@@ -198,7 +198,7 @@ export function BluetoothPage() {
         {a.powered && (
           <>
             {heading("settings-bluetooth-nearby", a.discovering && <Spinner />)}
-            {data.nearby.map((d) => item(d, false))}
+            {!!data.nearby.length && <Group>{data.nearby.map((d) => item(d, false))}</Group>}
             {!preview &&
               more("settings-bluetooth-more", () => (
                 <view class="flex-col">
@@ -206,7 +206,7 @@ export function BluetoothPage() {
                     const adapter = state()?.adapter;
                     if (!adapter?.powered) return;
                     return (
-                      <>
+                      <Group>
                         {row(
                           t("settings-bluetooth-visible"),
                           <Switch
@@ -222,39 +222,40 @@ export function BluetoothPage() {
                             () => adapter.discoverableTimeout,
                             (timeout) => run("visible", { visible: true, timeout }),
                           )}
-                      </>
+                      </Group>
                     );
                   }}
                 </view>
               ))}
-            {!preview &&
-              !!windows()?.length &&
-              !imported() &&
-              navigation(t("settings-bluetooth-windows"), "laptop", () =>
-                setDialog(() => () => (
-                  <Dialog
-                    title={t("settings-bluetooth-windows")}
-                    onClose={close}
-                    actions={
-                      <Action
-                        primary
-                        label={t("settings-bluetooth-pair")}
-                        op="import"
-                        done={() => {
-                          setImported(true);
-                          close();
-                        }}
-                      />
-                    }
-                  >
-                    <view>
-                      {windows()
-                        ?.map((w) => w.name || w.device)
-                        .join(", ")}
-                    </view>
-                  </Dialog>
-                )),
-              )}
+            {!preview && !!windows()?.length && !imported() && (
+              <Group spaced>
+                {navigation(t("settings-bluetooth-windows"), "laptop", () =>
+                  setDialog(() => () => (
+                    <Dialog
+                      title={t("settings-bluetooth-windows")}
+                      onClose={close}
+                      actions={
+                        <Action
+                          primary
+                          label={t("settings-bluetooth-pair")}
+                          op="import"
+                          done={() => {
+                            setImported(true);
+                            close();
+                          }}
+                        />
+                      }
+                    >
+                      <view>
+                        {windows()
+                          ?.map((w) => w.name || w.device)
+                          .join(", ")}
+                      </view>
+                    </Dialog>
+                  )),
+                )}
+              </Group>
+            )}
           </>
         )}
       </>

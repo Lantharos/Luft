@@ -2,7 +2,7 @@ import { createSignal, feed } from "@lantharos/adler";
 import { Button, colors, Icon, IconButton, Switch, TextField, t } from "@luft/porcelain";
 import type { AppSound, SoundSet } from "../../src/lib/bindings";
 import { SOUND_GROUPS } from "../../src/lib/panels/devices/sound/system/catalog";
-import { change, heading, read, row, toggle } from "../controls";
+import { Group, change, heading, read, row, toggle } from "../controls";
 import { loading, run } from "../connections/common";
 import { Slider } from "../devices/brightness";
 import { dropdown } from "../devices/dropdown";
@@ -32,10 +32,10 @@ function play(name: string, label: string) {
 export function Effects({ open, visible }: Navigation) {
   return (
     <>
-      {toggle("loudness.event-sounds", "settings-sound-system")}
-      {() =>
-        read("loudness.event-sounds") && (
-          <>
+      <Group>
+        {toggle("loudness.event-sounds", "settings-sound-system")}
+        {() =>
+          read("loudness.event-sounds") && (
             <view class="items-center py-2 gap-5">
               <view class="text-[15px]">{t("settings-sound-volume")}</view>
               <Slider
@@ -44,7 +44,13 @@ export function Effects({ open, visible }: Navigation) {
                 apply={(volume) => change({ "sounds.volume": volume })}
               />
             </view>
-            <view class="gap-2 flex-wrap my-4">
+          )
+        }
+      </Group>
+      {() =>
+        read("loudness.event-sounds") && (
+          <>
+            <view class="gap-2 flex-wrap my-3">
               {visible("custom") && (
                 <NavTile
                   title={t("settings-sound-custom")}
@@ -64,22 +70,28 @@ export function Effects({ open, visible }: Navigation) {
                 )
               }
             </view>
-            {kinds.map(([key, sound]) => {
-              const id = "settings-sound-kind-" + (key === "volume-feedback" ? "volume" : key);
-              const label = t(id);
-              const path = "sounds." + key;
-              return row(
-                label,
-                <view class="items-center gap-4">
-                  {play(sound, t(id + ".preview"))}
-                  <Switch label={label} checked={() => read<boolean>(path)} onChange={(on) => change({ [path]: on })} />
-                </view>,
-              );
-            })}
+            <Group>
+              {kinds.map(([key, sound]) => {
+                const id = "settings-sound-kind-" + (key === "volume-feedback" ? "volume" : key);
+                const label = t(id);
+                const path = "sounds." + key;
+                return row(
+                  label,
+                  <view class="items-center gap-4">
+                    {play(sound, t(id + ".preview"))}
+                    <Switch
+                      label={label}
+                      checked={() => read<boolean>(path)}
+                      onChange={(on) => change({ [path]: on })}
+                    />
+                  </view>,
+                );
+              })}
+            </Group>
           </>
         )
       }
-      {toggle("notifications.show-banners", "settings-home-do-not-disturb", false, true)}
+      <Group spaced>{toggle("notifications.show-banners", "settings-home-do-not-disturb", false, true)}</Group>
     </>
   );
 }
@@ -116,7 +128,7 @@ export function CustomSounds() {
     failure()?.name === name && <view class="text-sm text-muted">{failure()!.message}</view>;
   return (
     <>
-      <view class="items-center flex-wrap gap-3">
+      <view class="items-center flex-wrap gap-3 p-4 bg-raised rounded-[16px]">
         <view class="grow w-0 min-w-[200px] flex-col gap-1">
           <view class="font-semibold text-[17px]">{t("settings-sound-set-folder")}</view>
           <view class="text-sm text-muted">{() => result() || t("settings-sound-set-folder-description")}</view>
@@ -142,40 +154,42 @@ export function CustomSounds() {
       {SOUND_GROUPS.map((group) => (
         <>
           {heading(group.title)}
-          {group.sounds.map(({ name, title }) => {
-            const label = t(title);
-            const file = () => custom()[name];
-            return (
-              <>
-                <view class="items-center gap-3 py-2.5">
-                  <view class="grow min-w-0 flex-col gap-1">
-                    <view class="text-[15px]">{label}</view>
-                    <view class="text-sm text-muted truncate">
-                      {() => file()?.split("/").pop() || t("settings-sound-default")}
+          <Group>
+            {group.sounds.map(({ name, title }) => {
+              const label = t(title);
+              const file = () => custom()[name];
+              return (
+                <>
+                  <view class="items-center gap-3 py-2.5">
+                    <view class="grow min-w-0 flex-col gap-1">
+                      <view class="text-[15px]">{label}</view>
+                      <view class="text-sm text-muted truncate">
+                        {() => file()?.split("/").pop() || t("settings-sound-default")}
+                      </view>
                     </view>
+                    {() =>
+                      !!file() && (
+                        <IconButton
+                          icon="rotate-ccw"
+                          label={t("settings-sound-reset", { sound: label })}
+                          disabled={disabled}
+                          onClick={() => act(name, "reset", { name })}
+                        />
+                      )
+                    }
+                    {play(name, t("settings-sound-play", { sound: label }))}
+                    <Button
+                      label={t("settings-sound-choose")}
+                      disabled={disabled}
+                      busy={() => busy() === name}
+                      onClick={() => act(name, "choose", { name })}
+                    />
                   </view>
-                  {() =>
-                    !!file() && (
-                      <IconButton
-                        icon="rotate-ccw"
-                        label={t("settings-sound-reset", { sound: label })}
-                        disabled={disabled}
-                        onClick={() => act(name, "reset", { name })}
-                      />
-                    )
-                  }
-                  {play(name, t("settings-sound-play", { sound: label }))}
-                  <Button
-                    label={t("settings-sound-choose")}
-                    disabled={disabled}
-                    busy={() => busy() === name}
-                    onClick={() => act(name, "choose", { name })}
-                  />
-                </view>
-                {error(name)}
-              </>
-            );
-          })}
+                  {error(name)}
+                </>
+              );
+            })}
+          </Group>
         </>
       ))}
     </>
@@ -199,7 +213,6 @@ export function NotificationSounds() {
         onChange={search}
         leading={<Icon name="search" color={colors.muted} />}
       />
-      <view class="text-sm text-muted py-3">{t("settings-sound-notification-apps-description")}</view>
       {() => problem() && <view class="text-sm text-muted py-2">{problem()}</view>}
       {() => {
         const all = items();
@@ -207,27 +220,31 @@ export function NotificationSounds() {
         const term = query().trim().toLocaleLowerCase();
         const shown = all.filter(({ app }) => (app.name + " " + app.id).toLocaleLowerCase().includes(term));
         if (!shown.length) return <view class="py-4 text-muted">{t("settings-apps-no-match")}</view>;
-        return shown.map((item) => {
-          const { app } = item;
-          const [choice, set] = createSignal(item.sound);
-          return (
-            <AppRow icon={app.icon ?? ""} name={app.name}>
-              {dropdown(app.name, options, choice, (sound) => {
-                fail("");
-                run(
-                  "set",
-                  { desktop: app.id, sound },
-                  () => {
-                    item.sound = sound;
-                    set(sound);
-                  },
-                  undefined,
-                  fail,
-                );
-              })}
-            </AppRow>
-          );
-        });
+        return (
+          <Group spaced>
+            {shown.map((item) => {
+              const { app } = item;
+              const [choice, set] = createSignal(item.sound);
+              return (
+                <AppRow icon={app.icon ?? ""} name={app.name}>
+                  {dropdown(app.name, options, choice, (sound) => {
+                    fail("");
+                    run(
+                      "set",
+                      { desktop: app.id, sound },
+                      () => {
+                        item.sound = sound;
+                        set(sound);
+                      },
+                      undefined,
+                      fail,
+                    );
+                  })}
+                </AppRow>
+              );
+            })}
+          </Group>
+        );
       }}
     </>
   );

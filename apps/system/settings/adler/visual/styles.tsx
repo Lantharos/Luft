@@ -1,6 +1,6 @@
 import { app, createMemo, createSignal, type Color } from "@lantharos/adler";
 import { colors, Icon, t } from "@luft/porcelain";
-import { change, read, row, toggle } from "../controls";
+import { Group, change, read, row, toggle } from "../controls";
 import { sample } from "./samples";
 
 const tints = [
@@ -113,8 +113,10 @@ export function AppIcons() {
           </view>
         ));
       }}
-      {() => read("luft.app-icon-style") === "tinted" && <Tint />}
-      {toggle("luft.theme-apps", "settings-appearance-theme-apps")}
+      <Group>
+        {() => read("luft.app-icon-style") === "tinted" && <Tint />}
+        {toggle("luft.theme-apps", "settings-appearance-theme-apps")}
+      </Group>
     </view>
   );
 }
@@ -141,7 +143,9 @@ export function Materials() {
           >
             <view
               class="absolute inset-0 bg-surface"
-              style={() => ({ opacity: material === "maris" ? 0.89 : material === "luca" ? 0.62 : 0.16 + frost() * 0.48 })}
+              style={() => ({
+                opacity: material === "maris" ? 0.89 : material === "luca" ? 0.62 : 0.16 + frost() * 0.48,
+              })}
             />
             <view class="items-center gap-3">
               <view class="size-9 items-center justify-center bg-selected rounded-full">

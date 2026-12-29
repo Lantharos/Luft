@@ -85,7 +85,7 @@ function installedApps() {
           )
         }
       </view>
-      <view class="flex-wrap" onLayout={(width) => resize(width >= 560)}>
+      <view class="flex-wrap bg-raised rounded-[16px] px-2 py-1" onLayout={(width) => resize(width >= 560)}>
         {() =>
           results().length === 0 ? (
             <view class="grow flex-col">{empty("search", "settings-apps-no-match")}</view>

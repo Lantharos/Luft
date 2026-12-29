@@ -1,6 +1,7 @@
+import { desktopAllowed } from "../permissions/policy.tsx";
 import { options } from "../permissions/panel.tsx";
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Icon, Scroll, Spinner, Switch, t } from "@luft/porcelain";
+import { Button, colors, Dialog, Icon, Scroll, Spinner, Switch, t } from "@luft/porcelain";
 import { permissions, type Access } from "../store/access.ts";
 import { preview, type Installed, type Response } from "../store/data.ts";
 
@@ -12,6 +13,9 @@ interface Target {
 }
 interface State extends Access {
   restart?: boolean;
+  pinned: boolean;
+  floating: boolean;
+  transparent: boolean;
   allow: boolean;
   banners: boolean;
   "lock-screen": boolean;
@@ -28,13 +32,13 @@ const preferences = feed<Response<State> & { key: string }>("schelf.preferences"
 function Row({ label, icon, open }: { label: string; icon: string; open: () => void }) {
   return (
     <view
-      class="h-11 items-center px-3 gap-3 rounded-xl hover:bg-hover"
+      class="h-12 items-center px-3 gap-3 rounded-xl hover:bg-hover active:bg-selected"
       accessibility={{ role: "button", label }}
       onClick={open}
     >
-      <Icon name={icon} />
-      <view class="grow">{label}</view>
-      <Icon name="go-next" size={16} />
+      <Icon name={icon} color={colors.muted} size={19} />
+      <view class="grow text-[15px]">{label}</view>
+      <Icon name="chevron-right" color={colors.muted} size={15} />
     </view>
   );
 }
@@ -42,38 +46,43 @@ export function reviewAccess(record: Installed, askFullAccess = false) {
   choose({ key: record.key, name: record.name, appImage: record.source === "appImage", askFullAccess });
 }
 export function Preferences({ record, desktop, name }: { record?: Installed; desktop?: string; name: string }) {
+  const sandboxed = record && (record.source === "flatpak" || record.source === "appImage");
+  const launcher = desktop && desktop.replace(/\.desktop$/, "") + ".desktop";
+  if (!launcher && !sandboxed && !record?.services.length) return null;
   return (
-    <>
+    <view class="flex-col bg-raised rounded-[16px] p-1">
+      {launcher && (
+        <>
+          <Row icon="bell" label={t("app-notifications")} open={() => choose({ key: "notify/" + launcher, name })} />
+          {() =>
+            desktopAllowed() && (
+              <Row
+                icon="app-window"
+                label={t("store-start-windows")}
+                open={() => choose({ key: "desktop/" + launcher, name })}
+              />
+            )
+          }
+          <Row icon="pen-tool" label={t("app-name-and-icon")} open={() => options("launcher/" + launcher, name)} />
+        </>
+      )}
+      {sandboxed && (
+        <>
+          <Row icon="shield-check" label={t("store-permissions")} open={() => reviewAccess(record)} />
+          <Row icon="drive-harddisk" label={t("app-places")} open={() => options(record.key, name)} />
+        </>
+      )}
       {!!record?.services.length && (
         <Row icon="wrench" label={t("app-services")} open={() => options("services/" + record.key, name)} />
       )}
-      {desktop && (
-        <Row
-          icon="pen-tool"
-          label={t("app-name-and-icon")}
-          open={() => options("launcher/" + desktop.replace(/\.desktop$/, "") + ".desktop", name)}
-        />
-      )}
-      {record && (record.source === "flatpak" || record.source === "appImage") && (
-        <Row icon="drive-harddisk" label={t("app-places")} open={() => options(record.key, name)} />
-      )}
-      {desktop && (
-        <Row
-          icon="bell"
-          label={t("app-notifications")}
-          open={() => choose({ key: "notify/" + desktop.replace(/\.desktop$/, "") + ".desktop", name })}
-        />
-      )}
-      {record && (record.source === "flatpak" || record.source === "appImage") && (
-        <Row icon="shield-check" label={t("app-sandbox-title", { name })} open={() => reviewAccess(record)} />
-      )}
-    </>
+    </view>
   );
 }
 export function PreferenceDialog() {
   const selected = target();
   if (!selected) return null;
   const { key, name, appImage } = selected;
+  const desktop = key.startsWith("desktop/");
   const notifications = key.startsWith("notify/");
   const [page, setPage] = createSignal<Page>("main");
   const [busy, wait] = createSignal("loading");
@@ -194,7 +203,9 @@ export function PreferenceDialog() {
             ? t("app-notifications-" + section)
             : notifications
               ? t("app-notifications")
-              : t("app-sandbox-title", { name });
+              : desktop
+                ? t("store-start-windows")
+                : t("app-sandbox-title", { name });
     const body = () => {
       const state = current();
       if (!state)
@@ -213,6 +224,14 @@ export function PreferenceDialog() {
           <view class="flex-col gap-2">
             <view>{t("app-full-access-consent-description", { name })}</view>
             <view class="text-muted">{t("store-all-access")}</view>
+          </view>
+        );
+      if (desktop)
+        return (
+          <view class="flex-col">
+            {toggle("pinned", t("store-pin-to-start"), state.pinned)}
+            {toggle("floating", t("store-float-when-tiling"), state.floating)}
+            {toggle("transparent", t("store-see-through"), state.transparent)}
           </view>
         );
       if (section === "main") return notifications ? alerts(state) : sandbox(state);

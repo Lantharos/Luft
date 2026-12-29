@@ -124,7 +124,7 @@ pub fn start(
                 ),
                 "schelf.preferences" => out.send(
                     "schelf.preferences",
-                    &preferences::handle(&apps, &arg, preview),
+                    &preferences::handle(&apps, &arg, preview, &policy),
                 ),
                 "schelf.parcel" => {
                     if let Some(file) = &installer {

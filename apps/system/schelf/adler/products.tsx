@@ -248,6 +248,12 @@ export function Details({ item, go, show }: { item: Item; show: (item: Item) => 
       )}
       {!pulled && record && <AvailableUpdate record={record} />}
       {!pulled && record?.source === "extension" && <ExtensionControl id={record.id} />}
+      <Preferences name={item.name} record={record} desktop={ready ? launchId : undefined} />
+      {chooseChannel && !noRelease && (
+        <view class="flex-col bg-raised rounded-[16px] p-1">
+          <Channels id={item.id} page={page} />
+        </view>
+      )}
       {response?.error && (
         <view class="gap-3 items-center">
           <view class="grow min-w-0 text-muted text-sm">{response.error}</view>
@@ -257,32 +263,34 @@ export function Details({ item, go, show }: { item: Item; show: (item: Item) => 
       {gallery?.length ? <Screenshots images={gallery} /> : null}
       {description && description !== item.summary && <view class="text-text text-[15px] leading-[1.5]">{description}</view>}
       {page && <Release page={page} />}
-      <view class="flex-col">
-        <Preferences name={item.name} record={record} desktop={ready ? launchId : undefined} />
-        {groups.map((key) => (
-          <view
-            class="flex-row items-center gap-3 px-3 h-11 rounded-xl hover:bg-hover"
-            accessibility={{ role: "button", label: t(`category-${key}`) }}
-            onClick={() => go(key)}
-          >
-            <Icon name={categories[key]} color={colors.muted} />
-            <view class="grow text-text text-[15px]">{t(`category-${key}`)}</view>
-            <Icon name="go-next" size={16} color={colors.muted} />
-          </view>
-        ))}
-        {chooseChannel && !noRelease && <Channels id={item.id} page={page} />}
-      </view>
-      {!!facts.length && (
-        <view class="flex-col">
-          <view class="text-lg font-semibold text-text mb-2" accessibility={{ role: "heading" }}>
-            {t("app-details")}
-          </view>
-          {facts.map(([key, value]) => (
-            <view class="items-center gap-6 py-2">
-              <view class="text-muted text-[15px]">{t(key!)}</view>
-              <view class="text-text text-sm w-0 grow text-right">{value}</view>
+      {!!groups.length && (
+        <view class="flex-col rounded-[16px] bg-raised p-1">
+          {groups.map((key) => (
+            <view
+              class="items-center gap-3 px-3 h-12 rounded-xl hover:bg-hover active:bg-selected"
+              accessibility={{ role: "button", label: t(`category-${key}`) }}
+              onClick={() => go(key)}
+            >
+              <Icon name={categories[key]} color={colors.muted} />
+              <view class="grow text-text text-[15px]">{t(`category-${key}`)}</view>
+              <Icon name="chevron-right" size={15} color={colors.muted} />
             </view>
           ))}
+        </view>
+      )}
+      {!!facts.length && (
+        <view class="flex-col">
+          <view class="text-lg font-semibold text-text px-2 mb-2" accessibility={{ role: "heading" }}>
+            {t("app-details")}
+          </view>
+          <view class="flex-col bg-raised rounded-[16px] px-4 py-1">
+            {facts.map(([key, value]) => (
+              <view class="items-center gap-6 py-3">
+                <view class="text-muted text-[15px]">{t(key!)}</view>
+                <view class="text-text text-sm w-0 grow text-right">{value}</view>
+              </view>
+            ))}
+          </view>
         </view>
       )}
       {page?.homepage?.startsWith("https://") && (

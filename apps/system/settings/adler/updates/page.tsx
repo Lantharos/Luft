@@ -102,7 +102,12 @@ function updateActions(data: Image, primary = true) {
       );
     if (available)
       return (
-        <Button primary label={t("settings-updates-download")} disabled={() => !!busy()} onClick={() => run("download")} />
+        <Button
+          primary
+          label={t("settings-updates-download")}
+          disabled={() => !!busy()}
+          onClick={() => run("download")}
+        />
       );
     return (
       <Button
@@ -135,20 +140,29 @@ export function updateSchedule() {
   if (!data || computer().hidden.includes("system/update-settings")) return "";
   const count = devices()?.length;
   if (count) return t("settings-system-firmware-count", { count });
-  return [data.policy && t("settings-updates-schedule-" + data.policy.schedule), data.channel && channelName(data.channel)]
+  return [
+    data.policy && t("settings-updates-schedule-" + data.policy.schedule),
+    data.channel && channelName(data.channel),
+  ]
     .filter(Boolean)
     .join(" · ");
 }
 
 export function UpdateStatus() {
   return (
-    <view class="mt-4 px-2 py-2 items-center gap-3 flex-wrap" style={{ minHeight: 60 }}>
+    <view class="mt-3 bg-raised rounded-[18px] px-4 py-4 items-center gap-3 flex-wrap" style={{ minHeight: 60 }}>
       {() => {
         const data = image();
         if (data === undefined) return <Spinner />;
         if (!data) return <view class="text-sm text-muted">{t("settings-updates-unavailable")}</view>;
         const pending = data.status.returning || data.status.staged || data.status.switching;
-        const icon = data.status.returning ? "rotate-ccw" : pending ? "refresh-cw" : data.available ? "download" : "check";
+        const icon = data.status.returning
+          ? "rotate-ccw"
+          : pending
+            ? "refresh-cw"
+            : data.available
+              ? "download"
+              : "check";
         return (
           <>
             <view

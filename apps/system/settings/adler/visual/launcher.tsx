@@ -1,6 +1,6 @@
 import { app, createMemo, createSignal } from "@lantharos/adler";
 import { colors, Icon } from "@luft/porcelain";
-import { read, select, toggle, heading } from "../controls";
+import { Group, read, select, toggle, heading } from "../controls";
 import { Desktop } from "./desktop";
 import { sample } from "./samples";
 
@@ -126,23 +126,27 @@ function Places() {
 export function DesktopOptions() {
   return (
     <>
-      <view class="h-[180px] mb-2">
+      <view class="h-[180px] mb-3">
         <Desktop>
           <Places />
         </Desktop>
       </view>
-      {toggle("desktop.icons", "settings-desktop-icons")}
-      {select("desktop.arrangement", "settings-desktop-arrangement", ["grid", "free"])}
-      {select("desktop.sort", "settings-desktop-sort", ["name", "kind", "modified"])}
-      {select("desktop.size", "settings-desktop-size", ["small", "medium", "large"])}
+      <Group>
+        {toggle("desktop.icons", "settings-desktop-icons")}
+        {select("desktop.arrangement", "settings-desktop-arrangement", ["grid", "free"])}
+        {select("desktop.sort", "settings-desktop-sort", ["name", "kind", "modified"])}
+        {select("desktop.size", "settings-desktop-size", ["small", "medium", "large"])}
+      </Group>
       {heading("settings-desktop-shown")}
-      {[0, 2].map((start) => (
-        <view class="gap-10">
-          {places.slice(start, start + 2).map(([id]) => (
-            <view class="grow w-0 flex-col">{toggle("desktop." + id, "settings-desktop-" + id)}</view>
-          ))}
-        </view>
-      ))}
+      <Group>
+        {[0, 2].map((start) => (
+          <view class="gap-10">
+            {places.slice(start, start + 2).map(([id]) => (
+              <view class="grow w-0 flex-col">{toggle("desktop." + id, "settings-desktop-" + id)}</view>
+            ))}
+          </view>
+        ))}
+      </Group>
     </>
   );
 }

@@ -2,7 +2,7 @@ import { dropdown } from "../devices/dropdown";
 import { BrightnessControls } from "../devices/brightness";
 import { createMemo, createSignal, feed, post, type Child } from "@lantharos/adler";
 import { Button, colors, IconButton, Switch, t, percent } from "@luft/porcelain";
-import { change, read, row } from "../controls";
+import { change, Group, read, row } from "../controls";
 import { choices } from "../devices/tiles";
 import { computer, chooseOption, type Choice } from "./shared";
 import { inRow, isValidLayout, normalized, snap } from "../../src/lib/panels/devices/display/layout";
@@ -98,12 +98,7 @@ function scaleTiles(scales: number[], current: number, select: (value: number) =
   );
 }
 
-function picker<T extends string | number>(
-  label: string,
-  options: Choice<T>[],
-  current: () => T,
-  choose: (value: T) => void,
-) {
+function picker<T extends string | number>(label: string, options: Choice<T>[], current: () => T, choose: (value: T) => void) {
   return (
     <view class="h-[62px] gap-2 items-center justify-between">
       <view class="text-sm grow min-w-0 truncate">{label}</view>
@@ -203,18 +198,20 @@ function editDisplays([serial, auto, heads]: DisplayState) {
           });
         }}
       </view>
-      {original.length > 1 &&
-        (common.length > 0 || mirrored()) &&
-        row(
-          t("settings-display-mirror"),
-          <Switch
-            label={t("settings-display-mirror")}
-            checked={mirrored}
-            onChange={(on) =>
-              on ? mirror(common.find((m) => size(m) === size(active()[0].mode)) ?? common[0]) : setDraft(tidy(draft()))
-            }
-          />,
-        )}
+      {original.length > 1 && (common.length > 0 || mirrored()) && (
+        <Group spaced>
+          {row(
+            t("settings-display-mirror"),
+            <Switch
+              label={t("settings-display-mirror")}
+              checked={mirrored}
+              onChange={(on) =>
+                on ? mirror(common.find((m) => size(m) === size(active()[0].mode)) ?? common[0]) : setDraft(tidy(draft()))
+              }
+            />,
+          )}
+        </Group>
+      )}
       {() => {
         const head = mirrored() ? active()[0] : draft().find((d) => d.id === selected())!;
         const mode = head.mode;
@@ -229,7 +226,7 @@ function editDisplays([serial, auto, heads]: DisplayState) {
             <view class="px-2 mt-7 mb-3 text-[15px] font-semibold truncate">
               {mirrored() ? t("settings-display-mirrored") : head.name}
             </view>
-            <view class="flex-col rounded-[16px] bg-raised px-3.5">
+            <Group>
               {original.length > 1 &&
                 !mirrored() &&
                 picker(
@@ -268,7 +265,6 @@ function editDisplays([serial, auto, heads]: DisplayState) {
                       use(choices.find((m) => m.hz === mode.hz && m.variable === mode.variable) ?? choices[0]);
                     },
                   )}
-                  {!mirrored() && <view class="h-px bg-line" />}
                   {!mirrored() &&
                     picker(
                       t("settings-display-refresh-rate-title"),
@@ -280,9 +276,38 @@ function editDisplays([serial, auto, heads]: DisplayState) {
                             variants.find((m) => m.hz === rate)!,
                         ),
                     )}
+                  {!mirrored() &&
+                    variants.some((m) => m.hz === mode.hz && m.variable !== mode.variable) &&
+                    picker(
+                      t("settings-display-variable-refresh"),
+                      ["off", "games", "fullscreen"].map((id) => ({
+                        id,
+                        label: t("settings-display-variable-refresh-" + id),
+                      })),
+                      () => (mode.variable ? read<string>("luft.variable-refresh") : "off"),
+                      (choice) => {
+                        const variable = choice !== "off";
+                        if (variable) change({ "luft.variable-refresh": choice });
+                        if (variable !== mode.variable) use(variants.find((m) => m.hz === mode.hz && m.variable === variable)!);
+                      },
+                    )}
+                  {!mirrored() &&
+                    !head.builtin &&
+                    head.direct &&
+                    row(
+                      t("settings-display-touch-taskbar"),
+                      <Switch
+                        label={t("settings-display-touch-taskbar")}
+                        checked={() => !read<string[]>("luft.touch-taskbar-off").includes(head.key)}
+                        onChange={(on) => {
+                          const others = read<string[]>("luft.touch-taskbar-off").filter((key) => key !== head.key);
+                          change({ "luft.touch-taskbar-off": on ? others : [...others, head.key] });
+                        }}
+                      />,
+                    )}
                 </>
               )}
-            </view>
+            </Group>
             {head.enabled && (
               <>
                 {scaleChoices.length > 1 &&
@@ -310,32 +335,6 @@ function editDisplays([serial, auto, heads]: DisplayState) {
                         />
                       </view>
                     ),
-                  )}
-                {!mirrored() &&
-                  variants.some((m) => m.hz === mode.hz && m.variable !== mode.variable) &&
-                  picker(
-                    t("settings-display-variable-refresh"),
-                    ["off", "games", "fullscreen"].map((id) => ({ id, label: t("settings-display-variable-refresh-" + id) })),
-                    () => (mode.variable ? read<string>("luft.variable-refresh") : "off"),
-                    (choice) => {
-                      const variable = choice !== "off";
-                      if (variable) change({ "luft.variable-refresh": choice });
-                      if (variable !== mode.variable) use(variants.find((m) => m.hz === mode.hz && m.variable === variable)!);
-                    },
-                  )}
-                {!mirrored() &&
-                  !head.builtin &&
-                  head.direct &&
-                  row(
-                    t("settings-display-touch-taskbar"),
-                    <Switch
-                      label={t("settings-display-touch-taskbar")}
-                      checked={() => !read<string[]>("luft.touch-taskbar-off").includes(head.key)}
-                      onChange={(on) => {
-                        const others = read<string[]>("luft.touch-taskbar-off").filter((key) => key !== head.key);
-                        change({ "luft.touch-taskbar-off": on ? others : [...others, head.key] });
-                      }}
-                    />,
                   )}
               </>
             )}

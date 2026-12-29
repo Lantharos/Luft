@@ -38,10 +38,59 @@ fn change(app: &InstalledApp, setting: &str, on: bool) -> Result<(), String> {
     block_on(appimage::set_switch(&app.id, switch, on))
 }
 
-pub fn handle(apps: &[InstalledApp], request: &Value, preview: bool) -> Value {
+fn desktop_settings(desktop: &str, request: &Value, preview: bool) -> Result<Value, String> {
+    use gio::prelude::*;
+    use luft_software::http::missing;
+    gio_unix::DesktopAppInfo::new(desktop).ok_or_else(missing)?;
+    let schema = gio::SettingsSchemaSource::default()
+        .and_then(|source| source.lookup("com.lantharos.luft", true))
+        .ok_or_else(missing)?;
+    let settings = gio::Settings::new_full(&schema, None::<&gio::SettingsBackend>, None);
+    let mut state = json!({});
+    for (field, key) in [
+        ("pinned", "favorite-apps"),
+        ("floating", "floating-apps"),
+        ("transparent", "see-through-apps"),
+    ] {
+        let list = settings.strv(key);
+        let mut enabled = list.iter().any(|item| item == desktop);
+        if !preview && request["setting"] == field {
+            let on = request["on"].as_bool().ok_or_else(missing)?;
+            if on != enabled {
+                let mut apps: Vec<_> = list
+                    .iter()
+                    .map(|item| item.as_str())
+                    .filter(|id| *id != desktop)
+                    .collect();
+                if on {
+                    apps.push(desktop);
+                }
+                settings
+                    .set_strv(key, apps)
+                    .map_err(|error| error.to_string())?;
+                enabled = on;
+            }
+        }
+        state[field] = json!(enabled);
+    }
+    Ok(state)
+}
+
+pub fn handle(
+    apps: &[InstalledApp],
+    request: &Value,
+    preview: bool,
+    policy: &luft_policy::Policy,
+) -> Value {
     let key = &request["key"];
     let response = if let Some(desktop) = key.as_str().and_then(|id| id.strip_prefix("notify/")) {
         alert_settings(desktop, request, preview)
+    } else if let Some(desktop) = key.as_str().and_then(|id| id.strip_prefix("desktop/")) {
+        if super::policy::desktop_allowed(policy) {
+            desktop_settings(desktop, request, preview)
+        } else {
+            Err(luft_software::http::missing())
+        }
     } else {
         apps.iter()
             .find(|item| key == &item.key)

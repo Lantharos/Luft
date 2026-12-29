@@ -30,9 +30,13 @@ async fn request(
 fn extension(entry: Variant) -> Option<Value> {
     let fields = VariantDict::new(Some(&entry));
     let id = fields.lookup::<String>("id").ok()??;
+    let name = fields.lookup::<String>("name").ok()??;
+    let state = fields.lookup::<String>("state").ok()??;
     let enabled = fields.lookup::<bool>("enabled").ok()??;
     let problem = fields.lookup::<String>("problem").ok().flatten();
-    Some(json!({"id": id, "enabled": enabled, "problem": problem}))
+    Some(json!({
+        "id": id, "name": name, "state": state, "enabled": enabled, "problem": problem,
+    }))
 }
 
 async fn read(bus: &DBusConnection, out: &Sender) {

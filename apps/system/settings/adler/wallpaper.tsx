@@ -2,7 +2,7 @@ import { createEffect, createMemo, createSignal, feed, onKey, post, untrack, typ
 import { Button, colors, dialogOpen, Icon, IconButton, t, textFocused } from "@luft/porcelain";
 import type { Focus, Library, Wallpaper, WallpaperGroup } from "../src/lib/bindings";
 import { loading, run } from "./connections/common";
-import { change, read, row, segments, toggle } from "./controls";
+import { Group, change, read, row, segments, toggle } from "./controls";
 import { dropdown } from "./devices/dropdown";
 import type { DisplayState } from "./sections/displays";
 import { computer, edit, hardware, navigation } from "./sections/shared";
@@ -59,7 +59,8 @@ function Picture({ path, mode, locked }: { path: string; mode: Accessor<string>;
   const clamp = (v: number) => Math.max(0, Math.min(1, v));
   const save = (next: Focus) => {
     const [x, y] = position(mode());
-    if (next[0] !== x || next[1] !== y) post("settings.wallpaper", { mode: mode(), path, position: next, reposition: true });
+    if (next[0] !== x || next[1] !== y)
+      post("settings.wallpaper", { mode: mode(), path, position: next, reposition: true });
     set(null);
   };
   let start: Focus = [0.5, 0.5];
@@ -68,7 +69,8 @@ function Picture({ path, mode, locked }: { path: string; mode: Accessor<string>;
     if (!active || key.alt || textFocused() || dialogOpen() || !movable()) return;
     const [dx, dy] = overflow();
     const [x, y] = shown();
-    const step = (negative: string, positive: string) => (key.key === negative ? 0.02 : key.key === positive ? -0.02 : 0);
+    const step = (negative: string, positive: string) =>
+      key.key === negative ? 0.02 : key.key === positive ? -0.02 : 0;
     save([clamp(x + (dx > 1 ? step("Left", "Right") : 0)), clamp(y + (dy > 1 ? step("Up", "Down") : 0))]);
   });
   return (
@@ -143,7 +145,11 @@ function Tile({
   return (
     <view
       class="group grow w-0 rounded-[13px] border-[2px] p-0.5"
-      style={() => ({ height: height(), pressed: { opacity: 0.76 }, borderColor: active() ? colors.accent : "#00000000" })}
+      style={() => ({
+        height: height(),
+        pressed: { opacity: 0.76 },
+        borderColor: active() ? colors.accent : "#00000000",
+      })}
       onMenu={computer().preview ? undefined : () => show(true)}
       onClick={() => choose(item.path)}
       accessibility={() => ({
@@ -261,7 +267,9 @@ function shuffle(folders: WallpaperGroup[]) {
       {row(
         label("shuffle"),
         dropdown(label("shuffle"), options, current, (id) =>
-          change(id ? { "luft.wallpaper-shuffle": id, "luft.wallpaper-shuffled": 0 } : { "luft.wallpaper-shuffle": "" }),
+          change(
+            id ? { "luft.wallpaper-shuffle": id, "luft.wallpaper-shuffled": 0 } : { "luft.wallpaper-shuffle": "" },
+          ),
         ),
       )}
       {() =>
@@ -343,7 +351,9 @@ export function Gallery() {
           (value) => select(String(value)),
         )}
       </view>
-      <view class="justify-center">{() => selected() && <Picture path={selected()} mode={mode} locked={locked()} />}</view>
+      <view class="justify-center">
+        {() => selected() && <Picture path={selected()} mode={mode} locked={locked()} />}
+      </view>
       {() => {
         const collection = state();
         if (collection === undefined) return loading();
@@ -381,7 +391,7 @@ export function Gallery() {
                 <IconButton icon="folder-open" label={label("folder")} onClick={() => run("folder")} />
               </view>
             )}
-            <view class="flex-col">
+            <Group>
               {row(
                 label("fit-title"),
                 dropdown(
@@ -395,12 +405,12 @@ export function Gallery() {
               {() =>
                 hardware()?.battery && toggle("luft.live-wallpaper-on-battery", "settings-appearance-wallpaper-battery")
               }
-            </view>
-            {() =>
-              !computer().preview &&
-              selected() &&
-              navigation(t("settings-themes-from-wallpaper"), "palette", () => theme(selected()))
-            }
+              {() =>
+                !computer().preview &&
+                selected() &&
+                navigation(t("settings-themes-from-wallpaper"), "palette", () => theme(selected()))
+              }
+            </Group>
             {() => notice() && <view class="text-sm text-muted">{notice()}</view>}
           </>
         );

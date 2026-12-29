@@ -1,3 +1,4 @@
+import { point, sample } from "../system/settings/adler/visual/spectrum";
 import { rows } from "../system/settings/rows";
 import { Catalog } from "../../packages/i18n/src/core";
 import { tailwind } from "@lantharos/adler/tailwind";
@@ -5,6 +6,16 @@ import { colors } from "@luft/porcelain/colors";
 import { symbols } from "../../packages/symbols/src/adler.ts";
 
 const [outdir, ...apps] = process.argv.slice(2);
+if (apps.includes("settings")) {
+  const pixels = new Uint8Array(360 * 180 * 4);
+  for (let y = 0; y < 180; y++) {
+    for (let x = 0; x < 360; x++) {
+      pixels.set([...sample(point(x / 359, y / 179)), 255], (y * 360 + x) * 4);
+    }
+  }
+  await Bun.write(`${outdir}/spectrum.rgba`, pixels);
+}
+
 async function searchRows() {
   const source = await Promise.all(
     Array.from(new Bun.Glob("*.ftl").scanSync({ cwd: "../system/settings/locales/en", absolute: true }), (file) =>
@@ -13,15 +24,17 @@ async function searchRows() {
   );
   const english = new Catalog("en", source.join("\n"));
   const extra = {
+    accessibility: ["accessibility-motion"],
+    text: ["fonts-all", "appearance-text-size"],
     colors: ["appearance-accent", "appearance-schedule", "appearance-corners", "appearance-pure-black"],
     icons: ["appearance-theme-apps"],
     lock: ["lock-clock", "lock-widgets", "lock-layout", "lock-color", "lock-show-notifications"],
     taskbar: ["taskbar-look", "taskbar-size", "taskbar-shape"],
   };
-  const appearance = Object.entries(extra).flatMap(([page, keys]) =>
+  const controls = Object.entries(extra).flatMap(([page, keys]) =>
     keys.map((key) => ({ page, title: "settings-" + key })),
   );
-  return [...rows(), ...appearance].map(({ page, title }) => ({ page, title, english: english.format(title) }));
+  return [...rows(), ...controls].map(({ page, title }) => ({ page, title, english: english.format(title) }));
 }
 
 const result = await Bun.build({

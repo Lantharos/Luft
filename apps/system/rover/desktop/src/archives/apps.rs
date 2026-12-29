@@ -10,9 +10,9 @@ use crate::l10n::L10N;
 const PARCEL: &str = "com.lantharos.schelf.parcel.desktop";
 
 /// Opens a folder an archive held in Parcel, which offers to install it, when it's an app.
-pub fn offer(path: &str, token: Option<&str>) -> Result<(), String> {
-    let path = Path::new(path);
-    if !path.is_dir() || !folder::is_app(path) {
+pub fn offer(path: impl AsRef<Path>, token: Option<&str>) -> Result<(), String> {
+    let path = path.as_ref();
+    if !path.symlink_metadata().is_ok_and(|info| info.is_dir()) || !folder::is_app(path) {
         return Ok(());
     }
     let parcel =

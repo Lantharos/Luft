@@ -179,6 +179,8 @@ export function browser() {
   function activate(entry: Entry) {
     if (openLocked(entry)) return;
     if (entry.directory) visit(entry.uri);
+    else if (entry.archive && location()?.startsWith("file:") && chosen.find(entry.uri))
+      post("rover.launchWith", [entry.uri, null]);
     else open(entry.uri);
   }
 

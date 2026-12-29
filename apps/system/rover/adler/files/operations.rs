@@ -430,6 +430,7 @@ pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
         out.send("operation.progress", &(None::<String>, None::<f64>));
         let target = folder.clone();
         let command = serde_json::from_str(json);
+        let extracting = matches!(&command, Ok(Command::Extract { .. }));
         let engine = matches!(
             &command,
             Ok(Command::Transfer { .. }
@@ -505,7 +506,10 @@ pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
                 Err(Failure::Io(error)) => (Vec::new(), Some(error.message().to_owned())),
             };
             out.send("operation.transfer", &serde_json::Value::Null);
-            out.send("operation.done", &(items, error));
+            out.send("operation.done", &(&items, &error));
+            if extracting && error.is_none() && !items.is_empty() {
+                archive::offer_apps(out, items);
+            }
         });
         true
     }

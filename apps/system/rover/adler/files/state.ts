@@ -71,6 +71,16 @@ export function selection(
       return index.get(uri) ?? -1;
     };
   });
+  const find = (uri: string) => files()[positions()(uri)];
+  const extract = feed<[string]>("rover.extract");
+  createEffect(() => {
+    const uri = extract()?.[0];
+    if (!uri) return;
+    untrack(() => {
+      const entry = find(uri);
+      if (entry?.archive && !entry.locked) execute({ action: "extract", uris: [uri] });
+    });
+  });
   const selectedEntries = createMemo(() => {
     const entries = files();
     const lookup = positions();
@@ -273,6 +283,7 @@ export function selection(
   const cancel = () => post("operation.cancel", null);
   const selectAll = () => choose(files().map((entry) => entry.uri));
   return {
+    find,
     choose,
     select,
     extend,

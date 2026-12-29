@@ -23,7 +23,7 @@ struct Drive {
     mounted: bool,
 }
 
-#[derive(Serialize, Type)]
+#[derive(PartialEq, Serialize, Type)]
 pub struct WindowsDrive {
     pub device: String,
     pub name: String,

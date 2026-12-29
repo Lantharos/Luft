@@ -193,8 +193,7 @@ export function OpenInMenu({
   };
   function choose(app: App) {
     browser.setMenu(null);
-    if (app.id === "com.lantharos.rover.desktop") browser.execute({ action: "extract", uris: [uri] });
-    else post("rover.launchWith", [uri, app.id]);
+    post("rover.launchWith", [uri, app.id]);
   }
   function key({ key }: Key) {
     if (key === "Escape" || key === "Left") return more() ? switchList() : submenu.close();

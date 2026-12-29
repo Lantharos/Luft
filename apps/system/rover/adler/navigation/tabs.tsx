@@ -35,7 +35,7 @@ export function tabs(app: Browser) {
       app.showList(mode === "list");
     }),
   );
-  const launch = feed<[[Place, string[]][], boolean]>("rover.launch");
+  const launch = feed<[[Place, string[]][], "open" | "reveal" | "properties"]>("rover.launch");
   const reveal = new Map<string, string[]>();
   let initialized = false;
   const closed: Tab[] = [];
@@ -78,7 +78,11 @@ export function tabs(app: Browser) {
         const entries = app.folder()!.entries.filter((entry) => targets.has(entry.uri));
         if (entries.some((entry) => entry.hidden)) app.showHidden(true);
         app.choose(uris);
-        if (request?.[1]) app.inspect(false, entries);
+        if (request?.[1] === "properties") app.inspect(false, entries);
+        if (request?.[1] === "open") {
+          const archives = entries.filter((entry) => entry.archive && !entry.locked).map((entry) => entry.uri);
+          if (archives.length) app.execute({ action: "extract", uris: archives });
+        }
       }
     });
   });

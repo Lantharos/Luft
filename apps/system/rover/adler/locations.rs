@@ -4,6 +4,7 @@ mod places;
 mod servers;
 use crate::Sender;
 use gio::{Cancellable, File, VolumeMonitor, glib, prelude::*};
+use luft_dbus::runtime;
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
@@ -61,6 +62,66 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, preview: bool) {
     }
     devices.sort_by(|a, b| a.name.cmp(&b.name));
     out.send("rover.devices", &devices);
+}
+
+fn windows(monitor: &VolumeMonitor, out: Sender) -> async_channel::Sender<(String, bool)> {
+    let (signal, changes) = async_channel::bounded(1);
+    let volume = {
+        let signal = signal.clone();
+        move |_: &VolumeMonitor, volume: &gio::Volume| {
+            if volume
+                .identifier(gio::VOLUME_IDENTIFIER_KIND_UNIX_DEVICE)
+                .is_some()
+            {
+                let _ = signal.try_send(());
+            }
+        }
+    };
+    monitor.connect_volume_added(volume.clone());
+    monitor.connect_volume_removed(volume);
+    let mount = {
+        let signal = signal.clone();
+        move |_: &VolumeMonitor, mount: &gio::Mount| {
+            if mount.root().is_native() {
+                let _ = signal.try_send(());
+            }
+        }
+    };
+    monitor.connect_mount_added(mount.clone());
+    monitor.connect_mount_removed(mount);
+
+    let (requests, pending) = async_channel::unbounded::<(String, bool)>();
+    runtime::spawn(async move {
+        let mut drives = rover_lib::closed_windows().await;
+        out.send("rover.windows", &drives);
+        loop {
+            tokio::select! {
+                Ok(()) = changes.recv() => {
+                    let next = rover_lib::closed_windows().await;
+                    if next != drives {
+                        drives = next;
+                        out.send("rover.windows", &drives);
+                    }
+                }
+                request = pending.recv() => {
+                    let Ok((device, read_only)) = request else { return };
+                    let known = drives.iter().any(|drive| drive.device == device && drive.hibernated == read_only);
+                    let out = out.clone();
+                    let signal = signal.clone();
+                    runtime::spawn(async move {
+                        let result = if known {
+                            rover_lib::open_windows(&device, read_only).await
+                        } else {
+                            Err(luft_i18n::t!(crate::l10n::L10N, "rover-drives-not-drive"))
+                        };
+                        out.send("rover.windowsOpened", &(device, result));
+                        let _ = signal.try_send(());
+                    });
+                }
+            }
+        }
+    });
+    requests
 }
 
 fn settings() -> PathBuf {
@@ -189,6 +250,7 @@ fn resolve(base: &str, address: &str, out: Sender, active: &mut Cancellable) {
 pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
     let memory = std::env::var("GSETTINGS_BACKEND").as_deref() == Ok("memory");
     let monitor = VolumeMonitor::get();
+    let windows = (!memory).then(|| windows(&monitor, out.clone()));
     let added = out.clone();
     let changed = out.clone();
     let removed = out.clone();
@@ -263,6 +325,13 @@ pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
                 if let Ok(uri) = serde_json::from_str::<String>(json) {
                     let entries = super::entries(&File::for_uri(&uri)).unwrap_or_default();
                     out.send("rover.parent", &json!({"uri":uri,"entries":entries}));
+                }
+            }
+            "rover.openWindows" => {
+                if let Some(requests) = &windows
+                    && let Ok(request) = serde_json::from_str(json)
+                {
+                    let _ = requests.try_send(request);
                 }
             }
             "rover.unmount" => {

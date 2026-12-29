@@ -230,3 +230,17 @@ pub(super) fn extract(
     publish(&result, &destination)?;
     Ok(destination)
 }
+
+pub(super) fn offer_apps(out: crate::Sender, uris: Vec<String>) {
+    use gio::prelude::FileExt;
+
+    gio::spawn_blocking(move || {
+        for uri in uris {
+            if let Some(path) = gio::File::for_uri(&uri).path()
+                && let Err(error) = rover_lib::offer_app(path, None)
+            {
+                out.send("rover.locationError", &[error]);
+            }
+        }
+    });
+}

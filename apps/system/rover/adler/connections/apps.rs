@@ -61,11 +61,21 @@ pub fn request(topic: &str, json: &str, out: &Sender) -> bool {
             }
         }
         "rover.launchWith" => {
-            if let Ok((uri, id)) = serde_json::from_str::<(String, String)>(json)
+            if let Ok((uri, id)) = serde_json::from_str::<(String, Option<String>)>(json)
                 && let Some(path) = local(&uri)
-                && let Err(error) = open_with::launch(&path, &id, None)
             {
-                out.send("rover.locationError", &[error]);
+                let out = out.clone();
+                gio::spawn_blocking(move || {
+                    let result = match id {
+                        Some(app) => open_with::launch(&path, &app, None),
+                        None => open_with::launch_default(&path, None),
+                    };
+                    match result {
+                        Ok(true) => out.send("rover.extract", &[uri]),
+                        Ok(false) => {}
+                        Err(error) => out.send("rover.locationError", &[error]),
+                    }
+                });
             }
         }
         "rover.print" => {

@@ -3,24 +3,24 @@ use gio::{Cancellable, File, FileQueryInfoFlags, FileType, glib, prelude::*};
 use std::env;
 
 pub(super) fn initial(out: &Sender) -> File {
-    let mut properties = false;
-    let mut reveal = false;
+    let mut mode = "open";
     let mut targets: Vec<(File, Vec<String>)> = Vec::new();
     for arg in env::args_os().skip(1) {
         if arg == "--properties" {
-            properties = true;
+            mode = "properties";
             continue;
         }
         if arg == "--reveal" {
-            reveal = true;
+            if mode != "properties" {
+                mode = "reveal";
+            }
             continue;
         }
         if arg.as_encoded_bytes().starts_with(b"-") {
             continue;
         }
         let file = File::for_commandline_arg(&arg);
-        let show = properties
-            || reveal
+        let show = mode != "open"
             || (file.is_native()
                 && file.query_file_type(FileQueryInfoFlags::NONE, Cancellable::NONE)
                     == FileType::Regular);
@@ -53,6 +53,6 @@ pub(super) fn initial(out: &Sender) -> File {
         .iter()
         .map(|(folder, uris)| (Place::new(folder, "folder"), uris))
         .collect();
-    out.send("rover.launch", &(tabs, properties));
+    out.send("rover.launch", &(tabs, mode));
     targets.remove(0).0
 }

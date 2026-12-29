@@ -14,7 +14,7 @@ use app::state::RoverState;
 use luft_app::{Backdrop, GlassWindow};
 use sabine::SabineWindow;
 
-pub use archives::{is_archive, unpack_archive};
+pub use archives::{is_archive, offer_app, unpack_archive};
 pub use details::inspect::{
     details::{FileDetails, inspect as file_details},
     open_with,
@@ -40,7 +40,9 @@ pub use integration::{
     confinement::current as chooser_confinement,
     portal::run_native as run_native_portal,
 };
-pub use locations::drives::{explore as explore_space, usage as drive_usage};
+pub use locations::drives::{
+    closed_windows, explore as explore_space, open_windows, usage as drive_usage,
+};
 pub use locations::network as servers;
 
 const APP_NAME: &str = "Rover";

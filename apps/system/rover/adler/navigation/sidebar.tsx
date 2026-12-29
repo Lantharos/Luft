@@ -1,8 +1,9 @@
 import { ContextMenu } from "../actions.tsx";
 import { SavedServers } from "./server.tsx";
 import { CloudDrives } from "../connections/index.tsx";
-import { feed, post } from "@lantharos/adler";
-import { IconButton, SidebarItem, Sidebar as Navigation, colors, t } from "@luft/porcelain";
+import { close, show, uri } from "../connections/state.tsx";
+import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
+import { Button, Dialog, IconButton, SidebarItem, Sidebar as Navigation, Spinner, colors, t } from "@luft/porcelain";
 import { type Browser, type Place, label } from "../model.ts";
 import { Places } from "./places.tsx";
 import type { Tabs } from "./tabs.tsx";
@@ -31,6 +32,77 @@ function driveMenu(app: Browser, tabs: Tabs, drive: Place) {
     menu: <ContextMenu app={app} id={id} point={() => point} choices={choices} />,
   };
 }
+
+interface WindowsDrive {
+  device: string;
+  name: string;
+  hibernated: boolean;
+}
+
+function WindowsDrives({ app }: { app: Browser }) {
+  const drives = feed<WindowsDrive[]>("rover.windows");
+  const opened = feed<[string, { Ok: string } | { Err: string }]>("rover.windowsOpened");
+  const [pending, setPending] = createSignal(new Map<string, string>());
+  createEffect(() => {
+    const response = opened();
+    if (!response) return;
+    const [device, result] = response;
+    const active = new Map(untrack(pending));
+    const name = active.get(device);
+    if (name === undefined) return;
+    active.delete(device);
+    setPending(active);
+    if ("Ok" in result) return untrack(() => app.visit(uri(result.Ok)));
+    show(() => (
+      <Dialog
+        title={t("rover-windows-failed", { name })}
+        onClose={close}
+        actions={<Button primary label={t("rover-ok")} onClick={close} />}
+      >
+        <view class="text-sm">{result.Err}</view>
+      </Dialog>
+    ));
+  });
+  function request({ device, hibernated, name }: WindowsDrive) {
+    if (pending().has(device)) return;
+    const open = () => {
+      setPending(new Map(pending()).set(device, name));
+      post("rover.openWindows", [device, hibernated]);
+    };
+    if (!hibernated) return open();
+    show(() => (
+      <Dialog
+        title={t("rover-windows-asleep-title")}
+        onClose={close}
+        actions={
+          <>
+            <Button label={t("rover-cancel")} onClick={close} />
+            <Button
+              primary
+              label={t("rover-windows-open-read-only")}
+              onClick={() => {
+                close();
+                open();
+              }}
+            />
+          </>
+        }
+      >
+        <view class="text-sm">{t("rover-windows-asleep-description")}</view>
+      </Dialog>
+    ));
+  }
+  return () =>
+    drives()?.map((drive) => (
+      <SidebarItem
+        icon="drive-harddisk"
+        label={drive.name}
+        trailing={() => pending().has(drive.device) && <Spinner />}
+        onClick={() => request(drive)}
+      />
+    ));
+}
+
 export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
   return (
     <Navigation value={app.query} onChange={app.search} placeholder={t("rover-filter-folder")}>
@@ -99,6 +171,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
             );
           })
         }
+        <WindowsDrives app={app} />
         <SavedServers active={app.location} />
         <CloudDrives app={app} />
       </view>

@@ -66,16 +66,24 @@ export function Checks({ release }: { release: Release }) {
   }
   return (
     <>
-      <Heading title={t("developer-checks-title")} />
-      {flagged.map((check) => row(check))}
-      {passed > 0 && (
-        <Line
-          title={t(flagged.length ? "developer-checks-more-passed" : "developer-checks-all-passed", { count: passed })}
-          onClick={all}
-        >
-          <Icon name={icons.passed} size={18} color={colors.muted} />
-        </Line>
-      )}
+      <Heading
+        title={t(
+          release.status === "in-review" && flagged.length ? "developer-release-why-review" : "developer-checks-title",
+        )}
+      />
+      <view class="flex-col rounded-2xl bg-raised p-1">
+        {flagged.map((check) => row(check))}
+        {passed > 0 && (
+          <Line
+            title={t(flagged.length ? "developer-checks-more-passed" : "developer-checks-all-passed", {
+              count: passed,
+            })}
+            onClick={all}
+          >
+            <Icon name={icons.passed} size={18} color={colors.muted} />
+          </Line>
+        )}
+      </view>
     </>
   );
 }

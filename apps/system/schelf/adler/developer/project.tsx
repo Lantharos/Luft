@@ -3,6 +3,8 @@ import { Button, Segmented, formats, t } from "@luft/porcelain";
 import type { ChannelAccess, Platform, Project, Releases, ReleaseSummary } from "../../src/lib/developer/store.ts";
 import { channelName } from "../../src/lib/account/channels.ts";
 import { Domain, Heading, Line, Loaded, People, Tools, type DashboardPage } from "./dashboard.tsx";
+import { day } from "../store/data.ts";
+import { releaseDate, rolloutText } from "./release.tsx";
 import { StatsPage, platformName } from "./stats.tsx";
 
 const tabs = ["overview", "releases", "stats", "channels", "people", "files"] as const;
@@ -47,18 +49,45 @@ export function ProjectPage({
         channels: channels.filter((c) => !c.ended_into).map((c) => c.name),
       });
     }
-    if (tab === "releases")
-      return list.length ? (
-        <view class="flex-col rounded-2xl bg-raised p-1">
-          {list.map((release) => (
-            <Line title={release.version} detail={channelName(release.channel)} onClick={() => show(release)}>
-              <view class="text-sm text-muted">{t("developer-status-" + release.status)}</view>
-            </Line>
-          ))}
-        </view>
-      ) : (
-        <view class="text-sm text-muted">{t("developer-releases-empty")}</view>
+    if (tab === "releases") {
+      const filter = channels.find((entry) => entry.name === page.channel)?.name;
+      const shown = filter ? list.filter((release) => release.channel === filter) : list;
+      return (
+        <>
+          {channels.length > 1 && (
+            <view class="flex-wrap gap-2">
+              <Button
+                label={t("developer-releases-every-channel")}
+                primary={!filter}
+                onClick={() => select("releases")}
+              />
+              {channels.map(({ name }) => (
+                <Button label={channelName(name)} primary={filter === name} onClick={() => select("releases", name)} />
+              ))}
+            </view>
+          )}
+          {shown.length ? (
+            <view class="flex-col rounded-2xl bg-raised p-1">
+              {shown.map((release) => (
+                <Line
+                  title={release.version}
+                  detail={t("developer-releases-facts", {
+                    channel: channelName(release.channel),
+                    date: day(release.created_at),
+                    promoted: release.promoted_from ? "yes" : "no",
+                  })}
+                  onClick={() => show(release)}
+                >
+                  <view class="text-sm text-muted">{t("developer-status-" + release.status)}</view>
+                </Line>
+              ))}
+            </view>
+          ) : (
+            <view class="text-sm text-muted">{t("developer-releases-empty")}</view>
+          )}
+        </>
       );
+    }
     return (
       <>
         {tab === "overview" && list[0] && (
@@ -70,6 +99,7 @@ export function ProjectPage({
                   version: list[0].version,
                   channel: channelName(list[0].channel),
                 })}
+                detail={releaseDate(list[0])}
                 onClick={() => show(list[0]!)}
               >
                 <view class="text-sm text-muted">{t("developer-status-" + list[0].status)}</view>
@@ -95,13 +125,15 @@ export function ProjectPage({
                 return (
                   <Line
                     title={channelName(c.name)}
-                    detail={detail && c.invite_only ? t("developer-invite-only") + " · " + detail : detail}
+                    detail={[c.invite_only && t("developer-invite-only"), detail].filter(Boolean).join(" · ")}
                     onClick={live ? () => show(live) : undefined}
                   >
                     <view class="text-sm text-muted">
                       {c.ended_into
                         ? t("developer-overview-channel-ended", { channel: channelName(c.ended_into) })
-                        : (live?.version ?? t("developer-nothing-yet"))}
+                        : live
+                          ? t("developer-overview-channel-live", { version: live.version, rollout: rolloutText(live) })
+                          : t("developer-nothing-yet")}
                     </view>
                   </Line>
                 );
@@ -151,6 +183,34 @@ export function ProjectPage({
               <Line title={t("developer-overview-visibility")}>
                 <view class="text-sm">{t("developer-overview-" + app.visibility)}</view>
               </Line>
+              {app.repository && (
+                <Line title={t("developer-overview-source")} detail={app.repository}>
+                  <Button
+                    label={t("developer-overview-visit")}
+                    onClick={() => open("https://github.com/" + app.repository)}
+                  />
+                </Line>
+              )}
+              {project.trusted_publishers.map(({ repository, workflow, environment }) => (
+                <Line
+                  title={t("developer-overview-publishes-from")}
+                  detail={
+                    environment
+                      ? t("developer-overview-workflow-environment", { repository, workflow, environment })
+                      : t("developer-overview-workflow", { repository, workflow })
+                  }
+                />
+              ))}
+              {app.privacy && (
+                <Line
+                  title={t("developer-overview-privacy")}
+                  detail={t("developer-overview-privacy-facts", {
+                    telemetry: app.privacy.telemetry,
+                    ads: app.privacy.ads ? "yes" : "no",
+                    ai: app.privacy.ai,
+                  })}
+                />
+              )}
             </view>
           </>
         )}

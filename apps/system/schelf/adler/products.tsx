@@ -1,9 +1,9 @@
 import { launcher } from "./management/launcher.ts";
 import { ActivityFor } from "./management/activity.tsx";
-import { createSignal, onKey, open, post, scheme, textScale, type Child } from "@lantharos/adler";
+import { copyText, createSignal, onKey, open, post, scheme, textScale, type Child } from "@lantharos/adler";
 import { Button, colors, Dialog, DialogLayer, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
 import { categories, type Item, type Section } from "./catalog.ts";
-import { details, inventory, path, preview, size as bytes } from "./store/data.ts";
+import { day, details, inventory, path, preview, size as bytes, sourceName } from "./store/data.ts";
 import { Preferences } from "./management/preferences.tsx";
 import { ExtensionControl } from "./management/extensions.tsx";
 import { locked, Managed, unavailable } from "./permissions/policy.tsx";
@@ -212,9 +212,9 @@ export function Details({
   const block = record?.block;
   const pulled = block?.action === "block";
 
-  const source =
-    record?.origin ??
-    (item.origin === "flathub"
+  const source = record
+    ? sourceName(record)
+    : item.origin === "flathub"
       ? "Flathub"
       : item.origin === "fedora"
         ? page?.added
@@ -222,7 +222,7 @@ export function Details({
           : "Fedora"
         : item.kind === "installed"
           ? undefined
-          : "schelf.store");
+          : "schelf.store";
   const install = (key: string) =>
     confirm({
       kind: "install",
@@ -244,24 +244,35 @@ export function Details({
     ? item.screenshots
     : page?.screenshots?.map((shot) => shot.url).filter((url) => url.startsWith("https://"));
   const description = plain(page?.description || item.description || "");
-  const size = record?.size ?? page?.size;
+  const disk = record ? record.size : page?.disk;
+  const downloadSize = !record && page?.size;
+  const size =
+    downloadSize && disk
+      ? t("app-size-download-and-disk", { download: bytes(downloadSize), installed: bytes(disk) })
+      : disk
+        ? t("app-size-on-disk", { size: bytes(disk) })
+        : downloadSize
+          ? t("app-size-download", { size: bytes(downloadSize) })
+          : null;
+  const version = record?.version ?? page?.version;
+  const released =
+    page?.published && page.version === version ? t("app-released", { date: day(page.published) }) : undefined;
+  const origin =
+    source && record?.source === "flatpak" && record.installation
+      ? t(record.installation === "user" ? "app-source-for-you" : "app-source-for-everyone", { source })
+      : source;
   const developer = page?.developer ?? page?.listing?.developer ?? item.developer;
-  const summary = item.summary !== item.name && item.summary !== source ? item.summary : "";
-  const publisher = developer || (record && summary ? undefined : source);
+  const summary =
+    item.summary !== item.name && item.summary !== source && item.summary !== record?.origin ? item.summary : "";
+  const publisher = developer || (record && summary ? undefined : origin);
   const body = description.startsWith(summary + "\n") ? description.slice(summary.length).trim() : description;
   const facts = [
-    ["app-source", source !== publisher ? source : undefined],
+    ["app-source", origin !== publisher ? origin : undefined],
+    ["store-install-location", record?.path],
     ["store-app-id", !publisher && !source && item.id !== item.name ? item.id : undefined],
     ["app-channel", chooseChannel ? undefined : page?.channel],
-    ["app-version", record?.version ?? page?.version],
-    [
-      "app-size",
-      !record && page?.disk && size
-        ? t("app-size-download-and-disk", { download: bytes(size), installed: bytes(page.disk) })
-        : size
-          ? bytes(size)
-          : null,
-    ],
+    ["app-version", version, released],
+    ["app-size", size],
     ["app-license", page?.license ?? item.licence],
   ].filter(([, value]) => value);
   const groups = item.categories
@@ -373,10 +384,16 @@ export function Details({
             </view>
           )}
           <view class="flex-col rounded-[16px] bg-raised p-1">
-            {facts.map(([key, value]) => (
-              <view class="items-center gap-6 py-3 px-3">
+            {facts.map(([key, value, detail]) => (
+              <view class="items-center gap-3 py-3 px-3">
                 <view class="text-muted text-[15px]">{t(key!)}</view>
-                <view class="text-text text-sm w-0 grow text-right">{value}</view>
+                <view class="flex-col w-0 grow min-w-0 gap-1">
+                  <view class="text-text text-sm text-right">{value}</view>
+                  {detail && <view class="text-muted text-sm text-right">{detail}</view>}
+                </view>
+                {key === "store-install-location" && (
+                  <IconButton icon="copy" label={t("store-copy-path")} onClick={() => copyText(value!)} />
+                )}
               </view>
             ))}
           </view>

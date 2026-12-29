@@ -12,6 +12,7 @@ import type {
   Release,
   VerificationState,
 } from "../../src/lib/developer/store.ts";
+import { day } from "../store/data.ts";
 import { resource } from "./resources.ts";
 import { change, type Query } from "./change.tsx";
 import { ReleasePage } from "./release.tsx";
@@ -249,7 +250,14 @@ function Team({ team, publisher }: { team: Members; publisher: DashboardPublishe
         const user = member.user_id;
         const name = member.name;
         return (
-          <Line title={name} detail={member.email + " · " + t("developer-role-" + member.role)}>
+          <Line
+            title={name}
+            detail={
+              t("developer-members-since", { email: member.email, date: day(member.joined_at) }) +
+              " · " +
+              t("developer-role-" + member.role)
+            }
+          >
             {manage && member.role !== "owner" && (
               <>
                 <Button
@@ -280,7 +288,14 @@ function Team({ team, publisher }: { team: Members; publisher: DashboardPublishe
       {team.invites.map((invite) => {
         const who = invite.email ?? "@" + invite.github;
         return (
-          <Line title={who} detail={t("developer-members-invited")}>
+          <Line
+            title={who}
+            detail={t(invite.invited_by ? "developer-members-invite-facts-by" : "developer-members-invite-facts", {
+              role: t("developer-role-" + invite.role),
+              date: day(invite.expires_at),
+              by: invite.invited_by ?? "",
+            })}
+          >
             {manage && (
               <Button
                 label={t("developer-members-take-back")}
@@ -353,13 +368,25 @@ export function People({ people, id }: { people: ChannelAccess; id: string }) {
         />
       </view>
       {people.invites.map((invite) => (
-        <Line title={invite.email} detail={invite.invited_by}>
+        <Line
+          title={invite.email}
+          detail={t("developer-people-invited-by", { by: invite.invited_by, date: day(invite.created_at) })}
+        >
           {remove(invite.id, invite.email, false)}
         </Line>
       ))}
       {!!tokens.length && <Heading title={t("developer-people-tokens")} />}
       {tokens.map((token) => (
-        <Line title={token.name}>{remove(token.id, token.name, true)}</Line>
+        <Line
+          title={token.name}
+          detail={
+            token.last_used_at
+              ? t("developer-people-last-used", { date: day(token.last_used_at) })
+              : t("developer-people-not-used")
+          }
+        >
+          {remove(token.id, token.name, true)}
+        </Line>
       ))}
     </>
   );

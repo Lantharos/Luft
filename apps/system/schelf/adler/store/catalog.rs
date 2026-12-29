@@ -73,6 +73,12 @@ fn store_page(id: &str) -> Result<(Value, Option<Job>), String> {
 fn mirror(id: &str) -> Result<(Value, Option<Job>), String> {
     let page = flathub::appstream(id)?.read::<Value>()?;
     let summary = flathub::summary(id)?.read::<Value>()?;
+    let release = page["releases"].as_array().and_then(|releases| {
+        releases
+            .iter()
+            .find(|release| release["type"] != "development")
+            .or_else(|| releases.first())
+    });
     let images: Vec<_> = page["screenshots"]
         .as_array()
         .into_iter()
@@ -88,14 +94,26 @@ fn mirror(id: &str) -> Result<(Value, Option<Job>), String> {
             Some(json!({"url":best["src"].as_str()?}))
         })
         .collect();
-    Ok((
-        json!({
-            "description":page["description"],"developer":page["developer_name"],"license":page["project_license"],
-            "homepage":page["urls"]["homepage"],"screenshots":images,"version":page["releases"][0]["version"],
-            "access":summary["metadata"]["permissions"],"size":summary["download_size"]
-        }),
-        Some(Job::InstallFlathub { id: id.into() }),
-    ))
+    let mut details = json!({
+        "description": page["description"],
+        "developer": page["developer_name"],
+        "license": page["project_license"],
+        "homepage": page["urls"]["homepage"],
+        "screenshots": images,
+        "access": summary["metadata"]["permissions"],
+        "size": summary["download_size"],
+        "disk": summary["installed_size"]
+    });
+    if let Some(release) = release {
+        details["version"] = release["version"].clone();
+        details["published"] = release["timestamp"]
+            .as_str()
+            .and_then(|text| text.parse::<i64>().ok())
+            .or_else(|| release["timestamp"].as_i64())
+            .and_then(|seconds| seconds.checked_mul(1000))
+            .into();
+    }
+    Ok((details, Some(Job::InstallFlathub { id: id.into() })))
 }
 
 fn package(name: &str) -> Result<(Value, Option<Job>), String> {

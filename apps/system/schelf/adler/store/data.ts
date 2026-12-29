@@ -1,3 +1,4 @@
+import { formats, t } from "@luft/porcelain";
 import type { Access } from "./access.ts";
 import {
   after,
@@ -21,6 +22,7 @@ export interface Installed {
   listing?: string;
   source: string;
   origin: string;
+  installation?: "user" | "system";
   version?: string;
   name: string;
   summary?: string;
@@ -43,6 +45,7 @@ export interface Product extends Access {
   replacedBy?: { app: Item; note: string };
   verified?: boolean;
   notes?: string;
+  published?: string | number;
   endedChannel?: string;
   download?: { url: string; name: string; size: number };
   withdrawn?: boolean;
@@ -128,4 +131,20 @@ export function desktop(record: Installed) {
 export function size(bytes: number) {
   const unit = bytes >= 1e9 ? 3 : bytes >= 1e6 ? 2 : bytes >= 1e3 ? 1 : 0;
   return (bytes / 1000 ** unit).toFixed(unit ? 1 : 0) + " " + ["B", "kB", "MB", "GB"][unit];
+}
+
+const calendar = new Intl.DateTimeFormat(formats, { dateStyle: "medium" });
+export function day(timestamp: string | number) {
+  return calendar.format(typeof timestamp === "number" ? timestamp : Date.parse(timestamp));
+}
+
+export function sourceName(record: Installed) {
+  const { source, origin, listing } = record;
+  if (listing) return t(source === "extension" ? "source-store-extension" : "source-store");
+  if (source === "appImage") return t("source-file");
+  if (source === "folder") return t("source-folder");
+  if (source === "storeTool") return t("source-store-tool");
+  if (source === "debian") return t("source-ubuntu");
+  if (source === "system") return origin === "Fedora" ? t("source-system") : t("source-system-from", { origin });
+  return origin === "flathub" ? t("source-flathub") : origin;
 }

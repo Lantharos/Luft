@@ -406,7 +406,7 @@ developer-checks-more-passed = { $count ->
    *[other] { $count } more passed
 }
 developer-checks-all-passed = { $count ->
-    [one] All { $count } passed
+    [one] { $count } check passed
    *[other] All { $count } passed
 }
 # $version is the release's version

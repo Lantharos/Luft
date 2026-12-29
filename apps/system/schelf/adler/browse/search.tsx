@@ -2,21 +2,14 @@ import type { Accessor, Child } from "@lantharos/adler";
 import { Button, Spinner, t } from "@luft/porcelain";
 import type { Item, Page } from "../catalog.ts";
 import { installedRecord } from "../management/launcher.ts";
-import { packages } from "../store/data.ts";
+import { packages, sourceName } from "../store/data.ts";
 import { CollectionResults } from "./collection.tsx";
 import { Packages, Products, type ListingProps } from "./tiles.tsx";
 
-function sourceName(item: Item) {
+function subtitle(item: Item) {
   const record = installedRecord(item);
   if (!record) return item.summary;
-  const { source, origin, listing } = record;
-  if (listing) return t(source === "extension" ? "source-store-extension" : "source-store");
-  if (source === "appImage") return t("source-file");
-  if (source === "folder") return t("source-folder");
-  if (source === "storeTool") return t("source-store-tool");
-  if (source === "debian") return t("source-ubuntu");
-  if (source === "system") return origin === "Fedora" ? t("source-system") : t("source-system-from", { origin });
-  return origin === "flathub" ? t("source-flathub") : origin;
+  return sourceName(record);
 }
 
 function Group({ title, children }: { title: string; children: Child }) {
@@ -38,7 +31,7 @@ export function ComputerMatches({
 }: ListingProps & { limit: Accessor<number>; more: () => void }) {
   return (
     <Group title={t("search-on-computer")}>
-      {() => <Products items={items.slice(0, limit())} show={show} caption={sourceName} />}
+      {() => <Products items={items.slice(0, limit())} show={show} caption={subtitle} />}
       {() =>
         items.length > limit() && (
           <view class="justify-center">

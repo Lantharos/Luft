@@ -392,13 +392,6 @@ store-verified = Verified publisher
 store-projects = Projects
 store-rollout-confirm = { $action } · { $version }
 store-promote = Offer on { $channel }
-store-download-count = { $installs ->
-    [one] { $installs } install
-   *[other] { $installs } installs
-} · { $updates ->
-    [one] { $updates } update
-   *[other] { $updates } updates
-}
 store-project-installs = { $count ->
     [one] { $count } install this week
    *[other] { $count } installs this week

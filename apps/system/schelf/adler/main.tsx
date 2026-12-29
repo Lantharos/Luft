@@ -37,6 +37,7 @@ import {
   pageTitle,
   primary,
   results,
+  searchResults,
   type Collection,
   type Item,
   type Page,
@@ -44,7 +45,8 @@ import {
 } from "./catalog.ts";
 import { Spotlight } from "./features.tsx";
 import { Details, ProductDialog } from "./products.tsx";
-import { Packages, Products } from "./browse/tiles.tsx";
+import { ComputerMatches, StoreMatches, packageMatches } from "./browse/search.tsx";
+import { Products } from "./browse/tiles.tsx";
 import { CollectionResults, EmptyResults } from "./browse/collection.tsx";
 
 import { FileDetails, installer, Parcel } from "./management/files.tsx";
@@ -61,7 +63,7 @@ import { route } from "./store/routing.ts";
 import { checkOnce, listen, Review } from "./store/actions.tsx";
 import { Updates } from "./store/updates.tsx";
 import { ChannelDialog } from "./store/channel.tsx";
-import { loadImages, inventory, matches, discovery, packages, details, watchStore } from "./store/data.ts";
+import { loadImages, inventory, matches, discovery, details, watchStore } from "./store/data.ts";
 
 declare const schelfCollection: Collection;
 const collection = schelfCollection;
@@ -185,6 +187,7 @@ function Store({ parcel }: { parcel: boolean }) {
   const library = createMemo(() => (usesLibrary() ? apps() : []));
   let requested = false;
   const [limit, setLimit] = createSignal(36);
+  const [localLimit, setLocalLimit] = createSignal(8);
   const loadLibrary = () => {
     if (!requested) {
       requested = true;
@@ -221,6 +224,7 @@ function Store({ parcel }: { parcel: boolean }) {
   };
   createEffect(() => {
     setLimit(36);
+    setLocalLimit(8);
     request(page());
   });
   if (!parcel)
@@ -293,7 +297,7 @@ function Store({ parcel }: { parcel: boolean }) {
     });
   const search = (query: string) => {
     const active = page();
-    if (!query) {
+    if (!query.trim()) {
       if (active.query) back();
     } else if (active.query) {
       transition = undefined;
@@ -364,55 +368,50 @@ function Store({ parcel }: { parcel: boolean }) {
     if (current.section === "discover" && !current.query) {
       return <Discover data={collection} show={show} go={go} selected={selected} select={select} />;
     }
-    const local = results(current, collection.items, installed());
+    const query = current.query?.trim() ?? "";
     const libraryOnly = current.section === "installed" && !current.query;
     const response = libraryOnly ? undefined : matches();
-    const reply =
-      response?.section === current.section && response.query === (current.query?.trim() ?? "") ? response : undefined;
-    const filters = libraryOnly ? filterLibrary(local) : null;
-    const items = filters?.visible ?? combined(local, reply?.data ?? []);
+    const reply = response?.section === current.section && response.query === query ? response : undefined;
+    const remote = reply?.data ?? [];
+    const found = query ? searchResults(query, collection.items, installed(), remote) : null;
+    const filters = libraryOnly ? filterLibrary(installed()) : null;
+    const items =
+      filters?.visible ?? found?.items ?? combined(results(current.section, collection.items, installed()), remote);
+    const packageSection = found && packageMatches(query, found.packages, show);
     const more = () => {
       const shown = limit() + 36;
       setLimit(shown);
-      if (reply?.more && shown > items.length)
-        post("schelf.browse", { section: current.section, query: current.query?.trim() ?? "", limit: shown });
+      if (reply?.more && shown > items.length) post("schelf.browse", { section: current.section, query, limit: shown });
     };
-    const query = current.query?.trim();
-    const wantsPackages = query && [...query].length >= 2;
-    const system = wantsPackages && packages()?.query === query ? packages() : undefined;
-    const names = new Set(items.map((item) => item.package).filter(Boolean));
-    const packageItems: Item[] =
-      system?.data
-        ?.filter((entry) => !names.has(entry.package))
-        .map((entry) => ({
-          id: "package/" + entry.package,
-          name: entry.package,
-          summary: entry.summary,
-          icon: "",
-          kind: "app",
-          origin: "fedora",
-          package: entry.package,
-          description: "",
-          keywords: [],
-          categories: [],
-        })) ?? [];
     const extensions = filters?.section === "extensions";
     const error = extensions && extensionStatus();
-    const loading = libraryOnly ? !inventory() || error === undefined : !reply;
+    const loading = libraryOnly ? !inventory() || error === undefined : !reply || (!!found && !inventory());
     return (
       <view class="flex-col gap-4">
         {filters?.header}
+        {!!found?.computer.length && (
+          <ComputerMatches
+            items={found.computer}
+            show={show}
+            limit={localLimit}
+            more={() => setLocalLimit((n) => n + 24)}
+          />
+        )}
         {error && <view class="text-sm text-muted">{error}</view>}
-        {items.length ? (
+        {items.length || reply?.more ? (
           <>
-            {() => (
-              <CollectionResults
-                items={items.slice(0, limit())}
-                show={show}
-                page={current}
-                library={filters?.section}
-              />
-            )}
+            {() =>
+              found ? (
+                <StoreMatches items={items.slice(0, limit())} show={show} page={current} />
+              ) : (
+                <CollectionResults
+                  items={items.slice(0, limit())}
+                  show={show}
+                  page={current}
+                  library={filters?.section}
+                />
+              )
+            }
             {() =>
               (items.length > limit() || !!reply?.more) && (
                 <view class="justify-center">
@@ -431,27 +430,16 @@ function Store({ parcel }: { parcel: boolean }) {
             <view class="text-sm text-muted min-w-0">{reply.error}</view>
             <Button
               label={t("discover-try-again")}
-              onClick={() => post("schelf.browse", { section: current.section, query: current.query?.trim() ?? "" })}
+              onClick={() => post("schelf.browse", { section: current.section, query })}
             />
           </view>
         ) : (
           !items.length &&
           !error &&
-          !packageItems.length &&
-          (!wantsPackages || !!system) && <EmptyResults page={current} library={filters?.section} />
+          !found?.computer.length &&
+          !packageSection && <EmptyResults page={current} library={filters?.section} />
         )}
-        {wantsPackages && (!system || !!system.error || !!packageItems.length) && (
-          <view class="flex-col mt-3 gap-2">
-            <view class="text-xl font-semibold">{t("search-packages")}</view>
-            {!system ? (
-              <Spinner />
-            ) : system.error ? (
-              <view class="text-sm text-muted">{t("search-packages-failed", { error: system.error })}</view>
-            ) : (
-              <Packages items={packageItems} show={show} />
-            )}
-          </view>
-        )}
+        {packageSection}
       </view>
     );
   };

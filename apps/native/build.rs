@@ -18,6 +18,7 @@ fn main() {
         "../system/settings/src/lib/components/pickers/color/oklch.ts",
         "../../packages/web/ui/src/security/strength/level.ts",
         "../system/schelf/src/lib/developer/pages/release/details.ts",
+        "../system/schelf/src/lib/developer/pages/project/stats/scale.ts",
         "../system/rover/src/lib/file-manager/chooser-filter.ts",
         "../system/rover/src/lib/file-manager/listing/grouping.ts",
         "../system/rover/src/lib/utils/classify.ts",

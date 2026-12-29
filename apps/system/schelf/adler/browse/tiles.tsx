@@ -16,7 +16,7 @@ export function Artwork({ item, size }: { item: Item; size: number }) {
         src() ? (
           <image style={{ width: size, height: size, shrink: 0 }} src={src} fit="contain" />
         ) : (
-          <Icon name="application-x-executable" size={size} />
+          <Icon name={item.record?.startsWith("system/") ? "package" : "application-x-executable"} size={size} />
         )
       }
     </view>
@@ -28,7 +28,8 @@ export function Products({
   show,
   compact = false,
   ranked = false,
-}: ListingProps & { compact?: boolean; ranked?: boolean }) {
+  caption,
+}: ListingProps & { compact?: boolean; ranked?: boolean; caption?: (item: Item) => string }) {
   const [width, resize] = createSignal(0);
   const tileWidth = createMemo(() => {
     const span = width() + 12;
@@ -39,7 +40,7 @@ export function Products({
   return (
     <view class="flex-wrap gap-3" onLayout={(span) => resize(Math.floor(span))}>
       {items.map((item, index) => {
-        const summary = !compact && item.summary?.trim();
+        const summary = !compact && (caption ? caption(item) : item.summary?.trim());
         return (
           <view
             class="items-center gap-3 py-3 px-3 rounded-[16px] bg-raised hover:bg-hover active:bg-selected"

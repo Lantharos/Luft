@@ -1,51 +1,11 @@
 import { open } from "@lantharos/adler";
 import { Button, t } from "@luft/porcelain";
-import type { Release, Stats } from "../../src/lib/developer/store.ts";
+import type { Release } from "../../src/lib/developer/store.ts";
 import { size } from "../store/data.ts";
 import { Checks } from "./checks.tsx";
 import { change } from "./change.tsx";
 import { Line, Heading, type DashboardPage } from "./dashboard.tsx";
 
-export function StatsPage({ page, stats, visit }: { page: DashboardPage; stats: Stats; visit: (page: DashboardPage) => void }) {
-  const count = ({ installs, updates }: { installs: number; updates: number }) =>
-    t("store-download-count", { installs, updates });
-  const maximum = Math.max(1, ...stats.days.map((day) => day.installs + day.updates));
-  return (
-    <>
-      <view class="gap-2">
-        {[7, 30, 90].map((days) => (
-          <Button
-            label={t("developer-stats-days", { count: days })}
-            primary={page.days === String(days)}
-            onClick={() => visit({ ...page, days: String(days) })}
-          />
-        ))}
-      </view>
-      <Heading title={count(stats.total)} />
-      <view class="h-[116px] items-end gap-0.5">
-        {stats.days.map((day) => (
-          <view
-            class="w-0 grow rounded-sm bg-selected"
-            accessibility={{ role: "image", label: day.day + " · " + count(day) }}
-            style={{ height: Math.max(1, (112 * (day.installs + day.updates)) / maximum) }}
-          />
-        ))}
-      </view>
-      <Heading title={t("developer-stats-by-version")} />
-      {stats.versions.map((version) => (
-        <Line title={version.version} detail={count(version)} />
-      ))}
-      <Heading title={t("developer-stats-by-system")} />
-      {stats.platforms.map((platform) => (
-        <Line title={platform.platform} detail={count(platform)} />
-      ))}
-      <Heading title={t("developer-stats-by-source")} />
-      {stats.sources.map((source) => (
-        <Line title={source.source} detail={count(source)} />
-      ))}
-    </>
-  );
-}
 export function ReleasePage({ page, release }: { page: DashboardPage; release: Release }) {
   const id = page.id!;
   const item = release.id;

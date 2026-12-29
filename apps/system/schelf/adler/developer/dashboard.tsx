@@ -12,12 +12,12 @@ import type {
   PublisherTools,
   Release,
   Releases,
-  Stats,
   VerificationState,
 } from "../../src/lib/developer/store.ts";
 import { resource } from "./resources.ts";
 import { change, type Query } from "./change.tsx";
-import { ReleasePage, StatsPage } from "./release.tsx";
+import { ReleasePage } from "./release.tsx";
+import { StatsPage } from "./stats.tsx";
 
 export interface DashboardPage extends Query {
   title: string;
@@ -25,6 +25,7 @@ export interface DashboardPage extends Query {
   channels?: string[];
   previous?: string;
   latest?: boolean;
+  downloads?: boolean;
 }
 export function Heading({ title }: { title: string }) {
   return <view class="text-lg font-semibold mt-3">{title}</view>;
@@ -57,9 +58,20 @@ export function Line({
   );
 }
 export function Dashboard({ page, visit }: { page: DashboardPage; visit: (page: DashboardPage) => void }) {
-  const { content, problem, loading, refresh } = resource(page);
   return (
     <view class="flex-col gap-2 pt-3">
+      {page.view === "stats" ? (
+        <StatsPage id={page.id!} downloads={!!page.downloads} />
+      ) : (
+        <Loaded page={page} render={(data) => render(page, data, visit)} />
+      )}
+    </view>
+  );
+}
+export function Loaded({ page, render }: { page: Query; render: (data: unknown) => Child }) {
+  const { content, problem, loading, refresh } = resource(page);
+  return (
+    <>
       {() =>
         problem() && (
           <view class="gap-3 items-center">
@@ -70,7 +82,7 @@ export function Dashboard({ page, visit }: { page: DashboardPage; visit: (page: 
       }
       {() => {
         const response = content();
-        if (response) return render(page, response.data, visit);
+        if (response) return render(response.data);
         return () =>
           loading() && (
             <view class="justify-center pt-10">
@@ -78,7 +90,7 @@ export function Dashboard({ page, visit }: { page: DashboardPage; visit: (page: 
             </view>
           );
       }}
-    </view>
+    </>
   );
 }
 function render(page: DashboardPage, data: unknown, visit: (page: DashboardPage) => void) {
@@ -135,7 +147,7 @@ function render(page: DashboardPage, data: unknown, visit: (page: DashboardPage)
           {entry(t("developer-tab-releases"), "releases", undefined, {
             channels: channels.filter((channel) => !channel.ended_into).map((channel) => channel.name),
           })}
-          {entry(t("developer-tab-stats"), "stats", undefined, { days: "30" })}
+          {entry(t("developer-tab-stats"), "stats", undefined, { downloads: app.format === "files" })}
           <Heading title={t("developer-tab-channels")} />
           {channels.map((channel) =>
             channel.invite_only ? (
@@ -173,8 +185,6 @@ function render(page: DashboardPage, data: unknown, visit: (page: DashboardPage)
     }
     case "release":
       return <ReleasePage page={page} release={data as Release} />;
-    case "stats":
-      return <StatsPage page={page} stats={data as Stats} visit={visit} />;
     case "tools":
       return (data as PublisherTools).map((tool) => (
         <Line title={tool.name} detail={tool.project_name + " · " + tool.address}>

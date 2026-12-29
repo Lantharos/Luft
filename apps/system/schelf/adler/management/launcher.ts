@@ -17,13 +17,17 @@ const index = createMemo(() => {
   return { keys, ids, packages };
 });
 
-export function launcher(item: Item) {
+export function installedRecord(item: Item) {
   const { keys, ids, packages } = index();
-  const record = item.record
+  return item.record
     ? keys.get(item.record)
     : item.origin === "fedora" && item.package
       ? packages.get(item.package)
       : ids.get(item.id);
+}
+
+export function launcher(item: Item) {
+  const record = installedRecord(item);
   const primary = record && !record.otherDesktops.includes(item.id + ".desktop");
   const launchId = primary ? desktop(record) : item.id;
   const ready = !!inventory() && record?.block?.action !== "block" && app(launchId).launchable;

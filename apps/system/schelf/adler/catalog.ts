@@ -2,6 +2,7 @@ import type { DashboardPage } from "./developer/dashboard.tsx";
 import { type AppInfo } from "@lantharos/adler";
 import { t } from "@luft/porcelain";
 
+import { installedRecord } from "./management/launcher.ts";
 import { desktop, type Installed } from "./store/data.ts";
 
 export const primary = {
@@ -90,8 +91,8 @@ export function installedItems(apps: AppInfo[], store: Item[], records: Installe
   const byId = new Map(entries.map((item) => [item.id, item]));
   for (const record of records) {
     const system = record.source === "system";
-    const id = system ? record.id : record.listing ?? desktop(record);
-    const match = system ? undefined : catalog.get(id) ?? byId.get(desktop(record));
+    const id = system ? record.id : (record.listing ?? desktop(record));
+    const match = system ? undefined : (catalog.get(id) ?? byId.get(desktop(record)));
     if (!system) byId.delete(desktop(record));
     byId.set(record.key, {
       name: record.name,
@@ -109,20 +110,45 @@ export function installedItems(apps: AppInfo[], store: Item[], records: Installe
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function results({ section, query }: Page, store: Item[], installed: Item[]): Item[] {
-  if (section === "installed" && !query) return installed;
-  if (section === "extensions" && !query) return store.filter((item) => item.kind === "extension");
-  if (section === "apps" && !query) return store.filter((item) => item.kind === "app");
+export function results(section: Section, store: Item[], installed: Item[]): Item[] {
+  if (section === "extensions") return store.filter((item) => item.kind === "extension");
+  if (section === "apps") return store.filter((item) => item.kind === "app");
 
   const known = new Set(store.map((item) => item.id));
   const all = [...store, ...installed.filter((item) => !known.has(item.id))];
-  if (query) {
-    const needle = query.trim().toLowerCase();
-    return all.filter((item) =>
-      [item.name, item.summary, item.id, ...item.keywords].some((text) => text.toLowerCase().includes(needle)),
-    );
-  }
   return all.filter((item) => item.categories.some((category) => category.toLowerCase() === section));
+}
+
+export function searchResults(query: string, store: Item[], installed: Item[], remote: Item[]) {
+  const needle = query.toLowerCase();
+  const matches = (text: string) => text.toLowerCase().includes(needle);
+  const metadata = (item: Item) => matches(item.summary) || matches(item.id) || item.keywords.some(matches);
+  const computer = new Map<string, Item>();
+  const packages = new Set<string>();
+  const exact: Item[] = [];
+  const named: Item[] = [];
+  const related: Item[] = [];
+  for (const item of installed) {
+    const record = installedRecord(item);
+    const name = item.record && record ? record.name : item.name;
+    if (!matches(name) && !metadata(item)) continue;
+    const key = record?.key ?? item.id;
+    if (record?.source === "system") packages.add(record.id);
+    const entry = item.record && record ? { ...item, name, icon: record.icon || item.icon } : item;
+    if (!computer.has(key) || item.record) computer.set(key, entry);
+  }
+  for (const item of computer.values()) {
+    const name = item.name.toLowerCase();
+    if (name === needle) exact.push(item);
+    else if (name.includes(needle)) named.push(item);
+    else related.push(item);
+  }
+  const local = store.filter((item) => matches(item.name) || metadata(item));
+  const items = combined(local, remote).filter((item) => {
+    if (item.package) packages.add(item.package);
+    return !computer.has(installedRecord(item)?.key ?? item.id);
+  });
+  return { items, computer: [...exact, ...named, ...related], packages };
 }
 
 export function combined(local: Item[], remote: Item[]) {

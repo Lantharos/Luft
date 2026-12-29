@@ -30,13 +30,16 @@ function present(key: string) {
   if (key.startsWith("settings-network-wifi")) return state.wifi;
   if (
     key.startsWith("settings-power-") &&
-    ["health", "limit", "limit-applied", "show-percentage", "saver-low-battery", "suspend-battery"].includes(key.slice(15))
+    ["health", "limit", "limit-applied", "show-percentage", "saver-low-battery", "suspend-battery"].includes(
+      key.slice(15),
+    )
   )
     return state.battery;
   return true;
 }
 
-interface Entry {
+export interface SearchRow {
+  path: string;
   id: Destination;
   title: string;
   key: string;
@@ -44,10 +47,10 @@ interface Entry {
 }
 
 export function rowSearch(visible: (id: Destination) => boolean) {
-  let entries: Entry[] | undefined;
+  let entries: SearchRow[] | undefined;
   const index = () => {
     const seen = new Set<string>();
-    const rows: Entry[] = [];
+    const rows: SearchRow[] = [];
     for (const { page, title: key, english } of settingsRows) {
       if (computer().hidden.includes(page)) continue;
       const id = destination(page, key);
@@ -56,12 +59,17 @@ export function rowSearch(visible: (id: Destination) => boolean) {
       const identity = id + " " + title;
       if (!title || title === key || title.includes("{$") || seen.has(identity)) continue;
       seen.add(identity);
-      rows.push({ id, title, key, terms: (title + " " + english).toLocaleLowerCase() });
+      const keywordKey = key + ".keywords";
+      const keywords = key.startsWith("settings-page-") ? t(keywordKey) : keywordKey;
+      const terms = [title, english, keywords === keywordKey ? "" : keywords].join(" ").toLocaleLowerCase();
+      rows.push({ id, path: page, title, key, terms });
     }
     return rows;
   };
   return (term: string) => {
     const words = term.split(/\s+/);
-    return (entries ??= index()).filter((item) => words.every((word) => item.terms.includes(word)) && present(item.key));
+    return (entries ??= index()).filter(
+      (item) => words.every((word) => item.terms.includes(word)) && present(item.key),
+    );
   };
 }

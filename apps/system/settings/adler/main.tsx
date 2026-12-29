@@ -1,6 +1,6 @@
 import { SidebarProgress } from "./updates/activity";
-import { rowSearch } from "./search";
-import { launchPath } from "./launch";
+import { rowSearch, type SearchRow } from "./search";
+import { launchPath, requestSection } from "./launch";
 import { NavGrid } from "./visual/navigation";
 import { Devices } from "./visual/devices";
 import { useDevices } from "./connections/common";
@@ -65,16 +65,16 @@ const section: Partial<Record<Destination, Destination>> = {
 const parent = (id: Destination): Destination => (id in details ? "appearance" : (section[id] ?? id));
 const category = (id: Destination) => groups.find(({ ids }) => ids.includes(parent(id)))!.group;
 const aliases: Partial<Record<Destination, string[]>> = {
-  accounts: ["users", "add-account"],
+  accounts: ["users"],
   language: ["datetime", "region"],
   text: ["fonts"],
   updates: ["update-settings"],
   system: ["about"],
   encryption: ["security"],
-  network: ["wifi", "ethernet", "post", "proxy", "vpn", "firewall"],
+  network: ["wifi", "post"],
   windows: ["tiling"],
   input: ["input"],
-  keyboard: ["shortcuts", "dictation"],
+  keyboard: ["dictation"],
   pointer: ["cursors"],
   colors: ["corners"],
 };
@@ -155,6 +155,7 @@ export function Main() {
 function Settings() {
   const [query, setQuery] = createSignal("");
   const first = start();
+  requestSection(launchPath());
   const root = parent(first);
   const initial =
     root === first
@@ -202,19 +203,22 @@ function Settings() {
   const canForward = () => index() + 1 < history().length;
   const back = () => {
     if (canBack()) {
+      requestSection();
       transition = "back";
       setIndex((i) => i - 1);
     }
   };
   const forward = () => {
     if (canForward()) {
+      requestSection();
       transition = "forward";
       setIndex((i) => i + 1);
     }
   };
-  const open = (id: Destination) =>
+  const open = (id: Destination, path?: string) =>
     batch(() => {
       if (!visible(id) || !available(id)) return;
+      requestSection(path);
       if (current() !== id) {
         transition = parent(id) === id ? "section" : "forward";
         setHistory((previous) => [...previous.slice(0, index() + 1), id]);
@@ -245,16 +249,16 @@ function Settings() {
     return { id, terms: terms.join(" ").toLocaleLowerCase() };
   });
   const body = (page: Page) => page.body({ open, visible });
-  const nav = (id: Destination, groupStart = false, setting?: string) => {
+  const nav = (id: Destination, groupStart = false, setting?: SearchRow) => {
     return (
       <SidebarItem
         plate={tint(category(id))}
         groupStart={groupStart}
         icon={id === "network" && wifi() === false ? "ethernet-port" : pages[id].icon}
-        label={setting ?? title(id)}
+        label={setting?.title ?? title(id)}
         detail={setting ? title(id) : undefined}
         trailing={id === "system" && !setting && (() => parent(current()) !== "system" && <SidebarProgress />)}
-        onClick={() => open(id)}
+        onClick={() => open(id, setting?.path)}
         selected={() => !setting && (current() === id || (!query() && parent(current()) === id))}
       />
     );
@@ -278,8 +282,8 @@ function Settings() {
   });
   const submit = () => {
     const { results, matches } = found();
-    const first = results[0] ?? matches[0]?.id;
-    if (first) open(first);
+    if (results[0]) open(results[0]);
+    else if (matches[0]) open(matches[0].id, matches[0].path);
   };
   const sidebar = (
     <Sidebar value={query} onChange={setQuery} onSubmit={submit} placeholder={t("settings-search")}>
@@ -298,7 +302,7 @@ function Settings() {
         return results.length || matches.length ? (
           <view class="flex-col">
             {results.map((id) => nav(id))}
-            {matches.map((row) => nav(row.id, undefined, row.title))}
+            {matches.map((row) => nav(row.id, false, row))}
           </view>
         ) : (
           <view class="text-sm text-muted p-3">{t("settings-search-empty")}</view>

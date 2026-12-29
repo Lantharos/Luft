@@ -1,4 +1,4 @@
-import { takeSection } from "../launch";
+import { onSection } from "../launch";
 import { Nearby } from "./network/post";
 import { Pairs } from "../visual/pairs";
 import { more } from "../sections/dashboard";
@@ -236,10 +236,10 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
           }}
         </Dialog>
       ));
-    if (!preview && takeSection("network/firewall")) firewall();
-    if ((!preview || vpns.length) && takeSection("network/vpn")) vpn();
-    if (wired.length && takeSection("network/ethernet"))
-      ethernet(wired.find((link) => link.state === "connected") ?? wired[0]!);
+    if (!preview) onSection("network/firewall", firewall);
+    if (!preview || vpns.length) onSection("network/vpn", vpn);
+    if (wired.length)
+      onSection("network/ethernet", () => ethernet(wired.find((link) => link.state === "connected") ?? wired[0]!));
     const edit = (path: string) => (
       <IconButton icon="settings" label={t("settings-network-connection-settings")} onClick={() => editProfile(path)} />
     );

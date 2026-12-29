@@ -1,4 +1,4 @@
-import { takeSection } from "../launch";
+import { onSection } from "../launch";
 export { Accounts as AccountsPage } from "../accounts/online";
 import { choices } from "../devices/tiles";
 import { NavTile } from "../visual/navigation";
@@ -147,7 +147,7 @@ export function NetworkPage() {
         {() => mode() === "auto" && jump(t("settings-network-proxy-url"), setup, address)}
       </Dialog>
     ));
-  if (takeSection("network/proxy")) proxy();
+  onSection("network/proxy", proxy);
   return (
     <>
       <Connections

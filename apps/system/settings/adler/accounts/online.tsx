@@ -1,4 +1,4 @@
-import { takeSection } from "../launch";
+import { onSection } from "../launch";
 import { createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, Spinner, colors, t } from "@luft/porcelain";
 import type { Account, Drive, OnlineAccounts, Provider, Removal } from "../../src/lib/bindings";
@@ -153,7 +153,7 @@ export function Accounts() {
             </view>
           );
         }
-        if (!computer().preview && takeSection("accounts/add")) add();
+        if (!computer().preview) onSection("accounts/add", add);
         const { accounts, drives } = data.snapshot;
         const { preview } = computer();
         if (preview && !accounts.length) return <view class="text-sm text-muted">{t("settings-accounts-empty")}</view>;

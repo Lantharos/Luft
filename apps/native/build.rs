@@ -12,6 +12,7 @@ fn main() {
         "tsconfig.json",
         "../../packages/porcelain",
         "../../packages/web/taskbar/src",
+        "../../packages/web/settings-pages/locales/en/pages.ftl",
         "../../packages/web/organization/managed.ts",
         "../../packages/web/network/bridge/signal.ts",
         "../system/settings/src/lib/components/pickers/color/oklch.ts",

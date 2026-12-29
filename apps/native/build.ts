@@ -23,8 +23,10 @@ async function searchRows() {
       Bun.file(file).text(),
     ),
   );
+  source.push(await Bun.file("../../packages/web/settings-pages/locales/en/pages.ftl").text());
   const english = new Catalog("en", source.join("\n"));
   const extra = {
+    "network/ethernet": ["page-ethernet"],
     accessibility: ["accessibility-motion"],
     text: ["fonts-all", "appearance-text-size"],
     colors: ["appearance-accent", "appearance-schedule", "appearance-corners", "appearance-pure-black"],

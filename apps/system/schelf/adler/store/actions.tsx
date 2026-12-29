@@ -1,7 +1,8 @@
+import { accepted } from "../management/activity.tsx";
 import { locked, Managed } from "../permissions/policy.tsx";
 import { permissions as listPermissions, type Access } from "./access.ts";
 import { after, batch, onCleanup, createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
-import { colors, Button, Dialog, Scroll, t } from "@luft/porcelain";
+import { Button, Dialog, Scroll, t } from "@luft/porcelain";
 import type { UpdateResult } from "./updates.tsx";
 import { preview, size, type Installed, type Response } from "./data.ts";
 
@@ -18,23 +19,16 @@ interface Action extends Access {
   label?: string;
   details?: string[];
 }
-interface Progress {
-  stage: string;
-  fraction?: number;
-  transfer?: { done: number; total: number };
-}
 const [installedFiles, remember] = createSignal<string[]>([]);
 export const completed = installedFiles;
 const [selection, select] = createSignal<Action | null>(null);
 const [busy, setBusy] = createSignal(false);
 const [error, setError] = createSignal("");
-const [progress, setProgress] = createSignal<Progress | null>(null);
 const [checking, setChecking] = createSignal(false);
 const response = feed<Response<UpdateResult> & { revision: number }>("schelf.updates");
 const [found, publish] = createSignal<ReturnType<typeof response>>(undefined);
 export { found, checking };
-const finished = feed<{ error?: string; cancelled: boolean }>("schelf.finished");
-const report = feed<Progress>("schelf.progress");
+const finished = feed<{ key: string }>("schelf.finished");
 export function enqueue(action: Action) {
   if (
     action.revision !== undefined &&
@@ -50,7 +44,6 @@ export function confirm(action: Action) {
   batch(() => {
     setError("");
     select(action);
-    setProgress(null);
   });
 }
 export function remove(record: Installed, name = record.name) {
@@ -113,23 +106,20 @@ export function listen() {
     }
   });
   createEffect(() => {
-    const value = report();
-    if (value) setProgress(value);
+    const reply = accepted();
+    if (!reply) return;
+    setBusy(false);
+    if (reply.error) setError(reply.error);
+    else select(null);
   });
   createEffect(() => {
-    const value = finished();
-    if (!value) return;
-    batch(() => {
-      const key = untrack(selection)?.key;
-      if (key?.startsWith("remove/") && !value.cancelled && !value.error) remember([]);
-      if (key?.startsWith("file/") && !value.cancelled && !value.error) remember((previous) => [...previous, key]);
-      if (untrack(selection)?.key.startsWith("source/")) post("schelf.sources", null);
-      setBusy(false);
-      if (value.error) setError(value.error);
-      else select(null);
-      post("schelf.inventory", null);
-      if (!value.error) refreshUpdates();
-    });
+    const key = finished()?.key;
+    if (!key) return;
+    if (key.startsWith("remove/")) remember([]);
+    if (key.startsWith("file/")) remember((previous) => [...previous, key]);
+    if (key.startsWith("source/")) post("schelf.sources", null);
+    post("schelf.inventory", null);
+    refreshUpdates();
   });
 }
 
@@ -139,10 +129,6 @@ export function Review(compact: boolean) {
   const { kind, name, message, source, replacement } = action;
   const close = () => {
     if (!busy()) select(null);
-  };
-  const cancel = () => {
-    if (busy()) post("schelf.cancel", null);
-    else close();
   };
   const full = action.fullAccess;
   const key = replacement ? "replace" : kind;
@@ -160,7 +146,6 @@ export function Review(compact: boolean) {
     }
     setBusy(true);
     setError("");
-    setProgress(null);
     post("schelf.run", { key: action.key, title: action.name });
   };
   const permissions = listPermissions(action);
@@ -200,40 +185,6 @@ export function Review(compact: boolean) {
         (compact ? access : scroll(access, Math.min(144, (permissions.join(" · ").length / 42) * 20 + 30)))}
       {!!action.size && <view class="text-muted">{t("app-consent-size", { size: size(action.size) })}</view>}
       {() => error() && <view class="text-text">{error()}</view>}
-      {() => {
-        if (!busy()) return null;
-        const current = progress();
-        const stage = current?.stage;
-        const status =
-          stage === "waiting"
-            ? "waiting-" + kind
-            : stage === "downloading" || stage === "preparing"
-              ? stage
-              : kind === "install"
-                ? "installing"
-                : kind === "update"
-                  ? "updating"
-                  : "removing";
-        const transfer = current?.transfer;
-        return (
-          <view class="flex-col gap-2">
-            <view>
-              {t("operation-" + status)}
-              {transfer
-                ? " · " + t("operation-transferred", { done: size(transfer.done), total: size(transfer.total) })
-                : ""}
-            </view>
-            {current?.fraction != null && (
-              <view class="h-1 bg-hover rounded-full">
-                <view
-                  class="h-1 rounded-full"
-                  style={{ background: colors.accent, width: `${current.fraction * 100}%` }}
-                />
-              </view>
-            )}
-          </view>
-        );
-      }}
     </view>
   );
   return (
@@ -242,7 +193,7 @@ export function Review(compact: boolean) {
       onClose={close}
       actions={
         <>
-          <Button label={t("ui-dialog-cancel")} onClick={cancel} />
+          <Button label={t("ui-dialog-cancel")} onClick={close} disabled={busy} />
           <Button
             label={action.label ?? label}
             primary

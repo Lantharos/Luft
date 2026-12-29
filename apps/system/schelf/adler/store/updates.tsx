@@ -1,5 +1,5 @@
-import { app, createMemo, feed } from "@lantharos/adler";
-import { colors, Button, formats, Icon, t } from "@luft/porcelain";
+import { app, apps, createMemo, feed, tone } from "@lantharos/adler";
+import { colors, Button, formats, Icon, t, enter } from "@luft/porcelain";
 import { activityFor, ActivityFor } from "../management/activity.tsx";
 import { locked, Managed } from "../permissions/policy.tsx";
 import { check, checking, confirm, enqueue, found } from "./actions.tsx";
@@ -136,6 +136,52 @@ function UpdateIcon({ entry, grouped }: { entry: Update; grouped: boolean }) {
 
 const updateError = feed<{ revision: number; error: string }>("schelf.updateError");
 
+function UpToDate() {
+  const icons = [
+    ...new Set(
+      apps()
+        .filter((app) => app.launchable && app.icon)
+        .map((app) => app.icon),
+    ),
+  ];
+  const count = icons.length >= 4 ? 4 : icons.length >= 2 ? 2 : 0;
+  const fan = [
+    [-92, -22, -11, 66],
+    [92, -22, 11, 66],
+    [-151, 19, -19, 44],
+    [151, 19, 19, 44],
+  ];
+  return (
+    <view class="grow flex-col items-center justify-center gap-5 px-6 pb-[68px]">
+      <view class="w-full h-[146px] items-center justify-center" style={enter(0, 6, 0.96)}>
+        {fan.slice(0, count).map(([x, y, rotate, size], index) => (
+          <image
+            class="absolute"
+            style={{ x, y, rotate, width: size, height: size }}
+            src={path(icons[Math.floor((index * icons.length) / count)]!)}
+            fit="contain"
+          />
+        ))}
+        <view
+          class="size-[110px] items-center justify-center rounded-full"
+          style={() => ({ background: tone(colors.accent) + "18" })}
+        >
+          <view
+            class="size-[86px] items-center justify-center rounded-full"
+            style={{ background: colors.accent, boxShadow: { y: 4, blur: 14, color: "#00000022" } }}
+          >
+            <Icon name="check" size={48} color={colors.accentText} />
+          </view>
+        </view>
+      </view>
+      <view class="text-[23px] font-semibold" accessibility={{ role: "heading" }}>
+        {t("updates-up-to-date")}
+      </view>
+      <Button label={t("updates-check-now")} onClick={check} busy={checking} />
+    </view>
+  );
+}
+
 export function Updates() {
   const response = found();
   const state = response?.data;
@@ -157,6 +203,7 @@ export function Updates() {
     return t(state.failed.length || held ? "updates-none-found" : "updates-up-to-date");
   };
   const current = state && !held && !state.failed.length && !items.length;
+  if (current && !state.ahead.length && !preview()) return <UpToDate />;
   const list = (names: string[]) => new Intl.ListFormat(formats).format(names);
   const notice = (icon: string, title: string, message: string) => (
     <view class="items-center gap-3 px-4 py-3 bg-raised rounded-[16px]">
@@ -168,7 +215,7 @@ export function Updates() {
     </view>
   );
   return (
-    <view class="flex-col gap-3">
+    <view class="flex-col gap-3 px-8 pt-1.5 pb-6">
       <view class="items-center gap-3 p-4 bg-raised rounded-[18px] flex-wrap">
         <view
           class="size-10 rounded-full items-center justify-center"

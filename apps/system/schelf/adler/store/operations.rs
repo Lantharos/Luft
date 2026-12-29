@@ -1,8 +1,5 @@
 use std::collections::HashMap;
-use std::sync::{
-    Arc, Mutex, OnceLock, Weak,
-    atomic::{AtomicU64, Ordering},
-};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use luft_dbus::runtime;
 use luft_software::task::Cancel;
@@ -11,7 +8,6 @@ use schelf_core::operations::{Job, Outcome, Request};
 use schelf_core::store::revocations::{self, Block};
 use schelf_core::updates::AppUpdate;
 use schelf_lib::native::{self, Activity, Notice, Queue};
-use serde_json::json;
 
 use crate::Sender;
 
@@ -20,14 +16,12 @@ static WINDOWS: Mutex<Vec<Weak<Client>>> = Mutex::new(Vec::new());
 
 pub struct Client {
     out: Sender,
-    active: AtomicU64,
-    updates: Mutex<HashMap<u64, Vec<String>>>,
+    pending: Mutex<HashMap<u64, Pending>>,
 }
 
-impl Client {
-    pub fn stop(&self) {
-        stop(self.active.load(Ordering::Acquire));
-    }
+struct Pending {
+    command: String,
+    keys: Vec<String>,
 }
 
 fn report(event: Activity<'_>) {
@@ -39,35 +33,18 @@ fn report(event: Activity<'_>) {
         let out = &client.out;
         match &event {
             Activity::List(list) => out.send("schelf.activity", &list),
-            Activity::Notice(Notice::Changed {
-                id,
-                progress: Some(progress),
-                ..
-            }) if *id == client.active.load(Ordering::Acquire) => {
-                out.send("schelf.progress", progress)
-            }
-            Activity::Notice(Notice::Finished { id, outcome, error }) => {
-                if let Some(keys) = client.updates.lock().unwrap().remove(id) {
-                    if *outcome == Outcome::Done {
-                        out.send("schelf.updated", &keys);
+            Activity::Notice(Notice::Finished { id, outcome, .. }) => {
+                let pending = client.pending.lock().unwrap().remove(id);
+                if *outcome == Outcome::Done {
+                    match pending {
+                        Some(job) if job.command.starts_with("update/") => {
+                            out.send("schelf.updated", &job.keys)
+                        }
+                        Some(job) => {
+                            out.send("schelf.finished", &serde_json::json!({"key":job.command}))
+                        }
+                        None => out.send("schelf.external", id),
                     }
-                } else if client
-                    .active
-                    .compare_exchange(*id, 0, Ordering::AcqRel, Ordering::Acquire)
-                    .is_ok()
-                {
-                    let error = if *outcome == Outcome::Failed {
-                        error.as_deref()
-                    } else {
-                        None
-                    };
-                    let cancelled = *outcome == Outcome::Cancelled;
-                    out.send(
-                        "schelf.finished",
-                        &json!({"cancelled":cancelled,"error":error}),
-                    );
-                } else if *outcome == Outcome::Done {
-                    out.send("schelf.external", id);
                 }
             }
             _ => (),
@@ -79,8 +56,7 @@ fn report(event: Activity<'_>) {
 pub fn start(out: Sender) -> Arc<Client> {
     let client = Arc::new(Client {
         out,
-        active: AtomicU64::new(0),
-        updates: Mutex::default(),
+        pending: Mutex::default(),
     });
     WINDOWS.lock().unwrap().push(Arc::downgrade(&client));
     let queue = QUEUE.get_or_init(|| {
@@ -246,44 +222,34 @@ fn request(plan: Plan, jobs: &Jobs, id: &str, name: &str) -> Request {
     }
 }
 
-fn queue() -> &'static Queue {
-    QUEUE
-        .get()
-        .expect("the operation queue starts before accepting jobs")
-}
-
-pub fn enqueue_update(
+pub fn enqueue(
     client: &Client,
     plan: Plan,
     jobs: &Jobs,
-    id: &str,
+    command: &str,
     name: &str,
-) -> Result<(), String> {
-    let request = request(plan, jobs, id, name);
-    let keys: Vec<_> = std::iter::once(&request.key)
-        .chain(&request.members)
-        .cloned()
-        .collect();
-    if client
-        .updates
+) -> Result<u64, String> {
+    let request = request(plan, jobs, command, name);
+    if let Some((&id, _)) = client
+        .pending
         .lock()
         .unwrap()
-        .values()
-        .any(|pending| pending.contains(&request.key))
+        .iter()
+        .find(|(_, job)| job.keys.contains(&request.key))
     {
-        return Ok(());
+        return Ok(id);
     }
-    queue().submit(request, Cancel::default(), |id| {
-        client.updates.lock().unwrap().insert(id, keys);
-    })?;
-    Ok(())
-}
-
-pub fn run(client: &Client, plan: Plan, jobs: &Jobs, cancel: Cancel, id: &str, name: &str) {
-    let request = request(plan, jobs, id, name);
-    if let Err(error) = queue().submit(request, cancel, |id| {
-        client.active.store(id, Ordering::Release)
-    }) {
-        client.out.send("schelf.finished", &json!({"error":error}));
-    }
+    let pending = Pending {
+        command: command.to_owned(),
+        keys: std::iter::once(&request.key)
+            .chain(&request.members)
+            .cloned()
+            .collect(),
+    };
+    let queue = QUEUE
+        .get()
+        .expect("the operation queue starts before accepting jobs");
+    queue.submit(request, Cancel::default(), |id| {
+        client.pending.lock().unwrap().insert(id, pending);
+    })
 }

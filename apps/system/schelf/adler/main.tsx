@@ -1,4 +1,4 @@
-import { ActivityButton, ActivityDialog, FailureDialog } from "./management/activity.tsx";
+import { SidebarProgress, OperationError, FailureDialog } from "./management/activity.tsx";
 import { OptionsDialog } from "./permissions/panel.tsx";
 import {
   after,
@@ -324,12 +324,15 @@ function Store({ parcel }: { parcel: boolean }) {
       onChange={search}
       placeholder={t("sidebar-search")}
       footer={
-        <SidebarItem
-          icon="user-info"
-          label={t("sidebar-account")}
-          selected={() => page().section === "account" && !page().query}
-          onClick={() => go("account")}
-        />
+        <>
+          <SidebarProgress />
+          <SidebarItem
+            icon="user-info"
+            label={t("sidebar-account")}
+            selected={() => page().section === "account" && !page().query}
+            onClick={() => go("account")}
+          />
+        </>
       }
     >
       {links(primary)}
@@ -358,7 +361,6 @@ function Store({ parcel }: { parcel: boolean }) {
         <Account show={show} developer={() => developer({ title: t("app-developer"), view: "publishers" })} />
       );
     }
-    if (!current.query && current.section === "updates") return Updates;
     if (current.section === "discover" && !current.query) {
       return <Discover data={collection} show={show} go={go} selected={selected} select={select} />;
     }
@@ -459,7 +461,7 @@ function Store({ parcel }: { parcel: boolean }) {
       <CheckDialog />
       <ProductDialog />
       {ChangeDialog}
-      {ActivityDialog}
+      {OperationError}
       {() => AccessNotice({ open: () => go("account") })}
       {() => FailureDialog({ show })}
       {OptionsDialog}
@@ -484,22 +486,15 @@ function Store({ parcel }: { parcel: boolean }) {
               const current = page();
               if (current.dashboard)
                 return (
-                  <>
-                    {ActivityButton}
-                    <IconButton
-                      icon="view-refresh"
-                      label={t("store-refresh-developer")}
-                      onClick={() => reload((value) => value + 1)}
-                    />
-                  </>
+                  <IconButton
+                    icon="view-refresh"
+                    label={t("store-refresh-developer")}
+                    onClick={() => reload((value) => value + 1)}
+                  />
                 );
-              if (current.query || current.product || current.section !== "installed") return ActivityButton();
-              return (
-                <>
-                  {ActivityButton}
-                  <IconButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />
-                </>
-              );
+              if (!current.query && !current.product && current.section === "installed")
+                return <IconButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />;
+              return null;
             }}
             leading={arrows}
             sidebar={sidebar}
@@ -507,9 +502,10 @@ function Store({ parcel }: { parcel: boolean }) {
           >
             {() => {
               const current = page();
+              const updates = current.section === "updates" && !current.product && !current.query;
               return (
-                <Scroll transition={transition} onOffset={current.product ? productOffset : undefined}>
-                  <PageBody>{() => content(current)}</PageBody>
+                <Scroll fill={updates} transition={transition} onOffset={current.product ? productOffset : undefined}>
+                  {updates ? Updates : <PageBody>{() => content(current)}</PageBody>}
                 </Scroll>
               );
             }}

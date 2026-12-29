@@ -90,6 +90,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onHover` | Hover |
 | `onMove` | Pointer movement |
 | `onLayout` | The size the node was laid out at |
+| `onVisibility` | Receives a boolean when the view first renders and when it enters or leaves the visible area of its scroll container. Overlapping windows do not affect it. |
 | `onFiles` | Receive files with `drop(uris, x, y, internal)`. The last argument is true for a drag from this window. |
 | `givesFiles` | Lets the node be dragged out to other apps as files, with its icon under the pointer |
 | `placed` | Includes the view in what `places()` returns |

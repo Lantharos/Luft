@@ -1,6 +1,7 @@
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
 import { Button, Dialog, Icon, Spinner, TextField, Scroll, t } from "@luft/porcelain";
 import { sourceLocked, Managed, unavailable } from "../permissions/policy.tsx";
+import { ActivityFor } from "./activity.tsx";
 import { confirm } from "../store/actions.tsx";
 import { preview, type Response } from "../store/data.ts";
 
@@ -68,7 +69,10 @@ export function Sources() {
                 </view>
               )}
             </view>
-            <Button label={t("sources-remove")} disabled={!!preview()} onClick={() => remove(source)} />
+            <ActivityFor
+              keys={["source/" + source.file]}
+              idle={() => <Button label={t("sources-remove")} disabled={!!preview()} onClick={() => remove(source)} />}
+            />
           </view>
         ))
       ) : (

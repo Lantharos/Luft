@@ -131,7 +131,7 @@ export function InstalledItems({ items, show, packages }: ListingProps & { packa
               </view>
             </view>
             {record ? (
-              <ActivityFor keys={[record.key]} idle={actions} />
+              <ActivityFor compact keys={[record.key]} idle={actions} />
             ) : ready ? (
               actions()
             ) : (

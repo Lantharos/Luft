@@ -1,9 +1,6 @@
 import {
   after,
   batch,
-  createEffect,
-  displaysOn,
-  every,
   highContrast,
   tone,
   motion,
@@ -46,42 +43,9 @@ interface Action {
   selected?: Flag;
 }
 
-type Progress = Accessor<number | null | undefined>;
-
-function IconProgress({ value }: { value: Progress }) {
-  const [end, flip] = createSignal(false);
-  const indeterminate = createMemo(() => value() === null);
-  createEffect(() => {
-    if (indeterminate() && displaysOn() && motion() === "full") {
-      onCleanup(every(550, () => flip((at) => !at)));
-    }
-  });
-  return (
-    <view
-      class="absolute w-[21px] h-[3px] overflow-hidden rounded-full bg-selected"
-      style={{ inset: [27, null, null, 6] }}
-    >
-      <view
-        class="absolute h-[3px] rounded-full"
-        style={() => ({
-          background: colors.accent,
-          width: indeterminate() ? 8 : 21,
-          x: indeterminate() ? (end() ? 13 : 0) : Math.max(3, 21 * (value() ?? 0)) - 21,
-          settle: motion() === "full" ? "smooth" : undefined,
-          settleDuration: indeterminate() ? 530 : 160,
-        })}
-      />
-    </view>
-  );
-}
-
-export function IconButton(
-  props: Action & { disabled?: Flag; keepFocus?: boolean; size?: number; progress?: Progress },
-) {
+export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolean; size?: number }) {
   const disabled = () => active(props.disabled);
   const [visible, show] = createSignal(false);
-  const progress = props.progress;
-  const progressing = progress && createMemo(() => progress() !== undefined);
   let cancel: (() => void) | undefined;
   function hover(inside: boolean) {
     cancel?.();
@@ -111,13 +75,11 @@ export function IconButton(
     >
       <view
         style={() => ({
-          y: progressing && progressing() ? -2 : 0,
           groupPressed: !disabled() && motion() === "full" ? { scale: 0.84 } : undefined,
         })}
       >
         <Icon name={props.icon} size={props.size ?? 18} />
       </view>
-      {progress && progressing && (() => progressing() && <IconProgress value={progress} />)}
       {() =>
         visible() && (
           <popup

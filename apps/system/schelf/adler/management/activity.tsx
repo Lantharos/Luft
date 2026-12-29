@@ -1,5 +1,19 @@
-import { createMemo, createSignal, feed, post, type Child } from "@lantharos/adler";
-import { colors, Button, Dialog, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  displaysOn,
+  every,
+  feed,
+  onCleanup,
+  post,
+  tone,
+  untrack,
+  motion,
+  type Accessor,
+  type Child,
+} from "@lantharos/adler";
+import { colors, Button, Dialog, Icon, IconButton, Scroll, Spinner, percent, t } from "@luft/porcelain";
 import type { Item } from "../catalog.ts";
 import type { Response } from "../store/data.ts";
 
@@ -15,13 +29,15 @@ interface Operation {
   members: string[];
   title: string;
   error?: string;
+  action: "install" | "remove" | "update";
   state: "queued" | "running" | "failed";
-  progress?: { fraction?: number };
+  progress?: { stage: string; fraction: number | null } | null;
 }
 const opened = feed<Response<Failure> & { name: string }>("schelf.opened");
 const activity = feed<Operation[]>("schelf.activity");
-const [visible, display] = createSignal(false);
+export const accepted = feed<Response<number>>("schelf.accepted");
 const [closed, dismiss] = createSignal<ReturnType<typeof opened>>(undefined);
+const [failure, inspect] = createSignal<Operation | null>(null);
 const operations = createMemo(() => {
   const index = new Map<string, Operation>();
   for (const op of activity() ?? []) {
@@ -30,18 +46,6 @@ const operations = createMemo(() => {
     }
   }
   return index;
-});
-const hasActivity = createMemo(() => operations().size > 0);
-const progress = createMemo(() => {
-  let count = 0,
-    total = 0;
-  for (const op of activity() ?? []) {
-    if (op.state !== "running") continue;
-    if (op.progress?.fraction == null) return null;
-    count++;
-    total += op.progress.fraction;
-  }
-  return count ? total / count : undefined;
 });
 
 export function activityFor(keys: string[]) {
@@ -54,69 +58,195 @@ export function activityFor(keys: string[]) {
   });
 }
 
-function Progress({ op }: { op: Operation }) {
-  if (op.state !== "running") return <Icon name={op.state === "queued" ? "hourglass" : "dialog-warning"} size={18} />;
-  const fraction = op.progress?.fraction;
-  if (fraction == null) return <Spinner />;
-  return (
-    <view class="flex-col items-end gap-1.5">
-      <view class="text-sm tabular-nums">{Math.round(fraction * 100)}%</view>
-      <view class="w-12 h-1 rounded-full bg-selected">
-        <view class="h-1 rounded-full" style={{ background: colors.accent, width: `${fraction * 100}%` }} />
-      </view>
-    </view>
-  );
+const [inline, updateInline] = createSignal(new Map<number, number>());
+
+function observe(id: number) {
+  const [visible, setVisible] = createSignal(false);
+  const change = (shown: boolean) => {
+    if (shown === untrack(visible)) return;
+    setVisible(shown);
+    updateInline((counts) => {
+      const next = new Map(counts);
+      const count = (counts.get(id) ?? 0) + (shown ? 1 : -1);
+      if (count) next.set(id, count);
+      else next.delete(id);
+      return next;
+    });
+  };
+  change(true);
+  onCleanup(() => change(false));
+  return { visible, change };
 }
 
-export function ActivityFor({ keys, idle }: { keys: string[]; idle: () => Child }) {
-  const current = activityFor(keys);
+function stage(op: Operation) {
+  const step = op.progress?.stage;
+  if (op.state === "queued" || step === "waiting") return "operation-waiting-" + op.action;
+  if (step === "downloading" || step === "preparing") return "operation-" + step;
+  return "operation-" + ({ install: "installing", remove: "removing", update: "updating" } as const)[op.action];
+}
+
+function fraction(op: Operation) {
+  return op.state === "running" ? op.progress?.fraction : undefined;
+}
+
+function Failed({ op }: { op: Operation }) {
+  return <IconButton icon="dialog-warning" label={op.error || op.title} onClick={() => inspect(op)} />;
+}
+
+function InlineProgress({
+  current,
+  idle,
+  compact,
+}: {
+  current: Accessor<Operation | undefined>;
+  idle: () => Child;
+  compact?: boolean;
+}) {
+  const id = createMemo(() => current()?.id);
+  const failed = createMemo(() => current()?.state === "failed");
   return () => {
-    const op = current();
-    if (!op) return idle();
+    const job = id();
+    if (job === undefined) return idle();
+    const { visible, change } = observe(job);
+    if (failed())
+      return (
+        <view onVisibility={change}>
+          <Failed op={current()!} />
+        </view>
+      );
+    const op = () => current()!;
+    const label = createMemo(() => stage(op()));
+    const value = createMemo(() => fraction(op()));
+    const [width, resize] = createSignal(0);
     return (
       <view
-        class="items-center h-9 px-2 rounded-xl hover:bg-hover active:bg-selected"
-        accessibility={{ role: "button", label: t("store-activity") }}
-        onClick={() => display(true)}
+        class="h-9 items-center gap-2 pl-3 pr-1 rounded-full bg-selected overflow-hidden shrink-0"
+        style={{ minWidth: compact ? 78 : 168 }}
+        onLayout={resize}
+        onVisibility={change}
       >
-        <Progress op={op} />
+        <view
+          class="absolute inset-0"
+          style={() => ({
+            background: tone(colors.accent) + "33",
+            x: ((value() ?? 0) - 1) * width(),
+            opacity: width() && value() != null ? 1 : 0,
+            settle: motion() === "full" ? "smooth" : undefined,
+            settleDuration: 150,
+          })}
+        />
+        <view class="grow items-center gap-1.5 text-[13px] tabular-nums">
+          {!compact && <view>{() => t(label())}</view>}
+          {() => (value() != null ? <view>{percent(value()!)}</view> : visible() && <Spinner />)}
+        </view>
+        <view
+          class="size-7 rounded-full items-center justify-center hover:bg-hover active:bg-selected"
+          accessibility={{ role: "button", label: t("progress-cancel") }}
+          onClick={() => post("schelf.stop", job)}
+        >
+          <Icon name="x" size={14} />
+        </view>
       </view>
     );
   };
 }
 
-export function ActivityButton() {
-  if (!hasActivity()) return null;
-  return <IconButton icon="download" progress={progress} label={t("store-activity")} onClick={() => display(true)} />;
+export function ActivityFor({ keys, idle, compact }: { keys: string[]; idle: () => Child; compact?: boolean }) {
+  return <InlineProgress current={activityFor(keys)} idle={idle} compact={compact} />;
 }
-export function ActivityDialog() {
-  if (!visible()) return null;
-  const items = activity() ?? [];
+
+export function FileProgress({ idle }: { idle: () => Child }) {
+  const current = createMemo(() => {
+    const id = accepted()?.data;
+    return id === undefined ? undefined : activity()?.find((op) => op.id === id);
+  });
+  return <InlineProgress current={current} idle={idle} />;
+}
+
+function SidebarLine({ value }: { value: Accessor<number | null | undefined> }) {
+  const [width, resize] = createSignal(0);
+  const [visible, show] = createSignal(false);
+  const [end, flip] = createSignal(false);
+  const unknown = createMemo(() => value() == null);
+  createEffect(() => {
+    if (visible() && unknown() && displaysOn() && motion() === "full") {
+      onCleanup(every(800, () => flip((v) => !v)));
+    }
+  });
   return (
-    <Dialog title={t("store-activity")} onClose={() => display(false)}>
-      {!items.length ? (
-        <view>{t("ui-dialog-done")}</view>
-      ) : (
-        <view style={{ height: Math.min(300, items.length * 80) }}>
-          <Scroll>
-            <view class="flex-col gap-3">
-              {items.map((item) => (
-                <view class="gap-3 items-center py-2">
-                  <view class="flex-col grow min-w-0 gap-1">
-                    <view class="font-medium truncate">{item.title}</view>
-                    {item.error && <view class="text-sm text-muted">{item.error}</view>}
-                  </view>
-                  <Progress op={item} />
-                  <Button
-                    label={t(item.state === "failed" ? "ui-toast-dismiss" : "ui-dialog-cancel")}
-                    onClick={() => post("schelf.stop", item.id)}
-                  />
-                </view>
-              ))}
-            </view>
-          </Scroll>
+    <view class="h-1 rounded-full bg-selected overflow-hidden" onLayout={resize} onVisibility={show}>
+      <view
+        class="h-1 rounded-full"
+        style={() => ({
+          background: colors.accent,
+          width: unknown() ? "32%" : "100%",
+          x: width() * (unknown() ? (end() ? 0.68 : 0) : value()! - 1),
+          settle: motion() === "full" ? "smooth" : undefined,
+          settleDuration: unknown() ? 780 : 160,
+        })}
+      />
+    </view>
+  );
+}
+
+export function SidebarProgress() {
+  const hidden = createMemo(() => activity()?.filter((op) => !inline().has(op.id)) ?? []);
+  const current = createMemo(
+    () => hidden().find((op) => op.state === "running") ?? hidden().find((op) => op.state === "failed"),
+  );
+  const id = createMemo(() => current()?.id);
+  const failed = createMemo(() => current()?.state === "failed");
+  return () => {
+    const job = id();
+    if (job === undefined) return null;
+    const op = () => current()!;
+    if (failed())
+      return (
+        <view class="items-center px-3 gap-2">
+          <Failed op={op()} />
+          <view class="grow min-w-0 text-sm truncate">{op().title}</view>
         </view>
-      )}
+      );
+    const label = createMemo(() => stage(op()));
+    const title = untrack(op).title;
+    const value = createMemo(() => fraction(op()));
+    const waiting = createMemo(() => hidden().filter((item) => item.state === "queued" && item.id !== job).length);
+    return (
+      <view class="flex-col gap-1.5 shrink-0 mx-3 py-2">
+        <view class="items-center gap-2 text-[13px]">
+          <view class="grow min-w-0 truncate">{() => t(label() + ".named", { name: title })}</view>
+          <view class="text-muted tabular-nums">{() => (value() == null ? "" : percent(value()!))}</view>
+          <view
+            class="size-6 items-center justify-center rounded-full hover:bg-hover active:bg-selected"
+            accessibility={{ role: "button", label: t("progress-cancel") }}
+            onClick={() => post("schelf.stop", job)}
+          >
+            <Icon name="x" size={13} />
+          </view>
+        </view>
+        <SidebarLine value={value} />
+        {() =>
+          waiting() > 0 && <view class="text-xs text-muted">{t("operation-more-waiting", { count: waiting() })}</view>
+        }
+      </view>
+    );
+  };
+}
+
+export function OperationError() {
+  const op = failure();
+  if (!op) return null;
+  const close = () => {
+    inspect(null);
+    post("schelf.stop", op.id);
+  };
+  return (
+    <Dialog title={op.title} onClose={close} actions={<Button label={t("ui-toast-dismiss")} onClick={close} />}>
+      <view style={{ height: Math.min(180, 24 * Math.ceil((op.error?.length ?? 1) / 42)) }}>
+        <Scroll>
+          <view class="text-sm">{op.error}</view>
+        </Scroll>
+      </view>
     </Dialog>
   );
 }

@@ -402,5 +402,4 @@ store-project-installs = { $count ->
    *[other] { $count } installs this week
 }
 store-give = Give access
-store-activity = Software activity
 store-refresh-developer = Refresh publisher details

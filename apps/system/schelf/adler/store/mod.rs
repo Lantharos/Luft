@@ -18,7 +18,6 @@ mod media;
 pub mod operations;
 
 use crate::Sender;
-use luft_software::task::Cancel;
 use schelf_core::store::{
     self,
     invited::{self, signin},
@@ -47,7 +46,7 @@ impl Drop for Commands {
 
 enum Message {
     Close,
-    Command(String, Value, Cancel),
+    Command(String, Value),
     Policy(Box<luft_policy::Policy>),
     Listing(Box<catalog::Alternative>),
     Updates(Value, operations::Jobs),
@@ -60,13 +59,11 @@ pub fn start(
 ) -> impl FnMut(&str, &str) {
     out.send("schelf.preview", &preview);
     let client = (!preview).then(|| operations::start(out.clone()));
-    let active = client.clone();
     out.send("schelf.installer", &installer);
     let mut extensions = extensions::start(out.clone());
     let mut image = media::loader(out.clone());
     let search = catalog::packages(out.clone());
     let (tx, rx) = std::sync::mpsc::channel::<Message>();
-    let mut cancel = Cancel::default();
     let notify = tx.clone();
     let watch = policy::watch(move |policy| notify.send(Message::Policy(Box::new(policy))).is_ok());
     let ready = tx.clone();
@@ -97,9 +94,9 @@ pub fn start(
 
         let mut current_file = None;
         while let Ok(message) = rx.recv() {
-            let (topic, arg, token) = match message {
+            let (topic, arg) = match message {
                 Message::Close => break,
-                Message::Command(topic, arg, token) => (topic, arg, token),
+                Message::Command(topic, arg) => (topic, arg),
                 Message::Policy(current) => {
                     if *current == policy {
                         continue;
@@ -256,7 +253,7 @@ pub fn start(
                         && id.starts_with("update/")
                         && let Some(plan) = jobs.get(id)
                         && plan.job.allowed_by(&policy)
-                        && let Err(error) = operations::enqueue_update(
+                        && let Err(error) = operations::enqueue(
                             client.as_deref().expect("active operation queue"),
                             plan.clone(),
                             &jobs,
@@ -279,17 +276,16 @@ pub fn start(
                             .cloned()
                             .ok_or_else(luft_software::http::missing)
                     };
-                    match plan {
-                        Ok(plan) => operations::run(
+                    let accepted = plan.and_then(|plan| {
+                        operations::enqueue(
                             client.as_deref().expect("active operation queue"),
                             plan,
                             &jobs,
-                            token,
                             id,
                             arg["title"].as_str().unwrap_or_default(),
-                        ),
-                        Err(error) => out.send("schelf.finished", &json!({"error":error})),
-                    }
+                        )
+                    });
+                    out.send("schelf.accepted", &result(accepted));
                 }
                 "schelf.refreshAccount" | "schelf.dismiss" => {
                     let refreshed = if topic == "schelf.dismiss" {
@@ -325,12 +321,7 @@ pub fn start(
         }
     });
     move |topic, json| {
-        if topic == "schelf.cancel" {
-            cancel.cancel();
-            if let Some(client) = &active {
-                client.stop();
-            }
-        } else if let Ok(arg) = serde_json::from_str::<Value>(json) {
+        if let Ok(arg) = serde_json::from_str::<Value>(json) {
             if topic == "schelf.browse" && arg["limit"].is_null() {
                 search(arg["query"].as_str().unwrap_or_default().to_owned());
             }
@@ -349,12 +340,7 @@ pub fn start(
                     image(url);
                 }
             } else {
-                if topic == "schelf.run" {
-                    cancel = Cancel::default();
-                }
-                let _ = commands
-                    .sender
-                    .send(Message::Command(topic.into(), arg, cancel.clone()));
+                let _ = commands.sender.send(Message::Command(topic.into(), arg));
             }
         }
     }

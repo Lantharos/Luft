@@ -3,7 +3,7 @@ import { Listing, matched } from "./listing.tsx";
 import { app, createEffect, createSignal, feed, launch, post, quit, untrack, windowAction } from "@lantharos/adler";
 import { Button, colors, Dialog, Icon, Scroll, Spinner, t } from "@luft/porcelain";
 import { completed, confirm, remove } from "../store/actions.tsx";
-import { ActivityButton } from "./activity.tsx";
+import { FileProgress } from "./activity.tsx";
 import { permissions, sensitiveAccess, type Access } from "../store/access.ts";
 import { desktop, inventory, preview, size, type Installed, type Response } from "../store/data.ts";
 import type { Item } from "../catalog.ts";
@@ -422,9 +422,8 @@ function Page({ file, show }: { file: Opened; show: (item: Item) => void }) {
         </view>
       </Scroll>
       <view class="items-center gap-2 shrink-0">
-        {ActivityButton}
         <view class="grow" />
-        {() => Actions({ file, name, record })}
+        <FileProgress idle={() => Actions({ file, name, record })} />
       </view>
     </>
   );

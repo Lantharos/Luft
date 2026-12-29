@@ -1,7 +1,7 @@
 import { NavGrid } from "./visual/navigation";
 import { Devices } from "./visual/devices";
 import { useDevices } from "./connections/common";
-import { batch, createEffect, post, createMemo, createSignal, feed, onKey } from "@lantharos/adler";
+import { batch, createEffect, post, createMemo, createSignal, feed, onKey, untrack } from "@lantharos/adler";
 import { textFocused, dialogOpen, enter, DialogLayer, IconButton, NavItem, Scroll, Search, Shell, t } from "@luft/porcelain";
 import { Home } from "./visual/home";
 import { Appearance, appearanceStyle, Swatches } from "./appearance";
@@ -122,7 +122,30 @@ function Settings() {
   const [query, setQuery] = createSignal("");
   const [history, setHistory] = createSignal<Destination[]>([start()]);
   const [index, setIndex] = createSignal(0);
-  const current = createMemo(() => history()[index()]!);
+  const pen = createMemo(() => hardware()?.pen);
+  const available = (id: Destination) => id !== "pen" || pen() === true;
+  const current = createMemo(() => {
+    const id = history()[index()]!;
+    return available(id) ? id : "input";
+  });
+  createEffect(() => {
+    if (pen() !== false) return;
+    const pages = untrack(history);
+    if (!pages.includes("pen")) return;
+    const at = untrack(index);
+    const remaining: Destination[] = [];
+    let next = 0;
+    for (const [i, id] of pages.entries()) {
+      if (i !== at && id === "pen") continue;
+      const page = id === "pen" ? "input" : id;
+      if (remaining.at(-1) !== page) remaining.push(page);
+      if (i === at) next = remaining.length - 1;
+    }
+    batch(() => {
+      setHistory(remaining);
+      setIndex(next);
+    });
+  });
   useDevices(current);
   createEffect(() => {
     setActiveTint(category(current()));
@@ -146,7 +169,7 @@ function Settings() {
   };
   const open = (id: Destination) =>
     batch(() => {
-      if (!visible(id)) return;
+      if (!visible(id) || !available(id)) return;
       if (current() !== id) {
         transition = parent(id) === id ? "section" : "forward";
         setHistory((previous) => [...previous.slice(0, index() + 1), id]);
@@ -176,10 +199,11 @@ function Settings() {
   });
   const link = (id: Destination) => visible(id) && jump(title(id), () => open(id));
   const body = (page: Page) => page.body({ open, visible });
-  const nav = (id: Destination) => {
+  const nav = (id: Destination, spacing?: [number, number]) => {
     return (
       <NavItem
         plate={tint(category(id))}
+        spacing={spacing}
         icon={id === "network" && wifi() === false ? "ethernet-port" : pages[id].icon}
         label={title(id)}
         onClick={() => open(id)}
@@ -189,22 +213,25 @@ function Settings() {
   };
   const sidebar = (
     <view class="grow flex-col min-h-0">
-      <Search value={query} onChange={setQuery} placeholder={t("settings-search")} />
+      <Search gap={6} value={query} onChange={setQuery} placeholder={t("settings-search")} />
       <Scroll>
         {() => {
           const term = query().trim().toLocaleLowerCase();
           if (!term)
             return (
-              <view class="flex-col gap-3">
-                {groups.map(({ ids }) => (
-                  <view class="flex-col gap-px">
-                    {ids.filter(visible).map((id) => () => (id !== "bluetooth" || bluetooth() !== false) && nav(id))}
-                  </view>
-                ))}
+              <view class="flex-col">
+                {groups.map(({ ids }) => () => {
+                  const rows = ids.filter((id) => visible(id) && (id !== "bluetooth" || bluetooth() !== false));
+                  return rows.map((id, index) => nav(id, [index === 0 ? 6 : 1, index === rows.length - 1 ? 6 : 0]));
+                })}
               </view>
             );
-          const results = search.filter((entry) => entry.terms.includes(term)).map((entry) => entry.id);
-          return results.length ? results.map(nav) : <view class="text-sm text-muted p-3">{t("settings-search-empty")}</view>;
+          const results = search.filter((entry) => entry.terms.includes(term) && available(entry.id)).map((entry) => entry.id);
+          return results.length ? (
+            results.map((id, i) => nav(id, [i === 0 ? 6 : 0, 0]))
+          ) : (
+            <view class="text-sm text-muted p-3">{t("settings-search-empty")}</view>
+          );
         }}
       </Scroll>
     </view>
@@ -256,7 +283,7 @@ function Settings() {
               ) : id === "home" ? (
                 <Home open={open} visible={visible} />
               ) : id === "input" ? (
-                <Devices visible={visible} open={open} />
+                <Devices visible={(id) => visible(id) && available(id)} open={open} />
               ) : (
                 <>
                   {id === "colors" && (

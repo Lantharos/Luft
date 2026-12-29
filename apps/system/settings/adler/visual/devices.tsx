@@ -1,4 +1,4 @@
-import { createSignal, textScale } from "@lantharos/adler";
+import { createMemo, createSignal, textScale } from "@lantharos/adler";
 import { colors, Icon, t } from "@luft/porcelain";
 import { read } from "../controls";
 import type { Destination } from "../pages";
@@ -81,32 +81,39 @@ function Printer() {
 const devices = { keyboard: Keycaps, mouse: MouseBody, pen: Tablet, printers: Printer };
 export function Devices({ visible, open }: { visible: (id: Destination) => boolean; open: (id: Destination) => void }) {
   const [width, resize] = createSignal(0);
-  const links = (Object.keys(devices) as (keyof typeof devices)[]).filter(visible);
+  const links = createMemo(() => (Object.keys(devices) as (keyof typeof devices)[]).filter(visible));
+  const columns = createMemo(() => {
+    const room = width() / textScale();
+    if (room < 480) return 1;
+    return links().length === 3 && room >= 620 ? 3 : 2;
+  });
   return (
-    <view class="flex-wrap gap-3" onLayout={(w) => resize(w)}>
-      {links.map((id) => {
-        const label = t("settings-page-" + id);
-        const Visual = devices[id];
-        return (
-          <view
-            class="items-center flex-col justify-center gap-3 rounded-[18px] hover:bg-hover py-6"
-            style={() => ({
-              pressed: { background: colors.selected },
-              width: width() < 480 * textScale() ? "100%" : Math.floor((width() - 12) / 2),
-            })}
-            accessibility={{ role: "button", label }}
-            onClick={() => open(id)}
-          >
-            <view class="h-[125px] items-center justify-center">
-              <Visual />
+    <view class="flex-wrap justify-center gap-3" onLayout={(w) => resize(w)}>
+      {() =>
+        links().map((id) => {
+          const label = t("settings-page-" + id);
+          const Visual = devices[id];
+          return (
+            <view
+              class="items-center flex-col justify-center gap-3 rounded-[18px] hover:bg-hover py-6"
+              style={() => ({
+                pressed: { background: colors.selected },
+                width: Math.max(0, Math.floor((width() + 12) / columns()) - 12),
+              })}
+              accessibility={{ role: "button", label }}
+              onClick={() => open(id)}
+            >
+              <view class="h-[125px] items-center justify-center">
+                <Visual />
+              </view>
+              <view class="items-center gap-2">
+                <view class="font-semibold text-[16px]">{label}</view>
+                <Icon name="chevron-right" size={15} color={colors.muted} />
+              </view>
             </view>
-            <view class="items-center gap-2">
-              <view class="font-semibold text-[16px]">{label}</view>
-              <Icon name="chevron-right" size={15} color={colors.muted} />
-            </view>
-          </view>
-        );
-      })}
+          );
+        })
+      }
     </view>
   );
 }

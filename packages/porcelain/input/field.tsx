@@ -41,7 +41,7 @@ const boundaries = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 export function TextField(props: FieldProps) {
   const id = props.id ?? Symbol(props.label);
-  const active = () => focused() === id;
+  const active = createMemo(() => focused() === id);
   const round = id === search;
   const [extent, setExtent] = createSignal(0);
   const [anchor, setAnchor] = createSignal(0);

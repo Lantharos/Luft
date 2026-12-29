@@ -85,7 +85,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onClick` | Clicks on the node or anything in it that has no `onClick` or `onDrag` of its own |
 | `onMiddleClick` | Middle button clicks |
 | `onDrag` | Drags, with their release velocity |
-| `onScroll` | Wheel and touchpad scrolling, down as the first value and right as the second |
+| `onScroll` | Scroll distance in logical pixels, down first and right second. A wheel step moves 120 pixels. High-resolution wheels send fractions of a step, and touchpads use their continuous distance. |
 | `onMenu` | Right-clicks |
 | `onHover` | Hover |
 | `onMove` | Pointer movement |

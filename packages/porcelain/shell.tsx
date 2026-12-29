@@ -38,7 +38,11 @@ export function Scroll(props: {
       onScroll={(dy) => setOffset((value) => Math.min(end(), Math.max(0, value + dy)))}
       style={() => ({ ...entrance, scrollFade: [Math.min(18, offset()), Math.min(18, end() - offset())] })}
     >
-      <view class="flex-col shrink-0" style={() => ({ y: -offset() })} onLayout={(_, h) => setHeight(h)}>
+      <view
+        class="flex-col shrink-0"
+        style={() => ({ y: -offset(), settleDuration: motion() === "full" ? 135 : 0 })}
+        onLayout={(_, h) => setHeight(h)}
+      >
         {props.children}
       </view>
     </view>

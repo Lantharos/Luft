@@ -2,6 +2,7 @@ import {
   after,
   batch,
   motion,
+  createMemo,
   createSignal,
   onCleanup,
   symbol,
@@ -91,13 +92,15 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
   );
 }
 
-export function NavItem(props: Action & { quiet?: boolean; plate?: Color }) {
+export function NavItem(props: Action & { quiet?: boolean; plate?: Color; spacing?: [number, number] }) {
+  const selected = createMemo(() => active(props.selected));
+  const [top, bottom] = props.spacing ?? [0, 0];
   const style = (): Style => ({
-    height: props.quiet ? 31 : 36,
-    padding: props.plate ? [0, 8, 0, 8] : [0, 13, 0, 13],
-    background: !props.plate && active(props.selected) ? colors.selected : undefined,
-    hover: active(props.selected) ? undefined : { background: colors.hover },
-    pressed: { background: colors.selected },
+    height: (props.quiet ? 31 : 36) + top + bottom,
+    padding: props.plate ? [top, 8, bottom, 8] : [0, 13, 0, 13],
+    background: !props.plate && selected() ? colors.selected : undefined,
+    hover: props.plate || selected() ? undefined : { background: colors.hover },
+    pressed: props.plate ? undefined : { background: colors.selected },
   });
   return (
     <view
@@ -110,17 +113,25 @@ export function NavItem(props: Action & { quiet?: boolean; plate?: Color }) {
           props.onClick();
         })
       }
-      accessibility={() => ({ role: "button", label: props.label, checked: active(props.selected) })}
+      accessibility={() => ({ role: "button", label: props.label, checked: selected() })}
     >
-      {() =>
-        props.plate &&
-        active(props.selected) && (
-          <view
-            class="absolute inset-0 rounded-[11px] bg-selected"
-            style={{ layoutId: motion() === "full" ? "sidebar-selection" : undefined }}
-          />
-        )
-      }
+      {props.plate &&
+        (() =>
+          selected() ? (
+            <view
+              class="absolute rounded-[11px] bg-selected"
+              style={{ inset: [top, 0, bottom, 0], layoutId: motion() === "full" ? "sidebar-selection" : undefined }}
+            />
+          ) : (
+            <view
+              class="absolute rounded-[11px]"
+              style={{
+                inset: [top, 0, bottom, 0],
+                groupHover: { background: colors.hover },
+                groupPressed: { background: colors.selected },
+              }}
+            />
+          ))}
       {props.plate ? (
         <view
           class="items-center justify-center size-6 rounded-[7px] shrink-0"
@@ -135,7 +146,7 @@ export function NavItem(props: Action & { quiet?: boolean; plate?: Color }) {
         class="min-w-0 truncate"
         style={() => ({
           fontSize: props.quiet || props.plate ? 14 : 14.75,
-          fontWeight: active(props.selected) ? 600 : 500,
+          fontWeight: selected() ? 600 : 500,
         })}
       >
         {props.label}

@@ -8,6 +8,7 @@ import { TextField } from "./field.tsx";
 
 interface SearchProps {
   placeholder: string;
+  gap?: number;
   value: Accessor<string>;
   onChange: (value: string) => void;
 }
@@ -21,7 +22,7 @@ export function Search(props: SearchProps) {
     focusSearch(false);
   };
   return (
-    <view class="mb-3 shrink-0">
+    <view class="shrink-0" style={{ margin: [0, 0, props.gap ?? 12, 0] }}>
       <TextField
         id={search}
         label={props.placeholder}

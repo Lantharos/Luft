@@ -182,7 +182,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
           }
         }}
         onFiles={app.dropTarget()}
-        onScroll={(delta) => setScroll(Math.max(0, Math.min(limit(), offset() + delta * 3)))}
+        onScroll={(delta) => setScroll(Math.max(0, Math.min(limit(), offset() + delta)))}
         style={() => ({ scrollFade: [Math.min(16, offset()), Math.min(16, limit() - offset())] })}
       >
         {() => app.folder() && !app.files().length && <Empty app={app} />}

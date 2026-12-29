@@ -2,50 +2,13 @@ import { typeSelect } from "./navigation/type-select.ts";
 import { EmptyState, FolderFailure } from "./listing/empty.tsx";
 import { gutter, marquee } from "./listing/marquee";
 import { grid } from "./listing/groups";
-import { fields, Head, Cells } from "./listing/fields";
+import { fields, Head } from "./listing/fields";
 import { For, batch, createEffect, createMemo, createSignal, onKey, tone, type Style } from "@lantharos/adler";
 import { colors, textFocused, dialogOpen, t } from "@luft/porcelain";
 import { ContextMenu } from "./actions.tsx";
 import type { Tabs } from "./navigation/tabs.tsx";
-import { Art } from "./art.tsx";
-import { CloudMark } from "./connections/index.tsx";
+import { Row, Tile } from "./listing/items.tsx";
 import { type Browser, type Entry } from "./model.ts";
-
-function Row({ entry, app, layout }: { entry: Entry; app: Browser; layout: ReturnType<typeof fields> }) {
-  return (
-    <view class="w-full px-2.5 items-center gap-2.5">
-      <view class="size-[26px] shrink-0 items-center justify-center">
-        <Art entry={entry} app={app} size={21} height={26} />
-      </view>
-      <view class="text-sm text-text truncate grow min-w-0">{entry.name}</view>
-      <CloudMark entry={entry} />
-      <Cells entry={entry} fields={layout} />
-    </view>
-  );
-}
-
-function Tile({ entry, app, size }: { entry: Entry; app: Browser; size: number }) {
-  const dot = entry.directory ? -1 : entry.name.lastIndexOf(".");
-  const stem = dot > 0 ? entry.name.slice(0, dot) : entry.name;
-  return (
-    <view class="flex-col w-full px-1.5 gap-1.5">
-      <view class="items-center justify-center" style={{ height: size + 6 }}>
-        <Art entry={entry} app={app} size={size * 0.9} height={size + 6} />
-      </view>
-      <view class="items-center justify-center gap-1.5">
-        <view class="items-center min-w-0 text-sm text-text">
-          <view class="min-w-0 truncate">{stem}</view>
-          {dot > 0 && (
-            <view class="shrink-0 truncate" style={{ maxWidth: "45%" }}>
-              {entry.name.slice(dot)}
-            </view>
-          )}
-        </view>
-        <CloudMark entry={entry} />
-      </view>
-    </view>
-  );
-}
 
 function Empty({ app }: { app: Browser }) {
   if (app.folder()?.error) return <FolderFailure app={app} />;

@@ -28,6 +28,7 @@ interface FieldProps {
   onCancel?: () => void;
   autoFocus?: boolean;
   selectAll?: boolean;
+  pill?: boolean;
   secret?: boolean;
   placeholder?: string;
   leading?: Child;
@@ -42,7 +43,7 @@ const boundaries = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 export function TextField(props: FieldProps) {
   const id = props.id ?? Symbol(props.label);
   const active = createMemo(() => focused() === id);
-  const round = id === search;
+  const round = id === search || props.pill;
   const [extent, setExtent] = createSignal(0);
   const [anchor, setAnchor] = createSignal(0);
   const [caret, setCaret] = createSignal(0);

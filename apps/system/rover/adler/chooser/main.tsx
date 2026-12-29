@@ -12,12 +12,7 @@ import {
 import {
   Button,
   Dialog,
-  Icon,
   IconButton,
-  NavItem,
-  Scroll,
-  Sidebar,
-  SidebarItem,
   Shell,
   TextField,
   sidebarOpen,
@@ -31,11 +26,16 @@ import {
 import { completeName, filterMatcher } from "../../src/lib/file-manager/chooser-filter.ts";
 import type { Place, Entry } from "../model.ts";
 import { Inspect, Inspector } from "../art.tsx";
-import { Location } from "./location.tsx";
+import { sortItems } from "../actions.tsx";
+import { PickerSidebar } from "./sidebar.tsx";
+import { ChooserBar } from "./bar.tsx";
+import { PickerMenu } from "./menu.tsx";
+import { locationBar } from "./location.tsx";
 import { Listing, layout } from "./listing.tsx";
 
 type Item = Entry & { mimeType: string | null };
-interface Config {
+export interface Config {
+  files: string[];
   mode: "open" | "save" | "save_files";
   title: string;
   directory: boolean;
@@ -74,11 +74,11 @@ function picker(config: Config, places: Place[]) {
   const [query, search] = createSignal("");
   const [name, rename] = createSignal(config.currentName ?? "");
   const [hidden, toggle] = createSignal(false);
-  const [mode, show] = createSignal<"create" | "replace" | "filter" | "error" | null>(null);
+  const [mode, show] = createSignal<"create" | "replace" | "error" | null>(null);
   const [newFolder, setFolder] = createSignal("");
   const [filter, setFilter] = createSignal(config.filter ?? (config.filters.length ? 0 : null));
   const [selected, select] = createSignal(new Set<string>());
-  const { view, grid, controls } = layout();
+  const { view, grid, controls, order, zoom } = layout();
   const [details, setDetails] = createSignal(false);
   const [compact, setCompact] = createSignal(false);
   const toggleDetails = () => setDetails((value) => !value);
@@ -88,7 +88,7 @@ function picker(config: Config, places: Place[]) {
   const save = config.mode === "save";
   const directory = config.directory || config.mode === "save_files";
   const matchers = config.filters.map(filterMatcher);
-  const rows = createMemo(() => {
+  const filtered = createMemo(() => {
     const needle = query().trim().toLowerCase(),
       index = filter(),
       all = hidden();
@@ -99,6 +99,9 @@ function picker(config: Config, places: Place[]) {
         (index === null || matchers[index]!({ name: e.name, isDir: e.directory, mimeType: e.mimeType })),
     );
   });
+  const ordered = createMemo(() => order.order(filtered()));
+  const grouped = createMemo(() => order.grouped(ordered(), view() === "list"));
+  const rows = createMemo(() => grouped().entries);
   const chosen = createMemo(() => rows().filter((e) => selected().has(e.uri)));
   const enter = () => chosen().length === 1 && chosen()[0]!.directory && !directory;
   const disabled = () =>
@@ -138,7 +141,7 @@ function picker(config: Config, places: Place[]) {
   const title =
     config.title ||
     t(save ? "rover-chooser-save-as" : directory ? "rover-chooser-pick-folder" : "rover-chooser-pick-file");
-  let anchor = -1;
+  let anchor: Entry | undefined;
   let last = 0;
   let mods = { ctrl: false, shift: false };
   onModifiers((value) => (mods = value));
@@ -159,10 +162,18 @@ function picker(config: Config, places: Place[]) {
     search("");
   });
   createEffect(() => {
-    rows();
+    filtered();
     select(new Set());
     point(-1);
-    anchor = -1;
+    anchor = undefined;
+    last = 0;
+  });
+  let previous: Entry[] = [];
+  createEffect(() => {
+    const entries = rows();
+    const current = previous[untrack(cursor)];
+    previous = entries;
+    if (current) point(entries.indexOf(current));
     last = 0;
   });
   function pick(i: number, ctrl = false, shift = false) {
@@ -170,11 +181,12 @@ function picker(config: Config, places: Place[]) {
     if (!entry || (directory && !entry.directory)) return;
     const multi = config.multiple && !save;
     focusSearch(false);
-    if (multi && shift && anchor >= 0) {
+    const start = multi && shift && anchor ? rows().indexOf(anchor) : -1;
+    if (start >= 0) {
       select(
         new Set(
           rows()
-            .slice(Math.min(i, anchor), Math.max(i, anchor) + 1)
+            .slice(Math.min(i, start), Math.max(i, start) + 1)
             .filter((e) => e.directory === directory)
             .map((e) => e.uri),
         ),
@@ -190,7 +202,7 @@ function picker(config: Config, places: Place[]) {
           : new Set<string>();
       if (!ids.delete(entry.uri)) ids.add(entry.uri);
       select(ids);
-      anchor = i;
+      anchor = entry;
     }
     point(i);
     if (save && !entry.directory) rename(entry.name);
@@ -310,24 +322,6 @@ function picker(config: Config, places: Place[]) {
           </Dialog>
         );
       }
-      case "filter":
-        return (
-          <Dialog title={t("rover-chooser-filter")} onClose={close}>
-            <Scroll>
-              {config.filters.map((item, i) => (
-                <NavItem
-                  icon="text-x-generic"
-                  label={item.name}
-                  selected={() => filter() === i}
-                  onClick={() => {
-                    setFilter(i);
-                    close();
-                  }}
-                />
-              ))}
-            </Scroll>
-          </Dialog>
-        );
       case "error":
         return (
           <Dialog title={title} onClose={close}>
@@ -338,56 +332,76 @@ function picker(config: Config, places: Place[]) {
         return null;
     }
   };
+  const bar = locationBar({ folder, hidden, visit, up });
   return (
     <Shell
-      sidebar={
-        <Sidebar placeholder={t("rover-filter-folder")} value={query} onChange={search}>
-          {places.map((p) => (
-            <>
-              {p.icon === "drive-harddisk" && <view class="grow min-h-3" />}
-              <SidebarItem
-                icon={p.icon}
-                label={
-                  p.icon === "user-home"
-                    ? t("rover-place-home")
-                    : p.icon === "drive-harddisk"
-                      ? t("rover-place-computer")
-                      : p.name
-                }
-                selected={() => folder()?.uri === p.uri}
-                onClick={() => visit(p.uri)}
-              />
-            </>
-          ))}
-        </Sidebar>
-      }
-      title={<view class="font-semibold truncate text-[19px]">{title}</view>}
+      locationBar
+      closeOnly
+      sidebar={<PickerSidebar places={places} location={location} query={query} search={search} visit={visit} />}
+      leading={bar.leading}
+      title={bar.title}
       actions={
         <>
           {controls}
-          <view class="w-1" />
-          <IconButton icon="sidebar-show-right" label={t("rover-details")} selected={details} onClick={toggleDetails} />
-          <IconButton
-            icon="eye"
-            label={t("rover-menu-quick-look")}
-            disabled={() => !rows().length}
-            onClick={quickLook}
-          />
+          {() => (
+            <PickerMenu
+              icon={order.descending() ? "arrow-down-wide-narrow" : "arrow-up-narrow-wide"}
+              label={t("rover-sort")}
+              items={() => sortItems(order, view() === "list")}
+            />
+          )}
           <IconButton
             icon="folder-new"
             label={t("rover-new-folder")}
             disabled={() => !folder()?.writable}
             onClick={startCreate}
           />
+          <IconButton icon="sidebar-show-right" label={t("rover-details")} selected={details} onClick={toggleDetails} />
+          <PickerMenu
+            icon="ellipsis"
+            label={t("rover-more")}
+            items={() => [
+              {
+                label: t("rover-more-show-hidden"),
+                icon: hidden() ? "check" : "view-reveal",
+                run: () => toggle(!hidden()),
+                hint: t("rover-key-ctrl") + "+H",
+              },
+              ...(view() === "grid"
+                ? [
+                    { label: t("rover-more-smaller-icons"), icon: "minus", run: () => zoom(-1) },
+                    { label: t("rover-more-larger-icons"), icon: "plus", run: () => zoom(1) },
+                  ]
+                : []),
+              ...(rows().length ? [{ label: t("rover-menu-quick-look"), icon: "eye", run: quickLook }] : []),
+              {
+                divider: true,
+                label: t("rover-more-go-to-location"),
+                icon: "square-pen",
+                run: () => bar.start(),
+                hint: t("rover-key-ctrl") + "+L",
+              },
+              {
+                label: t("rover-more-refresh"),
+                icon: "refresh-cw",
+                run: () => {
+                  const uri = location();
+                  if (uri) visit(uri);
+                },
+                hint: "F5",
+              },
+            ]}
+          />
         </>
       }
       overlay={overlay}
     >
-      <Location folder={folder} hidden={hidden} visit={visit} up={up} />
       <view class="grow min-h-0 overflow-hidden" onLayout={(width) => setCompact(width < 590)}>
         <Listing
           folder={folder}
           rows={rows}
+          order={order}
+          sections={() => grouped().sections}
           location={location}
           places={() => places}
           view={view}
@@ -401,7 +415,9 @@ function picker(config: Config, places: Place[]) {
           visit={visit}
           up={up}
           preview={quickLook}
-          empty={() => t(query() ? "rover-empty-no-matches-title" : "rover-empty-folder-title")}
+          searching={() => !!query()}
+          clear={() => search("")}
+          create={startCreate}
         />
 
         {() =>
@@ -429,42 +445,21 @@ function picker(config: Config, places: Place[]) {
           )
         }
       </view>
-      <view class="items-center shrink-0 gap-2 p-5">
-        <view class="grow min-w-0 flex-col">
-          {save ? (
-            <TextField
-              autoFocus
-              selectAll
-              value={name}
-              onChange={(v) => {
-                select(new Set());
-                rename(v);
-              }}
-              label={t("rover-chooser-file-name")}
-              placeholder={t("rover-chooser-file-name")}
-              onSubmit={accept}
-            />
-          ) : (
-            <view class="text-sm text-muted truncate">
-              {() => (chosen().length ? t("rover-chooser-selected", { count: chosen().length }) : null)}
-            </view>
-          )}
-        </view>
-        {() =>
-          filter() !== null && (
-            <view
-              class="items-center bg-raised rounded-[11px] px-3 h-9 gap-2"
-              style={{ maxWidth: "27%" }}
-              onClick={() => show("filter")}
-            >
-              <view class="min-w-0 truncate text-sm">{config.filters[filter()!]!.name}</view>
-              <Icon name="go-down" size={15} />
-            </view>
-          )
-        }
-        <Button label={t("ui-dialog-cancel")} onClick={quit} />
-        <Button primary label={action} disabled={disabled} onClick={accept} />
-      </view>
+      <ChooserBar
+        config={config}
+        folder={folder}
+        count={() => chosen().length}
+        name={name}
+        rename={(value) => {
+          select(new Set());
+          rename(value);
+        }}
+        filter={filter}
+        setFilter={setFilter}
+        action={action}
+        accept={accept}
+        disabled={disabled}
+      />
     </Shell>
   );
 }

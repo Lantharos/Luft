@@ -10,18 +10,22 @@ import {
   tone,
   type Accessor,
 } from "@lantharos/adler";
-import { colors, IconButton, dialogOpen, sidebarOpen, t, textFocused } from "@luft/porcelain";
+import { colors, IconButton, Segmented, dialogOpen, sidebarOpen, t, textFocused } from "@luft/porcelain";
+import { Row, Tile } from "../listing/items.tsx";
+import { fields, Head } from "../listing/fields.tsx";
+import { grid as groupGrid } from "../listing/groups.ts";
+import { EmptyState } from "../listing/empty.tsx";
+import { fileOrder, type Browser, type Entry, type Place } from "../model.ts";
 import { Art } from "../art.tsx";
-import type { Entry, Place } from "../model.ts";
 import { typeSelect } from "../navigation/type-select.ts";
 import type { Folder } from "./main.tsx";
-import { gridSize } from "../navigation/preferences.ts";
+import { defaults, gridSize } from "../navigation/preferences.ts";
 
-const views = { grid: "view-grid", list: "view-list", columns: "columns-3" };
+const views = { list: "view-list", grid: "view-grid", columns: "columns-3" };
 type Layout = keyof typeof views;
 export function layout() {
   const [view, setView] = createSignal<Layout>("list");
-  const { grid, zoomKey } = gridSize();
+  const { grid, zoomKey, zoom } = gridSize();
   onKey((key) => {
     if (dialogOpen() || textFocused() || !(key.ctrl || key.logo)) return;
     if (key.key === "1") setView("list");
@@ -29,15 +33,17 @@ export function layout() {
     if (key.key === "3") setView("columns");
     if (view() === "grid") zoomKey(key.key);
   });
-  const controls = (Object.keys(views) as Layout[]).map((name) => (
-    <IconButton
-      icon={views[name]}
-      label={t("rover-view-" + name)}
-      selected={() => view() === name}
-      onClick={() => setView(name)}
+  const options = (Object.keys(views) as Layout[]).map((value) => [value, t("rover-view-" + value)] as const);
+  const controls = (
+    <Segmented
+      label={t("rover-view")}
+      current={view}
+      options={options}
+      icons={(value) => views[value]}
+      choose={setView}
     />
-  ));
-  return { view, grid, controls };
+  );
+  return { view, grid, controls, order: fileOrder(), zoom };
 }
 
 type ListingProps = {
@@ -56,7 +62,11 @@ type ListingProps = {
   visit: (uri: string) => void;
   up: () => void;
   preview: () => void;
-  empty: Accessor<string>;
+  searching: Accessor<boolean>;
+  clear: () => void;
+  create: () => void;
+  sections: Browser["sections"];
+  order: ReturnType<typeof fileOrder>;
 };
 
 export function Listing(props: ListingProps) {
@@ -96,19 +106,20 @@ function Pane(props: ListingProps & { parent?: Place }) {
   const [scroll, move] = createSignal(0);
   const columns = createMemo(() => (view() === "grid" ? Math.max(1, Math.round(width() / (grid() + 72))) : 1));
   const size = createMemo(() => (view() === "grid" ? grid() + 64 : view() === "list" ? 40 : 35));
-  const limit = createMemo(() => Math.max(0, Math.ceil(rows().length / columns()) * size() - height()));
+  const list = () => view() === "list";
+  const [columnsShown, setFields] = createSignal(defaults);
+  const layout = fields({ fields: columnsShown, setFields }, width);
+  const groups = groupGrid({ files: rows, sections: parent ? () => null : props.sections, list }, columns, size);
+  const limit = createMemo(() => Math.max(0, groups.height() - height()));
   const y = createMemo(() => Math.min(scroll(), limit()));
-  const top = (index: number) => Math.floor(index / columns()) * size();
-  const first = createMemo(() => Math.floor(y() / size()) * columns());
-  const last = createMemo(() => Math.ceil((y() + height()) / size()) * columns());
   createEffect(() => {
     rows();
     move(0);
   });
   createEffect(() => {
     const index = cursor();
-    if (index < 0 || !height()) return;
-    const start = top(index),
+    if (index < 0 || index >= rows().length || !height()) return;
+    const start = groups.position(index).top,
       floor = start + size() - height();
     move((at) => Math.max(0, Math.min(start, Math.max(at, floor))));
   });
@@ -160,6 +171,7 @@ function Pane(props: ListingProps & { parent?: Place }) {
           </>
         )
       }
+      {() => list() && <Head app={props.order} fields={layout} inset />}
       <view
         class="grow min-h-0 overflow-hidden flex-col"
         accessibility={{ role: "list", label: t("rover-pane-label") }}
@@ -172,16 +184,36 @@ function Pane(props: ListingProps & { parent?: Place }) {
         onScroll={(dy) => move(Math.min(limit(), Math.max(0, y() + dy)))}
       >
         {() =>
-          !parent && !rows().length && <view class="grow items-center justify-center text-muted">{props.empty}</view>
+          !parent &&
+          props.folder() &&
+          !rows().length &&
+          (props.searching() ? (
+            <EmptyState
+              icon="search"
+              title={t("rover-empty-no-matches-title")}
+              action={t("rover-empty-clear-search")}
+              run={props.clear}
+            />
+          ) : props.folder()?.writable ? (
+            <EmptyState
+              icon="folder-open"
+              title={t("rover-empty-folder-title")}
+              action={t("rover-new-folder")}
+              run={props.create}
+            />
+          ) : (
+            <EmptyState icon="folder-open" title={t("rover-empty-folder-title")} />
+          ))
         }
-        <For
-          each={() =>
-            rows()
-              .slice(first(), last())
-              .map((entry, i) => ({ entry, i: first() + i }))
-          }
-          by={(row) => row.entry}
-        >
+        <For each={() => groups.labels(y(), height())} by={(g) => g.key}>
+          {(g) => (
+            <view class="absolute w-full h-9 items-center px-2.5 gap-2 text-sm" style={() => ({ y: g().top - y() })}>
+              <view class="font-semibold">{() => g().label}</view>
+              <view class="text-muted">{() => g().count}</view>
+            </view>
+          )}
+        </For>
+        <For each={() => groups.visible(y(), height())} by={(row) => row.entry}>
           {(row) => {
             const entry = row().entry;
             const disabled = props.onlyFolders && !entry.directory;
@@ -190,50 +222,39 @@ function Pane(props: ListingProps & { parent?: Place }) {
                 class="absolute items-center justify-center rounded-[11px] hover:bg-hover"
                 style={() => {
                   const w = width() / columns(),
-                    i = row().i,
+                    point = groups.position(row().index),
                     tile = view() === "grid";
                   const active = parent ? entry.uri === props.location() : props.selected().has(entry.uri);
                   return {
                     width: w - (tile ? 6 : 0),
                     height: size() - (tile ? 6 : 0),
-                    x: (i % columns()) * w + (tile ? 3 : 0),
-                    y: top(i) - y(),
+                    x: point.column * w + (tile ? 3 : 0),
+                    y: point.top - y(),
                     background: active ? tone(colors.accent) + "33" : undefined,
                     opacity: disabled ? 0.45 : 1,
                   };
                 }}
-                onClick={() => (parent ? props.visit(entry.uri) : props.click(row().i))}
+                onClick={() => (parent ? props.visit(entry.uri) : props.click(row().index))}
                 accessibility={{ role: "listitem", label: entry.name }}
               >
                 {() =>
                   view() === "grid" ? (
-                    <view class="w-full flex-col px-1.5 items-center gap-1.5">
-                      <view class="w-full justify-center items-center" style={{ height: grid() + 6 }}>
-                        <Art app={props} entry={entry} size={grid() * 0.9} height={grid() + 6} />
-                      </view>
-                      <view class="text-sm w-full truncate text-center">{entry.name}</view>
-                    </view>
+                    <Tile app={props} entry={entry} size={grid()} />
+                  ) : list() ? (
+                    <Row app={props} entry={entry} layout={layout} />
                   ) : (
-                    <view class="w-full items-center gap-2 px-2">
+                    <view class="w-full items-center gap-2.5 px-2.5">
                       <view class="size-[26px] shrink-0 items-center justify-center">
-                        <Art app={props} entry={entry} size={view() === "columns" ? 18 : 21} height={26} />
+                        <Art app={props} entry={entry} size={18} height={26} />
                       </view>
                       <view class="grow min-w-0 text-sm truncate">{entry.name}</view>
-                      {view() === "list" && (
-                        <>
-                          {() => width() > 440 && <view class="text-muted text-[13px]">{entry.modified}</view>}
-                          <view class="text-muted text-[13px] w-[82px] text-right">{entry.size}</view>
-                        </>
-                      )}
-                      {entry.directory ? (
+                      {entry.directory && (
                         <IconButton
                           icon="go-next"
                           size={14}
                           label={t("rover-open")}
                           onClick={() => props.visit(entry.uri)}
                         />
-                      ) : (
-                        view() === "list" && <view class="w-[33px]" />
                       )}
                     </view>
                   )

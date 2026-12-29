@@ -201,11 +201,13 @@ export function Segmented<T extends string | number | boolean>({
   label,
   current,
   options,
+  icons,
   choose,
 }: {
   label: string;
   current: Accessor<T>;
   options: readonly (readonly [T, string])[];
+  icons?: (value: T) => string;
   choose: (value: T) => void;
 }) {
   const selected = createMemo(current);
@@ -216,10 +218,11 @@ export function Segmented<T extends string | number | boolean>({
         const active = () => selected() === value;
         return (
           <view
-            class="h-[31px] px-3 items-center justify-center rounded-full"
+            class="h-[31px] items-center justify-center rounded-full"
             accessibility={() => ({ role: "button", label: title, checked: active() })}
             style={() => ({
-              minWidth: options.length <= 3 ? 81 : 58,
+              minWidth: icons ? 33 : options.length <= 3 ? 81 : 58,
+              padding: icons ? undefined : [0, 12, 0, 12],
               pressed: { background: colors.selected },
               hover: active() ? undefined : { background: colors.hover },
             })}
@@ -239,12 +242,24 @@ export function Segmented<T extends string | number | boolean>({
                 />
               )
             }
-            <view
-              class="text-sm font-medium"
-              style={() => ({ color: active() ? (highContrast() ? colors.accentText : colors.accent) : colors.muted })}
-            >
-              {title}
-            </view>
+            {icons ? (
+              () => (
+                <Icon
+                  name={icons(value)}
+                  size={16}
+                  color={active() && highContrast() ? colors.accentText : colors.text}
+                />
+              )
+            ) : (
+              <view
+                class="text-sm font-medium"
+                style={() => ({
+                  color: active() ? (highContrast() ? colors.accentText : colors.accent) : colors.muted,
+                })}
+              >
+                {title}
+              </view>
+            )}
           </view>
         );
       })}

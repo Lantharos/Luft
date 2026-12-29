@@ -5,7 +5,7 @@ import type { Tabs } from "../navigation/tabs.tsx";
 import { kind, type Browser, type Entry } from "../model.ts";
 
 const sort = (id: Column["id"]) => (id === "date" ? "modified" : id);
-export function fields(tabs: Tabs, width: Accessor<number>) {
+export function fields(tabs: Pick<Tabs, "fields" | "setFields">, width: Accessor<number>) {
   const visible = createMemo(() => {
     let room = width() - 164;
     const shown: Column[] = [];
@@ -32,7 +32,15 @@ export function fields(tabs: Tabs, width: Accessor<number>) {
 }
 
 type Fields = ReturnType<typeof fields>;
-export function Head({ app, fields }: { app: Browser; fields: Fields }) {
+export function Head({
+  app,
+  fields,
+  inset,
+}: {
+  app: Pick<Browser, "sort" | "descending" | "reverse" | "sortBy">;
+  fields: Fields;
+  inset?: boolean;
+}) {
   const [menu, show] = createSignal(false);
   function header(item?: Accessor<Column>) {
     const field = item ? sort(item().id) : "name";
@@ -102,7 +110,11 @@ export function Head({ app, fields }: { app: Browser; fields: Fields }) {
     );
   }
   return (
-    <view class="items-center h-8 px-2.5 mx-5 mb-1.5 gap-2.5 shrink-0" onMenu={() => show(true)}>
+    <view
+      class="items-center h-8 px-2.5 mb-1.5 gap-2.5 shrink-0"
+      style={{ margin: inset ? undefined : [0, 20, 6, 20] }}
+      onMenu={() => show(true)}
+    >
       <view class="absolute bottom-0 h-px w-full bg-line" />
       {header()}
       <For each={fields.visible} by={(c) => c.id}>

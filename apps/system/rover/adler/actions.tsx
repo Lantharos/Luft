@@ -149,6 +149,36 @@ function commands(
   return { items, trash };
 }
 
+export function sortItems(
+  app: Pick<Browser, "sort" | "groupBy" | "descending" | "sortBy" | "setGroup" | "reverse">,
+  groups: boolean,
+  back = false,
+): Item[] {
+  const fields = ["name", "kind", "modified", "size"] as const;
+  return [
+    ...fields.map((field) => ({
+      label: t("rover-sort-" + field),
+      divider: back && field === "name",
+      icon: app.sort() === field ? "check" : "",
+      run: () => app.sortBy(field),
+    })),
+    ...(groups
+      ? (["none", "kind", "date"] as const).map((value) => ({
+          label: t("rover-sort-group-" + value),
+          divider: value === "none",
+          icon: app.groupBy() === value ? "check" : "",
+          run: () => app.setGroup(value),
+        }))
+      : []),
+    ...[false, true].map((value) => ({
+      label: t(value ? "rover-sort-descending" : "rover-sort-ascending"),
+      divider: !value,
+      icon: app.descending() === value ? "check" : "",
+      run: () => app.reverse(value),
+    })),
+  ];
+}
+
 function Menu({
   app,
   toolbar,
@@ -169,27 +199,9 @@ function Menu({
   }
   const items = createMemo<Item[]>(() => {
     if (sorting()) {
-      const fields = ["name", "kind", "modified", "size"] as const;
       return [
         { label: t("rover-sort"), icon: "go-previous", run: () => changePage(false), submenu: "back" },
-        ...fields.map((field) => ({
-          label: t("rover-sort-" + field),
-          divider: field === "name",
-          icon: app.sort() === field ? "check" : "",
-          run: () => app.sortBy(field),
-        })),
-        ...(["none", "kind", "date"] as const).map((value) => ({
-          label: t("rover-sort-group-" + value),
-          divider: value === "none",
-          icon: app.groupBy() === value ? "check" : "",
-          run: () => app.setGroup(value),
-        })),
-        ...[false, true].map((value) => ({
-          label: t(value ? "rover-sort-descending" : "rover-sort-ascending"),
-          divider: !value,
-          icon: app.descending() === value ? "check" : "",
-          run: () => app.reverse(value),
-        })),
+        ...sortItems(app, true, true),
       ];
     }
     const { items: result, trash } = choices

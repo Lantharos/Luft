@@ -20,8 +20,17 @@ struct Device {
     total: Option<String>,
 }
 
-fn volumes(monitor: &VolumeMonitor, out: &Sender, preview: bool) {
-    super::connections::folders(out);
+#[derive(Clone, Copy, PartialEq)]
+enum Window {
+    Browser,
+    Preview,
+    Picker,
+}
+
+fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
+    if window != Window::Picker {
+        super::connections::folders(out);
+    }
     let mut devices = Vec::new();
     for mount in monitor.mounts() {
         let file = mount.root();
@@ -29,6 +38,9 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, preview: bool) {
             continue;
         }
         let local = file.is_native();
+        if window == Window::Picker && !local {
+            continue;
+        }
         let stats = local
             .then(|| {
                 file.query_filesystem_info("filesystem::size,filesystem::free", Cancellable::NONE)
@@ -52,7 +64,7 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, preview: bool) {
             } else {
                 "folder-remote"
             },
-            unmount: !preview && mount.can_unmount(),
+            unmount: window == Window::Browser && mount.can_unmount(),
             used: free
                 .zip(total)
                 .map(|(f, t)| 1.0 - f.min(t) as f64 / t as f64),
@@ -247,17 +259,37 @@ fn resolve(base: &str, address: &str, out: Sender, active: &mut Cancellable) {
     servers::connect(address, out, false, active);
 }
 
+fn watch_mounts(monitor: &VolumeMonitor, out: &Sender, window: Window) {
+    let added = out.clone();
+    let changed = out.clone();
+    let removed = out.clone();
+    monitor.connect_mount_added(move |m, _| volumes(m, &added, window));
+    monitor.connect_mount_changed(move |m, _| volumes(m, &changed, window));
+    monitor.connect_mount_removed(move |m, _| volumes(m, &removed, window));
+    volumes(monitor, out, window);
+}
+
+pub(super) fn picker_places(out: &Sender) -> VolumeMonitor {
+    let data = load().map(|(data, _)| data).unwrap_or_else(|_| json!({}));
+    places::send(out, &data);
+    let monitor = VolumeMonitor::get();
+    watch_mounts(&monitor, out, Window::Picker);
+    monitor
+}
+
 pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
     let memory = std::env::var("GSETTINGS_BACKEND").as_deref() == Ok("memory");
     let monitor = VolumeMonitor::get();
     let windows = (!memory).then(|| windows(&monitor, out.clone()));
-    let added = out.clone();
-    let changed = out.clone();
-    let removed = out.clone();
-    monitor.connect_mount_added(move |m, _| volumes(m, &added, memory));
-    monitor.connect_mount_changed(move |m, _| volumes(m, &changed, memory));
-    monitor.connect_mount_removed(move |m, _| volumes(m, &removed, memory));
-    volumes(&monitor, &out, memory);
+    watch_mounts(
+        &monitor,
+        &out,
+        if memory {
+            Window::Preview
+        } else {
+            Window::Browser
+        },
+    );
     let data = load().map(|(data, _)| data).unwrap_or_else(|_| json!({}));
     servers::list(&out, &data);
     places::send(&out, &data);

@@ -49,19 +49,8 @@ export function kind(entry: Entry) {
   return entry.directory ? t("rover-kind-folder") : entry.kind;
 }
 
-export function browser() {
-  const folder = feed<Folder>("folder");
-  const places = feed<Place[]>("places");
-  const invalidated = feed<string[]>("invalidated");
-  createEffect(() => invalidated()?.forEach(forgetImage));
-  const current = createMemo(() => folder()?.path.at(-1));
-  const location = createMemo(() => current()?.uri);
-  const [query, search] = createSignal("");
-  const [hidden, showHidden] = createSignal(false);
-  const [list, showList] = createSignal(false);
-  const [details, showDetails] = createSignal(true);
+export function fileOrder(recent = () => false) {
   type Field = "name" | "kind" | "size" | "modified";
-  const recent = () => location() === "recent:///";
   const [normalField, setNormalField] = createSignal<Field>("name");
   const [recentField, setRecentField] = createSignal<Field>("modified");
   const [normalDirection, setNormalDirection] = createSignal(false);
@@ -70,12 +59,8 @@ export function browser() {
   const sort = () => (recent() ? recentField() : normalField());
   const sortBy = (field: Field) => (recent() ? setRecentField : setNormalField)(field);
   const reverse = (value: boolean) => (recent() ? setRecentDirection : setNormalDirection)(value);
-  const [previous, setPrevious] = createSignal<string[]>([]);
-  const [next, setNext] = createSignal<string[]>([]);
-
   const compare = new Intl.Collator(language, { numeric: true });
-  const ordered = createMemo(() => {
-    const entries = cloudListing(folder()?.entries ?? [], location());
+  function order(entries: Entry[]) {
     const field = sort();
     const direction = descending() ? -1 : 1;
     if (recent() ? field === "modified" && descending() : field === "name" && !descending()) return entries;
@@ -91,7 +76,39 @@ export function browser() {
               : 0;
       return direction * (primary || compare.compare(a.name, b.name));
     });
-  });
+  }
+  const [groupBy, setGroup] = createSignal<"none" | "kind" | "date">("none");
+  function grouped(filtered: Entry[], enabled = true) {
+    return group(
+      filtered,
+      enabled ? groupBy() : "none",
+      sort() === "modified" && !descending(),
+      (entry) => fileKind({ isDir: entry.directory, mimeType: entry.mimeType ?? null }),
+      (entry) => entry.timestamp || null,
+      t,
+      (seconds) => new Date(seconds * 1000).toLocaleString(formats, { month: "long" }),
+    );
+  }
+  return { order, grouped, sort, sortBy, descending, reverse, groupBy, setGroup };
+}
+
+export function browser() {
+  const folder = feed<Folder>("folder");
+  const places = feed<Place[]>("places");
+  const invalidated = feed<string[]>("invalidated");
+  createEffect(() => invalidated()?.forEach(forgetImage));
+  const current = createMemo(() => folder()?.path.at(-1));
+  const location = createMemo(() => current()?.uri);
+  const [query, search] = createSignal("");
+  const [hidden, showHidden] = createSignal(false);
+  const [list, showList] = createSignal(false);
+  const [details, showDetails] = createSignal(true);
+  const ordering = fileOrder(() => location() === "recent:///");
+  const { sort, sortBy, descending, reverse, groupBy, setGroup } = ordering;
+  const [previous, setPrevious] = createSignal<string[]>([]);
+  const [next, setNext] = createSignal<string[]>([]);
+
+  const ordered = createMemo(() => ordering.order(cloudListing(folder()?.entries ?? [], location())));
   const filtered = createMemo(() => {
     const needle = query().trim().toLowerCase();
     const all = hidden();
@@ -103,18 +120,7 @@ export function browser() {
       return tokens.every((token) => name.includes(token));
     });
   });
-  const [groupBy, setGroup] = createSignal<"none" | "kind" | "date">("none");
-  const grouped = createMemo(() =>
-    group(
-      filtered(),
-      groupBy(),
-      sort() === "modified" && !descending(),
-      (entry) => fileKind({ isDir: entry.directory, mimeType: entry.mimeType ?? null }),
-      (entry) => entry.timestamp || null,
-      t,
-      (seconds) => new Date(seconds * 1000).toLocaleString(formats, { month: "long" }),
-    ),
-  );
+  const grouped = createMemo(() => ordering.grouped(filtered()));
   const files = createMemo(() => grouped().entries);
   const sections = createMemo(() => grouped().sections);
   const chosen = selection(files, location, activate);

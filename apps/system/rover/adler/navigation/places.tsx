@@ -16,7 +16,7 @@ const keys: Record<string, string> = {
   "user-trash": "trash",
 };
 
-function places(app: Browser) {
+export function places(app: Pick<Browser, "places">) {
   const builtins = new Map<string, Pin>();
   builtins.set("recent", {
     key: "recent",

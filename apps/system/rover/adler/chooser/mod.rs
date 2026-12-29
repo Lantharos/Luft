@@ -289,8 +289,14 @@ pub fn start(mut config: ChooserConfig, out: Sender) -> impl FnMut(&str, &str) {
         let _ = picker.visit(picker.folder.clone());
         picker.out.send("chooser.error", &error);
     }
+    let mounts = picker
+        .config
+        .root
+        .is_none()
+        .then(|| locations::picker_places(&picker.out));
     let mut media = preview::worker(picker.out.clone());
     move |topic, json| {
+        let _watch = &mounts;
         if picker.finished {
             return;
         }

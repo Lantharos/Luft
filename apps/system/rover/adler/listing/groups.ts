@@ -2,7 +2,11 @@ import { createMemo, type Accessor } from "@lantharos/adler";
 import type { Browser } from "../model.ts";
 
 const heading = 36;
-export function grid(app: Browser, columns: Accessor<number>, rowHeight: Accessor<number>) {
+export function grid(
+  app: Pick<Browser, "files" | "sections" | "list">,
+  columns: Accessor<number>,
+  rowHeight: Accessor<number>,
+) {
   const layout = createMemo(() => {
     const groups = app.sections();
     const columnsPerRow = columns(),

@@ -4,7 +4,7 @@ import { Breadcrumbs } from "../navigation/address.tsx";
 import { LocationInput } from "../navigation/completion.tsx";
 import type { Folder } from "./main.tsx";
 
-export function Location({
+export function locationBar({
   folder,
   hidden,
   visit,
@@ -62,8 +62,9 @@ export function Location({
     if (key.alt && key.key === "Right") forward();
     if (key.key === "slash") start(true);
   });
-  return (
-    <view class="items-center mx-5 pb-3 shrink-0">
+  return {
+    start,
+    leading: (
       <HistoryButtons
         back={back}
         forward={forward}
@@ -74,29 +75,28 @@ export function Location({
       >
         <IconButton icon="arrow-up" label={t("rover-toolbar-parent")} disabled={() => !folder()?.parent} onClick={up} />
       </HistoryButtons>
-      {() =>
-        focused() === id ? (
-          <LocationInput
-            app={{ hidden, location }}
-            id={id}
-            value={address}
-            change={update}
-            submit={submit}
-            cancel={finish}
-            selectAll={selectAll}
-          />
-        ) : (
-          <Breadcrumbs
-            trail={() => folder()?.trail ?? []}
-            start={() => start()}
-            visit={visit}
-            reload={() => {
-              const uri = location();
-              if (uri) visit(uri);
-            }}
-          />
-        )
-      }
-    </view>
-  );
+    ),
+    title: () =>
+      focused() === id ? (
+        <LocationInput
+          app={{ hidden, location }}
+          id={id}
+          value={address}
+          change={update}
+          submit={submit}
+          cancel={finish}
+          selectAll={selectAll}
+        />
+      ) : (
+        <Breadcrumbs
+          trail={() => folder()?.trail ?? []}
+          start={() => start()}
+          visit={visit}
+          reload={() => {
+            const uri = location();
+            if (uri) visit(uri);
+          }}
+        />
+      ),
+  };
 }

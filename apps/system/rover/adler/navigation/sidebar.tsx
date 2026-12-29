@@ -15,7 +15,22 @@ interface Device extends Place {
   unmount: boolean;
 }
 
-const devices = feed<Device[]>("rover.devices");
+export const devices = feed<Device[]>("rover.devices");
+export function Capacity({ mount }: { mount: Device }) {
+  if (mount.used === null || !mount.free || !mount.total) return null;
+  return (
+    <view
+      class="h-1 bg-selected rounded-full ml-[43px] mr-4"
+      accessibility={{
+        role: "label",
+        label: t("rover-drive-summary", { free: mount.free, total: mount.total }),
+      }}
+    >
+      <view class="rounded-full" style={{ width: `${mount.used * 100}%`, background: colors.accent }} />
+    </view>
+  );
+}
+
 function driveMenu(app: Browser, tabs: Tabs, drive: Place) {
   const id = "drive:" + drive.uri;
   let point: [number, number] = [0, 0];
@@ -155,17 +170,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
                     />
                   )}
                 </view>
-                {mount.used !== null && mount.free && mount.total && (
-                  <view
-                    class="h-1 bg-selected rounded-full ml-[43px] mr-4"
-                    accessibility={{
-                      role: "label",
-                      label: t("rover-drive-summary", { free: mount.free, total: mount.total }),
-                    }}
-                  >
-                    <view class="rounded-full" style={{ width: `${mount.used * 100}%`, background: colors.accent }} />
-                  </view>
-                )}
+                <Capacity mount={mount} />
                 {menu?.menu}
               </view>
             );

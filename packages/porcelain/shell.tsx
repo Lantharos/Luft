@@ -153,12 +153,14 @@ interface ShellProps {
   actions?: Child;
   overlay?: Child;
   locationBar?: boolean;
+  closeOnly?: boolean;
   children: Child;
 }
 
 export function Shell(props: ShellProps) {
   const [width, resize] = createSignal(1036);
   const hasSidebar = props.sidebar !== undefined;
+  const [actionsWidth, measureActions] = createSignal(0);
   const narrow = createMemo(() => width() < sidebarWidth + (props.locationBar ? 700 : 593));
   const wrap = createMemo(() => !!props.locationBar && width() < 765);
   const secondRow = createMemo(() => wrap() && width() < 590);
@@ -212,7 +214,12 @@ export function Shell(props: ShellProps) {
             <view
               class="grow min-w-0 items-center text-[25px] font-semibold truncate"
               style={() =>
-                wrap() ? { position: "absolute", inset: [63, secondRow() && !thirdRow() ? 247 : 17, null, 19] } : {}
+                wrap()
+                  ? {
+                      position: "absolute",
+                      inset: [63, secondRow() && !thirdRow() ? actionsWidth() + 29 : 17, null, 19],
+                    }
+                  : {}
               }
               accessibility={{ role: "heading" }}
             >
@@ -221,6 +228,7 @@ export function Shell(props: ShellProps) {
             {props.actions && (
               <view
                 class="shrink-0 items-center gap-1"
+                onLayout={props.locationBar ? (w) => measureActions(w) : undefined}
                 style={() =>
                   secondRow() ? { position: "absolute", inset: [thirdRow() ? 110 : 63, 17, null, null] } : {}
                 }
@@ -228,7 +236,7 @@ export function Shell(props: ShellProps) {
                 {props.actions}
               </view>
             )}
-            <WindowControls />
+            <WindowControls closeOnly={props.closeOnly} />
           </view>
         )}
         {props.children}

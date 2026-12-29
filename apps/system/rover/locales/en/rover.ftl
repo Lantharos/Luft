@@ -433,6 +433,7 @@ rover-more-refresh = Refresh
 rover-key-ctrl = Ctrl
 rover-key-alt = Alt
 rover-key-shift = Shift
+rover-key-delete = Del
 
 ## Views
 

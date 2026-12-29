@@ -1,12 +1,9 @@
 import { createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
 import { Button, Dialog, t } from "@luft/porcelain";
 import type { Browser, Entry } from "../model.ts";
+import type { Item } from "../actions.tsx";
+export type { Item };
 
-export interface Item {
-  label: string;
-  icon: string;
-  run: () => void;
-}
 type Panel = (app: Browser) => Child;
 interface Response {
   id: number;

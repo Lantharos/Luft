@@ -1,6 +1,7 @@
 import { group } from "../src/lib/file-manager/listing/grouping.ts";
 import { fileKind } from "../src/lib/utils/classify.ts";
 import { batch, createEffect, createMemo, createSignal, feed, forgetImage, onKey, open, post } from "@lantharos/adler";
+import { printAction } from "./connections/apps.tsx";
 import { cloudListing, openLocked, isCloudDocument, documentShortcut } from "./connections/index.tsx";
 import { selection } from "./files/state.ts";
 import { focusSearch, searchFocused, textFocused, dialogOpen, t, formats, language } from "@luft/porcelain";
@@ -245,6 +246,9 @@ export function browser() {
     if (key.ctrl || key.logo) {
       if (key.repeat) return;
       switch (key.key.toLowerCase()) {
+        case "p":
+          if (!key.shift && !app.inTrash()) printAction(app.selectedEntries())?.run();
+          return;
         case "n":
           if (key.shift) app.create("folder");
           return;

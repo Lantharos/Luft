@@ -3,7 +3,7 @@ import { Conflict, conflict } from "./files/progress.tsx";
 import { customize } from "./navigation/look.tsx";
 import { pins } from "./navigation/address.tsx";
 import { post, createSubmenu, createMemo, createSignal, onCleanup, type Key } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, TextField, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, IconButton, TextField, colors, focusSearch, t } from "@luft/porcelain";
 import { connectionItems, isCloudDocument } from "./connections/index.tsx";
 import { openServer } from "./navigation/server.tsx";
 import { RenameMany } from "./files/rename.tsx";
@@ -28,20 +28,33 @@ export interface Item {
   divider?: boolean;
 }
 
-function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean, openApps: () => void): Item[] {
+function commands(
+  app: Browser,
+  tabs: Tabs | undefined,
+  toolbar: boolean,
+  openApps: () => void,
+): { items: Item[]; trash?: Item } {
   const entries = toolbar ? [] : app.selectedEntries();
-  if (entries.some(isCloudDocument)) return connectionItems(app, entries);
+  if (entries.some(isCloudDocument)) return { items: connectionItems(app, entries) };
   const items: Item[] = [];
+  let trashLabel: string | undefined;
+  let groupStart = 0;
+  const endGroup = () => {
+    if (items.length === groupStart) return;
+    items[groupStart]!.divider = true;
+    groupStart = items.length;
+  };
   const add = (label: string, icon: string, run: () => void, hint?: string) =>
     items.push({ label: t(label), icon, run, hint });
   if (!entries.length) {
     if (app.canUndo()) add("ui-edit-undo", "undo-2", app.undo, `${ctrl}+Z`);
     if (app.canRedo()) add("ui-edit-redo", "redo-2", app.redo, `${ctrl}+${shift}+Z`);
   }
+  endGroup();
   if (app.location() === "trash:///") {
     if (entries.length) {
       add("rover-trash-restore", "archive-restore", app.recover);
-      add("rover-menu-delete-permanently", "trash", app.remove, "Del");
+      trashLabel = t("rover-menu-delete-permanently");
     } else if (app.folder()?.entries.length) {
       add("rover-empty-trash", "trash", () =>
         app.ask({ type: "empty", uris: app.folder()!.entries.map((e) => e.uri) }),
@@ -65,13 +78,12 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean, openAp
           run: openApps,
         });
     }
+  }
+  if (entries.length === 1 && !entries[0]!.directory) add("rover-menu-quick-look", "eye", () => app.inspect(true), "␣");
+  endGroup();
+  if (!app.inTrash()) {
     if (entries.length) {
-      if (!app.virtual()) {
-        if (entries.length === 1) add("rover-menu-rename", "pencil", app.rename, "F2");
-        if (entries.length > 1 && app.location()?.startsWith("file:"))
-          add("rover-menu-rename-several", "pencil", app.rename, "F2");
-        add("ui-edit-cut", "scissors", () => app.copy(true), `${ctrl}+X`);
-      }
+      if (!app.virtual()) add("ui-edit-cut", "scissors", () => app.copy(true), `${ctrl}+X`);
       add("ui-edit-copy", "copy", () => app.copy(false), `${ctrl}+C`);
       items.push({
         label: t("rover-menu-copy-paths", { count: entries.length }),
@@ -79,8 +91,19 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean, openAp
         run: app.copyPaths,
         hint: `${ctrl}+${shift}+C`,
       });
-      if (!app.virtual()) add("rover-menu-duplicate", "copy-plus", app.duplicate, `${ctrl}+${shift}+D`);
     }
+    if (!app.virtual() && app.canPasteFiles()) {
+      if (!entries.length) add("ui-edit-paste", "clipboard", app.paste, `${ctrl}+V`);
+      else if (entries.length === 1 && entries[0]!.directory && !entries[0]!.locked)
+        add("rover-paste-into", "clipboard", () => app.paste(entries[0]!.uri));
+    }
+    if (!app.virtual() && entries.length) {
+      add("rover-menu-duplicate", "copy-plus", app.duplicate, `${ctrl}+${shift}+D`);
+      if (entries.length === 1) add("rover-menu-rename", "pencil", app.rename, "F2");
+      else if (app.location()?.startsWith("file:")) add("rover-menu-rename-several", "pencil", app.rename, "F2");
+      trashLabel = t("rover-menu-move-to-trash");
+    }
+    endGroup();
     if (entries.length && app.location()?.startsWith("file:")) {
       if (entries.every((e) => e.archive))
         add("rover-menu-extract-here", "archive-restore", () =>
@@ -88,20 +111,11 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean, openAp
         );
       add("rover-menu-compress", "archive", () => app.ask({ type: "compress", entries }));
     }
-    if (!app.virtual() && app.canPasteFiles()) {
-      if (!entries.length) add("ui-edit-paste", "clipboard", app.paste, `${ctrl}+V`);
-      else if (entries.length === 1 && entries[0]!.directory && !entries[0]!.locked)
-        add("rover-paste-into", "clipboard", () => app.paste(entries[0]!.uri));
-    }
-    if (!app.virtual() && entries.length) add("rover-menu-move-to-trash", "trash", app.remove, "Del");
   }
-  if (entries.length) {
-    if (entries.length === 1 && !entries[0]!.directory)
-      add("rover-menu-quick-look", "eye", () => app.inspect(true), "␣");
-    add("rover-menu-properties", "info", () => app.inspect(false), `${alt}+↵`);
-  }
+  if (entries.length) add("rover-menu-properties", "info", () => app.inspect(false), `${alt}+↵`);
   if (!app.virtual() && app.location()?.startsWith("file:")) {
     const selected = entries[0];
+    if (!toolbar && !selected) add("rover-menu-search-here", "search", () => focusSearch(true), `${ctrl}+F`);
     if (selected && entries.length === 1 && !selected.locked && !app.places()?.some((p) => p.uri === selected.uri)) {
       const pinned = pins()?.some((p) => p.uri === selected.uri);
       add(pinned ? "rover-menu-remove-from-sidebar" : "rover-menu-add-to-sidebar", "bookmark", () =>
@@ -115,15 +129,24 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean, openAp
       add(selected ? "rover-menu-open-in-terminal" : "rover-menu-terminal-here", "terminal", () =>
         post("rover.terminal", selected?.uri ?? app.location()),
       );
+      if (!selected && app.location() !== "file:///")
+        add("rover-menu-properties", "info", () => post("rover.placeInfo", app.location()));
     }
   }
+  endGroup();
   if (!app.inTrash()) items.push(...appActions(entries));
-  const connections = items.length;
+  endGroup();
   items.push(...connectionItems(app, entries));
   if (toolbar) add("rover-connect-to-server", "network-server", openServer);
-  if (connections && items[connections]) items[connections].divider = true;
-  if (!toolbar && !entries.length) add("rover-more-refresh", "refresh-cw", app.reload, "F5");
-  return items;
+  endGroup();
+  if (!toolbar && !entries.length) {
+    add("rover-more-refresh", "refresh-cw", app.reload, "F5");
+    endGroup();
+  }
+  const trash = trashLabel
+    ? { label: trashLabel, icon: "trash", run: app.remove, hint: t("rover-key-delete"), divider: true }
+    : undefined;
+  return { items, trash };
 }
 
 function Menu({
@@ -169,11 +192,13 @@ function Menu({
         })),
       ];
     }
-    const result = choices ? choices() : commands(app, tabs, !!toolbar, apps.open);
+    const { items: result, trash } = choices
+      ? { items: choices(), trash: undefined }
+      : commands(app, tabs, !!toolbar, apps.open);
     if (!choices && (toolbar || !app.selectedEntries().length))
       result.push(
         {
-          divider: true,
+          divider: !!toolbar,
           icon: "arrow-down-wide-narrow",
           label: t("rover-sort"),
           run: () => changePage(true),
@@ -187,7 +212,7 @@ function Menu({
         },
       );
     const limit = 11;
-    if (result.length <= limit) return result;
+    if (result.length <= limit) return trash ? [...result, trash] : result;
     const start = page() ? 1 + page() * (limit - 2) : 0;
     const capacity = start ? limit - 1 : limit;
     const more = result.length > start + capacity;
@@ -196,8 +221,12 @@ function Menu({
       show(page() + step);
       pick(-1);
     };
-    if (start) shown.unshift({ label: t("ui-dialog-back"), icon: "go-previous", submenu: "back", run: () => turn(-1) });
+    if (start) {
+      if (shown[0]) shown[0].divider = true;
+      shown.unshift({ label: t("ui-dialog-back"), icon: "go-previous", submenu: "back", run: () => turn(-1) });
+    }
     if (more) shown.push({ label: t("rover-menu-more"), icon: "ellipsis", submenu: "next", run: () => turn(1) });
+    if (!start && trash) shown.push(trash);
     return shown;
   });
   const showZoom = () => toolbar && tabs && !sorting() && !page() && !app.list() && !tabs.columns() && !app.searching();

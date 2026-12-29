@@ -75,6 +75,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
       if (uri.startsWith("file:"))
         items.push({ label: t("rover-menu-properties"), icon: "info", run: () => post("rover.placeInfo", uri) });
       items.push({
+        divider: true,
         label: t("rover-menu-remove-from-sidebar"),
         icon: "minus",
         run: () => post("rover.sidebar", { action: "remove", key }),

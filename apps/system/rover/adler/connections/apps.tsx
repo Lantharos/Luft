@@ -1,6 +1,7 @@
 import { createMemo, createSignal, feed, post, untrack, type createSubmenu, type Key } from "@lantharos/adler";
 import { Button, Dialog, Icon, Scroll, Spinner, colors, t } from "@luft/porcelain";
 import { printableType } from "../../src/lib/utils/classify";
+import type { Item as MenuItem } from "../actions.tsx";
 import type { Browser, Entry } from "../model.ts";
 
 interface App {
@@ -45,12 +46,28 @@ function matches(action: Action, entry: Entry) {
     action.extensions.some((key) => key.toLowerCase() === extension)
   );
 }
+function localFiles(entries: Entry[]) {
+  return entries.length > 0 && entries.every((entry) => !entry.locked && entry.uri.startsWith("file:"));
+}
+export function printAction(entries: Entry[]): MenuItem | undefined {
+  if (!localFiles(entries) || !entries.every((entry) => !entry.directory && printableType(entry.mimeType))) return;
+  return {
+    label: t("rover-menu-print"),
+    icon: "printer",
+    hint: `${t("rover-key-ctrl")}+P`,
+    run: () =>
+      post(
+        "rover.print",
+        entries.map((entry) => entry.uri),
+      ),
+  };
+}
 export function appActions(entries: Entry[]) {
-  const items: { label: string; icon: string; run: () => void }[] = [];
-  if (!entries.length || entries.some((entry) => entry.locked || !entry.uri.startsWith("file:"))) return items;
+  const items: MenuItem[] = [];
+  if (!localFiles(entries)) return items;
   const uris = entries.map((e) => e.uri);
-  if (entries.every((e) => !e.directory && printableType(e.mimeType)))
-    items.push({ label: t("rover-menu-print"), icon: "printer", run: () => post("rover.print", uris) });
+  const print = printAction(entries);
+  if (print) items.push(print);
   if (convertible() && entries.every((e) => !e.directory))
     items.push({ label: t("rover-menu-convert"), icon: "refresh-cw", run: () => post("rover.convert", uris) });
   for (const action of extensions() ?? []) {

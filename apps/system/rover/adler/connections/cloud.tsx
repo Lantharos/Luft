@@ -162,8 +162,8 @@ function documentItems(entry: Entry, doc: Document): Item[] {
     { label: t("rover-document-open", { kind: doc.kind }), icon: "external-link", run: () => openCloud(entry) },
     item("rover-menu-copy-link", "copy", () => copyText(doc.link)),
     ...(doc.formats.length ? [item("rover-document-save-as", "download", save)] : []),
-    item("rover-menu-rename", "pencil", () => rename(entry)),
-    item("rover-document-trash", "trash", () => trashDocuments([entry])),
+    { ...item("rover-menu-rename", "pencil", () => rename(entry)), divider: true },
+    { ...item("rover-document-trash", "trash", () => trashDocuments([entry])), divider: true },
   ];
 }
 
@@ -179,7 +179,7 @@ export function cloudItems(app: Browser, entries: Entry[]): Item[] {
     return entries.every(isCloudDocument)
       ? [
           item("rover-menu-copy-link", "copy", () => copyLinks(entries)),
-          item("rover-document-trash", "trash", () => trashDocuments(entries)),
+          { ...item("rover-document-trash", "trash", () => trashDocuments(entries)), divider: true },
         ]
       : [];
   const result: Item[] = [];

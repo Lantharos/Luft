@@ -1,6 +1,6 @@
 use std::fs::File;
 use std::io::{Read, Seek};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
@@ -14,9 +14,37 @@ use rmcp::{ErrorData, RoleServer, ServerHandler, ServiceExt};
 use rustix::fs::{MemfdFlags, memfd_create};
 use serde_json::{Value, json};
 
-use crate::{Cli, Failure, connection, describe, interact, observe, run, target::Target, windows};
+use crate::{
+    Cli, Failure, connect_session, connection, describe, interact, observe, run, target::Target,
+    windows,
+};
 
-struct Tandem;
+/// Serves one agent, and remembers the programs it started so they close
+/// when it finishes or goes away.
+#[derive(Clone, Default)]
+struct Tandem {
+    started: Arc<Mutex<Vec<String>>>,
+}
+
+impl Tandem {
+    fn remember(&self, handle: &str) {
+        self.started
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(handle.to_owned());
+    }
+
+    async fn finish(&self) -> Result<(), Failure> {
+        let started =
+            std::mem::take(&mut *self.started.lock().unwrap_or_else(PoisonError::into_inner));
+        for handle in &started {
+            if let Ok(service) = connection(Some(handle)).await {
+                let _ = service.stop(handle).await;
+            }
+        }
+        Ok(connect_session().await?.finish().await?)
+    }
+}
 
 fn tool(
     name: &'static str,
@@ -72,6 +100,12 @@ fn tools() -> Vec<Tool> {
             json!({"handle":{"type":"string"}}),
             &["handle"],
         ),
+        tool(
+            "finish",
+            "Call this when your work with the desktop is done. Closes every program you launched, returns windows you were handed and ends your pointer, the glow and the privacy indicator. You keep your permission.",
+            json!({}),
+            &[],
+        ),
     ]
 }
 
@@ -81,7 +115,7 @@ fn required<'a>(args: &'a Value, key: &str) -> Result<&'a str, Failure> {
         .ok_or_else(|| Failure(format!("Expected {key}")))
 }
 
-async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
+async fn call(tandem: &Tandem, name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
     match name {
         "inspect" | "observe" => {
             let target = required(&args, "window")?
@@ -137,6 +171,7 @@ async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
                 return Err(Failure("Size applies to private displays only".into()));
             }
             let handle = run(false, workspace, false, &size, Some(30000), None, &command).await?;
+            tandem.remember(&handle);
             Ok(vec![ContentBlock::text(handle)])
         }
         "interact" => {
@@ -179,6 +214,10 @@ async fn call(name: &str, args: Value) -> Result<Vec<ContentBlock>, Failure> {
             connection(Some(handle)).await?.stop(handle).await?;
             Ok(vec![ContentBlock::text("Stopped")])
         }
+        "finish" => {
+            tandem.finish().await?;
+            Ok(vec![ContentBlock::text("Finished")])
+        }
         _ => Err(Failure("Unknown tool".into())),
     }
 }
@@ -187,7 +226,7 @@ impl ServerHandler for Tandem {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
         .with_server_info(Implementation::new("tandem",env!("CARGO_PKG_VERSION")))
-        .with_instructions("Launch apps privately with run. Observe the actual rendered window before and after changes. Inspect spacing, clipping, hover and focus visually. Stop programs you launched when finished.")
+        .with_instructions("Launch apps privately with run. Observe the actual rendered window before and after changes. Inspect spacing, clipping, hover and focus visually. Call finish when you are done.")
     }
     async fn list_tools(
         &self,
@@ -202,6 +241,7 @@ impl ServerHandler for Tandem {
         _context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, ErrorData> {
         Ok(match call(
+            self,
             &request.name,
             Value::Object(request.arguments.unwrap_or_default()),
         )
@@ -215,7 +255,9 @@ impl ServerHandler for Tandem {
 }
 
 pub async fn serve() -> Result<(), Failure> {
-    let running = Tandem
+    let tandem = Tandem::default();
+    let running = tandem
+        .clone()
         .serve(rmcp::transport::stdio())
         .await
         .map_err(|e| Failure(e.to_string()))?;
@@ -223,5 +265,5 @@ pub async fn serve() -> Result<(), Failure> {
         .waiting()
         .await
         .map_err(|e| Failure(e.to_string()))?;
-    Ok(())
+    tandem.finish().await
 }

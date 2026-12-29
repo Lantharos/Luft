@@ -52,6 +52,7 @@ pub trait Service {
     fn type_text(&self, window: u64, text: &str) -> zbus::Result<()>;
     fn key(&self, window: u64, combo: &str, hold: u32) -> zbus::Result<()>;
     fn stop(&self, handle: &str) -> zbus::Result<()>;
+    fn finish(&self) -> zbus::Result<()>;
 }
 
 pub type Tandem = ServiceProxy<'static>;

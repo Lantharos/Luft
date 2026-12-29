@@ -294,6 +294,12 @@ async fn interact(action: Action) -> Result<(), Failure> {
         | Action::Capture { .. }
         | Action::Screen { .. } => Err(Failure("Expected a window interaction".into())),
         Action::Stop { handle } => Ok(connection(Some(&handle)).await?.stop(&handle).await?),
+        Action::Finish { handles } => {
+            for handle in &handles {
+                connection(Some(handle)).await?.stop(handle).await?;
+            }
+            Ok(connect_session().await?.finish().await?)
+        }
         Action::Handoff { ref window } | Action::Return { ref window } => {
             let service = connection(window.handle()).await?;
             Ok(service

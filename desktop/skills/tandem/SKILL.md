@@ -26,4 +26,4 @@ Use `handoff ID` to request one specific window and `return ID` to send it back.
 
 Input can reach a covered window. Use `tandem focus` only when the user wants the window brought forward. If the user takes control or `paused` is true, stop issuing commands to that window. Wait for the user to resume it. Never send the takeover shortcut or target the outer workspace.
 
-Stop each program you started with `tandem stop "$h"` when finished. Use an existing window only when the task calls for it. Respect declined requests and leave authentication to the user.
+Run `tandem finish "$h"` as the last step of your work, naming each program you started. It closes them, returns windows you were handed and ends the glow, your pointer and the privacy indicator. Through MCP, call `finish`. Do this also when you stop early or hand the result back for review. You keep your permission for later. Use an existing window only when the task calls for it. Respect declined requests and leave authentication to the user.

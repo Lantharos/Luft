@@ -3,7 +3,7 @@ name: tandem
 description: Launch, visually inspect and interact with desktop apps on Luft. Use for UI development, screenshots and checking rendered changes.
 ---
 
-Use the harness browser integration for web tabs when available. For desktop apps, use Tandem's MCP tools or the CLI.
+Use the harness browser integration for web tabs when available. For desktop apps, use Tandem's MCP tools or the CLI. If `tandem` isn't found, you run inside an app installed from a .deb file: use `flatpak-spawn --host tandem` instead.
 
 Launch the build on the agent workspace. Apps share the desktop’s accounts and profiles. Use `--nested` if an app might reuse an existing process. Pass the executable and arguments separately. The program runs with your account's file access. Workspace access covers your own launches and explicitly shared windows.
 

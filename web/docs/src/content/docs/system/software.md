@@ -95,7 +95,7 @@ Some apps only come as a `.deb` file, made for Debian and Ubuntu. Open one and S
 
 Otherwise, **Install the .deb anyway** installs it into Ubuntu 26.04, kept in your account in `~/.local/share/luft/ubuntu`, along with the Ubuntu software it needs. The first one downloads Ubuntu from Ubuntu's own servers, a few hundred megabytes, and only uses it once it matches what Ubuntu signed. The app gets a place in Start with its own icon and opens as quickly as any other, and links it opens go to your browser.
 
-- It isn't sandboxed: it can read and change everything in your home folder, as it would on Ubuntu. The rest of the computer is at `/run/host`, and `flatpak-spawn --host` runs a command there.
+- It isn't sandboxed: it can read and change everything in your home folder, as it would on Ubuntu. The rest of the computer is at `/run/host`, and `flatpak-spawn --host` runs a command there. [Agent skills](/system/terminal/#agent-skills) you enable work inside as well.
 - Packages that add their maker's software source when installed, as many do, get updates in Schelf. Others stay at their version until you open a newer file.
 - Updating them also brings Ubuntu's own packages up to date, with their security fixes. When only those changed, Schelf shows Ubuntu 26.04 under Updates, with the app platforms.
 - Apps that need drivers or system services of their own don't work this way.

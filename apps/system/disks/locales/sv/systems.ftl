@@ -222,7 +222,7 @@ disks-move-waiting = Luft flyttas till { $drive } nästa gång datorn startar.
 
 disks-move-waiting-keep-on = Startskärmen visar hur långt arbetet har kommit. Låt datorn vara på och ansluten till strömmen tills Luft startar därifrån.
 
-disks-move-waiting-partway = Om den stängs av mitt i arbetet fortsätter Luft där det slutade vid nästa start.
+disks-move-waiting-partway = Om datorn stängs av mitt i flytten fortsätter Luft där flytten avbröts nästa gång datorn startar.
 
 disks-move-call-off = Avbryt flytten
 
@@ -230,7 +230,7 @@ disks-move-refused-title = Luft kan inte flyttas just nu
 
 disks-move-failed-title = Luft flyttades inte till { $drive }
 
-disks-move-failed = Luft stannade kvar där det var och tog tillbaka det som hade skapats på { $drive }.
+disks-move-failed = Luft stannade kvar på den ursprungliga disken och tog bort det som hade skapats på { $drive }.
 
 disks-finish-move-title = Slutföra flytten av ”{ $name }”?
 

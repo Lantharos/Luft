@@ -229,7 +229,7 @@ export function browser() {
     activate,
   };
   onKey((key) => {
-    if (textFocused() || dialogOpen() || app.dialog() || app.menu() || app.busy()) return;
+    if (textFocused() || dialogOpen() || app.dialog() || app.menu()) return;
     if (app.searching()) return;
     if (app.selectedEntries().some(isCloudDocument)) return documentShortcut(key, app.selectedEntries());
     const entry = app.selected();

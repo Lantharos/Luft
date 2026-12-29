@@ -1,7 +1,8 @@
 import { createEffect, createSignal, feed, measureText, onKey, post, untrack } from "@lantharos/adler";
-import { Icon, TextField, colors, dialogOpen, focus, focused, t, textFocused } from "@luft/porcelain";
+import { Icon, colors, dialogOpen, focus, focused, t, textFocused } from "@luft/porcelain";
 import { label, type Browser, type Place } from "../model.ts";
 import type { Tabs } from "./tabs.tsx";
+import { LocationInput } from "./completion.tsx";
 
 export type Pin = Place & {
   key: string;
@@ -58,13 +59,13 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
     <view class="w-0 grow min-w-0 items-center">
       {() =>
         editing() ? (
-          <TextField
+          <LocationInput
+            app={app}
             id={id}
-            label={t("rover-path-location")}
             value={address}
-            onChange={update}
-            onSubmit={go}
-            onCancel={finish}
+            change={update}
+            submit={go}
+            cancel={finish}
             selectAll={selectPath}
           />
         ) : (

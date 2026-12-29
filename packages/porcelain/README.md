@@ -12,6 +12,6 @@ Use `PageTitle` for the title and `PageBody` inside `Scroll` for the page margin
 
 Ctrl+F focuses search and Escape clears it. Set `keepFocus` on an `IconButton` that adjusts a search filter so typing can continue in the field. Use `Segmented` for a short set of mutually exclusive choices.
 
-Use a [Mochi](../symbols) name for icons. Use `colors.accent` and `colors.accentText` together for selected controls. These roles follow the current Roof palette while the window is open. Tailwind classes use the base tokens. The window follows the desktop’s light and dark style, high contrast and text size.
+Use a [Mochi](../symbols) name for icons. Use `colors.accent` and `colors.accentText` together for selected controls. Use `colors.secondary` and `colors.tertiary` for related categories such as code and images. Use `colors.surface` for panes sharing the main background. These roles follow the current Roof palette while the window is open. Tailwind classes use the base tokens. The window follows the desktop’s light and dark style, high contrast and text size.
 
 Use `t` with a Fluent message from the app or shared controls. Use `language` for text and `formats` for dates and numbers. For 75%, call `percent(0.75)` or `percentPoints(75)`.

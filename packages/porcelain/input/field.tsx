@@ -70,10 +70,12 @@ export function TextField(props: FieldProps) {
       setAnchor(0);
       setCaret(props.value().length);
     });
+  let draft: string | undefined;
   const replace = (text: string, from = begin(), to = end()) => {
     const value = props.value();
     batch(() => {
-      props.onChange(value.slice(0, from) + text + value.slice(to));
+      draft = value.slice(0, from) + text + value.slice(to);
+      props.onChange(draft);
       move(from + text.length);
     });
   };
@@ -88,10 +90,15 @@ export function TextField(props: FieldProps) {
   };
   if (props.autoFocus) focus(id);
   createEffect(() => {
-    if (active()) {
-      if (props.selectAll) untrack(selectAll);
-      else move(untrack(props.value).length);
+    if (!active()) {
+      draft = undefined;
+      return;
     }
+    const value = props.value();
+    if (draft === value) return;
+    if (draft === undefined && props.selectAll) untrack(selectAll);
+    else move(value.length);
+    draft = value;
   });
   let inside = false;
   onCleanup(() => {

@@ -139,16 +139,42 @@ fn navigate(out: &Sender, file: &File) {
     out.send("rover.destination", &[file.uri().as_str()]);
 }
 
-fn resolve(base: &str, address: &str, out: Sender, active: &mut Cancellable) {
-    let address = address.trim();
-    let file = if address == "~" || address.starts_with("~/") {
+fn location(base: &str, address: &str) -> File {
+    if address == "~" || address.starts_with("~/") {
         File::for_path(glib::home_dir())
             .resolve_relative_path(address.trim_start_matches('~').trim_start_matches('/'))
     } else if address.starts_with('/') || address.contains("://") {
         File::for_commandline_arg(address)
     } else {
         File::for_uri(base).resolve_relative_path(address)
+    }
+}
+
+fn complete(out: Sender, request: &str) {
+    let Ok((id, base, path)) = serde_json::from_str::<(u64, String, String)>(request) else {
+        return;
     };
+    let folder = location(&base, &path);
+    glib::MainContext::ref_thread_default().spawn_local(async move {
+        let names = gio::spawn_blocking(move || {
+            let path = folder.path()?;
+            if !rover_lib::chooser_confinement().allows(&path)
+                || rover_lib::vaults::inside_locked(&path)
+            {
+                return None;
+            }
+            rover_lib::list_folders(path.into_os_string().into_string().ok()?).ok()
+        })
+        .await
+        .expect("folder completion worker")
+        .unwrap_or_default();
+        out.send("rover.completions", &(id, names));
+    });
+}
+
+fn resolve(base: &str, address: &str, out: Sender, active: &mut Cancellable) {
+    let address = address.trim();
+    let file = location(base, address);
     if file.is_native()
         || file.has_uri_scheme("trash")
         || file.has_uri_scheme("recent")
@@ -184,6 +210,7 @@ pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
     let mut preview = memory.then_some(data);
     move |topic, json, folder| {
         match topic {
+            "rover.complete" => complete(out.clone(), json),
             "rover.address" => {
                 if let Ok((base, address)) = serde_json::from_str::<(String, String)>(json) {
                     resolve(&base, &address, out.clone(), &mut active);

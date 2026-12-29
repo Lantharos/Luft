@@ -358,7 +358,7 @@ fn mime_type(path: &Path, name: &str, metadata: &fs::Metadata) -> Option<String>
     named_mime_type(name).or_else(|| remembered_sniff(path, metadata).map(str::to_owned))
 }
 
-fn named_mime_type(name: &str) -> Option<String> {
+pub fn named_mime_type(name: &str) -> Option<String> {
     let suffix = name
         .char_indices()
         .skip(1)

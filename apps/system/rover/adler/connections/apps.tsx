@@ -1,5 +1,5 @@
 import { createMemo, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Dialog, Icon, Scroll, Spinner, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, Scroll, Spinner, t } from "@luft/porcelain";
 import { printableType } from "../../src/lib/utils/classify";
 import type { Entry } from "../model.ts";
 
@@ -29,7 +29,7 @@ interface Action {
 const extensions = feed<Action[]>("rover.extensions");
 const convertible = feed<boolean>("rover.convertible");
 const applications = feed<[string, { default: App | null; others: App[] }]>("rover.applications");
-type Panel = { app: string } | { extension: string; uris: string[] };
+type Panel = { app: string; chooseDefault?: boolean } | { extension: string; uris: string[] };
 const [panel, show] = createSignal<Panel | null>(null);
 const close = () => show(null);
 function matches(action: Action, entry: Entry) {
@@ -75,7 +75,17 @@ export function appActions(entries: Entry[]) {
   }
   return items;
 }
-function Item({ icon, label, disabled, run }: { icon: string | null; label: string; disabled?: boolean; run: () => void }) {
+function Item({
+  icon,
+  label,
+  disabled,
+  run,
+}: {
+  icon: string | null;
+  label: string;
+  disabled?: boolean;
+  run: () => void;
+}) {
   return (
     <view
       class="items-center h-10 shrink-0 gap-3 px-2 rounded-[10px] hover:bg-hover"
@@ -90,7 +100,26 @@ function Item({ icon, label, disabled, run }: { icon: string | null; label: stri
     </view>
   );
 }
-function picker(uri: string) {
+export function DefaultApp({ uri, closeProperties }: { uri: string; closeProperties: () => void }) {
+  post("rover.applications", uri);
+  return () => {
+    const data = applications();
+    if (data?.[0] !== uri || (!data[1].default && !data[1].others.length)) return;
+    return (
+      <view class="items-center gap-2">
+        <view class="grow text-[13px] text-muted">{t("rover-properties-opens-with")}</view>
+        <Button
+          label={data[1].default?.name ?? t("rover-properties-choose-app")}
+          onClick={() => {
+            closeProperties();
+            show({ app: uri, chooseDefault: true });
+          }}
+        />
+      </view>
+    );
+  };
+}
+function picker(uri: string, chooseDefault = false) {
   const items = createMemo(() => {
     const result = applications();
     if (result?.[0] !== uri) return null;
@@ -98,7 +127,7 @@ function picker(uri: string) {
     return preferred ? [preferred, ...others] : others;
   });
   return (
-    <Dialog title={t("rover-open-with")} onClose={close}>
+    <Dialog title={t(chooseDefault ? "rover-properties-choose-app" : "rover-open-with")} onClose={close}>
       {() => {
         const apps = items();
         if (!apps) return <Spinner />;
@@ -112,7 +141,7 @@ function picker(uri: string) {
                   label={app.name}
                   run={() => {
                     close();
-                    post("rover.launchWith", [uri, app.id]);
+                    post(chooseDefault ? "rover.defaultApp" : "rover.launchWith", [uri, app.id]);
                   }}
                 />
               ))}
@@ -127,7 +156,7 @@ export function AppDialogs() {
   return () => {
     const state = panel();
     if (!state) return null;
-    if ("app" in state) return untrack(() => picker(state.app));
+    if ("app" in state) return untrack(() => picker(state.app, state.chooseDefault));
     const action = extensions()?.find((a) => a.id === state.extension);
     if (!action?.items) return null;
     return (

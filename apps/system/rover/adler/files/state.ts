@@ -16,10 +16,12 @@ import {
   type Accessor,
 } from "@lantharos/adler";
 import { focusSearch } from "@luft/porcelain";
-import type { Entry } from "../model.ts";
+import type { Place, Entry } from "../model.ts";
 import { isCloudDocument } from "../connections/cloud.tsx";
 
 export type DialogState =
+  | { type: "multiple"; entries: Entry[] }
+  | { type: "drive"; drive: Place }
   | { type: "renameMany"; entries: Entry[] }
   | { type: "compress"; entries: Entry[] }
   | { type: "permissions"; entry: Entry; identity: string; mode: number }
@@ -39,7 +41,11 @@ type Command =
   | { action: "transfer"; cut: boolean; uris: string[]; destination?: string; clipboard?: boolean }
   | { action: "trash" | "restore" | "empty"; uris: string[]; dropped?: boolean };
 
-export function selection(files: Accessor<Entry[]>, location: Accessor<string | undefined>, activate: (entry: Entry) => void) {
+export function selection(
+  files: Accessor<Entry[]>,
+  location: Accessor<string | undefined>,
+  activate: (entry: Entry) => void,
+) {
   const [ids, mark] = createSignal(new Set<string>());
   const [cursor, point] = createSignal<string | null>(null);
   const [anchor, setAnchor] = createSignal<string | null>(null);
@@ -123,6 +129,7 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
   }
   const close = () => setDialog(null);
   function ask(state: DialogState) {
+    if (untrack(busy) && !["inspect", "multiple", "drive", "error"].includes(state.type)) return;
     focusSearch(false);
     setDialog(state);
   }
@@ -140,6 +147,8 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
     const list = paths();
     if (list?.length) copyText(list.join("\n"));
   });
+  let origin: string | undefined;
+  let initialSelection: Set<string> | undefined;
   const done = feed<[string[], string | null]>("operation.done");
   createEffect(() => {
     const result = done();
@@ -149,12 +158,12 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
     batch(() => {
       run(null);
       if (error) ask({ type: "error", message: error });
-      else if (
-        uris.length &&
-        !(command?.action === "transfer" && command.destination && command.destination !== untrack(location))
-      )
-        choose(uris);
-      else select(null);
+      else if (origin === untrack(location) && initialSelection === untrack(ids)) {
+        if (uris.length && !(command?.action === "transfer" && command.destination && command.destination !== origin))
+          choose(uris);
+        else select(null);
+      }
+      initialSelection = undefined;
       if (command?.action === "transfer" && command.cut && command.clipboard && !error && uris.length) {
         markCut(new Set());
         pasteFiles((offered, cut) => {
@@ -163,7 +172,7 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
         });
       }
     });
-    post("refresh", null);
+    if (origin === untrack(location)) post("refresh", null);
   });
   createEffect(() => {
     if (!busy()) return showProgress(false);
@@ -172,14 +181,17 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
   function execute(command: Command) {
     if (busy()) return;
     close();
+    origin = location();
+    initialSelection = ids();
     run(command);
     post("operation", command);
   }
   function create(type: "file" | "folder") {
     if (!virtual()) ask({ type });
   }
-  function inspect(preview: boolean) {
-    const entry = selected();
+  function inspect(preview: boolean, entries = selectedEntries()) {
+    if (!preview && entries.length > 1) return ask({ type: "multiple", entries });
+    const entry = preview ? selected() : entries[0];
     if (entry) ask({ type: "inspect", entry, preview });
   }
   function rename() {

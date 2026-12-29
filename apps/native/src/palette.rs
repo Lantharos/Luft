@@ -25,6 +25,8 @@ fn scheme(proxy: &DBusProxy, key: &str) -> Option<Value> {
     };
     Some(json!({
         "accent": primary,
+        "secondary": colors.get("secondary")?,
+        "tertiary": colors.get("tertiary")?,
         "surface": colors.get(if key == "DarkColors" { "surfaceContainer" } else { "surface" })?,
         "glass": format!("{}{}", colors.get("surface")?, if key == "DarkColors" { "85" } else { "a8" }),
         "text": colors.get("onSurface")?,

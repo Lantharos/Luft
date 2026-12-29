@@ -16,11 +16,14 @@ struct Metadata {
     created: Option<String>,
     modified: Option<String>,
     text: Option<Text>,
+    accessed: Option<String>,
+    dimensions: Option<(u32, u32)>,
+    allowed: Option<bool>,
 }
 
 fn inspect(file: &File, preview: bool, markdown: bool) -> Result<Metadata, glib::Error> {
     let info = file.query_info(
-        "standard::type,standard::symlink-target,owner::user,owner::group,unix::mode,time::created,time::modified",
+        "standard::type,standard::symlink-target,owner::user,owner::group,unix::mode,time::created,time::modified,time::access,standard::fast-content-type",
         FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
         Cancellable::NONE,
     )?;
@@ -38,12 +41,32 @@ fn inspect(file: &File, preview: bool, markdown: bool) -> Result<Metadata, glib:
     } else {
         None
     };
+    let local = file
+        .path()
+        .filter(|path| !rover_lib::vaults::inside_locked(path));
+    let identity = local
+        .as_deref()
+        .and_then(|path| std::fs::symlink_metadata(path).ok())
+        .and_then(|meta| identity(&meta));
+    let regular = local
+        .as_deref()
+        .filter(|_| !preview && info.file_type() == FileType::Regular);
+    let dimensions = regular
+        .filter(|_| {
+            info.attribute_string("standard::fast-content-type")
+                .is_some_and(|s| s.starts_with("image/"))
+        })
+        .and_then(|path| image::image_dimensions(path).ok());
+    let allowed = regular
+        .filter(|_| identity.is_some())
+        .and_then(|path| path.to_str())
+        .and_then(rover_lib::program_allowed);
     Ok(Metadata {
         location: file.parse_name().into(),
-        identity: file
-            .path()
-            .and_then(|path| std::fs::symlink_metadata(path).ok())
-            .and_then(|meta| identity(&meta)),
+        identity,
+        accessed: date("time::access"),
+        dimensions,
+        allowed,
         owner: info.attribute_string("owner::user").map(String::from),
         group: info.attribute_string("owner::group").map(String::from),
         mode: info
@@ -90,8 +113,23 @@ pub(super) fn permissions(
     expected: &str,
     mode: u32,
 ) -> std::io::Result<(String, u32)> {
+    let (_fd, pinned, metadata) = pinned(file, expected)?;
+    if mode > 0o777 {
+        return Err(std::io::ErrorKind::PermissionDenied.into());
+    }
+    use std::os::unix::fs::PermissionsExt;
+    let previous = metadata.permissions().mode() & 0o777;
+    std::fs::set_permissions(&pinned, std::fs::Permissions::from_mode(mode))?;
+    let next = identity(&std::fs::metadata(pinned)?).ok_or(std::io::ErrorKind::PermissionDenied)?;
+    Ok((next, previous))
+}
+
+fn pinned(
+    file: &File,
+    expected: &str,
+) -> std::io::Result<(std::os::fd::OwnedFd, String, std::fs::Metadata)> {
     use rustix::fs::{Mode, OFlags, open};
-    use std::os::{fd::AsRawFd, unix::fs::PermissionsExt};
+    use std::os::fd::AsRawFd;
     let path = file.path().ok_or(std::io::ErrorKind::InvalidInput)?;
     let fd = open(
         &path,
@@ -100,11 +138,96 @@ pub(super) fn permissions(
     )?;
     let pinned = format!("/proc/self/fd/{}", fd.as_raw_fd());
     let metadata = std::fs::metadata(&pinned)?;
-    if mode > 0o777 || identity(&metadata).as_deref() != Some(expected) {
+    if identity(&metadata).as_deref() != Some(expected) {
         return Err(std::io::ErrorKind::PermissionDenied.into());
     }
-    let previous = metadata.permissions().mode() & 0o777;
-    std::fs::set_permissions(&pinned, std::fs::Permissions::from_mode(mode))?;
-    let next = identity(&std::fs::metadata(pinned)?).ok_or(std::io::ErrorKind::PermissionDenied)?;
-    Ok((next, previous))
+    Ok((fd, pinned, metadata))
+}
+
+pub(super) fn program(out: &Sender, json: &str, folder: &File) {
+    let Ok((uri, expected, enabled)) = serde_json::from_str::<(String, String, bool)>(json) else {
+        return;
+    };
+    let file = File::for_uri(&uri);
+    if file.parent().as_ref() != Some(folder)
+        || file
+            .path()
+            .is_none_or(|p| rover_lib::vaults::inside_locked(&p))
+    {
+        return;
+    }
+    let out = out.clone();
+    glib::MainContext::ref_thread_default().spawn_local(async move {
+        let result = gio::spawn_blocking(move || {
+            let (_fd, name, _) = pinned(&file, &expected).map_err(|e| e.to_string())?;
+            let current = rover_lib::program_allowed(&name).ok_or_else(|| {
+                std::io::Error::from(std::io::ErrorKind::InvalidInput).to_string()
+            })?;
+            if current != enabled {
+                rover_lib::set_program_allowed(&name, enabled)?;
+            }
+            inspect(&file, false, false).map_err(|e| e.to_string())
+        })
+        .await
+        .expect("program preferences worker");
+        match result {
+            Ok(info) => out.send("rover.metadata", &(uri, false, info, None::<String>)),
+            Err(error) => out.send("rover.locationError", &[error]),
+        }
+    });
+}
+
+struct Measuring(rover_lib::Measurements, u64);
+impl Drop for Measuring {
+    fn drop(&mut self) {
+        self.0.cancel(self.1);
+    }
+}
+
+pub(super) fn measurements(out: Sender) -> impl FnMut(&str) {
+    let mut active = None::<Measuring>;
+    move |json| {
+        active.take();
+        let Ok((token, uris)) = serde_json::from_str::<(u64, Vec<String>)>(json) else {
+            return;
+        };
+        let paths = uris
+            .iter()
+            .map(|uri| {
+                File::for_uri(uri)
+                    .path()?
+                    .into_os_string()
+                    .into_string()
+                    .ok()
+            })
+            .collect::<Option<Vec<_>>>();
+        let Some(paths) = paths.filter(|paths| !paths.is_empty()) else {
+            return;
+        };
+        let sender = out.clone();
+        let worker = rover_lib::Measurements::observed(move |data| {
+            sender.send("rover.measurement", &(token, data))
+        });
+        let id = worker.start(paths);
+        active.replace(Measuring(worker, id));
+    }
+}
+
+pub(super) fn usage(out: Sender, json: &str) {
+    let Ok(uri) = serde_json::from_str::<String>(json) else {
+        return;
+    };
+    let Some(path) = File::for_uri(&uri).path() else {
+        return;
+    };
+    gio::spawn_blocking(move || {
+        let space = path
+            .to_str()
+            .and_then(rover_lib::drive_usage)
+            .map(|stats| stats.map(|value| String::from(glib::format_size(value))));
+        out.send(
+            "rover.usage",
+            &(uri, String::from(glib::filename_display_name(&path)), space),
+        );
+    });
 }

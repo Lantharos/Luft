@@ -23,5 +23,7 @@ export const colors = {
   soft: paletteColor("soft", { light: "#4b4b4b", dark: "#c4c4c4" }),
   muted: paletteColor("muted", tokens.muted),
   accent: paletteColor("accent", tokens.accent),
+  secondary: paletteColor("secondary", { light: "#465f73", dark: "#b6cbe1" }),
+  tertiary: paletteColor("tertiary", { light: "#735577", dark: "#dfb8e3" }),
   accentText: paletteColor("accentText", tokens.accentText),
 };

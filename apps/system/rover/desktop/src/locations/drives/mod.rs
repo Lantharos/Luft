@@ -214,6 +214,18 @@ fn run(program: &str, args: &[&str]) -> Result<(), String> {
     })
 }
 
+pub fn usage(path: &str) -> Option<[u64; 3]> {
+    let space = if path == "/" {
+        let drive = mounts::drives()
+            .into_iter()
+            .find(|drive| drive.folder == "/")?;
+        disk_space(&drive.mount.mount_point)?
+    } else {
+        disk_space(path)?
+    };
+    Some([space.used, space.available, space.total])
+}
+
 fn disk_space(mount_point: &str) -> Option<Space> {
     if luft_app::sample_system() {
         let (total, available) = sample_space(mount_point);

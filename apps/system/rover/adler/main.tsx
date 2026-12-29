@@ -2,8 +2,9 @@ import { AppDialogs } from "./connections/apps.tsx";
 import { FolderStyle } from "./navigation/look.tsx";
 import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
 import { searchShortcut, SearchResults } from "./navigation/search.tsx";
-import { enter, Button, Dialog, IconButton, Shell, HistoryButtons, t } from "@luft/porcelain";
+import { colors, enter, Button, Dialog, IconButton, Shell, HistoryButtons, t } from "@luft/porcelain";
 import { ActionsMenu, FileDialogs } from "./actions.tsx";
+import { Progress } from "./files/progress.tsx";
 import { Inspector } from "./art.tsx";
 import { Files } from "./files.tsx";
 import { browser, type Browser } from "./model.ts";
@@ -161,14 +162,19 @@ export function Main() {
           !app.searching() &&
           app.details() && (
             <view
-              class="shrink-0 bg-surface"
-              style={() => ({ ...enter(14), ...(compact() ? { position: "absolute", inset: [0, 0, 0, null] } : {}) })}
+              class="shrink-0"
+              style={() => ({
+                ...enter(14),
+                background: colors.surface,
+                ...(compact() ? { position: "absolute", inset: [0, 0, 0, null] } : {}),
+              })}
             >
               <Inspector app={app} />
             </view>
           )
         }
       </view>
+      <Progress app={app} />
       {() => !app.searching() && <Status app={app} />}
     </Shell>
   );

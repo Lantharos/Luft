@@ -51,16 +51,22 @@ pub struct Measurements {
 }
 
 struct Inner {
-    events: Events,
+    emit: Box<dyn Fn(Measurement) + Send + Sync>,
     next_id: AtomicU64,
     active: Mutex<Vec<(u64, Arc<AtomicBool>)>>,
 }
 
 impl Measurements {
     pub fn new(events: Events) -> Self {
+        Self::observed(move |value| {
+            events.emit(MEASURE_PROGRESS, value);
+        })
+    }
+
+    pub fn observed(report: impl Fn(Measurement) + Send + Sync + 'static) -> Self {
         Self {
             inner: Arc::new(Inner {
-                events,
+                emit: Box::new(report),
                 next_id: AtomicU64::new(1),
                 active: Mutex::default(),
             }),
@@ -120,16 +126,13 @@ impl Inner {
     }
 
     fn report(&self, id: u64, totals: &Totals, done: bool) {
-        self.events.emit(
-            MEASURE_PROGRESS,
-            Measurement {
-                id,
-                bytes: totals.bytes.load(Ordering::Relaxed),
-                files: totals.files.load(Ordering::Relaxed),
-                folders: totals.folders.load(Ordering::Relaxed),
-                done,
-            },
-        );
+        (self.emit)(Measurement {
+            id,
+            bytes: totals.bytes.load(Ordering::Relaxed),
+            files: totals.files.load(Ordering::Relaxed),
+            folders: totals.folders.load(Ordering::Relaxed),
+            done,
+        });
     }
 }
 

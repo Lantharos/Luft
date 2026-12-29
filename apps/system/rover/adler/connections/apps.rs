@@ -36,6 +36,26 @@ pub fn request(topic: &str, json: &str, out: &Sender) -> bool {
                 });
             }
         }
+        "rover.space" => {
+            if let Ok(uri) = serde_json::from_str::<String>(json)
+                && let Some(path) = local(&uri)
+                && let Err(error) = rover_lib::explore_space(&path, None)
+            {
+                out.send("rover.locationError", &[error]);
+            }
+        }
+        "rover.defaultApp" => {
+            if let Ok((uri, id)) = serde_json::from_str::<(String, String)>(json)
+                && let Some(path) = local(&uri)
+            {
+                let out = out.clone();
+                gio::spawn_blocking(move || {
+                    if let Err(error) = rover_lib::set_default_app(&path, &id) {
+                        out.send("rover.locationError", &[error]);
+                    }
+                });
+            }
+        }
         "rover.launchWith" => {
             if let Ok((uri, id)) = serde_json::from_str::<(String, String)>(json)
                 && let Some(path) = local(&uri)

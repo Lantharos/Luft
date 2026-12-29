@@ -1,4 +1,5 @@
 import { EmptyState, FolderFailure } from "./listing/empty.tsx";
+import { gutter, marquee } from "./listing/marquee";
 import { grid } from "./listing/groups";
 import { fields, Head, Cells } from "./listing/fields";
 import { For, batch, createEffect, createMemo, createSignal, onKey, tone, type Style } from "@lantharos/adler";
@@ -79,6 +80,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const limit = createMemo(() => Math.max(0, groups.height() - height()));
   const offset = createMemo(() => Math.min(limit(), scroll()));
   const visible = () => groups.visible(offset(), height());
+  const area = marquee(app, groups, width, offset);
 
   createEffect(() => {
     app.location();
@@ -103,7 +105,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
 
   let background: [number, number] = [0, 0];
   onKey((key) => {
-    if (textFocused() || dialogOpen() || app.dialog() || app.menu() || app.busy()) return;
+    if (textFocused() || dialogOpen() || app.dialog() || app.menu()) return;
     const move = (index: number) => moveTo(index, key.shift);
     const entry = app.selected();
     if (key.alt || key.ctrl || key.logo) return;
@@ -116,6 +118,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
     const page = Math.max(1, Math.floor(height() / rowHeight()));
     switch (key.key) {
       case "Escape":
+        area.finish();
         return app.select(null);
       case "BackSpace":
         return app.up();
@@ -152,7 +155,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
     return {
       width: size - (app.list() ? 0 : 6),
       height: rowHeight() - (app.list() ? 0 : 6),
-      inset: [top, null, null, left + (app.list() ? 0 : 3)],
+      inset: [top, null, null, gutter + left + (app.list() ? 0 : 3)],
       radius: app.list() ? 9 : 13,
       opacity: app.cutItems().has(entry.uri) ? 0.55 : 1,
       background: selected ? selection : undefined,
@@ -165,15 +168,16 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
     <view class="flex-col grow min-w-0 w-0 pt-2">
       {() => showHead() && <Head app={app} fields={layout} />}
       <view
-        class="relative grow min-h-0 overflow-hidden mx-5"
+        class="relative grow min-h-0 overflow-hidden"
         accessibility={{ role: "list", label: t("rover-pane-label") }}
         onLayout={(w, h) =>
           batch(() => {
-            setWidth(w);
+            setWidth(Math.max(0, w - 2 * gutter));
             setHeight(h);
           })
         }
-        onClick={() => app.select(null)}
+        onDrag={area.drag}
+        onClick={area.clear}
         onMenu={(x, y) => {
           if (!app.busy()) {
             background = [x, y];
@@ -182,7 +186,12 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
           }
         }}
         onFiles={app.dropTarget()}
-        onScroll={(delta) => setScroll(Math.max(0, Math.min(limit(), offset() + delta)))}
+        onScroll={(delta) =>
+          batch(() => {
+            setScroll(Math.max(0, Math.min(limit(), offset() + delta)));
+            area.update();
+          })
+        }
         style={() => ({ scrollFade: [Math.min(16, offset()), Math.min(16, limit() - offset())] })}
       >
         {() => app.folder() && !app.files().length && <Empty app={app} />}
@@ -190,7 +199,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
         <For each={() => groups.labels(offset(), height())} by={(g) => g.key}>
           {(group) => (
             <view
-              class="absolute w-full h-9 items-center px-2 gap-2 text-sm"
+              class="absolute w-full h-9 items-center px-7 gap-2 text-sm"
               style={() => ({ y: group().top - offset() })}
             >
               <view class="font-semibold">{() => group().label}</view>
@@ -239,6 +248,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
             );
           }}
         </For>
+        {area.overlay}
       </view>
     </view>
   );

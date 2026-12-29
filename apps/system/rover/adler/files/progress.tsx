@@ -1,5 +1,5 @@
-import { createMemo, createSignal, feed, post } from "@lantharos/adler";
-import { bytes, Button, Dialog, Icon, Spinner, Switch, colors, t, formats } from "@luft/porcelain";
+import { after, createEffect, createMemo, createSignal, feed, onCleanup, post } from "@lantharos/adler";
+import { bytes, Button, Dialog, Icon, IconButton, Spinner, Switch, colors, t, formats } from "@luft/porcelain";
 import type { Browser } from "../model.ts";
 
 interface ConflictItem {
@@ -22,6 +22,7 @@ interface Transfer {
   totalItems: number;
   bytesProcessed: number;
   totalBytes: number;
+  startedAt: number;
   conflict: { source: ConflictItem; target: ConflictItem } | null;
 }
 const operation = feed<Transfer | null>("operation.transfer");
@@ -38,14 +39,17 @@ function Details({ entry, heading }: { entry: ConflictItem; heading: string }) {
       <view class="flex-col gap-1 items-end">
         {!entry.isDir && <view class="text-sm">{bytes(entry.size)}</view>}
         <view class="text-muted text-[13px]">
-          {entry.modified ? new Date(entry.modified * 1000).toLocaleString(formats) : t("rover-conflict-modified-unknown")}
+          {entry.modified
+            ? new Date(entry.modified * 1000).toLocaleString(formats)
+            : t("rover-conflict-modified-unknown")}
         </view>
       </view>
     </view>
   );
 }
 
-function Conflict({ app, op }: { app: Browser; op: Transfer }) {
+export const conflict = createMemo(() => (operation()?.conflict ? operation() : null));
+export function Conflict({ app, op }: { app: Browser; op: Transfer }) {
   const { source, target } = op.conflict!;
   const merge = source.isDir && target.isDir;
   const [apply, toggle] = createSignal(false);
@@ -114,31 +118,13 @@ function Running({ app }: { app: Browser }) {
     return op.currentFile || op.destinationLabel || "";
   });
   return (
-    <Dialog
-      title={title}
-      onClose={() => {
-        if (!stopped()) app.cancel();
-      }}
-      actions={
-        <>
-          {() =>
-            !!operation() &&
-            !stopped() && (
-              <Button
-                label={t(paused() ? "rover-operation-resume" : "rover-operation-pause")}
-                onClick={() => post("operation.pause", !paused())}
-              />
-            )
-          }
-          <Button label={t("ui-dialog-cancel")} disabled={stopped} onClick={app.cancel} />
-        </>
-      }
-    >
-      <view class="flex-col gap-2">
+    <view class="shrink-0 items-center mx-3 my-1 px-4 py-3 gap-3 rounded-[14px] bg-raised">
+      {() => fraction() == null && <Spinner />}
+      <view class="grow min-w-0 flex-col gap-1.5">
         <view class="items-center gap-3">
-          {() => fraction() == null && <Spinner />}
-          <view class="text-sm text-text grow min-w-0 truncate">{status}</view>
-          <view class="text-sm text-muted">
+          <view class="text-sm font-semibold">{title}</view>
+          <view class="text-sm text-muted grow min-w-0 truncate">{status}</view>
+          <view class="text-[13px] text-muted tabular-nums">
             {() => (fraction() != null ? t("rover-operation-percent", { percent: Math.round(fraction()! * 100) }) : "")}
           </view>
         </view>
@@ -147,28 +133,106 @@ function Running({ app }: { app: Browser }) {
             <view class="h-1.5 rounded-full bg-selected">
               <view
                 class="rounded-full"
-                style={() => ({ width: `${(fraction() ?? 0) * 100}%`, background: paused() ? colors.muted : colors.accent })}
+                style={() => ({
+                  width: `${(fraction() ?? 0) * 100}%`,
+                  background: paused() ? colors.muted : colors.accent,
+                })}
               />
             </view>
           )
         }
-        {() => {
-          const op = operation();
-          if (!op) return;
-          return (
-            <view class="text-[13px] text-muted">
-              {op.totalBytes
-                ? t("rover-operation-bytes", { done: bytes(op.bytesProcessed), total: bytes(op.totalBytes) })
-                : t("rover-operation-items", { done: op.itemsProcessed, count: op.totalItems })}
-            </view>
-          );
-        }}
+        <view class="text-[13px] text-muted truncate tabular-nums">
+          {() => {
+            const op = operation();
+            if (!op || op.phase === "Finalizing") return "";
+            if (!op.totalBytes) return t("rover-operation-items", { done: op.itemsProcessed, count: op.totalItems });
+            const amount = { done: bytes(op.bytesProcessed), total: bytes(op.totalBytes) };
+            if (op.status !== "InProgress" || !op.bytesProcessed) return t("rover-operation-bytes", amount);
+            const rate = op.bytesProcessed / Math.max(0.75, (Date.now() - op.startedAt) / 1000);
+            const seconds = (op.totalBytes - op.bytesProcessed) / rate;
+            const value = { ...amount, rate: bytes(rate) };
+            if (seconds < 1) return t("rover-operation-bytes-rate", value);
+            const left =
+              seconds >= 3600
+                ? hours.format(Math.ceil(seconds / 3600))
+                : seconds >= 60
+                  ? minutes.format(Math.ceil(seconds / 60))
+                  : secs.format(Math.ceil(seconds));
+            return t("rover-operation-bytes-left", { ...value, left });
+          }}
+        </view>
       </view>
-    </Dialog>
+      {() =>
+        !!operation() &&
+        !stopped() && (
+          <IconButton
+            icon={paused() ? "media-playback-start" : "media-playback-pause"}
+            label={t(paused() ? "rover-operation-resume" : "rover-operation-pause")}
+            onClick={() => post("operation.pause", !paused())}
+          />
+        )
+      }
+      <IconButton icon="x" label={t("ui-dialog-cancel")} disabled={stopped} onClick={app.cancel} />
+    </view>
   );
 }
 
+const unit = (unit: string) => new Intl.NumberFormat(formats, { style: "unit", unit, unitDisplay: "short" });
+const secs = unit("second"),
+  minutes = unit("minute"),
+  hours = unit("hour");
+interface Finished extends Pick<Transfer, "status" | "phase" | "opType" | "destinationLabel" | "totalItems"> {
+  leftOut: number;
+  duration: number;
+  full: string | null;
+}
+
 export function Progress({ app }: { app: Browser }) {
-  const conflict = createMemo(() => (operation()?.conflict ? operation() : null));
-  return () => (conflict() ? <Conflict app={app} op={conflict()!} /> : <Running app={app} />);
+  const finished = feed<Finished>("operation.finished");
+  const [notice, show] = createSignal<Finished | null>(null);
+  createEffect(() => {
+    const op = finished();
+    if (!op || (!op.full && op.status === "Failed")) return;
+    const safe = op.phase === "SafeToEject";
+    if (!safe && !op.leftOut && !op.full && op.duration < 650) return;
+    show(op);
+    onCleanup(after(op.full || op.leftOut ? 20000 : safe ? 8000 : 2500, () => show(null)));
+  });
+  createEffect(() => {
+    if (app.busy()) show(null);
+  });
+  return () => {
+    if (app.busy()) return app.pending() && !conflict() && <Running app={app} />;
+    const op = notice();
+    if (!op) return;
+    const dismiss = () => show(null);
+    const title = op.full
+      ? t("rover-operation-failed")
+      : op.status === "Cancelled"
+        ? t("rover-operation-cancelled")
+        : op.phase === "SafeToEject"
+          ? t("rover-operation-safe-to-eject")
+          : t("rover-operation-done", { operation: op.opType.toLowerCase() });
+    const detail = op.leftOut
+      ? t("rover-operation-left-out", { count: op.leftOut })
+      : op.destinationLabel ||
+        (op.status === "Completed" ? t("rover-operation-finished", { count: op.totalItems }) : "");
+    return (
+      <view class="shrink-0 items-center mx-3 my-1 px-4 py-2 gap-3 rounded-[14px] bg-raised">
+        <Icon name={op.status === "Completed" ? "check" : "info"} size={18} />
+        <view class="text-sm font-semibold">{title}</view>
+        <view class="text-[13px] text-muted grow min-w-0 truncate">{detail}</view>
+        {op.full && (
+          <Button
+            label={t("rover-free-up-space")}
+            onClick={() => {
+              post("rover.space", op.full);
+              dismiss();
+            }}
+          />
+        )}
+        <IconButton label={t("ui-dialog-close")} icon="x" onClick={dismiss} />
+      </view>
+    );
+  };
 }

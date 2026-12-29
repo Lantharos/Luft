@@ -15,13 +15,14 @@ import {
 } from "@lantharos/adler";
 import { colors, Icon, Spinner, Switch, dialogOpen, focusSearch, t } from "@luft/porcelain";
 import { EmptyState } from "../listing/empty.tsx";
-import { fileColor, folderColor } from "../art.tsx";
+import { classify, fileTints, symbols } from "../listing/types.ts";
 import { label, type Browser } from "../model.ts";
 
 interface Hit {
   name: string;
   uri: string;
   directory: boolean;
+  mime: string | null;
   path: string;
   parent: string;
   thumbnail: string | null;
@@ -137,6 +138,7 @@ export function SearchResults({ app }: { app: Browser }) {
       .slice(0, 2000)
       .map((e) => ({
         name: e.name,
+        mime: e.mimeType ?? null,
         uri: e.uri,
         thumbnail: e.thumbnail,
         directory: e.directory,
@@ -265,6 +267,7 @@ export function SearchResults({ app }: { app: Browser }) {
         >
           {(value) => {
             const hit = value().hit;
+            const type = classify(hit.directory, hit.mime);
             const path = hit.path || label(app.current()!);
             return (
               <view
@@ -281,11 +284,7 @@ export function SearchResults({ app }: { app: Browser }) {
                   {hit.thumbnail ? (
                     <image src={hit.thumbnail} class="size-10 rounded-[7px]" fit="cover" />
                   ) : (
-                    <Icon
-                      name={hit.directory ? "folder" : "text-x-generic"}
-                      size={28}
-                      color={hit.directory ? folderColor : fileColor}
-                    />
+                    <Icon name={symbols[type]} size={28} color={fileTints[type]} />
                   )}
                 </view>
                 <view class="grow min-w-0 flex-col gap-1">

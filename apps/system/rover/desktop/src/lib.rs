@@ -20,9 +20,13 @@ pub use details::inspect::{
     open_with,
 };
 pub use details::look::{FolderLook, read as folder_look, set as set_folder_look};
+pub use details::properties::{
+    Measurements, program_allowed, set_default_app, set_program_allowed,
+};
 pub use encryption::hold::{HOLD_FILE, HOLD_VAULT, hold_file, hold_vault};
 pub use encryption::native as vaults;
-pub use files::entries::{create_empty_file, create_empty_folder, rename_entry};
+pub use files::entries::{create_empty_file, create_empty_folder, named_mime_type, rename_entry};
+pub use files::folders::list_folders;
 pub use files::trash::{Trashed, put as trash_item, put_denied, put_or_defer, restore_item};
 pub use history::native as transfers;
 pub use integration::file_actions;
@@ -36,6 +40,7 @@ pub use integration::{
     confinement::current as chooser_confinement,
     portal::run_native as run_native_portal,
 };
+pub use locations::drives::{explore as explore_space, usage as drive_usage};
 pub use locations::network as servers;
 
 const APP_NAME: &str = "Rover";

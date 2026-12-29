@@ -74,9 +74,11 @@ export function tabs(app: Browser) {
       const uris = reveal.get(place.uri);
       if (uris) {
         reveal.delete(place.uri);
-        if (app.folder()?.entries.some((e) => e.hidden && uris.includes(e.uri))) app.showHidden(true);
+        const targets = new Set(uris);
+        const entries = app.folder()!.entries.filter((entry) => targets.has(entry.uri));
+        if (entries.some((entry) => entry.hidden)) app.showHidden(true);
         app.choose(uris);
-        if (request?.[1]) app.inspect(false);
+        if (request?.[1]) app.inspect(false, entries);
       }
     });
   });

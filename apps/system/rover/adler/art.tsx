@@ -1,14 +1,14 @@
-import { fileKind, type FileKind } from "../src/lib/utils/classify.ts";
+import { classify, fileTints, symbols, folderColor, fileColor } from "./listing/types.ts";
+import type { FileKind } from "../src/lib/utils/classify.ts";
 import { folderTint } from "./navigation/look.tsx";
-import { createMemo, feed, onKey, post } from "@lantharos/adler";
+import { DefaultApp } from "./connections/apps.tsx";
+import { createMemo, feed, onCleanup, onKey, post } from "@lantharos/adler";
 import { Reading, type Text } from "./preview/text";
 import { loadSnippet, Snippet, Details } from "./preview/snippet";
 import { Preview, previewKind } from "./preview/view";
-import { bytes, colors, Button, Dialog, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
-import { kind, label, type Browser, type Entry } from "./model.ts";
+import { bytes, colors, Button, Dialog, Icon, IconButton, Scroll, Spinner, Switch, t } from "@luft/porcelain";
+import { kind, label, type Browser, type Entry, type Place } from "./model.ts";
 
-export const folderColor = colors.accent;
-export const fileColor = colors.soft;
 const photoShadow = { y: 2, blur: 5, color: "#00000024" };
 
 export function Art(props: { entry: Entry; size: number; height: number; app: Browser }) {
@@ -28,7 +28,9 @@ export function Art(props: { entry: Entry; size: number; height: number; app: Br
     <Icon
       name={entry.look?.icon ?? folder?.icon ?? entry.icon}
       size={size}
-      color={entry.directory ? (folderTint(entry.look?.color) ?? folderColor) : fileColor}
+      color={
+        entry.directory ? (folderTint(entry.look?.color) ?? folderColor) : fileTints[classify(false, entry.mimeType)]
+      }
     />
   );
 }
@@ -41,18 +43,6 @@ function Attribute(props: { name: string; value: string }) {
     </view>
   );
 }
-
-const symbols: Record<FileKind, string> = {
-  folder: "folder",
-  image: "image",
-  video: "video",
-  document: "file-text",
-  audio: "music",
-  archive: "archive",
-  code: "code",
-  package: "package",
-  file: "files",
-};
 
 function overview(entries: Entry[]) {
   const photos: string[] = [];
@@ -67,7 +57,7 @@ function overview(entries: Entry[]) {
       const cached = kinds.get(mimeType);
       if (cached) type = cached;
       else {
-        type = fileKind({ isDir: false, mimeType });
+        type = classify(false, mimeType);
         kinds.set(mimeType, type);
       }
       size += entry.bytes;
@@ -119,7 +109,7 @@ function Contents({ types }: Pick<ReturnType<typeof overview>, "types">) {
       <view class="text-sm font-semibold pb-1">{t("rover-details-contains")}</view>
       {types.map(([type, count]) => (
         <view class="items-center gap-2.5">
-          <Icon name={symbols[type]} size={15} color={colors.muted} />
+          <Icon name={symbols[type]} size={15} color={fileTints[type]} />
           <view class="grow min-w-0 truncate text-[13px]">{t("rover-group-" + type)}</view>
           <view class="text-[13px] tabular-nums text-muted">{count}</view>
         </view>
@@ -185,9 +175,7 @@ export function Inspector({ app }: { app: Browser }) {
                     {preview && (
                       <IconButton label={t("rover-menu-quick-look")} icon="eye" onClick={() => app.inspect(true)} />
                     )}
-                    {entry && (
-                      <IconButton label={t("rover-menu-properties")} icon="info" onClick={() => app.inspect(false)} />
-                    )}
+                    <IconButton label={t("rover-menu-properties")} icon="info" onClick={() => app.inspect(false)} />
                   </view>
                 )}
                 {group && group.types.length > 0 && <Contents types={group.types} />}
@@ -224,7 +212,122 @@ export function Inspector({ app }: { app: Browser }) {
   );
 }
 
+interface Totals {
+  bytes: number;
+  files: number;
+  folders: number;
+  done: boolean;
+}
+
+const measurement = feed<[number, Totals]>("rover.measurement");
+let serial = 0;
+function MeasuredSize({ entries }: { entries: Entry[] }) {
+  if (!entries.every((entry) => entry.uri.startsWith("file:") && !entry.locked)) return null;
+  const token = ++serial;
+  post("rover.measure", [token, entries.map((entry) => entry.uri)]);
+  onCleanup(() => post("rover.measure", null));
+  return () => {
+    const result = measurement();
+    const total = result?.[0] === token ? result[1] : undefined;
+    return (
+      <view class="items-center gap-2">
+        {!total?.done && <Spinner />}
+        <view class="grow min-w-0 flex-col">
+          <Attribute
+            name={t("rover-properties-size")}
+            value={
+              total
+                ? t(total.folders ? "rover-properties-contents-folders" : "rover-properties-contents", {
+                    size: bytes(total.bytes),
+                    files: total.files,
+                    folders: total.folders,
+                  })
+                : t("rover-properties-measuring")
+            }
+          />
+        </view>
+      </view>
+    );
+  };
+}
+
+export function Multiple({ app, entries }: { app: Browser; entries: Entry[] }) {
+  const group = overview(entries);
+  const parents = new Set(entries.map((entry) => entry.uri.slice(0, entry.uri.lastIndexOf("/"))));
+  const parent = app.current();
+  return (
+    <Dialog
+      title={t("rover-properties-items", { count: entries.length })}
+      onClose={app.close}
+      actions={<Button label={t("rover-properties-done")} onClick={app.close} />}
+    >
+      <Attribute name={t("rover-properties-kind")} value={group.summary} />
+      {entries.every((entry) => entry.uri.startsWith("file:") && !entry.locked) ? (
+        <MeasuredSize entries={entries} />
+      ) : (
+        group.size && <Attribute name={t("rover-properties-size")} value={group.size} />
+      )}
+      {parent && (
+        <Attribute
+          name={t("rover-properties-location")}
+          value={parents.size > 1 ? t("rover-properties-several-folders") : label(parent)}
+        />
+      )}
+      <Contents types={group.types} />
+    </Dialog>
+  );
+}
+
+export function Drive({ app, drive }: { app: Browser; drive: Place }) {
+  const usage = feed<[string, string, [string, string, string] | null]>("rover.usage");
+  post("rover.usage", drive.uri);
+  return (
+    <Dialog
+      title={drive.uri === "file:///" ? label(drive) : drive.name}
+      onClose={app.close}
+      actions={
+        <>
+          <Button
+            label={t("rover-free-up-space")}
+            onClick={() => {
+              app.close();
+              post("rover.space", drive.uri);
+            }}
+          />
+          <Button label={t("rover-properties-done")} onClick={app.close} />
+        </>
+      }
+    >
+      <view class="justify-center">
+        <Icon name={drive.icon} size={58} />
+      </view>
+      <Attribute name={t("rover-properties-kind")} value={t("rover-properties-kind-drive")} />
+
+      {() => {
+        const result = usage();
+        if (result?.[0] !== drive.uri) return <Spinner />;
+        const [, location, space] = result;
+        return (
+          <view class="flex-col gap-2">
+            <Attribute name={t("rover-properties-location")} value={location} />
+            {space && (
+              <Attribute
+                name={t("rover-properties-size")}
+                value={t("rover-properties-drive-size", { used: space[0], total: space[2] })}
+              />
+            )}
+            {space && <Attribute name={t("rover-properties-free")} value={space[1]} />}
+          </view>
+        );
+      }}
+    </Dialog>
+  );
+}
+
 interface Metadata {
+  accessed: string | null;
+  allowed: boolean | null;
+  dimensions: [number, number] | null;
   location: string;
   identity: string | null;
   owner: string | null;
@@ -307,13 +410,23 @@ export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; p
             <view class="text-sm text-muted">{t("rover-preview-binary")}</view>
           );
         return (
-          <view class="flex-col gap-3">
+          <view class="flex-col gap-2">
             <view class="justify-center">
               <Art app={app} entry={entry} height={82} size={52} />
             </view>
             <view class="text-sm text-muted text-center truncate">{info.location}</view>
             <Attribute name={t("rover-properties-kind")} value={kind(entry)} />
-            {entry.size && (
+            {!preview && entry.directory && <MeasuredSize entries={[entry]} />}
+            {info.dimensions && (
+              <Attribute
+                name={t("rover-properties-dimensions")}
+                value={t("rover-properties-pixels", {
+                  width: String(info.dimensions[0]),
+                  height: String(info.dimensions[1]),
+                })}
+              />
+            )}
+            {!entry.directory && entry.size && (
               <Attribute
                 name={t("rover-properties-size")}
                 value={t("rover-properties-file-size", { size: entry.size, bytes: entry.bytes })}
@@ -322,6 +435,20 @@ export function Inspect({ app, entry, preview }: { app: Browser; entry: Entry; p
             {info.target && <Attribute name={t("rover-properties-points-to")} value={info.target} />}
             {info.created && <Attribute name={t("rover-properties-created")} value={info.created} />}
             {info.modified && <Attribute name={t("rover-properties-modified")} value={info.modified} />}
+            {info.accessed && <Attribute name={t("rover-properties-opened")} value={info.accessed} />}
+            {!preview && !entry.directory && !entry.locked && !app.virtual() && entry.uri.startsWith("file:") && (
+              <DefaultApp uri={entry.uri} closeProperties={app.close} />
+            )}
+            {info.allowed !== null && info.identity && !app.virtual() && localChild() && (
+              <view class="items-center gap-2">
+                <view class="grow text-[13px]">{t("rover-properties-allow-running")}</view>
+                <Switch
+                  label={t("rover-properties-allow-running")}
+                  checked={info.allowed}
+                  onChange={(value) => post("rover.allow", [entry.uri, info.identity, value])}
+                />
+              </view>
+            )}
             {info.owner && (
               <Attribute
                 name={t("rover-properties-owner")}

@@ -1,5 +1,5 @@
 import { appActions } from "./connections/apps.tsx";
-import { Progress } from "./files/progress.tsx";
+import { Conflict, conflict } from "./files/progress.tsx";
 import { customize } from "./navigation/look.tsx";
 import { pins } from "./navigation/address.tsx";
 import { post, createMemo, createSignal, onCleanup, type Key } from "@lantharos/adler";
@@ -8,7 +8,8 @@ import { connectionItems, isCloudDocument } from "./connections/index.tsx";
 import { openServer } from "./navigation/server.tsx";
 import { RenameMany } from "./files/rename.tsx";
 import { Compress, Permissions } from "./files/edits.tsx";
-import { Art, fileColor, folderColor, Inspect } from "./art.tsx";
+import { fileColor, folderColor } from "./listing/types.ts";
+import { Art, Inspect, Multiple, Drive } from "./art.tsx";
 import type { Tabs } from "./navigation/tabs.tsx";
 import type { Browser } from "./model.ts";
 import type { DialogState } from "./files/state.ts";
@@ -83,8 +84,9 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
     }
     if (!app.virtual() && entries.length) add("rover-menu-move-to-trash", "trash", app.remove, "Del");
   }
-  if (entries.length === 1) {
-    if (!entries[0]!.directory) add("rover-menu-quick-look", "eye", () => app.inspect(true), "␣");
+  if (entries.length) {
+    if (entries.length === 1 && !entries[0]!.directory)
+      add("rover-menu-quick-look", "eye", () => app.inspect(true), "␣");
     add("rover-menu-properties", "info", () => app.inspect(false), `${alt}+↵`);
   }
   if (!app.virtual() && app.location()?.startsWith("file:")) {
@@ -97,10 +99,12 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): Item[
     }
     if (entries.length && entries.every((e) => e.directory && !e.locked))
       add("rover-menu-change-icon", "palette", () => customize(entries));
-    if (!toolbar && (!entries.length || (entries.length === 1 && selected?.directory && !selected.locked)))
+    if (!toolbar && (!entries.length || (entries.length === 1 && selected?.directory && !selected.locked))) {
+      add("rover-menu-explore-space", "drive-harddisk", () => post("rover.space", selected?.uri ?? app.location()));
       add(selected ? "rover-menu-open-in-terminal" : "rover-menu-terminal-here", "terminal", () =>
         post("rover.terminal", selected?.uri ?? app.location()),
       );
+    }
   }
   if (!app.inTrash()) items.push(...appActions(entries));
   const connections = items.length;
@@ -353,12 +357,14 @@ function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: 
 
 export function FileDialogs({ app }: { app: Browser }) {
   return () => {
-    if (app.pending() && app.busy()) return <Progress app={app} />;
+    if (conflict()) return <Conflict app={app} op={conflict()!} />;
     const state = app.dialog();
     if (!state) return;
     if (state.type === "renameMany") return <RenameMany app={app} entries={state.entries} />;
     if (state.type === "compress") return <Compress app={app} edit={state} />;
     if (state.type === "permissions") return <Permissions app={app} edit={state} />;
+    if (state.type === "multiple") return <Multiple app={app} entries={state.entries} />;
+    if (state.type === "drive") return <Drive app={app} drive={state.drive} />;
     if (state.type === "inspect") return <Inspect app={app} entry={state.entry} preview={state.preview} />;
     if (state.type === "error")
       return (

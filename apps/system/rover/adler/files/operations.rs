@@ -440,7 +440,18 @@ pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
         )
         .then(|| {
             let sender = out.clone();
-            Transfer::new(move |op| sender.send("operation.transfer", op))
+            Transfer::new(move |op| {
+                if let Some(end) = op.completed_at {
+                    sender.send("operation.finished", &serde_json::json!({
+                        "status": op.status, "phase": op.phase, "opType": op.op_type,
+                        "destinationLabel": op.destination_label, "duration": end - op.started_at,
+                        "leftOut": op.left_out, "totalItems": op.total_items,
+                        "full": op.full.as_ref().map(|path| File::for_path(path).uri().to_string()),
+                    }));
+                } else {
+                    sender.send("operation.transfer", op);
+                }
+            })
         });
         active.replace(Some((
             cancel.clone(),

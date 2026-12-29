@@ -26,6 +26,7 @@ struct Hit {
     uri: String,
     parent: String,
     directory: bool,
+    mime: Option<String>,
     path: String,
     thumbnail: Option<String>,
     snippet: Option<String>,
@@ -101,6 +102,11 @@ fn walk(id: u64, current: Arc<AtomicU64>, mut query: SearchQuery, out: Sender) {
         seen += 1;
         let parent = path.parent().unwrap_or(root);
         batch.items.push(Hit {
+            mime: if directory {
+                None
+            } else {
+                rover_lib::named_mime_type(&name)
+            },
             name: name.into(),
             uri: File::for_path(path).uri().into(),
             parent: File::for_path(parent).uri().into(),

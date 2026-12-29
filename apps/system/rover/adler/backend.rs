@@ -328,6 +328,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
     let mut preview = preview::worker(out.clone());
     let mut connections = connections::worker(out.clone());
     let mut operations = operations::worker(out.clone());
+    let mut measure = inspect::measurements(out.clone());
     move |topic, json| {
         if apps::request(topic, json, &out)
             || connections(topic, json, &folder)
@@ -359,6 +360,9 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
                 return;
             }
             "rover.preview" => return preview(json),
+            "rover.usage" => return inspect::usage(out.clone(), json),
+            "rover.measure" => return measure(json),
+            "rover.allow" => return inspect::program(&out, json, &folder),
             "rover.inspect" => return inspect::request(out.clone(), json),
             "visit" => {
                 let Ok(uri) = serde_json::from_str::<String>(json) else {

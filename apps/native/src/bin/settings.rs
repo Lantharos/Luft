@@ -4,5 +4,10 @@ use luft_native::{Sender, run};
 mod backend;
 
 fn main() -> Result<(), adler::Error> {
-    run("Settings", adler::interface!("settings"), backend::start)
+    run(
+        "Settings",
+        (1060, 720),
+        adler::interface!("settings"),
+        backend::start,
+    )
 }

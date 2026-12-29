@@ -1,6 +1,6 @@
 mod cursors;
 mod fonts;
-mod themes;
+pub mod themes;
 pub mod wallpaper;
 
 use luft_app::{Commands, Events};

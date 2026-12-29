@@ -1,5 +1,5 @@
 import { after, createEffect, createMemo, createSignal, displaysOn, feed, onCleanup } from "@lantharos/adler";
-import { colors, Button, Dialog, IconButton, language, Switch, t } from "@luft/porcelain";
+import { colors, Icon, Button, Dialog, IconButton, language, Switch, t } from "@luft/porcelain";
 import type { Clock, Zone } from "../../src/lib/bindings";
 import {
   city,
@@ -9,9 +9,9 @@ import {
   toEpoch,
   wallTime,
 } from "../../src/lib/panels/system/language/datetime/wall";
-import { change, read, row, toggle } from "../controls";
+import { change, read, row } from "../controls";
 import { close, run } from "../connections/common";
-import { computer, dialog, Feature, info, jump, picker, setDialog } from "../sections/shared";
+import { computer, dialog, chooseOption, jump, setDialog } from "../sections/shared";
 
 const hour12 = () => read("interface.clock-format") === "12h";
 
@@ -189,7 +189,7 @@ function editTime(zone: string, locale: string) {
   ));
 }
 
-function ticker() {
+export function ticker() {
   const [now, setNow] = createSignal(Date.now());
   createEffect(() => {
     if (!displaysOn()) return;
@@ -206,11 +206,11 @@ function ticker() {
   return now;
 }
 
-export function ClockSettings({ locale }: { locale: () => string }) {
+export function ClockSettings({ locale, now }: { locale: () => string; now: () => number }) {
   const clock = feed<Clock | null>("settings.clock"),
     zones = feed<Zone[] | null>("settings.zones");
   const zone = createMemo(() => clock()?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
-  const now = ticker();
+
   const date = createMemo(() => new Intl.DateTimeFormat(locale(), { dateStyle: "full", timeZone: zone() }));
   const time = createMemo(
     () =>
@@ -231,37 +231,105 @@ export function ClockSettings({ locale }: { locale: () => string }) {
       .sort((a, b) => a.label.localeCompare(b.label)),
   );
   const minute = createMemo(() => Math.floor(now() / 60000) * 60000);
-  const place = createMemo(() => [city(zone()), offsetLabel(offsetMinutes(zone(), minute()))].join(" · "));
+  const hands = createMemo(() => wallTime(zone(), minute()));
+  const [wide, resize] = createSignal(false);
+  const hand = (angle: () => number, length: number, width: number) => (
+    <view class="absolute inset-0 flex-col items-center" style={() => ({ rotate: angle() })}>
+      <view class="rounded-full bg-text" style={{ width, height: length + 3, margin: [43 - length, 0, 0, 0] }} />
+    </view>
+  );
+  const automatic = () => read<boolean>("datetime.automatic-timezone");
+  const chooseZone = () =>
+    chooseOption(t("settings-datetime-zone"), choices(), zone, (timezone) => run("timezone", { timezone }));
+  const place = createMemo(() => {
+    const country = zones()?.find((entry) => entry.id === zone())?.country;
+    const offset = offsetLabel(offsetMinutes(zone(), minute()));
+    return country ? t("settings-datetime-zone-description", { place: names.of(country) ?? country, offset }) : offset;
+  });
+  const editable = () => !computer().preview && clock() && !managed && !automatic() && choices().length > 0;
   return (
-    <>
-      <Feature title={() => time().format(now())} description={() => date().format(minute())} icon="clock">
-        <view class="text-sm text-muted truncate" style={{ maxWidth: "43%" }}>
-          {place}
+    <view class="gap-3 flex-wrap" onLayout={(w) => resize(w >= 620)}>
+      <view class="items-center gap-4 p-5 bg-raised rounded-[18px] w-0" style={{ grow: 1.7, minWidth: 278 }}>
+        {() =>
+          wide() && (
+            <view class="relative size-[86px] rounded-full bg-surface shrink-0 items-center justify-center">
+              {Array.from({ length: 12 }, (_, i) => (
+                <view class="absolute inset-0 flex-col items-center" style={{ rotate: 30 * i }}>
+                  <view
+                    class="w-[2px] h-[5px] mt-1 rounded-full"
+                    style={{ background: i % 3 === 0 ? colors.text : colors.muted }}
+                  />
+                </view>
+              ))}
+              {hand(() => hands().hour * 30 + hands().minute / 2, 21, 4)}
+              {hand(() => hands().minute * 6, 31, 3)}
+              <view class="size-2 rounded-full bg-accent" />
+            </view>
+          )
+        }
+        <view class="flex-col grow min-w-0 gap-1">
+          <view class="font-semibold tabular-nums truncate" style={() => ({ fontSize: wide() && !hour12() ? 40 : 32 })}>
+            {() => time().format(now())}
+          </view>
+          <view class="text-sm text-muted truncate">{() => date().format(minute())}</view>
+          {() => {
+            const data = clock();
+            if (!data || computer().preview) return;
+            const label = t("settings-datetime-automatic");
+            return (
+              <view class="gap-2 mt-2 items-center flex-wrap">
+                {data.canAutomatic && (
+                  <>
+                    <Switch label={label} checked={data.automatic} onChange={(enabled) => run("automatic", { enabled })} />
+                    <view class="text-[13px]">{label}</view>
+                  </>
+                )}
+                {!data.automatic && (
+                  <Button label={t("settings-datetime-set-title")} onClick={() => editTime(data.timezone, locale())} />
+                )}
+              </view>
+            );
+          }}
         </view>
-      </Feature>
-      {() => {
-        const data = clock();
-        if (!data || computer().preview) return;
-        const automatic = read("datetime.automatic-timezone");
-        const label = t("settings-datetime-automatic");
-        return (
-          <>
-            {data.canAutomatic &&
-              row(
-                label,
-                <Switch label={label} checked={data.automatic} onChange={(enabled) => run("automatic", { enabled })} />,
-              )}
-            {!data.automatic && jump(t("settings-datetime-set-title"), () => editTime(data.timezone, locale()))}
-            {!managed && toggle("datetime.automatic-timezone", "settings-datetime-automatic-zone")}
-            {automatic && !read("location.enabled") && (
-              <view class="text-sm text-muted mb-2">{t("settings-datetime-automatic-zone-location-off")}</view>
-            )}
-            {managed || automatic || !choices().length
-              ? info("settings-datetime-zone", city(data.timezone))
-              : picker(t("settings-datetime-zone"), choices(), zone, (timezone) => run("timezone", { timezone }))}
-          </>
-        );
-      }}
-    </>
+      </view>
+      <view class="w-0 grow flex-col gap-2 p-4 rounded-[16px] bg-raised" style={{ minWidth: 208 }}>
+        <view class="items-center gap-2 text-sm">
+          <Icon name="globe" size={16} color={colors.muted} />
+          {t("settings-datetime-zone")}
+        </view>
+        <view class="grow gap-1 flex-col justify-center">
+          {() =>
+            editable() ? (
+              jump(city(zone()), chooseZone)
+            ) : (
+              <view class="text-xl font-semibold truncate">{() => city(zone())}</view>
+            )
+          }
+          <view class="text-[13px] text-muted">{place}</view>
+        </view>
+        {() =>
+          clock() &&
+          !managed &&
+          !computer().preview && (
+            <view class="gap-2 items-center">
+              <Switch
+                label={t("settings-datetime-automatic-zone")}
+                checked={automatic}
+                onChange={(enabled) => change({ "datetime.automatic-timezone": enabled })}
+              />
+              <view class="grow min-w-0 text-[13px]">
+                {() =>
+                  t(
+                    automatic() && !read("location.enabled")
+                      ? "settings-datetime-automatic-zone-location-off"
+                      : "settings-datetime-follow-location",
+                  )
+                }
+              </view>
+            </view>
+          )
+        }
+      </view>
+    </view>
   );
 }

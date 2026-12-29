@@ -1,11 +1,11 @@
 import { createEffect, createMemo, createSignal, feed, onCleanup, type Child } from "@lantharos/adler";
-import { Button, IconButton, Spinner, t } from "@luft/porcelain";
+import { Button, colors, Icon, IconButton, Spinner, t } from "@luft/porcelain";
 import type { Extension, PageSection } from "../../src/lib/bindings";
 import { ORIGINS, PERMISSIONS } from "../../src/lib/panels/personalization/extensions/labels";
 import { leftForAppearance, shown, subpageOf } from "../../src/lib/panels/personalization/extensions/visibility";
 import { confirm, run } from "../connections/common";
 import { heading, row } from "../controls";
-import { empty, computer, Feature } from "../sections/shared";
+import { empty, computer } from "../sections/shared";
 import { declared, labeled, note, toggle } from "./controls";
 import { sections } from "./items";
 
@@ -158,21 +158,34 @@ export function ExtensionsPage() {
     if (!ext)
       return (
         <>
+          {!data[0].length ? (
+            empty("puzzle", "settings-extensions-none")
+          ) : (
+            <view class="flex-col bg-raised rounded-[16px] py-1">
+              {data[0].map((item) => (
+                <view class="items-center gap-2 pr-4">
+                  <view
+                    class="grow min-w-0 rounded-[12px] hover:bg-hover items-center px-4 py-3 gap-3"
+                    accessibility={{ role: "button", label: item.name }}
+                    onClick={() => {
+                      enter("");
+                      select(item.id);
+                    }}
+                  >
+                    <view class="grow min-w-0 flex-col gap-0.5">
+                      <view class="text-[15px] font-medium truncate">{item.name}</view>
+                      {(item.problem || item.description) && (
+                        <view class="text-[13px] text-muted truncate">{item.problem || item.description}</view>
+                      )}
+                    </view>
+                    <Icon name="chevron-right" size={14} color={colors.muted} />
+                  </view>
+                  {enabled(item)}
+                </view>
+              ))}
+            </view>
+          )}
           {!data[3] && note(t("settings-extensions-needs-volume"))}
-          {!data[0].length && empty("puzzle", "settings-extensions-none")}
-          {data[0].map((item) => (
-            <Feature icon="puzzle" title={item.name} description={item.problem || item.description}>
-              {enabled(item)}
-              <IconButton
-                icon="chevron-right"
-                label={item.name}
-                onClick={() => {
-                  enter("");
-                  select(item.id);
-                }}
-              />
-            </Feature>
-          ))}
         </>
       );
     const custom = page();

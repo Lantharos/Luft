@@ -2,7 +2,7 @@ import { AppDialogs } from "./connections/apps.tsx";
 import { FolderStyle } from "./navigation/look.tsx";
 import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
 import { searchShortcut, SearchResults } from "./navigation/search.tsx";
-import { Button, Dialog, IconButton, Shell, ToolbarGroup, t } from "@luft/porcelain";
+import { enter, Button, Dialog, IconButton, Shell, ToolbarGroup, t } from "@luft/porcelain";
 import { ActionsMenu, FileDialogs } from "./actions.tsx";
 import { Inspector } from "./art.tsx";
 import { Files } from "./files.tsx";
@@ -155,7 +155,10 @@ export function Main() {
         {() =>
           !app.searching() &&
           app.details() && (
-            <view class="shrink-0 bg-surface" style={() => (compact() ? { position: "absolute", inset: [0, 0, 0, null] } : {})}>
+            <view
+              class="shrink-0 bg-surface"
+              style={() => ({ ...enter(14), ...(compact() ? { position: "absolute", inset: [0, 0, 0, null] } : {}) })}
+            >
               <Inspector app={app} />
             </view>
           )

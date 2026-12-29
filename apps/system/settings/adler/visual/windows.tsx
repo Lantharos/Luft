@@ -1,6 +1,8 @@
-import { createMemo, type Style } from "@lantharos/adler";
+import { createSignal, createMemo, type Style } from "@lantharos/adler";
 import { change, heading, options, read, stepper } from "../controls";
-import { showcase, tile, tileIcon } from "./choices";
+import { Desktop } from "./desktop";
+import { optionTiles } from "./navigation";
+import { tile, tileIcon } from "./choices";
 import {
   GAPS,
   LAYOUTS,
@@ -29,13 +31,13 @@ function pane(active = false, style?: Style) {
   );
 }
 
-function scene(mode: TilingMode, w: number) {
+function scene(mode: TilingMode, w: number, layout: TilingLayout) {
   if (mode === "off")
     return (
       <view class="absolute inset-0">
-        {pane(false, { position: "absolute", width: "52%", height: "58%", x: w * 0.08, y: 15 })}
-        {pane(false, { position: "absolute", width: "48%", height: "49%", x: w * 0.39, y: 72 })}
-        {pane(true, { position: "absolute", width: "50%", height: "53%", x: w * 0.26, y: 41 })}
+        {pane(false, { position: "absolute", width: "52%", height: "58%", x: w * 0.08, y: w * 0.055 })}
+        {pane(false, { position: "absolute", width: "48%", height: "49%", x: w * 0.39, y: w * 0.23 })}
+        {pane(true, { position: "absolute", width: "50%", height: "53%", x: w * 0.26, y: w * 0.15 })}
       </view>
     );
   const g = (GAPS.find(({ value }) => value === read("luft.tiling-gaps"))!.pixels * w) / 1440;
@@ -47,7 +49,7 @@ function scene(mode: TilingMode, w: number) {
         {pane()}
       </view>
     );
-  const layout = read<TilingLayout>("luft.tiling-layout");
+
   return (
     <view class="absolute inset-0" style={{ gap: g, padding: [g, g, g, g] }}>
       {pane(true, { width: 0, grow: layout === "master" ? 1.22 : 1 })}
@@ -66,28 +68,48 @@ function scene(mode: TilingMode, w: number) {
   );
 }
 
+function preview(mode: TilingMode, layout?: TilingLayout) {
+  const [width, resize] = createSignal(0);
+  return (
+    <view class="w-full" style={() => ({ height: Math.max(1, width() * 0.625) })} onLayout={(w) => resize(w)}>
+      <Desktop compact>
+        <view class="absolute inset-0 pb-1.5">
+          <view class="grow">
+            {() => width() > 0 && scene(mode, width(), layout ?? read<TilingLayout>("luft.tiling-layout"))}
+          </view>
+        </view>
+        <view class="absolute bottom-0 h-1.5 w-full bg-surface opacity-70" />
+      </Desktop>
+    </view>
+  );
+}
+
 export function Windows() {
   const selected = createMemo(() => read<TilingMode>("luft.window-tiling"));
   return (
     <>
       {heading("settings-tiling-mode")}
-      {showcase(
-        MODES.map((item) => ({
-          ...item,
-          icon: { off: "app-window", tiling: "layout-grid", scrolling: "columns-3" }[item.value],
-        })),
+      {optionTiles(
+        MODES,
         selected,
         (value) => change({ "luft.window-tiling": value }),
-        scene,
+        (mode) => preview(mode),
       )}
       {() =>
-        selected() === "tiling" &&
-        options(
-          "luft.tiling-layout",
-          "settings-tiling-layout",
-          LAYOUTS.map(({ value, label }) => [value, label]),
+        selected() === "tiling" && (
+          <>
+            {heading("settings-tiling-layout")}
+            {optionTiles(
+              LAYOUTS,
+              () => read<TilingLayout>("luft.tiling-layout"),
+              (value) => change({ "luft.tiling-layout": value }),
+              (layout) => preview("tiling", layout),
+              3,
+            )}
+          </>
         )
       }
+      <view class="h-3" />
       {() =>
         selected() !== "off" && (
           <>

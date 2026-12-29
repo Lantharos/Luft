@@ -6,13 +6,15 @@ use serde::Deserialize;
 use serde_json::Value;
 use settings_lib::{brightness, datetime, power};
 
-pub async fn observe_power(out: &Sender) -> Result<(), String> {
+pub async fn observe_power(out: &Sender, history: bool) -> Result<(), String> {
     let mut changes = power::changes().await?;
     out.send("settings.power", &power::read().await?);
-    out.send(
-        "settings.history",
-        &power::charge_history(Empty {}).await.ok(),
-    );
+    if history {
+        out.send(
+            "settings.history",
+            &power::charge_history(Empty {}).await.ok(),
+        );
+    }
     while let Some(signal) = changes.next().await {
         if signal.is_ok()
             && let Ok(current) = power::read().await

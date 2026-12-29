@@ -157,6 +157,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
       radius: app.list() ? 9 : 13,
       opacity: app.cutItems().has(entry.uri) ? 0.55 : 1,
       background: selected ? selection : undefined,
+      pressed: { background: colors.selected },
       hover: { background: selected ? selection : colors.hover },
     };
   }

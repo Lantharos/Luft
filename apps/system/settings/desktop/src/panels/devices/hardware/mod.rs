@@ -2,6 +2,7 @@ mod keyboards;
 pub use keyboards::copilot_key;
 mod pointers;
 mod watch;
+pub use watch::observe;
 
 use std::sync::Once;
 

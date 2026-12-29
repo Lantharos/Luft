@@ -1,14 +1,16 @@
+import { choices, valueCard } from "../devices/tiles";
+import { tile } from "../visual/choices";
 import { levelControl } from "../devices/brightness";
-import { schedule, ClockSettings } from "../devices/clock";
+import { schedule, ClockSettings, ticker } from "../devices/clock";
 import { FORMATS, formatsSample } from "../../src/lib/panels/system/language/region/formats";
 import { MonitorLayout } from "./displays";
 import { LANGUAGES, bcp47 } from "../../../../../packages/i18n/src/locales";
-import { feed, post, outputs } from "@lantharos/adler";
+import { feed, post, outputs, createMemo } from "@lantharos/adler";
 import { language, Switch, t } from "@luft/porcelain";
-import { adjust, change, Group, heading, options, read, row, select, stepper, toggle } from "../controls";
+import { adjust, change, Group, heading, options, read, row, toggle } from "../controls";
 import { Desktop } from "../visual/desktop";
 import { Hardware, Peripherals, duration, power } from "../devices/power";
-import { computer, info, picker } from "./shared";
+import { computer, chooseOption } from "./shared";
 
 const percent = (v: number) => v + "%";
 const delay = (seconds: number) => (seconds ? duration(seconds) : t("settings-power-never"));
@@ -83,6 +85,17 @@ export function Displays() {
   );
 }
 
+function delayCard(id: string, icon: string, current: () => number, max: number, step: number, set: (value: number) => void) {
+  const options = () =>
+    Array.from({ length: max / step + 1 }, (_, index) => ({ id: index * step, label: delay(index * step) }));
+  return valueCard(
+    id,
+    icon,
+    () => delay(current()),
+    () => chooseOption(t(id), options(), current, set),
+  );
+}
+
 function sleep(battery: boolean) {
   const key = "power.sleep-inactive-" + (battery ? "battery" : "ac") + "-";
   const name = battery
@@ -90,14 +103,13 @@ function sleep(battery: boolean) {
     : power()?.battery
       ? "settings-power-suspend-plugged-in"
       : "settings-power-suspend-inactive";
-  return stepper(
+  return delayCard(
     name,
+    battery ? "battery-medium" : "hourglass",
     () => (read(key + "type") === "suspend" ? read<number>(key + "timeout") : 0),
-    (v) => change(v ? { [key + "type"]: "suspend", [key + "timeout"]: v } : { [key + "type"]: "nothing" }),
-    0,
     7200,
     300,
-    delay,
+    (v) => change(v ? { [key + "type"]: "suspend", [key + "timeout"]: v } : { [key + "type"]: "nothing" }),
   );
 }
 
@@ -106,32 +118,41 @@ export function Power() {
     <>
       <Hardware />
       {() => power()?.battery && toggle("interface.show-battery-percentage", "settings-power-show-percentage")}
-      {() =>
-        power()?.battery &&
-        (power()?.profiles?.available.length ?? 0) > 1 && (
-          <>
-            {toggle("power.power-saver-profile-on-low-battery", "settings-power-saver-low-battery")}
-            {() =>
-              read("power.power-saver-profile-on-low-battery") === true &&
-              adjust("power.power-saver-battery-level", "settings-power-saver-level", 20, 50, 5, percent)
-            }
-          </>
-        )
-      }
-      {heading("settings-power-more")}
-      <Group>
-        {toggle("power.idle-dim", "settings-power-dim")}
-        {() => read("power.idle-dim") === true && adjust("power.idle-brightness", "settings-adler-dim", 0, 100, 5, percent)}
-        {adjust("session.idle-delay", "settings-power-screen-off", 0, 3600, 60, delay)}
+      <Peripherals />
+      <view class="gap-3 flex-wrap mt-4">
+        {delayCard(
+          "settings-power-screen-off",
+          "monitor",
+          () => read<number>("session.idle-delay"),
+          3600,
+          60,
+          (v) => change({ "session.idle-delay": v }),
+        )}
         {() => sleep(false)}
         {() => power()?.battery && sleep(true)}
+      </view>
+      {heading("settings-power-more")}
+      <Group>
+        {() =>
+          power()?.battery &&
+          (power()?.profiles?.available.length ?? 0) > 1 && (
+            <>
+              {toggle("power.power-saver-profile-on-low-battery", "settings-power-saver-low-battery")}
+              {() =>
+                read("power.power-saver-profile-on-low-battery") === true &&
+                adjust("power.power-saver-battery-level", "settings-power-saver-level", 20, 50, 5, percent)
+              }
+            </>
+          )
+        }
+        {toggle("power.idle-dim", "settings-power-dim")}
+        {() => read("power.idle-dim") === true && adjust("power.idle-brightness", "settings-adler-dim", 0, 100, 5, percent)}
         {options("power.power-button-action", "settings-power-button", [
           ["suspend", "settings-power-button-suspend"],
           ["interactive", "settings-power-button-ask"],
           ["nothing", "settings-power-button-nothing"],
         ])}
       </Group>
-      <Peripherals />
     </>
   );
 }
@@ -147,33 +168,78 @@ export function Language() {
     ...FORMATS.map((id) => ({ id, label: names.of(bcp47(id)!) ?? id })).sort((a, b) => a.label.localeCompare(b.label)),
   ];
   const region = () => read<string>("locale.region");
+  const locale = () => bcp47(region() || selected()) ?? language;
+  const weekday = createMemo(() => new Intl.DateTimeFormat(locale(), { weekday: "narrow", timeZone: "UTC" }));
+  const now = ticker();
+  const clock = feed<{ timezone: string } | null>("settings.clock");
+  const minute = createMemo(() => Math.floor(now() / 60000) * 60000);
   return (
     <>
-      <ClockSettings locale={() => bcp47(region() || selected()) ?? language} />
-      <Group>
-        {computer().preview || computer().language
-          ? info("settings-region-language", available.find((item) => item.id === selected())?.label ?? selected())
-          : picker(t("settings-region-language"), available, selected, (next) => post("settings.language", next))}
-        {() => updated() && <view class="text-muted text-sm">{t("settings-region-language-next-sign-in")}</view>}
-        {picker(t("settings-region-formats"), formats, region, (value) => change({ "locale.region": value }))}
-        <view class="text-sm text-muted">
-          {() =>
+      <ClockSettings locale={locale} now={now} />
+      <view class="gap-3 flex-wrap mt-3">
+        {valueCard(
+          "settings-region-language",
+          "languages",
+          () => available.find((item) => item.id === selected())?.label ?? selected(),
+          computer().preview || computer().language
+            ? undefined
+            : () => chooseOption(t("settings-region-language"), available, selected, (next) => post("settings.language", next)),
+          () => t(updated() ? "settings-region-language-next-sign-in" : "settings-region-language-description"),
+        )}
+        {valueCard(
+          "settings-region-formats",
+          "ruler",
+          () => formats.find((item) => item.id === region())?.label ?? region(),
+          () => chooseOption(t("settings-region-formats"), formats, region, (value) => change({ "locale.region": value })),
+          () =>
             region()
               ? t("settings-region-formats-next-sign-in", { sample: formatsSample(region()) })
-              : formatsSample(selected())
-          }
+              : formatsSample(selected()),
+        )}
+      </view>
+      <view class="gap-4 flex-wrap">
+        <view class="flex-col w-0 grow" style={{ minWidth: 215 }}>
+          {choices(
+            "settings-datetime-time-format",
+            ["24h", "12h"].map((id) => ({ id, label: t("settings-datetime-format-" + id) })),
+            () => read<string>("interface.clock-format"),
+            (id) => change({ "interface.clock-format": id }),
+            (id) => (
+              <view class="text-[18px] font-semibold tabular-nums">
+                {() =>
+                  new Intl.DateTimeFormat(locale(), {
+                    hour: "numeric",
+                    minute: "2-digit",
+                    hourCycle: id === "12h" ? "h12" : "h23",
+                    timeZone: clock()?.timezone,
+                  }).format(minute())
+                }
+              </view>
+            ),
+          )}
         </view>
-      </Group>
-      {heading("settings-datetime-clock")}
-      <Group>
-        {options("interface.clock-format", "settings-datetime-time-format", [
-          ["24h", "settings-datetime-format-24h"],
-          ["12h", "settings-datetime-format-12h"],
-        ])}
-        {toggle("interface.clock-show-seconds", "settings-datetime-seconds")}
-        {toggle("interface.clock-show-weekday", "settings-datetime-weekday")}
-        {select("luft.week-start", "settings-datetime-week-start", ["automatic", "monday", "sunday"])}
-      </Group>
+        <view class="flex-col w-0" style={{ minWidth: 310, grow: 1.5 }}>
+          {choices(
+            "settings-datetime-week-start",
+            ["automatic", "monday", "sunday"].map((id) => ({ id, label: t("settings-datetime-week-start-" + id) })),
+            () => read<string>("luft.week-start"),
+            (id) => change({ "luft.week-start": id }),
+            (id) => () => {
+              const start = id === "automatic" ? new Intl.Locale(locale()).getWeekInfo().firstDay % 7 : id === "monday" ? 1 : 0;
+              const format = weekday();
+              return (
+                <view class="text-[11px] font-medium">
+                  {Array.from({ length: 7 }, (_, i) => format.format(Date.UTC(2023, 0, 1 + start + i))).join(" ")}
+                </view>
+              );
+            },
+          )}
+        </view>
+      </view>
+      <view class="gap-3 flex-wrap mt-4">
+        {tile("interface.clock-show-seconds", "settings-datetime-seconds", "clock")}
+        {tile("interface.clock-show-weekday", "settings-datetime-weekday", "calendar")}
+      </view>
     </>
   );
 }

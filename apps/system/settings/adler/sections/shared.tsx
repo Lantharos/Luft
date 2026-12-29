@@ -16,6 +16,14 @@ interface Computer {
   preview: boolean;
   storage: { size: string; free: string; used: number } | null;
 }
+export const hardware = feed<{
+  bluetooth: boolean;
+  battery: boolean;
+  wifi: boolean;
+  mouse: boolean;
+  touchpad: boolean;
+  pen: boolean;
+}>("settings.hardware");
 export const computer = () => feed<Computer>("settings.system")()!;
 export const [dialog, setDialog] = createSignal<(() => Child) | null>(null);
 const close = () => setDialog(null);
@@ -67,7 +75,7 @@ function linkRow(label: string, go: () => void, value?: Child, icon?: string) {
   return (
     <view
       class="items-center rounded-[12px] px-2 gap-3 hover:bg-hover"
-      style={{ minHeight: rowHeight, margin: icon ? undefined : [0, -8, 0, -8] }}
+      style={{ minHeight: rowHeight, pressed: { background: colors.selected }, margin: icon ? undefined : [0, -8, 0, -8] }}
       onClick={go}
       accessibility={{ role: "button", label }}
     >
@@ -162,6 +170,7 @@ export function chooseOption<T extends string | number>(
                   .map((option) => (
                     <view
                       class="items-center gap-3 h-[46px] hover:bg-hover rounded-[11px] px-3"
+                      style={{ pressed: { background: colors.selected } }}
                       onClick={() => {
                         close();
                         if (current() !== option.id) choose(option.id);

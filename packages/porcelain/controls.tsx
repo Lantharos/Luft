@@ -1,4 +1,16 @@
-import { after, createSignal, onCleanup, symbol, type Accessor, type Child, type Color, type Style } from "@lantharos/adler";
+import {
+  after,
+  batch,
+  motion,
+  createSignal,
+  onCleanup,
+  symbol,
+  type Accessor,
+  type Child,
+  type Color,
+  type Style,
+} from "@lantharos/adler";
+import { enter } from "./motion.ts";
 import { focusSearch, showSidebar } from "./input/focus.ts";
 import { colors } from "./colors.ts";
 
@@ -29,7 +41,7 @@ interface Action {
   selected?: Flag;
 }
 
-export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolean }) {
+export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolean; size?: number }) {
   const disabled = () => active(props.disabled);
   const [visible, show] = createSignal(false);
   let cancel: (() => void) | undefined;
@@ -41,12 +53,12 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
   onCleanup(() => cancel?.());
   return (
     <view
-      class="w-[33px] h-[33px] shrink-0 items-center justify-center rounded-[10px]"
+      class="group w-[33px] h-[33px] shrink-0 items-center justify-center rounded-[10px]"
       style={() => ({
         background: active(props.selected) ? colors.pressed : undefined,
         boxShadow: active(props.selected) ? { y: 1, blur: 3, color: "#00000022" } : undefined,
         hover: disabled() ? undefined : { background: colors.hover },
-        pressed: { background: colors.selected },
+        pressed: disabled() ? undefined : { background: colors.selected },
         opacity: disabled() ? 0.35 : 1,
       })}
       accessibility={() => ({ role: "button", label: props.label, disabled: disabled() })}
@@ -59,10 +71,18 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
         }
       }}
     >
-      <Icon name={props.icon} size={18} />
+      <view style={() => ({ groupPressed: !disabled() && motion() === "full" ? { scale: 0.84 } : undefined })}>
+        <Icon name={props.icon} size={props.size ?? 18} />
+      </view>
       {() =>
         visible() && (
-          <popup grab={false} side="bottom" gap={7} class="rounded-[10px] px-3 py-2 text-[13px] bg-toolbar text-text">
+          <popup
+            grab={false}
+            side="bottom"
+            gap={7}
+            style={enter(0, -3, 0.98, 150)}
+            class="rounded-[10px] px-3 py-2 text-[13px] bg-toolbar text-text"
+          >
             {props.label}
           </popup>
         )
@@ -71,27 +91,42 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
   );
 }
 
-export function NavItem(props: Action & { quiet?: boolean; plate?: boolean }) {
+export function NavItem(props: Action & { quiet?: boolean; plate?: Color }) {
   const style = (): Style => ({
-    height: props.quiet ? 31 : 35,
-    background: active(props.selected) ? colors.selected : undefined,
-    hover: { background: active(props.selected) ? colors.selected : colors.hover },
+    height: props.quiet ? 31 : 36,
+    padding: props.plate ? [0, 8, 0, 8] : [0, 13, 0, 13],
+    background: !props.plate && active(props.selected) ? colors.selected : undefined,
+    hover: active(props.selected) ? undefined : { background: colors.hover },
     pressed: { background: colors.selected },
   });
   return (
     <view
-      class="items-center shrink-0 px-[13px] gap-[13px] rounded-[11px]"
+      class="group items-center shrink-0 gap-[11px] rounded-[11px]"
       style={style}
-      onClick={() => {
-        focusSearch(false);
-        showSidebar(false);
-        props.onClick();
-      }}
-      accessibility={{ role: "button", label: props.label }}
+      onClick={() =>
+        batch(() => {
+          focusSearch(false);
+          showSidebar(false);
+          props.onClick();
+        })
+      }
+      accessibility={() => ({ role: "button", label: props.label, checked: active(props.selected) })}
     >
+      {() =>
+        props.plate &&
+        active(props.selected) && (
+          <view
+            class="absolute inset-0 rounded-[11px] bg-selected"
+            style={{ layoutId: motion() === "full" ? "sidebar-selection" : undefined }}
+          />
+        )
+      }
       {props.plate ? (
-        <view class="items-center justify-center size-[22px] rounded-[7px] bg-selected">
-          <Icon name={props.icon} size={15} />
+        <view
+          class="items-center justify-center size-6 rounded-[7px] shrink-0"
+          style={() => ({ background: props.plate, groupPressed: motion() === "full" ? { scale: 0.88 } : undefined })}
+        >
+          <Icon name={props.icon} size={16} color="#ffffff" />
         </view>
       ) : (
         <Icon name={props.icon} size={props.quiet ? 15 : 17} color={props.quiet ? colors.muted : colors.text} />
@@ -99,7 +134,7 @@ export function NavItem(props: Action & { quiet?: boolean; plate?: boolean }) {
       <view
         class="min-w-0 truncate"
         style={() => ({
-          fontSize: props.quiet ? 14 : 14.75,
+          fontSize: props.quiet || props.plate ? 14 : 14.75,
           fontWeight: active(props.selected) ? 600 : 500,
         })}
       >
@@ -113,15 +148,23 @@ export function Switch(props: { checked: Flag; label: string; onChange: (value: 
   const checked = () => active(props.checked);
   return (
     <view
-      class="w-[40px] h-[24px] p-[3px] rounded-full shrink-0"
-      style={() => ({ background: checked() ? colors.accent : colors.selected })}
+      class="w-[42px] h-[24px] p-[3px] rounded-full shrink-0 group"
+      style={() => ({
+        background: checked() ? colors.accent : colors.selected,
+        hover: { opacity: 0.9 },
+        pressed: { opacity: 0.82 },
+      })}
       onClick={() => props.onChange(!checked())}
       accessibility={() => ({ role: "switch", label: props.label, checked: checked() })}
     >
       <view
-        class="w-[18px] h-[18px] rounded-full ease-follow"
+        class="w-[18px] h-[18px] rounded-full"
         style={() => ({
-          x: checked() ? 16 : 0,
+          x: checked() ? 18 : 0,
+          groupPressed: motion() === "full" ? { scale: 0.84 } : undefined,
+          settle: "arrive",
+          settleDuration: 270,
+          boxShadow: { y: 1, blur: 3, color: "#00000028" },
           background: checked() ? { light: "#ffffff", dark: "#30241b" } : colors.text,
         })}
       />

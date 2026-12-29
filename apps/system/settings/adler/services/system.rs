@@ -17,6 +17,12 @@ pub(super) fn preview() -> bool {
 }
 
 pub(super) fn identify(out: &Sender) {
+    if !preview() {
+        let target = out.clone();
+        luft_dbus::runtime::spawn(settings_lib::hardware::observe(move |state| {
+            target.send("settings.hardware", &state);
+        }));
+    }
     let memory = hardware("/proc/meminfo", "MemTotal")
         .and_then(|s| s.split_whitespace().next()?.parse::<u64>().ok())
         .map(|kb| glib::format_size_full(kb * 1024, glib::FormatSizeFlags::IEC_UNITS).to_string());

@@ -20,9 +20,17 @@ impl agent::Prompt for Prompt {
     }
 }
 
-pub async fn observe(out: &Sender) -> Result<(), String> {
+pub async fn observe(out: &Sender, browse: bool) -> Result<(), String> {
     let mut changes = pin!(stream::select(signals::bluez().await?, rfkill::changes()));
-    if !preview() {
+    if !browse {
+        while !settings_lib::bluetooth::present().await {
+            out.send("settings.bluetooth", &Value::Null);
+            if !objects::settle(&mut changes).await {
+                return Ok(());
+            }
+        }
+    }
+    if browse && !preview() {
         if let Err(error) = agent::register(&Prompt(out.clone())).await {
             eprintln!("bluetooth: {error}");
         }
@@ -33,7 +41,8 @@ pub async fn observe(out: &Sender) -> Result<(), String> {
     }
     loop {
         let data = snapshot().await?;
-        if !preview()
+        if browse
+            && !preview()
             && let Some(adapter) = &data.adapter
         {
             actions::browse(adapter).await;

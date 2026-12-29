@@ -1,6 +1,6 @@
 import { loading } from "../connections/common";
-import { app, apps, feed, post, createMemo, createSignal } from "@lantharos/adler";
-import { colors, Dialog, Icon, IconButton, Switch, TextField, t } from "@luft/porcelain";
+import { app, apps, feed, post, createMemo, createSignal, textScale, type Child } from "@lantharos/adler";
+import { Button, colors, Dialog, Icon, IconButton, Switch, TextField, t } from "@luft/porcelain";
 import { change, heading, read, row, toggle } from "../controls";
 import { about, Diagnostics, rename } from "../system/diagnostics";
 import { currentWallpaper } from "../visual/desktop";
@@ -28,14 +28,21 @@ function Monitor() {
   );
 }
 
-function specification(icon: string, label: string, value: string) {
+function caption(icon: string, label: string, arrow = false) {
   return (
-    <view class="items-center gap-3 py-2 px-2" style={{ minHeight: 45 }}>
-      <Icon name={icon} size={18} color={colors.muted} />
-      <view class="grow min-w-0 truncate text-[15px] font-medium">{t(label)}</view>
-      <view class="text-sm text-muted" style={{ maxWidth: "65%", textAlign: "end" }}>
-        {value}
-      </view>
+    <view class="items-center gap-2">
+      <Icon name={icon} size={15} color={colors.muted} />
+      <view class="grow min-w-0 truncate text-[13px] text-muted">{label}</view>
+      {arrow && <Icon name="chevron-right" size={14} color={colors.muted} />}
+    </view>
+  );
+}
+
+function specification(icon: string, label: string, value: Child, grow = 1) {
+  return (
+    <view class="w-0 flex-col gap-2.5 bg-raised rounded-[20px] p-4" style={{ grow, minWidth: grow > 1 ? 210 : 144 }}>
+      {caption(icon, t(label))}
+      {value}
     </view>
   );
 }
@@ -43,32 +50,57 @@ function specification(icon: string, label: string, value: string) {
 export function System() {
   const { name, os, cpu, memory, storage, preview } = computer();
   const display = () => about()?.deviceName || name;
+  const [wide, setWide] = createSignal(false);
   return (
     <>
-      <view class="items-center px-2 gap-5 pt-3 pb-5">
-        <Monitor />
-        <view class="grow min-w-0 flex-col gap-1">
-          <view class="text-[22px] font-semibold truncate">{display}</view>
-          <view class="text-sm text-muted truncate">{os}</view>
-        </view>
-        {!preview && <IconButton label={t("settings-about-rename")} icon="pencil" onClick={() => rename(display())} />}
-      </view>
-      {cpu && specification("cpu", "settings-about-processor", cpu)}
-      {() => about()?.graphics?.map((item) => specification("circuit-board", "settings-about-graphics", item))}
-      {memory && specification("memory-stick", "settings-about-memory", memory)}
-      {storage && (
-        <>
-          {heading(
-            "settings-about-storage",
-            <view class="text-sm text-muted gap-1 tabular-nums">
-              <view>{t("settings-home-free", { free: storage.free })}</view>
-              <view>{t("settings-home-total", { total: storage.size })}</view>
-            </view>,
-          )}
-          <view class="h-3 rounded-full bg-recess mt-1 mb-2 overflow-hidden">
-            <view class="bg-muted rounded-full" style={{ width: `${storage.used * 100}%` }} />
+      <view
+        class="items-center gap-5 p-6 mb-2 bg-raised rounded-[22px]"
+        onLayout={(width) => setWide(width >= 460 * textScale())}
+      >
+        <view class="grow min-w-0 flex-col gap-1.5">
+          <view class="size-[52px] items-center justify-center rounded-[16px] bg-selected mb-2">
+            <Icon name="laptop" size={30} />
           </view>
-        </>
+          <view class="text-[28px] font-semibold truncate">{display}</view>
+          <view class="text-sm text-muted truncate">{os}</view>
+          {!preview && (
+            <view class="pt-1">
+              <Button label={t("settings-about-rename")} onClick={() => rename(display())} />
+            </view>
+          )}
+        </view>
+        {() => wide() && <Monitor />}
+      </view>
+      <view class="flex-wrap gap-2 mb-2">
+        {cpu && specification("cpu", "settings-about-processor", <view class="text-[17px] font-semibold">{cpu}</view>, 3)}
+        {memory &&
+          specification(
+            "memory-stick",
+            "settings-about-memory",
+            <view class="text-[22px] font-semibold tabular-nums">{memory}</view>,
+          )}
+        {() =>
+          about()?.graphics?.map((item) =>
+            specification("microchip", "settings-about-graphics", <view class="text-[17px] font-semibold">{item}</view>, 2),
+          )
+        }
+      </view>
+      {storage && (
+        <view class="mb-3">
+          {specification(
+            "hard-drive",
+            "settings-about-storage",
+            <>
+              <view class="items-center gap-2 flex-wrap">
+                <view class="text-[22px] font-semibold tabular-nums">{storage.free}</view>
+                <view class="text-sm text-muted">{t("settings-system-storage-of", { total: storage.size })}</view>
+              </view>
+              <view class="h-2 rounded-full bg-recess overflow-hidden">
+                <view class="bg-muted rounded-full" style={{ width: `${storage.used * 100}%` }} />
+              </view>
+            </>,
+          )}
+        </view>
       )}
       {toggle("drives.mount-internal", "settings-about-mount-internal")}
       {!preview && <Diagnostics />}
@@ -119,6 +151,12 @@ export function Apps() {
   return (
     <>
       {toggle("luft.reopen-apps", "settings-apps-reopen")}
+      {!computer().hidden.some((id) => id.split("/").pop() === "defaults") && (
+        <>
+          {heading("settings-apps-defaults")}
+          <Defaults />
+        </>
+      )}
       <view class="items-center gap-2 py-3">
         <view class="grow min-w-0 flex-col">
           <TextField
@@ -189,31 +227,40 @@ interface Handler {
 }
 export function Defaults() {
   const handlers = feed<Handler[]>("settings.defaults");
+  const [width, resize] = createSignal(0);
+  const columns = () => (width() < 370 * textScale() ? 1 : width() < 570 * textScale() ? 2 : 3);
   return () => {
     const data = handlers();
     if (!data) return loading();
     if (!data.length) return empty("layout-grid", "settings-adler-defaults-empty");
     const preview = computer().preview;
-    return data.map(({ key, current, options }) => {
-      const label = t("settings-apps-" + key);
-      const active = options.find((item) => item.id === current);
-      const open = () => chooseApp(label, options, current, (id) => post("settings.default", { key, id }));
-      return (
-        <view
-          class="h-14 items-center rounded-[12px] gap-3 px-2"
-          style={{ hover: preview ? undefined : { background: colors.hover } }}
-          onClick={preview ? undefined : open}
-          accessibility={preview ? undefined : { role: "button", label }}
-        >
-          <Icon name={categories[key]} size={19} />
-          <view class="grow min-w-0 truncate text-[15px] font-medium">{label}</view>
-          {active && appIcon(app(active.id).icon, 26)}
-          <view class="text-sm text-muted truncate" style={{ maxWidth: "45%" }}>
-            {active?.label ?? (preview ? "—" : t("settings-apps-choose"))}
-          </view>
-          {!preview && <Icon name="chevron-right" size={15} color={colors.muted} />}
-        </view>
-      );
-    });
+    return (
+      <view class="flex-wrap gap-2" onLayout={(value) => resize(value)}>
+        {data.map(({ key, current, options }) => {
+          const label = t("settings-apps-" + key);
+          const active = options.find((item) => item.id === current);
+          const open = () => chooseApp(label, options, current, (id) => post("settings.default", { key, id }));
+          return (
+            <view
+              class="flex-col rounded-[20px] bg-raised gap-2.5 p-4"
+              style={() => ({
+                width: Math.max(0, Math.floor((width() + 8) / columns()) - 8),
+                hover: preview ? undefined : { background: colors.hover },
+              })}
+              onClick={preview ? undefined : open}
+              accessibility={preview ? undefined : { role: "button", label }}
+            >
+              {caption(categories[key], label, !preview)}
+              <view class="items-center gap-2.5 h-[30px]">
+                {active && appIcon(app(active.id).icon, 30)}
+                <view class="grow min-w-0 text-[15px] font-medium truncate">
+                  {active?.label ?? (preview ? "—" : t("settings-apps-choose"))}
+                </view>
+              </view>
+            </view>
+          );
+        })}
+      </view>
+    );
   };
 }

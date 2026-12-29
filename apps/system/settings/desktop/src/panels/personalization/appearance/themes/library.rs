@@ -7,7 +7,7 @@ use serde::Serialize;
 use serde_json::Value;
 use specta::Type;
 
-use super::super::wallpaper::library::is_wallpaper;
+use super::super::wallpaper::{library::is_wallpaper, thumbnail};
 use super::files::path_of;
 use super::keys::{
     ACCENT, BACKGROUND, COLOR_SCHEME, DARK, INTERFACE, KESTREL, Kind, LIVE, LIVE_DARK, LOOK,
@@ -37,6 +37,19 @@ pub struct Themes {
     applied: Option<String>,
     keys: BTreeMap<String, Vec<String>>,
     shuffled: BTreeMap<String, Vec<String>>,
+}
+
+impl Themes {
+    pub(super) fn with_previews(mut self) -> Self {
+        for theme in &mut self.themes {
+            theme.wallpaper = theme.wallpaper.as_deref().and_then(|path| {
+                thumbnail::preview(Path::new(path))
+                    .ok()
+                    .map(|thumbnail| thumbnail.to_string_lossy().into_owned())
+            });
+        }
+        self
+    }
 }
 
 pub fn list(source: &Source, folders: &Folders) -> Themes {

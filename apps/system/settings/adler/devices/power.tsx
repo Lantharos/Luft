@@ -1,8 +1,9 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { colors, language, Spinner, Switch, t } from "@luft/porcelain";
+import { colors, Icon, language, Spinner, Switch, t } from "@luft/porcelain";
 import type { Battery, ChargeLimit, PowerState, Profiles } from "../../src/lib/bindings";
 import { run } from "../connections/common";
-import { heading, row, segment, stepper } from "../controls";
+import { heading, row, stepper } from "../controls";
+import { choices } from "./tiles";
 import { computer, Feature } from "../sections/shared";
 
 const percent = (n: number) => Math.round(n) + "%";
@@ -137,16 +138,18 @@ function profiles({ active, available, degraded }: Profiles) {
     balanced: "settings-power-profile-balanced",
     performance: "settings-power-profile-performance",
   };
+  const icons: Record<string, string> = { "power-saver": "leaf", balanced: "gauge", performance: "zap" };
   if (available.length < 2 || computer().preview) return;
   const lap = degraded.includes("lap-detected"),
     hot = degraded.includes("high-operating-temperature");
   return (
     <>
-      {segment(
+      {choices(
         "settings-power-mode",
+        available.map((id) => ({ id, label: names[id] ? t(names[id]) : id })),
         () => active,
-        available.map((key) => [key, names[key] ?? key]),
         (profile) => run("profile", { profile }),
+        (id, on) => () => <Icon name={icons[id] ?? "gauge"} size={26} color={on() ? colors.accent : colors.muted} />,
       )}
       {active === "performance" && degraded.length > 0 && (
         <view class="text-sm text-muted mb-2">{t("settings-power-limited" + (lap ? "-lap" : "") + (hot ? "-hot" : ""))}</view>

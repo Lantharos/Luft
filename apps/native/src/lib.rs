@@ -10,15 +10,17 @@ pub use bridge::Sender;
 
 pub fn run<Handler: FnMut(&str, &str) + 'static>(
     name: &'static str,
+    size: (u32, u32),
     interface: Interface,
     start: impl FnOnce(Sender) -> Handler + Send + 'static,
 ) -> Result<(), adler::Error> {
-    run_window(name, None, interface, start)
+    run_window(name, None, size, interface, start)
 }
 
 pub fn run_window<Handler: FnMut(&str, &str) + 'static>(
     name: &'static str,
     dialog: Option<(String, String)>,
+    size: (u32, u32),
     interface: Interface,
     start: impl FnOnce(Sender) -> Handler + Send + 'static,
 ) -> Result<(), adler::Error> {
@@ -30,7 +32,7 @@ pub fn run_window<Handler: FnMut(&str, &str) + 'static>(
     host(
         name,
         role,
-        (1036, 672),
+        size,
         gio::glib::MainContext::default(),
         interface,
         start,

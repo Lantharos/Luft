@@ -2,14 +2,16 @@ import { join } from "./network/wifi";
 import { wireguard, preshared } from "./network/vpn";
 import { editProfile } from "./network/profile";
 import { firewall } from "./network/firewall";
-import { createEffect, feed } from "@lantharos/adler";
+import { Traffic } from "../visual/traffic";
+import { NavTile } from "../visual/navigation";
+import { createEffect, createMemo, feed, type Child } from "@lantharos/adler";
 import { Button, Dialog, Switch, t, Spinner, IconButton } from "@luft/porcelain";
 import type { Network, Failure } from "../../src/lib/bindings";
 import { heading, row } from "../controls";
-import { computer, Feature, setDialog, jump } from "../sections/shared";
+import { computer, Feature, setDialog, jump, info } from "../sections/shared";
 import { Action, loading, close, confirm, run, scroll, message } from "./common";
 
-export function Connections() {
+export function Connections({ proxy }: { proxy: () => Child }) {
   const status = feed<Network | null>("settings.network");
   const failed = feed<Failure>("settings.network.failed");
   let previous = failed();
@@ -23,10 +25,46 @@ export function Connections() {
     else message(t("settings-network-connect-failed"), problem.name);
   });
   const { hidden, preview } = computer();
-  return () => {
+  const current = createMemo(() => {
+    const data = status();
+    if (!data) return;
+    const wired = !hidden.includes("network/ethernet") && data.wired.find((n) => n.state === "connected");
+    if (wired) return { name: wired.name, device: wired.device, details: wired.details };
+    const wifi = data.wifi;
+    const network = !hidden.includes("network/wifi") && wifi?.networks.find((n) => n.state === "connected");
+    if (wifi && network) return { name: network.ssid, device: wifi.device, details: network.details };
+  });
+  const device = createMemo(() => current()?.device);
+  const overview = () => {
+    const path = device();
+    if (!path) return;
+    return (
+      <view class="flex-wrap items-center gap-4 p-5 rounded-[18px] mb-3 bg-raised">
+        <view class="grow min-w-0 w-0 flex-col gap-2" style={{ minWidth: 174 }}>
+          <view class="text-sm text-muted">{t("settings-network-link-connected")}</view>
+          <view class="text-[24px] font-semibold truncate">{() => current()?.name}</view>
+          <view class="text-sm text-muted tabular-nums truncate">
+            {() => current()?.details?.ipv4[0] ?? current()?.details?.ipv6[0]}
+          </view>
+        </view>
+        {!preview && (
+          <view class="grow w-0 h-[110px] flex-col" style={{ minWidth: 214 }}>
+            <Traffic device={path} />
+          </view>
+        )}
+      </view>
+    );
+  };
+  const connections = () => {
     const data = status();
     if (data === undefined) return loading();
-    if (!data) return <Feature title={t("settings-adler-network-unavailable")} icon="wifi" />;
+    if (!data)
+      return (
+        <>
+          <Feature title={t("settings-adler-network-unavailable")} icon="wifi" />
+          <view>{proxy()}</view>
+        </>
+      );
     const { wifi, wired, airplane, vpns, known } = data;
     const active = wifi?.networks.find((n) => n.state === "connected");
     const edit = (path: string) => (
@@ -119,19 +157,6 @@ export function Connections() {
               )}
           </>
         )}
-        {!hidden.includes("network/ethernet") &&
-          wired.map((n) => (
-            <Feature icon="ethernet-port" title={n.name} description={t("settings-network-link-" + n.state)}>
-              {!preview && n.connection && edit(n.connection)}
-              {!preview && n.state !== "unplugged" && (
-                <Action
-                  label={t(n.state === "connected" ? "settings-network-disconnect" : "settings-network-connect")}
-                  op={n.state === "connected" ? "disconnect" : "activate"}
-                  data={() => (n.state === "connected" ? n.device : { device: n.device, connection: n.connection })}
-                />
-              )}
-            </Feature>
-          ))}
         {!preview &&
           airplane &&
           !airplane.hardware &&
@@ -139,47 +164,127 @@ export function Connections() {
             t("settings-network-airplane"),
             <Switch label={t("settings-network-airplane")} checked={airplane.enabled} onChange={(on) => run("airplane", on)} />,
           )}
-        {!hidden.includes("network/vpn") && (!preview || vpns.length > 0) && (
-          <>
-            {heading("settings-network-vpn")}
-            {vpns.map((v) =>
-              row(
-                v.name,
-                preview ? (
-                  t("settings-network-link-" + v.state)
-                ) : (
-                  <view class="items-center gap-2">
-                    {!v.managed && edit(v.connection)}
-                    {!v.managed && v.withoutPresharedKey && (
-                      <Button
-                        label={t("settings-network-wireguard-add-preshared-key")}
-                        onClick={() => preshared(v.connection)}
-                      />
+        <view class="gap-2 flex-wrap mt-3">
+          {!hidden.includes("network/vpn") && (!preview || vpns.length > 0) && (
+            <NavTile
+              title={t("settings-network-vpn")}
+              icon="shield"
+              value={
+                vpns.find((v) => v.active)?.name ?? t(vpns.length ? "settings-network-vpn-off" : "settings-network-vpn-none")
+              }
+              onClick={() =>
+                setDialog(() => () => (
+                  <Dialog title={t("settings-network-vpn")} onClose={close} width={620}>
+                    {scroll(
+                      <>
+                        {() =>
+                          status()?.vpns.map((v) =>
+                            row(
+                              v.name,
+                              preview ? (
+                                t("settings-network-link-" + v.state)
+                              ) : (
+                                <view class="items-center gap-2">
+                                  {!v.managed && edit(v.connection)}
+                                  {!v.managed && v.withoutPresharedKey && (
+                                    <Button
+                                      label={t("settings-network-wireguard-add-preshared-key")}
+                                      onClick={() => preshared(v.connection)}
+                                    />
+                                  )}
+                                  {!v.managed && (
+                                    <Button
+                                      label={t("settings-network-remove-action")}
+                                      onClick={() => remove(v.connection, v.name)}
+                                    />
+                                  )}
+                                  <Action
+                                    label={t(v.active ? "settings-network-disconnect" : "settings-network-connect")}
+                                    op={v.active ? "deactivate" : "activate"}
+                                    data={() => v.active || { connection: v.connection }}
+                                  />
+                                </view>
+                              ),
+                            ),
+                          )
+                        }
+                        {!preview &&
+                          row(
+                            t("settings-network-vpn-add"),
+                            <view class="items-center gap-2">
+                              <Button label={t("settings-network-wireguard")} onClick={wireguard} />
+                              <Action label={t("settings-network-vpn-import")} op="import" />
+                            </view>,
+                          )}
+                      </>,
+                      Math.min(340, 76 * (vpns.length + 1)),
                     )}
-                    {!v.managed && (
-                      <Button label={t("settings-network-remove-action")} onClick={() => remove(v.connection, v.name)} />
-                    )}
-                    <Action
-                      label={t(v.active ? "settings-network-disconnect" : "settings-network-connect")}
-                      op={v.active ? "deactivate" : "activate"}
-                      data={() => v.active || { connection: v.connection }}
-                    />
-                  </view>
-                ),
-              ),
-            )}
-            {!preview &&
-              row(
-                t("settings-network-vpn-add"),
-                <view class="items-center gap-2">
-                  <Button label={t("settings-network-wireguard")} onClick={wireguard} />
-                  <Action label={t("settings-network-vpn-import")} op="import" />
-                </view>,
-              )}
-          </>
-        )}
-        {!preview && !hidden.includes("network/firewall") && jump(t("settings-page-firewall"), firewall)}
+                  </Dialog>
+                ))
+              }
+            />
+          )}
+          {!preview && !hidden.includes("network/firewall") && (
+            <NavTile title={t("settings-page-firewall")} icon="brick-wall-shield" onClick={firewall} />
+          )}
+          {proxy()}
+          {!hidden.includes("network/ethernet") &&
+            wired.map((link) => (
+              <NavTile
+                title={link.name}
+                icon={link.phone ? "smartphone" : "ethernet-port"}
+                value={t("settings-network-link-" + link.state)}
+                onClick={() =>
+                  setDialog(() => () => (
+                    <Dialog title={link.name} onClose={close}>
+                      {() => {
+                        const n = status()?.wired.find((n) => n.device === link.device);
+                        if (!n) return <view class="text-muted">{t("settings-network-link-unplugged")}</view>;
+                        const details = n.details;
+                        return (
+                          <>
+                            <view class="text-muted">{t("settings-network-link-" + n.state)}</view>
+                            {details && (
+                              <>
+                                {!!details.ipv4.length && info("settings-network-detail-ipv4", details.ipv4.join(", "))}
+                                {!!details.ipv6.length && info("settings-network-detail-ipv6", details.ipv6.join(", "))}
+                                {details.gateway && info("settings-network-detail-router", details.gateway)}
+                                {!!details.dns.length && info("settings-network-detail-dns", details.dns.join(", "))}
+                                {details.mac && info("settings-network-detail-mac", details.mac)}
+                              </>
+                            )}
+                            {!preview &&
+                              n.connection &&
+                              jump(t("settings-network-connection-settings"), () => editProfile(n.connection!))}
+                            {!preview && n.state !== "unplugged" && (
+                              <view class="justify-end">
+                                <Action
+                                  label={t(
+                                    n.state === "connected" ? "settings-network-disconnect" : "settings-network-connect",
+                                  )}
+                                  op={n.state === "connected" ? "disconnect" : "activate"}
+                                  data={() =>
+                                    n.state === "connected" ? n.device : { device: n.device, connection: n.connection }
+                                  }
+                                />
+                              </view>
+                            )}
+                          </>
+                        );
+                      }}
+                    </Dialog>
+                  ))
+                }
+              />
+            ))}
+        </view>
       </>
     );
   };
+  return (
+    <>
+      {overview}
+      {connections}
+    </>
+  );
 }

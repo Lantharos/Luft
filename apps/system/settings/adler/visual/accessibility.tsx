@@ -1,6 +1,9 @@
 import { createMemo, motion } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/porcelain";
-import { adjust, change, heading, read } from "../controls";
+import { colors, Dialog, Icon, t } from "@luft/porcelain";
+import { adjust, change, heading, options, read } from "../controls";
+import { TypingOptions } from "../sections/input";
+import { setDialog } from "../sections/shared";
+import { NavTile, optionTiles } from "./navigation";
 import { showcase, tile, toggleTile } from "./choices";
 
 const sizes = [
@@ -88,7 +91,7 @@ function motionSample(mode: MotionMode) {
   );
 }
 
-export function Motion() {
+export function Motion({ compact = false }: { compact?: boolean }) {
   const selected = createMemo<MotionMode>(() =>
     !read("interface.enable-animations") ? "off" : read("seeing.reduced-motion") === "reduce" ? "reduced" : "full",
   );
@@ -104,12 +107,24 @@ export function Motion() {
   return (
     <>
       {heading("settings-accessibility-motion")}
-      {showcase(modes, selected, choose, motionSample)}
+      {compact
+        ? optionTiles(modes, selected, choose, (value, active) => (
+            <view class="items-center h-[46px] justify-center">
+              {() => (
+                <Icon
+                  name={modes.find((item) => item.value === value)!.icon}
+                  size={26}
+                  color={active() ? colors.accent : colors.muted}
+                />
+              )}
+            </view>
+          ))
+        : showcase(modes, selected, choose, motionSample)}
     </>
   );
 }
 
-export function Seeing() {
+function Seeing() {
   return (
     <>
       {heading("settings-accessibility-seeing")}
@@ -135,6 +150,71 @@ export function Seeing() {
         </view>
       </view>
       <CursorSize />
+    </>
+  );
+}
+
+function typing() {
+  const title = t("settings-accessibility-typing-assist");
+  const open = () =>
+    setDialog(() => () => (
+      <Dialog title={title} width={480} onClose={() => setDialog(null)}>
+        <view class="flex-col">
+          <TypingOptions />
+        </view>
+      </Dialog>
+    ));
+  const count = () => ["stickykeys", "slowkeys", "bouncekeys"].filter((id) => read("typing." + id + "-enable")).length;
+  return (
+    <view class="gap-2 flex-wrap">
+      {tile("access.screen-keyboard-enabled", "settings-accessibility-osk", "keyboard")}
+      <NavTile
+        title={title}
+        icon="text-select"
+        value={() => t("settings-accessibility-typing-assist-count", { count: count() })}
+        onClick={open}
+      />
+    </view>
+  );
+}
+
+export function Accessibility() {
+  const delay = (value: number) => t("settings-adler-delay", { time: Math.round(value * 1000) });
+  return (
+    <>
+      <Motion compact />
+      <Seeing />
+      {heading("settings-accessibility-typing")}
+      {typing()}
+      {heading("settings-accessibility-pointing")}
+      <view class="flex-wrap gap-2">
+        {tile("typing.mousekeys-enable", "settings-accessibility-mouse-keys", "mouse")}
+        {tile("pointing.dwell-click-enabled", "settings-accessibility-dwell", "hourglass")}
+        {tile("pointing.secondary-click-enabled", "settings-accessibility-hold", "square-mouse-pointer")}
+      </view>
+      {() =>
+        read("pointing.dwell-click-enabled") &&
+        adjust("pointing.dwell-time", "settings-accessibility-dwell-time", 0.2, 3, 0.1, delay)
+      }
+      {() =>
+        read("pointing.secondary-click-enabled") &&
+        adjust("pointing.secondary-click-time", "settings-accessibility-hold-time", 0.5, 3, 0.1, delay)
+      }
+      <view class="flex-wrap gap-2 mt-2">
+        {tile("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer", "move")}
+        {tile("interface.locate-pointer", "settings-accessibility-locate-pointer", "scan-line")}
+      </view>
+      {heading("settings-accessibility-hearing")}
+      <view class="flex-wrap gap-2">
+        {tile("wm.visual-bell", "settings-accessibility-flash", "zap")}
+        {() =>
+          read("wm.visual-bell") &&
+          options("wm.visual-bell-type", "settings-accessibility-flash-type", [
+            ["frame-flash", "settings-accessibility-flash-window"],
+            ["fullscreen-flash", "settings-accessibility-flash-screen"],
+          ])
+        }
+      </view>
     </>
   );
 }

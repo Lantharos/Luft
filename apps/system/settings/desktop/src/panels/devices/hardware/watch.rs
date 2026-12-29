@@ -47,28 +47,33 @@ async fn signals() -> Result<impl Stream<Item = ()>, String> {
 }
 
 pub fn start(events: Events) {
-    luft_app::spawn(async move {
-        let signals = signals()
-            .await
-            .inspect_err(|error| eprintln!("hardware: {error}"))
-            .ok();
-        let pens = pen::changes()
-            .await
-            .inspect_err(|error| eprintln!("hardware: {error}"))
-            .ok();
-        let local = stream::select(pointers::changes(), rfkill::changes());
-        let remote = stream::select(
-            stream::iter(signals).flatten(),
-            stream::iter(pens).flatten(),
-        );
-        let mut changes = pin!(stream::select(remote, local));
-        let mut known = detect().await;
-        while objects::settle(&mut changes).await {
-            let current = detect().await;
-            if current != known {
-                known = current;
-                events.emit(CHANGED, current);
-            }
+    luft_app::spawn(observe(move |value| {
+        events.emit(CHANGED, value);
+    }));
+}
+
+pub async fn observe(publish: impl Fn(Hardware)) {
+    let signals = signals()
+        .await
+        .inspect_err(|error| eprintln!("hardware: {error}"))
+        .ok();
+    let pens = pen::changes()
+        .await
+        .inspect_err(|error| eprintln!("hardware: {error}"))
+        .ok();
+    let local = stream::select(pointers::changes(), rfkill::changes());
+    let remote = stream::select(
+        stream::iter(signals).flatten(),
+        stream::iter(pens).flatten(),
+    );
+    let mut changes = pin!(stream::select(remote, local));
+    let mut known = detect().await;
+    publish(known);
+    while objects::settle(&mut changes).await {
+        let current = detect().await;
+        if current != known {
+            known = current;
+            publish(current);
         }
-    });
+    }
 }

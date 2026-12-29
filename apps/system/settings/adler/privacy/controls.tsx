@@ -1,9 +1,48 @@
 import { createSignal, feed, type Child } from "@lantharos/adler";
-import { Button, Dialog, language, Spinner, Switch, t } from "@luft/porcelain";
-import type { CrashReportsState, Shared, UsbMode, UsbProtection } from "../../src/lib/bindings";
+import { Button, Dialog, Icon, language, Spinner, Switch, t } from "@luft/porcelain";
+import type { CrashReportsState, Shared, Trust, UsbMode, UsbProtection } from "../../src/lib/bindings";
 import { change, Group, heading, read, row, toggle } from "../controls";
 import { empty, computer, info, jump, picker, setDialog } from "../sections/shared";
 import { Action, close, confirm, loading, run } from "../connections/common";
+
+function protectionSummary({ disk, startup, secureBoot }: Trust): [string, string] | undefined {
+  if (startup.withoutKey)
+    return [
+      "settings-security-secure-boot-unfinished",
+      disk.encrypted ? "settings-secure-boot-without-key" : "settings-secure-boot-without-key-unencrypted",
+    ];
+  if (!disk.device) return;
+  if (!disk.encrypted) return ["settings-security-could-be-safer", "settings-security-not-encrypted-description"];
+  if (disk.secureBootChanged)
+    return ["settings-encryption-starts-differently", "settings-security-starts-differently-description"];
+  if (disk.tpmRefused) return ["settings-security-needed-recovery-key", "settings-security-needed-recovery-key-description"];
+  if (secureBoot === "off") return ["settings-security-could-be-safer", "settings-security-secure-boot-off-description"];
+  return [
+    "settings-security-protected",
+    secureBoot === "on" ? "settings-security-encrypted-secure-boot" : "settings-security-encrypted",
+  ];
+}
+
+export function Safety() {
+  const state = feed<{ trust?: Trust }>("settings.trust");
+  return () => {
+    const trust = state()?.trust;
+    const summary = trust && protectionSummary(trust);
+    if (!summary) return;
+    const [title, message] = summary;
+    return (
+      <view class="items-center gap-5 p-5 mb-2 rounded-[22px] bg-raised">
+        <view class="size-[58px] items-center justify-center rounded-[18px] bg-selected">
+          <Icon name={title === "settings-security-protected" ? "shield-check" : "shield-alert"} size={34} />
+        </view>
+        <view class="grow min-w-0 flex-col gap-1">
+          <view class="text-[22px] font-semibold">{t(title)}</view>
+          <view class="text-sm text-muted">{t(message)}</view>
+        </view>
+      </view>
+    );
+  };
+}
 
 export const timestamp = (seconds: number) =>
   new Date(seconds * 1000).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" });

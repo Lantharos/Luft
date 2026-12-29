@@ -8,6 +8,8 @@ fn main() {
         "tsconfig.json",
         "../../packages/porcelain",
         "../../packages/web/taskbar/src",
+        "../../packages/web/network/bridge/signal.ts",
+        "../system/settings/src/lib/panels/personalization/appearance/scene/taskbar.ts",
         "../../packages/web/ui/src/security/strength/level.ts",
         "../system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts",
         "../system/settings/src/lib/panels/personalization/windows/options.ts",

@@ -5,4 +5,5 @@ export { Search } from "./input/search.tsx";
 export { Shell, Scroll } from "./shell.tsx";
 export { TextField } from "./input/field.tsx";
 export { searchFocused, focusSearch, focus, focused, dialogOpen, textFocused } from "./input/focus.ts";
-export { Button, Dialog, Spinner } from "./dialog.tsx";
+export { Button, Dialog, DialogLayer, Spinner } from "./dialog.tsx";
+export { enter } from "./motion.ts";

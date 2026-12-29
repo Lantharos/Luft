@@ -9,9 +9,9 @@ use sabine::SabineWindow;
 
 use gsettings::Watcher;
 pub use luft_calendar::{client as calendars, types::CalendarChange};
-pub use panels::{about, brightness, datetime, power, protection, security, users};
+pub use panels::{about, brightness, datetime, hardware, power, protection, security, users};
 pub use panels::{bluetooth, dictation, extensions, online, printers, shortcuts, sign_in};
-pub use panels::{choose_picture, login, password};
+pub use panels::{choose_picture, login, password, themes, traffic};
 
 pub static L10N: Localizer = localizer!("locales", ["desktop"]);
 

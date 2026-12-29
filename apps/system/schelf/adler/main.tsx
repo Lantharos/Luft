@@ -232,9 +232,11 @@ function Store({ parcel }: { parcel: boolean }) {
     }
   });
   const installed = createMemo(() => (usesLibrary() ? installedItems(library(), data()?.items ?? [], inventory() ?? []) : []));
+  let transition: "back" | "forward" | "section" | undefined;
   const visit = (destination: Page) =>
     batch(() => {
       setPrevious([...previous(), page()]);
+      transition = destination.product || destination.dashboard ? "forward" : "section";
       setPage(destination);
       setNext([]);
     });
@@ -248,6 +250,7 @@ function Store({ parcel }: { parcel: boolean }) {
     batch(() => {
       if (!previous().length) return;
       setNext([...next(), page()]);
+      transition = "back";
       setPage(previous().at(-1)!);
       setPrevious(previous().slice(0, -1));
     });
@@ -255,6 +258,7 @@ function Store({ parcel }: { parcel: boolean }) {
     batch(() => {
       if (!next().length) return;
       setPrevious([...previous(), page()]);
+      transition = "forward";
       setPage(next().at(-1)!);
       setNext(next().slice(0, -1));
     });
@@ -263,6 +267,7 @@ function Store({ parcel }: { parcel: boolean }) {
     if (!query) {
       if (active.query) back();
     } else if (active.query) {
+      transition = undefined;
       setPage({ ...active, query });
       setNext([]);
     } else visit({ section: active.section, query });
@@ -473,7 +478,7 @@ function Store({ parcel }: { parcel: boolean }) {
             {() => {
               const current = page();
               return (
-                <Scroll onOffset={current.product ? productOffset : undefined}>
+                <Scroll transition={transition} onOffset={current.product ? productOffset : undefined}>
                   <view class="flex-col px-[26px] pb-7">{() => content(current)}</view>
                 </Scroll>
               );

@@ -48,7 +48,7 @@ impl Maintenance {
                     out.send("settings.problems", &problems);
                 }
             })),
-            "encryption" => Some(spawn(async move {
+            "encryption" | "home" | "privacy" => Some(spawn(async move {
                 let (trust, drives) = tokio::join!(TRUST.changes(), DRIVES.changes());
                 publish(&out).await;
                 let mut changes =

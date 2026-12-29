@@ -1,6 +1,6 @@
-import { Desktop, currentWallpaper } from "./visual/desktop";
+import { currentWallpaper } from "./visual/desktop";
 import { createMemo, createSignal, feed, post, type Accessor } from "@lantharos/adler";
-import { colors, Icon, IconButton, t } from "@luft/porcelain";
+import { colors, IconButton, t } from "@luft/porcelain";
 import { segment } from "./controls";
 
 interface Picture {
@@ -11,12 +11,16 @@ interface Picture {
 
 const library = feed<Picture[]>("wallpapers");
 
-function samples(all: Picture[]) {
-  const curated = ["Night", "Glass", "Dusk", "Paper", "Inversion", "Stack"];
-  const priority = curated.flatMap((name) => all.filter((picture) => picture.name === name));
-  const selected = all.find((item) => item.path === currentWallpaper());
-  if (selected && !priority.includes(selected)) priority.unshift(selected);
-  return [...new Set([...priority, ...all])].slice(0, 6);
+export function wallpaperName() {
+  const path = currentWallpaper();
+  return (
+    library()?.find((picture) => picture.path === path)?.name ??
+    path
+      ?.split("/")
+      .pop()
+      ?.replace(/\.[^.]+$/, "") ??
+    t("settings-page-wallpaper")
+  );
 }
 
 function grid(pictures: Picture[], columns: number, height: number) {
@@ -43,36 +47,11 @@ function Tile({ picture, path, height }: { picture: Picture; path: Accessor<stri
   return (
     <view
       class="group grow w-0 rounded-[13px] border-[2px] p-0.5"
-      style={() => ({ height, borderColor: selected() ? colors.accent : "#00000000" })}
+      style={() => ({ height, pressed: { opacity: 0.76 }, borderColor: selected() ? colors.accent : "#00000000" })}
       onClick={() => post("settings.wallpaper", picture.path)}
       accessibility={() => ({ role: "button", label: picture.name, checked: selected() })}
     >
       <image class="w-full h-full rounded-[9px] bg-raised group-hover:opacity-85" src={picture.path} fit="cover" />
-    </view>
-  );
-}
-
-export function Preview(props: { open: () => void }) {
-  const pictures = samples(library()!);
-  return (
-    <view class="h-[222px] gap-6 mb-[15px]">
-      <Desktop open={pictures.length ? props.open : undefined} />
-      {pictures.length > 0 && (
-        <view class="w-0 grow flex-col justify-center gap-2">
-          <view class="items-center justify-between pl-1">
-            <view class="font-semibold text-[17px] text-text">{t("settings-page-wallpaper")}</view>
-            <view
-              class="items-center gap-1 rounded-lg hover:bg-hover px-2 h-8"
-              onClick={props.open}
-              accessibility={{ role: "button", label: t("settings-wallpaper-see-all") }}
-            >
-              <view class="text-sm font-medium text-muted">{t("settings-wallpaper-see-all")}</view>
-              <Icon name="chevron-right" color={colors.muted} size={13} />
-            </view>
-          </view>
-          {grid(pictures, 3, 75)}
-        </view>
-      )}
     </view>
   );
 }

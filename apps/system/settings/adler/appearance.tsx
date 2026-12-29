@@ -1,8 +1,10 @@
-import { createMemo } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/porcelain";
+import { createMemo, createSignal, type Child } from "@lantharos/adler";
+import { colors, Icon, language, t } from "@luft/porcelain";
 import { change, read, row, segment } from "./controls";
 import { details, type Destination, type Detail } from "./pages";
-import { Preview } from "./wallpaper";
+import { mainEdge, presetIn } from "../../../../packages/web/taskbar/src/index";
+import { arrangement, bars, currentWallpaper } from "./visual/desktop";
+import { NavGrid } from "./visual/navigation";
 
 const accents = [
   ["settings-appearance-accent-wallpaper", "wallpaper"],
@@ -16,7 +18,7 @@ const accents = [
   ["settings-appearance-accent-white", "white"],
 ] as const;
 
-function Swatches() {
+export function Swatches() {
   const selected = createMemo(() =>
     read("luft.accent") === "custom" ? read<string>("luft.accent-color") : read<string>("luft.accent"),
   );
@@ -36,7 +38,7 @@ function Swatches() {
           return (
             <view
               class="size-8 p-0.5 rounded-full border-[2px] items-center justify-center group"
-              style={() => ({ borderColor: active() ? colors.text : "#00000000" })}
+              style={() => ({ borderColor: active() ? colors.text : "#00000000", pressed: { opacity: 0.72 } })}
               accessibility={() => ({ role: "button", label: t(id), checked: active() })}
               onClick={() =>
                 change(
@@ -85,40 +87,159 @@ export function appearanceStyle() {
   );
 }
 
-export function Appearance({ open, visible }: { open: (id: Destination) => void; visible: (id: Destination) => boolean }) {
-  const links = (Object.keys(details) as Detail[]).filter(visible);
+function LockClock() {
+  const now = new Date();
+  const date = new Intl.DateTimeFormat(language, { weekday: "long", month: "long", day: "numeric" }).format(now);
+  const time = createMemo(() =>
+    new Intl.DateTimeFormat(language, {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: read("interface.clock-format") === "12h" ? "h12" : "h23",
+    })
+      .formatToParts(now)
+      .filter(({ type }) => type === "hour" || type === "minute")
+      .map(({ value }) => value),
+  );
+  const face = () => read<string>("luft.lock-screen-clock");
+  const above = () => read("luft.lock-screen-date") === "above";
+  const caption = () => <view class="text-[11px] font-medium text-white">{date}</view>;
   return (
-    <view class="flex-col">
-      {visible("wallpaper") && <Preview open={() => open("wallpaper")} />}
-      <view class="flex-col px-2">
-        {appearanceStyle()}
-        <Swatches />
+    <view class="absolute inset-0 flex-col items-center justify-center bg-black/30">
+      {() => above() && caption()}
+      <view
+        class="text-white text-center tabular-nums"
+        style={() => ({
+          fontSize: face() === "stacked" ? 30 : 38,
+          fontWeight: face() === "thin" ? 200 : face() === "heavy" ? 900 : 600,
+          fontFamily: face() === "serif" ? "Noto Serif" : undefined,
+          textShadow: { y: 1, blur: 5, color: "#00000065" },
+        })}
+      >
+        {() => time().join(face() === "stacked" ? "\n" : ":")}
       </view>
-      <view class="h-px bg-line mx-2 my-3" />
-      {links
-        .filter((_, i) => i % 2 === 0)
-        .map((_, row) => (
-          <view class="gap-8">
-            {links.slice(row * 2, row * 2 + 2).map((id) => {
-              const page = details[id];
-              const title = t(page.title);
-              return (
-                <view
-                  class="w-0 grow h-[46px] rounded-[11px] px-2 gap-3.5 items-center hover:bg-hover"
-                  onClick={() => open(id)}
-                  accessibility={{ role: "button", label: title }}
-                >
-                  <Icon name={page.icon} size={18} />
-                  <view class="text-text text-[15px] font-medium grow truncate" style={{ shrink: 1 }}>
-                    {title}
+      {() => !above() && caption()}
+    </view>
+  );
+}
+
+function taskbarName() {
+  const layout = arrangement();
+  const settings = bars();
+  const preset = presetIn(layout, settings);
+  return t(preset ? "settings-taskbar-preset-" + preset : "settings-taskbar-shape-" + settings[mainEdge(layout)].shape);
+}
+
+function preview(title: string, icon: string, action: () => void, visual: Child, value?: Child) {
+  return (
+    <view
+      class="w-0 grow flex-col rounded-[18px] bg-raised hover:bg-hover overflow-hidden group"
+      style={{ pressed: { opacity: 0.84 } }}
+      onClick={action}
+      accessibility={{ role: "button", label: title }}
+    >
+      {visual}
+      <view class="items-center h-11 gap-2.5 px-4">
+        <Icon name={icon} size={17} />
+        <view class="grow min-w-0 truncate text-sm font-medium">{title}</view>
+        {value && <view class="text-[13px] text-muted">{value}</view>}
+      </view>
+    </view>
+  );
+}
+
+export function Appearance({ open, visible }: { open: (id: Destination) => void; visible: (id: Destination) => boolean }) {
+  const path = createMemo(currentWallpaper);
+  const [width, resize] = createSignal(320);
+  const links: Detail[] = (["taskbar", "glass", "desktop", "icons", "pointer", "text"] as Detail[]).filter(visible);
+  const pictures = (["wallpaper", "lock"] as const).filter(visible);
+  const style = () =>
+    t(
+      read("luft.dark-schedule") !== "off"
+        ? "settings-appearance-style-auto"
+        : read("interface.color-scheme") === "prefer-dark"
+          ? "settings-appearance-style-dark"
+          : "settings-appearance-style-light",
+    );
+  return (
+    <view class="flex-col gap-2" onLayout={(w) => resize((w - 8) / 2)}>
+      {!!pictures.length && (
+        <view class="gap-2">
+          {pictures.map((id) =>
+            preview(
+              t("settings-page-" + id),
+              id === "lock" ? "lock" : "image",
+              () => open(id),
+              <view
+                class="overflow-hidden bg-recess"
+                style={() => ({ height: Math.round(((pictures.length === 1 ? width() * 2 + 8 : width()) * 9) / 16) })}
+              >
+                {() =>
+                  path() && <image class="absolute inset-0 w-full h-full group-hover:opacity-90" src={path()!} fit="cover" />
+                }
+                {id === "lock" && <LockClock />}
+              </view>,
+            ),
+          )}
+        </view>
+      )}
+      {(visible("colors") || visible("themes")) && (
+        <view class="gap-2">
+          {visible("colors") &&
+            preview(
+              t("settings-page-colors"),
+              "palette",
+              () => open("colors"),
+              <view class="h-[62px] items-center justify-center pt-3">
+                {[colors.accent, "#e0a458", "#42a57d", "#3696d8", "#ad5cc8", "#de628d"].map((background) => (
+                  <view
+                    class="rounded-full"
+                    style={() => ({
+                      width: Math.min(38, width() * 0.14),
+                      height: Math.min(38, width() * 0.14),
+                      background,
+                      margin: [0, -2, 0, -2],
+                    })}
+                  />
+                ))}
+              </view>,
+              style,
+            )}
+          {visible("themes") &&
+            preview(
+              t("settings-page-themes"),
+              "layers",
+              () => open("themes"),
+              <view class="h-[62px] items-center justify-center pt-3">
+                {[colors.recess, "#eceae5", "#353330"].map((background, i) => (
+                  <view
+                    class="h-[42px] rounded-lg"
+                    style={() => ({
+                      background,
+                      width: "27%",
+                      margin: [0, -width() * 0.06, 0, -width() * 0.06],
+                      boxShadow: { y: 2, blur: 6, color: "#00000033" },
+                    })}
+                  >
+                    {() => i === 0 && path() && <image src={path()!} fit="cover" class="rounded-lg w-full h-full" />}
                   </view>
-                  {"description" in page && <view class="text-muted text-sm">{page.description}</view>}
-                  <Icon name="chevron-right" size={15} color={colors.muted} />
-                </view>
-              );
-            })}
-          </view>
-        ))}
+                ))}
+              </view>,
+            )}
+        </view>
+      )}
+      <view class="mt-3 flex-col">
+        <NavGrid
+          ids={links}
+          open={open}
+          values={{
+            taskbar: taskbarName,
+            glass: details.glass.description,
+            icons: details.icons.description,
+            pointer: details.pointer.description,
+            text: details.text.description,
+          }}
+        />
+      </view>
     </view>
   );
 }

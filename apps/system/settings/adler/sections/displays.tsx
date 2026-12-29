@@ -3,7 +3,8 @@ import { createMemo, createSignal, feed, post } from "@lantharos/adler";
 import { Button, colors, Switch, t } from "@luft/porcelain";
 import { row } from "../controls";
 import { Desktop } from "../visual/desktop";
-import { computer, picker } from "./shared";
+import { choices } from "../devices/tiles";
+import { computer, picker, chooseOption } from "./shared";
 import { inRow, isValidLayout, normalized, snap } from "../../src/lib/panels/devices/display/layout";
 
 type RawMode = [string, number, number, number, boolean, boolean, boolean];
@@ -59,6 +60,30 @@ function closest(values: number[], target: number) {
   return values.reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a));
 }
 
+function scaleTiles(scales: number[], current: number, select: (value: number) => void) {
+  const options = scales.map((id) => ({ id, label: Math.round(id * 100) + "%" }));
+  const start = Math.min(Math.max(scales.indexOf(current) - 2, 0), Math.max(0, scales.length - 6));
+  const visible = options.slice(start, start + 6);
+  const first = visible[0].id;
+  return choices(
+    "settings-display-scale",
+    visible,
+    () => current,
+    select,
+    (id) => (
+      <view class="font-semibold" style={{ fontSize: 13 + (13 * (id - first)) / (visible.at(-1)!.id - first) }}>
+        Aa
+      </view>
+    ),
+    options.length > 6 && (
+      <Button
+        label={t("settings-apps-choose")}
+        onClick={() => chooseOption(t("settings-display-scale"), options, () => current, select)}
+      />
+    ),
+  );
+}
+
 function editDisplays([serial, auto, heads]: DisplayState) {
   const original = heads.map(parse);
   const [draft, setDraft] = createSignal(original);
@@ -93,18 +118,18 @@ function editDisplays([serial, auto, heads]: DisplayState) {
   };
   return (
     <>
-      <view class="relative bg-raised rounded-[18px] overflow-hidden h-[202px]" onLayout={(w) => setWidth(w)}>
+      <view class="relative bg-raised rounded-[18px] overflow-hidden h-[240px]" onLayout={(w) => setWidth(w)}>
         {() => {
           const rects = normalized(active().map(bounds));
           const maxW = Math.max(...rects.map((r) => r.x + r.width));
           const maxH = Math.max(...rects.map((r) => r.y + r.height));
           if (width() < 40) return;
-          const zoom = Math.min((width() - 40) / maxW, 162 / maxH);
+          const zoom = Math.min((width() - 40) / maxW, 200 / maxH);
           const shown = mirrored() ? rects.slice(0, 1) : rects;
           return shown.map((rect) => {
             const [delta, setDelta] = createSignal({ x: 0, y: 0 });
             const left = (width() - maxW * zoom) / 2 + rect.x * zoom;
-            const top = (202 - maxH * zoom) / 2 + rect.y * zoom;
+            const top = (240 - maxH * zoom) / 2 + rect.y * zoom;
             return (
               <view
                 class="absolute rounded-[10px] p-1.5 items-stretch justify-center"
@@ -147,14 +172,6 @@ function editDisplays([serial, auto, heads]: DisplayState) {
           });
         }}
       </view>
-      {() =>
-        draft() !== original && (
-          <view class="gap-2 justify-end pt-3">
-            <Button label={t("settings-display-reset")} onClick={() => setDraft(original)} />
-            {!computer().preview && <Button label={t("settings-display-apply")} primary onClick={apply} />}
-          </view>
-        )
-      }
       {original.length > 1 &&
         (common.length > 0 || mirrored()) &&
         row(
@@ -227,22 +244,31 @@ function editDisplays([serial, auto, heads]: DisplayState) {
                           variants.find((m) => m.hz === rate)!,
                       ),
                   )}
-                {picker(
-                  t("settings-display-scale"),
-                  scaleChoices.map((id) => ({ id, label: Math.round(id * 100) + "%" })),
-                  () => head.scale,
-                  (scale) => (mirrored() ? setDraft(draft().map((h) => ({ ...h, scale }))) : stage(head, { scale })),
-                )}
-                {!mirrored() &&
-                  !(auto && head.builtin) &&
-                  picker(
-                    t("settings-display-orientation"),
+                {scaleChoices.length > 1 &&
+                  scaleTiles(scaleChoices, head.scale, (scale) =>
+                    mirrored() ? setDraft(draft().map((h) => ({ ...h, scale }))) : stage(head, { scale }),
+                  )}
+                {!(auto && head.builtin) &&
+                  choices(
+                    "settings-display-orientation",
                     ["landscape", "portrait-right", "landscape-flipped", "portrait-left"].map((key, id) => ({
                       id,
                       label: t("settings-display-orientation-" + key),
                     })),
                     () => head.transform,
-                    (transform) => stage(head, { transform }),
+                    (transform) =>
+                      mirrored() ? setDraft(draft().map((h) => ({ ...h, transform }))) : stage(head, { transform }),
+                    (id, on) => (
+                      <view
+                        class="w-10 h-[26px] rounded-[5px] border-[2px] items-center justify-center"
+                        style={() => ({ rotate: id * 90, borderColor: on() ? colors.accent : colors.muted })}
+                      >
+                        <view
+                          class="absolute top-[4px] w-6 h-[3px] rounded-full"
+                          style={() => ({ background: on() ? colors.accent : colors.muted })}
+                        />
+                      </view>
+                    ),
                   )}
                 {!mirrored() &&
                   variants.some((m) => m.hz === mode.hz && m.variable !== mode.variable) &&
@@ -259,6 +285,14 @@ function editDisplays([serial, auto, heads]: DisplayState) {
           </>
         );
       }}
+      {() =>
+        draft() !== original && (
+          <view class="gap-2 justify-end pt-3">
+            <Button label={t("settings-display-reset")} onClick={() => setDraft(original)} />
+            {!computer().preview && <Button label={t("settings-display-apply")} primary onClick={apply} />}
+          </view>
+        )
+      }
       <BrightnessControls monitors={original} />
     </>
   );

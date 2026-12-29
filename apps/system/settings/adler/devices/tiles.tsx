@@ -1,0 +1,49 @@
+import { optionTiles } from "../visual/navigation";
+import type { Child } from "@lantharos/adler";
+import { colors, Icon, t } from "@luft/porcelain";
+import { heading } from "../controls";
+
+export function choices<T extends string | number>(
+  title: string,
+  options: { id: T; label: string }[],
+  current: () => T,
+  choose: (id: T) => void,
+  visual: (id: T, selected: () => boolean) => Child,
+  action?: Child,
+) {
+  return (
+    <>
+      {heading(title, action)}
+      {optionTiles(
+        options.map(({ id, label }) => ({ value: id, label })),
+        current,
+        choose,
+        (id, on) => (
+          <view class="h-[46px] items-center justify-center" style={() => ({ color: on() ? colors.accent : colors.muted })}>
+            {visual(id, on)}
+          </view>
+        ),
+      )}
+    </>
+  );
+}
+
+export function valueCard(title: string, icon: string, value: Child, onClick?: () => void, description?: Child) {
+  const label = t(title);
+  return (
+    <view
+      class="w-0 grow flex-col p-4 rounded-[16px] gap-2 bg-raised"
+      style={{ minWidth: 176, hover: onClick ? { background: colors.hover } : undefined }}
+      onClick={onClick}
+      accessibility={onClick ? { role: "button", label } : undefined}
+    >
+      <view class="gap-2 items-center">
+        <Icon name={icon} size={16} color={colors.muted} />
+        <view class="grow min-w-0 text-sm font-medium truncate">{label}</view>
+        {onClick && <Icon name="chevron-right" size={14} color={colors.muted} />}
+      </view>
+      <view class="text-xl font-semibold truncate">{value}</view>
+      {description && <view class="text-[13px] text-muted">{description}</view>}
+    </view>
+  );
+}

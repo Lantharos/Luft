@@ -1,9 +1,9 @@
-import { createSignal, feed, forgetImage } from "@lantharos/adler";
-import { Button, Dialog, colors, t } from "@luft/porcelain";
+import { createSignal, feed, forgetImage, post } from "@lantharos/adler";
+import { Button, Dialog, Icon, Spinner, colors, t } from "@luft/porcelain";
 import { PASSWORD_MINIMUM, passwordLevel } from "../../../../../packages/web/ui/src/security/strength/level";
 import type { PasswordOutcome, Users, User } from "../../src/lib/bindings";
-import { computer, dialog, jump, setDialog } from "../sections/shared";
-import { Action, close, field, run } from "../connections/common";
+import { computer, dialog, edit, setDialog } from "../sections/shared";
+import { close, field, run } from "../connections/common";
 import { heading, row } from "../controls";
 
 const label = (user: User) =>
@@ -75,27 +75,72 @@ function changePassword(user: User) {
 
 export function People() {
   const data = feed<Users | null>("settings.users");
+  const name = feed<string>("settings.name");
+  const [busy, setBusy] = createSignal(false);
+  const { preview, user, login } = computer();
   return () => {
     const users = data();
-    if (!users || computer().preview) return;
-    const { me, others } = users;
+    const me = users?.me;
+    const others = users?.others ?? [];
+    const display = () => name() || me?.realName || user;
+    const picture = () => {
+      if (!me || busy()) return;
+      setBusy(true);
+      run(
+        "picture",
+        undefined,
+        () => {
+          if (me.picture) forgetImage(me.picture);
+        },
+        () => setBusy(false),
+      );
+    };
+    const canEdit = me && !preview;
     return (
       <>
-        {row(
-          t("settings-users-picture"),
-          <view class="items-center gap-3">
-            {me.picture && <image class="size-10 rounded-full" src={me.picture} fit="cover" />}
-            <Action
-              op="picture"
-              label={t("settings-users-picture-edit")}
-              done={() => {
-                if (me.picture) forgetImage(me.picture);
-              }}
-            />
-          </view>,
-        )}
-        {jump(label(me), () => changePassword(me))}
-        {others.length > 0 && (
+        <view class="items-center gap-5 p-[22px] rounded-[18px] bg-raised mb-3">
+          <view
+            class="relative size-[76px] shrink-0 rounded-full items-center justify-center bg-selected"
+            accessibility={canEdit ? { role: "button", label: t("settings-users-picture-edit") } : undefined}
+            onClick={canEdit ? picture : undefined}
+          >
+            {me?.picture ? (
+              <image class="size-[76px] rounded-full" src={me.picture} fit="cover" />
+            ) : (
+              <view class="text-[30px] font-semibold">{() => display().trim().slice(0, 1).toLocaleUpperCase()}</view>
+            )}
+            {canEdit && (
+              <view class="absolute bottom-0 right-0 size-7 rounded-full items-center justify-center bg-surface">
+                {() => (busy() ? <Spinner /> : <Icon name="camera" size={14} />)}
+              </view>
+            )}
+          </view>
+          <view class="grow min-w-0 flex-col gap-1">
+            <view class="text-[24px] font-semibold truncate">{display}</view>
+            <view class="text-sm text-muted truncate">
+              {me
+                ? me.userName + " · " + t(me.administrator ? "settings-users-administrator" : "settings-users-standard")
+                : login}
+            </view>
+            {!preview && (
+              <view class="gap-2 mt-2 flex-wrap">
+                <Button
+                  label={t("settings-users-name-title-open")}
+                  onClick={() => edit(t("settings-accounts-name"), display(), (value) => post("settings.name", value))}
+                />
+                {me && (
+                  <Button
+                    label={t(
+                      me.hasPassword ? "settings-users-password-change-title-open" : "settings-users-password-set-title-open",
+                    )}
+                    onClick={() => changePassword(me)}
+                  />
+                )}
+              </view>
+            )}
+          </view>
+        </view>
+        {!preview && others.length > 0 && (
           <>
             {heading("settings-users-others")}
             {others.map((person) =>

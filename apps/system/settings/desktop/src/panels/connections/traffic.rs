@@ -19,7 +19,7 @@ struct TrafficOf {
 }
 
 #[derive(Serialize, Type)]
-struct Traffic {
+pub struct Traffic {
     received: u64,
     sent: u64,
 }
@@ -57,7 +57,11 @@ fn counter(interface: &str, name: &str) -> Result<u64, String> {
 }
 
 async fn traffic(TrafficOf { device }: TrafficOf) -> Result<Traffic, String> {
-    let interface = interface(&device).await?;
+    sample(&device).await
+}
+
+pub async fn sample(device: &str) -> Result<Traffic, String> {
+    let interface = interface(device).await?;
     Ok(Traffic {
         received: counter(&interface, "rx_bytes")?,
         sent: counter(&interface, "tx_bytes")?,

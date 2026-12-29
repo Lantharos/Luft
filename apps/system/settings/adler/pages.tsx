@@ -1,6 +1,8 @@
+import { Themes } from "./visual/themes";
 import { DesktopOptions, StartLooks } from "./visual/launcher";
 import { AppIcons, Materials } from "./visual/styles";
-import { Motion, Seeing, CursorSize } from "./visual/accessibility";
+import { Motion, Accessibility, CursorSize } from "./visual/accessibility";
+import { tile, toggleTile } from "./visual/choices";
 import { Windows } from "./visual/windows";
 import { Login } from "./accounts/login";
 import { KeyringPage } from "./privacy/keyring";
@@ -20,12 +22,12 @@ import { schedule } from "./devices/clock";
 import { Displays, Language, Power } from "./sections/devices";
 import { ExtensionsPage } from "./extensions/page";
 import { AccountsPage, NetworkPage } from "./sections/services";
-import { Keyboard, Mouse, Pen, TypingAssist } from "./sections/input";
+import { Keyboard, Mouse, Pen } from "./sections/input";
 import { Apps, Defaults, System } from "./sections/system";
 import { WEB_SEARCH } from "../src/lib/panels/personalization/appearance/taskbar/gust/options";
 
 import { ClockStyles, TextSize, textSize } from "./previews";
-import { adjust, change, section, options, read, select, toggle } from "./controls";
+import { adjust, change, heading, section, options, read, select, toggle } from "./controls";
 
 interface Page {
   icon: string;
@@ -42,6 +44,7 @@ const iconName = () => {
 const size = () => textSize() + "%";
 
 export const details = {
+  themes: { title: "settings-page-themes", icon: "layers", body: Themes },
   taskbar: {
     title: "settings-page-taskbar",
     icon: "panel-bottom",
@@ -176,55 +179,32 @@ export const panels = {
   accessibility: {
     title: "settings-page-accessibility",
     icon: "accessibility",
-    body: () => [
-      <Motion />,
-      <Seeing />,
-      section(
-        "settings-accessibility-hearing",
-        toggle("wm.visual-bell", "settings-accessibility-flash"),
-        () =>
-          read("wm.visual-bell") &&
-          options("wm.visual-bell-type", "settings-accessibility-flash-type", [
-            ["fullscreen-flash", "settings-accessibility-flash-screen"],
-            ["frame-flash", "settings-accessibility-flash-window"],
-          ]),
-      ),
-      <TypingAssist />,
-      section(
-        "settings-accessibility-pointing",
-        toggle("typing.mousekeys-enable", "settings-accessibility-mouse-keys"),
-        toggle("pointing.dwell-click-enabled", "settings-accessibility-dwell"),
-        () =>
-          read("pointing.dwell-click-enabled") &&
-          adjust("pointing.dwell-time", "settings-accessibility-dwell-time", 0.2, 3, 0.1, (v) =>
-            t("settings-adler-delay", { time: Math.round(v * 1000) }),
-          ),
-        toggle("pointing.secondary-click-enabled", "settings-accessibility-hold"),
-        () =>
-          read("pointing.secondary-click-enabled") &&
-          adjust("pointing.secondary-click-time", "settings-accessibility-hold-time", 0.5, 3, 0.1, (v) =>
-            t("settings-adler-delay", { time: Math.round(v * 1000) }),
-          ),
-        toggle("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer"),
-        toggle("interface.locate-pointer", "settings-accessibility-locate-pointer"),
-      ),
-    ],
+    body: Accessibility,
   },
   login: { icon: "lock", title: "settings-page-login", body: Login },
   sharing: { icon: "monitor-up", title: "settings-page-sharing", body: Sharing },
   remote: { icon: "terminal", title: "settings-page-remote-login", body: Remote },
   keyring: { icon: "key-round", title: "settings-page-keyring", body: KeyringPage },
   privacy: {
-    title: "settings-page-privacy",
+    title: "settings-page-privacy-security",
     icon: "shield-check",
     body: () => [
-      section(
-        "settings-privacy-app-access",
-        toggle("location.enabled", "settings-privacy-location-services"),
-        toggle("privacy.disable-camera", "settings-privacy-camera-allow", false, true),
-        toggle("privacy.disable-microphone", "settings-privacy-microphone-allow", false, true),
-        toggle("luft.online-lookups", "settings-privacy-lookups"),
-      ),
+      heading("settings-privacy-app-access"),
+      <view class="gap-2 flex-wrap">
+        {tile("location.enabled", "settings-privacy-location-services", "map-pin")}
+        {toggleTile(
+          "settings-privacy-camera-allow",
+          "camera",
+          () => !read("privacy.disable-camera"),
+          (on) => change({ "privacy.disable-camera": !on }),
+        )}
+        {toggleTile(
+          "settings-privacy-microphone-allow",
+          "mic",
+          () => !read("privacy.disable-microphone"),
+          (on) => change({ "privacy.disable-microphone": !on }),
+        )}
+      </view>,
       section(
         "settings-privacy-screen-lock",
         toggle("screensaver.lock-enabled", "settings-privacy-lock-when-off"),
@@ -234,6 +214,7 @@ export const panels = {
         toggle("notifications.show-in-lock-screen", "settings-lock-show-notifications"),
         toggle("luft.lock-screen-content", "settings-lock-show-content"),
       ),
+      section("settings-privacy-online", toggle("luft.online-lookups", "settings-privacy-lookups")),
       section(
         "settings-privacy-cleanup",
         toggle("privacy.remove-old-trash-files", "settings-privacy-empty-trash"),

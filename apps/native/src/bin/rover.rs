@@ -23,13 +23,17 @@ fn main() -> Result<(), adler::Error> {
             luft_native::run_window(
                 "Rover",
                 Some((title, parent)),
+                (1036, 672),
                 adler::interface!("chooser"),
                 move |out| backend::chooser::start(config, out),
             )?;
         }
-        _ if !rover_lib::browsing_refused() => {
-            run("Rover", adler::interface!("rover"), backend::start)?
-        }
+        _ if !rover_lib::browsing_refused() => run(
+            "Rover",
+            (1036, 672),
+            adler::interface!("rover"),
+            backend::start,
+        )?,
         _ => {}
     }
     Ok(())

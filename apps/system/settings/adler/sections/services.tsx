@@ -1,9 +1,10 @@
-import { Accounts } from "../accounts/online";
+export { Accounts as AccountsPage } from "../accounts/online";
+import { NavTile } from "../visual/navigation";
 import { Connections } from "../connections/network";
-import { createSignal, feed, post } from "@lantharos/adler";
+import { createSignal } from "@lantharos/adler";
 import { Button, Dialog, TextField, t } from "@luft/porcelain";
 import { change, heading, read, segment, select, toggle } from "../controls";
-import { computer, edit, Feature, jump, setDialog } from "./shared";
+import { computer, edit, jump, setDialog } from "./shared";
 
 function manual() {
   const close = () => setDialog(null);
@@ -78,7 +79,43 @@ export function NetworkPage() {
     );
   return (
     <>
-      <Connections />
+      <Connections
+        proxy={() =>
+          !computer().hidden.includes("network/proxy") && (
+            <NavTile
+              title={t("settings-network-proxy")}
+              icon="globe"
+              value={() =>
+                t(
+                  mode() === "auto"
+                    ? "settings-adler-automatic"
+                    : mode() === "manual"
+                      ? "settings-network-proxy-manual"
+                      : "settings-network-proxy-off",
+                )
+              }
+              onClick={() =>
+                setDialog(() => () => (
+                  <Dialog title={t("settings-network-proxy")} onClose={() => setDialog(null)} width={480}>
+                    {segment(
+                      "settings-network-proxy",
+                      mode,
+                      [
+                        ["none", "settings-network-proxy-off"],
+                        ["manual", "settings-network-proxy-manual"],
+                        ["auto", "settings-adler-automatic"],
+                      ],
+                      (next) => (next === "auto" ? setup() : next === "manual" ? manual() : change({ "proxy.mode": "none" })),
+                    )}
+                    {() => mode() === "manual" && jump(t("settings-network-connection-settings"), manual)}
+                    {() => mode() === "auto" && jump(t("settings-network-proxy-url"), setup, address)}
+                  </Dialog>
+                ))
+              }
+            />
+          )
+        }
+      />
       {!computer().hidden.includes("post") && (
         <>
           {heading("settings-page-post")}
@@ -92,42 +129,6 @@ export function NetworkPage() {
           {toggle("post.copy-picture", "settings-post-copy-picture")}
         </>
       )}
-      {!computer().hidden.includes("network/proxy") && (
-        <>
-          <view class="my-3 h-px bg-line" />
-          {segment(
-            "settings-network-proxy",
-            mode,
-            [
-              ["none", "settings-network-proxy-off"],
-              ["manual", "settings-network-proxy-manual"],
-              ["auto", "settings-adler-automatic"],
-            ],
-            (next) => (next === "auto" ? setup() : next === "manual" ? manual() : change({ "proxy.mode": "none" })),
-          )}
-          {() => mode() === "manual" && jump(t("settings-network-connection-settings"), manual)}
-          {() => mode() === "auto" && jump(t("settings-network-proxy-url"), setup, address)}
-        </>
-      )}
-    </>
-  );
-}
-
-export function AccountsPage() {
-  const name = feed<string>("settings.name");
-  return (
-    <>
-      <Feature icon="user-round" title={() => name() ?? computer().user} description={computer().login}>
-        {!computer().preview && (
-          <Button
-            label={t("settings-about-rename")}
-            onClick={() =>
-              edit(t("settings-accounts-name"), name() ?? computer().user, (value) => post("settings.name", value))
-            }
-          />
-        )}
-      </Feature>
-      <Accounts />
     </>
   );
 }

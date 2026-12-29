@@ -18,8 +18,8 @@ impl network::Observer for Events {
     }
 }
 
-pub async fn observe(out: &Sender) -> Result<(), String> {
-    let snapshot = network::subscribe(Events(out.clone()), !preview()).await?;
+pub async fn observe(out: &Sender, scan: bool) -> Result<(), String> {
+    let snapshot = network::subscribe(Events(out.clone()), scan && !preview()).await?;
     out.send("settings.network", &snapshot);
     Ok(())
 }

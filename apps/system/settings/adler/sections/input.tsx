@@ -1,14 +1,13 @@
-import { MouseBody } from "../visual/devices";
 import { KeyboardTools } from "../keyboard/dictation";
 import { createSignal, feed, textScale, tone } from "@lantharos/adler";
 import { colors, Icon, IconButton, Switch, TextField, t } from "@luft/porcelain";
 import { adjust, change, Group, heading, options, read, row, segment, select, stepper, toggle } from "../controls";
-import { picker, type Choice } from "./shared";
+import { hardware, picker, type Choice } from "./shared";
 
 const delay = (time: number) => t("settings-adler-delay", { time });
 const speed = (v: number) => Math.round((v + 1) * 50) + "%";
 
-function Inputs() {
+export function Inputs() {
   const layouts = feed<Choice<string>[]>("settings.layouts");
   const sources = () => read<[string, string][]>("sources.sources");
   const move = (index: number, direction: number) => {
@@ -123,25 +122,61 @@ export function TypingAssist() {
       {heading("settings-accessibility-typing-assist")}
       <Group>
         {toggle("access.screen-keyboard-enabled", "settings-accessibility-osk")}
-        {toggle("typing.stickykeys-enable", "settings-accessibility-sticky-keys")}
-        {toggle("typing.slowkeys-enable", "settings-accessibility-slow-keys")}
-        {() =>
-          read<boolean>("typing.slowkeys-enable") &&
-          adjust("typing.slowkeys-delay", "settings-accessibility-slow-keys-delay", 100, 2000, 100, delay)
-        }
-        {toggle("typing.bouncekeys-enable", "settings-accessibility-bounce-keys")}
-        {() =>
-          read<boolean>("typing.bouncekeys-enable") &&
-          adjust("typing.bouncekeys-delay", "settings-accessibility-bounce-keys-delay", 100, 2000, 100, delay)
-        }
+        <TypingOptions />
       </Group>
     </>
   );
 }
 
-export function Mouse() {
+export function TypingOptions() {
+  return (
+    <>
+      {toggle("typing.stickykeys-enable", "settings-accessibility-sticky-keys")}
+      {toggle("typing.slowkeys-enable", "settings-accessibility-slow-keys")}
+      {() =>
+        read<boolean>("typing.slowkeys-enable") &&
+        adjust("typing.slowkeys-delay", "settings-accessibility-slow-keys-delay", 100, 2000, 100, delay)
+      }
+      {toggle("typing.bouncekeys-enable", "settings-accessibility-bounce-keys")}
+      {() =>
+        read<boolean>("typing.bouncekeys-enable") &&
+        adjust("typing.bouncekeys-delay", "settings-accessibility-bounce-keys-delay", 100, 2000, 100, delay)
+      }
+    </>
+  );
+}
+
+const shadow = { y: 3, blur: 7, color: "#00000030" };
+const shell = { background: { light: "#dedbd6", dark: "#595754" }, boxShadow: shadow };
+function MouseBody() {
+  return (
+    <view class="flex-col w-[62px] h-[98px] items-center rounded-[29px] overflow-hidden" style={shell}>
+      <view class="w-full gap-[2px] h-[43px]">
+        {[false, true].map((right) => (
+          <view
+            class="grow"
+            style={() => ({
+              background: read("mouse.left-handed") === right ? { light: "#979491", dark: "#e2dfda" } : colors.hover,
+            })}
+          />
+        ))}
+      </view>
+      <view class="absolute top-3 w-2 h-5 bg-recess rounded-full" />
+    </view>
+  );
+}
+
+export function Mouse({ detected = false }: { detected?: boolean } = {}) {
+  return (
+    <>
+      {() => (!detected || hardware()?.mouse !== false) && <MouseControls />}
+      {() => (!detected || hardware()?.touchpad !== false) && <Touchpad />}
+    </>
+  );
+}
+
+function MouseControls() {
   const [width, resize] = createSignal(0);
-  const enabled = () => read("touchpad.send-events") !== "disabled";
   return (
     <>
       {heading("settings-mouse-mouse")}
@@ -170,6 +205,14 @@ export function Mouse() {
           {toggle("mouse.natural-scroll", "settings-mouse-natural-scrolling")}
         </view>
       </view>
+    </>
+  );
+}
+
+function Touchpad() {
+  const enabled = () => read("touchpad.send-events") !== "disabled";
+  return (
+    <>
       {heading(
         "settings-mouse-touchpad",
         <Switch

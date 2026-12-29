@@ -13,8 +13,9 @@ import {
   type Accessor,
   type Child,
 } from "@lantharos/adler";
+import { enter } from "../motion.ts";
 import { colors } from "../colors.ts";
-import { focus, focused } from "./focus.ts";
+import { focus, focused, search } from "./focus.ts";
 
 interface FieldProps {
   label: string;
@@ -38,6 +39,7 @@ const boundaries = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 export function TextField(props: FieldProps) {
   const id = props.id ?? Symbol(props.label);
   const active = () => focused() === id;
+  const round = id === search;
   const [extent, setExtent] = createSignal(0);
   const [anchor, setAnchor] = createSignal(0);
   const [caret, setCaret] = createSignal(0);
@@ -158,8 +160,14 @@ export function TextField(props: FieldProps) {
   }
   return (
     <view
-      class="grow min-w-0 shrink-0 items-center h-[38px] px-3 gap-2 rounded-[12px] bg-field"
-      style={() => ({ borderWidth: 1.5, borderColor: active() ? colors.accent : colors.line })}
+      class="grow min-w-0 shrink-0 items-center h-[38px] px-3 gap-2"
+      style={() => ({
+        radius: round ? 19 : 12,
+        background: active() ? colors.recess : round ? colors.hover : colors.field,
+        borderWidth: 1.5,
+        borderColor: active() ? colors.accent : round ? "#00000000" : colors.line,
+        hover: active() ? undefined : { background: round ? colors.selected : colors.hover },
+      })}
       accessibility={{ role: "group", label: props.label }}
       onClick={() => focus(id)}
       onHover={(value) => {
@@ -185,7 +193,12 @@ export function TextField(props: FieldProps) {
         }}
       >
         {() =>
-          !props.value() && !active() && <view class="text-muted text-[14px] truncate">{props.placeholder ?? props.label}</view>
+          !props.value() &&
+          !active() && (
+            <view class="text-muted text-[14px] truncate" style={enter(-3, 0, 1, 140)}>
+              {props.placeholder ?? props.label}
+            </view>
+          )
         }
         <view class="shrink-0 items-center" style={() => ({ x: active() ? -offset() : 0 })}>
           {() =>
@@ -193,6 +206,7 @@ export function TextField(props: FieldProps) {
               <view
                 class="absolute h-[19px] rounded-[3px]"
                 style={() => ({
+                  ...enter(0, 0, 1, 110),
                   x: before(),
                   width: Math.max(1.5, after() - before()),
                   background: anchor() === caret() ? colors.text : colors.selected,

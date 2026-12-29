@@ -11,7 +11,7 @@ interface Monitor {
   builtin: boolean;
 }
 
-export function levelControl(label: string, current: () => number, apply: (value: number) => void) {
+export function levelControl(label: string, current: () => number, apply: (value: number) => void, full = false) {
   const [width, resize] = createSignal(0),
     [draft, setDraft] = createSignal<number | null>(null);
   const value = () => draft() ?? current();
@@ -38,7 +38,7 @@ export function levelControl(label: string, current: () => number, apply: (value
   };
   const at = (x: number) => change((x - 7) / Math.max(1, width() - 14));
   return (
-    <view class="items-center gap-2" style={{ width: 312, maxWidth: "63%" }}>
+    <view class="items-center gap-2" style={full ? { width: "100%" } : { width: 312, maxWidth: "63%" }}>
       <IconButton
         icon="minus"
         label={t("settings-datetime-decrease", { label })}
@@ -46,7 +46,7 @@ export function levelControl(label: string, current: () => number, apply: (value
         onClick={() => change(value() - 0.05)}
       />
       <view
-        class="grow h-8 items-center"
+        class="grow h-8 items-center group"
         onLayout={resize}
         onMove={(x) => (pointer = x)}
         onClick={() => at(pointer)}
@@ -64,7 +64,12 @@ export function levelControl(label: string, current: () => number, apply: (value
         </view>
         <view
           class="absolute size-[14px] bg-accent rounded-full"
-          style={() => ({ x: value() * (width() - 14), boxShadow: { y: 1, blur: 3, color: "#00000044" } })}
+          style={() => ({
+            x: value() * (width() - 14),
+            groupPressed: { scale: 1.13 },
+            settle: "follow",
+            boxShadow: { y: 1, blur: 3, color: "#00000044" },
+          })}
         />
       </view>
       <IconButton

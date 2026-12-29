@@ -1,4 +1,4 @@
-import { createMemo, feed, post, type Child } from "@lantharos/adler";
+import { createMemo, feed, motion, post, type Child } from "@lantharos/adler";
 import { colors, IconButton, Switch, t } from "@luft/porcelain";
 
 type Scalar = boolean | number | string;
@@ -62,8 +62,11 @@ export function segment(id: string, current: () => Scalar, options: Option[], ch
   return segmentLabel(t(id), current, options, choose);
 }
 
+let segmentNumber = 0;
+
 export function segmentLabel(label: string, current: () => Scalar, options: Option[], choose: (next: Scalar) => void) {
   const selected = createMemo(current);
+  const selection = "segment-" + ++segmentNumber;
   return row(
     label,
     <view class="rounded-full bg-recess p-[3px] gap-0.5 items-center" accessibility={{ role: "group", label }}>
@@ -76,14 +79,24 @@ export function segmentLabel(label: string, current: () => Scalar, options: Opti
             accessibility={() => ({ role: "button", label: title, checked: active() })}
             style={() => ({
               minWidth: options.length <= 3 ? 81 : 58,
-              background: active() ? colors.pressed : "#00000000",
-              boxShadow: active() ? { y: 1, blur: 4, color: "#00000022" } : undefined,
+              pressed: { background: colors.selected },
               hover: active() ? undefined : { background: colors.hover },
             })}
             onClick={() => {
               if (!active()) choose(value);
             }}
           >
+            {() =>
+              active() && (
+                <view
+                  class="absolute inset-0 rounded-full bg-pressed"
+                  style={{
+                    layoutId: motion() === "full" ? selection : undefined,
+                    boxShadow: { y: 1, blur: 4, color: "#00000022" },
+                  }}
+                />
+              )
+            }
             <view class="text-sm font-medium" style={() => ({ color: active() ? colors.text : colors.muted })}>
               {title}
             </view>

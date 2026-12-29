@@ -2,6 +2,7 @@ mod archive;
 mod files;
 mod keys;
 mod library;
+pub mod native;
 mod ops;
 mod palette;
 mod settings;
@@ -105,11 +106,15 @@ async fn export(ThemeId { id }: ThemeId) -> Result<bool, String> {
     Ok(true)
 }
 
-async fn import(events: Events, Empty {}: Empty) -> Result<Option<String>, String> {
+async fn import_path() -> Result<Option<PathBuf>, String> {
     let title = t!(L10N, "desktop-themes-import-title");
     let filter_name = t!(L10N, "desktop-themes-filter");
     let chosen = portal::open_file(&title, filter(&filter_name)).await?;
-    let Some(archive) = chosen.as_deref().and_then(portal::uri_path) else {
+    Ok(chosen.as_deref().and_then(portal::uri_path))
+}
+
+async fn import(events: Events, Empty {}: Empty) -> Result<Option<String>, String> {
+    let Some(archive) = import_path().await? else {
         return Ok(None);
     };
     changing(events, move |source, folders| {

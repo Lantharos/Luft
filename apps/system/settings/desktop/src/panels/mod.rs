@@ -8,13 +8,14 @@ mod system;
 use luft_app::Events;
 use sabine::SabineWindow;
 
-pub use connections::bluetooth;
+pub use connections::{bluetooth, traffic};
 pub use devices::{
     display::brightness,
+    hardware,
     input::{dictation, shortcuts},
     power, printers,
 };
-pub use personalization::extensions;
+pub use personalization::{appearance::themes::native as themes, extensions};
 pub use protection::security;
 pub use system::accounts::{
     login, online,

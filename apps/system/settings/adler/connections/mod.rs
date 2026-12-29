@@ -21,6 +21,8 @@ use tokio::sync::watch;
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 enum Page {
+    Home,
+    Themes,
     Extensions,
     Login,
     Privacy,
@@ -40,6 +42,8 @@ enum Page {
 impl Page {
     fn topic(self) -> &'static str {
         match self {
+            Self::Home => "settings.home",
+            Self::Themes => "settings.themes",
             Self::Extensions => "settings.extensions",
             Self::Privacy => "settings.privacy",
             Self::Sharing => "settings.sharing",
@@ -57,15 +61,31 @@ impl Page {
         }
     }
 
+    async fn report(self, out: &Sender, source: impl Future<Output = Result<(), String>>) {
+        if let Err(error) = source.await {
+            eprintln!("{}: {error}", self.topic());
+            out.send(self.topic(), &Value::Null);
+        }
+    }
+
     async fn observe(self, out: &Sender) -> Result<(), String> {
         match self {
+            Self::Themes => load_themes(out).await,
+            Self::Home => {
+                tokio::join!(
+                    Self::Network.report(out, network::observe(out, false)),
+                    Self::Bluetooth.report(out, bluetooth::observe(out, false)),
+                    Self::Power.report(out, hardware::observe_power(out, false)),
+                );
+                Ok(())
+            }
             Self::Extensions => extensions::observe(out).await,
             Self::Privacy => privacy::observe(out).await,
             Self::Sharing => privacy::watch_sharing(out).await,
             Self::Remote => privacy::watch_remote(out).await,
             Self::Keyring => privacy::watch_keyring(out).await,
             Self::Login => accounts::login::observe(out).await,
-            Self::Power => hardware::observe_power(out).await,
+            Self::Power => hardware::observe_power(out, true).await,
             Self::Display => {
                 settings_lib::brightness::observe(|current| {
                     out.send("settings.brightness", &current)
@@ -75,11 +95,16 @@ impl Page {
             Self::Language => hardware::observe_clock(out).await,
             Self::Keyboard => speech::observe(out).await,
             Self::Accounts => accounts::observe(out).await,
-            Self::Network => network::observe(out).await,
-            Self::Bluetooth => bluetooth::observe(out).await,
+            Self::Network => network::observe(out, true).await,
+            Self::Bluetooth => bluetooth::observe(out, true).await,
             Self::Printers => printers::observe(out).await,
         }
     }
+}
+
+async fn load_themes(out: &Sender) -> Result<(), String> {
+    out.send("settings.themes", &settings_lib::themes::overview().await?);
+    Ok(())
 }
 
 pub struct Devices {
@@ -100,13 +125,7 @@ impl Devices {
                     continue;
                 };
                 let changed = tokio::select! {
-                    result = current.observe(&events) => {
-                        if let Err(error) = result {
-                            eprintln!("{}: {error}", current.topic());
-                            events.send(current.topic(), &Value::Null);
-                        }
-                        changes.changed().await
-                    }
+                    () = current.report(&events, current.observe(&events)) => changes.changed().await,
                     changed = changes.changed() => changed
                 };
                 if current == Page::Accounts && !preview() {
@@ -115,7 +134,7 @@ impl Devices {
                 if current == Page::Bluetooth && !preview() {
                     bluetooth::close(&events).await;
                 }
-                if current == Page::Network {
+                if matches!(current, Page::Network | Page::Home) {
                     luft_network::close();
                 }
                 if changed.is_err() {
@@ -141,10 +160,32 @@ impl Devices {
             return;
         };
         runtime::spawn(async move {
-            let result = if preview() && page != Page::Extensions {
+            let result = if matches!(page, Page::Home | Page::Network)
+                && request.command["op"] == "traffic"
+            {
+                let Some(device) = request.command["data"].as_str() else {
+                    return;
+                };
+                settings_lib::traffic::sample(device)
+                    .await
+                    .map(|sample| json!(sample))
+            } else if preview() && page != Page::Extensions {
                 Err(String::new())
             } else {
                 match page {
+                    Page::Themes => {
+                        let export = request.command["op"] == "export";
+                        let result = settings_lib::themes::run(request.command).await;
+                        if !export && result.is_ok() {
+                            Page::Themes.report(&out, load_themes(&out)).await;
+                        }
+                        result
+                    }
+                    Page::Home => match request.command["op"].as_str() {
+                        Some("wifi") => network::run(request.command).await,
+                        Some("power") => bluetooth::run(request.command).await,
+                        _ => return,
+                    },
                     Page::Extensions => extensions::run(request.command).await,
                     Page::Privacy => privacy::run(request.command, &out).await,
                     Page::Sharing => privacy::share(request.command).await,

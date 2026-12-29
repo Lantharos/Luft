@@ -55,6 +55,8 @@ Nodes move on springs:
 - **Presses:** `squeeze` presses a node in by whole pixels.
 - **Shared layout:** nodes sharing a `layoutId` slide from one place to the next.
 
+Porcelain’s `Scroll` accepts a `transition` when a page opens. Use `"section"` for a sidebar selection, `"forward"` to open a subpage and `"back"` to return. Keep the scroll view mounted while its data updates so the page keeps its position.
+
 ## Accessibility
 
 Adler exposes the main window’s AccessKit tree to Linux assistive technology through AT-SPI. Tandem reads the same roles, names, states and bounds through its window permission system. Text becomes a label and a view with `onClick` becomes a button named from its contents.
@@ -95,6 +97,8 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `onKey` on a `<sheet>` or `<layer>` | Keys pressed while that surface has the keyboard |
 
 A finger on a touchscreen clicks and drags like the pointer.
+
+Place a draggable title bar background behind its buttons as a sibling. A drag handler on their parent receives presses on the buttons too. Porcelain’s `Shell` provides this separation for its leading controls and actions.
 
 Use `onDrag.cancel` to discard a preview when another surface takes the pointer before release. If you omit `cancel`, Adler calls `end` with zero velocity when the drag is interrupted.
 

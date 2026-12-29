@@ -130,22 +130,24 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
             "settings.watch" => {
                 devices.watch(json);
                 let page = serde_json::from_str::<String>(json);
-                displays.watch(matches!(page.as_deref(), Ok("display")));
+                displays.watch(matches!(page.as_deref(), Ok("display" | "home")));
                 maintenance.watch(&out, page.as_deref().unwrap_or_default());
                 drop(permissions.take());
                 drop(shortcuts.take());
                 match page.as_deref() {
                     Ok("updates") => updates.load(&out),
+                    Ok("home") => updates.overview(&out),
+                    Ok("input") => preferences::layouts(&out),
                     Ok("startup") => startup::load(&out),
                     Ok("permissions") => permissions = grants::watch(&out),
                     Ok("keyboard") => {
                         preferences::layouts(&out);
                         shortcuts = Some(shortcuts::Shortcuts::watch(out.clone()));
                     }
-                    Ok("defaults") => preferences::defaults(&out),
+                    Ok("defaults" | "apps") => preferences::defaults(&out),
                     _ => (),
                 }
-                sound = if matches!(page.as_deref(), Ok("sounds")) {
+                sound = if matches!(page.as_deref(), Ok("sounds" | "home")) {
                     let stream = audio::Sound::start(out.clone());
                     if stream.is_none() {
                         out.send("settings.audio", &Value::Null);

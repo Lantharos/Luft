@@ -1,4 +1,4 @@
-import { createMemo, createSignal, type Child } from "@lantharos/adler";
+import { motion, createMemo, createSignal, type Child } from "@lantharos/adler";
 import { colors, Icon, t } from "@luft/porcelain";
 import { currentWallpaper } from "./desktop";
 import { change, read } from "../controls";
@@ -29,13 +29,20 @@ export function toggleTile(id: string, icon: string, checked: () => boolean, set
   return (
     <view
       class="grow w-0 gap-3 px-3 py-2 items-center rounded-[16px] bg-raised hover:bg-hover"
-      style={{ minHeight: 58, minWidth: 204 }}
+      style={{ minHeight: 58, minWidth: 204, pressed: { background: colors.selected } }}
       accessibility={() => ({ role: "switch", label, checked: on() })}
       onClick={() => set(!on())}
     >
       {tileIcon(icon, on)}
       <view class="grow min-w-0 text-[14px]">{label}</view>
-      <view style={() => ({ opacity: on() ? 1 : 0 })}>
+      <view
+        style={() => ({
+          opacity: on() ? 1 : 0,
+          scale: on() || motion() !== "full" ? 1 : 0.65,
+          settle: "arrive",
+          settleDuration: 220,
+        })}
+      >
         <Icon name="check" size={16} />
       </view>
     </view>

@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   feed,
+  motion,
   requestClose,
   onKey,
   setHighContrast,
@@ -11,16 +12,22 @@ import {
   windowAction,
   type Child,
 } from "@lantharos/adler";
+import { enter } from "./motion.ts";
 import { Icon, IconButton } from "./controls.tsx";
 import { t } from "./locale.ts";
 import { colors } from "./colors.ts";
 import { focusSearch, sidebarOpen, showSidebar, searchFocused, dialogOpen } from "./input/focus.ts";
 
-export function Scroll(props: { children: Child; onOffset?: (offset: number) => void }) {
+export function Scroll(props: {
+  children: Child;
+  onOffset?: (offset: number) => void;
+  transition?: "back" | "forward" | "section";
+}) {
   const [visible, setVisible] = createSignal(0);
   const [height, setHeight] = createSignal(0);
   const [offset, setOffset] = createSignal(0);
-  const { onOffset } = props;
+  const { onOffset, transition } = props;
+  const entrance = transition === "section" ? enter(0, 9) : transition ? enter(transition === "back" ? -26 : 26) : {};
   if (onOffset) createEffect(() => onOffset(offset()));
   const end = createMemo(() => Math.max(0, height() - visible()));
   createEffect(() => setOffset((value) => Math.min(value, end())));
@@ -29,7 +36,7 @@ export function Scroll(props: { children: Child; onOffset?: (offset: number) => 
       class="flex-col grow min-h-0 overflow-hidden"
       onLayout={(_, h) => setVisible(h)}
       onScroll={(dy) => setOffset((value) => Math.min(end(), Math.max(0, value + dy)))}
-      style={() => ({ scrollFade: [Math.min(18, offset()), Math.min(18, end() - offset())] })}
+      style={() => ({ ...entrance, scrollFade: [Math.min(18, offset()), Math.min(18, end() - offset())] })}
     >
       <view class="flex-col shrink-0" style={() => ({ y: -offset() })} onLayout={(_, h) => setHeight(h)}>
         {props.children}
@@ -48,6 +55,7 @@ function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
       {actions.map(([action, run]) => (
         <view
           class="items-center justify-center w-[24px] h-[24px] rounded-full bg-hover hover:bg-selected"
+          style={() => ({ pressed: { scale: motion() === "full" ? 0.9 : 1, background: colors.selected } })}
           accessibility={{ role: "button", label: t("ui-window-" + action) }}
           onClick={run}
         >
@@ -60,6 +68,7 @@ function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
 
 interface ShellProps {
   sidebar?: Child;
+  sidebarWidth?: number;
   title?: Child;
   leading?: Child;
   actions?: Child;
@@ -71,7 +80,8 @@ interface ShellProps {
 export function Shell(props: ShellProps) {
   const [width, resize] = createSignal(1036);
   const hasSidebar = props.sidebar !== undefined;
-  const narrow = createMemo(() => width() < (props.locationBar ? 950 : 825));
+  const sidebarWidth = props.sidebarWidth ?? 232;
+  const narrow = createMemo(() => width() < (props.locationBar ? 950 : 593 + sidebarWidth));
   const wrap = createMemo(() => !!props.locationBar && width() < 700);
   const secondRow = createMemo(() => wrap() && width() < 560);
   const thirdRow = createMemo(() => secondRow() && width() < 425);
@@ -97,7 +107,7 @@ export function Shell(props: ShellProps) {
       onLayout={(w) => resize(w)}
       class="w-full h-full glass bg-glass text-text text-[15px] font-medium rounded-[19px] overflow-hidden"
     >
-      <view class="shrink-0" style={() => ({ width: !hasSidebar || narrow() ? 8 : 232 })} />
+      <view class="shrink-0" style={() => ({ width: !hasSidebar || narrow() ? 8 : sidebarWidth })} />
       <view
         class="grow min-w-0 flex-col my-2 mr-2 rounded-xl bg-surface overflow-hidden"
         onClick={() => focusSearch(false)}
@@ -110,8 +120,8 @@ export function Shell(props: ShellProps) {
               height: thirdRow() ? 161 : wrap() ? 115 : 71,
               padding: [0, 17, thirdRow() ? 90 : wrap() ? 44 : 0, 19],
             })}
-            onDrag={{ start: () => windowAction("move") }}
           >
+            <view class="absolute inset-0" onDrag={{ start: () => windowAction("move") }} />
             {() =>
               hasSidebar &&
               narrow() && <IconButton icon="sidebar-show" label={t("ui-window-sidebar")} onClick={() => showSidebar(true)} />
@@ -151,6 +161,7 @@ export function Shell(props: ShellProps) {
         sidebarOpen() && (
           <view
             class="absolute inset-0 bg-black/30"
+            style={enter()}
             onClick={() => {
               showSidebar(false);
               focusSearch(false);
@@ -160,9 +171,11 @@ export function Shell(props: ShellProps) {
       }
       {hasSidebar && (
         <view
-          class="absolute w-[232px] h-full flex-col p-3 gap-[2px]"
+          class="absolute h-full flex-col p-2 gap-[2px]"
           style={() => ({
             inset: [0, null, 0, 0],
+            width: sidebarWidth,
+            ...(narrow() && sidebarOpen() ? enter(-24, 0, 1, 220) : {}),
             display: !narrow() || sidebarOpen() ? "flex" : "none",
             background: narrow() ? colors.surface : undefined,
           })}

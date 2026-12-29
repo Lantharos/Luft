@@ -202,7 +202,7 @@ disks-move-confirm-old-copy = Kopian på { $here } fortsätter fungera tills Luf
 
 disks-move-confirm-old-copy-here = Kopian på den här disken fortsätter fungera tills Luft har startat från { $drive }.
 
-disks-move-confirm-remove = Sedan kan du ta bort den här.
+disks-move-confirm-remove = Sedan kan du ta bort den gamla kopian här.
 
 disks-move-action = Flytta Luft
 

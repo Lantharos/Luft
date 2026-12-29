@@ -93,7 +93,7 @@ disks-reclaim-downloads-none = Inget i mappen Hämtade filer är så gammalt
 disks-reclaim-downloads-action = Flytta till papperskorgen
 
 disks-reclaim-caches = Appcacher
-    .description = Kopior som appar sparar för att öppnas snabbare och skapar på nytt vid behov
+    .description = Kopior som appar sparar för att kunna starta snabbare och återskapar vid behov
 
 disks-reclaim-caches-action = Rensa
 

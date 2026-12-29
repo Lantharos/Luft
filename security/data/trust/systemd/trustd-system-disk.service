@@ -1,6 +1,6 @@
 [Unit]
 Description=Take back the space Meet Luft used
-Documentation=https://docs.luft.computer/developers/system/resizing/
+Documentation=https://docs.luft.computer/inside/system/resizing/
 ConditionKernelCommandLine=!rd.live.image
 After=local-fs.target dbus.service udisks2.service trustd-follow-up.service
 Before=systemd-user-sessions.service trustd.service

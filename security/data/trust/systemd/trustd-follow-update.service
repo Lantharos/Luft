@@ -1,6 +1,6 @@
 [Unit]
 Description=Let a start without Luft's key use a finished update
-Documentation=https://docs.luft.computer/developers/system/boot/
+Documentation=https://docs.luft.computer/inside/system/boot/
 ConditionKernelCommandLine=!rd.live.image
 DefaultDependencies=no
 Conflicts=final.target

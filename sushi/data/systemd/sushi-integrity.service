@@ -1,6 +1,6 @@
 [Unit]
 Description=Stop before the login screen when a system file doesn't match this version
-Documentation=https://docs.luft.computer/developers/system/recovery/
+Documentation=https://docs.luft.computer/inside/system/recovery/
 DefaultDependencies=no
 After=sysinit.target
 Before=display-manager.service greetd.service

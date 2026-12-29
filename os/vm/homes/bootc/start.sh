@@ -8,7 +8,7 @@ unset SECOND ISO SHARE BIOS KERNEL INITRD DRIVES SERIAL DISK_BUS APPEND
 export MEMORY=6144 XRES=1280 YRES=800 TPM=${TPM:-0} TIMEOUT=${TIMEOUT:-900}
 if [[ -n ${LUFT_VM_UPDATE_ARCHIVE:-} ]]; then
     [[ -s "$LUFT_VM_UPDATE_ARCHIVE" ]]
-    export DRIVES="$LUFT_VM_UPDATE_ARCHIVE:ro" MEMORY=10240
+    export DRIVES="$LUFT_VM_UPDATE_ARCHIVE:ro"
 fi
 export LUFT_VM="$work" DISK_CACHE=none DISK="$work/install.qcow2" SECURE_BOOT=1 NETWORK=0 HEADLESS=1 GPU=venus
 cc -O2 -Wall -Wextra -Werror os/vm/homes/bootc/handoff.c $(pkg-config --cflags --libs libdrm) -o "$work/handoff"

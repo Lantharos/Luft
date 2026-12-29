@@ -22,6 +22,8 @@ place 755 "$here/check.sh" /usr/libexec/installer-check
 place 644 "$here/installer-check.service" /usr/lib/systemd/system/installer-check.service
 place 755 "$here/started.sh" /usr/libexec/installer-started
 place 644 "$here/installer-started.service" /usr/lib/systemd/system/installer-started.service
+place 755 "$here/stand-ins/trust.py" /usr/libexec/installer-check-trust
+place 755 "$here/stand-ins/fingerprint.py" /usr/libexec/installer-check-fingerprint
 place 644 "$here/check.rules" /etc/polkit-1/rules.d/50-installer-check.rules
 size="$(podman image inspect --format '{{.Size}}' "$base")"
 followed=ghcr.io/lantharos/luft:1

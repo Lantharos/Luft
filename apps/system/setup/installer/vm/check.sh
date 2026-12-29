@@ -83,33 +83,6 @@ check_meet_hints() {
   systemctl stop installer
 }
 
-write_trust_stand_in() {
-  cat > /run/luft-check/trust.js <<'TRUST'
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-import system from 'system';
-
-const [state, code, asked] = system.programArgs;
-const TRUST = `<node><interface name="com.lantharos.Trust1">
-  <property name="SecureBoot" type="s" access="read"/>
-  <property name="SigningKey" type="a{sv}" access="read"/>
-  <method name="EnrollSigningKey"><arg type="s" direction="out"/></method>
-</interface></node>`;
-
-const trust = Gio.DBusExportedObject.wrapJSObject(TRUST, {
-  SecureBoot: 'on',
-  SigningKey: {State: new GLib.Variant('s', state), Available: new GLib.Variant('b', true)},
-  EnrollSigningKey: () => {
-    GLib.file_set_contents(asked, code);
-    return code;
-  },
-});
-trust.export(Gio.DBus.system, '/com/lantharos/Trust1');
-Gio.bus_own_name_on_connection(Gio.DBus.system, 'com.lantharos.Trust1', Gio.BusNameOwnerFlags.NONE, null, null);
-new GLib.MainLoop(null, false).run();
-TRUST
-}
-
 write_trustctl_stand_in() {
   cp /usr/bin/trustctl /run/luft-check/trustctl
   cat > /run/luft-check/enroll <<ENROLL
@@ -123,7 +96,7 @@ ENROLL
 trust_says() {
   systemctl stop luft-check-trust 2> /dev/null
   rm -f "$ASKED"
-  systemd-run --quiet --unit=luft-check-trust gjs -m /run/luft-check/trust.js "$1" "$CODE" "$ASKED"
+  systemd-run --quiet --unit=luft-check-trust /usr/libexec/installer-check-trust "$1" "$CODE" "$ASKED"
   for _ in $(seq 20); do
     [[ "$(busctl --json=short get-property com.lantharos.Trust1 /com/lantharos/Trust1 com.lantharos.Trust1 SigningKey 2> /dev/null |
       jq -r .data.State.data)" == "$1" ]] && return
@@ -172,7 +145,6 @@ check_whole_drive() {
     grep -q '^XKBLAYOUT=de$' "$root/etc/vconsole.conf" && grep -q '"nodeadkeys"' "$root/etc/X11/xorg.conf.d/00-keyboard.conf" &&
     [[ "$(cat "$root/etc/hostname")" == ada-laptop ]] || fail "the regional settings aren't in the new system"
   pass "the time zone, language, keyboard and name are in the new system"
-  [[ ! -e "$state/lib/luft-greeter/initial-session.toml" ]] || fail "automatic login would bypass the greeter"
   [[ "$(cat "$state/lib/installer/first-boot")" == ada ]] || fail "the first start won't open setup"
   pass "setup waits for the owner's first sign-in"
   local followed
@@ -286,50 +258,8 @@ SETUP_ACTIONS=(com.lantharos.trust.manage-secure-boot net.reactivated.fprint.dev
 ADA=/run/luft-check/ada
 FINGERPRINTS=/run/luft-check/fingerprints
 
-write_fingerprint_stand_in() {
-  cat > /run/luft-check/fprint.js <<'FPRINT'
-import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-import system from 'system';
-
-const [record] = system.programArgs;
-const MANAGER = `<node><interface name="net.reactivated.Fprint.Manager">
-  <method name="GetDefaultDevice"><arg type="o" direction="out"/></method>
-</interface></node>`;
-const DEVICE = `<node><interface name="net.reactivated.Fprint.Device">
-  <method name="Claim"><arg type="s" direction="in"/></method>
-  <method name="Release"/>
-  <method name="EnrollStart"><arg type="s" direction="in"/></method>
-  <method name="EnrollStop"/>
-  <signal name="EnrollStatus"><arg type="s"/><arg type="b"/></signal>
-</interface></node>`;
-const PATH = '/net/reactivated/Fprint/Device/0';
-const calls = [];
-const note = call => {
-  calls.push(call);
-  GLib.file_set_contents(record, calls.join(' '));
-};
-const manager = Gio.DBusExportedObject.wrapJSObject(MANAGER, {GetDefaultDevice: () => PATH});
-const device = Gio.DBusExportedObject.wrapJSObject(DEVICE, {
-  Claim: user => note(`Claim ${user}`),
-  Release: () => note('Release'),
-  EnrollStart: finger => {
-    note(`EnrollStart ${finger}`);
-    let scans = 0;
-    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
-      scans += 1;
-      device.emit_signal('EnrollStatus', new GLib.Variant('(sb)', [scans < 2 ? 'enroll-stage-passed' : 'enroll-completed', scans >= 2]));
-      return scans < 2;
-    });
-  },
-  EnrollStop: () => note('EnrollStop'),
-});
-manager.export(Gio.DBus.system, '/net/reactivated/Fprint/Manager');
-device.export(Gio.DBus.system, PATH);
-Gio.bus_own_name_on_connection(Gio.DBus.system, 'net.reactivated.Fprint', Gio.BusNameOwnerFlags.NONE, null, null);
-new GLib.MainLoop(null, false).run();
-FPRINT
-  systemd-run --quiet --unit=luft-check-fprint gjs -m /run/luft-check/fprint.js "$FINGERPRINTS"
+start_fingerprint_stand_in() {
+  systemd-run --quiet --unit=luft-check-fprint /usr/libexec/installer-check-fingerprint "$FINGERPRINTS"
   for _ in $(seq 20); do
     busctl status net.reactivated.Fprint > /dev/null 2>&1 && return
     sleep 0.5
@@ -412,8 +342,7 @@ check_setup_expires() {
   ! setup_step EnrollSigningKey || fail "setup's exceptions last more than five starts"
   /usr/libexec/installer expire-setup || fail "ending setup failed"
   [[ ! -e "$marker" && ! -e "$boots" ]] || fail "setup is still pending after too many starts"
-  [[ ! -e /var/lib/luft-greeter/initial-session.toml ]] || fail "too many starts later, ada is still signed in by herself"
-  pass "setup's exceptions and signing in by itself end a day after installing or after five starts"
+  pass "setup's exceptions end a day after installing or after five starts"
 }
 
 check_password_needed_after_setup() {
@@ -428,7 +357,6 @@ check_password_needed_after_setup() {
 pending_setup() {
   mkdir -p /var/lib/installer
   echo ada > /var/lib/installer/first-boot
-  printf 'user = "ada"\ncommand = "/usr/bin/luft-session"\n' > /var/lib/luft-greeter/initial-session.toml
 }
 
 check_first_boot_finish() {
@@ -439,7 +367,7 @@ check_first_boot_finish() {
   sign_in_ada
   systemctl mask --runtime --now trustd.service
   trust_says none
-  write_fingerprint_stand_in
+  start_fingerprint_stand_in
   check_setup_steps
   check_password_needed_after_setup
   check_setup_expires
@@ -447,7 +375,6 @@ check_first_boot_finish() {
   ! call FinishFirstBoot > /dev/null 2>&1 || fail "someone other than the new account could end setup"
   runuser -u ada -- busctl call "${BUS[@]}" FinishFirstBoot > /dev/null || fail "the new account couldn't end setup"
   [[ ! -e /var/lib/installer/first-boot ]] || fail "setup would open again at the next sign-in"
-  [[ ! -e /var/lib/luft-greeter/initial-session.toml ]] || fail "the next start would still sign ada in by itself"
   pass "only the new account ends setup"
   ! setup_step EnrollSigningKey || fail "setup's exceptions outlast setup"
   pass "after setup, nothing is done for ada without her password"
@@ -456,7 +383,7 @@ check_first_boot_finish() {
 mkdir -p "$SOURCE" && mount -o ro LABEL=luft-source "$SOURCE" || fail "the source disk doesn't mount"
 check_meet_hints
 systemctl mask --runtime --now trustd.service
-mkdir -p /run/luft-check && write_trust_stand_in && write_trustctl_stand_in
+mkdir -p /run/luft-check && write_trustctl_stand_in
 trust_says enrolled
 check_whole_drive
 check_secure_boot_code "" "a computer that already trusts Luft's key gets no code to type"

@@ -62,7 +62,7 @@ def read_pixels(fd, offset, size):
         if error.errno != errno.EINVAL:
             raise
 
-    with tempfile.TemporaryDirectory(dir="/root") as folder:
+    with tempfile.TemporaryDirectory(dir="/run") as folder:
         reader = Path(folder) / "readback"
         shutil.copyfile("/sys/firmware/qemu_fw_cfg/by_name/opt/luft/readback/raw", reader)
         reader.chmod(0o700)

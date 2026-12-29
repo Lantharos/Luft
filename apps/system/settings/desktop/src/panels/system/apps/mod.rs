@@ -1,5 +1,5 @@
 mod defaults;
-mod permissions;
+pub mod permissions;
 mod sounds;
 mod startup;
 

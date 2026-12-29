@@ -27,18 +27,31 @@ const TABLES: [&str; 7] = [
 
 pub fn watch(events: Events) {
     luft_app::spawn(async move {
-        let Ok(session) = dbus::session().await else {
-            return;
-        };
-        let Ok(changes) = permissions::changes(session).await else {
-            return;
-        };
-        let mut changes = pin!(changes.filter(|table| ready(TABLES.contains(&table.as_str()))));
-        while changes.next().await.is_some() {
-            while let Ok(Some(_)) = timeout(SETTLE, changes.next()).await {}
-            if let Ok(apps) = read(session).await {
-                events.emit(CHANGED, apps);
-            }
-        }
+        let _ = follow(false, |apps| {
+            events.emit(CHANGED, apps);
+        })
+        .await;
     });
+}
+
+pub async fn observe(update: impl Fn(Vec<AppAccess>)) -> Result<(), String> {
+    follow(true, update).await
+}
+
+async fn follow(initial: bool, update: impl Fn(Vec<AppAccess>)) -> Result<(), String> {
+    let session = dbus::session().await?;
+    let changes = permissions::changes(session)
+        .await
+        .map_err(super::explain)?;
+    let mut changes = pin!(changes.filter(|table| ready(TABLES.contains(&table.as_str()))));
+    if initial {
+        update(read(session).await.map_err(super::explain)?);
+    }
+    while changes.next().await.is_some() {
+        while let Ok(Some(_)) = timeout(SETTLE, changes.next()).await {}
+        if let Ok(apps) = read(session).await {
+            update(apps);
+        }
+    }
+    Ok(())
 }

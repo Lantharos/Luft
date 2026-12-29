@@ -1,9 +1,10 @@
+import { grants, showAccess, summary } from "../permissions/access";
 import { loading } from "../connections/common";
 import { app, apps, feed, post, type Child } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, IconButton, Switch, t } from "@luft/porcelain";
+import { Button, colors, Icon, IconButton, Switch, t } from "@luft/porcelain";
 import { Dashboard } from "./dashboard";
-import { heading, row } from "../controls";
-import { chooseOption, computer, empty, setDialog, type Choice } from "./shared";
+import { heading } from "../controls";
+import { chooseOption, computer, empty, type Choice } from "./shared";
 
 export function appIcon(src: string, size = 34) {
   return src ? (
@@ -100,78 +101,32 @@ export function Startup({ inline = false }: { inline?: boolean } = {}) {
   };
 }
 
-type Grants = Record<string, Record<string, boolean>>;
 export function Permissions({ inline = false }: { inline?: boolean } = {}) {
-  const grants = feed<Grants | null>("settings.grants");
-  const open = (id: string, name: string) =>
-    setDialog(() => () => (
-      <Dialog title={name} onClose={() => setDialog(null)}>
-        <view class="flex-col">
-          {() =>
-            Object.entries(grants()?.[id] ?? {}).map(([key, allowed]) => {
-              const label = t("settings-apps-" + key);
-              return row(
-                label,
-                computer().preview ? (
-                  t(allowed ? "settings-allowed" : "settings-denied")
-                ) : (
-                  <Switch
-                    label={label}
-                    checked={allowed}
-                    onChange={(allowed) => post("settings.grant", { app: id, key, allowed })}
-                  />
-                ),
-              );
-            })
-          }
-        </view>
-      </Dialog>
-    ));
   return () => {
     const list = grants();
     if (list === undefined) return loading();
     if (!list) return empty("shield-alert", "settings-permissions-unavailable");
-    if (!Object.keys(list).length) return empty("shield-check", "settings-permissions-empty");
-    const items = Object.entries(list)
-      .map(([id, values]) => {
-        const info = app(id);
-        return { id, values, name: info.name || id, icon: info.file && info.icon };
-      })
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map(({ id, values, name, icon }) => {
-        if (inline) {
-          const granted = Object.entries(values)
-            .filter(([, allowed]) => allowed)
-            .map(([key]) => t("settings-apps-" + key));
-          return (
-            <view
-              class="grow items-center gap-3 p-3.5 rounded-[18px] bg-raised hover:bg-hover"
-              style={{ minHeight: 66, pressed: { background: colors.selected } }}
-              onClick={() => open(id, name)}
-              accessibility={{ role: "button", label: name }}
-            >
-              {appIcon(icon)}
-              <view class="grow min-w-0 flex-col gap-0.5">
-                <view class="text-sm font-medium truncate">{name}</view>
-                <view class="text-muted text-[13px] truncate">
-                  {granted.length ? granted.join(", ") : t("settings-apps-sandbox-only")}
-                </view>
-              </view>
-            </view>
-          );
-        }
-        const permissions = Object.keys(values).map((key) => t("settings-apps-" + key));
-        const states = Object.values(values);
-        const status =
-          states.length === 1
-            ? t(states[0] ? "settings-allowed" : "settings-denied")
-            : t("settings-apps-permissions-allowed", { allowed: states.filter(Boolean).length, total: states.length });
-        return (
-          <AppRow icon={icon} name={name} detail={permissions.join(", ")} open={() => open(id, name)}>
-            <view class="text-sm text-muted">{status}</view>
-          </AppRow>
-        );
-      });
+    if (!list.length) return empty("shield-check", "settings-permissions-empty");
+    const items = list.map((record) => {
+      const icon = record.icon ?? "";
+      const detail = summary(record);
+      const open = () => showAccess(record);
+      if (!inline) return <AppRow icon={icon} name={record.name} detail={detail} open={open} />;
+      return (
+        <view
+          class="grow items-center gap-3 p-3.5 rounded-[18px] bg-raised hover:bg-hover"
+          style={{ minHeight: 66, pressed: { background: colors.selected } }}
+          onClick={open}
+          accessibility={{ role: "button", label: record.name }}
+        >
+          {appIcon(icon)}
+          <view class="grow min-w-0 flex-col gap-0.5">
+            <view class="text-sm font-medium truncate">{record.name}</view>
+            <view class="text-muted text-[13px] truncate">{detail}</view>
+          </view>
+        </view>
+      );
+    });
     return inline ? <Dashboard columns={2} items={items} /> : items;
   };
 }

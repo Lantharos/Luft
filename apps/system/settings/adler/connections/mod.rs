@@ -3,6 +3,8 @@ mod accounts;
 mod bluetooth;
 #[path = "../extensions/service.rs"]
 mod extensions;
+#[path = "../services/grants.rs"]
+mod grants;
 mod hardware;
 mod network;
 mod printers;
@@ -30,11 +32,14 @@ enum Page {
     Sharing,
     Keyring,
     Remote,
+    Lock,
     Power,
     Display,
     Language,
     Keyboard,
     Accounts,
+    #[serde(alias = "permissions")]
+    Apps,
     Network,
     Bluetooth,
     Printers,
@@ -51,11 +56,12 @@ impl Page {
             Self::Remote => "settings.remote",
             Self::Keyring => "settings.keyring",
             Self::Login => "settings.login",
-            Self::Power => "settings.power",
+            Self::Power | Self::Lock => "settings.power",
             Self::Display => "settings.brightness",
             Self::Language => "settings.clock",
             Self::Keyboard => "settings.dictation",
             Self::Accounts => "settings.accounts",
+            Self::Apps => "settings.grants",
             Self::Network => "settings.network",
             Self::Bluetooth => "settings.bluetooth",
             Self::Printers => "settings.printers",
@@ -86,6 +92,7 @@ impl Page {
             Self::Remote => privacy::watch_remote(out).await,
             Self::Keyring => privacy::watch_keyring(out).await,
             Self::Login => accounts::login::observe(out).await,
+            Self::Lock => hardware::observe_power(out, false).await,
             Self::Power => hardware::observe_power(out, true).await,
             Self::Display => {
                 settings_lib::brightness::observe(|current| {
@@ -96,6 +103,10 @@ impl Page {
             Self::Language => hardware::observe_clock(out).await,
             Self::Keyboard => speech::observe(out).await,
             Self::Accounts => accounts::observe(out).await,
+            Self::Apps => {
+                settings_lib::app_permissions::observe(|apps| out.send("settings.grants", &apps))
+                    .await
+            }
             Self::Network => network::observe(out, true).await,
             Self::Bluetooth => bluetooth::observe(out, true).await,
             Self::Printers => printers::observe(out).await,
@@ -193,11 +204,21 @@ impl Devices {
                     Page::Remote => privacy::remote(request.command, &out).await,
                     Page::Keyring => privacy::keyring(request.command).await,
                     Page::Login => accounts::login::run(request.command).await,
+                    Page::Lock => {
+                        let Ok(choice) = serde_json::from_value(request.command["data"].clone())
+                        else {
+                            return;
+                        };
+                        settings_lib::lock_picture::select(choice)
+                            .await
+                            .map(|picture| json!(picture))
+                    }
                     Page::Power => hardware::energy(request.command).await,
                     Page::Display => hardware::display(request.command).await,
                     Page::Language => hardware::clock(request.command).await,
                     Page::Keyboard => speech::run(request.command).await,
                     Page::Accounts => accounts::run(request.command, &out).await,
+                    Page::Apps => grants::run(request.command).await,
                     Page::Network => network::run(request.command).await,
                     Page::Bluetooth => bluetooth::run(request.command).await,
                     Page::Printers => printers::run(request.command).await,

@@ -16,12 +16,14 @@ pub use devices::{
     power, printers,
     sound::{Direction as SoundDirection, Meters},
 };
+pub use personalization::appearance::wallpaper::choose as lock_picture;
 pub use personalization::{appearance::themes::native as themes, extensions};
 pub use protection::security;
 pub use system::accounts::{
     login, online,
     users::{choose_picture, password, sign_in, users},
 };
+pub use system::apps::permissions as app_permissions;
 pub use system::updates::{
     CHECK_GRAPHICS_ARGUMENT, Checked as UpdateCheck, Found as UpdateOffer, check_graphics,
 };

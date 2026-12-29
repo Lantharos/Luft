@@ -1,8 +1,5 @@
 apps/system/settings/adler/extensions/service.rs	Extensions disconnected
 apps/system/settings/adler/previews.tsx	Aa
-apps/system/settings/adler/previews.tsx	Noto Sans
-apps/system/settings/adler/previews.tsx	Noto Serif
-apps/system/settings/adler/previews.tsx	Open Runde
 apps/system/settings/adler/sections/displays.tsx	Aa
 apps/system/settings/adler/services/startup.rs	Desktop Entry
 apps/system/settings/adler/system/startup.tsx	Delete MOK

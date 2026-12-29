@@ -10,6 +10,8 @@ fn main() {
         "../../packages/web/taskbar/src",
         "../../packages/web/network/bridge/signal.ts",
         "../system/settings/src/lib/panels/personalization/appearance/scene/taskbar.ts",
+        "../system/settings/src/lib/panels/personalization/appearance/lock/options.ts",
+        "../system/settings/src/lib/components/pickers/color/oklch.ts",
         "../../packages/web/ui/src/security/strength/level.ts",
         "../system/settings/src/lib/panels/personalization/appearance/taskbar/gust/options.ts",
         "../system/settings/src/lib/panels/personalization/windows/options.ts",

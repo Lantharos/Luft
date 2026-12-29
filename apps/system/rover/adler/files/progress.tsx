@@ -1,6 +1,5 @@
-import { bytes } from "../listing/size.ts";
 import { createMemo, createSignal, feed, post } from "@lantharos/adler";
-import { Button, Dialog, Icon, Spinner, Switch, colors, t, formats } from "@luft/porcelain";
+import { bytes, Button, Dialog, Icon, Spinner, Switch, colors, t, formats } from "@luft/porcelain";
 import type { Browser } from "../model.ts";
 
 interface ConflictItem {

@@ -1,11 +1,10 @@
-import { faces } from "./previews";
-import { createEffect, onCleanup, post, createMemo, createSignal, type Child } from "@lantharos/adler";
-import { colors, Icon, t, formats } from "@luft/porcelain";
+import { LockPicture } from "./lock/preview";
+import { createMemo, createSignal, type Child } from "@lantharos/adler";
+import { colors, Icon, t } from "@luft/porcelain";
 import { change, read, row, segment } from "./controls";
 import { details, type Destination, type Detail } from "./pages";
 import { mainEdge, presetIn } from "../../../../packages/web/taskbar/src/index";
 import { arrangement, bars, currentWallpaper } from "./visual/desktop";
-import { ticker } from "./devices/clock";
 import { ExtensionRows } from "./extensions/page";
 import { NavGrid } from "./visual/navigation";
 
@@ -87,106 +86,6 @@ export function appearanceStyle() {
               "interface.color-scheme": mode === "dark" ? "prefer-dark" : "default",
             },
       ),
-  );
-}
-
-function LockPicture() {
-  const picture = createMemo(() => {
-    const path = read<string>("luft.lock-screen-picture");
-    return (path.endsWith("/") ? read<string>("luft.lock-screen-picture-shown") : path) || currentWallpaper();
-  });
-  const material = () => read<string>("luft.lock-screen-material");
-  createEffect(() => {
-    if (picture() && material() !== "clear")
-      post("settings.lock", {
-        picture: picture(),
-        material: material(),
-        dark: read("interface.color-scheme") === "prefer-dark",
-      });
-    else post("settings.lock", null);
-  });
-  onCleanup(() => post("settings.lock", null));
-  return (
-    <>
-      {() =>
-        picture() && (
-          <image
-            class="absolute inset-0 w-full h-full group-hover:opacity-90"
-            src={material() === "clear" ? picture()! : "frame:settings.lock"}
-            fit="cover"
-          />
-        )
-      }
-      <LockClock />
-    </>
-  );
-}
-
-function LockClock() {
-  const now = ticker();
-  const [height, resize] = createSignal(180);
-  const dark = () => read("interface.color-scheme") === "prefer-dark";
-  const face = () => read<keyof typeof faces>("luft.lock-screen-clock");
-  const above = () => read("luft.lock-screen-date") === "above";
-  const date = new Intl.DateTimeFormat(formats, { weekday: "long", month: "long", day: "numeric" });
-  const clock = createMemo(
-    () =>
-      new Intl.DateTimeFormat(formats, {
-        hour: face() === "stacked" ? "2-digit" : "numeric",
-        minute: "2-digit",
-        second: face() !== "stacked" && read("interface.clock-show-seconds") ? "2-digit" : undefined,
-        hourCycle: read("interface.clock-format") === "12h" ? "h12" : "h23",
-      }),
-  );
-  const time = () =>
-    face() === "stacked"
-      ? clock()
-          .formatToParts(now())
-          .filter(({ type }) => type === "hour" || type === "minute")
-          .map((part) => part.value)
-          .join("\n")
-      : clock().format(now());
-  const color = () => read<string>("luft.lock-screen-clock-color") || (dark() ? "#f8f5eb" : "#24211e");
-  const caption = () => (
-    <view style={() => ({ color: color(), fontWeight: 500, fontSize: Math.max(7, height() * 0.0215) })}>
-      {() => date.format(now())}
-    </view>
-  );
-  return (
-    <view
-      class="absolute inset-0 flex-col"
-      onLayout={(_, h) => resize(h)}
-      style={() => {
-        const place = read<string>("luft.lock-screen-clock-place");
-        const edge = height() * 0.05;
-        return {
-          gap: height() * 0.02,
-          padding: [edge, edge, edge, edge],
-          justify: place.startsWith("middle") ? "center" : place.startsWith("top") ? "start" : "end",
-          align: place.endsWith("center") ? "center" : place.endsWith("end") ? "end" : "start",
-        };
-      }}
-    >
-      {() => above() && caption()}
-      <view
-        class="text-center tabular-nums"
-        style={() => {
-          const selected = faces[face()];
-          const size = selected.height * read<number>("luft.lock-screen-clock-size") * 0.009 * height();
-          return {
-            fontSize: size,
-            fontFamily: selected.family,
-            fontWeight: selected.weight,
-            tracking: selected.tracking,
-            color: color(),
-            textShadow: { y: 1, blur: 3, color: "#00000033" },
-          };
-        }}
-      >
-        {time}
-      </view>
-      {() => !above() && caption()}
-    </view>
   );
 }
 

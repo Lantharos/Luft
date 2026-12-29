@@ -3,6 +3,8 @@ mod passwords;
 mod sandbox;
 mod watch;
 
+pub use watch::observe;
+
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Once;
 
@@ -31,7 +33,7 @@ static WATCH: Once = Once::new();
 
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
-struct AppAccess {
+pub struct AppAccess {
     #[serde(flatten)]
     app: App,
     app_image: bool,
@@ -53,14 +55,14 @@ struct AppAccess {
 }
 
 #[derive(Deserialize, Type)]
-struct PermissionChange {
+pub struct PermissionChange {
     kind: Switchable,
     app: String,
     allowed: bool,
 }
 
 #[derive(Deserialize, Type)]
-struct AppTarget {
+pub struct AppTarget {
     app: String,
 }
 
@@ -72,32 +74,32 @@ struct FullAccess {
 
 #[derive(Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
-struct Revoke {
+pub struct Revoke {
     app: String,
     app_image: bool,
 }
 
 #[derive(Deserialize, Type)]
-struct Folder {
-    app: String,
-    folder: String,
+pub struct Folder {
+    pub app: String,
+    pub folder: String,
 }
 
 #[derive(Deserialize, Type)]
-struct SwitchChange {
+pub struct SwitchChange {
     app: String,
     switch: SandboxSwitch,
     on: bool,
 }
 
 #[derive(Deserialize, Type)]
-struct Service {
+pub struct Service {
     app: String,
     service: String,
 }
 
 #[derive(Deserialize, Type)]
-struct DeviceChange {
+pub struct DeviceChange {
     app: String,
     device: SandboxDevice,
     on: bool,
@@ -214,13 +216,13 @@ async fn list(events: Events, Empty {}: Empty) -> Result<Vec<AppAccess>, String>
     read(dbus::session().await?).await.map_err(explain)
 }
 
-async fn set(PermissionChange { kind, app, allowed }: PermissionChange) -> Result<(), String> {
+pub async fn set(PermissionChange { kind, app, allowed }: PermissionChange) -> Result<(), String> {
     grants::set(dbus::session().await?, kind, &app, allowed)
         .await
         .map_err(explain)
 }
 
-async fn revoke_full_access(Revoke { app, app_image }: Revoke) -> Result<(), String> {
+pub async fn revoke_full_access(Revoke { app, app_image }: Revoke) -> Result<(), String> {
     if app_image {
         appimage::set_full_access(&app, false).await
     } else {
@@ -233,45 +235,45 @@ fn ask_for_full_access(FullAccess { app, token }: FullAccess) -> Result<(), Stri
         .map_err(|error| error.to_string())
 }
 
-async fn forget_passwords(AppTarget { app }: AppTarget) -> Result<(), String> {
+pub async fn forget_passwords(AppTarget { app }: AppTarget) -> Result<(), String> {
     passwords::forget(dbus::session().await?, &app)
         .await
         .map_err(explain)
 }
 
-async fn add_folder(Folder { app, folder }: Folder) -> Result<(), String> {
+pub async fn add_folder(Folder { app, folder }: Folder) -> Result<(), String> {
     places::give_folder(dbus::session().await?, &app, &folder, Access::ReadWrite).await
 }
 
-async fn remove_folder(Folder { app, folder }: Folder) -> Result<(), String> {
+pub async fn remove_folder(Folder { app, folder }: Folder) -> Result<(), String> {
     places::take_folder(dbus::session().await?, &app, &folder).await
 }
 
-async fn plugged_drives(AppTarget { app }: AppTarget) -> Result<Vec<PluggedDrive>, String> {
+pub async fn plugged_drives(AppTarget { app }: AppTarget) -> Result<Vec<PluggedDrive>, String> {
     places::plugged(dbus::session().await?, &app).await
 }
 
-async fn give_drive(target: DriveTarget) -> Result<(), String> {
+pub async fn give_drive(target: DriveTarget) -> Result<(), String> {
     places::give_chosen(dbus::session().await?, target).await
 }
 
-async fn take_drive(target: DriveTarget) -> Result<(), String> {
+pub async fn take_drive(target: DriveTarget) -> Result<(), String> {
     places::take_chosen(dbus::session().await?, target).await
 }
 
-async fn set_switch(SwitchChange { app, switch, on }: SwitchChange) -> Result<(), String> {
+pub async fn set_switch(SwitchChange { app, switch, on }: SwitchChange) -> Result<(), String> {
     sandbox::set_switch(dbus::session().await?, &app, switch, on)
         .await
         .map_err(explain)
 }
 
-async fn remove_service(Service { app, service }: Service) -> Result<(), String> {
+pub async fn remove_service(Service { app, service }: Service) -> Result<(), String> {
     sandbox::remove_service(dbus::session().await?, &app, &service)
         .await
         .map_err(explain)
 }
 
-async fn set_device(DeviceChange { app, device, on }: DeviceChange) -> Result<(), String> {
+pub async fn set_device(DeviceChange { app, device, on }: DeviceChange) -> Result<(), String> {
     sandbox::set_device(dbus::session().await?, &app, device, on)
         .await
         .map_err(explain)

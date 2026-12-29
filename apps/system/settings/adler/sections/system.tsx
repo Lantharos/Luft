@@ -9,6 +9,7 @@ import { tint } from "../visual/tints";
 import type { Navigation } from "../pages";
 import { caption, more } from "./dashboard";
 import { tile } from "../visual/choices";
+import { grants } from "../permissions/access";
 import { appIcon, AppRow, chooseApp, Startup, Permissions } from "./apps";
 import { computer, empty, setDialog, type Choice } from "./shared";
 
@@ -222,7 +223,6 @@ function installedApps() {
 }
 
 export function Apps({ visible }: Navigation): Child {
-  const grants = feed<Record<string, unknown> | null>("settings.grants");
   return (
     <>
       {visible("defaults") && (
@@ -235,7 +235,7 @@ export function Apps({ visible }: Navigation): Child {
       <view class="mt-3">{tile("luft.reopen-apps", "settings-apps-reopen", "history")}</view>
       {() =>
         visible("permissions") &&
-        !!Object.keys(grants() ?? {}).length && (
+        !!grants()?.length && (
           <>
             {heading("settings-apps-permissions")}
             <Permissions inline />

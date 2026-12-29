@@ -29,7 +29,6 @@ luft-accounts = { path = "../../packages/system/accounts" }
 luft-app = { path = "../../packages/app", features = ["apps"] }
 luft-dbus = { path = "../../packages/dbus" }
 luft-i18n = { path = "../../packages/i18n" }
-luft-identity = { path = "../../packages/identity" }
 luft-network = { path = "../../packages/system/network" }
 luft-policy = { path = "../../packages/policy" }
 luft-software = { path = "../../packages/system/software", default-features = false, features = ["system"] }

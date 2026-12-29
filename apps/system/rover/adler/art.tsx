@@ -1,11 +1,10 @@
 import { fileKind, type FileKind } from "../src/lib/utils/classify.ts";
-import { bytes } from "./listing/size.ts";
 import { folderTint } from "./navigation/look.tsx";
 import { createMemo, feed, onKey, post } from "@lantharos/adler";
 import { Reading, type Text } from "./preview/text";
 import { loadSnippet, Snippet, Details } from "./preview/snippet";
 import { Preview, previewKind } from "./preview/view";
-import { colors, Button, Dialog, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
+import { bytes, colors, Button, Dialog, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
 import { kind, label, type Browser, type Entry } from "./model.ts";
 
 export const folderColor = { light: "#cc8438", dark: "#ebb870" };

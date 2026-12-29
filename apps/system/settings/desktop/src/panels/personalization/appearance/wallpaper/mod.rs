@@ -1,5 +1,5 @@
 mod cache;
-mod choose;
+pub mod choose;
 pub mod focus;
 pub mod library;
 mod saliency;

@@ -65,10 +65,13 @@ export function segment(id: string, current: () => Scalar, options: Option[], ch
 let segmentNumber = 0;
 
 export function segmentLabel(label: string, current: () => Scalar, options: Option[], choose: (next: Scalar) => void) {
+  return row(label, segments(label, current, options, choose));
+}
+
+export function segments(label: string, current: () => Scalar, options: Option[], choose: (next: Scalar) => void) {
   const selected = createMemo(current);
   const selection = "segment-" + ++segmentNumber;
-  return row(
-    label,
+  return (
     <view class="rounded-full bg-recess p-[3px] gap-0.5 items-center" accessibility={{ role: "group", label }}>
       {options.map(([value, text]) => {
         const active = () => selected() === value;
@@ -103,7 +106,7 @@ export function segmentLabel(label: string, current: () => Scalar, options: Opti
           </view>
         );
       })}
-    </view>,
+    </view>
   );
 }
 

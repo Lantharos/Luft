@@ -25,8 +25,9 @@ import { Keyboard, Mouse, Pen } from "./sections/input";
 import { Apps, Defaults, System } from "./sections/system";
 import { WEB_SEARCH } from "../src/lib/panels/personalization/appearance/taskbar/gust/options";
 
-import { ClockStyles, TextSize, textSize } from "./previews";
-import { adjust, change, options, read, select, toggle } from "./controls";
+import { LockScreen } from "./lock/page";
+import { TextSize, textSize } from "./previews";
+import { adjust, change, options, read, toggle } from "./controls";
 
 export interface Navigation {
   open(id: Destination): void;
@@ -75,20 +76,7 @@ export const details = {
     title: "settings-page-lock",
     icon: "lock",
     description: () => t("settings-lock-" + read("luft.lock-screen-clock")),
-    body: () => [
-      <ClockStyles />,
-      picker(
-        t("settings-lock-material"),
-        ["frosted", "fluted", "luca", "maris", "rina", "clear"].map((id) => ({
-          id,
-          label: t((["frosted", "fluted", "clear"].includes(id) ? "settings-lock-" : "settings-appearance-glass-") + id),
-        })),
-        () => read<string>("luft.lock-screen-material"),
-        (value) => change({ "luft.lock-screen-material": value }),
-      ),
-      select("luft.lock-screen-date", "settings-lock-date", ["above", "below"], "settings-lock"),
-      select("luft.lock-screen-transition", "settings-lock-transition", ["fade", "slide"], "settings-lock"),
-    ],
+    body: LockScreen,
   },
   text: {
     title: "settings-appearance-text",

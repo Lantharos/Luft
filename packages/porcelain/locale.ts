@@ -11,3 +11,21 @@ export const percent = new Intl.NumberFormat(formats, { style: "percent" }).form
 export const percentPoints = (points: number) => percent(points / 100);
 
 export const t = (id: string, args?: Args) => catalog.format(id, args);
+
+const byteUnits = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte", "petabyte"];
+const byteFormats: Intl.NumberFormat[] = [];
+
+export function bytes(value: number) {
+  let unit = 0;
+  while (value >= 1000 && unit < byteUnits.length - 1) {
+    unit++;
+    value /= 1000;
+  }
+  const formatter = (byteFormats[unit] ??= new Intl.NumberFormat(formats, {
+    style: "unit",
+    unit: byteUnits[unit]!,
+    unitDisplay: "short",
+    maximumFractionDigits: 1,
+  }));
+  return formatter.format(value);
+}

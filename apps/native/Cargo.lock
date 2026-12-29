@@ -4079,7 +4079,6 @@ dependencies = [
  "luft-app",
  "luft-dbus",
  "luft-i18n",
- "luft-identity",
  "luft-network",
  "luft-policy",
  "luft-software",

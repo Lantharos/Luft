@@ -537,7 +537,7 @@ settings-apps-location = Location
 settings-apps-camera = Camera
 settings-apps-clipboard = Clipboard in the background
 settings-apps-full-access = Full access
-settings-apps-full-access-hint = It runs outside its sandbox, with everything a program you start yourself can do. Removing it takes effect the next time it opens.
+settings-apps-full-access-hint = This app runs outside its sandbox. Removing access takes effect when it reopens.
 # Button, verb
 settings-apps-full-access-remove = Remove
 # Screen reader label of the remove button; $app is an app name
@@ -551,13 +551,13 @@ settings-apps-passwords-forget-app = Let { $app } ask again
 settings-apps-permissions-allowed = { $allowed } of { $total } allowed
 settings-apps-sandbox-only = Nothing beyond its sandbox
 settings-apps-folders = Folders
-settings-apps-folders-hint = It can read and change everything in these folders, from the next time it opens.
+settings-apps-folders-hint = The app can read and edit files here when it reopens.
 # $count is a number of folders an app may use
 settings-apps-folders-count = { $count ->
     [one] { $count } folder
    *[other] { $count } folders
 }
-settings-apps-folder-add = Add folder
+settings-apps-folder-add = Add folder…
 # Button, verb
 settings-apps-folder-remove = Remove
 # Screen reader label of the remove button; $folder is a folder path
@@ -569,13 +569,13 @@ settings-apps-serial-hint = Such as 3D printers and boards connected over USB
 # Shown under a folder an app may only read
 settings-apps-folder-read-only = Read only
 settings-apps-drives = Drives
-settings-apps-drives-hint = It can use everything on these drives, from the next time it opens.
+settings-apps-drives-hint = Shared drives are available when the app reopens.
 # $count is a number of drives an app may use
 settings-apps-drives-count = { $count ->
     [one] { $count } drive
    *[other] { $count } drives
 }
-settings-apps-drive-give = Give a drive
+settings-apps-drive-give = Share drive…
 # Title of the dialog that lists drives; $app is an app name
 settings-apps-drive-give-title = Give { $app } a drive
 settings-apps-drive-read-only = Only let it read
@@ -606,7 +606,7 @@ settings-apps-services-count = { $count ->
     [one] { $count } service
    *[other] { $count } services
 }
-settings-apps-full-access-off = It runs in a sandbox. Full access takes the sandbox away.
+settings-apps-full-access-off = Full access lets this app run outside its sandbox.
 # Button that opens Schelf to confirm giving the app full access
 settings-apps-full-access-give = Give full access
 

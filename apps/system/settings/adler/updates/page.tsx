@@ -1,19 +1,18 @@
-import { feed, post } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, Scroll, Spinner, Switch, t, formats, language } from "@luft/porcelain";
+import { feed } from "@lantharos/adler";
+import { Button, colors, Dialog, Icon, Scroll, Spinner, t, language } from "@luft/porcelain";
 import { heading, row } from "../controls";
-import { empty, computer, Feature, info, jump, picker, setDialog } from "../sections/shared";
+import { empty, computer, Feature, info, jump, setDialog } from "../sections/shared";
 
-interface Release {
-  version: string | null;
-  notes: { title: string; changes: string[] }[] | null;
-}
-interface Image {
-  status: { current: Release; previous: Release | null; staged: Release | null; returning: Release | null };
+import type { ImageOverview, Release, Status, UpdatePolicy } from "../../src/lib/bindings";
+import { busy, confirm, description, ProgressBar, ProgressLine, run, size, Stop, transferring } from "./activity";
+import { ChannelSetting, channelName, GraphicsSetting, Preferences, type Managed } from "./options";
+
+interface Image extends Pick<ImageOverview, "available" | "channel"> {
+  status: Status;
   checked: number | null;
   apps: number | null;
-  available: (Release & { size: number }) | null;
-  channel: { chosen: string; waiting: boolean } | null;
-  policy: { schedule: string; download: boolean } | null;
+  policy: UpdatePolicy | null;
+  managed: Managed;
 }
 interface Firmware {
   id: string;
@@ -24,50 +23,20 @@ interface Firmware {
   restart: boolean;
 }
 
-const run = (action: string, params: object = {}) => post("settings.updates", { action, ...params });
-const busy = feed<string | null>("updates.busy");
-const progress = feed<{ stage: string; fraction: number | null } | null>("updates.progress");
 const devices = feed<Firmware[] | null>("updates.firmware");
 const image = feed<Image | null>("updates.system");
 const problem = feed<string | null>("updates.problem");
-const size = (bytes: number) =>
-  new Intl.NumberFormat(formats, {
-    style: "unit",
-    unit: bytes >= 1e9 ? "gigabyte" : "megabyte",
-    maximumFractionDigits: 1,
-  }).format(bytes / (bytes >= 1e9 ? 1e9 : 1e6));
 
-function confirm(title: string, description: string, action: string, perform: () => void) {
-  const close = () => setDialog(null);
-  setDialog(() => () => (
-    <Dialog
-      title={title}
-      onClose={close}
-      actions={
-        <Button
-          primary
-          label={t(action)}
-          disabled={() => !!busy()}
-          onClick={() => {
-            close();
-            perform();
-          }}
-        />
-      }
-    >
-      <view class="text-sm text-muted">{description}</view>
-    </Dialog>
-  ));
-}
 function summary(data: Image) {
   const {
     available,
-    status: { staged, returning },
+    status: { staged, returning, switching },
   } = data;
   if (returning)
     return returning.version
       ? t("settings-updates-returning", { version: returning.version })
       : t("settings-updates-returning-unversioned");
+  if (switching) return t(switching === "nvidia" ? "settings-updates-nvidia-ready" : "settings-updates-standard-ready");
   if (staged)
     return staged.version
       ? t("settings-updates-version-staged", { version: staged.version })
@@ -108,7 +77,7 @@ function updateActions(data: Image, primary = true) {
   const preview = computer().preview;
   return () => {
     if (preview) return null;
-    if (busy() === "download") return <Button label={t("settings-updates-stop")} onClick={() => run("cancel")} />;
+    if (transferring()) return busy() === "download" || !primary ? <Stop /> : null;
     if (pending)
       return (
         <Button
@@ -151,25 +120,13 @@ function lastChecked(at: number) {
   return t("settings-updates-last-checked", { when });
 }
 export function updateSchedule() {
-  const policy = image()?.policy;
-  return policy && !computer().hidden.includes("system/update-settings")
-    ? t("settings-updates-schedule-" + policy.schedule)
-    : "";
-}
-function downloading() {
-  return t(progress()?.stage === "installing" ? "settings-updates-building" : "settings-updates-downloading");
+  const data = image();
+  if (!data || computer().hidden.includes("system/update-settings")) return "";
+  return [data.policy && t("settings-updates-schedule-" + data.policy.schedule), data.channel && channelName(data.channel)]
+    .filter(Boolean)
+    .join(" · ");
 }
 
-function progressBar() {
-  return (
-    <view class="h-2 bg-recess rounded-full overflow-hidden">
-      <view
-        class="rounded-full"
-        style={() => ({ background: colors.accent, width: `${Math.round(100 * (progress()?.fraction ?? 0))}%` })}
-      />
-    </view>
-  );
-}
 export function UpdateStatus() {
   return (
     <view class="grow w-0 p-6 gap-3 flex-col bg-raised" style={{ minWidth: 206 }}>
@@ -187,14 +144,16 @@ export function UpdateStatus() {
             >
               <Icon name={icon} size={20} color={icon === "check" ? colors.accent : colors.text} />
             </view>
-            <view class="text-[17px] font-semibold">{() => (busy() === "download" ? downloading() : summary(data))}</view>
+            <view class="text-[17px] font-semibold">
+              {() => (transferring() || busy() === "rollback" ? description() : summary(data))}
+            </view>
             {() =>
               !busy() &&
               !problem() &&
               !pending &&
               data.checked && <view class="text-sm text-muted">{lastChecked(data.checked)}</view>
             }
-            {() => busy() === "download" && progressBar()}
+            {() => transferring() && <ProgressBar />}
             {!!data.available?.size && (
               <view class="text-sm text-muted">{t("settings-updates-download-size", { size: size(data.available.size) })}</view>
             )}
@@ -221,34 +180,16 @@ function system(data: Image) {
       >
         {actions}
       </Feature>
+      {() => busy() === "download" && <ProgressLine />}
       {notes(pending ?? available ?? status.current)}
       {status.current.version && info("settings-about-system", status.current.version)}
-      {channel && info("settings-updates-channel", t("settings-updates-channel-" + channel.chosen))}
+      {channel && <ChannelSetting choice={channel} managed={data.managed.channel} />}
+      {!status.returning && !status.switching && <GraphicsSetting />}
       {policy && !computer().hidden.includes("system/update-settings") && (
-        <>
-          {heading("settings-page-update-settings")}
-          {preview || busy()
-            ? info("settings-updates-look", t("settings-updates-schedule-" + policy.schedule))
-            : picker(
-                t("settings-updates-look"),
-                ["daily", "weekly", "never"].map((id) => ({ id, label: t("settings-updates-schedule-" + id) })),
-                () => policy.schedule,
-                (schedule) => run("schedule", { policy: { ...policy, schedule } }),
-              )}
-          {policy.schedule !== "never" &&
-            !preview &&
-            !busy() &&
-            row(
-              t("settings-updates-background"),
-              <Switch
-                label={t("settings-updates-background")}
-                checked={policy.download}
-                onChange={(download) => run("schedule", { policy: { ...policy, download } })}
-              />,
-            )}
-        </>
+        <Preferences policy={policy} managed={data.managed} />
       )}
-      {!pending &&
+      {!status.returning &&
+        !status.switching &&
         status.previous &&
         !preview &&
         row(
@@ -323,16 +264,7 @@ export function Updates() {
           empty("download", "settings-updates-unavailable")
         )
       }
-      {() =>
-        busy() &&
-        (busy() === "download" || busy() === "firmware") && (
-          <view class="h-12 items-center gap-3">
-            <Spinner />
-            <view>{busy() === "firmware" ? t("settings-updates-firmware-installing") : downloading()}</view>
-            <view class="grow flex-col">{progressBar()}</view>
-          </view>
-        )
-      }
+      {() => busy() === "firmware" && <ProgressLine />}
       {() => problem() != null && <view class="text-sm py-2">{problem() || t("settings-updates-failed")}</view>}
       {() => devices() && firmware(devices()!)}
     </>

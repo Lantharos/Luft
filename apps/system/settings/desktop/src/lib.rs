@@ -13,8 +13,10 @@ pub use panels::{
     Meters, SoundDirection, UpdateCheck, UpdateOffer, about, brightness, datetime, hardware, power,
     protection, security, users,
 };
+pub use panels::{
+    app_permissions, choose_picture, lock_picture, login, password, post, themes, traffic,
+};
 pub use panels::{bluetooth, dictation, extensions, online, printers, shortcuts, sign_in};
-pub use panels::{choose_picture, login, password, post, themes, traffic};
 
 pub static L10N: Localizer = localizer!("locales", ["desktop"]);
 

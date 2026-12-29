@@ -17,12 +17,12 @@ enum WallpaperChoice {
 }
 
 #[derive(Deserialize, Type)]
-pub(super) struct Choice {
+pub struct Choice {
     kind: WallpaperChoice,
 }
 
 #[derive(Serialize, Type)]
-pub(super) struct ChosenPicture {
+pub struct ChosenPicture {
     uri: String,
     shown: String,
 }
@@ -41,7 +41,7 @@ fn first(uri: &str) -> Result<String, String> {
         .ok_or_else(empty)
 }
 
-pub(super) async fn select(Choice { kind }: Choice) -> Result<Option<ChosenPicture>, String> {
+pub async fn select(Choice { kind }: Choice) -> Result<Option<ChosenPicture>, String> {
     if matches!(kind, WallpaperChoice::Folder) {
         let title = t!(L10N, "desktop-wallpaper-pick-folder");
         let picker = FileChooser {

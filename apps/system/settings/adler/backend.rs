@@ -20,8 +20,6 @@ mod wallpaper;
 mod bus;
 #[path = "connections/mod.rs"]
 mod connections;
-#[path = "services/grants.rs"]
-mod grants;
 #[path = "system/mod.rs"]
 mod maintenance;
 #[path = "services/preferences.rs"]
@@ -106,11 +104,11 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
     let mut groups = Groups::new();
     let library = wallpaper::library();
     let mut glass = lock::Glass::default();
+    let mut samples = lock::Samples::default();
     let mut displays = bus::Displays::new(out.clone());
     let mut devices = connections::Devices::new(out.clone());
     let mut sound = None;
     let updates = updates::Updates::default();
-    let mut permissions = None;
     let mut maintenance = maintenance::Maintenance::default();
     let mut shortcuts = None;
     if ready {
@@ -126,6 +124,7 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
             return;
         }
         let result = match topic {
+            "settings.lock.samples" => return samples.change(&out, json),
             "settings.lock" => return glass.change(&out, json),
             "settings.change" => update(&groups, json),
             "settings.wallpaper" => {
@@ -136,13 +135,11 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
                 let page = serde_json::from_str::<String>(json);
                 displays.watch(matches!(page.as_deref(), Ok("display" | "home")));
                 maintenance.watch(&out, page.as_deref().unwrap_or_default());
-                drop(permissions.take());
                 drop(shortcuts.take());
                 match page.as_deref() {
                     Ok("updates") => updates.load(&out),
                     Ok("home" | "system") => updates.overview(&out),
                     Ok("startup") => startup::load(&out),
-                    Ok("permissions") => permissions = grants::watch(&out),
                     Ok("keyboard") => {
                         preferences::layouts(&out);
                         shortcuts = Some(shortcuts::Shortcuts::watch(out.clone()));
@@ -151,7 +148,6 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
                     Ok("apps") => {
                         preferences::defaults(&out);
                         startup::load(&out);
-                        permissions = grants::watch(&out);
                     }
                     _ => (),
                 }
@@ -170,7 +166,6 @@ pub fn start(out: Sender) -> impl FnMut(&str, &str) + 'static {
             "settings.language" => return preferences::account(out.clone(), "SetLanguage", json),
             "settings.name" => return preferences::account(out.clone(), "SetRealName", json),
             "settings.default" => preferences::set_default(&out, json),
-            "settings.grant" => return grants::change(out.clone(), json),
             "settings.startup" => startup::change(&out, json),
             "settings.maintenance" => return maintenance::request(&out, json),
             "settings.maintenanceForget" => {

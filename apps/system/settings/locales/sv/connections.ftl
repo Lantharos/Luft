@@ -29,11 +29,11 @@ settings-network-link-unplugged = Ingen kabel ansluten
 ## Network: Wi‑Fi security types
 
 settings-network-security-open = Ingen
-settings-network-security-owe = Förbättrat öppet
+settings-network-security-owe = Förbättrat öppet nätverk
 settings-network-security-wep = WEP
 settings-network-security-psk = WPA2-Personal
 settings-network-security-sae = WPA3-Personal
-settings-network-security-enterprise = Enterprise
+settings-network-security-enterprise = Företag (Enterprise)
 
 ## Network: signal and radio details
 
@@ -63,10 +63,10 @@ settings-network-up = Upp
 ## Network panel
 
 settings-network-wifi = Wi-Fi
-settings-network-wifi-hardware-off = Avstängt med en maskinvaruknapp
+settings-network-wifi-hardware-off = Avstängt med en fysisk omkopplare
 settings-network-wifi-connected = Ansluten till { $network }
 settings-network-airplane = Flygplansläge
-settings-network-airplane-hardware = Påslaget med en maskinvaruknapp
+settings-network-airplane-hardware = Påslaget med en fysisk omkopplare
 settings-network-known = Kända nätverk
 settings-network-known-count = { $count ->
         [one] { $count } sparat nätverk
@@ -347,8 +347,8 @@ settings-network-wireguard-no-preshared-key = Ingen i förväg delad nyckel
     .description = Trafik som spelas in i dag kan dekrypteras av framtida kvantdatorer
 settings-network-wireguard-add-preshared-key = Lägg till nyckel
 settings-network-wireguard-preshared-key-dialog = Be serverns ägare om samma nyckel som ägaren angav för dig.
-settings-network-wireguard-keepalive = Keepalive
-    .description = Hjälper anslutningen att hållas uppe bakom en router
+settings-network-wireguard-keepalive = Intervall för att hålla anslutningen öppen
+    .description = Hjälper till att hålla anslutningen öppen bakom en router
     .placeholder = Valfritt, i sekunder
 settings-network-wireguard-add = Lägg till
 settings-network-wireguard-adding = Lägger till
@@ -362,7 +362,7 @@ settings-network-wireguard-error-preshared-key = Ange hela nyckeln, 44 tecken
 
 ## Bluetooth panel
 
-settings-bluetooth-hardware-off = Avstängt med en maskinvaruknapp
+settings-bluetooth-hardware-off = Avstängt med en fysisk omkopplare
 settings-bluetooth-power-on-failed = Det gick inte att slå på Bluetooth
 settings-bluetooth-power-off-failed = Det gick inte att stänga av Bluetooth
 settings-bluetooth-visible = Synlig för enheter i närheten
@@ -383,7 +383,7 @@ settings-bluetooth-blocked = Bluetooth är avstängt med en fysisk omkopplare
     .description = Slå på det med omkopplaren eller tangenten på datorn
 settings-bluetooth-details = Enhetsinformation
 settings-bluetooth-connected = Ansluten
-settings-bluetooth-connected-battery = Ansluten · batteri { $battery }
+settings-bluetooth-connected-battery = Ansluten · batterinivå { $battery }
 settings-bluetooth-connecting = Ansluter
 settings-bluetooth-disconnecting = Kopplar från
 settings-bluetooth-pairing = Parkopplar

@@ -327,7 +327,7 @@ function Store({ parcel }: { parcel: boolean }) {
         <>
           <SidebarProgress />
           <SidebarItem
-            icon="user-info"
+            icon="user-round"
             label={t("sidebar-account")}
             selected={() => page().section === "account" && !page().query}
             onClick={() => go("account")}

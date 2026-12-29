@@ -48,7 +48,7 @@ Easy Anti-Cheat for Linux, and others like it, only let a game run when the comp
 
 A login on a text console, on another virtual terminal or a serial port, is a second way in that skips everything the login screen enforces. So text consoles only start while Developer tools is on. `getty@`, `kmsconvt@` and `serial-getty@` each carry an `ExecCondition=` that reads the switch from a file only root can write. logind starts a console each time someone switches to an empty virtual terminal, so the condition is checked every time; with the switch off, the terminal stays blank and switching back returns to the screen that was there. Turning the switch off also stops the consoles that run, which ends a sign-in there.
 
-systemd only adds a serial console for one named on the signed kernel command line, a virtual machine's own console, or credentials, which it also takes from the firmware's SMBIOS strings on real hardware, so the condition covers serial ports too. The debug shell on the ninth console is masked. Rescue and the shells of the screen that says Luft couldn't start keep their own rules ([When Luft can't start](/inside/system/recovery/#opening-a-shell)).
+systemd only adds a serial console for one named on the signed kernel command line, a virtual machine's own console, or credentials, which it also takes from the firmware's SMBIOS strings on real hardware, so the condition covers serial ports too. The debug shell on the ninth console is masked. [Rescue](/inside/system/recovery/#rescue) opens a terminal only after someone signs in by the login screen's rules, and the screen that says Luft couldn't start opens none.
 
 ## USB protection
 
@@ -91,7 +91,7 @@ Thunderbolt and USB4 devices that tunnel PCIe are approved by boltd, which conne
 
 ### Rescue
 
-A desktop whose only keyboard is no longer known could not be used. The Rescue profile of the startup image starts with `systemd.unit=rescue.target` on its signed command line, which no other boot can claim with Secure Boot on, and both `portguard-early` and `portguard` have `ConditionKernelCommandLine=!systemd.unit=rescue.target`, so nothing is held back there. Everyone's homes stay [locked in Rescue](/inside/system/recovery/#rescue), so a device that connects there reaches no more than someone at the computer with a USB stick does.
+A desktop whose only keyboard is no longer known could not be used. The Rescue profile of the startup image starts with `systemd.unit=sushi-rescue.target` on its signed command line, which no other boot can claim with Secure Boot on, and both `portguard-early` and `portguard` have `ConditionKernelCommandLine=!systemd.unit=sushi-rescue.target`, so nothing is held back there. Everyone's homes stay locked in Rescue until [they sign in](/inside/system/recovery/#rescue), so a device that connects there reaches no more than someone at the computer with a USB stick does.
 
 ## Changing files that aren't yours
 

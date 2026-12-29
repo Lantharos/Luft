@@ -3,7 +3,7 @@ use alloc::sync::Arc;
 use tiny_skia::{Color, Pixmap, PixmapPaint, Rect as Area, Transform};
 
 use crate::image::resized;
-use crate::panels::failure::{self, Failure};
+use crate::panels::menu::{self, Menu};
 use crate::panels::notice::{self, Notice};
 use crate::panels::prompt::{self, Prompt};
 use crate::panels::status::{self, Status};
@@ -18,7 +18,7 @@ pub struct Visuals<'a> {
     pub prompt: Option<(&'a Prompt, f32)>,
     pub status: Option<(&'a Status, f32)>,
     pub notice: Option<(&'a Notice, f32)>,
-    pub failure: Option<(&'a Failure, f32)>,
+    pub menu: Option<(&'a Menu, f32)>,
 }
 
 #[derive(Clone)]
@@ -153,8 +153,8 @@ impl Scene {
         self.project(self.layout.caption_bounds())
     }
 
-    pub fn prompt_area(&self) -> Rect {
-        self.project(prompt::bounds(&self.layout))
+    pub fn prompt_area(&self, marked: bool) -> Rect {
+        self.project(prompt::bounds(&self.layout, marked))
     }
 
     pub fn status_area(&self) -> Rect {
@@ -165,8 +165,8 @@ impl Scene {
         self.project(notice::bounds(&self.layout))
     }
 
-    pub fn failure_area(&self) -> Rect {
-        self.project(failure::bounds(&self.layout))
+    pub fn menu_area(&self) -> Rect {
+        self.project(menu::bounds(&self.layout))
     }
 
     pub fn content_area(&self, visuals: &Visuals) -> Option<Rect> {
@@ -174,10 +174,12 @@ impl Scene {
             self.logo_area().filter(|_| visuals.logo > 0.0),
             (visuals.loader > 0.0).then(|| self.loader_area()),
             (visuals.loader > 0.0 && visuals.caption.is_some()).then(|| self.caption_area()),
-            visuals.prompt.map(|_| self.prompt_area()),
+            visuals
+                .prompt
+                .map(|(prompt, _)| self.prompt_area(prompt.marked)),
             visuals.status.map(|_| self.status_area()),
             visuals.notice.map(|_| self.notice_area()),
-            visuals.failure.map(|_| self.failure_area()),
+            visuals.menu.map(|_| self.menu_area()),
         ]
         .into_iter()
         .flatten()
@@ -254,8 +256,8 @@ impl Scene {
         if let Some((notice, alpha)) = visuals.notice {
             notice::draw(&mut canvas, &self.layout, view, notice, alpha);
         }
-        if let Some((shown, alpha)) = visuals.failure {
-            failure::draw(&mut canvas, &self.layout, view, shown, alpha);
+        if let Some((shown, alpha)) = visuals.menu {
+            menu::draw(&mut canvas, &self.layout, view, shown, alpha);
         }
         Some(pixmap)
     }

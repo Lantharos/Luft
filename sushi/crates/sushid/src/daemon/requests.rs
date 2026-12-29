@@ -4,9 +4,9 @@ use std::path::Path;
 use std::time::Duration;
 
 use rustix::net::sockopt::socket_peercred;
+use sushi::ask::notice::NoticeFile;
 use sushi::config::Config;
 use sushi::ipc::control::{Command, Mode};
-use sushi::notice_file::NoticeFile;
 use sushi::terminal::Terminal;
 
 use crate::notice::{self, Shown};
@@ -87,7 +87,8 @@ impl Daemon {
                 }
             }
             Command::ShowNotice(_) => reply(stream, "The splash isn't on screen"),
-            Command::ShowFailure(path) => self.show_failure(&path, stream),
+            Command::ShowMenu(path) => self.show_menu(&path, stream),
+            Command::ShowQuestion(path) => self.show_question(&path, stream),
         }
     }
 

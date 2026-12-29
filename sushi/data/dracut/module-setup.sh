@@ -11,8 +11,7 @@ depends() {
 }
 
 install() {
-    inst_multiple sushid sushictl umount
-    inst_multiple -o dmsetup
+    inst_multiple sushid sushictl
     inst_multiple -o /etc/sushi/sushi.conf /usr/lib/modprobe.d/sushi.conf
     inst_multiple \
         "$systemdsystemunitdir/sushi.service" \

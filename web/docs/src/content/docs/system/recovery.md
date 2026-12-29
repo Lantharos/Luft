@@ -12,7 +12,7 @@ asks:
   - { ask: bios settings, to: the-boot-menu }
   - { ask: update broke something, to: something-broke-after-an-update }
   - { ask: undo update, to: something-broke-after-an-update }
-  - { ask: emergency shell, to: luft-couldnt-start }
+  - { ask: emergency shell, to: rescue }
   - { ask: damaged system, to: luft-couldnt-start }
   - { ask: safe mode, to: rescue }
   - { ask: recovery mode, to: rescue }
@@ -53,15 +53,17 @@ When something stops Luft from starting, such as a drive that's missing or a dam
 - **Restart**
 - **Start the previous version**, when the computer has one. Luft goes back to it, and keeps it until the next update
 - **Show details**, what didn't start and the errors behind it, handy when asking for help
-- **Open a shell**, to fix things by hand. It asks for root's password if you gave root one
+- **Start Rescue**, to sign in and fix things by hand
 
-Choose with the arrow keys and <kbd>Enter</kbd>. None of them change your files. [When Luft can't start](/inside/system/recovery/) explains what a shell can reach and what it locks first.
+Choose with the arrow keys and <kbd>Enter</kbd>. None of them change your files. [When Luft can't start](/inside/system/recovery/) explains how the screen works.
 
 ## Rescue
 
-**Rescue**, under the newest version in the boot menu, starts a minimal system with messages on screen, then shows the same screen, where **Open a shell** opens a root shell. It doesn't ask for a recovery key, only for root's password if you gave root one, so usually anyone at the computer can use it.
+**Rescue** starts a minimal system without the desktop, for repairing Luft by hand. Choose it under the newest version in the boot menu, or **Start Rescue** when Luft couldn't start.
 
-It can repair Luft's own files, its startup and drives that aren't encrypted. Everyone's files, passwords and saved networks stay locked there, and nothing in Rescue opens them. To get at your files, start Luft and sign in, or start the previous version.
+Choose who you are and type your password, as on the login screen. With [trusted startup](/system/security/#trusted-startup) on, it asks for your recovery key first. A terminal then opens with your own files. Administrators can change the system there with `sudo`. Type `exit` when you're done, and the computer restarts.
+
+If you can't sign in there either, start the previous version, or start the computer from [Luft's USB stick](/start/usb-stick/).
 
 ## Luft asks for your recovery key
 

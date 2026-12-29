@@ -42,7 +42,7 @@ enum Action {
         #[command(subcommand)]
         notice: Notice,
     },
-    /// Explain why the computer couldn't start and offer what can be done, in place of an emergency or rescue shell
+    /// Explain why the computer couldn't start and offer what can be done, in place of an emergency shell
     Failure,
     /// Fail when the kernel refused a system file because it doesn't match the version that started
     CheckFiles,

@@ -1,6 +1,6 @@
 mod activity;
 mod daemon;
-mod failure;
+mod menu;
 mod notice;
 mod screen;
 mod signals;

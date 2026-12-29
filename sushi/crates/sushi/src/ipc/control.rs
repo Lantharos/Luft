@@ -8,11 +8,19 @@ use std::time::{Duration, Instant};
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::fs::inotify::{self, CreateFlags, WatchFlags};
 
+use super::password::Secret;
+
 pub const RUNTIME_DIR: &str = "/run/sushi";
 pub const SOCKET: &str = "/run/sushi/control";
 /// Exists while the splash holds the display.
 pub const PID_FILE: &str = "/run/sushi/pid";
-pub const FAILURE: &str = "/run/sushi/failure";
+pub const MENU: &str = "/run/sushi/menu";
+pub const QUESTION: &str = "/run/sushi/question";
+
+const NO_DISPLAY: &str = "no display";
+const BACK: &str = "back";
+const CHOSE: &str = "choice ";
+const TYPED: &str = "typed ";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
@@ -59,7 +67,8 @@ pub enum Command {
     Status,
     KeyEnrollmentNotice(Option<KeyEnrollment>),
     ShowNotice(PathBuf),
-    ShowFailure(PathBuf),
+    ShowMenu(PathBuf),
+    ShowQuestion(PathBuf),
     LoadDrivers,
 }
 
@@ -89,8 +98,12 @@ impl Command {
                 "show" => Self::ShowNotice(PathBuf::from(words.next()?)),
                 _ => return None,
             },
-            "failure" => match words.next()? {
-                "show" => Self::ShowFailure(PathBuf::from(words.next()?)),
+            "menu" => match words.next()? {
+                "show" => Self::ShowMenu(PathBuf::from(words.next()?)),
+                _ => return None,
+            },
+            "question" => match words.next()? {
+                "show" => Self::ShowQuestion(PathBuf::from(words.next()?)),
                 _ => return None,
             },
             _ => return None,
@@ -111,27 +124,67 @@ impl Command {
             ),
             Self::KeyEnrollmentNotice(None) => "notice clear".into(),
             Self::ShowNotice(path) => format!("notice show {}", path.display()),
-            Self::ShowFailure(path) => format!("failure show {}", path.display()),
+            Self::ShowMenu(path) => format!("menu show {}", path.display()),
+            Self::ShowQuestion(path) => format!("question show {}", path.display()),
             Self::LoadDrivers => "load-drivers".into(),
         }
     }
 }
 
-pub fn send(command: &Command, timeout: Duration) -> io::Result<String> {
-    exchange(command, Some(timeout))
+/// What someone answered to a menu or question on the splash.
+pub enum Answer {
+    Chose(String),
+    Typed(Secret),
+    Back,
+    NoDisplay,
 }
 
-pub fn send_and_wait(command: &Command) -> io::Result<String> {
-    exchange(command, None)
+impl Answer {
+    fn parse(mut reply: Secret) -> io::Result<Self> {
+        if reply.strip_prefix(TYPED) {
+            return Ok(Self::Typed(reply));
+        }
+        Ok(match reply.text() {
+            BACK => Self::Back,
+            NO_DISPLAY => Self::NoDisplay,
+            text => Self::Chose(
+                text.strip_prefix(CHOSE)
+                    .ok_or_else(|| io::Error::other(text.to_owned()))?
+                    .to_owned(),
+            ),
+        })
+    }
+
+    pub fn send(&self, mut stream: &UnixStream) -> io::Result<()> {
+        match self {
+            Self::Chose(id) => write!(stream, "{CHOSE}{id}")?,
+            Self::Typed(secret) => {
+                stream.write_all(TYPED.as_bytes())?;
+                stream.write_all(secret.bytes())?;
+            }
+            Self::Back => stream.write_all(BACK.as_bytes())?,
+            Self::NoDisplay => stream.write_all(NO_DISPLAY.as_bytes())?,
+        }
+        stream.write_all(b"\n")
+    }
 }
 
-fn exchange(command: &Command, timeout: Option<Duration>) -> io::Result<String> {
+fn request(command: &Command, timeout: Option<Duration>) -> io::Result<UnixStream> {
     let mut stream = UnixStream::connect(SOCKET)?;
     stream.set_read_timeout(timeout)?;
     stream.write_all(format!("{}\n", command.encode()).as_bytes())?;
+    Ok(stream)
+}
+
+pub fn send(command: &Command, timeout: Duration) -> io::Result<String> {
     let mut reply = String::new();
-    BufReader::new(stream).read_line(&mut reply)?;
+    BufReader::new(request(command, Some(timeout))?).read_line(&mut reply)?;
     Ok(reply.trim_end().to_owned())
+}
+
+/// Shows a menu or question and waits for as long as it takes someone to answer.
+pub fn ask(command: &Command) -> io::Result<Answer> {
+    Answer::parse(Secret::read_line(request(command, None)?)?)
 }
 
 /// Waits until the splash let go of the display, or fails after `limit`.
@@ -176,7 +229,8 @@ mod tests {
             })),
             Command::KeyEnrollmentNotice(None),
             Command::ShowNotice("/run/luft-watchdog/notice".into()),
-            Command::ShowFailure("/run/sushi/failure".into()),
+            Command::ShowMenu(MENU.into()),
+            Command::ShowQuestion(QUESTION.into()),
             Command::LoadDrivers,
         ] {
             assert_eq!(Command::parse(&command.encode()), Some(command));

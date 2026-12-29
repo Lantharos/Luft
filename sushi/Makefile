@@ -1,9 +1,9 @@
 .PHONY: build check
 
-packages = -p sushi -p sushi-scene -p sushid -p sushictl
+packages = -p sushi -p sushi-scene -p sushi-rescue -p sushid -p sushictl
 
 build:
-	cargo build --profile release-abort -p sushid -p sushictl
+	cargo build --profile release-abort -p sushi-rescue -p sushid -p sushictl
 	cargo build --release -p sushiboot --target x86_64-unknown-uefi
 
 check:

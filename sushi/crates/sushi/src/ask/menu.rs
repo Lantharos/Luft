@@ -3,6 +3,8 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
+use super::one_line;
+
 pub const DETAILS: &str = "details";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -12,29 +14,17 @@ pub struct Choice {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct FailureFile {
+pub struct MenuFile {
     pub title: String,
     pub reason: Option<String>,
     pub choices: Vec<Choice>,
     pub details: Vec<String>,
 }
 
-fn one_line(text: &str) -> String {
-    text.chars()
-        .map(|character| {
-            if character.is_control() {
-                ' '
-            } else {
-                character
-            }
-        })
-        .collect()
-}
-
-impl FailureFile {
+impl MenuFile {
     pub fn load(path: &Path) -> io::Result<Self> {
         Self::parse(&fs::read_to_string(path)?)
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "the failure isn't readable"))
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "the menu isn't readable"))
     }
 
     fn parse(text: &str) -> Option<Self> {
@@ -79,7 +69,7 @@ mod tests {
 
     #[test]
     fn keeps_each_detail_on_its_own_line() {
-        let file = FailureFile {
+        let file = MenuFile {
             title: "Luft couldn't start".into(),
             reason: Some("The disk couldn't be unlocked.".into()),
             choices: vec![Choice {
@@ -91,7 +81,7 @@ mod tests {
                 String::new(),
             ],
         };
-        let read = FailureFile::parse(&file.encode()).expect("the file reads back");
+        let read = MenuFile::parse(&file.encode()).expect("the file reads back");
         assert_eq!(read.choices.len(), 1);
         assert_eq!(read.details.len(), 2);
         assert_eq!(read.reason, file.reason);

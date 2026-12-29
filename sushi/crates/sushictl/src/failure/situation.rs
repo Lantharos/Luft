@@ -1,41 +1,28 @@
 use std::process::{Command, Stdio};
 
-use sushi::failure_file::{Choice, DETAILS, FailureFile};
+use sushi::ask::menu::{Choice, DETAILS, MenuFile};
 use sushi::system;
 
 use super::{boot, refused};
 
 const JOURNAL_LINES: &str = "200";
 const UNIT_LINES: &str = "6";
-const REQUESTED: [&str; 11] = [
-    "systemd.unit=emergency.target",
-    "systemd.unit=rescue.target",
-    "rd.systemd.unit=emergency.target",
-    "rd.systemd.unit=rescue.target",
-    "emergency",
-    "rescue",
-    "single",
-    "s",
-    "S",
-    "1",
-    "-b",
-];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
     Restart,
     Previous,
-    Shell,
+    Rescue,
 }
 
 impl Action {
-    const ALL: [Self; 3] = [Self::Restart, Self::Previous, Self::Shell];
+    const ALL: [Self; 3] = [Self::Restart, Self::Previous, Self::Rescue];
 
     fn id(self) -> &'static str {
         match self {
             Self::Restart => "restart",
             Self::Previous => "previous",
-            Self::Shell => "shell",
+            Self::Rescue => "rescue",
         }
     }
 
@@ -43,7 +30,7 @@ impl Action {
         match self {
             Self::Restart => "Restart",
             Self::Previous => "Start the previous version",
-            Self::Shell => "Open a shell",
+            Self::Rescue => "Start Rescue",
         }
     }
 
@@ -60,7 +47,6 @@ enum Reason {
     Update,
     Locked,
     Drive,
-    Requested,
     Unknown,
 }
 
@@ -73,7 +59,6 @@ impl Reason {
             Self::Update => "An update didn't finish starting.",
             Self::Locked => "A drive couldn't be unlocked.",
             Self::Drive => "A drive couldn't be mounted.",
-            Self::Requested => "Rescue was chosen when the computer started.",
             Self::Unknown => "Part of the system didn't start.",
         }
     }
@@ -146,13 +131,6 @@ fn system_name() -> String {
     system::name().unwrap_or_else(|| "This computer".to_owned())
 }
 
-fn requested() -> bool {
-    std::fs::read_to_string("/proc/cmdline")
-        .unwrap_or_default()
-        .split_whitespace()
-        .any(|argument| REQUESTED.contains(&argument))
-}
-
 fn reason(
     units: &[Unit],
     refused: &[String],
@@ -163,9 +141,7 @@ fn reason(
     let timed_out = journal
         .iter()
         .any(|line| line.contains("Timed out waiting for device"));
-    let found = if requested() {
-        Some(Reason::Requested)
-    } else if !refused.is_empty() || failed(|name| name == "bootc-root-setup.service") {
+    let found = if !refused.is_empty() || failed(|name| name == "bootc-root-setup.service") {
         Some(Reason::Damaged)
     } else if timed_out {
         Some(if in_initrd {
@@ -187,7 +163,7 @@ fn reason(
         None
     };
     match found {
-        Some(Reason::Missing | Reason::Requested | Reason::Damaged) => found,
+        Some(Reason::Missing | Reason::Damaged) => found,
         _ if boot::on_trial() => Some(Reason::Update),
         _ => found,
     }
@@ -238,10 +214,13 @@ impl Situation {
         let refused = refused::system_files();
         let journal = journal_errors();
         let reason = reason(&units, &refused, &journal, in_initrd);
-        let mut actions = vec![Action::Restart, Action::Shell];
+        let mut actions = vec![Action::Restart];
         if boot::previous_version().is_some() {
             let at = usize::from(reason != Some(Reason::Update));
             actions.insert(at, Action::Previous);
+        }
+        if boot::rescue().is_some() {
+            actions.push(Action::Rescue);
         }
         Self {
             reason,
@@ -250,7 +229,7 @@ impl Situation {
         }
     }
 
-    pub fn screen(&self) -> FailureFile {
+    pub fn menu(self) -> MenuFile {
         let mut choices: Vec<Choice> = self
             .actions
             .iter()
@@ -260,23 +239,20 @@ impl Situation {
             })
             .collect();
         if !self.details.is_empty() {
+            let at = choices.len() - usize::from(self.actions.contains(&Action::Rescue));
             choices.insert(
-                choices.len() - 1,
+                at,
                 Choice {
                     id: DETAILS.to_owned(),
                     label: "Show details".to_owned(),
                 },
             );
         }
-        FailureFile {
-            title: if self.reason == Some(Reason::Requested) {
-                format!("{} is in Rescue", system_name())
-            } else {
-                format!("{} couldn't start", system_name())
-            },
+        MenuFile {
+            title: format!("{} couldn't start", system_name()),
             reason: self.reason.map(|reason| reason.text().to_owned()),
             choices,
-            details: self.details.clone(),
+            details: self.details,
         }
     }
 }

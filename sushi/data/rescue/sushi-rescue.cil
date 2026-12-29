@@ -1,0 +1,1 @@
+(filecon "/usr/libexec/sushi-rescue" file (system_u object_r xdm_unconfined_exec_t ((s0) (s0))))

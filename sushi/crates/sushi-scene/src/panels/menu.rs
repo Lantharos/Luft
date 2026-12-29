@@ -6,7 +6,6 @@ use tiny_skia::{Paint, PixmapMut, Rect as SkRect, Transform};
 use super::rows;
 use crate::{Layout, Rect, mark, text, white};
 
-const MARK_HEIGHT: f32 = 52.0;
 const TITLE_SIZE: f32 = 22.0;
 const REASON_SIZE: f32 = 15.0;
 const HINT_SIZE: f32 = 13.0;
@@ -20,7 +19,7 @@ const DETAILS_TITLE: &str = "Details";
 const DETAILS_HINT: &str = "Scroll with the arrow keys. Press Esc to go back.";
 
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct Failure {
+pub struct Menu {
     pub title: String,
     pub reason: Option<String>,
     pub choices: Vec<String>,
@@ -37,13 +36,13 @@ struct Choices {
     hint: f32,
 }
 
-fn choices(layout: &Layout, failure: &Failure) -> Choices {
+fn choices(layout: &Layout, menu: &Menu) -> Choices {
     let scale = layout.scale;
-    let reason = if failure.reason.is_some() { 30.0 } else { 0.0 };
-    let rows = failure.choices.len() as f32 * rows::HEIGHT;
-    let height = (MARK_HEIGHT + 46.0 + reason + 30.0 + rows + 38.0) * scale;
+    let reason = if menu.reason.is_some() { 30.0 } else { 0.0 };
+    let rows = menu.choices.len() as f32 * rows::HEIGHT;
+    let height = (mark::HEIGHT + mark::GAP + reason + 30.0 + rows + 38.0) * scale;
     let top = (layout.height as f32 * 0.5 - height * 0.55).max(EDGE * scale);
-    let title = top + (MARK_HEIGHT + 46.0) * scale;
+    let title = top + (mark::HEIGHT + mark::GAP) * scale;
     let reason = title + reason * scale;
     let rows_top = reason + 30.0 * scale;
     Choices {
@@ -137,33 +136,20 @@ fn fill_bar(pixmap: &mut PixmapMut, view: Transform, area: Option<SkRect>, alpha
     pixmap.fill_rect(area, &paint, view, None);
 }
 
-fn draw_choices(
-    pixmap: &mut PixmapMut,
-    layout: &Layout,
-    view: Transform,
-    failure: &Failure,
-    alpha: f32,
-) {
+fn draw_choices(pixmap: &mut PixmapMut, layout: &Layout, view: Transform, menu: &Menu, alpha: f32) {
     let scale = layout.scale;
     let center = layout.loader_center.0;
-    let at = choices(layout, failure);
-    let mark_height = MARK_HEIGHT * scale;
-    mark::draw(
-        pixmap,
-        view,
-        (center - mark::width(mark_height) / 2.0, at.top),
-        mark_height,
-        alpha,
-    );
+    let at = choices(layout, menu);
+    mark::draw(pixmap, view, (center, at.top), scale, alpha);
     text::centered(
         pixmap,
         view,
-        &failure.title,
+        &menu.title,
         (center, at.title),
         TITLE_SIZE * scale,
         0.95 * alpha,
     );
-    if let Some(reason) = &failure.reason {
+    if let Some(reason) = &menu.reason {
         text::centered(
             pixmap,
             view,
@@ -179,8 +165,8 @@ fn draw_choices(
         view,
         (center - width / 2.0, at.rows, width),
         scale,
-        failure.choices.iter().map(String::as_str),
-        failure.selected,
+        menu.choices.iter().map(String::as_str),
+        menu.selected,
         alpha,
     );
     text::centered(
@@ -197,7 +183,7 @@ fn draw_details(
     pixmap: &mut PixmapMut,
     layout: &Layout,
     view: Transform,
-    failure: &Failure,
+    menu: &Menu,
     first: usize,
     alpha: f32,
 ) {
@@ -214,14 +200,8 @@ fn draw_details(
         0.95 * alpha,
     );
     let line_height = DETAIL_LINE * scale;
-    let first = first.min(failure.details.len().saturating_sub(at.visible));
-    for (slot, line) in failure
-        .details
-        .iter()
-        .skip(first)
-        .take(at.visible)
-        .enumerate()
-    {
+    let first = first.min(menu.details.len().saturating_sub(at.visible));
+    for (slot, line) in menu.details.iter().skip(first).take(at.visible).enumerate() {
         let baseline = at.lines + DETAIL_SIZE * scale + slot as f32 * line_height;
         text::draw(
             pixmap,
@@ -232,7 +212,7 @@ fn draw_details(
             0.78 * alpha,
         );
     }
-    let total = failure.details.len();
+    let total = menu.details.len();
     if total > at.visible {
         let track = at.visible as f32 * line_height;
         let thumb = (track * at.visible as f32 / total as f32).max(24.0 * scale);
@@ -253,15 +233,9 @@ fn draw_details(
     );
 }
 
-pub fn draw(
-    pixmap: &mut PixmapMut,
-    layout: &Layout,
-    view: Transform,
-    failure: &Failure,
-    alpha: f32,
-) {
-    match failure.reading {
-        Some(first) => draw_details(pixmap, layout, view, failure, first, alpha),
-        None => draw_choices(pixmap, layout, view, failure, alpha),
+pub fn draw(pixmap: &mut PixmapMut, layout: &Layout, view: Transform, menu: &Menu, alpha: f32) {
+    match menu.reading {
+        Some(first) => draw_details(pixmap, layout, view, menu, first, alpha),
+        None => draw_choices(pixmap, layout, view, menu, alpha),
     }
 }

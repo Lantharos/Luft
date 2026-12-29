@@ -3,7 +3,7 @@ use alloc::string::String;
 use tiny_skia::{FillRule, PathBuilder, PixmapMut, Rect as SkRect, Transform};
 
 use super::key::{self, ShownKey};
-use crate::{Layout, Rect, text, white};
+use crate::{Layout, Rect, mark, text, white};
 
 const FIELD_WIDTH: f32 = 340.0;
 const FIELD_HEIGHT: f32 = 46.0;
@@ -12,6 +12,7 @@ const KEY_FIELD_WIDTH: f32 = 560.0;
 const TITLE_SIZE: f32 = 17.0;
 const TITLE_GAP: f32 = 20.0;
 const NOTE_SIZE: f32 = 13.0;
+const TYPED_SIZE: f32 = 15.0;
 const DOT_RADIUS: f32 = 3.5;
 const DOT_SPACING: f32 = 14.0;
 const PADDING: f32 = 20.0;
@@ -22,8 +23,10 @@ pub struct Prompt {
     pub title: String,
     pub placeholder: String,
     pub typed: usize,
+    pub text: Option<String>,
     pub key: Option<ShownKey>,
     pub note: Option<(String, f32)>,
+    pub marked: bool,
     pub shake_started: Option<f32>,
 }
 
@@ -62,9 +65,17 @@ fn title_baseline(geometry: &Geometry) -> f32 {
     geometry.field.top() - TITLE_GAP * geometry.scale
 }
 
-pub fn bounds(layout: &Layout) -> Rect {
+fn mark_top(geometry: &Geometry) -> f32 {
+    title_baseline(geometry) - (mark::GAP + mark::HEIGHT) * geometry.scale
+}
+
+pub fn bounds(layout: &Layout, marked: bool) -> Rect {
     let geometry = geometry(layout, true);
-    let top = title_baseline(&geometry) - TITLE_SIZE * geometry.scale * 1.4;
+    let top = if marked {
+        mark_top(&geometry)
+    } else {
+        title_baseline(&geometry) - TITLE_SIZE * geometry.scale * 1.4
+    };
     let bottom = geometry.note_baseline + NOTE_SIZE * geometry.scale * 0.6;
     Rect {
         x: 0,
@@ -89,6 +100,14 @@ pub fn is_shaking(prompt: &Prompt, seconds: f32) -> bool {
     prompt
         .shake_started
         .is_some_and(|started| seconds - started < SHAKE_SECONDS)
+}
+
+fn end_that_fits(text: &str) -> &str {
+    let room = FIELD_WIDTH - 2.0 * PADDING;
+    text.char_indices()
+        .map(|(start, _)| &text[start..])
+        .find(|end| text::width(end, TYPED_SIZE) <= room)
+        .unwrap_or_default()
 }
 
 fn draw_dots(
@@ -130,6 +149,9 @@ pub fn draw(
     let shift = view.pre_translate(shake_offset(prompt, seconds, scale), 0.0);
     let center = layout.loader_center.0;
 
+    if prompt.marked {
+        mark::draw(pixmap, view, (center, mark_top(&geometry)), scale, alpha);
+    }
     text::centered(
         pixmap,
         view,
@@ -146,20 +168,24 @@ pub fn draw(
         pixmap.fill_path(&shape, &paint, FillRule::Winding, shift, None);
     }
 
-    match &prompt.key {
-        Some(key) => key::draw(pixmap, geometry.field, scale, shift, key, alpha),
-        None if prompt.typed == 0 => text::draw(
+    let mut write = |words: &str, brightness: f32| {
+        text::draw(
             pixmap,
             shift,
-            &prompt.placeholder,
+            words,
             (
                 field.left() + PADDING * scale,
                 field.top() + field.height() / 2.0 + NOTE_SIZE * scale * 0.36,
             ),
-            15.0 * scale,
-            0.5 * alpha,
-        ),
-        None => draw_dots(pixmap, &geometry, shift, prompt.typed, alpha),
+            TYPED_SIZE * scale,
+            brightness * alpha,
+        );
+    };
+    match (&prompt.key, &prompt.text) {
+        (Some(key), _) => key::draw(pixmap, geometry.field, scale, shift, key, alpha),
+        _ if prompt.typed == 0 => write(&prompt.placeholder, 0.5),
+        (_, Some(text)) => write(end_that_fits(text), 0.92),
+        _ => draw_dots(pixmap, &geometry, shift, prompt.typed, alpha),
     }
 
     if let Some((note, brightness)) = &prompt.note {

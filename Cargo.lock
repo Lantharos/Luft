@@ -11944,6 +11944,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "sushi-rescue"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "luft-policy",
+ "rustix",
+ "serde",
+ "serde_json",
+ "sushi",
+]
+
+[[package]]
 name = "sushi-scene"
 version = "0.2.0"
 dependencies = [

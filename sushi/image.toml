@@ -6,9 +6,10 @@ profile = "release-abort"
 
 [programs]
 "/usr/bin/" = ["sushid", "sushictl"]
+"/usr/libexec/" = ["sushi-rescue"]
 
 [files]
-"/usr/lib/systemd/system/" = ["data/systemd/*.service"]
+"/usr/lib/systemd/system/" = ["data/systemd/*"]
 "/usr/lib/systemd/system/emergency.service.d/" = ["data/drop-ins/emergency.service.d/sushi.conf"]
 "/usr/lib/systemd/system/greetd.service.d/" = ["data/drop-ins/greetd.service.d/sushi.conf"]
 "/usr/lib/systemd/system/rescue.service.d/" = ["data/drop-ins/rescue.service.d/sushi.conf"]
@@ -19,6 +20,8 @@ profile = "release-abort"
 "/usr/lib/bootc/kargs.d/10-sushi.toml" = "data/kargs.toml"
 "/usr/lib/modprobe.d/" = ["data/modprobe/sushi.conf"]
 "/etc/sushi/" = ["data/sushi.conf"]
+"/usr/share/sushi/rescue/" = ["data/rescue/greetd.toml"]
+"/usr/share/selinux/packages/luft/" = ["data/rescue/sushi-rescue.cil"]
 
 [enable]
 system = ["sushi.service", "sushi-quit.service", "sushi-shutdown.service", "sushi-drivers.service", "sushi-integrity.service"]

@@ -9,7 +9,8 @@ How shim, SushiBoot, the signed startup images and the TPM fit together is in [B
 | `sushi-scene` | The scene every stage draws (logo, spinner, prompts, text). `no_std`, shared with SushiBoot |
 | `sushi` | DRM/KMS, console and keyboard, password requests, control socket |
 | `sushid` | The splash |
-| `sushictl` | Controls `sushid` |
+| `sushictl` | Controls `sushid` and shows the screen for when Luft can't start |
+| `sushi-rescue` | Signs people in to Rescue |
 | `sushiboot` | The boot menu |
 
 `data/` holds the systemd units, the dracut module, the driver list and the default configuration. `vm/run.sh` checks in a VM that Luft starts without a display and lights one plugged in later.

@@ -118,7 +118,7 @@ export function recovery(key: string, opens: string[]) {
     };
     return (
       <Dialog
-        width={492}
+        size="medium"
         title={t("rover-recovery-title")}
         onClose={finish}
         actions={<Button primary label={t("rover-vault-recovery-safe")} disabled={job.busy} onClick={job.finish} />}

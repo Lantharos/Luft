@@ -33,7 +33,7 @@ export function AccessDialog({ access, close }: { access: Access; close: () => v
     </view>
   );
   return (
-    <Dialog title={t(access.extension ? "app-abilities" : "access-title")} width={480} onClose={close}>
+    <Dialog title={t(access.extension ? "app-abilities" : "access-title")} size="medium" onClose={close}>
       <view class="min-h-0 flex-col" style={{ maxHeight: 310 }}>
         <Scroll>{content}</Scroll>
       </view>

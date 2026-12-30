@@ -25,6 +25,7 @@ function remove(key: boolean, id: string, name: string) {
       onClose={close}
       actions={
         <Action<SignInChange>
+          primary
           destructive
           label={t("settings-users-remove")}
           op={key ? "removeKey" : "removeCard"}

@@ -90,7 +90,7 @@ export function showKey(sheet: KeySheet) {
     };
     return (
       <Dialog
-        width={510}
+        size="medium"
         title={sheet.title}
         onClose={finish}
         actions={

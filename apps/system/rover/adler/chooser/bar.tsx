@@ -140,7 +140,6 @@ export function ChooserBar(props: BarProps) {
             <view class="items-center gap-2 grow min-w-0">
               {() => room() >= 565 && <view class="text-[12px] text-muted shrink-0">{t("rover-chooser-name")}</view>}
               <TextField
-                pill
                 autoFocus
                 selectAll
                 value={props.name}

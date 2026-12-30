@@ -46,7 +46,7 @@ export function message(title: string, text: string) {
 }
 export function confirm(title: string, text: string, label: string, op: string, data: unknown) {
   setDialog(() => () => (
-    <Dialog title={title} onClose={close} actions={<Action destructive label={label} op={op} data={() => data} done={close} />}>
+    <Dialog title={title} onClose={close} actions={<Action primary destructive label={label} op={op} data={() => data} done={close} />}>
       <view class="text-sm text-muted">{text}</view>
     </Dialog>
   ));

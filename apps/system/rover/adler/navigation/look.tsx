@@ -82,7 +82,7 @@ function dialog(entries: Entry[]) {
   }
   return (
     <Dialog
-      width={464}
+      size="medium"
       title={
         entries.length === 1
           ? t("rover-look-title-one", { name: first.name })

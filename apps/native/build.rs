@@ -33,8 +33,8 @@ fn main() {
     ] {
         println!("cargo::rerun-if-changed={path}");
     }
-    let apps = ["settings", "rover", "schelf", "chooser"];
-    for app in apps.iter().filter(|name| **name != "chooser") {
+    let apps = ["settings", "rover", "schelf", "chooser", "porcelain"];
+    for app in &apps[..3] {
         println!("cargo::rerun-if-changed=../system/{app}/adler");
     }
     let status = Command::new("bun")

@@ -56,6 +56,7 @@ function remove(account: Account, force = false) {
       onClose={close}
       actions={
         <Action<Removal>
+          primary
           destructive
           op="remove"
           label={t(force ? "settings-accounts-unsynced-remove" : "settings-accounts-remove")}
@@ -98,7 +99,7 @@ function details(account: Account, drive?: Drive) {
   setDialog(() => () => (
     <Dialog
       title={names[provider]}
-      width={496}
+      size="medium"
       onClose={close}
       actions={
         <>

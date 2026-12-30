@@ -156,7 +156,7 @@ function Access({ id, name }: { id: string; name: string }) {
       return (
         <Dialog
           title={t("settings-apps-drive-give-title", { app: name })}
-          width={490}
+          size="medium"
           onClose={back}
           actions={<Button label={t("ui-dialog-cancel")} onClick={back} disabled={busy} />}
         >
@@ -165,7 +165,7 @@ function Access({ id, name }: { id: string; name: string }) {
         </Dialog>
       );
     return (
-      <Dialog title={name} width={550} onClose={close} actions={<Button label={t("ui-dialog-done")} primary onClick={close} />}>
+      <Dialog title={name} size="large" onClose={close} actions={<Button label={t("ui-dialog-done")} primary onClick={close} />}>
         <view class="flex-col min-h-0" style={{ maxHeight: 390 }}>
           <Scroll>
             {() => {

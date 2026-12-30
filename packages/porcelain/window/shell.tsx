@@ -2,69 +2,22 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  feed,
   motion,
   requestClose,
   onKey,
-  setHighContrast,
-  setScheme,
-  setTextScale,
   windowAction,
   type Child,
 } from "@lantharos/adler";
-import { Search, type SearchProps } from "./input/search.tsx";
-import { enter, pageEntrance, presence, press, type Transition } from "./motion.ts";
+import { Icon } from "../controls/icon.tsx";
+import { ToolbarButton } from "../controls/iconButton.tsx";
+import { focused, focusSearch, searchFocused, showSidebar, sidebarOpen } from "../input/focus.ts";
+import { Search, type SearchProps } from "../input/search.tsx";
+import { dialogOpen } from "../overlay/stack.ts";
+import { colors } from "../theme/colors.ts";
+import { t } from "../theme/locale.ts";
+import { enter, presence, press } from "../theme/motion.ts";
 import { WindowDragRegion } from "./navigation.tsx";
-import { Icon, ToolbarButton } from "./controls.tsx";
-import { t } from "./locale.ts";
-import { colors } from "./colors.ts";
-import { focused, focusSearch, sidebarOpen, showSidebar, searchFocused, dialogOpen } from "./input/focus.ts";
-
-export function Scroll(props: {
-  children: Child;
-  fill?: boolean;
-  onOffset?: (offset: number) => void;
-  reveal?: () => [top: number, height: number] | undefined;
-  transition?: Transition;
-}) {
-  const [visible, setVisible] = createSignal(0);
-  const [height, setHeight] = createSignal(0);
-  const [offset, setOffset] = createSignal(0);
-  const { onOffset, transition, reveal } = props;
-  const entrance = pageEntrance(transition);
-  if (reveal)
-    createEffect(() => {
-      const item = reveal();
-      const viewport = visible();
-      if (!item || !viewport) return;
-      const [top, size] = item;
-      setOffset((value) => Math.min(top, Math.max(value, top + size - viewport)));
-    });
-  if (onOffset) createEffect(() => onOffset(offset()));
-  const end = createMemo(() => Math.max(0, height() - visible()));
-  createEffect(() => setOffset((value) => Math.min(value, end())));
-  return (
-    <view
-      class="flex-col grow min-h-0 overflow-hidden"
-      onLayout={(_, h) => setVisible(h)}
-      smoothScroll
-      onScroll={(dy) => setOffset((value) => Math.min(end(), Math.max(0, value + dy)))}
-      style={() => ({ ...entrance, scrollFade: [Math.min(18, offset()), Math.min(18, end() - offset())] })}
-    >
-      <view
-        class="flex-col shrink-0"
-        style={() => ({
-          minHeight: props.fill ? visible() : undefined,
-          y: -offset(),
-          settle: "follow",
-        })}
-        onLayout={(_, h) => setHeight(h)}
-      >
-        {props.children}
-      </view>
-    </view>
-  );
-}
+import { Scroll } from "./scroll.tsx";
 
 function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
   const close = ["close", requestClose] as const;
@@ -81,6 +34,7 @@ function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
         <view
           class="group items-center justify-center size-7"
           style={() => ({ pressed: press(0.9) })}
+          focusable={false}
           accessibility={{ role: "button", label: t("ui-window-" + action) }}
           onClick={run}
         >
@@ -110,7 +64,9 @@ export function Sidebar({ children, footer, ...search }: SearchProps & { childre
       <Search {...search} />
       <Scroll fill>
         <WindowDragRegion />
-        {children}
+        <view class="flex-col grow shrink-0" focusGroup>
+          {children}
+        </view>
       </Scroll>
       {footer}
     </>
@@ -118,7 +74,7 @@ export function Sidebar({ children, footer, ...search }: SearchProps & { childre
 }
 
 export function PageBody({ children }: { children: Child }) {
-  return <view class="flex-col px-8 pt-1.5 pb-6">{children}</view>;
+  return <view class="flex-col grow px-5 pt-1.5 pb-6">{children}</view>;
 }
 
 export function PageTitle({ text }: { text: () => string | null }) {
@@ -171,12 +127,6 @@ export function Shell(props: ShellProps) {
       showSidebar(false);
     }
   });
-  const dark = feed<boolean>("porcelain.dark");
-  const scale = feed<number>("porcelain.scale");
-  const contrast = feed<boolean>("porcelain.contrast");
-  createEffect(() => setScheme(dark() ? "dark" : "light"));
-  createEffect(() => setHighContrast(contrast() ?? false));
-  createEffect(() => setTextScale(scale() ?? 1));
   return (
     <view
       onLayout={(w) => resize(w)}
@@ -196,10 +146,10 @@ export function Shell(props: ShellProps) {
       >
         {props.title !== undefined && (
           <view
-            class="shrink-0 items-center gap-[12px] pl-[19px] pr-[17px]"
+            class="shrink-0 items-center gap-3"
             style={() => ({
               height: thirdRow() ? 161 : wrap() ? 115 : 68,
-              padding: [0, 17, thirdRow() ? 90 : wrap() ? 44 : 0, 19],
+              padding: [0, 16, thirdRow() ? 90 : wrap() ? 44 : 0, 20],
             })}
           >
             <WindowDragRegion />
@@ -224,7 +174,7 @@ export function Shell(props: ShellProps) {
                 wrap()
                   ? {
                       position: "absolute",
-                      inset: [63, sharesPathRow() && !editing() ? actionsWidth() + 29 : 17, null, 19],
+                      inset: [63, sharesPathRow() && !editing() ? actionsWidth() + 28 : 16, null, 20],
                     }
                   : {}
               }
@@ -240,7 +190,7 @@ export function Shell(props: ShellProps) {
                   hideNavigation() || (editing() && sharesPathRow())
                     ? { display: "none" }
                     : secondRow()
-                      ? { position: "absolute", inset: [thirdRow() ? 110 : 63, 17, null, null] }
+                      ? { position: "absolute", inset: [thirdRow() ? 110 : 63, 16, null, null] }
                       : {}
                 }
               >

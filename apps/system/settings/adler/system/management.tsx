@@ -62,7 +62,7 @@ function showManagement() {
       return (
         <Dialog
           title={title}
-          width={510}
+          size="medium"
           onClose={job.finish}
           actions={
             <>
@@ -98,7 +98,7 @@ function confirmJoin({ name: organization, policy, text }: Joining) {
     return (
       <Dialog
         title={t("settings-about-join-title", { organization })}
-        width={510}
+        size="medium"
         onClose={job.finish}
         actions={
           <>
@@ -174,6 +174,7 @@ function confirmErase() {
             <Button label={t("settings-erase-cancel")} disabled={job.busy} onClick={job.finish} />
             <Button
               label={t("settings-erase-confirm")}
+              primary
               destructive
               disabled={locked}
               busy={job.busy}
@@ -203,7 +204,7 @@ export function Management() {
               <view class="text-sm text-muted">{t("settings-erase-description")}</view>
             </view>
             {locked() && <Icon name="lock" size={16} />}
-            <Button label={t("settings-erase-open")} destructive disabled={locked} onClick={confirmErase} />
+            <Button label={t("settings-erase-open")} primary destructive disabled={locked} onClick={confirmErase} />
           </view>
         )}
       </Group>

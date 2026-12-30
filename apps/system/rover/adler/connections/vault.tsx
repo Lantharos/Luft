@@ -188,7 +188,7 @@ function edit(action: Action, entries: Entry[]) {
       ) : (
         <Dialog
           title={title}
-          width={466}
+          size="medium"
           onClose={cancel}
           actions={
             <>

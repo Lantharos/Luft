@@ -43,6 +43,7 @@ function remove(calendar: CalendarInfo) {
       actions={
         <Button
           label={t("settings-calendars-delete")}
+          primary
           destructive
           busy={busy}
           onClick={() => submit("removeCalendar", calendar.id)}

@@ -179,7 +179,7 @@ export function Connections({
     const { wifi, wired, vpns, known } = data;
     const vpn = () =>
       setDialog(() => () => (
-        <Dialog title={t("settings-network-vpn")} onClose={close} width={620}>
+        <Dialog title={t("settings-network-vpn")} onClose={close} size="large">
           {scroll(
             <>
               {() =>

@@ -21,7 +21,7 @@ function addresses(title: string, values: string[]) {
     setDialog(() => () => {
       const [copied, mark] = createSignal("");
       return (
-        <Dialog title={title} width={556} onClose={back}>
+        <Dialog title={title} size="large" onClose={back}>
           {scroll(
             values.map((value) => (
               <view class="h-10 items-center gap-2">
@@ -139,7 +139,7 @@ export function connectionDetails(editProfile: (path: string) => void, device: s
   const status = feed<Network | null>("settings.network");
   const preview = computer().preview;
   setDialog(() => () => (
-    <Dialog title={title} width={624} onClose={close}>
+    <Dialog title={title} size="large" onClose={close}>
       {() => {
         const network = status();
         const link =

@@ -31,7 +31,7 @@ fn scheme(proxy: &DBusProxy, key: &str) -> Option<Value> {
         "tertiary": colors.get("tertiary")?,
         "surface": colors.get(if key == "DarkColors" && !black { "surfaceContainer" } else { "surface" })?,
         "recess": colors.get(if black { "surfaceContainer" } else if key == "DarkColors" { "surfaceDim" } else { "surfaceContainerLow" })?,
-        "toolbar": colors.get(if key == "DarkColors" { "surfaceContainerHighest" } else { "surfaceContainer" })?,
+        "popup": colors.get(if key == "DarkColors" { "surfaceContainerHighest" } else { "surfaceContainerLowest" })?,
         "pressed": colors.get(if key == "DarkColors" { "surfaceVariant" } else { "surfaceContainerLowest" })?,
         "glass": format!("{}{}", surface, if key == "DarkColors" { "85" } else { "a8" }),
         "text": colors.get("onSurface")?,

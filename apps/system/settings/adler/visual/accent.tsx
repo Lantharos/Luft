@@ -42,7 +42,6 @@ function Picker() {
   const at = (x: number, y: number) => pick(x / width(), y / 180);
   return (
     <Dialog
-      width={400}
       title={title}
       onClose={close}
       actions={

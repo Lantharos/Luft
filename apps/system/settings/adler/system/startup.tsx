@@ -28,7 +28,7 @@ function instructions(code: string, removing: boolean) {
   openDialog(() => (
     <Dialog
       title={t(removing ? "settings-security-key-steps-remove" : "settings-secure-boot-steps")}
-      width={570}
+      size="large"
       onClose={close}
       actions={
         <>
@@ -125,13 +125,14 @@ function remove(keys: string[]) {
     return (
       <Dialog
         title={t("settings-security-key-steps-remove")}
-        width={500}
+        size="medium"
         onClose={job.finish}
         actions={
           <>
             <Button label={t("settings-protection-cancel")} disabled={job.busy} onClick={job.finish} />
             <Button
               label={t("settings-protection-remove")}
+              primary
               destructive
               busy={job.busy}
               onClick={() => job.run<string>({ action: "removeOtherKeys" }, (code) => instructions(code, true))}

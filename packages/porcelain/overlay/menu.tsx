@@ -1,0 +1,161 @@
+import { createSignal, createSubmenu, untrack, type Child, type Key, type PopupProps } from "@lantharos/adler";
+import { Icon } from "../controls/icon.tsx";
+import { colors } from "../theme/colors.ts";
+import { MenuChevron, MenuPopup } from "./popup.tsx";
+
+export interface MenuItem {
+  label: string;
+  icon?: string;
+  /** A shortcut or short detail at the end of the row. */
+  hint?: string;
+  checked?: boolean;
+  destructive?: boolean;
+  disabled?: boolean;
+  run?: () => void;
+  submenu?: () => MenuItem[][];
+}
+
+interface MenuProps extends Pick<PopupProps, "side" | "align" | "gap" | "shift"> {
+  /** Related items, with a line between one group and the next. */
+  groups: MenuItem[][];
+  /** Fits its longest item when left out. */
+  width?: number;
+  onClose: () => void;
+  /** Closes the menus this one opened from as well. */
+  onDone?: () => void;
+  /** Starts on the checked item, or the first. */
+  focusFirst?: boolean;
+}
+
+const ROW = 34;
+const LINE = 9;
+const TALLEST = 12 * ROW;
+
+export function Menu({ groups, width, onClose, onDone = onClose, focusFirst, ...placement }: MenuProps) {
+  const items = groups.flat();
+  const tops: number[] = [];
+  let total = 0;
+  for (const group of groups) {
+    if (total) total += LINE;
+    for (const _ of group) {
+      tops.push(total);
+      total += ROW;
+    }
+  }
+  const height = Math.min(TALLEST, total);
+  const checked = items.findIndex((item) => item.checked);
+  const [lit, light] = createSignal(focusFirst ? Math.max(0, checked) : -1);
+  const within = (offset: number) => Math.max(0, Math.min(total - height, offset));
+  const [offset, scroll] = createSignal(within((tops[checked] ?? 0) - height / 2 + ROW / 2));
+  const child = createSubmenu();
+  const icons = items.some((item) => item.icon);
+
+  function run(index: number, keyboard = false) {
+    const item = items[index];
+    if (!item || item.disabled) return;
+    if (item.submenu) return child.open(index, keyboard);
+    onDone();
+    item.run?.();
+  }
+  function move(from: number, by: number) {
+    let next = from;
+    do next = (next + by + items.length) % items.length;
+    while (items[next]!.disabled && next !== from);
+    child.close();
+    light(next);
+    scroll((value) => within(Math.min(tops[next]!, Math.max(value, tops[next]! + ROW - height))));
+  }
+  function onKey({ key, text, shift }: Key) {
+    if (key === "Escape" || key === "Left") {
+      if (child.active() !== null) child.close();
+      else if (key === "Escape" || placement.side === "right") onClose();
+    } else if (key === "Down" || (key === "Tab" && !shift)) move(lit(), 1);
+    else if (key === "Up" || key === "Tab" || key === "ISO_Left_Tab") move(lit() < 0 ? 0 : lit(), -1);
+    else if (key === "Home") move(items.length - 1, 1);
+    else if (key === "End") move(0, -1);
+    else if (key === "Right") {
+      if (items[lit()]?.submenu) run(lit(), true);
+    } else if (key === "Return" || key === "KP_Enter" || key === "space") run(lit(), true);
+    else if (text) {
+      const start = lit() + 1;
+      const order = [...items.keys()].map((i) => (start + i) % items.length);
+      const match = order.find((i) => items[i]!.label.toLowerCase().startsWith(text.toLowerCase()));
+      if (match !== undefined) move(match - 1, 1);
+    }
+  }
+
+  let index = -1;
+  const row = (item: MenuItem) => {
+    const at = ++index;
+    const ink = item.destructive ? colors.danger : colors.text;
+    return (
+      <view
+        class="shrink-0 items-center gap-2.5 px-2.5 rounded-[9px]"
+        style={() => ({
+          height: ROW,
+          color: ink,
+          opacity: item.disabled ? 0.45 : 1,
+          background: lit() === at && !item.disabled ? colors.controlHover : undefined,
+        })}
+        focusable={false}
+        accessibility={{ role: "menuitem", label: item.label, checked: item.checked, disabled: item.disabled }}
+        onHover={(over) => {
+          if (item.submenu) child.hover(at, over);
+          else if (over) child.close();
+          if (over) light(at);
+        }}
+        onClick={() => run(at)}
+      >
+        {item.icon ? <Icon name={item.icon} size={16} color={ink} /> : icons && <view class="w-4" />}
+        <view class="grow min-w-0 text-sm truncate">{item.label}</view>
+        {item.hint && <view class="pl-4 text-muted text-[13px]">{item.hint}</view>}
+        {item.checked && <Icon name="check" size={15} color={colors.accent} />}
+        {item.submenu && <MenuChevron side="right" open={() => child.active() === at} />}
+        {() =>
+          item.submenu &&
+          child.active() === at && (
+            <Menu
+              side="right"
+              align="start"
+              gap={9}
+              shift={-7}
+              groups={untrack(item.submenu)}
+              focusFirst={child.focusFirst()}
+              onClose={child.close}
+              onDone={onDone}
+            />
+          )
+        }
+      </view>
+    );
+  };
+
+  return (
+    <MenuPopup {...placement} width={width} onClose={onClose} onKey={onKey}>
+      <view
+        class="flex-col overflow-hidden"
+        style={() => ({ height, scrollFade: [Math.min(14, offset()), Math.min(14, total - height - offset())] })}
+        onScroll={(delta) => scroll((value) => within(value + delta))}
+        smoothScroll
+      >
+        <view class="flex-col shrink-0" style={() => ({ y: -offset(), settle: "follow" })}>
+          {groups.map((group, i) => (
+            <>
+              {i > 0 && <view class="h-px shrink-0 mx-2.5 my-1 bg-line" />}
+              {group.map(row)}
+            </>
+          ))}
+        </view>
+      </view>
+    </MenuPopup>
+  );
+}
+
+/** A menu at the pointer. Put it in the view that was right-clicked. */
+export function ContextMenu({ x, y, groups, onClose }: { x: number; y: number; groups: MenuItem[][]; onClose: () => void }): Child {
+  return (
+    <view class="absolute size-px" style={{ inset: [y, null, null, x] }}>
+      <Menu groups={groups} side="bottom" align="start" onClose={onClose} />
+    </view>
+  );
+}

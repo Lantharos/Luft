@@ -309,6 +309,7 @@ function picker(config: Config, places: Place[]) {
               <>
                 <Button label={t("ui-dialog-cancel")} onClick={close} />
                 <Button
+                  primary
                   destructive
                   label={t("rover-chooser-replace")}
                   onClick={() => {

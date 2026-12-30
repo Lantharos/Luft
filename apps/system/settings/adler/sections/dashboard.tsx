@@ -12,7 +12,7 @@ export function more(title: string, render: () => Child, action = "settings-more
           setDialog(() => () => (
             <Dialog
               title={t(title)}
-              width={590}
+              size="large"
               onClose={close}
               actions={<Button label={t("ui-dialog-done")} primary onClick={close} />}
             >

@@ -42,7 +42,7 @@ const time = (seconds: number) => new Date(seconds * 1000).toLocaleString(format
 
 function incident(problem: Problem) {
   openDialog(() => (
-    <Dialog width={550} title={t("settings-about-problem-gpu")} onClose={close}>
+    <Dialog size="large" title={t("settings-about-problem-gpu")} onClose={close}>
       <view class="flex-col h-[350px] min-h-0">
         <Scroll>
           <view class="flex-col gap-2">
@@ -92,7 +92,7 @@ function protection(data: Hardware | null) {
       </>
     );
   openDialog(() => (
-    <Dialog width={480} title={t("settings-security-hardware")} onClose={close}>
+    <Dialog size="medium" title={t("settings-security-hardware")} onClose={close}>
       {data ? (
         <view class="flex-col h-[295px] min-h-0">
           <Scroll>

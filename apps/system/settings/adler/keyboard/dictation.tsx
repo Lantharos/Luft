@@ -65,7 +65,7 @@ function model(m: Model) {
 }
 function models() {
   setDialog(() => () => (
-    <Dialog title={t("settings-dictation-models")} width={570} onClose={close}>
+    <Dialog title={t("settings-dictation-models")} size="large" onClose={close}>
       {scroll(() => {
         const data = info();
         if (!data) return <view>{t("settings-dictation-not-installed")}</view>;

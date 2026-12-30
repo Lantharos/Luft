@@ -1,9 +1,10 @@
 import { onKey, type Accessor } from "@lantharos/adler";
-import { enter, press } from "../motion.ts";
-import { Icon } from "../controls.tsx";
-import { colors } from "../colors.ts";
-import { t } from "../locale.ts";
-import { dialogOpen, search, focusSearch } from "./focus.ts";
+import { Icon } from "../controls/icon.tsx";
+import { dialogOpen } from "../overlay/stack.ts";
+import { colors } from "../theme/colors.ts";
+import { t } from "../theme/locale.ts";
+import { enter, press } from "../theme/motion.ts";
+import { focusSearch, search } from "./focus.ts";
 import { TextField } from "./field.tsx";
 
 export interface SearchProps {

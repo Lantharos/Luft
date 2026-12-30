@@ -133,7 +133,7 @@ export function NetworkPage({ editProfile }: import("../pages").Navigation) {
     );
   const proxy = () =>
     setDialog(() => () => (
-      <Dialog title={t("settings-network-proxy")} onClose={() => setDialog(null)} width={480}>
+      <Dialog title={t("settings-network-proxy")} onClose={() => setDialog(null)} size="medium">
         {segment(
           "settings-network-proxy",
           mode,

@@ -13,7 +13,7 @@ function add() {
     <Dialog
       title={text("key-add-title")}
       onClose={close}
-      width={512}
+      size="medium"
       actions={
         <>
           <Action<string | null>
@@ -93,7 +93,7 @@ function sessions(items: SshSession[]) {
 
 function hostKeys(current: RemoteLogin) {
   setDialog(() => () => (
-    <Dialog title={text("host-keys")} width={586} onClose={close}>
+    <Dialog title={text("host-keys")} size="large" onClose={close}>
       {note(text("host-keys-explained"))}
       {scroll(
         current.hostKeys.map(({ kind, fingerprint }) => (

@@ -123,7 +123,7 @@ export function Targets({
       const next = options[backwards ? (index < 0 ? options.length - 1 : index - 1) : index + 1];
       highlight(next && keyOf(next));
       if (next) editor.select(next.edge);
-      return;
+      return !!next;
     }
     const grip = options[index];
     const direction = directions[key.key];

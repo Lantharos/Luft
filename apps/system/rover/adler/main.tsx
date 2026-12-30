@@ -159,7 +159,7 @@ export function Main() {
                 actions={
                   <>
                     <Button label={t("rover-closing-keep")} onClick={() => ask(false)} />
-                    <Button destructive label={t("rover-closing-close")} onClick={quit} />
+                    <Button primary destructive label={t("rover-closing-close")} onClick={quit} />
                   </>
                 }
               >

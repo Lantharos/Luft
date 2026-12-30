@@ -96,7 +96,9 @@ export function LocationInput({ app, id, value, change, submit, cancel, selectAl
   });
   onKey((key) => {
     if (focused() !== id || key.ctrl || key.logo || key.alt || dialogOpen()) return;
-    if (key.key === "Tab" || key.key === "ISO_Left_Tab") batch(() => complete(key.shift || key.key === "ISO_Left_Tab"));
+    if (key.key !== "Tab" && key.key !== "ISO_Left_Tab") return;
+    batch(() => complete(key.shift || key.key === "ISO_Left_Tab"));
+    return true;
   });
   return (
     <view class="flex-col grow w-0 min-w-0">

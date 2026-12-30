@@ -17,7 +17,7 @@ function createKey(hasChip: boolean) {
     <Dialog
       title={text("ssh-add-title")}
       onClose={close}
-      width={496}
+      size="medium"
       actions={
         <Action
           primary
@@ -71,7 +71,7 @@ function showKey(key: SshKey) {
   setDialog(() => () => (
     <Dialog
       title={name}
-      width={570}
+      size="large"
       onClose={close}
       actions={
         <>
@@ -116,7 +116,7 @@ function access(data: Access) {
   setDialog(() => () => (
     <Dialog
       title={text("apps")}
-      width={564}
+      size="large"
       onClose={close}
       actions={data.history.length > 0 && <Button label={text("history-clear")} onClick={clear} />}
     >

@@ -136,6 +136,7 @@ function management(extension: Extension, { developer, allowed, add }: Roster, b
           <view class="px-3 pb-3">
             <Button
               label={t("settings-extensions-remove")}
+              primary
               destructive
               onClick={() =>
                 confirm(

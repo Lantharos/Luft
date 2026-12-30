@@ -6,12 +6,12 @@ import {
   windowAction,
   type Accessor,
   type Child,
-  type PopupProps,
 } from "@lantharos/adler";
-import { colors } from "./colors.ts";
-import { Icon, ToolbarButton } from "./controls.tsx";
-import { dialogOpen, focusSearch, sidebarOpen, textFocused } from "./input/focus.ts";
-import { enter, pageEntrance, presence, type Transition } from "./motion.ts";
+import { colors } from "../theme/colors.ts";
+import { ToolbarButton } from "../controls/iconButton.tsx";
+import { focusSearch, sidebarOpen, textFocused } from "../input/focus.ts";
+import { dialogOpen } from "../overlay/stack.ts";
+import { enter, pageEntrance, presence, type Transition } from "../theme/motion.ts";
 
 export function WindowDragRegion() {
   return <view class="absolute inset-0" onDrag={{ start: () => windowAction("move") }} />;
@@ -38,7 +38,7 @@ export function HistoryButtons(props: {
     else props.forward();
   });
   return (
-    <view class="items-center gap-[7px] mr-2">
+    <view class="items-center gap-0.5 mr-1.5">
       <ToolbarButton
         icon="chevron-left"
         size={24}
@@ -55,43 +55,6 @@ export function HistoryButtons(props: {
       />
       {props.children}
     </view>
-  );
-}
-
-const arrows = { top: "go-up", bottom: "go-down", left: "go-previous", right: "go-next" };
-
-export function MenuChevron(props: { side?: PopupProps["side"]; open: Accessor<boolean>; size?: number }) {
-  return (
-    <view
-      class="shrink-0 items-center justify-center"
-      style={() => ({
-        rotate: props.open() ? 180 : 0,
-        settle: "smooth",
-        settleDuration: motion() === "full" ? 160 : 0,
-      })}
-    >
-      <Icon name={arrows[props.side ?? "bottom"]} size={props.size ?? 13} color={colors.muted} />
-    </view>
-  );
-}
-
-type MenuProps = Pick<PopupProps, "side" | "align" | "gap" | "shift" | "grab" | "onClose" | "onKey" | "onHover"> & {
-  width?: number;
-  height?: number;
-  children: Child;
-};
-
-export function MenuPopup({ width, height, children, ...placement }: MenuProps) {
-  const fluid = motion() === "full";
-  return (
-    <popup {...placement} fluid={fluid || undefined}>
-      <view
-        class="flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
-        style={{ width, height, borderWidth: 1, borderColor: colors.line, ...(fluid ? {} : enter()) }}
-      >
-        {children}
-      </view>
-    </popup>
   );
 }
 

@@ -143,7 +143,7 @@ export function wireguard() {
     <Dialog
       title={t("settings-network-wireguard")}
       onClose={close}
-      width={520}
+      size="medium"
       actions={
         <Action
           primary

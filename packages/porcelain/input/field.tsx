@@ -14,12 +14,15 @@ import {
   measureText,
   onCleanup,
   onKey,
+  focusNode,
+  blurNode,
   type Accessor,
+  type AdlerNode,
   type Child,
 } from "@lantharos/adler";
-import { enter } from "../motion.ts";
-import { colors } from "../colors.ts";
-import { focus, focused, search } from "./focus.ts";
+import { enter } from "../theme/motion.ts";
+import { colors } from "../theme/colors.ts";
+import { focus, focused, search, setFieldSubmits } from "./focus.ts";
 
 interface FieldProps {
   label: string;
@@ -31,7 +34,6 @@ interface FieldProps {
   selectAll?: boolean;
   initialSelectionEnd?: number;
   compact?: boolean;
-  pill?: boolean;
   secret?: boolean;
   placeholder?: string;
   leading?: Child;
@@ -47,7 +49,6 @@ export function TextField(props: FieldProps) {
   const id = props.id ?? Symbol(props.label);
   let lastClick: { time: number; x: number } | undefined;
   const active = createMemo(() => focused() === id);
-  const round = id === search || props.pill;
   const [anchor, setAnchor] = createSignal(0);
   const [caret, setCaret] = createSignal(0);
   const [lit, illuminate] = createSignal(true);
@@ -187,22 +188,27 @@ export function TextField(props: FieldProps) {
       selectAll();
     } else lastClick = { time, x: pointer };
   }
-  return (
+  const field = (
     <view
+      typing
+      onFocus={(on) => {
+        if (on) focus(id);
+        else if (active()) focus(null);
+      }}
       style={() => ({
         ...(props.compact
           ? tw("grow w-0 min-w-0 items-center h-7 px-1.5")
-          : tw("grow min-w-0 shrink-0 items-center h-[38px] px-3 gap-2")),
-        radius: round ? 19 : props.compact ? 7 : 12,
-        background: active() ? colors.recess : round ? colors.selected : colors.field,
+          : tw("grow min-w-0 shrink-0 items-center h-9 px-4 gap-2")),
+        radius: props.compact ? 7 : 18,
+        background: active() ? colors.recess : id === search ? colors.control : colors.field,
         borderWidth: 1.5,
-        borderColor: active() ? colors.accent : round ? "#00000000" : colors.line,
+        borderColor: active() ? colors.accent : "#00000000",
         hover: {
-          background: active() ? colors.recess : round ? { light: "#0000001a", dark: "#ffffff2b" } : colors.hover,
+          background: active() ? colors.recess : id === search ? colors.controlHover : colors.hover,
         },
         pressed: { background: colors.recess, borderColor: colors.accent },
       })}
-      accessibility={{ role: "group", label: props.label }}
+      accessibility={() => ({ role: "textbox", label: props.label, value: props.secret ? "" : props.value() })}
       onClick={() => focus(id)}
       onHover={(value) => {
         inside = value;
@@ -257,5 +263,15 @@ export function TextField(props: FieldProps) {
       </view>
       {props.trailing}
     </view>
-  );
+  ) as AdlerNode;
+  createEffect(() => {
+    if (!active()) return;
+    focusNode(field);
+    setFieldSubmits(!!props.onSubmit);
+    onCleanup(() => {
+      blurNode(field);
+      setFieldSubmits(false);
+    });
+  });
+  return field;
 }

@@ -220,7 +220,7 @@ function Player({ id, video, cover }: { id: number; video: boolean; cover?: () =
                 ? {
                     position: "absolute",
                     inset: [null, null, 16, null],
-                    background: colors.toolbar,
+                    background: colors.popup,
                     radius: 15,
                     padding: [6, 8, 6, 8],
                   }

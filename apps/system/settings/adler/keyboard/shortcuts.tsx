@@ -21,7 +21,7 @@ function listen(title: string, initial: string[], back: () => void, accept: (v: 
     return (
       <Dialog
         title={title}
-        width={512}
+        size="medium"
         onClose={back}
         actions={
           <>
@@ -94,7 +94,7 @@ function custom(b?: Binding) {
       return (
         <Dialog
           title={t(b ? "settings-shortcuts-edit" : "settings-shortcuts-add")}
-          width={525}
+          size="medium"
           onClose={close}
           actions={
             <>

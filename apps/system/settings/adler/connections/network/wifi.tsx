@@ -133,7 +133,7 @@ export function join(device: string, network?: WifiNetwork) {
   });
   setDialog(() => () => (
     <Dialog
-      width={network && network.security !== "enterprise" ? 422 : 572}
+      size={network && network.security !== "enterprise" ? "small" : "large"}
       title={network ? t("settings-network-join", { network: network.ssid }) : t("settings-network-hidden")}
       onClose={close}
       actions={

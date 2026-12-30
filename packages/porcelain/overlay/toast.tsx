@@ -1,8 +1,8 @@
 import { after, createEffect, createSignal, motion, onCleanup, type Accessor, type Child } from "@lantharos/adler";
-import { colors } from "./colors.ts";
-import { Icon } from "./controls.tsx";
-import { enter, presence, press, squeeze } from "./motion.ts";
-import { t } from "./locale.ts";
+import { Icon } from "../controls/icon.tsx";
+import { colors } from "../theme/colors.ts";
+import { t } from "../theme/locale.ts";
+import { enter, presence, press, squeeze } from "../theme/motion.ts";
 
 interface Action {
   label: string;
@@ -86,7 +86,7 @@ export function Toast(props: { current: Accessor<ToastMessage | null>; dismiss: 
     return (
       <view class="absolute left-3 right-3 bottom-3 justify-center">
         <view
-          class="min-w-0 bg-toolbar text-text"
+          class="min-w-0 bg-popup text-text"
           style={() => ({
             ...enter(0, 10, 0.985, 220),
             maxWidth: "100%",

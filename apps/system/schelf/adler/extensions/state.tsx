@@ -64,7 +64,7 @@ export function confirm(title: string, text: string, label: string, op: string, 
       );
     };
     return (
-      <Dialog title={title} onClose={close} actions={<Button label={label} destructive busy={busy} onClick={apply} />}>
+      <Dialog title={title} onClose={close} actions={<Button label={label} primary destructive busy={busy} onClick={apply} />}>
         <view class="text-sm">{text}</view>
       </Dialog>
     );

@@ -1,7 +1,7 @@
 import { after, createEffect, createSignal, onCleanup } from "@lantharos/adler";
-import { colors } from "../colors.ts";
-import { percent } from "../locale.ts";
-import { press } from "../motion.ts";
+import { colors } from "../theme/colors.ts";
+import { percent } from "../theme/locale.ts";
+import { press } from "../theme/motion.ts";
 
 interface SliderProps {
   label: string;
@@ -41,10 +41,11 @@ export function Slider({
     const pending = draft();
     if (pending !== null && Math.abs(current() - pending) < step / 2) clear();
   });
-  const at = (x: number) => {
+  const at = (x: number) => set(min + Math.min(1, Math.max(0, (x - 9) / Math.max(1, width() - 18))) * (max - min));
+  const set = (wanted: number) => {
     if (disabled()) return;
-    const position = Math.min(1, Math.max(0, (x - 7) / Math.max(1, width() - 14)));
-    const amount = Number(Math.min(max, min + Math.round((position * (max - min)) / step) * step).toFixed(5));
+    const nearest = min + Math.round((wanted - min) / step) * step;
+    const amount = Number(Math.min(max, Math.max(min, nearest)).toFixed(5));
     if (amount === value()) return;
     stop?.();
     stop = after(1500, clear);
@@ -53,7 +54,14 @@ export function Slider({
   };
   return (
     <view
-      class="grow min-w-0 h-8 items-center group"
+      class="grow min-w-0 h-8 items-center rounded-full group"
+      onFocusKey={(key) => {
+        const direction = { Left: -1, Down: -1, Right: 1, Up: 1 }[key.key];
+        if (direction) set(value() + direction * Math.max(step, (max - min) / 20));
+        else if (key.key === "Home" || key.key === "End") set(key.key === "Home" ? min : max);
+        else return false;
+        return true;
+      }}
       style={() => ({ opacity: disabled() ? 0.5 : 1 })}
       onLayout={resize}
       onMove={(x) => (pointer = x)}
@@ -65,19 +73,20 @@ export function Slider({
         },
         move: (dx) => at(start + dx),
       }}
-      accessibility={() => ({ role: "slider", label: label + " " + format(value()), disabled: disabled() })}
+      accessibility={() => ({ role: "slider", label, value: format(value()), disabled: disabled() })}
     >
       <view class="grow h-1.5 rounded-full bg-selected">
-        <view class="h-full rounded-full" style={() => ({ background: colors.accent, width: `${ratio() * 100}%` })} />
+        <view class="h-full rounded-full" style={() => ({ background: colors.accent, width: 9 + ratio() * Math.max(0, width() - 18) })} />
       </view>
       <view
-        class="absolute size-[14px] rounded-full"
+        focusRing
+        class="absolute size-[18px] rounded-full"
         style={() => ({
-          background: colors.accent,
-          x: ratio() * (width() - 14),
+          background: "#ffffff",
+          x: ratio() * (width() - 18),
           groupPressed: disabled() ? undefined : press(1.13),
           settle: "follow",
-          boxShadow: { y: 1, blur: 3, color: "#00000044" },
+          boxShadow: { y: 1, blur: 3, color: "#00000050" },
         })}
       />
     </view>

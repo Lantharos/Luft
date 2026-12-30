@@ -441,6 +441,7 @@ export function FileDialogs({ app }: { app: Browser }) {
               <Button label={t("ui-dialog-cancel")} onClick={app.close} />
               <Button
                 label={t(state.all ? "rover-empty-trash" : "rover-delete-forever-confirm")}
+                primary
                 destructive
                 onClick={() => app.execute({ action: "empty", uris: state.uris })}
               />

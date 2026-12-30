@@ -35,6 +35,12 @@ ui-toast-dismiss = Dismiss
 # Button on a notification bubble that opens the full explanation
 ui-toast-details = Details
 
+# Buttons beside a number that lower or raise it (screen-reader labels)
+ui-stepper-less = Less
+ui-stepper-more = More
+# Button under a message that something couldn’t be loaded
+ui-retry = Try again
+
 ## Media playback controls
 
 ui-media-play = Play

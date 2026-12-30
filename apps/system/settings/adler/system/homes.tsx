@@ -112,6 +112,7 @@ function change(target: Target) {
               onClose={removal.finish}
               actions={
                 <Button
+                  primary
                   destructive
                   busy={removal.busy}
                   label={t("settings-homes-retire-delete")}
@@ -129,7 +130,7 @@ function change(target: Target) {
     return (
       <Dialog
         title={title}
-        width={510}
+        size="medium"
         onClose={job.finish}
         actions={
           <>
@@ -149,6 +150,7 @@ function change(target: Target) {
             )}
             {operation === "retire" && (
               <Button
+                primary
                 destructive
                 label={t("settings-homes-retire-delete")}
                 disabled={() => job.busy() || !valid()}

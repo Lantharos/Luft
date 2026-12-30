@@ -63,7 +63,7 @@ export function TrashBar({ app }: { app: Browser }) {
         onClick={app.recover}
         disabled={() => !!app.busy() || !app.selectedEntries().length}
       />
-      <Button destructive label={t("rover-empty-trash")} onClick={app.emptyTrash} disabled={() => !!app.busy()} />
+      <Button primary destructive label={t("rover-empty-trash")} onClick={app.emptyTrash} disabled={() => !!app.busy()} />
     </view>
   );
 }

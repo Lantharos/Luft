@@ -1,7 +1,7 @@
 import { launcher } from "./management/launcher.ts";
 import { ActivityFor } from "./management/activity.tsx";
 import { copyText, createSignal, onKey, open, post, scheme, textScale, type Child } from "@lantharos/adler";
-import { Button, colors, Dialog, DialogLayer, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
+import { Button, colors, Dialog, DialogLayer, DialogSurface, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
 import { categories, type Item, type Section } from "./catalog.ts";
 import { day, details, inventory, path, preview, size as bytes, sourceName } from "./store/data.ts";
 import { Preferences } from "./management/preferences.tsx";
@@ -23,7 +23,7 @@ export function ProductDialog() {
 
 function readText(title: string, text: string) {
   read(() => () => (
-    <Dialog title={title} onClose={close} width={540}>
+    <Dialog title={title} onClose={close} size="large">
       <view class="min-h-0 h-[320px]">
         <Scroll>
           <view class="text-[15px] leading-[1.5]">{text}</view>
@@ -70,8 +70,12 @@ function Screenshots({ images }: { images: string[] }) {
         if (key.key === "Right") step(1);
       });
       return (
-        <Dialog title={t("screenshots-one")} width={1120} onClose={close}>
-          <view class="items-center gap-2 min-h-0 h-[650px]">
+        <DialogSurface title={t("screenshots-one")} width={1120} height={740} onClose={close}>
+          <view class="items-center shrink-0 h-[60px] pl-5 pr-3">
+            <view class="grow min-w-0 truncate text-[17px] font-semibold">{t("screenshots-one")}</view>
+            <IconButton icon="x" size={16} label={t("ui-dialog-close")} onClick={close} />
+          </view>
+          <view class="grow items-center gap-2 min-h-0 px-3 pb-5">
             {arrow(false)}
             <view class="grow min-w-0 h-full items-center justify-center">
               {() => {
@@ -90,7 +94,7 @@ function Screenshots({ images }: { images: string[] }) {
             </view>
             {arrow(true)}
           </view>
-        </Dialog>
+        </DialogSurface>
       );
     });
   const thumbnails = () => {

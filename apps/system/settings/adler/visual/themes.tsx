@@ -189,6 +189,7 @@ export function Themes() {
         onClose={close}
         actions={
           <Button
+            primary
             destructive
             label={t("settings-themes-delete")}
             onClick={() => {
@@ -204,7 +205,7 @@ export function Themes() {
   const more = (theme: Theme) => {
     const { id, name, user } = theme;
     setDialog(() => () => (
-      <Dialog title={name} onClose={close} width={334}>
+      <Dialog title={name} onClose={close}>
         <view class="flex-col gap-2">
           {user && (
             <Button
@@ -230,7 +231,7 @@ export function Themes() {
               });
             }}
           />
-          {user && <Button destructive label={t("settings-themes-delete")} onClick={() => remove(theme)} />}
+          {user && <Button primary destructive label={t("settings-themes-delete")} onClick={() => remove(theme)} />}
         </view>
       </Dialog>
     ));

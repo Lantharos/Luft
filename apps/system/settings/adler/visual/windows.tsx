@@ -83,7 +83,7 @@ function preview(mode: TilingMode, layout?: TilingLayout) {
               width: w * scale,
               height: h * scale,
               radius: square ? 0 : 8,
-              background: colors.toolbar,
+              background: colors.popup,
               opacity: 0.92,
               boxShadow: square ? undefined : { y: 6, blur: 18, color: "#00000024" },
               settle: "smooth",
@@ -93,7 +93,7 @@ function preview(mode: TilingMode, layout?: TilingLayout) {
           <view class="w-full bg-raised" style={{ height: "14%", maxHeight: 18 }} />
         </view>
       ))}
-      <view class="absolute bottom-0 w-full bg-toolbar opacity-70" style={() => ({ height: width() / 30 })} />
+      <view class="absolute bottom-0 w-full bg-popup opacity-70" style={() => ({ height: width() / 30 })} />
     </view>
   );
 }
@@ -144,7 +144,7 @@ function more() {
   setDialog(() => () => (
     <Dialog
       title={t("settings-windows-more")}
-      width={580}
+      size="large"
       onClose={close}
       actions={<Button label={t("ui-dialog-done")} primary onClick={close} />}
     >

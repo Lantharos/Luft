@@ -79,6 +79,7 @@ function fontDetails(font: FontFamily) {
       {font.removable && (
         <view class="justify-end">
           <Action
+            primary
             destructive
             label={t("settings-fonts-remove")}
             op="remove"
@@ -109,7 +110,7 @@ function browse(role?: Role) {
     const pages = () => Math.ceil(matches().length / count);
     const page = () => Math.min(offset(), Math.max(0, pages() - 1));
     return (
-      <Dialog width={530} title={t(role ? "settings-fonts-" + role + "-label" : "settings-fonts-all")} onClose={close}>
+      <Dialog size="medium" title={t(role ? "settings-fonts-" + role + "-label" : "settings-fonts-all")} onClose={close}>
         <view class="items-center gap-2">
           <view class="grow w-0">
             <TextField

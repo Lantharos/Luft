@@ -11,6 +11,7 @@ bun install
 bun run preview settings
 bun run preview rover "$HOME/Pictures"
 bun run preview schelf
+bun run preview porcelain
 ```
 
 The apps embed their Fluent catalogs at build time. Use `LUFT_LOCALE=de bun run preview settings` to try German or `LUFT_LOCALE=en-XA` to check text expansion. Missing messages use English.

@@ -22,7 +22,7 @@ export function paint(look: Look, edge: Edge): Style {
     case "accent":
       return { background: colors.accent };
     case "solid":
-      return { background: colors.toolbar };
+      return { background: colors.popup };
     case "transparent":
       return {};
     case "gradient":

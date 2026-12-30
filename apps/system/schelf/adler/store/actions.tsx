@@ -199,7 +199,7 @@ export function Review(compact: boolean) {
   return (
     <Dialog
       title={action.title ?? title}
-      width={permissions.length ? 480 : undefined}
+      size={permissions.length ? "medium" : "small"}
       onClose={close}
       actions={
         <>

@@ -107,7 +107,7 @@ export function TypingAssist() {
     setDialog(() => () => (
       <Dialog
         title={title}
-        width={540}
+        size="large"
         actions={<Button primary label={t("ui-dialog-done")} onClick={() => setDialog(null)} />}
         onClose={() => setDialog(null)}
       >

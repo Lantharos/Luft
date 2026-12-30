@@ -14,7 +14,7 @@ function openPort(publicAccess: boolean) {
     <Dialog
       title={t("settings-network-firewall-open-port")}
       onClose={close}
-      width={500}
+      size="medium"
       actions={
         <Action
           primary
@@ -66,7 +66,7 @@ export function firewall() {
       <Dialog
         title={t("settings-page-firewall")}
         onClose={close}
-        width={590}
+        size="large"
         actions={
           rules &&
           policy["open-ports"] && (

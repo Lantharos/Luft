@@ -18,7 +18,7 @@ export function Checks({ release }: { release: Release }) {
   const passed = release.checks.length - flagged.length;
   const all = () =>
     show(() => () => (
-      <Dialog title={t("developer-checks-of", { version: release.version })} width={540} onClose={close}>
+      <Dialog title={t("developer-checks-of", { version: release.version })} size="large" onClose={close}>
         <view class="h-[360px]">
           <Scroll>
             <view class="flex-col">{byConcern(release.checks).map((check) => row(check, all))}</view>
@@ -36,7 +36,7 @@ export function Checks({ release }: { release: Release }) {
         return (
           <Dialog
             title={title}
-            width={520}
+            size="medium"
             onClose={close}
             actions={back && <Button label={t("ui-dialog-back")} onClick={back} />}
           >

@@ -4,7 +4,7 @@
 	"type": "module",
 	"exports": {
 		".": "./index.ts",
-		"./colors": "./tokens.ts"
+		"./colors": "./theme/tokens.ts"
 	},
 	"peerDependencies": {
 		"@lantharos/adler": "*"

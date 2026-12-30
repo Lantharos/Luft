@@ -56,15 +56,9 @@ Nodes move on springs:
 - **Presses:** `squeeze` presses a node in by whole pixels. A quick tap still shows the pressed style, even if the pointer button goes down and up between frames.
 - **Shared layout:** nodes sharing a `layoutId` slide from one place to the next.
 
-Porcelain’s `Scroll` accepts a `transition` when a page opens. Use `"section"` for a sidebar selection, `"forward"` to open a subpage and `"back"` to return. Keep the scroll view mounted while its data updates so the page keeps its position.
+A themed colour names a `role` in the light and dark palettes supplied to `setPalette`. Pass one directly to a style so Adler can update the node while it’s on screen. `setSquareCorners(true)` draws every radius square.
 
-For panes that change in place, wrap the content in Porcelain’s `PageTransition`. Pass the `location` and `view` accessors and, for directional movement, a `depth` accessor that reads the current history index. Item updates leave the pane still. `SidePanel` handles the entrance and exit of an inspector. `MenuPopup` handles the surface and opening motion of menus. These components follow the desktop motion setting.
-
-Use Porcelain’s `Toast` for brief feedback with an action such as Undo. Pass a `current` accessor and a `dismiss` callback that clears the notice. The notice floats over the bottom of its pane and pauses its timeout while the pointer is over it.
-
-A Porcelain `TextField` positions its text on the first frame so the caret is visible. Double-click to select all its text. The field blinks the caret every 530 ms with full motion. The caret stays steady with reduced motion or animations off. Selecting text replaces it with a highlight.
-
-Use `colors.accent` for the background of an active control and `colors.accentText` for its label or icon. Porcelain follows the desktop palette as it changes. Pass these colours directly to styles so Adler can update the control while it’s on screen. A themed colour can name a `role` in the light and dark palettes supplied to `setPalette`. Porcelain provides these palettes for Luft apps.
+Luft’s apps use [Porcelain](/build/porcelain/), which builds windows, controls, dialogs and menus from these nodes.
 
 ## Accessibility
 
@@ -81,7 +75,7 @@ Give icon buttons a name and describe controls whose role or state can’t be in
 </view>
 ```
 
-Use `hidden: true` for decorative subtrees. Set `disabled` when a control is unavailable and guard the app’s input handler as well. Accessible activation invokes the click handler. Keyboard focus is reported at window level.
+Use `hidden: true` for decorative subtrees. Set `disabled` when a control is unavailable and guard the app’s input handler as well. Accessible activation invokes the click handler. `value` reads out what a slider, field or meter holds. With [keyboard focus](#keyboard-focus) on, screen readers follow the focused control.
 
 ## Input
 
@@ -104,14 +98,30 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `holds(ancestor, node)` | Whether a node is inside another |
 | `cursor(shape)` | Use `text` for the I-beam over editable text, `crosshair` for precise pointing, `hidden` to hide the pointer and `default` to restore the arrow |
 | `onModifiers` | Which modifier keys are held while the app has the keyboard |
-| `onKey` | Keys pressed while the app has the keyboard. Mouse Back and Forward buttons send `XF86Back` and `XF86Forward`. `repeat` is set on the ones a held key sends |
+| `onKey` | Keys pressed while the app has the keyboard. Mouse Back and Forward buttons send `XF86Back` and `XF86Forward`. `repeat` is set on the ones a held key sends. Return `true` to keep Tab from moving the focus. |
 | `onKey` on a `<sheet>` or `<layer>` | Keys pressed while that surface has the keyboard |
 
 A finger on a touchscreen clicks and drags like the pointer.
 
-Use Porcelain’s `ToolbarButton` for header actions. Idle icons use the muted foreground and brighten on hover or selection. For a menu trigger, bind `MenuChevron` to the menu’s `open` accessor and pass the same `side` as `MenuPopup`. The chevron points toward the opening edge and flips while the menu is open. With reduced motion it changes direction immediately.
+### Keyboard focus
 
-Place a draggable title bar background behind its buttons as a sibling. A drag handler on their parent receives presses on the buttons too. Porcelain’s `Shell` provides this separation for its leading controls and actions. For an editable path, pass the same symbol to the field’s `id` and the shell’s `locationBar`. The shell gives the field the toolbar space while it has focus.
+Call `keyboardFocus(color)` once to let Tab move through the window, with a ring of that colour around the focused control. Views with `onClick` and a control’s role join in, in the order they appear. Enter and Space press the focused one.
+
+| Prop or call | What it does |
+| --- | --- |
+| `focusable` | Adds a view to the Tab order or leaves it out |
+| `focusGroup` | Makes everything inside one stop, with the arrow keys moving between them |
+| `focusScope` | Keeps Tab inside while the view is shown, and returns the focus when it goes |
+| `focusRing` | On a view inside a control, draws the ring there instead |
+| `typing` | For text fields, leaves Enter, Space and the arrow keys to the view |
+| `onFocusKey` | Keys pressed while the view has the focus. Return `true` for the ones it used. |
+| `onFocus` | Whether the view has the focus |
+| `onReveal` | On a scroll container, the top and bottom of a focused view that should scroll into sight |
+| `focusNode(node, ring)`, `blurNode(node)` | Move the focus from code |
+
+A popup is one stop as well, so the arrow keys move through it from the start. The ring shows while someone uses the keyboard and hides when they click.
+
+Place a draggable title bar background behind its buttons as a sibling. A drag handler on their parent receives presses on the buttons too.
 
 Use `onDrag.cancel` to discard a preview when another surface takes the pointer before release. If you omit `cancel`, Adler calls `end` with zero velocity when the drag is interrupted.
 

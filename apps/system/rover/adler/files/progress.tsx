@@ -70,7 +70,7 @@ export function Conflict({ app, op }: { app: Browser; op: Transfer }) {
   const resolve = (action: "merge" | "replace" | "skip" | "keepBoth") => post("operation.resolve", [action, apply()]);
   return (
     <Dialog
-      width={525}
+      size="medium"
       title={t("rover-conflict-title", { kind: merge ? "folder" : "item", name: target.name })}
       onClose={app.cancel}
       actions={
@@ -81,7 +81,7 @@ export function Conflict({ app, op }: { app: Browser; op: Transfer }) {
           <Button label={t("rover-conflict-keep-both")} onClick={() => resolve("keepBoth")} />
           <Button
             label={t(merge ? "rover-conflict-merge" : "rover-conflict-replace")}
-            primary={merge}
+            primary
             destructive={!merge}
             onClick={() => resolve(merge ? "merge" : "replace")}
           />

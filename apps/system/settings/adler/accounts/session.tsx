@@ -141,7 +141,7 @@ export function signIn(provider: Provider, again?: Account) {
       <Dialog
         title={title}
         onClose={stop}
-        width={490}
+        size="medium"
         actions={() => {
           const step = phase();
           if (!step)

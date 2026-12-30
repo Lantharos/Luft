@@ -3,7 +3,7 @@ import { t, formats } from "@luft/porcelain";
 import { isText } from "../../src/lib/utils/classify";
 import type { Entry } from "../model";
 import type { Text } from "./text";
-import { sourceUri } from "./thumbnails";
+import { formatted, office, sourceUri } from "./thumbnails";
 import { time } from "./view";
 
 interface Result {
@@ -24,18 +24,20 @@ let serial = 0;
 const snippet = feed<Result>("rover.snippet");
 type Data = () => Result | undefined;
 
-function source(mime: string) {
+function source(entry: Entry) {
+  const mime = entry.mimeType ?? "";
   if (mime.startsWith("video/")) return "video";
   if (mime.startsWith("audio/")) return "audio";
   if (mime === "application/pdf") return "pdf";
-  if (mime === "text/markdown") return "markdown";
+  if (formatted(entry)) return "formatted";
+  if (office(entry)) return "text";
   return isText(mime) ? "text" : "details";
 }
 
 export function loadSnippet(entry: Entry | null | undefined): Data {
   if (!entry || entry.locked || !sourceUri(entry).startsWith("file:")) return () => undefined;
   const id = ++serial;
-  const kind = source(entry.mimeType ?? "");
+  const kind = source(entry);
   const cancel = after(180, () => post("rover.preview", { action: "snippet", id, uri: sourceUri(entry), kind }));
   onCleanup(() => {
     cancel();

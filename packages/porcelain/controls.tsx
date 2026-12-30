@@ -105,6 +105,7 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
 interface NavProps extends Action {
   leading?: Child;
   detail?: string;
+  meter?: { fraction: number; label: string };
   trailing?: Child;
   plate?: Color;
   tint?: Color;
@@ -122,7 +123,7 @@ export function NavItem(props: NavProps & { sidebar?: boolean; quiet?: boolean }
   return (
     <view
       class="group items-center shrink-0 gap-[11px]"
-      style={{ height: (props.detail ? 48 : props.quiet ? 31 : 36) + top, padding: [top, 8, 0, 8] }}
+      style={{ height: (props.detail || props.meter ? 48 : props.quiet ? 31 : 36) + top, padding: [top, 8, 0, 8] }}
       onClick={() =>
         batch(() => {
           focusSearch(false);
@@ -166,6 +167,17 @@ export function NavItem(props: NavProps & { sidebar?: boolean; quiet?: boolean }
           {props.label}
         </view>
         {props.detail && <view class="text-[12px] text-muted truncate">{props.detail}</view>}
+        {props.meter && (
+          <view
+            class="h-1 mt-1 mr-2 bg-selected rounded-full"
+            accessibility={{ role: "label", label: props.meter.label }}
+          >
+            <view
+              class="rounded-full"
+              style={{ width: `${Math.min(1, Math.max(0, props.meter.fraction)) * 100}%`, background: colors.accent }}
+            />
+          </view>
+        )}
       </view>
       {props.trailing}
     </view>

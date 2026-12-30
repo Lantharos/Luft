@@ -21,7 +21,7 @@ struct Metadata {
     allowed: Option<bool>,
 }
 
-fn inspect(file: &File, preview: bool, markdown: bool) -> Result<Metadata, glib::Error> {
+fn inspect(file: &File, preview: bool, formatted: bool) -> Result<Metadata, glib::Error> {
     let info = file.query_info(
         "standard::type,standard::symlink-target,owner::user,owner::group,unix::mode,time::created,time::modified,time::access,standard::fast-content-type",
         FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
@@ -37,7 +37,7 @@ fn inspect(file: &File, preview: bool, markdown: bool) -> Result<Metadata, glib:
             .map(String::from)
     };
     let text = if preview && info.file_type() == FileType::Regular {
-        text::read(file, markdown, false)?
+        text::read(file, formatted, false)?
     } else {
         None
     };
@@ -84,19 +84,26 @@ fn inspect(file: &File, preview: bool, markdown: bool) -> Result<Metadata, glib:
 }
 
 pub(super) fn request(out: Sender, json: &str) {
-    let Ok((uri, preview, markdown)) = serde_json::from_str::<(String, bool, bool)>(json) else {
+    let Ok((uri, preview, formatted)) = serde_json::from_str::<(String, bool, bool)>(json) else {
         return;
     };
     glib::MainContext::ref_thread_default().spawn_local(async move {
         let file = File::for_uri(&uri);
-        let result = gio::spawn_blocking(move || inspect(&file, preview, markdown))
+        let result = gio::spawn_blocking(move || inspect(&file, preview, formatted))
             .await
             .expect("file metadata worker");
         let (metadata, error) = match result {
             Ok(metadata) => (Some(metadata), None),
             Err(error) => (None, Some(error.message().to_owned())),
         };
-        out.send("rover.metadata", &(uri, preview, metadata, error));
+        out.send(
+            if formatted {
+                "rover.formatted"
+            } else {
+                "rover.metadata"
+            },
+            &(uri, preview, metadata, error),
+        );
     });
 }
 

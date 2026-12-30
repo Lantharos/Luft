@@ -129,8 +129,19 @@ pub fn lookup(source: &Source, size: ThumbnailSize) -> Option<PathBuf> {
         .find(|path| matches(path, source))
 }
 
-pub fn has_failed(source: &Source) -> bool {
-    matches(&entry(FAIL_FOLDER, source), source)
+fn failure(source: &Source, native: bool) -> PathBuf {
+    entry(
+        if native {
+            concat!("fail/luft-native-", env!("CARGO_PKG_VERSION"))
+        } else {
+            FAIL_FOLDER
+        },
+        source,
+    )
+}
+
+pub fn has_failed(source: &Source, native: bool) -> bool {
+    matches(&failure(source, native), source)
 }
 
 pub fn store(source: &Source, size: ThumbnailSize, image: &RgbaImage) -> Result<PathBuf, String> {
@@ -139,8 +150,8 @@ pub fn store(source: &Source, size: ThumbnailSize, image: &RgbaImage) -> Result<
     Ok(path)
 }
 
-pub fn mark_failed(source: &Source) {
-    let _ = write(&entry(FAIL_FOLDER, source), source, &RgbaImage::new(1, 1));
+pub fn mark_failed(source: &Source, native: bool) {
+    let _ = write(&failure(source, native), source, &RgbaImage::new(1, 1));
 }
 
 static APP_ID: OnceLock<String> = OnceLock::new();

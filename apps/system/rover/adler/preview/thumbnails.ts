@@ -79,8 +79,20 @@ createEffect(() => {
   }
 });
 
+export function office(entry: Sample) {
+  return /\.(doc[mx]|ppt[mx]|ppsx|xls[mx]|od[tps])$/i.test(entry.name);
+}
+
+export function formatted(entry: Sample) {
+  return entry.mimeType === "text/markdown" || /\.(md|mdx|markdown|html?|xhtml)$/i.test(entry.name);
+}
+
+export function documentPage(entry: Sample) {
+  return office(entry) || formatted(entry);
+}
+
 export function embedded(entry: Sample) {
-  return /\.(easel|psd|psb|kra|ora|od[gtps]|docx|xlsx|pptx|pages|key|numbers)$/i.test(entry.name);
+  return /\.(easel|psd|psb|kra|ora|odg|pages|key|numbers)$/i.test(entry.name);
 }
 
 export function sourceUri(entry: Source) {
@@ -92,7 +104,13 @@ export function thumbnail(entry: Source) {
   const mime = entry.mimeType ?? "";
   if (entry.thumbnail && (mime === "image/svg+xml" || !sourceUri(entry).startsWith("file:")))
     return () => entry.thumbnail;
-  if (!(embedded(entry) || mime === "application/pdf" || /^(image|video|audio)\//.test(mime) || APP_BUNDLES.has(mime)))
+  if (!(
+    documentPage(entry) ||
+    embedded(entry) ||
+    mime === "application/pdf" ||
+    /^(image|video|audio)\//.test(mime) ||
+    APP_BUNDLES.has(mime)
+  ))
     return;
   const file = path({ uri: sourceUri(entry) });
   if (!file) return;

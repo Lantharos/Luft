@@ -4,7 +4,21 @@ import { Button, Icon, Scroll, Spinner, colors, t } from "@luft/porcelain";
 import type { Pager } from "./view";
 
 type Block = [
-  "empty-archive" | "file" | "folder" | "plain" | "body" | "title" | "heading" | "code" | "link" | "picture" | "remote",
+  (
+    | "empty-archive"
+    | "file"
+    | "folder"
+    | "plain"
+    | "body"
+    | "row"
+    | "slide"
+    | "title"
+    | "heading"
+    | "code"
+    | "link"
+    | "picture"
+    | "remote"
+  ),
   string,
 ];
 const ink = {
@@ -39,6 +53,32 @@ let serial = 0;
 const received = feed<[number, number, string | null]>("preview.picture");
 
 function paragraphs(blocks: Block[]) {
+  if (blocks[0]?.[0] === "row") {
+    const rows = blocks.map(([, value]) => value.split("\t"));
+    const columns = Math.max(...rows.map((row) => row.length));
+    return rows.map((row) => (
+      <view class="gap-3 items-center">
+        {Array.from({ length: columns }, (_, i) => (
+          <view class="text-sm tabular-nums text-text truncate grow min-w-0 w-0" style={{ maxWidth: 210 }}>
+            {row[i] ?? ""}
+          </view>
+        ))}
+      </view>
+    ));
+  }
+  if (blocks[0]?.[0] === "slide") {
+    return (
+      <view class="flex-col px-8 py-10 gap-4">
+        {blocks.map(([kind, value]) =>
+          kind === "slide" ? (
+            <view class="text-[36px] font-semibold text-text mb-3">{value}</view>
+          ) : (
+            <view class="text-[21px] text-text">{value}</view>
+          ),
+        )}
+      </view>
+    );
+  }
   const urls = [...new Set(blocks.filter(([kind]) => kind === "remote").map(([, url]) => url))];
   if (!urls.length) return blocks.map((block) => paragraph(block));
   const [visible, show] = createSignal(false);
@@ -101,7 +141,7 @@ function paragraph([style, value]: Block) {
             size={19}
             color={style === "folder" ? colors.accent : colors.muted}
           />
-          <view class="grow min-w-0 text-sm truncate">{value}</view>
+          <view class="grow min-w-0 text-sm truncate-middle">{value}</view>
         </view>
       );
     case "picture":
@@ -146,6 +186,10 @@ function paginate({ blocks, truncated, lines }: Text) {
   const parts: Block[][] = [[]];
   let length = 0;
   for (const [style, value] of blocks) {
+    if (style === "slide" && length) {
+      parts.push([]);
+      length = 0;
+    }
     let start = 0;
     while (start < value.length) {
       if (length >= 8192 || parts.at(-1)!.length >= 80) {

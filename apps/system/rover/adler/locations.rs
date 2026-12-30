@@ -372,6 +372,7 @@ pub(super) fn picker_places(out: &Sender) -> impl Fn(&str) + use<> {
     places::send(out, &data);
     out.send("chooser.modes", &data["folderViewModes"]);
     let (monitor, open) = monitor_drives(out, Window::Picker);
+    runtime::spawn(super::connections::watch(out.clone(), true));
     move |json| {
         let _watch = &monitor;
         open(json);

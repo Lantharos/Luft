@@ -60,7 +60,15 @@ export function pagination() {
         />
       </view>
     );
-  return { index, total, controls };
+  return {
+    index,
+    total,
+    controls,
+    reset: () => {
+      select(0);
+      total(0);
+    },
+  };
 }
 export type Pager = ReturnType<typeof pagination>;
 

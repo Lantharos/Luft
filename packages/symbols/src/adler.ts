@@ -9,7 +9,7 @@ export async function symbols() {
 		sources.set(path.split('/')[1].slice(0, -4), svg.trim());
 	}
 	for (const [name, drawing] of await drawings()) {
-		if (drawing.context !== 'app' || sources.has(name)) continue;
+		if ((drawing.context !== 'app' && drawing.context !== 'mimetypes') || sources.has(name)) continue;
 		sources.set(name, icon(drawing.shapes, false).trimEnd());
 	}
 	const names = await components();

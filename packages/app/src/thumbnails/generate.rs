@@ -44,12 +44,20 @@ pub(super) fn thumbnail(
     if let Some(existing) = cache::lookup(&source, size) {
         return Some(ready(Some(existing)));
     }
-    if cache::has_failed(&source) {
+    if cache::has_failed(&source, renderer.is_some()) {
         return Some(ready(None));
     }
     let mime = content_type(&source.path);
     let generated = if let Some(image) = decode(&source.path, &mime, source.bytes, size.pixels()) {
-        image
+        image.or_else(|error| {
+            if embedded::pictures(&mime, path).is_some()
+                && let Some(renderer) = renderer
+                && let Some(image) = (renderer.render)(path, &mime, size.pixels())
+            {
+                return Ok(image);
+            }
+            Err(error)
+        })
     } else if let Some(image) =
         renderer.and_then(|f| (f.render)(&source.path, &mime, size.pixels()))
     {
@@ -74,7 +82,7 @@ pub(super) fn thumbnail(
     match generated.and_then(|image| cache::store(&source, size, &image)) {
         Ok(path) => Some(ready(Some(path))),
         Err(_) => {
-            cache::mark_failed(&source);
+            cache::mark_failed(&source, renderer.is_some());
             Some(ready(None))
         }
     }

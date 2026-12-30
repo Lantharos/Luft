@@ -20,7 +20,7 @@ export function Permissions({ app, edit }: Props<"permissions">) {
         </>
       }
     >
-      <view class="text-sm text-muted truncate">{edit.entry.name}</view>
+      <view class="text-sm text-muted truncate-middle">{edit.entry.name}</view>
       <view class="flex-col gap-3">
         <view class="items-center justify-end">
           {rights.map((right) => (
@@ -61,7 +61,12 @@ export function Compress({ app, edit }: Props<"compress">) {
   const invalid = () => !name().trim() || name().includes("/");
   const submit = () => {
     if (!invalid())
-      app.execute({ action: "compress", uris: edit.entries.map((entry) => entry.uri), name: name().trim(), zip: zip() });
+      app.execute({
+        action: "compress",
+        uris: edit.entries.map((entry) => entry.uri),
+        name: name().trim(),
+        zip: zip(),
+      });
   };
   return (
     <Dialog

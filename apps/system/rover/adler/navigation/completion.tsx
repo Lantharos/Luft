@@ -111,14 +111,7 @@ export function LocationInput({ app, id, value, change, submit, cancel, selectAl
       />
       {() =>
         showing() && (
-          <MenuPopup
-            side="bottom"
-            align="start"
-            gap={6}
-            grab={false}
-            onClose={clear}
-            width={300}
-          >
+          <MenuPopup side="bottom" align="start" gap={6} grab={false} onClose={clear} width={300}>
             <view
               class="flex-col"
               accessibility={{ role: "list", label: t("rover-path-matching") }}
@@ -136,7 +129,7 @@ export function LocationInput({ app, id, value, change, submit, cancel, selectAl
                       onClick={() => replace(base + name + "/")}
                     >
                       <Icon name="folder" size={16} color={colors.accent} />
-                      <view class="grow min-w-0 text-sm truncate">{name}</view>
+                      <view class="grow min-w-0 text-sm truncate-middle">{name}</view>
                     </view>
                   ));
               }}

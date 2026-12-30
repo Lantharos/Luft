@@ -1,7 +1,18 @@
 import { createSignal, createEffect, feed, open, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, IconButton, NavItem, SidebarItem, Scroll, Spinner, colors, t } from "@luft/porcelain";
+import { Button, Dialog, IconButton, NavItem, SidebarItem, Scroll, Spinner, bytes, t } from "@luft/porcelain";
 import type { Browser } from "../model.ts";
 import { close, cloudAction, Message, path, show, task, uri } from "./state.tsx";
+
+type Usage = { used: number; total: number };
+export const quotas = feed<Record<string, Usage>>("rover.quotas");
+
+export function quota(usage?: Usage | null) {
+  if (!usage?.total) return;
+  return {
+    fraction: usage.used / usage.total,
+    label: t("rover-drive-summary", { free: bytes(Math.max(0, usage.total - usage.used)), total: bytes(usage.total) }),
+  };
+}
 
 interface Drive {
   account: string;
@@ -12,7 +23,7 @@ interface Drive {
   paused: "metered" | "battery" | null;
   problem: string | null;
   syncing: number;
-  usage: { used: number; total: number } | null;
+  usage: Usage | null;
   conflicts: { path: string; copy: string }[];
   kept: string[];
   web: boolean;
@@ -206,31 +217,22 @@ export function CloudDrives({ app }: { app: Browser }) {
   });
   return () =>
     drives()?.map((d) => (
-      <view class="flex-col mb-1">
-        <view class="items-center">
-          <view class="grow min-w-0 flex-col" onFiles={app.dropTarget(uri(d.path), () => app.visit(uri(d.path)))}>
-            <SidebarItem
-              icon={d.state === "offline" ? "cloud-off" : "cloud"}
-              label={d.name}
-              selected={() => holding(current()) === d}
-              onClick={() => (d.state === "ready" || d.state === "offline" ? app.visit(uri(d.path)) : details(d))}
-            />
-          </view>
-          {(status(d) || d.conflicts.length > 0) && (
-            <IconButton
-              icon={d.conflicts.length ? "triangle-alert" : "info"}
-              label={status(d) || d.name}
-              onClick={() => details(d)}
-            />
-          )}
+      <view class="items-center shrink-0">
+        <view class="grow min-w-0 flex-col" onFiles={app.dropTarget(uri(d.path), () => app.visit(uri(d.path)))}>
+          <SidebarItem
+            icon={d.state === "offline" ? "cloud-off" : "cloud"}
+            label={d.name}
+            meter={quota(d.usage)}
+            selected={() => holding(current()) === d}
+            onClick={() => (d.state === "ready" || d.state === "offline" ? app.visit(uri(d.path)) : details(d))}
+          />
         </view>
-        {d.usage && d.usage.total > 0 && (
-          <view class="h-1 rounded-full bg-selected ml-[43px] mr-4">
-            <view
-              class="rounded-full"
-              style={{ background: colors.muted, width: `${Math.min(100, (d.usage.used * 100) / d.usage.total)}%` }}
-            />
-          </view>
+        {(status(d) || d.conflicts.length > 0) && (
+          <IconButton
+            icon={d.conflicts.length ? "triangle-alert" : "info"}
+            label={status(d) || d.name}
+            onClick={() => details(d)}
+          />
         )}
       </view>
     ));

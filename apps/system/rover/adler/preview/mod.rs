@@ -1,5 +1,6 @@
 mod document;
 mod folders;
+mod pages;
 mod pictures;
 mod player;
 mod snippet;
@@ -84,7 +85,7 @@ pub fn worker(out: Sender) -> impl FnMut(&str) {
                     Thumbnails::with_renderer(
                         "com.lantharos.rover",
                         Some(Renderer {
-                            allows: readable,
+                            allows: thumbnail_allowed,
                             render: document::thumbnail,
                         }),
                         move |batch| out.send("preview.thumbnails", &batch),
@@ -148,6 +149,19 @@ pub fn worker(out: Sender) -> impl FnMut(&str) {
 
 fn local_file(file: &File) -> Option<std::path::PathBuf> {
     file.path().filter(|p| file.is_native() && readable(p))
+}
+
+fn thumbnail_allowed(path: &std::path::Path) -> bool {
+    if !readable(path) {
+        return false;
+    }
+    let ext = pages::extension(path);
+    if pages::is_office(&ext) || pages::is_markup(&ext) {
+        return path
+            .to_str()
+            .is_some_and(|p| !rover_lib::is_cloud(p) && !rover_lib::servers::is_remote(p));
+    }
+    true
 }
 
 fn readable(path: &std::path::Path) -> bool {

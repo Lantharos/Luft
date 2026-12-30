@@ -1,7 +1,7 @@
 import { ContextMenu, type Item } from "../actions.tsx";
 import { SavedServers } from "./server.tsx";
 import { CloudDrives } from "../connections/index.tsx";
-import { holding } from "../connections/drives.tsx";
+import { holding, quota, quotas } from "../connections/drives.tsx";
 import { path, uri } from "../connections/state.tsx";
 import { after, createEffect, createSignal, feed, onCleanup, post, untrack, type Child } from "@lantharos/adler";
 import {
@@ -49,19 +49,10 @@ export function MountedDrives({
   );
 }
 
-export function Capacity({ mount }: { mount: Device }) {
-  if (mount.used === null || !mount.free || !mount.total) return null;
-  return (
-    <view
-      class="h-1 bg-selected rounded-full ml-[43px] mr-4"
-      accessibility={{
-        role: "label",
-        label: t("rover-drive-summary", { free: mount.free, total: mount.total }),
-      }}
-    >
-      <view class="rounded-full" style={{ width: `${mount.used * 100}%`, background: colors.accent }} />
-    </view>
-  );
+export function capacity(mount: Device) {
+  if (mount.icon === "cloud") return quota(quotas()?.[mount.uri]);
+  if (mount.used === null || !mount.free || !mount.total) return;
+  return { fraction: mount.used, label: t("rover-drive-summary", { free: mount.free, total: mount.total }) };
 }
 
 const manageable = feed<boolean>("rover.manageable");
@@ -287,7 +278,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
             const busy = () => removing().has(mount.uri);
             return (
               <view
-                class="relative flex-col mb-2"
+                class="relative flex-col"
                 onMenu={(x, y) => {
                   if (!busy()) menu.open(x, y);
                 }}
@@ -301,13 +292,13 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
                     <SidebarItem
                       icon={mount.icon}
                       label={mount.name}
+                      meter={capacity(mount)}
                       selected={() => app.location() === mount.uri}
                       onClick={() => !busy() && app.visit(mount.uri)}
                     />
                   </view>
                   {mount.icon === "media-removable" && mount.action && <Remove mount={mount} />}
                 </view>
-                <Capacity mount={mount} />
                 {menu.menu}
               </view>
             );

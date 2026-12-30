@@ -280,7 +280,7 @@ function Pane(props: ListingProps & { parent?: Place }) {
                       <view class="size-[26px] shrink-0 items-center justify-center">
                         <Art app={props} entry={entry} size={18} height={26} />
                       </view>
-                      <view class="grow min-w-0 text-sm truncate">{entry.name}</view>
+                      <view class="grow min-w-0 text-sm truncate-middle">{entry.name}</view>
                       {entry.directory && (
                         <IconButton
                           icon="go-next"

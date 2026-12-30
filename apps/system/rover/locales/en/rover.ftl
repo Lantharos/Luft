@@ -173,6 +173,7 @@ rover-quicklook-label = Preview of { $name }
 rover-quicklook-folder-subtitle = { $kind } · { $position } of { $count }
 # $kind is the kind of file, such as "PNG image"; $size is its size; $position and $count say which of the folder's items this is.
 rover-quicklook-file-subtitle = { $kind } · { $size } · { $position } of { $count }
+rover-preview-source = Show source
 rover-preview-binary = This file can’t be shown as text.
 
 ## Choosing files for another app

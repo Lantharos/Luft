@@ -61,21 +61,30 @@ impl Request {
     }
 }
 
-async fn drives(out: &Sender) {
+async fn drives(out: &Sender, quotas_only: bool) {
     match client::drives().await {
+        Ok(drives) if quotas_only => {
+            let quotas: std::collections::BTreeMap<_, _> = drives
+                .into_iter()
+                .filter_map(|d| Some((File::for_path(d.path).uri().to_string(), d.usage?)))
+                .collect();
+            out.send("rover.quotas", &quotas);
+        }
         Ok(drives) => out.send("rover.drives", &drives),
+        Err(_) if quotas_only => out.send("rover.quotas", &Value::Null),
         Err(_) => out.send("rover.drives", &Value::Null),
     }
 }
 
-async fn watch(out: Sender) {
+pub(super) async fn watch(out: Sender, quotas_only: bool) {
     let stream = client::signals().await;
-    drives(&out).await;
+    drives(&out, quotas_only).await;
     let Ok(stream) = stream else { return };
     let mut stream = pin!(stream);
     while let Some(signal) = stream.next().await {
         match signal {
-            Signal::Drives | Signal::Accounts => drives(&out).await,
+            Signal::Drives | Signal::Accounts => drives(&out, quotas_only).await,
+            _ if quotas_only => {}
             Signal::Folders(paths) => out.send("rover.cloudChanged", &paths),
             Signal::Step { session, step } => {
                 out.send("rover.cloudStep", &json!({"session":session,"step":step}))
@@ -113,9 +122,7 @@ pub(super) fn folders(out: &Sender) {
 
 pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
     let preview = std::env::var("GSETTINGS_BACKEND").as_deref() == Ok("memory");
-    if !preview {
-        runtime::spawn(watch(out.clone()));
-    }
+    runtime::spawn(watch(out.clone(), preview));
     let mut pending: Option<tokio::task::JoinHandle<()>> = None;
     move |topic, json, folder| {
         match topic {

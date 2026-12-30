@@ -45,6 +45,7 @@ const boundaries = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 export function TextField(props: FieldProps) {
   const id = props.id ?? Symbol(props.label);
+  let lastClick: { time: number; x: number } | undefined;
   const active = createMemo(() => focused() === id);
   const round = id === search || props.pill;
   const [extent, setExtent] = createSignal(0);
@@ -95,6 +96,7 @@ export function TextField(props: FieldProps) {
   if (props.autoFocus) focus(id);
   createEffect(() => {
     if (!active()) {
+      lastClick = undefined;
       draft = undefined;
       return;
     }
@@ -114,6 +116,7 @@ export function TextField(props: FieldProps) {
   });
   onKey((key) => {
     if (!active() || key.logo || key.alt) return;
+    lastClick = undefined;
     const selected = begin() !== end();
     switch (key.key) {
       case "Return":
@@ -177,10 +180,12 @@ export function TextField(props: FieldProps) {
     }
     return props.value().length;
   }
-  function place(x: number) {
-    const wasActive = active();
-    focus(id);
-    if (wasActive || !props.selectAll) move(nearest(x));
+  function click() {
+    const time = Date.now();
+    if (lastClick && time - lastClick.time <= 400 && Math.abs(lastClick.x - pointer) <= 5) {
+      lastClick = undefined;
+      selectAll();
+    } else lastClick = { time, x: pointer };
   }
   return (
     <view
@@ -208,17 +213,18 @@ export function TextField(props: FieldProps) {
       <view
         class="grow w-0 min-w-0 h-full items-center overflow-hidden"
         onLayout={(w) => setExtent(w)}
-        onMove={(x) => {
-          pointer = x;
-        }}
-        onClick={() => place(pointer)}
+        onClick={click}
         onDrag={{
           start: (x) => {
             pointer = x;
+            const wasActive = active();
             focus(id);
-            move(nearest(x));
+            if (wasActive || !props.selectAll) move(nearest(x));
           },
-          move: (dx) => move(nearest(pointer + dx), true),
+          move: (dx) => {
+            if (Math.abs(dx) > 5) lastClick = undefined;
+            move(nearest(pointer + dx), true);
+          },
         }}
       >
         {() =>

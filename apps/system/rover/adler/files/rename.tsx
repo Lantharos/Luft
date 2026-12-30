@@ -53,7 +53,8 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
       const first = Number(start());
       const prefix = base().trimEnd();
       const width = digits();
-      return (_stem: string, index: number) => (prefix ? prefix + " " : "") + String(first + index).padStart(width, "0");
+      return (_stem: string, index: number) =>
+        (prefix ? prefix + " " : "") + String(first + index).padStart(width, "0");
     }
     const style = casing();
     return (stem: string) => {
@@ -76,7 +77,11 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
   );
   const stems = entries.map((entry) => {
     const dot = entry.directory ? -1 : entry.name.lastIndexOf(".");
-    return { entry, stem: dot <= 0 ? entry.name : entry.name.slice(0, dot), extension: dot <= 0 ? "" : entry.name.slice(dot) };
+    return {
+      entry,
+      stem: dot <= 0 ? entry.name : entry.name.slice(0, dot),
+      extension: dot <= 0 ? "" : entry.name.slice(dot),
+    };
   });
   const preview = createMemo(() => {
     const change = transform();
@@ -111,7 +116,8 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
   const height = Math.min(entries.length, 6) * line;
   createEffect(() => {
     const index = conflict();
-    if (index >= 0) setScroll((current) => Math.max(0, Math.min(index * line, Math.max(current, (index + 1) * line - height))));
+    if (index >= 0)
+      setScroll((current) => Math.max(0, Math.min(index * line, Math.max(current, (index + 1) * line - height))));
   });
   const first = createMemo(() => Math.floor(scroll() / line));
   const visible = createMemo(() => preview().slice(first(), first() + 7));
@@ -125,7 +131,9 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
           {() => (
             <Button
               label={
-                changed().length ? t("rover-rename-confirm-count", { count: changed().length }) : t("rover-rename-confirm")
+                changed().length
+                  ? t("rover-rename-confirm-count", { count: changed().length })
+                  : t("rover-rename-confirm")
               }
               primary
               onClick={submit}
@@ -197,7 +205,12 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
           </>
         ) : (
           <view class="items-center">
-            <Options values={cases} current={casing} choose={setCasing} label={(value) => t("rover-rename-case-" + value)} />
+            <Options
+              values={cases}
+              current={casing}
+              choose={setCasing}
+              label={(value) => t("rover-rename-case-" + value)}
+            />
           </view>
         )
       }
@@ -213,7 +226,7 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
               class="absolute w-full items-center gap-2"
               style={() => ({ height: line, settle: "follow", y: (first() + i) * line - scroll() })}
             >
-              <view class="text-sm text-muted truncate grow min-w-0 w-0">{entry.name}</view>
+              <view class="text-sm text-muted truncate-middle grow min-w-0 w-0">{entry.name}</view>
               <Icon name="go-next" size={13} color={colors.muted} />
               <view
                 class="text-sm truncate grow min-w-0 w-0"

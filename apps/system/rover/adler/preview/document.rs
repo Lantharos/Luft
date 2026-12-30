@@ -103,7 +103,7 @@ pub(super) fn thumbnail(path: &Path, mime: &str, max: u32) -> Option<RgbaImage> 
     } else if mime.starts_with("image/") {
         pixbuf(path, max as i32)
     } else {
-        None
+        super::pages::thumbnail(path, max)
     }
 }
 

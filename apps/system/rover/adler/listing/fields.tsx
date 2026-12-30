@@ -173,7 +173,7 @@ export function Cells({ entry, fields }: { entry: Entry; fields: Fields }) {
     <For each={fields.visible} by={(c) => c.id}>
       {(column) => (
         <view
-          class="text-[13px] text-muted truncate pr-3"
+          class="text-[13px] text-muted truncate shrink-0 pr-3"
           style={() => ({ width: column().width, textAlign: column().id === "size" ? "end" : "start" })}
         >
           {value(column().id, entry)}

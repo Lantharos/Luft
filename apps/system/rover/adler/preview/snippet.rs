@@ -12,7 +12,7 @@ pub(super) enum Kind {
     Audio,
     Pdf,
     Text,
-    Markdown,
+    Formatted,
     Details,
 }
 
@@ -49,8 +49,8 @@ fn inspect((uri, id, kind): Request) -> Option<(Snippet, Option<adler::Image>)> 
             Kind::Video | Kind::Audio => {
                 media = player::probe(&uri, matches!(kind, Kind::Video)).unwrap_or_default();
             }
-            Kind::Text | Kind::Markdown => {
-                text = text::read(&file, matches!(kind, Kind::Markdown), true)
+            Kind::Text | Kind::Formatted => {
+                text = text::read(&file, matches!(kind, Kind::Formatted), true)
                     .ok()
                     .flatten();
             }

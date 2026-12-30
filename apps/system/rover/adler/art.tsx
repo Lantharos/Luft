@@ -1,12 +1,12 @@
 import { FolderIcon } from "./listing/folder";
-import { classify, fileTints } from "./listing/types.ts";
+import { classify, fileTints, fileMark } from "./listing/types.ts";
 import { overview, Cover, Contents } from "./listing/overview.tsx";
 import { folderTint } from "./navigation/look.tsx";
 import { DefaultApp } from "./connections/apps.tsx";
-import { createMemo, feed, onCleanup, onKey, post, untrack } from "@lantharos/adler";
+import { createMemo, createSignal, feed, onCleanup, onKey, post, untrack } from "@lantharos/adler";
 import { Reading, type Text } from "./preview/text";
 import { loadSnippet, Snippet, Details } from "./preview/snippet";
-import { folderSamples, thumbnail, sourceUri } from "./preview/thumbnails";
+import { formatted, office, documentPage, folderSamples, thumbnail, sourceUri } from "./preview/thumbnails";
 import { Preview, previewKind, pagination } from "./preview/view";
 import {
   bytes,
@@ -35,7 +35,7 @@ interface SymbolProps {
 
 export function Art(props: SymbolProps & { height: number }) {
   const { entry, height } = props;
-  const source = thumbnail(entry);
+  const source = props.size < 48 && documentPage(entry) ? undefined : thumbnail(entry);
   const symbol = () => <SymbolArt {...props} />;
   if (!source) return symbol();
   const loading = untrack(source) === undefined;
@@ -61,7 +61,14 @@ function SymbolArt({ entry, size, app, grid }: SymbolProps) {
     const samples = grid ? folderSamples(entry) : undefined;
     return <FolderIcon name={name} size={size} color={folderTint(entry.look?.color)} samples={samples} />;
   }
-  return <Icon name={name} size={size} color={fileTints[classify(false, entry.mimeType)]} />;
+  const mark = fileMark(entry.name);
+  return (
+    <Icon
+      name={entry.look?.icon ?? mark?.icon ?? name}
+      size={size}
+      color={mark?.color ?? fileTints[classify(false, entry.mimeType)]}
+    />
+  );
 }
 
 function Attribute(props: { name: string; value: string }) {
@@ -119,7 +126,7 @@ export function Inspector({ app }: { app: Browser | DetailsModel }) {
                     )}
                   </view>
                 )}
-                <view class="mt-3 text-[17px] font-semibold text-text text-center truncate">{title}</view>
+                <view class="mt-3 text-[17px] font-semibold text-text text-center truncate-middle">{title}</view>
                 {subtitle && <view class="mt-1 text-sm text-muted text-center truncate">{subtitle}</view>}
                 {"recover" in app && (entry || multi) && (
                   <view class="mt-4 items-center justify-center gap-1">
@@ -281,6 +288,7 @@ export function Drive({ app, drive }: { app: Browser; drive: Place }) {
   );
 }
 
+type InspectionResult = [string, boolean, Metadata | null, string | null];
 interface Metadata {
   accessed: string | null;
   allowed: boolean | null;
@@ -303,11 +311,11 @@ type Inspection = { entry: Entry } & ({ app: Browser; preview: boolean } | { app
 
 export function Inspect({ app, entry, preview }: Inspection) {
   const browser = "previewAt" in app ? undefined : app;
-  const result = feed<[string, boolean, Metadata | null, string | null]>("rover.metadata");
+  const result = feed<InspectionResult>("rover.metadata");
   if (!preview) return <Properties app={app} entry={entry} />;
   const media = previewKind(entry);
   const uri = sourceUri(entry);
-  const text = !entry.thumbnail && !entry.directory && !media && !entry.locked;
+  const text = (!entry.thumbnail || documentPage(entry)) && !entry.directory && !media && !entry.locked;
   const pager = pagination();
   const open =
     browser && !browser.inTrash()
@@ -323,7 +331,14 @@ export function Inspect({ app, entry, preview }: Inspection) {
     app.select(next.uri);
     app.ask({ type: "inspect", entry: next, preview: true });
   };
-  if (text) post("rover.inspect", [uri, true, entry.mimeType === "text/markdown"]);
+  const [raw, setRaw] = createSignal(false);
+  const document = feed<InspectionResult>("rover.formatted");
+  if (text) post("rover.inspect", [uri, true, formatted(entry)]);
+  function toggleSource() {
+    pager.reset();
+    setRaw(!raw());
+    post("rover.inspect", [uri, true, !raw()]);
+  }
   onKey((key) => {
     if (key.key === "space" && !key.repeat) app.close();
     if (key.key === "Return" && !key.repeat) open?.();
@@ -340,7 +355,7 @@ export function Inspect({ app, entry, preview }: Inspection) {
       <view class="items-center gap-3 h-[60px] shrink-0 pl-[18px] pr-3">
         <SymbolArt entry={entry} size={28} app={app} />
         <view class="grow min-w-0 flex-col gap-0.5">
-          <view class="text-sm font-medium truncate">{entry.name}</view>
+          <view class="text-sm font-medium truncate-middle">{entry.name}</view>
           <view class="text-xs text-muted truncate">
             {() =>
               t(entry.directory ? "rover-quicklook-folder-subtitle" : "rover-quicklook-file-subtitle", {
@@ -352,6 +367,9 @@ export function Inspect({ app, entry, preview }: Inspection) {
             }
           </view>
         </view>
+        {text && formatted(entry) && (
+          <IconButton icon="code" label={t("rover-preview-source")} selected={raw} onClick={toggleSource} />
+        )}
         {pager.controls}
         {open && <Button label={t("rover-open")} onClick={open} />}
         <IconButton icon="x" label={t("rover-close")} onClick={app.close} size={17} />
@@ -361,9 +379,10 @@ export function Inspect({ app, entry, preview }: Inspection) {
         {() => {
           if (media) return <Preview entry={entry} kind={media} pager={pager} />;
           if (text) {
-            const data = result();
+            const data = formatted(entry) && !raw() ? document() : result();
             if (!data || data[0] !== uri || !data[1]) return <Spinner />;
             if (data[2]?.text) return <Reading text={data[2].text} pager={pager} />;
+            if (office(entry)) return <Preview entry={entry} kind="image" pager={pager} />;
           }
           return (
             <view class="items-center justify-center w-[290px]">
@@ -377,7 +396,7 @@ export function Inspect({ app, entry, preview }: Inspection) {
 }
 
 function Properties({ app: browser, entry }: { app: Browser; entry: Entry }) {
-  const result = feed<[string, boolean, Metadata | null, string | null]>("rover.metadata");
+  const result = feed<InspectionResult>("rover.metadata");
   const localChild = () =>
     browser.selected()?.uri === entry.uri || browser.folder()?.entries.some((item) => item.uri === entry.uri);
   post("rover.inspect", [entry.uri, false, false]);

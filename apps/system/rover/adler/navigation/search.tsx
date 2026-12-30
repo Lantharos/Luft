@@ -15,7 +15,7 @@ import {
 } from "@lantharos/adler";
 import { MenuPopup, colors, Icon, Spinner, Switch, dialogOpen, focusSearch, t } from "@luft/porcelain";
 import { EmptyState } from "../listing/empty.tsx";
-import { classify, fileTints, symbols } from "../listing/types.ts";
+import { classify, fileMark, fileTints, symbols } from "../listing/types.ts";
 import { label, type Browser } from "../model.ts";
 
 interface Hit {
@@ -87,14 +87,7 @@ function Filter(props: {
       <Icon name="go-down" size={13} color={colors.muted} />
       {() =>
         expanded() && (
-          <MenuPopup
-            side="bottom"
-            align="start"
-            gap={5}
-            width={188}
-            onClose={() => show(false)}
-            onKey={key}
-          >
+          <MenuPopup side="bottom" align="start" gap={5} width={188} onClose={() => show(false)} onKey={key}>
             {props.options.map((_, i) => (
               <view
                 class="items-center h-[33px] rounded-[9px] px-2.5 gap-2"
@@ -268,6 +261,7 @@ export function SearchResults({ app }: { app: Browser }) {
           {(value) => {
             const hit = value().hit;
             const type = classify(hit.directory, hit.mime);
+            const mark = hit.directory ? undefined : fileMark(hit.name);
             const path = hit.path || label(app.current()!);
             return (
               <view
@@ -283,13 +277,13 @@ export function SearchResults({ app }: { app: Browser }) {
               >
                 <view class="size-10 shrink-0 justify-center items-center">
                   {hit.thumbnail ? (
-                    <image src={hit.thumbnail} class="size-10 rounded-[7px]" fit="cover" />
+                    <image src={hit.thumbnail} class="size-10" fit="contain" />
                   ) : (
-                    <Icon name={symbols[type]} size={28} color={fileTints[type]} />
+                    <Icon name={mark?.icon ?? symbols[type]} size={28} color={mark?.color ?? fileTints[type]} />
                   )}
                 </view>
                 <view class="grow min-w-0 flex-col gap-1">
-                  <view class="text-[14.5px] truncate">{hit.name}</view>
+                  <view class="text-[14.5px] truncate-middle">{hit.name}</view>
                   {hit.snippet && <view class="text-[13px] truncate text-muted">{hit.snippet}</view>}
                 </view>
                 <view

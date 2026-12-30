@@ -39,6 +39,8 @@ pulldown-cmark = { version = "0.13.6", default-features = false }
 percent-encoding = "2.3.2"
 regex = "1.13.2"
 rover_lib = { package = "rover", path = "../system/rover/desktop" }
+roxmltree = "0.21.3"
+scraper = { version = "0.29.0", default-features = false }
 rustix = { version = "1.1", features = ["event", "fs", "process"] }
 schelf-core = { path = "../system/schelf/core" }
 schelf-publish = { path = "../system/schelf/publish" }

@@ -106,7 +106,7 @@ function Column({
                   <Art app={app} entry={entry} size={18} height={23} />
                 </view>
                 <EntryName app={app} entry={entry}>
-                  {() => <view class="text-sm grow min-w-0 truncate">{entry.name}</view>}
+                  {() => <view class="text-sm grow min-w-0 truncate-middle">{entry.name}</view>}
                 </EntryName>
                 {entry.directory && <Icon name="go-next" size={13} color={colors.muted} />}
                 {!parent && <ContextMenu tabs={tabs} app={app} id={entry.uri} point={() => point} />}

@@ -4,17 +4,26 @@ use gio::{Cancellable, File, glib, prelude::*};
 use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 use serde::Serialize;
 
-use super::syntax;
+use super::{pages, syntax};
 use url::Url;
 
-#[derive(Serialize)]
+#[derive(Serialize, Default)]
 pub struct Text {
-    blocks: Vec<(&'static str, String)>,
-    truncated: bool,
+    pub(super) blocks: Vec<(&'static str, String)>,
+    pub(super) truncated: bool,
     lines: Vec<syntax::Line>,
 }
 
-pub fn read(file: &File, markdown: bool, compact: bool) -> Result<Option<Text>, glib::Error> {
+pub fn read(file: &File, formatted: bool, compact: bool) -> Result<Option<Text>, glib::Error> {
+    let ext = file
+        .basename()
+        .as_deref()
+        .map(pages::extension)
+        .unwrap_or_default();
+    if pages::is_office(&ext) {
+        return Ok(super::local_file(file).and_then(|path| pages::office(&path, compact)));
+    }
+    let html = formatted && matches!(ext.as_str(), "html" | "htm" | "xhtml");
     if !compact
         && let Some(path) = file.path()
         && rover_lib::is_archive(&path)
@@ -35,7 +44,11 @@ pub fn read(file: &File, markdown: bool, compact: bool) -> Result<Option<Text>, 
             lines: Vec::new(),
         }));
     }
-    let limit = if compact { 2048 } else { 256 * 1024 };
+    let limit = match (compact, html) {
+        (true, true) => 64 * 1024,
+        (true, false) => 2048,
+        (false, _) => 256 * 1024,
+    };
     let mut bytes = Vec::new();
     file.read(Cancellable::NONE)?
         .into_read()
@@ -48,6 +61,12 @@ pub fn read(file: &File, markdown: bool, compact: bool) -> Result<Option<Text>, 
     let truncated = bytes.len() > limit as usize;
     bytes.truncate(limit as usize);
     let source = String::from_utf8_lossy(&bytes);
+    if html {
+        let mut text = pages::html(&source);
+        text.truncated |= truncated;
+        return Ok((!text.blocks.is_empty()).then_some(text));
+    }
+    let markdown = formatted;
     let (lines, offset) = if !compact && !markdown {
         file.basename()
             .and_then(|name| syntax::highlight(&name, &source))

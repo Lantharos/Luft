@@ -22,7 +22,7 @@ import {
   PageTitle,
   dialogOpen,
   Icon,
-  IconButton,
+  ToolbarButton,
   SidebarItem,
   Scroll,
   Sidebar,
@@ -468,7 +468,7 @@ function Store({ parcel }: { parcel: boolean }) {
             actions={() => {
               const current = page();
               if (!current.query && !current.product && current.section === "installed")
-                return <IconButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />;
+                return <ToolbarButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />;
               return null;
             }}
             leading={arrows}

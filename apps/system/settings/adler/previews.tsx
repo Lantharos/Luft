@@ -1,8 +1,19 @@
 import { createMemo, createSignal, feed, textScale } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, Scroll, TextField, colors, t, percentPoints } from "@luft/porcelain";
+import {
+  Button,
+  Dialog,
+  Icon,
+  MenuChevron,
+  IconButton,
+  Scroll,
+  TextField,
+  colors,
+  t,
+  percentPoints,
+} from "@luft/porcelain";
 import type { FontFamily, Role, Defaults } from "../src/lib/bindings";
 import { Action, close, loading, run } from "./connections/common";
-import { computer, jump, setDialog } from "./sections/shared";
+import { computer, dialogTrigger, jump, setDialog } from "./sections/shared";
 import { pagination } from "./visual/cursors";
 import { change, Group, heading, read, row, toggle } from "./controls";
 
@@ -164,21 +175,24 @@ export function Fonts() {
         return (
           <>
             <view class="gap-2 flex-wrap">
-              {roles.map((role) => (
-                <view
-                  class="grow w-0 min-w-[170px] flex-col gap-2 p-4 rounded-[18px] bg-raised hover:bg-hover"
-                  accessibility={{ role: "button", label: t("settings-fonts-" + role + "-label") }}
-                  onClick={() => !computer().preview && browse(role)}
-                >
-                  <view class="items-center gap-2">
-                    <view class="grow text-sm text-muted truncate">{t("settings-fonts-" + role)}</view>
-                    <Icon name="chevron-down" size={15} color={colors.muted} />
+              {roles.map((role) => {
+                const trigger = dialogTrigger(() => browse(role));
+                return (
+                  <view
+                    class="grow w-0 min-w-[170px] flex-col gap-2 p-4 rounded-[18px] bg-raised hover:bg-hover"
+                    accessibility={{ role: "button", label: t("settings-fonts-" + role + "-label") }}
+                    onClick={computer().preview ? undefined : trigger.onClick}
+                  >
+                    <view class="items-center gap-2">
+                      <view class="grow text-sm text-muted truncate">{t("settings-fonts-" + role)}</view>
+                      {!computer().preview && <MenuChevron side="right" open={trigger.open} size={15} />}
+                    </view>
+                    <view class="text-xl truncate" style={() => ({ fontFamily: current()?.[role] })}>
+                      {() => current()?.[role]}
+                    </view>
                   </view>
-                  <view class="text-xl truncate" style={() => ({ fontFamily: current()?.[role] })}>
-                    {() => current()?.[role]}
-                  </view>
-                </view>
-              ))}
+                );
+              })}
             </view>
             {!computer().preview && <Group spaced>{jump(t("settings-fonts-all"), () => browse())}</Group>}
           </>

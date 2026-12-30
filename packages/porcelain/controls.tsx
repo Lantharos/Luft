@@ -23,20 +23,25 @@ const icons = mochi;
 type Flag = boolean | Accessor<boolean>;
 const active = (flag?: Flag) => (typeof flag === "function" ? flag() : !!flag);
 
-export function Icon(props: { name: string; size?: number; color?: Color; groupHoverColor?: Color }) {
+export function Icon(props: { name: string; size?: number; color?: Color | Accessor<Color>; groupHoverColor?: Color }) {
   const size = props.size ?? 17;
   const name = icons.names[props.name] ?? props.name;
+  const color = props.color;
+  const dimensions = {
+    width: size,
+    height: size,
+    shrink: 0,
+    groupHover: props.groupHoverColor ? { tint: props.groupHoverColor } : undefined,
+  };
   return (
     <image
       src={icons.sources[name] ?? symbol(name)}
       fit="contain"
-      tint={props.color ?? colors.text}
-      style={{
-        width: size,
-        height: size,
-        shrink: 0,
-        groupHover: props.groupHoverColor ? { tint: props.groupHoverColor } : undefined,
-      }}
+      style={
+        typeof color === "function"
+          ? () => ({ ...dimensions, tint: color() })
+          : { ...dimensions, tint: color ?? colors.text }
+      }
     />
   );
 }
@@ -48,7 +53,13 @@ interface Action {
   selected?: Flag;
 }
 
-export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolean; size?: number }) {
+type IconButtonProps = Action & { disabled?: Flag; keepFocus?: boolean; size?: number };
+
+export function ToolbarButton(props: IconButtonProps) {
+  return <IconButton {...props} toolbar />;
+}
+
+export function IconButton(props: IconButtonProps & { toolbar?: boolean }) {
   const disabled = () => active(props.disabled);
   const [visible, show] = createSignal(false);
   let cancel: (() => void) | undefined;
@@ -60,8 +71,9 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
   onCleanup(() => cancel?.());
   return (
     <view
-      class="group w-[33px] h-[33px] shrink-0 items-center justify-center rounded-[10px]"
+      class="w-[33px] h-[33px] shrink-0 items-center justify-center rounded-[10px]"
       style={() => ({
+        group: !disabled(),
         background: active(props.selected) ? colors.pressed : undefined,
         boxShadow: active(props.selected) ? { y: 1, blur: 3, color: "#00000022" } : undefined,
         hover: disabled() ? undefined : { background: colors.hover },
@@ -83,7 +95,14 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
           groupPressed: disabled() ? undefined : press(),
         })}
       >
-        <Icon name={props.icon} size={props.size ?? 18} />
+        <Icon
+          name={props.icon}
+          size={props.size ?? 18}
+          color={
+            props.toolbar ? () => (active(props.selected) || highContrast() ? colors.text : colors.muted) : colors.text
+          }
+          groupHoverColor={props.toolbar ? colors.text : undefined}
+        />
       </view>
       {() =>
         visible() && (
@@ -239,7 +258,7 @@ export function Segmented<T extends string | number | boolean>({
         const active = () => selected() === value;
         return (
           <view
-            class="h-[31px] items-center justify-center rounded-full"
+            class="group h-[31px] items-center justify-center rounded-full"
             accessibility={() => ({ role: "button", label: title, checked: active() })}
             style={() => ({
               minWidth: icons ? 33 : options.length <= 3 ? 81 : 58,
@@ -268,7 +287,8 @@ export function Segmented<T extends string | number | boolean>({
                 <Icon
                   name={icons(value)}
                   size={16}
-                  color={active() && highContrast() ? colors.accentText : colors.text}
+                  color={active() ? (highContrast() ? colors.accentText : colors.text) : colors.muted}
+                  groupHoverColor={active() ? undefined : colors.text}
                 />
               )
             ) : (

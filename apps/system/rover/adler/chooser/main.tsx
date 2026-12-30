@@ -12,7 +12,7 @@ import {
 import {
   Button,
   Dialog,
-  IconButton,
+  ToolbarButton,
   Shell,
   TextField,
   sidebarOpen,
@@ -362,13 +362,18 @@ function picker(config: Config, places: Place[]) {
               items={() => sortItems(order, view() === "list")}
             />
           )}
-          <IconButton
+          <ToolbarButton
             icon="folder-new"
             label={t("rover-new-folder")}
             disabled={() => !folder()?.writable}
             onClick={startCreate}
           />
-          <IconButton icon="sidebar-show-right" label={t("rover-details")} selected={details} onClick={toggleDetails} />
+          <ToolbarButton
+            icon="sidebar-show-right"
+            label={t("rover-details")}
+            selected={details}
+            onClick={toggleDetails}
+          />
           <PickerMenu
             icon="ellipsis"
             label={t("rover-more")}

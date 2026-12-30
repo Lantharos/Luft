@@ -90,7 +90,7 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
             {() =>
               canPin() && (
                 <view
-                  class="size-[27px] shrink-0 items-center justify-center rounded-lg hover:bg-hover"
+                  class="group size-[27px] shrink-0 items-center justify-center rounded-lg hover:bg-hover"
                   style={() => ({ pressed: press() })}
                   accessibility={() => ({
                     role: "button",
@@ -103,6 +103,7 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
                       name={saved() ? "star" : "star-outline"}
                       size={15}
                       color={saved() ? colors.accent : colors.muted}
+                      groupHoverColor={saved() ? undefined : colors.text}
                     />
                   )}
                 </view>
@@ -198,12 +199,12 @@ export function Breadcrumbs({
       </view>
       {children}
       <view
-        class="size-[27px] shrink-0 items-center justify-center rounded-lg hover:bg-hover"
+        class="group size-[27px] shrink-0 items-center justify-center rounded-lg hover:bg-hover"
         style={() => ({ pressed: press() })}
         onClick={reload}
         accessibility={{ role: "button", label: t("rover-more-refresh") }}
       >
-        <Icon name="view-refresh" size={15} color={colors.muted} />
+        <Icon name="view-refresh" size={15} color={colors.muted} groupHoverColor={colors.text} />
       </view>
     </view>
   );

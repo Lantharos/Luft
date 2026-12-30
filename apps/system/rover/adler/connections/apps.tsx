@@ -1,5 +1,5 @@
 import { createMemo, createSignal, feed, post, untrack, createSubmenu, type Key } from "@lantharos/adler";
-import { Button, Dialog, Icon, MenuPopup, Scroll, Spinner, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, MenuChevron, MenuPopup, Scroll, Spinner, colors, t } from "@luft/porcelain";
 import { printableType } from "../../src/lib/utils/classify";
 import type { Item as MenuItem } from "../actions.tsx";
 import type { Browser, Entry } from "../model.ts";
@@ -237,7 +237,7 @@ export function OpenInMenu({
         {app && app.id === applications()?.[1].default?.id && (
           <view class="text-muted text-[12px]">{t("rover-open-in-default")}</view>
         )}
-        {!app && <Icon name="go-next" size={13} color={colors.muted} />}
+        {!app && <MenuChevron side="right" open={() => child.active() === index} />}
         {!app && (() => child.active() === index && <OpenInMenu uri={uri} browser={browser} submenu={child} other />)}
       </view>
     );

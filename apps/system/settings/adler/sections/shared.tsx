@@ -1,5 +1,5 @@
-import { createMemo, createSignal, feed, type Child } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, Scroll, TextField, colors, t } from "@luft/porcelain";
+import { createEffect, createMemo, createSignal, feed, type Child } from "@lantharos/adler";
+import { Button, Dialog, MenuChevron, Icon, IconButton, Scroll, TextField, colors, t } from "@luft/porcelain";
 import { row, rowHeight } from "../controls";
 
 interface Computer {
@@ -23,6 +23,20 @@ export const hardware = feed<{
 export const computer = () => feed<Computer>("settings.system")()!;
 export const [dialog, setDialog] = createSignal<(() => Child) | null>(null);
 const close = () => setDialog(null);
+
+export function dialogTrigger(show: () => void) {
+  const [open, setOpen] = createSignal(false);
+  createEffect(() => {
+    if (open() && !dialog()) setOpen(false);
+  });
+  return {
+    open,
+    onClick: () => {
+      show();
+      setOpen(!!dialog());
+    },
+  };
+}
 
 export function edit(
   label: string,
@@ -69,7 +83,7 @@ export function navigation(label: string, icon: Child, go: () => void, value?: C
   return linkRow(label, go, value, icon);
 }
 
-function linkRow(label: string, go: () => void, value?: Child, icon?: Child) {
+function linkRow(label: string, go: () => void, value?: Child, icon?: Child, open?: () => boolean) {
   return (
     <view
       class="items-center rounded-[12px] px-2 gap-3 hover:bg-hover"
@@ -88,7 +102,11 @@ function linkRow(label: string, go: () => void, value?: Child, icon?: Child) {
           {value}
         </view>
       )}
-      <Icon name="chevron-right" size={15} color={colors.muted} />
+      {open ? (
+        <MenuChevron side="right" open={open} size={15} />
+      ) : (
+        <Icon name="chevron-right" size={15} color={colors.muted} />
+      )}
     </view>
   );
 }
@@ -136,8 +154,9 @@ export function picker<T extends string | number>(
   choose: (next: T) => void,
   presentation?: ChoiceVisual<T>,
 ) {
-  const show = () => chooseOption(label, options, current, choose, presentation);
-  return jump(label, show, () => options.find((o) => o.id === current())?.label ?? t("settings-apps-choose"));
+  const trigger = dialogTrigger(() => chooseOption(label, options, current, choose, presentation));
+  const value = () => options.find((o) => o.id === current())?.label ?? t("settings-apps-choose");
+  return linkRow(label, trigger.onClick, value, undefined, trigger.open);
 }
 
 export function chooseOption<T extends string | number>(

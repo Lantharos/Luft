@@ -109,6 +109,8 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 
 A finger on a touchscreen clicks and drags like the pointer.
 
+Use Porcelain’s `ToolbarButton` for header actions. Idle icons use the muted foreground and brighten on hover or selection. For a menu trigger, bind `MenuChevron` to the menu’s `open` accessor and pass the same `side` as `MenuPopup`. The chevron points toward the opening edge and flips while the menu is open. With reduced motion it changes direction immediately.
+
 Place a draggable title bar background behind its buttons as a sibling. A drag handler on their parent receives presses on the buttons too. Porcelain’s `Shell` provides this separation for its leading controls and actions.
 
 Use `onDrag.cancel` to discard a preview when another surface takes the pointer before release. If you omit `cancel`, Adler calls `end` with zero velocity when the drag is interrupted.

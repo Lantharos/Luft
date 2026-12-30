@@ -7,7 +7,9 @@ import {
   Button,
   Dialog,
   DialogLayer,
+  MenuChevron,
   MenuPopup,
+  ToolbarButton,
   Icon,
   IconButton,
   TextField,
@@ -269,7 +271,7 @@ function Menu({
             >
               {item.icon ? <Icon name={item.icon} size={15} /> : <view class="w-[15px]" />}
               <view class="grow min-w-0 text-sm truncate">{item.label}</view>
-              {"submenu" in item && <Icon name="go-next" size={13} color={colors.muted} />}
+              {"submenu" in item && <MenuChevron side="right" open={() => child.active() === i} />}
               {"submenu" in item &&
                 (() =>
                   child.active() === i &&
@@ -320,7 +322,7 @@ function Menu({
 export function ActionsMenu({ app, tabs }: { app: Browser; tabs?: Tabs }) {
   return (
     <view class="items-center justify-center">
-      <IconButton
+      <ToolbarButton
         icon="ellipsis"
         label={t("rover-more")}
         disabled={() => !!app.busy()}

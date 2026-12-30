@@ -1,8 +1,8 @@
 import { createMemo, motion } from "@lantharos/adler";
-import { colors, Icon, t, formats } from "@luft/porcelain";
+import { colors, Icon, MenuChevron, t, formats } from "@luft/porcelain";
 import { change, heading, options, read } from "../controls";
 import { TypingAssist } from "../sections/input";
-import { chooseOption, computer } from "../sections/shared";
+import { chooseOption, dialogTrigger, computer } from "../sections/shared";
 import { Slider } from "../devices/brightness";
 import { showcase, tile, toggleTile, tileIcon } from "./choices";
 
@@ -130,12 +130,14 @@ function cursorControl() {
   const title = t("settings-accessibility-cursor-size");
   const choices = sizes.map(([id, key]) => ({ id, label: t("settings-cursors-size-" + key) }));
   const current = () => read<number>("interface.cursor-size");
-  const pick = () => chooseOption<number>(title, choices, current, (id) => change({ "interface.cursor-size": id }));
+  const trigger = dialogTrigger(() =>
+    chooseOption<number>(title, choices, current, (id) => change({ "interface.cursor-size": id })),
+  );
   return (
     <view
       class="grow w-0 gap-3 px-3.5 py-2.5 items-center bg-raised rounded-[18px] hover:bg-hover"
       style={{ minHeight: 60, minWidth: 235, pressed: { background: colors.selected } }}
-      onClick={pick}
+      onClick={trigger.onClick}
       accessibility={{ role: "button", label: title }}
     >
       {tileIcon("mouse-pointer-2")}
@@ -146,7 +148,7 @@ function cursorControl() {
             choices.find(({ id }) => id === current())?.label ?? t("settings-taskbar-size-pixels", { size: current() })
           }
         </view>
-        <Icon name="chevron-down" size={13} />
+        <MenuChevron side="right" open={trigger.open} />
       </view>
     </view>
   );

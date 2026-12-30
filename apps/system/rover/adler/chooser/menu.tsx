@@ -1,5 +1,5 @@
 import { createSignal, type Accessor } from "@lantharos/adler";
-import { MenuPopup, Icon, IconButton, Scroll, colors } from "@luft/porcelain";
+import { MenuChevron, MenuPopup, Icon, ToolbarButton, Scroll, colors } from "@luft/porcelain";
 import type { Item } from "../actions.tsx";
 
 export function PickerMenu(props: {
@@ -68,10 +68,10 @@ export function PickerMenu(props: {
           onClick={toggle}
         >
           <view class="text-sm min-w-0 truncate">{props.text}</view>
-          <Icon name="go-down" size={15} />
+          <MenuChevron side={props.side} open={open} size={15} />
         </view>
       ) : (
-        <IconButton icon={props.icon!} label={props.label} selected={open} onClick={toggle} />
+        <ToolbarButton icon={props.icon!} label={props.label} selected={open} onClick={toggle} />
       )}
       {() => open() && menu()}
     </view>

@@ -9,7 +9,7 @@ import {
   type PopupProps,
 } from "@lantharos/adler";
 import { colors } from "./colors.ts";
-import { IconButton } from "./controls.tsx";
+import { Icon, ToolbarButton } from "./controls.tsx";
 import { dialogOpen, focusSearch, sidebarOpen, textFocused } from "./input/focus.ts";
 import { enter, pageEntrance, presence, type Transition } from "./motion.ts";
 
@@ -39,14 +39,14 @@ export function HistoryButtons(props: {
   });
   return (
     <view class="items-center gap-[7px] mr-2">
-      <IconButton
+      <ToolbarButton
         icon="chevron-left"
         size={24}
         label={props.backLabel}
         disabled={() => !props.canBack()}
         onClick={props.back}
       />
-      <IconButton
+      <ToolbarButton
         icon="chevron-right"
         size={24}
         label={props.forwardLabel}
@@ -54,6 +54,23 @@ export function HistoryButtons(props: {
         onClick={props.forward}
       />
       {props.children}
+    </view>
+  );
+}
+
+const arrows = { top: "go-up", bottom: "go-down", left: "go-previous", right: "go-next" };
+
+export function MenuChevron(props: { side?: PopupProps["side"]; open: Accessor<boolean>; size?: number }) {
+  return (
+    <view
+      class="shrink-0 items-center justify-center"
+      style={() => ({
+        rotate: props.open() ? 180 : 0,
+        settle: "smooth",
+        settleDuration: motion() === "full" ? 160 : 0,
+      })}
+    >
+      <Icon name={arrows[props.side ?? "bottom"]} size={props.size ?? 13} color={colors.muted} />
     </view>
   );
 }

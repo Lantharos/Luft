@@ -3,14 +3,14 @@ import {
   Button,
   HistoryButtons,
   Icon,
-  IconButton,
+  MenuChevron,
+  ToolbarButton,
   PageBody,
   PageTitle,
   Scroll,
   Shell,
   SidebarItem,
   Spinner,
-  colors,
   dialogOpen,
   sidebarOpen,
   t,
@@ -71,7 +71,7 @@ function Navigation({
         label={publisher.name}
         icon={icon}
         leading={publisher.logo ? <Mark url={publisher.logo} icon={icon} size={23} /> : undefined}
-        trailing={<Icon name="chevrons-up-down" size={15} color={colors.muted} />}
+        trailing={<MenuChevron side="right" open={session.accountOpen} size={15} />}
         onClick={session.account}
       />
       <Scroll fill>
@@ -151,7 +151,7 @@ export function Developer({
       }
       title={<PageTitle text={() => page()?.title ?? t("store-projects")} />}
       actions={
-        <IconButton icon="view-refresh" label={t("store-refresh-developer")} onClick={() => reload((n) => n + 1)} />
+        <ToolbarButton icon="view-refresh" label={t("store-refresh-developer")} onClick={() => reload((n) => n + 1)} />
       }
       overlay={overlay}
     >

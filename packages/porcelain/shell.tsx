@@ -15,7 +15,7 @@ import {
 import { Search, type SearchProps } from "./input/search.tsx";
 import { enter, pageEntrance, presence, press, type Transition } from "./motion.ts";
 import { WindowDragRegion } from "./navigation.tsx";
-import { Icon, IconButton } from "./controls.tsx";
+import { Icon, ToolbarButton } from "./controls.tsx";
 import { t } from "./locale.ts";
 import { colors } from "./colors.ts";
 import { focusSearch, sidebarOpen, showSidebar, searchFocused, dialogOpen } from "./input/focus.ts";
@@ -87,7 +87,12 @@ function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
           accessibility={{ role: "button", label: t("ui-window-" + action) }}
           onClick={run}
         >
-          <Icon name={"window-" + action} size={16} groupHoverColor={action === "close" ? "#221716" : undefined} />
+          <Icon
+            name={"window-" + action}
+            size={16}
+            color={colors.soft}
+            groupHoverColor={action === "close" ? "#221716" : colors.text}
+          />
         </view>
       ))}
     </view>
@@ -123,6 +128,7 @@ export function PageTitle({ text }: { text: () => string | null }) {
 }
 
 const sidebarWidth = 270;
+const frameRadius = 15;
 
 interface ShellProps {
   sidebar?: Child;
@@ -165,14 +171,14 @@ export function Shell(props: ShellProps) {
   return (
     <view
       onLayout={(w) => resize(w)}
-      class="w-full h-full glass text-[15px] font-medium rounded-[15px] overflow-hidden"
-      style={{ background: colors.glass, color: colors.text }}
+      class="w-full h-full glass text-[15px] font-medium overflow-hidden"
+      style={{ radius: frameRadius, background: colors.glass, color: colors.text }}
     >
       <view class="shrink-0" style={() => ({ width: !hasSidebar || narrow() ? 8 : sidebarWidth })} />
       <view
-        class="grow min-w-0 flex-col my-2 mr-2 rounded-[9px] overflow-hidden"
+        class="grow min-w-0 flex-col my-2 mr-2 overflow-hidden"
         onClick={() => focusSearch(false)}
-        style={{ background: colors.surface, boxShadow: { y: 2, blur: 13, color: "#00000018" } }}
+        style={{ radius: frameRadius, background: colors.surface, boxShadow: { y: 2, blur: 13, color: "#00000018" } }}
       >
         {props.title !== undefined && (
           <view
@@ -186,7 +192,7 @@ export function Shell(props: ShellProps) {
             {() =>
               hasSidebar &&
               narrow() && (
-                <IconButton icon="sidebar-show" label={t("ui-window-sidebar")} onClick={() => showSidebar(true)} />
+                <ToolbarButton icon="sidebar-show" label={t("ui-window-sidebar")} onClick={() => showSidebar(true)} />
               )
             }
             {props.leading}

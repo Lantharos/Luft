@@ -8,7 +8,7 @@ import {
   SidePanel,
   Button,
   Dialog,
-  IconButton,
+  ToolbarButton,
   Shell,
   HistoryButtons,
   t,
@@ -36,7 +36,7 @@ function History({ app }: { app: Browser }) {
       backLabel={t("ui-dialog-back")}
       forwardLabel={t("rover-toolbar-forward")}
     >
-      <IconButton
+      <ToolbarButton
         icon="arrow-up"
         label={t("rover-toolbar-parent")}
         disabled={() => !app.folder()?.parent}
@@ -52,19 +52,19 @@ function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
       {() =>
         !app.special() && (
           <view class="items-center gap-1">
-            <IconButton
+            <ToolbarButton
               icon="view-grid"
               label={t("rover-view-grid")}
               selected={() => !tabs.columns() && !app.list()}
               onClick={() => tabs.view("grid")}
             />
-            <IconButton
+            <ToolbarButton
               icon="view-list"
               label={t("rover-view-list")}
               selected={() => !tabs.columns() && app.list()}
               onClick={() => tabs.view("list")}
             />
-            <IconButton
+            <ToolbarButton
               icon="columns-3"
               label={t("rover-view-columns")}
               selected={tabs.columns}
@@ -74,13 +74,13 @@ function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
         )
       }
       <view class="items-center gap-1">
-        <IconButton
+        <ToolbarButton
           icon="sidebar-show-right"
           label={t("rover-details")}
           selected={app.details}
           onClick={() => app.showDetails(!app.details())}
         />
-        <IconButton icon="plus" label={t("rover-new-tab")} onClick={() => tabs.add()} />
+        <ToolbarButton icon="plus" label={t("rover-new-tab")} onClick={() => tabs.add()} />
         <ActionsMenu app={app} tabs={tabs} />
       </view>
     </view>

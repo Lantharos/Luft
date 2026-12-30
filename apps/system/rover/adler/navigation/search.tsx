@@ -13,7 +13,7 @@ import {
   type Accessor,
   type Key,
 } from "@lantharos/adler";
-import { MenuPopup, colors, Icon, Spinner, Switch, dialogOpen, focusSearch, t } from "@luft/porcelain";
+import { MenuChevron, MenuPopup, colors, Icon, Spinner, Switch, dialogOpen, focusSearch, t } from "@luft/porcelain";
 import { EmptyState } from "../listing/empty.tsx";
 import { classify, fileMark, fileTints, symbols } from "../listing/types.ts";
 import { label, type Browser } from "../model.ts";
@@ -84,7 +84,7 @@ function Filter(props: {
     >
       {() => !props.narrow() && <Icon name={props.icon} size={15} color={colors.muted} />}
       <view class="min-w-0 truncate text-[13px]">{() => option(props.value())}</view>
-      <Icon name="go-down" size={13} color={colors.muted} />
+      <MenuChevron open={expanded} />
       {() =>
         expanded() && (
           <MenuPopup side="bottom" align="start" gap={5} width={188} onClose={() => show(false)} onKey={key}>

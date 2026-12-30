@@ -1,7 +1,7 @@
 import { createMemo, createEffect, createSignal, displaysOn, feed, post, untrack, type Child } from "@lantharos/adler";
-import { colors, Switch, Dialog, Icon, IconButton, t, percent } from "@luft/porcelain";
+import { colors, Switch, Dialog, Icon, MenuChevron, IconButton, t, percent } from "@luft/porcelain";
 import { change, read, row, stepper } from "../controls";
-import { computer, chooseOption, picker, setDialog } from "./shared";
+import { computer, chooseOption, dialogTrigger, picker, setDialog } from "./shared";
 import { close, loading, scroll } from "../connections/common";
 import { more } from "./dashboard";
 import { tint } from "../visual/tints";
@@ -61,7 +61,10 @@ function meter(input: boolean, muted: () => boolean) {
     return (
       <view class="h-[26px] items-center gap-1">
         {Array.from({ length: 24 }, (_, i) => (
-          <view class="h-2 rounded-full grow" style={() => ({ background: i < dots() ? colors.accent : colors.selected })} />
+          <view
+            class="h-2 rounded-full grow"
+            style={() => ({ background: i < dots() ? colors.accent : colors.selected })}
+          />
         ))}
       </view>
     );
@@ -100,8 +103,19 @@ function deviceCard(target: "input" | "output") {
     const max = createMemo(() => (input ? 1 : maximum()));
     const icon = input ? "mic" : "speaker";
     const volume = () => device().volume;
+    const trigger = dialogTrigger(() =>
+      chooseOption(
+        title,
+        options(items()),
+        () => current()?.name ?? null,
+        (name) => audio("default", { target, name }),
+      ),
+    );
     return (
-      <view class="grow w-0 flex-col gap-[18px] bg-raised p-[18px] rounded-[22px]" style={{ minWidth: 260, minHeight: 212 }}>
+      <view
+        class="grow w-0 flex-col gap-[18px] bg-raised p-[18px] rounded-[22px]"
+        style={{ minWidth: 260, minHeight: 212 }}
+      >
         <view class="gap-3.5 items-center">
           <view
             class="size-11 items-center justify-center rounded-[13px] shrink-0"
@@ -115,20 +129,10 @@ function deviceCard(target: "input" | "output") {
                 class="gap-1.5 items-center rounded-lg"
                 style={{ hover: canChoose() ? { background: colors.hover } : undefined }}
                 accessibility={canChoose() ? { role: "button", label: title } : undefined}
-                onClick={
-                  canChoose()
-                    ? () =>
-                        chooseOption(
-                          title,
-                          options(items()),
-                          () => current()?.name ?? null,
-                          (name) => audio("default", { target, name }),
-                        )
-                    : undefined
-                }
+                onClick={canChoose() ? trigger.onClick : undefined}
               >
                 <view class="text-[17px] font-semibold min-w-0 truncate">{() => device().description}</view>
-                {canChoose() && <Icon name="chevron-down" size={14} color={colors.muted} />}
+                {canChoose() && <MenuChevron side="right" open={trigger.open} size={14} />}
               </view>
             )}
             {() => port() && <view class="text-[13px] text-muted truncate">{port}</view>}
@@ -271,7 +275,8 @@ export function SoundPage({ open }: import("../pages").Navigation) {
           {() => !appCount() && profilesVisible() && details("settings-sound-profiles", "sliders-horizontal", profiles)}
         </view>
         {() =>
-          !!appCount() && profilesVisible() && <view>{details("settings-sound-profiles", "sliders-horizontal", profiles)}</view>
+          !!appCount() &&
+          profilesVisible() && <view>{details("settings-sound-profiles", "sliders-horizontal", profiles)}</view>
         }
       </view>
       {() => hasOutput() && <MixOptions hasBalance={hasBalance} output={output} />}

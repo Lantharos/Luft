@@ -1,5 +1,5 @@
 import { createSignal, textScale } from "@lantharos/adler";
-import { MenuPopup, colors, Icon } from "@luft/porcelain";
+import { MenuChevron, MenuPopup, colors, Icon } from "@luft/porcelain";
 import type { Choice } from "../sections/shared";
 
 export function dropdown<T extends string | number>(
@@ -72,7 +72,7 @@ export function dropdown<T extends string | number>(
       <view class="grow min-w-0 text-sm truncate" style={{ color: wide ? colors.text : colors.muted }}>
         {() => options[index()]?.label}
       </view>
-      <Icon name="chevron-down" size={14} />
+      <MenuChevron open={open} size={14} />
       {() => open() && menu()}
     </view>
   );

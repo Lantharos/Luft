@@ -159,6 +159,7 @@ The area runs from 50 mm behind the tip to 140 mm ahead of it, and from 45 mm ab
   - Each seat has one primary input method. IBus uses the desktop seat. Roof’s on-screen keyboard, dictation and character picker can insert text there without taking the keyboard grab from IBus. In an app without text input, Kestrel types what dictation, the picker and extensions insert, with a keymap made for its characters. The automation seat has its own focus and input method.
   - With version 2 of `zwp_text_input_v3`, the app with keyboard focus can ask Roof to show or hide the keyboard for its active text field. Roof shows it after touch input on a computer without a keyboard, or when the on-screen keyboard is enabled in Accessibility. While locked, only the lock screen can ask.
   - Candidate lists sit under the text cursor.
+  - Kestrel answers every update of a text field with `done`, along with the text being composed. Chromium 156 to 159 hold the next cursor position back until they get it, and the emoji picker and clipboard history open beside that position.
   - A floating window whose field the keyboard would cover slides up above it.
 - Apps such as virtual machines can take every shortcut through `zwp_keyboard_shortcuts_inhibit_manager_v1` once the person allows it. Super+Escape gives the shortcuts back.
 - X11 apps through Xwayland:

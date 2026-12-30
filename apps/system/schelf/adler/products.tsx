@@ -37,7 +37,7 @@ function Description({ name, text }: { name: string; text: string }) {
   const paragraph = text.split("\n")[0]!;
   const intro = paragraph.length <= 210 ? paragraph : paragraph.slice(0, 210).replace(/\s+\S*$/, "") + "…";
   return (
-    <view class="flex-col items-start gap-2">
+    <view class="flex-col items-start gap-3 bg-raised rounded-[16px] p-4">
       <view class="text-text text-[15px] leading-[1.5]">{intro}</view>
       {intro !== text && <Button label={t("store-more")} onClick={() => readText(name, text)} />}
     </view>
@@ -110,7 +110,7 @@ function Screenshots({ images }: { images: string[] }) {
           })}
           onClick={() => select(i)}
         >
-          <image class="w-[68px] h-10 rounded-md bg-raised" src={path(image)} />
+          <image class="w-[68px] h-10 rounded-md" src={path(image)} />
         </view>
       );
     });
@@ -118,7 +118,7 @@ function Screenshots({ images }: { images: string[] }) {
   return (
     <view class="flex-col gap-3" onLayout={(width) => setHeight(Math.min(368, Math.round(width * 0.46)))}>
       <view
-        class="w-full rounded-[16px] bg-raised items-center justify-center"
+        class="w-full items-center justify-center"
         style={() => ({ height: height() })}
         onClick={expand}
         accessibility={() => ({ role: "button", label: t("screenshots-numbered", { number: index() + 1 }) })}
@@ -126,7 +126,7 @@ function Screenshots({ images }: { images: string[] }) {
         {() => {
           const src = path(images[index()]!)();
           return src ? (
-            <image src={src} class="w-full h-full rounded-[16px]" fit="contain" />
+            <image src={src} class="w-full h-full" fit="contain" />
           ) : (
             <Icon name="image" size={40} color={colors.muted} />
           );
@@ -198,11 +198,13 @@ function plain(text: string) {
     .trim();
 }
 export function Details({
+  configure,
   item,
   go,
   show,
 }: {
   item: Item;
+  configure: (id: string) => void;
   show: (item: Item) => void;
   go: (section: Section) => void;
 }) {
@@ -355,7 +357,7 @@ export function Details({
         </view>
       )}
       {!pulled && record && <AvailableUpdate record={record} />}
-      {!pulled && record?.source === "extension" && <ExtensionControl id={record.id} />}
+      {!pulled && record?.source === "extension" && <ExtensionControl id={record.id} configure={configure} />}
       <Preferences name={item.name} record={record} desktop={ready ? launchId : undefined} />
       {(inspect || (chooseChannel && !noRelease)) && (
         <view class="flex-col bg-raised rounded-[16px] p-1">

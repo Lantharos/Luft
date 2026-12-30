@@ -36,7 +36,7 @@ asks:
 
 Extensions add to the desktop: something on the wallpaper, a tile in quick settings, a button on the taskbar, results in search. You find them in [Schelf](/apps/schelf/), such as Seasons, [Strays](/personalize/strays/), [Keystrokes](/personalize/keystrokes/), Phosphor, Soundscapes and Focus.
 
-**Settings → Extensions** lists them. The switch next to each turns it on or off; opening one shows what it can do, its own settings while it's on, and **Remove**.
+Open **Schelf → Installed → Extensions** to turn extensions on or off. Open an extension to see what it can do or remove it. For one from the store, choose **Extension settings**. Turn it on to use its controls.
 
 ## What an extension can reach
 
@@ -53,7 +53,7 @@ Either way, Luft first tells you what it means and then asks for an administrato
 
 ## When an extension stops working
 
-If an extension stops working, Luft turns it off by itself and tells you. Shutting down, restarting or logging out never counts. The same happens to the extensions that were running when the desktop had a problem again within two minutes of restarting after one. Turn it back on in Settings once you've updated it, or leave it off.
+If an extension stops working, Luft turns it off by itself and tells you. Shutting down, restarting or logging out never counts. The same happens to the extensions that were running when the desktop had a problem again within two minutes of restarting after one. Turn it back on in Schelf once you've updated it, or leave it off.
 
 ## Seasons
 
@@ -61,9 +61,9 @@ Seasons lets rain, snow, autumn leaves, fireflies or mist fall over the wallpape
 
 Pick what falls, or let Seasons follow **the weather where you are**: rain, snow or mist when there's some outside, as heavy and as windy as it is. **Follow the season** does the same and, when it's calm, picks by the time of year: snow in winter, showers in spring, fireflies on summer nights and leaves in autumn. Both need location services on to know the weather, which Luft asks of its own site with your position rounded to about ten kilometres and nothing else about you. To stop Luft asking at all, turn off **Weather and currency rates** in Settings, under Privacy and security → **More**.
 
-Rain can also play as **sound**, recorded rain from a drizzle to a downpour with the odd roll of thunder in a storm, and keeps playing behind windows. It goes quiet while you're in a call. Everything builds up when you turn it on and dies away when you turn it off. Rain, snow, leaves and your own pictures **move aside for the pointer** and for your fingers on a touchscreen, parting softly around them on the bare desktop and closing up when they go, a little wider when you move quickly. You can turn that off in Settings → Extensions → Seasons. Seasons stops drawing while a window covers the wallpaper, animations are off or reduced, or the power saver is on.
+Rain can also play as **sound**, recorded rain from a drizzle to a downpour with the odd roll of thunder in a storm, and keeps playing behind windows. It goes quiet while you're in a call. Everything builds up when you turn it on and dies away when you turn it off. Rain, snow, leaves and your own pictures **move aside for the pointer** and for your fingers on a touchscreen, parting softly around them on the bare desktop and closing up when they go, a little wider when you move quickly. You can turn that off in Schelf → Installed → Extensions → Seasons. Seasons stops drawing while a window covers the wallpaper, animations are off or reduced, or the power saver is on.
 
-**My pictures** lets things of your own fall, such as petals, stars or shells. In Settings → Extensions → Seasons, make a set, add up to eight pictures with see-through backgrounds, or short animated GIF or WebP pictures, and choose how many fall, how big and fast they are, the wind, how much they spin, whether they bounce off windows or settle on them for a moment, and a sound for when they land. Seasons keeps its own copies of what you pick, and you can keep several sets.
+**My pictures** lets things of your own fall, such as petals, stars or shells. In Schelf → Installed → Extensions → Seasons, make a set, add up to eight pictures with see-through backgrounds, or short animated GIF or WebP pictures, and choose how many fall, how big and fast they are, the wind, how much they spin, whether they bounce off windows or settle on them for a moment, and a sound for when they land. Seasons keeps its own copies of what you pick, and you can keep several sets.
 
 The Seasons tile in [quick settings](/desktop/quick-settings/) shows what’s falling, or what you’ve picked while it’s off. Click the tile to switch it on or off. Use the arrow to pick an effect and adjust its picture and sound. If you used Rain, Seasons takes its place with your rain settings.
 
@@ -81,7 +81,7 @@ Visualizer follows the sound playing on your desktop. Choose a glow, a wave or b
 
 ## Phosphor
 
-Phosphor changes how the whole desktop looks: borders and glow around windows, effects inside them, open and close animations, filters over the screen, and lines across the taskbar and Luft's apps. Everything is off until you turn it on, and an effect that's off costs nothing. Set it up in **Settings → Extensions → Phosphor**, where each area opens on a page of its own and says what's on there, and an effect's options only show while it's on. Searching Settings finds them too.
+Phosphor changes how the whole desktop looks: borders and glow around windows, effects inside them, open and close animations, filters over the screen, and lines across the taskbar and Luft's apps. Everything is off until you turn it on, and an effect that's off costs nothing. Set it up in **Schelf → Installed → Extensions → Phosphor**, where each area opens on a page of its own and says what's on there, and an effect's options only show while it's on. Searching Settings finds them too.
 
 **Look** at the top puts on a whole look at once: Terminal green, Amber CRT, Vaporwave, Noir film, VHS tape, Clean neon or Pocket, a green dithered handheld. **Plain** turns everything off. Change anything afterwards and the look becomes **Custom**; picking Custom later brings back what you had. Under **Your looks** you can save the current look under a name, put a saved one back on, and share a look as a small file that others open with **Open a shared look**.
 
@@ -101,7 +101,7 @@ Soundscapes plays forest, café, fire, waves, wind, distant thunder, rain, white
 
 Its tile in [quick settings](/desktop/quick-settings/) plays and pauses, and its arrow picks a mix, such as Rainy café, Campfire, Seaside, Deep focus or Thunderstorm, opens the mixer with a slider for every sound, and sets the sleep timer. The sleep timer stops it after 15 minutes to an hour and a half, fading out over the last minute. Until then it keeps playing when the screen locks, so you can fall asleep to it.
 
-In Settings → Extensions → Soundscapes you set how loud each sound is, save the mix you made under a name of your own, rename or delete your mixes, and set the overall volume. While music or a video plays in another app it fades out, and it comes back when that stops; turn off **Pause while other things play** to keep it going. It waits the same way while you're in a call, that is while an app uses your microphone or camera, unless you turn off **Pause during calls**. Without a sleep timer, it goes quiet while the screen is locked.
+In Schelf → Installed → Extensions → Soundscapes you set how loud each sound is, save the mix you made under a name of your own, rename or delete your mixes, and set the overall volume. While music or a video plays in another app it fades out, and it comes back when that stops; turn off **Pause while other things play** to keep it going. It waits the same way while you're in a call, that is while an app uses your microphone or camera, unless you turn off **Pause during calls**. Without a sleep timer, it goes quiet while the screen is locked.
 
 ## Focus
 
@@ -109,5 +109,5 @@ Focus is a timer on the taskbar for work sessions. Click it, pick 15, 25 or 45 m
 
 During a session, banners and notification sounds wait. Urgent notifications and apps you let through Do Not Disturb still show, and everything else stays in the notification center. If Soundscapes is installed, the mix you last chose plays during the session and stops after it. When the session ends, a notification says how long you focused and which apps sent what, with a button for another session.
 
-**Super+Alt+F** starts or ends a session. In Settings → Extensions → Focus you choose the length a session starts with, and whether it holds notifications back and plays Soundscapes.
+**Super+Alt+F** starts or ends a session. In Schelf → Installed → Extensions → Focus you choose the length a session starts with, and whether it holds notifications back and plays Soundscapes.
 

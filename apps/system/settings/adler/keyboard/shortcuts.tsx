@@ -1,8 +1,8 @@
 import { createSignal, createMemo, onKey } from "@lantharos/adler";
 import { Button, Dialog, IconButton, TextField, t } from "@luft/porcelain";
-import { row } from "../controls";
+import { row, Group, Heading } from "../controls";
 import { setDialog, jump } from "../sections/shared";
-import { field, close, run, scroll, message } from "../connections/common";
+import { field, close, run, message } from "../connections/common";
 import { type Binding, assign, bindings, collision, capture, editable, replace, shown } from "./bindings";
 
 const report = (error: string) => message(t("settings-change-failed"), error);
@@ -60,7 +60,7 @@ function listen(title: string, initial: string[], back: () => void, accept: (v: 
   });
 }
 
-export function record(b: Binding, back: () => void = shortcuts) {
+export function record(b: Binding, back: () => void = close) {
   listen(
     b.name,
     b.values,
@@ -89,22 +89,22 @@ function custom(b?: Binding) {
           command: command.get().trim(),
           binding: value,
         };
-        replace(value, other(), (fail) => run("shortcut", data, shortcuts, undefined, fail), report);
+        replace(value, other(), (fail) => run("shortcut", data, close, undefined, fail), report);
       };
       return (
         <Dialog
           title={t(b ? "settings-shortcuts-edit" : "settings-shortcuts-add")}
           width={525}
-          onClose={shortcuts}
+          onClose={close}
           actions={
             <>
               {b && (
                 <Button
                   label={t("settings-shortcuts-remove")}
-                  onClick={() => run("shortcut", { kind: "remove", path: b.id }, shortcuts)}
+                  onClick={() => run("shortcut", { kind: "remove", path: b.id }, close)}
                 />
               )}
-              <Button label={t("settings-shortcuts-cancel")} onClick={shortcuts} />
+              <Button label={t("settings-shortcuts-cancel")} onClick={close} />
               <Button
                 primary
                 label={t(b ? "settings-shortcuts-save" : "settings-shortcuts-add-button")}
@@ -132,7 +132,9 @@ function custom(b?: Binding) {
             () => shown(binding() ? [binding()] : []),
           )}
           {() =>
-            other() && <view class="text-muted text-sm">{t("settings-shortcuts-custom-taken", { name: other()!.name })}</view>
+            other() && (
+              <view class="text-muted text-sm">{t("settings-shortcuts-custom-taken", { name: other()!.name })}</view>
+            )
           }
         </Dialog>
       );
@@ -140,71 +142,39 @@ function custom(b?: Binding) {
   present();
 }
 
-export function shortcuts() {
-  setDialog(() => () => {
-    const [query, search] = createSignal("");
-    const [page, setPage] = createSignal(0);
-    const entries = createMemo(bindings);
-    const results = createMemo(() => {
-      const text = query().trim().toLocaleLowerCase();
-      return entries()
-        .filter(
-          (b) => !text || [b.group, b.name, shown(b.values), b.custom?.command].join(" ").toLocaleLowerCase().includes(text),
-        )
-        .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
-    });
-    const limit = 28;
-    const pages = () => Math.ceil(results().length / limit);
-    return (
-      <Dialog
-        title={t("settings-shortcuts-title")}
-        width={650}
-        onClose={close}
-        actions={
-          <>
-            {() =>
-              pages() > 1 && (
-                <view class="items-center gap-3">
-                  <IconButton
-                    icon="chevron-left"
-                    label={t("settings-cursors-previous")}
-                    disabled={() => page() === 0}
-                    onClick={() => setPage((n) => n - 1)}
-                  />
-                  <view class="text-sm text-muted">{() => page() + 1 + " / " + pages()}</view>
-                  <IconButton
-                    icon="chevron-right"
-                    label={t("settings-cursors-next")}
-                    disabled={() => page() + 1 >= pages()}
-                    onClick={() => setPage((n) => n + 1)}
-                  />
-                </view>
-              )
-            }
-            <Button primary label={t("settings-shortcuts-add-open")} onClick={() => custom()} />
-          </>
+export function Shortcuts() {
+  const [query, search] = createSignal("");
+  const entries = createMemo(() =>
+    bindings().sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name)),
+  );
+  return (
+    <>
+      <view class="items-center gap-3">
+        <TextField label={t("settings-shortcuts-search")} value={query} onChange={search} />
+        <Button label={t("settings-shortcuts-add-open")} onClick={() => custom()} />
+      </view>
+      {() => {
+        const text = query().trim().toLocaleLowerCase();
+        const groups = new Map<string, Binding[]>();
+        for (const b of entries()) {
+          if (
+            text &&
+            ![b.group, b.name, shown(b.values), b.custom?.command].join(" ").toLocaleLowerCase().includes(text)
+          )
+            continue;
+          const items = groups.get(b.group);
+          if (items) items.push(b);
+          else groups.set(b.group, [b]);
         }
-      >
-        <TextField
-          label={t("settings-shortcuts-search")}
-          placeholder={t("settings-shortcuts-search")}
-          value={query}
-          onChange={(text) => {
-            setPage(0);
-            search(text);
-          }}
-          autoFocus
-        />
-        {() => {
-          const list = results().slice(page() * limit, (page() + 1) * limit);
-          if (!list.length) return <view class="py-4 text-muted">{t("settings-shortcuts-no-match")}</view>;
-          return scroll(
-            list.map((b, i) => (
-              <view class="flex-col shrink-0">
-                {b.group !== list[i - 1]?.group && <view class="pt-2 font-semibold">{b.group}</view>}
-                {row(
+        if (!groups.size) return <view class="py-4 text-muted">{t("settings-shortcuts-no-match")}</view>;
+        return Array.from(groups, ([title, items]) => (
+          <>
+            <Heading title={title} />
+            <Group>
+              {items.map((b) =>
+                row(
                   b.name,
-                  <view class="items-center gap-2">
+                  <view class="items-center gap-2" style={{ maxWidth: "62%" }}>
                     {b.changed && editable(b) && (
                       <IconButton
                         icon="rotate-ccw"
@@ -218,13 +188,12 @@ export function shortcuts() {
                       onClick={() => (b.custom ? custom(b) : record(b))}
                     />
                   </view>,
-                )}
-              </view>
-            )),
-            305,
-          );
-        }}
-      </Dialog>
-    );
-  });
+                ),
+              )}
+            </Group>
+          </>
+        ));
+      }}
+    </>
+  );
 }

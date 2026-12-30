@@ -1,6 +1,6 @@
 import { Button, Dialog, t } from "@luft/porcelain";
 import type { Trust } from "../../src/lib/bindings";
-import { heading, row } from "../controls";
+import { Group, heading, row } from "../controls";
 import { computer, info, jump } from "../sections/shared";
 import { scroll } from "../connections/common";
 import { close, confirm, openDialog, perform, task } from "./action";
@@ -165,55 +165,70 @@ export function startupControls(state: StartupState, encrypted: boolean) {
   const request = secureBoot === "on" && next !== "enrolled" && (pending || key.available) && !computer().preview;
   const missing = antiCheat.requirements.find((item) => !item.met)?.missing;
   const install = () =>
-    confirm("settings-security-signed-startup", "settings-security-signed-startup-purpose", "settings-protection-turn-on", {
-      action: "installSignedStartup",
-    });
+    confirm(
+      "settings-security-signed-startup",
+      "settings-security-signed-startup-purpose",
+      "settings-protection-turn-on",
+      {
+        action: "installSignedStartup",
+      },
+    );
+  const signed = startup.installed || (startup.available && !startup.withoutKey && key.state === "enrolled");
+  if (!signed && secureBoot === "unsupported" && !tpm.usable && !antiCheat.requirements.length) return;
   return (
     <>
       {heading("settings-security-protections")}
-      {secureBoot !== "unsupported" &&
-        (request
-          ? jump(t("settings-security-secure-boot"), () => enrollment(state, encrypted, pending), t(readiness))
-          : info("settings-security-secure-boot", t(readiness)))}
-      {startup.installed
-        ? startup.measured
-          ? info("settings-security-signed-startup", t("settings-security-signed-startup-on"))
-          : row(t("settings-security-signed-startup"), <Button label={t("settings-protection-restart")} onClick={restart} />)
-        : startup.available &&
-          !startup.withoutKey &&
-          key.state === "enrolled" &&
-          row(t("settings-security-signed-startup"), <Button label={t("settings-protection-turn-on")} onClick={install} />)}
-      {tpm.usable && info("settings-security-chip", t("settings-security-chip-description"))}
-      {antiCheat.requirements.length > 0 && (
-        <view class="gap-3 py-3 items-center">
-          <view class="flex-col grow min-w-0 gap-1">
-            <view class="font-medium text-[15px]">
-              {t(missing ? "settings-security-anti-cheat" : "settings-security-anti-cheat-ready")}
+      <Group>
+        {secureBoot !== "unsupported" &&
+          (request
+            ? jump(t("settings-security-secure-boot"), () => enrollment(state, encrypted, pending), t(readiness))
+            : info("settings-security-secure-boot", t(readiness)))}
+        {startup.installed
+          ? startup.measured
+            ? info("settings-security-signed-startup", t("settings-security-signed-startup-on"))
+            : row(
+                t("settings-security-signed-startup"),
+                <Button label={t("settings-protection-restart")} onClick={restart} />,
+              )
+          : signed &&
+            row(
+              t("settings-security-signed-startup"),
+              <Button label={t("settings-protection-turn-on")} onClick={install} />,
+            )}
+        {tpm.usable && info("settings-security-chip", t("settings-security-chip-description"))}
+        {antiCheat.requirements.length > 0 && (
+          <view class="gap-3 py-3 items-center flex-wrap">
+            <view class="flex-col grow w-0 min-w-[180px] gap-1">
+              <view class="font-medium text-[15px]">
+                {t(missing ? "settings-security-anti-cheat" : "settings-security-anti-cheat-ready")}
+              </view>
+              <view class="text-sm text-muted">
+                {key.removingOtherKeys
+                  ? t("settings-security-anti-cheat-removing")
+                  : missing ||
+                    t(
+                      antiCheat.usesLuftKey
+                        ? "settings-security-anti-cheat-luft-key"
+                        : "settings-security-anti-cheat-ready-description",
+                    )}
+              </view>
             </view>
-            <view class="text-sm text-muted">
-              {key.removingOtherKeys
-                ? t("settings-security-anti-cheat-removing")
-                : missing ||
-                  t(
-                    antiCheat.usesLuftKey
-                      ? "settings-security-anti-cheat-luft-key"
-                      : "settings-security-anti-cheat-ready-description",
-                  )}
-            </view>
+            {key.removingOtherKeys ? (
+              <>
+                <Button
+                  label={t("settings-protection-cancel")}
+                  onClick={() => perform("settings-security-anti-cheat", { action: "keepOtherKeys" })}
+                />
+                <Button label={t("settings-protection-restart")} onClick={restart} />
+              </>
+            ) : (
+              key.otherKeys.length > 0 && (
+                <Button label={t("settings-protection-remove")} onClick={() => remove(key.otherKeys)} />
+              )
+            )}
           </view>
-          {key.removingOtherKeys ? (
-            <>
-              <Button
-                label={t("settings-protection-cancel")}
-                onClick={() => perform("settings-security-anti-cheat", { action: "keepOtherKeys" })}
-              />
-              <Button label={t("settings-protection-restart")} onClick={restart} />
-            </>
-          ) : (
-            key.otherKeys.length > 0 && <Button label={t("settings-protection-remove")} onClick={() => remove(key.otherKeys)} />
-          )}
-        </view>
-      )}
+        )}
+      </Group>
     </>
   );
 }

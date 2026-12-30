@@ -1,9 +1,9 @@
 import { createSignal, createEffect, feed, untrack } from "@lantharos/adler";
 import { Button, Dialog, IconButton, Switch, t, Spinner } from "@luft/porcelain";
 import type { FoundSecurityKey, FoundSmartCard, SignInWay, SignInMethods, SignInChange } from "../../src/lib/bindings";
-import { caption } from "../sections/dashboard";
-import { heading, row } from "../controls";
-import { computer, dialog, setDialog } from "../sections/shared";
+
+import { Group, heading, row } from "../controls";
+import { computer, dialog, navigation, setDialog } from "../sections/shared";
 import { Action, field, message, run, close, loading } from "../connections/common";
 
 export const allowed = (way: SignInWay) => feed<SignInWay[] | null>("settings.signin.ways")()?.includes(way) ?? true;
@@ -94,7 +94,13 @@ function add(key: boolean) {
         onClose={close}
         actions={() =>
           device()?.found ? (
-            <Button primary busy={busy} disabled={() => !ready() && !busy()} label={t("ui-sign-in-add")} onClick={submit} />
+            <Button
+              primary
+              busy={busy}
+              disabled={() => !ready() && !busy()}
+              label={t("ui-sign-in-add")}
+              onClick={submit}
+            />
           ) : (
             device() && <Button primary label={t("settings-users-try-again")} onClick={find} />
           )
@@ -137,17 +143,27 @@ function add(key: boolean) {
   });
 }
 
+export function AddKeys() {
+  const methods = feed<SignInMethods | null>("settings.signin");
+  return () =>
+    methods() && (
+      <>
+        {allowed("security-key") && navigation(t("ui-security-key-add-title"), "security-key", () => add(true))}
+        {allowed("smart-card") && navigation(t("settings-users-keys-add-card"), "id-card", () => add(false))}
+      </>
+    );
+}
+
 export function Keys() {
   const methods = feed<SignInMethods | null>("settings.signin");
   const preview = computer().preview;
   return () => {
     const data = methods();
-    if (!data || (preview && !data.securityKeys.length && !data.smartCards.length)) return null;
+    if (!data || (!data.securityKeys.length && !data.smartCards.length)) return null;
     return (
       <>
-        {heading("settings-users-sign-in")}
-        <view class="flex-col p-4 gap-3 rounded-[18px] bg-raised">
-          {caption("key-round", t("settings-users-keys"))}
+        {heading("settings-users-keys")}
+        <Group>
           {data.securityKeys.map((key) => {
             const name = key.name || t("settings-users-keys-key");
             return (
@@ -174,7 +190,9 @@ export function Keys() {
                   )
                 ) : (
                   <view class="items-center gap-3">
-                    <view class="grow min-w-0 text-sm text-muted">{t("settings-users-keys-standing-" + key.standing)}</view>
+                    <view class="grow min-w-0 text-sm text-muted">
+                      {t("settings-users-keys-standing-" + key.standing)}
+                    </view>
                     {key.standing === "add-again" && allowed("security-key") && !preview && (
                       <Button label={t("settings-users-keys-add-again")} onClick={() => add(true)} />
                     )}
@@ -196,13 +214,7 @@ export function Keys() {
               ),
             );
           })}
-          {!preview && (
-            <view class="flex-wrap gap-2">
-              {allowed("security-key") && <Button label={t("settings-users-keys-add-key-open")} onClick={() => add(true)} />}
-              {allowed("smart-card") && <Button label={t("settings-users-keys-add-card-open")} onClick={() => add(false)} />}
-            </view>
-          )}
-        </view>
+        </Group>
       </>
     );
   };

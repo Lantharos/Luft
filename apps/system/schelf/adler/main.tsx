@@ -51,7 +51,9 @@ import { Products } from "./browse/tiles.tsx";
 import { CollectionResults, EmptyResults } from "./browse/collection.tsx";
 
 import { FileDetails, installer, Parcel } from "./management/files.tsx";
-import { extensionStatus } from "./management/extensions.tsx";
+import { InstalledExtensions } from "./management/extensions.tsx";
+import { extensionStatus, ExtensionDialog } from "./extensions/state.tsx";
+import { ExtensionPage } from "./extensions/page.tsx";
 import { PreferenceDialog } from "./management/preferences.tsx";
 import { KindDialog, filterLibrary, librarySection } from "./management/library.tsx";
 import { Sources, SourceDialog } from "./management/sources.tsx";
@@ -177,7 +179,7 @@ function Store({ parcel }: { parcel: boolean }) {
   listen();
   const usesLibrary = createMemo(() => {
     const { section, query, product } = page();
-    return !product && (Boolean(query) || section === "installed" || section in categories);
+    return !page().extension && !product && (Boolean(query) || section === "installed" || section in categories);
   });
   const library = createMemo(() => (usesLibrary() ? apps() : []));
   let requested = false;
@@ -192,6 +194,7 @@ function Store({ parcel }: { parcel: boolean }) {
   let loaded = false;
   const request = (current: Page, refresh = false) => {
     const { section, query, product } = current;
+    if (current.extension) return;
     if (refresh && (product || section === "sources" || section === "files")) return;
     if (usesLibrary() || product || section === "files") loadLibrary();
     if (!query && (section === "updates" || section === "installed")) checkOnce();
@@ -227,6 +230,7 @@ function Store({ parcel }: { parcel: boolean }) {
       loaded = false;
       request(page(), true);
     });
+  const [extensionTitle, titleExtension] = createSignal("");
   const [pastHeading, setPastHeading] = createSignal(false);
   const productOffset = (offset: number) => setPastHeading(offset >= 60);
   const activeProduct = createMemo(() => {
@@ -248,6 +252,7 @@ function Store({ parcel }: { parcel: boolean }) {
   });
   const watchingExtensions = createMemo(() => {
     const { section, query, product } = page();
+    if (page().extension) return true;
     if (product) return activeProduct()?.kind === "extension";
     return section === "installed" && !query && librarySection() === "extensions";
   });
@@ -266,15 +271,16 @@ function Store({ parcel }: { parcel: boolean }) {
       developer.leave();
       developer.close();
       setPrevious([...previous(), page()]);
-      transition = destination.product ? "forward" : "section";
+      transition = destination.product || destination.extension ? "forward" : "section";
       setPage(destination);
       setNext([]);
     });
   if (!parcel) route(visit, loadLibrary, collection.items);
   const go = (section: Section) => {
     const active = page();
-    if (active.product || active.query || active.section !== section) visit({ section });
+    if (active.product || active.extension || active.query || active.section !== section) visit({ section });
   };
+  const configure = (extension: string) => visit({ section: "installed", extension });
   const show = (product: Item) => visit({ section: page().section, product });
   const back = () =>
     batch(() => {
@@ -355,7 +361,17 @@ function Store({ parcel }: { parcel: boolean }) {
   );
   const content = (current: Page) => {
     const item = current.product;
-    if (item) return () => Details({ item: activeProduct() ?? item, go, show });
+    if (current.extension)
+      return (
+        <ExtensionPage
+          id={current.extension}
+          subpage={current.subpage}
+          title={titleExtension}
+          enter={(subpage) => visit({ ...current, subpage })}
+          back={back}
+        />
+      );
+    if (item) return () => Details({ item: activeProduct() ?? item, go, show, configure });
     if (!current.query && current.section === "sources") return Sources;
     if (current.section === "discover" && !current.query) {
       return <Discover data={collection} show={show} go={go} selected={selected} select={select} />;
@@ -395,6 +411,8 @@ function Store({ parcel }: { parcel: boolean }) {
             {() =>
               found ? (
                 <StoreMatches items={items.slice(0, limit())} show={show} page={current} />
+              ) : filters?.section === "extensions" ? (
+                <InstalledExtensions items={items.slice(0, limit())} show={show} configure={configure} />
               ) : (
                 <CollectionResults
                   items={items.slice(0, limit())}
@@ -451,6 +469,7 @@ function Store({ parcel }: { parcel: boolean }) {
       {SourceDialog}
       {KindDialog}
       {PreferenceDialog}
+      <ExtensionDialog />
     </>
   );
   return (
@@ -467,13 +486,21 @@ function Store({ parcel }: { parcel: boolean }) {
             overlay={overlay}
             actions={() => {
               const current = page();
-              if (!current.query && !current.product && current.section === "installed")
+              if (!current.query && !current.product && !current.extension && current.section === "installed")
                 return <ToolbarButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />;
               return null;
             }}
             leading={arrows}
             sidebar={parcel ? undefined : sidebar}
-            title={<PageTitle text={() => (pastHeading() ? activeProduct()?.name : null) ?? pageTitle(page())} />}
+            title={
+              <PageTitle
+                text={() => {
+                  const current = page();
+                  if (current.extension) return extensionTitle();
+                  return (pastHeading() ? activeProduct()?.name : null) ?? pageTitle(current);
+                }}
+              />
+            }
           >
             {() => {
               const current = page();

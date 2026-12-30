@@ -1,21 +1,9 @@
-import { createEffect, createMemo, createSignal, feed, open, post, untrack } from "@lantharos/adler";
+import { createMemo, createSignal } from "@lantharos/adler";
 import { colors, Icon, Spinner, Switch, t } from "@luft/porcelain";
 import { Artwork, type ListingProps } from "../browse/tiles.tsx";
-import { inventory, preview, type Response } from "../store/data.ts";
-
-interface Extension {
-  id: string;
-  name: string;
-  state: string;
-  enabled: boolean;
-  problem?: string;
-}
-const extensionList = feed<Response<Extension[]>>("schelf.extensions");
-export const extensionStatus = createMemo(() => {
-  const result = extensionList();
-  return result && (result.error ?? "");
-});
-const changed = feed<{ id: string; error?: string }>("schelf.extension-result");
+import { inventory, preview } from "../store/data.ts";
+import { extensionList, extensionStatus, run } from "../extensions/state.tsx";
+import type { Extension } from "../../../settings/src/lib/bindings";
 
 let roster: Pick<Extension, "id" | "name">[] = [];
 export const extensionNames = createMemo(() => {
@@ -25,23 +13,12 @@ export const extensionNames = createMemo(() => {
   return roster;
 });
 
-const configure = (id: string) => open("luft-settings:extensions/" + encodeURIComponent(id));
-
 function ExtensionSwitch({ id, label }: { id: string; label: string }) {
   const [pending, setPending] = createSignal(false);
-  const [error, setError] = createSignal("");
-  const initial = untrack(changed);
-  createEffect(() => {
-    const result = changed();
-    if (result?.id === id && result !== initial) {
-      setPending(false);
-      setError(result.error ?? "");
-    }
-  });
   return () => {
     const extension = extensionList()?.data?.find((item) => item.id === id);
     if (!extension) return null;
-    const problem = error() || extension.problem;
+    const problem = extension.problem;
     return (
       <>
         {problem && <view class="text-muted text-sm min-w-0">{problem}</view>}
@@ -56,7 +33,7 @@ function ExtensionSwitch({ id, label }: { id: string; label: string }) {
               checked={extension.enabled}
               onChange={(on) => {
                 setPending(true);
-                post("schelf.extensions", { id, on });
+                run(on ? "enable" : "disable", { id }, undefined, () => setPending(false));
               }}
             />
           )
@@ -66,7 +43,7 @@ function ExtensionSwitch({ id, label }: { id: string; label: string }) {
   };
 }
 
-export function ExtensionControl({ id }: { id: string }) {
+export function ExtensionControl({ id, configure }: { id: string; configure: (id: string) => void }) {
   const label = t("store-extension-on");
   const settings = t("store-extension-settings");
   const present = createMemo(() => extensionList()?.data?.some((item) => item.id === id));
@@ -95,7 +72,7 @@ export function ExtensionControl({ id }: { id: string }) {
   );
 }
 
-export function InstalledExtensions({ items, show }: ListingProps) {
+export function InstalledExtensions({ items, show, configure }: ListingProps & { configure: (id: string) => void }) {
   const records = new Map(inventory()?.map((record) => [record.key, record]));
   return (
     <view class="flex-col gap-2">
@@ -103,9 +80,9 @@ export function InstalledExtensions({ items, show }: ListingProps) {
         const record = item.record ? records.get(item.record) : undefined;
         const id = record?.id ?? item.id;
         return (
-          <view class="items-center gap-3 bg-raised rounded-[16px] pr-4">
+          <view class="items-center gap-3 bg-raised rounded-[16px] p-1 pr-4">
             <view
-              class="grow w-0 items-center gap-3 px-3 h-[68px] rounded-[16px] hover:bg-hover active:bg-selected"
+              class="grow w-0 items-center gap-3 px-3 h-[60px] rounded-xl hover:bg-hover active:bg-selected"
               accessibility={{ role: "button", label: item.name }}
               onClick={() => (record ? show(item) : configure(id))}
             >

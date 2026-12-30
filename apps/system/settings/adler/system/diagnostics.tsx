@@ -1,7 +1,7 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { bytes, Button, Dialog, Scroll, TextField, t, formats } from "@luft/porcelain";
+import { bytes, Button, Dialog, Scroll, t, formats } from "@luft/porcelain";
 import { actionCard } from "../visual/choices";
-import { heading } from "../controls";
+import { Group, heading } from "../controls";
 import { info, jump, navigation } from "../sections/shared";
 import { close, confirm, openDialog, perform, task } from "./action";
 
@@ -40,35 +40,6 @@ export const about = feed<About | { error: string }>("settings.about");
 const problems = feed<Problem[]>("settings.problems");
 const time = (seconds: number) => new Date(seconds * 1000).toLocaleString(formats);
 
-export function rename(name: string) {
-  openDialog(() => {
-    const [value, set] = createSignal(name);
-    const job = task();
-    const invalid = () => !value().trim() || value().trim() === name;
-    const submit = () => {
-      if (!invalid()) job.run({ action: "rename", name: value().trim() });
-    };
-    return (
-      <Dialog
-        title={t("settings-about-rename-title")}
-        onClose={job.finish}
-        actions={<Button label={t("settings-about-rename")} primary busy={job.busy} disabled={invalid} onClick={submit} />}
-      >
-        <view class="text-sm text-muted">{t("settings-about-rename-description")}</view>
-        <TextField
-          label={t("settings-about-device-name")}
-          autoFocus
-          selectAll
-          value={value}
-          onChange={set}
-          onSubmit={submit}
-        />
-        {job.message}
-      </Dialog>
-    );
-  });
-}
-
 function incident(problem: Problem) {
   openDialog(() => (
     <Dialog width={550} title={t("settings-about-problem-gpu")} onClose={close}>
@@ -84,9 +55,14 @@ function incident(problem: Problem) {
                 <view class="text-sm text-muted">{item.detail}</view>
                 {item.action === "firmware-settings" &&
                   jump(t("settings-about-problem-firmware"), () =>
-                    confirm("settings-about-problem-firmware", "settings-restart-description", "settings-updates-restart", {
-                      action: "firmware",
-                    }),
+                    confirm(
+                      "settings-about-problem-firmware",
+                      "settings-restart-description",
+                      "settings-updates-restart",
+                      {
+                        action: "firmware",
+                      },
+                    ),
                   )}
               </view>
             ))}
@@ -226,7 +202,11 @@ export function RecentProblems() {
 export function Diagnostics() {
   return (
     <>
-      {jump(t("settings-other-systems"), () => perform("settings-other-systems", { action: "otherSystems" }, otherSystems))}
+      <Group>
+        {jump(t("settings-other-systems"), () =>
+          perform("settings-other-systems", { action: "otherSystems" }, otherSystems),
+        )}
+      </Group>
       {() => {
         const data = about();
         return (
@@ -234,34 +214,38 @@ export function Diagnostics() {
           "system" in data && (
             <>
               {heading("settings-about-software")}
-              <view class="items-center gap-3 py-2.5">
-                <view class="grow text-[15px]">{t("settings-about-system")}</view>
-                <view class="items-end flex-col gap-1">
-                  <view class="text-sm">{systemName(data)}</view>
-                  {!!data.built && (
-                    <view class="text-[13px] text-muted">
-                      {t("settings-about-built", {
-                        date: new Date(data.built * 1000).toLocaleDateString(formats, { dateStyle: "long" }),
-                      })}
-                    </view>
-                  )}
+              <Group>
+                <view class="items-center gap-3 py-2.5">
+                  <view class="grow text-[15px]">{t("settings-about-system")}</view>
+                  <view class="items-end flex-col gap-1">
+                    <view class="text-sm">{systemName(data)}</view>
+                    {!!data.built && (
+                      <view class="text-[13px] text-muted">
+                        {t("settings-about-built", {
+                          date: new Date(data.built * 1000).toLocaleDateString(formats, { dateStyle: "long" }),
+                        })}
+                      </view>
+                    )}
+                  </view>
                 </view>
-              </view>
-              {info("settings-about-desktop", "Kestrel")}
-              {info("settings-about-kernel", data.kernel)}
-              {info("settings-about-hostname", data.hostname)}
+                {info("settings-about-desktop", "Kestrel")}
+                {info("settings-about-kernel", data.kernel)}
+                {info("settings-about-hostname", data.hostname)}
+              </Group>
             </>
           )
         );
       }}
-      {jump(t("settings-security-hardware"), () =>
-        perform("settings-security-hardware", { action: "hardware" }, protection),
-      )}
-      {jump(t("settings-about-report"), () =>
-        confirm("settings-about-report", "settings-about-report-description", "settings-protection-continue", {
-          action: "report",
-        }),
-      )}
+      <Group>
+        {jump(t("settings-security-hardware"), () =>
+          perform("settings-security-hardware", { action: "hardware" }, protection),
+        )}
+        {jump(t("settings-about-report"), () =>
+          confirm("settings-about-report", "settings-about-report-description", "settings-protection-continue", {
+            action: "report",
+          }),
+        )}
+      </Group>
     </>
   );
 }

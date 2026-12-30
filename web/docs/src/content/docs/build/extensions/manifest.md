@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-`extension.toml` sits at the top of the extension's folder. Roof refuses an extension whose manifest doesn't parse, targets an API version it doesn't run, or declares something that doesn't fit; Settings shows why.
+`extension.toml` sits at the top of the extension's folder. Roof refuses an extension whose manifest doesn't parse, targets an API version it doesn't run, or declares something that doesn't fit; Schelf shows why.
 
 ## Fields
 
@@ -20,12 +20,12 @@ sidebar:
 | `[luft]` | `minimum` is the oldest version of Luft the extension runs on, such as `"1.2"` or `"1.2-nightly.21"`, where every nightly comes before the release it leads to. Schelf requires it, only installs the extension on a Luft that new, and Luft leaves it off until it's updated that far. `inside = true` asks the store to let each release run inside the desktop ([sharing an extension](/build/extensions/distributing/#in-schelf)) |
 | `[helper]` | `path` names a program in the folder that the API can start. `turned-off` is an optional list of arguments it runs with once when people turn the extension off or remove it, so it can undo what it changed outside its folder |
 | `[network]` | `hosts` names the hosts it connects to, such as `["api.example.com"]`. `listen` names the ports its helper takes connections on from other devices, such as `[{ port = 53317, protocol = "tcp" }, { port = 53317, protocol = "udp" }]` |
-| `[[settings]]` | Settings people change in Settings → Extensions, see below |
-| `[[shortcuts]]` | Keyboard shortcuts people can change in Settings → Devices → **Keyboard shortcuts**, see below |
+| `[[settings]]` | Settings people change in Schelf → Installed → Extensions, see below |
+| `[[shortcuts]]` | Keyboard shortcuts people can change in Settings → Devices → Keyboard → **Keyboard shortcuts**, see below |
 
 ## Permissions
 
-Permissions say what your extension uses. The API object only has the parts you asked for, Settings and Schelf show each permission to people in plain words, and schelf.store reviews a release that asks for more than the one before.
+Permissions say what your extension uses. The API object only has the parts you asked for, Schelf shows each permission to people in plain words, and schelf.store reviews a release that asks for more than the one before.
 
 Inside the desktop they're a declaration, not a sandbox. Extensions Schelf's store approved run inside Luft's desktop itself, in the same JavaScript environment, so nothing technically stops code there from reaching past the API object. People who install your extension trust you with their session, and the store's review and its approval of the extension and of any release that asks for more are what stand behind that trust. Use only the API object: it's what stays stable between versions. [How extensions run](/build/extensions/how-extensions-run/) explains what holds an extension in each place.
 
@@ -54,7 +54,7 @@ Everywhere else they're the wall. A release the store hasn't approved and an ext
 | `file-actions` | Add to the menu of files and folders in Rover | `fileActions` |
 | `calendar` | See your calendars and add one of its own | `calendar` |
 
-`locked-sounds` and `input-sounds` need `sounds` too, and `input-sounds` can't go with `audio-levels`. A `[helper]` gives `helper`. It's a native program, so Schelf shows that the extension runs one and scans it like any app. `[network]` with `hosts` gives `network`, and Settings and Schelf show its hosts as "Connect to api.example.com"; a release that adds a host asks again, like one that adds a permission. Ports under `listen` show in Settings as "Take connections from devices on your network". Luft's firewall lets devices on networks people marked as home reach those ports on the extension's helper, without asking again, and keeps them closed on public networks. `[[shortcuts]]` gives `shortcuts`.
+`locked-sounds` and `input-sounds` need `sounds` too, and `input-sounds` can't go with `audio-levels`. A `[helper]` gives `helper`. It's a native program, so Schelf shows that the extension runs one and scans it like any app. `[network]` with `hosts` gives `network`, and Schelf shows its hosts as "Connect to api.example.com"; a release that adds a host asks again, like one that adds a permission. Ports under `listen` show in Schelf as "Take connections from devices on your network". Luft's firewall lets devices on networks people marked as home reach those ports on the extension's helper, without asking again, and keeps them closed on public networks. `[[shortcuts]]` gives `shortcuts`.
 
 `typing` is the one to ask for least: an extension can only type within ten seconds of someone using it, and the taskbar shows that it did.
 
@@ -70,13 +70,13 @@ A sandboxed extension runs in a process of its own: it sees its own folder, read
 | `file-actions`, `chooseFiles` and a taskbar element's `onDrop` | They hand over your own files, which the sandbox can't open. `pickFiles` copies what people pick into the data folder instead |
 | `listen` under `[network]` | The sandbox has no network to listen on |
 
-A sandboxed extension that asks for one of these permissions, or for `listen`, doesn't run, and Settings says which it asked for; Schelf only installs such a release once the store approved it to run inside the desktop. `chooseFiles` rejects there. Ask only for what the sandbox has, and the same extension runs from your folder and from Schelf, before and after the store approved it.
+A sandboxed extension that asks for one of these permissions, or for `listen`, doesn't run, and Schelf says which it asked for; Schelf only installs such a release once the store approved it to run inside the desktop. `chooseFiles` rejects there. Ask only for what the sandbox has, and the same extension runs from your folder and from Schelf, before and after the store approved it.
 
 Roof answers what an extension reads at once, such as `session.active` or a setting, from a copy kept next to it, and does everything else a moment later. A call that returns nothing can't throw where it was made, so when Roof refuses it, such as `open` with a plain `http:` link, the reason goes to the desktop's log instead; one that returns a promise rejects it as it does inside the desktop. Arguments of the wrong kind turn the extension off with the reason. A callback that takes longer than ten seconds to return, or a stream of calls far faster than any desktop needs, turns it off too.
 
 ## Settings
 
-Each `[[settings]]` table is one setting. Settings draws it with Luft's own controls; an extension never brings its own interface into Settings.
+Each `[[settings]]` table is one setting. Schelf draws it with Luft's own controls.
 
 | Field | Means |
 | --- | --- |
@@ -87,7 +87,7 @@ Each `[[settings]]` table is one setting. Settings draws it with Luft's own cont
 | `depends` | A setting declared earlier; this one only shows while that one shows, and while it's on if it's a switch |
 | `when` | What `depends` has to be for the setting to show, instead of on: a list of values, or part of a slider's range |
 | `hidden` | `true` never shows the setting. The extension sets it with `settings.set`, and others can `depends` on it, such as a `choices` setting of what it found on the computer |
-| `page` | Another page of Settings the setting also shows on, under the extension's name: `sound` (needs `sounds` or `audio-levels`) or `input` (needs `typing` or `input-sounds`). `appearance` (needs `wallpaper`) and `taskbar` (needs `taskbar`) show on the extension's own page in Settings, even when it describes a page of its own that leaves them out |
+| `page` | Keeps the setting on the extension’s own page in Schelf even if a custom page leaves it out. Use `sound` with `sounds` or `audio-levels`, `input` with `typing` or `input-sounds`, `appearance` with `wallpaper`, or `taskbar` with `taskbar` |
 
 | Type | Value | Extra fields | Shows as |
 | --- | --- | --- | --- |
@@ -140,7 +140,7 @@ when = ["hands"]
 | `slider` | `[0, 1]` | At exactly these values |
 | `color` | `["accent"]` | While one of these is chosen |
 
-Conditions chain: when a setting hides, everything that depends on it hides too, whatever its own `when` says. So a setting that depends on `style` above only shows while `second-hand` shows. This works everywhere a setting appears: the extension's page, a page of its own, its rows on other pages of Settings and quick settings menus. In a [quick settings menu](/build/extensions/api/#quicksettings) of a toggle with its own `setting`, that switch counts as on, since people turn it on from there.
+Conditions chain: when a setting hides, everything that depends on it hides too, whatever its own `when` says. So a setting that depends on `style` above only shows while `second-hand` shows. This works everywhere a setting appears: the extension's page, a page of its own, and quick settings menus. In a [quick settings menu](/build/extensions/api/#quicksettings) of a toggle with its own `setting`, that switch counts as on, since people turn it on from there.
 
 A hidden setting keeps its value, and `settings.get` still returns it, so the extension decides what it means while it's hidden. A manifest is refused when `depends` names a setting declared later or not at all, when `when` has no values or a value the other setting can't have, when a range isn't on a slider or misses it entirely, when `when` comes without `depends`, or when `depends` names anything but a switch without a `when`.
 
@@ -148,11 +148,11 @@ Values are stored per account. A value that no longer fits after an update, such
 
 An option's `image` is a PNG, JPEG, WebP or SVG in the extension's folder, best at 3:2, showing what the option looks like.
 
-The page Settings shows for an extension lists these settings while it runs; turned off, it shows only its switch, what it can do and where it's from. An extension that needs more, such as lists of its own or values only it knows, describes a whole page with [`settingsPage`](/build/extensions/api/#settings-page); the settings declared here keep working inside it, `depends` included, and a section whose settings all hide disappears.
+The page Schelf shows for an extension lists these settings while it runs; turned off, it shows only its switch, what it can do and where it's from. An extension that needs more, such as lists of its own or values only it knows, describes a whole page with [`settingsPage`](/build/extensions/api/#settings-page); the settings declared here keep working inside it, `depends` included, and a section whose settings all hide disappears.
 
 ## Shortcuts
 
-Each `[[shortcuts]]` table is a keyboard shortcut that works anywhere but the lock screen while the extension runs. People see and change it in Settings → Devices → **Keyboard shortcuts**, under Extensions.
+Each `[[shortcuts]]` table is a keyboard shortcut that works anywhere but the lock screen while the extension runs. People see and change it in Settings → Devices → Keyboard → **Keyboard shortcuts**, under Extensions.
 
 | Field | Means |
 | --- | --- |

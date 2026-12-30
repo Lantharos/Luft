@@ -10,7 +10,8 @@ const fingers = ["index-finger", "thumb", "middle-finger", "ring-finger", "littl
   "right-" + f,
   "left-" + f,
 ]);
-const label = (finger: string, inline = false) => t("ui-finger-" + finger.replace(/-finger$/, "") + (inline ? ".inline" : ""));
+const label = (finger: string, inline = false) =>
+  t("ui-finger-" + finger.replace(/-finger$/, "") + (inline ? ".inline" : ""));
 const results: Record<string, string> = {
   "enroll-retry-scan": "retry",
   "enroll-swipe-too-short": "swipe-too-short",
@@ -117,7 +118,7 @@ export function Prints() {
               ),
             ),
           )}
-          {canAdd && jump(t("settings-users-fingerprint-add-open"), choose)}
+          {canAdd && jump(t("settings-users-fingerprint-add"), choose)}
         </Group>
       </>
     );

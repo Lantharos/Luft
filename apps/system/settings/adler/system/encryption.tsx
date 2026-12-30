@@ -1,9 +1,9 @@
 import { startupControls, type StartupState } from "./startup";
-import { homes } from "./homes";
+import type { Navigation } from "../pages";
 import { turnOn, unlocking } from "./unlocking";
 import { feed } from "@lantharos/adler";
 import { colors, Button, Spinner, t, percentPoints } from "@luft/porcelain";
-import { heading } from "../controls";
+import { Group, heading } from "../controls";
 import { computer, Feature, jump } from "../sections/shared";
 import { confirm, perform } from "./action";
 
@@ -38,13 +38,16 @@ interface Security {
       })
     | null;
 }
-const security = feed<Security>("settings.trust");
+export const security = feed<Security>("settings.trust");
 function summary(disk: Disk, withoutKey: boolean) {
   if (disk.encrypting === "after-restart") return t("settings-encryption-after-restart");
   if (disk.encrypting !== "no")
-    return t(disk.encrypting === "waiting" ? "settings-encryption-encrypting-paused" : "settings-encryption-encrypting", {
-      percent: percentPoints(Math.floor(disk.progress * 100)),
-    });
+    return t(
+      disk.encrypting === "waiting" ? "settings-encryption-encrypting-paused" : "settings-encryption-encrypting",
+      {
+        percent: percentPoints(Math.floor(disk.progress * 100)),
+      },
+    );
   if (!disk.encrypted)
     return t(disk.canEncrypt ? "settings-encryption-not-encrypted" : "settings-encryption-not-encrypted-reinstall");
   if (disk.privateHomes) return t(disk.unlock.includes("tpm") ? "settings-homes-trusted" : "settings-homes-signed-in");
@@ -53,10 +56,12 @@ function summary(disk: Disk, withoutKey: boolean) {
   if (disk.unlock.includes("tpm")) return t("settings-encryption-unlocks-chip");
   if (disk.unlock.includes("security-key")) return t("settings-encryption-unlocks-security-key");
   return t(
-    disk.unlock.includes("passphrase") ? "settings-encryption-unlocks-passphrase" : "settings-encryption-unlocks-recovery-key",
+    disk.unlock.includes("passphrase")
+      ? "settings-encryption-unlocks-passphrase"
+      : "settings-encryption-unlocks-recovery-key",
   );
 }
-export function Encryption() {
+export function Encryption({ open, visible }: Navigation) {
   return () => {
     const state = security();
     if (!state && !computer().preview) return <Spinner />;
@@ -96,37 +101,50 @@ export function Encryption() {
             {t(disk.encryptionCompliant ? "ui-row-managed" : "settings-encryption-pending")}
           </view>
         )}
-        {!state.required &&
-          disk.encrypting === "after-restart" &&
-          jump(t("settings-encryption-dont-encrypt"), () =>
-            confirm("settings-cancel-encryption", "settings-encryption-after-restart", "settings-encryption-dont-encrypt", {
-              action: "cancel",
-            }),
-          )}
+        {!state.required && disk.encrypting === "after-restart" && (
+          <Group>
+            {jump(t("settings-encryption-dont-encrypt"), () =>
+              confirm(
+                "settings-cancel-encryption",
+                "settings-encryption-after-restart",
+                "settings-encryption-dont-encrypt",
+                {
+                  action: "cancel",
+                },
+              ),
+            )}
+          </Group>
+        )}
         {(disk.encrypting === "encrypting" || disk.encrypting === "waiting") && (
           <view class="h-2 rounded-full bg-recess my-3 overflow-hidden">
             <view class="rounded-full" style={{ background: colors.accent, width: `${disk.progress * 100}%` }} />
           </view>
         )}
-        {disk.encrypted && disk.privateHomes && homes(disk, state.needsRecovery)}
-        {disk.encrypted && !disk.privateHomes && unlocking(disk, state.trust.tpm.usable, state.trust.secureBoot === "on")}
+        {disk.encrypted && disk.privateHomes && visible("signIn") && (
+          <Group>{jump(t("settings-homes-title"), () => open("signIn"))}</Group>
+        )}
+        {disk.encrypted &&
+          !disk.privateHomes &&
+          unlocking(disk, state.trust.tpm.usable, state.trust.secureBoot === "on")}
         {drives.available && (
           <>
             {heading("settings-encryption-drives")}
-            {jump(
-              t("settings-about-manage-drives"),
-              () => perform("settings-about-manage-drives", { action: "disks" }),
-              drives.changing
-                ? t(
-                    "settings-encryption-drive-" +
-                      (drives.changing.change === "decrypt" ? "decrypting" : "encrypting") +
-                      (drives.changing.state === "paused" ? "-paused" : ""),
-                    { percent: percentPoints(Math.floor(drives.changing.progress * 100)) },
-                  )
-                : drives.autoUnlock > 0
-                  ? t("settings-encryption-drives-auto-unlock", { count: drives.autoUnlock })
-                  : "",
-            )}
+            <Group>
+              {jump(
+                t("settings-about-manage-drives"),
+                () => perform("settings-about-manage-drives", { action: "disks" }),
+                drives.changing
+                  ? t(
+                      "settings-encryption-drive-" +
+                        (drives.changing.change === "decrypt" ? "decrypting" : "encrypting") +
+                        (drives.changing.state === "paused" ? "-paused" : ""),
+                      { percent: percentPoints(Math.floor(drives.changing.progress * 100)) },
+                    )
+                  : drives.autoUnlock > 0
+                    ? t("settings-encryption-drives-auto-unlock", { count: drives.autoUnlock })
+                    : "",
+              )}
+            </Group>
           </>
         )}
         {!computer().preview && startupControls(state.trust, disk.encrypted)}

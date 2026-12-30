@@ -43,12 +43,19 @@ export function section(id: string, ...rows: Child[]) {
 
 export const rowHeight = 52;
 
-export function row(label: string, control: Child) {
+export function row(label: string, control: Child, description?: string) {
   return (
     <view class="py-1 items-center justify-between gap-4" style={{ minHeight: rowHeight }}>
-      <view class="text-[15px] font-medium text-text truncate" style={{ shrink: 1 }}>
-        {label}
-      </view>
+      {description ? (
+        <view class="grow min-w-0 gap-1 py-2 flex-col">
+          <view class="text-[15px] font-medium">{label}</view>
+          <view class="text-sm text-muted">{description}</view>
+        </view>
+      ) : (
+        <view class="text-[15px] font-medium text-text truncate" style={{ shrink: 1 }}>
+          {label}
+        </view>
+      )}
       {control}
     </view>
   );

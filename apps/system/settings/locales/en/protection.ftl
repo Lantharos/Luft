@@ -600,6 +600,8 @@ settings-encryption-chip-needs-secure-boot = Turn on Secure Boot in your compute
 settings-privacy-more = More privacy settings
 
 settings-homes-title = Encrypted accounts
+settings-homes-trusted-on = Trusted startup is on
+settings-homes-password-unlock = Password at startup
 settings-homes-signed-in = Your sign-in password unlocks your files and installed packages.
 settings-homes-trusted = If startup changes, you’ll need your recovery key to sign in.
 settings-homes-add = Add account

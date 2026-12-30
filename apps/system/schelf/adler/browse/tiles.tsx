@@ -34,7 +34,9 @@ export function Products({
   const tileWidth = createMemo(() => {
     const span = width() + 12;
     const target = (compact ? 213 : 296) * textScale();
-    const columns = Math.max(1, Math.min(items.length, Math.floor(span / target)));
+    const capacity = Math.max(1, Math.floor(span / target));
+    const rows = Math.max(1, Math.ceil(items.length / capacity));
+    const columns = Math.max(1, Math.ceil(items.length / rows));
     return Math.max(0, Math.floor(span / columns) - 12);
   });
   return (

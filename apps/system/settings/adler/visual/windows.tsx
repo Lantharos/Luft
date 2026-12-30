@@ -8,7 +8,7 @@ import { AppRow, chooseApp } from "../sections/apps";
 import { jump, setDialog } from "../sections/shared";
 import { Slider } from "../devices/brightness";
 import type { Navigation } from "../pages";
-import { shortcuts } from "../keyboard/shortcuts";
+import { MoreButton } from "../sections/dashboard";
 import {
   GAPS,
   LAYOUTS,
@@ -185,7 +185,8 @@ function more() {
               })
             }
             <view
-              class="h-12 gap-3 px-2 items-center hover:bg-hover rounded-xl"
+              class="h-12 gap-3 px-3 items-center hover:bg-hover rounded-xl"
+              style={{ margin: [0, -12, 0, -12] }}
               onClick={addApp}
               accessibility={{ role: "button", label: t("settings-see-through-add") }}
             >
@@ -266,11 +267,7 @@ export function Windows({ visible, open }: Navigation) {
                   )}
                 </view>
               </view>
-              {visible("keyboard") &&
-                actionCard("settings-tiling-shortcuts", "keyboard", () => {
-                  open("keyboard");
-                  shortcuts();
-                })}
+              {visible("shortcuts") && actionCard("settings-tiling-shortcuts", "keyboard", () => open("shortcuts"))}
             </view>
           )
         }
@@ -285,15 +282,7 @@ export function Windows({ visible, open }: Navigation) {
         </view>
       </view>
       <view>
-        <view
-          class="items-center gap-2 h-9 rounded-xl bg-hover hover:bg-selected px-4"
-          style={{ pressed: { opacity: 0.8 } }}
-          accessibility={{ role: "button", label: t("settings-more") }}
-          onClick={more}
-        >
-          <Icon name="ellipsis" size={15} color={colors.muted} />
-          <view class="text-sm font-medium">{t("settings-more")}</view>
-        </view>
+        <MoreButton onClick={more} />
       </view>
     </view>
   );

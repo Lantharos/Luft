@@ -9,7 +9,6 @@ import { join } from "./network/wifi";
 import { wireguard, preshared } from "./network/vpn";
 import { connectionDetails, speed } from "./network/details";
 import { channelOf } from "../../src/lib/panels/connections/network/channel";
-import { editProfile } from "./network/profile";
 import { firewall } from "./network/firewall";
 import { Traffic } from "../visual/traffic";
 import { NavTile } from "../visual/navigation";
@@ -20,7 +19,17 @@ import { Group, heading, row } from "../controls";
 import { computer, Feature, dialog, setDialog, jump } from "../sections/shared";
 import { Action, loading, close, confirm, run, scroll, message } from "./common";
 
-export function Connections({ proxy, post, extras }: { proxy: () => Child; post: Child; extras: Child }) {
+export function Connections({
+  proxy,
+  post,
+  extras,
+  editProfile,
+}: {
+  editProfile: (path: string) => void;
+  proxy: () => Child;
+  post: Child;
+  extras: Child;
+}) {
   const status = feed<Network | null>("settings.network");
   const failed = feed<Failure>("settings.network.failed");
   let previous = failed();
@@ -36,7 +45,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
   const { preview } = computer();
   const wifi = createMemo(() => status()?.wifi);
   const wireless = createMemo(() => wifi()?.networks.find((n) => n.state === "connected"));
-  const wired = createMemo(() => wireless() ? undefined : status()?.wired.find((n) => n.state === "connected"));
+  const wired = createMemo(() => (wireless() ? undefined : status()?.wired.find((n) => n.state === "connected")));
   const device = createMemo(() => (wireless() ? wifi()?.device : wired()?.device));
   const profile = createMemo(() => wireless()?.saved ?? wired()?.connection);
   const [rules, setRules] = createSignal<Firewall | null>(null);
@@ -80,7 +89,9 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
             <view class="text-sm text-muted truncate">
               {() =>
                 wireless()
-                  ? t("settings-network-link-connected") + " · " + t("settings-network-security-" + wireless()!.security)
+                  ? t("settings-network-link-connected") +
+                    " · " +
+                    t("settings-network-security-" + wireless()!.security)
                   : wired()
                     ? wired()!.speed
                       ? t("settings-network-wired-connected", { speed: speed(wired()!.speed!) })
@@ -94,17 +105,24 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
           {() =>
             device() &&
             allowedPath(wireless() ? "network/wifi" : "network/ethernet") && (
-              <Button label={t("settings-network-details")} onClick={() => {
-                const ssid = wireless()?.ssid;
-                connectionDetails(device()!, ssid ?? wiredTitle(wired()!), ssid);
-              }} />
+              <Button
+                label={t("settings-network-details")}
+                onClick={() => {
+                  const ssid = wireless()?.ssid;
+                  connectionDetails(editProfile, device()!, ssid ?? wiredTitle(wired()!), ssid);
+                }}
+              />
             )
           }
           {() =>
             !preview &&
             allowedPath("network/wifi") &&
             wifi()?.hardwareEnabled && (
-              <Switch label={t("settings-network-wifi")} checked={() => !!wifi()?.enabled} onChange={(on) => run("wifi", on)} />
+              <Switch
+                label={t("settings-network-wifi")}
+                checked={() => !!wifi()?.enabled}
+                onChange={(on) => run("wifi", on)}
+              />
             )
           }
         </view>
@@ -180,7 +198,10 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
                           />
                         )}
                         {!v.managed && (
-                          <Button label={t("settings-network-remove-action")} onClick={() => remove(v.connection, v.name)} />
+                          <Button
+                            label={t("settings-network-remove-action")}
+                            onClick={() => remove(v.connection, v.name)}
+                          />
                         )}
                         <Action
                           label={t(v.active ? "settings-network-disconnect" : "settings-network-connect")}
@@ -205,7 +226,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
           )}
         </Dialog>
       ));
-    const ethernet = (link: Wired) => connectionDetails(link.device, link.name || wiredTitle(link));
+    const ethernet = (link: Wired) => connectionDetails(editProfile, link.device, link.name || wiredTitle(link));
     if (!preview) onSection("network/firewall", firewall);
     if (!preview || vpns.length) onSection("network/vpn", vpn);
     if (wired.length)
@@ -229,13 +250,18 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
                       n.ssid,
                       <view class="items-center gap-3">
                         <view class="text-sm text-muted">{percentPoints(n.strength)}</view>
-                        {!preview && n.saved && known.some((k) => k.connection === n.saved && !k.managed) && edit(n.saved)}
+                        {!preview &&
+                          n.saved &&
+                          known.some((k) => k.connection === n.saved && !k.managed) &&
+                          edit(n.saved)}
                         {n.state === "connecting" ? (
                           <Spinner />
                         ) : (
                           !preview && (
                             <Button
-                              label={t(n.state === "connected" ? "settings-network-disconnect" : "settings-network-connect")}
+                              label={t(
+                                n.state === "connected" ? "settings-network-disconnect" : "settings-network-connect",
+                              )}
                               onClick={() =>
                                 n.state === "connected"
                                   ? run("disconnect", wifi.device)
@@ -261,7 +287,8 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
               title={t("settings-network-vpn")}
               icon="shield"
               value={
-                vpns.find((v) => v.active)?.name ?? t(vpns.length ? "settings-network-vpn-off" : "settings-network-vpn-none")
+                vpns.find((v) => v.active)?.name ??
+                t(vpns.length ? "settings-network-vpn-off" : "settings-network-vpn-none")
               }
               onClick={vpn}
             />
@@ -307,7 +334,9 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
     if (extras) return true;
     const data = status();
     return (
-      !preview && !!data && !!(data.airplane || (allowedPath("network/wifi") && (data.known.length || data.wifi?.enabled)))
+      !preview &&
+      !!data &&
+      !!(data.airplane || (allowedPath("network/wifi") && (data.known.length || data.wifi?.enabled)))
     );
   });
   const advanced = () => {
@@ -332,7 +361,10 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
                           !n.managed && (
                             <view class="gap-2 items-center">
                               {edit(n.connection)}
-                              <Button label={t("settings-network-forget")} onClick={() => remove(n.connection, n.ssid)} />
+                              <Button
+                                label={t("settings-network-forget")}
+                                onClick={() => remove(n.connection, n.ssid)}
+                              />
                             </view>
                           ),
                         ),

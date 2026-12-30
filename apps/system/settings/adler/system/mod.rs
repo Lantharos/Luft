@@ -64,7 +64,7 @@ impl Maintenance {
                     }
                 });
             })),
-            "encryption" | "home" | "privacy" => Some(spawn(async move {
+            "encryption" | "home" | "privacy" | "accounts" | "signIn" => Some(spawn(async move {
                 let (trust, drives) = tokio::join!(TRUST.changes(), DRIVES.changes());
                 publish(&out).await;
                 let mut changes =
@@ -104,7 +104,6 @@ enum Action {
     Firmware,
     Report,
     Hardware,
-    Users,
     Disks,
     Rename { name: String },
     Enrollment(settings_lib::joining::Code),
@@ -149,16 +148,17 @@ async fn perform(out: &Sender, action: Action) -> Result<Value, String> {
         }
         Action::Cancel => json!(call::<_, ()>(&TRUST, "CancelSystemDiskEncryption", &()).await?),
         Action::VerifyHome(key) => json!(homes::check(key).await?),
-        Action::Home(change) => json!(homes::change(change).await?),
+        Action::Home(change) => {
+            homes::change(change).await?;
+            out.send("settings.users", &settings_lib::users(Empty {}).await.ok());
+            Value::Null
+        }
         Action::Save { key } => json!(recovery::save(&key).await?),
         Action::Print { key } => json!(recovery::print(&key).await?),
         Action::OnBattery => json!(power::on_battery(luft_dbus::system().await?).await),
         Action::Restart => json!(power::restart().await?),
         Action::Firmware => json!(power::restart_to_firmware().await?),
         Action::Hardware => json!(settings_lib::security::hsi::read().await?),
-        Action::Users => {
-            json!({"accounts":settings_lib::users(Empty{}).await?, "add":luft_policy::Policy::load().accounts.add})
-        }
         Action::Report => json!(about::report::report(Token { token: None }).await?),
         Action::Disks => json!(about::launch_disks("file:///", None)?),
         Action::Rename { name } => {

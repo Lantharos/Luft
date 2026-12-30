@@ -11,6 +11,11 @@ static SCHELF: luft_i18n::Localizer = luft_i18n::localizer!(
     ["schelf", "pages", "install", "developer"]
 );
 
+static EXTENSIONS: luft_i18n::Localizer = luft_i18n::localizer!(
+    "../system/settings/locales",
+    ["personalization", "settings"]
+);
+
 struct Activation {
     page: Option<String>,
     token: Option<String>,
@@ -90,14 +95,14 @@ fn open(
         let size = if installer.is_some() {
             (496, 396)
         } else {
-            (1036, 672)
+            (1240, 860)
         };
         let close = activations.clone();
         let result = luft_native::run_independent(
             luft_native::App {
                 slug: "schelf",
                 title: "Schelf".into(),
-                catalogs: &[&SCHELF],
+                catalogs: &[&SCHELF, &EXTENSIONS],
             },
             role,
             size,

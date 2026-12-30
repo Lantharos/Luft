@@ -1,5 +1,3 @@
-import { allowedPath } from "../visibility";
-import { onSection } from "../launch";
 import { apps, feed } from "@lantharos/adler";
 import { Button, Dialog, t, colors } from "@luft/porcelain";
 import type { Model, Overview } from "../../src/lib/bindings";
@@ -7,7 +5,7 @@ import { Group, heading, change, read, segment, toggle } from "../controls";
 import { computer, jump, navigation, picker, setDialog } from "../sections/shared";
 import { Action, close, scroll, message } from "../connections/common";
 import { dictate, shown, assign, keys, collision, replace, editable } from "./bindings";
-import { record, shortcuts } from "./shortcuts";
+import { record } from "./shortcuts";
 
 const info = feed<Overview | null>("settings.dictation");
 const hasCopilot = () => feed<boolean>("settings.copilot")() || read<boolean>("copilot.seen");
@@ -160,66 +158,58 @@ function copilot() {
     </>
   );
 }
-export const keyboardVisible = (page: "shortcuts" | "dictation") => allowedPath("input/" + page);
-
-export function KeyboardTools() {
-  if (keyboardVisible("shortcuts")) onSection("input/shortcuts", shortcuts);
+export function Copilot() {
+  return () => hasCopilot() && copilot();
+}
+export function Dictation() {
   return (
-    <>
-      {keyboardVisible("shortcuts") && <Group>{jump(t("settings-shortcuts-title"), shortcuts)}</Group>}
-      {keyboardVisible("dictation") && (
-        <Group spaced>
-          {() => {
-            const data = info();
-            if (data === undefined) return;
-            if (!data)
-              return (
-                <view class="items-center justify-between py-3 gap-3">
-                  <view class="text-[15px] font-medium">{t("settings-dictation-title")}</view>
-                  <view class="text-sm text-muted">{t("settings-dictation-not-installed")}</view>
-                </view>
-              );
-            const options = [
-              { id: "", label: t("settings-dictation-language-automatic-current", { language: data.language.name }) },
-              ...data.languages
-                .filter((l) => data.engines.includes(l.engine))
-                .map((l) => ({ id: l.code, label: l.name })),
-            ];
-            return (
-              <>
-                {toggle("dictation.enabled", "settings-dictation-title")}
-                {() => {
-                  const binding = dictate();
-                  return binding && jump(t("settings-dictation-shortcut"), dictationKeys, shown(binding.values));
-                }}
-                {picker(
-                  t("settings-dictation-language"),
-                  options,
-                  () => read<string>("dictation.language"),
-                  (language) => change({ "dictation.language": language }),
-                )}
-                {data.engines.length > 1 &&
-                  segment(
-                    "settings-dictation-engine",
-                    () => read("dictation.engine"),
-                    [
-                      ["automatic", "settings-dictation-engine-automatic"],
-                      ...data.engines.map((id): [string, string] => [id, engineName[id]]),
-                    ],
-                    (engine) => change({ "dictation.engine": engine }),
-                  )}
-                {jump(t("settings-dictation-models"), models, () => {
-                  const language = data.languages.find((l) => l.code === read("dictation.language")) ?? data.language;
-                  const engine = data.engines.find((e) => e === read("dictation.engine")) ?? language.engine;
-                  const m = data.models.find((m) => m.engine === engine);
-                  return m ? m.name : t("settings-dictation-language-unavailable", { language: language.name });
-                })}
-              </>
-            );
-          }}
-        </Group>
-      )}
-      {() => hasCopilot() && copilot()}
-    </>
+    <Group>
+      {() => {
+        const data = info();
+        if (data === undefined) return;
+        if (!data)
+          return (
+            <view class="items-center justify-between py-3 gap-3">
+              <view class="text-[15px] font-medium">{t("settings-dictation-title")}</view>
+              <view class="text-sm text-muted">{t("settings-dictation-not-installed")}</view>
+            </view>
+          );
+        const options = [
+          { id: "", label: t("settings-dictation-language-automatic-current", { language: data.language.name }) },
+          ...data.languages.filter((l) => data.engines.includes(l.engine)).map((l) => ({ id: l.code, label: l.name })),
+        ];
+        return (
+          <>
+            {toggle("dictation.enabled", "settings-dictation-title")}
+            {() => {
+              const binding = dictate();
+              return binding && jump(t("settings-dictation-shortcut"), dictationKeys, shown(binding.values));
+            }}
+            {picker(
+              t("settings-dictation-language"),
+              options,
+              () => read<string>("dictation.language"),
+              (language) => change({ "dictation.language": language }),
+            )}
+            {data.engines.length > 1 &&
+              segment(
+                "settings-dictation-engine",
+                () => read("dictation.engine"),
+                [
+                  ["automatic", "settings-dictation-engine-automatic"],
+                  ...data.engines.map((id): [string, string] => [id, engineName[id]]),
+                ],
+                (engine) => change({ "dictation.engine": engine }),
+              )}
+            {jump(t("settings-dictation-models"), models, () => {
+              const language = data.languages.find((l) => l.code === read("dictation.language")) ?? data.language;
+              const engine = data.engines.find((e) => e === read("dictation.engine")) ?? language.engine;
+              const m = data.models.find((m) => m.engine === engine);
+              return m ? m.name : t("settings-dictation-language-unavailable", { language: language.name });
+            })}
+          </>
+        );
+      }}
+    </Group>
   );
 }

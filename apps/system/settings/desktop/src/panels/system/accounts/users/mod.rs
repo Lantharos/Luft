@@ -117,11 +117,15 @@ pub async fn choose_picture(Empty {}: Empty) -> Result<bool, String> {
     Ok(true)
 }
 
+pub async fn rename_user(name: &str) -> Result<(), String> {
+    change("SetRealName", &name.trim()).await
+}
+
 pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
     let window = window
         .command_async("users", users)
         .command_async("users_rename", |UserRename { name }| async move {
-            change("SetRealName", &name.trim()).await
+            rename_user(&name).await
         })
         .command_async("users_choose_picture", choose_picture)
         .command_async("users_change_password", password::change);

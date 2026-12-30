@@ -4,13 +4,10 @@ import { close, scroll } from "../connections/common";
 import { setDialog } from "./shared";
 
 export function more(title: string, render: () => Child, action = "settings-more") {
-  const label = t(action);
   return (
-    <view class="mt-7">
-      <view
-        class="items-center gap-2 h-[38px] px-4 rounded-full bg-hover hover:bg-selected"
-        style={{ pressed: { background: colors.selected } }}
-        accessibility={{ role: "button", label }}
+    <view class="mt-5">
+      <MoreButton
+        label={t(action)}
         onClick={() =>
           setDialog(() => () => (
             <Dialog
@@ -23,10 +20,21 @@ export function more(title: string, render: () => Child, action = "settings-more
             </Dialog>
           ))
         }
-      >
-        <Icon name="ellipsis" size={15} color={colors.muted} />
-        <view class="text-sm font-medium">{label}</view>
-      </view>
+      />
+    </view>
+  );
+}
+
+export function MoreButton({ label = t("settings-more"), onClick }: { label?: string; onClick: () => void }) {
+  return (
+    <view
+      class="items-center gap-2 h-9 px-4 rounded-xl bg-hover hover:bg-selected"
+      style={{ pressed: { background: colors.selected } }}
+      accessibility={{ role: "button", label }}
+      onClick={onClick}
+    >
+      <Icon name="ellipsis" size={15} color={colors.muted} />
+      <view class="text-sm font-medium">{label}</view>
     </view>
   );
 }

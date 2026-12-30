@@ -21,7 +21,9 @@ import { t, percent, percentPoints } from "@luft/porcelain";
 import { Colors } from "./visual/colors";
 import { Cursors, CursorStore } from "./visual/cursors";
 import { Displays, Language, Power } from "./sections/devices";
-import { ExtensionsPage } from "./extensions/page";
+import { SignIn } from "./accounts/signin";
+import { Shortcuts } from "./keyboard/shortcuts";
+import { Dictation } from "./keyboard/dictation";
 import { AccountsPage, NetworkPage } from "./sections/services";
 import { Keyboard, Mouse, Pen } from "./sections/input";
 import { Apps, Defaults } from "./sections/applications";
@@ -33,6 +35,7 @@ import { Fonts, TextSize, textSize } from "./previews";
 import { Group, adjust, change, read, toggle } from "./controls";
 
 export interface Navigation {
+  editProfile(path: string): void;
   open(id: Destination): void;
   visible(id: Destination): boolean;
 }
@@ -118,7 +121,9 @@ export const panels = {
   power: { title: "settings-page-power", icon: "battery-charging", body: Power },
   language: { title: "settings-page-language", icon: "languages", body: Language },
   apps: { title: "settings-page-apps", icon: "layout-grid", body: Apps },
-  extensions: { title: "settings-page-extensions", icon: "puzzle", body: ExtensionsPage },
+  signIn: { title: "settings-users-sign-in", icon: "key-round", body: SignIn },
+  shortcuts: { title: "settings-shortcuts-title", icon: "keyboard", body: Shortcuts },
+  dictation: { title: "settings-dictation-title", icon: "mic", body: Dictation },
   accounts: { title: "settings-page-accounts", icon: "user-round", body: AccountsPage },
   system: { title: "settings-page-system", icon: "monitor-cog", body: System },
   gust: {

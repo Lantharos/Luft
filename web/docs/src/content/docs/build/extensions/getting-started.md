@@ -18,7 +18,7 @@ com.example.Hello/
     de/hello.ftl
 ```
 
-The folder's name is the extension's id, in reverse DNS. Put it in `~/.local/share/luft/extensions/` and it runs: Luft starts it in a sandbox of its own and lists it in **Settings → Extensions**, where you can turn it off and on again after a change. In your folder it gets the API object with every part but the few that draw inside the desktop itself, listed in the [manifest reference](/build/extensions/manifest/#in-a-sandbox). What it prints goes to the desktop's log, `journalctl --user -u kestrel -f`.
+The folder's name is the extension's id, in reverse DNS. Put it in `~/.local/share/luft/extensions/` and it runs: Luft starts it in a sandbox of its own and lists it in **Schelf → Installed → Extensions**, where you can turn it off and on again after a change. In your folder it gets the API object with every part but the few that draw inside the desktop itself, listed in the [manifest reference](/build/extensions/manifest/#in-a-sandbox). What it prints goes to the desktop's log, `journalctl --user -u kestrel -f`.
 
 ## The manifest
 
@@ -40,7 +40,7 @@ label = "loud"
 default = false
 ```
 
-`api` is the version of the extension API it's written for, and `[luft] minimum` the oldest version of Luft it runs on. `permissions` lists what it uses beyond the basics; the API object only has the parts it asked for, and people see the list before they install it. From your own folder that list is all it can do; inside the desktop it's a declaration, as the [manifest reference](/build/extensions/manifest/#permissions) explains. Every setting appears in Settings → Extensions with Luft's own controls. The [manifest reference](/build/extensions/manifest/) has every field.
+`api` is the version of the extension API it's written for, and `[luft] minimum` the oldest version of Luft it runs on. `permissions` lists what it uses beyond the basics; the API object only has the parts it asked for, and people see the list before they install it. From your own folder that list is all it can do; inside the desktop it's a declaration, as the [manifest reference](/build/extensions/manifest/#permissions) explains. Every setting appears in Schelf → Installed → Extensions with Luft's own controls. The [manifest reference](/build/extensions/manifest/) has every field.
 
 ## The code
 
@@ -87,7 +87,7 @@ loud = Shout
     .description = Says it louder
 ```
 
-`extension-name` and `extension-description` translate the manifest's name and description. A setting's `label` names a message: its value is the title in Settings, its `.description` attribute the line under it. When the language changes, Roof turns the extension off and on again, so plain `t()` calls are all it needs.
+`extension-name` and `extension-description` translate the manifest's name and description. A setting's `label` names a message: its value is the title in Schelf, its `.description` attribute the line under it. When the language changes, Roof turns the extension off and on again, so plain `t()` calls are all it needs.
 
 ## Trying it
 
@@ -98,7 +98,7 @@ gdbus call --session --dest com.lantharos.Roof.Extensions --object-path /com/lan
   --method com.lantharos.Roof.Extensions.Reload com.example.Hello
 ```
 
-It shows up in Settings → Extensions. If it throws while it turns on, or later from something Roof calls, Roof turns it off, says so in a notification, and Settings shows the error.
+It shows up in Schelf → Installed → Extensions. If it throws while it turns on, or later from something Roof calls, Roof turns it off, says so in a notification, and Schelf shows the error.
 
 ## Trying it inside the desktop
 

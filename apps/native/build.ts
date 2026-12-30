@@ -28,6 +28,8 @@ async function searchRows() {
   const extra = {
     "network/ethernet": ["page-ethernet"],
     accessibility: ["accessibility-motion"],
+    accounts: ["users-name-title", "users-password-change-title"],
+    "security/encryption": ["homes-enable", "homes-create"],
     text: ["fonts-all", "appearance-text-size"],
     colors: ["appearance-accent", "appearance-schedule", "appearance-corners", "appearance-pure-black"],
     icons: ["appearance-theme-apps"],

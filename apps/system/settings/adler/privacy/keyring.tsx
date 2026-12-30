@@ -94,7 +94,9 @@ function showKey(key: SshKey) {
       <view class="text-sm font-medium">{fingerprint}</view>
       {() => {
         const current = status()?.ssh?.keys.find((entry) => entry.fingerprint === fingerprint);
-        return current && control(text("ssh-confirm"), current.confirm, "confirm", (confirm) => ({ fingerprint, confirm }));
+        return (
+          current && control(text("ssh-confirm"), current.confirm, "confirm", (confirm) => ({ fingerprint, confirm }))
+        );
       }}
     </Dialog>
   ));
@@ -104,7 +106,13 @@ function access(data: Access) {
   const forget = (app: string, key: string) =>
     confirm(text("forget-title", { app }), text("forget-description", { app }), text("forget"), "forget", key);
   const clear = () =>
-    confirm(text("history-clear-title"), text("history-clear-confirm"), text("history-clear-button"), "clear", undefined);
+    confirm(
+      text("history-clear-title"),
+      text("history-clear-confirm"),
+      text("history-clear-button"),
+      "clear",
+      undefined,
+    );
   setDialog(() => () => (
     <Dialog
       title={text("apps")}
@@ -174,24 +182,34 @@ export function KeyringPage() {
             </Group>
             {ssh && (
               <>
-                {heading("settings-passwords-ssh")}
-                <Group>
-                  {[...ssh.keys]
-                    .sort((a, b) => b.added - a.added)
-                    .map((key) =>
-                      jump(
-                        key.name || text("ssh-unnamed"),
-                        () => showKey(key),
-                        key.loaded ? key.kind && kinds[key.kind] : text("ssh-put-away"),
-                      ),
+                {heading(
+                  "settings-passwords-ssh",
+                  <Button label={text("ssh-add-row")} onClick={() => createKey(ssh.chipKeys)} />,
+                )}
+                {(ssh.keys.length > 0 || ssh.socket) && (
+                  <Group>
+                    {[...ssh.keys]
+                      .sort((a, b) => b.added - a.added)
+                      .map((key) =>
+                        jump(
+                          key.name || text("ssh-unnamed"),
+                          () => showKey(key),
+                          key.loaded ? key.kind && kinds[key.kind] : text("ssh-put-away"),
+                        ),
+                      )}
+                    {ssh.socket && (
+                      <view class="gap-3 items-center py-2">
+                        <view class="grow min-w-0 rounded-[10px] bg-recess px-3 h-9 items-center">
+                          <view class="text-sm truncate-middle">{"export SSH_AUTH_SOCK=" + ssh.socket}</view>
+                        </view>
+                        <Button
+                          label={t("ui-edit-copy")}
+                          onClick={() => copyText("export SSH_AUTH_SOCK=" + ssh.socket)}
+                        />
+                      </view>
                     )}
-                  {jump(text("ssh-add-row"), () => createKey(ssh.chipKeys))}
-                  {ssh.socket &&
-                    row(
-                      "export SSH_AUTH_SOCK=" + ssh.socket,
-                      <Button label={t("ui-edit-copy")} onClick={() => copyText("export SSH_AUTH_SOCK=" + ssh.socket)} />,
-                    )}
-                </Group>
+                  </Group>
+                )}
               </>
             )}
           </>

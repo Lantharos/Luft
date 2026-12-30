@@ -86,11 +86,11 @@ export function navigation(label: string, icon: Child, go: () => void, value?: C
 function linkRow(label: string, go: () => void, value?: Child, icon?: Child, open?: () => boolean) {
   return (
     <view
-      class="items-center rounded-[12px] px-2 gap-3 hover:bg-hover"
+      class="items-center rounded-[12px] px-3 gap-3 hover:bg-hover"
       style={{
         minHeight: rowHeight,
         pressed: { background: colors.selected },
-        margin: icon ? undefined : [0, -8, 0, -8],
+        margin: [0, -12, 0, -12],
       }}
       onClick={go}
       accessibility={{ role: "button", label }}

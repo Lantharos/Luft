@@ -12,6 +12,8 @@ fn scheme(proxy: &DBusProxy, key: &str) -> Option<Value> {
     let colors = proxy
         .cached_property(key)?
         .get::<HashMap<String, String>>()?;
+    let surface = colors.get("surface")?;
+    let black = surface.parse::<OpaqueColor<Oklch>>().ok()?.components[0] == 0.0;
     let primary = colors.get("primary")?;
     let [light, chroma, hue] = primary.parse::<OpaqueColor<Oklch>>().ok()?.components;
     let plate = |offset: f32, saturation: f32| {
@@ -27,11 +29,11 @@ fn scheme(proxy: &DBusProxy, key: &str) -> Option<Value> {
         "accent": primary,
         "secondary": colors.get("secondary")?,
         "tertiary": colors.get("tertiary")?,
-        "surface": colors.get(if key == "DarkColors" { "surfaceContainer" } else { "surface" })?,
-        "recess": colors.get(if key == "DarkColors" { "surfaceDim" } else { "surfaceContainerLow" })?,
+        "surface": colors.get(if key == "DarkColors" && !black { "surfaceContainer" } else { "surface" })?,
+        "recess": colors.get(if black { "surfaceContainer" } else if key == "DarkColors" { "surfaceDim" } else { "surfaceContainerLow" })?,
         "toolbar": colors.get(if key == "DarkColors" { "surfaceContainerHighest" } else { "surfaceContainer" })?,
         "pressed": colors.get(if key == "DarkColors" { "surfaceVariant" } else { "surfaceContainerLowest" })?,
-        "glass": format!("{}{}", colors.get("surface")?, if key == "DarkColors" { "85" } else { "a8" }),
+        "glass": format!("{}{}", surface, if key == "DarkColors" { "85" } else { "a8" }),
         "text": colors.get("onSurface")?,
         "soft": colors.get("onSurfaceVariant")?,
         "muted": colors.get("outline")?,

@@ -1,10 +1,9 @@
 import { createSignal } from "@lantharos/adler";
-import { Dialog, Switch, t } from "@luft/porcelain";
+import { Button, Switch, t } from "@luft/porcelain";
 import type { Ip, Profile } from "../../../src/lib/bindings";
-import { setDialog } from "../../sections/shared";
 import { dropdown } from "../../devices/dropdown";
-import { heading, row, segment } from "../../controls";
-import { Action, close, field, run, scroll } from "../common";
+import { Group, heading, row, segment } from "../../controls";
+import { Action, field, run, loading } from "../common";
 import { routes } from "./routes";
 import { linkSettings, wifiSettings } from "./security";
 import { list } from "./vpn";
@@ -69,8 +68,20 @@ function ipForm(family: string, ip: Ip) {
     ),
   };
 }
-export function editProfile(path: string) {
-  run<Profile>("profile", path, (profile) => {
+export function ProfileEditor({ path, back }: { path: string; back: () => void }) {
+  const [loaded, setProfile] = createSignal<Profile | undefined>(undefined);
+  const [problem, setError] = createSignal("");
+  run<Profile>("profile", path, setProfile, undefined, setError);
+  return () => {
+    const profile = loaded();
+    if (!profile)
+      return problem() ? (
+        <Group>
+          <view class="py-3">{problem}</view>
+        </Group>
+      ) : (
+        loading()
+      );
     const name = field("settings-network-name", profile.name);
     const autoconnect = toggle("settings-network-autoconnect", profile.autoconnect);
     const allUsers = toggle("settings-network-all-users", profile.allUsers);
@@ -94,12 +105,11 @@ export function editProfile(path: string) {
       },
       secret: wifi?.secret() ?? null,
     });
-    setDialog(() => () => (
-      <Dialog
-        title={profile.name}
-        onClose={close}
-        width={610}
-        actions={
+    return (
+      <>
+        <view class="items-center gap-3 mb-3">
+          <view class="grow min-w-0 truncate text-[18px] font-semibold">{profile.name}</view>
+          <Button label={t("settings-network-cancel")} onClick={back} />
           <Action
             primary
             op="save"
@@ -108,12 +118,11 @@ export function editProfile(path: string) {
               wifi?.valid() === false || link?.valid() === false || !name.get().trim() || !ipv4.valid() || !ipv6.valid()
             }
             data={data}
-            done={close}
+            done={back}
           />
-        }
-      >
-        {scroll(
-          <>
+        </view>
+        <Group>
+          <view class="flex-col py-3 gap-2">
             {name.render()}
             {wifi?.render()}
             {autoconnect.render()}
@@ -128,14 +137,22 @@ export function editProfile(path: string) {
               ],
               (v) => setMetered(v as Profile["metered"]),
             )}
+          </view>
+        </Group>
+        {link && (
+          <>
             {heading("settings-network-advanced")}
-            {link?.render()}
-            {ipv4.render()}
-            {ipv6.render()}
-          </>,
-          355,
+            <Group>
+              <view class="flex-col py-3 gap-2">{link.render()}</view>
+            </Group>
+          </>
         )}
-      </Dialog>
-    ));
-  });
+        {[ipv4, ipv6].map((ip) => (
+          <Group spaced>
+            <view class="flex-col py-2 gap-2">{ip.render()}</view>
+          </Group>
+        ))}
+      </>
+    );
+  };
 }

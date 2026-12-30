@@ -4,7 +4,6 @@ import { colors, Icon, t } from "@luft/porcelain";
 import { path } from "../store/data.ts";
 import { categories, type Item, type Page, type Section } from "../catalog.ts";
 import type { LibrarySection } from "../management/library.tsx";
-import { InstalledExtensions } from "../management/extensions.tsx";
 import { Artwork, Products, type ListingProps } from "./tiles.tsx";
 
 const showcases: Partial<Record<Section, string>> = {
@@ -87,7 +86,6 @@ export function EmptyResults(location: Location) {
 export function CollectionResults({ items, show, page, library }: ListingProps & Location) {
   if (library === "apps" || library === "packages")
     return <InstalledItems items={items} show={show} packages={library === "packages"} />;
-  if (library === "extensions") return <InstalledExtensions items={items} show={show} />;
   const query = page.query?.trim().toLowerCase();
   const section = page.section;
   const category = !query && !library && (section in categories || section === "extensions");

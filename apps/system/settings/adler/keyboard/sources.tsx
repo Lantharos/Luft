@@ -74,51 +74,53 @@ function Inputs() {
             <Button label={t("settings-keyboard-add-source-button")} onClick={() => add(options)} />
           ),
         )}
-        <Group>
-          {items.map(([type, id], i) => {
-            const item = catalog().find((item) => item.id === id && item.type === type);
-            return row(
-              item?.name ?? id,
-              <view class="gap-1 items-center">
-                {canEdit && item?.link && (
-                  <IconButton icon="pencil" label={t("settings-keyboard-source-edit")} onClick={launch(item.link)} />
-                )}
-                {items.length > 1 && (
-                  <>
-                    <IconButton
-                      icon="arrow-up"
-                      label={t("settings-keyboard-source-up")}
-                      disabled={i === 0}
-                      onClick={() => move(i, -1)}
-                    />
-                    <IconButton
-                      icon="arrow-down"
-                      label={t("settings-keyboard-source-down")}
-                      disabled={i === items.length - 1}
-                      onClick={() => move(i, 1)}
-                    />
-                    <IconButton
-                      icon="x"
-                      label={t("settings-keyboard-source-remove")}
-                      onClick={() => change({ "sources.sources": items.filter((_, n) => n !== i) })}
-                    />
-                  </>
-                )}
-              </view>,
-            );
-          })}
-          {items.length > 1 &&
-            allowedPath("input/shortcuts") &&
-            (() => {
-              const binding = bindings().find(
-                (item) => item.id === "org.gnome.desktop.wm.keybindings/switch-input-source",
-              );
-              return (
-                binding &&
-                jump(t("settings-keyboard-switch-source"), () => record(binding, close), shown(binding.values))
+        {items.length > 0 && (
+          <Group>
+            {items.map(([type, id], i) => {
+              const item = catalog().find((item) => item.id === id && item.type === type);
+              return row(
+                item?.name ?? id,
+                <view class="gap-1 items-center">
+                  {canEdit && item?.link && (
+                    <IconButton icon="pencil" label={t("settings-keyboard-source-edit")} onClick={launch(item.link)} />
+                  )}
+                  {items.length > 1 && (
+                    <>
+                      <IconButton
+                        icon="arrow-up"
+                        label={t("settings-keyboard-source-up")}
+                        disabled={i === 0}
+                        onClick={() => move(i, -1)}
+                      />
+                      <IconButton
+                        icon="arrow-down"
+                        label={t("settings-keyboard-source-down")}
+                        disabled={i === items.length - 1}
+                        onClick={() => move(i, 1)}
+                      />
+                      <IconButton
+                        icon="x"
+                        label={t("settings-keyboard-source-remove")}
+                        onClick={() => change({ "sources.sources": items.filter((_, n) => n !== i) })}
+                      />
+                    </>
+                  )}
+                </view>,
               );
             })}
-        </Group>
+            {items.length > 1 &&
+              allowedPath("input/shortcuts") &&
+              (() => {
+                const binding = bindings().find(
+                  (item) => item.id === "org.gnome.desktop.wm.keybindings/switch-input-source",
+                );
+                return (
+                  binding &&
+                  jump(t("settings-keyboard-switch-source"), () => record(binding, close), shown(binding.values))
+                );
+              })}
+          </Group>
+        )}
       </>
     );
   };

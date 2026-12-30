@@ -168,7 +168,7 @@ pub fn start(out: Sender, args: Vec<String>) -> impl FnMut(&str, &str) + 'static
                     Ok("updates") => updates.load(&out),
                     Ok(page @ ("home" | "system")) => updates.overview(&out, page == "system"),
                     Ok("startup") => startup::load(&out),
-                    Ok("keyboard" | "input") => {
+                    Ok("keyboard" | "shortcuts" | "dictation") => {
                         shortcuts = Some(shortcuts::Shortcuts::watch(out.clone()));
                     }
                     Ok("defaults") => preferences::defaults(&out),
@@ -191,8 +191,7 @@ pub fn start(out: Sender, args: Vec<String>) -> impl FnMut(&str, &str) + 'static
             }
             "settings.audio" => sound.as_mut().and_then(|stream| stream.send(json)),
             "settings.tablet" => tablets.as_ref().and_then(|state| state.apply(json)),
-            "settings.language" => return preferences::account(out.clone(), "SetLanguage", json),
-            "settings.name" => return preferences::account(out.clone(), "SetRealName", json),
+            "settings.language" => return preferences::language(out.clone(), json),
             "settings.default" => preferences::set_default(&out, json),
             "settings.startup" => startup::change(&out, json),
             "settings.enrollment" => return maintenance.sticks(&out, json),

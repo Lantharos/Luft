@@ -1,6 +1,6 @@
 #[path = "../developer/dashboard.rs"]
 mod dashboard;
-#[path = "../management/extensions.rs"]
+#[path = "../extensions/service.rs"]
 mod extensions;
 #[path = "../management/files.rs"]
 mod files;
@@ -60,7 +60,7 @@ pub fn start(
     out.send("schelf.preview", &preview);
     let client = (!preview).then(|| operations::start(out.clone()));
     out.send("schelf.installer", &installer);
-    let mut extensions = extensions::start(out.clone());
+    let mut extensions = extensions::start(out.clone(), preview);
     let mut image = media::loader(out.clone());
     let search = catalog::packages(out.clone());
     let (tx, rx) = std::sync::mpsc::channel::<Message>();
@@ -332,9 +332,7 @@ pub fn start(
                     let _ = sender.send(Message::Updates(reply, plans));
                 });
             } else if topic == "schelf.extensions" {
-                if arg.is_boolean() || !preview {
-                    extensions(arg);
-                }
+                extensions(arg);
             } else if topic == "schelf.image" {
                 if let Value::String(url) = arg {
                     image(url);

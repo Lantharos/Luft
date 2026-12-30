@@ -6,7 +6,6 @@ import { Group, row, rowHeight } from "../../controls";
 import { computer, dialog, info, setDialog } from "../../sections/shared";
 import { tint } from "../../visual/tints";
 import { Action, close, scroll } from "../common";
-import { editProfile } from "./profile";
 
 export function speed(value: number) {
   return new Intl.NumberFormat(formats, {
@@ -136,7 +135,7 @@ function facts(link: WifiNetwork | Wired) {
   return rows;
 }
 
-export function connectionDetails(device: string, title: string, ssid?: string) {
+export function connectionDetails(editProfile: (path: string) => void, device: string, title: string, ssid?: string) {
   const status = feed<Network | null>("settings.network");
   const preview = computer().preview;
   setDialog(() => () => (

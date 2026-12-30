@@ -1,7 +1,9 @@
-import { createSignal } from "@lantharos/adler";
-import { bytes, Button, Dialog, Scroll, TextField, t } from "@luft/porcelain";
-import { jump, navigation } from "../sections/shared";
-import { close, openDialog, perform, task } from "./action";
+import { createSignal, feed } from "@lantharos/adler";
+import { bytes, Button, Dialog, Icon, IconButton, MenuPopup, TextField, colors, t } from "@luft/porcelain";
+import { navigation } from "../sections/shared";
+import { Group, heading } from "../controls";
+import type { Users, User } from "../../src/lib/bindings";
+import { openDialog, perform, task } from "./action";
 import { showKey } from "./key";
 import type { Disk } from "./encryption";
 
@@ -18,15 +20,6 @@ type Operation =
   | "reset"
   | "add"
   | "fingerprint";
-interface Account {
-  userName: string;
-  realName: string;
-  administrator: boolean;
-}
-interface People {
-  accounts: { me: Account; others: Account[] };
-  add: boolean;
-}
 interface Target {
   operation: Operation;
   user: string;
@@ -57,7 +50,11 @@ function change(target: Target) {
   const setting = operation === "reset" || !!admin;
   const detail = admin ? "choose-password" : details[operation];
   const action =
-    adding || fresh ? t("ui-dialog-continue") : operation === "fingerprint" ? t("settings-homes-allow-fingerprint") : title;
+    adding || fresh
+      ? t("ui-dialog-continue")
+      : operation === "fingerprint"
+        ? t("settings-homes-allow-fingerprint")
+        : title;
   openDialog(() => {
     const [name, setName] = createSignal(user);
     const [pass, setPass] = createSignal("");
@@ -211,71 +208,149 @@ function change(target: Target) {
   });
 }
 
-function people(disk: Disk, required: boolean, data: People) {
-  const { me, others } = data.accounts;
+export function homes(disk: Disk, required: boolean, { me, others }: Users) {
   const trusted = disk.unlock.includes("tpm");
-  const hasKey = (account: Account) => disk.recoveryUsers.includes(account.userName);
+  const hasKey = (account: User) => disk.recoveryUsers.includes(account.userName);
   const missing = others.filter((item) => !hasKey(item));
-  const label = (account: Account) => account.realName || account.userName;
+  const label = (account: User) => account.realName || account.userName;
+
   const option = (operation: Operation, icon: string, user = me.userName, home?: string) =>
     navigation(t("settings-homes-" + operation), icon, () =>
       change({ operation, user, home, required: required || trusted }),
     );
-  openDialog(() => (
-    <Dialog title={t("settings-homes-title")} onClose={close} width={520}>
-      <view class="flex-col h-[370px] min-h-0">
-        <Scroll>
-          <view class="flex-col">
-            <view class="font-semibold">{label(me)}</view>
-            {option(hasKey(me) ? "replace" : "create", "key-round")}
-            {hasKey(me) && !required && !trusted && option("remove", "trash")}
-            {trusted && option("fingerprint", "fingerprint")}
-            {me.administrator && (
-              <>
-                {trusted
-                  ? option("reseal", "shield-check")
-                  : disk.tpmUnlocks && (
-                      <>
-                        {!hasKey(me) && <view class="text-sm text-muted">{t("settings-homes-need-key")}</view>}
-                        {missing.length > 0 ? (
-                          <>
-                            <view class="text-sm text-muted">
-                              {t("settings-homes-missing", { users: missing.map(label).join(", ") })}
-                            </view>
-                            {option("request", "messages-square")}
-                          </>
-                        ) : (
-                          hasKey(me) && option("enable", "shield-check")
-                        )}
-                      </>
-                    )}
-                {others.map((person) => (
-                  <>
-                    <view class="font-semibold pt-3">{label(person)}</view>
-                    {hasKey(person) && option("reset", "key-round", person.userName)}
-                    {option("retire", "user-round", person.userName)}
-                  </>
-                ))}
-                {disk.keptHomes.map((home) => (
-                  <>
-                    <view class="font-semibold pt-3">{home.user}</view>
-                    <view class="text-sm text-muted">{t("settings-homes-kept", { size: bytes(home.size) })}</view>
-                    {data.add && option("restore", "archive-restore", home.user, home.id)}
-                    {option("erase", "trash", home.user, home.id)}
-                  </>
-                ))}
-                {data.add && option("add", "users-round", "")}
-              </>
-            )}
+  const needsTrust = disk.secureBootChanged || disk.tpmRefused;
+  const setup = me.administrator && !trusted && disk.tpmUnlocks;
+  const startup = () => {
+    if (trusted) return me.administrator && needsTrust && option("reseal", "shield-check");
+    if (!setup) return;
+    if (!missing.length) return hasKey(me) && option("enable", "shield-check");
+    return (
+      <>
+        <view class="text-sm text-muted py-2">
+          {t("settings-homes-missing", { users: missing.map(label).join(", ") })}
+        </view>
+        {option("request", "messages-square")}
+      </>
+    );
+  };
+  return (
+    <>
+      {heading("settings-homes-title")}
+      <Group>
+        <view class="gap-3 py-3 items-center">
+          <Icon
+            name={trusted && needsTrust ? "shield-alert" : trusted ? "shield-check" : "lock-keyhole"}
+            color={colors.accent}
+            size={18}
+          />
+          <view class="grow min-w-0 flex-col gap-1">
+            <view class="font-semibold">
+              {t(trusted ? "settings-homes-trusted-on" : "settings-homes-password-unlock")}
+            </view>
+            <view class="text-sm text-muted">
+              {t(
+                trusted
+                  ? "settings-homes-trusted"
+                  : setup && !hasKey(me)
+                    ? "settings-homes-need-key"
+                    : "settings-homes-signed-in",
+              )}
+            </view>
           </view>
-        </Scroll>
-      </view>
-    </Dialog>
-  ));
+          {trusted && me.administrator && !needsTrust && (
+            <AccountMenu actions={[{ operation: "reseal", user: me.userName }]} />
+          )}
+        </view>
+        {option(hasKey(me) ? "replace" : "create", "key-round")}
+        {hasKey(me) && !required && !trusted && option("remove", "trash")}
+        {startup()}
+        {trusted && option("fingerprint", "fingerprint")}
+      </Group>
+    </>
+  );
 }
 
-export function homes(disk: Disk, required: boolean) {
-  return jump(t("settings-homes-title"), () =>
-    perform<People>("settings-homes-title", { action: "users" }, (data) => people(disk, required, data)),
+function AccountMenu({ actions }: { actions: Target[] }) {
+  const [shown, show] = createSignal(false);
+  const [highlight, pick] = createSignal(0);
+  const close = () => show(false);
+  const choose = (target: Target) => {
+    close();
+    change(target);
+  };
+  return (
+    <view class="shrink-0">
+      <IconButton icon="ellipsis" label={t("settings-more")} onClick={() => show(!shown())} />
+      {() =>
+        shown() && (
+          <MenuPopup
+            side="bottom"
+            align="end"
+            width={245}
+            gap={4}
+            onClose={close}
+            onKey={({ key }) => {
+              if (key === "Escape") return close();
+              if (key === "Return" || key === "KP_Enter") return choose(actions[highlight()]);
+              if (key === "Up" || key === "Down")
+                pick((highlight() + (key === "Down" ? 1 : -1) + actions.length) % actions.length);
+            }}
+          >
+            {actions.map((target, i) => {
+              const label = t("settings-homes-" + target.operation + "-open");
+              return (
+                <view
+                  class="items-center min-h-9 px-3 py-2 text-sm hover:bg-hover rounded-[10px]"
+                  style={() => ({ background: highlight() === i ? colors.selected : undefined })}
+                  onHover={(over) => {
+                    if (over) pick(i);
+                  }}
+                  accessibility={{ role: "menuitem", label }}
+                  onClick={() => choose(target)}
+                >
+                  {label}
+                </view>
+              );
+            })}
+          </MenuPopup>
+        )
+      }
+    </view>
   );
+}
+
+export function administration(disk: Disk, required: boolean) {
+  const add = feed<boolean>("settings.users.add")();
+  const protectedKey = required || disk.unlock.includes("tpm");
+  return {
+    add: add && (
+      <Button
+        label={t("settings-homes-add-open")}
+        onClick={() => change({ operation: "add", user: "", required: protectedKey })}
+      />
+    ),
+    controls(user: string) {
+      const actions: Target[] = [];
+      if (disk.recoveryUsers.includes(user)) actions.push({ operation: "reset", user });
+      actions.push({ operation: "retire", user });
+      return <AccountMenu actions={actions} />;
+    },
+    kept: disk.keptHomes.map(({ user, id: home, size }) => {
+      const actions: Target[] = [];
+      if (add) actions.push({ operation: "restore", user, home });
+      actions.push({ operation: "erase", user, home });
+      return (
+        <view class="items-center gap-3 py-2">
+          <view class="size-8 rounded-full items-center justify-center bg-selected">
+            <Icon name="archive-restore" size={16} />
+          </view>
+          <view class="grow min-w-0 flex-col">
+            <view class="text-sm truncate">{user}</view>
+            <view class="text-[13px] text-muted">{t("settings-homes-kept", { size: bytes(size) })}</view>
+          </view>
+          <AccountMenu actions={actions} />
+        </view>
+      );
+    }),
+  };
 }

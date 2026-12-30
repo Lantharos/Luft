@@ -1,4 +1,4 @@
-import { batch, createSignal, open } from "@lantharos/adler";
+import { batch, createSignal } from "@lantharos/adler";
 import { Button, Dialog, Icon, Segmented, t } from "@luft/porcelain";
 import type { Item } from "../catalog.ts";
 import { extensionNames } from "./extensions.tsx";
@@ -7,7 +7,7 @@ import { inventory, size } from "../store/data.ts";
 const sections = ["apps", "packages", "extensions"] as const;
 export type LibrarySection = (typeof sections)[number];
 const [librarySection, choose] = createSignal<LibrarySection>("apps");
-export { librarySection };
+export { librarySection, choose as chooseLibrary };
 const [kind, filter] = createSignal("any");
 const [choices, offer] = createSignal<string[]>([]);
 
@@ -101,9 +101,6 @@ export function filterLibrary(items: Item[]) {
           <view class="text-muted text-sm">
             {t("installed-count-" + current + (total ? "-size" : ""), { count: visible.length, size: size(total) })}
           </view>
-        )}
-        {current === "extensions" && (
-          <Button label={t("store-extension-settings")} onClick={() => open("luft-settings:extensions")} />
         )}
         {current === "apps" && formats.size > 1 && (
           <Button label={format(active)} onClick={() => offer([...formats])} />

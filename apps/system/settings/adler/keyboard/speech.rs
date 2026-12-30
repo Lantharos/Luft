@@ -18,7 +18,7 @@ async fn speech(out: &Sender) -> Result<(), String> {
         }
     }
 }
-async fn extensions(out: &Sender) -> Result<(), String> {
+pub(super) async fn extensions(out: &Sender) -> Result<(), String> {
     let proxy = extensions::proxy().await?;
     let mut changes = proxy
         .receive_signal("ExtensionsChanged")
@@ -31,7 +31,7 @@ async fn extensions(out: &Sender) -> Result<(), String> {
         }
     }
 }
-async fn sources(out: &Sender) {
+pub(super) async fn sources(out: &Sender) {
     let (layouts, methods) = tokio::join!(
         tokio::task::spawn_blocking(settings_lib::layouts::all),
         settings_lib::methods::all()
@@ -41,11 +41,9 @@ async fn sources(out: &Sender) {
     }
 }
 
-pub async fn observe(out: &Sender, input: bool) -> Result<(), String> {
+pub async fn observe(out: &Sender) -> Result<(), String> {
     let controls = async {
-        if input {
-            sources(out).await;
-        } else if speech(out).await.is_err() {
+        if speech(out).await.is_err() {
             out.send("settings.dictation", &Value::Null);
         }
     };

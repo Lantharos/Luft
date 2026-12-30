@@ -1,5 +1,5 @@
 import { allowedPath } from "./visibility";
-import { createEffect, createSignal, untrack } from "@lantharos/adler";
+import { createEffect, createSignal, open, untrack } from "@lantharos/adler";
 
 export const [themeFiles, setThemeFiles] = createSignal<string[]>([]);
 export function launchPath(args: string[]) {
@@ -8,22 +8,19 @@ export function launchPath(args: string[]) {
     if (allowedPath("appearance/themes")) setThemeFiles((queue) => [...queue, ...files]);
     return "appearance/themes";
   }
-  return args[0];
+  const path = args[0];
+  if (path === "extensions" || path?.startsWith("extensions/")) {
+    if (allowedPath(path))
+      open("schelf:installed/extensions" + (path.includes("/") ? "/" + encodeURIComponent(path.slice(11)) : ""));
+    return;
+  }
+  return path;
 }
 
 const [requested, request] = createSignal<string | undefined>(undefined);
 
 export function requestSection(path?: string) {
   request(path && allowedPath(path) ? path : undefined);
-}
-
-export function onExtension(select: (id: string) => void) {
-  createEffect(() => {
-    const path = requested();
-    if (!path?.startsWith("extensions/")) return;
-    request(undefined);
-    select(path.slice("extensions/".length).toLowerCase());
-  });
 }
 
 export function onSection(path: string, open: () => void) {

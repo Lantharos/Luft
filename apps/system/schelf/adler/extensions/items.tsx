@@ -1,4 +1,4 @@
-import { createEffect, createSignal, displaysOn, every, onCleanup, type Child } from "@lantharos/adler";
+import { feed, createEffect, createSignal, displaysOn, every, onCleanup, type Child } from "@lantharos/adler";
 import { Button, t } from "@luft/porcelain";
 import {
   BUILT_IN_ELEMENTS,
@@ -10,21 +10,21 @@ import {
   storeArrangement,
   type StoredArrangement,
 } from "../../../../../packages/web/taskbar/src/index";
-import type { Extension, PageItem, PageSection } from "../../src/lib/bindings";
-import { shownSections, showing } from "../../src/lib/panels/personalization/extensions/visibility";
-import { run } from "../connections/common";
-import { change, Heading, Group, read } from "../controls";
-import { computer, edit, jump, picker } from "../sections/shared";
-import { choose, declared, labeled, note, numberRow, toggle } from "./controls";
+import type { Extension, PageItem, PageSection } from "../../../settings/src/lib/bindings";
+import { shownSections, showing } from "../../../settings/src/lib/panels/personalization/extensions/visibility";
+import { run } from "./state.tsx";
+import { Heading, Group, edit, jump, picker, row } from "./rows.tsx";
+import { preview } from "../store/data.ts";
+import { choose, declared, note, numberRow, toggle } from "./controls";
 
+const stored = feed<StoredArrangement>("schelf.arrangement");
 function taskbar(element: string) {
-  const arrangement = () =>
-    completeArrangement(parseArrangement(read<StoredArrangement>("luft.taskbar-arrangement")), [...BUILT_IN_ELEMENTS, element]);
+  const arrangement = () => completeArrangement(parseArrangement(stored() ?? []), [...BUILT_IN_ELEMENTS, element]);
   return picker(
     t("settings-extensions-place"),
     ELEMENT_PLACES.map((id) => ({ id, label: t("settings-extensions-place-" + id) })),
     () => placeOf(arrangement(), element),
-    (next) => change({ "luft.taskbar-arrangement": storeArrangement(placeElement(arrangement(), element, next)) }),
+    (next) => run("arrange", storeArrangement(placeElement(arrangement(), element, next))),
   );
 }
 
@@ -58,10 +58,10 @@ function sprite(item: Extract<PageItem, { type: "sprite" }>) {
 
 export function sections(extension: Extension, pages: PageSection[], open: (key: string) => void) {
   const act = (control: string, value: boolean | number | string = true) => {
-    if (!computer().preview) run("act", { id: extension.id, control, value });
+    if (!preview()) run("act", { id: extension.id, control, value });
   };
   const button = (item: { label: string; danger: boolean; action: string }) => (
-    <Button label={item.label} destructive={item.danger} disabled={computer().preview} onClick={() => act(item.action)} />
+    <Button label={item.label} destructive={item.danger} disabled={preview()} onClick={() => act(item.action)} />
   );
   function render(item: PageItem): Child {
     if (!showing(extension, item)) return;
@@ -83,25 +83,19 @@ export function sections(extension: Extension, pages: PageSection[], open: (key:
           />
         );
       case "switch":
-        return labeled(
+        return row(
           item.title,
           toggle(item.title, item.checked, (on) => act(item.action, on)),
           item.description,
         );
       case "button":
-        return labeled(item.title, button(item), item.description);
+        return row(item.title, button(item), item.description);
       case "entry":
         return (
           <view class="flex-col">
             {jump(
               item.title,
-              () =>
-                edit(
-                  item.title,
-                  item.value,
-                  (v) => act(item.action, v),
-                  () => true,
-                ),
+              () => edit(item.title, item.value, (v) => act(item.action, v)),
               item.value || item.placeholder,
             )}
             {note(item.description)}
@@ -117,14 +111,16 @@ export function sections(extension: Extension, pages: PageSection[], open: (key:
       case "slider":
         return (
           <view class="flex-col">
-            {numberRow(item.title, item.value, item.min, item.max, item.step ?? 0.01, item.unit, (v) => act(item.action, v))}
+            {numberRow(item.title, item.value, item.min, item.max, item.step ?? 0.01, item.unit, (v) =>
+              act(item.action, v),
+            )}
             {note(item.description)}
           </view>
         );
       case "row":
         return (
           <view class="flex-col">
-            {item.action ? jump(item.title, () => act(item.action!), item.value) : labeled(item.title, note(item.value))}
+            {item.action ? jump(item.title, () => act(item.action!), item.value) : row(item.title, note(item.value))}
             {note(item.description)}
           </view>
         );
@@ -133,7 +129,7 @@ export function sections(extension: Extension, pages: PageSection[], open: (key:
           <view class="items-center gap-3">
             {sprite(item)}
             <view class="grow min-w-0 flex-col">
-              {labeled(
+              {row(
                 item.title,
                 item.action && item.checked !== null && toggle(item.title, item.checked, (on) => act(item.action!, on)),
                 item.description,
@@ -148,7 +144,11 @@ export function sections(extension: Extension, pages: PageSection[], open: (key:
               <view class="items-center gap-3">
                 {entry.image && <image class="size-11 rounded-lg" src={entry.image} fit="contain" />}
                 <view class="flex-col min-w-0 grow">
-                  {labeled(entry.title, <view class="gap-2 flex-wrap">{entry.actions.map(button)}</view>, entry.description)}
+                  {row(
+                    entry.title,
+                    <view class="gap-2 flex-wrap">{entry.actions.map(button)}</view>,
+                    entry.description,
+                  )}
                 </view>
               </view>
             ))
@@ -158,7 +158,7 @@ export function sections(extension: Extension, pages: PageSection[], open: (key:
       case "group":
         return (
           <view class="flex-col">
-            {labeled(item.title, note(item.value), item.description)}
+            {row(item.title, note(item.value), item.description)}
             <view class="pl-4 flex-col">{item.items.map(render)}</view>
           </view>
         );
@@ -167,7 +167,7 @@ export function sections(extension: Extension, pages: PageSection[], open: (key:
     }
   }
   return shownSections(extension, pages).map((section) => (
-    <view class="flex-col">
+    <view class="flex-col gap-2">
       {section.title && <Heading title={section.title} />}
       {note(section.description)}
       <Group>{section.items.map(render)}</Group>

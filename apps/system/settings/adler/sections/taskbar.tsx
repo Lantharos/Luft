@@ -1,7 +1,9 @@
-import { createMemo, createSignal } from "@lantharos/adler";
-import { colors, t } from "@luft/porcelain";
+import { createMemo, createSignal, textScale, tone } from "@lantharos/adler";
+import { colors, Segmented, Slider, t, press } from "@luft/porcelain";
 import {
   EDGES,
+  LARGEST,
+  sizeOf,
   PRESETS,
   edgesIn,
   storeArrangement,
@@ -14,11 +16,18 @@ import {
   type Layout,
   type PresetName,
 } from "../../../../../packages/web/taskbar/src/index";
-import { adjust, change, Group, heading, segment, read, select, toggle } from "../controls";
-import { Desktop, arrangement, bars } from "../visual/desktop";
+import { change, Group, heading, read, row, toggle } from "../controls";
+import { Desktop, arrangement, bars, currentWallpaper } from "../visual/desktop";
 import { sketch, WIDTH, HEIGHT } from "../../src/lib/panels/personalization/appearance/taskbar/sketch";
-import { PRESETS as names } from "../../src/lib/panels/personalization/appearance/taskbar/options";
-import { picker } from "./shared";
+import {
+  AUTO_HIDE,
+  LOOKS,
+  PRESETS as names,
+  SHAPES,
+} from "../../src/lib/panels/personalization/appearance/taskbar/options";
+import { tile, toggleTile } from "../visual/choices";
+import { dropdown } from "../devices/dropdown";
+import { paint } from "./taskbar/scene";
 
 const layout = () => ({ arrangement: arrangement(), bars: bars() });
 const save = ({ arrangement, bars }: Layout) => {
@@ -34,88 +43,233 @@ const save = ({ arrangement, bars }: Layout) => {
   change(values);
 };
 
-function miniature(id: PresetName) {
+function miniature(id: PresetName, selected: () => boolean) {
   const { bands, islands } = sketch(PRESETS[id]);
   return (
-    <view class="relative overflow-hidden rounded-md bg-hover" style={{ width: WIDTH, height: HEIGHT, shrink: 0 }}>
+    <view class="relative overflow-hidden rounded-md bg-recess" style={{ width: WIDTH, height: HEIGHT, shrink: 0 }}>
       {bands.map(({ x, y, width, height }) => (
         <view class="absolute" style={{ x, y, width, height, background: colors.text, opacity: 0.45 }} />
       ))}
       {islands.map(({ x, y, width, height }) => (
-        <view class="absolute" style={{ x, y, width, height, background: colors.text, radius: Math.min(width, height) / 2.5 }} />
+        <view
+          class="absolute"
+          style={() => ({
+            x,
+            y,
+            width,
+            height,
+            background: selected() ? colors.accent : colors.text,
+            radius: Math.min(width, height) / 2.5,
+          })}
+        />
       ))}
     </view>
   );
 }
 
+function Layouts({ reset }: { reset: () => void }) {
+  const preset = createMemo(() => presetIn(arrangement(), bars()));
+  return (
+    <view
+      class="gap-1 p-1 bg-raised rounded-[16px] flex-wrap"
+      accessibility={{ role: "group", label: t("settings-taskbar-presets") }}
+    >
+      {names.map(({ value, label }) => {
+        const active = () => value === preset();
+        const title = t(label);
+        return (
+          <view
+            class="grow w-0 flex-col items-center justify-center gap-2 py-3 px-1 rounded-[12px]"
+            style={() => ({
+              minWidth: 100,
+              background: active() ? tone(colors.accent) + "24" : undefined,
+              hover: active() ? undefined : { background: colors.hover },
+              pressed: press(),
+            })}
+            onClick={() => {
+              reset();
+              save(presetLayout(value, layout()));
+            }}
+            accessibility={() => ({ role: "button", label: title, checked: active() })}
+          >
+            {miniature(value, active)}
+            <view class="text-[13px] text-center" style={() => ({ color: active() ? colors.accent : colors.text })}>
+              {title}
+            </view>
+          </view>
+        );
+      })}
+    </view>
+  );
+}
+
+function Looks({ edge }: { edge: Edge }) {
+  const wallpaper = createMemo(currentWallpaper);
+  const look = () => read<string>(edge + ".look");
+  const [hover, point] = createSignal<string | null>(null);
+  return row(
+    t("settings-taskbar-look"),
+    <view class="items-center gap-2">
+      <view class="text-sm text-muted mr-1">{() => t("settings-taskbar-look-" + (hover() ?? look()))}</view>
+      {LOOKS.map(({ value, label }) => {
+        const selected = () => value === look();
+        return (
+          <view
+            class="size-9 rounded-full p-[3px]"
+            style={() => ({
+              borderWidth: 2,
+              borderColor: selected() ? colors.accent : hover() === value ? colors.muted : "#00000000",
+              pressed: press(),
+            })}
+            onClick={() => change({ [edge + ".look"]: value })}
+            onHover={(inside) => point(inside ? value : null)}
+            accessibility={() => ({ role: "button", label: t(label), checked: selected() })}
+          >
+            <view class="grow overflow-hidden rounded-full bg-recess">
+              {() =>
+                wallpaper() && (
+                  <image class="absolute inset-0 w-full h-full rounded-full" src={wallpaper()!} fit="cover" />
+                )
+              }
+              <view class="absolute inset-0 rounded-full" style={paint(value, "bottom")} />
+            </view>
+          </view>
+        );
+      })}
+    </view>,
+  );
+}
+
+function Size({ edge }: { edge: Edge }) {
+  const label = t("settings-taskbar-size");
+  const pixels = (size: number) => t("settings-taskbar-size-pixels", { size });
+  const size = () => sizeOf(bars(), arrangement(), edge);
+  const min = createMemo(() => smallestSize(arrangement(), edge));
+  return row(
+    label,
+    <view class="items-center gap-3" style={{ width: 320, maxWidth: "72%" }}>
+      {() => (
+        <Slider
+          label={label}
+          min={min()}
+          max={LARGEST}
+          step={1}
+          current={size}
+          apply={(value) => change({ [edge + ".size"]: value })}
+          format={pixels}
+        />
+      )}
+      <view class="w-[55px] justify-end text-sm text-muted tabular-nums">{() => pixels(size())}</view>
+    </view>,
+  );
+}
+
 export function Taskbar() {
+  const [width, resize] = createSignal(718);
+  const narrow = createMemo(() => width() < 450 * textScale());
+  function choice<T extends string>(
+    id: string,
+    options: { value: T; label: string }[],
+    current: () => T,
+    choose: (next: T) => void,
+  ) {
+    const label = t(id);
+    const items = options.map(({ value, label }) => ({ id: value, label: t(label) }));
+    return row(label, () =>
+      narrow() ? (
+        dropdown(label, items, current, choose)
+      ) : (
+        <Segmented
+          label={label}
+          options={items.map(({ id, label }) => [id, label] as const)}
+          current={current}
+          choose={choose}
+        />
+      ),
+    );
+  }
+  const positions = (edges: Edge[]) => edges.map((value) => ({ value, label: "settings-taskbar-bar-" + value }));
+  const shown = createMemo(() => read<boolean>("luft.taskbar-shown"));
   const [side, choose] = createSignal<Edge | null>(null);
   const edges = createMemo(() => edgesIn(arrangement()));
   const current = createMemo(() => (side() && edges().includes(side()!) ? side()! : mainEdge(arrangement())));
-  const preset = createMemo(() => presetIn(arrangement(), bars()));
   return (
     <>
-      <view class="h-[214px]">
-        <Desktop />
+      <view class="h-[238px]" onLayout={resize}>
+        <Desktop editor={{ select: choose, save }} />
       </view>
-      <Group spaced>
-        {toggle("luft.taskbar-shown", "settings-taskbar-shown")}
-        {picker(
-          t("settings-taskbar-presets"),
-          names.map(({ value, label }) => ({ id: value, label: t(label) })),
-          preset,
-          (next) => {
-            choose(null);
-            save(presetLayout(next, layout()));
-          },
-          { icon: miniature, height: HEIGHT + 16 },
+      {() =>
+        shown() && (
+          <>
+            {heading("settings-taskbar-presets")}
+            <Layouts reset={() => choose(null)} />
+            <Group spaced>
+              {() => edges().length > 1 && choice("settings-taskbar-bar", positions(edges()), current, choose)}
+              {choice("settings-edge", positions(EDGES), current, (next) => {
+                save(moveBar(layout(), current(), next));
+                choose(next);
+              })}
+              {() => {
+                const edge = current();
+                return [
+                  choice(
+                    "settings-taskbar-shape",
+                    SHAPES,
+                    () => read<string>(edge + ".shape"),
+                    (value) => change({ [edge + ".shape"]: value }),
+                  ),
+                  () =>
+                    narrow() ? (
+                      choice(
+                        "settings-taskbar-look",
+                        LOOKS,
+                        () => read<string>(edge + ".look"),
+                        (value) => change({ [edge + ".look"]: value }),
+                      )
+                    ) : (
+                      <Looks edge={edge} />
+                    ),
+                  <Size edge={edge} />,
+                  choice(
+                    "settings-taskbar-auto-hide",
+                    AUTO_HIDE,
+                    () => read<string>(edge + ".auto-hide"),
+                    (value) => change({ [edge + ".auto-hide"]: value }),
+                  ),
+                ];
+              }}
+            </Group>
+          </>
+        )
+      }
+      <Group spaced>{toggle("luft.taskbar-shown", "settings-taskbar-shown")}</Group>
+      {() => shown() && <TaskbarWindows />}
+    </>
+  );
+}
+
+function TaskbarWindows() {
+  return (
+    <>
+      {heading("settings-page-windows")}
+      <view class="gap-3 flex-wrap">
+        {tile("luft.taskbar-show-pinned", "settings-taskbar-show-pinned", "bookmark")}
+        {tile("luft.taskbar-badges", "settings-taskbar-badges", "bell")}
+        {tile("luft.taskbar-windows-per-workspace", "settings-taskbar-per-workspace", "layers")}
+      </view>
+      {heading("settings-page-display")}
+      <view class="gap-3 flex-wrap">
+        {toggleTile(
+          "settings-taskbar-every-display",
+          "monitor",
+          () => read("luft.taskbar-displays") === "all",
+          (enabled) => change({ "luft.taskbar-displays": enabled ? "all" : "primary" }),
         )}
         {() =>
-          edges().length > 1 &&
-          segment(
-            "settings-taskbar-bar",
-            current,
-            edges().map((edge) => [edge, "settings-taskbar-bar-" + edge]),
-            (next) => choose(next as Edge),
-          )
+          read("luft.taskbar-displays") === "all" &&
+          tile("luft.taskbar-windows-per-display", "settings-taskbar-per-display", "app-window")
         }
-        {segment(
-          "settings-edge",
-          current,
-          EDGES.map((edge) => [edge, "settings-taskbar-bar-" + edge]),
-          (next) => {
-            save(moveBar(layout(), current(), next as Edge));
-            choose(next as Edge);
-          },
-        )}
-        {() => {
-          const edge = current();
-          return [
-            select(edge + ".shape", "settings-taskbar-shape", ["bar", "floating", "separate"]),
-            picker(
-              t("settings-taskbar-look"),
-              ["glass", "solid", "transparent", "accent", "gradient"].map((id) => ({
-                id,
-                label: t("settings-taskbar-look-" + id),
-              })),
-              () => read<string>(edge + ".look"),
-              (look) => change({ [edge + ".look"]: look }),
-            ),
-            adjust(edge + ".size", "settings-taskbar-size", smallestSize(arrangement(), edge), 56, 2, (size) =>
-              t("settings-taskbar-size-pixels", { size }),
-            ),
-            select(edge + ".auto-hide", "settings-taskbar-auto-hide", ["never", "windows", "always"], "settings-taskbar-hide"),
-          ];
-        }}
-      </Group>
-      {heading("settings-page-windows")}
-      <Group>
-        {toggle("luft.taskbar-show-pinned", "settings-taskbar-show-pinned")}
-        {toggle("luft.taskbar-badges", "settings-taskbar-badges")}
-        {toggle("luft.taskbar-displays", "settings-taskbar-every-display", "all", "primary")}
-        {toggle("luft.taskbar-windows-per-display", "settings-taskbar-per-display")}
-        {toggle("luft.taskbar-windows-per-workspace", "settings-taskbar-per-workspace")}
-      </Group>
+      </view>
     </>
   );
 }

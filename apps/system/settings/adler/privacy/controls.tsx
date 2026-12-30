@@ -4,13 +4,22 @@ import { valueCard } from "../devices/tiles";
 import { duration } from "../devices/power";
 import { tile, toggleTile } from "../visual/choices";
 import { tint } from "../visual/tints";
-import { NavGrid, NavTile } from "../visual/navigation";
+import { dropdown } from "../devices/dropdown";
+import { NavGrid } from "../visual/navigation";
 import { createSignal, feed, type Child } from "@lantharos/adler";
 import { Button, Dialog, Icon, Spinner, Switch, t, formats } from "@luft/porcelain";
-import type { CrashReportsState, Keyring, RemoteLogin, Shared, Trust, UsbMode, UsbProtection } from "../../src/lib/bindings";
+import type {
+  CrashReportsState,
+  Keyring,
+  RemoteLogin,
+  Shared,
+  Trust,
+  UsbMode,
+  UsbProtection,
+} from "../../src/lib/bindings";
 import { adjust, change, Group, heading, read, row, section, toggle } from "../controls";
 import { chooseOption, empty, computer, info, jump, picker, setDialog } from "../sections/shared";
-import { Action, close, confirm, loading, run, scroll } from "../connections/common";
+import { Action, close, confirm, loading, run } from "../connections/common";
 
 function protectionSummary({ disk, startup, secureBoot }: Trust): [string, string] | undefined {
   if (startup.withoutKey)
@@ -22,8 +31,10 @@ function protectionSummary({ disk, startup, secureBoot }: Trust): [string, strin
   if (!disk.encrypted) return ["settings-security-could-be-safer", "settings-security-not-encrypted-description"];
   if (disk.secureBootChanged)
     return ["settings-encryption-starts-differently", "settings-security-starts-differently-description"];
-  if (disk.tpmRefused) return ["settings-security-needed-recovery-key", "settings-security-needed-recovery-key-description"];
-  if (secureBoot === "off") return ["settings-security-could-be-safer", "settings-security-secure-boot-off-description"];
+  if (disk.tpmRefused)
+    return ["settings-security-needed-recovery-key", "settings-security-needed-recovery-key-description"];
+  if (secureBoot === "off")
+    return ["settings-security-could-be-safer", "settings-security-secure-boot-off-description"];
   return [
     "settings-security-protected",
     secureBoot === "on" ? "settings-security-encrypted-secure-boot" : "settings-security-encrypted",
@@ -43,7 +54,11 @@ function Safety() {
           class="size-[58px] items-center justify-center rounded-[18px]"
           style={() => ({ background: tint(title === "settings-security-protected" ? "home" : "protection") })}
         >
-          <Icon color="#ffffff" name={title === "settings-security-protected" ? "shield-check" : "shield-alert"} size={34} />
+          <Icon
+            color="#ffffff"
+            name={title === "settings-security-protected" ? "shield-check" : "shield-alert"}
+            size={34}
+          />
         </view>
         <view class="grow min-w-0 flex-col gap-1">
           <view class="text-[22px] font-semibold">{t(title)}</view>
@@ -73,22 +88,26 @@ export function control(
   op: string,
   prepare: (on: boolean) => unknown = (on) => on,
   warn?: () => void,
+  description?: string,
 ) {
   const [busy, setBusy] = createSignal(false);
-  return row(label, () =>
-    busy() ? (
-      <Spinner />
-    ) : (
-      <Switch
-        label={label}
-        checked={checked}
-        onChange={(on) => {
-          if (on && warn) return warn();
-          setBusy(true);
-          run(op, prepare(on), undefined, () => setBusy(false));
-        }}
-      />
-    ),
+  return row(
+    label,
+    () =>
+      busy() ? (
+        <Spinner />
+      ) : (
+        <Switch
+          label={label}
+          checked={checked}
+          onChange={(on) => {
+            if (on && warn) return warn();
+            setBusy(true);
+            run(op, prepare(on), undefined, () => setBusy(false));
+          }}
+        />
+      ),
+    description,
   );
 }
 export function note(text: Child) {
@@ -112,7 +131,14 @@ function shared(item: Shared) {
       : item.since && t("settings-sharing-allowed-since", { when: timestamp(item.since) }),
   ].filter(Boolean);
   return (
-    <view class="gap-4 items-center py-3">
+    <view class="gap-3 items-center py-3">
+      {item.app?.icon ? (
+        <image class="size-8 shrink-0" src={item.app.icon} fit="contain" />
+      ) : (
+        <view class="size-8 shrink-0 items-center justify-center rounded-[10px] bg-hover">
+          <Icon name={item.kind === "windows-private" ? "app-window" : "monitor-up"} size={18} />
+        </view>
+      )}
       <view class="grow min-w-0 flex-col gap-1">
         <view class="font-medium text-[15px] truncate">{app}</view>
         {note(details.join(" · "))}
@@ -133,8 +159,14 @@ export function Sharing() {
         if (current == null) return;
         return (
           <Group>
-            {control(t("settings-tandem"), current, "tandem", (enabled) => ({ enabled }))}
-            <view class="pb-2">{note(t("settings-tandem-description"))}</view>
+            {control(
+              t("settings-tandem"),
+              current,
+              "tandem",
+              (enabled) => ({ enabled }),
+              undefined,
+              t("settings-tandem-description"),
+            )}
           </Group>
         );
       }}
@@ -152,7 +184,9 @@ export function Sharing() {
 function contents() {
   setDialog(() => () => (
     <Dialog title={t("settings-crash-reports-contents")} onClose={close}>
-      {["program", "failure", "stack", "system", "install"].map((key) => note(t("settings-crash-reports-holds-" + key)))}
+      {["program", "failure", "stack", "system", "install"].map((key) =>
+        note(t("settings-crash-reports-holds-" + key)),
+      )}
       <view class="text-sm font-medium">{t("settings-crash-reports-never-holds")}</view>
     </Dialog>
   ));
@@ -180,7 +214,10 @@ function reports({ managed, reports, developer }: PrivacyState) {
               ? info("settings-crash-reports-send", t("settings-crash-reports-" + managed))
               : picker(t("settings-crash-reports-send"), options, () => reports.choice, choose)}
             {jump(t("settings-crash-reports-contents"), contents)}
-            {row(t("settings-crash-reports-install"), <Button label={t("settings-crash-reports-reset")} onClick={reset} />)}
+            {row(
+              t("settings-crash-reports-install"),
+              <Button label={t("settings-crash-reports-reset")} onClick={reset} />,
+            )}
           </>
         ) : (
           note(t("settings-crash-reports-unavailable"))
@@ -237,20 +274,33 @@ function UsbControls() {
     const { mode, trusted, waiting } = state;
     return (
       <>
-        <Group>
-          {managed()
-            ? info("settings-usb-mode", t("settings-usb-mode-" + mode))
-            : picker(
-                t("settings-usb-mode"),
-                modes.map((id) => ({ id, label: t("settings-usb-mode-" + id) })),
-                () => mode,
-                choose,
-              )}
-          {note(t(managed() ? "ui-row-managed" : "settings-usb-mode-" + mode + "-description"))}
+        <Group spaced>
+          <view class="items-center gap-4 py-3">
+            <view class="flex-col grow min-w-0 gap-1">
+              <view class="text-[15px] font-medium">{t("settings-usb-mode")}</view>
+              {note(t(managed() ? "ui-row-managed" : "settings-usb-mode-" + mode + "-description"))}
+            </view>
+            {managed() ? (
+              note(t("settings-usb-mode-" + mode))
+            ) : (
+              <view class="w-[208px] shrink-0">
+                {dropdown(
+                  t("settings-usb-mode"),
+                  modes.map((id) => ({ id, label: t("settings-usb-mode-" + id) })),
+                  () => mode,
+                  choose,
+                  true,
+                  234,
+                )}
+              </view>
+            )}
+          </view>
         </Group>
         {waiting.length > 0 && (
           <>
-            {heading("settings-usb-mode")}
+            <view class="pt-5 pb-2.5 pl-1.5 text-[17px] font-semibold">
+              {t("settings-usb-waiting-count", { count: waiting.length })}
+            </view>
             <Group>
               {waiting.map(({ name, id }) =>
                 row(name, <Action primary op="allowUsb" data={() => id} label={t("settings-usb-allow")} />),
@@ -262,12 +312,14 @@ function UsbControls() {
           <>
             {heading("settings-usb-trusted")}
             <Group>
-              {note(t("settings-usb-trusted-hint"))}
-              {trusted.length
-                ? trusted.map(({ name, id }) =>
-                    row(name, <Action op="forgetUsb" data={() => id} label={t("settings-usb-forget")} />),
-                  )
-                : note(t("settings-usb-trusted-none"))}
+              <view class="py-3">{note(t("settings-usb-trusted-hint"))}</view>
+              {trusted.length ? (
+                trusted.map(({ name, id }) =>
+                  row(name, <Action op="forgetUsb" data={() => id} label={t("settings-usb-forget")} />),
+                )
+              ) : (
+                <view class="pb-3">{note(t("settings-usb-trusted-none"))}</view>
+              )}
             </Group>
           </>
         )}
@@ -319,14 +371,14 @@ function privacyDetails() {
       {section(
         "settings-privacy-screen-lock",
         toggle("notifications.show-in-lock-screen", "settings-lock-show-notifications"),
-        () => read("notifications.show-in-lock-screen") && toggle("luft.lock-screen-content", "settings-lock-show-content"),
+        () =>
+          read("notifications.show-in-lock-screen") && toggle("luft.lock-screen-content", "settings-lock-show-content"),
       )}
     </>
   );
 }
 
 export function Privacy({ open, visible }: Navigation): Child {
-  const usb = feed<UsbProtection | null>("settings.usb");
   const trust = feed<{ trust?: Trust }>("settings.trust");
   const keyring = feed<Keyring | null>("settings.keyring");
   const remote = feed<RemoteLogin | null>("settings.remote");
@@ -348,12 +400,6 @@ export function Privacy({ open, visible }: Navigation): Child {
       delay,
       (v) => change({ "screensaver.lock-delay": v }),
     );
-  const protections = () =>
-    setDialog(() => () => (
-      <Dialog width={540} title={t("settings-security-protections")} onClose={close}>
-        {scroll(<UsbControls />)}
-      </Dialog>
-    ));
   const ids = ["encryption", "keyring", "remote", "sharing"] as const;
   return (
     <>
@@ -368,7 +414,9 @@ export function Privacy({ open, visible }: Navigation): Child {
             if (state === null) return t("settings-passwords-not-running");
             if (state.locked) return t("settings-passwords-locked");
             return t(
-              state.chip === "ready" && state.tpmSealed ? "settings-passwords-protected-chip" : "settings-passwords-protected",
+              state.chip === "ready" && state.tpmSealed
+                ? "settings-passwords-protected-chip"
+                : "settings-passwords-protected",
             );
           },
           remote: () => {
@@ -383,24 +431,7 @@ export function Privacy({ open, visible }: Navigation): Child {
           },
         }}
       />
-      {() =>
-        usb() &&
-        !computer().preview && (
-          <view class="mt-3">
-            <NavTile
-              title={t("settings-security-protections")}
-              icon="shield-check"
-              onClick={protections}
-              value={() => {
-                const state = usb();
-                if (!state) return "";
-                if (state.waiting.length) return t("settings-usb-waiting-count", { count: state.waiting.length });
-                return t("settings-usb-mode-" + state.mode);
-              }}
-            />
-          </view>
-        )
-      }
+      <UsbControls />
       {heading("settings-privacy-app-access")}
       <view class="gap-3 flex-wrap">
         {tile("location.enabled", "settings-apps-location", "map-pin")}
@@ -426,7 +457,9 @@ export function Privacy({ open, visible }: Navigation): Child {
           visible("power") ? () => open("power") : undefined,
         )}
         {tile("screensaver.lock-enabled", "settings-privacy-lock-when-off", "lock")}
-        {() => valueCard("settings-privacy-lock-after", "hourglass", () => label(delay()), locking() ? choose : undefined)}
+        {() =>
+          valueCard("settings-privacy-lock-after", "hourglass", () => label(delay()), locking() ? choose : undefined)
+        }
       </view>
       {more("settings-privacy-more", privacyDetails)}
     </>

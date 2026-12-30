@@ -8,11 +8,11 @@ import { computer, dialog, info, navigation, setDialog } from "../sections/share
 import { Action, close, field, loading, scroll, run } from "../connections/common";
 import { paths } from "../../src/lib/panels/system/accounts/online/marks/paths";
 import { names, offered, services, signIn } from "./session";
-import { Prints } from "./prints";
+import type { Navigation } from "../pages";
+import { NavGrid } from "../visual/navigation";
 import { AddTile, Dashboard, caption } from "../sections/dashboard";
-import { People } from "./profile";
+import { People, Others } from "./profile";
 import { Calendars } from "./calendars";
-import { Keys } from "./keys";
 
 function mark(provider: Provider, size: number, color = colors.text) {
   if (provider === "caldav") return "calendar";
@@ -31,9 +31,7 @@ function add() {
   setDialog(() => () => (
     <Dialog title={t("settings-page-add-account")} onClose={close}>
       {scroll(
-        (Object.keys(names) as Provider[]).map((id) =>
-          navigation(names[id], mark(id, 18), () => signIn(id)),
-        ),
+        (Object.keys(names) as Provider[]).map((id) => navigation(names[id], mark(id, 18), () => signIn(id))),
         307,
       )}
     </Dialog>
@@ -44,9 +42,14 @@ function remove(account: Account, force = false) {
   const title = t(force ? "settings-accounts-unsynced-title" : "settings-accounts-remove-confirm");
   const note = force
     ? t("settings-accounts-unsynced-description", { name: account.name })
-    : t(account.services.includes("files") ? "settings-accounts-remove-note" : "settings-accounts-remove-calendars-note", {
-        provider: names[account.provider],
-      });
+    : t(
+        account.services.includes("files")
+          ? "settings-accounts-remove-note"
+          : "settings-accounts-remove-calendars-note",
+        {
+          provider: names[account.provider],
+        },
+      );
   setDialog(() => () => (
     <Dialog
       title={title}
@@ -141,13 +144,13 @@ function status(account: Account, drive?: Drive) {
   return names[account.provider];
 }
 
-export function Accounts() {
+export function Accounts({ open, visible }: Navigation) {
   const online = feed<OnlineAccounts | null>("settings.accounts");
   return (
     <>
       <People />
-      <Prints />
-      <Keys />
+      <NavGrid ids={(["signIn", "login"] as const).filter(visible)} open={open} />
+      <Others manage={visible("encryption") && visible("signIn")} />
       {heading("settings-accounts-online")}
       {() => {
         const data = online();
@@ -179,7 +182,9 @@ export function Accounts() {
           return (
             <view
               class="grow flex-col gap-2.5 p-4 bg-raised rounded-[20px]"
-              style={preview ? undefined : { hover: { background: colors.hover }, pressed: { background: colors.selected } }}
+              style={
+                preview ? undefined : { hover: { background: colors.hover }, pressed: { background: colors.selected } }
+              }
               accessibility={preview ? undefined : { role: "button", label: account.name }}
               onClick={preview ? undefined : () => details(account, drive)}
             >

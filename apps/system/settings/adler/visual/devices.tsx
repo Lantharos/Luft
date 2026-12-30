@@ -1,9 +1,6 @@
 import { createMemo, createSignal, textScale } from "@lantharos/adler";
 import { colors, Icon, t } from "@luft/porcelain";
-import { InputSources } from "../keyboard/sources";
 import { NavTile } from "./navigation";
-import { shortcuts } from "../keyboard/shortcuts";
-import { keyboardVisible } from "../keyboard/dictation";
 import { read } from "../controls";
 import type { Destination } from "../pages";
 
@@ -129,25 +126,17 @@ export function Devices({ visible, open }: { visible: (id: Destination) => boole
           })
         }
       </view>
-      {visible("keyboard") && (
-        <>
-          <view class="flex-wrap gap-3 mt-3">
-            {keyboardVisible("shortcuts") && (
-              <NavTile icon="keyboard" title={t("settings-shortcuts-title")} onClick={shortcuts} />
-            )}
-            {keyboardVisible("dictation") && (
-              <NavTile
-                icon="mic"
-                title={t("settings-dictation-title")}
-                value={() =>
-                  t(read("dictation.enabled") ? "settings-keyboard-dictation-on" : "settings-keyboard-dictation-off")
-                }
-                onClick={() => open("keyboard")}
-              />
-            )}
-          </view>
-          <InputSources />
-        </>
+      {visible("dictation") && (
+        <view class="mt-3">
+          <NavTile
+            icon="mic"
+            title={t("settings-dictation-title")}
+            value={() =>
+              t(read("dictation.enabled") ? "settings-keyboard-dictation-on" : "settings-keyboard-dictation-off")
+            }
+            onClick={() => open("dictation")}
+          />
+        </view>
       )}
     </>
   );

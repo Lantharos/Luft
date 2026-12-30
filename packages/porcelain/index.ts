@@ -3,6 +3,7 @@ export { Icon, IconButton, ToolbarButton, NavItem, Switch, SidebarItem, Segmente
 export { bytes, formats, language, percent, percentPoints, t } from "./locale.ts";
 export { Shell, Scroll, Sidebar, PageBody, PageTitle } from "./shell.tsx";
 export { HistoryButtons, MenuChevron, MenuPopup, PageTransition, SidePanel, WindowDragRegion } from "./navigation.tsx";
+export { Slider } from "./input/slider.tsx";
 export { TextField } from "./input/field.tsx";
 export { searchFocused, focusSearch, focus, focused, dialogOpen, sidebarOpen, textFocused } from "./input/focus.ts";
 export { Button, Dialog, DialogLayer, DialogSurface, Spinner } from "./dialog.tsx";

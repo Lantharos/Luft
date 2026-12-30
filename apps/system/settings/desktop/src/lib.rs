@@ -16,7 +16,8 @@ pub use panels::{
     power, protection, security, users,
 };
 pub use panels::{
-    app_permissions, choose_picture, lock_picture, login, password, post, themes, traffic,
+    app_permissions, choose_picture, lock_picture, login, password, post, rename_user, themes,
+    traffic,
 };
 pub use panels::{
     bluetooth, dictation, extensions, layouts, methods, online, printers, shortcuts, sign_in,

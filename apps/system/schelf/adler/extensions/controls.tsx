@@ -1,34 +1,23 @@
-import { createSignal, type Child } from "@lantharos/adler";
+import { createSignal } from "@lantharos/adler";
 import { Button, Dialog, Icon, IconButton, Scroll, Switch, colors, t, percent } from "@luft/porcelain";
-import type { Extension, ExtensionSetting, ExtensionSettingValue, PageOption } from "../../src/lib/bindings";
-import { close, run } from "../connections/common";
-import { chooseColor } from "../lock/color";
-import { row } from "../controls";
-import { computer, edit, jump, picker, setDialog } from "../sections/shared";
+import type {
+  Extension,
+  ExtensionSetting,
+  ExtensionSettingValue,
+  PageOption,
+} from "../../../settings/src/lib/bindings";
+import { close, run, setDialog } from "./state.tsx";
+import { colorDialog } from "../../../settings/adler/lock/picker";
+import { row, edit, jump, picker } from "./rows.tsx";
+import { preview } from "../store/data.ts";
 
 export function note(value: string | null) {
-  return value && <view class="text-sm text-muted pb-2">{value}</view>;
-}
-
-export function labeled(title: string, control: Child, description?: string | null) {
-  return (
-    <view class="flex-col">
-      {row(title, control)}
-      {note(description ?? null)}
-    </view>
-  );
+  return value && <view class="text-sm text-muted px-3 pb-2">{value}</view>;
 }
 
 export function toggle(title: string, checked: boolean, set: (v: boolean) => void) {
-  return (
-    <Switch
-      label={title}
-      checked={checked}
-      onChange={(value) => {
-        if (!computer().preview) set(value);
-      }}
-    />
-  );
+  if (preview()) return <view class="text-sm text-muted">{t(checked ? "store-on" : "store-off")}</view>;
+  return <Switch label={title} checked={checked} onChange={set} />;
 }
 
 export function numberRow(
@@ -45,14 +34,9 @@ export function numberRow(
   return row(
     title,
     <view class="items-center gap-2 bg-recess rounded-xl p-0.5">
-      <IconButton
-        icon="minus"
-        label={title + " −"}
-        disabled={computer().preview || value <= min}
-        onClick={() => adjust(-1)}
-      />
+      <IconButton icon="minus" label={title + " −"} disabled={preview() || value <= min} onClick={() => adjust(-1)} />
       <view class="text-sm tabular-nums text-text">{display}</view>
-      <IconButton icon="plus" label={title + " +"} disabled={computer().preview || value >= max} onClick={() => adjust(1)} />
+      <IconButton icon="plus" label={title + " +"} disabled={preview() || value >= max} onClick={() => adjust(1)} />
     </view>,
   );
 }
@@ -99,8 +83,8 @@ function multiple(setting: ExtensionSetting, values: string[], set: (next: strin
             actions={
               <Button
                 primary
-                label={t("settings-users-save")}
-                disabled={computer().preview || (() => selection().length < (setting.min ?? 0))}
+                label={t("ui-dialog-done")}
+                disabled={preview() || (() => selection().length < (setting.min ?? 0))}
                 onClick={() => {
                   set(selection());
                   close();
@@ -108,20 +92,24 @@ function multiple(setting: ExtensionSetting, values: string[], set: (next: strin
               />
             }
           >
-            <Scroll>
-              {setting.options.map((option) =>
-                row(
-                  option.label,
-                  <Switch
-                    label={option.label}
-                    checked={() => selection().includes(option.value)}
-                    onChange={(on) =>
-                      update((current) => (on ? [...current, option.value] : current.filter((key) => key !== option.value)))
-                    }
-                  />,
-                ),
-              )}
-            </Scroll>
+            <view class="min-h-0" style={{ height: Math.min(360, setting.options.length * 48) }}>
+              <Scroll>
+                {setting.options.map((option) =>
+                  row(
+                    option.label,
+                    <Switch
+                      label={option.label}
+                      checked={() => selection().includes(option.value)}
+                      onChange={(on) =>
+                        update((current) =>
+                          on ? [...current, option.value] : current.filter((key) => key !== option.value),
+                        )
+                      }
+                    />,
+                  ),
+                )}
+              </Scroll>
+            </view>
           </Dialog>
         );
       }),
@@ -151,7 +139,9 @@ function swatches(setting: ExtensionSetting, set: (color: string) => void) {
       <IconButton
         icon="plus"
         label={custom}
-        onClick={() => chooseColor(/^#[0-9a-f]{6}$/i.test(value) ? value : "#808080", set, custom)}
+        onClick={() =>
+          setDialog(() => () => colorDialog(/^#[0-9a-f]{6}$/i.test(value) ? value : "#808080", set, custom, close))
+        }
       />
     </view>,
   );
@@ -160,7 +150,7 @@ function swatches(setting: ExtensionSetting, set: (color: string) => void) {
 export function declared(extension: Extension, setting: ExtensionSetting) {
   const { label, value, kind, options, images } = setting;
   const set = (value: ExtensionSettingValue) => {
-    if (!computer().preview) run("set", { id: extension.id, key: setting.key, value });
+    if (!preview()) run("set", { id: extension.id, key: setting.key, value });
   };
   function control() {
     if (kind === "switch") return row(label, toggle(label, value === true, set));
@@ -175,7 +165,7 @@ export function declared(extension: Extension, setting: ExtensionSetting) {
     if (kind === "color") return swatches(setting, set);
     if (typeof value === "number")
       return numberRow(label, value, setting.min ?? 0, setting.max ?? 1, setting.step ?? 0.01, setting.unit, set);
-    return jump(label, () => edit(label, String(value), set, () => true), String(value));
+    return jump(label, () => edit(label, String(value), set), String(value));
   }
   return (
     <view class="flex-col">

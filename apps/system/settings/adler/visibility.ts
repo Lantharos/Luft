@@ -22,6 +22,7 @@ const paths: Partial<Record<Destination, string>> = {
   keyring: "security/keyring",
   sharing: "privacy/sharing",
   login: "accounts/login",
+  signIn: "accounts/sign-in",
   updates: "system/update-settings",
   gust: "appearance/taskbar",
   cursorStore: "appearance/cursors",

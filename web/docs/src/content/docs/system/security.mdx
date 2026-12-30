@@ -64,7 +64,7 @@ Secure Boot stays optional. With it off, Luft still starts, and nothing is locke
 
 On a fresh personal installation, sign in with your password to unlock your files and shared data such as installed system packages. Each person has a separate encrypted home.
 
-**Create a recovery key** during setup or later in **Device encryption**. Save the 12 words somewhere other than this computer and check the words Luft asks for. Anyone with those words can open your files. Without a key, forgetting your password can permanently lock you out.
+Choose **Create recovery key** during setup or later under **Settings › Accounts › Signing in › Encrypted accounts**. You can also reach these options from **Device encryption**. Save the 12 words somewhere other than this computer and check the words Luft asks for. Anyone with those words can open your files. Without a key, forgetting your password can permanently lock you out.
 
 Enter your password to replace a lost key or remove a key. Administrators use their own password to add or remove accounts. When you remove someone, choose whether to keep or delete their files. Kept files stay listed under **Encrypted accounts**, where you can delete them later or restore the account with the password it had. Resetting a forgotten password requires that person’s recovery key.
 
@@ -72,7 +72,7 @@ If your organization requires a recovery key, Luft asks you to save and check it
 
 **Trusted startup** applies to everyone. Each person needs a recovery key. An administrator can ask people who still need one to create it when they next sign in. Once everyone is ready, the administrator enters their password and recovery key to turn it on. New accounts must also save a key. You can replace your key after a trusted startup, but you can’t remove it.
 
-If the TPM rejects a change, each person needs their own recovery key and password to sign in, even after someone else has signed in. Check what changed before choosing **Trust this startup**.
+If the TPM rejects a change, each person needs their own recovery key and password to sign in, even after someone else has signed in. Check what changed before choosing **Trust this startup**. When startup is already trusted, this action is under **More** beside **Trusted startup is on**.
 
 With trusted startup on, choose **Fingerprint at startup** and enter your password to allow the fingerprints you’ve enrolled. After adding or removing fingerprints, allow them again. **Turn off** keeps fingerprint unlock available for the lock screen. If you haven’t entered your password in seven days, Luft asks for it before you can use your fingerprint again.
 
@@ -100,7 +100,7 @@ Your passwords, sign-in tokens and keys live in Luft Keyring, encrypted in one f
 
 ## Security keys and smart cards
 
-You can sign in and unlock with a FIDO2 security key, such as a YubiKey, or with a smart card in a card reader, such as a company badge. Add them in Settings, under Accounts → **Security keys and smart cards**:
+You can sign in and unlock with a FIDO2 security key, such as a YubiKey, or with a smart card in a card reader, such as a company badge. Open **Settings › Accounts › Signing in** to add one.
 
 - **Add a security key** asks you to plug it in and type its PIN, or choose one if it has none, then to touch it twice. A key with its own fingerprint reader asks for your finger instead of a PIN.
 - **Add a smart card** asks you to insert the card and type its PIN.

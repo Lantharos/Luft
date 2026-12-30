@@ -32,7 +32,7 @@ export const subpageOf = (sections: PageSection[], key: string): Subpage | null 
 export const holds = (items: PageItem[], key: string): boolean =>
 	items.some((item) => (item.type === 'setting' && item.key === key) || (item.type === 'group' && holds(item.items, key)));
 
-const holdsAnywhere = (sections: PageSection[], key: string): boolean =>
+export const holdsAnywhere = (sections: PageSection[], key: string): boolean =>
 	sections.some((section) => holds(section.items, key) || section.items.some((item) => item.type === 'page' && holdsAnywhere(item.sections, key)));
 
 const APPEARANCE_PAGES = ['appearance', 'taskbar'];

@@ -1,6 +1,6 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, Dialog, TextField, t } from "@luft/porcelain";
-import { heading } from "../controls";
+import { Group, heading } from "../controls";
 import { jump } from "../sections/shared";
 import { close, confirm, openDialog, perform, task } from "./action";
 import { checkKey, showKey, unlock } from "./key";
@@ -63,7 +63,9 @@ function pinFields(change: boolean, relink = false) {
       <Dialog
         title={t(title)}
         onClose={close}
-        actions={<Button primary disabled={() => !ready()} label={t("settings-protection-continue")} onClick={submit} />}
+        actions={
+          <Button primary disabled={() => !ready()} label={t("settings-protection-continue")} onClick={submit} />
+        }
       >
         <view class="text-sm text-muted">{t("settings-encryption-pin-length", { min: 6, max: 20 })}</view>
         <TextField
@@ -73,12 +75,19 @@ function pinFields(change: boolean, relink = false) {
           value={pin}
           onChange={set}
         />
-        <TextField secret label={t("settings-encryption-confirm-field")} value={again} onChange={repeat} onSubmit={submit} />
+        <TextField
+          secret
+          label={t("settings-encryption-confirm-field")}
+          value={again}
+          onChange={repeat}
+          onSubmit={submit}
+        />
         {() =>
           /\D/.test(pin()) ? (
             <view class="text-sm text-muted">{t("settings-encryption-pin-digits-only")}</view>
           ) : (
-            again() && pin() !== again() && <view class="text-sm text-muted">{t("settings-encryption-pins-differ")}</view>
+            again() &&
+            pin() !== again() && <view class="text-sm text-muted">{t("settings-encryption-pins-differ")}</view>
           )
         }
       </Dialog>
@@ -91,92 +100,103 @@ export function unlocking(disk: Disk, usable: boolean, secure: boolean) {
   const pin = disk.unlock.includes("pin");
   return (
     <>
-      {chip && disk.secureBootChanged
-        ? jump(t("settings-encryption-starts-differently"), () =>
-            confirm(
-              "settings-encryption-starts-differently",
-              "settings-encryption-starts-differently-description",
-              "settings-encryption-confirm",
-              { action: "accept" },
-            ),
-          )
-        : chip &&
-          disk.tpmRefused &&
-          jump(t("settings-encryption-relink-title"), () =>
-            pin
-              ? pinFields(true, true)
-              : unlock(
-                  "settings-encryption-relink-title",
-                  "settings-encryption-relink-description",
-                  "settings-encryption-relink",
-                  { action: "setup", pin: "" },
-                  extraKey,
+      {chip && (disk.secureBootChanged || disk.tpmRefused) && (
+        <Group>
+          {disk.secureBootChanged
+            ? jump(t("settings-encryption-starts-differently"), () =>
+                confirm(
+                  "settings-encryption-starts-differently",
+                  "settings-encryption-starts-differently-description",
+                  "settings-encryption-confirm",
+                  { action: "accept" },
                 ),
-          )}
+              )
+            : jump(t("settings-encryption-relink-title"), () =>
+                pin
+                  ? pinFields(true, true)
+                  : unlock(
+                      "settings-encryption-relink-title",
+                      "settings-encryption-relink-description",
+                      "settings-encryption-relink",
+                      { action: "setup", pin: "" },
+                      extraKey,
+                    ),
+              )}
+        </Group>
+      )}
       {(chip || usable) && (
         <>
           {heading("settings-encryption-unlock-title")}
-          {chip ? (
-            <>
-              {jump(t("settings-encryption-stop-chip"), () =>
-                unlock(
-                  "settings-encryption-stop-chip-title",
-                  disk.unlock.includes("passphrase")
-                    ? "settings-encryption-stop-chip-passphrase"
-                    : "settings-encryption-stop-chip-recovery-key",
-                  "settings-encryption-stop-chip",
-                  { action: "forget" },
-                ),
-              )}
-              {jump(t(pin ? "settings-encryption-change-pin" : "settings-encryption-add-pin-row"), () => pinFields(pin))}
-              {pin &&
-                jump(t("settings-encryption-remove-pin"), () =>
+          <Group>
+            {chip ? (
+              <>
+                {jump(t("settings-encryption-stop-chip"), () =>
                   unlock(
-                    "settings-encryption-remove-pin-title",
-                    "settings-encryption-remove-pin-description",
-                    "settings-encryption-remove-pin",
-                    { action: "setup", pin: "" },
-                    extraKey,
+                    "settings-encryption-stop-chip-title",
+                    disk.unlock.includes("passphrase")
+                      ? "settings-encryption-stop-chip-passphrase"
+                      : "settings-encryption-stop-chip-recovery-key",
+                    "settings-encryption-stop-chip",
+                    { action: "forget" },
                   ),
                 )}
-            </>
-          ) : secure ? (
-            jump(t("settings-encryption-chip-unlock"), () =>
-              unlock(
-                "settings-encryption-chip-unlock",
-                "settings-encryption-chip-setup-description",
-                "settings-protection-set-up",
-                { action: "setup", pin: "" },
-                extraKey,
-              ),
-            )
-          ) : (
-            <view class="text-sm text-muted">{t("settings-encryption-chip-needs-secure-boot")}</view>
-          )}
+                {jump(t(pin ? "settings-encryption-change-pin" : "settings-encryption-add-pin-row"), () =>
+                  pinFields(pin),
+                )}
+                {pin &&
+                  jump(t("settings-encryption-remove-pin"), () =>
+                    unlock(
+                      "settings-encryption-remove-pin-title",
+                      "settings-encryption-remove-pin-description",
+                      "settings-encryption-remove-pin",
+                      { action: "setup", pin: "" },
+                      extraKey,
+                    ),
+                  )}
+              </>
+            ) : secure ? (
+              jump(t("settings-encryption-chip-unlock"), () =>
+                unlock(
+                  "settings-encryption-chip-unlock",
+                  "settings-encryption-chip-setup-description",
+                  "settings-protection-set-up",
+                  { action: "setup", pin: "" },
+                  extraKey,
+                ),
+              )
+            ) : (
+              <view class="text-sm text-muted py-2">{t("settings-encryption-chip-needs-secure-boot")}</view>
+            )}
+          </Group>
         </>
       )}
       {heading("settings-recovery-title")}
-      <view class="text-sm text-muted">
-        {t(disk.olderRecoveryKey ? "settings-recovery-older-description" : "settings-recovery-description")}
-      </view>
-      <view class="gap-2 py-3">
-        {disk.recoveryKeyStored && (
+      <Group>
+        <view class="text-sm text-muted pt-2">
+          {t(disk.olderRecoveryKey ? "settings-recovery-older-description" : "settings-recovery-description")}
+        </view>
+        <view class="gap-2 py-3 flex-wrap">
+          {disk.recoveryKeyStored && (
+            <Button
+              label={t("settings-recovery-show")}
+              onClick={() =>
+                perform<string>("settings-recovery-shown-title", { action: "show" }, (key) =>
+                  showKey({
+                    key,
+                    title: t("settings-recovery-shown-title"),
+                    description: t("settings-recovery-shown-description"),
+                  }),
+                )
+              }
+            />
+          )}
           <Button
-            label={t("settings-recovery-show")}
-            onClick={() =>
-              perform<string>("settings-recovery-shown-title", { action: "show" }, (key) =>
-                showKey({
-                  key,
-                  title: t("settings-recovery-shown-title"),
-                  description: t("settings-recovery-shown-description"),
-                }),
-              )
-            }
+            label={t("settings-recovery-check")}
+            onClick={() => checkKey(disk.recoveryKeyStored, disk.olderRecoveryKey)}
           />
-        )}
-        <Button label={t("settings-recovery-check")} onClick={() => checkKey(disk.recoveryKeyStored, disk.olderRecoveryKey)} />
-        <Button label={t("settings-recovery-replace")} onClick={replace} />
-      </view>
+          <Button label={t("settings-recovery-replace")} onClick={replace} />
+        </view>
+      </Group>
     </>
   );
 }
@@ -223,7 +243,9 @@ function passphrase(key: string) {
       <Dialog
         title={t("settings-encryption-unlock-title")}
         onClose={close}
-        actions={<Button primary label={t("settings-protection-continue")} disabled={() => !valid()} onClick={submit} />}
+        actions={
+          <Button primary label={t("settings-protection-continue")} disabled={() => !valid()} onClick={submit} />
+        }
       >
         <view>{t("settings-encryption-unlock-passphrase")}</view>
         <TextField secret autoFocus label={t("ui-passphrase-field")} value={pass} onChange={set} />

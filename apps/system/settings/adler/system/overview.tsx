@@ -1,14 +1,16 @@
 import { createMemo, open as openUri, type Child } from "@lantharos/adler";
-import { Button, bytes, colors, formats, Icon, IconButton, Spinner, t } from "@luft/porcelain";
+import { Button, bytes, colors, formats, Icon, Spinner, t } from "@luft/porcelain";
 import type { About, Storage } from "../../src/lib/bindings";
-import { toggle } from "../controls";
+import { Group, toggle } from "../controls";
 import type { Navigation } from "../pages";
 import { more } from "../sections/dashboard";
 import { computer, hardware } from "../sections/shared";
 import { appUpdates, UpdateStatus, updateSchedule } from "../updates/page";
 import { currentWallpaper } from "../visual/desktop";
 import { NavTile } from "../visual/navigation";
-import { about, Diagnostics, RecentProblems, manageDrives, rename, systemName } from "./diagnostics";
+import { about, Diagnostics, RecentProblems, manageDrives, systemName } from "./diagnostics";
+import { EditableName } from "../accounts/name";
+import { task } from "./action";
 import { ManagedTile, Management } from "./management";
 
 function Computer() {
@@ -58,6 +60,7 @@ function Computer() {
 
 function identity() {
   const { name, os, preview } = computer();
+  const job = task();
   const device = () => {
     const data = about();
     return data && "deviceName" in data ? data.deviceName : name;
@@ -66,12 +69,15 @@ function identity() {
     <view class="items-center gap-6 flex-wrap py-2 mb-3">
       <Computer />
       <view class="flex-col grow w-0 min-w-[166px] gap-1.5">
-        <view class="items-center gap-2">
-          <view class="text-[28px] font-semibold truncate" style={{ shrink: 1 }}>
-            {device}
-          </view>
-          {!preview && <IconButton icon="pen-line" label={t("settings-about-rename")} onClick={() => rename(device())} />}
-        </view>
+        <EditableName
+          name={device}
+          label={t("settings-about-device-name")}
+          edit={t("settings-about-rename")}
+          busy={job.busy}
+          clear={() => job.fail("")}
+          save={preview ? undefined : (name, done) => job.run({ action: "rename", name }, done)}
+        />
+        {job.message}
         <view class="text-[15px] text-muted">
           {() => {
             const data = about();
@@ -109,7 +115,9 @@ function disk({ total, free, manageable }: Storage) {
             <view class="text-sm text-muted">{t("settings-system-storage-of", { total: bytes(total) })}</view>
           </view>
         </view>
-        {manageable && !computer().preview && <Button label={t("settings-about-manage-drives")} onClick={manageDrives} />}
+        {manageable && !computer().preview && (
+          <Button label={t("settings-about-manage-drives")} onClick={manageDrives} />
+        )}
       </view>
       <view class="bg-selected rounded-full overflow-hidden h-2">
         <view class="rounded-full" style={{ background: colors.accent, width: `${100 * (1 - free / total)}%` }} />
@@ -170,7 +178,7 @@ export function System({ open, visible }: Navigation) {
       </view>
       {more("settings-system-more", () => (
         <>
-          {toggle("drives.mount-internal", "settings-about-mount-internal")}
+          <Group>{toggle("drives.mount-internal", "settings-about-mount-internal")}</Group>
           {!preview && <Diagnostics />}
           {!preview && <Management />}
         </>

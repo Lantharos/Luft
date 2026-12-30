@@ -20,8 +20,8 @@ An extension in your own folder runs in a sandbox and gets this same object, wit
 | `dataPath` | A folder of its own for files it writes, kept across updates and deleted with the extension |
 | `t(id, args?)` | A message from its translations, in the desktop's language |
 | `open(uri)` | Opens a web link in the browser, or a file or folder in the app that opens it |
-| `openSettings()` | Opens the extension's page in Settings |
-| `pickFiles({ title, kind, multiple? })` | Lets people pick pictures (`images`), sounds (`sounds`), calendars (`calendars`), small text files such as JSON or TOML up to 1 MB (`text`), for something people share as a file, or a `folder` with the file chooser, right after they used the extension, such as from a button on its Settings page. Luft keeps copies in `dataPath` and returns their paths, or none when they cancel. A folder comes with the files directly inside it, up to 32 of up to 8 MB each |
+| `openSettings()` | Opens the extension's page in Schelf |
+| `pickFiles({ title, kind, multiple? })` | Lets people pick pictures (`images`), sounds (`sounds`), calendars (`calendars`), small text files such as JSON or TOML up to 1 MB (`text`), for something people share as a file, or a `folder` with the file chooser, right after they used the extension, such as from a button on its settings page. Luft keeps copies in `dataPath` and returns their paths, or none when they cancel. A folder comes with the files directly inside it, up to 32 of up to 8 MB each |
 | `chooseFiles({ title, folder?, multiple? })` | Lets people choose files, or a folder, with the file chooser, right after they used the extension. Resolves to their full paths where they are, or none when they cancel, for what its helper reads or a folder it saves into. Rejects in a sandbox, which can't reach them |
 | `deleteFile(path)` | Deletes a file or folder in `dataPath`, such as a picked picture no longer used |
 | `readText(path)` | A text file in the extension's folder or `dataPath`, or `null` when it isn't there |
@@ -29,8 +29,8 @@ An extension in your own folder runs in a sandbox and gets this same object, wit
 | `saveFile({ title, name, text })` | Asks people where to save a text file with the file chooser, right after they used the extension. Resolves to whether it was saved |
 | `onDisable(cleanup)` | Runs `cleanup` when the extension is turned off, after everything it made is gone |
 | `settings.get(key)` | A declared setting's value |
-| `settings.set(key, value)` | Changes a declared setting; Settings shows the change at once. A value that doesn't fit throws |
-| `settings.onChanged(changed)` | Runs `changed(key)` when a setting changes, here or in Settings |
+| `settings.set(key, value)` | Changes a declared setting; Schelf shows the change at once. A value that doesn't fit throws |
+| `settings.onChanged(changed)` | Runs `changed(key)` when a setting changes, here or in Schelf |
 | `storage.get(key)`, `storage.set(key, value)`, `storage.delete(key)`, `storage.keys()` | Values it keeps for itself, anything JSON holds, up to 1 MB in all. They're written soon after a change and when it's turned off |
 | `secrets.get(key)`, `secrets.set(key, secret)`, `secrets.delete(key)` | Passwords and sign-in tokens, kept encrypted in the keyring. `get` resolves to `null` when there's none. They're deleted with the extension |
 | `peers.handle(name, answer)`, `peers.request(id, name, value?)`, `peers.handles(id, name)`, `peers.onChanged(changed)` | Requests between extensions, see [peers](#peers) |
@@ -115,7 +115,7 @@ cat.place({ display: index, x: 200, y: height, frame: 0 });
 | `{ setting: key }` | A switch as an entry with a check mark, a choice as one entry per option, a slider as a slider. It hides while its [`depends`](/build/extensions/manifest/#showing-a-setting-only-when-it-applies) says so |
 | `{ label, checked?, onActivate }` | An entry that runs something |
 | `'separator'` | A line |
-| `'settings'` | Opens the extension in Settings |
+| `'settings'` | Opens the extension in Schelf |
 
 The toggle has `update(changes)`.
 
@@ -136,7 +136,7 @@ The toggle has `update(changes)`.
 | `onExpandedChanged(expanded)` | It grew under the pointer or shrank back, for what only needs updating while it's grown |
 | `onDrop(paths)` | Files were dropped on it from Rover or another app, by their full paths. It lights up while files are dragged over it. Not in a sandbox |
 
-The element has `update(changes)`, `refresh()` to ask for its views again, and `dispose()`. Pop-ups can be anchored to it. Make every `content` fit both directions and a thin bar, down to 28px; to let people choose where it sits from the extension's own page, put a `taskbar-place` item on the extension's Settings page.
+The element has `update(changes)`, `refresh()` to ask for its views again, and `dispose()`. Pop-ups can be anchored to it. Make every `content` fit both directions and a thin bar, down to 28px; to let people choose where it sits from the extension's own page, put a `taskbar-place` item on the extension's settings page.
 
 ## popups
 
@@ -255,11 +255,11 @@ ext.audioLevels.onPlayingChanged(() => (layer.active = ext.audioLevels.playing))
 
 ## Settings page
 
-Without anything else, an extension's page in Settings → Extensions lists the settings its manifest declares. `settingsPage.describe(build)` gives it a page of its own instead: `build` returns sections, each with an optional `title` and `description` and its `items`, and Settings draws them with its own controls. Roof calls `build` only while Settings shows the page, when it opens, after a declared setting changes and after `settingsPage.refresh()`. While the extension is off, Settings shows none of its settings.
+Without anything else, an extension's page in Schelf → Installed → Extensions lists the settings its manifest declares. `settingsPage.describe(build)` gives it a page of its own instead: `build` returns sections, each with an optional `title` and `description` and its `items`, and Schelf draws them with its own controls. Roof calls `build` only while Schelf shows the page, when it opens, after a declared setting changes and after `settingsPage.refresh()`. While the extension is off, Schelf shows none of its settings.
 
 | Item | Shows |
 | --- | --- |
-| `{ setting: key }` | A declared setting, as Settings shows it, hidden while its [`depends`](/build/extensions/manifest/#showing-a-setting-only-when-it-applies) says so |
+| `{ setting: key }` | A declared setting, as Schelf shows it, hidden while its [`depends`](/build/extensions/manifest/#showing-a-setting-only-when-it-applies) says so |
 | `{ type: 'row', title, description?, value?, onActivate? }` | A line with a value at its end, which opens something with `onActivate` |
 | `{ type: 'switch', title, description?, checked, onToggled(checked) }` | A switch for a value the extension keeps itself |
 | `{ type: 'choice', title, description?, value, options, onChanged(value) }` | Options as `{ value, label, image? }`, with text labels |
@@ -270,7 +270,7 @@ Without anything else, an extension's page in Settings → Extensions lists the 
 | `{ type: 'list', items, empty? }` | Rows of `{ title, description?, image?, actions? }`, where actions are `{ label, danger?, onActivate() }` |
 | `{ type: 'text', text }` | A paragraph |
 | `{ type: 'sprite', title, description?, image, cell, columns, frames, rate, checked?, onToggled?, actions? }` | A row with a small animation at its start: `frames` of a sheet of `cell` pixel frames, `columns` wide, looping `rate` times a second, with an optional switch and buttons |
-| `{ type: 'page', key, title, value?, sections }` | A row that opens a page of its own, the way Settings' own pages open, for an area with many settings. `value` is what the row shows at its end, such as what's on there. Its sections hold every item but another page; `luft-settings:extensions/<id>/<key>` opens it, and searching Settings finds the declared settings on it |
+| `{ type: 'page', key, title, value?, sections }` | A row that opens a page of its own, for an area with many settings. `value` is what the row shows at its end, such as what's on there. Its sections hold every item except another page. Open it with `schelf:installed/extensions/<id>/<key>` |
 | `{ type: 'group', title, description?, value?, items }` | A row that opens a dialog with more items, for what would crowd the page, such as the finer controls of one effect or a list people manage. It shows while any of its items does, and can't hold another group |
 | `{ type: 'taskbar-place', element }` | Where one of its taskbar elements sits, by its key. People choose it there, or drag the element in Settings' taskbar preview |
 
@@ -299,7 +299,7 @@ ext.calls.onChanged(() => (ext.sounds.volume = ext.calls.active ? 0 : 1));
 
 ## screenEffects
 
-Shaders on windows, on whole displays and on the taskbar and panels, for extensions that change how the desktop looks. Everything here draws over what people see, so Settings and Schelf say so plainly. Nothing runs and nothing is attached for an effect you haven't added, so an extension with everything turned off costs nothing.
+Shaders on windows, on whole displays and on the taskbar and panels, for extensions that change how the desktop looks. Everything here draws over what people see, so Schelf says so plainly. Nothing runs and nothing is attached for an effect you haven't added, so an extension with everything turned off costs nothing.
 
 | Call | What it draws | Costs |
 | --- | --- | --- |

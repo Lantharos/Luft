@@ -6,8 +6,10 @@ import type { Destination } from "./pages";
 declare const settingsRows: { page: string; title: string; english: string }[];
 
 function destination(page: string, title: string): Destination {
-  if (title === "settings-keyboard-sources" || title === "settings-keyboard-switch-source") return "input";
+  if (title === "settings-keyboard-sources" || title === "settings-keyboard-switch-source") return "keyboard";
   if (page === "input") return title.startsWith("settings-mouse-") ? "mouse" : "keyboard";
+  if (page === "input/shortcuts") return "shortcuts";
+  if (page === "input/dictation") return "dictation";
   if (page.startsWith("input/")) return "keyboard";
   if (page === "sound" || page === "sound/custom") {
     if (title === "settings-sound-notification-apps") return "notificationSounds";
@@ -18,6 +20,17 @@ function destination(page: string, title: string): Destination {
   if (page === "security") return "privacy";
   if (page === "security/remote-login") return "remote";
   if (page === "system/update-settings") return "updates";
+  if (title.startsWith("settings-homes-")) return "signIn";
+  if (
+    page === "accounts" &&
+    [
+      "settings-users-sign-in",
+      "settings-users-keys",
+      "settings-users-fingerprints",
+      "settings-users-password-change-title",
+    ].includes(title)
+  )
+    return "signIn";
   if (page === "accounts/add") return "accounts";
   return page.split("/").at(-1) as Destination;
 }
@@ -83,7 +96,7 @@ export function rowSearch(visible: (id: Destination) => boolean) {
     const seen = new Set<string>();
     const rows: SearchRow[] = [];
     for (const { page, title: key, english } of settingsRows) {
-      if (!allowedPath(page)) continue;
+      if (page === "extensions" || key === "settings-login-signing-in" || !allowedPath(page)) continue;
       const id = destination(page, key);
       if (!visible(id) || (id === "input" && !visible("keyboard"))) continue;
       const title = t(key);

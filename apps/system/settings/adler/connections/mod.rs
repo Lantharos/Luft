@@ -3,8 +3,6 @@ mod accounts;
 mod bluetooth;
 #[path = "../audio/effects.rs"]
 mod effects;
-#[path = "../extensions/service.rs"]
-mod extensions;
 #[path = "../services/grants.rs"]
 mod grants;
 mod hardware;
@@ -35,8 +33,6 @@ enum Page {
     Text,
     #[serde(alias = "cursorStore")]
     Pointer,
-    Extensions,
-    Appearance,
     Login,
     Privacy,
     Sharing,
@@ -47,8 +43,10 @@ enum Page {
     Power,
     Display,
     Language,
-    Input,
     Keyboard,
+    Shortcuts,
+    Dictation,
+    #[serde(alias = "signIn")]
     Accounts,
     #[serde(alias = "permissions")]
     Apps,
@@ -66,7 +64,6 @@ impl Page {
             Self::Wallpaper => "wallpapers",
             Self::Text => "settings.fonts",
             Self::Pointer => "settings.cursors",
-            Self::Extensions | Self::Appearance => "settings.extensions",
             Self::Privacy => "settings.privacy",
             Self::Sharing => "settings.sharing",
             Self::Remote => "settings.remote",
@@ -75,8 +72,9 @@ impl Page {
             Self::Power | Self::Lock => "settings.power",
             Self::Display => "settings.brightness",
             Self::Language => "settings.clock",
-            Self::Input => "settings.layouts",
-            Self::Keyboard => "settings.dictation",
+            Self::Keyboard => "settings.layouts",
+            Self::Shortcuts => "settings.shortcut.extensions",
+            Self::Dictation => "settings.dictation",
             Self::Accounts => "settings.accounts",
             Self::Apps => "settings.grants",
             Self::Network => "settings.network",
@@ -107,7 +105,6 @@ impl Page {
                 );
                 Ok(())
             }
-            Self::Extensions | Self::Appearance => extensions::observe(out).await,
             Self::Privacy => privacy::observe(out).await,
             Self::Sharing => privacy::watch_sharing(out).await,
             Self::Remote => privacy::watch_remote(out).await,
@@ -122,7 +119,12 @@ impl Page {
                 .await
             }
             Self::Language => hardware::observe_clock(out).await,
-            Self::Input | Self::Keyboard => speech::observe(out, self == Self::Input).await,
+            Self::Keyboard => {
+                speech::sources(out).await;
+                Ok(())
+            }
+            Self::Shortcuts => speech::extensions(out).await,
+            Self::Dictation => speech::observe(out).await,
             Self::Accounts => accounts::observe(out).await,
             Self::Apps => {
                 settings_lib::app_permissions::observe(|apps| out.send("settings.grants", &apps))
@@ -208,7 +210,6 @@ impl Devices {
                     .await
                     .map(|sample| json!(sample))
             } else if preview()
-                && page != Page::Extensions
                 && !(page == Page::Wallpaper
                     && matches!(request.command["op"].as_str(), Some("preview" | "position")))
             {
@@ -232,7 +233,6 @@ impl Devices {
                         Some("power") => bluetooth::run(request.command).await,
                         _ => return,
                     },
-                    Page::Extensions | Page::Appearance => extensions::run(request.command).await,
                     Page::Privacy => privacy::run(request.command, &out).await,
                     Page::Sharing => privacy::share(request.command).await,
                     Page::Remote => privacy::remote(request.command, &out).await,
@@ -250,7 +250,9 @@ impl Devices {
                     Page::Power => hardware::energy(request.command).await,
                     Page::Display => hardware::display(request.command).await,
                     Page::Language => hardware::clock(request.command).await,
-                    Page::Input | Page::Keyboard => speech::run(request.command).await,
+                    Page::Keyboard | Page::Shortcuts | Page::Dictation => {
+                        speech::run(request.command).await
+                    }
                     Page::Accounts => accounts::run(request.command, &out).await,
                     Page::Apps => grants::run(request.command).await,
                     Page::Network => network::run(request.command).await,

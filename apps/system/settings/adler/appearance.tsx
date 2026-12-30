@@ -5,7 +5,6 @@ import { read } from "./controls";
 import { details, type Destination, type Detail } from "./pages";
 import { mainEdge, presetIn } from "../../../../packages/web/taskbar/src/index";
 import { arrangement, bars, currentWallpaper } from "./visual/desktop";
-import { ExtensionRows } from "./extensions/page";
 import { NavGrid } from "./visual/navigation";
 
 function taskbarName() {
@@ -33,7 +32,13 @@ function preview(title: string, icon: string, action: () => void, visual: Child,
   );
 }
 
-export function Appearance({ open, visible }: { open: (id: Destination) => void; visible: (id: Destination) => boolean }) {
+export function Appearance({
+  open,
+  visible,
+}: {
+  open: (id: Destination) => void;
+  visible: (id: Destination) => boolean;
+}) {
   const path = createMemo(currentWallpaper);
   const [width, resize] = createSignal(320);
   const links: Detail[] = (["taskbar", "glass", "desktop", "icons", "pointer", "text"] as Detail[]).filter(visible);
@@ -127,7 +132,6 @@ export function Appearance({ open, visible }: { open: (id: Destination) => void;
           }}
         />
       </view>
-      {visible("extensions") && <ExtensionRows page="appearance" />}
     </view>
   );
 }

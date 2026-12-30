@@ -55,6 +55,8 @@ export interface Page {
   section: Section;
   query?: string;
   product?: Item;
+  extension?: string;
+  subpage?: string;
 }
 
 export function pageTitle(page: Page): string | null {

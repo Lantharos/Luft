@@ -1,13 +1,14 @@
 import { actionCard, tile, toggleTile } from "../visual/choices";
 import { Slider } from "../devices/brightness";
 import { PenButtons, PenDevices } from "../devices/pen";
-import { KeyboardTools } from "../keyboard/dictation";
+import type { Navigation } from "../pages";
+import { Copilot } from "../keyboard/dictation";
 import { createSignal, textScale, tone } from "@lantharos/adler";
 import { colors, Dialog, Button, Icon, IconButton, Switch, t, formats, percent } from "@luft/porcelain";
 import { adjust, change, Group, heading, options, read, segment, select, stepper, toggle } from "../controls";
 import { MouseBody } from "../visual/devices";
-import { computer, hardware, picker, setDialog } from "./shared";
-import { OwnLayouts } from "../keyboard/sources";
+import { computer, hardware, jump, picker, setDialog } from "./shared";
+import { InputSources, OwnLayouts } from "../keyboard/sources";
 
 const delay = new Intl.NumberFormat(formats, { style: "unit", unit: "millisecond" }).format;
 const speed = (v: number) => percent((v + 1) / 2);
@@ -45,7 +46,7 @@ function repeatSlider(
   );
 }
 
-export function Keyboard() {
+export function Keyboard({ open, visible }: Navigation) {
   const caps = /^caps:|^ctrl:(nocaps|swapcaps)$/;
   const keys = () => read<string[]>("sources.xkb-options");
   const options = [
@@ -57,7 +58,9 @@ export function Keyboard() {
   ];
   return (
     <>
-      <KeyboardTools />
+      {visible("shortcuts") && <Group>{jump(t("settings-shortcuts-title"), () => open("shortcuts"))}</Group>}
+      <InputSources />
+      <Copilot />
       {heading("settings-keyboard-typing")}
       <view class="flex-wrap gap-3">
         {tile("keyboard.repeat", "settings-keyboard-repeat", "repeat")}

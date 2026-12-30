@@ -121,7 +121,7 @@ function PostOptions() {
   );
 }
 
-export function NetworkPage() {
+export function NetworkPage({ editProfile }: import("../pages").Navigation) {
   const mode = () => read<string>("proxy.mode");
   const address = () => read<string>("proxy.autoconfig-url");
   const setup = () =>
@@ -152,6 +152,7 @@ export function NetworkPage() {
   return (
     <>
       <Connections
+        editProfile={editProfile}
         proxy={() =>
           allowedPath("network/proxy") && (
             <NavTile

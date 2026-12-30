@@ -24,7 +24,7 @@ pub use policy::{Confinement, confinement};
 pub use protection::security;
 pub use system::accounts::{
     login, online,
-    users::{choose_picture, password, sign_in, users},
+    users::{choose_picture, password, rename_user, sign_in, users},
 };
 pub use system::apps::permissions as app_permissions;
 pub use system::apps::sounds as app_sounds;

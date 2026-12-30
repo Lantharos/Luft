@@ -5,33 +5,26 @@ use serde_json::{Value, json};
 const ACCOUNTS: &str = "org.freedesktop.Accounts";
 const USER: &str = "org.freedesktop.Accounts.User";
 
-pub fn account(out: Sender, method: &'static str, input: &str) {
+pub fn language(out: Sender, input: &str) {
     let Ok(input) = serde_json::from_str::<String>(input) else {
         return;
     };
     if input.trim().is_empty() || input.contains('\0') || super::system::preview() {
         return;
     }
-    if method == "SetLanguage" && luft_policy::Policy::load().region.language.is_some() {
+    if luft_policy::Policy::load().region.language.is_some() {
         return;
     }
     glib::spawn_future_local(async move {
-        let success = update_user(method, &input).await.is_some();
+        let success = set_language(&input).await.is_some();
         if success {
-            out.send(
-                if method == "SetLanguage" {
-                    "settings.language"
-                } else {
-                    "settings.name"
-                },
-                &input,
-            );
+            out.send("settings.language", &input);
         }
         out.send("settings.error", &!success);
     });
 }
 
-async fn update_user(method: &str, input: &str) -> Option<()> {
+async fn set_language(input: &str) -> Option<()> {
     let connection = gio::bus_get_future(gio::BusType::System).await.ok()?;
     let user = glib::user_name();
     let path = connection
@@ -53,7 +46,7 @@ async fn update_user(method: &str, input: &str) -> Option<()> {
             Some(ACCOUNTS),
             path.str()?,
             USER,
-            method,
+            "SetLanguage",
             Some(&(input,).to_variant()),
             None,
             gio::DBusCallFlags::ALLOW_INTERACTIVE_AUTHORIZATION,

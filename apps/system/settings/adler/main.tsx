@@ -4,6 +4,7 @@ import { pageSearch, rowSearch, type SearchRow } from "./search";
 import { launchPath, requestSection, setThemeFiles } from "./launch";
 import { NavGrid } from "./visual/navigation";
 import { Devices } from "./visual/devices";
+import { ProfileEditor } from "./connections/network/profile";
 import { useDevices } from "./connections/common";
 import { batch, createEffect, post, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
 import {
@@ -38,7 +39,7 @@ const groups: { group: Tint; ids: Destination[] }[] = [
   { group: "home", ids: ["home"] },
   { group: "connections", ids: ["network", "bluetooth"] },
   { group: "devices", ids: ["display", "sounds", "power", "input"] },
-  { group: "look", ids: ["appearance", "windows", "extensions", "accessibility"] },
+  { group: "look", ids: ["appearance", "windows", "accessibility"] },
   { group: "protection", ids: ["privacy", "accounts"] },
   { group: "system", ids: ["apps", "language", "system"] },
 ];
@@ -47,6 +48,9 @@ const section: Partial<Record<Destination, Destination>> = {
   custom: "sounds",
   notificationSounds: "sounds",
   login: "accounts",
+  signIn: "accounts",
+  shortcuts: "input",
+  dictation: "input",
   keyring: "privacy",
   sharing: "privacy",
   remote: "privacy",
@@ -74,12 +78,13 @@ const aliases: Partial<Record<Destination, string[]>> = {
   network: ["wifi", "post"],
   windows: ["tiling"],
   input: ["input"],
-  keyboard: ["dictation"],
+
   pointer: ["cursors"],
   colors: ["corners"],
 };
 
 const routeNames: Record<string, Destination> = {
+  "sign-in": "signIn",
   "remote-login": "remote",
   protection: "privacy",
   protections: "privacy",
@@ -101,18 +106,13 @@ const routeNames: Record<string, Destination> = {
   proxy: "network",
   post: "network",
   tiling: "windows",
-  shortcuts: "keyboard",
-  dictation: "keyboard",
 };
 const visible = (id: Destination) => allowedPage(id, parent(id));
 const topLevel = groups.flatMap((group) => group.ids);
 function destination(path?: string): Destination | undefined {
   if (path && !allowedPath(path)) return;
-  const page = path?.startsWith("extensions/")
-    ? "extensions"
-    : path === "sound/system"
-      ? "effects"
-      : (path?.split("/").pop() ?? feed<Destination>("window.restored")() ?? "home");
+  const page =
+    path === "sound/system" ? "effects" : (path?.split("/").pop() ?? feed<Destination>("window.restored")() ?? "home");
   const id = Object.hasOwn(routeNames, page) ? routeNames[page] : (page as Destination);
   return Object.hasOwn(pages, id) && visible(id) ? id : undefined;
 }
@@ -162,8 +162,17 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
   const initial =
     root === first
       ? [first]
-      : [root, ...(["custom", "notificationSounds"].includes(first) ? ["effects" as const] : []), first];
-  const [history, setHistory] = createSignal<Destination[]>(initial);
+      : [
+          root,
+          ...(first === "shortcuts"
+            ? ["keyboard" as const]
+            : ["custom", "notificationSounds"].includes(first)
+              ? ["effects" as const]
+              : []),
+          first,
+        ];
+  type Entry = { id: Destination; profile?: string };
+  const [history, setHistory] = createSignal<Entry[]>(initial.map((id) => ({ id })));
   const [index, setIndex] = createSignal(initial.length - 1);
   const pen = createMemo(() => hardware()?.pen);
   const mouse = createMemo(() => {
@@ -172,7 +181,7 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
   });
   const available = (id: Destination) => (id === "pen" ? pen() === true : id !== "mouse" || mouse());
   const current = createMemo(() => {
-    const id = history()[index()]!;
+    const id = history()[index()]!.id;
     if (!visible(id)) return visible(parent(id)) ? parent(id) : (topLevel.find(visible) ?? "home");
     return available(id) ? id : "input";
   });
@@ -187,14 +196,15 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
     const noMouse = !mouse();
     const missing = (id: Destination) => !visible(id) || (id === "pen" && noPen) || (id === "mouse" && noMouse);
     const pages = untrack(history);
-    if (!pages.some(missing)) return;
+    if (!pages.some(({ id }) => missing(id))) return;
     const at = untrack(index);
-    const remaining: Destination[] = [];
+    const remaining: Entry[] = [];
     let next = 0;
-    for (const [i, id] of pages.entries()) {
+    for (const [i, entry] of pages.entries()) {
+      const { id } = entry;
       if (i !== at && missing(id)) continue;
-      const page = missing(id) ? untrack(current) : id;
-      if (remaining.at(-1) !== page) remaining.push(page);
+      const page = missing(id) ? { id: untrack(current), profile: undefined } : entry;
+      if (remaining.at(-1)?.id !== page.id || remaining.at(-1)?.profile !== page.profile) remaining.push(page);
       if (i === at) next = remaining.length - 1;
     }
     batch(() => {
@@ -202,7 +212,8 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
       setIndex(next);
     });
   });
-  useDevices(current);
+  const profile = createMemo(() => (current() === "network" ? history()[index()]!.profile : undefined));
+  useDevices(() => profile() ?? current());
   createEffect(() => {
     policy();
     setActiveTint(category(current()));
@@ -226,13 +237,13 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
       setIndex((i) => i + 1);
     }
   };
-  const open = (id: Destination, path?: string) =>
+  const open = (id: Destination, path?: string, connection?: string) =>
     batch(() => {
       if (!visible(id) || !available(id) || (path && !allowedPath(path))) return;
       requestSection(path);
-      if (current() !== id) {
-        transition = parent(id) === id ? "section" : "forward";
-        setHistory((previous) => [...previous.slice(0, index() + 1), id]);
+      if (current() !== id || profile() !== connection) {
+        transition = !connection && parent(id) === id ? "section" : "forward";
+        setHistory((previous) => [...previous.slice(0, index() + 1), { id, profile: connection }]);
         setIndex((i) => i + 1);
       }
       setQuery("");
@@ -265,7 +276,12 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
       terms: pageSearch(pages[id].title, aliases[id]),
     })),
   );
-  const body = (page: Page) => page.body({ open, visible });
+  const editProfile = (path: string) =>
+    batch(() => {
+      setDialog(null);
+      open("network", undefined, path);
+    });
+  const body = (page: Page) => page.body({ open, visible, editProfile });
   const nav = (id: Destination, groupStart = false, setting?: SearchRow) => {
     return (
       <SidebarItem
@@ -340,7 +356,7 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
   const problem = feed<boolean>("settings.error");
   return (
     <Shell
-      title={<PageTitle text={() => title(current())} />}
+      title={<PageTitle text={() => (profile() ? t("settings-network-connection-settings") : title(current()))} />}
       sidebar={sidebar}
       leading={leading}
       overlay={<DialogLayer current={dialog} />}
@@ -348,11 +364,14 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
       {() => {
         policy();
         const id = current();
+        const connection = profile();
         return (
           <Scroll transition={transition}>
             <PageBody>
               {() => problem() && <view class="text-sm text-text py-2">{t("settings-change-failed")}</view>}
-              {id === "appearance" ? (
+              {connection ? (
+                <ProfileEditor path={connection} back={back} />
+              ) : id === "appearance" ? (
                 <Appearance open={open} visible={visible} />
               ) : id === "wallpaper" ? (
                 <Gallery />
@@ -366,11 +385,6 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
                   {id === "taskbar" && visible("gust") && (
                     <view class="mt-3">
                       <NavGrid ids={["gust"]} open={open} />
-                    </view>
-                  )}
-                  {id === "accounts" && visible("login") && (
-                    <view class="mt-3">
-                      <NavGrid ids={["login"]} open={open} />
                     </view>
                   )}
                 </>

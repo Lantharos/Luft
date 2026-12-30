@@ -1,3 +1,4 @@
+import { Group } from "../controls";
 import { createEffect, createSignal, feed, onCleanup, post } from "@lantharos/adler";
 import { Button, Dialog, Icon, Scroll, TextField, formats, t } from "@luft/porcelain";
 import { describe } from "../../../../../packages/web/organization/managed";
@@ -191,9 +192,9 @@ function confirmErase() {
 export function Management() {
   return () => {
     const data = management();
-    if (!data) return;
+    if (!data || (!data.erasable && (!data.member || data.member.name))) return;
     return (
-      <>
+      <Group>
         {data.member && !data.member.name && jump(t("settings-about-join"), join)}
         {data.erasable && (
           <view class="items-center py-3 gap-3">
@@ -205,7 +206,7 @@ export function Management() {
             <Button label={t("settings-erase-open")} destructive disabled={locked} onClick={confirmErase} />
           </view>
         )}
-      </>
+      </Group>
     );
   };
 }

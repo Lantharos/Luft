@@ -91,3 +91,9 @@ disks-apply-title = { $count ->
 }
 disks-apply-final = Detta kan inte ångras när det väl har påbörjats.
 disks-apply-final-unmounts = Partitionerna som används avmonteras först. Detta kan inte ångras när det väl har påbörjats.
+disks-not-now = Inte nu
+disks-finish-move-title = Slutför flytten av ”{ $name }”?
+disks-finish-move-description = Flytten på { $drive } avbröts. Inget har gått förlorat, men det går inte att öppna det eller ändra disken förrän flytten är klar.
+disks-finish-move-description-unnamed = Flytten på disken avbröts. Inget har gått förlorat, men det går inte att öppna det eller ändra disken förrän flytten är klar.
+disks-finish-move-moving = Flyttar
+disks-finish-move-action = Slutför flytten

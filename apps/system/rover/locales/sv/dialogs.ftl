@@ -262,6 +262,7 @@ rover-look-icon-car = Bil
 rover-look-icon-house = Hem
 rover-look-icon-building-2 = Kontor
 rover-look-icon-wallet = Pengar
+rover-look-icon-receipt = Kvitton
 rover-look-icon-shopping-bag = Shopping
 rover-look-icon-gift = Presenter
 rover-look-icon-calendar = Planer
@@ -299,3 +300,50 @@ rover-key-add-title = Lägg till en säkerhetsnyckel
 rover-key-add = Lägg till
 rover-key-plug-in = Anslut säkerhetsnyckeln
 rover-key-pin = PIN-kod
+rover-key-choose-pin = Välj en PIN-kod för nyckeln
+rover-key-confirm-pin = Bekräfta PIN-kod
+rover-key-pin-mismatch = PIN-koderna stämmer inte överens
+rover-key-touch = Rör vid säkerhetsnyckeln
+rover-key-touch-again = Rör vid den igen
+rover-key-unnamed = Säkerhetsnyckel
+rover-key-remove = Ta bort { $name }
+rover-unlock-title = Öppna { $name }
+rover-unlock-vault-title = Lås upp { $name }
+rover-unlock = Lås upp
+rover-unlock-with = Lås upp med
+rover-unlock-password = Lösenord
+rover-unlock-key = Säkerhetsnyckel
+rover-unlock-recovery = Återställningsnyckel
+rover-encrypted-not-yours = Det här krypterades inte för dig
+rover-vault-idle = Lås vid inaktivitet
+rover-vault-idle-never = Aldrig
+rover-vault-idle-after = { $minutes ->
+    [60] Efter en timme
+    [one] Efter { $minutes } minut
+   *[other] Efter { $minutes } minuter
+}
+rover-continue = Fortsätt
+rover-decrypt = Dekryptera
+rover-decrypt-title = { $count ->
+    [one] Dekryptera { $name }
+   *[other] Dekryptera { $count } objekt
+}
+rover-change-lock-title = Lösenord och nycklar för { $name }
+rover-change-password-set = Lösenord
+rover-change-password-none = Inget lösenord
+rover-change-password = Ändra lösenord
+rover-change-password-add = Lägg till lösenord
+rover-change-password-remove = Ta bort
+rover-change-save = Spara
+rover-share-title = Dela en krypterad kopia av { $name }
+rover-share-with = Lås med
+rover-share-password = Ett lösenord
+rover-share-person = Deras nyckel
+rover-share-person-field = Deras age-nyckel
+rover-share-my-key = Din nyckel
+rover-share-save = Spara kopia
+rover-share-saved = Krypterad kopia sparad
+rover-my-key-title = Din krypteringsnyckel
+rover-my-key-description = Andra krypterar filer med den här nyckeln för att dela dem med dig.
+rover-my-key-copy = Kopiera
+rover-my-key-copied = Kopierad

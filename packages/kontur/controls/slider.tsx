@@ -76,7 +76,10 @@ export function Slider({
       accessibility={() => ({ role: "slider", label, value: format(value()), disabled: disabled() })}
     >
       <view class="grow h-1.5 rounded-full bg-selected">
-        <view class="h-full rounded-full" style={() => ({ background: colors.accent, width: 9 + ratio() * Math.max(0, width() - 18) })} />
+        <view
+          class="h-full rounded-full"
+          style={() => ({ background: colors.accent, width: 9 + ratio() * Math.max(0, width() - 18) })}
+        />
       </view>
       <view
         focusRing

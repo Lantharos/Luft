@@ -100,7 +100,9 @@ export function SelectTile<T extends string | number | boolean>({
       label={props.label}
       value={shown}
       detail={detail}
-      leading={picture ? undefined : props.leading ? () => props.leading!(props.current(), 32) : <Medallion icon={icon} />}
+      leading={
+        picture ? undefined : props.leading ? () => props.leading!(props.current(), 32) : <Medallion icon={icon} />
+      }
       picture={picture}
       trailing={
         !only && (

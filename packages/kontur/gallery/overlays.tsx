@@ -37,7 +37,12 @@ const menu = (): MenuItem[][] => [
 function Network({ close }: { close: () => void }) {
   const [auto, setAuto] = createSignal(true);
   return (
-    <Dialog title="Home network" size="medium" onClose={close} actions={<Button label="Done" primary onClick={close} />}>
+    <Dialog
+      title="Home network"
+      size="medium"
+      onClose={close}
+      actions={<Button label="Done" primary onClick={close} />}
+    >
       <Group>
         <SwitchRow label="Connect automatically" checked={auto} onChange={setAuto} />
         <Row label="Saved password">
@@ -100,7 +105,10 @@ export function Overlays() {
               openDialog((close) => <ColorDialog title="Color" color={color()} onChoose={setColor} onClose={close} />)
             }
           />
-          <LinkRow label="Open one dialog over another" onClick={() => openDialog((close) => <Network close={close} />)} />
+          <LinkRow
+            label="Open one dialog over another"
+            onClick={() => openDialog((close) => <Network close={close} />)}
+          />
         </Group>
       </Section>
       <Section title="Menus">

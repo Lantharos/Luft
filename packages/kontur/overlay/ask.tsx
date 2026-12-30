@@ -31,7 +31,14 @@ export function ConfirmDialog(props: ConfirmProps) {
       actions={
         <>
           <Button label={t("ui-dialog-cancel")} onClick={onClose} />
-          <Button label={action} primary destructive={destructive} busy={busy} disabled={disabled} onClick={onConfirm} />
+          <Button
+            label={action}
+            primary
+            destructive={destructive}
+            busy={busy}
+            disabled={disabled}
+            onClick={onConfirm}
+          />
         </>
       }
     >
@@ -71,7 +78,15 @@ export function PromptDialog({ title, value, action, placeholder, valid = Boolea
         </>
       }
     >
-      <TextField autoFocus selectAll label={title} placeholder={placeholder} value={text} onChange={write} onSubmit={submit} />
+      <TextField
+        autoFocus
+        selectAll
+        label={title}
+        placeholder={placeholder}
+        value={text}
+        onChange={write}
+        onSubmit={submit}
+      />
     </Dialog>
   );
 }

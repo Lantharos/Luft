@@ -29,7 +29,9 @@ export function Row({ label, icon, leading, detail, problem, children, ...press 
   const more = () => wrong() ?? (typeof detail === "function" ? detail() : detail);
   const disabled = () => active(press.disabled);
   const interactive = (): Style =>
-    disabled() ? { opacity: 0.5 } : { group: true, hover: { background: colors.hover }, pressed: { background: colors.selected } };
+    disabled()
+      ? { opacity: 0.5 }
+      : { group: true, hover: { background: colors.hover }, pressed: { background: colors.selected } };
   return (
     <view
       class="items-center gap-3.5 px-3 py-1.5 rounded-row"
@@ -117,7 +119,13 @@ interface ChoicesProps<T> {
 }
 
 /** One of a few choices that need room to say what they mean. */
-export function Choices<T extends string | number | boolean>({ label, current, options, choose, disabled }: ChoicesProps<T>) {
+export function Choices<T extends string | number | boolean>({
+  label,
+  current,
+  options,
+  choose,
+  disabled,
+}: ChoicesProps<T>) {
   return (
     <view class="flex-col bg-raised rounded-group p-1" focusGroup accessibility={{ role: "group", label }}>
       {options.map(([value, title, detail]) => {

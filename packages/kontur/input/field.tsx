@@ -261,7 +261,15 @@ export function TextField(props: FieldProps) {
       {props.trailing}
       {() => {
         const at = menu();
-        return at && <ContextMenu {...at} groups={untrack(() => editMenu(editor, secret(), active))} onClose={() => open(null)} />;
+        return (
+          at && (
+            <ContextMenu
+              {...at}
+              groups={untrack(() => editMenu(editor, secret(), active))}
+              onClose={() => open(null)}
+            />
+          )
+        );
       }}
     </view>
   ) as AdlerNode;
@@ -269,7 +277,11 @@ export function TextField(props: FieldProps) {
     if (!active()) return;
     focusNode(field);
     setFieldSubmits(!!props.onSubmit);
-    textInput(caretPlace, () => ({ text: value(), caret: caret(), anchor: editor.anchor(), secret: secret() }), editor.apply);
+    textInput(
+      caretPlace,
+      () => ({ text: value(), caret: caret(), anchor: editor.anchor(), secret: secret() }),
+      editor.apply,
+    );
     onCleanup(() => {
       editor.endComposing();
       blurNode(field);

@@ -32,7 +32,15 @@ export function MenuPopup({ width, height, children, ...placement }: MenuProps) 
     <popup {...placement} fluid={fluid || undefined}>
       <view
         class="flex-col p-1 rounded-group bg-popup text-text"
-        style={{ width, height, minWidth: width ? undefined : 190, maxWidth: 380, borderWidth: 1, borderColor: colors.line, ...(fluid ? {} : enter()) }}
+        style={{
+          width,
+          height,
+          minWidth: width ? undefined : 190,
+          maxWidth: 380,
+          borderWidth: 1,
+          borderColor: colors.line,
+          ...(fluid ? {} : enter()),
+        }}
       >
         {children}
       </view>

@@ -3,7 +3,13 @@ import { Icon } from "../controls/icon.tsx";
 import { colors } from "../theme/colors.ts";
 
 /** An app’s own artwork, or a plain stand-in while there is none. */
-export function AppIcon({ src, size = 32 }: { src: string | null | undefined | Accessor<string | null | undefined>; size?: number }) {
+export function AppIcon({
+  src,
+  size = 32,
+}: {
+  src: string | null | undefined | Accessor<string | null | undefined>;
+  size?: number;
+}) {
   const source = typeof src === "function" ? src : () => src;
   return (
     <view class="shrink-0" style={{ width: size, height: size }}>

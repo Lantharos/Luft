@@ -99,7 +99,16 @@ export function TilePage() {
               <Icon name={looks[id]} size={30} color={() => (selected() ? colors.accent : colors.text)} />
             )}
           />
-          <SliderTile big label="Text size" current={size} min={0.8} max={1.6} step={0.05} apply={setSize} format={percent} />
+          <SliderTile
+            big
+            label="Text size"
+            current={size}
+            min={0.8}
+            max={1.6}
+            step={0.05}
+            apply={setSize}
+            format={percent}
+          />
           <FigureTile icon="hard-drive" label="Storage" value="420 GB" detail="free of 1 TB" fraction={() => 0.58} />
         </Spread>
       </Section>

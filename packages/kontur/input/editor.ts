@@ -25,7 +25,11 @@ const boundaries = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 export const graphemes = (text: string) => [...boundaries.segment(text)];
 
 /** The text, caret, selection and history behind a field, without how it looks. */
-export function createEditor(props: { value: Accessor<string>; onChange: (text: string) => void; secret: () => boolean }) {
+export function createEditor(props: {
+  value: Accessor<string>;
+  onChange: (text: string) => void;
+  secret: () => boolean;
+}) {
   const { value, secret } = props;
   const [anchor, setAnchor] = createSignal(0);
   const [caret, setCaret] = createSignal(0);
@@ -62,7 +66,8 @@ export function createEditor(props: { value: Accessor<string>; onChange: (text: 
     const before = moment();
     if (!inserted && from === to) return;
     const after = from + inserted.length;
-    const joins = last && last.edit === edit && last.caret === before.caret && edit !== "replace" && !/^\s/.test(inserted);
+    const joins =
+      last && last.edit === edit && last.caret === before.caret && edit !== "replace" && !/^\s/.test(inserted);
     batch(() => {
       if (!joins && !secret()) setPast((moments) => [...moments.slice(1 - REMEMBERED), before]);
       setFuture([]);

@@ -73,7 +73,11 @@ export function PickerDialog<T extends string | number | boolean>(props: PickerP
           name={([, label]) => label}
           onOpen={choose}
           openOnClick
-          empty={<view class="absolute inset-0 items-center justify-center text-body text-muted">{t("ui-picker-empty")}</view>}
+          empty={
+            <view class="absolute inset-0 items-center justify-center text-body text-muted">
+              {t("ui-picker-empty")}
+            </view>
+          }
         >
           {(option) => (
             <view class="grow min-w-0 items-center gap-3 px-3">

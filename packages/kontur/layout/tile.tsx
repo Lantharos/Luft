@@ -1,4 +1,12 @@
-import { createMemo, createSignal, textScale, type Accessor, type Child, type Color, type Style } from "@lantharos/adler";
+import {
+  createMemo,
+  createSignal,
+  textScale,
+  type Accessor,
+  type Child,
+  type Color,
+  type Style,
+} from "@lantharos/adler";
 import { Icon } from "../controls/icon.tsx";
 import { colors } from "../theme/colors.ts";
 import { active, type Flag } from "../theme/flag.ts";
@@ -21,7 +29,9 @@ interface TilesProps {
 export function Tiles({ children, columns = 2, narrowest = 220, fill }: TilesProps) {
   const [width, resize] = createSignal(0);
   const tiles = children.filter(Boolean);
-  const count = createMemo(() => Math.max(1, Math.min(columns, Math.floor((width() + GAP) / (narrowest * textScale())))));
+  const count = createMemo(() =>
+    Math.max(1, Math.min(columns, Math.floor((width() + GAP) / (narrowest * textScale())))),
+  );
   const beside = (index: number) => {
     if (!fill) return count();
     const rows = Math.ceil(tiles.length / count());
@@ -51,7 +61,10 @@ export function Pictured({ picture, children }: PicturedProps) {
   return (
     <view class="grow flex-col">
       <view class="p-1.5 pb-0 grow flex-col">
-        <view class="grow items-center justify-center rounded-row bg-surface overflow-hidden" style={{ minHeight: 116 }}>
+        <view
+          class="grow items-center justify-center rounded-row bg-surface overflow-hidden"
+          style={{ minHeight: 116 }}
+        >
           {picture}
         </view>
       </view>
@@ -138,7 +151,10 @@ export function OptionTile({ label, selected, onClick, framed, action, disabled,
       <view class="grow w-full items-center justify-center" style={{ minHeight: 40 }}>
         {children}
       </view>
-      <view class="w-full items-center justify-center" style={{ height: 20, padding: action ? [0, 30, 0, 30] : undefined }}>
+      <view
+        class="w-full items-center justify-center"
+        style={{ height: 20, padding: action ? [0, 30, 0, 30] : undefined }}
+      >
         <view class="text-body font-medium truncate" style={() => ({ color: selected() ? colors.text : colors.muted })}>
           {label}
         </view>

@@ -71,7 +71,9 @@ export function ColorDialog(props: ColorDialogProps) {
                 accessibility={() => ({ role: "button", label: color, checked: value() === color })}
                 onClick={() => set(color)}
               >
-                {() => value() === color && <Icon name="check" size={15} color={lightness > 0.64 ? "#171717" : "#ffffff"} />}
+                {() =>
+                  value() === color && <Icon name="check" size={15} color={lightness > 0.64 ? "#171717" : "#ffffff"} />
+                }
               </view>
             ))}
           </view>

@@ -66,7 +66,11 @@ export function Rows() {
       </Section>
       <Section title="Pictures">
         <Group>
-          <LinkRow leading={<AppIcon src={apps().find(({ icon }) => icon)?.icon} />} label="An app" onClick={() => {}} />
+          <LinkRow
+            leading={<AppIcon src={apps().find(({ icon }) => icon)?.icon} />}
+            label="An app"
+            onClick={() => {}}
+          />
           <LinkRow leading={<AppIcon src={null} />} label="An app without an icon" onClick={() => {}} />
           <LinkRow leading={<Avatar name="Arta Berisha" />} label="Arta Berisha" onClick={() => {}} />
         </Group>
@@ -97,7 +101,10 @@ export function Rows() {
           <Row icon="folder" label="Documents">
             <Button label="Remove" destructive onClick={() => announce({ title: "Folder removed" })} />
           </Row>
-          <Row icon="folder" label="A long folder name that has to give way to the button beside it when space runs out">
+          <Row
+            icon="folder"
+            label="A long folder name that has to give way to the button beside it when space runs out"
+          >
             <Button label="Remove" destructive onClick={() => announce({ title: "Folder removed" })} />
           </Row>
         </Group>

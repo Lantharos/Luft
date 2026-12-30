@@ -13,7 +13,9 @@ export function Scrollbar({ scroller, near }: { scroller: Scroller; near: Access
   const [held, hold] = createSignal(false);
   const [over, hover] = createSignal(false);
   const track = createMemo(() => Math.max(0, visible() - 2 * INSET));
-  const length = createMemo(() => Math.min(track(), Math.max(SHORTEST, (visible() / Math.max(1, content())) * track())));
+  const length = createMemo(() =>
+    Math.min(track(), Math.max(SHORTEST, (visible() / Math.max(1, content())) * track())),
+  );
   const travel = () => track() - length();
   const top = () => (offset() / Math.max(1, end())) * travel();
   const shown = () => moving() || held() || over() || near();

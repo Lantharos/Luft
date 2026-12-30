@@ -26,11 +26,23 @@ export function Stepper({ label, current, apply, min = 0, max, step = 1, format 
       focusGroup
       accessibility={() => ({ role: "group", label, value: format(current()) })}
     >
-      <IconButton icon="minus" size={14} label={t("ui-stepper-less")} disabled={() => !around && current() <= min} onClick={() => by(-step)} />
+      <IconButton
+        icon="minus"
+        size={14}
+        label={t("ui-stepper-less")}
+        disabled={() => !around && current() <= min}
+        onClick={() => by(-step)}
+      />
       <view class="justify-center text-body font-medium tabular-nums" style={{ minWidth: 44 }}>
         {() => format(current())}
       </view>
-      <IconButton icon="plus" size={14} label={t("ui-stepper-more")} disabled={() => !around && current() >= max} onClick={() => by(step)} />
+      <IconButton
+        icon="plus"
+        size={14}
+        label={t("ui-stepper-more")}
+        disabled={() => !around && current() >= max}
+        onClick={() => by(step)}
+      />
     </view>
   );
 }

@@ -2,7 +2,15 @@ import type { Accessor } from "@lantharos/adler";
 import { colors } from "../theme/colors.ts";
 import { percent } from "../theme/locale.ts";
 
-export function Meter({ label, fraction, low }: { label: string; fraction: Accessor<number>; low?: Accessor<boolean> }) {
+export function Meter({
+  label,
+  fraction,
+  low,
+}: {
+  label: string;
+  fraction: Accessor<number>;
+  low?: Accessor<boolean>;
+}) {
   const filled = () => Math.min(1, Math.max(0, fraction()));
   return (
     <view

@@ -25,4 +25,3 @@ export function Icon(props: { name: string; size?: number; color?: Color | Acces
     />
   );
 }
-

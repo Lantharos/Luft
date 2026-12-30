@@ -173,7 +173,9 @@ Adler keeps the row highlighted while the pointer moves diagonally toward the ch
 
 ### Fluid popups
 
-For a panel that stretches out of its anchor, put the glass, radius and contents in one view inside `<popup fluid={() => !leaving()}>`. With a positive gap, a drop of the same material stretches between the panel and its anchor, then separates as the panel opens. The drop starts at the pointer’s position along the facing edge. For a context menu, use a 1 × 1 anchor at the click and `align="start"`. The drop tapers toward that point even when the menu flips to stay on screen.
+For a panel that stretches out of its anchor, put the background or glass, radius and contents in one view inside `<popup fluid={() => !leaving()}>`. With a positive gap, a drop of the same material stretches between the panel and its anchor, then separates as the panel opens. The drop starts at the pointer’s position along the facing edge. For a context menu, use a 1 × 1 anchor at the click and `align="start"`. The drop tapers toward that point even when the menu flips to stay on screen.
+
+A solid menu opened from the keyboard grows from the centre of its button. For nested menus, keep the row inset within the popup gap so the drop joins the edge of the parent menu. Adler draws the drop and submenu with a single outline.
 
 For taskbar panels, set `fluidShape="sheet"`. Wider panels spread farther along the anchor edge and leave a shorter connection as they pull away. Small menus use the default `"drop"` shape.
 

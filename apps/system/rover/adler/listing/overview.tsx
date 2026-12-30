@@ -2,7 +2,8 @@ import { bytes, enter, Icon, t } from "@luft/porcelain";
 import type { FileKind } from "../../src/lib/utils/classify.ts";
 import type { Entry } from "../model.ts";
 import { thumbnail } from "../preview/thumbnails.ts";
-import { classify, fileTints, symbols, folderColor, fileColor } from "./types.ts";
+import { FolderIcon } from "./folder";
+import { classify, fileTints, symbols, fileColor } from "./types.ts";
 
 export function overview(entries: Entry[]) {
   const photos: Entry[] = [];
@@ -41,7 +42,7 @@ export function overview(entries: Entry[]) {
 
 export function Cover({ photos, icon }: { photos: Entry[]; icon: string }) {
   const sources = photos.map(thumbnail);
-  const empty = () => <Icon name={icon} size={92} color={icon === "files" ? fileColor : folderColor} />;
+  const empty = () => <FolderIcon name={icon} size={92} color={icon === "files" ? fileColor : undefined} />;
   if (!sources.length) return empty();
   return (
     <view class="relative items-center justify-center w-full h-full">

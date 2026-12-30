@@ -1,8 +1,6 @@
 import { colors, enter, Icon } from "@luft/porcelain";
-import { Art } from "../art";
-import type { Browser, Entry } from "../model";
-import { folderTint } from "../navigation/look";
-import { folderSamples, thumbnail, type Sample } from "../preview/thumbnails";
+import type { Accessor, Color } from "@lantharos/adler";
+import { thumbnail, type Sample } from "../preview/thumbnails";
 import { classify, folderColor, symbols } from "./types";
 
 const marks: Record<string, string> = {
@@ -43,29 +41,41 @@ function Sheet({ item, size, side }: { item: Sample; size: number; side: number 
   );
 }
 
-export function Folder({ entry, app, size }: { entry: Entry; app: Pick<Browser, "places">; size: number }) {
-  const samples = folderSamples(entry);
-  const color = folderTint(entry.look?.color) ?? folderColor;
-  return () => {
-    const items = samples?.();
-    if (!items?.length) return <Art entry={entry} app={app} size={size} height={size} />;
-    const mark = marks[app.places()?.find((place) => place.uri === entry.uri)?.icon ?? entry.icon];
-    const sides = items.length === 1 ? [0] : [-1, 1, 0];
-    return (
-      <view class="relative items-center justify-center" style={{ width: size, height: size, ...enter(0, 0, 1, 140) }}>
-        <Icon name="folder-back" size={size * 1.13} color={color} />
-        {items.map((item, i) => (
-          <Sheet item={item} size={size} side={sides[i]} />
-        ))}
-        <view class="absolute inset-0 items-center justify-center">
-          <Icon name="folder-front" size={size * 1.13} color={color} />
-        </view>
-        {mark && (
-          <view class="absolute" style={{ y: size * 0.19 }}>
-            <Icon name={mark} size={size * 0.25} color={colors.surface} />
+export function FolderIcon({
+  name,
+  size,
+  color = folderColor,
+  samples,
+}: {
+  name: string;
+  size: number;
+  color?: Color;
+  samples?: Accessor<Sample[] | undefined>;
+}) {
+  const mark = marks[name];
+  if (size < 48 || (name !== "folder" && !mark)) return <Icon name={name} size={size} color={color} />;
+  const drawing = size * 1.13;
+  return (
+    <view class="relative items-center justify-center shrink-0" style={{ width: size, height: size }}>
+      <Icon name="folder-back" size={drawing} color={color} />
+      {() => {
+        const items = samples?.();
+        if (!items?.length) return;
+        const sides = items.length === 1 ? [0] : [-1, 1, 0];
+        return (
+          <view class="absolute inset-0 items-center justify-center" style={enter(0, 3, 1, 140)}>
+            {items.map((item, i) => (
+              <Sheet item={item} size={size} side={sides[i]} />
+            ))}
           </view>
-        )}
+        );
+      }}
+      <view class="absolute inset-0 items-center justify-center">
+        <Icon name="folder-front" size={drawing} color={color} />
       </view>
-    );
-  };
+      <view class="absolute" style={mark ? { y: size * 0.19 } : { x: -size * 0.27, y: size * 0.25 }}>
+        <Icon name={mark ?? "folder-stamp"} size={size * 0.27} color={colors.surface} />
+      </view>
+    </view>
+  );
 }

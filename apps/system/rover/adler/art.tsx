@@ -1,11 +1,12 @@
-import { classify, fileTints, folderColor } from "./listing/types.ts";
+import { FolderIcon } from "./listing/folder";
+import { classify, fileTints } from "./listing/types.ts";
 import { overview, Cover, Contents } from "./listing/overview.tsx";
 import { folderTint } from "./navigation/look.tsx";
 import { DefaultApp } from "./connections/apps.tsx";
 import { createMemo, feed, onCleanup, onKey, post, untrack } from "@lantharos/adler";
 import { Reading, type Text } from "./preview/text";
 import { loadSnippet, Snippet, Details } from "./preview/snippet";
-import { thumbnail, sourceUri } from "./preview/thumbnails";
+import { folderSamples, thumbnail, sourceUri } from "./preview/thumbnails";
 import { Preview, previewKind, pagination } from "./preview/view";
 import {
   bytes,
@@ -25,7 +26,14 @@ import { kind, label, type Browser, type Entry, type Place } from "./model.ts";
 
 const photoShadow = { y: 2, blur: 5, color: "#00000024" };
 
-export function Art(props: { entry: Entry; size: number; height: number; app: Pick<Browser, "places"> }) {
+interface SymbolProps {
+  entry: Entry;
+  size: number;
+  app: Pick<Browser, "places">;
+  grid?: boolean;
+}
+
+export function Art(props: SymbolProps & { height: number }) {
   const { entry, height } = props;
   const source = thumbnail(entry);
   const symbol = () => <SymbolArt {...props} />;
@@ -46,17 +54,14 @@ export function Art(props: { entry: Entry; size: number; height: number; app: Pi
   };
 }
 
-function SymbolArt({ entry, size, app }: { entry: Entry; size: number; app: Pick<Browser, "places"> }) {
+function SymbolArt({ entry, size, app, grid }: SymbolProps) {
   const folder = app.places()?.find((place) => place.uri === entry.uri);
-  return (
-    <Icon
-      name={entry.look?.icon ?? folder?.icon ?? entry.icon}
-      size={size}
-      color={
-        entry.directory ? (folderTint(entry.look?.color) ?? folderColor) : fileTints[classify(false, entry.mimeType)]
-      }
-    />
-  );
+  const name = entry.look?.icon ?? folder?.icon ?? entry.icon;
+  if (entry.directory) {
+    const samples = grid ? folderSamples(entry) : undefined;
+    return <FolderIcon name={name} size={size} color={folderTint(entry.look?.color)} samples={samples} />;
+  }
+  return <Icon name={name} size={size} color={fileTints[classify(false, entry.mimeType)]} />;
 }
 
 function Attribute(props: { name: string; value: string }) {

@@ -55,7 +55,7 @@ export function ChooserBar(props: BarProps) {
     if (directory && folder()) return folder()!.trail.at(-1)?.name || folder()!.path;
     return t(directory ? "rover-chooser-pick-folder" : "rover-chooser-pick-file");
   });
-  const heading = (
+  const heading = () => (
     <view class="grow min-w-0 items-center gap-3">
       <Picked app={props.app} entries={chosen} />
       <view class="min-w-0 flex-col gap-0.5">
@@ -66,36 +66,38 @@ export function ChooserBar(props: BarProps) {
       </view>
     </view>
   );
-  const kinds = config.filters.length > 0 && (
-    <view class="shrink-0 items-center" style={{ maxWidth: 200 }}>
-      <Select
-        label={t("rover-chooser-filter")}
-        options={config.filters.map((option, i) => [i, option.name] as const)}
-        current={() => props.filter()!}
-        choose={props.setFilter}
-      />
-    </view>
-  );
-  const buttons = (
+  const kinds = () =>
+    config.filters.length > 0 && (
+      <view class="shrink-0 items-center" style={{ maxWidth: 200 }}>
+        <Select
+          label={t("rover-chooser-filter")}
+          options={config.filters.map((option, i) => [i, option.name] as const)}
+          current={() => props.filter()!}
+          choose={props.setFilter}
+        />
+      </view>
+    );
+  const buttons = () => (
     <view class="shrink-0 items-center justify-end gap-2">
       <Button label={t("rover-cancel")} onClick={quit} />
       <Button primary label={props.action} disabled={props.disabled} onClick={props.accept} />
     </view>
   );
-  const field = save && (
-    <view class="grow min-w-0 items-center">
-      <TextField
-        autoFocus
-        selectAll
-        value={props.name}
-        onChange={props.rename}
-        label={t("rover-chooser-file-name")}
-        placeholder={t("rover-chooser-untitled")}
-        onSubmit={props.accept}
-        onCancel={quit}
-      />
-    </view>
-  );
+  const field = () =>
+    save && (
+      <view class="grow min-w-0 items-center">
+        <TextField
+          autoFocus
+          selectAll
+          value={props.name}
+          onChange={props.rename}
+          label={t("rover-chooser-file-name")}
+          placeholder={t("rover-chooser-untitled")}
+          onSubmit={props.accept}
+          onCancel={quit}
+        />
+      </view>
+    );
   return (
     <view
       class="shrink-0 mx-3 mb-3 mt-1 rounded-group bg-raised justify-center flex-col gap-2 pl-4 pr-3 py-2.5 min-h-[60px]"
@@ -105,26 +107,26 @@ export function ChooserBar(props: BarProps) {
         stacked() ? (
           <>
             <view class="items-center gap-3">
-              {heading}
-              {kinds}
+              {heading()}
+              {kinds()}
             </view>
             <view class="items-center justify-end gap-3">
-              {field}
-              {buttons}
+              {field()}
+              {buttons()}
             </view>
           </>
         ) : (
           <view class="items-center gap-3">
             {save ? (
               <view class="shrink-0 min-w-0" style={{ maxWidth: "30%" }}>
-                {heading}
+                {heading()}
               </view>
             ) : (
-              heading
+              heading()
             )}
-            {field}
-            {kinds}
-            {buttons}
+            {field()}
+            {kinds()}
+            {buttons()}
           </view>
         )
       }

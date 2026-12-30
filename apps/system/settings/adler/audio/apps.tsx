@@ -1,60 +1,65 @@
-import { createMemo, For } from "@lantharos/adler";
-import { Group, MenuButton, percent, Section, SliderRow, t } from "@luft/kontur";
+import { createMemo, untrack } from "@lantharos/adler";
+import { MenuButton, percent, Section, SliderTile, t, Tiles } from "@luft/kontur";
 import { computer } from "../shared/system";
 import { Mute } from "./devices";
 import { audio, loudest, sound } from "./state";
 
+function AppVolume({ index }: { index: number }) {
+  const { preview } = computer();
+  const app = createMemo(() => sound()?.apps.find((app) => app.index === index));
+  const outputs = createMemo(() => sound()?.outputs ?? []);
+  const name = untrack(app)!.name;
+  const muted = () => !!app()?.muted;
+  return () => (
+    <SliderTile
+      label={name}
+      leading={
+        <Mute
+          name={() => name}
+          muted={muted}
+          icon="volume-2"
+          mutedIcon="volume-x"
+          toggle={() => audio("mute", { target: "app", index, muted: !muted() })}
+        />
+      }
+      trailing={() =>
+        outputs().length > 1 &&
+        !preview && (
+          <MenuButton
+            icon="speaker"
+            label={t("settings-sound-app-output", { app: name })}
+            groups={() => [
+              outputs().map((output) => ({
+                label: output.description,
+                checked: output.index === app()?.output,
+                run: () => audio("output", { index, output: output.index }),
+              })),
+            ]}
+          />
+        )
+      }
+      current={() => app()?.volume ?? 0}
+      apply={(volume) => audio("volume", { target: "app", index, volume })}
+      max={loudest()}
+      disabled={() => preview || muted()}
+      format={percent}
+    />
+  );
+}
+
 /** How loud each app that’s playing is, and where it plays. */
 export function AppVolumes() {
-  const { preview } = computer();
-  const playing = createMemo(() => sound()?.apps ?? []);
-  const outputs = createMemo(() => sound()?.outputs ?? []);
-  const any = createMemo(() => playing().length > 0);
+  const playing = createMemo(() => sound()?.apps.map(({ index }) => index).join(" "));
   return () =>
-    any() && (
+    playing() && (
       <Section title={t("settings-sound-apps")}>
-        <Group>
-          <For each={playing} by={({ index }) => index}>
-            {(app) => {
-              const { index, name } = app();
-              return () => (
-                <SliderRow
-                  label={name}
-                  leading={
-                    <Mute
-                      name={() => name}
-                      muted={() => app().muted}
-                      icon="volume-2"
-                      mutedIcon="volume-x"
-                      toggle={() => audio("mute", { target: "app", index, muted: !app().muted })}
-                    />
-                  }
-                  trailing={() =>
-                    outputs().length > 1 &&
-                    !preview && (
-                      <MenuButton
-                        icon="speaker"
-                        label={t("settings-sound-app-output", { app: name })}
-                        groups={() => [
-                          outputs().map((output) => ({
-                            label: output.description,
-                            checked: output.index === app().output,
-                            run: () => audio("output", { index, output: output.index }),
-                          })),
-                        ]}
-                      />
-                    )
-                  }
-                  current={() => app().volume}
-                  apply={(volume) => audio("volume", { target: "app", index, volume })}
-                  max={loudest()}
-                  disabled={() => preview || app().muted}
-                  format={percent}
-                />
-              );
-            }}
-          </For>
-        </Group>
+        <Tiles fill>
+          {playing()!
+            .split(" ")
+            .map((index) => (
+              <AppVolume index={Number(index)} />
+            ))}
+        </Tiles>
       </Section>
     );
 }

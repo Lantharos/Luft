@@ -20,11 +20,9 @@ export interface SelectProps<T> {
 
 const LONGEST_MENU = 12;
 
-/** A menu of choices, or a dialog with a search field when there are many. */
-export function Select<T extends string | number | boolean>(props: SelectProps<T>) {
+/** Opens a menu of choices, or a dialog with a search field when there are many. */
+export function createChoice<T extends string | number | boolean>(props: SelectProps<T>) {
   const [open, show] = createSignal(false);
-  const shown = () => props.options.find(([value]) => value === props.current())?.[1] ?? t("ui-select-placeholder");
-  const disabled = () => active(props.disabled);
   const items = (): MenuItem[] =>
     props.options.map(([value, label]) => ({
       label,
@@ -45,6 +43,19 @@ export function Select<T extends string | number | boolean>(props: SelectProps<T
         onClose={close}
       />
     ));
+  return {
+    open,
+    shown: () => props.options.find(([value]) => value === props.current())?.[1] ?? t("ui-select-placeholder"),
+    press: () => (props.options.length > LONGEST_MENU ? pick() : show(!open())),
+    menu: () =>
+      open() && <Menu focusFirst groups={[items()]} side="bottom" align="end" gap={6} onClose={() => show(false)} />,
+  };
+}
+
+/** One of several choices, by name. */
+export function Select<T extends string | number | boolean>(props: SelectProps<T>) {
+  const { open, shown, press, menu } = createChoice(props);
+  const disabled = () => active(props.disabled);
   return (
     <view
       class="shrink-0 h-9 items-center rounded-full gap-2 pl-4 pr-3"
@@ -55,16 +66,12 @@ export function Select<T extends string | number | boolean>(props: SelectProps<T
         hover: disabled() ? undefined : { background: colors.controlHover },
       })}
       accessibility={() => ({ role: "button", label: props.label, value: shown(), disabled: disabled() })}
-      onClick={() => {
-        if (disabled()) return;
-        if (props.options.length > LONGEST_MENU) pick();
-        else show(!open());
-      }}
+      onClick={() => !disabled() && press()}
     >
       {() => props.leading?.(props.current(), 18)}
       <view class="min-w-0 text-body font-medium truncate">{shown}</view>
       <Icon name="chevrons-up-down" size={13} color={colors.muted} />
-      {() => open() && <Menu focusFirst groups={[items()]} side="bottom" align="end" gap={6} onClose={() => show(false)} />}
+      {menu}
     </view>
   );
 }

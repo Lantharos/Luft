@@ -12,10 +12,12 @@ import {
   Section,
   Sections,
   SelectRow,
+  SelectTile,
   t,
+  Tiles,
 } from "@luft/kontur";
 import { appLeading } from "../apps/choose";
-import { change, options, read, toggle } from "../shared/controls";
+import { change, read, toggle, toggleTile } from "../shared/controls";
 import { Action, message } from "../shared/dialogs";
 import { computer } from "../shared/system";
 import type { Model, Overview } from "../shared/types";
@@ -148,25 +150,32 @@ export function Copilot() {
   return () =>
     present() && (
       <Section title={t("settings-keyboard-copilot")}>
-        <Group>
-          {options("copilot.press", "settings-keyboard-copilot-press", [
-            ["search", "settings-keyboard-copilot-open-gust"],
-            ["app", "settings-keyboard-copilot-open-app"],
-            ["nothing", "settings-keyboard-copilot-nothing"],
-          ])}
-          {() =>
-            read("copilot.press") === "app" && (
-              <SelectRow
+        {() => (
+          <Tiles fill>
+            <SelectTile
+              icon="sparkles"
+              label={t("settings-keyboard-copilot-press")}
+              current={() => read<string>("copilot.press")}
+              options={[
+                ["search", t("settings-keyboard-copilot-open-gust")],
+                ["app", t("settings-keyboard-copilot-open-app")],
+                ["nothing", t("settings-keyboard-copilot-nothing")],
+              ]}
+              choose={(press) => change({ "copilot.press": press })}
+            />
+            {read("copilot.press") === "app" && (
+              <SelectTile
+                icon="app-window"
                 label={t("settings-keyboard-copilot-app")}
                 current={() => read<string>("copilot.app")}
                 options={launchable()}
                 leading={appLeading}
                 choose={(id) => change({ "copilot.app": id })}
               />
-            )
-          }
-          {toggle("copilot.hold", "settings-keyboard-copilot-hold")}
-        </Group>
+            )}
+            {toggleTile("copilot.hold", "settings-keyboard-copilot-hold", "mic")}
+          </Tiles>
+        )}
       </Section>
     );
 }

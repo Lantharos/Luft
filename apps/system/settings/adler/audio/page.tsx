@@ -1,29 +1,65 @@
 import { createEffect, createMemo, displaysOn } from "@lantharos/adler";
-import { Empty, Group, LinkRow, Loading, Section, Sections, SelectRow, t } from "@luft/kontur";
-import { read } from "../shared/controls";
+import { Empty, Loading, NavTile, Section, Sections, SelectTile, t, Tiles } from "@luft/kontur";
+import { read, toggleTile } from "../shared/controls";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
+import { tint } from "../shared/tints";
 import { AppVolumes } from "./apps";
-import { choices, DeviceSection } from "./devices";
-import { audio, sound } from "./state";
+import { Balance, choices, DeviceTile } from "./devices";
+import { active, audio, sound, type Target } from "./state";
 
 function Profiles() {
   const cards = createMemo(() => sound()?.cards.filter(({ profile }) => profile !== null) ?? []);
   return () =>
     cards().length > 0 && (
       <Section title={t("settings-sound-profiles")}>
-        <Group>
+        <Tiles fill>
           {cards().map(({ index, description, profile, profiles }) => (
-            <SelectRow
+            <SelectTile
+              icon="settings-2"
               label={description}
               current={() => profile!}
               options={choices(profiles)}
               choose={(name) => audio("profile", { index, name })}
             />
           ))}
-        </Group>
+        </Tiles>
       </Section>
     );
+}
+
+function Devices({ open }: Pick<Navigation, "open">) {
+  const present = createMemo(() => (["output", "input"] as Target[]).filter(active).join(" "));
+  const balanced = createMemo(() => typeof active("output")?.balance === "number");
+  return (
+    <view class="flex-col gap-2">
+      {() => (
+        <Tiles narrowest={300} fill>
+          {present()
+            .split(" ")
+            .filter(Boolean)
+            .map((target) => (
+              <DeviceTile target={target as Target} />
+            ))}
+        </Tiles>
+      )}
+      {() => (
+        <Tiles fill>
+          {balanced() && <Balance />}
+          {toggleTile("loudness.allow-volume-above-100-percent", "settings-sound-louder", "volume-2", {
+            detail: t("settings-sound-louder-description"),
+          })}
+        </Tiles>
+      )}
+      <NavTile
+        icon="bell"
+        plate={tint("devices")}
+        label={t("settings-sound-system")}
+        value={() => t(read("loudness.event-sounds") ? "settings-sound-system-on" : "settings-sound-system-off")}
+        onClick={() => open("effects")}
+      />
+    </view>
+  );
 }
 
 export function SoundPage({ open }: Navigation) {
@@ -35,24 +71,11 @@ export function SoundPage({ open }: Navigation) {
     });
   return () => {
     if (ready() === undefined) return <Loading label={t("settings-page-sound")} />;
+    if (!ready()) return <Empty icon="volume-x" title={t("settings-audio-unavailable")} />;
     return (
       <Sections>
-        {ready() ? (
-          <>
-            <DeviceSection target="output" />
-            <DeviceSection target="input" />
-            <AppVolumes />
-          </>
-        ) : (
-          <Empty icon="volume-x" title={t("settings-audio-unavailable")} />
-        )}
-        <Group>
-          <LinkRow
-            label={t("settings-sound-system")}
-            value={() => t(read("loudness.event-sounds") ? "settings-sound-system-on" : "settings-sound-system-off")}
-            onClick={() => open("effects")}
-          />
-        </Group>
+        <Devices open={open} />
+        <AppVolumes />
         {!preview && <Profiles />}
       </Sections>
     );

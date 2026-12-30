@@ -11,12 +11,14 @@ import {
   PickerDialog,
   Row,
   Section,
+  Showcase,
   t,
   type MenuItem,
 } from "@luft/kontur";
 import { change, read } from "../shared/controls";
 import { computer } from "../shared/system";
 import type { InputMethod, Layout } from "../shared/types";
+import { Keycaps } from "../input/drawings";
 import { allowedPath } from "../shell/visibility";
 import { bindings, shown } from "./bindings";
 import { record } from "./shortcuts";
@@ -106,7 +108,7 @@ export function InputSources() {
         )
       }
     >
-      <Group>
+      <Showcase picture={<Keycaps size={1.5} />}>
         {() =>
           sources().map(([type, id], index) => {
             const source = catalog().get(keyOf(type, id));
@@ -121,7 +123,7 @@ export function InputSources() {
         }
         {switching}
         <FieldRow label={t("settings-test-typing")} value={test} onChange={type} />
-      </Group>
+      </Showcase>
     </Section>
   );
 }

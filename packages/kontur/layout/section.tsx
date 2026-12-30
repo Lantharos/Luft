@@ -7,7 +7,7 @@ export function Sections({ children }: { children: Child }) {
 
 export function Section({ title, action, children }: { title?: string; action?: Child; children: Child }) {
   return (
-    <view class="flex-col gap-2.5">
+    <view class="flex-col gap-2">
       {title ? (
         <view class="items-center justify-between gap-3 pl-4" style={{ minHeight: 20 }}>
           <view class="min-w-0 truncate text-label font-semibold text-text" accessibility={{ role: "heading" }}>

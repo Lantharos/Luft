@@ -1,6 +1,18 @@
-import { Group, Section, Sections, SelectRow, SliderRow, SwitchRow, t } from "@luft/kontur";
-import { change, options, read, toggle } from "../shared/controls";
+import {
+  PictureTile,
+  Section,
+  Sections,
+  SelectRow,
+  Showcase,
+  SliderRow,
+  Switch,
+  t,
+  Tiles,
+  ToggleTile,
+} from "@luft/kontur";
+import { change, read, toggleTile } from "../shared/controls";
 import { computer, hardware } from "../shared/system";
+import { MouseBody, Pad } from "./drawings";
 
 const SCROLL = 1.5;
 
@@ -16,46 +28,58 @@ function speed(id: string, current: () => number, apply: (speed: number) => void
 }
 
 function MouseOptions() {
+  const choose = (right: boolean) => change({ "mouse.left-handed": right });
   return (
     <Section title={t("settings-mouse-mouse")}>
-      <Group>
-        {options("mouse.left-handed", "settings-mouse-primary-button", [
-          [false, "settings-mouse-primary-button-left"],
-          [true, "settings-mouse-primary-button-right"],
-        ])}
+      <Showcase picture={<MouseBody size={1.2} choose={choose} />}>
+        <SelectRow
+          label={t("settings-mouse-primary-button")}
+          current={() => read<boolean>("mouse.left-handed")}
+          options={[
+            [false, t("settings-mouse-primary-button-left")],
+            [true, t("settings-mouse-primary-button-right")],
+          ]}
+          choose={choose}
+        />
         {speed(
           "settings-mouse-speed",
           () => read<number>("mouse.speed"),
           (speed) => change({ "mouse.speed": speed }),
         )}
-        <SwitchRow
+      </Showcase>
+      <Tiles>
+        <ToggleTile
+          icon="gauge"
           label={t("settings-mouse-acceleration")}
-          detail={t("settings-mouse-acceleration-description")}
           checked={() => read("mouse.accel-profile") !== "flat"}
           onChange={(on) => change({ "mouse.accel-profile": on ? "default" : "flat" })}
         />
-        {toggle("mouse.natural-scroll", "settings-mouse-natural-scrolling", {
-          detail: t("settings-mouse-natural-scrolling-description"),
-        })}
-      </Group>
+        {toggleTile("mouse.natural-scroll", "settings-mouse-natural-scrolling", "mouse")}
+      </Tiles>
     </Section>
   );
 }
 
 function TouchpadOptions() {
   const enabled = () => read("touchpad.send-events") !== "disabled";
-
+  const edge = () =>
+    read<boolean>("touchpad.edge-scrolling-enabled") && !read("touchpad.two-finger-scrolling-enabled");
+  const corner = () => read("touchpad.click-method") === "areas";
   return (
-    <Section title={t("settings-mouse-touchpad")}>
-      <Group>
-        <SwitchRow
+    <Section
+      title={t("settings-mouse-touchpad")}
+      action={
+        <Switch
           label={t("settings-mouse-touchpad-use")}
           checked={enabled}
           onChange={(on) => change({ "touchpad.send-events": on ? "enabled" : "disabled" })}
         />
-        {() =>
-          enabled() && (
-            <>
+      }
+    >
+      {() =>
+        enabled() && (
+          <>
+            <Showcase picture={() => <Pad width={168} touching={!edge()} edge={edge()} corner={corner()} />}>
               {speed(
                 "settings-mouse-speed",
                 () => read<number>("touchpad.speed"),
@@ -67,14 +91,11 @@ function TouchpadOptions() {
                 (speed) => change({ "touchpad.scroll-speed": 2 ** speed }),
                 SCROLL,
               )}
-              {toggle("touchpad.tap-to-click", "settings-mouse-touchpad-tap")}
-              {toggle("touchpad.natural-scroll", "settings-mouse-natural-scrolling")}
-              {toggle("touchpad.disable-while-typing", "settings-mouse-touchpad-disable-typing")}
-              <SelectRow
+            </Showcase>
+            <Tiles>
+              <PictureTile
                 label={t("settings-mouse-touchpad-scroll-with")}
-                current={() =>
-                  read<boolean>("touchpad.edge-scrolling-enabled") && !read("touchpad.two-finger-scrolling-enabled")
-                }
+                current={edge}
                 options={[
                   [false, t("settings-mouse-touchpad-two-fingers")],
                   [true, t("settings-mouse-touchpad-scroll-edge")],
@@ -82,20 +103,27 @@ function TouchpadOptions() {
                 choose={(edge) =>
                   change({ "touchpad.edge-scrolling-enabled": edge, "touchpad.two-finger-scrolling-enabled": !edge })
                 }
+                picture={(edge, lit) => <Pad width={76} touching={!edge} edge={edge} lit={lit} />}
               />
-              <SelectRow
+              <PictureTile
                 label={t("settings-mouse-touchpad-secondary-click")}
-                current={() => read("touchpad.click-method") === "areas"}
+                current={corner}
                 options={[
                   [false, t("settings-mouse-touchpad-two-fingers")],
                   [true, t("settings-mouse-touchpad-click-corner")],
                 ]}
                 choose={(corner) => change({ "touchpad.click-method": corner ? "areas" : "fingers" })}
+                picture={(corner, lit) => <Pad width={76} touching={!corner} corner={corner} lit={lit} />}
               />
-            </>
-          )
-        }
-      </Group>
+            </Tiles>
+            <Tiles columns={3} narrowest={200} fill>
+              {toggleTile("touchpad.tap-to-click", "settings-mouse-touchpad-tap", "hand")}
+              {toggleTile("touchpad.natural-scroll", "settings-mouse-natural-scrolling", "move")}
+              {toggleTile("touchpad.disable-while-typing", "settings-mouse-touchpad-disable-typing", "keyboard")}
+            </Tiles>
+          </>
+        )
+      }
     </Section>
   );
 }

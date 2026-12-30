@@ -1,5 +1,6 @@
-import { formats, Group, LinkRow, Section, Sections, SelectRow, SliderRow, t } from "@luft/kontur";
-import { adjust, change, read, toggle } from "../shared/controls";
+import { formats, NavTile, Section, Sections, SelectTile, SliderTile, t, Tiles } from "@luft/kontur";
+import { amount, change, read, toggleTile } from "../shared/controls";
+import { tint } from "../shared/tints";
 import type { Navigation } from "../pages";
 import { Copilot } from "./dictation";
 import { InputSources, OwnLayouts } from "./sources";
@@ -19,7 +20,8 @@ const delay = new Intl.NumberFormat(formats, { style: "unit", unit: "millisecond
 function CapsLock() {
   const keys = () => read<string[]>("sources.xkb-options");
   return (
-    <SelectRow
+    <SelectTile
+      icon="lock"
       label={t("settings-keyboard-caps-lock")}
       current={() => keys().find((option) => caps.test(option)) ?? ""}
       options={capsActions.map(([id, name]) => [id!, t(name!)] as const)}
@@ -32,20 +34,47 @@ function CapsLock() {
 
 /** Settings that make typing easier, for this page and Accessibility. */
 export function TypingAssists() {
-  const assist = (setting: string, id: string) => [
-    toggle(`typing.${setting}-enable`, id),
-    () =>
-      read(`typing.${setting}-enable`) &&
-      adjust(`typing.${setting}-delay`, id + "-delay", { min: 100, max: 2000, step: 100, format: delay }),
-  ];
+  const assist = (setting: string, id: string, icon: string) =>
+    toggleTile(`typing.${setting}-enable`, id, icon, {
+      extra: () => amount(`typing.${setting}-delay`, t(id + "-delay"), { min: 100, max: 2000, step: 100, format: delay }),
+    });
   return (
     <Section title={t("settings-accessibility-typing-assist")}>
-      <Group>
-        {toggle("access.screen-keyboard-enabled", "settings-accessibility-osk")}
-        {toggle("typing.stickykeys-enable", "settings-accessibility-sticky-keys")}
-        {assist("slowkeys", "settings-accessibility-slow-keys")}
-        {assist("bouncekeys", "settings-accessibility-bounce-keys")}
-      </Group>
+      <Tiles>
+        {toggleTile("access.screen-keyboard-enabled", "settings-accessibility-osk", "keyboard")}
+        {toggleTile("typing.stickykeys-enable", "settings-accessibility-sticky-keys", "paperclip")}
+        {assist("slowkeys", "settings-accessibility-slow-keys", "hourglass")}
+        {assist("bouncekeys", "settings-accessibility-bounce-keys", "repeat-1")}
+      </Tiles>
+    </Section>
+  );
+}
+
+function Typing() {
+  const still = () => !read("keyboard.repeat");
+  return (
+    <Section title={t("settings-keyboard-typing")}>
+      <Tiles>
+        {toggleTile("keyboard.repeat", "settings-keyboard-repeat", "repeat")}
+        {toggleTile("media.lock-key-notices", "settings-keyboard-lock-notices", "bell")}
+        <SliderTile
+          label={t("settings-keyboard-repeat-delay")}
+          min={100}
+          max={2000}
+          step={50}
+          current={() => read<number>("keyboard.delay")}
+          apply={(value) => change({ "keyboard.delay": value })}
+          disabled={still}
+          format={delay}
+        />
+        <SliderTile
+          label={t("settings-keyboard-repeat-speed")}
+          step={0.05}
+          current={() => (SLOWEST - read<number>("keyboard.repeat-interval")) / (SLOWEST - FASTEST)}
+          apply={(speed) => change({ "keyboard.repeat-interval": Math.round(SLOWEST - speed * (SLOWEST - FASTEST)) })}
+          disabled={still}
+        />
+      </Tiles>
     </Section>
   );
 }
@@ -53,43 +82,20 @@ export function TypingAssists() {
 export function Keyboard({ open, visible }: Navigation) {
   return (
     <Sections>
-      {visible("shortcuts") && (
-        <Group>
-          <LinkRow icon="keyboard" label={t("settings-shortcuts-title")} onClick={() => open("shortcuts")} />
-        </Group>
-      )}
       <InputSources />
+      <Tiles fill>
+        {visible("shortcuts") && (
+          <NavTile
+            icon="keyboard"
+            plate={tint("devices")}
+            label={t("settings-shortcuts-title")}
+            onClick={() => open("shortcuts")}
+          />
+        )}
+        <CapsLock />
+      </Tiles>
       <Copilot />
-      <Section title={t("settings-keyboard-typing")}>
-        <Group>
-          {toggle("keyboard.repeat", "settings-keyboard-repeat")}
-          {() =>
-            read("keyboard.repeat") && (
-              <>
-                <SliderRow
-                  label={t("settings-keyboard-repeat-delay")}
-                  min={100}
-                  max={2000}
-                  step={50}
-                  current={() => read<number>("keyboard.delay")}
-                  apply={(value) => change({ "keyboard.delay": value })}
-                  format={delay}
-                />
-                <SliderRow
-                  label={t("settings-keyboard-repeat-speed")}
-                  step={0.05}
-                  current={() => (SLOWEST - read<number>("keyboard.repeat-interval")) / (SLOWEST - FASTEST)}
-                  apply={(speed) =>
-                    change({ "keyboard.repeat-interval": Math.round(SLOWEST - speed * (SLOWEST - FASTEST)) })
-                  }
-                />
-              </>
-            )
-          }
-          <CapsLock />
-          {toggle("media.lock-key-notices", "settings-keyboard-lock-notices")}
-        </Group>
-      </Section>
+      <Typing />
       <TypingAssists />
       <OwnLayouts />
     </Sections>

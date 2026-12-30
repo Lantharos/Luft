@@ -66,14 +66,12 @@ settings-display-night-light-warmth = Warmth
 
 ## Sound
 
-settings-sound-device = Device
 settings-sound-output-device = Output device
 settings-sound-input-device = Input device
 # Headings above the settings of the chosen speakers and microphone
 settings-sound-output = Output
 settings-sound-input = Input
 # The port a sound device uses, such as speakers or headphones
-settings-sound-connection = Connection
 settings-sound-kinds = Play sounds for
 settings-sound-output-connection = Output connection
 settings-sound-input-connection = Input connection

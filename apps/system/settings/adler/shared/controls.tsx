@@ -1,5 +1,15 @@
-import { feed, post } from "@lantharos/adler";
-import { SelectRow, SliderRow, Spinner, StepperRow, SwitchRow, t, type RowProps } from "@luft/kontur";
+import { feed, post, type Child } from "@lantharos/adler";
+import {
+  SelectRow,
+  SliderRow,
+  Spinner,
+  Stepper,
+  StepperRow,
+  SwitchRow,
+  t,
+  ToggleTile,
+  type RowProps,
+} from "@luft/kontur";
 import { createTask } from "./bridge";
 
 type Scalar = boolean | number | string;
@@ -23,6 +33,41 @@ export function toggle(name: string, id: string, { on = true, off = false, ...ex
       checked={() => read(name) === on}
       onChange={(checked) => change({ [name]: checked ? on : off })}
       {...extras}
+    />
+  );
+}
+
+interface TileExtras {
+  on?: Scalar;
+  off?: Scalar;
+  detail?: string;
+  extra?: () => Child;
+}
+
+/** The same as `toggle`, as a tile. */
+export function toggleTile(name: string, id: string, icon: string, { on = true, off = false, ...extras }: TileExtras = {}) {
+  return (
+    <ToggleTile
+      label={t(id)}
+      icon={icon}
+      checked={() => read(name) === on}
+      onChange={(checked) => change({ [name]: checked ? on : off })}
+      {...extras}
+    />
+  );
+}
+
+/** Sets an amount from inside a tile. */
+export function amount(name: string, label: string, { min, max, step, format }: Range) {
+  return (
+    <Stepper
+      label={label}
+      current={() => read<number>(name)}
+      apply={(value) => change({ [name]: value })}
+      min={min}
+      max={max}
+      step={step}
+      format={format}
     />
   );
 }

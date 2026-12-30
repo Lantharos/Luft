@@ -25,8 +25,10 @@ export { PasswordField } from "./input/password.tsx";
 export { SearchField } from "./input/search.tsx";
 
 export { FieldRow, SelectRow, SliderRow, StepperRow } from "./layout/controlRow.tsx";
+export { PictureTile, SelectTile, SliderTile, ToggleTile } from "./layout/controlTile.tsx";
 export { CheckRow, Choices, LinkRow, Row, SwitchRow, ValueRow, type RowProps } from "./layout/row.tsx";
 export { Group, Section, Sections } from "./layout/section.tsx";
+export { Showcase } from "./layout/showcase.tsx";
 export { Empty, Failure, Loading } from "./layout/status.tsx";
 export { NavTile, OptionTile, Tiles } from "./layout/tile.tsx";
 

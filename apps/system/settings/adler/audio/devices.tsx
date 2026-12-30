@@ -1,7 +1,7 @@
 import { createMemo, feed } from "@lantharos/adler";
-import { colors, Group, IconButton, percent, Section, SelectRow, SliderRow, t, ValueRow } from "@luft/kontur";
-import { toggle } from "../shared/controls";
+import { colors, Icon, IconButton, MenuButton, percent, Slider, SliderTile, t, type MenuItem } from "@luft/kontur";
 import { computer } from "../shared/system";
+import { tint } from "../shared/tints";
 import type { Choice } from "../shared/types";
 import { active, audio, loudest, sound, type Target } from "./state";
 
@@ -25,14 +25,18 @@ interface MuteProps {
 }
 
 export function Mute({ name, muted, icon, mutedIcon, toggle }: MuteProps) {
-  return () => (
-    <IconButton
-      icon={muted() ? mutedIcon : icon}
-      selected={muted}
-      disabled={computer().preview}
-      label={t(muted() ? "settings-sound-unmute" : "settings-sound-mute", { name: name() })}
-      onClick={toggle}
-    />
+  return (
+    <view style={{ margin: [0, 0, 0, -8] }}>
+      {() => (
+        <IconButton
+          icon={muted() ? mutedIcon : icon}
+          selected={muted}
+          disabled={computer().preview}
+          label={t(muted() ? "settings-sound-unmute" : "settings-sound-mute", { name: name() })}
+          onClick={toggle}
+        />
+      )}
+    </view>
   );
 }
 
@@ -44,7 +48,7 @@ function Level({ target, muted }: { target: Target; muted: () => boolean }) {
     return peak > 0 && !muted() ? Math.round(DOTS * Math.max(0, 1 + Math.log10(peak) / QUIETEST)) : 0;
   });
   return (
-    <view class="h-9 px-3 items-center gap-1">
+    <view class="h-10 items-center gap-1">
       {Array.from({ length: DOTS }, (_, i) => (
         <view
           class="h-1.5 rounded-full grow"
@@ -55,86 +59,74 @@ function Level({ target, muted }: { target: Target; muted: () => boolean }) {
   );
 }
 
-export function DeviceSection({ target }: { target: Target }) {
+/** What sound plays on or comes in through, and how loud it is. */
+export function DeviceTile({ target }: { target: Target }) {
   const input = target === "input";
   const { preview } = computer();
   const current = createMemo(() => active(target));
-  const index = createMemo(() => current()?.index);
-  const items = createMemo(() => (input ? sound()?.inputs : sound()?.outputs) ?? []);
   const muted = createMemo(() => !!current()?.muted);
-  return () =>
-    index() !== undefined && (
-      <Section title={t(input ? "settings-sound-input" : "settings-sound-output")}>
-        <Group>
-          {() => {
-            const label = t("settings-sound-device");
-            return items().length > 1 && !preview ? (
-              <SelectRow
-                label={label}
-                current={() => current()!.name}
-                options={choices(items())}
-                choose={(name) => audio("default", { target, name })}
-              />
-            ) : (
-              <ValueRow label={label} value={() => current()!.description} />
-            );
-          }}
-          {() => {
-            const { ports, port } = current()!;
-            return (
-              ports.length > 1 &&
-              port !== null &&
-              !preview && (
-                <SelectRow
-                  label={t("settings-sound-connection")}
-                  current={() => port}
-                  options={choices(ports)}
-                  choose={(name) => audio("port", { target, index: index(), name })}
-                />
-              )
-            );
-          }}
-          {() => (
-            <SliderRow
-              label={t(input ? "settings-sound-input-level" : "settings-sound-volume")}
-              leading={
-                <Mute
-                  name={() => current()!.description}
-                  muted={muted}
-                  icon={input ? "mic" : "volume-2"}
-                  mutedIcon={input ? "mic-off" : "volume-x"}
-                  toggle={() => audio("mute", { target, index: index(), muted: !muted() })}
-                />
-              }
-              current={() => current()?.volume ?? 0}
-              apply={(volume) => audio("volume", { target, index: index(), volume })}
-              max={input ? 1 : loudest()}
-              disabled={() => preview || muted()}
-              format={percent}
-            />
-          )}
-          <Level target={target} muted={muted} />
-          {!input && (
-            <>
-              {() =>
-                current()!.balance !== null && (
-                  <SliderRow
-                    label={t("settings-sound-balance")}
-                    min={-1}
-                    step={0.05}
-                    current={() => current()?.balance ?? 0}
-                    apply={(value) => audio("balance", { index: index(), balance: value })}
-                    disabled={() => preview}
-                    format={balance}
-                  />
-                )
-              }
-              {toggle("loudness.allow-volume-above-100-percent", "settings-sound-louder", {
-                detail: t("settings-sound-louder-description"),
-              })}
-            </>
-          )}
-        </Group>
-      </Section>
-    );
+  const kind = t(input ? "settings-sound-input" : "settings-sound-output");
+  const groups = (): MenuItem[][] => {
+    const { index, name, port, ports } = current()!;
+    const devices = (input ? sound()?.inputs : sound()?.outputs) ?? [];
+    const pick = (items: Choice[], chosen: string | null, choose: (name: string) => void) =>
+      items.length > 1
+        ? [items.map(({ name, description }) => ({ label: description, checked: name === chosen, run: () => choose(name) }))]
+        : [];
+    return [
+      ...pick(devices, name, (name) => audio("default", { target, name })),
+      ...pick(ports, port, (name) => audio("port", { target, index, name })),
+    ];
+  };
+  return (
+    <view class="grow flex-col gap-3 p-4 pb-3 rounded-group bg-raised">
+      <view class="items-center gap-3">
+        <view class="size-10 shrink-0 items-center justify-center rounded-row" style={{ background: tint("devices") }}>
+          <Icon name={input ? "mic" : "speaker"} size={22} color="#ffffff" />
+        </view>
+        <view class="grow min-w-0 flex-col gap-0.5">
+          <view class="text-label font-semibold truncate">{() => current()?.description}</view>
+          <view class="text-caption text-muted">{kind}</view>
+        </view>
+        {() => current() && !preview && groups().length > 0 && <MenuButton icon="chevrons-up-down" label={kind} groups={groups} />}
+      </view>
+      <Level target={target} muted={muted} />
+      <view class="items-center gap-2">
+        <Mute
+          name={() => current()?.description ?? ""}
+          muted={muted}
+          icon={input ? "mic" : "volume-2"}
+          mutedIcon={input ? "mic-off" : "volume-x"}
+          toggle={() => audio("mute", { target, index: current()!.index, muted: !muted() })}
+        />
+        {() => (
+          <Slider
+            label={t(input ? "settings-sound-input-level" : "settings-sound-volume")}
+            current={() => current()?.volume ?? 0}
+            apply={(volume) => audio("volume", { target, index: current()!.index, volume })}
+            max={input ? 1 : loudest()}
+            disabled={() => preview || muted()}
+          />
+        )}
+        <view class="shrink-0 justify-end text-body text-muted tabular-nums" style={{ minWidth: 44 }}>
+          {() => percent(current()?.volume ?? 0)}
+        </view>
+      </view>
+    </view>
+  );
+}
+
+/** Which side is louder. */
+export function Balance() {
+  return (
+    <SliderTile
+      label={t("settings-sound-balance")}
+      min={-1}
+      step={0.05}
+      current={() => active("output")?.balance ?? 0}
+      apply={(value) => audio("balance", { index: active("output")!.index, balance: value })}
+      disabled={() => computer().preview}
+      format={balance}
+    />
+  );
 }

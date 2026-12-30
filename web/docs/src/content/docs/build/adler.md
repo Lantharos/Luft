@@ -50,7 +50,7 @@ Read `motion()` to choose an effect. Use spatial movement for `"full"`, a fade f
 Nodes move on springs:
 
 - **Variants:** `hover:`, `active:`, `group-hover:` and `group-active:` animate translation, scale, rotation and opacity, and fade background and border colours.
-- **Settling:** `ease-` picks how a node settles: snappy, a gentle arrival, a smooth glide without overshoot, or following a finger without lag. A style's `settleDuration` stretches its spring to that many milliseconds.
+- **Settling:** `ease-` picks how a node settles: snappy, a gentle arrival, a smooth glide without overshoot, or following a finger without lag. Use `settle: "follow"` for rows positioned by a scroll offset. Their positions track the offset directly, even during hover and press feedback. For a spring, `settleDuration` sets its duration in milliseconds.
 - **Entrances:** `starting:` sets where a node comes in from. Change the numeric `transitionKey` in a style to replay the entrance while keeping the node and its children mounted.
 - **Presses:** `squeeze` presses a node in by whole pixels. A quick tap still shows the pressed style, even if the pointer button goes down and up between frames.
 - **Shared layout:** nodes sharing a `layoutId` slide from one place to the next.
@@ -117,6 +117,8 @@ Use `copyText(text)` to copy a selection. Pass a callback to `pasteText` to rece
 `copyFiles(uris, cut)` offers a URI list and the file manager’s copy or cut instruction. Use `canPasteFiles()` to enable Paste when the current selection offers files. In `pasteFiles((uris, cut) => …)`, the destination app handles the transfer. A plain URI list requests a copy.
 
 ## Windows and surfaces
+
+Adler limits a window’s initial size to the available width and height reported by the compositor. An explicit size from the compositor takes precedence.
 
 Use `requestClose()` for the close button. It follows the same path as a compositor close request. If the window needs to confirm an unfinished operation, register an `onCloseRequest` handler and call `quit()` when the user confirms.
 

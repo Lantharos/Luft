@@ -38,7 +38,7 @@ fn main() -> Result<(), adler::Error> {
         }
         _ if !rover_lib::browsing_refused() => run(
             app,
-            (1200, 720),
+            (1200, 840),
             adler::interface!("rover"),
             backend::arguments(),
             backend::start,

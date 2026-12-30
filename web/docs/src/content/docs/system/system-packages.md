@@ -107,7 +107,7 @@ schelf repo list
 schelf repo remove docker-ce
 ```
 
-In Schelf, they're under Installed, Packages, **Software sources**.
+In Schelf, open **Installed**, choose **Software sources** in the toolbar, then select **Add a source**.
 
 Before a source is added, Schelf shows its name, its address and the key its packages are signed with, and asks you to confirm, then for an administrator's password. A package file that isn't signed by Fedora or by a source you added, and comes without a source of its own, asks you to confirm too, since nobody vouches for it. Only add sources you trust: their packages become part of the system, with full access to the computer. Luft keeps the key it showed you and checks that source's packages against it alone, so packages signed with any other key are refused, and one source's key can't sign for Fedora's packages or another source's. A source has to sign its packages and be reached over HTTPS. That leaves out Stripe's repository, which doesn't sign its packages. The Stripe CLI installs from its `.rpm` file instead: open it, or run `schelf install ./stripe.rpm`.
 

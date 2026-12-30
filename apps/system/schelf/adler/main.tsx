@@ -56,7 +56,7 @@ import { extensionStatus, ExtensionDialog } from "./extensions/state.tsx";
 import { ExtensionPage } from "./extensions/page.tsx";
 import { PreferenceDialog } from "./management/preferences.tsx";
 import { KindDialog, filterLibrary, librarySection } from "./management/library.tsx";
-import { Sources, SourceDialog } from "./management/sources.tsx";
+import { AddSource, Sources, SourceDialog } from "./management/sources.tsx";
 import { Developer } from "./developer/mode.tsx";
 import { developerSession } from "./developer/session.ts";
 import { CheckDialog } from "./developer/checks.tsx";
@@ -486,7 +486,9 @@ function Store({ parcel }: { parcel: boolean }) {
             overlay={overlay}
             actions={() => {
               const current = page();
-              if (!current.query && !current.product && !current.extension && current.section === "installed")
+              if (current.query || current.product || current.extension) return null;
+              if (current.section === "sources") return AddSource;
+              if (current.section === "installed")
                 return <ToolbarButton icon="layers" label={t("title-sources")} onClick={() => go("sources")} />;
               return null;
             }}

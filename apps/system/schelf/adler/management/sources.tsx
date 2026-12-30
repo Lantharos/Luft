@@ -33,20 +33,16 @@ function remove(source: Source) {
   });
 }
 
+export function AddSource() {
+  if (sourceLocked() || unavailable()) return null;
+  return <Button primary label={t("sources-add-title")} disabled={!!preview()} onClick={() => show(true)} />;
+}
+
 export function Sources() {
   const response = list();
   return (
     <view class="flex-col gap-3">
-      <view class="items-center gap-3 p-4 bg-raised rounded-[16px] flex-wrap">
-        <view class="grow min-w-[190px] w-0 text-sm">{t("sources-intro")}</view>
-        {sourceLocked() ? (
-          <Managed />
-        ) : unavailable() ? (
-          <view class="text-muted text-sm min-w-0">{unavailable()}</view>
-        ) : (
-          <Button primary label={t("sources-add-title")} disabled={!!preview()} onClick={() => show(true)} />
-        )}
-      </view>
+      {sourceLocked() ? <Managed /> : unavailable() && <view class="text-muted text-sm">{unavailable()}</view>}
       {!response ? (
         <view class="justify-center">
           <Spinner />

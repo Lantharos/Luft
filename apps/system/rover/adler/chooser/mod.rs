@@ -3,6 +3,7 @@ use luft_i18n::t;
 use rover_lib::{ChooserConfig, ChooserMode, ChooserResponse, chooser_confinement, vaults};
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::HashSet,
     fs,
     path::{Path, PathBuf},
 };
@@ -28,6 +29,10 @@ enum Command {
     },
     Address {
         path: String,
+    },
+    Pin {
+        uri: String,
+        filter: Option<u32>,
     },
     Parent,
     Create {
@@ -65,6 +70,7 @@ fn child(path: &Path, name: &str) -> Result<PathBuf, String> {
 struct Picker {
     config: ChooserConfig,
     folder: PathBuf,
+    recent: Option<HashSet<PathBuf>>,
     pending: Option<ChooserResponse>,
     out: Sender,
     finished: bool,
@@ -96,8 +102,71 @@ impl Picker {
                 entries,
             },
         );
+        self.recent = None;
         self.folder = path;
         Ok(())
+    }
+
+    fn visit_recent(&mut self) -> Result<(), String> {
+        if self.config.root.is_some() {
+            return Err(invalid());
+        }
+        let folder = File::for_uri("recent:///");
+        let mut entries = self.contents(&folder)?;
+        let mut recent = HashSet::new();
+        entries.retain(|entry| {
+            File::for_uri(&entry.uri)
+                .path()
+                .is_some_and(|path| allowed(&path) && recent.insert(path))
+        });
+        self.recent = Some(recent);
+        self.out.send(
+            "chooser.folder",
+            &Listing {
+                uri: folder.uri().into(),
+                path: String::new(),
+                parent: None,
+                trail: breadcrumbs(&folder, None),
+                writable: false,
+                entries,
+            },
+        );
+        Ok(())
+    }
+
+    fn listed(&self, path: &Path) -> bool {
+        match &self.recent {
+            Some(entries) => entries.contains(path),
+            None => path.parent() == Some(&self.folder),
+        }
+    }
+
+    fn pin(&mut self, path: PathBuf, filter: Option<u32>) -> Result<(), String> {
+        if self.config.root.is_some()
+            || self.config.directory
+            || self.config.mode == ChooserMode::SaveFiles
+            || !allowed(&path)
+            || vaults::is_locked(&path, false)
+        {
+            return Err(invalid());
+        }
+        let (data, _) = locations::load().map_err(|_| invalid())?;
+        let path = path.into_os_string().into_string().map_err(|_| invalid())?;
+        if !data["sidebar"].as_array().is_some_and(|items| {
+            items.iter().any(|item| {
+                item["kind"] == "pinned" && item["isDir"] == false && item["path"] == path
+            })
+        }) {
+            return Err(invalid());
+        }
+        self.submit(
+            ChooserResponse {
+                paths: vec![path],
+                filter,
+                accepted: true,
+            },
+            false,
+        )
     }
 
     fn contents(&self, folder: &File) -> Result<Vec<Entry>, String> {
@@ -161,6 +230,9 @@ impl Picker {
         self.pending = None;
         let local = |uri: &str| File::for_uri(uri).path().ok_or_else(invalid);
         match cmd {
+            Command::Visit { uri } if uri == "recent:///" => self.visit_recent(),
+            Command::Pin { uri, filter } => self.pin(local(&uri)?, filter),
+            Command::Create { .. } | Command::Parent if self.recent.is_some() => Err(invalid()),
             Command::Visit { uri } => self.visit(local(&uri)?),
             Command::Address { path } => {
                 let base = File::for_path(&self.folder);
@@ -200,10 +272,10 @@ impl Picker {
                     .iter()
                     .map(|uri| local(uri))
                     .collect::<Result<Vec<_>, _>>()?;
-                if selected
-                    .iter()
-                    .any(|path| path.parent() != Some(&self.folder))
-                {
+                if selected.iter().any(|path| !self.listed(path)) {
+                    return Err(invalid());
+                }
+                if self.recent.is_some() && selected.is_empty() {
                     return Err(invalid());
                 }
                 let paths = match self.config.mode {
@@ -217,9 +289,14 @@ impl Picker {
                         selected
                     }
                     ChooserMode::Save => {
+                        let base = if self.recent.is_some() {
+                            selected[0].parent().ok_or_else(invalid)?
+                        } else {
+                            &self.folder
+                        };
                         let resolve = |name: &str| match name.strip_prefix("~/") {
                             Some(rest) => glib::home_dir().join(rest),
-                            None => self.folder.join(name),
+                            None => base.join(name),
                         };
                         let path = resolve(&typed);
                         if allowed(&path) && path.is_dir() {
@@ -281,6 +358,7 @@ pub fn start(mut config: ChooserConfig, out: Sender) -> impl FnMut(&str, &str) {
     let mut picker = Picker {
         config,
         folder: home,
+        recent: None,
         pending: None,
         out,
         finished: false,
@@ -296,17 +374,21 @@ pub fn start(mut config: ChooserConfig, out: Sender) -> impl FnMut(&str, &str) {
         .then(|| locations::picker_places(&picker.out));
     let mut media = preview::worker(picker.out.clone());
     move |topic, json| {
-        let _watch = &mounts;
         if picker.finished {
             return;
         }
         match topic {
+            "rover.openWindows" => {
+                if let Some(open) = &mounts {
+                    open(json);
+                }
+            }
             "rover.complete" => locations::complete(picker.out.clone(), json),
             "rover.preview" => media(json),
             "rover.inspect" => {
                 if let Ok((uri, _, _)) = serde_json::from_str::<(String, bool, bool)>(json)
                     && let Some(path) = File::for_uri(&uri).path()
-                    && path.parent() == Some(&picker.folder)
+                    && picker.listed(&path)
                     && allowed(&path)
                     && !vaults::is_locked(&path, path.is_dir())
                 {

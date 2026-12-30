@@ -251,7 +251,7 @@ fn disk_space(mount_point: &str) -> Option<Space> {
     })
 }
 
-fn belongs_to_someone_else(mount_point: &str) -> bool {
+pub fn belongs_to_someone_else(mount_point: &str) -> bool {
     if luft_app::sample_system() || mount_point == "/" {
         return false;
     }

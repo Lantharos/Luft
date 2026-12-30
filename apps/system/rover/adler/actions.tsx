@@ -9,7 +9,7 @@ import { openServer } from "./navigation/server.tsx";
 import { RenameMany } from "./files/rename.tsx";
 import { Compress, Permissions } from "./files/edits.tsx";
 import { fileColor, folderColor } from "./listing/types.ts";
-import { Art, Inspect, Multiple, Drive } from "./art.tsx";
+import { Inspect, Multiple, Drive } from "./art.tsx";
 import type { Tabs } from "./navigation/tabs.tsx";
 import type { Browser } from "./model.ts";
 import type { DialogState } from "./files/state.ts";
@@ -368,17 +368,12 @@ export function ContextMenu({
   };
 }
 
-function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: "file" | "folder" | "rename" }> }) {
-  const original = edit.type === "rename" ? edit.item.name : "";
-  const [value, setValue] = createSignal(original || t("rover-default-" + edit.type + "-name"));
-  const title = t(edit.type === "rename" ? "rover-menu-rename" : "rover-new-" + edit.type);
-  const confirm = edit.type === "rename" ? t("rover-rename-confirm") : t("rover-create");
-  const invalid = () =>
-    !value().trim() || value() === original || [".", ".."].includes(value()) || value().includes("/");
+function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: "file" | "folder" }> }) {
+  const [value, setValue] = createSignal(t("rover-default-" + edit.type + "-name"));
+  const title = t("rover-new-" + edit.type);
+  const invalid = () => !value().trim() || [".", ".."].includes(value()) || value().includes("/");
   function submit() {
-    if (invalid()) return;
-    if (edit.type === "rename") app.execute({ action: "rename", uri: edit.item.uri, name: value() });
-    else app.execute({ action: edit.type, name: value() });
+    if (!invalid()) app.execute({ action: edit.type, name: value() });
   }
   return (
     <Dialog
@@ -387,21 +382,17 @@ function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: 
       actions={
         <>
           <Button label={t("ui-dialog-cancel")} onClick={app.close} />
-          <Button label={confirm} primary onClick={submit} disabled={invalid} />
+          <Button label={t("rover-create")} primary onClick={submit} disabled={invalid} />
         </>
       }
     >
       <view class="items-center gap-3">
         <view class="size-11 shrink-0 items-center justify-center">
-          {edit.type === "rename" ? (
-            <Art entry={edit.item} app={app} size={36} height={44} />
-          ) : (
-            <Icon
-              name={edit.type === "folder" ? "folder" : "text-x-generic"}
-              color={edit.type === "folder" ? folderColor : fileColor}
-              size={36}
-            />
-          )}
+          <Icon
+            name={edit.type === "folder" ? "folder" : "text-x-generic"}
+            color={edit.type === "folder" ? folderColor : fileColor}
+            size={36}
+          />
         </view>
         <TextField
           label={title}

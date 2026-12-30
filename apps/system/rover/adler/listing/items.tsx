@@ -1,3 +1,4 @@
+import { EntryName } from "./name.tsx";
 import { Art } from "../art.tsx";
 import { CloudMark } from "../connections/index.tsx";
 import type { Browser, Entry } from "../model.ts";
@@ -17,7 +18,9 @@ export function Row({
       <view class="size-[26px] shrink-0 items-center justify-center">
         <Art entry={entry} app={app} size={21} height={26} />
       </view>
-      <view class="text-sm text-text truncate grow min-w-0">{entry.name}</view>
+      <EntryName app={app} entry={entry}>
+        <view class="text-sm text-text truncate grow min-w-0">{entry.name}</view>
+      </EntryName>
       <CloudMark entry={entry} />
       <Cells entry={entry} fields={layout} />
     </view>
@@ -33,14 +36,16 @@ export function Tile({ entry, app, size }: { entry: Entry; app: Pick<Browser, "p
         <Art entry={entry} app={app} size={size * 0.9} height={size + 6} />
       </view>
       <view class="items-center justify-center gap-1.5">
-        <view class="items-center min-w-0 text-sm text-text">
-          <view class="min-w-0 truncate">{stem}</view>
-          {dot > 0 && (
-            <view class="shrink-0 truncate" style={{ maxWidth: "45%" }}>
-              {entry.name.slice(dot)}
-            </view>
-          )}
-        </view>
+        <EntryName app={app} entry={entry}>
+          <view class="items-center min-w-0 text-sm text-text">
+            <view class="min-w-0 truncate">{stem}</view>
+            {dot > 0 && (
+              <view class="shrink-0 truncate" style={{ maxWidth: "45%" }}>
+                {entry.name.slice(dot)}
+              </view>
+            )}
+          </view>
+        </EntryName>
         <CloudMark entry={entry} />
       </view>
     </view>

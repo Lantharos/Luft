@@ -15,7 +15,7 @@ import {
   untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { focusSearch } from "@luft/porcelain";
+import { focusSearch, t } from "@luft/porcelain";
 import type { Place, Entry } from "../model.ts";
 import { isCloudDocument } from "../connections/cloud.tsx";
 
@@ -27,7 +27,6 @@ export type DialogState =
   | { type: "permissions"; entry: Entry; identity: string; mode: number }
   | { type: "inspect"; entry: Entry; preview: boolean }
   | { type: "folder" | "file" }
-  | { type: "rename"; item: Entry }
   | { type: "empty"; uris: string[] }
   | { type: "error"; message: string };
 type Command =
@@ -37,9 +36,35 @@ type Command =
   | { action: "compress"; uris: string[]; name: string; zip: boolean }
   | { action: "extract"; uris: string[] }
   | { action: "folder" | "file"; name: string }
-  | { action: "rename"; name: string; uri: string }
+  | { action: "rename"; original: string; name: string; uri: string }
   | { action: "transfer"; cut: boolean; uris: string[]; destination?: string; clipboard?: boolean }
   | { action: "trash" | "restore" | "empty"; uris: string[]; dropped?: boolean };
+
+export type Completed = { title: string; redo: boolean };
+
+function completedTitle(command: Command) {
+  switch (command.action) {
+    case "undo":
+      return t("rover-history-undone");
+    case "redo":
+      return t("rover-history-redone");
+    case "permissions":
+      return t("rover-history-permissions");
+    case "file":
+    case "folder":
+      return t("rover-history-created", { name: command.name });
+    case "rename":
+      return t("rover-history-renamed", { from: command.original, to: command.name });
+    case "renameMany":
+      return t("rover-history-renamed-many", { count: command.entries.length });
+    case "restore":
+      return t("rover-history-restored", { count: command.uris.length });
+    default:
+      return t("rover-operation-done", {
+        operation: command.action === "transfer" ? (command.cut ? "move" : "copy") : command.action,
+      });
+  }
+}
 
 export function selection(
   files: Accessor<Entry[]>,
@@ -53,6 +78,7 @@ export function selection(
   createEffect(() => {
     if (!canPasteFiles()) markCut(new Set());
   });
+  const [editing, edit] = createSignal<string | null>(null);
   const [dialog, setDialog] = createSignal<DialogState | null>(null);
   const [busy, run] = createSignal<Command | null>(null);
   const [pending, showProgress] = createSignal(false);
@@ -163,14 +189,16 @@ export function selection(
   });
   let origin: string | undefined;
   let initialSelection: Set<string> | undefined;
-  const done = feed<[string[], string | null]>("operation.done");
+  const [completed, complete] = createSignal<Completed | null>(null);
+  const done = feed<[string[], string | null, boolean]>("operation.done");
   createEffect(() => {
     const result = done();
     if (!result) return;
-    const [uris, error] = result;
+    const [uris, error, reversible] = result;
     const command = untrack(busy);
     batch(() => {
       run(null);
+      if (reversible && command) complete({ title: completedTitle(command), redo: command.action === "undo" });
       if (error) ask({ type: "error", message: error });
       else if (origin === untrack(location) && initialSelection === untrack(ids)) {
         if (uris.length && !(command?.action === "transfer" && command.destination && command.destination !== origin))
@@ -197,6 +225,7 @@ export function selection(
     close();
     origin = location();
     initialSelection = ids();
+    complete(null);
     run(command);
     post("operation", command);
   }
@@ -212,7 +241,7 @@ export function selection(
   function rename() {
     if (virtual()) return;
     const entries = selectedEntries();
-    if (entries.length === 1) ask({ type: "rename", item: entries[0]! });
+    if (entries.length === 1 && !busy()) edit(entries[0]!.uri);
     if (entries.length > 1 && location()?.startsWith("file:")) ask({ type: "renameMany", entries });
   }
   function copy(cut: boolean) {
@@ -288,6 +317,8 @@ export function selection(
   const cancel = () => post("operation.cancel", null);
   const selectAll = () => choose(files().map((entry) => entry.uri));
   return {
+    editing,
+    edit,
     find,
     choose,
     select,
@@ -302,6 +333,7 @@ export function selection(
     selected,
     inTrash,
     virtual,
+    completed,
     canUndo,
     canRedo,
     undo,

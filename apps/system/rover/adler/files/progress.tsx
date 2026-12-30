@@ -1,5 +1,6 @@
 import { after, createEffect, createMemo, createSignal, feed, onCleanup, post } from "@lantharos/adler";
 import { bytes, Button, Dialog, Icon, IconButton, Spinner, Switch, colors, t, formats } from "@luft/porcelain";
+import type { Completed } from "./state.ts";
 import type { Browser } from "../model.ts";
 
 interface ConflictItem {
@@ -189,23 +190,12 @@ interface Finished extends Pick<Transfer, "status" | "phase" | "opType" | "desti
 
 export function Progress({ app }: { app: Browser }) {
   const finished = feed<Finished>("operation.finished");
-  const [notice, show] = createSignal<Finished | null>(null);
+  const [notice, show] = createSignal<{ title: string; transfer?: Finished; action?: Completed } | null>(null);
+  const [hover, hold] = createSignal(false);
   createEffect(() => {
     const op = finished();
     if (!op || (!op.full && op.status === "Failed")) return;
-    const safe = op.phase === "SafeToEject";
-    if (!safe && !op.leftOut && !op.full && op.duration < 650) return;
-    show(op);
-    onCleanup(after(op.full || op.leftOut ? 20000 : safe ? 8000 : 2500, () => show(null)));
-  });
-  createEffect(() => {
-    if (app.busy()) show(null);
-  });
-  return () => {
-    if (app.busy()) return app.pending() && !conflict() && <Running app={app} />;
-    const op = notice();
-    if (!op) return;
-    const dismiss = () => show(null);
+    if (op.phase !== "SafeToEject" && !op.leftOut && !op.full && op.duration < 650) return;
     const title = op.full
       ? t("rover-operation-failed")
       : op.status === "Cancelled"
@@ -213,16 +203,43 @@ export function Progress({ app }: { app: Browser }) {
         : op.phase === "SafeToEject"
           ? t("rover-operation-safe-to-eject")
           : t("rover-operation-done", { operation: op.opType.toLowerCase() });
-    const detail = op.leftOut
+    show({ transfer: op, title });
+  });
+  createEffect(() => {
+    const action = app.completed();
+    if (action) show((current) => ({ title: action.title, ...current, action }));
+  });
+  createEffect(() => {
+    if (app.busy()) show(null);
+  });
+  createEffect(() => {
+    const message = notice();
+    if (!message || hover() || app.busy()) return;
+    const op = message.transfer;
+    const timeout = op?.full || op?.leftOut ? 20000 : op?.phase === "SafeToEject" ? 8000 : message.action ? 6000 : 2500;
+    onCleanup(after(timeout, () => show(null)));
+  });
+  return () => {
+    if (app.busy()) return app.pending() && !conflict() && <Running app={app} />;
+    const message = notice();
+    if (!message) return;
+    const { transfer: op, action } = message;
+    const dismiss = () => show(null);
+    const redo = action?.redo;
+    const detail = op?.leftOut
       ? t("rover-operation-left-out", { count: op.leftOut })
-      : op.destinationLabel ||
-        (op.status === "Completed" ? t("rover-operation-finished", { count: op.totalItems }) : "");
+      : op?.destinationLabel ||
+        (op?.status === "Completed" ? t("rover-operation-finished", { count: op.totalItems }) : "");
+    onCleanup(() => hold(false));
     return (
-      <view class="shrink-0 items-center mx-3 my-1 px-4 py-2 gap-3 rounded-[14px] bg-raised">
-        <Icon name={op.status === "Completed" ? "check" : "info"} size={18} />
-        <view class="text-sm font-semibold">{title}</view>
+      <view onHover={hold} class="shrink-0 items-center mx-3 my-1 px-4 py-2 gap-3 rounded-[14px] bg-raised">
+        <Icon name={!op || op.status === "Completed" ? "check" : "info"} size={18} />
+        <view class="text-sm font-semibold min-w-0 truncate">{message.title}</view>
         <view class="text-[13px] text-muted grow min-w-0 truncate">{detail}</view>
-        {op.full && (
+        {action && (
+          <Button label={t(redo ? "rover-history-redo" : "rover-history-undo")} onClick={redo ? app.redo : app.undo} />
+        )}
+        {op?.full && (
           <Button
             label={t("rover-free-up-space")}
             onClick={() => {

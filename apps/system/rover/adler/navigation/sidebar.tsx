@@ -1,9 +1,19 @@
-import { ContextMenu } from "../actions.tsx";
+import { ContextMenu, type Item } from "../actions.tsx";
 import { SavedServers } from "./server.tsx";
 import { CloudDrives } from "../connections/index.tsx";
-import { close, show, uri } from "../connections/state.tsx";
-import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, IconButton, SidebarItem, Sidebar as Navigation, Spinner, colors, t } from "@luft/porcelain";
+import { uri } from "../connections/state.tsx";
+import { after, createEffect, createSignal, feed, onCleanup, post, untrack, type Child } from "@lantharos/adler";
+import {
+  Button,
+  Dialog,
+  Icon,
+  IconButton,
+  SidebarItem,
+  Sidebar as Navigation,
+  Spinner,
+  colors,
+  t,
+} from "@luft/porcelain";
 import { type Browser, type Place, label } from "../model.ts";
 import { Places } from "./places.tsx";
 import type { Tabs } from "./tabs.tsx";
@@ -12,7 +22,9 @@ interface Device extends Place {
   used: number | null;
   free: string | null;
   total: string | null;
-  unmount: boolean;
+  action: "unmount" | "eject" | "disconnect" | null;
+  foreign: boolean;
+  disk: boolean;
 }
 
 export const devices = feed<Device[]>("rover.devices");
@@ -31,14 +43,99 @@ export function Capacity({ mount }: { mount: Device }) {
   );
 }
 
-function driveMenu(app: Browser, tabs: Tabs, drive: Place) {
+const manageable = feed<boolean>("rover.manageable");
+const detached = feed<[string, string | null]>("rover.detached");
+const [removing, update] = createSignal(new Set<string>());
+
+function contains(root: string, path?: string) {
+  return path === root || path?.startsWith(root.endsWith("/") ? root : root + "/");
+}
+
+export function DriveNotice({ app }: { app: Browser }) {
+  const [dismissed, dismiss] = createSignal(new Set<string>());
+  return () => {
+    const location = app.location();
+    const drive = devices()
+      ?.filter((item) => contains(item.uri, location))
+      .sort((a, b) => b.uri.length - a.uri.length)[0];
+    if (!drive?.foreign || dismissed().has(drive.uri)) return;
+    return (
+      <view class="shrink-0 items-center mx-4 my-2 pl-3 pr-1 py-1 gap-2.5 rounded-[14px] bg-raised">
+        <Icon name="lock" size={16} color={colors.muted} />
+        <view class="grow w-0 text-[13px]">{t("rover-drive-owner-notice", { drive: drive.name })}</view>
+        <IconButton label={t("rover-dismiss")} icon="x" onClick={() => dismiss(new Set(dismissed()).add(drive.uri))} />
+      </view>
+    );
+  };
+}
+
+function detach(mount: Device) {
+  if (removing().has(mount.uri)) return;
+  update(new Set(removing()).add(mount.uri));
+  post("rover.detach", mount.uri);
+}
+
+const actionKey = (mount: Device) =>
+  mount.action === "disconnect" ? "rover-network-disconnect" : "rover-drive-" + mount.action;
+
+function Remove({ mount }: { mount: Device }) {
+  const busy = () => removing().has(mount.uri);
+  const [waiting, wait] = createSignal(false);
+  createEffect(() => {
+    if (busy()) onCleanup(after(900, () => wait(true)));
+    else wait(false);
+  });
+  return () =>
+    waiting() ? (
+      <view class="size-[33px] items-center justify-center">
+        <Spinner />
+      </view>
+    ) : (
+      <IconButton
+        icon="media-eject"
+        label={t(actionKey(mount) + "-named", { name: mount.name })}
+        disabled={busy}
+        onClick={() => detach(mount)}
+      />
+    );
+}
+
+function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device) {
   const id = "drive:" + drive.uri;
   let point: [number, number] = [0, 0];
-  const choices = () => [
-    { label: t("rover-place-open-in-new-tab"), icon: "windows", run: () => tabs.add(drive) },
-    { label: t("rover-menu-explore-space"), icon: "drive-harddisk", run: () => post("rover.space", drive.uri) },
-    { label: t("rover-menu-properties"), icon: "info", run: () => app.ask({ type: "drive", drive }) },
-  ];
+  const choices = () => {
+    const rows: Item[] = [
+      { label: t("rover-open"), icon: "folder-open", run: () => app.visit(drive.uri) },
+      { label: t("rover-place-open-in-new-tab"), icon: "windows", run: () => tabs.add(drive) },
+    ];
+    if (drive.uri.startsWith("file:")) {
+      const disk = !("disk" in drive) || drive.disk;
+      if (manageable() && disk)
+        rows.push({
+          label: t("rover-drive-manage"),
+          icon: "drive-harddisk",
+          divider: true,
+          run: () => post("rover.manageDrive", drive.uri),
+        });
+      if (manageable())
+        rows.push({
+          label: t("rover-menu-explore-space"),
+          icon: "chart-pie",
+          divider: !disk,
+          run: () => post("rover.space", drive.uri),
+        });
+      rows.push({
+        label: t("rover-menu-properties"),
+        icon: "info",
+        divider: !manageable(),
+        run: () => app.ask({ type: "drive", drive }),
+      });
+    }
+    if ("action" in drive && drive.action) {
+      rows.push({ label: t(actionKey(drive)), icon: "media-eject", divider: true, run: () => detach(drive) });
+    }
+    return rows;
+  };
   return {
     open(x: number, y: number) {
       point = [x, y];
@@ -54,7 +151,12 @@ interface WindowsDrive {
   hibernated: boolean;
 }
 
-function WindowsDrives({ app }: { app: Browser }) {
+const [panel, setPanel] = createSignal<(() => Child) | null>(null);
+export const driveDialog = () => panel()?.();
+const close = () => setPanel(null);
+const show = (render: () => Child) => setPanel(() => render);
+
+export function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
   const drives = feed<WindowsDrive[]>("rover.windows");
   const opened = feed<[string, { Ok: string } | { Err: string }]>("rover.windowsOpened");
   const [pending, setPending] = createSignal(new Map<string, string>());
@@ -67,7 +169,7 @@ function WindowsDrives({ app }: { app: Browser }) {
     if (name === undefined) return;
     active.delete(device);
     setPending(active);
-    if ("Ok" in result) return untrack(() => app.visit(uri(result.Ok)));
+    if ("Ok" in result) return untrack(() => visit(uri(result.Ok)));
     show(() => (
       <Dialog
         title={t("rover-windows-failed", { name })}
@@ -119,6 +221,19 @@ function WindowsDrives({ app }: { app: Browser }) {
 }
 
 export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
+  createEffect(() => {
+    const response = detached();
+    if (!response) return;
+    const [root, error] = response;
+    untrack(() => {
+      const active = new Set(removing());
+      if (!active.delete(root)) return;
+      update(active);
+      if (error) return app.ask({ type: "error", message: error });
+      const home = app.places()?.find((place) => place.icon === "user-home");
+      if (home && contains(root, app.location())) app.visit(home.uri);
+    });
+  });
   return (
     <Navigation value={app.query} onChange={app.search} placeholder={t("rover-filter-folder")}>
       <Places app={app} tabs={tabs} />
@@ -146,37 +261,37 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
         }}
         {() =>
           devices()?.map((mount) => {
-            const menu = mount.uri.startsWith("file:") ? driveMenu(app, tabs, mount) : undefined;
+            const menu = driveMenu(app, tabs, mount);
+            const busy = () => removing().has(mount.uri);
             return (
-              <view class="relative flex-col mb-2" onMenu={menu?.open}>
+              <view
+                class="relative flex-col mb-2"
+                onMenu={(x, y) => {
+                  if (!busy()) menu.open(x, y);
+                }}
+              >
                 <view class="items-center">
                   <view
                     class="grow min-w-0 flex-col"
                     onFiles={app.dropTarget(mount.uri, () => app.visit(mount.uri))}
-                    onMiddleClick={() => tabs.add(mount)}
+                    onMiddleClick={() => !busy() && tabs.add(mount)}
                   >
                     <SidebarItem
                       icon={mount.icon}
                       label={mount.name}
                       selected={() => app.location() === mount.uri}
-                      onClick={() => app.visit(mount.uri)}
+                      onClick={() => !busy() && app.visit(mount.uri)}
                     />
                   </view>
-                  {mount.unmount && (
-                    <IconButton
-                      icon="media-eject"
-                      label={t("rover-drive-unmount-named", { name: mount.name })}
-                      onClick={() => post("rover.unmount", mount.uri)}
-                    />
-                  )}
+                  {mount.action && <Remove mount={mount} />}
                 </view>
                 <Capacity mount={mount} />
-                {menu?.menu}
+                {menu.menu}
               </view>
             );
           })
         }
-        <WindowsDrives app={app} />
+        <WindowsDrives visit={app.visit} />
         <SavedServers active={app.location} />
         <CloudDrives app={app} />
       </view>

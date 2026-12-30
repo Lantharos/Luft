@@ -2,7 +2,7 @@ import { AppDialogs } from "./connections/apps.tsx";
 import { FolderStyle } from "./navigation/look.tsx";
 import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
 import { searchShortcut, SearchResults } from "./navigation/search.tsx";
-import { colors, enter, Button, Dialog, IconButton, Shell, HistoryButtons, t } from "@luft/porcelain";
+import { bytes, colors, enter, Button, Dialog, IconButton, Shell, HistoryButtons, t } from "@luft/porcelain";
 import { ActionsMenu, FileDialogs } from "./actions.tsx";
 import { Progress } from "./files/progress.tsx";
 import { Inspector } from "./art.tsx";
@@ -10,7 +10,7 @@ import { Files } from "./files.tsx";
 import { browser, type Browser } from "./model.ts";
 import { Address } from "./navigation/address.tsx";
 import { Columns } from "./navigation/columns.tsx";
-import { Sidebar } from "./navigation/sidebar.tsx";
+import { DriveNotice, Sidebar, driveDialog } from "./navigation/sidebar.tsx";
 import { ServerDialogs } from "./navigation/server.tsx";
 import { ConnectionDialogs } from "./connections/index.tsx";
 import { tabs, TabStrip, type Tabs } from "./navigation/tabs.tsx";
@@ -77,9 +77,14 @@ function Status({ app }: { app: Browser }) {
     <view class="items-center gap-4 h-[39px] px-6 shrink-0">
       <view class="text-[13px] text-muted grow min-w-0 truncate">
         {() => {
-          const count = app.files().length,
-            selected = app.selectedEntries().length;
-          return selected ? t("rover-status-selected", { count, selected }) : t("rover-status-items", { count });
+          const count = app.files().length;
+          const entries = app.selectedEntries();
+          if (!entries.length) return t("rover-status-items", { count });
+          const total = entries.reduce((sum, entry) => sum + (entry.directory ? 0 : entry.bytes), 0);
+          const selection = { count, selected: entries.length };
+          return total
+            ? t("rover-status-selected-size", { ...selection, size: bytes(total) })
+            : t("rover-status-selected", selection);
         }}
       </view>
       <view class="text-[13px] text-muted">
@@ -124,6 +129,7 @@ export function Main() {
       overlay={
         <>
           {() => !closing() && <FileDialogs app={app} />}
+          {driveDialog}
           <FolderStyle />
           <ConnectionDialogs app={app} />
           <AppDialogs />
@@ -148,6 +154,7 @@ export function Main() {
       }
     >
       <TabStrip tabs={windows} app={app} />
+      <DriveNotice app={app} />
       <view class="flex-row grow min-h-0 overflow-hidden" onLayout={layout}>
         {() =>
           app.searching() ? (

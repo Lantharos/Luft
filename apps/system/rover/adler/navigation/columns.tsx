@@ -3,6 +3,7 @@ import { createEffect, createMemo, createSignal, feed, onKey, post, type Accesso
 import { colors, dialogOpen, Icon, t, textFocused } from "@luft/porcelain";
 import { label, type Browser, type Entry, type Place } from "../model.ts";
 import { FolderFailure } from "../listing/empty.tsx";
+import { EntryName } from "../listing/name.tsx";
 import { Art } from "../art.tsx";
 import { ContextMenu } from "../actions.tsx";
 import type { Tabs } from "./tabs.tsx";
@@ -102,7 +103,9 @@ function Column({
                 <view class="size-[23px] shrink-0 items-center justify-center">
                   <Art app={app} entry={entry} size={18} height={23} />
                 </view>
-                <view class="text-sm grow min-w-0 truncate">{entry.name}</view>
+                <EntryName app={app} entry={entry}>
+                  <view class="text-sm grow min-w-0 truncate">{entry.name}</view>
+                </EntryName>
                 {entry.directory && <Icon name="go-next" size={13} color={colors.muted} />}
                 {!parent && <ContextMenu tabs={tabs} app={app} id={entry.uri} point={() => point} />}
               </view>

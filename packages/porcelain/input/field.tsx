@@ -1,4 +1,5 @@
 import {
+  tw,
   copyText,
   pasteText,
   batch,
@@ -28,6 +29,8 @@ interface FieldProps {
   onCancel?: () => void;
   autoFocus?: boolean;
   selectAll?: boolean;
+  initialSelectionEnd?: number;
+  compact?: boolean;
   pill?: boolean;
   secret?: boolean;
   placeholder?: string;
@@ -97,7 +100,10 @@ export function TextField(props: FieldProps) {
     }
     const value = props.value();
     if (draft === value) return;
-    if (draft === undefined && props.selectAll) untrack(selectAll);
+    if (draft === undefined && props.initialSelectionEnd !== undefined) {
+      setAnchor(0);
+      setCaret(Math.min(value.length, props.initialSelectionEnd));
+    } else if (draft === undefined && props.selectAll) untrack(selectAll);
     else move(value.length);
     draft = value;
   });
@@ -178,9 +184,11 @@ export function TextField(props: FieldProps) {
   }
   return (
     <view
-      class="grow min-w-0 shrink-0 items-center h-[38px] px-3 gap-2"
       style={() => ({
-        radius: round ? 19 : 12,
+        ...(props.compact
+          ? tw("grow w-0 min-w-0 items-center h-7 px-1.5")
+          : tw("grow min-w-0 shrink-0 items-center h-[38px] px-3 gap-2")),
+        radius: round ? 19 : props.compact ? 7 : 12,
         background: active() ? colors.recess : round ? colors.selected : colors.field,
         borderWidth: 1.5,
         borderColor: active() ? colors.accent : round ? "#00000000" : colors.line,

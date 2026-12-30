@@ -12,6 +12,9 @@ rover-free-up-space = Free up space
 rover-empty-trash = Empty trash
 rover-history-undo = Undo
 rover-history-redo = Redo
+rover-history-undone = Change undone
+rover-history-redone = Change redone
+rover-history-permissions = Permissions changed
 
 ## Cloud drives
 
@@ -89,6 +92,7 @@ rover-cloud-conflict-show = Show
 ## Drives that belong to another account
 
 # $drive is the drive's name, shown in bold; $command is a terminal command, kept as it is. Terminal is Luft's terminal app.
+rover-drive-owner-notice = Another account owns { $drive }. You may not be able to change files here.
 rover-drive-foreign = The files on { $drive } belong to another account, perhaps from a system that was here before, so you can open them but not change them. To make them yours, run { $command } in Terminal.
 rover-drive-foreign-copy = Copy command
 

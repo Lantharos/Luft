@@ -14,7 +14,9 @@ struct Device {
     uri: String,
     name: String,
     icon: &'static str,
-    unmount: bool,
+    action: Option<&'static str>,
+    foreign: bool,
+    disk: bool,
     used: Option<f64>,
     free: Option<String>,
     total: Option<String>,
@@ -38,13 +40,19 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
             continue;
         }
         let local = file.is_native();
-        if window == Window::Picker && !local {
-            continue;
-        }
+        let uri = if window == Window::Picker {
+            let Some(path) = file.path() else { continue };
+            File::for_path(path).uri()
+        } else {
+            file.uri()
+        };
         let stats = local
             .then(|| {
-                file.query_filesystem_info("filesystem::size,filesystem::free", Cancellable::NONE)
-                    .ok()
+                file.query_filesystem_info(
+                    "filesystem::size,filesystem::free,filesystem::readonly",
+                    Cancellable::NONE,
+                )
+                .ok()
             })
             .flatten();
         let bytes = |key| {
@@ -56,15 +64,31 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
         let total = bytes("filesystem::size").filter(|n| *n > 0);
         let free = bytes("filesystem::free");
         let format = |n| String::from(glib::format_size(n));
+        let disk = local && block_device(&mount);
+        let foreign = disk
+            && window == Window::Browser
+            && stats
+                .as_ref()
+                .is_some_and(|info| !info.boolean("filesystem::readonly"))
+            && file.path().is_some_and(|path| {
+                path.to_str()
+                    .is_some_and(rover_lib::belongs_to_someone_else)
+            });
         devices.push(Device {
-            uri: file.uri().into(),
+            uri: uri.into(),
             name: mount.name().into(),
-            icon: if local {
+            icon: if mount.can_eject() || mount.drive().is_some_and(|drive| drive.is_removable()) {
+                "media-removable"
+            } else if local {
                 "drive-harddisk"
             } else {
                 "folder-remote"
             },
-            unmount: window == Window::Browser && mount.can_unmount(),
+            action: (window == Window::Browser)
+                .then(|| removal(&mount))
+                .flatten(),
+            foreign,
+            disk,
             used: free
                 .zip(total)
                 .map(|(f, t)| 1.0 - f.min(t) as f64 / t as f64),
@@ -74,6 +98,54 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
     }
     devices.sort_by(|a, b| a.name.cmp(&b.name));
     out.send("rover.devices", &devices);
+}
+
+fn block_device(mount: &gio::Mount) -> bool {
+    mount
+        .volume()
+        .and_then(|volume| volume.identifier(gio::VOLUME_IDENTIFIER_KIND_UNIX_DEVICE))
+        .is_some()
+}
+
+fn removal(mount: &gio::Mount) -> Option<&'static str> {
+    if mount.can_eject()
+        || mount
+            .drive()
+            .is_some_and(|drive| drive.is_removable() && drive.can_stop())
+    {
+        Some("eject")
+    } else if mount.can_unmount() {
+        Some(if mount.root().is_native() {
+            "unmount"
+        } else {
+            "disconnect"
+        })
+    } else {
+        None
+    }
+}
+
+fn detach(monitor: &VolumeMonitor, uri: String, out: Sender) {
+    let mount = monitor.mounts().into_iter().find(|m| m.root().uri() == uri);
+    glib::MainContext::ref_thread_default().spawn_local(async move {
+        let flags = gio::MountUnmountFlags::NONE;
+        let prompt = gio::MountOperation::NONE;
+        let result = if let Some(mount) = mount {
+            if mount.can_eject() {
+                mount.eject_with_operation_future(flags, prompt).await
+            } else if let Some(drive) = mount.drive().filter(|d| d.is_removable() && d.can_stop()) {
+                drive.stop_future(flags, prompt).await
+            } else {
+                mount.unmount_with_operation_future(flags, prompt).await
+            }
+        } else {
+            Ok(())
+        };
+        out.send(
+            "rover.detached",
+            &(uri, result.err().map(|e| e.message().to_string())),
+        );
+    });
 }
 
 fn windows(monitor: &VolumeMonitor, out: Sender) -> async_channel::Sender<(String, bool)> {
@@ -140,7 +212,7 @@ fn settings() -> PathBuf {
     glib::user_config_dir().join("rover/settings.json")
 }
 
-fn load() -> Result<(Value, Option<glib::GString>), Box<dyn std::error::Error>> {
+pub(super) fn load() -> Result<(Value, Option<glib::GString>), Box<dyn std::error::Error>> {
     let file = File::for_path(settings());
     match file.load_contents(Cancellable::NONE) {
         Ok((bytes, etag)) => Ok((serde_json::from_slice(&bytes)?, etag)),
@@ -269,20 +341,36 @@ fn watch_mounts(monitor: &VolumeMonitor, out: &Sender, window: Window) {
     volumes(monitor, out, window);
 }
 
-pub(super) fn picker_places(out: &Sender) -> VolumeMonitor {
+fn preview() -> bool {
+    std::env::var("GSETTINGS_BACKEND").as_deref() == Ok("memory")
+}
+
+fn monitor_drives(out: &Sender, window: Window) -> (VolumeMonitor, impl Fn(&str) + use<>) {
+    let monitor = VolumeMonitor::get();
+    watch_mounts(&monitor, out, window);
+    let requests = (!preview()).then(|| windows(&monitor, out.clone()));
+    (monitor, move |json| {
+        if let Some(requests) = &requests
+            && let Ok(request) = serde_json::from_str(json)
+        {
+            let _ = requests.try_send(request);
+        }
+    })
+}
+
+pub(super) fn picker_places(out: &Sender) -> impl Fn(&str) + use<> {
     let data = load().map(|(data, _)| data).unwrap_or_else(|_| json!({}));
     places::send(out, &data);
-    let monitor = VolumeMonitor::get();
-    watch_mounts(&monitor, out, Window::Picker);
-    monitor
+    let (monitor, open) = monitor_drives(out, Window::Picker);
+    move |json| {
+        let _watch = &monitor;
+        open(json);
+    }
 }
 
 pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
-    let memory = std::env::var("GSETTINGS_BACKEND").as_deref() == Ok("memory");
-    let monitor = VolumeMonitor::get();
-    let windows = (!memory).then(|| windows(&monitor, out.clone()));
-    watch_mounts(
-        &monitor,
+    let memory = preview();
+    let (monitor, open) = monitor_drives(
         &out,
         if memory {
             Window::Preview
@@ -290,6 +378,7 @@ pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
             Window::Browser
         },
     );
+    out.send("rover.manageable", &rover_lib::can_manage_drives());
     let data = load().map(|(data, _)| data).unwrap_or_else(|_| json!({}));
     servers::list(&out, &data);
     places::send(&out, &data);
@@ -359,32 +448,23 @@ pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
                     out.send("rover.parent", &json!({"uri":uri,"entries":entries}));
                 }
             }
-            "rover.openWindows" => {
-                if let Some(requests) = &windows
-                    && let Ok(request) = serde_json::from_str(json)
-                {
-                    let _ = requests.try_send(request);
+            "rover.openWindows" => open(json),
+            "rover.detach" => {
+                if !memory && let Ok(uri) = serde_json::from_str(json) {
+                    detach(&monitor, uri, out.clone());
                 }
             }
-            "rover.unmount" => {
-                if preview.is_none()
-                    && let Ok(uri) = serde_json::from_str::<String>(json)
-                    && let Some(mount) = monitor
-                        .mounts()
-                        .into_iter()
-                        .find(|m| m.root().uri() == uri && m.can_unmount())
+            "rover.manageDrive" => {
+                if let Ok(uri) = serde_json::from_str::<String>(json)
+                    && (uri == "file:///"
+                        || monitor.mounts().iter().any(|m| {
+                            m.root().is_native() && m.root().uri() == uri && block_device(m)
+                        }))
+                    && let Some(path) = File::for_uri(&uri).path()
+                    && let Some(path) = path.to_str()
+                    && let Err(error) = rover_lib::manage_drive(path, None)
                 {
-                    let out = out.clone();
-                    mount.unmount_with_operation(
-                        gio::MountUnmountFlags::NONE,
-                        gio::MountOperation::NONE,
-                        Cancellable::NONE,
-                        move |result| {
-                            if let Err(err) = result {
-                                out.send("rover.locationError", &[err.message()]);
-                            }
-                        },
-                    );
+                    out.send("rover.locationError", &[error]);
                 }
             }
             _ => return false,

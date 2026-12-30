@@ -493,8 +493,9 @@ pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
             out.send("operation.history", &stacks.state());
             history.replace(stacks);
             active.take();
+            let reversible = matches!(result, Ok((_, true)));
             let (items, error) = match result {
-                Ok(items) => (items, None),
+                Ok((items, _)) => (items, None),
                 Err(Failure::Transfer(_)) if job_cancel.is_cancelled() => (Vec::new(), None),
                 Err(Failure::Transfer(error)) => (Vec::new(), Some(error)),
                 Err(Failure::Message(id)) => (Vec::new(), Some(id.to_string())),
@@ -506,7 +507,7 @@ pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
                 Err(Failure::Io(error)) => (Vec::new(), Some(error.message().to_owned())),
             };
             out.send("operation.transfer", &serde_json::Value::Null);
-            out.send("operation.done", &(&items, &error));
+            out.send("operation.done", &(&items, &error, reversible));
             if extracting && error.is_none() && !items.is_empty() {
                 archive::offer_apps(out, items);
             }

@@ -236,28 +236,33 @@ impl History {
         job: &mut Job,
         folder: &File,
         command: Command,
-    ) -> Result<Vec<String>> {
+    ) -> Result<(Vec<String>, bool)> {
         match command {
             Command::Undo => Self::replay(job, &mut self.undo, &mut self.redo),
             Command::Redo => Self::replay(job, &mut self.redo, &mut self.undo),
             other => {
                 let result = job.run(folder, other);
-                if result.is_ok() || !job.record.is_empty() {
+                let reversible = !job.record.is_empty();
+                if result.is_ok() || reversible {
                     self.redo.clear();
                 }
-                if !job.record.is_empty() {
+                if reversible {
                     self.undo.push(std::mem::take(&mut job.record));
                     if self.undo.len() > 100 {
                         self.undo.remove(0);
                     }
                 }
-                result
+                result.map(|items| (items, reversible))
             }
         }
     }
-    fn replay(job: &mut Job, from: &mut Vec<Record>, to: &mut Vec<Record>) -> Result<Vec<String>> {
+    fn replay(
+        job: &mut Job,
+        from: &mut Vec<Record>,
+        to: &mut Vec<Record>,
+    ) -> Result<(Vec<String>, bool)> {
         let Some(mut record) = from.pop() else {
-            return Ok(Vec::new());
+            return Ok((Vec::new(), false));
         };
         let mut reversed = Record::default();
         let mut result = Ok(Vec::new());
@@ -286,10 +291,11 @@ impl History {
         if !record.is_empty() {
             from.push(record);
         }
-        if !reversed.is_empty() {
+        let reversible = !reversed.is_empty();
+        if reversible {
             to.push(reversed);
         }
-        result
+        result.map(|items| (items, reversible))
     }
     pub(super) fn state(&self) -> (bool, bool) {
         (!self.undo.is_empty(), !self.redo.is_empty())

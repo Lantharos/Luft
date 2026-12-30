@@ -3,13 +3,14 @@ import { Sidebar, SidebarItem, t } from "@luft/porcelain";
 import { label, type Place } from "../model.ts";
 import { folderTint } from "../navigation/look.tsx";
 import { places } from "../navigation/places.tsx";
-import { devices, Capacity } from "../navigation/sidebar.tsx";
+import { devices, Capacity, WindowsDrives } from "../navigation/sidebar.tsx";
 
 export function PickerSidebar(props: {
   places: Place[];
   location: Accessor<string | undefined>;
   query: Accessor<string>;
   search: (value: string) => void;
+  pin?: (uri: string) => void;
   visit: (uri: string) => void;
 }) {
   const computer = props.places.find((place) => place.icon === "drive-harddisk");
@@ -26,7 +27,7 @@ export function PickerSidebar(props: {
             />
           ));
         const rows = places({ places: () => props.places }).rows.filter(
-          (place) => place.directory && place.uri.startsWith("file:"),
+          (place) => place.key !== "trash" && (place.directory || !!props.pin),
         );
         return rows.map((place, i) => (
           <SidebarItem
@@ -35,7 +36,7 @@ export function PickerSidebar(props: {
             label={label(place)}
             groupStart={i > 0 && rows[i - 1]!.key.startsWith("/") !== place.key.startsWith("/")}
             selected={() => props.location() === place.uri}
-            onClick={() => props.visit(place.uri)}
+            onClick={() => (place.directory ? props.visit(place.uri) : props.pin!(place.uri))}
           />
         ));
       }}
@@ -61,6 +62,7 @@ export function PickerSidebar(props: {
           </view>
         ))
       }
+      {computer && <WindowsDrives visit={props.visit} />}
     </Sidebar>
   );
 }

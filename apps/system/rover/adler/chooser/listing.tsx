@@ -15,7 +15,7 @@ import { Row, Tile } from "../listing/items.tsx";
 import { fields, Head } from "../listing/fields.tsx";
 import { grid as groupGrid } from "../listing/groups.ts";
 import { EmptyState } from "../listing/empty.tsx";
-import { fileOrder, type Browser, type Entry, type Place } from "../model.ts";
+import { label, fileOrder, type Browser, type Entry, type Place } from "../model.ts";
 import { Art } from "../art.tsx";
 import { typeSelect } from "../navigation/type-select.ts";
 import type { Folder } from "./main.tsx";
@@ -23,7 +23,7 @@ import { defaults, gridSize } from "../navigation/preferences.ts";
 
 const views = { list: "view-list", grid: "view-grid", columns: "columns-3" };
 type Layout = keyof typeof views;
-export function layout() {
+export function layout(recent: Accessor<boolean>) {
   const [view, setView] = createSignal<Layout>("list");
   const { grid, zoomKey, zoom } = gridSize();
   onKey((key) => {
@@ -43,7 +43,7 @@ export function layout() {
       choose={setView}
     />
   );
-  return { view, grid, controls, order: fileOrder(), zoom };
+  return { view, grid, controls, order: fileOrder(recent), zoom };
 }
 
 type ListingProps = {
@@ -163,7 +163,10 @@ function Pane(props: ListingProps & { parent?: Place }) {
           <>
             <view class="h-8 px-2 items-center gap-2">
               <view class="grow min-w-0 text-sm font-semibold truncate">
-                {() => (parent ?? props.folder()?.trail.at(-1))?.name || "/"}
+                {() => {
+                  const place = parent ?? props.folder()?.trail.at(-1);
+                  return place ? label(place) : "/";
+                }}
               </view>
               <view class="text-[13px] text-muted">{() => rows().length}</view>
             </view>
@@ -194,6 +197,8 @@ function Pane(props: ListingProps & { parent?: Place }) {
               action={t("rover-empty-clear-search")}
               run={props.clear}
             />
+          ) : props.location() === "recent:///" ? (
+            <EmptyState icon="document-open-recent" title={t("rover-empty-recent-title")} />
           ) : props.folder()?.writable ? (
             <EmptyState
               icon="folder-open"

@@ -29,6 +29,7 @@ import { Inspect, Inspector } from "../art.tsx";
 import { sortItems } from "../actions.tsx";
 import { PickerSidebar } from "./sidebar.tsx";
 import { ChooserBar } from "./bar.tsx";
+import { driveDialog } from "../navigation/sidebar.tsx";
 import { PickerMenu } from "./menu.tsx";
 import { locationBar } from "./location.tsx";
 import { Listing, layout } from "./listing.tsx";
@@ -78,7 +79,7 @@ function picker(config: Config, places: Place[]) {
   const [newFolder, setFolder] = createSignal("");
   const [filter, setFilter] = createSignal(config.filter ?? (config.filters.length ? 0 : null));
   const [selected, select] = createSignal(new Set<string>());
-  const { view, grid, controls, order, zoom } = layout();
+  const { view, grid, controls, order, zoom } = layout(() => folder()?.uri === "recent:///");
   const [details, setDetails] = createSignal(false);
   const [compact, setCompact] = createSignal(false);
   const toggleDetails = () => setDetails((value) => !value);
@@ -107,7 +108,9 @@ function picker(config: Config, places: Place[]) {
   const disabled = () =>
     !folder() ||
     (!enter() && (save ? !name().trim() : !directory && !chosen().length)) ||
-    (config.mode !== "open" && !folder()?.writable && !chosen().some((e) => e.directory));
+    (location() === "recent:///"
+      ? !chosen().length
+      : config.mode !== "open" && !folder()?.writable && !chosen().some((e) => e.directory));
   const close = () => {
     inspect(null);
     show(null);
@@ -337,7 +340,16 @@ function picker(config: Config, places: Place[]) {
     <Shell
       locationBar
       closeOnly
-      sidebar={<PickerSidebar places={places} location={location} query={query} search={search} visit={visit} />}
+      sidebar={
+        <PickerSidebar
+          places={places}
+          location={location}
+          query={query}
+          search={search}
+          visit={visit}
+          pin={directory ? undefined : (uri) => command("pin", { uri, filter: filter() })}
+        />
+      }
       leading={bar.leading}
       title={bar.title}
       actions={
@@ -394,7 +406,12 @@ function picker(config: Config, places: Place[]) {
           />
         </>
       }
-      overlay={overlay}
+      overlay={
+        <>
+          {overlay}
+          {driveDialog}
+        </>
+      }
     >
       <view class="grow min-h-0 overflow-hidden" onLayout={(width) => setCompact(width < 590)}>
         <Listing

@@ -4,6 +4,7 @@ import {
   Dialog,
   Empty,
   Group,
+  Icon,
   language,
   Loading,
   NavTile,
@@ -14,9 +15,10 @@ import {
   t,
 } from "@luft/kontur";
 import type { Release } from "../shared/types";
-import { Hero } from "../shared/hero";
+import { Header } from "../shared/header";
 import { computer } from "../shared/system";
 import { versionName } from "../system/about";
+import { ComputerPicture } from "../system/computer";
 import { allowedPath } from "../shell/visibility";
 import { ChannelSetting, GraphicsSetting, Preferences } from "./options";
 import { busy, detail, devices, image, run, size, summary, work, type Firmware, type Image } from "./state";
@@ -85,14 +87,24 @@ function Overview({ data }: { data: Image }) {
   return (
     <>
       <view class="flex-col gap-2">
-        <Hero
-          icon={statusIcon(data)}
+        <Header
+          picture={
+            <ComputerPicture>
+              {() =>
+                work() ? (
+                  <view class="w-20">
+                    <UpdateMeter />
+                  </view>
+                ) : (
+                  <Icon name={statusIcon(data)} size={38} color="#ffffff" />
+                )
+              }
+            </ComputerPicture>
+          }
           title={() => work() ?? summary(data)}
           detail={() => [installed, detail(data)].filter(Boolean).join(" · ")}
           action={<UpdateAction data={data} />}
-        >
-          <UpdateMeter />
-        </Hero>
+        />
         {!!release.notes?.length && (
           <NavTile icon="sparkles" label={t("settings-updates-see-new")} onClick={() => showNotes(release)} />
         )}

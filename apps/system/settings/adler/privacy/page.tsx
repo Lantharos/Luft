@@ -1,9 +1,10 @@
 import { feed } from "@lantharos/adler";
-import { NavTile, Section, Sections, t, Tiles } from "@luft/kontur";
+import { colors, Icon, NavTile, Section, Sections, t, Tiles } from "@luft/kontur";
 import { toggleTile } from "../shared/controls";
-import { Hero } from "../shared/hero";
+import { Header } from "../shared/header";
 import type { Navigation } from "../pages";
 import { tint } from "../shared/tints";
+import { ComputerPicture } from "../system/computer";
 import type { Keyring, RemoteLogin, Trust } from "../shared/types";
 import { Files } from "./files";
 import { ScreenLock } from "./lock";
@@ -49,9 +50,16 @@ function Safety() {
     if (!summary) return null;
     const { safe, title, detail } = summary;
     return (
-      <Hero
-        icon={safe ? "shield-check" : "shield-alert"}
-        plate={safe ? "home" : "protection"}
+      <Header
+        picture={
+          <ComputerPicture>
+            <Icon
+              name={safe ? "shield-check" : "shield-alert"}
+              size={42}
+              color={safe ? "#ffffff" : colors.warning.dark}
+            />
+          </ComputerPicture>
+        }
         title={t(title)}
         detail={t(detail)}
       />

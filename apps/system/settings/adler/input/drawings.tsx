@@ -1,9 +1,8 @@
 import type { Child } from "@lantharos/adler";
 import { colors } from "@luft/kontur";
 import { read } from "../shared/controls";
+import { shadow, shell } from "../shared/materials";
 
-const shadow = { y: 3, blur: 7, color: "#00000030" };
-const shell = { background: { light: "#dedbd6", dark: "#595754" }, boxShadow: shadow };
 const key = { background: { light: "#ffffff", dark: "#2b2928" }, boxShadow: { y: 1, blur: 2, color: "#00000038" } };
 
 export function Keycaps({ size = 1 }: { size?: number }) {
@@ -144,26 +143,6 @@ export function Tablet() {
         style={{ rotate: 32, boxShadow: shadow }}
       >
         <view class="w-[3px] h-4 rounded-full bg-muted mb-5" />
-      </view>
-    </view>
-  );
-}
-
-export function Printer() {
-  return (
-    <view class="items-center justify-center">
-      <view class="absolute h-20 w-[82px] bg-[#faf9f5]" style={{ radius: 3, y: -12, boxShadow: shadow }} />
-      <view class="w-[130px] h-[54px] rounded-row flex-col items-center justify-end pb-2" style={shell}>
-        <view class="absolute right-3 top-2 size-1.5 rounded-full bg-text" />
-        <view class="h-[12px] w-[100px] bg-recess" style={{ radius: 4 }} />
-      </view>
-      <view
-        class="absolute w-20 h-9 bg-[#faf9f5] p-2 gap-1 flex-col"
-        style={{ radius: 2, y: 31, boxShadow: shadow }}
-      >
-        {[1, 1, 0.6].map((ratio) => (
-          <view class="h-[3px] rounded-full bg-[#a09d99]" style={{ width: ratio * 64 }} />
-        ))}
       </view>
     </view>
   );

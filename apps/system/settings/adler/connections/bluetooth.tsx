@@ -25,9 +25,10 @@ import {
 } from "@luft/kontur";
 import { createTask, run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
-import { Hero } from "../shared/hero";
+import { Header } from "../shared/header";
 import { computer } from "../shared/system";
 import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../shared/types";
+import { BluetoothPicture } from "./pictures";
 
 const icons: Record<string, string> = {
   gamepad: "gamepad-2",
@@ -184,9 +185,7 @@ function FromWindows() {
   return () =>
     !computer().preview &&
     !!devices()?.length &&
-    !imported() && (
-      <NavTile icon="laptop" label={t("settings-bluetooth-windows")} onClick={bring} />
-    );
+    !imported() && <NavTile icon="laptop" label={t("settings-bluetooth-windows")} onClick={bring} />;
 }
 
 function Visibility({ adapter, discoverable }: { adapter: () => Adapter; discoverable: () => boolean }) {
@@ -231,18 +230,23 @@ export function BluetoothPage() {
   const powered = createMemo(() => !!adapter()?.powered);
   const discoverable = createMemo(() => !!adapter()?.discoverable);
   const blocked = createMemo(() => !!state()?.hardwareBlocked);
+  const connected = createMemo(() => {
+    const names =
+      state()
+        ?.paired.filter((device) => device.connected)
+        .map((device) => device.name) ?? [];
+    return names.length > 0 && t("settings-bluetooth-connected") + " · " + names.join(", ");
+  });
   const off = t("settings-bluetooth-hardware-off");
   return () => {
     if (present() === undefined) return <Loading label={t("settings-page-bluetooth")} />;
     if (!present()) return () => <Empty icon="bluetooth" title={blocked() ? off : t("settings-bluetooth-missing")} />;
     return (
       <Sections>
-        <Hero
-          icon="bluetooth"
-          title={t("settings-page-bluetooth")}
-          detail={() =>
-            blocked() ? off : discoverable() && t("settings-bluetooth-visible-as", { name: adapter()?.name ?? "" })
-          }
+        <Header
+          picture={<BluetoothPicture on={powered} />}
+          title={() => adapter()?.name}
+          detail={() => (blocked() ? off : connected())}
           action={() =>
             !preview &&
             !blocked() && (

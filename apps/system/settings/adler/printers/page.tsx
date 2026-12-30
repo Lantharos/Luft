@@ -2,13 +2,14 @@ import { feed } from "@lantharos/adler";
 import { Button, Empty, Group, Loading, Row, Section, Sections, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
-import { Hero } from "../shared/hero";
+import { Header } from "../shared/header";
 import { computer } from "../shared/system";
 import { ago } from "../shared/time";
 import type { Printer, PrintersState, PrintJob } from "../shared/types";
 import { addPrinter } from "./add";
-import { COLOR_MODES, papers, SIDES, statusLabel } from "./details";
-import { Supplies } from "./supplies";
+import { COLOR_MODES, needsAttention, papers, PROCESSING, SIDES, statusLabel } from "./details";
+import { PrinterPicture } from "./picture";
+import { ink, Supplies } from "./supplies";
 
 const HELD = 4;
 const PRINTING = 5;
@@ -75,8 +76,14 @@ function PrinterCard({ printer }: { printer: Printer }) {
   const detail = [t(statusLabel(printer)), location, printer.default && t("settings-printers-default")];
   return (
     <view class="flex-col gap-2">
-      <Hero
-        icon="printer"
+      <Header
+        picture={
+          <PrinterPicture
+            printing={printer.state === PROCESSING}
+            problem={needsAttention(printer)}
+            inks={markers.flatMap(([, , color]) => ink(color) ?? [])}
+          />
+        }
         title={description || name}
         detail={detail.filter(Boolean).join(" · ")}
         action={
@@ -87,9 +94,8 @@ function PrinterCard({ printer }: { printer: Printer }) {
             </>
           )
         }
-      >
-        {markers.length > 0 && <Supplies markers={markers} />}
-      </Hero>
+      />
+      {markers.length > 0 && <Supplies markers={markers} />}
       {!preview && <Options printer={printer} />}
     </view>
   );

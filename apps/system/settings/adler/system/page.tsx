@@ -14,7 +14,7 @@ import {
 } from "@luft/kontur";
 import type { About, Storage } from "../shared/types";
 import { toggleTile } from "../shared/controls";
-import { Identity } from "../shared/identity";
+import { Header } from "../shared/header";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
 import { tint } from "../shared/tints";
@@ -83,9 +83,9 @@ export function System({ open, visible }: Navigation) {
   return (
     <Sections>
       <view class="flex-col gap-3">
-        <Identity
+        <Header
           picture={<ComputerPicture />}
-          name={deviceName}
+          title={deviceName}
           detail={() => {
             const data = about();
             return data ? systemName(data) : os;

@@ -1,8 +1,9 @@
-import { Button, Loading, Meter, NavTile, percentPoints, Section, Sections, t } from "@luft/kontur";
-import { Hero } from "../shared/hero";
+import { Button, Empty, Loading, NavTile, percentPoints, Section, Sections, t } from "@luft/kontur";
+import { Header } from "../shared/header";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
 import { confirm, manageDrives, restart } from "../system/action";
+import { DrivePicture } from "./drive";
 import { Protections } from "./startup";
 import { security, type Disk, type Drives } from "./state";
 import { turnOn } from "./turnOn";
@@ -54,23 +55,19 @@ export function Encryption({ open, visible }: Navigation) {
     const state = security();
     if (!state && !computer().preview) return <Loading label={t("settings-encryption")} />;
     if (!state?.trust)
-      return (
-        <Hero
-          title={t("settings-encryption")}
-          icon="lock-keyhole"
-          detail={state?.error || t("settings-protection-unavailable")}
-        />
-      );
+      return <Empty icon="lock-keyhole" title={state?.error || t("settings-protection-unavailable")} />;
     const { required, trust } = state;
     const { disk, drives } = trust;
     const { encrypted, encrypting, privateHomes } = disk;
     const waiting = encrypting === "after-restart";
+    const settled = encrypting === "no" || waiting;
+    const how = summary(disk, trust.startup.withoutKey);
     return (
       <Sections>
-        <Hero
-          title={t("settings-encryption")}
-          icon={encrypted ? "lock-keyhole" : "lock-open"}
-          detail={summary(disk, trust.startup.withoutKey)}
+        <Header
+          picture={<DrivePicture locked={() => settled && encrypted} progress={() => (settled ? 0 : disk.progress)} />}
+          title={settled ? t(encrypted ? "settings-home-encrypted" : "settings-home-not-encrypted") : how}
+          detail={settled && how}
           action={
             waiting ? (
               <>
@@ -85,11 +82,7 @@ export function Encryption({ open, visible }: Navigation) {
               )
             )
           }
-        >
-          {!waiting && encrypting !== "no" && (
-            <Meter label={t("settings-encryption")} fraction={() => disk.progress} />
-          )}
-        </Hero>
+        />
         {required && encrypted && (
           <NavTile
             icon="building-2"

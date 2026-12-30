@@ -21,13 +21,14 @@ import {
 import { signalLevel } from "@luft/network/signal";
 import { run } from "../../shared/bridge";
 import { Action, message } from "../../shared/dialogs";
-import { Hero } from "../../shared/hero";
+import { Header } from "../../shared/header";
 import { onSection } from "../../shell/launch";
 import type { Navigation } from "../../pages";
 import { computer } from "../../shared/system";
 import type { Failure, Firewall, Network, WifiNetwork, Wired } from "../../shared/types";
 import { allowedPath } from "../../shell/visibility";
 import { activeTint, tint } from "../../shared/tints";
+import { RouterPicture } from "../pictures";
 import { channelOf } from "./channel";
 import { connectionDetails, SignalBars, speed } from "./details";
 import { firewall } from "./firewall";
@@ -37,6 +38,7 @@ import { Traffic } from "./traffic";
 import { removeConnection, vpns } from "./vpn";
 import { join } from "./wifi";
 
+const reach = { excellent: 3, good: 3, ok: 2, weak: 1, none: 0 };
 const signals = { excellent: "excellent", good: "good", ok: "fair", weak: "weak", none: "weak" };
 
 function wiredName(link: Wired, wired: Wired[]) {
@@ -120,12 +122,16 @@ export function NetworkPage({ editProfile }: Navigation) {
   const title = () => {
     const link = wired();
     if (link) return wiredName(link, status()!.wired);
-    return wireless()?.ssid ?? t(status()?.wifi?.enabled === false ? "settings-network-wifi-off" : "settings-network-not-connected");
+    return (
+      wireless()?.ssid ??
+      t(status()?.wifi?.enabled === false ? "settings-network-wifi-off" : "settings-network-not-connected")
+    );
   };
   const summary = () => {
     const network = wireless();
     const link = wired();
-    if (network) return t("settings-network-link-connected") + " · " + t("settings-network-security-" + network.security);
+    if (network)
+      return t("settings-network-link-connected") + " · " + t("settings-network-security-" + network.security);
     if (link)
       return link.speed
         ? t("settings-network-wired-connected", { speed: speed(link.speed) })
@@ -138,13 +144,17 @@ export function NetworkPage({ editProfile }: Navigation) {
     else details(wired()!);
   };
 
+  const waves = () => {
+    const network = wireless();
+    return network ? reach[signalLevel(network.strength)] : 0;
+  };
   const overview = (
-    <Hero
-      icon={() => (wired() ? "ethernet-port" : "wifi")}
+    <Header
+      picture={<RouterPicture wired={() => !!wired()} strength={waves} />}
       title={title}
       detail={summary}
       action={
-        <view class="items-center gap-3">
+        <>
           {() =>
             device() &&
             allowedPath(wireless() ? "network/wifi" : "network/ethernet") && (
@@ -157,32 +167,35 @@ export function NetworkPage({ editProfile }: Navigation) {
               <Switch label={t("settings-network-wifi")} checked={wifiOn} onChange={(on) => run("wifi", on)} />
             )
           }
-        </view>
+        </>
       }
-    >
-      {() =>
-        device() && (
-          <Traffic
-            device={device()!}
-            stats={() => {
-              const network = wireless();
-              const rate = wired()?.speed;
-              if (network) return <Fact id="signal" value={t("settings-network-signal-" + signals[signalLevel(network.strength)])} />;
-              return rate && <Fact id="speed" value={speed(rate)} />;
-            }}
-            band={() => {
-              const frequency = wireless()?.radio?.frequency;
-              return (
-                frequency && (
-                  <Fact id="band" value={t("settings-network-radio-band", { band: channelOf(frequency).band })} />
-                )
-              );
-            }}
-          />
-        )
-      }
-    </Hero>
+    />
   );
+  const traffic = () =>
+    device() && (
+      <view class="p-5 rounded-group bg-raised">
+        <Traffic
+          device={device()!}
+          stats={() => {
+            const network = wireless();
+            const rate = wired()?.speed;
+            if (network)
+              return (
+                <Fact id="signal" value={t("settings-network-signal-" + signals[signalLevel(network.strength)])} />
+              );
+            return rate && <Fact id="speed" value={speed(rate)} />;
+          }}
+          band={() => {
+            const frequency = wireless()?.radio?.frequency;
+            return (
+              frequency && (
+                <Fact id="band" value={t("settings-network-radio-band", { band: channelOf(frequency).band })} />
+              )
+            );
+          }}
+        />
+      </view>
+    );
 
   const connect = (network: WifiNetwork) => {
     const radio = wifi()!.device;
@@ -220,7 +233,9 @@ export function NetworkPage({ editProfile }: Navigation) {
     wifi() && (
       <Section
         title={t("settings-network-wifi")}
-        action={() => wifiOn() && !preview && <Action op="scan" label={t("settings-scan")} data={() => wifi()!.device} />}
+        action={() =>
+          wifiOn() && !preview && <Action op="scan" label={t("settings-scan")} data={() => wifi()!.device} />
+        }
       >
         <Group>
           {() => wifiOn() && nearby()}
@@ -237,12 +252,16 @@ export function NetworkPage({ editProfile }: Navigation) {
   const vpn = () => vpns(editProfile);
   const vpnSummary = () => {
     const all = status()?.vpns ?? [];
-    return all.find(({ active }) => active)?.name ?? t(all.length ? "settings-network-vpn-off" : "settings-network-vpn-none");
+    return (
+      all.find(({ active }) => active)?.name ?? t(all.length ? "settings-network-vpn-off" : "settings-network-vpn-none")
+    );
   };
   const firewallSummary = () => {
     const network = guarded();
     const kind = network?.networkType === "home" ? "home" : "public";
-    return network ? t("settings-network-firewall-summary-" + kind, { network: network.name }) : t("settings-network-firewall-offline");
+    return network
+      ? t("settings-network-firewall-summary-" + kind, { network: network.name })
+      : t("settings-network-firewall-offline");
   };
   const plate = tint(activeTint());
   const more = () => {
@@ -264,7 +283,13 @@ export function NetworkPage({ editProfile }: Navigation) {
             />
           ),
           allowedPath("network/proxy") && (
-            <NavTile plate={plate} icon="globe" label={t("settings-network-proxy")} value={proxySummary} onClick={proxy} />
+            <NavTile
+              plate={plate}
+              icon="globe"
+              label={t("settings-network-proxy")}
+              value={proxySummary}
+              onClick={proxy}
+            />
           ),
           ...wires.map((link) => (
             <NavTile
@@ -318,7 +343,10 @@ export function NetworkPage({ editProfile }: Navigation) {
     if (!found()) return <Empty icon="wifi" title={t("settings-network-unavailable")} />;
     return (
       <Sections>
-        {overview}
+        <view class="flex-col gap-3">
+          {overview}
+          {traffic}
+        </view>
         {wifiSection}
         {more}
         {allowedPath("post") && <Post network={guarded} reload={reload} />}

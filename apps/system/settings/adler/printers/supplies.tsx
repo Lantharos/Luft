@@ -4,12 +4,16 @@ import type { Printer } from "../shared/types";
 const SOME_LEFT = -3;
 const LOW = 10;
 
+export const ink = (color: string) => color.match(/#[\da-f]{6}/i)?.[0];
+
 /** How much ink or toner is left, in its own color. */
 export function Supplies({ markers }: Pick<Printer, "markers">) {
   return (
-    <view class="flex-wrap gap-5" accessibility={{ role: "group", label: t("settings-printers-supplies") }}>
+    <view
+      class="flex-wrap gap-5 p-4 rounded-group bg-raised"
+      accessibility={{ role: "group", label: t("settings-printers-supplies") }}
+    >
       {markers.map(([name, level, color]) => {
-        const ink = color.match(/#[\da-f]{6}/i)?.[0] ?? colors.muted;
         const some = level === SOME_LEFT;
         return (
           <view class="items-center gap-2.5">
@@ -17,7 +21,11 @@ export function Supplies({ markers }: Pick<Printer, "markers">) {
               {(some || level >= 0) && (
                 <view
                   class="w-full rounded-full"
-                  style={{ background: ink, height: some ? "100%" : `${Math.min(level, 100)}%`, opacity: some ? 0.45 : 1 }}
+                  style={{
+                    background: ink(color) ?? colors.muted,
+                    height: some ? "100%" : `${Math.min(level, 100)}%`,
+                    opacity: some ? 0.45 : 1,
+                  }}
                 />
               )}
             </view>

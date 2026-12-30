@@ -3,10 +3,11 @@ import { closeDialogs, Empty, Loading, NavTile, Sections, t, Tiles } from "@luft
 import { run } from "../../shared/bridge";
 import { SystemTile } from "../../shared/controls";
 import { Action } from "../../shared/dialogs";
-import { Hero } from "../../shared/hero";
+import { Header } from "../../shared/header";
 import { computer } from "../../shared/system";
 import type { Access } from "../../shared/types";
 import { showAccess } from "./access";
+import { Safe } from "./safe";
 import { SshKeys } from "./ssh";
 import { keyring, text } from "./state";
 
@@ -28,8 +29,8 @@ export function KeyringPage() {
     const sealed = chip === "ready" && tpmSealed;
     return (
       <Sections>
-        <Hero
-          icon={locked ? "lock" : "lock-open"}
+        <Header
+          picture={<Safe locked={() => locked} />}
           title={locked ? text("locked") : text("contents", { count: itemCount })}
           detail={text(sealed ? "protected-chip" : "protected")}
           action={<Action primary={locked} op={locked ? "unlock" : "lock"} label={text(locked ? "unlock" : "lock")} />}

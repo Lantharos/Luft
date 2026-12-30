@@ -4,9 +4,10 @@ import { read } from "../shared/controls";
 import type { Navigation } from "../pages";
 import { present } from "../shell/sections";
 import { tint } from "../shared/tints";
-import { Keycaps, MouseBody, Printer, Tablet } from "./drawings";
+import { PrinterPicture } from "../printers/picture";
+import { Keycaps, MouseBody, Tablet } from "./drawings";
 
-const devices = { keyboard: Keycaps, mouse: MouseBody, pen: Tablet, printers: Printer };
+const devices = { keyboard: Keycaps, mouse: MouseBody, pen: Tablet, printers: () => <PrinterPicture printing /> };
 
 /** What’s connected, and how to talk to this computer instead. */
 export function Devices({ visible, open }: Navigation) {

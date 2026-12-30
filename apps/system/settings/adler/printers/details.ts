@@ -1,6 +1,6 @@
 import type { Printer } from "../shared/types";
 
-const PROCESSING = 4;
+export const PROCESSING = 4;
 const STOPPED = 5;
 
 const PROBLEMS: [prefix: string, label: string, serious: boolean][] = [

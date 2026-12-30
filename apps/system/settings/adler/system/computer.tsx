@@ -1,12 +1,11 @@
-import { createMemo } from "@lantharos/adler";
+import { createMemo, type Child } from "@lantharos/adler";
 import { Icon } from "@luft/kontur";
+import { dark, edge, metal } from "../shared/materials";
 import { hardware } from "../shared/system";
 import { currentWallpaper } from "../wallpaper/current";
 
-const metal = { light: "#afada9", dark: "#8b8987" };
-
-/** This computer, with its own wallpaper on the screen. */
-export function ComputerPicture() {
+/** This computer, with its own wallpaper behind whatever else is on the screen. */
+export function ComputerPicture({ children }: { children?: Child }) {
   const wallpaper = createMemo(currentWallpaper);
   const portable = createMemo(() => hardware()?.battery);
   return (
@@ -17,7 +16,7 @@ export function ComputerPicture() {
           width: portable() ? 132 : 152,
           height: 88,
           borderWidth: 1,
-          borderColor: { light: "#454442", dark: "#626160" },
+          borderColor: edge,
           boxShadow: { y: 4, blur: 10, color: "#00000033" },
         })}
       >
@@ -30,6 +29,12 @@ export function ComputerPicture() {
             </view>
           )
         }
+        {children && (
+          <view class="absolute overflow-hidden items-center justify-center" style={{ inset: [5, 5, 5, 5], radius: 4 }}>
+            <view class="absolute inset-0 bg-[#00000080]" />
+            {children}
+          </view>
+        )}
       </view>
       {() =>
         portable() ? (
@@ -38,7 +43,7 @@ export function ComputerPicture() {
           </view>
         ) : (
           <>
-            <view class="w-6 h-3" style={{ background: { light: "#9b9995", dark: "#696764" } }} />
+            <view class="w-6 h-3" style={{ background: dark }} />
             <view
               class="h-1 w-[62px] rounded-full"
               style={{ background: metal, boxShadow: { y: 2, blur: 3, color: "#00000026" } }}

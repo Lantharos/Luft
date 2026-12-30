@@ -1,11 +1,11 @@
-import { copyText, feed } from "@lantharos/adler";
-import { Button, Empty, Group, IconButton, Loading, NavTile, Row, Section, Sections, t, Tiles } from "@luft/kontur";
+import { feed } from "@lantharos/adler";
+import { Button, Empty, Group, Loading, NavTile, Row, Section, Sections, t, Tiles } from "@luft/kontur";
 import { SystemTile } from "../../shared/controls";
 import { confirm } from "../../shared/dialogs";
-import { Hero } from "../../shared/hero";
 import { computer } from "../../shared/system";
 import { timestamp } from "../../shared/time";
 import type { AuthorizedKey, Network, RemoteLogin, RemoteLoginPolicy, SshSession, Users } from "../../shared/types";
+import { Command } from "./command";
 import { AuthorizedKeys, showHostKeys, text } from "./keys";
 
 const remote = feed<RemoteLogin | null>("settings.remote");
@@ -35,9 +35,7 @@ function addresses() {
   const links = network();
   if (!links) return "";
   return [...links.wired, ...(links.wifi?.networks ?? [])]
-    .flatMap(({ state, details }) =>
-      state === "connected" && details ? [...details.ipv4, ...details.ipv6] : [],
-    )
+    .flatMap(({ state, details }) => (state === "connected" && details ? [...details.ipv4, ...details.ipv6] : []))
     .join(" · ");
 }
 
@@ -115,20 +113,14 @@ export function Remote() {
     const command = "ssh " + computer().login + "@" + hostname + ".local";
     return (
       <Sections>
-        {enabled && (
-          <Hero
-            title={command}
-            icon="terminal"
-            detail={text(publicNetworks ? "on-everywhere" : "on-home")}
-            action={<IconButton icon="copy" label={t("ui-edit-copy")} onClick={() => copyText(command)} />}
-          />
-        )}
+        {enabled && <Command text={command} />}
         {() => (
           <Tiles fill>
             {rules.allowed ? (
               <SystemTile
                 icon="terminal"
                 label={t("settings-remote-login")}
+                detail={enabled && text(publicNetworks ? "on-everywhere" : "on-home")}
                 checked={enabled}
                 op="enabled"
                 ask={turnOn}

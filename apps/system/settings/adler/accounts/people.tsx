@@ -3,7 +3,7 @@ import { Avatar, Group, Icon, openDialog, PromptDialog, Row, Section, Spinner, t
 import { run } from "../shared/bridge";
 import { administration } from "../encryption/homes";
 import { security } from "../encryption/state";
-import { Identity } from "../shared/identity";
+import { Header } from "../shared/header";
 import { computer } from "../shared/system";
 import type { User, Users } from "../shared/types";
 import { policy } from "../shell/visibility";
@@ -68,9 +68,9 @@ export function Me() {
     const name = me?.realName || me?.userName || user;
     const editable = !!me && !preview;
     return (
-      <Identity
+      <Header
         picture={<Picture name={name} picture={me?.picture} editable={editable} />}
-        name={name}
+        title={name}
         detail={me ? me.userName + " · " + accountType(me) : login}
         rename={editable && { label: t("settings-users-name-title"), run: () => rename(name) }}
       />

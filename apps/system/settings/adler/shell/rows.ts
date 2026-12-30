@@ -44,6 +44,7 @@ const FILES: [prefix: string, id: Destination | null, path?: string][] = [
   ["connections/network/wifi", "network", "network/wifi"],
   ["connections/network/page", "network"],
   ["connections/network/", null],
+  ["connections/pictures", null],
   ["displays/", "display"],
   ["encryption/homes", "signIn"],
   ["encryption/change", null],

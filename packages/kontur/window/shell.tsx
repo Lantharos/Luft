@@ -12,6 +12,7 @@ import { Icon } from "../controls/icon.tsx";
 import { ToolbarButton } from "../controls/iconButton.tsx";
 import { focused, focusSearch, searchFocused, showSidebar, sidebarOpen } from "../input/focus.ts";
 import { Search, type SearchProps } from "../input/search.tsx";
+import { Dialogs } from "../overlay/dialogs.tsx";
 import { dialogOpen } from "../overlay/stack.ts";
 import { colors } from "../theme/colors.ts";
 import { t } from "../theme/locale.ts";
@@ -240,6 +241,7 @@ export function Shell(props: ShellProps) {
         </view>
       )}
       {props.overlay}
+      <Dialogs />
     </view>
   );
 }

@@ -21,7 +21,7 @@ bun run preview kontur
 | `Sidebar`, `SidebarItem` | Search, the list of pages and an optional footer. `groupStart` leaves a gap above an item. |
 | `HistoryButtons` | Back and forward, with Alt+Left, Alt+Right and the mouse's own buttons |
 | `ToolbarButton` | Actions beside the window controls |
-| `Scroll`, `PageBody` | A page that scrolls, with the standard margins. Page Up, Page Down, Home and End move it. Set `aside` on a panel beside it, so the keys stay with the page. |
+| `Scroll`, `PageBody` | A page that scrolls, with the standard margins. `fit` keeps a list in a dialog as short as its content. Page Up, Page Down, Home and End move it. Set `aside` on a panel beside it, so the keys stay with the page. |
 | `PageTransition` | A pane that moves when its `location` or `view` changes and stays still when its data does |
 | `SidePanel` | An inspector at the end of the window |
 | `WindowDragRegion` | Empty space that moves the window. Put it behind controls as a sibling. |
@@ -43,13 +43,15 @@ A page is a `Sections` with a `Section` for each topic. Rows go in a `Group`:
 </Sections>
 ```
 
-- **Settings are rows.** `SwitchRow` and `SelectRow` cover most of them. `Row` takes any control as its child, and `ValueRow` shows something that can't be changed.
+- **Settings are rows.** `SwitchRow` and `SelectRow` cover most of them, and `SliderRow`, `StepperRow` and `FieldRow` the rest. `Row` takes any control as its child, and `ValueRow` shows something that can't be changed.
+- **Links go somewhere, commands ask for more.** `LinkRow` has an arrow and opens a page or a dialog to look at. For a command such as **Add a device…**, give a `Row` an `onClick` and a label that ends in an ellipsis.
 - **Tiles open pages or show pictures.** `NavTile` opens a page and says how things stand there. `OptionTile` is one of a few choices best shown as a picture.
 - **Every page has the same three states.** `Empty` when there's nothing to list, `Loading` while it's on its way and `Failure` with a way to try again.
-
 - **Choices that need explaining get a row each.** `Choices` is for picking one and `CheckRow` for picking any.
 
-Leave out `detail` unless the label can't say enough on its own.
+Leave out `detail` unless the label can't say enough on its own. When something goes wrong with a row, `problem` takes its place in red.
+
+`SelectRow` shows two or three short choices side by side and longer lists as a dropdown. `OptionTile` takes `framed` for a picture with a background of its own, and `action` for a button beside its name.
 
 ## Lists
 
@@ -102,7 +104,28 @@ Pass signals and other accessors for anything that changes. Icons are [Mochi](ht
 
 ## Dialogs, menus and messages
 
-`Dialog` comes in three widths: `small` for questions, `medium` for forms and `large` for lists. Put one in a `DialogLayer` so it can animate out. Escape closes the dialog on top, and Enter presses its primary button. A dialog can open another over itself. `DialogSurface` is a dialog with its own header, such as a file preview.
+`Dialog` comes in three widths: `small` for questions, `medium` for forms and `large` for lists. Open one from anywhere with `openDialog`, which animates it in and out:
+
+```tsx
+openDialog((close) => (
+  <ConfirmDialog
+    title="Delete 3 items?"
+    action="Delete"
+    onConfirm={() => remove(close)}
+    onClose={close}
+  />
+));
+```
+
+| Dialog | Use it for |
+| --- | --- |
+| `ConfirmDialog` | A question before something that can't be undone. `problem` says why it didn't work. |
+| `PromptDialog` | One line of text, such as a new name |
+| `PickerDialog` | One of many choices, found by typing. `leading` adds a picture and `render` draws a choice its own way. |
+| `ColorDialog` | Any colour |
+| `DialogSurface` | A dialog with its own header, such as a file preview |
+
+Escape closes the dialog on top, and Enter presses its primary button. A dialog can open another over itself. Put `autoFocus` on the first field, and name each field with `Labelled`.
 
 `Menu` takes groups of items with a line between them. Items can have an icon, a shortcut, a tick or a submenu, and typing jumps to a name. `MenuButton` opens one from a button and `ContextMenu` opens one at the pointer. For anything that isn't a list of actions, use `MenuPopup`.
 
@@ -117,8 +140,6 @@ Tab moves through controls and shows a ring around the focused one. The sidebar,
 ## Colours
 
 `colors` follow the desktop's palette, light or dark style and high contrast while the window is open. Use `accent` with `accentText` on it, `raised` for groups, `control` for buttons and fields, `popup` for things that float, and `danger` or `warning` for text and icons. `dangerFill` goes behind white text.
-
-`ColorDialog` lets someone pick any colour.
 
 ## Sizes
 

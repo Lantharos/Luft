@@ -2,20 +2,21 @@ import { createSignal } from "@lantharos/adler";
 import {
   Button,
   ColorDialog,
+  ConfirmDialog,
   ContextMenu,
   Dialog,
-  DialogLayer,
   Group,
   LinkRow,
   MenuButton,
+  openDialog,
+  PromptDialog,
   Row,
   Section,
   Sections,
   SwitchRow,
-  TextField,
   type MenuItem,
 } from "../index.ts";
-import { announce, close, show } from "./state.ts";
+import { announce } from "./state.ts";
 
 const menu = (): MenuItem[][] => [
   [
@@ -33,96 +34,73 @@ const menu = (): MenuItem[][] => [
   [{ label: "Move to Trash", icon: "user-trash", hint: "Delete", destructive: true }],
 ];
 
-function Rename() {
-  const [name, setName] = createSignal("Holiday photos");
-  return (
-    <Dialog
-      title="Rename folder"
-      onClose={close}
-      actions={
-        <>
-          <Button label="Cancel" onClick={close} />
-          <Button label="Rename" primary disabled={() => !name().trim()} onClick={close} />
-        </>
-      }
-    >
-      <TextField autoFocus selectAll label="Name" value={name} onChange={setName} onSubmit={close} />
-    </Dialog>
-  );
-}
-
-function Delete() {
-  return (
-    <Dialog
-      title="Delete 3 items?"
-      onClose={close}
-      actions={
-        <>
-          <Button label="Cancel" onClick={close} />
-          <Button label="Delete" primary destructive onClick={close} />
-        </>
-      }
-    >
-      <view class="text-body text-muted">They’ll be gone for good.</view>
-    </Dialog>
-  );
-}
-
-function Network() {
+function Network({ close }: { close: () => void }) {
   const [auto, setAuto] = createSignal(true);
-  const [forgetting, forget] = createSignal(false);
   return (
-    <>
-      <Dialog
-        title="Home network"
-        size="medium"
-        onClose={close}
-        actions={<Button label="Done" primary onClick={close} />}
-      >
-        <Group>
-          <SwitchRow label="Connect automatically" checked={auto} onChange={setAuto} />
-          <Row label="Saved password">
-            <Button label="Forget" destructive onClick={() => forget(true)} />
-          </Row>
-        </Group>
-      </Dialog>
-      <DialogLayer
-        current={() =>
-          forgetting()
-            ? () => (
-                <Dialog
-                  title="Forget this network?"
-                  onClose={() => forget(false)}
-                  actions={
-                    <>
-                      <Button label="Cancel" onClick={() => forget(false)} />
-                      <Button label="Forget" primary destructive onClick={close} />
-                    </>
-                  }
-                />
-              )
-            : null
-        }
-      />
-    </>
+    <Dialog title="Home network" size="medium" onClose={close} actions={<Button label="Done" primary onClick={close} />}>
+      <Group>
+        <SwitchRow label="Connect automatically" checked={auto} onChange={setAuto} />
+        <Row label="Saved password">
+          <Button
+            label="Forget"
+            destructive
+            onClick={() =>
+              openDialog((close) => (
+                <ConfirmDialog title="Forget this network?" action="Forget" onConfirm={close} onClose={close} />
+              ))
+            }
+          />
+        </Row>
+      </Group>
+    </Dialog>
   );
 }
 
 export function Overlays() {
+  const [folder, rename] = createSignal("Holiday photos");
   const [color, setColor] = createSignal("#3584e4");
   const [at, open] = createSignal<[number, number] | null>(null);
   return (
     <Sections>
       <Section title="Dialogs">
         <Group>
-          <LinkRow label="Ask for text" onClick={() => show(Rename)} />
-          <LinkRow label="Confirm something destructive" onClick={() => show(Delete)} />
+          <LinkRow
+            label="Ask for text"
+            value={folder}
+            onClick={() =>
+              openDialog((close) => (
+                <PromptDialog
+                  title="Rename folder"
+                  value={folder()}
+                  action="Rename"
+                  onSubmit={rename}
+                  onClose={close}
+                />
+              ))
+            }
+          />
+          <LinkRow
+            label="Confirm something destructive"
+            onClick={() =>
+              openDialog((close) => (
+                <ConfirmDialog
+                  title="Delete 3 items?"
+                  detail="You can’t get them back"
+                  action="Delete"
+                  onConfirm={close}
+                  onClose={close}
+                />
+              ))
+            }
+          />
           <LinkRow
             label="Pick a color"
             value={color}
-            onClick={() => show(() => <ColorDialog title="Color" color={color()} onChoose={setColor} onClose={close} />)}
+            onClick={() =>
+              openDialog((close) => <ColorDialog title="Color" color={color()} onChoose={setColor} onClose={close} />)
+            }
           />
-          <LinkRow label="Open one dialog over another" onClick={() => show(Network)} />
+          <LinkRow label="Open one dialog over another" onClick={() => openDialog((close) => <Network close={close} />)} />
         </Group>
       </Section>
       <Section title="Menus">

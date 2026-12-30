@@ -1,10 +1,10 @@
 import { createMemo, createSignal } from "@lantharos/adler";
 import { Button } from "../controls/button.tsx";
 import { Icon } from "../controls/icon.tsx";
-import { Slider } from "../controls/slider.tsx";
+import { Slider, type SliderProps } from "../controls/slider.tsx";
 import { TextField } from "../input/field.tsx";
 import { Dialog } from "../overlay/dialog.tsx";
-import { percent, t } from "../theme/locale.ts";
+import { formats, percent, t } from "../theme/locale.ts";
 import { oklchOf, rgbOf, toHex } from "./oklch.ts";
 
 const swatches = [0.9, 0.71, 0.46].map((lightness) =>
@@ -13,6 +13,24 @@ const swatches = [0.9, 0.71, 0.46].map((lightness) =>
     color: toHex(rgbOf({ lightness, hue: (i - 1) * 36, chroma: i ? 0.17 : 0 })),
   })),
 );
+
+/** Below this a color is gray, and a hue does nothing to it. */
+const LEAST_CHROMA = 0.04;
+const degrees = new Intl.NumberFormat(formats, { style: "unit", unit: "degree", unitDisplay: "narrow" }).format;
+
+function Amount(props: SliderProps & { format: (value: number) => string }) {
+  return (
+    <view class="items-center gap-3">
+      <view class="text-body shrink-0" style={{ minWidth: 68 }}>
+        {props.label}
+      </view>
+      <Slider {...props} />
+      <view class="text-body text-muted tabular-nums justify-end shrink-0" style={{ minWidth: 40 }}>
+        {() => props.format(props.current())}
+      </view>
+    </view>
+  );
+}
 
 interface ColorDialogProps {
   title: string;
@@ -27,7 +45,6 @@ export function ColorDialog(props: ColorDialogProps) {
   const [value, set] = createSignal(props.color);
   const valid = () => /^#[\da-f]{6}$/i.test(value());
   const current = createMemo(() => oklchOf(valid() ? value() : props.color));
-  const lightness = createMemo(() => Math.round(current().lightness * 100) / 100);
   const done = () => {
     if (!valid()) return;
     props.onChoose(value());
@@ -60,17 +77,21 @@ export function ColorDialog(props: ColorDialogProps) {
           </view>
         ))}
       </view>
-      <view class="items-center gap-3">
-        <view class="text-body">{t("ui-color-lightness")}</view>
-        <Slider
-          label={t("ui-color-lightness")}
-          current={lightness}
-          apply={(next) => set(toHex(rgbOf({ ...current(), lightness: next })))}
-          min={0}
-          max={1}
-          step={0.01}
+      <view class="flex-col gap-1">
+        <Amount
+          label={t("ui-color-hue")}
+          current={() => Math.round(current().hue)}
+          apply={(hue) => set(toHex(rgbOf({ ...current(), hue, chroma: Math.max(LEAST_CHROMA, current().chroma) })))}
+          max={360}
+          step={1}
+          format={degrees}
         />
-        <view class="text-body tabular-nums">{() => percent(lightness())}</view>
+        <Amount
+          label={t("ui-color-lightness")}
+          current={() => Math.round(current().lightness * 100) / 100}
+          apply={(lightness) => set(toHex(rgbOf({ ...current(), lightness })))}
+          format={percent}
+        />
       </view>
       <view class="items-center gap-3">
         <view class="size-9 rounded-row" style={() => ({ background: valid() ? value() : props.color })} />

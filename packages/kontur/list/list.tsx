@@ -41,6 +41,8 @@ export interface ListProps<T, K> {
   /** Lets typing jump to an item. */
   name?: (item: T) => string;
   onOpen?: (item: T) => void;
+  /** Opens on the first click, for choosing one item and moving on. */
+  openOnClick?: boolean;
   /** What a right click offers for these items, or for the list itself when there are none. */
   menu?: (items: T[]) => MenuItem[][];
   /** Dropping, dragging out and middle clicks for one item. */
@@ -117,6 +119,7 @@ export function List<T, K>(props: ListProps<T, K>) {
     focusNode(node);
     if (held.shift) return selection.extend(key);
     if (held.add) return selection.toggle(key);
+    if (props.openOnClick) return onOpen?.(item);
     const again = last?.key === key && Date.now() - last.time < DOUBLE;
     last = again ? undefined : { key, time: Date.now() };
     if (again) onOpen?.(item);

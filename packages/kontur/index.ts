@@ -20,10 +20,13 @@ export { Switch } from "./controls/switch.tsx";
 
 export { focus, focused, focusSearch, searchFocused, sidebarOpen, textFocused } from "./input/focus.ts";
 export { TextField } from "./input/field.tsx";
+export { Labelled } from "./input/labelled.tsx";
 export { PasswordField } from "./input/password.tsx";
 export { SearchField } from "./input/search.tsx";
 
-export { CheckRow, Choices, Group, LinkRow, Row, Section, Sections, SelectRow, SwitchRow, ValueRow } from "./layout/section.tsx";
+export { FieldRow, SelectRow, SliderRow, StepperRow } from "./layout/controlRow.tsx";
+export { CheckRow, Choices, LinkRow, Row, SwitchRow, ValueRow, type RowProps } from "./layout/row.tsx";
+export { Group, Section, Sections } from "./layout/section.tsx";
 export { Empty, Failure, Loading } from "./layout/status.tsx";
 export { NavTile, OptionTile, Tiles } from "./layout/tile.tsx";
 
@@ -34,8 +37,11 @@ export { createSelection, type Selection } from "./list/selection.ts";
 export { AppIcon } from "./media/appIcon.tsx";
 export { Avatar } from "./media/avatar.tsx";
 
+export { ConfirmDialog, PromptDialog } from "./overlay/ask.tsx";
 export { Dialog, DialogLayer, DialogSurface } from "./overlay/dialog.tsx";
+export { closeDialogs, openDialog } from "./overlay/dialogs.tsx";
 export { ContextMenu, Menu, type MenuItem } from "./overlay/menu.tsx";
+export { PickerDialog } from "./overlay/picker.tsx";
 export { MenuChevron, MenuPopup } from "./overlay/popup.tsx";
 export { dialogOpen } from "./overlay/stack.ts";
 export { Toast, type ToastMessage } from "./overlay/toast.tsx";

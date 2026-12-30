@@ -1,19 +1,26 @@
-import { createSignal, type Accessor } from "@lantharos/adler";
+import { createSignal, type Accessor, type Child } from "@lantharos/adler";
+import { openDialog } from "../overlay/dialogs.tsx";
 import { Menu, type MenuItem } from "../overlay/menu.tsx";
+import { PickerDialog } from "../overlay/picker.tsx";
 import { colors } from "../theme/colors.ts";
 import { active, type Flag } from "../theme/flag.ts";
 import { t } from "../theme/locale.ts";
 import { Icon } from "./icon.tsx";
 import { IconButton } from "./iconButton.tsx";
 
-interface SelectProps<T> {
+export interface SelectProps<T> {
   label: string;
   current: Accessor<T>;
   options: readonly (readonly [T, string])[];
   choose: (value: T) => void;
   disabled?: Flag;
+  /** A picture for each choice, for the size it should be. */
+  leading?: (value: T, size: number) => Child;
 }
 
+const LONGEST_MENU = 12;
+
+/** A menu of choices, or a dialog with a search field when there are many. */
 export function Select<T extends string | number | boolean>(props: SelectProps<T>) {
   const [open, show] = createSignal(false);
   const shown = () => props.options.find(([value]) => value === props.current())?.[1] ?? t("ui-select-placeholder");
@@ -21,11 +28,23 @@ export function Select<T extends string | number | boolean>(props: SelectProps<T
   const items = (): MenuItem[] =>
     props.options.map(([value, label]) => ({
       label,
+      leading: props.leading && (() => props.leading!(value, 18)),
       checked: value === props.current(),
       run: () => {
         if (value !== props.current()) props.choose(value);
       },
     }));
+  const pick = () =>
+    openDialog((close) => (
+      <PickerDialog<T>
+        title={props.label}
+        current={props.current}
+        options={props.options}
+        choose={props.choose}
+        leading={props.leading && ((value) => props.leading!(value, 26))}
+        onClose={close}
+      />
+    ));
   return (
     <view
       class="shrink-0 h-9 items-center rounded-full gap-2 pl-4 pr-3"
@@ -37,9 +56,12 @@ export function Select<T extends string | number | boolean>(props: SelectProps<T
       })}
       accessibility={() => ({ role: "button", label: props.label, value: shown(), disabled: disabled() })}
       onClick={() => {
-        if (!disabled()) show(!open());
+        if (disabled()) return;
+        if (props.options.length > LONGEST_MENU) pick();
+        else show(!open());
       }}
     >
+      {() => props.leading?.(props.current(), 18)}
       <view class="min-w-0 text-body font-medium truncate">{shown}</view>
       <Icon name="chevrons-up-down" size={13} color={colors.muted} />
       {() => open() && <Menu focusFirst groups={[items()]} side="bottom" align="end" gap={6} onClose={() => show(false)} />}

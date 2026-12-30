@@ -8,6 +8,8 @@ export function Scroll(props: {
   children: Child;
   /** Makes short content as tall as the view, so it can be centered. */
   fill?: boolean;
+  /** Is only as tall as its content while there’s room, as in a dialog. */
+  fit?: boolean;
   /** Leaves Page Up, Page Down, Home and End to the page beside it. */
   aside?: boolean;
   onOffset?: (offset: number) => void;
@@ -29,14 +31,17 @@ export function Scroll(props: {
   if (onOffset) createEffect(() => onOffset(offset()));
   return (
     <view
-      class="flex-col grow min-h-0"
-      style={entrance}
+      class="flex-col min-h-0"
+      style={{ ...entrance, grow: props.fit ? 0 : 1 }}
       onHover={approach}
       smoothScroll
       onScroll={scroller.by}
       {...scroller.port}
     >
-      <view class="flex-col grow min-h-0 overflow-hidden" style={() => ({ scrollFade: scroller.fade() })}>
+      <view
+        class="flex-col min-h-0 overflow-hidden"
+        style={() => ({ grow: props.fit ? 0 : 1, scrollFade: scroller.fade() })}
+      >
         <view
           class="flex-col shrink-0"
           style={() => ({

@@ -1,11 +1,24 @@
 import { createSignal } from "@lantharos/adler";
-import { Checkbox, colors, Icon, PasswordField, SearchField, Section, Sections, TextField } from "../index.ts";
+import {
+  Checkbox,
+  colors,
+  FieldRow,
+  Group,
+  Icon,
+  Labelled,
+  PasswordField,
+  SearchField,
+  Section,
+  Sections,
+  TextField,
+} from "../index.ts";
 
 export function Fields() {
   const [name, setName] = createSignal("Holiday photos");
   const [empty, setEmpty] = createSignal("");
   const [secret, setSecret] = createSignal("correct horse");
   const [address, setAddress] = createSignal("");
+  const [port, setPort] = createSignal("80a");
   const [query, search] = createSignal("printer");
   const [agreed, agree] = createSignal(true);
   const [subscribed, subscribe] = createSignal(false);
@@ -16,6 +29,22 @@ export function Fields() {
           <TextField label="Name" value={name} onChange={setName} />
           <TextField label="Description" placeholder="Description" value={empty} onChange={setEmpty} />
         </view>
+      </Section>
+      <Section title="In a form">
+        <view class="flex-col gap-4" style={{ maxWidth: 420 }}>
+          <Labelled label="Server">
+            <TextField label="Server" value={address} onChange={setAddress} />
+          </Labelled>
+          <Labelled label="Port" problem={() => !/^\d+$/.test(port()) && "Use a number"}>
+            <TextField label="Port" value={port} onChange={setPort} />
+          </Labelled>
+        </view>
+      </Section>
+      <Section title="Beside other settings">
+        <Group>
+          <FieldRow label="Name" value={name} onChange={setName} />
+          <FieldRow label="Password" value={secret} onChange={setSecret} secret />
+        </Group>
       </Section>
       <Section title="Password">
         <view class="flex-col" style={{ maxWidth: 420 }}>

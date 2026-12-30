@@ -6,6 +6,8 @@ import { MenuChevron, MenuPopup } from "./popup.tsx";
 export interface MenuItem {
   label: string;
   icon?: string;
+  /** Artwork in place of an icon. */
+  leading?: () => Child;
   /** A shortcut or short detail at the end of the row. */
   hint?: string;
   checked?: boolean;
@@ -106,7 +108,7 @@ export function Menu({ groups, width, onClose, onDone = onClose, focusFirst, ...
         }}
         onClick={() => run(at)}
       >
-        {item.icon ? <Icon name={item.icon} size={16} color={ink} /> : icons && <view class="w-4" />}
+        {item.leading?.() ?? (item.icon ? <Icon name={item.icon} size={16} color={ink} /> : icons && <view class="w-4" />)}
         <view class="grow min-w-0 text-body truncate">{item.label}</view>
         {item.hint && <view class="pl-4 text-muted text-caption">{item.hint}</view>}
         {item.checked && <Icon name="check" size={15} color={colors.accent} />}

@@ -1,7 +1,6 @@
 import { createSignal, feed, highContrast, post, scheme, textScale, type Child } from "@lantharos/adler";
 import { focusSearch } from "../input/focus.ts";
 import {
-  DialogLayer,
   MenuButton,
   PageBody,
   PageTransition,
@@ -18,7 +17,7 @@ import { Lists } from "./lists.tsx";
 import { Overlays } from "./overlays.tsx";
 import { Palette } from "./palette.tsx";
 import { Rows } from "./rows.tsx";
-import { announce, dialog, toast } from "./state.ts";
+import { announce, toast } from "./state.ts";
 import { States } from "./states.tsx";
 import { TilePage } from "./tiles.tsx";
 
@@ -93,12 +92,7 @@ export function Gallery() {
           }
         </Sidebar>
       }
-      overlay={
-        <>
-          <Toast current={toast} dismiss={() => announce(null)} />
-          <DialogLayer current={dialog} />
-        </>
-      }
+      overlay={<Toast current={toast} dismiss={() => announce(null)} />}
     >
       <view class="grow min-h-0">
         <PageTransition location={page} view={page}>

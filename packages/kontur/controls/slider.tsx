@@ -3,7 +3,7 @@ import { colors } from "../theme/colors.ts";
 import { percent } from "../theme/locale.ts";
 import { press } from "../theme/motion.ts";
 
-interface SliderProps {
+export interface SliderProps {
   label: string;
   current: () => number;
   apply: (value: number) => void;

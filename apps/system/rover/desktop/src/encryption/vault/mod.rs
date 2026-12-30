@@ -161,7 +161,10 @@ pub fn unlock(vault: &Path, opener: &Opener, idle: Option<Duration>) -> Result<P
 pub fn lock(folder: &Path) -> Result<(), String> {
     gocryptfs::unmount(folder, true)?;
     forget(folder);
-    fs::remove_dir(folder).map_err(failed)
+    match fs::remove_dir(folder) {
+        Err(error) if error.kind() != io::ErrorKind::NotFound => Err(failed(error)),
+        _ => Ok(()),
+    }
 }
 
 /// Takes away what Luft kept of a vault's files while it was unlocked.

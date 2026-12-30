@@ -1,5 +1,5 @@
-import { copyText, createSignal } from "@lantharos/adler";
-import { Button, closeDialogs, Dialog, Labelled, PasswordField, t } from "@luft/kontur";
+import { createSignal } from "@lantharos/adler";
+import { Button, closeDialogs, Dialog, KeepKey, type Keeping, Labelled, PasswordField, t } from "@luft/kontur";
 import { field } from "../shared/form";
 import { step, task } from "../system/action";
 
@@ -89,17 +89,14 @@ function Words({ words }: { words: string[] }) {
   );
 }
 
-const done = { save: "saved", print: "printing" };
-
 export function showKey(sheet: KeySheet) {
   step(() => {
     const job = task();
-    const [kept, keep] = createSignal("");
-    const [copied, copy] = createSignal(false);
-    const [running, start] = createSignal("");
+    const [kept, keep] = createSignal<Keeping | null>(null);
+    const [running, start] = createSignal<Keeping | null>(null);
     const words = sheet.key.split(" ");
     const whole = words.length === WORDS;
-    const save = (action: string) => {
+    const save = (action: Keeping) => {
       start(action);
       job.run<boolean>({ action, key: sheet.key }, (ok) => {
         if (!ok) return;
@@ -138,27 +135,13 @@ export function showKey(sheet: KeySheet) {
         ) : (
           <view class="bg-raised rounded-group p-4 text-label font-semibold">{sheet.key}</view>
         )}
-        <view class="gap-2 flex-wrap">
-          {(["save", "print"] as const).map((action) => () => (
-            <Button
-              label={t("ui-recovery-key-" + (kept() === action ? done[action] : action))}
-              disabled={() => job.busy() && running() !== action}
-              busy={() => job.busy() && running() === action}
-              onClick={() => save(action)}
-            />
-          ))}
-          {sheet.copyable !== false &&
-            (() => (
-              <Button
-                disabled={job.busy}
-                label={t(copied() ? "ui-recovery-key-copied" : "ui-recovery-key-copy")}
-                onClick={() => {
-                  copyText(sheet.key);
-                  copy(true);
-                }}
-              />
-            ))}
-        </view>
+        <KeepKey
+          secret={sheet.key}
+          running={() => (job.busy() ? running() : null)}
+          kept={kept}
+          onKeep={save}
+          copyable={sheet.copyable !== false}
+        />
         {job.problem}
       </Dialog>
     );

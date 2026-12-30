@@ -34,6 +34,11 @@ pub fn cancel_key() {
     keys::cancel();
 }
 
+/// The security key plugged in now, if it can lock files.
+pub fn plugged_key() -> Option<keys::PluggedKey> {
+    keys::plugged()
+}
+
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "camelCase")]
 pub enum Request {
@@ -42,7 +47,6 @@ pub enum Request {
     Decrypt(commands::Decrypting),
     Open(Opening),
     Lock { path: String },
-    Key,
     Enroll(commands::Enrolling),
     Change(commands::Changing),
     Share(Sharing),
@@ -55,12 +59,12 @@ pub enum Request {
 use commands::{Opening, Sharing};
 
 impl Request {
-    pub async fn run(self) -> Result<Value, String> {
+    /// `touched` hears each touch a new key asks for.
+    pub async fn run(self, touched: impl Fn(u8) + Send + 'static) -> Result<Value, String> {
         super::keep_from_dumps();
         match self {
             Request::Ways { path } => Ok(json!(commands::ways(&path)?)),
-            Request::Key => Ok(json!(commands::plugged_key())),
-            Request::Enroll(input) => Ok(json!(commands::enroll(RoverState::new(), input).await?)),
+            Request::Enroll(input) => Ok(json!(commands::enroll(touched, input).await?)),
             Request::Encrypt(input) => {
                 Ok(json!(commands::encrypt(RoverState::new(), input).await?))
             }

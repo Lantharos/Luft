@@ -17,10 +17,11 @@ import {
   t,
   Tiles,
   ToggleTile,
+  showMessage,
 } from "@luft/kontur";
 import { signalLevel } from "@luft/network/signal";
 import { run } from "../../shared/bridge";
-import { Action, message } from "../../shared/dialogs";
+import { Action } from "../../shared/dialogs";
 import { Header } from "../../shared/header";
 import { onSection } from "../../shell/launch";
 import type { Navigation } from "../../pages";
@@ -110,7 +111,7 @@ export function NetworkPage({ editProfile }: Navigation) {
     const radio = untrack(wifi);
     const target = radio?.networks.find(({ ssid }) => ssid === problem.name);
     if (problem.reason === "password" && radio && target) join(radio.device, target);
-    else message(t("settings-network-connect-failed"), problem.name);
+    else showMessage(t("settings-network-connect-failed"), problem.name);
   });
   if (!preview && (allowedPath("network/firewall") || allowedPath("post")))
     createEffect(() => {

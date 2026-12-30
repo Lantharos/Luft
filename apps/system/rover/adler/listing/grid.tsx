@@ -14,7 +14,7 @@ type Props = Omit<ListProps<Entry, string>, "children" | "rowHeight"> & {
 
 /** Files as tiles, or as a wall of photos when that’s mostly what they are. */
 export function Grid({ app, sizing: { grid, zoom }, ...list }: Props) {
-  const wall = createMemo(() => mostlyMedia(list.items(), (entry) => !entry.directory));
+  const wall = createMemo(() => mostlyMedia(list.items(), (entry) => !entry.directory && !entry.locked));
   const shared = {
     ...list,
     onZoom: zoom,

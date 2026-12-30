@@ -107,6 +107,9 @@ struct Entry {
     name: String,
     directory: bool,
     locked: bool,
+    /// An encrypted folder that’s open, with its files showing.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    unlocked: bool,
     archive: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     look: Option<rover_lib::FolderLook>,
@@ -145,11 +148,23 @@ impl Entry {
         let locked = file
             .path()
             .is_some_and(|path| rover_lib::vaults::is_locked(&path, directory));
-        let mime = info.attribute_string("standard::fast-content-type");
+        let display = info.display_name();
+        let name = match (locked, directory) {
+            (true, true) => display.strip_suffix(".vault"),
+            (true, false) => display.strip_suffix(".age"),
+            (false, _) => None,
+        }
+        .unwrap_or(&display)
+        .to_owned();
+        let mime = if locked {
+            Some(gio::content_type_guess(Some(&name), None::<&[u8]>).0)
+        } else {
+            info.attribute_string("standard::fast-content-type")
+        };
         let (icon, thumbnail) = match mime.as_deref().unwrap_or_default() {
             _ if directory => ("folder", None),
             "image/jpeg" | "image/png" | "image/webp" | "image/svg+xml"
-                if info.file_type() == FileType::Regular =>
+                if info.file_type() == FileType::Regular && !locked =>
             {
                 (
                     "image-x-generic",
@@ -187,15 +202,7 @@ impl Entry {
 
         Self {
             uri: file.uri().into(),
-            name: if locked {
-                let display = info.display_name();
-                display
-                    .strip_suffix(if directory { ".vault" } else { ".age" })
-                    .unwrap_or(&display)
-                    .to_owned()
-            } else {
-                info.display_name().into()
-            },
+            name,
             directory,
             look: if directory && !locked {
                 file.path().and_then(|p| rover_lib::folder_look(&p))
@@ -203,13 +210,14 @@ impl Entry {
                 None
             },
             locked,
+            unlocked: false,
             archive: !directory && rover_lib::is_archive(&info.name()),
             hidden: info.is_hidden(),
             kind: gio::content_type_get_description(
                 mime.as_deref().unwrap_or("application/octet-stream"),
             )
             .into(),
-            icon: if locked { "lock-keyhole" } else { icon },
+            icon,
             thumbnail,
             size: (!directory).then(|| glib::format_size(info.size() as u64).into()),
             timestamp,
@@ -223,6 +231,22 @@ impl Entry {
                 .and_then(|target| Trash::new(target, &info)),
         }
     }
+}
+
+/// Leaves out the locked folders whose files show beside them.
+fn show_unlocked(entries: &mut Vec<Entry>) {
+    let unlocked: Vec<_> = rover_lib::vaults::open_folders()
+        .iter()
+        .map(|path| File::for_path(path).uri())
+        .collect();
+    if unlocked.is_empty() {
+        return;
+    }
+    let open = |uri: &str| unlocked.iter().any(|folder| folder == uri);
+    entries.retain_mut(|entry| {
+        entry.unlocked = open(&entry.uri);
+        !entry.uri.strip_suffix(".vault").is_some_and(open)
+    });
 }
 
 fn entries(folder: &File) -> Result<Vec<Entry>, glib::Error> {
@@ -244,6 +268,7 @@ fn entries(folder: &File) -> Result<Vec<Entry>, glib::Error> {
     while let Some(info) = files.next_file(Cancellable::NONE)? {
         entries.push(Entry::new(folder, info));
     }
+    show_unlocked(&mut entries);
     if folder.has_uri_scheme("trash") {
         entries.sort_by_key(|entry| {
             std::cmp::Reverse(entry.trash.as_ref().and_then(|trash| trash.deleted))

@@ -1,14 +1,16 @@
-import { SavedServers } from "../navigation/server.tsx";
-import { CloudDrives } from "../connections/index.tsx";
+import { SavedServers } from "../navigation/servers/saved.tsx";
+import { CloudDrives } from "../connections/index.ts";
 import { holding, quota, quotas } from "../connections/drives.tsx";
 import { path, uri } from "../connections/state.tsx";
+import { lockFolder, openFolderItems } from "../encryption/index.ts";
 import { after, createEffect, createSignal, feed, onCleanup, post, untrack, type Child } from "@lantharos/adler";
 import {
+  ConfirmDialog,
   createContextMenu,
-  Button,
-  Dialog,
   Icon,
   IconButton,
+  openDialog,
+  showMessage,
   SidebarItem,
   Sidebar as Navigation,
   Spinner,
@@ -34,6 +36,9 @@ export interface Device extends Place {
   foreign: boolean;
   disk: boolean;
 }
+
+/** An encrypted folder that’s open, which mounts like a drive does. */
+export const isUnlocked = (place: Place) => place.icon === "lock-open";
 
 export const devices = feed<Device[]>("rover.devices");
 export function MountedDrives({
@@ -132,6 +137,7 @@ export function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device): Menu
       { label: t("rover-place-open-in-new-tab"), icon: "windows", run: () => tabs.add(drive) },
     ],
   ];
+  if (isUnlocked(drive)) return [...groups, openFolderItems(app, path(drive))];
   if (drive.uri.startsWith("file:") && drive.icon !== "cloud") {
     const about: MenuItem[] = [];
     if (manageable()) {
@@ -161,11 +167,6 @@ interface WindowsDrive {
   hibernated: boolean;
 }
 
-const [panel, setPanel] = createSignal<(() => Child) | null>(null);
-export const driveDialog = () => panel()?.();
-const close = () => setPanel(null);
-const show = (render: () => Child) => setPanel(() => render);
-
 function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
   const drives = feed<WindowsDrive[]>("rover.windows");
   const opened = feed<[string, { Ok: string } | { Err: string }]>("rover.windowsOpened");
@@ -180,15 +181,7 @@ function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
     active.delete(device);
     setPending(active);
     if ("Ok" in result) return untrack(() => visit(uri(result.Ok)));
-    show(() => (
-      <Dialog
-        title={t("rover-windows-failed", { name })}
-        onClose={close}
-        actions={<Button primary label={t("rover-ok")} onClick={close} />}
-      >
-        <view class="text-body">{result.Err}</view>
-      </Dialog>
-    ));
+    showMessage(t("rover-windows-failed", { name }), result.Err);
   });
   function request({ device, hibernated, name }: WindowsDrive) {
     if (pending().has(device)) return;
@@ -197,26 +190,18 @@ function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
       post("rover.openWindows", [device, hibernated]);
     };
     if (!hibernated) return open();
-    show(() => (
-      <Dialog
+    openDialog((close) => (
+      <ConfirmDialog
         title={t("rover-windows-asleep-title")}
+        detail={t("rover-windows-asleep-description")}
+        action={t("rover-windows-open-read-only")}
+        destructive={false}
+        onConfirm={() => {
+          close();
+          open();
+        }}
         onClose={close}
-        actions={
-          <>
-            <Button label={t("rover-cancel")} onClick={close} />
-            <Button
-              primary
-              label={t("rover-windows-open-read-only")}
-              onClick={() => {
-                close();
-                open();
-              }}
-            />
-          </>
-        }
-      >
-        <view class="text-body">{t("rover-windows-asleep-description")}</view>
-      </Dialog>
+      />
     ));
   }
   return () =>
@@ -284,7 +269,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
                     onMiddleClick={() => !busy() && tabs.add(mount)}
                   >
                     <SidebarItem
-                      icon={mount.icon}
+                      icon={isUnlocked(mount) ? "folder" : mount.icon}
                       label={mount.name}
                       meter={capacity(mount)}
                       selected={() => app.location() === mount.uri}
@@ -292,6 +277,13 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
                     />
                   </view>
                   {mount.icon === "media-removable" && mount.action && <Remove mount={mount} />}
+                  {isUnlocked(mount) && (
+                    <IconButton
+                      icon="lock"
+                      label={t("rover-vault-lock-now", { name: mount.name })}
+                      onClick={() => lockFolder(app, path(mount))}
+                    />
+                  )}
                 </view>
                 {menu.menu}
               </view>

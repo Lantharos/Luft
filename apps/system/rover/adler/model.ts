@@ -2,7 +2,7 @@ import { group } from "./listing/grouping.ts";
 import { fileKind } from "./files/classify.ts";
 import { batch, createEffect, createMemo, createSignal, feed, forgetImage, onKey, open, post } from "@lantharos/adler";
 import { printAction } from "./connections/apps.tsx";
-import { cloudListing, openLocked, isCloudDocument, documentShortcut } from "./connections/index.tsx";
+import { cloudListing, openLocked, isCloudDocument, documentShortcut } from "./connections/index.ts";
 import { selection } from "./files/state.ts";
 import { focusSearch, searchFocused, textFocused, dialogOpen, t, formats, language } from "@luft/kontur";
 
@@ -18,6 +18,8 @@ export interface Entry extends Place {
   mimeType?: string | null;
   look?: { icon: string | null; color: string | null };
   locked: boolean;
+  /** An encrypted folder that’s open. */
+  unlocked?: true;
   hidden: boolean;
   kind: string;
   thumbnail: string | null;
@@ -244,7 +246,7 @@ export function browser() {
 
   function activate(entry: Entry) {
     if (trash()) return;
-    if (openLocked(entry)) return;
+    if (openLocked(app, entry)) return;
     if (entry.directory) visit(entry.uri);
     else if (entry.archive && location()?.startsWith("file:") && chosen.find(entry.uri))
       post("rover.launchWith", [entry.uri, null]);
@@ -310,7 +312,7 @@ export function browser() {
   onKey((key) => {
     if (textFocused() || dialogOpen() || app.dialog()) return;
     if (app.searching()) return;
-    if (app.selectedEntries().some(isCloudDocument)) return documentShortcut(key, app.selectedEntries());
+    if (app.selectedEntries().some(isCloudDocument)) return documentShortcut(app, key, app.selectedEntries());
     const entry = app.selected();
     if (key.alt) {
       if (key.key === "Return" && !key.repeat) app.inspect(false);

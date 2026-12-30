@@ -1,8 +1,18 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { Button, ConfirmDialog, Dialog, Group, IconButton, openDialog, Section, SwitchRow, t } from "@luft/kontur";
+import {
+  Button,
+  ConfirmDialog,
+  Dialog,
+  Group,
+  IconButton,
+  openDialog,
+  Section,
+  SwitchRow,
+  t,
+  showMessage,
+} from "@luft/kontur";
 import { createTask } from "../../shared/bridge";
 import { SystemSwitch } from "../../shared/controls";
-import { message } from "../../shared/dialogs";
 import { field } from "../../shared/form";
 import { computer } from "../../shared/system";
 import type { CalendarInfo, CalendarProblem } from "../../shared/types";
@@ -179,7 +189,7 @@ function CalendarRow({ item }: { item: CalendarInfo }) {
       checked={item.shown}
       op="changeCalendar"
       data={(shown) => ({ id: item.id, change: { shown } })}
-      failure={(error) => message(label, explain(error))}
+      failure={(error) => showMessage(label, explain(error))}
     >
       <IconButton icon="pencil" label={t("settings-calendars-edit", { name: label })} onClick={() => edit(item)} />
     </SystemSwitch>

@@ -1,8 +1,7 @@
-import { createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, t, type MenuItem } from "@luft/kontur";
+import { createEffect, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
+import { t, type MenuItem } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
 
-type Panel = (app: Browser) => Child;
 interface Response {
   id: number;
   data: unknown;
@@ -10,15 +9,18 @@ interface Response {
 }
 const response = feed<Response | null>("rover.connection");
 export const folders = feed<string[]>("rover.vaultFolders");
-export const [panel, change] = createSignal<Panel | null>(null);
-let serial = 0;
+const pending = new Map<number, (response: Response) => void>();
+let last = 0;
 
-export function show(render: Panel) {
-  change(() => render);
-}
-export function close() {
-  change(null);
-}
+createEffect(() => {
+  const latest = response();
+  const answer = latest && pending.get(latest.id);
+  if (!answer) return;
+  pending.delete(latest.id);
+  post("rover.answered", null);
+  untrack(() => answer(latest));
+});
+
 export const item = (key: string, icon: string, run: () => void): MenuItem => ({ label: t(key), icon, run });
 export function uri(path: string) {
   return "file://" + path.split("/").map(encodeURIComponent).join("/");
@@ -32,61 +34,50 @@ export function path(entry: Pick<Entry, "uri">) {
   }
 }
 
+export type Task = ReturnType<typeof task>;
+
+/** One thing at a time for the vault or cloud service to do. Answers are dropped once whoever asked is gone. */
 export function task(channel: "vault" | "cloud") {
   const [busy, start] = createSignal(false);
   const [error, fail] = createSignal("");
-  let pending: { id: number; done: (data: unknown) => void } | null = null;
-  createEffect(() => {
-    const latest = response();
-    if (!pending || latest?.id !== pending.id) return;
-    const { done } = pending;
-    pending = null;
-    start(false);
-    post("rover.forget", null);
-    if (latest.error) fail(latest.error);
-    else untrack(() => done(latest.data));
-  });
-  const run = <T,>(request: unknown, done: (data: T) => void) => {
+  let gone = false;
+  onCleanup(() => (gone = true));
+  const run = <T,>(request: unknown, done: (data: T) => void, failed: (error: string) => void = fail) => {
     if (busy()) return;
-    const id = ++serial;
-    pending = { id, done: (data) => done(data as T) };
+    const id = ++last;
+    pending.set(id, ({ data, error }) => {
+      start(false);
+      if (gone) return;
+      if (error) failed(error);
+      else done(data as T);
+    });
     fail("");
     start(true);
     post("rover." + channel, [id, request]);
   };
-  const finish = () => {
-    if (!busy()) close();
-  };
-  return { busy, error, fail, run, finish };
+  return { busy, error, fail, run };
 }
 
-export function Message({ text }: { text: () => string }) {
-  return () => text() && <view class="text-body text-muted">{text}</view>;
+interface Told {
+  /** What to say while it’s happening. */
+  doing?: string;
+  /** What to say once it has happened. */
+  done?: string;
 }
 
-export function cloudAction(title: string, request: unknown, success: (data: string) => void, confirm?: string) {
-  show((app) => {
-    const job = task("cloud");
-    const launch = () =>
-      job.run<string>(request, (data) => {
-        success(data);
-        close();
-        app.reload();
-      });
-    if (!confirm) launch();
-    return (
-      <Dialog
-        title={title}
-        onClose={job.finish}
-        actions={
-          <>
-            <Button onClick={job.finish} disabled={job.busy} label={t("ui-dialog-cancel")} />
-            <Button primary label={confirm ?? t("rover-cloud-try-again")} busy={job.busy} onClick={launch} />
-          </>
-        }
-      >
-        <Message text={job.error} />
-      </Dialog>
-    );
-  });
+/** Does something in the cloud, telling how it went in the corner of the window. */
+export function cloudAction(app: Browser, request: unknown, told: Told = {}, use?: (data: string) => void) {
+  if (told.doing) app.say({ title: told.doing, busy: true });
+  task("cloud").run<string>(
+    request,
+    (data) => {
+      use?.(data);
+      app.say(told.done ? { title: told.done } : null);
+      app.reload();
+    },
+    (error) => {
+      app.say(null);
+      app.ask({ type: "error", message: error });
+    },
+  );
 }

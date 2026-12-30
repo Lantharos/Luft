@@ -52,7 +52,9 @@ export function shape(entry: Entry): number | null {
 
 /** Finds out the shapes of a folder’s pictures. True once the first ones are in. */
 export function measure(entries: Accessor<readonly Entry[]>): Accessor<boolean> {
-  const pictures = createMemo(() => entries().filter((entry) => entry.mimeType?.startsWith("image/") && path(entry)));
+  const pictures = createMemo(() =>
+    entries().filter((entry) => isPhoto(entry) && entry.mimeType!.startsWith("image/") && path(entry)),
+  );
   createEffect(() => {
     const files = pictures()
       .filter((entry) => untrack(() => size(entry)) === undefined)

@@ -46,11 +46,11 @@ Files someone shared with you open the same way, but changes to them aren't save
 
 ## Vaults
 
-Open a vault to unlock it. Its files then appear at the folder's own name, and every app sees them as a normal folder. Thumbnails of what's inside stay in memory.
+Open a vault to unlock it. Its files then appear at the folder's own name, with an open lock on its icon, and every app sees them as a normal folder. It's also in Rover's sidebar for as long as it's open. Thumbnails of what's inside stay in memory.
 
 While a vault is unlocked, apps that copy that folder, such as a sync or backup app, see its files unencrypted, so keep vaults out of folders they copy.
 
-A vault locks again when the screen locks, when you sign out, or when you choose **Lock** in its menu. **Lock when unused** in the unlock dialog can also lock it after a while without use. Apps that still have a file from it open keep only that file until they close it.
+A vault locks again when the screen locks, when you sign out, or when you choose the lock beside it in the sidebar or **Lock** in its menu. To have it lock after a while without use, right-click it in the sidebar, choose **Encryption…** and set **Lock when unused**. Apps that still have a file from it open keep only that file until they close it.
 
 ## Changing how it opens
 
@@ -71,4 +71,4 @@ The same key works on any computer with Luft. Too many wrong PINs lock the key i
 - **A password**: tell it to them some other way than the file. Anyone can open it with Luft or any age app.
 - **Their key**: paste their age public key. Only they can open it.
 
-To see your public key, right-click a file and choose **More › Share encrypted…**, then **Their key › Your encryption key**. You can also find it under **Encryption…** inside an unlocked vault. Luft Keyring keeps its private half, so files shared with you open without a password while you're signed in.
+To see your public key, right-click a file and choose **More › Share encrypted…**, then **Their key › Your encryption key**. You can also find it under **Encryption…** in the menu of an unlocked vault. Luft Keyring keeps its private half, so files shared with you open without a password while you're signed in.

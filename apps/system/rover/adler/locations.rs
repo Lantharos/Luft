@@ -56,6 +56,7 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
         super::connections::folders(out);
     }
     system_space(out);
+    let unlocked = rover_lib::vaults::open_folders();
     let mut devices = Vec::new();
     for mount in monitor.mounts() {
         let file = mount.root();
@@ -72,7 +73,10 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
         let cloud = file
             .path()
             .is_some_and(|path| path.to_str().is_some_and(rover_lib::is_cloud));
-        let stats = (local && !cloud)
+        let folder = file
+            .path()
+            .is_some_and(|path| unlocked.iter().any(|open| Path::new(open) == path));
+        let stats = (local && !cloud && !folder)
             .then(|| {
                 file.query_filesystem_info(
                     "filesystem::size,filesystem::free,filesystem::readonly",
@@ -104,6 +108,8 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
             name: mount.name().into(),
             icon: if cloud {
                 "cloud"
+            } else if folder {
+                "lock-open"
             } else if mount.can_eject()
                 || mount
                     .drive()
@@ -115,7 +121,7 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
             } else {
                 "folder-remote"
             },
-            action: (window == Window::Browser && !cloud)
+            action: (window == Window::Browser && !cloud && !folder)
                 .then(|| removal(&mount))
                 .flatten(),
             foreign,
@@ -125,7 +131,10 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
                 .map(|(f, t)| Space::new(t.saturating_sub(f), f, t)),
         });
     }
-    devices.sort_by(|a, b| a.name.cmp(&b.name));
+    devices.sort_by(|a, b| {
+        let order = |device: &Device| device.icon == "lock-open";
+        order(a).cmp(&order(b)).then_with(|| a.name.cmp(&b.name))
+    });
     out.send("rover.devices", &devices);
 }
 
@@ -349,7 +358,7 @@ pub(super) fn complete(out: Sender, request: &str) {
 fn resolve(base: &str, address: &str, out: Sender, active: &mut Cancellable) {
     let address = address.trim();
     let file = location(base, address);
-    if file.is_native()
+    if !address.starts_with(r"\\") && file.is_native()
         || file.has_uri_scheme("trash")
         || file.has_uri_scheme("recent")
         || file.has_uri_scheme("network")

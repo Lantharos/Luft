@@ -1,6 +1,5 @@
 import { createEffect, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
-import { t } from "@luft/kontur";
-import { message } from "./dialogs";
+import { showMessage, t } from "@luft/kontur";
 
 type Reply = { id: number; result: { Ok: unknown } | { Err: string } };
 const pending = new Map<number, (reply: Reply["result"]) => void>();
@@ -32,7 +31,7 @@ export function run<T = unknown>(
   const id = ++serial;
   pending.set(id, (result) => {
     finish?.();
-    if ("Err" in result) return failure ? failure(result.Err) : message(t("settings-change-failed"), result.Err);
+    if ("Err" in result) return failure ? failure(result.Err) : showMessage(t("settings-change-failed"), result.Err);
     success?.(result.Ok as T);
   });
   if (op === "shortcut") post("settings.shortcut", { id, command: data });

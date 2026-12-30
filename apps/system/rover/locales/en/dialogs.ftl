@@ -84,6 +84,12 @@ rover-connect-address-example = sftp://example.com or smb://server/share
 # The variable is the name of a protocol, such as "SFTP".
 rover-connect-protocol = Connects with { $protocol }
 rover-connect-protocols = SFTP, Windows shares (SMB), FTP, WebDAV or NFS
+# Kinds of server to connect to.
+rover-connect-kind-smb = Windows
+rover-connect-kind-ssh = SSH
+rover-connect-kind-web = WebDAV
+rover-connect-kind-ftp = FTP
+rover-connect-kind-nfs = NFS
 rover-connect-keep = Keep in sidebar
 # Servers connected to before.
 rover-connect-recent = Recent

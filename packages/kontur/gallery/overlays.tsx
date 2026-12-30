@@ -12,6 +12,7 @@ import {
   PromptDialog,
   Row,
   Section,
+  showMessage,
   Sections,
   SwitchRow,
   type MenuItem,
@@ -104,6 +105,10 @@ export function Overlays() {
             onClick={() =>
               openDialog((close) => <ColorDialog title="Color" color={color()} onChoose={setColor} onClose={close} />)
             }
+          />
+          <LinkRow
+            label="Say what went wrong"
+            onClick={() => showMessage("Couldn’t connect", "The printer didn’t answer. Check that it’s on.")}
           />
           <LinkRow
             label="Open one dialog over another"

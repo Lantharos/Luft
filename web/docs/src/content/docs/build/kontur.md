@@ -114,8 +114,11 @@ Pass `{ multiple: false }` to `createSelection` for a list where only one item c
 | `Checkbox` | Something to agree to in a dialog or form. In settings, use a `ToggleTile`. |
 | `TextField` | Text, with undo, a right-click menu and input methods. `secret` hides it and keeps it off the clipboard. |
 | `PasswordField` | A password, with a button that shows it |
+| `createNewPassword` | Choosing a password: two fields that must match and a strength meter. `ready` says when it can be used. |
+| `KeepKey` | Buttons to save, print or copy a recovery key |
 | `SearchField` | Narrowing down a list. The sidebar already has one. |
 | `AppIcon`, `Avatar` | An app's artwork and someone's picture, with a stand-in when there is none |
+| `SecurityKeyTile` | A drawing of a security key that says to plug it in or touch it |
 | `Meter`, `Spinner` | How full something is, and work with no known end |
 
 Pass signals and other accessors for anything that changes. Icons are [Mochi](https://github.com/Lantharos/Luft/tree/main/packages/symbols) names.
@@ -138,6 +141,7 @@ openDialog((close) => (
 | Dialog | Use it for |
 | --- | --- |
 | `ConfirmDialog` | A question before something that can't be undone. `problem` says why it didn't work. |
+| `showMessage` | Something that went wrong, opened with a title and a sentence |
 | `PromptDialog` | One line of text, such as a new name |
 | `PickerDialog` | One of many choices, found by typing. `leading` adds a picture and `render` draws a choice its own way. |
 | `ColorDialog` | Any colour |

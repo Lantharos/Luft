@@ -32,7 +32,7 @@ export function Segmented<T extends string | number | boolean>({
         const active = () => selected() === value;
         return (
           <view
-            class="group h-[30px] items-center justify-center rounded-full"
+            class="group grow h-[30px] items-center justify-center rounded-full"
             accessibility={() => ({ role: "radio", label: title, checked: active() })}
             style={() => ({
               minWidth: icons ? 33 : options.length <= 3 ? 81 : 58,

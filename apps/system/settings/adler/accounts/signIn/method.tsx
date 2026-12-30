@@ -1,7 +1,16 @@
-import { createEffect, createSignal, feed, untrack } from "@lantharos/adler";
-import { Button, ConfirmDialog, Dialog, Loading, openDialog, Spinner, t } from "@luft/kontur";
+import { createEffect, createSignal, feed, untrack, type Child } from "@lantharos/adler";
+import {
+  Button,
+  ConfirmDialog,
+  Dialog,
+  Loading,
+  openDialog,
+  SecurityKeyTile,
+  showMessage,
+  Spinner,
+  t,
+} from "@luft/kontur";
 import { createTask } from "../../shared/bridge";
-import { message } from "../../shared/dialogs";
 import { field } from "../../shared/form";
 import type { FoundSecurityKey, FoundSmartCard, SignInChange } from "../../shared/types";
 
@@ -33,7 +42,7 @@ const texts = {
 export function reportRefusal(result: SignInChange) {
   if (result.outcome !== "refused") return false;
   const reason = result.refusal === "already-enrolled" ? "already-added" : result.refusal;
-  message(t("settings-change-failed"), t("ui-sign-in-" + reason));
+  showMessage(t("settings-change-failed"), t("ui-sign-in-" + reason));
   return true;
 }
 
@@ -68,6 +77,16 @@ const hints = {
   fingerprint: "ui-security-key-ready",
   pin: "ui-security-key-enter-pin",
 };
+
+function Device({ method, state, text }: { method: Method; state: "out" | "touch"; text: Child }) {
+  if (method === "key") return <SecurityKeyTile state={() => state}>{text}</SecurityKeyTile>;
+  return (
+    <view class="items-center gap-3">
+      {state === "touch" && <Spinner />}
+      <view class="text-body">{text}</view>
+    </view>
+  );
+}
 
 export const addMethod = (method: Method) =>
   openDialog((close) => {
@@ -109,7 +128,7 @@ export const addMethod = (method: Method) =>
       adding.start<SignInChange>(ops.add, pin.raw(), (result) => {
         if (reportRefusal(result)) return;
         close();
-        message(t(add), t(added));
+        showMessage(t(add), t(added));
       });
       pin.set("");
       again.set("");
@@ -134,14 +153,8 @@ export const addMethod = (method: Method) =>
         {() => {
           const found = device();
           if (!found) return <Loading label={t(add)} />;
-          if (!found.found) return <view class="text-body">{t(missing)}</view>;
-          if (adding.busy())
-            return (
-              <view class="items-center gap-3">
-                <Spinner />
-                <view class="text-body">{status}</view>
-              </view>
-            );
+          if (!found.found) return <Device method={method} state="out" text={t(missing)} />;
+          if (adding.busy()) return <Device method={method} state="touch" text={status} />;
           const way = access(found);
           return (
             <>

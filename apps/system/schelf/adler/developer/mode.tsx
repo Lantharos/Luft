@@ -3,7 +3,6 @@ import {
   Button,
   HistoryButtons,
   Icon,
-  MenuChevron,
   ToolbarButton,
   PageBody,
   PageTitle,
@@ -11,6 +10,7 @@ import {
   Shell,
   SidebarItem,
   Spinner,
+  colors,
   dialogOpen,
   sidebarOpen,
   t,
@@ -71,7 +71,7 @@ function Navigation({
         label={publisher.name}
         icon={icon}
         leading={publisher.logo ? <Mark url={publisher.logo} icon={icon} size={23} /> : undefined}
-        trailing={<MenuChevron side="right" open={session.accountOpen} size={15} />}
+        trailing={<Icon name="go-next" size={15} color={colors.muted} />}
         onClick={session.account}
       />
       <Scroll fill>

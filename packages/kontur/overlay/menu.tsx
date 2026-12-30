@@ -2,7 +2,7 @@ import { createSignal, createSubmenu, untrack, type Child, type Key, type PopupP
 import { Icon } from "../controls/icon.tsx";
 import { Spinner } from "../controls/spinner.tsx";
 import { colors } from "../theme/colors.ts";
-import { MenuChevron, MenuPopup } from "./popup.tsx";
+import { MenuPopup } from "./popup.tsx";
 
 export interface MenuItem {
   label: string;
@@ -115,7 +115,7 @@ export function Menu({ groups, width, onClose, onDone = onClose, focusFirst, ...
         <view class="grow min-w-0 text-body truncate">{item.label}</view>
         {item.hint && <view class="pl-4 text-muted text-caption">{item.hint}</view>}
         {item.checked && <Icon name="check" size={15} color={colors.accent} />}
-        {item.submenu && <MenuChevron side="right" open={() => child.active() === at} />}
+        {item.submenu && <Icon name="go-next" size={13} color={colors.muted} />}
         {() => {
           if (!item.submenu || child.active() !== at) return;
           const groups = item.submenu();

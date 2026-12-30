@@ -1,4 +1,4 @@
-import { Button, Dialog, DialogLayer, t } from "@luft/kontur";
+import { Button, ConfirmDialog, Dialog, DialogLayer, t } from "@luft/kontur";
 import { QuickLook } from "../details/quicklook.tsx";
 import { conflict } from "../files/progress.tsx";
 import type { DialogState } from "../files/state.ts";
@@ -36,34 +36,24 @@ export function FileDialogs({ app }: { app: Browser }) {
         <Dialog
           title={t("rover-operation-failed")}
           onClose={app.close}
-          actions={<Button label={t("ui-dialog-close")} onClick={app.close} />}
+          actions={<Button primary label={t("ui-dialog-done")} onClick={app.close} />}
         >
-          <view class="text-body">{state.message.startsWith("rover-") ? t(state.message) : state.message}</view>
+          <view class="text-body text-muted">
+            {state.message.startsWith("rover-") ? t(state.message) : state.message}
+          </view>
         </Dialog>
       );
     if (state.type === "empty")
       return (
-        <Dialog
+        <ConfirmDialog
           title={
             state.all ? t("rover-empty-trash-title") : t("rover-delete-forever-title", { count: state.uris.length })
           }
+          detail={t(state.all ? "rover-empty-trash-description" : "rover-delete-forever-description")}
+          action={t(state.all ? "rover-empty-trash" : "rover-delete-forever-confirm")}
+          onConfirm={() => app.execute({ action: "empty", uris: state.uris })}
           onClose={app.close}
-          actions={
-            <>
-              <Button label={t("ui-dialog-cancel")} onClick={app.close} />
-              <Button
-                label={t(state.all ? "rover-empty-trash" : "rover-delete-forever-confirm")}
-                primary
-                destructive
-                onClick={() => app.execute({ action: "empty", uris: state.uris })}
-              />
-            </>
-          }
-        >
-          <view class="text-body">
-            {t(state.all ? "rover-empty-trash-description" : "rover-delete-forever-description")}
-          </view>
-        </Dialog>
+        />
       );
     return <Name app={app} edit={state} />;
   }

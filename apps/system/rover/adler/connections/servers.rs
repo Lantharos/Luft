@@ -7,8 +7,25 @@ pub fn nearby(out: Sender) {
     rover_lib::servers::browse(move |result| out.send("rover.nearby", &result.unwrap_or_default()));
 }
 
+/// The scheme GVfs knows a protocol by.
+fn scheme(name: &str) -> &str {
+    match name {
+        "ssh" => "sftp",
+        "http" | "webdav" => "dav",
+        "https" | "webdavs" => "davs",
+        name => name,
+    }
+}
+
 fn server(address: &str) -> Option<Url> {
-    let url = Url::parse(address).ok()?;
+    let address = match address.strip_prefix(r"\\") {
+        Some(share) => format!("smb://{}", share.replace('\\', "/")),
+        None => {
+            let (name, rest) = address.split_once("://")?;
+            format!("{}://{rest}", scheme(&name.to_ascii_lowercase()))
+        }
+    };
+    let url = Url::parse(&address).ok()?;
     (matches!(
         url.scheme(),
         "sftp" | "smb" | "ftp" | "dav" | "davs" | "nfs" | "afp" | "ftps"
@@ -21,7 +38,7 @@ fn server(address: &str) -> Option<Url> {
 
 pub fn connect(address: &str, out: Sender, keep: bool, active: &mut Cancellable) {
     let Some(url) = server(address) else {
-        out.send("rover.locationError", &[""]);
+        out.send("rover.connectFailed", &[""]);
         return;
     };
     active.cancel();
@@ -38,7 +55,7 @@ pub fn connect(address: &str, out: Sender, keep: bool, active: &mut Cancellable)
                 out.send("rover.connected", &(url.as_str(), keep));
                 super::navigate(&out, &file);
             }
-            Err(error) => out.send("rover.locationError", &[error]),
+            Err(error) => out.send("rover.connectFailed", &[error]),
         },
     );
 }

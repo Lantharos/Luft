@@ -1,6 +1,6 @@
 import { createContextMenu, Tiles } from "@luft/kontur";
 import { label, type Browser, type Place } from "../model.ts";
-import { capacity, devices, driveMenu, Remove, type Device } from "../sidebar/index.tsx";
+import { capacity, devices, driveMenu, isUnlocked, Remove, type Device } from "../sidebar/index.tsx";
 import type { Tabs } from "../navigation/tabs.tsx";
 import { DrivePicture } from "./drive.tsx";
 
@@ -34,9 +34,9 @@ function Drive({ app, tabs, drive }: { app: Browser; tabs: Tabs; drive: Place | 
 export function Drives({ app, tabs }: { app: Browser; tabs: Tabs }) {
   return () => {
     const computer = app.places()?.find(({ icon }) => icon === "drive-harddisk");
-    const tiles = [...(computer ? [computer] : []), ...(devices() ?? [])].map((drive) => (
-      <Drive app={app} tabs={tabs} drive={drive} />
-    ));
+    const tiles = [...(computer ? [computer] : []), ...(devices() ?? []).filter((mount) => !isUnlocked(mount))].map(
+      (drive) => <Drive app={app} tabs={tabs} drive={drive} />,
+    );
     const alone = tiles.length % 2 ? tiles.splice(0, 1) : [];
     return (
       <view class="flex-col gap-2">

@@ -18,7 +18,6 @@ use super::lock::seeds::{self, Seed};
 use super::lock::{Key, RecoveryIdentity, Sealer, SecurityKey, Unlocked, Ways};
 use super::unlocking::{Opener, Unlocking};
 use super::vault;
-use crate::app::events::ENCRYPTION_TOUCH;
 use crate::app::state::RoverState;
 use crate::files::operations::{OperationPhase, OperationType, OperationsQueue, Progress};
 use crate::l10n::L10N;
@@ -71,17 +70,14 @@ pub fn plugged_key() -> Option<PluggedKey> {
 }
 
 pub async fn enroll(
-    state: RoverState,
+    touched: impl Fn(u8) + Send + 'static,
     Enrolling { pin }: Enrolling,
 ) -> Result<SecurityKey, String> {
     super::keep_from_dumps();
-    let events = state.events.clone();
     tokio::task::spawn_blocking(move || {
         let pin = pin.map(Zeroizing::new);
-        keys::enroll(pin.as_deref().map(String::as_str), |step| {
-            events.emit(ENCRYPTION_TOUCH, step);
-        })
-        .map_err(|problem| problem.message())
+        keys::enroll(pin.as_deref().map(String::as_str), touched)
+            .map_err(|problem| problem.message())
     })
     .await
     .map_err(|error| error.to_string())?

@@ -1,7 +1,7 @@
 import type { Accessor } from "@lantharos/adler";
 import { EntryName } from "./name.tsx";
 import { Art } from "./art.tsx";
-import { CloudMark } from "../connections/index.tsx";
+import { CloudMark } from "../connections/index.ts";
 import type { Browser, Entry } from "../model.ts";
 import { Cells, type fields } from "./fields.tsx";
 

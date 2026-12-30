@@ -12,13 +12,13 @@ import {
   Section,
   Sections,
   t,
+  showMessage,
 } from "@luft/kontur";
 import { createTask } from "../shared/bridge";
 import { field } from "../shared/form";
-import { message } from "../shared/dialogs";
 import { assign, bindings, capture, collision, editable, replace, shown, type Binding } from "./bindings";
 
-const report = (error: string) => message(t("settings-change-failed"), error);
+const report = (error: string) => showMessage(t("settings-change-failed"), error);
 
 interface ListenOptions {
   title: string;

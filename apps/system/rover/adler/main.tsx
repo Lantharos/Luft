@@ -1,6 +1,6 @@
 import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
 import { searchShortcut, SearchResults } from "./navigation/search.tsx";
-import { bytes, PageTransition, SidePanel, Slider, Button, Dialog, Shell, t } from "@luft/kontur";
+import { bytes, ConfirmDialog, openDialog, PageTransition, SidePanel, Slider, Shell, t } from "@luft/kontur";
 import { FileDialogs } from "./dialogs/index.tsx";
 import { Progress } from "./files/progress.tsx";
 import { DetailsPane } from "./details/pane.tsx";
@@ -9,9 +9,8 @@ import { Files } from "./files.tsx";
 import { browser, type Browser } from "./model.ts";
 import { Address } from "./navigation/address.tsx";
 import { Columns } from "./navigation/columns.tsx";
-import { DriveNotice, Sidebar, driveDialog } from "./sidebar/index.tsx";
-import { ServerDialogs } from "./navigation/server.tsx";
-import { ConnectionDialogs } from "./connections/index.tsx";
+import { DriveNotice, Sidebar } from "./sidebar/index.tsx";
+import { followServers } from "./navigation/servers/state.tsx";
 import { sizes } from "./navigation/preferences.ts";
 import { tabs, TabStrip, type Tabs } from "./navigation/tabs.tsx";
 
@@ -56,13 +55,24 @@ function Status({ app, tabs }: { app: Browser; tabs: Tabs }) {
 
 export function Main() {
   const app = browser();
-  const [closing, ask] = createSignal(false);
+  followServers(app);
+  let stay: (() => void) | undefined;
   onCloseRequest(() => {
-    if (app.busy()) ask(true);
-    else quit();
+    if (!app.busy()) return quit();
+    stay?.();
+    stay = openDialog((close) => (
+      <ConfirmDialog
+        title={t("rover-closing-title")}
+        detail={t("rover-closing-description")}
+        action={t("rover-closing-close")}
+        cancel={t("rover-closing-keep")}
+        onConfirm={quit}
+        onClose={close}
+      />
+    ));
   });
   createEffect(() => {
-    if (!app.busy()) ask(false);
+    if (!app.busy()) stay?.();
   });
   searchShortcut();
   const [compact, resize] = createSignal(false);
@@ -84,30 +94,7 @@ export function Main() {
       leading={<History app={app} />}
       title={<Address id={location} app={app} tabs={windows} />}
       actions={<Actions app={app} tabs={windows} />}
-      overlay={
-        <>
-          {() => !closing() && <FileDialogs app={app} />}
-          {driveDialog}
-          <ConnectionDialogs app={app} />
-          <ServerDialogs />
-          {() =>
-            closing() && (
-              <Dialog
-                title={t("rover-closing-title")}
-                onClose={() => ask(false)}
-                actions={
-                  <>
-                    <Button label={t("rover-closing-keep")} onClick={() => ask(false)} />
-                    <Button primary destructive label={t("rover-closing-close")} onClick={quit} />
-                  </>
-                }
-              >
-                <view class="text-body">{t("rover-closing-description")}</view>
-              </Dialog>
-            )
-          }
-        </>
-      }
+      overlay={<FileDialogs app={app} />}
     >
       <TabStrip tabs={windows} app={app} />
       <DriveNotice app={app} />

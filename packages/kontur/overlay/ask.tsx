@@ -12,6 +12,8 @@ interface ConfirmProps {
   detail?: string;
   /** The answer that goes ahead, such as Delete. */
   action: string;
+  /** The answer that changes nothing. */
+  cancel?: string;
   destructive?: boolean;
   busy?: Flag;
   disabled?: Flag;
@@ -23,14 +25,25 @@ interface ConfirmProps {
 
 /** Asks before doing something that can’t be undone. */
 export function ConfirmDialog(props: ConfirmProps) {
-  const { title, detail, action, destructive = true, busy, disabled, problem, onConfirm, onClose } = props;
+  const {
+    title,
+    detail,
+    action,
+    cancel = t("ui-dialog-cancel"),
+    destructive = true,
+    busy,
+    disabled,
+    problem,
+    onConfirm,
+    onClose,
+  } = props;
   return (
     <Dialog
       title={title}
       onClose={onClose}
       actions={
         <>
-          <Button label={t("ui-dialog-cancel")} onClick={onClose} />
+          <Button label={cancel} onClick={onClose} />
           <Button
             label={action}
             primary

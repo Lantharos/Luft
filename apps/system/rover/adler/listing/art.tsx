@@ -1,10 +1,13 @@
 import { untrack } from "@lantharos/adler";
-import { enter, Icon } from "@luft/kontur";
+import { enter, Icon, t } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
 import { documentPage, folderSamples, thumbnail } from "../preview/pictures/thumbnails.ts";
 import { FolderIcon } from "./folder.tsx";
-import { classify, fileMark, fileTints, folderTint } from "./types.ts";
+import { Padlock } from "./padlock.tsx";
+import { classify, fileColor, fileMark, fileTints, folderTint } from "./types.ts";
 
+/** The smallest picture a padlock can still be made out on. */
+const SMALLEST_BADGE = 40;
 const photoShadow = { y: 2, blur: 5, color: "#00000024" };
 
 /** What it takes to draw a file. */
@@ -43,7 +46,25 @@ export function Art(props: SymbolProps & { height: number }) {
   };
 }
 
-export function SymbolArt({ entry, size, app, grid }: SymbolProps) {
+export function SymbolArt(props: SymbolProps) {
+  const { entry, size } = props;
+  if (!entry.locked && (!entry.unlocked || size < SMALLEST_BADGE)) return <PlainArt {...props} />;
+  if (size < SMALLEST_BADGE) return <Icon name="lock-keyhole" size={size} color={fileColor} />;
+  return (
+    <view class="relative shrink-0">
+      <PlainArt {...props} />
+      <view
+        class="absolute"
+        accessibility={{ role: "image", label: t(entry.unlocked ? "rover-lock-mark-open" : "rover-lock-mark") }}
+        style={{ inset: [null, -size * 0.02, -size * 0.04, null] }}
+      >
+        <Padlock width={size * 0.4} locked={() => !entry.unlocked} />
+      </view>
+    </view>
+  );
+}
+
+function PlainArt({ entry, size, app, grid }: SymbolProps) {
   const folder = app.places()?.find((place) => place.uri === entry.uri);
   const name = folder?.icon ?? entry.icon;
   if (entry.directory) {

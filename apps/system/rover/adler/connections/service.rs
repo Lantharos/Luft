@@ -1,6 +1,6 @@
 use crate::Sender;
 use futures_util::StreamExt;
-use gio::{File, glib, prelude::*};
+use gio::{File, FileMonitor, FileMonitorFlags, glib, prelude::*};
 use luft_accounts::client::{self, Signal};
 use luft_accounts::types::{Credentials, ExportFormat, Provider, Service};
 use luft_dbus::runtime;
@@ -120,24 +120,57 @@ pub(super) fn folders(out: &Sender) {
     out.send("rover.vaultFolders", &vaults::open_folders());
 }
 
+fn find_key(out: &Sender) {
+    let out = out.clone();
+    runtime::handle().spawn_blocking(move || out.send("rover.key", &vaults::plugged_key()));
+}
+
+/// Looks for a security key now, and again whenever a device comes or goes.
+fn watch_key(out: Sender) -> Option<FileMonitor> {
+    find_key(&out);
+    let monitor = File::for_path("/dev")
+        .monitor_directory(FileMonitorFlags::NONE, gio::Cancellable::NONE)
+        .ok()?;
+    monitor.connect_changed(move |_, file, _, _| {
+        if file
+            .basename()
+            .is_some_and(|name| name.to_string_lossy().starts_with("hidraw"))
+        {
+            find_key(&out);
+        }
+    });
+    Some(monitor)
+}
+
 pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
     let preview = std::env::var("GSETTINGS_BACKEND").as_deref() == Ok("memory");
     runtime::spawn(watch(out.clone(), preview));
     let mut pending: Option<tokio::task::JoinHandle<()>> = None;
+    let mut key_monitor = None;
     move |topic, json, folder| {
         match topic {
             "rover.vault" => {
                 if let Ok((id, request)) = serde_json::from_str::<(u32, vaults::Request)>(json) {
                     let out = out.clone();
                     runtime::spawn(async move {
-                        let result = request.run().await;
+                        let touches = out.clone();
+                        let result = request
+                            .run(move |step| touches.send("rover.touch", &step))
+                            .await;
                         folders(&out);
                         reply(&out, id, result);
                     });
                 }
             }
+            "rover.watchKey" if json == "true" => key_monitor = watch_key(out.clone()),
+            "rover.watchKey" => {
+                if let Some(monitor) = key_monitor.take() {
+                    monitor.cancel();
+                }
+                out.send("rover.key", &Value::Null);
+            }
             "rover.cancelKey" => vaults::cancel_key(),
-            "rover.forget" => out.send("rover.connection", &Value::Null),
+            "rover.answered" => out.send("rover.connection", &Value::Null),
             "rover.cloud" if !preview => {
                 if let Ok((id, request)) = serde_json::from_str::<(u32, Request)>(json) {
                     let out = out.clone();

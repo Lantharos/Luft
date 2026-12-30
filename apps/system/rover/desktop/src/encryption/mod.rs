@@ -20,6 +20,7 @@ use sabine::SabineWindow;
 use serde::Deserialize;
 use specta::Type;
 
+use crate::app::events::ENCRYPTION_TOUCH;
 use crate::app::state::RoverState;
 
 #[derive(Deserialize, Type)]
@@ -59,7 +60,13 @@ pub fn register(window: SabineWindow, state: &RoverState) -> SabineWindow {
     window
         .command("encryption_ways", |Located { path }| commands::ways(&path))
         .command("encryption_key", |Empty {}| Ok(commands::plugged_key()))
-        .with_async("encryption_enroll", state, commands::enroll)
+        .with_async("encryption_enroll", state, |state, input| {
+            let events = state.events.clone();
+            let touched = move |step| {
+                events.emit(ENCRYPTION_TOUCH, step);
+            };
+            commands::enroll(touched, input)
+        })
         .command("encryption_cancel_key", |Empty {}| {
             keys::cancel();
             Ok(())

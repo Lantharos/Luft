@@ -1,11 +1,11 @@
 import { focusSearch, t, type MenuItem } from "@luft/kontur";
 import { post } from "@lantharos/adler";
 import { fileActions, openIn } from "../connections/apps.tsx";
-import { connectionItems, isCloudDocument } from "../connections/index.tsx";
+import { connectionItems, isCloudDocument } from "../connections/index.ts";
 import type { Browser, Entry } from "../model.ts";
 import { pins } from "../navigation/address.tsx";
 import { customize } from "../sidebar/look.tsx";
-import { openServer } from "../navigation/server.tsx";
+import { openServer } from "../navigation/servers/state.tsx";
 import type { Tabs } from "../navigation/tabs.tsx";
 import { sortMenu } from "./sort.ts";
 
@@ -93,7 +93,7 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
       !!only && item("rover-open", only.directory ? "folder-open" : "external-link", () => app.activate(only), "↵"),
       !!inside && item("rover-menu-open-in-tab", "windows", () => tabs.add(inside)),
       !!only && !only.directory && !only.locked && only.uri.startsWith("file:") && openIn(only.uri),
-      !!only && !only.directory && item("rover-menu-quick-look", "eye", () => app.inspect(true), "␣"),
+      !!only && !only.directory && !only.locked && item("rover-menu-quick-look", "eye", () => app.inspect(true), "␣"),
     ],
     [
       real && item("ui-edit-cut", "scissors", () => app.copy(true), `${ctrl}+X`),

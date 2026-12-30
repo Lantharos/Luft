@@ -1,24 +1,6 @@
-import { motion, type Accessor, type Child, type PopupProps } from "@lantharos/adler";
-import { Icon } from "../controls/icon.tsx";
+import { motion, type Child, type PopupProps } from "@lantharos/adler";
 import { colors } from "../theme/colors.ts";
 import { enter } from "../theme/motion.ts";
-
-const arrows = { top: "go-up", bottom: "go-down", left: "go-previous", right: "go-next" };
-
-export function MenuChevron(props: { side?: PopupProps["side"]; open: Accessor<boolean>; size?: number }) {
-  return (
-    <view
-      class="shrink-0 items-center justify-center"
-      style={() => ({
-        rotate: props.open() ? 180 : 0,
-        settle: "smooth",
-        settleDuration: motion() === "full" ? 160 : 0,
-      })}
-    >
-      <Icon name={arrows[props.side ?? "bottom"]} size={props.size ?? 13} color={colors.muted} />
-    </view>
-  );
-}
 
 type MenuProps = Pick<PopupProps, "side" | "align" | "gap" | "shift" | "grab" | "onClose" | "onKey" | "onHover"> & {
   width?: number;

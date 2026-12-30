@@ -1,12 +1,13 @@
 import { createEffect, createMemo, createSignal, feed, onKey, post, quit, untrack } from "@lantharos/adler";
 import {
-  Button,
+  ConfirmDialog,
   createSelection,
-  Dialog,
   MenuButton,
+  openDialog,
+  PromptDialog,
+  showMessage,
   ToolbarButton,
   Shell,
-  TextField,
   sidebarOpen,
   PageTransition,
   SidePanel,
@@ -23,7 +24,6 @@ import { QuickLook } from "../details/quicklook.tsx";
 import { sortMenu } from "../menus/sort.ts";
 import { PickerSidebar } from "./sidebar.tsx";
 import { ChooserBar } from "./bar.tsx";
-import { driveDialog } from "../sidebar/index.tsx";
 import { locationBar } from "./location.tsx";
 import { Listing, layout } from "./listing.tsx";
 
@@ -68,8 +68,6 @@ function picker(config: Config, places: Place[]) {
   const [query, search] = createSignal("");
   const [name, rename] = createSignal(config.currentName ?? "");
   const [hidden, toggle] = createSignal(false);
-  const [mode, show] = createSignal<"create" | "replace" | "error" | null>(null);
-  const [newFolder, setFolder] = createSignal("");
   const [filter, setFilter] = createSignal(config.filter ?? (config.filters.length ? 0 : null));
   const { view, sizing, controls, order } = layout(folder, places);
   const [details, setDetails] = createSignal(false);
@@ -107,10 +105,6 @@ function picker(config: Config, places: Place[]) {
     (location() === "recent:///"
       ? !chosen().length
       : config.mode !== "open" && !folder()?.writable && !chosen().some((e) => e.directory));
-  const close = () => {
-    inspect(null);
-    show(null);
-  };
   const command = (action: string, payload: object = {}) => post("chooser", { action, ...payload });
   function visit(uri: string) {
     focusSearch(false);
@@ -128,12 +122,18 @@ function picker(config: Config, places: Place[]) {
     const completed = index === null ? typed : completeName(typed, config.filters[index]!, config.filters);
     command("accept", { uris: chosen().map((e) => e.uri), typed, completed, filter: index });
   }
-  function create() {
-    if (newFolder().trim()) {
-      command("create", { name: newFolder().trim() });
-      close();
-    }
-  }
+  const create = () => {
+    openDialog((close) => (
+      <PromptDialog
+        title={t("rover-new-folder")}
+        value={t("rover-default-folder-name")}
+        action={t("rover-create")}
+        valid={(name) => !!name && !name.includes("/")}
+        onSubmit={(name) => command("create", { name })}
+        onClose={close}
+      />
+    ));
+  };
   const action =
     config.acceptLabel.replace(/_(?=.)/g, "") ||
     t(save ? "rover-chooser-save" : directory ? "rover-chooser-select" : "rover-open");
@@ -144,13 +144,26 @@ function picker(config: Config, places: Place[]) {
     if (finished()) quit();
   });
   createEffect(() => {
-    if (collision()) show("replace");
+    const names = collision();
+    if (names)
+      openDialog((close) => (
+        <ConfirmDialog
+          title={t("rover-chooser-replace-title", { count: names.length, name: names[0]! })}
+          detail={t("rover-chooser-replace-description", { count: names.length, names: names.join(", ") })}
+          action={t("rover-chooser-replace")}
+          onConfirm={() => {
+            close();
+            command("replace");
+          }}
+          onClose={close}
+        />
+      ));
   });
   createEffect(() => {
-    if (error()) {
-      inspect(null);
-      show("error");
-    }
+    const message = error();
+    if (!message) return;
+    inspect(null);
+    showMessage(title, message);
   });
   createEffect(() => {
     folder();
@@ -175,14 +188,10 @@ function picker(config: Config, places: Place[]) {
     inspect(index);
   }
   const quickLook = () => previewAt(Math.max(0, selection.index()));
-  const startCreate = () => {
-    setFolder("");
-    show("create");
-  };
   onKey((key) => {
     if (dialogOpen() || sidebarOpen()) return;
     const primary = key.ctrl || key.logo;
-    if (primary && key.shift && key.key.toLowerCase() === "n" && folder()?.writable) return startCreate();
+    if (primary && key.shift && key.key.toLowerCase() === "n" && folder()?.writable) return create();
     if (key.key === "F5" && folder()) return visit(folder()!.uri);
     if (textFocused()) return;
     if (key.key === "Escape") return quit();
@@ -227,66 +236,15 @@ function picker(config: Config, places: Place[]) {
   const overlay = () => {
     const index = preview();
     const entry = index === null ? undefined : rows()[index];
-    if (entry)
-      return (
+    const close = () => inspect(null);
+    return (
+      entry && (
         <QuickLook
           entry={entry}
           app={{ places: () => places, files: rows, selectedIndex: () => preview() ?? -1, close, previewAt }}
         />
-      );
-    switch (mode()) {
-      case "create":
-        return (
-          <Dialog
-            title={t("rover-new-folder")}
-            onClose={close}
-            actions={<Button primary label={t("rover-create")} disabled={() => !newFolder().trim()} onClick={create} />}
-          >
-            <TextField
-              autoFocus
-              label={t("rover-chooser-name")}
-              value={newFolder}
-              onChange={setFolder}
-              onSubmit={create}
-            />
-          </Dialog>
-        );
-      case "replace": {
-        const names = collision()!;
-        return (
-          <Dialog
-            title={t("rover-chooser-replace-title", { count: names.length, name: names[0]! })}
-            onClose={close}
-            actions={
-              <>
-                <Button label={t("ui-dialog-cancel")} onClick={close} />
-                <Button
-                  primary
-                  destructive
-                  label={t("rover-chooser-replace")}
-                  onClick={() => {
-                    close();
-                    command("replace");
-                  }}
-                />
-              </>
-            }
-          >
-            <view class="text-body">
-              {t("rover-chooser-replace-description", { count: names.length, names: names.join(", ") })}
-            </view>
-          </Dialog>
-        );
-      }
-      case "error":
-        return (
-          <Dialog title={title} onClose={close}>
-            <view class="text-body">{error}</view>
-          </Dialog>
-        );
-      default:
-        return null;
-    }
+      )
+    );
   };
   const bar = locationBar({ folder, hidden, visit, up });
   return (
@@ -318,7 +276,7 @@ function picker(config: Config, places: Place[]) {
             icon="folder-new"
             label={t("rover-new-folder")}
             disabled={() => !folder()?.writable}
-            onClick={startCreate}
+            onClick={create}
           />
           <ToolbarButton
             icon="sidebar-show-right"
@@ -329,12 +287,7 @@ function picker(config: Config, places: Place[]) {
           <MenuButton toolbar icon="ellipsis" label={t("rover-more")} groups={more} />
         </>
       }
-      overlay={
-        <>
-          {overlay}
-          {driveDialog}
-        </>
-      }
+      overlay={overlay}
     >
       <view class="grow min-h-0 overflow-hidden" onLayout={(width) => setCompact(width < 590)}>
         <PageTransition location={location} view={view} depth={bar.depth}>
@@ -356,7 +309,7 @@ function picker(config: Config, places: Place[]) {
             preview={quickLook}
             searching={() => !!query()}
             clear={() => search("")}
-            create={startCreate}
+            create={create}
           />
         </PageTransition>
         <SidePanel open={details} overlay={compact}>

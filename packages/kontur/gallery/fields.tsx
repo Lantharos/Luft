@@ -2,6 +2,7 @@ import { createSignal } from "@lantharos/adler";
 import {
   Checkbox,
   colors,
+  createNewPassword,
   FieldRow,
   Group,
   Icon,
@@ -22,6 +23,11 @@ export function Fields() {
   const [query, search] = createSignal("printer");
   const [agreed, agree] = createSignal(true);
   const [subscribed, subscribe] = createSignal(false);
+  const chosen = createNewPassword({
+    label: "New password",
+    confirm: "Confirm password",
+    mismatch: "The passwords don’t match",
+  });
   return (
     <Sections>
       <Section title="Text">
@@ -49,6 +55,11 @@ export function Fields() {
       <Section title="Password">
         <view class="flex-col" style={{ maxWidth: 420 }}>
           <PasswordField label="Password" value={secret} onChange={setSecret} />
+        </view>
+      </Section>
+      <Section title="New password">
+        <view class="flex-col gap-4" style={{ maxWidth: 420 }}>
+          {chosen.fields(() => {})}
         </view>
       </Section>
       <Section title="With an icon">

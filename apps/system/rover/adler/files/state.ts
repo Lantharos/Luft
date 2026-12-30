@@ -48,7 +48,21 @@ export type Command =
   | { action: "transfer"; cut: boolean; uris: string[]; destination?: string; clipboard?: boolean }
   | { action: "trash" | "restore" | "empty"; uris: string[]; dropped?: boolean };
 
-export type Completed = { title: string; redo: boolean };
+export type Completed = { title: string; detail?: string; redo: boolean };
+
+/** Something to say about work that isn’t a file operation. */
+export interface Said {
+  title: string;
+  busy?: boolean;
+}
+
+/** What a command was about: its only file, or how many there were. */
+function subject(command: Command) {
+  if (!("uris" in command) || !command.uris.length || command.action === "restore") return;
+  const [uri] = command.uris;
+  if (command.uris.length > 1) return t("rover-status-items", { count: command.uris.length });
+  return decodeURIComponent(uri!.slice(uri!.lastIndexOf("/") + 1));
+}
 
 function completedTitle(command: Command) {
   switch (command.action) {
@@ -130,6 +144,7 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
   let origin: string | undefined;
   let initialSelection: ReadonlySet<string> | undefined;
   const [completed, complete] = createSignal<Completed | null>(null);
+  const [said, say] = createSignal<Said | null>(null);
   const done = feed<[string[], string | null, boolean]>("operation.done");
   createEffect(() => {
     const result = done();
@@ -138,7 +153,9 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
     const command = untrack(busy);
     batch(() => {
       run(null);
-      if (reversible && command) complete({ title: completedTitle(command), redo: command.action === "undo" });
+      if (reversible && command) {
+        complete({ title: completedTitle(command), detail: subject(command), redo: command.action === "undo" });
+      }
       if (error) ask({ type: "error", message: error });
       else if (origin === untrack(location) && initialSelection === untrack(chosen.marked)) {
         if (uris.length && !(command?.action === "transfer" && command.destination && command.destination !== origin))
@@ -272,6 +289,8 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
     inTrash,
     virtual,
     completed,
+    said,
+    say,
     canUndo,
     canRedo,
     undo,

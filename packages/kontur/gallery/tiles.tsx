@@ -10,6 +10,7 @@ import {
   PictureTile,
   Section,
   Sections,
+  SecurityKeyTile,
   SelectTile,
   SliderTile,
   Spread,
@@ -119,6 +120,13 @@ export function TilePage() {
               <Icon name={icon} size={30} color={colors.muted} />
             </OptionTile>
           ))}
+        </Tiles>
+      </Section>
+      <Section title="Security key">
+        <Tiles columns={3} narrowest={200}>
+          <SecurityKeyTile state={() => "out"}>Plug in your security key</SecurityKeyTile>
+          <SecurityKeyTile state={() => "in"}>YubiKey 5</SecurityKeyTile>
+          <SecurityKeyTile state={() => "touch"}>Touch your security key</SecurityKeyTile>
         </Tiles>
       </Section>
     </Sections>

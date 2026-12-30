@@ -18,10 +18,11 @@ import {
   Spread,
   t,
   Tiles,
+  showMessage,
 } from "@luft/kontur";
 import { appLeading } from "../apps/choose";
 import { change, read, toggleTile } from "../shared/controls";
-import { Action, message } from "../shared/dialogs";
+import { Action } from "../shared/dialogs";
 import { computer } from "../shared/system";
 import type { Model, Overview } from "../shared/types";
 import { assign, collision, dictate, editable, keys, replace, shown } from "./bindings";
@@ -31,7 +32,7 @@ const PRESSES: Record<string, string> = { search: "search", app: "app-window", n
 const HOLD = "<Super><Alt>";
 const engines = { whisper: "Whisper", parakeet: "Parakeet" };
 const info = feed<Overview | null>("settings.dictation");
-const report = (error: string) => message(t("settings-change-failed"), error);
+const report = (error: string) => showMessage(t("settings-change-failed"), error);
 
 function progress({ download, installed, usage, size }: Model) {
   const say = (id: string, values: Record<string, string>) => t("settings-dictation-model-" + id, values);

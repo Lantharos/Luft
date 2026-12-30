@@ -39,7 +39,7 @@ export interface FieldProps {
   compact?: boolean;
   /** Hides the text and keeps it off the clipboard. */
   secret?: Flag;
-  placeholder?: string;
+  placeholder?: string | Accessor<string>;
   leading?: Child;
   trailing?: Child;
   id?: symbol;
@@ -233,8 +233,7 @@ export function TextField(props: FieldProps) {
         }}
       >
         {() =>
-          !value() &&
-          !active() && (
+          !line().text && (
             <view class="absolute w-full text-muted text-body truncate" style={enter(0, 0, 1, 140)}>
               {props.placeholder ?? props.label}
             </view>

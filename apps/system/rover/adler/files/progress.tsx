@@ -134,7 +134,12 @@ interface Finished extends Pick<Transfer, "status" | "phase" | "opType" | "desti
 
 export function Progress({ app }: { app: Browser }) {
   const finished = feed<Finished>("operation.finished");
-  const [notice, show] = createSignal<{ title: string; transfer?: Finished; action?: Completed } | null>(null);
+  const [notice, show] = createSignal<{
+    title: string;
+    transfer?: Finished;
+    action?: Completed;
+    busy?: boolean;
+  } | null>(null);
   createEffect(() => {
     const op = finished();
     if (!op || (!op.full && op.status === "Failed")) return;
@@ -152,6 +157,7 @@ export function Progress({ app }: { app: Browser }) {
     const action = app.completed();
     if (action) show((current) => ({ title: action.title, ...current, action }));
   });
+  createEffect(() => show(app.said()));
   createEffect(() => {
     if (app.busy()) show(null);
   });
@@ -160,14 +166,23 @@ export function Progress({ app }: { app: Browser }) {
     if (job) return app.pending() && !conflict() ? { activity: () => <Running app={app} job={job} /> } : null;
     const message = notice();
     if (!message) return null;
-    const { transfer: op, action } = message;
+    const { title, transfer: op, action } = message;
+    if (message.busy)
+      return {
+        activity: () => (
+          <view class="items-center gap-3 px-4 py-3">
+            <Spinner />
+            <view class="text-body truncate">{title}</view>
+          </view>
+        ),
+      };
     const detail = op?.leftOut
       ? t("rover-operation-left-out", { count: op.leftOut })
       : op?.full || op?.phase === "SafeToEject"
         ? (op.destinationLabel ?? undefined)
         : op?.status === "Completed" && op.totalItems
           ? t("rover-status-items", { count: op.totalItems })
-          : undefined;
+          : action?.detail;
     const actions = [];
     if (action) {
       actions.push({
@@ -178,7 +193,7 @@ export function Progress({ app }: { app: Browser }) {
     }
     if (op?.full) actions.push({ label: t("rover-free-up-space"), run: () => post("rover.space", op.full) });
     return {
-      title: message.title,
+      title,
       detail,
       actions,
       icon: op?.leftOut || (op && op.status !== "Completed") ? "info" : undefined,

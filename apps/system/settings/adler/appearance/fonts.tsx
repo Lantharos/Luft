@@ -1,0 +1,108 @@
+import { feed } from "@lantharos/adler";
+import { Dialog, Group, LinkRow, Loading, openDialog, PickerDialog, Section, t } from "@luft/kontur";
+import { run } from "../shared/bridge";
+import { Action } from "../shared/dialogs";
+import { computer } from "../shared/system";
+import type { Defaults, FontFamily, Role } from "../shared/types";
+
+const families = feed<FontFamily[] | null>("settings.fonts");
+const current = feed<Defaults>("settings.fonts.current");
+const roles = ["interface", "monospace"] as const;
+
+const inItself = (name: string) => <view style={{ fontFamily: name }}>{name}</view>;
+
+function details(font: FontFamily) {
+  openDialog((close) => (
+    <Dialog
+      title={font.name}
+      onClose={close}
+      actions={
+        font.removable && (
+          <Action
+            destructive
+            label={t("settings-fonts-remove")}
+            op="remove"
+            data={() => ({ family: font.name })}
+            done={close}
+          />
+        )
+      }
+    >
+      <view class="text-title px-1" style={{ fontFamily: font.name }}>
+        {t("settings-fonts-sample")}
+      </view>
+      <Group>
+        <LinkRow
+          label={t("settings-fonts-open", { family: font.name })}
+          value={t("settings-fonts-styles", { count: font.styles })}
+          onClick={() => run("open", { file: font.file, token: null }, close)}
+        />
+        {roles
+          .filter((role) => role === "interface" || font.monospace)
+          .map((role) => (
+            <LinkRow
+              label={t("settings-fonts-use-" + role)}
+              onClick={() => run("use", { role, family: font.name }, close)}
+            />
+          ))}
+      </Group>
+    </Dialog>
+  ));
+}
+
+function choose(role: Role) {
+  const chosen = current()?.[role];
+  const fitting = families()!.filter((font) => role === "interface" || font.monospace || font.name === chosen);
+  openDialog((close) => (
+    <PickerDialog
+      title={t("settings-fonts-" + role + "-label")}
+      current={() => chosen ?? null}
+      options={[["", t("settings-fonts-default")] as const, ...fitting.map(({ name }) => [name, name] as const)]}
+      render={(name) => (name ? inItself(name) : t("settings-fonts-default"))}
+      choose={(family) => (family ? run("use", { role, family }) : run("reset", { role }))}
+      onClose={close}
+    />
+  ));
+}
+
+const browse = () =>
+  openDialog((close) => (
+    <PickerDialog
+      stay
+      title={t("settings-fonts-all")}
+      current={() => null}
+      options={families()!.map(({ name }) => [name, name] as const)}
+      render={inItself}
+      choose={(name) => details(families()!.find((font) => font.name === name)!)}
+      onClose={close}
+    />
+  ));
+
+export function Fonts() {
+  const { preview } = computer();
+  return (
+    <Section title={t("settings-fonts")}>
+      {() => {
+        const fonts = families();
+        if (fonts === undefined) return <Loading label={t("settings-fonts")} />;
+        if (!fonts) return <view class="text-body text-muted px-4">{t("settings-change-failed")}</view>;
+        return (
+          <Group>
+            {roles.map((role) => (
+              <LinkRow
+                label={t("settings-fonts-" + role)}
+                value={() => {
+                  const name = current()?.[role];
+                  return name && inItself(name);
+                }}
+                disabled={preview}
+                onClick={() => choose(role)}
+              />
+            ))}
+            {!preview && <LinkRow label={t("settings-fonts-all")} onClick={browse} />}
+          </Group>
+        );
+      }}
+    </Section>
+  );
+}

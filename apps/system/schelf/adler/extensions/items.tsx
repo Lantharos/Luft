@@ -10,7 +10,7 @@ import {
   storeArrangement,
   type StoredArrangement,
 } from "@luft/taskbar";
-import type { Extension, PageItem, PageSection } from "../../../settings/adler/types";
+import type { Extension, PageItem, PageSection } from "../../../settings/adler/shared/types";
 import { shownSections, showing } from "./visibility";
 import { run } from "./state.tsx";
 import { Heading, Group, edit, jump, picker, row } from "./rows.tsx";

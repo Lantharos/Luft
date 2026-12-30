@@ -7,13 +7,13 @@ use crate::Sender;
 
 #[path = "audio/mod.rs"]
 mod audio;
-#[path = "visual/lock.rs"]
+#[path = "lock/picture.rs"]
 mod lock;
 #[path = "updates/mod.rs"]
 mod updates;
 #[path = "../desktop/src/gsettings/value.rs"]
 mod value;
-#[path = "wallpaper.rs"]
+#[path = "wallpaper/service.rs"]
 mod wallpaper;
 
 #[path = "services/bus.rs"]
@@ -33,7 +33,7 @@ mod startup;
 #[path = "services/system.rs"]
 mod system;
 pub use system::{activate, arguments};
-#[path = "devices/tablets.rs"]
+#[path = "input/tablets.rs"]
 mod tablets;
 use scopes::{SCOPES, Scope};
 
@@ -139,13 +139,6 @@ pub fn start(out: Sender, args: Vec<String>) -> impl FnMut(&str, &str) + 'static
             return;
         }
         let result = match topic {
-            "settings.spectrum" => {
-                let image = (json == "true").then(|| {
-                    let pixels = include_bytes!(concat!(env!("OUT_DIR"), "/spectrum.rgba"));
-                    adler::Image::from_premultiplied(360, 180, pixels.to_vec())
-                });
-                return out.frame("settings.spectrum", image);
-            }
             "settings.lock.samples" => return samples.change(&out, json),
             "settings.lock" => return glass.change(&out, json),
             "settings.change" => update(&groups, json),

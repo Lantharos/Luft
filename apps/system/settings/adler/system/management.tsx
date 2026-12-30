@@ -1,14 +1,14 @@
-import { Group } from "../controls";
-import { createEffect, createSignal, feed, onCleanup, post } from "@lantharos/adler";
-import { Button, Dialog, Icon, Scroll, TextField, formats, t } from "@luft/kontur";
-import { describe } from "@luft/organization/managed";
+import { createEffect, feed, onCleanup, post } from "@lantharos/adler";
+import { Button, closeDialogs, Dialog, formats, Group, NavTile, Row, t } from "@luft/kontur";
 import type { Joining, Member, Policy, Stick } from "@luft/organization/bindings";
-import { jump } from "../sections/shared";
-import { NavTile } from "../visual/navigation";
-import { close, openDialog, task } from "./action";
+import { describe } from "@luft/organization/managed";
+import { field } from "../shared/form";
+import { tint } from "../shared/tints";
+import { confirm, step, task } from "./action";
 
 const management = feed<{ policy: Policy; member: Member | null; erasable: boolean }>("settings.management");
 const stick = feed<Stick | null>("settings.stick");
+
 const managed = describe(t, (seconds) => {
   const parts = [
     ["day", Math.floor(seconds / 86400)],
@@ -22,78 +22,78 @@ const managed = describe(t, (seconds) => {
   return new Intl.ListFormat(formats, { type: "unit" }).format(units);
 });
 
-function decisions(lines: string[], empty: string) {
+function decisions(policy: Policy, empty: string) {
+  const lines = managed(policy);
   if (!lines.length) return <view class="text-body text-muted">{empty}</view>;
   return (
-    <view class="flex-col min-h-0" style={{ height: Math.min(300, lines.length * 44) }}>
-      <Scroll>
-        <view class="flex-col gap-2.5">
-          {lines.map((line) => (
-            <view class="text-body">{line}</view>
-          ))}
-        </view>
-      </Scroll>
+    <view class="flex-col gap-2.5">
+      {lines.map((line) => (
+        <view class="text-body">{line}</view>
+      ))}
     </view>
   );
 }
 
 function showManagement() {
-  openDialog(() => {
+  step(() => {
     const job = task();
     return () => {
       const { policy, member } = management()!;
-      const name = policy.organization.name;
-      const title = name
-        ? t("settings-about-managed-title", { organization: name })
-        : t("settings-about-managed-title-unnamed");
+      const { name } = policy.organization;
       const organization = member?.name;
-      const leave = () =>
-        organization &&
+      const leave = (from: string) =>
         job.run<boolean>(
           {
             action: "leave",
-            title: t("settings-about-leave-choose", { organization }),
+            title: t("settings-about-leave-choose", { organization: from }),
             files: t("settings-about-leave-files"),
           },
           (left) => {
-            if (left) close();
+            if (left) closeDialogs();
           },
         );
       return (
         <Dialog
-          title={title}
+          title={name ? t("settings-about-managed-title", { organization: name }) : t("settings-about-managed-title-unnamed")}
           size="medium"
           onClose={job.finish}
           actions={
             <>
               {organization && (
-                <Button label={t("settings-about-leave", { organization })} busy={job.busy} onClick={leave} />
+                <Button
+                  label={t("settings-about-leave", { organization })}
+                  busy={job.busy}
+                  onClick={() => leave(organization)}
+                />
               )}
               <Button label={t("settings-about-done")} primary disabled={job.busy} onClick={job.finish} />
             </>
           }
         >
-          {decisions(managed(policy), t("settings-about-managed-nothing"))}
-          {job.message}
+          {decisions(policy, t("settings-about-managed-nothing"))}
+          {job.problem}
         </Dialog>
       );
     };
   });
 }
 
-export function ManagedTile() {
-  return () => {
-    const policy = management()?.policy;
-    if (!policy) return;
-    const organization = policy.organization.name;
-    if (!organization && !managed(policy).length) return;
-    const title = organization ? t("settings-about-managed", { organization }) : t("settings-about-managed-unnamed");
-    return <NavTile icon="building-2" title={title} tint="system" onClick={showManagement} />;
-  };
+export function managedTile() {
+  const policy = management()?.policy;
+  const organization = policy?.organization.name;
+  if (!policy || (!organization && !managed(policy).length)) return null;
+  return (
+    <NavTile
+      icon="building-2"
+      plate={tint("system")}
+      label={organization ? t("settings-about-managed", { organization }) : t("settings-about-managed-unnamed")}
+      onClick={showManagement}
+    />
+  );
 }
 
 function confirmJoin({ name: organization, policy, text }: Joining) {
-  openDialog(() => {
+  step(() => {
     const job = task();
     return (
       <Dialog
@@ -113,16 +113,16 @@ function confirmJoin({ name: organization, policy, text }: Joining) {
         }
       >
         <view class="text-body text-muted">{t("settings-about-join-decides", { organization })}</view>
-        {decisions(managed(policy), t("settings-about-join-nothing", { organization }))}
-        {job.message}
+        {decisions(policy, t("settings-about-join-nothing", { organization }))}
+        {job.problem}
       </Dialog>
     );
   });
 }
 
 function join() {
-  openDialog(() => {
-    const [code, setCode] = createSignal("");
+  step(() => {
+    const code = field("settings-about-join-code");
     const job = task();
     post("settings.enrollment", true);
     onCleanup(() => post("settings.enrollment", false));
@@ -133,7 +133,7 @@ function join() {
       else job.fail(item.problem);
     });
     const look = () => {
-      if (code().trim()) job.run({ action: "enrollment", code: code().trim() }, confirmJoin);
+      if (code.get()) job.run({ action: "enrollment", code: code.get() }, confirmJoin);
     };
     return (
       <Dialog
@@ -146,66 +146,46 @@ function join() {
               label={t("settings-about-join-continue")}
               primary
               busy={job.busy}
-              disabled={() => !code().trim()}
+              disabled={() => !code.get()}
               onClick={look}
             />
           </>
         }
       >
         <view class="text-body text-muted">{t("settings-about-join-description")}</view>
-        <TextField label={t("settings-about-join-code")} autoFocus value={code} onChange={setCode} onSubmit={look} />
-        {job.message}
+        {code.render(look, true)}
+        {job.problem}
       </Dialog>
     );
   });
 }
 
-const locked = () => management()?.policy.erase.allowed === "no-one";
-
-function confirmErase() {
-  openDialog(() => {
-    const job = task();
-    return (
-      <Dialog
-        title={t("settings-erase-title")}
-        onClose={job.finish}
-        actions={
-          <>
-            <Button label={t("settings-erase-cancel")} disabled={job.busy} onClick={job.finish} />
-            <Button
-              label={t("settings-erase-confirm")}
-              primary
-              destructive
-              disabled={locked}
-              busy={job.busy}
-              onClick={() => job.run({ action: "erase" })}
-            />
-          </>
-        }
-      >
-        <view class="text-body">{t("settings-erase-explanation")}</view>
-        {job.message}
-      </Dialog>
-    );
-  });
-}
+const erase = () =>
+  confirm(
+    {
+      title: "settings-erase-title",
+      detail: "settings-erase-explanation",
+      action: "settings-erase-confirm",
+      destructive: true,
+    },
+    { action: "erase" },
+  );
 
 export function Management() {
   return () => {
     const data = management();
-    if (!data || (!data.erasable && (!data.member || data.member.name))) return;
+    if (!data) return null;
+    const { policy, member, erasable } = data;
+    const joinable = member && !member.name;
+    if (!erasable && !joinable) return null;
+    const locked = policy.erase.allowed === "no-one";
     return (
       <Group>
-        {data.member && !data.member.name && jump(t("settings-about-join"), join)}
-        {data.erasable && (
-          <view class="items-center py-3 gap-3">
-            <view class="grow min-w-0 flex-col gap-1">
-              <view class="text-label font-medium">{t("settings-erase")}</view>
-              <view class="text-body text-muted">{t("settings-erase-description")}</view>
-            </view>
-            {locked() && <Icon name="lock" size={16} />}
-            <Button label={t("settings-erase-open")} primary destructive disabled={locked} onClick={confirmErase} />
-          </view>
+        {joinable && <Row label={t("settings-about-join-open")} onClick={join} />}
+        {erasable && (
+          <Row label={t("settings-erase")} detail={t(locked ? "ui-row-managed" : "settings-erase-description")}>
+            <Button label={t("settings-erase-open")} destructive disabled={locked} onClick={erase} />
+          </Row>
         )}
       </Group>
     );

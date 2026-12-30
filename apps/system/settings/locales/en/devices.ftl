@@ -66,9 +66,15 @@ settings-display-night-light-warmth = Warmth
 
 ## Sound
 
+settings-sound-device = Device
 settings-sound-output-device = Output device
 settings-sound-input-device = Input device
+# Headings above the settings of the chosen speakers and microphone
+settings-sound-output = Output
+settings-sound-input = Input
 # The port a sound device uses, such as speakers or headphones
+settings-sound-connection = Connection
+settings-sound-kinds = Play sounds for
 settings-sound-output-connection = Output connection
 settings-sound-input-connection = Input connection
 # A jack the computer doesn't sense anything plugged into; people can still pick it
@@ -237,6 +243,8 @@ settings-power-duration-hours-minutes = { $hours ->
 }
 # Picker option: never turn off or sleep
 settings-power-never = Never
+# Heading above what happens when nobody uses the computer for a while
+settings-power-inactive = When inactive
 
 ## Charge limit
 
@@ -301,7 +309,7 @@ settings-power-backlight-high = High
 ## Screen and sleep
 
 settings-power-screen-off = Turn off the screen after
-settings-power-dim = Dim when inactive
+settings-power-dim = Dim the screen first
 settings-power-dim-description = Lowers the brightness shortly before the screen turns off
 settings-power-suspend-plugged-in = Sleep when plugged in
 # Shown on computers without a battery
@@ -541,6 +549,7 @@ settings-mouse-acceleration-description = The pointer travels farther when you m
 settings-mouse-natural-scrolling = Natural scrolling
 settings-mouse-natural-scrolling-description = Scrolling moves the content instead of the view
 settings-mouse-touchpad = Touchpad
+settings-mouse-touchpad-use = Use the touchpad
 settings-mouse-touchpad-speed = Touchpad pointer speed
 settings-mouse-touchpad-scroll-speed = Scrolling speed
 settings-mouse-touchpad-scroll-speed-label = Touchpad scrolling speed
@@ -593,6 +602,8 @@ settings-pen-cancel = Cancel
 settings-pen-battery = Battery
 settings-pen-battery-charging = Charging
 settings-pen-tablets = Drawing tablets
+# The display a drawing tablet draws on
+settings-pen-tablet-display = Draws on
 settings-pen-tablet-description = The display the tablet draws on
 settings-pen-tablet-all-displays = All displays
 settings-pen-tablet-proportions = Keep proportions

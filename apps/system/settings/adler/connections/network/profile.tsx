@@ -1,158 +1,145 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Switch, t } from "@luft/kontur";
-import type { Ip, Profile } from "../../types";
-import { dropdown } from "../../devices/dropdown";
-import { Group, heading, row, segment } from "../../controls";
-import { Action, field, run, loading } from "../common";
+import { Button, Empty, FieldRow, Group, Loading, Section, Sections, SelectRow, t } from "@luft/kontur";
+import { run } from "../../shared/bridge";
+import { Action } from "../../shared/dialogs";
+import type { Ip, Profile } from "../../shared/types";
+import { choice, field, list } from "../../shared/form";
+import { configurable } from "./mac";
 import { routes } from "./routes";
 import { linkSettings, wifiSettings } from "./security";
-import { list } from "./vpn";
 
-function toggle(label: string, initial: boolean) {
-  const [get, set] = createSignal(initial);
-  return { get, render: () => row(t(label), <Switch checked={get} label={t(label)} onChange={set} />) };
+const METHODS = ["auto", "manual", "link-local", "disabled"];
+const NAMED = ["manual", "link-local", "disabled", "dhcp", "shared", "ignore"];
+
+function methodName(method: string) {
+  if (method === "auto") return t("settings-network-automatic");
+  return NAMED.includes(method) ? t("settings-network-ip-" + method) : method;
 }
+
 function ipForm(family: string, ip: Ip) {
-  const methods = ["auto", "manual", "link-local", "disabled"];
-  if (!methods.includes(ip.method)) methods.push(ip.method);
+  const methods = METHODS.includes(ip.method) ? METHODS : [...METHODS, ip.method];
   const [method, setMethod] = createSignal(ip.method);
-  const label = (value: string) => {
-    if (value === "auto") return t("settings-network-automatic");
-    if (["manual", "link-local", "disabled", "dhcp", "shared", "ignore"].includes(value))
-      return t("settings-network-ip-" + value);
-    return value;
-  };
-  const customRoutes = routes(ip.routes);
+  const custom = routes(ip.routes);
   const addresses = field("settings-network-ip-addresses", ip.addresses.join(", "));
   const gateway = field("settings-network-router", ip.gateway);
   const dns = field("settings-network-dns-servers", ip.dns.join(", "));
   const domains = field("settings-network-ip-search-domains", ip.search.join(", "));
-  const automaticDns = toggle("settings-network-ip-automatic-dns", ip.automaticDns);
-  const automaticRoutes = toggle("settings-network-ip-automatic-routes", ip.automaticRoutes);
-  const configured = () => ["auto", "dhcp", "manual"].includes(method());
+  const automaticDns = choice("settings-network-ip-automatic-dns", ip.automaticDns);
+  const automaticRoutes = choice("settings-network-ip-automatic-routes", ip.automaticRoutes);
+  const configured = () => configurable(method());
+  const entries = (text: string) => (configured() ? list(text) : []);
   return {
-    valid: () => (!configured() || customRoutes.valid()) && (method() !== "manual" || !!list(addresses.get()).length),
+    valid: () => (!configured() || custom.valid()) && (method() !== "manual" || list(addresses.get()).length > 0),
     value: () => ({
       method: method(),
-      addresses: configured() ? list(addresses.get()) : [],
-      gateway: configured() ? gateway.get().trim() : "",
-      dns: configured() ? list(dns.get()) : [],
-      search: configured() ? list(domains.get()) : [],
+      addresses: entries(addresses.get()),
+      gateway: configured() ? gateway.get() : "",
+      dns: entries(dns.get()),
+      search: entries(domains.get()),
       automaticDns: automaticDns.get(),
       automaticRoutes: automaticRoutes.get(),
-      routes: configured() ? customRoutes.value() : [],
+      routes: configured() ? custom.value() : [],
     }),
     render: () => (
-      <>
-        {row(
-          family,
-          dropdown(
-            family,
-            methods.map((id) => ({ id, label: label(id) })),
-            method,
-            setMethod,
-          ),
-        )}
-        {() =>
-          configured() && [
-            addresses.render(),
-            gateway.render(),
-            automaticDns.render(),
-            dns.render(),
-            domains.render(),
-            automaticRoutes.render(),
-            customRoutes.render(),
-          ]
-        }
-      </>
+      <Section title={family}>
+        <Group>
+          <SelectRow
+            label={t("settings-network-ip-method")}
+            current={method}
+            options={methods.map((id) => [id, methodName(id)] as const)}
+            choose={setMethod}
+          />
+          {() =>
+            configured() && [
+              addresses.row(),
+              gateway.row(),
+              automaticDns.row(),
+              dns.row(),
+              domains.row(),
+              automaticRoutes.row(),
+              custom.rows(),
+            ]
+          }
+        </Group>
+      </Section>
     ),
   };
 }
-export function ProfileEditor({ path, back }: { path: string; back: () => void }) {
-  const [loaded, setProfile] = createSignal<Profile | undefined>(undefined);
-  const [problem, setError] = createSignal("");
-  run<Profile>("profile", path, setProfile, undefined, setError);
-  return () => {
-    const profile = loaded();
-    if (!profile)
-      return problem() ? (
+
+function Editor({ path, profile, back }: { path: string; profile: Profile; back: () => void }) {
+  const [name, rename] = createSignal(profile.name);
+  const autoconnect = choice("settings-network-autoconnect", profile.autoconnect);
+  const allUsers = choice("settings-network-all-users", profile.allUsers);
+  const [metered, setMetered] = createSignal(profile.metered);
+  const ipv4 = ipForm("IPv4", profile.ipv4);
+  const ipv6 = ipForm("IPv6", profile.ipv6);
+  const link = ["wifi", "wired"].includes(profile.kind) ? linkSettings(profile) : null;
+  const wifi = profile.wireless ? wifiSettings(path, profile.wireless) : null;
+  const ready = () =>
+    !!name().trim() && wifi?.valid() !== false && link?.valid() !== false && ipv4.valid() && ipv6.valid();
+  const data = () => ({
+    path,
+    profile: {
+      ...profile,
+      ...link?.data(),
+      wireless: wifi?.data() ?? null,
+      name: name().trim(),
+      autoconnect: autoconnect.get(),
+      allUsers: allUsers.get(),
+      metered: metered(),
+      ipv4: ipv4.value(),
+      ipv6: ipv6.value(),
+    },
+    secret: wifi?.secret() ?? null,
+  });
+  const actions = (
+    <view class="items-center gap-2">
+      <Button label={t("settings-network-cancel")} onClick={back} />
+      <Action primary op="save" label={t("settings-network-save")} disabled={() => !ready()} data={data} done={back} />
+    </view>
+  );
+  return (
+    <Sections>
+      <Section title={profile.name} action={actions}>
         <Group>
-          <view class="py-3">{problem}</view>
-        </Group>
-      ) : (
-        loading()
-      );
-    const name = field("settings-network-name", profile.name);
-    const autoconnect = toggle("settings-network-autoconnect", profile.autoconnect);
-    const allUsers = toggle("settings-network-all-users", profile.allUsers);
-    const [metered, setMetered] = createSignal(profile.metered);
-    const ipv4 = ipForm("IPv4", profile.ipv4),
-      ipv6 = ipForm("IPv6", profile.ipv6);
-    const link = ["wifi", "wired"].includes(profile.kind) ? linkSettings(profile) : null;
-    const wifi = profile.wireless ? wifiSettings(path, profile.wireless) : null;
-    const data = () => ({
-      path,
-      profile: {
-        ...profile,
-        ...link?.data(),
-        wireless: wifi?.data() ?? null,
-        name: name.get().trim(),
-        autoconnect: autoconnect.get(),
-        allUsers: allUsers.get(),
-        metered: metered(),
-        ipv4: ipv4.value(),
-        ipv6: ipv6.value(),
-      },
-      secret: wifi?.secret() ?? null,
-    });
-    return (
-      <>
-        <view class="items-center gap-3 mb-3">
-          <view class="grow min-w-0 truncate text-label font-semibold">{profile.name}</view>
-          <Button label={t("settings-network-cancel")} onClick={back} />
-          <Action
-            primary
-            op="save"
-            label={t("settings-network-save")}
-            disabled={() =>
-              wifi?.valid() === false || link?.valid() === false || !name.get().trim() || !ipv4.valid() || !ipv6.valid()
-            }
-            data={data}
-            done={back}
+          <FieldRow label={t("settings-network-name")} value={name} onChange={rename} />
+          {wifi?.rows()}
+          {autoconnect.row()}
+          {allUsers.row()}
+          <SelectRow
+            label={t("settings-network-metered")}
+            current={metered}
+            options={[
+              ["automatic", t("settings-network-metered-automatic")],
+              ["yes", t("settings-network-metered-yes")],
+              ["no", t("settings-network-metered-no")],
+            ]}
+            choose={setMetered}
           />
-        </view>
-        <Group>
-          <view class="flex-col py-3 gap-2">
-            {name.render()}
-            {wifi?.render()}
-            {autoconnect.render()}
-            {allUsers.render()}
-            {segment(
-              "settings-network-metered",
-              metered,
-              [
-                ["automatic", "settings-network-automatic"],
-                ["yes", "settings-network-metered-yes"],
-                ["no", "settings-network-metered-no"],
-              ],
-              (v) => setMetered(v as Profile["metered"]),
-            )}
-          </view>
         </Group>
-        {link && (
-          <>
-            {heading("settings-network-advanced")}
-            <Group>
-              <view class="flex-col py-3 gap-2">{link.render()}</view>
-            </Group>
-          </>
-        )}
-        {[ipv4, ipv6].map((ip) => (
-          <Group spaced>
-            <view class="flex-col py-2 gap-2">{ip.render()}</view>
-          </Group>
-        ))}
-      </>
+      </Section>
+      {link && (
+        <Section title={t("settings-network-advanced")}>
+          <Group>{link.rows()}</Group>
+        </Section>
+      )}
+      {ipv4.render()}
+      {ipv6.render()}
+    </Sections>
+  );
+}
+
+export function ProfileEditor({ path, back }: { path: string; back: () => void }) {
+  const [profile, load] = createSignal<Profile | undefined>(undefined);
+  const [problem, fail] = createSignal("");
+  run<Profile>("profile", path, load, undefined, fail);
+  return () => {
+    const loaded = profile();
+    if (loaded) return <Editor path={path} profile={loaded} back={back} />;
+    return problem() ? (
+      <Empty icon="triangle-alert" title={problem()} />
+    ) : (
+      <Loading label={t("settings-network-connection-settings")} />
     );
   };
 }

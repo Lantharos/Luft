@@ -5,7 +5,7 @@ import type {
   ExtensionSetting,
   ExtensionSettingValue,
   PageOption,
-} from "../../../settings/adler/types";
+} from "../../../settings/adler/shared/types";
 import { close, run, setDialog } from "./state.tsx";
 import { row, edit, jump, picker } from "./rows.tsx";
 import { preview } from "../store/data.ts";

@@ -1,9 +1,9 @@
 import { feed, type Key } from "@lantharos/adler";
 import { t } from "@luft/kontur";
-import type { Shortcut, Extension } from "../types";
+import type { Shortcut, Extension } from "../shared/types";
 import { canonical, formatKeys, sameAccelerators, typesText } from "./format";
-import { run } from "../connections/common";
-import { computer } from "../sections/shared";
+import { run } from "../shared/bridge";
+import { computer } from "../shared/system";
 
 export type Custom = { path: string | null; name: string; command: string; binding: string };
 interface Registry {

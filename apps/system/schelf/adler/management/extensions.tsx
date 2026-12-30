@@ -3,7 +3,7 @@ import { colors, Icon, Spinner, Switch, t } from "@luft/kontur";
 import { Artwork, type ListingProps } from "../browse/tiles.tsx";
 import { inventory, preview } from "../store/data.ts";
 import { extensionList, extensionStatus, run } from "../extensions/state.tsx";
-import type { Extension } from "../../../settings/adler/types";
+import type { Extension } from "../../../settings/adler/shared/types";
 
 let roster: Pick<Extension, "id" | "name">[] = [];
 export const extensionNames = createMemo(() => {

@@ -1,0 +1,56 @@
+import { createEffect } from "@lantharos/adler";
+import { closeDialogs, Empty, Group, LinkRow, Loading, Row, Sections, t } from "@luft/kontur";
+import { run } from "../../shared/bridge";
+import { SystemSwitch } from "../../shared/controls";
+import { Action } from "../../shared/dialogs";
+import { Hero } from "../../shared/hero";
+import { computer } from "../../shared/system";
+import type { Access } from "../../shared/types";
+import { showAccess } from "./access";
+import { SshKeys } from "./ssh";
+import { keyring, text } from "./state";
+
+const openAccess = () =>
+  run<Access | null>("access", undefined, (data) => {
+    if (data && keyring()?.locked === false) showAccess(data);
+  });
+
+export function KeyringPage() {
+  createEffect(() => {
+    if (keyring()?.locked) closeDialogs();
+  });
+  return () => {
+    const current = keyring();
+    if (computer().preview) return <Empty icon="key-round" title={t("settings-unavailable")} />;
+    if (current === undefined) return <Loading label={text("title")} />;
+    if (!current) return <Empty icon="key-round" title={text("not-running")} />;
+    const { locked, chip, tpmSealed, itemCount, lockWithScreen, fingerprintUnlock, pin, ssh } = current;
+    const sealed = chip === "ready" && tpmSealed;
+    return (
+      <Sections>
+        <Hero
+          icon={locked ? "lock" : "lock-open"}
+          title={locked ? text("locked") : text("contents", { count: itemCount })}
+          detail={text(sealed ? "protected-chip" : "protected")}
+          action={<Action primary={locked} op={locked ? "unlock" : "lock"} label={text(locked ? "unlock" : "lock")} />}
+        />
+        {!locked && (
+          <Group>
+            {chip === "ready" && !sealed && (
+              <Row label={text("seal-title")} detail={text("seal-description")}>
+                <Action label={text("seal")} op="reseal" />
+              </Row>
+            )}
+            {fingerprintUnlock && <Row icon="fingerprint" label={text("fingerprint-on")} />}
+            <SystemSwitch label={text("lock-with-screen")} checked={lockWithScreen} op="screen" />
+            {sealed && (fingerprintUnlock || pin) && (
+              <SystemSwitch label={text("pin")} detail={text("pin-description")} checked={pin} op="setPin" />
+            )}
+            <LinkRow label={text("apps")} onClick={openAccess} />
+          </Group>
+        )}
+        {!locked && ssh && <SshKeys ssh={ssh} />}
+      </Sections>
+    );
+  };
+}

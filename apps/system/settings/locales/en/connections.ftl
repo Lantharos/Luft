@@ -368,6 +368,7 @@ settings-post-devices = Your devices
 # $device is a device's name
 settings-post-remove = Remove { $device }
 settings-post-add = Add a device
+settings-post-add-open = Add a device…
 # $name is what other devices call this computer, such as "Mara's Laptop"
 settings-post-pair = Add a device
     .description = On the other device, send something to { $name } with LocalSend, and enter this PIN when it asks.
@@ -389,6 +390,7 @@ settings-network-vpn-import = Import from a file
 settings-network-vpn-importing = Importing
 settings-network-vpn-add = Add a VPN
 settings-network-wireguard = Set up WireGuard
+settings-network-wireguard-open = Set up WireGuard…
     .description = With the keys and server from your provider
 settings-network-wireguard-dialog = Your VPN provider or the server’s owner can give you these details.
 # Example name for a new VPN, shown as a placeholder

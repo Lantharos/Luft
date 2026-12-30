@@ -1,16 +1,26 @@
 import { createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, Spinner, t } from "@luft/kontur";
-import { setDialog } from "../sections/shared";
+import { closeDialogs, ConfirmDialog, Dialog, openDialog, Spinner, t } from "@luft/kontur";
 
-const result = feed<{ id: number; value: unknown; error?: string }>("settings.maintenanceResult");
+interface Reply {
+  id: number;
+  value: unknown;
+  error?: string;
+}
+
+const result = feed<Reply>("settings.maintenanceResult");
 let serial = 0;
-export const close = () => setDialog(null);
-export const openDialog = (body: () => Child) => setDialog(() => () => untrack(body));
 
+/** Shows the next step of something in place of the one before it. */
+export function step(content: () => Child) {
+  closeDialogs();
+  openDialog(content);
+}
+
+/** Work that needs the system’s permission, and says in its dialog when it fails. */
 export function task() {
   const [busy, start] = createSignal(false);
   const [error, fail] = createSignal("");
-  let pending: { id: number; done: (data: unknown) => void } | null = null;
+  let pending: { id: number; done: (value: unknown) => void } | null = null;
   createEffect(() => {
     const reply = result();
     if (!pending || reply?.id !== pending.id) return;
@@ -21,51 +31,71 @@ export function task() {
     if (reply.error) fail(reply.error);
     else untrack(() => done(reply.value));
   });
-  const run = <T,>(request: unknown, done: (data: T) => void = close) => {
+  const run = <T,>(request: unknown, done: (value: T) => void = closeDialogs) => {
     if (busy()) return;
     const id = ++serial;
-    pending = { id, done: (data) => done(data as T) };
+    pending = { id, done: (value) => done(value as T) };
     fail("");
     start(true);
     post("settings.maintenance", [id, request]);
   };
+  /** Closes the dialog, unless something is still going on. */
   const finish = () => {
-    if (!busy()) close();
+    if (!busy()) closeDialogs();
   };
-  const message = () => error() && <view class="text-body text-muted">{error}</view>;
-  return { busy, fail, run, finish, message };
+  const problem = () => error() && <view class="text-body text-danger">{error()}</view>;
+  return { busy, error, fail, run, finish, problem };
 }
 
-export function perform<T>(title: string, request: object, done: (value: T) => void = close) {
-  openDialog(() => {
+/** Does something right away, showing a dialog only while it takes and if it fails. */
+export function perform<T>(title: string, request: object, done: (value: T) => void = closeDialogs) {
+  step(() => {
     const job = task();
     job.run(request, done);
     return (
       <Dialog title={t(title)} onClose={job.finish}>
-        {() => job.busy() && <Spinner />}
-        {job.message}
+        {() =>
+          job.busy() && (
+            <view class="justify-center py-5">
+              <Spinner size={24} />
+            </view>
+          )
+        }
+        {job.problem}
       </Dialog>
     );
   });
 }
 
-export function confirm(title: string, detail: string, label: string, request: object, done: () => void = close) {
-  openDialog(() => {
+interface Question {
+  title: string;
+  detail: string;
+  action: string;
+  destructive?: boolean;
+}
+
+export function confirm({ title, detail, action, destructive = false }: Question, request: object) {
+  step(() => {
     const job = task();
     return (
-      <Dialog
+      <ConfirmDialog
         title={t(title)}
+        detail={t(detail)}
+        action={t(action)}
+        destructive={destructive}
+        busy={job.busy}
+        problem={job.error}
+        onConfirm={() => job.run(request)}
         onClose={job.finish}
-        actions={
-          <>
-            <Button label={t("settings-about-cancel")} disabled={job.busy} onClick={job.finish} />
-            <Button label={t(label)} primary busy={job.busy} onClick={() => job.run(request, done)} />
-          </>
-        }
-      >
-        <view class="text-body text-muted">{t(detail)}</view>
-        {job.message}
-      </Dialog>
+      />
     );
   });
 }
+
+export const restart = () =>
+  confirm(
+    { title: "settings-restart", detail: "settings-restart-description", action: "settings-protection-restart" },
+    { action: "restart" },
+  );
+
+export const manageDrives = () => perform("settings-about-manage-drives", { action: "disks" });

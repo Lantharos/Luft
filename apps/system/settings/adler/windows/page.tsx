@@ -1,289 +1,73 @@
-import { app, apps, createSignal, createMemo } from "@lantharos/adler";
-import { colors, Dialog, Button, Switch, Icon, Scroll, t, enter, percentPoints } from "@luft/kontur";
-import { change, Group, heading, options, read, row, toggle } from "../controls";
-import { currentWallpaper } from "../visual/desktop";
-import { optionTiles } from "../visual/navigation";
-import { actionCard, tile, tileIcon } from "../visual/choices";
-import { AppRow, chooseApp } from "../sections/apps";
-import { jump, setDialog } from "../sections/shared";
-import { Slider } from "../devices/brightness";
+import { createMemo } from "@lantharos/adler";
+import { Group, LinkRow, OptionTile, Section, Sections, t, Tiles } from "@luft/kontur";
+import { change, options, read, toggle } from "../shared/controls";
 import type { Navigation } from "../pages";
-import { MoreButton } from "../sections/dashboard";
-import {
-  GAPS,
-  LAYOUTS,
-  MODES,
-  NEW_WINDOWS,
-  type TilingMode,
-  type TilingLayout,
-} from "./options";
-
-type Frame = [number, number, number, number];
-
-function frames(mode: TilingMode, layout: TilingLayout, g: number): Frame[] {
-  if (mode === "off")
-    return [
-      [110, 90, 620, 430],
-      [560, 230, 660, 440],
-      [260, 400, 520, 330],
-    ];
-  const height = 852 - 2 * g;
-  if (mode === "scrolling") {
-    const side = (1440 - g) / 2 - g;
-    const width = ((1440 - g) * 2) / 3 - g;
-    const focus = (1440 - width) / 2;
-    return [
-      [focus - g - side, g, side, height],
-      [focus, g, width, height],
-      [focus + width + g, g, side, height],
-    ];
-  }
-  const width = 1440 - 3 * g;
-  if (layout === "master") {
-    const main = width * 0.55;
-    const row = (height - 2 * g) / 3;
-    return [[g, g, main, height], ...[0, 1, 2].map<Frame>((i) => [2 * g + main, g + i * (row + g), width - main, row])];
-  }
-  const half = width / 2,
-    top = (height - g) / 2,
-    right = 2 * g + half,
-    quarter = (half - g) / 2;
-  return [
-    [g, g, half, height],
-    [right, g, half, top],
-    [right, top + 2 * g, quarter, top],
-    [right + quarter + g, top + 2 * g, quarter, top],
-  ];
-}
-
-function preview(mode: TilingMode, layout?: TilingLayout) {
-  const [width, resize] = createSignal(0);
-  const gap = createMemo(() => GAPS.find(({ value }) => value === read("luft.tiling-gaps"))!.pixels);
-  const boxes = createMemo(() => frames(mode, layout ?? read<TilingLayout>("luft.tiling-layout"), gap()));
-  return (
-    <view
-      class="w-full bg-hover rounded-row overflow-hidden"
-      style={() => ({ height: (width() * 900) / 1440 })}
-      onLayout={(w) => resize(w)}
-    >
-      {() => {
-        const path = currentWallpaper();
-        return path && <image class="absolute inset-0 w-full h-full" src={path} fit="cover" />;
-      }}
-      {(mode === "tiling" ? [0, 2, 3, 1] : [0, 2, 1]).map((index) => (
-        <view
-          class="absolute overflow-hidden"
-          style={() => {
-            const [x, y, w, h] = boxes()[index]!;
-            const scale = width() / 1440;
-            const square = mode !== "off" && !gap();
-            return {
-              x: x * scale,
-              y: y * scale,
-              width: w * scale,
-              height: h * scale,
-              radius: square ? 0 : 8,
-              background: colors.popup,
-              opacity: 0.92,
-              boxShadow: square ? undefined : { y: 6, blur: 18, color: "#00000024" },
-              settle: "smooth",
-            };
-          }}
-        >
-          <view class="w-full bg-raised" style={{ height: "14%", maxHeight: 18 }} />
-        </view>
-      ))}
-      <view class="absolute bottom-0 w-full bg-popup opacity-70" style={() => ({ height: width() / 30 })} />
-    </view>
-  );
-}
-
-const close = () => setDialog(null);
-const ids = () => read<string[]>("luft.see-through-apps");
-const seeThrough = (list: string[]) => change({ "luft.see-through-apps": list });
-const amount = () => Math.round((1 - read<number>("luft.see-through-opacity")) * 100);
-
-function addApp() {
-  const available = apps()
-    .filter((item) => item.launchable && !ids().includes(item.id + ".desktop"))
-    .map(({ id, name }) => ({ id: id + ".desktop", label: name }))
-    .sort((a, b) => a.label.localeCompare(b.label));
-  chooseApp(t("settings-see-through-add-title"), available, null, (id) => {
-    seeThrough([...ids(), id]);
-    more();
-  });
-}
-
-function placement() {
-  setDialog(() => () => (
-    <Dialog title={t("settings-tiling-new-windows")} onClose={more}>
-      <view class="flex-col">
-        {NEW_WINDOWS.map(({ value, label }) => (
-          <view
-            class="h-11 rounded-row hover:bg-hover items-center px-2 gap-3"
-            onClick={() => {
-              change({ "luft.tiling-new-windows": value });
-              more();
-            }}
-            accessibility={() => ({
-              role: "button",
-              label: t(label),
-              checked: read("luft.tiling-new-windows") === value,
-            })}
-          >
-            <view class="grow text-body">{t(label)}</view>
-            {() => read("luft.tiling-new-windows") === value && <Icon name="check" color={colors.accent} />}
-          </view>
-        ))}
-      </view>
-    </Dialog>
-  ));
-}
-
-function more() {
-  setDialog(() => () => (
-    <Dialog
-      title={t("settings-windows-more")}
-      size="large"
-      onClose={close}
-      actions={<Button label={t("ui-dialog-done")} primary onClick={close} />}
-    >
-      <view
-        class="min-h-0 flex-col"
-        style={() => ({
-          height: Math.min(
-            440,
-            112 + (read("luft.window-tiling") === "off" ? 0 : 66) + (ids().length ? 150 + 54 * ids().length : 0),
-          ),
-        })}
-      >
-        <Scroll>
-          {() =>
-            read("luft.window-tiling") !== "off" && (
-              <Group>
-                {jump(t("settings-tiling-new-windows"), placement, () =>
-                  t(NEW_WINDOWS.find(({ value }) => value === read("luft.tiling-new-windows"))!.label),
-                )}
-              </Group>
-            )
-          }
-          {heading("settings-see-through")}
-          <Group>
-            {() =>
-              ids().map((id) => {
-                const info = app(id);
-                const name = info.name || id;
-                return (
-                  <AppRow name={name} icon={info.icon}>
-                    <Switch
-                      label={t("settings-see-through-app", { app: name })}
-                      checked
-                      onChange={() => seeThrough(ids().filter((other) => other !== id))}
-                    />
-                  </AppRow>
-                );
-              })
-            }
-            <view
-              class="h-12 gap-3 px-3 items-center hover:bg-hover rounded-row"
-              style={{ margin: [0, -12, 0, -12] }}
-              onClick={addApp}
-              accessibility={{ role: "button", label: t("settings-see-through-add") }}
-            >
-              <Icon name="plus" />
-              {t("settings-see-through-add")}
-            </view>
-          </Group>
-          {() =>
-            !!ids().length && (
-              <Group spaced>
-                {row(
-                  t("settings-see-through-amount"),
-                  <view class="tabular-nums">{() => percentPoints(amount())}</view>,
-                )}
-                <Slider
-                  label={t("settings-see-through-amount")}
-                  current={amount}
-                  min={5}
-                  max={80}
-                  step={1}
-                  format={percentPoints}
-                  apply={(v) => change({ "luft.see-through-opacity": (100 - v) / 100 })}
-                />
-                {toggle("luft.see-through-keep-text", "settings-see-through-text")}
-              </Group>
-            )
-          }
-        </Scroll>
-      </view>
-    </Dialog>
-  ));
-}
+import { Miniature } from "./miniature";
+import { GAPS, LAYOUTS, MODES, NEW_WINDOWS, type TilingMode } from "./options";
+import { SeeThrough } from "./seeThrough";
 
 export function Windows({ visible, open }: Navigation) {
-  const selected = createMemo(() => read<TilingMode>("luft.window-tiling"));
+  const mode = createMemo(() => read<TilingMode>("luft.window-tiling"));
   return (
-    <view class="flex-col gap-5">
-      <view class="flex-col gap-2.5">
-        <view class="px-2 text-label font-semibold" accessibility={{ role: "heading" }}>
-          {t("settings-tiling-mode")}
-        </view>
-        {optionTiles(
-          MODES,
-          selected,
-          (value) => change({ "luft.window-tiling": value }),
-          (mode) => preview(mode),
-        )}
-      </view>
+    <Sections>
+      <Section title={t("settings-tiling-mode")}>
+        <Tiles columns={3} narrowest={150}>
+          {MODES.map(({ value, label }) => (
+            <OptionTile
+              framed
+              label={t(label)}
+              selected={() => mode() === value}
+              onClick={() => change({ "luft.window-tiling": value })}
+            >
+              <Miniature mode={value} />
+            </OptionTile>
+          ))}
+        </Tiles>
+      </Section>
       {() =>
-        selected() === "tiling" && (
-          <view class="flex-col gap-2.5" style={{ ...enter(0, 6), width: "66.667%" }}>
-            <view class="px-2 text-label font-semibold" accessibility={{ role: "heading" }}>
-              {t("settings-tiling-layout")}
-            </view>
-            {optionTiles(
-              LAYOUTS,
-              () => read<TilingLayout>("luft.tiling-layout"),
-              (value) => change({ "luft.tiling-layout": value }),
-              (layout) => preview("tiling", layout),
-            )}
-          </view>
+        mode() === "tiling" && (
+          <Section title={t("settings-tiling-layout")}>
+            <Tiles columns={3} narrowest={150}>
+              {LAYOUTS.map(({ value, label }) => (
+                <OptionTile
+                  framed
+                  label={t(label)}
+                  selected={() => read("luft.tiling-layout") === value}
+                  onClick={() => change({ "luft.tiling-layout": value })}
+                >
+                  <Miniature mode="tiling" layout={value} />
+                </OptionTile>
+              ))}
+            </Tiles>
+          </Section>
         )
       }
-      <view class="flex-col gap-3">
+      <Group>
         {() =>
-          selected() !== "off" && (
-            <view class="gap-3 flex-wrap">
-              <view
-                class="grow min-w-0 items-center bg-raised rounded-group px-3 gap-2"
-                style={{ minHeight: 60, minWidth: 384 }}
-              >
-                {tileIcon("columns-3")}
-                <view class="grow flex-col min-w-0">
-                  {options(
-                    "luft.tiling-gaps",
-                    "settings-tiling-gaps",
-                    GAPS.map(({ value, label }) => [value, label]),
-                  )}
-                </view>
-              </view>
-              {visible("shortcuts") && actionCard("settings-tiling-shortcuts", "keyboard", () => open("shortcuts"))}
-            </view>
+          mode() !== "off" && (
+            <>
+              {options(
+                "luft.tiling-gaps",
+                "settings-tiling-gaps",
+                GAPS.map(({ value, label }) => [value, label]),
+              )}
+              {options(
+                "luft.tiling-new-windows",
+                "settings-tiling-new-windows",
+                NEW_WINDOWS.map(({ value, label }) => [value, label]),
+              )}
+              {visible("shortcuts") && (
+                <LinkRow label={t("settings-tiling-shortcuts")} onClick={() => open("shortcuts")} />
+              )}
+            </>
           )
         }
-        <view>{tile("luft.board", "settings-board", "layout-grid", "settings-board-description")}</view>
-        <view>
-          {tile(
-            "interface.enable-hot-corners",
-            "settings-hot-corners",
-            "mouse-pointer-2",
-            "settings-hot-corners-description",
-          )}
-        </view>
-      </view>
-      <view>
-        <MoreButton onClick={more} />
-      </view>
-    </view>
+        {toggle("luft.board", "settings-board", { detail: t("settings-board-description") })}
+        {toggle("interface.enable-hot-corners", "settings-hot-corners", {
+          detail: t("settings-hot-corners-description"),
+        })}
+      </Group>
+      <SeeThrough />
+    </Sections>
   );
 }

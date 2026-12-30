@@ -1,31 +1,27 @@
 import { createSignal } from "@lantharos/adler";
-import { Dialog, Switch, t } from "@luft/kontur";
-import type { Enterprise, WifiNetwork, Security } from "../../types";
-import { segment, row } from "../../controls";
-import { dropdown } from "../../devices/dropdown";
-import { setDialog } from "../../sections/shared";
-import { Action, close, field, scroll } from "../common";
+import { Button, Dialog, Group, openDialog, Row, SelectRow, t } from "@luft/kontur";
+import { createTask } from "../../shared/bridge";
+import { Action } from "../../shared/dialogs";
+import type { Enterprise, Security, WifiNetwork } from "../../shared/types";
+import { choice, field } from "../../shared/form";
 
-function certificate(purpose: string, label: string, initial: string | null = null) {
+const inners = { peap: ["mschapv2", "gtc", "md5"], ttls: ["pap", "mschap", "mschapv2", "chap"], tls: [] };
+
+function certificate(purpose: string, id: string, initial: string | null = null) {
   const [get, set] = createSignal(initial);
-  const render = () =>
-    row(
-      t(label),
-      <view class="gap-2 items-center">
-        <view class="text-body text-muted truncate" style={{ maxWidth: 150 }}>
-          {() => get()?.split("/").pop()}
-        </view>
-        <Action<string | null>
-          op="certificate"
-          data={() => purpose}
-          label={t("settings-network-ca-file")}
-          done={(value) => {
-            if (value) set(value);
-          }}
-        />
-      </view>,
-    );
-  return { get, render };
+  const row = () => (
+    <Row label={t(id)} detail={() => get()?.split("/").pop()}>
+      <Action<string | null>
+        op="certificate"
+        data={() => purpose}
+        label={t("settings-network-ca-file")}
+        done={(path) => {
+          if (path) set(path);
+        }}
+      />
+    </Row>
+  );
+  return { get, row };
 }
 
 export function minimumPassword(security: Security, tls: boolean) {
@@ -34,15 +30,20 @@ export function minimumPassword(security: Security, tls: boolean) {
   return security === "psk" || security === "sae" ? 8 : 0;
 }
 
-export function securityChoice(choices: Security[], security: () => Security, change: (choice: Security) => void) {
-  return row(
-    t("settings-network-security"),
-    dropdown(
-      t("settings-network-security-type"),
-      choices.map((id) => ({ id, label: t("settings-network-security-" + id) })),
-      security,
-      change,
-    ),
+interface SecurityProps {
+  choices: Security[];
+  current: () => Security;
+  choose: (security: Security) => void;
+}
+
+export function SecurityRow({ choices, current, choose }: SecurityProps) {
+  return (
+    <SelectRow
+      label={t("settings-network-security")}
+      current={current}
+      options={choices.map((id) => [id, t("settings-network-security-" + id)] as const)}
+      choose={choose}
+    />
   );
 }
 
@@ -54,111 +55,111 @@ export function enterprise(initial: Enterprise | undefined, resetSecret: () => v
   const client = certificate("client", "settings-network-client-certificate", initial?.clientCertificate);
   const key = certificate("key", "settings-network-private-key", initial?.privateKey);
   const [method, setMethod] = createSignal<Enterprise["method"]>(initial?.method ?? "peap");
-  const [system, setSystem] = createSignal(initial?.systemCertificates ?? true);
+  const system = choice("settings-network-ca-system", initial?.systemCertificates ?? true);
   const [inner, setInner] = createSignal(initial?.inner ?? "mschapv2");
   const tls = () => method() === "tls";
   const valid = () =>
-    username.get().trim() && domain.get().trim() && (system() || ca.get()) && (!tls() || (client.get() && key.get()));
+    !!username.get() && !!domain.get() && (system.get() || !!ca.get()) && (!tls() || (!!client.get() && !!key.get()));
   const data = () => ({
     method: method(),
     inner: inner(),
-    identity: username.get().trim(),
-    anonymousIdentity: anonymous.get().trim(),
-    caCertificate: system() ? null : ca.get(),
-    systemCertificates: system(),
-    domain: domain.get().trim(),
+    identity: username.get(),
+    anonymousIdentity: anonymous.get(),
+    caCertificate: system.get() ? null : ca.get(),
+    systemCertificates: system.get(),
+    domain: domain.get(),
     clientCertificate: tls() ? client.get() : null,
     privateKey: tls() ? key.get() : null,
   });
-  const render = () => (
+  const rows = () => (
     <>
-      {segment(
-        "settings-network-eap",
-        method,
-        [
-          ["peap", "PEAP"],
-          ["ttls", "TTLS"],
-          ["tls", "TLS"],
-        ],
-        (v) => {
-          if (tls() !== (v === "tls")) resetSecret();
-          setMethod(v as Enterprise["method"]);
+      <SelectRow
+        label={t("settings-network-eap")}
+        current={method}
+        options={(["peap", "ttls", "tls"] as const).map((id) => [id, id.toUpperCase()] as const)}
+        choose={(next) => {
+          if (tls() !== (next === "tls")) resetSecret();
+          setMethod(next);
           setInner("mschapv2");
-        },
-      )}
+        }}
+      />
       {() =>
-        !tls() &&
-        segment(
-          "settings-network-eap-inner",
-          inner,
-          (method() === "ttls" ? ["pap", "mschap", "mschapv2", "chap"] : ["mschapv2", "gtc", "md5"]).map((id) => [
-            id,
-            id.toUpperCase(),
-          ]),
-          (v) => setInner(String(v)),
+        !tls() && (
+          <SelectRow
+            label={t("settings-network-eap-inner")}
+            current={inner}
+            options={inners[method()].map((id) => [id, id.toUpperCase()] as const)}
+            choose={setInner}
+          />
         )
       }
-      {username.render()}
-      {anonymous.render()}
-      {domain.render()}
-      {row(
-        t("settings-network-ca-system"),
-        <Switch label={t("settings-network-ca-system")} checked={system} onChange={setSystem} />,
-      )}
-      {() => !system() && ca.render()}
-      {() => tls() && [client.render(), key.render()]}
+      {username.row()}
+      {anonymous.row()}
+      {domain.row()}
+      {system.row()}
+      {() => !system.get() && ca.row()}
+      {() => tls() && [client.row(), key.row()]}
     </>
   );
-  return { tls, data, valid, render };
+  return { tls, data, valid, rows };
 }
 
+/** Joins a network in sight, or one that hides its name. */
 export function join(device: string, network?: WifiNetwork) {
-  const name = field("settings-network-hidden-name", network?.ssid);
-  const password = field("settings-network-password", "", true);
-  const eap = enterprise(undefined, () => password.set(""));
-  const [security, set] = createSignal<Security>(network?.security ?? "psk");
-  const secured = () => !["open", "owe"].includes(security());
-  const invalid = () =>
-    !name.get().trim() ||
-    password.get().length < minimumPassword(security(), eap.tls()) ||
-    (security() === "enterprise" && !eap.valid());
-  const data = () => ({
-    device,
-    ssid: name.get(),
-    hidden: !network,
-    security: security(),
-    password: secured() ? password.get() : "",
-    saved: network?.saved,
-    enterprise: security() === "enterprise" ? eap.data() : null,
+  openDialog((close) => {
+    const name = field("settings-network-hidden-name", network?.ssid);
+    const password = field("settings-network-password", "", { secret: true });
+    const eap = enterprise(undefined, () => password.set(""));
+    const [security, secure] = createSignal<Security>(network?.security ?? "psk");
+    const { busy, start } = createTask();
+    const secured = () => security() !== "open" && security() !== "owe";
+    const ready = () =>
+      !!name.get() &&
+      password.raw().length >= minimumPassword(security(), eap.tls()) &&
+      (security() !== "enterprise" || eap.valid());
+    const connect = () => {
+      if (!ready() || busy()) return;
+      const data = {
+        device,
+        ssid: name.raw(),
+        hidden: !network,
+        security: security(),
+        password: secured() ? password.raw() : "",
+        saved: network?.saved,
+        enterprise: security() === "enterprise" ? eap.data() : null,
+      };
+      start("join", data, close);
+    };
+    const simple = network && network.security !== "enterprise";
+    return (
+      <Dialog
+        size={simple ? "small" : "large"}
+        title={network ? t("settings-network-join", { network: network.ssid }) : t("settings-network-hidden")}
+        onClose={close}
+        actions={
+          <Button primary label={t("settings-network-connect")} busy={busy} disabled={() => !ready()} onClick={connect} />
+        }
+      >
+        {simple ? (
+          password.render(connect, true)
+        ) : (
+          <Group>
+            {!network && name.row()}
+            {!network && (
+              <SecurityRow
+                choices={["open", "owe", "wep", "psk", "sae", "enterprise"]}
+                current={security}
+                choose={(next) => {
+                  password.set("");
+                  secure(next);
+                }}
+              />
+            )}
+            {() => security() === "enterprise" && eap.rows()}
+            {() => secured() && password.row()}
+          </Group>
+        )}
+      </Dialog>
+    );
   });
-  setDialog(() => () => (
-    <Dialog
-      size={network && network.security !== "enterprise" ? "small" : "large"}
-      title={network ? t("settings-network-join", { network: network.ssid }) : t("settings-network-hidden")}
-      onClose={close}
-      actions={
-        <Action primary op="join" label={t("settings-network-connect")} data={data} disabled={invalid} done={close} />
-      }
-    >
-      {!network && name.render()}
-      {!network &&
-        securityChoice(["open", "owe", "wep", "psk", "sae", "enterprise"], security, (choice) => {
-          password.set("");
-          set(choice);
-        })}
-      {() =>
-        security() === "enterprise"
-          ? scroll(
-              <>
-                {eap.render()}
-                {password.render()}
-              </>,
-              245,
-            )
-          : secured()
-            ? password.render()
-            : null
-      }
-    </Dialog>
-  ));
 }

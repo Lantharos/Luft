@@ -1,199 +1,224 @@
-import { createSignal, createMemo, onKey } from "@lantharos/adler";
-import { Button, Dialog, IconButton, TextField, t } from "@luft/kontur";
-import { row, Group, Heading } from "../controls";
-import { setDialog, jump } from "../sections/shared";
-import { field, close, run, message } from "../connections/common";
-import { type Binding, assign, bindings, collision, capture, editable, replace, shown } from "./bindings";
+import { createMemo, createSignal, onKey } from "@lantharos/adler";
+import {
+  Button,
+  Dialog,
+  Empty,
+  Group,
+  IconButton,
+  LinkRow,
+  openDialog,
+  Row,
+  SearchField,
+  Section,
+  Sections,
+  t,
+} from "@luft/kontur";
+import { createTask } from "../shared/bridge";
+import { field } from "../shared/form";
+import { message } from "../shared/dialogs";
+import { assign, bindings, capture, collision, editable, replace, shown, type Binding } from "./bindings";
 
 const report = (error: string) => message(t("settings-change-failed"), error);
 
-function listen(title: string, initial: string[], back: () => void, accept: (v: string) => void, editing?: Binding) {
-  setDialog(() => () => {
+interface ListenOptions {
+  title: string;
+  initial: string[];
+  /** What’s being changed, which may keep its own shortcut. */
+  editing?: Binding;
+  accept: (keys: string, close: () => void) => void;
+}
+
+/** Waits for keys to be pressed. Escape closes it without a change. */
+function listen({ title, initial, editing, accept }: ListenOptions) {
+  openDialog((close) => {
     const [invalid, warn] = createSignal(false);
     const [value, set] = createSignal<string | undefined>(undefined);
     const other = createMemo(() => collision(value() ?? "", editing));
     onKey((event) => {
-      const key = capture(event);
-      if (key === undefined) return;
-      warn(key === null);
-      set(key ?? undefined);
+      const keys = capture(event);
+      if (keys === undefined) return;
+      warn(keys === null);
+      set(keys ?? undefined);
     });
+    const picture = () => {
+      const keys = value();
+      if (keys !== undefined) return shown(keys ? [keys] : []);
+      return initial.length ? shown(initial) : t("settings-shortcuts-press-keys");
+    };
+    const help = () => {
+      if (invalid()) return t("settings-shortcuts-needs-modifier");
+      const taken = other();
+      return taken
+        ? t("settings-shortcuts-record-taken", { name: taken.name })
+        : t("settings-shortcuts-record-description");
+    };
     return (
       <Dialog
         title={title}
         size="medium"
-        onClose={back}
+        onClose={close}
         actions={
           <>
-            <Button label={t("settings-shortcuts-cancel")} onClick={back} />
-            {() => (
-              <Button
-                primary
-                disabled={() => value() === undefined || (!!other() && !editable(other()!))}
-                label={t(other() ? "settings-shortcuts-replace" : "settings-shortcuts-save")}
-                onClick={() => accept(value()!)}
-              />
-            )}
+            <Button label={t("settings-shortcuts-cancel")} onClick={close} />
+            {() => {
+              const taken = other();
+              return (
+                <Button
+                  primary
+                  disabled={() => value() === undefined || (!!taken && !editable(taken))}
+                  label={t(taken ? "settings-shortcuts-replace" : "settings-shortcuts-save")}
+                  onClick={() => accept(value()!, close)}
+                />
+              );
+            }}
           </>
         }
       >
-        <view class="items-center justify-center h-[78px] rounded-group bg-recess text-title font-semibold">
-          {() =>
-            value() === undefined
-              ? initial.length
-                ? shown(initial)
-                : t("settings-shortcuts-press-keys")
-              : shown(value() ? [value()!] : [])
-          }
-        </view>
-        <view class="text-muted text-body">
-          {() =>
-            invalid()
-              ? t("settings-shortcuts-needs-modifier")
-              : other()
-                ? t("settings-shortcuts-record-taken", { name: other()!.name })
-                : t("settings-shortcuts-record-description")
-          }
-        </view>
+        <view class="items-center justify-center h-20 rounded-group bg-recess text-title font-semibold">{picture}</view>
+        <view class="text-body text-muted">{help}</view>
       </Dialog>
     );
   });
 }
 
-export function record(b: Binding, back: () => void = close) {
-  listen(
-    b.name,
-    b.values,
-    back,
-    (value) => {
-      const other = collision(value, b);
-      replace(value, other, (fail) => assign(b, value ? [value] : [], back, fail), report);
-    },
-    b,
-  );
+export function record(binding: Binding) {
+  listen({
+    title: binding.name,
+    initial: binding.values,
+    editing: binding,
+    accept: (keys, close) =>
+      replace(
+        keys,
+        collision(keys, binding),
+        (fail) => assign(binding, keys ? [keys] : [], close, fail),
+        report,
+      ),
+  });
 }
 
-function custom(b?: Binding) {
-  const name = field("settings-shortcuts-custom-name", b?.custom?.name);
-  const command = field("settings-shortcuts-custom-command", b?.custom?.command);
-  const [binding, set] = createSignal(b?.custom?.binding ?? "");
-  const present = () =>
-    setDialog(() => () => {
-      const other = createMemo(() => collision(binding(), b));
-      const save = () => {
-        const value = binding();
-        const data = {
-          kind: "custom",
-          path: b?.custom?.path,
-          name: name.get().trim(),
-          command: command.get().trim(),
-          binding: value,
-        };
-        replace(value, other(), (fail) => run("shortcut", data, close, undefined, fail), report);
-      };
-      return (
-        <Dialog
-          title={t(b ? "settings-shortcuts-edit" : "settings-shortcuts-add")}
-          size="medium"
-          onClose={close}
-          actions={
-            <>
-              {b && (
-                <Button
-                  label={t("settings-shortcuts-remove")}
-                  onClick={() => run("shortcut", { kind: "remove", path: b.id }, close)}
-                />
-              )}
-              <Button label={t("settings-shortcuts-cancel")} onClick={close} />
+function editCustom(existing?: Binding) {
+  openDialog((close) => {
+    const custom = existing?.custom;
+    const name = field("settings-shortcuts-custom-name", custom?.name);
+    const command = field("settings-shortcuts-custom-command", custom?.command);
+    const [keys, set] = createSignal(custom?.binding ?? "");
+    const other = createMemo(() => collision(keys(), existing));
+    const removal = createTask();
+    const saving = createTask();
+    const ready = () => !!name.get() && !!command.get() && (!other() || editable(other()!));
+    const save = () => {
+      const data = { kind: "custom", path: custom?.path, name: name.get(), command: command.get(), binding: keys() };
+      replace(keys(), other(), (fail) => saving.start("shortcut", data, close, fail), report);
+    };
+    const choose = () =>
+      listen({
+        title: name.get() || t("settings-shortcuts-custom-shortcut"),
+        initial: keys() ? [keys()] : [],
+        editing: existing,
+        accept: (next, close) => {
+          set(next);
+          close();
+        },
+      });
+    return (
+      <Dialog
+        title={t(existing ? "settings-shortcuts-edit" : "settings-shortcuts-add")}
+        size="medium"
+        onClose={close}
+        actions={
+          <>
+            {existing && (
               <Button
-                primary
-                label={t(b ? "settings-shortcuts-save" : "settings-shortcuts-add-button")}
-                disabled={() => !name.get().trim() || !command.get().trim() || (!!other() && !editable(other()!))}
-                onClick={save}
+                destructive
+                label={t("settings-shortcuts-remove")}
+                busy={removal.busy}
+                onClick={() => removal.start("shortcut", { kind: "remove", path: existing.id }, close)}
               />
-            </>
-          }
-        >
-          {name.render()}
-          {command.render()}
-          {jump(
-            t("settings-shortcuts-custom-shortcut"),
-            () =>
-              listen(
-                name.get() || t("settings-shortcuts-custom-shortcut"),
-                binding() ? [binding()] : [],
-                present,
-                (v) => {
-                  set(v);
-                  present();
-                },
-                b,
-              ),
-            () => shown(binding() ? [binding()] : []),
-          )}
-          {() =>
-            other() && (
-              <view class="text-muted text-body">{t("settings-shortcuts-custom-taken", { name: other()!.name })}</view>
-            )
-          }
-        </Dialog>
-      );
-    });
-  present();
+            )}
+            <Button label={t("settings-shortcuts-cancel")} onClick={close} />
+            <Button
+              primary
+              label={t(existing ? "settings-shortcuts-save" : "settings-shortcuts-add-button")}
+              busy={saving.busy}
+              disabled={() => !ready()}
+              onClick={save}
+            />
+          </>
+        }
+      >
+        {name.render(undefined, true)}
+        {command.render()}
+        <Group>
+          <LinkRow
+            label={t("settings-shortcuts-custom-shortcut")}
+            detail={() => {
+              const taken = other();
+              return taken && t("settings-shortcuts-custom-taken", { name: taken.name });
+            }}
+            value={() => shown(keys() ? [keys()] : [])}
+            onClick={choose}
+          />
+        </Group>
+      </Dialog>
+    );
+  });
+}
+
+function BindingRow({ binding }: { binding: Binding }) {
+  const { name, changed, values, custom } = binding;
+  const allowed = editable(binding);
+  return (
+    <Row label={name}>
+      {changed && allowed && (
+        <IconButton
+          icon="rotate-ccw"
+          label={t("settings-shortcuts-reset")}
+          onClick={() => assign(binding, null, () => {})}
+        />
+      )}
+      <Button label={shown(values)} disabled={!allowed} onClick={() => (custom ? editCustom(binding) : record(binding))} />
+    </Row>
+  );
 }
 
 export function Shortcuts() {
   const [query, search] = createSignal("");
   const entries = createMemo(() =>
-    bindings().sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name)),
+    bindings()
+      .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name))
+      .map((binding) => ({
+        binding,
+        text: [binding.group, binding.name, shown(binding.values), binding.custom?.command].join(" ").toLocaleLowerCase(),
+      })),
   );
+  const groups = createMemo(() => {
+    const term = query().trim().toLocaleLowerCase();
+    const found = entries().filter(({ text }) => text.includes(term));
+    return Map.groupBy(found, ({ binding }) => binding.group);
+  });
   return (
-    <>
-      <view class="items-center gap-3">
-        <TextField label={t("settings-shortcuts-search")} value={query} onChange={search} />
-        <Button label={t("settings-shortcuts-add-open")} onClick={() => custom()} />
+    <view class="flex-col gap-5">
+      <view class="items-center gap-2">
+        <SearchField label={t("settings-shortcuts-search")} value={query} onChange={search} />
+        <Button label={t("settings-shortcuts-add-open")} onClick={() => editCustom()} />
       </view>
-      {() => {
-        const text = query().trim().toLocaleLowerCase();
-        const groups = new Map<string, Binding[]>();
-        for (const b of entries()) {
-          if (
-            text &&
-            ![b.group, b.name, shown(b.values), b.custom?.command].join(" ").toLocaleLowerCase().includes(text)
-          )
-            continue;
-          const items = groups.get(b.group);
-          if (items) items.push(b);
-          else groups.set(b.group, [b]);
-        }
-        if (!groups.size) return <view class="py-4 text-muted">{t("settings-shortcuts-no-match")}</view>;
-        return Array.from(groups, ([title, items]) => (
-          <>
-            <Heading title={title} />
-            <Group>
-              {items.map((b) =>
-                row(
-                  b.name,
-                  <view class="items-center gap-2" style={{ maxWidth: "62%" }}>
-                    {b.changed && editable(b) && (
-                      <IconButton
-                        icon="rotate-ccw"
-                        label={t("settings-shortcuts-reset")}
-                        onClick={() => assign(b, null, () => {})}
-                      />
-                    )}
-                    <Button
-                      label={shown(b.values)}
-                      disabled={!editable(b)}
-                      onClick={() => (b.custom ? custom(b) : record(b))}
-                    />
-                  </view>,
-                ),
-              )}
-            </Group>
-          </>
-        ));
-      }}
-    </>
+      {() =>
+        groups().size ? (
+          <Sections>
+            {Array.from(groups(), ([title, found]) => (
+              <Section title={title}>
+                <Group>
+                  {found.map(({ binding }) => (
+                    <BindingRow binding={binding} />
+                  ))}
+                </Group>
+              </Section>
+            ))}
+          </Sections>
+        ) : (
+          <Empty icon="search" title={t("settings-shortcuts-no-match", { query: query() })} />
+        )
+      }
+    </view>
   );
 }

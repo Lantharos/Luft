@@ -1,172 +1,194 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, IconButton, formats, t } from "@luft/kontur";
-import type { Extension, Firewall, FirewallPolicy } from "../../types";
-import { dialog, setDialog } from "../../sections/shared";
-import { Group, heading, row, segment, segmentLabel } from "../../controls";
-import { dropdown } from "../../devices/dropdown";
-import { Action, close, field, run, scroll } from "../common";
+import {
+  Button,
+  Dialog,
+  Empty,
+  formats,
+  Group,
+  IconButton,
+  openDialog,
+  Row,
+  Section,
+  Sections,
+  SelectRow,
+  Select,
+  t,
+  ValueRow,
+} from "@luft/kontur";
+import { createTask, run } from "../../shared/bridge";
+import { Action } from "../../shared/dialogs";
+import type { Extension, Firewall, FirewallApp, FirewallPolicy } from "../../shared/types";
+import { field } from "../../shared/form";
 
-function openPort(publicAccess: boolean) {
-  const port = field("settings-network-firewall-port-number");
-  const [protocol, setProtocol] = createSignal("tcp");
-  const [networks, setNetworks] = createSignal("home");
-  setDialog(() => () => (
-    <Dialog
-      title={t("settings-network-firewall-open-port")}
-      onClose={close}
-      size="medium"
-      actions={
-        <Action
-          primary
-          op="openPort"
-          label={t("settings-network-firewall-open")}
-          disabled={() => !/^\d+$/.test(port.get()) || Number(port.get()) < 1 || Number(port.get()) > 65535}
-          data={() => ({ port: Number(port.get()), protocol: protocol(), networks: networks() })}
-          done={firewall}
-        />
-      }
-    >
-      {port.render()}
-      {segment(
-        "settings-network-firewall-protocol",
-        protocol,
-        [
-          ["tcp", "TCP"],
-          ["udp", "UDP"],
-        ],
-        (v) => setProtocol(String(v)),
-      )}
-      {publicAccess &&
-        segment(
-          "settings-page-network",
-          networks,
-          [
-            ["home", "settings-network-firewall-access-home"],
-            ["anywhere", "settings-network-firewall-access-anywhere"],
-          ],
-          (v) => setNetworks(String(v)),
-        )}
-    </Dialog>
-  ));
+interface State {
+  rules: Firewall | null;
+  extensions: Extension[] | null;
+  policy: FirewallPolicy;
 }
-type FirewallDetails = { rules: Firewall | null; extensions: Extension[] | null; policy: FirewallPolicy };
 
-export function firewall() {
-  const owner = dialog();
-  run<FirewallDetails>("firewallDetails", undefined, ({ rules, extensions, policy }) => {
-    if (dialog() !== owner) return;
-    const listening = extensions?.filter((ext) => ext.enabled && ext.listen.length);
-    const ports = new Intl.ListFormat(formats);
-    const publicAccess = policy["public-access"];
-    const choices = (publicAccess ? ["home", "anywhere", "blocked"] : ["home", "blocked"]).map((id) => ({
-      id,
-      label: t("settings-network-firewall-access-" + id),
-    }));
-    setDialog(() => () => (
+type Access = FirewallApp["access"];
+const access = (id: string) => t("settings-network-firewall-access-" + id);
+
+function openPort(anywhere: boolean, reload: () => void) {
+  openDialog((close) => {
+    const port = field("settings-network-firewall-port-number", "", {
+      check: (text) =>
+        !(/^\d+$/.test(text) && Number(text) >= 1 && Number(text) <= 65535) && "settings-network-firewall-error-port",
+    });
+    const [protocol, setProtocol] = createSignal("tcp");
+    const [networks, setNetworks] = createSignal("home");
+    const { busy, start } = createTask();
+    const ready = () => !!port.get() && port.valid();
+    const open = () => {
+      if (!ready() || busy()) return;
+      start("openPort", { port: Number(port.get()), protocol: protocol(), networks: networks() }, () => {
+        close();
+        reload();
+      });
+    };
+    return (
       <Dialog
-        title={t("settings-page-firewall")}
+        title={t("settings-network-firewall-open-port")}
+        size="medium"
         onClose={close}
-        size="large"
         actions={
-          rules &&
-          policy["open-ports"] && (
-            <Button label={t("settings-network-firewall-open-port-open")} onClick={() => openPort(publicAccess)} />
-          )
+          <Button primary label={t("settings-network-firewall-open")} busy={busy} disabled={() => !ready()} onClick={open} />
         }
       >
-        {rules ? (
-          scroll(
-            <>
-              {rules.networks.map((n) =>
-                policy["home-networks"]
-                  ? segmentLabel(
-                      n.name,
-                      () => n.networkType ?? "public",
-                      [
-                        ["home", "settings-network-firewall-home"],
-                        ["public", "settings-network-firewall-public"],
-                      ],
-                      (networkType) => run("classify", { connection: n.connection, networkType }, firewall),
-                    )
-                  : row(
-                      n.name,
-                      <view class="text-body text-muted">
-                        {t("settings-network-firewall-" + (n.networkType ?? "public"))}
-                      </view>,
-                    ),
-              )}
-              {heading("settings-network-firewall-apps")}
-              {!rules.apps.length ? (
-                <view class="text-muted text-body">{t("settings-network-firewall-apps-none")}</view>
-              ) : (
-                <Group>
-                  {rules.apps.map((app) =>
-                    row(
-                      app.name,
-                      <view class="items-center gap-2">
-                        {dropdown(
-                          t("settings-network-firewall-access-label", { app: app.name }),
-                          choices,
-                          () => (!publicAccess && app.access === "anywhere" ? "home" : app.access),
-                          (access) => run("appAccess", { kind: app.kind, id: app.id, access }, firewall),
-                        )}
-                        <IconButton
-                          icon="x"
-                          label={t("settings-network-firewall-forget", { app: app.name })}
-                          onClick={() => run("forgetApp", { kind: app.kind, id: app.id }, firewall)}
-                        />
-                      </view>,
-                    ),
-                  )}
-                </Group>
-              )}
-              {!listening && <view class="text-body text-muted">{t("settings-extensions-unavailable")}</view>}
-              {listening && listening.length > 0 && (
-                <>
-                  {heading("settings-network-firewall-extensions")}
-                  <Group>
-                    {listening.map((ext) =>
-                      row(
-                        ext.name,
-                        <view class="text-body text-muted min-w-0">
-                          {t("settings-network-firewall-extension-ports", {
-                            count: ext.listen.length,
-                            ports: ports.format(ext.listen.map(String)),
-                          })}
-                        </view>,
-                      ),
-                    )}
-                  </Group>
-                </>
-              )}
-              {rules.openPorts.length > 0 && (
-                <>
-                  {heading("settings-network-firewall-services")}
-                  <Group>
-                    {rules.openPorts.map((p) =>
-                      row(
-                        p.port +
-                          " / " +
-                          t("settings-network-firewall-" + p.protocol) +
-                          " · " +
-                          t("settings-network-firewall-access-" + p.networks),
-                        <Action
-                          op="closePort"
-                          data={() => p}
-                          label={t("settings-network-firewall-close-port")}
-                          done={firewall}
-                        />,
-                      ),
-                    )}
-                  </Group>
-                </>
-              )}
-            </>,
-          )
-        ) : (
-          <view>{t("settings-firewall-unavailable")}</view>
-        )}
+        {port.render(open, true)}
+        <Group>
+          <SelectRow
+            label={t("settings-network-firewall-protocol")}
+            current={protocol}
+            options={[
+              ["tcp", t("settings-network-firewall-tcp")],
+              ["udp", t("settings-network-firewall-udp")],
+            ]}
+            choose={setProtocol}
+          />
+          {anywhere && (
+            <SelectRow
+              label={t("settings-page-network")}
+              current={networks}
+              options={["home", "anywhere"].map((id) => [id, access(id)] as const)}
+              choose={setNetworks}
+            />
+          )}
+        </Group>
       </Dialog>
-    ));
+    );
   });
+}
+
+function Rules({ rules, extensions, policy, reload }: State & { rules: Firewall; reload: () => void }) {
+  const anywhere = policy["public-access"];
+  const choices = (anywhere ? ["home", "anywhere", "blocked"] : ["home", "blocked"]) as Access[];
+  const ports = new Intl.ListFormat(formats);
+  const listening = extensions?.filter(({ enabled, listen }) => enabled && listen.length) ?? [];
+  return (
+    <Sections>
+      {rules.networks.length > 0 && (
+        <Group>
+          {rules.networks.map(({ name, connection, networkType }) => {
+            const kind = networkType ?? "public";
+            const label = (id: string) => t("settings-network-firewall-" + id);
+            if (!policy["home-networks"]) return <ValueRow label={name} value={label(kind)} />;
+            return (
+              <SelectRow
+                label={name}
+                detail={!networkType && t("settings-network-firewall-unchosen")}
+                current={() => kind}
+                options={(["home", "public"] as const).map((id) => [id, label(id)] as const)}
+                choose={(networkType) => run("classify", { connection, networkType }, reload)}
+              />
+            );
+          })}
+        </Group>
+      )}
+      <Section title={t("settings-network-firewall-apps")}>
+        <Group>
+          {!rules.apps.length && <Row label={t("settings-network-firewall-apps-none")} />}
+          {rules.apps.map(({ name, kind, id, access: allowed }) => (
+            <Row label={name}>
+              <Select
+                label={t("settings-network-firewall-access-label", { app: name })}
+                current={() => (!anywhere && allowed === "anywhere" ? "home" : allowed)}
+                options={choices.map((choice) => [choice, access(choice)] as const)}
+                choose={(access) => run("appAccess", { kind, id, access }, reload)}
+              />
+              <IconButton
+                icon="x"
+                label={t("settings-network-firewall-forget", { app: name })}
+                onClick={() => run("forgetApp", { kind, id }, reload)}
+              />
+            </Row>
+          ))}
+        </Group>
+      </Section>
+      {!extensions && <view class="text-body text-muted">{t("settings-extensions-unavailable")}</view>}
+      {listening.length > 0 && (
+        <Section title={t("settings-network-firewall-extensions")}>
+          <Group>
+            {listening.map(({ name, listen }) => (
+              <ValueRow
+                label={name}
+                value={t("settings-network-firewall-extension-ports", {
+                  count: listen.length,
+                  ports: ports.format(listen.map(String)),
+                })}
+              />
+            ))}
+          </Group>
+        </Section>
+      )}
+      {rules.openPorts.length > 0 && (
+        <Section title={t("settings-network-firewall-services")}>
+          <Group>
+            {rules.openPorts.map((open) => (
+              <Row
+                label={open.port + " / " + t("settings-network-firewall-" + open.protocol)}
+                detail={access(open.networks)}
+              >
+                <Action op="closePort" data={() => open} label={t("settings-network-firewall-close-port")} done={reload} />
+              </Row>
+            ))}
+          </Group>
+        </Section>
+      )}
+    </Sections>
+  );
+}
+
+export function firewall() {
+  run<State>("firewallDetails", undefined, (first) =>
+    openDialog((close) => {
+      const [state, update] = createSignal(first);
+      const reload = () => run<State>("firewallDetails", undefined, update);
+      return (
+        <Dialog
+          title={t("settings-page-firewall")}
+          size="large"
+          onClose={close}
+          actions={() => {
+            const { rules, policy } = state();
+            return (
+              rules &&
+              policy["open-ports"] && (
+                <Button
+                  label={t("settings-network-firewall-open-port-open")}
+                  onClick={() => openPort(policy["public-access"], reload)}
+                />
+              )
+            );
+          }}
+        >
+          {() => {
+            const { rules, ...rest } = state();
+            if (!rules) return <Empty icon="brick-wall-shield" title={t("settings-firewall-unavailable")} />;
+            return <Rules rules={rules} {...rest} reload={reload} />;
+          }}
+        </Dialog>
+      );
+    }),
+  );
 }

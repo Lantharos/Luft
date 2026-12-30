@@ -1,0 +1,230 @@
+import { app, createSignal, feed, onKey, post, tone } from "@lantharos/adler";
+import {
+  Button,
+  colors,
+  Dialog,
+  Group,
+  Icon,
+  IconButton,
+  openDialog,
+  percentPoints,
+  Section,
+  Sections,
+  SelectRow,
+  StepperRow,
+  SwitchRow,
+  t,
+  ValueRow,
+} from "@luft/kontur";
+import { change, read, select } from "../shared/controls";
+import type { DisplayState } from "../displays/model";
+import { accelerator, keys } from "../keyboard/bindings";
+import { power } from "../power/page";
+
+interface Tablet {
+  id: string;
+  name: string;
+  output: string[];
+  proportions: boolean;
+}
+
+const FIRMEST = 6;
+const MIDDLE = 3;
+const HEFT = "com.lantharos.heft";
+const tablets = feed<Tablet[]>("settings.tablets");
+const displays = feed<DisplayState | null>("settings.display");
+
+const feels = Array.from({ length: FIRMEST + 1 }, (_, i) => [
+  Math.max(0, i - MIDDLE) * 25,
+  Math.max(0, MIDDLE - i) * 25,
+  Math.min(100, 25 * (i + 1)),
+  Math.min(100, 25 * (FIRMEST + 1 - i)),
+]);
+
+function feel(name: string, id: string) {
+  const current = () => {
+    const curve = read<number[]>(name);
+    const index = feels.findIndex((feel) => feel.every((value, i) => value === curve[i]));
+    return index < 0 ? MIDDLE : index;
+  };
+  const format = (value: number) => {
+    if (value === 0) return t("settings-pen-feel-soft");
+    return value === FIRMEST ? t("settings-pen-feel-firm") : String(value + 1);
+  };
+  return (
+    <StepperRow
+      label={t(id)}
+      current={current}
+      apply={(index) => change({ [name]: feels[index]! })}
+      max={FIRMEST}
+      format={format}
+    />
+  );
+}
+
+function Paper() {
+  const [sheet, turn] = createSignal(0);
+  const [marked, mark] = createSignal(false);
+  return (
+    <view
+      class="relative h-44 rounded-group overflow-hidden items-center justify-center bg-recess"
+      accessibility={{ role: "group", label: t("settings-pen-test") }}
+    >
+      {() =>
+        !marked() && (
+          <view class="text-body text-muted gap-2 items-center">
+            <Icon name="pen-line" color={colors.muted} size={17} />
+            {t("settings-pen-test")}
+          </view>
+        )
+      }
+      {() => {
+        sheet();
+        return (
+          <ink
+            class="absolute inset-0"
+            tool={() => ({ color: tone(colors.text), width: 5, pressure: true })}
+            eraser={14}
+            onDrawn={() => mark(true)}
+          />
+        );
+      }}
+      {() =>
+        marked() && (
+          <view class="absolute top-2 right-2">
+            <IconButton
+              icon="eraser"
+              label={t("settings-pen-clear")}
+              onClick={() => {
+                turn((n) => n + 1);
+                mark(false);
+              }}
+            />
+          </view>
+        )
+      }
+    </view>
+  );
+}
+
+function PenButton({ name, title, icon }: { name: string; title: string; icon: string }) {
+  const key = "pen." + name;
+  const binding = key + "-keybinding";
+  const eraser = name === "eraser-button";
+  const action = () => (eraser && read("pen.eraser-button-mode") !== "button" ? "erase" : read<string>(key + "-action"));
+  const label = (id: string) => {
+    if (id === "erase") return t("settings-pen-eraser-erases");
+    if (id !== "keybinding") return t("settings-pen-action-" + id);
+    return read(binding) ? keys(read(binding)) : t("settings-pen-action-keys-unset");
+  };
+  const save = (id: string, shortcut?: string) =>
+    change({
+      ...(eraser ? { "pen.eraser-button-mode": id === "erase" ? "default" : "button" } : {}),
+      ...(id === "erase" ? {} : { [key + "-action"]: id }),
+      ...(shortcut ? { [binding]: shortcut } : {}),
+    });
+  const record = () =>
+    openDialog((close) => {
+      onKey((event) => {
+        const shortcut = accelerator(event);
+        if (!shortcut) return;
+        save("keybinding", shortcut);
+        close();
+      });
+      return (
+        <Dialog title={t(title)} onClose={close} actions={<Button label={t("settings-pen-cancel")} onClick={close} />}>
+          <view class="text-body text-muted">{t("settings-pen-keys-description")}</view>
+        </Dialog>
+      );
+    });
+  return () => {
+    const actions = [
+      eraser && "erase",
+      "right",
+      "middle",
+      !eraser && "eraser",
+      "screenshot",
+      app(HEFT).launchable && "notes",
+      "gust",
+      "back",
+      "forward",
+      !!tablets()?.length && "switch-monitor",
+      "nothing",
+      action() === "keybinding" && "keybinding",
+    ].filter((id) => id !== false);
+    return (
+      <SelectRow
+        icon={icon}
+        label={t(title)}
+        current={action}
+        options={[...actions.map((id) => [id, label(id)] as const), ["record", t("settings-pen-action-keys")]]}
+        choose={(id) => (id === "record" ? record() : save(id))}
+      />
+    );
+  };
+}
+
+function Drawing({ tablet: { id, name, output, proportions } }: { tablet: Tablet }) {
+  const monitors = (displays()?.[2] ?? []).map(([[connector, ...identity]]) => ({
+    key: identity.join(":"),
+    label: identity.slice(0, 2).join(" ").trim() || connector,
+    identity,
+  }));
+  const chosen = output.join(":");
+  const all = { key: "", label: t("settings-pen-tablet-all-displays"), identity: ["", "", ""] };
+  const options = [all, ...monitors];
+  return (
+    <Section title={name}>
+      <Group>
+        <SelectRow
+          label={t("settings-pen-tablet-display")}
+          current={() => (monitors.some(({ key }) => key === chosen) ? chosen : "")}
+          options={options.map(({ key, label }) => [key, label] as const)}
+          choose={(key) =>
+            post("settings.tablet", { id, action: "output", value: options.find((option) => option.key === key)!.identity })
+          }
+        />
+        <SwitchRow
+          label={t("settings-pen-tablet-proportions")}
+          detail={t("settings-pen-tablet-proportions-description")}
+          checked={() => proportions}
+          onChange={(value) => post("settings.tablet", { id, action: "proportions", value })}
+        />
+      </Group>
+    </Section>
+  );
+}
+
+function Batteries() {
+  return () => {
+    const pens = power()?.devices.filter(({ kind }) => kind === "pen") ?? [];
+    return pens.map(({ name, charging, level }) => (
+      <ValueRow
+        label={name || t("settings-pen-battery")}
+        value={[charging && t("settings-pen-battery-charging"), percentPoints(level)].filter(Boolean).join(" · ")}
+      />
+    ));
+  };
+}
+
+export function Pen() {
+  return (
+    <Sections>
+      <Paper />
+      <Group>
+        {select("pen.hand", "settings-pen-hand", ["left", "right"])}
+        {feel("pen.pressure-curve", "settings-pen-tip-feel")}
+        {feel("pen.eraser-pressure-curve", "settings-pen-eraser-feel")}
+        <Batteries />
+      </Group>
+      <Section title={t("settings-pen-buttons")}>
+        <Group>
+          <PenButton name="secondary-button" title="settings-pen-upper-button" icon="pen-line" />
+          <PenButton name="button" title="settings-pen-lower-button" icon="pen-line" />
+          <PenButton name="eraser-button" title="settings-pen-eraser" icon="eraser" />
+        </Group>
+      </Section>
+      {() => tablets()?.map((tablet) => <Drawing tablet={tablet} />)}
+    </Sections>
+  );
+}

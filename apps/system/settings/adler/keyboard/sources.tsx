@@ -1,150 +1,144 @@
-import { allowedPath } from "../visibility";
 import { app, createMemo, createSignal, feed, open } from "@lantharos/adler";
-import { Button, Icon, IconButton, TextField, t } from "@luft/kontur";
-import type { InputMethod, Layout } from "../types";
-import { fromLayout, fromMethod, type Source } from "./source";
-import { change, Group, heading, read, row } from "../controls";
-import { chooseOption, jump, computer } from "../sections/shared";
-import { NavTile } from "../visual/navigation";
-import { close } from "../connections/common";
+import {
+  Button,
+  colors,
+  FieldRow,
+  Group,
+  Icon,
+  LinkRow,
+  MenuButton,
+  openDialog,
+  PickerDialog,
+  Row,
+  Section,
+  t,
+  type MenuItem,
+} from "@luft/kontur";
+import { change, read } from "../shared/controls";
+import { computer } from "../shared/system";
+import type { InputMethod, Layout } from "../shared/types";
+import { allowedPath } from "../shell/visibility";
 import { bindings, shown } from "./bindings";
 import { record } from "./shortcuts";
+import { fromLayout, fromMethod, type Source } from "./source";
 
-const sources = () => read<[string, string][]>("sources.sources");
-const installed = () => !computer().preview && app("com.lantharos.keyboards").launchable;
-const launch = (link: string) => () => open(link);
+const SWITCH = "org.gnome.desktop.wm.keybindings/switch-input-source";
+
+const sources = () => read<[type: string, id: string][]>("sources.sources");
+const save = (next: [string, string][]) => change({ "sources.sources": next });
+const keyOf = (type: string, id: string) => type + ":" + id;
+const editorInstalled = () => !computer().preview && app("com.lantharos.keyboards").launchable;
 
 function add(options: Source[]) {
-  chooseOption(
-    t("settings-keyboard-add-source"),
-    options.map(({ name }, id) => ({ id, label: name })),
-    () => null,
-    (index) => {
-      const { type, id } = options[index];
-      change({ "sources.sources": [...sources(), [type, id]] });
-    },
-    {
-      icon: (id) => <Icon name={options[id].type === "ibus" ? "languages" : "keyboard"} size={18} />,
-      search: t("settings-keyboard-add-source-search"),
-    },
-  );
+  openDialog((close) => (
+    <PickerDialog
+      title={t("settings-keyboard-add-source")}
+      current={() => null}
+      options={options.map(({ name }, i) => [i, name] as const)}
+      leading={(i) => (
+        <Icon name={options[i]!.type === "ibus" ? "languages" : "keyboard"} size={18} color={colors.muted} />
+      )}
+      choose={(i) => save([...sources(), [options[i]!.type, options[i]!.id]])}
+      onClose={close}
+    />
+  ));
 }
 
 export function InputSources() {
-  const [test, type] = createSignal("");
-  const label = t("settings-test-typing");
-  return (
-    <>
-      <Inputs />
-      <view class="mt-3 mb-2">
-        <TextField
-          value={test}
-          onChange={type}
-          label={label}
-          placeholder={label}
-          leading={<Icon name="keyboard" size={18} />}
-          trailing={() => test() && <IconButton label={t("settings-clear-typing")} icon="x" onClick={() => type("")} />}
-        />
-      </view>
-    </>
-  );
-}
-
-function Inputs() {
   const layouts = feed<[Layout[], InputMethod[]]>("settings.layouts");
+  const [test, type] = createSignal("");
   const catalog = createMemo(() => {
-    const [layoutsList, methods] = layouts() ?? [[], []];
-    return [...layoutsList.map(fromLayout), ...methods.map(fromMethod)];
+    const [own, methods] = layouts() ?? [[], []];
+    return new Map([...own.map(fromLayout), ...methods.map(fromMethod)].map((source) => [keyOf(source.type, source.id), source]));
   });
-  const move = (index: number, direction: number) => {
-    const next = [...sources()];
-    [next[index], next[index + direction]] = [next[index + direction], next[index]];
-    change({ "sources.sources": next });
-  };
-  return () => {
+  const available = createMemo(() => {
+    const used = new Set(sources().map(([type, id]) => keyOf(type, id)));
+    return [...catalog().values()].filter(({ type, id }) => !used.has(keyOf(type, id)));
+  });
+  const actions = (index: number, link?: string | null): MenuItem[][] => {
     const items = sources();
-    const active = new Set(items.map(([type, id]) => type + ":" + id));
-    const options = catalog().filter((item) => !active.has(item.type + ":" + item.id));
-    const canEdit = installed();
+    const move = (by: number) => {
+      const next = [...items];
+      [next[index], next[index + by]] = [next[index + by]!, next[index]!];
+      save(next);
+    };
+    return [
+      link && editorInstalled()
+        ? [{ label: t("settings-keyboard-source-edit"), icon: "pencil", run: () => open(link) }]
+        : [],
+      items.length > 1
+        ? [
+            { label: t("settings-keyboard-source-up"), icon: "arrow-up", disabled: index === 0, run: () => move(-1) },
+            {
+              label: t("settings-keyboard-source-down"),
+              icon: "arrow-down",
+              disabled: index === items.length - 1,
+              run: () => move(1),
+            },
+            {
+              label: t("settings-keyboard-source-remove"),
+              icon: "trash-2",
+              destructive: true,
+              run: () => save(items.filter((_, i) => i !== index)),
+            },
+          ]
+        : [],
+    ].filter((group) => group.length);
+  };
+  const switching = () => {
+    const binding = sources().length > 1 && allowedPath("input/shortcuts") && bindings().find(({ id }) => id === SWITCH);
     return (
-      <>
-        {heading(
-          "settings-keyboard-sources",
-          options.length > 0 && (
-            <Button label={t("settings-keyboard-add-source-button")} onClick={() => add(options)} />
-          ),
-        )}
-        {items.length > 0 && (
-          <Group>
-            {items.map(([type, id], i) => {
-              const item = catalog().find((item) => item.id === id && item.type === type);
-              return row(
-                item?.name ?? id,
-                <view class="gap-1 items-center">
-                  {canEdit && item?.link && (
-                    <IconButton icon="pencil" label={t("settings-keyboard-source-edit")} onClick={launch(item.link)} />
-                  )}
-                  {items.length > 1 && (
-                    <>
-                      <IconButton
-                        icon="arrow-up"
-                        label={t("settings-keyboard-source-up")}
-                        disabled={i === 0}
-                        onClick={() => move(i, -1)}
-                      />
-                      <IconButton
-                        icon="arrow-down"
-                        label={t("settings-keyboard-source-down")}
-                        disabled={i === items.length - 1}
-                        onClick={() => move(i, 1)}
-                      />
-                      <IconButton
-                        icon="x"
-                        label={t("settings-keyboard-source-remove")}
-                        onClick={() => change({ "sources.sources": items.filter((_, n) => n !== i) })}
-                      />
-                    </>
-                  )}
-                </view>,
-              );
-            })}
-            {items.length > 1 &&
-              allowedPath("input/shortcuts") &&
-              (() => {
-                const binding = bindings().find(
-                  (item) => item.id === "org.gnome.desktop.wm.keybindings/switch-input-source",
-                );
-                return (
-                  binding &&
-                  jump(t("settings-keyboard-switch-source"), () => record(binding, close), shown(binding.values))
-                );
-              })}
-          </Group>
-        )}
-      </>
+      binding && (
+        <LinkRow
+          label={t("settings-keyboard-switch-source")}
+          value={shown(binding.values)}
+          onClick={() => record(binding)}
+        />
+      )
     );
   };
+  return (
+    <Section
+      title={t("settings-keyboard-sources")}
+      action={() =>
+        available().length > 0 && (
+          <Button label={t("settings-keyboard-add-source-button")} onClick={() => add(available())} />
+        )
+      }
+    >
+      <Group>
+        {() =>
+          sources().map(([type, id], index) => {
+            const source = catalog().get(keyOf(type, id));
+            const name = source?.name ?? id;
+            const groups = () => actions(index, source?.link);
+            return (
+              <Row icon={type === "ibus" ? "languages" : "keyboard"} label={name}>
+                {groups().length > 0 && <MenuButton icon="ellipsis" label={name} groups={groups} />}
+              </Row>
+            );
+          })
+        }
+        {switching}
+        <FieldRow label={t("settings-test-typing")} value={test} onChange={type} />
+      </Group>
+    </Section>
+  );
 }
 
 export function OwnLayouts() {
   const layout = () => sources().find(([type]) => type === "xkb")?.[1] ?? "us";
+  const row = (id: string, icon: string, link: () => string) => (
+    <LinkRow icon={icon} label={t("settings-keyboard-own-" + id)} onClick={() => open(link())} />
+  );
   return () =>
-    installed() && (
-      <>
-        {heading("settings-keyboard-own")}
-        <view class="gap-2 flex-wrap">
-          <NavTile
-            icon="keyboard"
-            title={t("settings-keyboard-own-layout")}
-            onClick={() => open("luft-keyboards:layout/new?from=" + encodeURIComponent(layout()))}
-          />
-          <NavTile
-            icon="languages"
-            title={t("settings-keyboard-own-method")}
-            onClick={launch("luft-keyboards:method/new")}
-          />
-          <NavTile icon="type" title={t("settings-keyboard-own-open")} onClick={launch("luft-keyboards:")} />
-        </view>
-      </>
+    editorInstalled() && (
+      <Section title={t("settings-keyboard-own")}>
+        <Group>
+          {row("layout", "keyboard", () => "luft-keyboards:layout/new?from=" + encodeURIComponent(layout()))}
+          {row("method", "languages", () => "luft-keyboards:method/new")}
+          {row("open", "type", () => "luft-keyboards:")}
+        </Group>
+      </Section>
     );
 }

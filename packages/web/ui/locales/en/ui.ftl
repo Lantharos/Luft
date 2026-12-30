@@ -34,6 +34,11 @@ ui-password-show = Show password
 ui-password-hide = Hide password
 # Button that empties a search field (screen-reader label)
 ui-search-clear = Clear search
+
+## Picking from a long list
+
+ui-picker-search = Search
+ui-picker-empty = No matches
 # Button that closes a notification bubble (screen-reader label)
 ui-toast-dismiss = Dismiss
 # Button on a notification bubble that opens the full explanation
@@ -224,4 +229,5 @@ ui-password-strength-strong = Strong
 
 ## Color picker
 
+ui-color-hue = Hue
 ui-color-lightness = Lightness

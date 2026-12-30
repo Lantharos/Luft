@@ -1,11 +1,25 @@
 import { copyText, createSignal, feed, type Child } from "@lantharos/adler";
-import { Button, colors, Dialog, formats, Icon, IconButton, percentPoints, t } from "@luft/kontur";
-import type { Details, Network, WifiNetwork, Wired } from "../../types";
+import {
+  Button,
+  colors,
+  Dialog,
+  formats,
+  Group,
+  Icon,
+  IconButton,
+  openDialog,
+  percentPoints,
+  Row,
+  t,
+  ValueRow,
+} from "@luft/kontur";
+import { Action } from "../../shared/dialogs";
+import { computer } from "../../shared/system";
+import type { Details, Network, WifiNetwork, Wired } from "../../shared/types";
+import { tint } from "../../shared/tints";
 import { channelOf } from "./channel";
-import { Group, row, rowHeight } from "../../controls";
-import { computer, dialog, info, setDialog } from "../../sections/shared";
-import { tint } from "../../visual/tints";
-import { Action, close, scroll } from "../common";
+
+const BARS = [10, 35, 60, 80];
 
 export function speed(value: number) {
   return new Intl.NumberFormat(formats, {
@@ -14,18 +28,15 @@ export function speed(value: number) {
   }).format(value >= 1000 ? value / 1000 : value);
 }
 
-function addresses(title: string, values: string[]) {
-  const show = () => {
-    const previous = dialog();
-    const back = () => setDialog(() => previous);
-    setDialog(() => () => {
+function Addresses({ title, values }: { title: string; values: string[] }) {
+  const show = () =>
+    openDialog((close) => {
       const [copied, mark] = createSignal("");
       return (
-        <Dialog title={title} size="large" onClose={back}>
-          {scroll(
-            values.map((value) => (
-              <view class="h-10 items-center gap-2">
-                <view class="grow min-w-0 text-body">{value}</view>
+        <Dialog title={title} size="medium" onClose={close}>
+          <Group>
+            {values.map((value) => (
+              <Row label={value}>
                 {() => (
                   <IconButton
                     icon={copied() === value ? "check" : "copy"}
@@ -36,17 +47,15 @@ function addresses(title: string, values: string[]) {
                     }}
                   />
                 )}
-              </view>
-            )),
-            Math.min(308, 52 * values.length),
-          )}
+              </Row>
+            ))}
+          </Group>
         </Dialog>
       );
     });
-  };
   return (
     <view
-      class="items-center gap-1 h-7 px-2 rounded-full bg-hover hover:bg-selected"
+      class="items-center gap-1 h-7 px-3 rounded-full bg-control hover:bg-controlHover"
       style={{ maxWidth: "100%" }}
       onClick={show}
       accessibility={{ role: "button", label: title + " " + values.join(", ") }}
@@ -59,122 +68,132 @@ function addresses(title: string, values: string[]) {
   );
 }
 
-function route({ ipv4, ipv6, gateway, dns }: Details) {
+function Route({ ipv4, ipv6, gateway, dns }: Details) {
   const stops = [
     { icon: "laptop", title: t("settings-network-this-computer"), values: ipv4.length ? ipv4 : ipv6 },
     { icon: "radio-tower", title: t("settings-network-detail-router"), values: gateway ? [gateway] : [] },
     { icon: "globe", title: t("settings-network-detail-dns"), values: dns },
   ].filter(({ values }) => values.length);
-  if (!stops.length) return;
   return (
-    <view class="items-start rounded-group p-4 bg-raised">
-      {stops.map(({ icon, title, values }, i) => (
-        <>
-          {i > 0 && (
-            <view class="w-9 mt-6 gap-1 shrink-0">
-              {[0, 1, 2, 3].map(() => (
-                <view class="h-0.5 grow bg-selected rounded-full" />
-              ))}
+    stops.length > 0 && (
+      <view class="items-start rounded-group p-4 bg-raised">
+        {stops.map(({ icon, title, values }, i) => (
+          <>
+            {i > 0 && (
+              <view class="w-9 mt-6 gap-1 shrink-0">
+                {[0, 1, 2, 3].map(() => (
+                  <view class="h-0.5 grow bg-selected rounded-full" />
+                ))}
+              </view>
+            )}
+            <view class="flex-col gap-1.5 grow w-0 items-center">
+              <view
+                class="size-12 rounded-group mb-1 items-center justify-center"
+                style={{ background: i === 0 ? tint("connections") : colors.control }}
+              >
+                <Icon name={icon} size={22} color={i === 0 ? "#ffffff" : colors.soft} />
+              </view>
+              <Addresses title={title} values={values} />
+              <view class="text-caption text-muted">{title}</view>
             </view>
-          )}
-          <view class="flex-col gap-1.5 grow w-0 items-center">
-            <view
-              class="size-12 rounded-group mb-1 items-center justify-center"
-              style={{ background: i === 0 ? tint("connections") : colors.hover }}
-            >
-              <Icon name={icon} size={22} color={i === 0 ? "#ffffff" : colors.soft} />
-            </view>
-            {addresses(title, values)}
-            <view class="text-caption text-muted">{title}</view>
-          </view>
-        </>
+          </>
+        ))}
+      </view>
+    )
+  );
+}
+
+export function SignalBars({ strength }: { strength: number }) {
+  return (
+    <view class="items-end gap-[3px]" accessibility={{ role: "label", label: percentPoints(strength) }}>
+      {BARS.map((step, i) => (
+        <view
+          class="w-1 rounded-full"
+          style={{ height: 5 + i * 3.5, background: strength >= step ? colors.text : colors.selected }}
+        />
       ))}
     </view>
   );
 }
 
 function facts(link: WifiNetwork | Wired) {
-  const details = link.details;
+  const { details } = link;
   const rows: Child[] = [];
+  const fact = (id: string, value: string) => rows.push(<ValueRow label={t("settings-network-detail-" + id)} value={value} />);
   if ("strength" in link) {
     const { strength, radio } = link;
     rows.push(
-      row(
-        t("settings-network-detail-signal"),
-        <view class="items-center gap-2">
-          <view class="items-end gap-[3px]">
-            {[10, 35, 60, 80].map((step, i) => (
-              <view
-                class="w-1 rounded-small"
-                style={{ height: 5 + i * 4, background: strength >= step ? colors.accent : colors.selected }}
-              />
-            ))}
-          </view>
-          <view class="text-body text-muted">{percentPoints(strength)}</view>
-        </view>,
-      ),
+      <Row label={t("settings-network-detail-signal")}>
+        <view class="text-body text-muted">{percentPoints(strength)}</view>
+        <SignalBars strength={strength} />
+      </Row>,
     );
     if (radio) {
       const { band, channel } = channelOf(radio.frequency);
-      rows.push(
-        info(
-          "settings-network-detail-band",
-          new Intl.NumberFormat(formats).format(band) + " " + t("settings-network-band-channel", { channel }),
-        ),
-      );
-      if (radio.bssid) rows.push(info("settings-network-detail-access-point", radio.bssid));
+      fact("band", new Intl.NumberFormat(formats).format(band) + " " + t("settings-network-band-channel", { channel }));
+      if (radio.bssid) fact("access-point", radio.bssid);
     }
   }
   const rate = "speed" in link ? link.speed : link.radio?.bitrate;
-  if (rate) rows.push(info("settings-network-detail-speed", speed(rate)));
+  if (rate) fact("speed", speed(rate));
   if (details?.ipv4.length && details.ipv6.length) {
     const title = t("settings-network-detail-ipv6");
-    rows.push(row(title, addresses(title, details.ipv6)));
+    rows.push(
+      <Row label={title}>
+        <Addresses title={title} values={details.ipv6} />
+      </Row>,
+    );
   }
-  if (details?.mac) rows.push(info("settings-network-detail-mac", details.mac));
+  if (details?.mac) fact("mac", details.mac);
   return rows;
 }
 
 export function connectionDetails(editProfile: (path: string) => void, device: string, title: string, ssid?: string) {
   const status = feed<Network | null>("settings.network");
-  const preview = computer().preview;
-  setDialog(() => () => (
-    <Dialog title={title} size="large" onClose={close}>
-      {() => {
-        const network = status();
-        const link =
-          ssid === undefined
-            ? network?.wired.find((item) => item.device === device)
-            : network?.wifi?.device === device && network.wifi.networks.find((item) => item.ssid === ssid);
-        if (!link) return <view class="text-muted">{t("settings-network-link-unplugged")}</view>;
-        const connected = link.state === "connected";
-        const profile = "saved" in link ? link.saved : link.connection;
-        const managed =
-          ssid !== undefined && network?.known.some((item) => item.connection === profile && item.managed);
-        const path = connected && link.details && route(link.details);
-        const rows = facts(link);
-        const height = (path ? 152 : 0) + (rows.length ? 8 + rows.length * rowHeight : 0);
-        return (
-          <>
-            <view class="items-center gap-3">
-              <view class="text-muted grow">{t("settings-network-link-" + link.state)}</view>
-              {!preview && link.state !== "unplugged" && (ssid === undefined || connected || profile) && (
-                <Action
-                  label={t(connected ? "settings-network-disconnect" : "settings-network-connect")}
-                  op={connected ? "disconnect" : "activate"}
-                  data={() => (connected ? device : { device, connection: profile })}
-                />
+  const { preview } = computer();
+  const find = () => {
+    const network = status();
+    if (ssid === undefined) return network?.wired.find((link) => link.device === device);
+    return network?.wifi?.device === device ? network.wifi.networks.find((link) => link.ssid === ssid) : undefined;
+  };
+  openDialog((close) => {
+    const actions = () => {
+      const link = find();
+      if (preview || !link) return;
+      const connected = link.state === "connected";
+      const profile = "saved" in link ? link.saved : link.connection;
+      const managed = ssid !== undefined && status()?.known.some((known) => known.connection === profile && known.managed);
+      return (
+        <view class="items-center gap-2">
+          {profile && !managed && <Button label={t("settings-network-edit")} onClick={() => editProfile(profile)} />}
+          {link.state !== "unplugged" && (ssid === undefined || connected || profile) && (
+            <Action
+              primary={!connected}
+              label={t(connected ? "settings-network-disconnect" : "settings-network-connect")}
+              op={connected ? "disconnect" : "activate"}
+              data={() => (connected ? device : { device, connection: profile })}
+            />
+          )}
+        </view>
+      );
+    };
+    return (
+      <Dialog title={title} size="large" onClose={close} actions={actions}>
+        {() => {
+          const link = find();
+          if (!link) return <view class="text-body text-muted">{t("settings-network-link-unplugged")}</view>;
+          const rows = facts(link);
+          return (
+            <>
+              {link.state !== "connected" && (
+                <view class="text-body text-muted">{t("settings-network-link-" + link.state)}</view>
               )}
-            </view>
-            {height > 0 && scroll([path, rows.length > 0 && <Group>{rows}</Group>], height)}
-            {!preview && profile && !managed && (
-              <view class="justify-end">
-                <Button label={t("settings-network-edit")} onClick={() => editProfile(profile)} />
-              </view>
-            )}
-          </>
-        );
-      }}
-    </Dialog>
-  ));
+              {link.state === "connected" && link.details && <Route {...link.details} />}
+              {rows.length > 0 && <Group>{rows}</Group>}
+            </>
+          );
+        }}
+      </Dialog>
+    );
+  });
 }

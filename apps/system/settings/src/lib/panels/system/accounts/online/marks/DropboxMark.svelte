@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { paths } from '../../../../../../../adler/accounts/marks';
+	import { paths } from '../../../../../../../adler/accounts/online/marks';
 
 	let { size = 20 }: { size?: number } = $props();
 </script>

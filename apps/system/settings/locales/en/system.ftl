@@ -255,6 +255,7 @@ settings-updates-done = Done
 ## About
 
 settings-about-report = Report a problem
+settings-about-report-open = Report a problem…
 # Title of the dialog with this computer's less used settings
 settings-system-more = More for this computer
 # Part of the Update settings tile, beside the schedule and release channel
@@ -320,6 +321,7 @@ settings-about-managed-title = What { $organization } decides
 settings-about-managed-title-unnamed = What your organization decides
 settings-about-managed-nothing = Your organization doesn’t decide any settings on this computer.
 settings-about-join = Join an organization
+settings-about-join-open = Join an organization…
 settings-about-join-description = Type the code your organization gave you, or plug in its USB stick.
 settings-about-join-code = Code
 settings-about-join-continue = Continue
@@ -486,6 +488,7 @@ settings-calendars-color-own = Its own color
 settings-calendars-show = Show its events
 settings-calendars-new-open = New calendar…
 settings-calendars-new = New calendar
+settings-calendars-edit = Edit { $name }
 settings-calendars-create = Create
 settings-calendars-delete = Delete calendar
 settings-calendars-delete-title = Delete { $name }?
@@ -522,6 +525,8 @@ settings-apps-archives = Archives
 # Placeholder of the app list when no default app is chosen
 settings-apps-choose = Choose
 settings-apps-startup = Startup
+# Heading above the apps that open when someone signs in
+settings-apps-startup-list = Open when I sign in
 # Screen-reader label of a switch; $app is an app name
 settings-apps-startup-app = Open { $app } when you sign in
 settings-apps-startup-remove = Remove { $app } from startup
@@ -550,7 +555,11 @@ settings-apps-passwords-forget-app = Let { $app } ask again
 # $allowed and $total are numbers of apps, or of saved passwords
 settings-apps-permissions-allowed = { $allowed } of { $total } allowed
 settings-apps-sandbox-only = Nothing beyond its sandbox
+# Heading above what an app in a sandbox can reach
+settings-apps-sandbox = Sandbox
 settings-apps-folders = Folders
+# Heading above the folders and drives an app can use
+settings-apps-places = Files
 settings-apps-folders-hint = The app can read and edit files here when it reopens.
 # $count is a number of folders an app may use
 settings-apps-folders-count = { $count ->

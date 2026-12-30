@@ -1,0 +1,203 @@
+import { apps, createMemo, createSignal, feed, post } from "@lantharos/adler";
+import {
+  AppIcon,
+  Dialog,
+  Empty,
+  Group,
+  LinkRow,
+  List,
+  Loading,
+  openDialog,
+  SearchField,
+  Section,
+  Sections,
+  SelectRow,
+  SwitchRow,
+  t,
+  createSelection,
+} from "@luft/kontur";
+import { change, read, toggle } from "../shared/controls";
+import type { Navigation } from "../pages";
+import { computer } from "../shared/system";
+import { grants, showAccess, summary } from "./access";
+import { appLeading } from "./choose";
+import { StartupRows } from "./startup";
+
+const SHOWN = 4;
+const ROW = 48;
+
+const categories = {
+  browser: "globe",
+  email: "mail",
+  calendar: "calendar",
+  music: "music",
+  videos: "film",
+  photos: "image",
+  "text-editor": "file-text",
+  files: "folder",
+  archives: "archive",
+};
+
+interface Handler {
+  key: keyof typeof categories;
+  current: string | null;
+  options: { id: string; label: string }[];
+}
+
+function configure(name: string, id: string) {
+  const option = (key: string, label: string) => {
+    const items = () => read<string[]>(key);
+    return (
+      <SwitchRow
+        label={t(label)}
+        checked={() => items().includes(id)}
+        onChange={(on) => change({ [key]: on ? [...items(), id] : items().filter((item) => item !== id) })}
+      />
+    );
+  };
+  openDialog((close) => (
+    <Dialog title={name} onClose={close}>
+      <Group>
+        {option("luft.favorite-apps", "settings-pinned")}
+        {option("luft.floating-apps", "settings-floating")}
+        {option("luft.see-through-apps", "settings-see-through")}
+      </Group>
+    </Dialog>
+  ));
+}
+
+const installed = createMemo(() =>
+  apps()
+    .filter(({ launchable }) => launchable)
+    .sort((a, b) => a.name.localeCompare(b.name)),
+);
+
+function AllApps({ close }: { close: () => void }) {
+  const [query, search] = createSignal("");
+  const results = createMemo(() => {
+    const term = query().trim().toLocaleLowerCase();
+    return installed().filter(({ id, name }) => name.toLocaleLowerCase().includes(term) || id.toLocaleLowerCase().includes(term));
+  });
+  const selection = createSelection(results, ({ id }) => id, { multiple: false });
+  return (
+    <Dialog title={t("settings-apps-all")} size="medium" onClose={close}>
+      <SearchField autoFocus label={t("settings-apps-search")} value={query} onChange={search} />
+      <view class="flex-col" style={{ height: 9 * ROW, margin: [0, -10, -8, -10] }}>
+        <List
+          label={t("settings-apps-all")}
+          items={results}
+          selection={selection}
+          rowHeight={ROW}
+          margin={0}
+          name={({ name }) => name}
+          onOpen={({ id, name }) => configure(name, id + ".desktop")}
+          openOnClick
+          empty={<Empty icon="search" title={t("settings-apps-no-match")} />}
+        >
+          {(app) => (
+            <view class="grow min-w-0 items-center gap-3 px-3">
+              <AppIcon src={() => app().icon} size={28} />
+              <view class="grow min-w-0 text-label font-medium truncate">{() => app().name}</view>
+            </view>
+          )}
+        </List>
+      </view>
+    </Dialog>
+  );
+}
+
+export function Defaults() {
+  const handlers = feed<Handler[]>("settings.defaults");
+  return () => {
+    const data = handlers();
+    if (!data) return <Loading label={t("settings-apps-defaults")} />;
+    if (!data.length) return <Empty icon="layout-grid" title={t("settings-defaults-empty")} />;
+    return (
+      <Group>
+        {data.map(({ key, current, options }) => (
+          <SelectRow
+            icon={categories[key]}
+            label={t("settings-apps-" + key)}
+            current={() => current ?? ""}
+            options={options.map(({ id, label }) => [id, label] as const)}
+            leading={appLeading}
+            disabled={computer().preview}
+            choose={(id) => post("settings.default", { key, id })}
+          />
+        ))}
+      </Group>
+    );
+  };
+}
+
+function PermissionRows({ shown }: { shown?: number }) {
+  return () =>
+    grants()
+      ?.slice(0, shown)
+      .map((app) => (
+        <LinkRow
+          label={app.name}
+          leading={<AppIcon src={app.icon} />}
+          detail={summary(app)}
+          onClick={() => showAccess(app)}
+        />
+      ));
+}
+
+export function PermissionsPage() {
+  const count = createMemo(() => {
+    const list = grants();
+    return list && list.length;
+  });
+  return () => {
+    if (count() === undefined) return <Loading label={t("settings-apps-permissions")} />;
+    if (count() === null) return <Empty icon="shield-alert" title={t("settings-permissions-unavailable")} />;
+    if (!count()) return <Empty icon="shield-check" title={t("settings-permissions-empty")} />;
+    return (
+      <Group>
+        <PermissionRows />
+      </Group>
+    );
+  };
+}
+
+export function Apps({ visible, open }: Navigation) {
+  const more = createMemo(() => (grants()?.length ?? 0) - SHOWN);
+  return (
+    <Sections>
+      {visible("defaults") && (
+        <Section title={t("settings-apps-defaults")}>
+          <Defaults />
+        </Section>
+      )}
+      {visible("startup") ? (
+        <StartupRows seeAll={() => open("startup")} />
+      ) : (
+        <Group>{toggle("luft.reopen-apps", "settings-apps-reopen")}</Group>
+      )}
+      {() =>
+        visible("permissions") &&
+        more() > -SHOWN && (
+          <Section title={t("settings-apps-permissions")}>
+            <Group>
+              <PermissionRows shown={SHOWN} />
+              {() =>
+                more() > 0 && (
+                  <LinkRow label={t("settings-more-show", { count: more() })} onClick={() => open("permissions")} />
+                )
+              }
+            </Group>
+          </Section>
+        )
+      }
+      <Group>
+        <LinkRow
+          icon="layout-grid"
+          label={t("settings-apps-all")}
+          value={() => String(installed().length)}
+          onClick={() => openDialog((close) => <AllApps close={close} />)}
+        />
+      </Group>
+    </Sections>
+  );
+}

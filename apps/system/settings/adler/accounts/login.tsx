@@ -1,111 +1,131 @@
 import { feed, forgetImage } from "@lantharos/adler";
-import { Dialog, Icon, t } from "@luft/kontur";
-import type { LoginScreen, Users, User } from "../types";
-import { Action, close, loading, run } from "../connections/common";
-import { empty, computer, info, picker, setDialog } from "../sections/shared";
-import { Group, heading } from "../controls";
-import { choices as wallpaperChoices } from "../devices/tiles";
-import { control, note } from "../privacy/controls";
+import { Empty, Group, Loading, Row, Section, Sections, SelectRow, t, ValueRow } from "@luft/kontur";
+import { run } from "../shared/bridge";
+import { SystemSwitch } from "../shared/controls";
+import { Action, confirm } from "../shared/dialogs";
+import { computer } from "../shared/system";
+import type { LoginScreen, User, Users } from "../shared/types";
 
-const displayName = (user: User) => user.realName || user.userName;
+const current = feed<LoginScreen | null>("settings.login");
+const users = feed<Users | null>("settings.users");
+const allowed = feed<boolean>("settings.login.automatic");
+
+const nameOf = ({ realName, userName }: User) => realName || userName;
+
 function automatic(user: string, people: User[]) {
   if (!user) return run("automatic", "");
-  const name = displayName(people.find((person) => person.userName === user)!);
-  setDialog(() => () => (
-    <Dialog
-      title={t("settings-login-automatic-title", { name })}
-      onClose={close}
-      actions={
-        <Action destructive label={t("settings-login-automatic-confirm")} op="automatic" data={() => user} done={close} />
-      }
-    >
-      {note(t("settings-login-automatic-warning", { name }))}
-    </Dialog>
-  ));
+  const name = nameOf(people.find(({ userName }) => userName === user)!);
+  confirm({
+    title: t("settings-login-automatic-title", { name }),
+    detail: t("settings-login-automatic-warning", { name }),
+    action: t("settings-login-automatic-confirm"),
+    op: "automatic",
+    data: user,
+  });
+}
+
+function Wallpaper({ sharedWallpaper: picture }: LoginScreen) {
+  return (
+    <Group>
+      <SelectRow
+        label={t("settings-login-wallpaper")}
+        current={() => (picture ? "shared" : "own")}
+        options={(["own", "shared"] as const).map((id) => [id, t("settings-login-wallpaper-" + id)] as const)}
+        choose={(next) => run(next === "shared" ? "wallpaper" : "individual")}
+      />
+      {picture && (
+        <Row label={t("settings-login-picture")}>
+          <image class="w-[64px] h-10 rounded-small" src={picture} fit="cover" />
+          <Action<boolean>
+            label={t("settings-login-picture-change")}
+            op="wallpaper"
+            done={(changed) => {
+              if (changed) forgetImage(picture);
+            }}
+          />
+        </Row>
+      )}
+    </Group>
+  );
+}
+
+function People({ screen, people }: { screen: LoginScreen; people: User[] }) {
+  const { hiddenUsers: hidden, showUsers } = screen;
+  return (
+    <Section title={t("settings-login-people")}>
+      <Group>
+        <SystemSwitch
+          label={t("settings-login-show-people")}
+          detail={t("settings-login-show-people-" + (showUsers ? "on" : "off"))}
+          checked={showUsers}
+          op="showUsers"
+        />
+        {showUsers &&
+          people.map((person) => {
+            const user = person.userName;
+            return (
+              <SystemSwitch
+                label={t("settings-login-show-person", { name: nameOf(person) })}
+                checked={!hidden.includes(user)}
+                op="hiddenUsers"
+                data={(show) => (show ? hidden.filter((entry) => entry !== user) : [...hidden, user])}
+              />
+            );
+          })}
+      </Group>
+    </Section>
+  );
+}
+
+function SigningIn({ screen, people }: { screen: LoginScreen; people: User[] }) {
+  const { sessions, defaultSession, automaticLogin } = screen;
+  const off = t("settings-login-automatic-off");
+  return (
+    <Section title={t("settings-login-signing-in")}>
+      <Group>
+        {sessions.length > 1 && (
+          <SelectRow
+            label={t("settings-login-session")}
+            current={() => defaultSession}
+            options={[
+              ["", t("settings-login-session-automatic")],
+              ...sessions.map(({ id, name }) => [id, name] as const),
+            ]}
+            choose={(session) => run("session", session)}
+          />
+        )}
+        {allowed() && people.length > 0 ? (
+          <SelectRow
+            label={t("settings-login-automatic")}
+            current={() => automaticLogin}
+            options={[["", off], ...people.map((person) => [person.userName, nameOf(person)] as const)]}
+            choose={(user) => automatic(user, people)}
+          />
+        ) : (
+          <ValueRow
+            label={t("settings-login-automatic")}
+            value={allowed() ? automaticLogin || off : t("ui-row-managed")}
+          />
+        )}
+      </Group>
+    </Section>
+  );
 }
 
 export function Login() {
-  const current = feed<LoginScreen | null>("settings.login"),
-    users = feed<Users | null>("settings.users"),
-    allowed = feed<boolean>("settings.login.automatic");
   return () => {
-    const screen = current(),
-      list = users();
-    if (computer().preview || screen === null) return empty("lock", "settings-login-unavailable");
-    if (!screen) return loading();
+    const screen = current();
+    const list = users();
+    if (computer().preview || screen === null)
+      return <Empty icon="lock" title={t("settings-login-unavailable")} />;
+    if (!screen) return <Loading label={t("settings-page-login")} />;
     const people = list ? [list.me, ...list.others] : [];
-    const { hiddenUsers: hidden, sharedWallpaper: wallpaper } = screen;
-    const choices = [
-      { id: "", label: t("settings-login-automatic-off") },
-      ...people.map((person) => ({ id: person.userName, label: displayName(person) })),
-    ];
     return (
-      <>
-        {wallpaperChoices(
-          "settings-login-wallpaper",
-          ["own", "shared"].map((id) => ({ id, label: t("settings-login-wallpaper-" + id) })),
-          () => (wallpaper ? "shared" : "own"),
-          (next) => run(next === "shared" ? "wallpaper" : "individual"),
-          (id) => (
-            <Icon name={id === "own" ? "user-round" : "users-round"} size={26} />
-          ),
-          undefined,
-          true,
-        )}
-        {wallpaper && (
-          <Group spaced>
-            <view class="items-center py-2 gap-4">
-              <view class="grow text-label font-medium">{t("settings-login-picture")}</view>
-              <image class="w-[96px] h-[60px] rounded-row" src={wallpaper} fit="cover" />
-              <Action<boolean>
-                label={t("settings-login-picture-change")}
-                op="wallpaper"
-                done={(changed) => {
-                  if (changed) forgetImage(wallpaper);
-                }}
-              />
-            </view>
-          </Group>
-        )}
-        {heading("settings-login-people")}
-        <Group>
-          {control(t("settings-login-show-people"), screen.showUsers, "showUsers")}
-          {screen.showUsers &&
-            people.map((person) => {
-              const user = person.userName;
-              return control(
-                t("settings-login-show-person", { name: displayName(person) }),
-                !hidden.includes(user),
-                "hiddenUsers",
-                (show) => (show ? hidden.filter((entry) => entry !== user) : [...hidden, user]),
-              );
-            })}
-        </Group>
-        {heading("settings-login-signing-in")}
-        <Group>
-          {screen.sessions.length > 1 &&
-            picker(
-              t("settings-login-session"),
-              [
-                { id: "", label: t("settings-login-session-automatic") },
-                ...screen.sessions.map(({ id, name: label }) => ({ id, label })),
-              ],
-              () => screen.defaultSession,
-              (session) => run("session", session),
-            )}
-          {allowed() && people.length > 0
-            ? picker(
-                t("settings-login-automatic"),
-                choices,
-                () => screen.automaticLogin,
-                (user) => automatic(user, people),
-              )
-            : info(
-                "settings-login-automatic",
-                allowed() ? screen.automaticLogin || t("settings-login-automatic-off") : t("ui-row-managed"),
-              )}
-        </Group>
-      </>
+      <Sections>
+        <Wallpaper {...screen} />
+        <People screen={screen} people={people} />
+        <SigningIn screen={screen} people={people} />
+      </Sections>
     );
   };
 }

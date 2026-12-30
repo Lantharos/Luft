@@ -6,7 +6,7 @@ mod effects;
 #[path = "../services/grants.rs"]
 mod grants;
 mod hardware;
-#[path = "../visual/library.rs"]
+#[path = "../appearance/library.rs"]
 mod library;
 mod network;
 mod printers;

@@ -1,42 +1,46 @@
-import { feed, type Child } from "@lantharos/adler";
-import { Button, colors, Icon, Switch, t } from "@luft/kontur";
-import type { Channel, ChannelChoice, Offer, StableRelease, UpdatePolicy } from "../types";
-import { Group, heading } from "../controls";
-import { computer } from "../sections/shared";
-import { dropdown } from "../devices/dropdown";
-import { caption } from "../sections/dashboard";
-import { busy, confirm, ProgressLine, run, size, Stop } from "./activity";
+import { feed } from "@lantharos/adler";
+import { Button, Group, Row, Section, SelectRow, SwitchRow, t, ValueRow } from "@luft/kontur";
+import type { ChannelChoice, Offer, StableRelease, UpdatePolicy } from "../shared/types";
+import { computer } from "../shared/system";
+import { busy, channelName, other, run, size, type Managed } from "./state";
+import { ask } from "./status";
 
 const stable = feed<StableRelease | null>("updates.stable");
 const variant = feed<Offer | null>("updates.variant");
-const other: Record<Channel, Channel> = { stable: "nightly", nightly: "stable" };
-export const channelName = (choice: ChannelChoice) =>
-  t("settings-updates-channel-" + (choice.waiting ? other[choice.chosen] : choice.chosen));
+const schedules = ["daily", "weekly", "never"] as const;
 
-export interface Managed {
-  channel: boolean;
-  schedule: boolean;
-  download: boolean;
-}
-
-function ManagedLabel() {
+export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed: Managed }) {
+  const { schedule, download } = policy;
+  const look = t("settings-updates-look");
+  const background = t("settings-updates-background");
+  const save = (next: Partial<UpdatePolicy>) => run("schedule", { policy: { ...policy, ...next } });
+  const locked = () => computer().preview || !!busy();
+  const name = (value: string) => t("settings-updates-schedule-" + value);
   return (
-    <view class="items-center gap-2 text-muted text-body">
-      <Icon name="lock" color={colors.muted} size={14} />
-      <view>{t("ui-row-managed")}</view>
-    </view>
-  );
-}
-
-function option(title: string, description: Child, action: Child) {
-  return (
-    <view class="py-3 items-center gap-4">
-      <view class="grow min-w-0 flex-col gap-1">
-        <view class="font-medium">{title}</view>
-        <view class="text-muted text-body">{description}</view>
-      </view>
-      {action}
-    </view>
+    <Section title={t("settings-page-update-settings")}>
+      <Group>
+        {managed.schedule ? (
+          <ValueRow label={look} detail={t("ui-row-managed")} value={name(schedule)} />
+        ) : (
+          <SelectRow
+            label={look}
+            current={() => schedule}
+            options={schedules.map((value) => [value, name(value)] as const)}
+            choose={(next) => save({ schedule: next })}
+            disabled={locked}
+          />
+        )}
+        {schedule !== "never" && (
+          <SwitchRow
+            label={background}
+            detail={managed.download && t("ui-row-managed")}
+            checked={() => download}
+            onChange={(next) => save({ download: next })}
+            disabled={() => managed.download || locked()}
+          />
+        )}
+      </Group>
+    </Section>
   );
 }
 
@@ -44,112 +48,77 @@ export function ChannelSetting({ choice, managed }: { choice: ChannelChoice; man
   const { chosen, waiting } = choice;
   const channel = other[chosen];
   const needsStable = !waiting && channel === "stable";
-  const description = () => {
+  const detail = () => {
     if (waiting) return t("settings-updates-channel-waiting-" + chosen);
     if (needsStable && stable() === "notYet") return t("settings-updates-channel-stable-none");
     if (needsStable && stable() === "unknown") return t("settings-updates-channel-stable-unknown");
     return t("settings-updates-channel-" + chosen + "-description");
   };
-  const ask = () => {
+  const change = () => {
     const key = waiting ? "settings-updates-stay-" + channel : "settings-updates-" + channel + "-confirm";
-    confirm(t(key + "-title"), t(key + "-body"), key, () => run("channel", { channel, waiting }));
+    ask({
+      title: t(key + "-title"),
+      detail: t(key + "-body"),
+      action: t(key),
+      run: () => run("channel", { channel, waiting }),
+    });
   };
-  const action = () => {
-    if (managed) return <ManagedLabel />;
-    if (computer().preview) return null;
-    if (busy() === "channel") return <Stop />;
-    if (needsStable && stable() === "notYet") return null;
-    return (
-      <Button
-        label={t("settings-updates-switch")}
-        disabled={() => !!busy() || (needsStable && stable() !== "released")}
-        onClick={ask}
-      />
-    );
-  };
+  const name = channelName(choice);
   return (
-    <>
-      {heading("settings-updates-channel")}
-      <Group>{option(channelName(choice), description, action)}</Group>
-      {() => busy() === "channel" && <ProgressLine />}
-    </>
+    <Section title={t("settings-updates-channel")}>
+      <Group>
+        {managed ? (
+          <ValueRow label={name} detail={detail} value={t("ui-row-managed")} />
+        ) : (
+          <Row label={name} detail={detail}>
+            {() =>
+              !computer().preview &&
+              !(needsStable && stable() === "notYet") && (
+                <Button
+                  label={t("settings-updates-switch")}
+                  busy={() => busy() === "channel"}
+                  disabled={() => !!busy() || (needsStable && stable() !== "released")}
+                  onClick={change}
+                />
+              )
+            }
+          </Row>
+        )}
+      </Group>
+    </Section>
   );
 }
 
+/** Offers the other graphics driver when this computer’s hardware asks for it. */
 export function GraphicsSetting() {
   return () => {
     const offer = variant();
     if (!offer) return null;
     const title = t("settings-updates-variant-" + offer.to);
     const reason = t("settings-updates-variant-" + offer.to + "-reason");
-    const description = offer.size
+    const detail = offer.size
       ? reason + " · " + t("settings-updates-download-size", { size: size(offer.size) })
       : reason;
-    const ask = () =>
-      confirm(title, description, "settings-updates-switch", () => run("switch", { variant: offer.to }));
+    const change = () =>
+      ask({
+        title,
+        detail,
+        action: t("settings-updates-switch"),
+        run: () => run("switch", { variant: offer.to }),
+      });
     return (
-      <>
-        <Group spaced>
-          {option(title, description, () =>
-            computer().preview ? null : busy() === "switch" ? (
-              <Stop />
-            ) : (
-              <Button label={t("settings-updates-switch")} disabled={() => !!busy()} onClick={ask} />
-            ),
+      <Group>
+        <Row label={title} detail={detail}>
+          {!computer().preview && (
+            <Button
+              label={t("settings-updates-switch")}
+              busy={() => busy() === "switch"}
+              disabled={() => !!busy()}
+              onClick={change}
+            />
           )}
-        </Group>
-        {() => busy() === "switch" && <ProgressLine />}
-      </>
+        </Row>
+      </Group>
     );
   };
-}
-
-export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed: Managed }) {
-  const { schedule, download } = policy;
-  const preview = computer().preview;
-  const current = t("settings-updates-schedule-" + schedule);
-  const label = t("settings-updates-background");
-  const look = t("settings-updates-look");
-  const locked = () => preview || !!busy();
-  return (
-    <>
-      {heading("settings-page-update-settings")}
-      <view class="flex-wrap gap-3">
-        <view class="grow w-0 min-w-[212px] bg-raised rounded-group p-4 flex-col gap-3">
-          {caption("clock", look, false, managed.schedule && <ManagedLabel />)}
-          {() =>
-            managed.schedule || locked() ? (
-              <view class="font-medium h-9 items-center">{current}</view>
-            ) : (
-              dropdown(
-                look,
-                ["daily", "weekly", "never"].map((id) => ({ id, label: t("settings-updates-schedule-" + id) })),
-                () => schedule,
-                (value) => run("schedule", { policy: { ...policy, schedule: value } }),
-                true,
-              )
-            )
-          }
-        </view>
-        {schedule !== "never" && (
-          <view class="grow w-0 min-w-[212px] bg-raised rounded-group p-4 flex-col gap-3">
-            {caption("download", label, false, managed.download && <ManagedLabel />)}
-            <view class="items-center h-9 justify-between gap-2">
-              <view class="font-medium">{t(download ? "settings-sound-system-on" : "settings-sound-system-off")}</view>
-              {() =>
-                !managed.download &&
-                !locked() && (
-                  <Switch
-                    label={label}
-                    checked={download}
-                    onChange={(download) => run("schedule", { policy: { ...policy, download } })}
-                  />
-                )
-              }
-            </view>
-          </view>
-        )}
-      </view>
-    </>
-  );
 }

@@ -1,0 +1,126 @@
+import { app, createMemo, type Color } from "@lantharos/adler";
+import { colors, Group, Icon, Row, Sections, t, Tiles } from "@luft/kontur";
+import { change, read, toggle } from "../shared/controls";
+import { sample } from "./sample";
+
+const tints = [
+  ["accent", ""],
+  ["blue", "#3584e4"],
+  ["teal", "#2190a4"],
+  ["green", "#3a944a"],
+  ["yellow", "#c88800"],
+  ["orange", "#ed5b00"],
+  ["red", "#e62d42"],
+  ["pink", "#d56199"],
+  ["purple", "#9141ac"],
+  ["slate", "#6f8396"],
+] as const;
+
+const examples = [
+  ["rover", "folder"],
+  ["settings", "settings"],
+  ["terminal", "terminal"],
+  ["schelf", "shopping-bag"],
+] as const;
+
+const styles = ["default", "tinted", "clear", "monochrome"] as const;
+type Style = (typeof styles)[number];
+
+function accent(): Color {
+  switch (read("luft.accent")) {
+    case "custom":
+      return read<string>("luft.accent-color");
+    case "white":
+      return "#ffffff";
+    default:
+      return colors.accent;
+  }
+}
+
+function TintRow() {
+  const chosen = createMemo(() => read<string>("luft.app-icon-tint"));
+  return (
+    <Row label={t("settings-appearance-tint")}>
+      <view class="items-center gap-1" focusGroup accessibility={{ role: "group", label: t("settings-appearance-tint") }}>
+        {tints.map(([name, value]) => {
+          const active = () => chosen() === value;
+          const label = t(value ? "settings-appearance-tint-" + name : "settings-appearance-accent");
+          return (
+            <view
+              class="size-8 rounded-full items-center justify-center border-[2px] group"
+              style={() => ({ borderColor: active() ? colors.accent : "#00000000" })}
+              accessibility={() => ({ role: "radio", label, checked: active() })}
+              onClick={() => change({ "luft.app-icon-tint": value })}
+            >
+              <view
+                class="size-6 rounded-full items-center justify-center group-hover:opacity-80"
+                style={() => ({ background: value || accent() })}
+              >
+                {!value && <Icon name="palette" size={14} color="#211f1d" />}
+              </view>
+            </view>
+          );
+        })}
+      </view>
+    </Row>
+  );
+}
+
+const icons = createMemo(() => examples.map(([id]) => app("com.lantharos." + id + ".desktop").icon));
+
+function Example({ style, index }: { style: Style; index: number }) {
+  const glyph = examples[index]![1];
+  if (style === "default")
+    return () => {
+      const icon = icons()[index];
+      return icon ? <image src={icon} class="size-11" fit="contain" /> : <Icon name={glyph} size={34} />;
+    };
+  const clear = style === "clear";
+  return (
+    <view
+      class="size-11 items-center justify-center rounded-row overflow-hidden"
+      style={{
+        background: clear ? { dark: "#ffffff24", light: "#ffffff77" } : { dark: "#181817", light: "#f3f3ef" },
+        borderWidth: clear ? 1 : 0,
+        borderColor: "#ffffff66",
+      }}
+    >
+      {style === "tinted" && (
+        <view
+          class="absolute inset-0 opacity-40"
+          style={() => ({ background: read<string>("luft.app-icon-tint") || accent() })}
+        />
+      )}
+      <Icon name={glyph} size={27} />
+    </view>
+  );
+}
+
+export function AppIcons() {
+  return (
+    <Sections>
+      <Tiles columns={4} narrowest={140}>
+        {styles.map((style) =>
+          sample(
+            "luft.app-icon-style",
+            style,
+            "settings-appearance-icons-" + (style === "default" ? "original" : style),
+            140,
+            <view class="flex-col gap-2.5">
+              {[0, 2].map((first) => (
+                <view class="gap-2.5">
+                  <Example style={style} index={first} />
+                  <Example style={style} index={first + 1} />
+                </view>
+              ))}
+            </view>,
+          ),
+        )}
+      </Tiles>
+      <Group>
+        {() => read("luft.app-icon-style") === "tinted" && <TintRow />}
+        {toggle("luft.theme-apps", "settings-appearance-theme-apps")}
+      </Group>
+    </Sections>
+  );
+}

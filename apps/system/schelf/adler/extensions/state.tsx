@@ -1,6 +1,6 @@
 import { createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
 import { Button, Dialog, DialogLayer, t } from "@luft/kontur";
-import type { Extension } from "../../../settings/adler/types";
+import type { Extension } from "../../../settings/adler/shared/types";
 import { preview } from "../store/data.ts";
 
 export interface Roster {

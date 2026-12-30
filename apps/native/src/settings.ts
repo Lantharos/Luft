@@ -1,4 +1,4 @@
 import { render } from "@lantharos/adler";
-import { Main } from "../../system/settings/adler/main.tsx";
+import { Main } from "../../system/settings/adler/shell/main.tsx";
 
 render(Main);

@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, feed, onCleanup, type Child } from "@lantharos/adler";
 import { Button, Spinner, t } from "@luft/kontur";
-import type { Extension, PageSection } from "../../../settings/adler/types";
+import type { Extension, PageSection } from "../../../settings/adler/shared/types";
 import { ORIGINS, PERMISSIONS } from "./labels";
 import {
   holdsAnywhere,

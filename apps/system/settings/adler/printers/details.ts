@@ -1,4 +1,4 @@
-import type { Printer } from "../types";
+import type { Printer } from "../shared/types";
 
 const PROCESSING = 4;
 const STOPPED = 5;

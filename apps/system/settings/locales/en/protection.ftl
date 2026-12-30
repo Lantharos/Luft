@@ -76,6 +76,7 @@ settings-privacy-keep-history = Keep history for
 # History length option: keep it without a time limit
 settings-privacy-keep-forever = Forever
 settings-privacy-clear-history = Clear history
+settings-privacy-clear-history-open = Clear history…
 # Button, verb
 settings-privacy-clear = Clear
 settings-privacy-clear-title = Clear file history?
@@ -474,7 +475,7 @@ settings-passwords-ssh-more = More for { $name }
 # Menu item that puts the key's public key on the clipboard
 settings-passwords-ssh-copy-public = Copy public key
 settings-passwords-ssh-confirm-label = Ask before each use of { $name }
-settings-passwords-ssh-add-row = Add a key
+settings-passwords-ssh-add-row = Add a key…
 settings-passwords-ssh-remove-title = Remove “{ $name }”?
 settings-passwords-ssh-remove-chip = It only exists in this computer’s security chip, so it’s gone for good. Servers that only accept this key won’t let you in with it anymore.
 settings-passwords-ssh-remove-description = Servers that only accept this key won’t let you in with it anymore. This can’t be undone.
@@ -514,7 +515,7 @@ settings-remote-login-key-copy-fingerprint = Copy fingerprint
 settings-remote-login-kind-security-key = { $kind } on a security key
 settings-remote-login-key-remove-title = Remove “{ $name }”?
 settings-remote-login-key-remove-description = The device with this key can’t sign in anymore. Anyone signed in with it stays connected until they disconnect.
-settings-remote-login-key-add = Add a key
+settings-remote-login-key-add = Add a key…
 settings-remote-login-key-add-title = Add a key
 settings-remote-login-key-add-description = Paste the public key of the device that will connect, or choose its .pub file. A device without one can make it with ssh-keygen.
 settings-remote-login-key = Public key
@@ -633,6 +634,7 @@ settings-homes-remove-warning = If you forget your password, you could lose acce
 settings-homes-need-key = To require trusted startup, create your recovery key first.
 settings-homes-missing = These people need a recovery key before you can require trusted startup. { $users }
 settings-homes-request = Ask to create a key
+settings-homes-request-open = Ask to create a key…
 settings-homes-request-help = Each person without a recovery key will get a reminder when they sign in.
 settings-homes-requested = Reminders scheduled
 settings-homes-password = Your password

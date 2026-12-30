@@ -7,10 +7,10 @@ import {
   type Place,
   type Widget,
 } from "./options";
-import { read } from "../controls";
+import { read } from "../shared/controls";
 import { ticker } from "../language/clock";
-import { currentWallpaper } from "../visual/desktop";
-import { WidgetFace } from "./widgets";
+import { currentWallpaper } from "../wallpaper/current";
+import { WidgetFace } from "./face";
 
 export function picture() {
   const path = read<string>("luft.lock-screen-picture");

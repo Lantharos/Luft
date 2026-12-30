@@ -1,7 +1,7 @@
 import type { Accessor } from "@lantharos/adler";
 import { Sidebar, SidebarItem, t } from "@luft/kontur";
 import { label, type Place } from "../model.ts";
-import { folderTint } from "../sidebar/look.tsx";
+import { folderTint } from "../listing/types.ts";
 import { places } from "../sidebar/places.tsx";
 import { capacity, MountedDrives } from "../sidebar/index.tsx";
 

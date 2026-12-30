@@ -441,6 +441,7 @@ export type ConflictItem = {
 	path: string,
 	name: string,
 	isDir: boolean,
+	mimeType: string | null,
 	size: number,
 	modified: number | null,
 };

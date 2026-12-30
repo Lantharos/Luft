@@ -26,10 +26,15 @@ fn size(info: &FileInfo) -> u64 {
 }
 
 fn description(file: &File, info: &FileInfo) -> ConflictItem {
+    let name = String::from(info.display_name());
+    let is_dir = info.file_type() == FileType::Directory;
     ConflictItem {
-        name: info.display_name().into(),
+        mime_type: (!is_dir)
+            .then(|| rover_lib::named_mime_type(&name))
+            .flatten(),
+        name,
         path: file.parse_name().into(),
-        is_dir: info.file_type() == FileType::Directory,
+        is_dir,
         size: size(info),
         modified: info.modification_date_time().map(|time| time.to_unix()),
     }

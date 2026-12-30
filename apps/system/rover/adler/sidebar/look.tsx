@@ -1,6 +1,10 @@
-import { createSignal, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Icon, colors, t } from "@luft/kontur";
+import { createSignal, post } from "@lantharos/adler";
+import { Button, Dialog, Icon, colors, openDialog, t } from "@luft/kontur";
+import { FolderIcon } from "../listing/folder.tsx";
+import { folderTint, palette } from "../listing/types.ts";
 import type { Entry } from "../model.ts";
+import { folderSamples } from "../preview/pictures/thumbnails.ts";
+
 const icons = [
   "folder",
   "star",
@@ -51,30 +55,15 @@ const icons = [
   "archive",
   "lock",
 ];
-const palette: Record<string, string> = {
-  red: "#dc5855",
-  orange: "#dc8534",
-  yellow: "#d8a42f",
-  green: "#55a86a",
-  teal: "#34a7a3",
-  blue: "#4589d3",
-  purple: "#9771ca",
-  pink: "#d16e9e",
-};
-export const folderTint = (name?: string | null) => (name ? palette[name] : undefined);
-const [editing, edit] = createSignal<Entry[] | null>(null);
-export const customize = (entries: Entry[]) => edit(entries);
-export function FolderStyle() {
-  return () => {
-    const entries = editing();
-    return entries && untrack(() => dialog(entries));
-  };
-}
-function dialog(entries: Entry[]) {
+/** Offers another icon and colour for folders. */
+export const customize = (entries: Entry[]) =>
+  void openDialog((close) => <FolderLook entries={entries} close={close} />);
+
+function FolderLook({ entries, close }: { entries: Entry[]; close: () => void }) {
   const first = entries[0]!;
   const [icon, choose] = createSignal(first.look?.icon ?? "folder");
   const [color, tint] = createSignal(first.look?.color ?? "default");
-  const close = () => edit(null);
+  const samples = entries.length === 1 ? folderSamples(first) : undefined;
   function save(reset = false) {
     const value = { icon: icon() === "folder" ? null : icon(), color: color() === "default" ? null : color() };
     post("rover.look", [entries.map((e) => e.uri), reset || (!value.icon && !value.color) ? null : value]);
@@ -96,12 +85,23 @@ function dialog(entries: Entry[]) {
         </>
       }
     >
+      {() => (
+        <view class="justify-center pb-1">
+          <FolderIcon
+            name="folder"
+            size={124}
+            color={folderTint(color())}
+            stamp={icon() === "folder" ? undefined : icon()}
+            samples={samples}
+          />
+        </view>
+      )}
       <view class="justify-center gap-2 items-center">
         {["default", ...Object.keys(palette)].map((key) => (
           <view
             class="items-center justify-center size-8 rounded-full"
-            style={{ background: folderTint(key) ?? colors.accent }}
-            accessibility={{ role: "button", label: t("rover-look-color-" + key) }}
+            style={{ round: true, background: folderTint(key) ?? colors.accent }}
+            accessibility={() => ({ role: "radio", label: t("rover-look-color-" + key), checked: color() === key })}
             onClick={() => tint(key)}
           >
             {() => key === color() && <Icon name="check" color={key === "default" ? colors.accentText : "#ffffff"} />}
@@ -114,7 +114,7 @@ function dialog(entries: Entry[]) {
             {icons.slice(row * 9, row * 9 + 9).map((key) => (
               <view
                 class="size-10 items-center justify-center rounded-row hover:bg-hover"
-                accessibility={{ role: "button", label: t("rover-look-icon-" + key) }}
+                accessibility={() => ({ role: "radio", label: t("rover-look-icon-" + key), checked: icon() === key })}
                 style={() => ({ background: icon() === key ? colors.selected : undefined })}
                 onClick={() => choose(key)}
               >

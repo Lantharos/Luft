@@ -63,7 +63,7 @@ export function capacity(mount?: Device) {
   const space = mount ? mount.space : systemSpace();
   if (!space) return;
   const { fraction, free, total } = space;
-  return { fraction, label: t("rover-drive-summary", { free, total }), low: fraction >= NEARLY_FULL };
+  return { fraction, total, label: t("rover-drive-summary", { free, total }), low: fraction >= NEARLY_FULL };
 }
 
 const manageable = feed<boolean>("rover.manageable");

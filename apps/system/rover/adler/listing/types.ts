@@ -1,6 +1,19 @@
 import { colors } from "@luft/kontur";
-import { folderTint } from "../sidebar/look.tsx";
 import { fileKind, type FileKind } from "../files/classify.ts";
+
+/** The colours a folder can take. */
+export const palette: Record<string, string> = {
+  red: "#dc5855",
+  orange: "#dc8534",
+  yellow: "#d8a42f",
+  green: "#55a86a",
+  teal: "#34a7a3",
+  blue: "#4589d3",
+  purple: "#9771ca",
+  pink: "#d16e9e",
+};
+
+export const folderTint = (name?: string | null) => (name ? palette[name] : undefined);
 
 export const folderColor = colors.accent;
 export const fileColor = colors.soft;

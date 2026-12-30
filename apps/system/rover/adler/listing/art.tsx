@@ -1,15 +1,17 @@
 import { untrack } from "@lantharos/adler";
 import { enter, Icon } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
-import { folderTint } from "../sidebar/look.tsx";
 import { documentPage, folderSamples, thumbnail } from "../preview/pictures/thumbnails.ts";
 import { FolderIcon } from "./folder.tsx";
-import { classify, fileMark, fileTints } from "./types.ts";
+import { classify, fileMark, fileTints, folderTint } from "./types.ts";
 
 const photoShadow = { y: 2, blur: 5, color: "#00000024" };
 
+/** What it takes to draw a file. */
+type Drawn = Pick<Entry, "uri" | "name" | "mimeType" | "timestamp" | "directory" | "icon"> & Partial<Entry>;
+
 interface SymbolProps {
-  entry: Entry;
+  entry: Drawn;
   size: number;
   app: Pick<Browser, "places">;
   grid?: boolean;
@@ -43,10 +45,18 @@ export function Art(props: SymbolProps & { height: number }) {
 
 export function SymbolArt({ entry, size, app, grid }: SymbolProps) {
   const folder = app.places()?.find((place) => place.uri === entry.uri);
-  const name = entry.look?.icon ?? folder?.icon ?? entry.icon;
+  const name = folder?.icon ?? entry.icon;
   if (entry.directory) {
     const samples = grid ? folderSamples(entry) : undefined;
-    return <FolderIcon name={name} size={size} color={folderTint(entry.look?.color)} samples={samples} />;
+    return (
+      <FolderIcon
+        name={name}
+        size={size}
+        color={folderTint(entry.look?.color)}
+        stamp={entry.look?.icon}
+        samples={samples}
+      />
+    );
   }
   const mark = fileMark(entry.name);
   return (

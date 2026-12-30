@@ -1,5 +1,3 @@
-import { AppDialogs } from "./connections/apps.tsx";
-import { FolderStyle } from "./sidebar/look.tsx";
 import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
 import { searchShortcut, SearchResults } from "./navigation/search.tsx";
 import { bytes, PageTransition, SidePanel, Slider, Button, Dialog, Shell, t } from "@luft/kontur";
@@ -90,9 +88,7 @@ export function Main() {
         <>
           {() => !closing() && <FileDialogs app={app} />}
           {driveDialog}
-          <FolderStyle />
           <ConnectionDialogs app={app} />
-          <AppDialogs />
           <ServerDialogs />
           {() =>
             closing() && (

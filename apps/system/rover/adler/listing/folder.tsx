@@ -45,15 +45,18 @@ export function FolderIcon({
   name,
   size,
   color = folderColor,
+  stamp,
   samples,
 }: {
   name: string;
   size: number;
   color?: Color;
+  /** An icon that was chosen for it, shown on its front. */
+  stamp?: string | null;
   samples?: Accessor<Sample[] | undefined>;
 }) {
-  const mark = marks[name];
-  if (size < 48 || (name !== "folder" && !mark)) return <Icon name={name} size={size} color={color} />;
+  const mark = stamp ?? marks[name];
+  if (size < 48 || (name !== "folder" && !mark)) return <Icon name={stamp ?? name} size={size} color={color} />;
   const drawing = size * 1.13;
   return (
     <view class="relative items-center justify-center shrink-0" style={{ width: size, height: size }}>

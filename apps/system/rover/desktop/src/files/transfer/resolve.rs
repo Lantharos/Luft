@@ -9,6 +9,7 @@ use luft_i18n::t;
 use super::copy::parent;
 use super::space::path_size;
 use crate::encryption::vault;
+use crate::files::entries::named_mime_type;
 use crate::files::identity;
 use crate::files::operations::{Conflict, ConflictItem, Decision, OperationsQueue, Resolution};
 use crate::files::text::ending_at;
@@ -129,12 +130,14 @@ fn is_dir(path: &Path) -> bool {
 fn conflict_item(path: &Path) -> ConflictItem {
     let metadata = fs::symlink_metadata(path).ok();
     let is_dir = metadata.as_ref().is_some_and(fs::Metadata::is_dir);
+    let name = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
     ConflictItem {
         path: path.to_string_lossy().into_owned(),
-        name: path
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_default(),
+        mime_type: (!is_dir).then(|| named_mime_type(&name)).flatten(),
+        name,
         is_dir,
         size: if is_dir {
             path_size(path)

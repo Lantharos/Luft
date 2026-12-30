@@ -8,10 +8,12 @@ export const quotas = feed<Record<string, Usage>>("rover.quotas");
 
 export function quota(usage?: Usage | null) {
   if (!usage?.total) return;
+  const total = bytes(usage.total);
   return {
     fraction: usage.used / usage.total,
+    total,
     low: usage.used >= usage.total * 0.9,
-    label: t("rover-drive-summary", { free: bytes(Math.max(0, usage.total - usage.used)), total: bytes(usage.total) }),
+    label: t("rover-drive-summary", { free: bytes(Math.max(0, usage.total - usage.used)), total }),
   };
 }
 

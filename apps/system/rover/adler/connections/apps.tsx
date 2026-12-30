@@ -1,5 +1,5 @@
-import { createSignal, feed, post, untrack } from "@lantharos/adler";
-import { AppIcon, Button, Dialog, Icon, Scroll, Spinner, t, type MenuItem } from "@luft/kontur";
+import { createMemo, feed, post } from "@lantharos/adler";
+import { AppIcon, Dialog, Icon, NavTile, openDialog, PickerDialog, t, type MenuItem } from "@luft/kontur";
 import { printableType } from "../files/classify";
 import type { Entry } from "../model.ts";
 
@@ -31,9 +31,6 @@ const convertible = feed<boolean>("rover.convertible");
 const applications = feed<[string, { default: App | null; others: App[] }]>("rover.applications");
 const fileApps = feed<App[]>("rover.fileApps");
 
-type Panel = { app: string } | { extension: string; uris: string[] };
-const [panel, show] = createSignal<Panel | null>(null);
-const close = () => show(null);
 function matches(action: Action, entry: Entry) {
   if (entry.directory) return action.kind !== "files";
   if (action.kind === "folders") return false;
@@ -77,7 +74,7 @@ export function fileActions(entries: Entry[]) {
       run: () => {
         if (!action.items) return post("rover.extension", [action.id, "", uris]);
         post("rover.actionOpened", action.id);
-        show({ extension: action.id, uris });
+        openDialog((close) => <ExtensionDialog id={action.id} uris={uris} close={close} />);
       },
     });
   }
@@ -87,13 +84,11 @@ function Item({
   icon,
   label,
   disabled,
-  preferred,
   run,
 }: {
   icon: string | null;
   label: string;
   disabled?: boolean;
-  preferred?: boolean;
   run: () => void;
 }) {
   return (
@@ -107,29 +102,38 @@ function Item({
     >
       {icon ? <image class="size-6" src={icon} fit="contain" /> : <Icon name="app-window" />}
       <view class="grow min-w-0 text-body truncate">{label}</view>
-      {preferred && <view class="text-caption text-muted">{t("rover-open-in-default")}</view>}
     </view>
   );
 }
-export function DefaultApp({ uri, closeProperties }: { uri: string; closeProperties: () => void }) {
+/** Says which app opens a file like this one, and lets another take over. Missing while nothing can. */
+export function defaultAppTile(uri: string) {
   post("rover.applications", uri);
   return () => {
-    const data = applications();
-    if (data?.[0] !== uri || (!data[1].default && !data[1].others.length)) return;
+    const apps = suggestedApps(uri);
+    if (!apps?.length) return;
+    const current = applications()![1].default;
     return (
-      <view class="items-center gap-2">
-        <view class="grow text-caption text-muted">{t("rover-properties-opens-with")}</view>
-        <Button
-          label={data[1].default?.name ?? t("rover-properties-choose-app")}
-          onClick={() => {
-            closeProperties();
-            show({ app: uri });
-          }}
-        />
-      </view>
+      <NavTile
+        label={t("rover-properties-opens-with")}
+        value={current?.name ?? t("rover-properties-choose-app")}
+        leading={<AppIcon src={current?.icon} size={30} />}
+        onClick={() =>
+          openDialog((close) => (
+            <PickerDialog
+              title={t("rover-properties-choose-app")}
+              current={() => current?.id ?? null}
+              options={apps.map(({ id, name }) => [id, name] as const)}
+              leading={(id) => <AppIcon src={apps.find((app) => app.id === id)!.icon} size={26} />}
+              choose={(id) => post("rover.defaultApp", [uri, id])}
+              onClose={close}
+            />
+          ))
+        }
+      />
     );
   };
 }
+
 /** The apps that suit a file best, its usual one first. */
 export function OpenWith({ uri }: { uri: string }) {
   post("rover.applications", uri);
@@ -151,35 +155,6 @@ function suggestedApps(uri: string) {
   if (result?.[0] !== uri) return null;
   const { default: preferred, others } = result[1];
   return preferred ? [preferred, ...others] : others;
-}
-
-function defaultPicker(uri: string) {
-  return (
-    <Dialog title={t("rover-properties-choose-app")} onClose={close}>
-      {() => {
-        const apps = suggestedApps(uri);
-        if (!apps) return <Spinner />;
-        if (!apps.length) return <view class="text-body text-muted">{t("rover-no-app")}</view>;
-        return (
-          <view class="flex-col" style={{ height: Math.min(320, apps.length * 40) }}>
-            <Scroll>
-              {apps.map((app) => (
-                <Item
-                  icon={app.icon}
-                  label={app.name}
-                  preferred={app.id === applications()?.[1].default?.id}
-                  run={() => {
-                    close();
-                    post("rover.defaultApp", [uri, app.id]);
-                  }}
-                />
-              ))}
-            </Scroll>
-          </view>
-        );
-      }}
-    </Dialog>
-  );
 }
 
 /** The apps that could open a file, those that suit it first and the others in a menu of their own. */
@@ -217,33 +192,29 @@ export function openIn(uri: string): MenuItem {
   };
 }
 
-export function AppDialogs() {
+function ExtensionDialog({ id, uris, close }: { id: string; uris: string[]; close: () => void }) {
+  const action = createMemo(() => extensions()?.find((action) => action.id === id));
   return () => {
-    const state = panel();
-    if (!state) return null;
-    if ("app" in state) return untrack(() => defaultPicker(state.app));
-    const action = extensions()?.find((a) => a.id === state.extension);
-    if (!action?.items) return null;
+    const { label, items } = action() ?? {};
+    if (!items) return;
     return (
-      <Dialog title={action.label} onClose={close}>
-        <view class="flex-col" style={{ height: Math.min(360, action.items.length * 40) }}>
-          <Scroll>
-            {action.items.map((item) =>
-              item.kind === "separator" ? (
-                <view class="h-px bg-line" />
-              ) : (
-                <Item
-                  label={item.label}
-                  icon={item.icon}
-                  disabled={item.disabled}
-                  run={() => {
-                    if (!item.keepsMenuOpen) close();
-                    post("rover.extension", [action.id, item.key, state.uris]);
-                  }}
-                />
-              ),
-            )}
-          </Scroll>
+      <Dialog title={label!} onClose={close}>
+        <view class="flex-col" style={{ margin: [0, -8, 0, -8] }}>
+          {items.map((item) =>
+            item.kind === "separator" ? (
+              <view class="h-px my-1 mx-2 bg-line" />
+            ) : (
+              <Item
+                label={item.label}
+                icon={item.icon}
+                disabled={item.disabled}
+                run={() => {
+                  if (!item.keepsMenuOpen) close();
+                  post("rover.extension", [id, item.key, uris]);
+                }}
+              />
+            ),
+          )}
         </view>
       </Dialog>
     );

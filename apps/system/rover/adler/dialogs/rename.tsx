@@ -1,33 +1,6 @@
-import { createEffect, createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { Button, Dialog, Icon, Switch, TextField, colors, t } from "@luft/kontur";
+import { createEffect, createMemo, createSignal } from "@lantharos/adler";
+import { Button, Checkbox, Dialog, Icon, Segmented, TextField, colors, t } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
-
-function Options<T extends string | number>({
-  values,
-  current,
-  choose,
-  label,
-}: {
-  values: readonly T[];
-  current: Accessor<T>;
-  choose: (value: T) => void;
-  label: (value: T) => string;
-}) {
-  return (
-    <view class="items-center grow min-w-0 rounded-row p-1 bg-recess">
-      {values.map((value) => (
-        <view
-          class="items-center justify-center grow min-w-0 px-1 h-8 rounded-small hover:bg-hover"
-          style={() => ({ background: current() === value ? colors.pressed : undefined })}
-          accessibility={() => ({ role: "button", label: label(value), checked: current() === value })}
-          onClick={() => choose(value)}
-        >
-          <view class="text-caption font-medium truncate">{label(value)}</view>
-        </view>
-      ))}
-    </view>
-  );
-}
 
 export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] }) {
   const modes = ["replace", "number", "case"] as const;
@@ -123,6 +96,7 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
   const visible = createMemo(() => preview().slice(first(), first() + 7));
   return (
     <Dialog
+      size="medium"
       title={t("rover-rename-title", { count: entries.length })}
       onClose={app.close}
       actions={
@@ -144,7 +118,12 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
       }
     >
       <view class="items-center">
-        <Options values={modes} current={mode} choose={setMode} label={(value) => t("rover-rename-mode-" + value)} />
+        <Segmented
+          label={t("rover-rename-how")}
+          current={mode}
+          options={modes.map((value) => [value, t("rover-rename-mode-" + value)] as const)}
+          choose={setMode}
+        />
       </view>
       {() =>
         mode() === "replace" ? (
@@ -170,10 +149,7 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
                 />
               </view>
             </view>
-            <view class="items-center gap-3">
-              <Switch label={t("rover-rename-match-case")} checked={matchCase} onChange={setMatchCase} />
-              <view class="text-body">{t("rover-rename-match-case")}</view>
-            </view>
+            <Checkbox label={t("rover-rename-match-case")} checked={matchCase} onChange={setMatchCase} />
           </>
         ) : mode() === "number" ? (
           <>
@@ -195,21 +171,21 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
             </view>
             <view class="items-center gap-3">
               <view class="text-body">{t("rover-rename-digits")}</view>
-              <Options
-                values={[1, 2, 3, 4]}
+              <Segmented
+                label={t("rover-rename-digits")}
                 current={digits}
+                options={[1, 2, 3, 4].map((value) => [value, "1".padStart(value, "0")] as const)}
                 choose={setDigits}
-                label={(value) => String(value).padStart(value, "0")}
               />
             </view>
           </>
         ) : (
           <view class="items-center">
-            <Options
-              values={cases}
+            <Segmented
+              label={t("rover-rename-case")}
               current={casing}
+              options={cases.map((value) => [value, t("rover-rename-case-" + value)] as const)}
               choose={setCasing}
-              label={(value) => t("rover-rename-case-" + value)}
             />
           </view>
         )

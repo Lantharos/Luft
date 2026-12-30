@@ -1,11 +1,15 @@
 import { Button, Dialog, DialogLayer, t } from "@luft/kontur";
-import { Drive, Multiple, Properties } from "../details/properties.tsx";
 import { QuickLook } from "../details/quicklook.tsx";
-import { Conflict, conflict } from "../files/progress.tsx";
+import { conflict } from "../files/progress.tsx";
 import type { DialogState } from "../files/state.ts";
 import type { Browser } from "../model.ts";
-import { Compress, Permissions } from "./edits.tsx";
+import { Compress } from "./compress.tsx";
+import { Conflict } from "./conflict.tsx";
 import { Name } from "./name.tsx";
+import { Permissions } from "./permissions.tsx";
+import { Drive } from "./properties/drive.tsx";
+import { File } from "./properties/file.tsx";
+import { Several } from "./properties/several.tsx";
 import { RenameMany } from "./rename.tsx";
 
 export function FileDialogs({ app }: { app: Browser }) {
@@ -23,10 +27,10 @@ export function FileDialogs({ app }: { app: Browser }) {
     if (state.type === "renameMany") return <RenameMany app={app} entries={state.entries} />;
     if (state.type === "compress") return <Compress app={app} edit={state} />;
     if (state.type === "permissions") return <Permissions app={app} edit={state} />;
-    if (state.type === "multiple") return <Multiple app={app} entries={state.entries} />;
+    if (state.type === "multiple") return <Several app={app} entries={state.entries} />;
     if (state.type === "drive") return <Drive app={app} drive={state.drive} />;
     if (state.type === "inspect")
-      return state.preview ? <QuickLook app={app} entry={state.entry} /> : <Properties app={app} entry={state.entry} />;
+      return state.preview ? <QuickLook app={app} entry={state.entry} /> : <File app={app} entry={state.entry} />;
     if (state.type === "error")
       return (
         <Dialog

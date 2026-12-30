@@ -135,6 +135,25 @@ rover-properties-file-size = { $size } ({ $bytes ->
     [one] { $bytes } byte
    *[other] { $bytes } bytes
 })
+rover-properties-bytes = { $bytes ->
+    [one] { $bytes } byte
+   *[other] { $bytes } bytes
+}
+# What a folder holds, counting everything in the folders inside it.
+rover-properties-inside = { $files ->
+    [one] { $files } file
+   *[other] { $files } files
+} and { $folders ->
+    [one] { $folders } folder
+   *[other] { $folders } folders
+}
+rover-properties-used = Used
+# What everyone but the file's owner may do with it.
+rover-properties-access = { $access ->
+    [change] Others can change it
+    [open] Others can open it
+   *[private] Private to its owner
+}
 rover-properties-measuring = Measuring
 # $size is the total size, such as "1.2 GB".
 rover-properties-contents = { $size } · { $files ->

@@ -1,66 +1,35 @@
 import { createMemo, createSignal, quit, type Accessor } from "@lantharos/adler";
-import { colors, Icon, Select, squeeze, TextField, t } from "@luft/kontur";
+import { Button, Select, t, TextField } from "@luft/kontur";
+import { Art } from "../listing/art.tsx";
+import type { Browser, Entry } from "../model.ts";
 import type { Config, Folder } from "./main.tsx";
 
-const period = 18 * Math.SQRT2;
-const tileWidth = 20 * period;
-const stripes = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileWidth}" height="180">
-  <path stroke="white" stroke-width="9" d="${Array.from({ length: 28 }, (_, i) => `M${i * period + period / 4} 0l-180 180`).join("")}"/>
-</svg>`;
+const SHOWN = 3;
+const PICTURE = 38;
 
-function Backdrop() {
-  const [tiles, setTiles] = createSignal(2);
-  return (
-    <view class="absolute inset-0 overflow-hidden" onLayout={(w) => setTiles(Math.ceil(w / tileWidth))}>
-      {() =>
-        Array.from({ length: tiles() }, () => (
-          <image
-            src={stripes}
-            tint={colors.accent}
-            style={{ width: tileWidth, height: 180, shrink: 0, opacity: 0.09 }}
-          />
-        ))
-      }
-      <view class="absolute top-0 w-full h-[2px]" style={{ background: colors.accent, opacity: 0.55 }} />
-    </view>
-  );
-}
-
-function Action({
-  label,
-  run,
-  disabled,
-  primary,
-}: {
-  label: string;
-  run: () => void;
-  disabled?: Accessor<boolean>;
-  primary?: boolean;
-}) {
-  return (
-    <view
-      class="min-w-[96px] h-10 px-5 items-center justify-center rounded-full"
-      style={() => ({
-        background: primary ? colors.text : colors.selected,
-        color: primary ? colors.surface : colors.text,
-        opacity: disabled?.() ? 0.4 : 1,
-        hover: disabled?.() ? undefined : primary ? { opacity: 0.94 } : { background: colors.pressed },
-        pressed: disabled?.() ? undefined : squeeze(),
-      })}
-      accessibility={() => ({ role: "button", label, disabled: disabled?.() ?? false })}
-      onClick={() => {
-        if (!disabled?.()) run();
-      }}
-    >
-      <view class="text-caption font-medium truncate">{label}</view>
-    </view>
-  );
+/** The first few of the files that were picked. */
+function Picked({ app, entries }: { app: Pick<Browser, "places">; entries: Accessor<Entry[]> }) {
+  return () => {
+    const shown = entries().slice(0, SHOWN);
+    return (
+      shown.length > 0 && (
+        <view class="shrink-0 items-center gap-1">
+          {shown.map((entry) => (
+            <view class="items-center justify-center" style={{ width: PICTURE, height: PICTURE }}>
+              <Art entry={entry} app={app} size={28} height={PICTURE} />
+            </view>
+          ))}
+        </view>
+      )
+    );
+  };
 }
 
 interface BarProps {
   config: Config;
   folder: Accessor<Folder | undefined>;
-  count: Accessor<number>;
+  app: Pick<Browser, "places">;
+  chosen: Accessor<Entry[]>;
   name: Accessor<string>;
   rename: (value: string) => void;
   filter: Accessor<number | null>;
@@ -71,85 +40,94 @@ interface BarProps {
 }
 
 export function ChooserBar(props: BarProps) {
-  const { config, folder, count } = props;
+  const { config, folder, chosen } = props;
+  const count = () => chosen().length;
+  const title = config.title.trim();
   const save = config.mode === "save";
   const directory = config.directory || config.mode === "save_files";
   const [room, resize] = createSignal(748);
   const stacked = createMemo(() => room() < 420 + (save ? 175 : 0) + (config.filters.length ? 120 : 0));
   const detail = createMemo(() => {
     if (config.mode !== "open" && folder()?.writable === false && !count()) return t("rover-chooser-no-save");
-    if (save) return t("rover-chooser-save-as");
+    if (save) return title ? "" : t("rover-chooser-save-as");
     if (config.mode === "save_files") return t("rover-chooser-files", { count: config.files.length });
     if (count()) return t("rover-chooser-selected", { count: count() });
     if (directory && folder()) return folder()!.trail.at(-1)?.name || folder()!.path;
     return t(directory ? "rover-chooser-pick-folder" : "rover-chooser-pick-file");
   });
-  const title = config.title.trim();
+  const heading = (
+    <view class="grow min-w-0 items-center gap-3">
+      <Picked app={props.app} entries={chosen} />
+      <view class="min-w-0 flex-col gap-0.5">
+        <view class="text-body font-medium truncate">{title || detail}</view>
+        {() =>
+          title && detail() && title !== detail() && <view class="text-caption text-muted truncate">{detail}</view>
+        }
+      </view>
+    </view>
+  );
+  const kinds = config.filters.length > 0 && (
+    <view class="shrink-0 items-center" style={{ maxWidth: 200 }}>
+      <Select
+        label={t("rover-chooser-filter")}
+        options={config.filters.map((option, i) => [i, option.name] as const)}
+        current={() => props.filter()!}
+        choose={props.setFilter}
+      />
+    </view>
+  );
+  const buttons = (
+    <view class="shrink-0 items-center justify-end gap-2">
+      <Button label={t("rover-cancel")} onClick={quit} />
+      <Button primary label={props.action} disabled={props.disabled} onClick={props.accept} />
+    </view>
+  );
+  const field = save && (
+    <view class="grow min-w-0 items-center">
+      <TextField
+        autoFocus
+        selectAll
+        value={props.name}
+        onChange={props.rename}
+        label={t("rover-chooser-file-name")}
+        placeholder={t("rover-chooser-untitled")}
+        onSubmit={props.accept}
+        onCancel={quit}
+      />
+    </view>
+  );
   return (
     <view
-      class="shrink-0 min-h-[68px] justify-center overflow-hidden flex-col gap-2 px-5 py-3"
-      onLayout={(w) => resize(w)}
+      class="shrink-0 mx-3 mb-3 mt-1 rounded-group bg-raised justify-center flex-col gap-2 pl-4 pr-3 py-2.5 min-h-[60px]"
+      onLayout={resize}
     >
-      <Backdrop />
-      <view
-        style={() => ({
-          direction: stacked() ? "column" : "row",
-          align: stacked() ? "stretch" : "center",
-          gap: stacked() ? 8 : 12,
-        })}
-      >
-        <view class="grow min-w-0 items-center gap-3">
-          <view class="grow min-w-0 items-center gap-3">
-            <view class="size-10 rounded-group bg-selected shrink-0 items-center justify-center">
-              <Icon name={save ? "save" : directory ? "folder-open" : "file"} size={18} color={colors.soft} />
+      {() =>
+        stacked() ? (
+          <>
+            <view class="items-center gap-3">
+              {heading}
+              {kinds}
             </view>
-            <view class="min-w-0 flex-col gap-0.5">
-              <view class="text-body font-medium truncate">{title || detail}</view>
-              {() =>
-                title && title !== detail() ? <view class="text-caption text-muted truncate">{detail}</view> : null
-              }
+            <view class="items-center justify-end gap-3">
+              {field}
+              {buttons}
             </view>
+          </>
+        ) : (
+          <view class="items-center gap-3">
+            {save ? (
+              <view class="shrink-0 min-w-0" style={{ maxWidth: "30%" }}>
+                {heading}
+              </view>
+            ) : (
+              heading
+            )}
+            {field}
+            {kinds}
+            {buttons}
           </view>
-          {config.filters.length > 0 && (
-            <view class="items-center min-w-0" style={{ maxWidth: "56%" }}>
-              <Select
-                label={t("rover-chooser-filter")}
-                options={config.filters.map((option, i) => [i, option.name] as const)}
-                current={() => props.filter()!}
-                choose={props.setFilter}
-              />
-            </view>
-          )}
-        </view>
-        <view
-          class="items-center justify-end gap-3 min-w-0"
-          style={() => ({
-            shrink: 0,
-            width:
-              save && !stacked() ? Math.min(config.filters.length ? room() * 0.58 : room() * 0.68, 532) : undefined,
-          })}
-        >
-          {save && (
-            <view class="items-center gap-2 grow min-w-0">
-              {() => room() >= 565 && <view class="text-caption text-muted shrink-0">{t("rover-chooser-name")}</view>}
-              <TextField
-                autoFocus
-                selectAll
-                value={props.name}
-                onChange={props.rename}
-                label={t("rover-chooser-file-name")}
-                placeholder={t("rover-chooser-untitled")}
-                onSubmit={props.accept}
-                onCancel={quit}
-              />
-            </view>
-          )}
-          <view class="shrink-0 items-center justify-end gap-2" style={{ maxWidth: save ? "68%" : "100%" }}>
-            <Action label={t("rover-cancel")} run={quit} />
-            <Action primary label={props.action} disabled={props.disabled} run={props.accept} />
-          </view>
-        </view>
-      </view>
+        )
+      }
     </view>
   );
 }

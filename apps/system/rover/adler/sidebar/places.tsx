@@ -2,7 +2,7 @@ import { createEffect, createMemo, createSignal, feed, open, post } from "@lanth
 import { createContextMenu, SidebarItem, WindowDragRegion, colors, t, type MenuItem } from "@luft/kontur";
 import { type Browser, type Entry, label } from "../model.ts";
 import { sidebar, type Pin } from "../navigation/address.tsx";
-import { folderTint } from "./look.tsx";
+import { folderTint } from "../listing/types.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
 
 const keys: Record<string, string> = {

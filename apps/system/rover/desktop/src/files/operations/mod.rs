@@ -63,6 +63,7 @@ pub struct ConflictItem {
     pub path: String,
     pub name: String,
     pub is_dir: bool,
+    pub mime_type: Option<String>,
     pub size: u64,
     pub modified: Option<i64>,
 }

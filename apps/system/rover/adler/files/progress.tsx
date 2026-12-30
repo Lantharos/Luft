@@ -1,29 +1,17 @@
 import { createEffect, createMemo, createSignal, feed, post } from "@lantharos/adler";
-import {
-  bytes,
-  Button,
-  Dialog,
-  Icon,
-  IconButton,
-  Spinner,
-  Switch,
-  colors,
-  t,
-  formats,
-  Toast,
-  type ToastMessage,
-} from "@luft/kontur";
+import { bytes, IconButton, Spinner, colors, t, formats, Toast, type ToastMessage } from "@luft/kontur";
 import type { Command, Completed } from "./state.ts";
 import type { Browser } from "../model.ts";
 
-interface ConflictItem {
+export interface ConflictItem {
   name: string;
   path: string;
   isDir: boolean;
+  mimeType: string | null;
   modified: number | null;
   size: number;
 }
-interface Transfer {
+export interface Transfer {
   opType: "Move" | "Copy" | "Compress" | "Extract";
   phase: string;
   status: string;
@@ -41,66 +29,7 @@ interface Transfer {
 }
 const operation = feed<Transfer | null>("operation.transfer");
 const progress = feed<[string | null, number | null]>("operation.progress");
-function Details({ entry, heading }: { entry: ConflictItem; heading: string }) {
-  const folder = entry.path.split("/").at(-2) || "/";
-  return (
-    <view class="items-center gap-3">
-      <Icon name={entry.isDir ? "folder" : "text-x-generic"} size={32} color={colors.muted} />
-      <view class="grow min-w-0 flex-col gap-1">
-        <view class="font-semibold text-body truncate">{heading}</view>
-        <view class="text-muted text-caption truncate">{t("rover-conflict-in", { folder })}</view>
-      </view>
-      <view class="flex-col gap-1 items-end">
-        {!entry.isDir && <view class="text-body">{bytes(entry.size)}</view>}
-        <view class="text-muted text-caption">
-          {entry.modified
-            ? new Date(entry.modified * 1000).toLocaleString(formats)
-            : t("rover-conflict-modified-unknown")}
-        </view>
-      </view>
-    </view>
-  );
-}
-
 export const conflict = createMemo(() => (operation()?.conflict ? operation() : null));
-export function Conflict({ app, op }: { app: Browser; op: Transfer }) {
-  const { source, target } = op.conflict!;
-  const merge = source.isDir && target.isDir;
-  const [apply, toggle] = createSignal(false);
-  const resolve = (action: "merge" | "replace" | "skip" | "keepBoth") => post("operation.resolve", [action, apply()]);
-  return (
-    <Dialog
-      size="medium"
-      title={t("rover-conflict-title", { kind: merge ? "folder" : "item", name: target.name })}
-      onClose={app.cancel}
-      actions={
-        <>
-          <Button label={t("rover-conflict-stop")} onClick={app.cancel} />
-          <view class="grow" />
-          <Button label={t("rover-conflict-skip")} onClick={() => resolve("skip")} />
-          <Button label={t("rover-conflict-keep-both")} onClick={() => resolve("keepBoth")} />
-          <Button
-            label={t(merge ? "rover-conflict-merge" : "rover-conflict-replace")}
-            primary
-            destructive={!merge}
-            onClick={() => resolve(merge ? "merge" : "replace")}
-          />
-        </>
-      }
-    >
-      <view class="text-body text-muted">
-        {t(merge ? "rover-conflict-merge-description" : "rover-conflict-replace-description")}
-      </view>
-      <Details entry={target} heading={t("rover-conflict-existing")} />
-      <Details entry={source} heading={t(op.opType === "Move" ? "rover-conflict-moving" : "rover-conflict-copying")} />
-      <view class="items-center gap-3">
-        <Switch label={t("rover-conflict-apply-to-all")} checked={apply} onChange={toggle} />
-        <view class="text-body">{t("rover-conflict-apply-to-all")}</view>
-      </view>
-    </Dialog>
-  );
-}
-
 function Running({ app, job }: { app: Browser; job: Command }) {
   const label =
     job.action === "transfer"

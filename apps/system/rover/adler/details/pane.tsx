@@ -58,7 +58,7 @@ function Several({ app, entries, folder }: { app: Browser | Model; entries: Entr
         <Cover photos={photos} icon={icon} samples={entries.filter((entry) => !entry.directory).slice(0, 3)} />
       </view>
       {folder ? (
-        <Title title={label(folder)} detail={size ? `${summary} · ${size}` : summary} />
+        <Title title={label(folder)} detail={entries.length > 0 && (size ? `${summary} · ${size}` : summary)} />
       ) : (
         <Title
           title={t("rover-chooser-selected", { count: entries.length })}
@@ -76,11 +76,11 @@ function Several({ app, entries, folder }: { app: Browser | Model; entries: Entr
   );
 }
 
-function Title({ title, detail }: { title: string; detail: string }) {
+function Title({ title, detail }: { title: string; detail: string | false }) {
   return (
     <view class="flex-col gap-0.5">
       <view class="text-label font-semibold truncate-middle">{title}</view>
-      <view class="text-body text-muted truncate">{detail}</view>
+      {detail && <view class="text-body text-muted truncate">{detail}</view>}
     </view>
   );
 }

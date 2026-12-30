@@ -94,10 +94,9 @@ export function folderCount(entry: Entry) {
   if (file && !entry.locked && !entry.trash) return counts.read(file, entry.timestamp);
 }
 
-export function folderSamples(entry: Entry) {
+export function folderSamples(entry: Pick<Entry, "uri" | "timestamp"> & Partial<Entry>) {
   const file = path(entry);
-  if (file && !entry.hidden && !entry.locked && !entry.trash && !entry.look?.icon)
-    return folders.read(file, entry.timestamp);
+  if (file && !entry.hidden && !entry.locked && !entry.trash) return folders.read(file, entry.timestamp);
 }
 
 export function office(entry: Sample) {

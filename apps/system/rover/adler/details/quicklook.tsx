@@ -5,7 +5,7 @@ import { kind, type Browser, type Entry } from "../model.ts";
 import { Reading } from "../preview/text/reading.tsx";
 import { documentPage, formatted, office, sourceUri } from "../preview/pictures/thumbnails.ts";
 import { pagination, Preview, previewKind } from "../preview/view.tsx";
-import type { InspectionResult } from "./properties.tsx";
+import type { InspectionResult } from "../dialogs/properties/file.tsx";
 
 type PickerPreview = Pick<Browser, "files" | "selectedIndex" | "places" | "close"> & {
   previewAt: (index: number) => void;

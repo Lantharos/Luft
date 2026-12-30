@@ -128,6 +128,8 @@ interface OptionTileProps {
   onClick: () => void;
   /** Brings the picture closer to the edges, for one with a background of its own. */
   framed?: boolean;
+  /** What sets it apart from the others, in a few words. */
+  detail?: Child;
   /** A button of its own beside the label, such as a menu. */
   action?: Child;
   disabled?: Flag;
@@ -135,7 +137,7 @@ interface OptionTileProps {
 }
 
 /** One of a few choices best shown as a picture. */
-export function OptionTile({ label, selected, onClick, framed, action, disabled, children }: OptionTileProps) {
+export function OptionTile({ label, detail, selected, onClick, framed, action, disabled, children }: OptionTileProps) {
   const off = () => active(disabled);
   return (
     <view
@@ -160,6 +162,11 @@ export function OptionTile({ label, selected, onClick, framed, action, disabled,
         </view>
         {action && <view style={{ position: "absolute", inset: [-7, -4, null, null] }}>{action}</view>}
       </view>
+      {detail && (
+        <view class="text-caption text-muted text-center" style={{ margin: [-6, 0, 0, 0] }}>
+          {detail}
+        </view>
+      )}
       {() =>
         selected() && (
           <view class="absolute inset-0 rounded-group" style={{ borderWidth: 2, borderColor: colors.accent }} />

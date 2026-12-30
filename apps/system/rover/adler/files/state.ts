@@ -24,7 +24,15 @@ export type DialogState =
   | { type: "drive"; drive: Place }
   | { type: "renameMany"; entries: Entry[] }
   | { type: "compress"; entries: Entry[] }
-  | { type: "permissions"; entry: Entry; identity: string; mode: number }
+  | {
+      type: "permissions";
+      entry: Entry;
+      mode: number;
+      /** What the file was when it was looked at. Missing for one that isn’t yours to change. */
+      identity: string | null;
+      owner: string | null;
+      group: string | null;
+    }
   | { type: "inspect"; entry: Entry; preview: boolean }
   | { type: "folder" | "file" }
   | { type: "empty"; uris: string[]; all?: boolean }

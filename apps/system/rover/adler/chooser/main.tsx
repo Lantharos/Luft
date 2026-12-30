@@ -377,7 +377,8 @@ function picker(config: Config, places: Place[]) {
       <ChooserBar
         config={config}
         folder={folder}
-        count={() => chosen().length}
+        app={{ places: () => places }}
+        chosen={chosen}
         name={name}
         rename={(value) => {
           selection.clear();

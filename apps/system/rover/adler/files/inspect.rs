@@ -11,12 +11,12 @@ struct Metadata {
     identity: Option<String>,
     owner: Option<String>,
     group: Option<String>,
-    mode: Option<String>,
+    mode: Option<u32>,
     target: Option<String>,
-    created: Option<String>,
-    modified: Option<String>,
+    created: Option<u64>,
+    modified: Option<u64>,
     text: Option<Text>,
-    accessed: Option<String>,
+    opened: Option<u64>,
     dimensions: Option<(u32, u32)>,
     allowed: Option<bool>,
 }
@@ -27,14 +27,9 @@ fn inspect(file: &File, preview: bool, formatted: bool) -> Result<Metadata, glib
         FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
         Cancellable::NONE,
     )?;
-    let date = |attribute| {
-        if !info.has_attribute(attribute) {
-            return None;
-        }
-        glib::DateTime::from_unix_local(info.attribute_uint64(attribute) as i64)
-            .and_then(|time| time.format("%x %X"))
-            .ok()
-            .map(String::from)
+    let time = |attribute| {
+        info.has_attribute(attribute)
+            .then(|| info.attribute_uint64(attribute))
     };
     let text = if preview && info.file_type() == FileType::Regular {
         text::read(file, formatted, false)?
@@ -64,21 +59,21 @@ fn inspect(file: &File, preview: bool, formatted: bool) -> Result<Metadata, glib
     Ok(Metadata {
         location: file.parse_name().into(),
         identity,
-        accessed: date("time::access"),
+        opened: time("time::access"),
         dimensions,
         allowed,
         owner: info.attribute_string("owner::user").map(String::from),
         group: info.attribute_string("owner::group").map(String::from),
         mode: info
             .has_attribute("unix::mode")
-            .then(|| format!("{:04o}", info.attribute_uint32("unix::mode") & 0o7777)),
+            .then(|| info.attribute_uint32("unix::mode") & 0o777),
         target: info
             .has_attribute("standard::symlink-target")
             .then(|| info.symlink_target())
             .flatten()
             .map(|path| glib::filename_display_name(path).into()),
-        created: date("time::created"),
-        modified: date("time::modified"),
+        created: time("time::created"),
+        modified: time("time::modified"),
         text,
     })
 }
@@ -228,13 +223,7 @@ pub(super) fn usage(out: Sender, json: &str) {
         return;
     };
     gio::spawn_blocking(move || {
-        let space = path
-            .to_str()
-            .and_then(rover_lib::drive_usage)
-            .map(|stats| stats.map(|value| String::from(glib::format_size(value))));
-        out.send(
-            "rover.usage",
-            &(uri, String::from(glib::filename_display_name(&path)), space),
-        );
+        let space = path.to_str().and_then(rover_lib::drive_usage);
+        out.send("rover.usage", &(uri, space));
     });
 }

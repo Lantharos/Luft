@@ -1,9 +1,6 @@
+import type { Child } from "@lantharos/adler";
 import { colors } from "@luft/kontur";
 import { dark, shell } from "../shared/materials";
-
-const WIDTH = 136;
-const HEIGHT = 96;
-const EDGE = 8;
 
 function Padlock({ locked }: { locked: () => boolean }) {
   const metal = () => (locked() ? colors.accent : dark);
@@ -38,29 +35,34 @@ function Padlock({ locked }: { locked: () => boolean }) {
   );
 }
 
-/** The drive in this computer, filling up while it’s being encrypted. */
-export function DrivePicture({ locked, progress }: { locked: () => boolean; progress: () => number }) {
+interface DriveProps {
+  locked: () => boolean;
+  progress: () => number;
+  /** What its label says. */
+  children: Child;
+}
+
+/** The drive in this computer, its label filling up while it’s being encrypted. */
+export function Drive({ locked, progress, children }: DriveProps) {
   return (
-    <view class="w-[156px] h-[112px] shrink-0 items-center justify-center">
-      <view class="rounded-row items-center justify-center" style={{ ...shell, width: WIDTH, height: HEIGHT }}>
-        {[EDGE, WIDTH - EDGE - 5].map((x) =>
-          [EDGE, HEIGHT - EDGE - 5].map((y) => (
-            <view
-              class="absolute size-[5px] rounded-full"
-              style={{ round: true, background: dark, inset: [y, null, null, x] }}
-            />
-          )),
-        )}
+    <view class="items-stretch gap-3 rounded-row p-3" style={{ ...shell, minHeight: 124 }}>
+      <view class="flex-col justify-between w-2.5">
+        {Array.from({ length: 13 }, (_, i) => (
+          <view class="w-full h-1" style={{ background: i === 9 ? undefined : colors.accent }} />
+        ))}
+      </view>
+      <view class="w-[92px] shrink-0 rounded-small bg-recess items-center justify-center">
+        <Padlock locked={locked} />
+      </view>
+      <view class="grow w-0 rounded-small bg-recess overflow-hidden items-center">
         <view
-          class="overflow-hidden rounded-small bg-recess items-center justify-center"
-          style={{ width: WIDTH - 40, height: HEIGHT - 16 }}
-        >
-          <view
-            class="absolute left-0 top-0 bottom-0"
-            style={() => ({ width: (WIDTH - 40) * progress(), background: colors.selected, settle: "smooth" })}
-          />
-          <Padlock locked={locked} />
-        </view>
+          class="absolute left-0 top-0 bottom-0 bg-selected"
+          style={() => ({ width: `${progress() * 100}%`, settle: "smooth" })}
+        />
+        {children}
+      </view>
+      <view class="w-3 flex-col justify-center">
+        <view class="absolute size-6 rounded-full bg-surface" style={{ round: true, inset: [null, -24, null, null] }} />
       </view>
     </view>
   );

@@ -28,7 +28,7 @@ import { computer } from "../../shared/system";
 import type { Failure, Firewall, Network, WifiNetwork, Wired } from "../../shared/types";
 import { allowedPath } from "../../shell/visibility";
 import { activeTint, tint } from "../../shared/tints";
-import { RouterPicture } from "../pictures";
+import { Route } from "../pictures";
 import { channelOf } from "./channel";
 import { connectionDetails, SignalBars, speed } from "./details";
 import { firewall } from "./firewall";
@@ -150,7 +150,6 @@ export function NetworkPage({ editProfile }: Navigation) {
   };
   const overview = (
     <Header
-      picture={<RouterPicture wired={() => !!wired()} strength={waves} />}
       title={title}
       detail={summary}
       action={
@@ -344,6 +343,7 @@ export function NetworkPage({ editProfile }: Navigation) {
     return (
       <Sections>
         <view class="flex-col gap-3">
+          <Route wired={() => !!wired()} strength={waves} />
           {overview}
           {traffic}
         </view>

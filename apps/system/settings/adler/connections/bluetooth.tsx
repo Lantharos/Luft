@@ -25,10 +25,9 @@ import {
 } from "@luft/kontur";
 import { createTask, run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
-import { Header } from "../shared/header";
 import { computer } from "../shared/system";
 import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../shared/types";
-import { BluetoothPicture } from "./pictures";
+import { Gathering } from "./pictures";
 
 const icons: Record<string, string> = {
   gamepad: "gamepad-2",
@@ -38,6 +37,8 @@ const icons: Record<string, string> = {
   other: "bluetooth",
 };
 type Adapter = NonNullable<Bluetooth["adapter"]>;
+/** As many as fit around the computer. */
+const MOST = 4;
 const VISIBLE_FOR = [120, 300, 600, 0];
 
 function Pairing({ request: { id, name, kind, code, device }, close }: { request: PairingRequest; close: () => void }) {
@@ -230,12 +231,11 @@ export function BluetoothPage() {
   const powered = createMemo(() => !!adapter()?.powered);
   const discoverable = createMemo(() => !!adapter()?.discoverable);
   const blocked = createMemo(() => !!state()?.hardwareBlocked);
-  const connected = createMemo(() => {
-    const names =
-      state()
-        ?.paired.filter((device) => device.connected)
-        .map((device) => device.name) ?? [];
-    return names.length > 0 && t("settings-bluetooth-connected") + " · " + names.join(", ");
+  const joined = createMemo(() => {
+    const devices = state()?.paired.filter(({ connected }) => connected) ?? [];
+    return devices.length
+      ? devices.slice(0, MOST).map(({ kind }) => icons[kind] ?? kind)
+      : ["smartphone", "headphones"];
   });
   const off = t("settings-bluetooth-hardware-off");
   return () => {
@@ -243,17 +243,19 @@ export function BluetoothPage() {
     if (!present()) return () => <Empty icon="bluetooth" title={blocked() ? off : t("settings-bluetooth-missing")} />;
     return (
       <Sections>
-        <Header
-          picture={<BluetoothPicture on={powered} />}
-          title={() => adapter()?.name}
-          detail={() => (blocked() ? off : connected())}
-          action={() =>
-            !preview &&
-            !blocked() && (
-              <Switch label={t("settings-page-bluetooth")} checked={powered} onChange={(on) => run("power", on)} />
-            )
-          }
-        />
+        <view class="flex-col items-center gap-2 pt-2">
+          <Gathering on={powered} icons={joined} />
+          <view class="items-center gap-3">
+            <view class="text-page font-semibold">{() => adapter()?.name}</view>
+            {() =>
+              !preview &&
+              !blocked() && (
+                <Switch label={t("settings-page-bluetooth")} checked={powered} onChange={(on) => run("power", on)} />
+              )
+            }
+          </view>
+          {() => blocked() && <view class="text-body text-muted">{off}</view>}
+        </view>
         {() => {
           const paired = state()!.paired;
           return (

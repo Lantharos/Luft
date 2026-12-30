@@ -3,7 +3,9 @@ import { IconButton } from "@luft/kontur";
 
 interface HeaderProps {
   /** A drawing of what the page is about, as it stands now. */
-  picture: Child;
+  picture?: Child;
+  /** Puts the picture at the end instead. */
+  mirrored?: boolean;
   title: Child;
   detail?: Child;
   /** Says what changing the title does, when it can change. */
@@ -13,10 +15,10 @@ interface HeaderProps {
 }
 
 /** Who or what a page is about, and how it stands. */
-export function Header({ picture, title, detail, rename, action }: HeaderProps) {
+export function Header({ picture, mirrored, title, detail, rename, action }: HeaderProps) {
   return (
-    <view class="items-center gap-5 px-3 py-2">
-      {picture}
+    <view class="w-full items-center gap-5 px-3 py-2">
+      {!mirrored && picture}
       <view class="grow w-0 flex-wrap items-center gap-3">
         <view class="grow w-0 flex-col gap-1" style={{ minWidth: 210 }}>
           <view class="items-center gap-1.5">
@@ -30,6 +32,7 @@ export function Header({ picture, title, detail, rename, action }: HeaderProps) 
         </view>
         {action && <view class="shrink-0 items-center gap-2">{action}</view>}
       </view>
+      {mirrored && picture}
     </view>
   );
 }

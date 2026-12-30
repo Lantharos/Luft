@@ -51,11 +51,12 @@ function Safety() {
     const { safe, title, detail } = summary;
     return (
       <Header
+        mirrored
         picture={
-          <ComputerPicture>
+          <ComputerPicture size={1.5}>
             <Icon
               name={safe ? "shield-check" : "shield-alert"}
-              size={42}
+              size={64}
               color={safe ? "#ffffff" : colors.warning.dark}
             />
           </ComputerPicture>

@@ -15,7 +15,6 @@ import {
   t,
 } from "@luft/kontur";
 import type { Release } from "../shared/types";
-import { Header } from "../shared/header";
 import { computer } from "../shared/system";
 import { versionName } from "../system/about";
 import { ComputerPicture } from "../system/computer";
@@ -87,24 +86,23 @@ function Overview({ data }: { data: Image }) {
   return (
     <>
       <view class="flex-col gap-2">
-        <Header
-          picture={
-            <ComputerPicture>
-              {() =>
-                work() ? (
-                  <view class="w-20">
-                    <UpdateMeter />
-                  </view>
-                ) : (
-                  <Icon name={statusIcon(data)} size={38} color="#ffffff" />
-                )
-              }
-            </ComputerPicture>
-          }
-          title={() => work() ?? summary(data)}
-          detail={() => [installed, detail(data)].filter(Boolean).join(" · ")}
-          action={<UpdateAction data={data} />}
-        />
+        <view class="flex-col items-center gap-4 pt-2 pb-4">
+          <ComputerPicture size={2.3}>
+            <view class="flex-col items-center gap-3 px-5 w-full">
+              {() => !work() && <Icon name={statusIcon(data)} size={44} color="#ffffff" />}
+              <view class="w-full justify-center text-title font-semibold text-center text-[#ffffff]">
+                {() => work() ?? summary(data)}
+              </view>
+              <view style={{ width: 180 }}>
+                <UpdateMeter />
+              </view>
+            </view>
+          </ComputerPicture>
+          <view class="text-body text-muted text-center">
+            {() => [installed, detail(data)].filter(Boolean).join(" · ")}
+          </view>
+          <UpdateAction data={data} />
+        </view>
         {!!release.notes?.length && (
           <NavTile icon="sparkles" label={t("settings-updates-see-new")} onClick={() => showNotes(release)} />
         )}

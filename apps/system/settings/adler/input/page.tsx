@@ -7,7 +7,7 @@ import { tint } from "../shared/tints";
 import { PrinterPicture } from "../printers/picture";
 import { Keycaps, MouseBody, Tablet } from "./drawings";
 
-const devices = { keyboard: Keycaps, mouse: MouseBody, pen: Tablet, printers: () => <PrinterPicture printing /> };
+const devices = { keyboard: Keycaps, mouse: MouseBody, pen: Tablet, printers: PrinterPicture };
 
 /** What’s connected, and how to talk to this computer instead. */
 export function Devices({ visible, open }: Navigation) {

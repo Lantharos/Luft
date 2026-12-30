@@ -2,14 +2,13 @@ import { feed } from "@lantharos/adler";
 import { Button, Empty, Group, Loading, Row, Section, Sections, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
-import { Header } from "../shared/header";
 import { computer } from "../shared/system";
 import { ago } from "../shared/time";
 import type { Printer, PrintersState, PrintJob } from "../shared/types";
 import { addPrinter } from "./add";
-import { COLOR_MODES, needsAttention, papers, PROCESSING, SIDES, statusLabel } from "./details";
-import { PrinterPicture } from "./picture";
-import { ink, Supplies } from "./supplies";
+import { COLOR_MODES, needsAttention, papers, SIDES, statusLabel } from "./details";
+import { PrintedPage } from "./picture";
+import { Supplies } from "./supplies";
 
 const HELD = 4;
 const PRINTING = 5;
@@ -76,26 +75,21 @@ function PrinterCard({ printer }: { printer: Printer }) {
   const detail = [t(statusLabel(printer)), location, printer.default && t("settings-printers-default")];
   return (
     <view class="flex-col gap-2">
-      <Header
-        picture={
-          <PrinterPicture
-            printing={printer.state === PROCESSING}
-            problem={needsAttention(printer)}
-            inks={markers.flatMap(([, , color]) => ink(color) ?? [])}
-          />
-        }
-        title={description || name}
-        detail={detail.filter(Boolean).join(" · ")}
-        action={
-          !preview && (
-            <>
-              <Action label={t("settings-printers-test-page")} op="test" data={() => name} />
-              <Button label={t("settings-printers-remove")} onClick={() => remove(name)} />
-            </>
-          )
-        }
-      />
-      {markers.length > 0 && <Supplies markers={markers} />}
+      <view class="flex-col items-center gap-4 pt-1 pb-3">
+        <PrintedPage problem={needsAttention(printer)}>
+          <view class="flex-col items-center gap-0.5">
+            <view class="text-title font-semibold text-center text-[#1d1c1b]">{description || name}</view>
+            <view class="text-body text-center text-[#1d1c1bb0]">{detail.filter(Boolean).join(" · ")}</view>
+          </view>
+          {markers.length > 0 && <Supplies markers={markers} />}
+        </PrintedPage>
+        {!preview && (
+          <view class="gap-2">
+            <Action label={t("settings-printers-test-page")} op="test" data={() => name} />
+            <Button label={t("settings-printers-remove")} onClick={() => remove(name)} />
+          </view>
+        )}
+      </view>
       {!preview && <Options printer={printer} />}
     </view>
   );

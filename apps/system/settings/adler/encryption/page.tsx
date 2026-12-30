@@ -3,7 +3,7 @@ import { Header } from "../shared/header";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
 import { confirm, manageDrives, restart } from "../system/action";
-import { DrivePicture } from "./drive";
+import { Drive } from "./drive";
 import { Protections } from "./startup";
 import { security, type Disk, type Drives } from "./state";
 import { turnOn } from "./turnOn";
@@ -64,25 +64,26 @@ export function Encryption({ open, visible }: Navigation) {
     const how = summary(disk, trust.startup.withoutKey);
     return (
       <Sections>
-        <Header
-          picture={<DrivePicture locked={() => settled && encrypted} progress={() => (settled ? 0 : disk.progress)} />}
-          title={settled ? t(encrypted ? "settings-home-encrypted" : "settings-home-not-encrypted") : how}
-          detail={settled && how}
-          action={
-            waiting ? (
-              <>
-                {!required && <Button label={t("settings-encryption-dont-encrypt")} onClick={cancel} />}
-                <Button primary label={t("settings-protection-restart")} onClick={restart} />
-              </>
-            ) : (
-              encrypting === "no" &&
-              !encrypted &&
-              disk.canEncrypt && (
-                <Button primary label={t("settings-encryption-turn-on")} onClick={() => turnOn(disk.tpmUnlocks)} />
+        <Drive locked={() => settled && encrypted} progress={() => (settled ? 0 : disk.progress)}>
+          <Header
+            title={settled ? t(encrypted ? "settings-home-encrypted" : "settings-home-not-encrypted") : how}
+            detail={settled && (encrypted || waiting || !disk.canEncrypt) && how}
+            action={
+              waiting ? (
+                <>
+                  {!required && <Button label={t("settings-encryption-dont-encrypt")} onClick={cancel} />}
+                  <Button primary label={t("settings-protection-restart")} onClick={restart} />
+                </>
+              ) : (
+                encrypting === "no" &&
+                !encrypted &&
+                disk.canEncrypt && (
+                  <Button primary label={t("settings-encryption-turn-on")} onClick={() => turnOn(disk.tpmUnlocks)} />
+                )
               )
-            )
-          }
-        />
+            }
+          />
+        </Drive>
         {required && encrypted && (
           <NavTile
             icon="building-2"

@@ -1,6 +1,6 @@
 import { colors, Icon } from "@luft/kontur";
-import { dark, edge, metal, shell } from "../shared/materials";
-import { Backdrop } from "../wallpaper/current";
+import { dark, metal, shell } from "../shared/materials";
+import { ComputerPicture } from "../system/computer";
 
 const lit = (on: boolean) => ({ background: on ? colors.accent : colors.control, settle: "smooth" as const });
 
@@ -34,8 +34,7 @@ interface RouterProps {
   wired: () => boolean;
 }
 
-/** The router this computer is on, by air or by cable. */
-export function RouterPicture({ strength, wired }: RouterProps) {
+function Router({ strength, wired }: RouterProps) {
   return (
     <view class="w-[156px] h-[112px] shrink-0">
       {() => !wired() && <Waves strength={strength} />}
@@ -67,38 +66,71 @@ export function RouterPicture({ strength, wired }: RouterProps) {
   );
 }
 
-function Headphones() {
+/** Dots through the air, or a cable. */
+function Link({ on, cable }: { on: () => boolean; cable: () => boolean }) {
   return (
-    <view class="w-14 h-14">
-      <view class="absolute overflow-hidden" style={{ width: 46, height: 26, inset: [2, null, null, 5] }}>
-        <view style={{ width: 46, height: 60, radius: 23, round: true, borderWidth: 5, borderColor: metal }} />
-      </view>
-      {[1, 39].map((x) => (
-        <view class="absolute w-4 rounded-small" style={{ background: dark, height: 28, inset: [24, null, null, x] }} />
-      ))}
+    <view class="grow items-center justify-around" style={{ maxWidth: 110 }}>
+      {() =>
+        cable() ? (
+          <view class="grow h-1 rounded-full" style={() => lit(on())} />
+        ) : (
+          [0, 1, 2, 3, 4].map(() => (
+            <view class="size-1.5 rounded-full" style={() => ({ round: true, ...lit(on()) })} />
+          ))
+        )
+      }
     </view>
   );
 }
 
-/** A phone and headphones, joined while Bluetooth is on. */
-export function BluetoothPicture({ on }: { on: () => boolean }) {
+/** The way from this computer to the internet. */
+export function Route({ strength, wired }: RouterProps) {
+  const on = () => wired() || strength() > 0;
   return (
-    <view class="w-[156px] h-[112px] shrink-0 items-center justify-center gap-2.5">
-      <view
-        class="overflow-hidden items-center justify-center bg-recess"
-        style={{ width: 52, height: 98, radius: 11, borderWidth: 3, borderColor: edge, boxShadow: shell.boxShadow }}
-      >
-        <view class="absolute inset-0" style={() => ({ opacity: on() ? 1 : 0.25, settle: "smooth" })}>
-          <Backdrop />
-        </view>
-        <Icon name="bluetooth" size={24} color="#ffffff" />
-      </view>
-      <view class="gap-1">
-        {[0, 1, 2].map(() => (
-          <view class="size-1.5 rounded-full" style={() => ({ round: true, ...lit(on()) })} />
-        ))}
-      </view>
-      <Headphones />
+    <view class="w-full items-center justify-center gap-4">
+      <ComputerPicture size={0.8} />
+      <Link on={on} cable={wired} />
+      <Router strength={strength} wired={wired} />
+      <Link on={on} cable={() => true} />
+      <Icon name="globe" size={76} color={() => (on() ? colors.accent : colors.control)} />
+    </view>
+  );
+}
+
+function Joined({ on, name, before }: { on: () => boolean; name: string; before: boolean }) {
+  const device = (
+    <view class="size-14 rounded-full items-center justify-center" style={() => lit(on())}>
+      <Icon name={name} size={28} color={() => (on() ? colors.accentText : colors.muted)} />
+    </view>
+  );
+  const dots = (
+    <view class="gap-1.5">
+      {[0, 1, 2].map(() => (
+        <view class="size-1.5 rounded-full" style={() => ({ round: true, ...lit(on()) })} />
+      ))}
+    </view>
+  );
+  return <view class="items-center gap-3">{before ? [device, dots] : [dots, device]}</view>;
+}
+
+/** This computer among the devices joined to it. */
+export function Gathering({ on, icons }: { on: () => boolean; icons: () => string[] }) {
+  const side = (first: number) => (
+    <view class="flex-col gap-3 justify-center">
+      {() =>
+        icons()
+          .filter((_, i) => i % 2 === first)
+          .map((name) => <Joined on={on} name={name} before={!first} />)
+      }
+    </view>
+  );
+  return (
+    <view class="items-center justify-center gap-3">
+      {side(0)}
+      <ComputerPicture size={1.3}>
+        <Icon name="bluetooth" size={48} color={() => (on() ? "#ffffff" : "#ffffff60")} />
+      </ComputerPicture>
+      {side(1)}
     </view>
   );
 }

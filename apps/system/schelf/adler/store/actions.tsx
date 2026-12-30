@@ -1,5 +1,6 @@
 import { accepted } from "../management/activity.tsx";
 import { locked, Managed } from "../permissions/policy.tsx";
+import { Abilities } from "../permissions/abilities.tsx";
 import { permissions as listPermissions, type Access } from "./access.ts";
 import { after, batch, onCleanup, createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
 import { Button, Dialog, Scroll, t } from "@luft/porcelain";
@@ -150,7 +151,9 @@ export function Review(compact: boolean) {
   };
   const permissions = listPermissions(action);
   const description = full
-    ? "full-unsandboxed"
+    ? action.reason
+      ? "full-declared"
+      : "full-unsandboxed"
     : action.inShell
       ? "approved"
       : action.extension
@@ -171,7 +174,7 @@ export function Review(compact: boolean) {
     );
     return compact ? rows : scroll(rows, 140);
   };
-  const access = <view class="text-muted">{permissions.join(" · ")}</view>;
+  const access = <Abilities rows={permissions} />;
   const body = (
     <view class="flex-col gap-2 text-sm">
       {() => denied() && <Managed />}
@@ -179,10 +182,16 @@ export function Review(compact: boolean) {
       {!!action.details?.length && list(action.details)}
       {message && <view>{message}</view>}
       {(full || action.extension || action.access) && (
-        <view>{t("app-consent-" + description, { name: replacement ?? name })}</view>
+        <view>{t("app-consent-" + description, { name: replacement ?? name, reason: action.reason ?? "" })}</view>
       )}
       {permissions.length > 0 &&
-        (compact ? access : scroll(access, Math.min(144, (permissions.join(" · ").length / 42) * 20 + 30)))}
+        (compact ? (
+          access
+        ) : (
+          <view class="min-h-0 flex-col" style={{ maxHeight: 245 }}>
+            <Scroll>{access}</Scroll>
+          </view>
+        ))}
       {!!action.size && <view class="text-muted">{t("app-consent-size", { size: size(action.size) })}</view>}
       {() => error() && <view class="text-text">{error()}</view>}
     </view>
@@ -190,6 +199,7 @@ export function Review(compact: boolean) {
   return (
     <Dialog
       title={action.title ?? title}
+      width={permissions.length ? 480 : undefined}
       onClose={close}
       actions={
         <>

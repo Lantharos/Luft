@@ -25,7 +25,13 @@ interface Update {
   to?: string;
   size: number;
   platform: boolean;
-  store?: Access & { consent: Access; replacement?: string; widens: boolean; movesInside: boolean; movesOut: boolean };
+  store?: Access & {
+    consent: Access & { permissions?: { unsandboxed?: string } };
+    replacement?: string;
+    widens: boolean;
+    movesInside: boolean;
+    movesOut: boolean;
+  };
 }
 
 function needsReview({ store }: Update) {
@@ -51,6 +57,7 @@ function actionFor(entry: Update, group: Update[], revision: number) {
     inShell: store?.inShell,
     extension: store?.consent.extension,
     fullAccess: store?.consent.fullAccess,
+    reason: store?.consent.permissions?.unsandboxed,
     replacement: store?.replacement,
   };
 }

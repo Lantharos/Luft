@@ -8,7 +8,7 @@ interface ReleaseProps {
   show: (item: Item) => void;
 }
 
-export function Availability({ page, show }: ReleaseProps) {
+export function Availability({ page, show, installed }: ReleaseProps & { installed: boolean }) {
   const next = page.replacedBy;
   return (
     <>
@@ -41,7 +41,10 @@ export function Availability({ page, show }: ReleaseProps) {
         </view>
       )}
       {page.endedChannel && page.channel && (
-        <view class="text-muted">{t("app-channel-ended", { ended: page.endedChannel, channel: page.channel })}</view>
+        <view class="text-muted">
+          {t("app-channel-ended", { ended: page.endedChannel, channel: page.channel })}
+          {installed && " " + t("app-channel-keep-ended", { channel: page.channel })}
+        </view>
       )}
     </>
   );

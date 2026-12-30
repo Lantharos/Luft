@@ -7,6 +7,7 @@ import { day, details, inventory, path, preview, size as bytes, sourceName } fro
 import { Preferences } from "./management/preferences.tsx";
 import { ExtensionControl } from "./management/extensions.tsx";
 import { locked, Managed, unavailable } from "./permissions/policy.tsx";
+import { AccessDialog } from "./permissions/abilities.tsx";
 import { Availability, Release } from "./store/release.tsx";
 import { Channels } from "./store/channel.tsx";
 import { confirm, remove } from "./store/actions.tsx";
@@ -223,6 +224,18 @@ export function Details({
         : item.kind === "installed"
           ? undefined
           : "schelf.store";
+  const access = {
+    access: page?.access,
+    extension: page?.extension,
+    inShell: page?.inShell,
+    fullAccess: item.origin === "fedora" || (!!page?.installer && !page.access && !page.extension),
+    reason: page?.declared?.unsandboxed,
+  };
+  const inspect =
+    page &&
+    record?.source !== "flatpak" &&
+    record?.source !== "appImage" &&
+    (access.access || access.extension || access.fullAccess);
   const install = (key: string) =>
     confirm({
       kind: "install",
@@ -230,10 +243,7 @@ export function Details({
       key,
       source,
       size: page?.size,
-      access: page?.access,
-      extension: page?.extension,
-      inShell: page?.inShell,
-      fullAccess: item.origin === "fedora" || (!!page?.installer && !page.access && !page.extension),
+      ...access,
     });
   const plan = page?.plan;
   const restricted = page?.withdrawn || page?.replacedBy || page?.needsLuft || page?.needsReview?.length;
@@ -321,10 +331,10 @@ export function Details({
           )}
         />
       </ProductHeader>
-      {page && <Availability page={page} show={show} />}
+      {page && <Availability page={page} show={show} installed={!!record} />}
       {noRelease &&
         (chooseChannel ? (
-          <Channels id={item.id} page={page} unavailable />
+          <Channels id={item.id} page={page} unavailable installed={false} />
         ) : (
           <view class="text-muted">{t("product-unavailable")}</view>
         ))}
@@ -347,9 +357,20 @@ export function Details({
       {!pulled && record && <AvailableUpdate record={record} />}
       {!pulled && record?.source === "extension" && <ExtensionControl id={record.id} />}
       <Preferences name={item.name} record={record} desktop={ready ? launchId : undefined} />
-      {chooseChannel && !noRelease && (
+      {(inspect || (chooseChannel && !noRelease)) && (
         <view class="flex-col bg-raised rounded-[16px] p-1">
-          <Channels id={item.id} page={page} />
+          {inspect && (
+            <view
+              class="items-center gap-3 rounded-xl px-3 h-11 hover:bg-hover active:bg-selected"
+              accessibility={{ role: "button", label: t("store-permissions") }}
+              onClick={() => read(() => () => <AccessDialog access={access} close={close} />)}
+            >
+              <view class="grow">{t("store-permissions")}</view>
+              {access.fullAccess && <view class="text-muted text-sm">{t("app-full-access")}</view>}
+              <Icon name="go-next" size={16} />
+            </view>
+          )}
+          {chooseChannel && !noRelease && <Channels id={item.id} page={page} installed={!!record} />}
         </view>
       )}
       {response?.error && (

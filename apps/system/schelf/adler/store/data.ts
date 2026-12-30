@@ -47,6 +47,8 @@ export interface Product extends Access {
   notes?: string;
   published?: string | number;
   endedChannel?: string;
+  releaseChannel?: string;
+  declared?: { unsandboxed?: string };
   download?: { url: string; name: string; size: number };
   withdrawn?: boolean;
   needsLuft?: string;

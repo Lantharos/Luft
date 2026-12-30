@@ -14,6 +14,7 @@ interface Drive {
   pluggedIn?: boolean;
 }
 interface Places {
+  restart: boolean | null;
   folders: { path: string; readOnly: boolean }[];
   drives: Drive[];
   available: Response<Drive[]>;
@@ -157,11 +158,14 @@ export function OptionsDialog() {
   const target = active();
   if (!target) return null;
   const { key, name } = target;
-  const [busy, wait] = createSignal(false);
+  const [pending, wait] = createSignal("");
+  const busy = () => !!pending();
+  const [restart, offerRestart] = createSignal(false);
   const [value, setValue] = createSignal<Launcher | Places | Services | null>(null);
   const [error, fail] = createSignal("");
   const send: Send = (action, detail) => {
-    wait(true);
+    if (untrack(busy)) return;
+    wait(action ?? "loading");
     fail("");
     post("schelf.options", { ...detail, key, action });
   };
@@ -169,9 +173,12 @@ export function OptionsDialog() {
   createEffect(() => {
     const response = reply();
     if (!response || response === last || response.key !== key) return;
-    if (response.data) setValue(response.data);
+    if (response.data) {
+      setValue(response.data);
+      if ("restart" in response.data && response.data.restart !== null) offerRestart(response.data.restart);
+    }
     fail(response.error ?? "");
-    wait(false);
+    wait("");
   });
   send();
   const close = () => {
@@ -190,7 +197,7 @@ export function OptionsDialog() {
     >
       {() => {
         const data = value();
-        if (busy())
+        if (busy() && pending() !== "restart")
           return (
             <view class="justify-center h-20">
               <Spinner />
@@ -230,6 +237,20 @@ export function OptionsDialog() {
           </view>
         );
       }}
+      {() =>
+        restart() && (
+          <view class="items-center gap-3">
+            <view class="grow w-0 text-sm text-muted">{t("app-restart-description")}</view>
+            <Button
+              primary
+              label={t("app-restart-named", { name })}
+              busy={() => pending() === "restart"}
+              disabled={busy}
+              onClick={() => send("restart")}
+            />
+          </view>
+        )
+      }
       {() => error() && <view class="text-muted text-sm">{error()}</view>}
     </Dialog>
   );

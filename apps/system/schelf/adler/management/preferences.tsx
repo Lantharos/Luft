@@ -2,6 +2,7 @@ import { desktopAllowed } from "../permissions/policy.tsx";
 import { options } from "../permissions/panel.tsx";
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
 import { Button, colors, Dialog, Icon, Scroll, Spinner, Switch, t } from "@luft/porcelain";
+import { Abilities } from "../permissions/abilities.tsx";
 import { permissions, type Access } from "../store/access.ts";
 import { preview, type Installed, type Response } from "../store/data.ts";
 
@@ -181,13 +182,13 @@ export function PreferenceDialog() {
                 {toggle("x11", t("app-sandbox-x11"), !!granted.sockets?.includes("x11"))}
               </>
             )}
-            <view class="h-[98px] mt-2">
-              <Scroll>
-                <view class="text-sm text-muted">{permissions(state).join(" · ")}</view>
-              </Scroll>
-            </view>
           </>
         )}
+        <view class="mt-2 flex-col min-h-0" style={{ maxHeight: state.fullAccess ? 240 : 148 }}>
+          <Scroll>
+            <Abilities rows={permissions(state)} />
+          </Scroll>
+        </view>
       </view>
     );
   };
@@ -223,7 +224,11 @@ export function PreferenceDialog() {
         return (
           <view class="flex-col gap-2">
             <view>{t("app-full-access-consent-description", { name })}</view>
-            <view class="text-muted">{t("store-all-access")}</view>
+            <view class="flex-col min-h-0" style={{ maxHeight: 240 }}>
+              <Scroll>
+                <Abilities rows={permissions({ fullAccess: true })} />
+              </Scroll>
+            </view>
           </view>
         );
       if (desktop)

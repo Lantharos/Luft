@@ -1,4 +1,5 @@
-import { t } from "@luft/porcelain";
+import { formats, t } from "@luft/porcelain";
+import { permissionRows, type Permissions } from "../../src/lib/app/permissionRows.ts";
 
 export interface Extension {
   permissions: string[];
@@ -12,130 +13,104 @@ interface Bus {
   own?: string[];
 }
 
-interface Permissions {
-  sockets?: string[];
-  shared?: string[];
-  devices?: string[];
-  filesystems?: string[];
-  sessionBus?: string[];
-  systemBus?: string[];
+type Grants = Partial<Permissions> & {
   "session-bus"?: Bus;
   "system-bus"?: Bus;
-}
+};
 
 export interface Access {
-  access?: Permissions;
+  access?: Grants;
   extension?: Extension;
   inShell?: boolean;
   fullAccess?: boolean;
+  reason?: string;
 }
 
+export interface Ability {
+  icon: string;
+  title: string;
+  description?: string;
+}
+
+const extensionIcons: Record<string, string> = {
+  wallpaper: "image",
+  "quick-settings": "toggle-right",
+  taskbar: "panel-bottom",
+  search: "search",
+  notifications: "bell",
+  weather: "cloud-sun",
+  location: "map-pin",
+  media: "music",
+  popups: "panel-top",
+  typing: "keyboard",
+  sounds: "volume-2",
+  "audio-levels": "audio-lines",
+  calls: "phone",
+  "locked-sounds": "lock",
+  "input-sounds": "keyboard",
+  "do-not-disturb": "bell-off",
+  "screen-effects": "sparkles",
+  clipboard: "clipboard",
+  "file-actions": "list-plus",
+  calendar: "calendar",
+};
+
+const list = new Intl.ListFormat(formats, { type: "conjunction" });
 function extensionAccess(extension: Extension) {
   const { permissions, network, listen, helper } = extension;
-  const list = permissions.map((name) => t("extension-access-" + name));
-  if (helper) list.push(t("extension-access-helper"));
-  if (network.length) list.push(t("extension-access-network", { hosts: network.join(", ") }));
+  const rows = permissions.map((name) => ({
+    icon: extensionIcons[name] ?? "shield-check",
+    title: extensionIcons[name] ? t("extension-access-" + name) : name,
+  }));
+  if (network.length)
+    rows.push({ icon: "globe", title: t("extension-access-network", { hosts: list.format(network) }) });
   if (listen.length)
-    list.push(
-      t("extension-access-listen", {
+    rows.push({
+      icon: "radio-tower",
+      title: t("extension-access-listen", {
         count: listen.length,
-        ports: listen.map((item) => item.port + "/" + item.protocol).join(", "),
+        ports: list.format(listen.map((item) => item.port + "/" + item.protocol)),
       }),
-    );
-  return list.length ? list : [t("extension-access-basics")];
+    });
+  if (helper) rows.push({ icon: "cpu", title: t("extension-access-helper") });
+  return rows.length ? rows : [{ icon: "shield-check", title: t("extension-access-basics") }];
 }
 
-const names: Record<string, string> = {
-  network: "internet",
-  all: "all-devices",
-  usb: "usb",
-  serial: "serial",
-  input: "input",
-  microphone: "microphone",
-  camera: "camera",
-  windows: "windows",
-  pulseaudio: "sound",
-  playback: "sound",
-  x11: "x11",
-  "ssh-auth": "keys",
-  "gpg-agent": "keys",
-  cups: "printers",
-  home: "home",
-  "~": "home",
-  host: "all-files",
-  "xdg-download": "folder-downloads",
-  "xdg-documents": "folder-documents",
-  "xdg-pictures": "folder-pictures",
-  "xdg-videos": "folder-videos",
-  "xdg-music": "folder-music",
-  "xdg-desktop": "folder-desktop",
-  "org.freedesktop.secrets": "secrets",
-  "org.freedesktop.Flatpak": "outside-sandbox",
-  "system-bus": "outside-sandbox",
-  "session-bus": "outside-sandbox",
-};
-export function permissions({ access, extension, fullAccess, inShell }: Access) {
-  if (fullAccess) return [t("store-all-access")];
+function sandbox(access: Grants) {
+  const bus = (rule?: Bus) => [...(rule?.talk ?? []), ...(rule?.own ?? [])];
+  return permissionRows(
+    {
+      filesystems: access.filesystems ?? [],
+      sockets: access.sockets ?? [],
+      shared: access.shared ?? [],
+      devices: access.devices ?? [],
+      sessionBus: access.sessionBus ?? bus(access["session-bus"]),
+      systemBus: access.systemBus ?? bus(access["system-bus"]),
+    },
+    t,
+    formats,
+  );
+}
+
+export function permissions({ access, extension, fullAccess, inShell }: Access): Ability[] {
+  if (fullAccess)
+    return [
+      { icon: "folder", title: t("full-access-files") },
+      { icon: "usb", title: t("full-access-devices") },
+      { icon: "clipboard", title: t("full-access-clipboard") },
+      { icon: "key-round", title: t("full-access-keyring") },
+      { icon: "square-terminal", title: t("full-access-programs") },
+    ];
   if (inShell)
     return [
-      t("extension-inside-luft-input"),
-      t("extension-inside-luft-anything"),
+      { icon: "keyboard", title: t("extension-inside-luft-input") },
+      { icon: "shield-alert", title: t("extension-inside-luft-anything") },
       ...(extension ? extensionAccess(extension) : []),
     ];
   if (extension) return extensionAccess(extension);
-  if (!access) return [];
-  const listed = new Set<string>();
-  const add = (value: string) => {
-    if (!value.startsWith("!")) listed.add(Object.hasOwn(names, value) ? t("permission-" + names[value]) : value);
-  };
-  for (const file of access.filesystems ?? []) {
-    if (file.startsWith("!")) continue;
-    const place = file.replace(/:ro$/, "");
-    const label = Object.hasOwn(names, place) ? t("permission-" + names[place]) : place;
-    listed.add(file.endsWith(":ro") ? t("store-read-only", { place: label }) : label);
-  }
-  const bus = (rule?: Bus) => [...(rule?.talk ?? []), ...(rule?.own ?? [])];
-  for (const list of [
-    access.sockets,
-    access.shared,
-    access.devices,
-    access.sessionBus,
-    access.systemBus,
-    bus(access["session-bus"]),
-    bus(access["system-bus"]),
-  ]) {
-    for (const value of list ?? []) add(value);
-  }
-  return listed.size ? [...listed] : [t("store-no-access")];
+  return access ? sandbox(access) : [];
 }
 
-export function sensitiveAccess({
-  filesystems = [],
-  sockets = [],
-  devices = [],
-  sessionBus = [],
-  systemBus = [],
-}: Permissions) {
-  const bus = [...sessionBus, ...systemBus];
-  const files = filesystems.filter((path) => !/^(?:!|xdg-run|xdg-config|xdg-cache|xdg-data|\/run\/)/.test(path));
-  const folders = /^xdg-(?:download|documents|pictures|music|videos|desktop|public-share|templates)(?::|$)/;
-  const home = /^(?:home|~)(?::|$)/;
-  const fileAccess = files.some((path) => /^host(?:-os|-etc)?(?::|$)/.test(path))
-    ? [true]
-    : [
-        files.some((path) => home.test(path)),
-        files.some((path) => folders.test(path) && !path.endsWith(":ro")),
-        files.some((path) => !folders.test(path) && !home.test(path)),
-      ];
-  return [
-    ...fileAccess,
-    bus.includes("org.freedesktop.Flatpak") || sockets.includes("system-bus") || sockets.includes("session-bus"),
-    ...(devices.includes("all") ? [true] : [devices.includes("usb"), devices.includes("serial")]),
-    devices.includes("microphone"),
-    devices.includes("camera"),
-    devices.includes("windows"),
-    sockets.includes("x11") && !sockets.includes("fallback-x11") && !sockets.includes("wayland"),
-    sockets.includes("ssh-auth") || sockets.includes("gpg-agent"),
-    bus.includes("org.freedesktop.secrets"),
-  ].filter(Boolean).length;
+export function sensitiveAccess(access: Grants) {
+  return sandbox(access).filter((row) => row.notable).length;
 }

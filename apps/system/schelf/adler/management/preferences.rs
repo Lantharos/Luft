@@ -17,6 +17,21 @@ fn read(app: &InstalledApp) -> Result<Value, String> {
     Ok(json!({"fullAccess":full,"access":permissions}))
 }
 
+pub(super) fn needs_restart(app: &InstalledApp) -> Result<bool, String> {
+    Ok(app.desktop.is_some() && schelf_lib::native::running(&app.id)?)
+}
+
+pub(super) fn restart(app: &InstalledApp) -> Result<(), String> {
+    if !matches!(app.source, Source::AppImage | Source::Flatpak) {
+        return Err(luft_software::http::missing());
+    }
+    let desktop = app
+        .desktop
+        .as_deref()
+        .ok_or_else(luft_software::http::missing)?;
+    schelf_lib::native::restart(&app.id, desktop)
+}
+
 fn change(app: &InstalledApp, setting: &str, on: bool) -> Result<(), String> {
     if setting == "fullAccess" {
         return block_on(full_access::change(full_access::Change {
@@ -101,19 +116,11 @@ pub fn handle(
                         (request["setting"].as_str(), request["on"].as_bool())
                 {
                     if setting == "restart" {
-                        if !matches!(app.source, Source::AppImage | Source::Flatpak) {
-                            return Err(luft_software::http::missing());
-                        }
-                        let desktop = app
-                            .desktop
-                            .as_deref()
-                            .ok_or_else(luft_software::http::missing)?;
-                        schelf_lib::native::restart(&app.id, desktop)?;
+                        restart(app)?;
                     } else {
                         change(app, setting, on)?;
                         let mut state = read(app)?;
-                        state["restart"] =
-                            json!(app.desktop.is_some() && schelf_lib::native::running(&app.id)?);
+                        state["restart"] = json!(needs_restart(app)?);
                         return Ok(state);
                     }
                 }

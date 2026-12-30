@@ -17,6 +17,7 @@ fn main() {
         "../../packages/web/network/bridge/signal.ts",
         "../system/settings/src/lib/components/pickers/color/oklch.ts",
         "../../packages/web/ui/src/security/strength/level.ts",
+        "../system/schelf/src/lib/app/permissionRows.ts",
         "../system/schelf/src/lib/developer/pages/release/details.ts",
         "../system/schelf/src/lib/developer/pages/project/stats/scale.ts",
         "../system/rover/src/lib/file-manager/chooser-filter.ts",

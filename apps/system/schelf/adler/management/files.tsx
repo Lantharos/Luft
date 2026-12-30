@@ -4,6 +4,7 @@ import { app, createEffect, createSignal, feed, launch, post, quit, untrack, win
 import { Button, colors, Dialog, Icon, Scroll, Spinner, t } from "@luft/porcelain";
 import { completed, confirm, remove } from "../store/actions.tsx";
 import { FileProgress } from "./activity.tsx";
+import { Abilities } from "../permissions/abilities.tsx";
 import { permissions, sensitiveAccess, type Access } from "../store/access.ts";
 import { desktop, inventory, preview, size, type Installed, type Response } from "../store/data.ts";
 import type { Item } from "../catalog.ts";
@@ -41,7 +42,11 @@ interface Opened {
   permissions?: Access["access"];
   repository?: {
     added: boolean;
-    described: { file: string; sources: { name: string; url: string }[]; keys: { user: string; fingerprint: string }[] };
+    described: {
+      file: string;
+      sources: { name: string; url: string }[];
+      keys: { user: string; fingerprint: string }[];
+    };
   };
   repositoryError?: string;
   flathub?: { id: string; name: string; icon?: string; summary?: string };
@@ -95,7 +100,6 @@ function review(file: Opened) {
   }
   if (file.kind === "flatpakRepo" || file.kind === "flatpakRef") details.push(t("store-remote-trust"));
   if (file.url || file.origin) details.push(file.url || file.origin!);
-  if (file.unsandboxed) details.push(t("app-full-access-asks", { reason: file.unsandboxed }));
   return details;
 }
 
@@ -162,10 +166,11 @@ function Actions({ file, name, record }: { file: Opened; name: string; record?: 
       kind: update ? "update" : "install",
       name,
       access: file.permissions,
-      fullAccess: !!file.unsandboxed,
+      fullAccess: file.unsandboxed != null,
+      reason: file.unsandboxed,
       details: review(file),
       title: source ? t("source-trust-title", { name }) : unverified ? t("file-unverified-title", { name }) : undefined,
-      label: file.unsandboxed ? t("file-full-access-confirm") : label,
+      label: file.unsandboxed != null ? t("file-full-access-confirm") : label,
     });
   return (
     <view class="gap-2 items-center">
@@ -207,7 +212,7 @@ const [details, showDetails] = createSignal<Opened | null>(null);
 export function FileDetails() {
   const file = details();
   if (!file) return null;
-  const access = file.permissions ? permissions({ access: file.permissions }) : [];
+  const access = permissions({ access: file.permissions, fullAccess: file.unsandboxed != null });
   const fact = (title: string, value: string) => (
     <view class="items-center gap-5 py-2">
       <view class="w-[126px] shrink-0 text-sm">{t(title)}</view>
@@ -228,7 +233,8 @@ export function FileDetails() {
               .map((text) => (
                 <view class="text-sm">{text}</view>
               ))}
-            {access.length > 0 && <view class="text-sm">{access.join(" · ")}</view>}
+            {file.unsandboxed && <view class="text-sm">{t("app-full-access-asks", { reason: file.unsandboxed })}</view>}
+            {access.length > 0 && <Abilities rows={access} />}
             <view class="flex-col">
               {fact("file-file", file.path)}
               {file.id && fact("store-app-id", file.id)}
@@ -303,7 +309,7 @@ function facts(file: Opened) {
       const count = file.permissions ? sensitiveAccess(file.permissions) : 0;
       const bundle = file.kind === "flatpakBundle";
       return [
-        file.unsandboxed
+        file.unsandboxed != null
           ? line("shield-alert", t("install-asks-full-access"), true)
           : bundle && count
             ? line("shield-alert", t("install-asks-more"), true)

@@ -1,14 +1,14 @@
 import { createSignal, feed, type Accessor } from "@lantharos/adler";
-import { colors, formats, Group, language, percentPoints, SwitchRow, t, ValueRow } from "@luft/kontur";
+import { colors, FigureTile, formats, Icon, language, NavTile, percentPoints, Spread, t, ToggleTile } from "@luft/kontur";
 import { createTask } from "../shared/bridge";
-import { toggle } from "../shared/controls";
+import { toggleTile } from "../shared/controls";
 import { computer } from "../shared/system";
 import type { Battery, ChargeLimit } from "../shared/types";
 import { duration } from "./duration";
 
 const LOW = 10;
-const SAMPLES = 24;
-const CHART = 48;
+const SAMPLES = 36;
+const CHART = 64;
 
 const watts = (value: number) => t("ui-power-watts", { watts: Math.round(value * 10) / 10 });
 const wattHours = (value: number) => t("settings-power-watt-hours", { value });
@@ -30,34 +30,46 @@ function status({ charge, rate, untilFull, untilEmpty }: Battery) {
   return t("settings-power-" + charge);
 }
 
-export function BatteryLevel({ battery }: { battery: Accessor<Battery> }) {
+/** How full the battery is, how long that lasts, and how it got there. */
+function Level({ battery }: { battery: Accessor<Battery> }) {
   const history = feed<number[] | null>("settings.history");
-  const [wide, resize] = createSignal(false);
   const low = () => battery().charge === "discharging" && battery().level <= LOW;
+  const fill = () => (low() ? colors.danger : colors.accent);
   return (
-    <view class="gap-6 items-center p-5 rounded-group bg-raised" onLayout={(width) => resize(width >= 560)}>
-      <view class="shrink-0 items-center gap-[3px]">
-        <view class="w-[96px] h-[50px] p-0.5 rounded-group" style={{ borderWidth: 3, borderColor: colors.selected }}>
-          <view
-            class="h-full rounded-small"
-            style={() => ({ width: `${battery().level}%`, background: low() ? colors.danger : colors.accent })}
-          />
+    <view class="grow flex-col justify-between gap-5 p-5 rounded-group bg-raised">
+      <view class="items-center gap-5">
+        <view class="grow min-w-0 flex-col">
+          <view class="font-semibold tabular-nums" style={{ fontSize: 44 }}>
+            {() => percentPoints(battery().level)}
+          </view>
+          <view class="text-body text-muted">{() => status(battery())}</view>
         </view>
-        <view class="w-[5px] h-4 rounded-full bg-selected" />
-      </view>
-      <view class="grow min-w-0 flex-col gap-0.5">
-        <view class="text-page font-semibold tabular-nums">{() => percentPoints(battery().level)}</view>
-        <view class="text-body text-muted truncate">{() => status(battery())}</view>
+        <view class="shrink-0 items-center gap-[3px]">
+          <view class="w-[116px] h-[60px] p-1 rounded-group" style={{ borderWidth: 3, borderColor: colors.selected }}>
+            <view
+              class="h-full rounded-small items-center justify-center"
+              style={() => ({ width: `${battery().level}%`, background: fill() })}
+            />
+          </view>
+          <view class="w-[5px] h-5 rounded-full bg-selected" />
+          {() =>
+            battery().charge === "charging" && (
+              <view class="absolute inset-0 items-center justify-center">
+                <Icon name="zap" size={26} color={battery().level > 45 ? colors.accentText : colors.text} />
+              </view>
+            )
+          }
+        </view>
       </view>
       {() => {
         const samples = history();
-        if (!wide() || !samples || samples.length < 2) return;
+        if (!samples || samples.length < 2) return;
         return (
-          <view class="w-[158px] items-end gap-0.5" style={{ height: CHART }}>
+          <view class="items-end gap-1" style={{ height: CHART }}>
             {samples.slice(-SAMPLES).map((level) => (
               <view
-                class="w-0 grow bg-accent"
-                style={{ radius: 3, height: Math.max(2, (Math.min(100, level) / 100) * CHART) }}
+                class="w-0 grow bg-selected"
+                style={{ radius: 3, height: Math.max(3, (Math.min(100, level) / 100) * CHART) }}
               />
             ))}
           </view>
@@ -83,12 +95,14 @@ function Limit({ limit }: { limit: ChargeLimit }) {
   const [failed, fail] = createSignal(false);
   const label = t("settings-power-limit");
   if (!limit.adjustable)
-    return limit.applied !== null && <ValueRow label={label} value={t("settings-power-limit-applied", { level: percentPoints(limit.applied) })} />;
+    return (
+      <NavTile icon="battery-charging" label={label} value={t("settings-power-limit-applied", { level: percentPoints(limit.applied!) })} />
+    );
   return (
-    <SwitchRow
+    <ToggleTile
+      icon="battery-charging"
       label={label}
-      detail={limitDetail(limit)}
-      problem={() => failed() && t("settings-power-limit-failed")}
+      detail={() => (failed() ? t("settings-power-limit-failed") : limitDetail(limit))}
       checked={() => limit.enabled}
       disabled={busy}
       onChange={(enabled) => {
@@ -99,26 +113,35 @@ function Limit({ limit }: { limit: ChargeLimit }) {
   );
 }
 
-export function BatteryOptions({ battery: { capacity, cycles, limit } }: { battery: Battery }) {
-  const wear = [
-    capacity && t("settings-power-capacity", { full: wattHours(capacity.full), design: wattHours(capacity.design) }),
+function Health({ battery: { capacity, cycles } }: { battery: Battery }) {
+  const counted =
     cycles.length > 0 &&
-      t("settings-power-cycles", {
-        count: cycles.at(-1)!,
-        cycles: new Intl.ListFormat(language).format(cycles.map((count) => count.toLocaleString(formats))),
-      }),
-  ].filter(Boolean);
+    t("settings-power-cycles", {
+      count: cycles.at(-1)!,
+      cycles: new Intl.ListFormat(language).format(cycles.map((count) => count.toLocaleString(formats))),
+    });
+  if (!capacity) return <FigureTile icon="heart" label={t("settings-power-health")} value={counted || ""} />;
+  const wear = t("settings-power-capacity", { full: wattHours(capacity.full), design: wattHours(capacity.design) });
   return (
-    <Group>
-      {wear.length > 0 && (
-        <ValueRow
-          label={t("settings-power-health")}
-          detail={wear.join(" · ")}
-          value={capacity ? percentPoints(Math.min(100, (100 * capacity.full) / capacity.design)) : ""}
-        />
-      )}
-      {!computer().preview && limit && <Limit limit={limit} />}
-      {toggle("interface.show-battery-percentage", "settings-power-show-percentage")}
-    </Group>
+    <FigureTile
+      icon="heart"
+      label={t("settings-power-health")}
+      value={percentPoints(Math.min(100, (100 * capacity.full) / capacity.design))}
+      detail={[wear, counted].filter(Boolean).join(" · ")}
+    />
+  );
+}
+
+export function BatteryOverview({ battery }: { battery: Accessor<Battery> }) {
+  return (
+    <Spread share={0.6}>
+      <Level battery={battery} />
+      {() => (battery().capacity || battery().cycles.length > 0) && <Health battery={battery()} />}
+      {() => {
+        const { limit } = battery();
+        return !computer().preview && limit && (limit.adjustable || limit.applied !== null) && <Limit limit={limit} />;
+      }}
+      {toggleTile("interface.show-battery-percentage", "settings-power-show-percentage", "battery-medium")}
+    </Spread>
   );
 }

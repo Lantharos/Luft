@@ -1,6 +1,6 @@
 import { feed } from "@lantharos/adler";
 import { Button, Empty, Group, Icon, Loading, Row, Section, Sections, t } from "@luft/kontur";
-import { SystemSwitch } from "../shared/controls";
+import { SystemTile } from "../shared/controls";
 import { confirm } from "../shared/dialogs";
 import { computer } from "../shared/system";
 import { timestamp } from "../shared/time";
@@ -44,15 +44,14 @@ export function Sharing() {
         const enabled = tandem();
         return (
           enabled != null && (
-            <Group>
-              <SystemSwitch
-                label={t("settings-tandem")}
-                detail={t("settings-tandem-description")}
-                checked={enabled}
-                op="tandem"
-                data={(enabled) => ({ enabled })}
-              />
-            </Group>
+            <SystemTile
+              icon="square-mouse-pointer"
+              label={t("settings-tandem")}
+              detail={t("settings-tandem-description")}
+              checked={enabled}
+              op="tandem"
+              data={(enabled) => ({ enabled })}
+            />
           )
         );
       }}

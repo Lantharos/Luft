@@ -24,8 +24,9 @@ export { Labelled } from "./input/labelled.tsx";
 export { PasswordField } from "./input/password.tsx";
 export { SearchField } from "./input/search.tsx";
 
-export { FieldRow, SelectRow, SliderRow, StepperRow } from "./layout/controlRow.tsx";
-export { PictureTile, SelectTile, SliderTile, ToggleTile, type ToggleTileProps } from "./layout/controlTile.tsx";
+export { FieldRow, SelectRow } from "./layout/controlRow.tsx";
+export { PictureTile, SelectTile, SliderTile, ToggleTile, type SliderTileProps, type ToggleTileProps } from "./layout/controlTile.tsx";
+export { FigureTile } from "./layout/figureTile.tsx";
 export { CheckRow, Choices, LinkRow, Row, SwitchRow, ValueRow, type RowProps } from "./layout/row.tsx";
 export { Group, Section, Sections } from "./layout/section.tsx";
 export { Showcase } from "./layout/showcase.tsx";

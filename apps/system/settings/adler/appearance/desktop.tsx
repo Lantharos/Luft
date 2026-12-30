@@ -1,6 +1,6 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { Group, Icon, Section, Sections, t } from "@luft/kontur";
-import { read, select, toggle } from "../shared/controls";
+import { colors, Icon, Section, Sections, Switch, t, Tiles } from "@luft/kontur";
+import { change, optionsTile, pictures, read, toggleTile } from "../shared/controls";
 import { Desktop } from "../taskbar/desktop";
 
 const HEIGHT = 200;
@@ -48,6 +48,48 @@ function Places() {
   );
 }
 
+const spots = {
+  grid: [0, 1, 2, 3, 4, 5].map((i) => [(i % 3) * 19, Math.floor(i / 3) * 19]),
+  free: [
+    [3, 0],
+    [32, 5],
+    [14, 15],
+    [44, 20],
+    [0, 24],
+  ],
+};
+
+/** Icons in rows, or wherever they were left. */
+function Arranged({ free, selected }: { free: boolean; selected: () => boolean }) {
+  return (
+    <view style={{ width: 54, height: 34 }}>
+      {spots[free ? "free" : "grid"].map(([x, y]) => (
+        <view
+          class="absolute"
+          style={() => ({
+            x,
+            y,
+            width: 13,
+            height: 13,
+            radius: 4,
+            background: selected() ? colors.accent : colors.text,
+          })}
+        />
+      ))}
+    </view>
+  );
+}
+
+function Shown() {
+  return (
+    <Switch
+      label={t("settings-desktop-icons")}
+      checked={() => read<boolean>("desktop.icons")}
+      onChange={(on) => change({ "desktop.icons": on })}
+    />
+  );
+}
+
 export function DesktopPage() {
   return (
     <Sections>
@@ -56,14 +98,26 @@ export function DesktopPage() {
           <Places />
         </Desktop>
       </view>
-      <Group>
-        {toggle("desktop.icons", "settings-desktop-icons")}
-        {select("desktop.arrangement", "settings-desktop-arrangement", ["grid", "free"])}
-        {select("desktop.sort", "settings-desktop-sort", ["name", "kind", "modified"])}
-        {select("desktop.size", "settings-desktop-size", ["small", "medium", "large"])}
-      </Group>
+      <Section title={t("settings-desktop-icons")} action={<Shown />}>
+        <Tiles>
+          {pictures("desktop.arrangement", "settings-desktop-arrangement", ["grid", "free"], (value, selected) => (
+            <Arranged free={value === "free"} selected={selected} />
+          ))}
+          {pictures("desktop.size", "settings-desktop-size", ["small", "medium", "large"], (size, selected) => (
+            <Icon name="folder" size={sizes[size]} color={() => (selected() ? colors.accent : colors.text)} />
+          ))}
+        </Tiles>
+        {optionsTile(
+          "desktop.sort",
+          "settings-desktop-sort",
+          "arrow-down-wide-narrow",
+          ["name", "kind", "modified"].map((id) => [id, "settings-desktop-sort-" + id]),
+        )}
+      </Section>
       <Section title={t("settings-desktop-shown")}>
-        <Group>{places.map(([id, icon]) => toggle("desktop." + id, "settings-desktop-" + id, { icon }))}</Group>
+        <Tiles columns={4} narrowest={150}>
+          {places.map(([id, icon]) => toggleTile("desktop." + id, "settings-desktop-" + id, icon, { tall: true }))}
+        </Tiles>
       </Section>
     </Sections>
   );

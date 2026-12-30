@@ -1,5 +1,5 @@
-import { formats, Group, Row, Section, SelectRow, t } from "@luft/kontur";
-import { adjust, change, read, toggle } from "../shared/controls";
+import { formats, NavTile, Section, Select, t, Tiles } from "@luft/kontur";
+import { amount, change, read, toggleTile } from "../shared/controls";
 import { confirm } from "../shared/dialogs";
 import { computer } from "../shared/system";
 
@@ -19,36 +19,49 @@ const clear = () =>
     op: "clearHistory",
   });
 
-export function FileHistory() {
-  return (
-    <Section title={t("settings-privacy-file-history")}>
-      <Group>
-        {toggle("privacy.remember-recent-files", "settings-privacy-remember-files")}
-        {() =>
-          read("privacy.remember-recent-files") && (
-            <SelectRow
-              label={t("settings-privacy-keep-history")}
-              current={age}
-              options={[...new Set([1, 7, 30, FOREVER, age()])].map((count) => [count, days(count)] as const)}
-              choose={(next) => change({ "privacy.recent-files-max-age": next })}
-            />
-          )
-        }
-        {!computer().preview && <Row label={t("settings-privacy-clear-history-open")} onClick={clear} />}
-      </Group>
-    </Section>
-  );
-}
+const keep = () => (
+  <Select
+    label={t("settings-privacy-keep-history")}
+    current={age}
+    options={[...new Set([1, 7, 30, FOREVER, age()])].map((count) => [count, days(count)] as const)}
+    choose={(next) => change({ "privacy.recent-files-max-age": next })}
+  />
+);
 
-export function Cleanup() {
+/** What’s remembered about files, and what’s cleaned up once it’s old. */
+export function Files() {
   return (
-    <Section title={t("settings-privacy-cleanup")}>
-      <Group>
-        {toggle("privacy.remove-old-trash-files", "settings-privacy-empty-trash")}
-        {toggle("privacy.remove-old-temp-files", "settings-privacy-delete-temp")}
-        {toggle("housekeeping.remove-old-screenshots", "settings-privacy-delete-screenshots")}
-        {adjust("privacy.old-files-age", "settings-privacy-delete-after", { min: 1, max: 365, format: days })}
-      </Group>
-    </Section>
+    <>
+      <Section title={t("settings-privacy-file-history")}>
+        <Tiles>
+          {toggleTile("privacy.remember-recent-files", "settings-privacy-remember-files", "history", { extra: keep })}
+          {!computer().preview && (
+            <NavTile
+              icon="eraser"
+              label={t("settings-privacy-clear-history-open")}
+              trailing={false}
+              onClick={clear}
+            />
+          )}
+        </Tiles>
+      </Section>
+      <Section
+        title={t("settings-privacy-cleanup")}
+        action={
+          <view class="items-center gap-1">
+            <view class="text-body text-muted">{t("settings-privacy-delete-after")}</view>
+            {amount("privacy.old-files-age", t("settings-privacy-delete-after"), { min: 1, max: 365, format: days })}
+          </view>
+        }
+      >
+        <Tiles columns={3} narrowest={150}>
+          {toggleTile("privacy.remove-old-trash-files", "settings-privacy-empty-trash", "trash", { tall: true })}
+          {toggleTile("privacy.remove-old-temp-files", "settings-privacy-delete-temp", "file-box", { tall: true })}
+          {toggleTile("housekeeping.remove-old-screenshots", "settings-privacy-delete-screenshots", "crop", {
+            tall: true,
+          })}
+        </Tiles>
+      </Section>
+    </>
   );
 }

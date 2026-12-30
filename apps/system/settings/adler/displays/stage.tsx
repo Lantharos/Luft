@@ -1,10 +1,33 @@
 import { createSignal, type Accessor, type Child } from "@lantharos/adler";
 import { colors, t } from "@luft/kontur";
+import { Backdrop } from "../wallpaper/current";
 import { normalized, snap } from "./layout";
 import { bounds, type Display } from "./model";
 
-const HEIGHT = 256;
-const MARGIN = 40;
+const HEIGHT = 272;
+const MARGIN = 28;
+
+/** What a display shows from across the room: its wallpaper, its name and the taskbar on the main one. */
+export function Face({ name, main }: { name: string; main?: boolean }) {
+  return (
+    <>
+      <Backdrop />
+      <view class="absolute inset-0 items-center justify-center px-3">
+        <view
+          class="text-caption font-semibold truncate"
+          style={{ color: "#ffffff", textShadow: { y: 1, blur: 6, color: "#000000b0" } }}
+        >
+          {name}
+        </view>
+      </view>
+      {main && (
+        <view class="absolute inset-x-0 bottom-2 justify-center">
+          <view class="h-[5px] rounded-full" style={{ width: "34%", background: "#ffffffc0" }} />
+        </view>
+      )}
+    </>
+  );
+}
 
 interface StageProps {
   displays: Accessor<Display[]>;
@@ -16,7 +39,7 @@ interface StageProps {
 
 export function StageFrame({ children, onLayout }: { children: Child; onLayout?: (width: number) => void }) {
   return (
-    <view class="items-center justify-center bg-raised rounded-group overflow-hidden" style={{ height: HEIGHT }} onLayout={onLayout}>
+    <view class="items-center justify-center bg-surface rounded-group overflow-hidden" style={{ height: HEIGHT }} onLayout={onLayout}>
       {children}
     </view>
   );
@@ -42,14 +65,14 @@ export function Stage({ displays, mirrored, selected, select, move }: StageProps
           const main = displays()[0]!.id === box.id;
           return (
             <view
-              class="absolute rounded-row p-2.5 items-center justify-center bg-control hover:bg-controlHover"
+              class="absolute rounded-row overflow-hidden"
               style={() => ({
                 inset: [0, null, null, 0],
                 x: left + delta().x,
                 y: top + delta().y,
                 width: box.width * zoom,
                 height: box.height * zoom,
-                borderWidth: 2,
+                borderWidth: 3,
                 borderColor: mirrored() || selected() === box.id ? colors.accent : "#00000000",
               })}
               accessibility={() => ({
@@ -73,8 +96,7 @@ export function Stage({ displays, mirrored, selected, select, move }: StageProps
                     }
               }
             >
-              {main && <view class="absolute top-1.5 left-3 right-3 h-[3px] rounded-full bg-muted opacity-50" />}
-              <view class="text-caption font-medium truncate">{name}</view>
+              <Face name={name} main={main && !mirrored()} />
             </view>
           );
         });

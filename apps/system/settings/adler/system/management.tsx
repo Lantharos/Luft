@@ -1,5 +1,5 @@
 import { createEffect, feed, onCleanup, post } from "@lantharos/adler";
-import { Button, closeDialogs, Dialog, formats, Group, NavTile, Row, t } from "@luft/kontur";
+import { Button, closeDialogs, Dialog, formats, NavTile, t, Tiles } from "@luft/kontur";
 import type { Joining, Member, Policy, Stick } from "@luft/organization/bindings";
 import { describe } from "@luft/organization/managed";
 import { field } from "../shared/form";
@@ -180,14 +180,17 @@ export function Management() {
     if (!erasable && !joinable) return null;
     const locked = policy.erase.allowed === "no-one";
     return (
-      <Group>
-        {joinable && <Row label={t("settings-about-join-open")} onClick={join} />}
+      <Tiles fill>
+        {joinable && <NavTile icon="building-2" label={t("settings-about-join-open")} onClick={join} />}
         {erasable && (
-          <Row label={t("settings-erase")} detail={t(locked ? "ui-row-managed" : "settings-erase-description")}>
-            <Button label={t("settings-erase-open")} destructive disabled={locked} onClick={erase} />
-          </Row>
+          <NavTile
+            icon="trash"
+            label={t("settings-erase")}
+            detail={t(locked ? "ui-row-managed" : "settings-erase-description")}
+            trailing={<Button label={t("settings-erase-open")} destructive disabled={locked} onClick={erase} />}
+          />
         )}
-      </Group>
+      </Tiles>
     );
   };
 }

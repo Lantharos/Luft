@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { Dialog, Group, LinkRow, Loading, openDialog, PickerDialog, Section, t } from "@luft/kontur";
+import { Dialog, Group, LinkRow, Loading, NavTile, openDialog, PickerDialog, Section, t, Tiles } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { Action } from "../shared/dialogs";
 import { computer } from "../shared/system";
@@ -8,6 +8,7 @@ import type { Defaults, FontFamily, Role } from "../shared/types";
 const families = feed<FontFamily[] | null>("settings.fonts");
 const current = feed<Defaults>("settings.fonts.current");
 const roles = ["interface", "monospace"] as const;
+const samples = { interface: "Aa", monospace: "{ }" };
 
 const inItself = (name: string) => <view style={{ fontFamily: name }}>{name}</view>;
 
@@ -87,20 +88,27 @@ export function Fonts() {
         if (fonts === undefined) return <Loading label={t("settings-fonts")} />;
         if (!fonts) return <view class="text-body text-muted px-4">{t("settings-change-failed")}</view>;
         return (
-          <Group>
-            {roles.map((role) => (
-              <LinkRow
-                label={t("settings-fonts-" + role)}
-                value={() => {
-                  const name = current()?.[role];
-                  return name && inItself(name);
-                }}
-                disabled={preview}
-                onClick={() => choose(role)}
-              />
-            ))}
-            {!preview && <LinkRow label={t("settings-fonts-all")} onClick={browse} />}
-          </Group>
+          <view class="flex-col gap-2">
+            <Tiles>
+              {roles.map((role) => {
+                const name = () => current()?.[role];
+                return (
+                  <NavTile
+                    label={t("settings-fonts-" + role)}
+                    value={() => name() && inItself(name()!)}
+                    picture={() => (
+                      <view class="font-medium" style={{ fontSize: 46, fontFamily: name() }}>
+                        {samples[role]}
+                      </view>
+                    )}
+                    disabled={preview}
+                    onClick={() => choose(role)}
+                  />
+                );
+              })}
+            </Tiles>
+            {!preview && <NavTile icon="type" label={t("settings-fonts-all")} onClick={browse} />}
+          </view>
         );
       }}
     </Section>

@@ -1,27 +1,28 @@
 import { createSignal } from "@lantharos/adler";
-import { colors, Group, OptionTile, Sections, SelectRow, t, Tiles } from "@luft/kontur";
-import { chooseColor, ColorRow } from "../shared/color";
-import { change, options, read, toggle } from "../shared/controls";
-import { timeRow } from "../language/time";
+import { colors, OptionTile, PictureTile, Sections, t, Tiles } from "@luft/kontur";
+import { chooseColor, EditColor, OwnSwatch, Swatch } from "../shared/color";
+import { change, optionsTile, read, toggleTile } from "../shared/controls";
+import { timeTile } from "../language/time";
+import { Backdrop } from "../wallpaper/current";
 import { Scene } from "./sample";
 import { SampleWindows } from "./windows";
 
-const HEIGHT = 124;
 const FIRST_COLOR = "#3584e4";
 const modes = ["light", "dark", "auto"] as const;
-type Mode = (typeof modes)[number];
+export type Mode = (typeof modes)[number];
 
-const mode = (): Mode => {
+export const mode = (): Mode => {
   if (read("luft.dark-schedule") !== "off") return "auto";
   return read("interface.color-scheme") === "prefer-dark" ? "dark" : "light";
 };
 
-function Style({ mode }: { mode: Mode }) {
+/** Windows the way a style would make them. */
+export function Style({ mode, height = 124 }: { mode: Mode; height?: number }) {
   const [width, resize] = createSignal(0);
   const windows = (dark: boolean) => () => (
     <SampleWindows
       width={width()}
-      height={HEIGHT}
+      height={height}
       dark={dark}
       background={dark ? (read("luft.pure-black") ? "#000000" : "#1c1c1a") : "#fbfbf9"}
       rounded={read<boolean>("luft.rounded-window-corners")}
@@ -29,7 +30,7 @@ function Style({ mode }: { mode: Mode }) {
     />
   );
   return (
-    <Scene height={HEIGHT}>
+    <Scene height={height}>
       <view class="absolute inset-0" onLayout={resize}>
         {windows(mode === "dark")}
       </view>
@@ -51,19 +52,38 @@ function Accent() {
       change({ "luft.accent": "custom", "luft.accent-color": color }),
     );
   return (
-    <>
-      <SelectRow
-        label={t("settings-appearance-accent")}
-        current={() => read<string>("luft.accent")}
-        options={["wallpaper", "white", "custom"].map((id) => [id, t("settings-appearance-accent-" + id)] as const)}
-        choose={(accent) => (accent === "custom" && !chosen() ? pick() : change({ "luft.accent": accent }))}
+    <PictureTile
+      label={t("settings-appearance-accent")}
+      action={() => read("luft.accent") === "custom" && <EditColor onClick={pick} />}
+      current={() => read<string>("luft.accent")}
+      options={["wallpaper", "white", "custom"].map((id) => [id, t("settings-appearance-accent-" + id)] as const)}
+      choose={(accent) => (accent === "custom" && !chosen() ? pick() : change({ "luft.accent": accent }))}
+      picture={(accent) => {
+        if (accent === "custom") return () => <OwnSwatch color={chosen()} />;
+        return <Swatch color={accent === "white" ? "#ffffff" : undefined}>{accent === "wallpaper" && <Backdrop round />}</Swatch>;
+      }}
+    />
+  );
+}
+
+/** A corner of a window, close up. */
+function Corner({ rounded }: { rounded: boolean }) {
+  return (
+    <view class="h-9 w-[58px] overflow-hidden">
+      <view
+        class="absolute bg-popup"
+        style={{
+          x: 5,
+          y: 5,
+          width: 90,
+          height: 70,
+          radius: rounded ? 15 : 0,
+          round: true,
+          borderWidth: 2.5,
+          borderColor: colors.text,
+        }}
       />
-      {() =>
-        read("luft.accent") === "custom" && (
-          <ColorRow color={chosen} onClick={pick} />
-        )
-      }
-    </>
+    </view>
   );
 }
 
@@ -90,27 +110,29 @@ export function Colors() {
           </OptionTile>
         ))}
       </Tiles>
-      <Group>
-        {() =>
-          mode() === "auto" &&
-          options("luft.dark-schedule", "settings-appearance-schedule", [
-            ["sunset", "settings-appearance-schedule-sunset"],
-            ["custom", "settings-appearance-schedule-custom"],
-          ])
-        }
-        {() =>
-          read("luft.dark-schedule") === "custom" && [
-            timeRow("luft.dark-schedule-from", "settings-appearance-dark-from"),
-            timeRow("luft.dark-schedule-to", "settings-appearance-light-from"),
-          ]
-        }
-        <Accent />
-        {options("luft.rounded-window-corners", "settings-appearance-corners", [
-          [true, "settings-appearance-corners-rounded"],
-          [false, "settings-appearance-corners-square"],
-        ])}
-        {() => mode() !== "light" && toggle("luft.pure-black", "settings-appearance-pure-black")}
-      </Group>
+      {() => (
+        <Tiles fill>
+          <Accent />
+          <PictureTile
+            label={t("settings-appearance-corners")}
+            current={() => read<boolean>("luft.rounded-window-corners")}
+            options={[
+              [true, t("settings-appearance-corners-rounded")],
+              [false, t("settings-appearance-corners-square")],
+            ]}
+            choose={(rounded) => change({ "luft.rounded-window-corners": rounded })}
+            picture={(rounded) => <Corner rounded={rounded} />}
+          />
+          {mode() === "auto" &&
+            optionsTile("luft.dark-schedule", "settings-appearance-schedule", "cloud-sun", [
+              ["sunset", "settings-appearance-schedule-sunset"],
+              ["custom", "settings-appearance-schedule-custom"],
+            ])}
+          {read("luft.dark-schedule") === "custom" && timeTile("luft.dark-schedule-from", "settings-appearance-dark-from")}
+          {read("luft.dark-schedule") === "custom" && timeTile("luft.dark-schedule-to", "settings-appearance-light-from")}
+          {mode() !== "light" && toggleTile("luft.pure-black", "settings-appearance-pure-black", "circle")}
+        </Tiles>
+      )}
     </Sections>
   );
 }

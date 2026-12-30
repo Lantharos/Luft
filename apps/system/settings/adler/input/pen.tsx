@@ -1,22 +1,23 @@
-import { app, createSignal, feed, onKey, post, tone } from "@lantharos/adler";
+import { app, createMemo, createSignal, feed, onKey, post, tone } from "@lantharos/adler";
 import {
   Button,
   colors,
   Dialog,
-  Group,
+  FigureTile,
   Icon,
   IconButton,
   openDialog,
   percentPoints,
   Section,
   Sections,
-  SelectRow,
-  StepperRow,
-  SwitchRow,
+  SelectTile,
+  SliderTile,
+  Spread,
   t,
-  ValueRow,
+  Tiles,
+  ToggleTile,
 } from "@luft/kontur";
-import { change, read, select } from "../shared/controls";
+import { change, pictures, read } from "../shared/controls";
 import type { DisplayState } from "../displays/model";
 import { accelerator, keys } from "../keyboard/bindings";
 import { power } from "../power/page";
@@ -52,11 +53,13 @@ function feel(name: string, id: string) {
     return value === FIRMEST ? t("settings-pen-feel-firm") : String(value + 1);
   };
   return (
-    <StepperRow
+    <SliderTile
       label={t(id)}
       current={current}
       apply={(index) => change({ [name]: feels[index]! })}
+      min={0}
       max={FIRMEST}
+      step={1}
       format={format}
     />
   );
@@ -67,7 +70,7 @@ function Paper() {
   const [marked, mark] = createSignal(false);
   return (
     <view
-      class="relative h-44 rounded-group overflow-hidden items-center justify-center bg-recess"
+      class="relative grow min-h-[176px] rounded-group overflow-hidden items-center justify-center bg-recess"
       accessibility={{ role: "group", label: t("settings-pen-test") }}
     >
       {() =>
@@ -153,7 +156,7 @@ function PenButton({ name, title, icon }: { name: string; title: string; icon: s
       action() === "keybinding" && "keybinding",
     ].filter((id) => id !== false);
     return (
-      <SelectRow
+      <SelectTile
         icon={icon}
         label={t(title)}
         current={action}
@@ -175,8 +178,9 @@ function Drawing({ tablet: { id, name, output, proportions } }: { tablet: Tablet
   const options = [all, ...monitors];
   return (
     <Section title={name}>
-      <Group>
-        <SelectRow
+      <Tiles narrowest={260}>
+        <SelectTile
+          icon="monitor"
           label={t("settings-pen-tablet-display")}
           current={() => (monitors.some(({ key }) => key === chosen) ? chosen : "")}
           options={options.map(({ key, label }) => [key, label] as const)}
@@ -184,45 +188,60 @@ function Drawing({ tablet: { id, name, output, proportions } }: { tablet: Tablet
             post("settings.tablet", { id, action: "output", value: options.find((option) => option.key === key)!.identity })
           }
         />
-        <SwitchRow
+        <ToggleTile
+          icon="circle"
           label={t("settings-pen-tablet-proportions")}
           detail={t("settings-pen-tablet-proportions-description")}
           checked={() => proportions}
           onChange={(value) => post("settings.tablet", { id, action: "proportions", value })}
         />
-      </Group>
+      </Tiles>
     </Section>
   );
 }
 
-function Batteries() {
-  return () => {
-    const pens = power()?.devices.filter(({ kind }) => kind === "pen") ?? [];
-    return pens.map(({ name, charging, level }) => (
-      <ValueRow
-        label={name || t("settings-pen-battery")}
-        value={[charging && t("settings-pen-battery-charging"), percentPoints(level)].filter(Boolean).join(" · ")}
-      />
-    ));
-  };
+/** How the pen lies in either hand. */
+function Held({ left, selected }: { left: boolean; selected: () => boolean }) {
+  return (
+    <view class="h-11 items-center" style={{ rotate: left ? -90 : 0 }}>
+      <Icon name="pencil" size={32} color={() => (selected() ? colors.accent : colors.text)} />
+    </view>
+  );
 }
 
 export function Pen() {
+  const pens = createMemo(() => power()?.devices.filter(({ kind }) => kind === "pen") ?? []);
   return (
     <Sections>
-      <Paper />
-      <Group>
-        {select("pen.hand", "settings-pen-hand", ["left", "right"])}
-        {feel("pen.pressure-curve", "settings-pen-tip-feel")}
-        {feel("pen.eraser-pressure-curve", "settings-pen-eraser-feel")}
-        <Batteries />
-      </Group>
+      <view class="flex-col gap-2">
+        <Spread share={0.62}>
+          <Paper />
+          {pictures("pen.hand", "settings-pen-hand", ["left", "right"], (hand, selected) => (
+            <Held left={hand === "left"} selected={selected} />
+          ))}
+          {() =>
+            pens().map(({ name, charging, level }) => (
+              <FigureTile
+                label={name || t("settings-pen-battery")}
+                value={percentPoints(level)}
+                detail={charging && t("settings-pen-battery-charging")}
+                fraction={() => level / 100}
+                low={() => !charging && level <= 20}
+              />
+            ))
+          }
+        </Spread>
+        <Tiles>
+          {feel("pen.pressure-curve", "settings-pen-tip-feel")}
+          {feel("pen.eraser-pressure-curve", "settings-pen-eraser-feel")}
+        </Tiles>
+      </view>
       <Section title={t("settings-pen-buttons")}>
-        <Group>
-          <PenButton name="secondary-button" title="settings-pen-upper-button" icon="pen-line" />
-          <PenButton name="button" title="settings-pen-lower-button" icon="pen-line" />
+        <Tiles fill columns={3} narrowest={200}>
+          <PenButton name="secondary-button" title="settings-pen-upper-button" icon="chevron-up" />
+          <PenButton name="button" title="settings-pen-lower-button" icon="chevron-down" />
           <PenButton name="eraser-button" title="settings-pen-eraser" icon="eraser" />
-        </Group>
+        </Tiles>
       </Section>
       {() => tablets()?.map((tablet) => <Drawing tablet={tablet} />)}
     </Sections>

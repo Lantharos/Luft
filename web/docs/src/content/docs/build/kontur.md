@@ -30,28 +30,45 @@ For an address field, pass the same symbol to the field's `id` and the shell's `
 
 ## Pages
 
-A page is a `Sections` with a `Section` for each topic. Rows go in a `Group`:
+A page is a `Sections` with a `Section` for each topic. Settings are tiles, laid out by `Tiles` or `Spread`:
 
 ```tsx
 <Sections>
+  <Spread>
+    <PictureTile label="Look" current={look} options={looks} choose={setLook} picture={drawLook} />
+    <SliderTile big label="Text size" current={size} apply={setSize} format={percent} />
+    <ToggleTile icon="eye" label="High contrast" checked={contrast} onChange={setContrast} />
+  </Spread>
   <Section title="Sound">
-    <Group>
-      <SwitchRow icon="audio-volume-high" label="Startup sound" checked={startup} onChange={setStartup} />
-      <LinkRow icon="audio-speakers" label="Output" value={device()} onClick={openOutput} />
-    </Group>
+    <Tiles>
+      <NavTile icon="speaker" label="Output" value={device()} onClick={openOutput} />
+      <ToggleTile icon="volume-2" label="Startup sound" checked={startup} onChange={setStartup} />
+    </Tiles>
   </Section>
 </Sections>
 ```
 
-- **Settings are rows.** `SwitchRow` and `SelectRow` cover most of them, and `SliderRow`, `StepperRow` and `FieldRow` the rest. `Row` takes any control as its child, and `ValueRow` shows something that can't be changed.
-- **Links go somewhere, commands ask for more.** `LinkRow` has an arrow and opens a page or a dialog to look at. For a command such as **Add a device…**, give a `Row` an `onClick` and a label that ends in an ellipsis.
-- **Tiles open pages or show pictures.** `NavTile` opens a page and says how things stand there. `OptionTile` is one of a few choices best shown as a picture.
+| Tile | Use it for |
+| --- | --- |
+| `NavTile` | Opening a page, with how things stand there as its `value`. Without `onClick` it only shows something. |
+| `ToggleTile` | Turning one thing on or off. `extra` is a control that only matters while it's on, `action` a button that's always there. |
+| `SelectTile` | One of several choices, by name |
+| `PictureTile` | Two to six choices told apart by an icon or a small drawing |
+| `OptionTile` | A few choices that each need a larger picture. `framed` suits one with a background of its own. |
+| `SliderTile` | An amount to set by feel. `big` shows the number large. |
+| `FigureTile` | A number worth reading at a glance, such as how much space is free |
+
+- **Give every page a shape.** Start with the piece that matters most, drawn or shown large, and put smaller tiles around it. `Spread` puts one big piece beside a stack of small ones, and `Tiles` lines equal ones up in columns. `fill` widens a short row to reach the edge.
+- **A round icon can be switched, a square one opens something.** The tiles do this on their own, so pick the tile and the icon follows.
+- **Draw what a setting does.** `NavTile`, `ToggleTile` and `SelectTile` take a `picture`. Give round things in a drawing the `round` style, so they stay round with square corners on.
+- **Rows are for lists and forms.** Put paired devices, installed apps and the fields of a dialog in a `Group` of `Row`, `LinkRow`, `SwitchRow`, `SelectRow`, `FieldRow` or `ValueRow`.
+- **Commands ask for more with an ellipsis.** That's how **Add a device…** differs from a link to a page.
 - **Every page has the same three states.** `Empty` when there's nothing to list, `Loading` while it's on its way and `Failure` with a way to try again.
 - **Choices that need explaining get a row each.** `Choices` is for picking one and `CheckRow` for picking any.
 
 Leave out `detail` unless the label can't say enough on its own. When something goes wrong with a row, `problem` takes its place in red.
 
-`SelectRow` shows two or three short choices side by side and longer lists as a dropdown. `OptionTile` takes `framed` for a picture with a background of its own, and `action` for a button beside its name.
+`SelectRow` shows two or three short choices side by side and longer lists as a dropdown.
 
 ## Lists
 
@@ -93,7 +110,7 @@ Pass `{ multiple: false }` to `createSelection` for a list where only one item c
 | `Segmented` | Two to four short choices that are always visible |
 | `Select` | A longer list of choices |
 | `Slider`, `Stepper` | A value in a range, by feel or by the number |
-| `Checkbox` | Something to agree to in a dialog or form. In settings, use a row. |
+| `Checkbox` | Something to agree to in a dialog or form. In settings, use a `ToggleTile`. |
 | `TextField` | Text, with undo, a right-click menu and input methods. `secret` hides it and keeps it off the clipboard. |
 | `PasswordField` | A password, with a button that shows it |
 | `SearchField` | Narrowing down a list. The sidebar already has one. |

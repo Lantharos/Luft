@@ -44,8 +44,8 @@
 	</Row>
 	<Row title={t('settings-lock-date')}>
 		<Segmented label={t('settings-lock-date')} options={[
-			{ value: 'above', label: t('settings-lock-above') },
-			{ value: 'below', label: t('settings-lock-below') }
+			{ value: 'above', label: t('settings-lock-date-above') },
+			{ value: 'below', label: t('settings-lock-date-below') }
 		]} value={settings['lock-screen-date']} onchange={(position) => lock.set('lock-screen-date', position)} />
 	</Row>
 </Section>

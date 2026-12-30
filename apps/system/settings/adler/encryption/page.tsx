@@ -1,4 +1,4 @@
-import { Button, Group, LinkRow, Loading, Meter, percentPoints, Row, Section, Sections, t } from "@luft/kontur";
+import { Button, Loading, Meter, NavTile, percentPoints, Section, Sections, t } from "@luft/kontur";
 import { Hero } from "../shared/hero";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
@@ -91,30 +91,25 @@ export function Encryption({ open, visible }: Navigation) {
           )}
         </Hero>
         {required && encrypted && (
-          <Group>
-            <Row
-              icon="building-2"
-              label={t(disk.encryptionCompliant ? "ui-row-managed" : "settings-encryption-pending")}
-            />
-          </Group>
+          <NavTile
+            icon="building-2"
+            label={t(disk.encryptionCompliant ? "ui-row-managed" : "settings-encryption-pending")}
+          />
         )}
         {encrypted && privateHomes && visible("signIn") && (
-          <Group>
-            <LinkRow label={t("settings-homes-title")} onClick={() => open("signIn")} />
-          </Group>
+          <NavTile icon="key-round" label={t("settings-homes-title")} onClick={() => open("signIn")} />
         )}
         {encrypted && !privateHomes && (
           <Unlocking disk={disk} usable={trust.tpm.usable} secureBoot={trust.secureBoot === "on"} />
         )}
         {drives.available && (
           <Section title={t("settings-encryption-drives")}>
-            <Group>
-              <LinkRow
-                label={t("settings-about-manage-drives")}
-                detail={driveState(drives)}
-                onClick={manageDrives}
-              />
-            </Group>
+            <NavTile
+              icon="hard-drive"
+              label={t("settings-about-manage-drives")}
+              value={driveState(drives)}
+              onClick={manageDrives}
+            />
           </Section>
         )}
         {!computer().preview && <Protections state={trust} encrypted={encrypted} />}

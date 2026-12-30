@@ -174,7 +174,7 @@ export const pages: Record<Destination, Page> = {
     within: "appearance",
     path: "appearance/taskbar",
   },
-  glass: { title: "settings-appearance-glass", icon: "layers", body: Glass, within: "appearance" },
+  glass: { title: "settings-appearance-glass", icon: "blend", body: Glass, within: "appearance" },
   desktop: { title: "settings-appearance-desktop", icon: "monitor", body: DesktopPage, within: "appearance" },
   lock: { title: "settings-page-lock", icon: "lock", body: LockScreen, within: "appearance" },
   text: {

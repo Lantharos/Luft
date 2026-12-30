@@ -1,7 +1,7 @@
 import { feed } from "@lantharos/adler";
-import { Button, Dialog, Group, LinkRow, openDialog, Row, Section, SelectRow, t, ValueRow } from "@luft/kontur";
+import { Dialog, NavTile, openDialog, Section, SelectTile, t, Tiles } from "@luft/kontur";
 import { run } from "../shared/bridge";
-import { SystemSwitch } from "../shared/controls";
+import { SystemTile, toggleTile } from "../shared/controls";
 import { confirm } from "../shared/dialogs";
 import { computer } from "../shared/system";
 import type { CrashReportsState } from "../shared/types";
@@ -39,56 +39,49 @@ const allowDeveloper = () =>
     data: { on: true },
   });
 
-function CrashReports({ managed, reports }: PrivacyState) {
-  return (
-    <Section title={t("settings-crash-reports")}>
-      <Group>
-        {reports?.available ? (
-          <>
-            {managed ? (
-              <ValueRow label={text("send")} detail={t("ui-row-managed")} value={text(managed)} />
-            ) : (
-              <SelectRow
-                label={text("send")}
-                current={() => reports.choice}
-                options={(["ask", "always", "never"] as const).map((id) => [id, text(id)] as const)}
-                choose={(choice) => run("reports", { choice })}
-              />
-            )}
-            <LinkRow label={text("contents")} onClick={showContents} />
-            <Row label={text("install")}>
-              <Button label={text("reset")} onClick={reset} />
-            </Row>
-          </>
-        ) : (
-          <Row label={text("unavailable")} />
-        )}
-      </Group>
-    </Section>
-  );
+function crashReports({ managed, reports }: PrivacyState) {
+  if (!reports?.available) return [<NavTile icon="bomb" label={text("unavailable")} />];
+  const choices = managed ? [managed] : ["ask", "always", "never"];
+  return [
+    <SelectTile
+      icon="send"
+      label={t("settings-crash-reports")}
+      current={() => managed ?? reports.choice}
+      options={choices.map((id) => [id, text(id)] as const)}
+      choose={(choice) => run("reports", { choice })}
+    />,
+    <NavTile icon="file-text" label={text("contents")} onClick={showContents} />,
+    <NavTile icon="refresh-cw" label={t("settings-crash-reports-install")} value={text("reset")} trailing={false} onClick={reset} />,
+  ];
 }
 
-export function Reports() {
+/** What this computer looks up or sends. */
+export function Online() {
   const data = feed<PrivacyState | null>("settings.privacy");
-  return () => {
-    const state = data();
-    if (computer().preview || !state) return null;
-    return (
-      <>
-        <CrashReports {...state} />
-        {state.developer !== null && (
-          <Group>
-            <SystemSwitch
-              label={t("settings-developer-tools")}
-              detail={t("settings-developer-tools-description")}
-              checked={state.developer}
-              op="developer"
-              data={(on) => ({ on })}
-              ask={allowDeveloper}
-            />
-          </Group>
-        )}
-      </>
-    );
-  };
+  return (
+    <Section title={t("settings-privacy-online")}>
+      {() => {
+        const state = computer().preview ? null : data();
+        return (
+          <Tiles fill>
+            {[
+              toggleTile("luft.online-lookups", "settings-privacy-lookups", "globe"),
+              ...(state ? crashReports(state) : []),
+              state && state.developer !== null && (
+                <SystemTile
+                  icon="code"
+                  label={t("settings-developer-tools")}
+                  detail={t("settings-developer-tools-description")}
+                  checked={state.developer}
+                  op="developer"
+                  data={(on) => ({ on })}
+                  ask={allowDeveloper}
+                />
+              ),
+            ]}
+          </Tiles>
+        );
+      }}
+    </Section>
+  );
 }

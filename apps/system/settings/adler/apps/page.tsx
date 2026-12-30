@@ -1,27 +1,29 @@
 import { apps, createMemo, createSignal, feed, post } from "@lantharos/adler";
 import {
   AppIcon,
+  Button,
+  createSelection,
   Dialog,
   Empty,
   Group,
-  LinkRow,
   List,
   Loading,
+  NavTile,
   openDialog,
   SearchField,
   Section,
   Sections,
-  SelectRow,
+  SelectTile,
   SwitchRow,
   t,
-  createSelection,
+  Tiles,
 } from "@luft/kontur";
-import { change, read, toggle } from "../shared/controls";
+import { change, read, toggleTile } from "../shared/controls";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
 import { grants, showAccess, summary } from "./access";
 import { appLeading } from "./choose";
-import { StartupRows } from "./startup";
+import { Startup } from "./startup";
 
 const SHOWN = 4;
 const ROW = 48;
@@ -113,9 +115,9 @@ export function Defaults() {
     if (!data) return <Loading label={t("settings-apps-defaults")} />;
     if (!data.length) return <Empty icon="layout-grid" title={t("settings-defaults-empty")} />;
     return (
-      <Group>
+      <Tiles columns={3} narrowest={200}>
         {data.map(({ key, current, options }) => (
-          <SelectRow
+          <SelectTile
             icon={categories[key]}
             label={t("settings-apps-" + key)}
             current={() => current ?? ""}
@@ -125,23 +127,26 @@ export function Defaults() {
             choose={(id) => post("settings.default", { key, id })}
           />
         ))}
-      </Group>
+      </Tiles>
     );
   };
 }
 
-function PermissionRows({ shown }: { shown?: number }) {
-  return () =>
-    grants()
-      ?.slice(0, shown)
-      .map((app) => (
-        <LinkRow
-          label={app.name}
-          leading={<AppIcon src={app.icon} />}
-          detail={summary(app)}
-          onClick={() => showAccess(app)}
-        />
-      ));
+function Permissions({ shown }: { shown?: number }) {
+  return () => (
+    <Tiles>
+      {grants()!
+        .slice(0, shown)
+        .map((app) => (
+          <NavTile
+            label={app.name}
+            leading={<AppIcon src={app.icon} />}
+            value={summary(app)}
+            onClick={() => showAccess(app)}
+          />
+        ))}
+    </Tiles>
+  );
 }
 
 export function PermissionsPage() {
@@ -153,11 +158,7 @@ export function PermissionsPage() {
     if (count() === undefined) return <Loading label={t("settings-apps-permissions")} />;
     if (count() === null) return <Empty icon="shield-alert" title={t("settings-permissions-unavailable")} />;
     if (!count()) return <Empty icon="shield-check" title={t("settings-permissions-empty")} />;
-    return (
-      <Group>
-        <PermissionRows />
-      </Group>
-    );
+    return <Permissions />;
   };
 }
 
@@ -170,34 +171,31 @@ export function Apps({ visible, open }: Navigation) {
           <Defaults />
         </Section>
       )}
-      {visible("startup") ? (
-        <StartupRows seeAll={() => open("startup")} />
-      ) : (
-        <Group>{toggle("luft.reopen-apps", "settings-apps-reopen")}</Group>
-      )}
+      {visible("startup") && <Startup seeAll={() => open("startup")} />}
       {() =>
         visible("permissions") &&
         more() > -SHOWN && (
-          <Section title={t("settings-apps-permissions")}>
-            <Group>
-              <PermissionRows shown={SHOWN} />
-              {() =>
-                more() > 0 && (
-                  <LinkRow label={t("settings-more-show", { count: more() })} onClick={() => open("permissions")} />
-                )
-              }
-            </Group>
+          <Section
+            title={t("settings-apps-permissions")}
+            action={
+              more() > 0 && (
+                <Button label={t("settings-more-show", { count: more() })} onClick={() => open("permissions")} />
+              )
+            }
+          >
+            <Permissions shown={SHOWN} />
           </Section>
         )
       }
-      <Group>
-        <LinkRow
+      <Tiles>
+        <NavTile
           icon="layout-grid"
           label={t("settings-apps-all")}
           value={() => String(installed().length)}
           onClick={() => openDialog((close) => <AllApps close={close} />)}
         />
-      </Group>
+        {toggleTile("luft.reopen-apps", "settings-apps-reopen", "history")}
+      </Tiles>
     </Sections>
   );
 }

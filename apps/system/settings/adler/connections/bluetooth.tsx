@@ -1,26 +1,26 @@
 import { createEffect, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
 import {
   Button,
-  colors,
   ConfirmDialog,
   Dialog,
   Empty,
   Group,
-  Icon,
   IconButton,
-  LinkRow,
   Loading,
+  NavTile,
   openDialog,
   percentPoints,
   Row,
   Section,
   Sections,
-  SelectRow,
+  Select,
   Spinner,
   Switch,
   SwitchRow,
   t,
   TextField,
+  Tiles,
+  ToggleTile,
   ValueRow,
 } from "@luft/kontur";
 import { createTask, run } from "../shared/bridge";
@@ -121,27 +121,31 @@ function Paired({ device, powered }: { device: BluetoothDevice; powered: boolean
   const { kind, name, path, battery, connected, address } = device;
   const { busy, start } = createTask();
   const { preview } = computer();
-  const status =
-    battery === null
-      ? t("settings-bluetooth-connected")
-      : t("settings-bluetooth-connected-battery", { battery: percentPoints(battery) });
   return (
-    <Row
+    <ToggleTile
+      tall
       icon={icons[kind] ?? kind}
       label={name || address}
-      detail={connected && status}
+      detail={connected && t("settings-bluetooth-connected")}
+      checked={() => connected}
       disabled={() => !powered || preview || busy()}
-      onClick={() => start(connected ? "disconnect" : "connect", path)}
-    >
-      {() => (busy() ? <Spinner /> : connected && <Icon name="check" size={16} color={colors.accent} />)}
-      {!preview && (
-        <IconButton
-          icon="settings"
-          label={t("settings-bluetooth-details")}
-          onClick={() => openDialog((close) => <Details device={device} close={close} />)}
-        />
-      )}
-    </Row>
+      onChange={() => start(connected ? "disconnect" : "connect", path)}
+      action={
+        <>
+          {connected && battery !== null && (
+            <view class="text-body font-medium tabular-nums pr-1">{percentPoints(battery)}</view>
+          )}
+          {() => busy() && <Spinner />}
+          {!preview && (
+            <IconButton
+              icon="settings"
+              label={t("settings-bluetooth-details")}
+              onClick={() => openDialog((close) => <Details device={device} close={close} />)}
+            />
+          )}
+        </>
+      }
+    />
   );
 }
 
@@ -181,41 +185,32 @@ function FromWindows() {
     !computer().preview &&
     !!devices()?.length &&
     !imported() && (
-      <Group>
-        <LinkRow icon="laptop" label={t("settings-bluetooth-windows")} onClick={bring} />
-      </Group>
+      <NavTile icon="laptop" label={t("settings-bluetooth-windows")} onClick={bring} />
     );
 }
 
 function Visibility({ adapter, discoverable }: { adapter: () => Adapter; discoverable: () => boolean }) {
   const timeout = () => adapter().discoverableTimeout;
+  const lasting = (seconds: number) =>
+    seconds
+      ? t("settings-bluetooth-visible-for", { minutes: seconds / 60 })
+      : t("settings-bluetooth-visible-until-off");
   return (
-    <Group>
-      <SwitchRow
-        label={t("settings-bluetooth-visible")}
-        detail={t("settings-bluetooth-visible.description")}
-        checked={discoverable}
-        onChange={(visible) => run("visible", { visible, timeout: timeout() })}
-      />
-      {() =>
-        discoverable() && (
-          <SelectRow
-            label={t("settings-bluetooth-visible-duration")}
-            current={timeout}
-            options={VISIBLE_FOR.map(
-              (seconds) =>
-                [
-                  seconds,
-                  seconds
-                    ? t("settings-bluetooth-visible-for", { minutes: seconds / 60 })
-                    : t("settings-bluetooth-visible-until-off"),
-                ] as const,
-            )}
-            choose={(timeout) => run("visible", { visible: true, timeout })}
-          />
-        )
-      }
-    </Group>
+    <ToggleTile
+      icon="eye"
+      label={t("settings-bluetooth-visible")}
+      detail={t("settings-bluetooth-visible.description")}
+      checked={discoverable}
+      onChange={(visible) => run("visible", { visible, timeout: timeout() })}
+      extra={() => (
+        <Select
+          label={t("settings-bluetooth-visible-duration")}
+          current={timeout}
+          options={VISIBLE_FOR.map((seconds) => [seconds, lasting(seconds)] as const)}
+          choose={(timeout) => run("visible", { visible: true, timeout })}
+        />
+      )}
+    />
   );
 }
 
@@ -260,11 +255,11 @@ export function BluetoothPage() {
           return (
             paired.length > 0 && (
               <Section title={t("settings-bluetooth-paired")}>
-                <Group>
+                <Tiles columns={3} narrowest={200}>
                   {paired.map((device) => (
                     <Paired device={device} powered={powered()} />
                   ))}
-                </Group>
+                </Tiles>
               </Section>
             )
           );
@@ -288,8 +283,14 @@ export function BluetoothPage() {
             </Section>
           )
         }
-        {() => powered() && !preview && <Visibility adapter={() => adapter()!} discoverable={discoverable} />}
-        {() => powered() && <FromWindows />}
+        {() =>
+          powered() && (
+            <view class="flex-col gap-2">
+              {!preview && <Visibility adapter={() => adapter()!} discoverable={discoverable} />}
+              <FromWindows />
+            </view>
+          )
+        }
       </Sections>
     );
   };

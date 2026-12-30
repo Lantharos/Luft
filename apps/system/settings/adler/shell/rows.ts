@@ -84,23 +84,29 @@ const FILES: [prefix: string, id: Destination | null, path?: string][] = [
 
 const TAG = /<([A-Z]\w*)\b/g;
 const NAMED = /\b(?:label|title|id)=\{?(?:t\(|(text)\()?"([a-z0-9-]+)"/g;
-/** Such as `toggle("mouse.natural-scroll", "settings-mouse-natural-scrolling")`. */
-const HELPER = /\b[a-z]\w*\(\s*"[^"]+",\s*"(settings-[a-z0-9-]+)"/g;
+/** Such as `toggleTile("mouse.natural-scroll", "settings-mouse-natural-scrolling", "move")`. */
+const HELPER = /\b[a-z]\w*\(\s*"[^"]+",\s*(?:t\()?"(settings-[a-z0-9-]+)"/g;
+/** The name of a tile that draws its own. */
+const DRAWN = /font-medium[^"]*">\{t\("([a-z0-9-]+)"/g;
 const PREFIX = /\btext = \([^)]*\) =>\s*t\("(settings-[a-z-]+-)"/;
 const SHOWN = new Set([
   "Delay",
   "FieldRow",
+  "FigureTile",
   "LinkRow",
+  "NavTile",
   "PictureTile",
   "Row",
   "Section",
+  "Segmented",
+  "Select",
   "SelectRow",
   "SelectTile",
-  "SliderRow",
   "SliderTile",
-  "StepperRow",
+  "Switch",
   "SwitchRow",
   "SystemSwitch",
+  "SystemTile",
   "ToggleTile",
   "ValueRow",
 ]);
@@ -110,9 +116,8 @@ function titles(source: string, prefix: string) {
   const named = [...source.matchAll(NAMED)]
     .filter(({ index }) => SHOWN.has(tags.findLast((tag) => tag.index < index)?.[1] ?? ""))
     .map(([, short, key]) => (short ? prefix + key : key!));
-  return [...named, ...Array.from(source.matchAll(HELPER), ([, key]) => key!)].filter((key) =>
-    key.startsWith("settings-"),
-  );
+  const drawn = [HELPER, DRAWN].flatMap((pattern) => Array.from(source.matchAll(pattern), ([, key]) => key!));
+  return [...named, ...drawn].filter((key) => key.startsWith("settings-"));
 }
 
 export async function rows(): Promise<Row[]> {

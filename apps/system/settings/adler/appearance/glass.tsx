@@ -1,5 +1,5 @@
-import { Group, Icon, percent, Sections, Tiles } from "@luft/kontur";
-import { read, slide, toggle } from "../shared/controls";
+import { Icon, percent, Sections, Tiles } from "@luft/kontur";
+import { read, slideTile, toggleTile } from "../shared/controls";
 import { sample } from "./sample";
 
 const materials = ["luca", "maris", "rina"] as const;
@@ -51,14 +51,14 @@ export function Glass() {
           ),
         )}
       </Tiles>
-      <Group>
-        {() =>
-          read("glass.material") === "rina" &&
-          slide("glass.rina-frost", "settings-appearance-glass-frost", { min: 0, max: 1, step: 0.05, format: percent })
-        }
-        {toggle("glass.blurs", "settings-appearance-glass-blurs", { on: "wallpaper", off: "everything" })}
-        {toggle("glass.wallpaper-on-power-saver", "settings-appearance-glass-power-saver")}
-      </Group>
+      {() => (
+        <Tiles fill>
+          {toggleTile("glass.blurs", "settings-appearance-glass-blurs", "image", { on: "wallpaper", off: "everything" })}
+          {toggleTile("glass.wallpaper-on-power-saver", "settings-appearance-glass-power-saver", "leaf")}
+          {read("glass.material") === "rina" &&
+            slideTile("glass.rina-frost", "settings-appearance-glass-frost", { step: 0.05, format: percent })}
+        </Tiles>
+      )}
     </Sections>
   );
 }

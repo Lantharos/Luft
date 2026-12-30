@@ -1,5 +1,18 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, bytes, closeDialogs, Dialog, formats, Group, LinkRow, Row, Section, t, ValueRow } from "@luft/kontur";
+import {
+  Button,
+  bytes,
+  closeDialogs,
+  Dialog,
+  formats,
+  Group,
+  NavTile,
+  Row,
+  Section,
+  t,
+  Tiles,
+  ValueRow,
+} from "@luft/kontur";
 import type { OtherSystem } from "../shared/types";
 import { about, systemName } from "./about";
 import { confirm, perform, step, task } from "./action";
@@ -121,17 +134,19 @@ export function Diagnostics() {
           </Section>
         );
       }}
-      <Group>
-        <LinkRow
+      <Tiles columns={3} fill>
+        <NavTile
+          icon="hard-drive"
           label={t("settings-other-systems")}
           onClick={() => perform("settings-other-systems", { action: "otherSystems" }, showSystems)}
         />
-        <LinkRow
+        <NavTile
+          icon="shield"
           label={t("settings-security-hardware")}
           onClick={() => perform("settings-security-hardware", { action: "hardware" }, showHardware)}
         />
-        <Row label={t("settings-about-report-open")} onClick={report} />
-      </Group>
+        <NavTile icon="send" label={t("settings-about-report-open")} onClick={report} />
+      </Tiles>
     </>
   );
 }

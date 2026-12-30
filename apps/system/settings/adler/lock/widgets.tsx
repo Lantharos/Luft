@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { Button, Group, IconButton, openDialog, PickerDialog, Row, Section, t } from "@luft/kontur";
+import { Button, IconButton, openDialog, PickerDialog, Section, t, Tiles } from "@luft/kontur";
 import { change, read } from "../shared/controls";
 import { ticker } from "../language/clock";
 import { WidgetFace } from "./face";
@@ -36,11 +36,18 @@ export function Widgets() {
     >
       {() =>
         selected().length > 0 && (
-          <Group>
+          <Tiles columns={MOST} narrowest={150}>
             {selected().map((name, i) => {
               const widget = label(name);
               return (
-                <Row label={widget} leading={<WidgetFace name={name} now={now} size={40} />}>
+                <view
+                  class="grow flex-col items-center gap-2 pt-4 pb-2 px-2 rounded-group bg-raised"
+                  accessibility={{ role: "group", label: widget }}
+                >
+                  <WidgetFace name={name} now={now} size={68} />
+                  <view class="text-body font-medium truncate" style={{ maxWidth: "100%" }}>
+                    {widget}
+                  </view>
                   <view class="items-center">
                     <IconButton
                       icon="arrow-left"
@@ -49,21 +56,21 @@ export function Widgets() {
                       onClick={() => move(i, -1)}
                     />
                     <IconButton
+                      icon="x"
+                      label={t("settings-lock-remove", { widget })}
+                      onClick={() => save(selected().toSpliced(i, 1))}
+                    />
+                    <IconButton
                       icon="arrow-right"
                       label={t("settings-lock-right", { widget })}
                       disabled={i === selected().length - 1}
                       onClick={() => move(i, 1)}
                     />
-                    <IconButton
-                      icon="x"
-                      label={t("settings-lock-remove", { widget })}
-                      onClick={() => save(selected().toSpliced(i, 1))}
-                    />
                   </view>
-                </Row>
+                </view>
               );
             })}
-          </Group>
+          </Tiles>
         )
       }
     </Section>

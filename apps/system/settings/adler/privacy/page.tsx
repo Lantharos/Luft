@@ -1,13 +1,13 @@
 import { feed } from "@lantharos/adler";
-import { Group, NavTile, Section, Sections, t, Tiles } from "@luft/kontur";
-import { toggle } from "../shared/controls";
+import { NavTile, Section, Sections, t, Tiles } from "@luft/kontur";
+import { toggleTile } from "../shared/controls";
 import { Hero } from "../shared/hero";
 import type { Navigation } from "../pages";
 import { tint } from "../shared/tints";
 import type { Keyring, RemoteLogin, Trust } from "../shared/types";
-import { Cleanup, FileHistory } from "./files";
+import { Files } from "./files";
 import { ScreenLock } from "./lock";
-import { Reports } from "./reports";
+import { Online } from "./reports";
 import { Usb } from "./usb";
 
 const security = feed<{ trust?: Trust }>("settings.trust");
@@ -69,8 +69,7 @@ function keyringState() {
   if (state === undefined) return "";
   if (!state) return t("settings-passwords-not-running");
   if (state.locked) return t("settings-passwords-locked");
-  const sealed = state.chip === "ready" && state.tpmSealed;
-  return t(sealed ? "settings-passwords-protected-chip" : "settings-passwords-protected");
+  return t("settings-passwords-protected");
 }
 
 function remoteState() {
@@ -99,24 +98,24 @@ export function Privacy({ open, visible }: Navigation) {
           ))}
       </Tiles>
       <Section title={t("settings-privacy-app-access")}>
-        <Group>
-          {toggle("location.enabled", "settings-apps-location", { icon: "map-pin" })}
-          {toggle("privacy.disable-camera", "settings-privacy-camera-allow", { on: false, off: true, icon: "camera" })}
-          {toggle("privacy.disable-microphone", "settings-privacy-microphone-allow", {
+        <Tiles columns={3} narrowest={150}>
+          {toggleTile("location.enabled", "settings-apps-location", "map-pin", { tall: true })}
+          {toggleTile("privacy.disable-camera", "settings-privacy-camera-allow", "camera", {
             on: false,
             off: true,
-            icon: "mic",
+            tall: true,
           })}
-        </Group>
+          {toggleTile("privacy.disable-microphone", "settings-privacy-microphone-allow", "mic", {
+            on: false,
+            off: true,
+            tall: true,
+          })}
+        </Tiles>
       </Section>
       <ScreenLock openPower={visible("power") ? () => open("power") : undefined} />
       <Usb />
-      <Section title={t("settings-privacy-online")}>
-        <Group>{toggle("luft.online-lookups", "settings-privacy-lookups")}</Group>
-      </Section>
-      <Reports />
-      <FileHistory />
-      <Cleanup />
+      <Online />
+      <Files />
     </Sections>
   );
 }

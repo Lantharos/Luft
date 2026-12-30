@@ -58,9 +58,8 @@ export function Motion() {
             "seeing.reduced-motion": mode === "reduced" ? "reduce" : "no-preference",
           },
     );
-  const label = t("settings-accessibility-motion");
   return (
-    <Section title={label}>
+    <Section title={t("settings-accessibility-motion")}>
       <Showcase
         picture={
           <view class="absolute inset-0 items-center justify-center">
@@ -69,7 +68,7 @@ export function Motion() {
           </view>
         }
       >
-        <view class="flex-col" focusGroup accessibility={{ role: "group", label }}>
+        <view class="flex-col" focusGroup accessibility={{ role: "group", label: t("settings-accessibility-motion") }}>
           {(Object.keys(modes) as Mode[]).map((mode) => {
             const active = () => selected() === mode;
             return (

@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { Button, Empty, Group, Loading, Row, Section, Sections, SelectRow, SwitchRow, t } from "@luft/kontur";
+import { Button, Empty, Group, Loading, Row, Section, Sections, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
 import { Hero } from "../shared/hero";
@@ -29,17 +29,10 @@ function Options({ printer }: { printer: Printer }) {
   const { name, media, mediaDefault, sides, sidesDefault, colorModes, colorModeDefault } = printer;
   const configure = (key: string) => (value: string) => run("configure", { name, options: { [key]: value } });
   return (
-    <Group>
-      {!printer.default && (
-        <SwitchRow
-          label={t("settings-printers-default")}
-          detail={t("settings-printers-make-default-description")}
-          checked={() => false}
-          onChange={() => run("default", name)}
-        />
-      )}
+    <Tiles fill>
       {media.length > 0 && (
-        <SelectRow
+        <SelectTile
+          icon="file"
           label={t("settings-printers-paper")}
           current={() => mediaDefault}
           options={papers(printer).map(({ value, label }) => [value, label] as const)}
@@ -47,7 +40,8 @@ function Options({ printer }: { printer: Printer }) {
         />
       )}
       {sides.length > 0 && (
-        <SelectRow
+        <SelectTile
+          icon="book-open"
           label={t("settings-printers-sides")}
           current={() => sidesDefault}
           options={known(sides, SIDES)}
@@ -55,14 +49,23 @@ function Options({ printer }: { printer: Printer }) {
         />
       )}
       {colorModes.length > 0 && (
-        <SelectRow
+        <SelectTile
+          icon="palette"
           label={t("settings-printers-color")}
           current={() => colorModeDefault}
           options={known(colorModes, COLOR_MODES)}
           choose={configure("print-color-mode")}
         />
       )}
-    </Group>
+      {!printer.default && (
+        <ToggleTile
+          icon="star"
+          label={t("settings-printers-default")}
+          checked={() => false}
+          onChange={() => run("default", name)}
+        />
+      )}
+    </Tiles>
   );
 }
 

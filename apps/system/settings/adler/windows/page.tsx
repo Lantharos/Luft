@@ -1,10 +1,29 @@
 import { createMemo } from "@lantharos/adler";
-import { Group, LinkRow, OptionTile, Section, Sections, t, Tiles } from "@luft/kontur";
-import { change, options, read, toggle } from "../shared/controls";
+import { colors, NavTile, OptionTile, PictureTile, Section, Sections, t, Tiles } from "@luft/kontur";
+import { change, optionsTile, read, toggleTile } from "../shared/controls";
 import type { Navigation } from "../pages";
 import { Miniature } from "./miniature";
-import { GAPS, LAYOUTS, MODES, NEW_WINDOWS, type TilingMode } from "./options";
+import { GAPS, LAYOUTS, MODES, NEW_WINDOWS, type TilingGaps, type TilingMode } from "./options";
 import { SeeThrough } from "./seeThrough";
+
+function Gap({ pixels, selected }: { pixels: number; selected: () => boolean }) {
+  const window = () => (
+    <view
+      class="grow"
+      style={() => ({ radius: pixels ? 4 : 0, background: selected() ? colors.accent : colors.text })}
+    />
+  );
+  const gap = pixels ? pixels / 4 + 1 : 1;
+  return (
+    <view style={{ width: 60, height: 38, gap }}>
+      {window()}
+      <view class="grow flex-col" style={{ gap }}>
+        {window()}
+        {window()}
+      </view>
+    </view>
+  );
+}
 
 export function Windows({ visible, open }: Navigation) {
   const mode = createMemo(() => read<TilingMode>("luft.window-tiling"));
@@ -42,31 +61,41 @@ export function Windows({ visible, open }: Navigation) {
           </Section>
         )
       }
-      <Group>
-        {() =>
-          mode() !== "off" && (
+      {() => (
+        <view class="flex-col gap-2">
+          {mode() !== "off" && (
             <>
-              {options(
-                "luft.tiling-gaps",
-                "settings-tiling-gaps",
-                GAPS.map(({ value, label }) => [value, label]),
-              )}
-              {options(
-                "luft.tiling-new-windows",
-                "settings-tiling-new-windows",
-                NEW_WINDOWS.map(({ value, label }) => [value, label]),
-              )}
-              {visible("shortcuts") && (
-                <LinkRow label={t("settings-tiling-shortcuts")} onClick={() => open("shortcuts")} />
-              )}
+              <PictureTile
+                label={t("settings-tiling-gaps")}
+                current={() => read<TilingGaps>("luft.tiling-gaps")}
+                options={GAPS.map(({ value, label }) => [value, t(label)] as const)}
+                choose={(gaps) => change({ "luft.tiling-gaps": gaps })}
+                picture={(gaps, selected) => (
+                  <Gap pixels={GAPS.find(({ value }) => value === gaps)!.pixels} selected={selected} />
+                )}
+              />
+              <Tiles>
+                {optionsTile(
+                  "luft.tiling-new-windows",
+                  "settings-tiling-new-windows",
+                  "app-window",
+                  NEW_WINDOWS.map(({ value, label }) => [value, label]),
+                )}
+                {visible("shortcuts") && (
+                  <NavTile icon="keyboard" label={t("settings-tiling-shortcuts")} onClick={() => open("shortcuts")} />
+                )}
+              </Tiles>
             </>
-          )
-        }
-        {toggle("luft.board", "settings-board", { detail: t("settings-board-description") })}
-        {toggle("interface.enable-hot-corners", "settings-hot-corners", {
-          detail: t("settings-hot-corners-description"),
-        })}
-      </Group>
+          )}
+          <Tiles>
+            {toggleTile("luft.board", "settings-board", "columns-3", { detail: t("settings-board-description"), tall: true })}
+            {toggleTile("interface.enable-hot-corners", "settings-hot-corners", "maximize", {
+              detail: t("settings-hot-corners-description"),
+              tall: true,
+            })}
+          </Tiles>
+        </view>
+      )}
       <SeeThrough />
     </Sections>
   );

@@ -1,6 +1,6 @@
 import { app, createMemo } from "@lantharos/adler";
-import { colors, Group, Icon, Sections, SelectRow, t, Tiles } from "@luft/kontur";
-import { change, read, toggle } from "../shared/controls";
+import { colors, Icon, Sections, SelectTile, t, Tiles } from "@luft/kontur";
+import { change, read, toggleTile } from "../shared/controls";
 import { WEB_SEARCH } from "../taskbar/start";
 import { sample } from "./sample";
 
@@ -78,16 +78,17 @@ export function Start() {
           sample("luft.gust-look", look, "settings-gust-look-" + look, HEIGHT, <Look panel={look === "panel"} />),
         )}
       </Tiles>
-      <Group>
-        {toggle("luft.taskbar-gust-button", "settings-gust-button")}
-        {toggle("luft.gust-pin-new-apps", "settings-gust-pin-new-apps")}
-        <SelectRow
+      <Tiles columns={3} narrowest={190}>
+        {toggleTile("luft.taskbar-gust-button", "settings-gust-button", "layout-grid")}
+        {toggleTile("luft.gust-pin-new-apps", "settings-gust-pin-new-apps", "star")}
+        <SelectTile
+          icon="globe"
           label={t("settings-gust-web")}
           current={() => read<string>("luft.search-web-engine")}
           options={WEB_SEARCH.map(({ value, label }) => [value, label] as const)}
           choose={(engine) => change({ "luft.search-web-engine": engine })}
         />
-      </Group>
+      </Tiles>
     </Sections>
   );
 }

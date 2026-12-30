@@ -1,11 +1,17 @@
 import { feed } from "@lantharos/adler";
-import { Group, Section, SelectRow, t, ValueRow, Row } from "@luft/kontur";
+import { colors, Group, Icon, PictureTile, Row, Section, t } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
 import { computer } from "../shared/system";
 import type { UsbMode, UsbProtection } from "../shared/types";
 
 const modes: UsbMode[] = ["off", "while-locked", "no-drives", "known-only"];
+const icons: Record<UsbMode, string> = {
+  off: "shield-off",
+  "while-locked": "lock",
+  "no-drives": "hard-drive",
+  "known-only": "shield-check",
+};
 
 /** The ways of holding devices back that need a word first. */
 const warnings: Partial<Record<UsbMode, { title: string; detail: string; action: string }>> = {
@@ -58,19 +64,17 @@ export function Usb() {
     const name = (id: UsbMode) => t("settings-usb-mode-" + id);
     return (
       <>
-        <Group>
-          {managed() ? (
-            <ValueRow label={label} detail={t("ui-row-managed")} value={name(mode)} />
-          ) : (
-            <SelectRow
-              label={label}
-              detail={t("settings-usb-mode-" + mode + "-description")}
-              current={() => mode}
-              options={modes.map((id) => [id, name(id)] as const)}
-              choose={choose}
-            />
+        <PictureTile
+          label={label}
+          action={managed() && <view class="text-caption text-muted px-2.5">{t("ui-row-managed")}</view>}
+          disabled={() => !!managed()}
+          current={() => mode}
+          options={modes.map((id) => [id, name(id)] as const)}
+          choose={choose}
+          picture={(id, selected) => (
+            <Icon name={icons[id]} size={28} color={() => (selected() ? colors.accent : colors.text)} />
           )}
-        </Group>
+        />
         {waiting.length > 0 && (
           <Section title={t("settings-usb-waiting-count", { count: waiting.length })}>
             <Group>

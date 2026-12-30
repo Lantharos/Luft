@@ -6,9 +6,9 @@ import {
   Group,
   Icon,
   IconButton,
-  LinkRow,
+  NavTile,
   openDialog,
-  OptionTile,
+  PictureTile,
   Row,
   Section,
   Spinner,
@@ -16,7 +16,7 @@ import {
   Tiles,
 } from "@luft/kontur";
 import { createTask, run } from "../../shared/bridge";
-import { change, read, toggle } from "../../shared/controls";
+import { change, read, toggleTile } from "../../shared/controls";
 import { Action, edit } from "../../shared/dialogs";
 import { computer } from "../../shared/system";
 import type { Firewall } from "../../shared/types";
@@ -67,14 +67,19 @@ function Pair({ close }: { close: () => void }) {
 
 function PublicNetwork({ network: { name, connection }, reload }: { network: Guarded; reload: () => void }) {
   return (
-    <Row icon="globe" label={t("settings-post-public", { network: name })} detail={t("settings-post-public.description")}>
-      <Action
-        op="classify"
-        label={t("settings-post-make-home")}
-        data={() => ({ connection, networkType: "home" })}
-        done={reload}
-      />
-    </Row>
+    <NavTile
+      icon="globe"
+      label={t("settings-post-public", { network: name })}
+      detail={t("settings-post-public.description")}
+      trailing={
+        <Action
+          op="classify"
+          label={t("settings-post-make-home")}
+          data={() => ({ connection, networkType: "home" })}
+          done={reload}
+        />
+      }
+    />
   );
 }
 
@@ -85,14 +90,20 @@ function Folder() {
   };
   const { busy, start } = createTask();
   const pick = () => start("postFolder", { title: t("settings-post-choose-folder"), from: folder() }, save);
-  return (
-    <Row
+  const shown = () => folder().split("/").filter(Boolean).at(-1) || t("settings-post-folder-default");
+  return () => (
+    <NavTile
+      icon="folder"
       label={t("settings-post-folder")}
-      detail={() => folder().split("/").filter(Boolean).at(-1) || t("settings-post-folder-default")}
-    >
-      {() => folder() && <Button label={t("settings-post-folder-downloads")} onClick={() => save("")} />}
-      {!computer().preview && <Button label={t("settings-post-folder-change")} busy={busy} onClick={pick} />}
-    </Row>
+      value={shown}
+      disabled={busy}
+      trailing={
+        folder() && (
+          <IconButton icon="rotate-ccw" label={t("settings-post-folder-downloads")} onClick={() => save("")} />
+        )
+      }
+      onClick={computer().preview ? undefined : pick}
+    />
   );
 }
 
@@ -109,65 +120,73 @@ export function Post({ network, reload }: { network: () => Guarded | undefined; 
   return (
     <>
       <Section title={t("settings-post-visibility")}>
-        <Tiles columns={3} narrowest={130}>
-          {Object.entries(audience).map(([id, icon]) => {
-            const selected = () => visibility() === id;
-            return (
-              <OptionTile
-                label={t("settings-post-visibility-" + id)}
-                selected={selected}
-                onClick={() => change({ "post.visibility": id })}
-              >
-                {() => <Icon name={icon} size={26} color={selected() ? colors.accent : colors.muted} />}
-              </OptionTile>
-            );
-          })}
-        </Tiles>
-        <Group>
-          {() => {
-            const current = network();
-            return (
-              visibility() !== "no-one" &&
-              current &&
-              current.networkType !== "home" && <PublicNetwork network={current} reload={reload} />
-            );
-          }}
-          <LinkRow label={name} value={shownName} onClick={rename} />
-          <Folder />
-          {toggle("post.copy-text", "settings-post-copy-text")}
-          {toggle("post.copy-picture", "settings-post-copy-picture")}
-        </Group>
-      </Section>
-      <Section title={t("settings-post-devices")}>
-        <Group>
-          {() =>
-            devices().map(([id, name]) => (
-              <Row icon="monitor-smartphone" label={name}>
-                {!preview && (
-                  <IconButton
-                    icon="x"
-                    label={t("settings-post-remove", { device: name })}
-                    onClick={() => change({ "post.devices": devices().filter(([other]) => other !== id) })}
-                  />
-                )}
-              </Row>
-            ))
-          }
-          <Row
-            icon="plus"
-            label={t("settings-post-add-open")}
-            disabled={() => preview || visibility() === "no-one"}
-            onClick={() => openDialog((close) => <Pair close={close} />)}
-          />
-          {!preview && (
-            <LinkRow
-              icon="download"
-              label={t("settings-post-localsend-link")}
-              detail={t("settings-post-localsend")}
-              onClick={() => run("getLocalsend")}
+        <PictureTile
+          untitled
+          label={t("settings-post-visibility")}
+          current={visibility}
+          options={Object.keys(audience).map((id) => [id, t("settings-post-visibility-" + id)] as const)}
+          choose={(id) => change({ "post.visibility": id })}
+          picture={(id, selected) => (
+            <Icon
+              name={audience[id as keyof typeof audience]}
+              size={28}
+              color={() => (selected() ? colors.accent : colors.text)}
             />
           )}
-        </Group>
+        />
+        {() => {
+          const current = network();
+          return (
+            visibility() !== "no-one" &&
+            current &&
+            current.networkType !== "home" && <PublicNetwork network={current} reload={reload} />
+          );
+        }}
+        <Tiles>
+          <NavTile icon="pencil" label={name} value={shownName} onClick={rename} />
+          <Folder />
+          {toggleTile("post.copy-text", "settings-post-copy-text", "type")}
+          {toggleTile("post.copy-picture", "settings-post-copy-picture", "image")}
+        </Tiles>
+      </Section>
+      <Section
+        title={t("settings-post-devices")}
+        action={() =>
+          !preview &&
+          visibility() !== "no-one" && (
+            <Button
+              icon="plus"
+              label={t("settings-post-add-open")}
+              onClick={() => openDialog((close) => <Pair close={close} />)}
+            />
+          )
+        }
+      >
+        {() =>
+          devices().length > 0 && (
+            <Group>
+              {devices().map(([id, name]) => (
+                <Row icon="monitor-smartphone" label={name}>
+                  {!preview && (
+                    <IconButton
+                      icon="x"
+                      label={t("settings-post-remove", { device: name })}
+                      onClick={() => change({ "post.devices": devices().filter(([other]) => other !== id) })}
+                    />
+                  )}
+                </Row>
+              ))}
+            </Group>
+          )
+        }
+        {!preview && (
+          <NavTile
+            icon="download"
+            label={t("settings-post-localsend-link")}
+            detail={t("settings-post-localsend")}
+            onClick={() => run("getLocalsend")}
+          />
+        )}
       </Section>
     </>
   );

@@ -10,10 +10,7 @@ import {
   Row,
   Section,
   Sections,
-  percent,
   SelectRow,
-  SliderRow,
-  StepperRow,
   SwitchRow,
   ValueRow,
 } from "../index.ts";
@@ -30,9 +27,6 @@ export function Rows() {
   const [quiet, setQuiet] = createSignal(false);
   const [language, setLanguage] = createSignal("sq");
   const [region, setRegion] = createSignal("AL");
-  const [size, setSize] = createSignal(12);
-  const [volume, setVolume] = createSignal(0.62);
-  const [speed, setSpeed] = createSignal(0.4);
   const [kept, keep] = createSignal("week");
   const [photos, includePhotos] = createSignal(true);
   const [music, includeMusic] = createSignal(false);
@@ -60,9 +54,6 @@ export function Rows() {
             choose={setLanguage}
           />
           <SelectRow icon="globe" label="Region" current={region} options={regions} choose={setRegion} />
-          <StepperRow icon="type" label="Text size" current={size} min={8} max={24} apply={setSize} />
-          <SliderRow icon="volume-2" label="Volume" current={volume} apply={setVolume} format={percent} />
-          <SliderRow icon="mouse" label="Pointer speed" current={speed} apply={setSpeed} />
           <SwitchRow icon="airplane-mode" label="Unavailable" checked={() => false} disabled onChange={() => {}} />
         </Group>
       </Section>

@@ -1,7 +1,7 @@
 import { createEffect, createMemo, onCleanup, post } from "@lantharos/adler";
-import { colors, Group, Icon, OptionTile, Section, Spinner, t, Tiles } from "@luft/kontur";
+import { colors, Icon, OptionTile, Section, Spinner, t, Tiles } from "@luft/kontur";
 import { createTask } from "../shared/bridge";
-import { change, options, read } from "../shared/controls";
+import { change, optionsTile, read } from "../shared/controls";
 import { computer } from "../shared/system";
 import { materials } from "./options";
 import { picture } from "./preview";
@@ -84,14 +84,11 @@ export function Background() {
         </Tiles>
       </Section>
       {() =>
-        material() !== "clear" && (
-          <Group>
-            {options("luft.lock-screen-transition", "settings-lock-transition", [
-              ["fade", "settings-lock-fade"],
-              ["slide", "settings-lock-slide"],
-            ])}
-          </Group>
-        )
+        material() !== "clear" &&
+optionsTile("luft.lock-screen-transition", "settings-lock-transition", "lock-open", [
+          ["fade", "settings-lock-fade"],
+          ["slide", "settings-lock-slide"],
+        ])
       }
     </>
   );

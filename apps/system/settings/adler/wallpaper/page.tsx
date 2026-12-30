@@ -1,20 +1,20 @@
-import { createMemo, createSignal, feed, post } from "@lantharos/adler";
+import { createMemo, createSignal, feed, post, type Child } from "@lantharos/adler";
 import {
   Button,
+  colors,
   Empty,
-  Group,
   IconButton,
-  LinkRow,
   Loading,
-  Row,
+  NavTile,
+  PictureTile,
   Sections,
   Segmented,
-  Select,
-  SelectRow,
+  SelectTile,
   t,
+  Tiles,
 } from "@luft/kontur";
 import { createTask, run } from "../shared/bridge";
-import { change, read, toggle } from "../shared/controls";
+import { change, read, toggleTile } from "../shared/controls";
 import { computer, hardware } from "../shared/system";
 import { themeFromWallpaper } from "../themes/page";
 import type { Focus, Library as Collection, WallpaperGroup } from "../shared/types";
@@ -45,35 +45,76 @@ function every(minutes: number) {
     : t("settings-appearance-wallpaper-shuffle-hours", { hours: minutes / 60 });
 }
 
-function Shuffle({ folders }: { folders: WallpaperGroup[] }) {
-  const folder = () => read<string>("luft.wallpaper-shuffle");
-  return (
-    <>
-      <SelectRow
-        label={label("shuffle")}
-        current={folder}
-        options={[["", label("shuffle-off")] as const, ...folders.map(({ path, name }) => [path, name] as const)]}
-        choose={(path) => change({ "luft.wallpaper-shuffle": path, ...(path && { "luft.wallpaper-shuffled": 0 }) })}
-      />
-      {() =>
-        folder() && (
-          <Row label={label("shuffle-every")}>
-            <IconButton
-              icon="skip-forward"
-              label={label("shuffle-next")}
-              onClick={() => change({ "luft.wallpaper-shuffled": 0 })}
-            />
-            <Select
-              label={label("shuffle-every")}
-              current={() => read<number>("luft.wallpaper-shuffle-every")}
-              options={MANY_TIMES_A_DAY.map((minutes) => [minutes, every(minutes)] as const)}
-              choose={(minutes) => change({ "luft.wallpaper-shuffle-every": minutes })}
-            />
-          </Row>
-        )
-      }
-    </>
+type Fit = (typeof fits)[number][0];
+
+const PAPER = { light: "#00000026", dark: "#ffffff33" };
+const [ACROSS, DOWN] = [54, 34];
+const sizes: Record<Exclude<Fit, "wallpaper">, [width: number, height: number]> = {
+  zoom: [ACROSS, ACROSS],
+  scaled: [DOWN, DOWN],
+  centered: [18, 18],
+  stretched: [ACROSS, DOWN],
+  spanned: [ACROSS * 2 + 4, ACROSS * 2 + 4],
+};
+
+/** A square picture with something round in it, on a wide display. */
+function Fitted({ fit, selected }: { fit: Fit; selected: () => boolean }) {
+  const ink = () => (selected() ? colors.accent : colors.text);
+  const picture = (width: number, height: number) => (
+    <view class="shrink-0 items-center justify-center" style={{ width, height, background: PAPER }}>
+      <view style={() => ({ round: true, width: width * 0.56, height: height * 0.56, radius: 99, background: ink() })} />
+    </view>
   );
+  const display = (width: number, content: Child) => (
+    <view class="relative overflow-hidden items-center justify-center bg-control" style={{ width, height: DOWN, radius: 5 }}>
+      {content}
+    </view>
+  );
+  if (fit === "wallpaper")
+    return display(
+      ACROSS,
+      <view class="flex-wrap shrink-0" style={{ width: ACROSS + 4, gap: 2 }}>
+        {Array.from({ length: 8 }, () => picture(13, 16))}
+      </view>,
+    );
+  const [width, height] = sizes[fit];
+  if (fit !== "spanned") return display(ACROSS, picture(width, height));
+  return (
+    <view class="gap-1">
+      {[1, -1].map((side) =>
+        display(
+          30,
+          <view class="absolute" style={{ inset: [null, null, null, side > 0 ? 0 : -34] }}>
+            {picture(64, 34)}
+          </view>,
+        ),
+      )}
+    </view>
+  );
+}
+
+function shuffle(folders: WallpaperGroup[]) {
+  const folder = () => read<string>("luft.wallpaper-shuffle");
+  const next = () => change({ "luft.wallpaper-shuffled": 0 });
+  return [
+    <SelectTile
+      icon="shuffle"
+      label={label("shuffle")}
+      current={folder}
+      options={[["", label("shuffle-off")] as const, ...folders.map(({ path, name }) => [path, name] as const)]}
+      choose={(path) => change({ "luft.wallpaper-shuffle": path, ...(path && { "luft.wallpaper-shuffled": 0 }) })}
+    />,
+    folder() && (
+      <SelectTile
+        icon="clock"
+        label={label("shuffle-every")}
+        current={() => read<number>("luft.wallpaper-shuffle-every")}
+        options={MANY_TIMES_A_DAY.map((minutes) => [minutes, every(minutes)] as const)}
+        choose={(minutes) => change({ "luft.wallpaper-shuffle-every": minutes })}
+      />
+    ),
+    folder() && <NavTile icon="skip-forward" label={label("shuffle-next")} trailing={false} onClick={next} />,
+  ];
 }
 
 /** Pictures from anywhere on the computer. */
@@ -148,27 +189,31 @@ export function WallpaperPage() {
                 {!preview && <Bring choose={choose} />}
               </view>
             )}
-            <Group>
-              <SelectRow
-                label={label("fit-title")}
-                current={() => read<string>("background.picture-options")}
-                options={fits.map(([id, name]) => [id, label(name)] as const)}
-                choose={(fit) => change({ "background.picture-options": fit })}
-              />
-              {!managed && folders.length > 0 && <Shuffle folders={folders} />}
-              {() =>
-                hardware()?.battery && toggle("luft.live-wallpaper-on-battery", "settings-appearance-wallpaper-battery")
-              }
-              {() =>
-                !preview &&
-                selected() && (
-                  <LinkRow
-                    label={t("settings-themes-from-wallpaper")}
-                    onClick={() => themeFromWallpaper(selected())}
-                  />
-                )
-              }
-            </Group>
+            {() => (
+              <view class="flex-col gap-2">
+                <PictureTile
+                  label={label("fit-title")}
+                  current={() => read<string>("background.picture-options") as Fit}
+                  options={fits.map(([id, name]) => [id, label(name)] as const)}
+                  choose={(fit) => change({ "background.picture-options": fit })}
+                  picture={(fit, selected) => <Fitted fit={fit} selected={selected} />}
+                />
+                <Tiles fill>
+                  {[
+                    ...(!managed && folders.length ? shuffle(folders) : []),
+                    hardware()?.battery &&
+                      toggleTile("luft.live-wallpaper-on-battery", "settings-appearance-wallpaper-battery", "battery-medium"),
+                    !preview && selected() && (
+                      <NavTile
+                        icon="palette"
+                        label={t("settings-themes-from-wallpaper")}
+                        onClick={() => themeFromWallpaper(selected())}
+                      />
+                    ),
+                  ]}
+                </Tiles>
+              </view>
+            )}
           </>
         );
       }}

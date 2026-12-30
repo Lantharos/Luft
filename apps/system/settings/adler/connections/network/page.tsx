@@ -1,23 +1,22 @@
 import { createEffect, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
 import {
   Button,
-  dialogOpen,
   Dialog,
+  dialogOpen,
   Empty,
   Group,
   IconButton,
-  LinkRow,
   Loading,
   NavTile,
   openDialog,
+  Row,
   Section,
   Sections,
-  Row,
   Spinner,
   Switch,
-  SwitchRow,
   t,
   Tiles,
+  ToggleTile,
 } from "@luft/kontur";
 import { signalLevel } from "@luft/network/signal";
 import { run } from "../../shared/bridge";
@@ -231,17 +230,6 @@ export function NetworkPage({ editProfile }: Navigation) {
               <Row icon="plus" label={t("settings-network-hidden-open")} onClick={() => join(wifi()!.device)} />
             )
           }
-          {() =>
-            !preview &&
-            !!status()?.known.length && (
-              <LinkRow
-                icon="history"
-                label={t("settings-network-known")}
-                value={String(status()!.known.length)}
-                onClick={() => openDialog((close) => <Known close={close} editProfile={editProfile} />)}
-              />
-            )
-          }
         </Group>
       </Section>
     );
@@ -258,9 +246,10 @@ export function NetworkPage({ editProfile }: Navigation) {
   };
   const plate = tint(activeTint());
   const more = () => {
+    const mode = status()!.airplane;
     const wires = allowedPath("network/ethernet") ? status()!.wired : [];
     return (
-      <Tiles>
+      <Tiles fill>
         {[
           allowedPath("network/vpn") && (!preview || status()!.vpns.length > 0) && (
             <NavTile plate={plate} icon="shield" label={t("settings-network-vpn")} value={vpnSummary} onClick={vpn} />
@@ -290,29 +279,29 @@ export function NetworkPage({ editProfile }: Navigation) {
               onClick={() => details(link)}
             />
           )),
-        ].filter(Boolean)}
+          wifi() && !preview && status()!.known.length > 0 && (
+            <NavTile
+              plate={plate}
+              icon="history"
+              label={t("settings-network-known")}
+              value={String(status()!.known.length)}
+              onClick={() => openDialog((close) => <Known close={close} editProfile={editProfile} />)}
+            />
+          ),
+          !preview && mode && (
+            <ToggleTile
+              icon="plane"
+              label={t("settings-network-airplane")}
+              detail={mode.hardware && t("settings-network-airplane-hardware")}
+              checked={() => mode.enabled || mode.hardware}
+              disabled={mode.hardware}
+              onChange={(on) => run("airplane", on)}
+            />
+          ),
+        ]}
       </Tiles>
     );
   };
-  const airplane = () => {
-    const mode = status()?.airplane;
-    return (
-      !preview &&
-      mode && (
-        <Group>
-          <SwitchRow
-            icon="plane"
-            label={t("settings-network-airplane")}
-            detail={mode.hardware && t("settings-network-airplane-hardware")}
-            checked={() => mode.enabled || mode.hardware}
-            disabled={mode.hardware}
-            onChange={(on) => run("airplane", on)}
-          />
-        </Group>
-      )
-    );
-  };
-
   onSection("network/proxy", proxy);
   if (!preview) onSection("network/firewall", firewall);
   onSection("network/vpn", vpn);
@@ -332,7 +321,6 @@ export function NetworkPage({ editProfile }: Navigation) {
         {overview}
         {wifiSection}
         {more}
-        {airplane}
         {allowedPath("post") && <Post network={guarded} reload={reload} />}
       </Sections>
     );

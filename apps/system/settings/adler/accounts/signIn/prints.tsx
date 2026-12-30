@@ -3,15 +3,15 @@ import {
   Button,
   colors,
   Dialog,
-  Group,
   Icon,
   IconButton,
   Meter,
+  NavTile,
   openDialog,
   PickerDialog,
-  Row,
   Section,
   t,
+  Tiles,
 } from "@luft/kontur";
 import { run } from "../../shared/bridge";
 import { confirm } from "../../shared/dialogs";
@@ -112,27 +112,35 @@ export function Prints() {
     const canAdd = !preview && allowedWay("fingerprint") && free.length > 0;
     if (!canAdd && !reader.enrolled.length) return null;
     return (
-      <Section title={t("settings-users-fingerprints")}>
-        <Group>
-          {reader.enrolled.map((finger) => (
-            <Row icon="fingerprint" label={nameOf(finger)}>
-              {!preview && (
-                <IconButton
-                  icon="trash"
-                  label={t("settings-users-fingerprint-remove", { finger: nameOf(finger, true) })}
-                  onClick={() => remove(finger)}
-                />
-              )}
-            </Row>
-          ))}
-          {canAdd && (
-            <Row
+      <Section
+        title={t("settings-users-fingerprints")}
+        action={
+          canAdd && (
+            <Button
               icon="plus"
               label={t("settings-users-fingerprint-add-open")}
               onClick={() => chooseFinger(reader, free)}
             />
-          )}
-        </Group>
+          )
+        }
+      >
+        <Tiles columns={3} narrowest={200}>
+          {reader.enrolled.map((finger) => (
+            <NavTile
+              icon="fingerprint"
+              label={nameOf(finger)}
+              trailing={
+                !preview && (
+                  <IconButton
+                    icon="trash"
+                    label={t("settings-users-fingerprint-remove", { finger: nameOf(finger, true) })}
+                    onClick={() => remove(finger)}
+                  />
+                )
+              }
+            />
+          ))}
+        </Tiles>
       </Section>
     );
   };

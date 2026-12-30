@@ -1,8 +1,23 @@
 import { feed, forgetImage } from "@lantharos/adler";
-import { Empty, Group, Loading, Row, Section, Sections, SelectRow, t, ValueRow } from "@luft/kontur";
-import { run } from "../shared/bridge";
-import { SystemSwitch } from "../shared/controls";
-import { Action, confirm } from "../shared/dialogs";
+import {
+  colors,
+  Empty,
+  Icon,
+  Loading,
+  NavTile,
+  PictureTile,
+  Section,
+  Sections,
+  SelectTile,
+  Spinner,
+  Spread,
+  t,
+  Tiles,
+} from "@luft/kontur";
+import { createTask, run } from "../shared/bridge";
+import { SystemTile } from "../shared/controls";
+import { confirm } from "../shared/dialogs";
+import { Cover } from "../shared/screen";
 import { computer } from "../shared/system";
 import type { LoginScreen, User, Users } from "../shared/types";
 
@@ -25,27 +40,42 @@ function automatic(user: string, people: User[]) {
 }
 
 function Wallpaper({ sharedWallpaper: picture }: LoginScreen) {
-  return (
-    <Group>
-      <SelectRow
-        label={t("settings-login-wallpaper")}
-        current={() => (picture ? "shared" : "own")}
-        options={(["own", "shared"] as const).map((id) => [id, t("settings-login-wallpaper-" + id)] as const)}
-        choose={(next) => run(next === "shared" ? "wallpaper" : "individual")}
-      />
-      {picture && (
-        <Row label={t("settings-login-picture")}>
-          <image class="w-[64px] h-10 rounded-small" src={picture} fit="cover" />
-          <Action<boolean>
-            label={t("settings-login-picture-change")}
-            op="wallpaper"
-            done={(changed) => {
-              if (changed) forgetImage(picture);
-            }}
-          />
-        </Row>
+  const { busy, start } = createTask();
+  const change = () =>
+    start<boolean>("wallpaper", undefined, (changed) => {
+      if (changed) forgetImage(picture!);
+    });
+  const choice = (
+    <PictureTile
+      label={t("settings-login-wallpaper")}
+      current={() => (picture ? "shared" : "own")}
+      options={(["own", "shared"] as const).map((id) => [id, t("settings-login-wallpaper-" + id)] as const)}
+      choose={(next) => run(next === "shared" ? "wallpaper" : "individual")}
+      picture={(id, selected) => (
+        <Icon
+          name={id === "own" ? "users-round" : "image"}
+          size={30}
+          color={() => (selected() ? colors.accent : colors.text)}
+        />
       )}
-    </Group>
+    />
+  );
+  if (!picture) return choice;
+  return (
+    <Spread>
+      {choice}
+      <NavTile
+        label={t("settings-login-picture")}
+        picture={
+          <Cover height={150}>
+            <image class="w-full h-full rounded-row" src={picture} fit="cover" />
+          </Cover>
+        }
+        trailing={() => busy() && <Spinner />}
+        disabled={busy}
+        onClick={change}
+      />
+    </Spread>
   );
 }
 
@@ -53,18 +83,20 @@ function People({ screen, people }: { screen: LoginScreen; people: User[] }) {
   const { hiddenUsers: hidden, showUsers } = screen;
   return (
     <Section title={t("settings-login-people")}>
-      <Group>
-        <SystemSwitch
-          label={t("settings-login-show-people")}
-          detail={t("settings-login-show-people-" + (showUsers ? "on" : "off"))}
-          checked={showUsers}
-          op="showUsers"
-        />
-        {showUsers &&
-          people.map((person) => {
+      <SystemTile
+        icon="users-round"
+        label={t("settings-login-show-people")}
+        detail={t("settings-login-show-people-" + (showUsers ? "on" : "off"))}
+        checked={showUsers}
+        op="showUsers"
+      />
+      {showUsers && (
+        <Tiles fill>
+          {people.map((person) => {
             const user = person.userName;
             return (
-              <SystemSwitch
+              <SystemTile
+                icon="user-round"
                 label={t("settings-login-show-person", { name: nameOf(person) })}
                 checked={!hidden.includes(user)}
                 op="hiddenUsers"
@@ -72,7 +104,8 @@ function People({ screen, people }: { screen: LoginScreen; people: User[] }) {
               />
             );
           })}
-      </Group>
+        </Tiles>
+      )}
     </Section>
   );
 }
@@ -82,9 +115,10 @@ function SigningIn({ screen, people }: { screen: LoginScreen; people: User[] }) 
   const off = t("settings-login-automatic-off");
   return (
     <Section title={t("settings-login-signing-in")}>
-      <Group>
+      <Tiles fill>
         {sessions.length > 1 && (
-          <SelectRow
+          <SelectTile
+            icon="app-window"
             label={t("settings-login-session")}
             current={() => defaultSession}
             options={[
@@ -95,19 +129,21 @@ function SigningIn({ screen, people }: { screen: LoginScreen; people: User[] }) 
           />
         )}
         {allowed() && people.length > 0 ? (
-          <SelectRow
+          <SelectTile
+            icon="log-in"
             label={t("settings-login-automatic")}
             current={() => automaticLogin}
             options={[["", off], ...people.map((person) => [person.userName, nameOf(person)] as const)]}
             choose={(user) => automatic(user, people)}
           />
         ) : (
-          <ValueRow
+          <NavTile
+            icon="log-in"
             label={t("settings-login-automatic")}
             value={allowed() ? automaticLogin || off : t("ui-row-managed")}
           />
         )}
-      </Group>
+      </Tiles>
     </Section>
   );
 }

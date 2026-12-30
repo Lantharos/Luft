@@ -1,18 +1,19 @@
 import { createSignal, feed } from "@lantharos/adler";
 import {
   Button,
-  Group,
+  colors,
   Icon,
   IconButton,
   Loading,
   OptionTile,
+  PictureTile,
   Section,
   Sections,
   t,
   Tiles,
 } from "@luft/kontur";
 import { run } from "../../shared/bridge";
-import { change, read, toggle } from "../../shared/controls";
+import { change, read, toggleTile } from "../../shared/controls";
 import { confirm } from "../../shared/dialogs";
 import type { Navigation } from "../../pages";
 import { computer } from "../../shared/system";
@@ -66,19 +67,21 @@ function Theme({ theme }: { theme: CursorTheme }) {
 export function Cursors({ open, visible }: Navigation) {
   return (
     <Sections>
-      <Section title={t("settings-cursors-size")}>
-        <Tiles columns={5} narrowest={100}>
-          {CURSOR_SIZES.map(([size, id]) => (
-            <OptionTile
-              label={t("settings-cursors-size-" + id)}
-              selected={() => read("interface.cursor-size") === size}
-              onClick={() => change({ "interface.cursor-size": size })}
-            >
-              <Icon name="mouse-pointer-2" size={Math.round(12 + size * 0.3)} />
-            </OptionTile>
-          ))}
-        </Tiles>
-      </Section>
+      <PictureTile
+        label={t("settings-cursors-size")}
+        current={() => read<number>("interface.cursor-size")}
+        options={CURSOR_SIZES.map(([size, id]) => [size, t("settings-cursors-size-" + id)] as const)}
+        choose={(size) => change({ "interface.cursor-size": size })}
+        picture={(size, selected) => (
+          <view class="h-[50px] items-center">
+            <Icon
+              name="mouse-pointer-2"
+              size={Math.round(10 + size * 0.42)}
+              color={() => (selected() ? colors.accent : colors.text)}
+            />
+          </view>
+        )}
+      />
       <Section
         title={t("settings-cursors-theme")}
         action={
@@ -109,10 +112,10 @@ export function Cursors({ open, visible }: Navigation) {
           );
         }}
       </Section>
-      <Group>
-        {toggle("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer")}
-        {toggle("interface.locate-pointer", "settings-accessibility-locate-pointer")}
-      </Group>
+      <Tiles>
+        {toggleTile("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer", "mouse-pointer-2")}
+        {toggleTile("interface.locate-pointer", "settings-accessibility-locate-pointer", "find-location")}
+      </Tiles>
     </Sections>
   );
 }

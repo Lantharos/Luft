@@ -1,5 +1,18 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, Empty, Group, language, LinkRow, Loading, openDialog, Row, Section, Sections, t } from "@luft/kontur";
+import {
+  Button,
+  Dialog,
+  Empty,
+  Group,
+  language,
+  Loading,
+  NavTile,
+  openDialog,
+  Row,
+  Section,
+  Sections,
+  t,
+} from "@luft/kontur";
 import type { Release } from "../shared/types";
 import { Hero } from "../shared/hero";
 import { computer } from "../shared/system";
@@ -46,14 +59,19 @@ function GoBack({ version }: { version: string | null }) {
     : t("settings-updates-previous-unversioned");
   const action = t("settings-updates-go-back");
   return (
-    <Row label={title} detail={detail}>
-      <Button
-        label={action}
-        disabled={() => !!busy()}
-        busy={() => busy() === "rollback"}
-        onClick={() => ask({ title, detail, action, run: () => run("rollback") })}
-      />
-    </Row>
+    <NavTile
+      icon="rotate-ccw"
+      label={title}
+      detail={detail}
+      trailing={
+        <Button
+          label={action}
+          disabled={() => !!busy()}
+          busy={() => busy() === "rollback"}
+          onClick={() => ask({ title, detail, action, run: () => run("rollback") })}
+        />
+      }
+    />
   );
 }
 
@@ -76,22 +94,16 @@ function Overview({ data }: { data: Image }) {
           <UpdateMeter />
         </Hero>
         {!!release.notes?.length && (
-          <Group>
-            <LinkRow label={t("settings-updates-see-new")} onClick={() => showNotes(release)} />
-          </Group>
+          <NavTile icon="sparkles" label={t("settings-updates-see-new")} onClick={() => showNotes(release)} />
         )}
       </view>
       {policy && allowedPath("system/update-settings") && <Preferences policy={policy} managed={managed} />}
       {channel && <ChannelSetting choice={channel} managed={managed.channel} />}
       {settled && (
-        <>
+        <view class="flex-col gap-2">
           <GraphicsSetting />
-          {status.previous && !preview && (
-            <Group>
-              <GoBack version={status.previous.version} />
-            </Group>
-          )}
-        </>
+          {status.previous && !preview && <GoBack version={status.previous.version} />}
+        </view>
       )}
     </>
   );

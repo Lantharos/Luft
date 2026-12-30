@@ -7,20 +7,20 @@ import {
   Empty,
   Group,
   Icon,
-  LinkRow,
   Meter,
+  NavTile,
   openDialog,
   PictureTile,
   Row,
   Section,
   Sections,
-  SelectRow,
   SelectTile,
   Spread,
   t,
+  Tiles,
 } from "@luft/kontur";
 import { appLeading } from "../apps/choose";
-import { change, read, toggle, toggleTile } from "../shared/controls";
+import { change, read, toggleTile } from "../shared/controls";
 import { Action, message } from "../shared/dialogs";
 import { computer } from "../shared/system";
 import type { Model, Overview } from "../shared/types";
@@ -119,14 +119,15 @@ function hold() {
   ));
 }
 
-function ShortcutRow() {
+function Shortcut() {
   return () => {
     const item = dictate();
     if (!item) return;
     const [current] = item.values;
     const own = !!current && current !== HOLD;
     return (
-      <SelectRow
+      <SelectTile
+        icon="keyboard"
         label={t("settings-dictation-shortcut")}
         current={() => (own ? "own" : current ? "hold" : "off")}
         options={[
@@ -204,10 +205,11 @@ export function Dictation() {
       return used ? used.name : t("settings-dictation-language-unavailable", { language: language.name });
     };
     return (
-      <Group>
-        {toggle("dictation.enabled", "settings-dictation-title")}
-        <ShortcutRow />
-        <SelectRow
+      <Tiles fill>
+        {toggleTile("dictation.enabled", "settings-dictation-title", "mic")}
+        {dictate() && <Shortcut />}
+        <SelectTile
+          icon="languages"
           label={t("settings-dictation-language")}
           current={() => read<string>("dictation.language")}
           options={[
@@ -219,7 +221,8 @@ export function Dictation() {
           choose={(language) => change({ "dictation.language": language })}
         />
         {data.engines.length > 1 && (
-          <SelectRow
+          <SelectTile
+            icon="cpu"
             label={t("settings-dictation-engine")}
             current={() => read<string>("dictation.engine")}
             options={[
@@ -229,8 +232,8 @@ export function Dictation() {
             choose={(engine) => change({ "dictation.engine": engine })}
           />
         )}
-        <LinkRow label={t("settings-dictation-models")} value={model} onClick={models} />
-      </Group>
+        <NavTile icon="package" label={t("settings-dictation-models")} value={model} onClick={models} />
+      </Tiles>
     );
   };
 }

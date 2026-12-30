@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { Button, bytes, Group, Icon, MenuButton, Row, Section, t } from "@luft/kontur";
+import { Button, bytes, Icon, MenuButton, NavTile, Row, Section, t, Tiles } from "@luft/kontur";
 import type { User, Users } from "../shared/types";
 import { change, type Operation, type Target } from "./change";
 import type { Disk } from "./state";
@@ -25,6 +25,12 @@ const icons: Partial<Record<Operation, string>> = {
   restore: "archive-restore",
   erase: "trash",
   reseal: "shield-check",
+  create: "key-round",
+  replace: "refresh-cw",
+  remove: "trash",
+  request: "users-round",
+  enable: "microchip",
+  fingerprint: "fingerprint",
 };
 
 function AccountMenu({ actions }: { actions: Target[] }) {
@@ -53,7 +59,8 @@ export function Homes({ disk, required, users: { me, others } }: HomesProps) {
   const needsTrust = disk.secureBootChanged || disk.tpmRefused;
   const setup = me.administrator && !trusted && disk.tpmUnlocks;
   const option = (operation: Operation, detail?: string) => (
-    <Row
+    <NavTile
+      icon={icons[operation]}
       label={t(labels[operation])}
       detail={detail}
       onClick={() => change({ operation, user: me.userName, required: required || trusted })}
@@ -66,16 +73,17 @@ export function Homes({ disk, required, users: { me, others } }: HomesProps) {
       : "settings-homes-signed-in";
   return (
     <Section title={t("settings-homes-title")}>
-      <Group>
-        <Row
-          icon={trusted && needsTrust ? "shield-alert" : trusted ? "shield-check" : "lock-keyhole"}
-          label={t(trusted ? "settings-homes-trusted-on" : "settings-homes-password-unlock")}
-          detail={t(state)}
-        >
-          {trusted && me.administrator && !needsTrust && (
-            <AccountMenu actions={[{ operation: "reseal", user: me.userName }]} />
-          )}
-        </Row>
+      <NavTile
+        icon={trusted && needsTrust ? "shield-alert" : trusted ? "shield-check" : "lock-keyhole"}
+        label={t(trusted ? "settings-homes-trusted-on" : "settings-homes-password-unlock")}
+        detail={t(state)}
+        trailing={
+          trusted &&
+          me.administrator &&
+          !needsTrust && <AccountMenu actions={[{ operation: "reseal", user: me.userName }]} />
+        }
+      />
+      <Tiles fill>
         {option(hasKey(me) ? "replace" : "create")}
         {hasKey(me) && !required && !trusted && option("remove")}
         {trusted && me.administrator && needsTrust && option("reseal")}
@@ -84,7 +92,7 @@ export function Homes({ disk, required, users: { me, others } }: HomesProps) {
             ? option("request", t("settings-homes-missing", { users: missing.join(", ") }))
             : hasKey(me) && option("enable"))}
         {trusted && option("fingerprint")}
-      </Group>
+      </Tiles>
     </Section>
   );
 }

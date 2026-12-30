@@ -1,5 +1,5 @@
 import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { Button, colors, Dialog, formats, LinkRow, openDialog, Segmented, Stepper, t } from "@luft/kontur";
+import { Button, colors, Dialog, formats, NavTile, openDialog, Segmented, Stepper, t } from "@luft/kontur";
 import { createTask } from "../shared/bridge";
 import { change, read } from "../shared/controls";
 import { Calendar } from "./calendar";
@@ -56,7 +56,7 @@ function TimeFields({ hour, minute, set, locale }: TimeProps) {
 }
 
 /** A time of day a setting keeps in hours, such as 20.5 for half past eight in the evening. */
-export function timeRow(key: string, id: string) {
+export function timeTile(key: string, id: string) {
   const title = t(id);
   const minutes = () => Math.round(read<number>(key) * 60) % DAY;
   const format = createMemo(
@@ -86,7 +86,7 @@ export function timeRow(key: string, id: string) {
         </Dialog>
       );
     });
-  return <LinkRow label={title} value={() => format().format(minutes() * 60000)} onClick={show} />;
+  return <NavTile label={title} value={() => format().format(minutes() * 60000)} onClick={show} />;
 }
 
 export function SetTime({ zone, locale, close }: { zone: string; locale: string; close: () => void }) {

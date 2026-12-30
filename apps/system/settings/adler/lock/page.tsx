@@ -1,6 +1,6 @@
 import { createSignal } from "@lantharos/adler";
-import { enter, Group, Section, Sections, Segmented, t } from "@luft/kontur";
-import { read, toggle } from "../shared/controls";
+import { enter, Section, Sections, Segmented, t, Tiles } from "@luft/kontur";
+import { read, toggleTile } from "../shared/controls";
 import { Background } from "./background";
 import { Clock } from "./clock";
 import { Layout } from "./layout";
@@ -50,13 +50,13 @@ export function LockScreen() {
         </view>
       )}
       <Section title={t("settings-lock-notifications")}>
-        <Group>
-          {toggle("notifications.show-in-lock-screen", "settings-lock-show-notifications")}
-          {() =>
-            read("notifications.show-in-lock-screen") &&
-            toggle("luft.lock-screen-content", "settings-lock-show-content")
-          }
-        </Group>
+        {() => (
+          <Tiles fill>
+            {toggleTile("notifications.show-in-lock-screen", "settings-lock-show-notifications", "bell")}
+            {read("notifications.show-in-lock-screen") &&
+              toggleTile("luft.lock-screen-content", "settings-lock-show-content", "messages-square")}
+          </Tiles>
+        )}
       </Section>
     </Sections>
   );

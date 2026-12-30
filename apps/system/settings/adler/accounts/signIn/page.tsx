@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { Group, LinkRow, Loading, Sections, t, ValueRow } from "@luft/kontur";
+import { Loading, NavTile, Sections, t } from "@luft/kontur";
 import { Homes } from "../../encryption/homes";
 import { security } from "../../encryption/state";
 import type { Navigation } from "../../pages";
@@ -16,9 +16,9 @@ function Password() {
     const people = users();
     const label = t("settings-accounts-password");
     if (people === undefined) return <Loading label={label} />;
-    if (!people) return <ValueRow label={label} value={t("settings-unavailable")} />;
+    if (!people) return <NavTile icon="lock-keyhole" label={label} value={t("settings-unavailable")} />;
     return (
-      <LinkRow icon="lock-keyhole" label={passwordTitle(people.me)} onClick={() => changePassword(people.me)} />
+      <NavTile icon="lock-keyhole" label={passwordTitle(people.me)} onClick={() => changePassword(people.me)} />
     );
   };
 }
@@ -27,7 +27,7 @@ export function SignIn({ visible }: Navigation) {
   const { preview, user } = computer();
   return (
     <Sections>
-      <Group>{preview ? <ValueRow label={t("settings-users-name")} value={user} /> : <Password />}</Group>
+      {preview ? <NavTile icon="user-round" label={t("settings-users-name")} value={user} /> : <Password />}
       <Prints />
       <Keys />
       {!preview &&

@@ -1,4 +1,4 @@
-import { Button, closeDialogs, Dialog, Group, LinkRow, Row, Section, t } from "@luft/kontur";
+import { Button, closeDialogs, Dialog, NavTile, Section, t, Tiles } from "@luft/kontur";
 import { field } from "../shared/form";
 import { confirm, perform, step } from "../system/action";
 import { checkKey, showKey, unlock } from "./key";
@@ -84,50 +84,49 @@ function Repair({ changed, pin }: { changed: boolean; pin: boolean }) {
     );
   };
   return (
-    <Group>
-      <LinkRow icon="triangle-alert" label={t(title)} onClick={changed ? accept : relink} />
-    </Group>
+    <NavTile icon="triangle-alert" label={t(title)} onClick={changed ? accept : relink} />
   );
 }
 
-function Chip({ pin, passphrase }: { pin: boolean; passphrase: boolean }) {
-  return (
-    <>
-      <LinkRow
-        label={t(pin ? "settings-encryption-change-pin" : "settings-encryption-add-pin-row")}
-        onClick={() => askPin(pin ? "change" : "add")}
-      />
-      {pin && (
-        <LinkRow
-          label={t("settings-encryption-remove-pin")}
-          onClick={() =>
-            unlock(
-              {
-                title: "settings-encryption-remove-pin-title",
-                detail: "settings-encryption-remove-pin-description",
-                action: "settings-encryption-remove-pin",
-              },
-              { action: "setup", pin: "" },
-              extraKey,
-            )
-          }
-        />
-      )}
-      <LinkRow
-        label={t("settings-encryption-stop-chip")}
+function chipTiles(pin: boolean, passphrase: boolean) {
+  return [
+    <NavTile
+      icon="key-round"
+      label={t(pin ? "settings-encryption-change-pin" : "settings-encryption-add-pin-row")}
+      onClick={() => askPin(pin ? "change" : "add")}
+    />,
+    pin && (
+      <NavTile
+        icon="lock-open"
+        label={t("settings-encryption-remove-pin")}
         onClick={() =>
           unlock(
             {
-              title: "settings-encryption-stop-chip-title",
-              detail: "settings-encryption-stop-chip-" + (passphrase ? "passphrase" : "recovery-key"),
-              action: "settings-encryption-stop-chip",
+              title: "settings-encryption-remove-pin-title",
+              detail: "settings-encryption-remove-pin-description",
+              action: "settings-encryption-remove-pin",
             },
-            { action: "forget" },
+            { action: "setup", pin: "" },
+            extraKey,
           )
         }
       />
-    </>
-  );
+    ),
+    <NavTile
+      icon="microchip"
+      label={t("settings-encryption-stop-chip")}
+      onClick={() =>
+        unlock(
+          {
+            title: "settings-encryption-stop-chip-title",
+            detail: "settings-encryption-stop-chip-" + (passphrase ? "passphrase" : "recovery-key"),
+            action: "settings-encryption-stop-chip",
+          },
+          { action: "forget" },
+        )
+      }
+    />,
+  ];
 }
 
 const useChip = () =>
@@ -152,12 +151,12 @@ function RecoveryKey({ stored, older }: { stored: boolean; older: boolean }) {
     );
   return (
     <Section title={t("settings-recovery-title")}>
-      <Group>
-        {older && <Row label={t("settings-recovery-older-description")} />}
-        {stored && <LinkRow label={t("settings-recovery-show")} onClick={show} />}
-        <LinkRow label={t("settings-recovery-check")} onClick={() => checkKey(stored, older)} />
-        <LinkRow label={t("settings-recovery-replace")} onClick={replace} />
-      </Group>
+      {older && <view class="text-body text-muted px-4">{t("settings-recovery-older-description")}</view>}
+      <Tiles columns={3} fill>
+        {stored && <NavTile icon="eye" label={t("settings-recovery-show")} onClick={show} />}
+        <NavTile icon="check" label={t("settings-recovery-check")} onClick={() => checkKey(stored, older)} />
+        <NavTile icon="refresh-cw" label={t("settings-recovery-replace")} onClick={replace} />
+      </Tiles>
     </Section>
   );
 }
@@ -177,18 +176,19 @@ export function Unlocking({ disk, usable, secureBoot }: UnlockingProps) {
       {chip && (disk.secureBootChanged || disk.tpmRefused) && <Repair changed={disk.secureBootChanged} pin={pin} />}
       {(chip || usable) && (
         <Section title={t("settings-encryption-unlock-title")}>
-          <Group>
-            {chip ? (
-              <Chip pin={pin} passphrase={disk.unlock.includes("passphrase")} />
-            ) : (
-              <LinkRow
-                label={t("settings-encryption-chip-unlock")}
-                detail={!secureBoot && t("settings-encryption-chip-needs-secure-boot")}
-                disabled={!secureBoot}
-                onClick={useChip}
-              />
-            )}
-          </Group>
+          {chip ? (
+            <Tiles columns={3} fill>
+              {chipTiles(pin, disk.unlock.includes("passphrase"))}
+            </Tiles>
+          ) : (
+            <NavTile
+              icon="microchip"
+              label={t("settings-encryption-chip-unlock")}
+              detail={!secureBoot && t("settings-encryption-chip-needs-secure-boot")}
+              disabled={!secureBoot}
+              onClick={useChip}
+            />
+          )}
         </Section>
       )}
       <RecoveryKey stored={disk.recoveryKeyStored} older={disk.olderRecoveryKey} />

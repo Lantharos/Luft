@@ -1,6 +1,6 @@
 import { app, createMemo, type Color } from "@lantharos/adler";
-import { colors, Group, Icon, Row, Sections, t, Tiles } from "@luft/kontur";
-import { change, read, toggle } from "../shared/controls";
+import { colors, Icon, Sections, t, Tiles } from "@luft/kontur";
+import { change, read, toggleTile } from "../shared/controls";
 import { sample } from "./sample";
 
 const tints = [
@@ -24,7 +24,7 @@ const examples = [
 ] as const;
 
 const styles = ["default", "tinted", "clear", "monochrome"] as const;
-type Style = (typeof styles)[number];
+export type IconStyle = (typeof styles)[number];
 
 function accent(): Color {
   switch (read("luft.accent")) {
@@ -37,11 +37,12 @@ function accent(): Color {
   }
 }
 
-function TintRow() {
+function Tint() {
   const chosen = createMemo(() => read<string>("luft.app-icon-tint"));
   return (
-    <Row label={t("settings-appearance-tint")}>
-      <view class="items-center gap-1" focusGroup accessibility={{ role: "group", label: t("settings-appearance-tint") }}>
+    <view class="grow flex-col justify-between gap-3 px-4 pt-3 pb-3 rounded-group bg-raised">
+      <view class="text-body font-medium">{t("settings-appearance-tint")}</view>
+      <view class="items-center justify-between" focusGroup accessibility={{ role: "group", label: t("settings-appearance-tint") }}>
         {tints.map(([name, value]) => {
           const active = () => chosen() === value;
           const label = t(value ? "settings-appearance-tint-" + name : "settings-appearance-accent");
@@ -62,13 +63,13 @@ function TintRow() {
           );
         })}
       </view>
-    </Row>
+    </view>
   );
 }
 
 const icons = createMemo(() => examples.map(([id]) => app("com.lantharos." + id + ".desktop").icon));
 
-function Example({ style, index }: { style: Style; index: number }) {
+function Example({ style, index }: { style: IconStyle; index: number }) {
   const glyph = examples[index]![1];
   if (style === "default")
     return () => {
@@ -96,6 +97,20 @@ function Example({ style, index }: { style: Style; index: number }) {
   );
 }
 
+/** A few of Luft’s own apps in one of the styles. */
+export function Examples({ style, row }: { style: IconStyle; row?: boolean }) {
+  return (
+    <view class="gap-2.5" style={{ direction: row ? "row" : "column" }}>
+      {[0, 2].map((first) => (
+        <view class="gap-2.5">
+          <Example style={style} index={first} />
+          <Example style={style} index={first + 1} />
+        </view>
+      ))}
+    </view>
+  );
+}
+
 export function AppIcons() {
   return (
     <Sections>
@@ -106,21 +121,16 @@ export function AppIcons() {
             style,
             "settings-appearance-icons-" + (style === "default" ? "original" : style),
             140,
-            <view class="flex-col gap-2.5">
-              {[0, 2].map((first) => (
-                <view class="gap-2.5">
-                  <Example style={style} index={first} />
-                  <Example style={style} index={first + 1} />
-                </view>
-              ))}
-            </view>,
+            <Examples style={style} />,
           ),
         )}
       </Tiles>
-      <Group>
-        {() => read("luft.app-icon-style") === "tinted" && <TintRow />}
-        {toggle("luft.theme-apps", "settings-appearance-theme-apps")}
-      </Group>
+      {() => (
+        <Tiles fill narrowest={360}>
+          {read("luft.app-icon-style") === "tinted" && <Tint />}
+          {toggleTile("luft.theme-apps", "settings-appearance-theme-apps", "blend")}
+        </Tiles>
+      )}
     </Sections>
   );
 }

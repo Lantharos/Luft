@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { Button, Group, Row, Section, SelectRow, SwitchRow, t, ValueRow } from "@luft/kontur";
+import { Button, NavTile, Section, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
 import type { ChannelChoice, Offer, StableRelease, UpdatePolicy } from "../shared/types";
 import { computer } from "../shared/system";
 import { busy, channelName, other, run, size, type Managed } from "./state";
@@ -18,11 +18,12 @@ export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed
   const name = (value: string) => t("settings-updates-schedule-" + value);
   return (
     <Section title={t("settings-page-update-settings")}>
-      <Group>
+      <Tiles fill>
         {managed.schedule ? (
-          <ValueRow label={look} detail={t("ui-row-managed")} value={name(schedule)} />
+          <NavTile icon="calendar" label={look} value={name(schedule)} detail={t("ui-row-managed")} />
         ) : (
-          <SelectRow
+          <SelectTile
+            icon="calendar"
             label={look}
             current={() => schedule}
             options={schedules.map((value) => [value, name(value)] as const)}
@@ -31,7 +32,8 @@ export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed
           />
         )}
         {schedule !== "never" && (
-          <SwitchRow
+          <ToggleTile
+            icon="download"
             label={background}
             detail={managed.download && t("ui-row-managed")}
             checked={() => download}
@@ -39,7 +41,7 @@ export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed
             disabled={() => managed.download || locked()}
           />
         )}
-      </Group>
+      </Tiles>
     </Section>
   );
 }
@@ -66,25 +68,24 @@ export function ChannelSetting({ choice, managed }: { choice: ChannelChoice; man
   const name = channelName(choice);
   return (
     <Section title={t("settings-updates-channel")}>
-      <Group>
-        {managed ? (
-          <ValueRow label={name} detail={detail} value={t("ui-row-managed")} />
-        ) : (
-          <Row label={name} detail={detail}>
-            {() =>
-              !computer().preview &&
-              !(needsStable && stable() === "notYet") && (
-                <Button
-                  label={t("settings-updates-switch")}
-                  busy={() => busy() === "channel"}
-                  disabled={() => !!busy() || (needsStable && stable() !== "released")}
-                  onClick={change}
-                />
-              )
-            }
-          </Row>
-        )}
-      </Group>
+      <NavTile
+        icon="git-branch"
+        label={name}
+        value={managed && t("ui-row-managed")}
+        detail={detail}
+        trailing={() =>
+          !managed &&
+          !computer().preview &&
+          !(needsStable && stable() === "notYet") && (
+            <Button
+              label={t("settings-updates-switch")}
+              busy={() => busy() === "channel"}
+              disabled={() => !!busy() || (needsStable && stable() !== "released")}
+              onClick={change}
+            />
+          )
+        }
+      />
     </Section>
   );
 }
@@ -107,18 +108,21 @@ export function GraphicsSetting() {
         run: () => run("switch", { variant: offer.to }),
       });
     return (
-      <Group>
-        <Row label={title} detail={detail}>
-          {!computer().preview && (
+      <NavTile
+        icon="microchip"
+        label={title}
+        detail={detail}
+        trailing={
+          !computer().preview && (
             <Button
               label={t("settings-updates-switch")}
               busy={() => busy() === "switch"}
               disabled={() => !!busy()}
               onClick={change}
             />
-          )}
-        </Row>
-      </Group>
+          )
+        }
+      />
     );
   };
 }

@@ -1,7 +1,7 @@
 import { createEffect } from "@lantharos/adler";
-import { closeDialogs, Empty, Group, LinkRow, Loading, Row, Sections, t } from "@luft/kontur";
+import { closeDialogs, Empty, Loading, NavTile, Sections, t, Tiles } from "@luft/kontur";
 import { run } from "../../shared/bridge";
-import { SystemSwitch } from "../../shared/controls";
+import { SystemTile } from "../../shared/controls";
 import { Action } from "../../shared/dialogs";
 import { Hero } from "../../shared/hero";
 import { computer } from "../../shared/system";
@@ -35,19 +35,22 @@ export function KeyringPage() {
           action={<Action primary={locked} op={locked ? "unlock" : "lock"} label={text(locked ? "unlock" : "lock")} />}
         />
         {!locked && (
-          <Group>
+          <Tiles fill>
             {chip === "ready" && !sealed && (
-              <Row label={text("seal-title")} detail={text("seal-description")}>
-                <Action label={text("seal")} op="reseal" />
-              </Row>
+              <NavTile
+                icon="microchip"
+                label={text("seal-title")}
+                detail={text("seal-description")}
+                trailing={<Action label={text("seal")} op="reseal" />}
+              />
             )}
-            {fingerprintUnlock && <Row icon="fingerprint" label={text("fingerprint-on")} />}
-            <SystemSwitch label={text("lock-with-screen")} checked={lockWithScreen} op="screen" />
+            {fingerprintUnlock && <NavTile icon="fingerprint" label={text("fingerprint-on")} />}
+            <SystemTile icon="lock" label={text("lock-with-screen")} checked={lockWithScreen} op="screen" />
             {sealed && (fingerprintUnlock || pin) && (
-              <SystemSwitch label={text("pin")} detail={text("pin-description")} checked={pin} op="setPin" />
+              <SystemTile icon="key-round" label={text("pin")} detail={text("pin-description")} checked={pin} op="setPin" />
             )}
-            <LinkRow label={text("apps")} onClick={openAccess} />
-          </Group>
+            <NavTile icon="layout-grid" label={text("apps")} onClick={openAccess} />
+          </Tiles>
         )}
         {!locked && ssh && <SshKeys ssh={ssh} />}
       </Sections>

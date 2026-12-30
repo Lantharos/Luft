@@ -1,8 +1,9 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { colors, Group, OptionTile, Section, Sections, SelectRow, SliderRow, t, Tiles } from "@luft/kontur";
+import { colors, OptionTile, PictureTile, Section, Sections, Segmented, SliderTile, t, Tiles } from "@luft/kontur";
 import {
   EDGES,
   edgesIn,
+  isVerticalEdge,
   LARGEST,
   mainEdge,
   moveBar,
@@ -15,10 +16,11 @@ import {
   type Edge,
   type Layout,
   type PresetName,
+  type Shape,
 } from "@luft/taskbar";
-import { change, options, read, toggle } from "../shared/controls";
+import { change, optionsTile, read, toggleTile } from "../shared/controls";
 import { arrangement, bars, Desktop } from "./desktop";
-import { LookRow } from "./looks";
+import { Looks } from "./looks";
 import { AUTO_HIDE, PRESETS as presets, SHAPES } from "./options";
 import { HEIGHT, sketch, WIDTH } from "./sketch";
 
@@ -65,7 +67,7 @@ function Layouts({ onChoose }: { onChoose: () => void }) {
   const current = createMemo(() => presetIn(arrangement(), bars()));
   return (
     <Section title={t("settings-taskbar-presets")}>
-      <Tiles columns={5} narrowest={106}>
+      <Tiles fill columns={5} narrowest={118}>
         {presets.map(({ value, label }) => {
           const selected = () => value === current();
           return (
@@ -86,10 +88,45 @@ function Layouts({ onChoose }: { onChoose: () => void }) {
   );
 }
 
-function SizeRow({ edge }: { edge: Edge }) {
+const DRAWN = { width: 56, height: 36, bar: 7 };
+
+/** A display with something along one edge. */
+function Placed({ edge, shape = "bar", selected }: { edge: Edge; shape?: Shape; selected: () => boolean }) {
+  const upright = isVerticalEdge(edge);
+  const away = shape === "bar" ? 0 : 4;
+  const long = (upright ? DRAWN.height : DRAWN.width) - 2 * away;
+  const pieces = shape === "separate" ? [long * 0.2, long * 0.34, long * 0.2] : [long];
+  return (
+    <view
+      class="rounded-small overflow-hidden bg-control"
+      style={{
+        width: DRAWN.width,
+        height: DRAWN.height,
+        padding: [away, away, away, away],
+        direction: upright ? "row" : "column",
+        justify: edge === "top" || edge === "left" ? "start" : "end",
+      }}
+    >
+      <view class="justify-between" style={{ direction: upright ? "column" : "row" }}>
+        {pieces.map((length) => (
+          <view
+            style={() => ({
+              width: upright ? DRAWN.bar : length,
+              height: upright ? length : DRAWN.bar,
+              radius: away && 3,
+              background: selected() ? colors.accent : colors.text,
+            })}
+          />
+        ))}
+      </view>
+    </view>
+  );
+}
+
+function Size({ edge }: { edge: Edge }) {
   const smallest = createMemo(() => smallestSize(arrangement(), edge));
   return () => (
-    <SliderRow
+    <SliderTile
       label={t("settings-taskbar-size")}
       min={smallest()}
       max={LARGEST}
@@ -105,54 +142,64 @@ function Bar({ edge, choose }: { edge: () => Edge; choose: (edge: Edge) => void 
   const edges = createMemo(() => edgesIn(arrangement()));
   const named = (edges: Edge[]) => edges.map((edge) => [edge, t("settings-taskbar-bar-" + edge)] as const);
   return (
-    <Group>
-      {() =>
+    <Section
+      title={t("settings-taskbar-bar")}
+      action={() =>
         edges().length > 1 && (
-          <SelectRow label={t("settings-taskbar-bar")} current={edge} options={named(edges())} choose={choose} />
+          <Segmented label={t("settings-taskbar-bar")} current={edge} options={named(edges())} choose={choose} />
         )
       }
-      <SelectRow
-        label={t("settings-edge")}
-        current={edge}
-        options={named(EDGES)}
-        choose={(next) => {
-          save(moveBar(layout(), edge(), next));
-          choose(next);
-        }}
-      />
+    >
       {() => (
-        <>
-          {options(
-            edge() + ".shape",
-            "settings-taskbar-shape",
-            SHAPES.map(({ value, label }) => [value, label]),
-          )}
-          <LookRow edge={edge()} />
-          <SizeRow edge={edge()} />
-          {options(
-            edge() + ".auto-hide",
-            "settings-taskbar-auto-hide",
-            AUTO_HIDE.map(({ value, label }) => [value, label]),
-          )}
-        </>
+        <view class="flex-col gap-2">
+          <Tiles narrowest={300}>
+            <PictureTile
+              label={t("settings-edge")}
+              current={edge}
+              options={named(EDGES)}
+              choose={(next) => {
+                save(moveBar(layout(), edge(), next));
+                choose(next);
+              }}
+              picture={(edge, selected) => <Placed edge={edge} selected={selected} />}
+            />
+            <PictureTile
+              label={t("settings-taskbar-shape")}
+              current={() => read<Shape>(edge() + ".shape")}
+              options={SHAPES.map(({ value, label }) => [value, t(label)] as const)}
+              choose={(shape) => change({ [edge() + ".shape"]: shape })}
+              picture={(shape, selected) => <Placed edge={edge()} shape={shape} selected={selected} />}
+            />
+          </Tiles>
+          <Looks edge={edge()} />
+          <Tiles>
+            <Size edge={edge()} />
+            {optionsTile(
+              edge() + ".auto-hide",
+              "settings-taskbar-auto-hide",
+              "eye-off",
+              AUTO_HIDE.map(({ value, label }) => [value, label]),
+            )}
+          </Tiles>
+        </view>
       )}
-    </Group>
+    </Section>
   );
 }
 
 function Windows() {
   return (
     <Section title={t("settings-page-windows")}>
-      <Group>
-        {toggle("luft.taskbar-show-pinned", "settings-taskbar-show-pinned")}
-        {toggle("luft.taskbar-badges", "settings-taskbar-badges")}
-        {toggle("luft.taskbar-windows-per-workspace", "settings-taskbar-per-workspace")}
-        {toggle("luft.taskbar-displays", "settings-taskbar-every-display", { on: "all", off: "primary" })}
-        {() =>
-          read("luft.taskbar-displays") === "all" &&
-          toggle("luft.taskbar-windows-per-display", "settings-taskbar-per-display")
-        }
-      </Group>
+      {() => (
+        <Tiles fill>
+          {toggleTile("luft.taskbar-show-pinned", "settings-taskbar-show-pinned", "view-pin")}
+          {toggleTile("luft.taskbar-badges", "settings-taskbar-badges", "bell")}
+          {toggleTile("luft.taskbar-windows-per-workspace", "settings-taskbar-per-workspace", "layers")}
+          {toggleTile("luft.taskbar-displays", "settings-taskbar-every-display", "monitor", { on: "all", off: "primary" })}
+          {read("luft.taskbar-displays") === "all" &&
+            toggleTile("luft.taskbar-windows-per-display", "settings-taskbar-per-display", "app-window")}
+        </Tiles>
+      )}
     </Section>
   );
 }
@@ -166,10 +213,12 @@ export function Taskbar() {
   });
   return (
     <Sections>
-      <view style={{ height: PREVIEW }}>
-        <Desktop editor={{ select: choose, save }} />
+      <view class="flex-col gap-2">
+        <view style={{ height: PREVIEW }}>
+          <Desktop editor={{ select: choose, save }} />
+        </view>
+        {toggleTile("luft.taskbar-shown", "settings-taskbar-shown", "panel-bottom")}
       </view>
-      <Group>{toggle("luft.taskbar-shown", "settings-taskbar-shown")}</Group>
       {() =>
         shown() && (
           <>

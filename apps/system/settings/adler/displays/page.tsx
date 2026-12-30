@@ -1,11 +1,12 @@
-import { feed, outputs } from "@lantharos/adler";
-import { Group, Sections, SliderRow, t } from "@luft/kontur";
-import { change, options, read, toggle } from "../shared/controls";
-import { timeRow } from "../language/time";
+import { createMemo, feed, outputs } from "@lantharos/adler";
+import { percent, Sections, SliderTile, Spread, t, Tiles } from "@luft/kontur";
+import { change, optionsTile, read, toggleTile } from "../shared/controls";
+import { Screen, Shade } from "../shared/screen";
+import { timeTile } from "../language/time";
 import { Arrangement } from "./arrangement";
 import { Brightness } from "./brightness";
 import { parse, type DisplayState } from "./model";
-import { StageFrame } from "./stage";
+import { Face, StageFrame } from "./stage";
 
 const COOLEST = 4700;
 const RANGE = 3000;
@@ -17,13 +18,13 @@ function Connected() {
         {() =>
           outputs().map((display, index) => (
             <view
-              class="h-44 items-center justify-center flex-col gap-1 bg-control rounded-row px-3"
+              class="h-44 rounded-row overflow-hidden"
               style={{ width: (176 * display.width) / display.height }}
             >
-              <view class="text-caption font-medium truncate">
-                {display.description || display.name || t("settings-display-number", { number: index + 1 })}
-              </view>
-              <view class="text-caption text-muted">{display.width + " × " + display.height}</view>
+              <Face
+                name={display.description || display.name || t("settings-display-number", { number: index + 1 })}
+                main={index === 0}
+              />
             </view>
           ))
         }
@@ -32,32 +33,44 @@ function Connected() {
   );
 }
 
-function NightLight() {
+const warmth = () => (COOLEST - read<number>("night.temperature")) / RANGE;
+
+/** The wallpaper in the evening, with a lamp’s light over it. */
+function Evening() {
+  const on = () => read("night.enabled") === true;
   return (
-    <Group>
-      {toggle("night.enabled", "settings-display-night-light", { detail: t("settings-display-night-light-description") })}
-      {() =>
-        read("night.enabled") && (
-          <>
-            <SliderRow
-              label={t("settings-display-night-light-warmth")}
-              current={() => (COOLEST - read<number>("night.temperature")) / RANGE}
-              apply={(amount) => change({ "night.temperature": Math.round(COOLEST - RANGE * amount) })}
-            />
-            {options("night.schedule-automatic", "settings-display-night-light-schedule", [
-              [true, "settings-display-night-light-automatic"],
-              [false, "settings-display-night-light-custom"],
-            ])}
-            {() =>
-              !read("night.schedule-automatic") && [
-                timeRow("night.schedule-from", "settings-display-night-light-from"),
-                timeRow("night.schedule-to", "settings-display-night-light-to"),
-              ]
-            }
-          </>
-        )
-      }
-    </Group>
+    <Screen width={196}>
+      <Shade color="#ff8a1f" amount={() => (on() ? 0.12 + warmth() * 0.4 : 0)} />
+    </Screen>
+  );
+}
+
+function NightLight() {
+  const custom = createMemo(() => !read("night.schedule-automatic"));
+  return () => (
+    <Spread share={0.5}>
+      {toggleTile("night.enabled", "settings-display-night-light", "cloud-sun", {
+        detail: t("settings-display-night-light-description"),
+        picture: <Evening />,
+      })}
+      <SliderTile
+        label={t("settings-display-night-light-warmth")}
+        current={warmth}
+        apply={(amount) => change({ "night.temperature": Math.round(COOLEST - RANGE * amount) })}
+        format={percent}
+        disabled={() => !read("night.enabled")}
+      />
+      {optionsTile("night.schedule-automatic", "settings-display-night-light-schedule", "clock", [
+        [true, "settings-display-night-light-automatic"],
+        [false, "settings-display-night-light-custom"],
+      ])}
+      {custom() && (
+        <Tiles narrowest={130}>
+          {timeTile("night.schedule-from", "settings-display-night-light-from")}
+          {timeTile("night.schedule-to", "settings-display-night-light-to")}
+        </Tiles>
+      )}
+    </Spread>
   );
 }
 

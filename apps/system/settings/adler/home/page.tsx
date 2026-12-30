@@ -1,5 +1,5 @@
 import { createMemo, feed } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/kontur";
+import { t, Tiles, ToggleTile } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { Traffic } from "../connections/network/traffic";
 import { change, read } from "../shared/controls";
@@ -8,42 +8,10 @@ import { computer } from "../shared/system";
 import type { Bluetooth } from "../shared/types";
 import { allowedPath } from "../shell/visibility";
 import { currentWallpaper, wallpaperName } from "../wallpaper/current";
-import { Card, Rows } from "./card";
+import { Card } from "./card";
 import { connection, network, overview } from "./cards";
 
 const bluetooth = feed<Bluetooth | null>("settings.bluetooth");
-
-interface QuickProps {
-  icon: string;
-  label: string;
-  checked: () => boolean;
-  choose: (next: boolean) => void;
-  disabled?: boolean;
-}
-
-function Quick({ icon, label, checked, choose, disabled = false }: QuickProps) {
-  return (
-    <view
-      class="items-center rounded-group px-3.5 gap-3 bg-raised"
-      style={{
-        minHeight: 60,
-        opacity: disabled ? 0.5 : 1,
-        hover: disabled ? undefined : { background: colors.hover },
-        pressed: disabled ? undefined : { background: colors.selected },
-      }}
-      accessibility={() => ({ role: "switch", label, checked: checked(), disabled })}
-      onClick={() => !disabled && choose(!checked())}
-    >
-      <view
-        class="size-[34px] shrink-0 items-center justify-center rounded-full"
-        style={() => ({ background: checked() ? colors.accent : colors.control })}
-      >
-        {() => <Icon name={icon} size={16} color={checked() ? colors.accentText : colors.text} />}
-      </view>
-      <view class="grow min-w-0 text-body font-medium truncate">{label}</view>
-    </view>
-  );
-}
 
 function Connection({ onClick }: { onClick: () => void }) {
   return () => {
@@ -78,60 +46,58 @@ export function Home({ open, visible }: Navigation) {
   const cards = createMemo(() => overview().filter(({ id }) => visible(id)));
   const quick = () => [
     visible("network") && allowedPath("network/wifi") && wifi() && (
-      <Quick
+      <ToggleTile
         icon="wifi"
         label={t("settings-network-wifi")}
         checked={() => !!wifi()?.enabled}
-        choose={(on) => run("wifi", on)}
+        onChange={(on) => run("wifi", on)}
         disabled={preview || !wifi()?.hardwareEnabled}
       />
     ),
     visible("bluetooth") && adapter() && (
-      <Quick
+      <ToggleTile
         icon="bluetooth"
         label={t("settings-page-bluetooth")}
         checked={() => !!adapter()?.powered}
-        choose={(on) => run("power", on)}
+        onChange={(on) => run("power", on)}
         disabled={preview || !!adapter()?.blocked}
       />
     ),
     visible("display") && (
-      <Quick
+      <ToggleTile
         icon="sun"
         label={t("settings-display-night-light")}
         checked={() => read<boolean>("night.enabled")}
-        choose={(on) => change({ "night.enabled": on })}
+        onChange={(on) => change({ "night.enabled": on })}
       />
     ),
     visible("sounds") && (
-      <Quick
+      <ToggleTile
         icon="bell-off"
         label={t("settings-home-do-not-disturb")}
         checked={() => !read("notifications.show-banners")}
-        choose={(on) => change({ "notifications.show-banners": !on })}
+        onChange={(on) => change({ "notifications.show-banners": !on })}
       />
     ),
   ];
   return (
     <view class="flex-col gap-2">
-      <Rows
-        columns={2}
-        narrowest={300}
-        items={() =>
-          [
-            visible("network") && <Connection onClick={() => open("network")} />,
-            visible("wallpaper") && <Wallpaper onClick={() => open("wallpaper")} />,
-          ].filter(Boolean)
-        }
-      />
-      <Rows
-        columns={4}
-        narrowest={200}
-        items={() =>
-          cards().map((card) => <Card {...card} onClick={() => open(card.id === "updates" ? "system" : card.id)} />)
-        }
-      />
-      <Rows columns={4} narrowest={190} items={() => quick().filter(Boolean)} />
+      <Tiles fill narrowest={300}>
+        {visible("network") && <Connection onClick={() => open("network")} />}
+        {visible("wallpaper") && <Wallpaper onClick={() => open("wallpaper")} />}
+      </Tiles>
+      {() => (
+        <Tiles fill columns={4} narrowest={200}>
+          {cards().map((card) => (
+            <Card {...card} onClick={() => open(card.id === "updates" ? "system" : card.id)} />
+          ))}
+        </Tiles>
+      )}
+      {() => (
+        <Tiles fill columns={4} narrowest={190}>
+          {quick()}
+        </Tiles>
+      )}
     </view>
   );
 }

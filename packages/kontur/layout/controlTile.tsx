@@ -22,12 +22,14 @@ export interface ToggleTileProps {
   label: string;
   icon: string;
   /** For what the label can’t say. Most tiles need none. */
-  detail?: string;
+  detail?: Child;
   checked: Accessor<boolean>;
   onChange: (checked: boolean) => void;
   disabled?: Flag;
   /** A control that only matters while this is on, such as how long to wait. */
   extra?: () => Child;
+  /** A button of its own, whether this is on or not. */
+  action?: Child;
   /** A drawing of what this changes. */
   picture?: Child;
   /** Puts the name under the icon, for a few that belong side by side. */
@@ -36,7 +38,7 @@ export interface ToggleTileProps {
 
 /** Turns one thing on or off. The whole tile is the switch, and its icon lights up while it’s on. */
 export function ToggleTile(props: ToggleTileProps) {
-  const { label, icon, detail, checked, onChange, disabled, extra, picture, tall } = props;
+  const { label, icon, detail, checked, onChange, disabled, extra, action, picture, tall } = props;
   const off = () => active(disabled);
   const medallion = <Medallion icon={icon} lit={checked} />;
   const name = (
@@ -48,7 +50,7 @@ export function ToggleTile(props: ToggleTileProps) {
   const setting = () =>
     checked() &&
     extra && (
-      <view focusable={false} onClick={() => {}}>
+      <view class="shrink-0" focusable={false} onClick={() => {}}>
         {extra()}
       </view>
     );
@@ -57,13 +59,17 @@ export function ToggleTile(props: ToggleTileProps) {
       {medallion}
       {name}
       {setting}
+      {action}
     </view>
   );
   const column = (
     <view class="grow flex-col justify-between gap-3 p-3.5" style={{ minHeight: 108 }}>
       <view class="items-center justify-between">
         {medallion}
-        {setting}
+        <view class="items-center">
+          {setting}
+          {action}
+        </view>
       </view>
       {name}
     </view>
@@ -83,29 +89,34 @@ export function ToggleTile(props: ToggleTileProps) {
 /** One of several choices, by name. */
 export function SelectTile<T extends string | number | boolean>({
   icon,
+  detail,
   picture,
   ...props
-}: SelectProps<T> & { icon: string; picture?: Child }) {
+}: SelectProps<T> & { icon: string; detail?: Child; picture?: Child }) {
   const { shown, press, menu } = createChoice(props);
+  const only = props.options.length === 1 && props.options[0]![0] === props.current();
   return (
     <NavTile
       label={props.label}
       value={shown}
-      leading={picture ? undefined : <Medallion icon={icon} />}
+      detail={detail}
+      leading={picture ? undefined : props.leading ? () => props.leading!(props.current(), 32) : <Medallion icon={icon} />}
       picture={picture}
       trailing={
-        <view>
-          <Icon name="chevrons-up-down" size={14} color={colors.muted} />
-          {menu}
-        </view>
+        !only && (
+          <view>
+            <Icon name="chevrons-up-down" size={14} color={colors.muted} />
+            {menu}
+          </view>
+        )
       }
       disabled={props.disabled}
-      onClick={press}
+      onClick={only ? undefined : press}
     />
   );
 }
 
-interface SliderTileProps extends SliderProps {
+export interface SliderTileProps extends SliderProps {
   leading?: Child;
   trailing?: Child;
   /** What stands at the start of the slider, such as a mute button. */
@@ -139,18 +150,25 @@ export function SliderTile({ leading, trailing, before, after, big, ...slider }:
 interface PictureTileProps<T> extends Omit<SelectProps<T>, "leading"> {
   /** Leaves the name out where a heading says it already. */
   untitled?: boolean;
+  /** A button beside the name. */
+  action?: Child;
   picture: (value: T, selected: Accessor<boolean>) => Child;
 }
 
 /** A few choices best told apart by a small drawing. */
 export function PictureTile<T extends string | number | boolean>(props: PictureTileProps<T>) {
-  const { label, untitled, current, options, choose, picture, disabled } = props;
+  const { label, untitled, action, current, options, choose, picture, disabled } = props;
   return (
     <view
       class="grow flex-col rounded-group bg-raised p-1.5 gap-1"
       style={() => ({ opacity: active(disabled) ? 0.5 : 1 })}
     >
-      {!untitled && <view class="text-body font-medium truncate px-2.5 pt-2 pb-1">{label}</view>}
+      {!untitled && (
+        <view class="items-center">
+          <view class="grow min-w-0 text-body font-medium truncate px-2.5 pt-2 pb-1">{label}</view>
+          {action}
+        </view>
+      )}
       <view class="grow gap-1" focusGroup accessibility={{ role: "group", label }}>
         {options.map(([value, name]) => {
           const selected = () => current() === value;

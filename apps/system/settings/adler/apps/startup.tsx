@@ -1,6 +1,5 @@
 import { app, apps, feed, post } from "@lantharos/adler";
 import { AppIcon, Button, Empty, Group, IconButton, LinkRow, Loading, Section, Sections, SwitchRow, t } from "@luft/kontur";
-import { toggle } from "../shared/controls";
 import { computer } from "../shared/system";
 import { chooseApp } from "./choose";
 
@@ -67,20 +66,21 @@ export function StartupPage() {
 }
 
 /** The first few, for the page about all of them to continue. */
-export function StartupRows({ seeAll }: { seeAll: () => void }) {
+export function Startup({ seeAll }: { seeAll: () => void }) {
   return () => {
     const list = entries() ?? [];
     return (
       <Section title={t("settings-apps-startup")} action={add(list)}>
-        <Group>
-          {list.slice(0, SHOWN).map((entry) => (
-            <EntryRow {...entry} />
-          ))}
-          {list.length > SHOWN && (
-            <LinkRow label={t("settings-more-show", { count: list.length - SHOWN })} onClick={seeAll} />
-          )}
-          {toggle("luft.reopen-apps", "settings-apps-reopen")}
-        </Group>
+        {list.length > 0 && (
+          <Group>
+            {list.slice(0, SHOWN).map((entry) => (
+              <EntryRow {...entry} />
+            ))}
+            {list.length > SHOWN && (
+              <LinkRow label={t("settings-more-show", { count: list.length - SHOWN })} onClick={seeAll} />
+            )}
+          </Group>
+        )}
       </Section>
     );
   };

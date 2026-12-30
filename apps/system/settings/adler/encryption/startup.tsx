@@ -1,4 +1,4 @@
-import { Button, Group, LinkRow, Row, Section, t, ValueRow } from "@luft/kontur";
+import { Button, NavTile, Section, t, Tiles } from "@luft/kontur";
 import { confirm, perform, restart } from "../system/action";
 import { enroll, removeKeys } from "./secureBoot";
 import type { StartupState } from "./state";
@@ -23,26 +23,31 @@ function SecureBoot({ state, encrypted }: ProtectionsProps) {
   const next = key.state === "enrolled" && key.nextKey ? key.nextKey : key.state;
   const pending = next === "pending";
   const label = t("settings-security-secure-boot");
-  if (secureBoot !== "on") return <ValueRow label={label} value={t("settings-secure-boot-off")} />;
-  if (next === "enrolled") return <ValueRow label={label} value={t("settings-secure-boot-ready")} />;
-  const detail = t(pending ? "settings-secure-boot-pending-title" : "settings-secure-boot-not-set-up");
-  if (!pending && !key.available) return <ValueRow label={label} value={detail} />;
-  return <LinkRow label={label} detail={detail} onClick={() => enroll(state, encrypted, pending)} />;
+  const tile = (value: string, onClick?: () => void) => (
+    <NavTile icon="shield-check" label={label} value={t(value)} onClick={onClick} />
+  );
+  if (secureBoot !== "on") return tile("settings-secure-boot-off");
+  if (next === "enrolled") return tile("settings-secure-boot-ready");
+  const standing = pending ? "settings-secure-boot-pending-title" : "settings-secure-boot-not-set-up";
+  return tile(standing, pending || key.available ? () => enroll(state, encrypted, pending) : undefined);
 }
 
 function SignedStartup({ installed, measured }: StartupState["startup"]) {
   const label = t("settings-security-signed-startup");
-  if (!installed)
-    return (
-      <Row label={label} detail={t("settings-security-signed-startup-purpose")}>
-        <Button label={t("settings-protection-turn-on")} onClick={install} />
-      </Row>
-    );
-  if (measured) return <Row label={label} detail={t("settings-security-signed-startup-on")} />;
+  const detail = installed ? (measured ? "-on" : "-restart") : "-purpose";
   return (
-    <Row label={label} detail={t("settings-security-signed-startup-restart")}>
-      <Button label={t("settings-protection-restart")} onClick={restart} />
-    </Row>
+    <NavTile
+      icon="stamp"
+      label={label}
+      detail={t("settings-security-signed-startup" + detail)}
+      trailing={
+        installed ? (
+          !measured && <Button label={t("settings-protection-restart")} onClick={restart} />
+        ) : (
+          <Button label={t("settings-protection-turn-on")} onClick={install} />
+        )
+      }
+    />
   );
 }
 
@@ -53,24 +58,26 @@ function AntiCheat({ antiCheat, signingKey }: StartupState) {
     ? "settings-security-anti-cheat-luft-key"
     : "settings-security-anti-cheat-ready-description";
   return (
-    <Row
+    <NavTile
+      icon="gamepad-2"
       label={t(missing ? "settings-security-anti-cheat" : "settings-security-anti-cheat-ready")}
       detail={removing ? t("settings-security-anti-cheat-removing") : missing || t(ready)}
-    >
-      {removing ? (
-        <>
-          <Button
-            label={t("settings-protection-cancel")}
-            onClick={() => perform("settings-security-anti-cheat", { action: "keepOtherKeys" })}
-          />
-          <Button label={t("settings-protection-restart")} onClick={restart} />
-        </>
-      ) : (
-        signingKey.otherKeys.length > 0 && (
-          <Button label={t("settings-protection-remove")} onClick={() => removeKeys(signingKey.otherKeys)} />
+      trailing={
+        removing ? (
+          <view class="items-center gap-2">
+            <Button
+              label={t("settings-protection-cancel")}
+              onClick={() => perform("settings-security-anti-cheat", { action: "keepOtherKeys" })}
+            />
+            <Button label={t("settings-protection-restart")} onClick={restart} />
+          </view>
+        ) : (
+          signingKey.otherKeys.length > 0 && (
+            <Button label={t("settings-protection-remove")} onClick={() => removeKeys(signingKey.otherKeys)} />
+          )
         )
-      )}
-    </Row>
+      }
+    />
   );
 }
 
@@ -83,12 +90,12 @@ export function Protections({ state, encrypted }: ProtectionsProps) {
   if (!signed && secureBoot === "unsupported" && !tpm.usable && !games) return null;
   return (
     <Section title={t("settings-security-protections")}>
-      <Group>
+      <Tiles fill narrowest={300}>
         {secureBoot !== "unsupported" && <SecureBoot state={state} encrypted={encrypted} />}
         {signed && <SignedStartup {...startup} />}
-        {tpm.usable && <Row label={t("settings-security-chip")} detail={t("settings-security-chip-description")} />}
+        {tpm.usable && <NavTile icon="microchip" label={t("settings-security-chip")} detail={t("settings-security-chip-description")} />}
         {games && <AntiCheat {...state} />}
-      </Group>
+      </Tiles>
     </Section>
   );
 }

@@ -1,7 +1,7 @@
 import { app, apps } from "@lantharos/adler";
-import { Button, Group, IconButton, percentPoints, Row, Section, SliderRow, t } from "@luft/kontur";
+import { Button, Group, IconButton, percentPoints, Row, Section, SliderTile, t, Tiles } from "@luft/kontur";
 import { appLeading, chooseApp } from "../apps/choose";
-import { change, read, toggle } from "../shared/controls";
+import { change, read, toggleTile } from "../shared/controls";
 
 const ids = () => read<string[]>("luft.see-through-apps");
 const save = (ids: string[]) => change({ "luft.see-through-apps": ids });
@@ -25,7 +25,8 @@ export function SeeThrough() {
         ids().length === 0 ? (
           <view class="text-body text-muted px-4">{t("settings-see-through-description")}</view>
         ) : (
-          <Group>
+          <view class="flex-col gap-2">
+            <Group>
             {ids().map((id) => {
               const name = app(id).name || id;
               return (
@@ -39,17 +40,20 @@ export function SeeThrough() {
                 </Row>
               );
             })}
-            <SliderRow
-              label={t("settings-see-through-amount")}
-              current={() => Math.round((1 - read<number>("luft.see-through-opacity")) * 100)}
-              apply={(amount) => change({ "luft.see-through-opacity": (100 - amount) / 100 })}
-              min={5}
-              max={80}
-              step={1}
-              format={percentPoints}
-            />
-            {toggle("luft.see-through-keep-text", "settings-see-through-text")}
-          </Group>
+            </Group>
+            <Tiles>
+              <SliderTile
+                label={t("settings-see-through-amount")}
+                current={() => Math.round((1 - read<number>("luft.see-through-opacity")) * 100)}
+                apply={(amount) => change({ "luft.see-through-opacity": (100 - amount) / 100 })}
+                min={5}
+                max={80}
+                step={1}
+                format={percentPoints}
+              />
+              {toggleTile("luft.see-through-keep-text", "settings-see-through-text", "type")}
+            </Tiles>
+          </view>
         )
       }
     </Section>

@@ -1,6 +1,6 @@
 import { copyText, feed } from "@lantharos/adler";
-import { Button, Empty, Group, IconButton, LinkRow, Loading, Row, Section, Sections, t, ValueRow } from "@luft/kontur";
-import { SystemSwitch } from "../../shared/controls";
+import { Button, Empty, Group, IconButton, Loading, NavTile, Row, Section, Sections, t, Tiles } from "@luft/kontur";
+import { SystemTile } from "../../shared/controls";
 import { confirm } from "../../shared/dialogs";
 import { Hero } from "../../shared/hero";
 import { computer } from "../../shared/system";
@@ -31,15 +31,14 @@ function disconnect({ account, address, id }: SshSession) {
   });
 }
 
-function Reachable() {
-  return () => {
-    const links = network();
-    if (!links) return null;
-    const addresses = [...links.wired, ...(links.wifi?.networks ?? [])].flatMap(({ state, details }) =>
+function addresses() {
+  const links = network();
+  if (!links) return "";
+  return [...links.wired, ...(links.wifi?.networks ?? [])]
+    .flatMap(({ state, details }) =>
       state === "connected" && details ? [...details.ipv4, ...details.ipv6] : [],
-    );
-    return addresses.length > 0 && <Row label={text("reachable")} detail={addresses.join(" · ")} />;
-  };
+    )
+    .join(" · ");
 }
 
 function Sessions() {
@@ -66,38 +65,42 @@ function Sessions() {
 function Safety({ data, passwords }: { data: RemoteLogin; passwords: boolean }) {
   return (
     <Section title={text("safety")}>
-      <Group>
-        {() => {
-          const people = users();
-          return (
-            people &&
-            [people.me, ...people.others].map(({ userName: account, realName }) => (
-              <SystemSwitch
-                label={text("account-label", { account: realName || account })}
-                checked={data.accounts.includes(account)}
-                op="allow"
-                data={(allowed) => ({ account, allowed })}
-              />
-            ))
-          );
-        }}
-        {passwords ? (
-          <SystemSwitch
-            label={text("passwords")}
-            checked={data.passwordLogin}
-            op="passwords"
-            ask={() => allow("passwords", "passwords-warning", text("passwords-allow"), "passwords")}
-          />
-        ) : (
-          <ValueRow label={text("passwords")} value={t("ui-row-managed")} />
-        )}
-        <SystemSwitch
-          label={text("public")}
-          checked={data.publicNetworks}
-          op="public"
-          ask={() => allow("public", "public-warning", text("public-allow"), "public")}
-        />
-      </Group>
+      {() => {
+        const people = users();
+        return (
+          <Tiles fill>
+            {[
+              ...(people ? [people.me, ...people.others] : []).map(({ userName: account, realName }) => (
+                <SystemTile
+                  icon="user-round"
+                  label={text("account-label", { account: realName || account })}
+                  checked={data.accounts.includes(account)}
+                  op="allow"
+                  data={(allowed) => ({ account, allowed })}
+                />
+              )),
+              passwords ? (
+                <SystemTile
+                  icon="lock-keyhole"
+                  label={text("passwords")}
+                  checked={data.passwordLogin}
+                  op="passwords"
+                  ask={() => allow("passwords", "passwords-warning", text("passwords-allow"), "passwords")}
+                />
+              ) : (
+                <NavTile icon="lock-keyhole" label={text("passwords")} value={t("ui-row-managed")} />
+              ),
+              <SystemTile
+                icon="globe"
+                label={text("public")}
+                checked={data.publicNetworks}
+                op="public"
+                ask={() => allow("public", "public-warning", text("public-allow"), "public")}
+              />,
+            ]}
+          </Tiles>
+        );
+      }}
     </Section>
   );
 }
@@ -120,15 +123,23 @@ export function Remote() {
             action={<IconButton icon="copy" label={t("ui-edit-copy")} onClick={() => copyText(command)} />}
           />
         )}
-        <Group>
-          {rules.allowed ? (
-            <SystemSwitch label={t("settings-remote-login")} checked={enabled} op="enabled" ask={turnOn} />
-          ) : (
-            <ValueRow label={t("settings-remote-login")} value={t("ui-row-managed")} />
-          )}
-          {enabled && <LinkRow label={text("host-keys")} onClick={() => showHostKeys(data)} />}
-          {enabled && <Reachable />}
-        </Group>
+        {() => (
+          <Tiles fill>
+            {rules.allowed ? (
+              <SystemTile
+                icon="terminal"
+                label={t("settings-remote-login")}
+                checked={enabled}
+                op="enabled"
+                ask={turnOn}
+              />
+            ) : (
+              <NavTile icon="terminal" label={t("settings-remote-login")} value={t("ui-row-managed")} />
+            )}
+            {enabled && <NavTile icon="fingerprint" label={text("host-keys")} onClick={() => showHostKeys(data)} />}
+            {enabled && addresses() && <NavTile icon="network" label={text("reachable")} value={addresses()} />}
+          </Tiles>
+        )}
         {enabled && <Sessions />}
         {enabled &&
           (() => {

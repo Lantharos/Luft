@@ -1,22 +1,19 @@
 import { open as openUri } from "@lantharos/adler";
 import {
-  Button,
   bytes,
+  FigureTile,
   formats,
-  Group,
   Loading,
-  Meter,
   NavTile,
   openDialog,
   PromptDialog,
-  Row,
   Sections,
+  Spread,
   t,
   Tiles,
-  ValueRow,
 } from "@luft/kontur";
 import type { About, Storage } from "../shared/types";
-import { toggle } from "../shared/controls";
+import { toggleTile } from "../shared/controls";
 import { Identity } from "../shared/identity";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
@@ -48,42 +45,36 @@ const rename = () =>
   ));
 
 function Drive({ total, free, manageable }: Storage) {
-  const label = t("settings-about-storage");
   return (
-    <view class="flex-col">
-      <Row
+    <view class="grow flex-col gap-2">
+      <FigureTile
         icon="hard-drive"
-        label={label}
-        detail={`${bytes(free)} ${t("settings-system-storage-of", { total: bytes(total) })}`}
-      >
-        {manageable && !computer().preview && (
-          <Button label={t("settings-about-manage-drives")} onClick={manageDrives} />
-        )}
-      </Row>
-      <view class="px-3 pt-1 pb-4">
-        <Meter label={label} fraction={() => 1 - free / total} low={() => free / total < 0.05} />
-      </view>
+        label={t("settings-about-storage")}
+        value={bytes(free)}
+        detail={t("settings-system-storage-of", { total: bytes(total) })}
+        fraction={() => 1 - free / total}
+        low={() => free / total < 0.05}
+      />
+      {manageable && !computer().preview && (
+        <NavTile icon="sliders-horizontal" label={t("settings-about-manage-drives")} onClick={manageDrives} />
+      )}
     </view>
   );
 }
 
 function Specs({ processor, graphics, memory, storage }: About) {
-  return (
-    <Group>
-      {processor && <ValueRow icon="cpu" label={t("settings-about-processor")} value={processor} />}
-      {graphics.map((name) => (
-        <ValueRow icon="microchip" label={t("settings-about-graphics")} value={name} />
-      ))}
-      {!!memory && (
-        <ValueRow
-          icon="memory-stick"
-          label={t("settings-about-memory")}
-          value={gigabytes.format(memory / 1024 ** 3)}
-        />
-      )}
-      {!!storage?.total && <Drive {...storage} />}
-    </Group>
-  );
+  const parts = [
+    processor && <NavTile icon="cpu" label={t("settings-about-processor")} detail={processor} />,
+    ...graphics.map((name) => <NavTile icon="microchip" label={t("settings-about-graphics")} detail={name} />),
+    !!memory && (
+      <NavTile
+        icon="memory-stick"
+        label={t("settings-about-memory")}
+        detail={gigabytes.format(memory / 1024 ** 3)}
+      />
+    ),
+  ];
+  return storage?.total ? <Spread>{[<Drive {...storage} />, ...parts]}</Spread> : <Tiles fill>{parts}</Tiles>;
 }
 
 export function System({ open, visible }: Navigation) {
@@ -111,7 +102,7 @@ export function System({ open, visible }: Navigation) {
       <view class="flex-col gap-2">
         {updates && <UpdateStatus />}
         {() => (
-          <Tiles>
+          <Tiles fill>
             {[
               updates && (
                 <NavTile
@@ -131,11 +122,11 @@ export function System({ open, visible }: Navigation) {
               />,
               !preview && managedTile(),
               !preview && problemsTile(),
-            ].filter(Boolean)}
+              toggleTile("drives.mount-internal", "settings-about-mount-internal", "hard-drive"),
+            ]}
           </Tiles>
         )}
       </view>
-      <Group>{toggle("drives.mount-internal", "settings-about-mount-internal")}</Group>
       {!preview && <Diagnostics />}
       {!preview && <Management />}
     </Sections>

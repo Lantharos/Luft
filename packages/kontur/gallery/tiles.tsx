@@ -1,5 +1,22 @@
 import { createSignal } from "@lantharos/adler";
-import { colors, Icon, NavTile, OptionTile, Section, Sections, Tiles } from "../index.ts";
+import {
+  colors,
+  FigureTile,
+  Icon,
+  IconButton,
+  NavTile,
+  OptionTile,
+  percent,
+  PictureTile,
+  Section,
+  Sections,
+  SelectTile,
+  SliderTile,
+  Spread,
+  Stepper,
+  Tiles,
+  ToggleTile,
+} from "../index.ts";
 
 const layouts = [
   ["list", "List", "view-list"],
@@ -7,17 +24,84 @@ const layouts = [
   ["columns", "Columns", "columns-3"],
 ] as const;
 
+const looks = { light: "sun", dark: "weather-clear-night", auto: "cloud-sun" };
+type Look = keyof typeof looks;
+
 export function TilePage() {
   const [layout, setLayout] = createSignal<string>("grid");
+  const [look, setLook] = createSignal<Look>("auto");
+  const [wifi, setWifi] = createSignal(true);
+  const [dim, setDim] = createSignal(true);
+  const [level, setLevel] = createSignal(30);
+  const [connected, connect] = createSignal(true);
+  const [language, setLanguage] = createSignal("sq");
+  const [volume, setVolume] = createSignal(0.62);
+  const [size, setSize] = createSignal(1);
   return (
     <Sections>
       <Section title="Open a page">
         <Tiles>
-          <NavTile icon="network-wireless-signal-excellent" label="Wi-Fi" value="Connected" onClick={() => {}} />
           <NavTile icon="bluetooth-active" label="Bluetooth" value="2 devices" onClick={() => {}} />
-          <NavTile icon="battery" label="Power" value="84%" onClick={() => {}} />
           <NavTile icon="system-users" label="Accounts" onClick={() => {}} />
+          <NavTile icon="cpu" label="Processor" detail="AMD Ryzen 7 9800X3D 8-Core Processor" />
+          <NavTile icon="send" label="Send a report" trailing={false} onClick={() => {}} />
         </Tiles>
+      </Section>
+      <Section title="Change something">
+        <Tiles>
+          <ToggleTile icon="wifi" label="Wi-Fi" checked={wifi} onChange={setWifi} />
+          <ToggleTile
+            icon="sun"
+            label="Dim the screen"
+            checked={dim}
+            onChange={setDim}
+            extra={() => <Stepper label="Brightness" current={level} min={0} max={100} step={10} apply={setLevel} />}
+          />
+          <SelectTile
+            icon="languages"
+            label="Language"
+            current={language}
+            options={[
+              ["sq", "Shqip"],
+              ["de", "Deutsch"],
+              ["hr", "Hrvatski"],
+            ]}
+            choose={setLanguage}
+          />
+          <SliderTile label="Volume" current={volume} apply={setVolume} format={percent} />
+        </Tiles>
+        <Tiles columns={3}>
+          <ToggleTile
+            tall
+            icon="headphones"
+            label="Headphones"
+            detail="Connected"
+            checked={connected}
+            onChange={connect}
+            action={<IconButton icon="settings" label="Details" onClick={() => {}} />}
+          />
+          <ToggleTile tall icon="camera" label="Camera" checked={() => false} onChange={() => {}} />
+          <ToggleTile tall disabled icon="mic" label="Unavailable" checked={() => false} onChange={() => {}} />
+        </Tiles>
+      </Section>
+      <Section title="One big, the rest beside it">
+        <Spread>
+          <PictureTile
+            label="Look"
+            current={look}
+            options={[
+              ["light", "Light"],
+              ["dark", "Dark"],
+              ["auto", "Automatic"],
+            ]}
+            choose={setLook}
+            picture={(id, selected) => (
+              <Icon name={looks[id]} size={30} color={() => (selected() ? colors.accent : colors.text)} />
+            )}
+          />
+          <SliderTile big label="Text size" current={size} min={0.8} max={1.6} step={0.05} apply={setSize} format={percent} />
+          <FigureTile icon="hard-drive" label="Storage" value="420 GB" detail="free of 1 TB" fraction={() => 0.58} />
+        </Spread>
       </Section>
       <Section title="Choose a picture">
         <Tiles columns={3} narrowest={130}>

@@ -75,7 +75,7 @@ export function Themes() {
       { label: t("settings-themes-duplicate"), icon: "copy", run: () => perform("duplicate", id) },
       {
         label: t("settings-themes-export"),
-        icon: "share",
+        icon: "upload",
         run: () =>
           perform<boolean>("export", id, (exported) => {
             if (exported) notify({ title: t("settings-themes-exported", { name }), icon: "check" });

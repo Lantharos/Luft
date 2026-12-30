@@ -18,6 +18,8 @@ export const colors = {
   field: { light: "#34281412", dark: "#0000003b" },
   control: { light: "#34281418", dark: "#e2e2e218" },
   controlHover: { light: "#34281426", dark: "#e2e2e226" },
+  scrollbar: { light: "#24232138", dark: "#e2e2e238", lightContrast: "#242321a0", darkContrast: "#e2e2e2a0" },
+  scrollbarHeld: { light: "#24232168", dark: "#e2e2e268", lightContrast: "#000000", darkContrast: "#ffffff" },
   danger: { light: "#b3261e", dark: "#ff9a8d" },
   dangerFill: { light: "#b73731", dark: "#bb4640" },
   warning: { light: "#8a5a00", dark: "#f0c36a" },

@@ -17,6 +17,8 @@ ui-edit-paste = Paste
 ui-edit-select-all = Select all
 # Stops marking the misspelled word that was right-clicked
 ui-edit-add-to-dictionary = Add to dictionary
+# The Control key, before a shortcut's letter in a menu, as in Ctrl+C
+ui-key-ctrl = Ctrl
 
 ## Settings rows
 
@@ -30,6 +32,8 @@ ui-select-placeholder = Choose
 # Button that reveals the typed password (screen-reader label)
 ui-password-show = Show password
 ui-password-hide = Hide password
+# Button that empties a search field (screen-reader label)
+ui-search-clear = Clear search
 # Button that closes a notification bubble (screen-reader label)
 ui-toast-dismiss = Dismiss
 # Button on a notification bubble that opens the full explanation

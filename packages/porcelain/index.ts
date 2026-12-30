@@ -5,6 +5,7 @@ export { bytes, formats, language, percent, percentPoints, t } from "./theme/loc
 export { enter, press, squeeze, type Transition } from "./theme/motion.ts";
 
 export { Button } from "./controls/button.tsx";
+export { Checkbox } from "./controls/checkbox.tsx";
 export { Icon } from "./controls/icon.tsx";
 export { IconButton, ToolbarButton } from "./controls/iconButton.tsx";
 export { Meter } from "./controls/meter.tsx";
@@ -17,10 +18,19 @@ export { Switch } from "./controls/switch.tsx";
 
 export { focus, focused, focusSearch, searchFocused, sidebarOpen, textFocused } from "./input/focus.ts";
 export { TextField } from "./input/field.tsx";
+export { PasswordField } from "./input/password.tsx";
+export { SearchField } from "./input/search.tsx";
 
-export { Group, LinkRow, Row, Section, Sections, SelectRow, SwitchRow, ValueRow } from "./layout/section.tsx";
+export { CheckRow, Choices, Group, LinkRow, Row, Section, Sections, SelectRow, SwitchRow, ValueRow } from "./layout/section.tsx";
 export { Empty, Failure, Loading } from "./layout/status.tsx";
 export { NavTile, OptionTile, Tiles } from "./layout/tile.tsx";
+
+export type { ListSection } from "./list/geometry.ts";
+export { List } from "./list/list.tsx";
+export { createSelection, type Selection } from "./list/selection.ts";
+
+export { AppIcon } from "./media/appIcon.tsx";
+export { Avatar } from "./media/avatar.tsx";
 
 export { Dialog, DialogLayer, DialogSurface } from "./overlay/dialog.tsx";
 export { ContextMenu, Menu, type MenuItem } from "./overlay/menu.tsx";
@@ -28,7 +38,10 @@ export { MenuChevron, MenuPopup } from "./overlay/popup.tsx";
 export { dialogOpen } from "./overlay/stack.ts";
 export { Toast, type ToastMessage } from "./overlay/toast.tsx";
 
+export { Scroll } from "./scroll/scroll.tsx";
+export { Scrollbar } from "./scroll/scrollbar.tsx";
+export { createScroller, type Scroller } from "./scroll/scroller.ts";
+
 export { HistoryButtons, PageTransition, SidePanel, WindowDragRegion } from "./window/navigation.tsx";
 export { NavItem, SidebarItem } from "./window/navItem.tsx";
-export { Scroll } from "./window/scroll.tsx";
 export { PageBody, PageTitle, Shell, Sidebar } from "./window/shell.tsx";

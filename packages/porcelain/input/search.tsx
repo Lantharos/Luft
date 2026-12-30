@@ -1,52 +1,51 @@
-import { onKey, type Accessor } from "@lantharos/adler";
+import { onKey } from "@lantharos/adler";
 import { Icon } from "../controls/icon.tsx";
 import { dialogOpen } from "../overlay/stack.ts";
 import { colors } from "../theme/colors.ts";
 import { t } from "../theme/locale.ts";
-import { enter, press } from "../theme/motion.ts";
+import { TextField, type FieldProps } from "./field.tsx";
+import { FieldButton } from "./fieldButton.tsx";
 import { focusSearch, search } from "./focus.ts";
-import { TextField } from "./field.tsx";
 
-export interface SearchProps {
-  placeholder: string;
-  onSubmit?: () => void;
-  value: Accessor<string>;
-  onChange: (value: string) => void;
+type SearchFieldProps = Pick<FieldProps, "label" | "value" | "onChange" | "onSubmit" | "onCancel" | "autoFocus" | "id">;
+
+/** Narrows down a list. The button at its end clears it. */
+export function SearchField(props: SearchFieldProps) {
+  return (
+    <TextField
+      {...props}
+      leading={<Icon name="search" color={colors.muted} />}
+      trailing={() =>
+        props.value() && <FieldButton icon="x" label={t("ui-search-clear")} onClick={() => props.onChange("")} />
+      }
+    />
+  );
 }
 
-export function Search(props: SearchProps) {
+export interface SearchProps extends Pick<FieldProps, "value" | "onChange" | "onSubmit"> {
+  placeholder: string;
+}
+
+/** The sidebar’s search, which Ctrl+F goes to. */
+export function Search({ placeholder, value, onChange, onSubmit }: SearchProps) {
   onKey((key) => {
     if (!dialogOpen() && key.ctrl && !key.shift && key.key.toLowerCase() === "f") focusSearch(true);
   });
-  const clear = () => {
-    props.onChange("");
-    focusSearch(false);
-  };
   return (
     <view class="shrink-0 mb-[11px]">
-      <TextField
+      <SearchField
         id={search}
-        label={props.placeholder}
-        value={props.value}
-        onChange={props.onChange}
+        label={placeholder}
+        value={value}
+        onChange={onChange}
         onSubmit={() => {
           focusSearch(false);
-          props.onSubmit?.();
+          onSubmit?.();
         }}
-        onCancel={clear}
-        leading={<Icon name="search" color={colors.muted} />}
-        trailing={() =>
-          props.value() && (
-            <view
-              class="items-center justify-center w-5 h-5 rounded-full hover:bg-hover"
-              style={() => ({ ...enter(0, 0, 0.82, 145), pressed: press() })}
-              accessibility={{ role: "button", label: t("ui-dialog-close") }}
-              onClick={clear}
-            >
-              <Icon name="x" size={13} color={colors.muted} />
-            </view>
-          )
-        }
+        onCancel={() => {
+          onChange("");
+          focusSearch(false);
+        }}
       />
     </view>
   );

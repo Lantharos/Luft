@@ -21,7 +21,7 @@ bun run preview porcelain
 | `Sidebar`, `SidebarItem` | Search, the list of pages and an optional footer. `groupStart` leaves a gap above an item. |
 | `HistoryButtons` | Back and forward, with Alt+Left, Alt+Right and the mouse's own buttons |
 | `ToolbarButton` | Actions beside the window controls |
-| `Scroll`, `PageBody` | A page that scrolls, with the standard margins |
+| `Scroll`, `PageBody` | A page that scrolls, with the standard margins. Page Up, Page Down, Home and End move it. Set `aside` on a panel beside it, so the keys stay with the page. |
 | `PageTransition` | A pane that moves when its `location` or `view` changes and stays still when its data does |
 | `SidePanel` | An inspector at the end of the window |
 | `WindowDragRegion` | Empty space that moves the window. Put it behind controls as a sibling. |
@@ -47,7 +47,40 @@ A page is a `Sections` with a `Section` for each topic. Rows go in a `Group`:
 - **Tiles open pages or show pictures.** `NavTile` opens a page and says how things stand there. `OptionTile` is one of a few choices best shown as a picture.
 - **Every page has the same three states.** `Empty` when there's nothing to list, `Loading` while it's on its way and `Failure` with a way to try again.
 
+- **Choices that need explaining get a row each.** `Choices` is for picking one and `CheckRow` for picking any.
+
 Leave out `detail` unless the label can't say enough on its own.
+
+## Lists
+
+`List` shows any number of items and only builds the ones in sight, so a folder with 100,000 files opens as fast as one with ten.
+
+```tsx
+const selection = createSelection(files, (file) => file.uri);
+
+<List
+  label="Files"
+  items={files}
+  selection={selection}
+  rowHeight={44}
+  name={(file) => file.name}
+  onOpen={open}
+  menu={(chosen) => fileMenu(chosen)}
+>
+  {(file) => <FileRow file={file} />}
+</List>
+```
+
+Clicking, Ctrl, Shift, dragging a rectangle, the arrow keys, Ctrl+A and typing a name all select, and a double click or Enter opens. The child only draws what's inside a row.
+
+- `columns` turns it into a grid. It gets the width and returns how many columns fit.
+- `sections` puts headings between items.
+- `menu` returns what a right click offers for the selected items, or for the list itself when it gets none.
+- `item` adds file drops, dragging out and middle clicks to a row.
+- `main` gives the list the keyboard whenever nothing else is using it, which suits a window that is mostly one list.
+- `location` takes the list back to the top when it changes, such as on opening another folder.
+
+Pass `{ multiple: false }` to `createSelection` for a list where only one item can be selected. For a scrolling view of your own, `createScroller` and `Scrollbar` give it the same feel.
 
 ## Controls
 
@@ -58,7 +91,11 @@ Leave out `detail` unless the label can't say enough on its own.
 | `Segmented` | Two to four short choices that are always visible |
 | `Select` | A longer list of choices |
 | `Slider`, `Stepper` | A value in a range, by feel or by the number |
-| `TextField` | Text. `secret` hides passwords and keeps them off the clipboard. |
+| `Checkbox` | Something to agree to in a dialog or form. In settings, use a row. |
+| `TextField` | Text, with undo, a right-click menu and input methods. `secret` hides it and keeps it off the clipboard. |
+| `PasswordField` | A password, with a button that shows it |
+| `SearchField` | Narrowing down a list. The sidebar already has one. |
+| `AppIcon`, `Avatar` | An app's artwork and someone's picture, with a stand-in when there is none |
 | `Meter`, `Spinner` | How full something is, and work with no known end |
 
 Pass signals and other accessors for anything that changes. Icons are [Mochi](https://github.com/Lantharos/Luft/tree/main/packages/symbols) names.

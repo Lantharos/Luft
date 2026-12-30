@@ -1,12 +1,7 @@
 import {
-  tw,
-  copyText,
-  pasteText,
-  batch,
   createEffect,
   createMemo,
   createSignal,
-  untrack,
   cursor,
   displaysOn,
   every,
@@ -16,15 +11,23 @@ import {
   onKey,
   focusNode,
   blurNode,
+  textInput,
+  tone,
+  tw,
+  untrack,
   type Accessor,
   type AdlerNode,
   type Child,
 } from "@lantharos/adler";
-import { enter } from "../theme/motion.ts";
+import { ContextMenu, type MenuItem } from "../overlay/menu.tsx";
 import { colors } from "../theme/colors.ts";
+import { active as on, type Flag } from "../theme/flag.ts";
+import { t } from "../theme/locale.ts";
+import { enter } from "../theme/motion.ts";
+import { createEditor, graphemes, type Editor } from "./editor.ts";
 import { focus, focused, search, setFieldSubmits } from "./focus.ts";
 
-interface FieldProps {
+export interface FieldProps {
   label: string;
   value: Accessor<string>;
   onChange: (text: string) => void;
@@ -34,7 +37,8 @@ interface FieldProps {
   selectAll?: boolean;
   initialSelectionEnd?: number;
   compact?: boolean;
-  secret?: boolean;
+  /** Hides the text and keeps it off the clipboard. */
+  secret?: Flag;
   placeholder?: string;
   leading?: Child;
   trailing?: Child;
@@ -43,73 +47,88 @@ interface FieldProps {
 
 const font = { fontSize: 14.5, fontWeight: 500 };
 const width = (text: string) => (text ? measureText(text, font).width : 0);
-const boundaries = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+function editMenu(editor: Editor, secret: boolean, allowed: () => boolean): MenuItem[][] {
+  const { selected } = editor;
+  const item = (id: string, icon: string, letter: string, run: () => void, enabled = true) => ({
+    label: t("ui-edit-" + id),
+    icon,
+    hint: t("ui-key-ctrl") + "+" + letter,
+    disabled: !enabled,
+    run,
+  });
+  return [
+    secret
+      ? []
+      : [
+          item("undo", "undo-2", "Z", editor.undo, editor.canUndo()),
+          item("redo", "redo-2", "Y", editor.redo, editor.canRedo()),
+        ],
+    [
+      item("cut", "scissors", "X", editor.cut, selected() && !secret),
+      item("copy", "copy", "C", editor.copy, selected() && !secret),
+      item("paste", "clipboard-paste", "V", () => editor.paste(allowed)),
+    ],
+    [item("select-all", "square-dashed-text", "A", editor.selectAll)],
+  ].filter((group) => group.length);
+}
 
 export function TextField(props: FieldProps) {
   const id = props.id ?? Symbol(props.label);
-  let lastClick: { time: number; x: number } | undefined;
+  const { value } = props;
+  const secret = () => on(props.secret);
   const active = createMemo(() => focused() === id);
-  const [anchor, setAnchor] = createSignal(0);
-  const [caret, setCaret] = createSignal(0);
+  const editor = createEditor({ value, onChange: props.onChange, secret });
+  const { caret, composing, begin, end, move, selectAll } = editor;
+  const [menu, open] = createSignal<{ x: number; y: number } | null>(null);
   const [lit, illuminate] = createSignal(true);
   createEffect(() => {
     illuminate(true);
-    if (!active() || !displaysOn() || motion() !== "full" || anchor() !== caret()) return;
-    props.value();
+    if (!active() || !displaysOn() || motion() !== "full" || begin() !== end()) return;
+    value();
+    caret();
     onCleanup(every(530, () => illuminate((on) => !on)));
   });
-  const begin = () => Math.min(anchor(), caret());
-  const end = () => Math.max(anchor(), caret());
-  const shown = (value: string) => (props.secret ? "•".repeat(Array.from(boundaries.segment(value)).length) : value);
-  const measure = (value: string) => width(shown(value));
-  const before = createMemo(() => measure(props.value().slice(0, begin())));
-  const after = createMemo(() => measure(props.value().slice(0, end())));
-  const caretEdge = () => (caret() >= anchor() ? after() : before()) + 3;
-  const move = (pos: number, extend = false) =>
-    batch(() => {
-      setCaret(pos);
-      if (!extend) setAnchor(pos);
-    });
-  const selectAll = () =>
-    batch(() => {
-      setAnchor(0);
-      setCaret(props.value().length);
-    });
-  let draft: string | undefined;
-  const replace = (text: string, from = begin(), to = end()) => {
-    const value = props.value();
-    batch(() => {
-      draft = value.slice(0, from) + text + value.slice(to);
-      props.onChange(draft);
-      move(from + text.length);
-    });
-  };
-  const step = (i: number, dir: number, word: boolean) => {
-    const s = props.value();
-    if (word) {
-      if (dir === -1) return i - (s.slice(0, i).match(/(?:[^\s/]+|\/+)?\s*$/u)?.[0].length ?? 0);
-      return i + (s.slice(i).match(/^\s*(?:[^\s/]+|\/+)?/u)?.[0].length ?? 0);
-    }
-    const part = boundaries.segment(s).containing(dir === -1 ? i - 1 : i);
-    return part ? part.index + (dir === 1 ? part.segment.length : 0) : i;
-  };
+
+  const shown = (text: string) => (secret() ? "•".repeat(graphemes(text).length) : text);
+  const measure = (text: string) => width(shown(text));
+  const upTo = (at: number) => value().slice(0, at);
+  const line = createMemo(() => {
+    const typing = composing();
+    if (!typing) return { text: value(), from: begin(), to: end(), drawn: null };
+    const { preedit, marked } = typing;
+    const start = caret();
+    return {
+      text: upTo(start) + preedit + value().slice(start),
+      from: start + (marked?.[0] ?? preedit.length),
+      to: start + (marked?.[1] ?? preedit.length),
+      drawn: [start, start + preedit.length] as const,
+    };
+  });
+  const edge = (at: number) => measure(line().text.slice(0, at));
+  const from = createMemo(() => edge(line().from));
+  const to = createMemo(() => edge(line().to));
+  const caretEdge = () => (composing() || caret() === end() ? to() : from()) + 3;
+
   if (props.autoFocus) focus(id);
+  let started = false;
   createEffect(() => {
     if (!active()) {
-      lastClick = undefined;
-      draft = undefined;
+      started = false;
       return;
     }
-    const value = props.value();
-    if (draft === value) return;
-    if (draft === undefined && props.initialSelectionEnd !== undefined) {
-      setAnchor(0);
-      setCaret(Math.min(value.length, props.initialSelectionEnd));
-    } else if (draft === undefined && props.selectAll) untrack(selectAll);
-    else move(value.length);
-    draft = value;
+    const length = value().length;
+    if (started && !editor.changed()) return;
+    if (!started && props.initialSelectionEnd !== undefined)
+      editor.select(0, Math.min(length, props.initialSelectionEnd));
+    else if (!started && props.selectAll) selectAll();
+    else move(length);
+    started = true;
+    editor.forget();
   });
+
   let inside = false;
+  let lastClick: { time: number; x: number } | undefined;
   onCleanup(() => {
     if (active()) focus(null);
     if (inside) cursor("default");
@@ -117,69 +136,25 @@ export function TextField(props: FieldProps) {
   onKey((key) => {
     if (!active() || key.logo || key.alt) return;
     lastClick = undefined;
-    const selected = begin() !== end();
-    switch (key.key) {
-      case "Return":
-      case "KP_Enter":
-        props.onSubmit?.();
-        return;
-      case "Escape":
-        if (props.onCancel) props.onCancel();
-        else focus(null);
-        return;
-      case "Home":
-        move(0, key.shift);
-        return;
-      case "End":
-        move(props.value().length, key.shift);
-        return;
-      case "Left":
-      case "Right": {
-        const left = key.key === "Left";
-        move(!key.shift && selected ? (left ? begin() : end()) : step(caret(), left ? -1 : 1, key.ctrl), key.shift);
-        return;
-      }
-      case "BackSpace":
-      case "Delete":
-        if (selected) replace("");
-        else if (key.key === "BackSpace") replace("", step(caret(), -1, key.ctrl), caret());
-        else replace("", caret(), step(caret(), 1, key.ctrl));
-        return;
-    }
-    if (key.ctrl) {
-      switch (key.key.toLowerCase()) {
-        case "a":
-          selectAll();
-          break;
-        case "c":
-        case "x":
-          if (props.secret) return;
-          if (selected) {
-            copyText(props.value().slice(begin(), end()));
-            if (key.key.toLowerCase() === "x") replace("");
-          }
-          break;
-        case "v":
-          pasteText((text) => {
-            if (active() && text) replace(text.replace(/[\r\n\t]+/g, " ").replace(/[\x00-\x1f\x7f]/g, ""));
-          });
-          break;
-      }
-      return;
-    }
-    if (key.text && !/[\x00-\x1f\x7f]/.test(key.text)) replace(key.text);
+    if (key.key === "Return" || key.key === "KP_Enter") props.onSubmit?.();
+    else if (key.key === "Escape") {
+      if (props.onCancel) props.onCancel();
+      else focus(null);
+    } else if (key.key === "Menu" || (key.key === "F10" && key.shift)) open({ x: 16, y: 18 });
+    else editor.press(key, active);
   });
+
   let pointer = 0;
   let dragWidth = 0;
   function nearest(x: number, scrolled = true) {
     const target = scrolled ? x + Math.max(0, caretEdge() - dragWidth) : x;
-    let prev = 0;
-    for (const part of boundaries.segment(props.value())) {
-      const next = measure(props.value().slice(0, part.index + part.segment.length));
-      if (target < (prev + next) / 2) return part.index;
-      prev = next;
+    let previous = 0;
+    for (const part of graphemes(value())) {
+      const next = measure(upTo(part.index + part.segment.length));
+      if (target < (previous + next) / 2) return part.index;
+      previous = next;
     }
-    return props.value().length;
+    return value().length;
   }
   function click() {
     const time = Date.now();
@@ -188,6 +163,25 @@ export function TextField(props: FieldProps) {
       selectAll();
     } else lastClick = { time, x: pointer };
   }
+
+  const caretPlace = (
+    <view
+      class="absolute h-[19px]"
+      style={() => ({ settle: "follow", x: from(), width: Math.max(1.5, to() - from()) })}
+    >
+      {() =>
+        active() && (
+          <view
+            class="absolute inset-0 rounded-[3px]"
+            style={() => ({
+              opacity: lit() ? 1 : 0,
+              background: line().from === line().to ? colors.text : tone(colors.accent) + "55",
+            })}
+          />
+        )
+      }
+    </view>
+  ) as AdlerNode;
   const field = (
     <view
       typing
@@ -208,8 +202,12 @@ export function TextField(props: FieldProps) {
         },
         pressed: { background: colors.recess, borderColor: colors.accent },
       })}
-      accessibility={() => ({ role: "textbox", label: props.label, value: props.secret ? "" : props.value() })}
+      accessibility={() => ({ role: "textbox", label: props.label, value: secret() ? "" : value() })}
       onClick={() => focus(id)}
+      onMenu={(x, y) => {
+        focus(id);
+        open({ x, y });
+      }}
       onHover={(value) => {
         inside = value;
         cursor(value ? "text" : "default");
@@ -225,16 +223,16 @@ export function TextField(props: FieldProps) {
             dragWidth = width;
             const wasActive = active();
             focus(id);
-            if (wasActive || !props.selectAll) move(nearest(x, wasActive));
+            if (!composing() && (wasActive || !props.selectAll)) move(nearest(x, wasActive));
           },
           move: (dx) => {
             if (Math.abs(dx) > 5) lastClick = undefined;
-            move(nearest(pointer + dx), true);
+            if (!composing()) move(nearest(pointer + dx), true);
           },
         }}
       >
         {() =>
-          !props.value() &&
+          !value() &&
           !active() && (
             <view class="absolute w-full text-muted text-[14px] truncate" style={enter(0, 0, 1, 140)}>
               {props.placeholder ?? props.label}
@@ -242,33 +240,37 @@ export function TextField(props: FieldProps) {
           )
         }
         <view class="shrink-0 items-center" style={() => ({ minWidth: "100%", width: active() ? caretEdge() : 0 })}>
-          {() =>
-            active() && (
-              <view
-                class="absolute h-[19px] rounded-[3px]"
-                style={() => ({
-                  opacity: lit() ? 1 : 0,
-                  settle: "follow",
-                  x: before(),
-                  width: Math.max(1.5, after() - before()),
-                  background: anchor() === caret() ? colors.text : colors.selected,
-                })}
-              />
-            )
-          }
+          {caretPlace}
           <view class="text-text shrink-0" style={font}>
-            {() => shown(props.value())}
+            {() => shown(line().text)}
           </view>
+          {() => {
+            const drawn = line().drawn;
+            return (
+              drawn && (
+                <view
+                  class="absolute h-[1.5px] bg-text"
+                  style={{ x: edge(drawn[0]), y: 10, width: edge(drawn[1]) - edge(drawn[0]) }}
+                />
+              )
+            );
+          }}
         </view>
       </view>
       {props.trailing}
+      {() => {
+        const at = menu();
+        return at && <ContextMenu {...at} groups={untrack(() => editMenu(editor, secret(), active))} onClose={() => open(null)} />;
+      }}
     </view>
   ) as AdlerNode;
   createEffect(() => {
     if (!active()) return;
     focusNode(field);
     setFieldSubmits(!!props.onSubmit);
+    textInput(caretPlace, () => ({ text: value(), caret: caret(), anchor: editor.anchor(), secret: secret() }), editor.apply);
     onCleanup(() => {
+      editor.endComposing();
       blurNode(field);
       setFieldSubmits(false);
     });

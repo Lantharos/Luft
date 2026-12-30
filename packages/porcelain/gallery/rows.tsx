@@ -1,11 +1,28 @@
-import { createSignal } from "@lantharos/adler";
-import { Button, Group, LinkRow, Row, Section, Sections, SelectRow, SwitchRow, ValueRow } from "../index.ts";
+import { apps, createSignal } from "@lantharos/adler";
+import {
+  AppIcon,
+  Avatar,
+  Button,
+  CheckRow,
+  Choices,
+  Group,
+  LinkRow,
+  Row,
+  Section,
+  Sections,
+  SelectRow,
+  SwitchRow,
+  ValueRow,
+} from "../index.ts";
 import { announce } from "./state.ts";
 
 export function Rows() {
   const [wifi, setWifi] = createSignal(true);
   const [quiet, setQuiet] = createSignal(false);
   const [language, setLanguage] = createSignal("sq");
+  const [kept, keep] = createSignal("week");
+  const [photos, includePhotos] = createSignal(true);
+  const [music, includeMusic] = createSignal(false);
   return (
     <Sections>
       <Section title="Settings">
@@ -37,6 +54,31 @@ export function Rows() {
           <LinkRow icon="audio-volume-high" label="Sound" value="Speakers" onClick={() => {}} />
           <LinkRow icon="printer" label="Printers" onClick={() => {}} />
           <ValueRow icon="cpu" label="Memory" value="32 GB" />
+        </Group>
+      </Section>
+      <Section title="Pictures">
+        <Group>
+          <LinkRow leading={<AppIcon src={apps().find(({ icon }) => icon)?.icon} />} label="An app" onClick={() => {}} />
+          <LinkRow leading={<AppIcon src={null} />} label="An app without an icon" onClick={() => {}} />
+          <LinkRow leading={<Avatar name="Arta Berisha" />} label="Arta Berisha" onClick={() => {}} />
+        </Group>
+      </Section>
+      <Section title="One of a few">
+        <Choices
+          label="Keep deleted files"
+          current={kept}
+          options={[
+            ["day", "For a day"],
+            ["week", "For a week"],
+            ["always", "Until you empty the Trash", "They take up space until then"],
+          ]}
+          choose={keep}
+        />
+      </Section>
+      <Section title="Any of these">
+        <Group>
+          <CheckRow label="Photos" checked={photos} onChange={includePhotos} />
+          <CheckRow label="Music" checked={music} onChange={includeMusic} />
         </Group>
       </Section>
       <Section

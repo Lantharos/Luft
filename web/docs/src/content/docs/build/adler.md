@@ -112,7 +112,7 @@ Call `keyboardFocus(color)` once to let Tab move through the window, with a ring
 | `focusable` | Adds a view to the Tab order or leaves it out |
 | `focusGroup` | Makes everything inside one stop, with the arrow keys moving between them |
 | `focusScope` | Keeps Tab inside while the view is shown, and returns the focus when it goes |
-| `focusRing` | On a view inside a control, draws the ring there instead |
+| `focusRing` | On a view inside a control, draws the ring there instead. Pass a function when that view changes, as in a list. `false` on the control leaves it without a ring of its own. |
 | `typing` | For text fields, leaves Enter, Space and the arrow keys to the view |
 | `onFocusKey` | Keys pressed while the view has the focus. Return `true` for the ones it used. |
 | `onFocus` | Whether the view has the focus |
@@ -124,6 +124,16 @@ A popup is one stop as well, so the arrow keys move through it from the start. T
 Place a draggable title bar background behind its buttons as a sibling. A drag handler on their parent receives presses on the buttons too.
 
 Use `onDrag.cancel` to discard a preview when another surface takes the pointer before release. If you omit `cancel`, Adler calls `end` with zero velocity when the drag is interrupted.
+
+### Text input
+
+`textInput(caret, edited, onCompose)` lets input methods type into the field that has the keyboard, for languages such as Japanese and Chinese, and for dead keys and emoji pickers. Call it in an effect while the field is focused, and it stops when the effect does.
+
+- `caret` is the view that marks the caret. The input method’s window follows it, so hide a blinking caret inside this view rather than the view itself.
+- `edited` returns the field’s `text`, `caret` and `anchor`. Set `secret` for passwords, which input methods don’t get to see.
+- `onCompose` gets what to do, in order: remove `before` and `after` around the caret, insert `commit`, then show `preedit` underlined at the caret until the next call replaces it. `marked` is the selected part of `preedit`, or `null` to hide the caret.
+
+Luft apps get all of this from Porcelain’s `TextField`.
 
 ### Clipboard
 

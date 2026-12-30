@@ -1,5 +1,6 @@
 import type { Accessor, Child, Style } from "@lantharos/adler";
 import { Icon } from "../controls/icon.tsx";
+import { Mark } from "../controls/mark.tsx";
 import { Select } from "../controls/select.tsx";
 import { Switch } from "../controls/switch.tsx";
 import { colors } from "../theme/colors.ts";
@@ -42,7 +43,7 @@ interface RowProps {
 
 interface PressProps {
   onClick?: () => void;
-  role?: "button" | "switch";
+  role?: "button" | "switch" | "checkbox" | "radio";
   checked?: Accessor<boolean>;
   disabled?: Flag;
 }
@@ -50,7 +51,7 @@ interface PressProps {
 export function Row({ label, icon, leading, detail, children, ...press }: RowProps & PressProps) {
   const disabled = () => active(press.disabled);
   const interactive = (): Style =>
-    disabled() ? { opacity: 0.5 } : { hover: { background: colors.hover }, pressed: { background: colors.selected } };
+    disabled() ? { opacity: 0.5 } : { group: true, hover: { background: colors.hover }, pressed: { background: colors.selected } };
   return (
     <view
       class="items-center gap-3.5 px-3 py-1.5 rounded-[12px]"
@@ -119,5 +120,48 @@ export function SelectRow<T extends string | number | boolean>(props: SelectRowP
     <Row label={label} icon={icon} leading={leading} detail={detail}>
       <Select label={label} {...select} />
     </Row>
+  );
+}
+
+/** Several of these can be on at once, such as what to include in a backup. */
+export function CheckRow({ checked, onChange, ...props }: Omit<SwitchRowProps, "leading" | "icon">) {
+  return (
+    <Row
+      {...props}
+      role="checkbox"
+      checked={checked}
+      onClick={() => onChange(!checked())}
+      leading={<Mark checked={checked} />}
+    />
+  );
+}
+
+interface ChoicesProps<T> {
+  label: string;
+  current: Accessor<T>;
+  options: readonly (readonly [value: T, label: string, detail?: string])[];
+  choose: (value: T) => void;
+  disabled?: Flag;
+}
+
+/** One of a few choices that need room to say what they mean. */
+export function Choices<T extends string | number | boolean>({ label, current, options, choose, disabled }: ChoicesProps<T>) {
+  return (
+    <view class="flex-col bg-raised rounded-[16px] p-1" focusGroup accessibility={{ role: "group", label }}>
+      {options.map(([value, title, detail]) => {
+        const checked = () => current() === value;
+        return (
+          <Row
+            label={title}
+            detail={detail}
+            role="radio"
+            checked={checked}
+            disabled={disabled}
+            onClick={() => choose(value)}
+            leading={<Mark round checked={checked} />}
+          />
+        );
+      })}
+    </view>
   );
 }

@@ -4,10 +4,13 @@ The interface kit for [Luft’s Adler apps](../../apps/native): windows, pages, 
 
 | Folder | Holds |
 | --- | --- |
-| `window` | The window frame, sidebar, scrolling and page transitions |
+| `window` | The window frame, sidebar and page transitions |
+| `scroll` | Scrolling views and their scrollbar |
+| `list` | Lists and grids of any length, with selection |
 | `layout` | Sections, rows, tiles and page states |
 | `controls` | Buttons, switches, dropdowns, sliders and icons |
-| `input` | Text fields and search |
+| `input` | Text, password and search fields |
+| `media` | App icons and avatars |
 | `overlay` | Dialogs, menus and messages |
 | `theme` | Colours, motion, text and the desktop’s appearance |
 | `gallery` | An app that shows every part |

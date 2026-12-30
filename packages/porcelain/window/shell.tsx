@@ -17,7 +17,7 @@ import { colors } from "../theme/colors.ts";
 import { t } from "../theme/locale.ts";
 import { enter, presence, press } from "../theme/motion.ts";
 import { WindowDragRegion } from "./navigation.tsx";
-import { Scroll } from "./scroll.tsx";
+import { Scroll } from "../scroll/scroll.tsx";
 
 function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
   const close = ["close", requestClose] as const;
@@ -62,7 +62,7 @@ export function Sidebar({ children, footer, ...search }: SearchProps & { childre
   return (
     <>
       <Search {...search} />
-      <Scroll fill>
+      <Scroll fill aside>
         <WindowDragRegion />
         <view class="flex-col grow shrink-0" focusGroup>
           {children}

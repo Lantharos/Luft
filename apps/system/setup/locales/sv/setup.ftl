@@ -81,6 +81,7 @@ setup-destination-alongside-choice = Bredvid { $windows }
 setup-destination-alongside-choice-description = Behåll Windows och dess filer och ge Luft en del av disken.
 setup-destination-whole-choice = Använd en hel disk
 setup-destination-whole-choice-description = Radera en disk och ge hela den till Luft.
+setup-destination-whole-choice-started-here = Luft startas från datorns hårddisk. Starta från ett USB-minne för att installera på den disken.
 setup-destination-try-choice = Prova bara Luft
 setup-destination-custom-choice = Anpassat
 setup-destination-custom-choice-description = Ordna partitionerna själv i Diskar.

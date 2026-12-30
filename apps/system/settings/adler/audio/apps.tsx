@@ -1,5 +1,5 @@
-import { createMemo, untrack } from "@lantharos/adler";
-import { MenuButton, percent, Section, SliderTile, t, Tiles } from "@luft/kontur";
+import { apps, createMemo, untrack } from "@lantharos/adler";
+import { AppIcon, MenuButton, percent, Section, SliderTile, t, Tiles } from "@luft/kontur";
 import { computer } from "../shared/system";
 import { Mute } from "./devices";
 import { audio, loudest, sound } from "./state";
@@ -13,7 +13,8 @@ function AppVolume({ index }: { index: number }) {
   return () => (
     <SliderTile
       label={name}
-      leading={
+      leading={<AppIcon src={() => apps().find((app) => app.name === name)?.icon} size={28} />}
+      before={
         <Mute
           name={() => name}
           muted={muted}

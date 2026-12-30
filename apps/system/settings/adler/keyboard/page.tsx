@@ -1,29 +1,33 @@
-import { formats, NavTile, Section, Sections, SelectTile, SliderTile, t, Tiles } from "@luft/kontur";
+import { formats, NavTile, percent, Section, Sections, SelectTile, SliderTile, t, Tiles } from "@luft/kontur";
 import { amount, change, read, toggleTile } from "../shared/controls";
-import { tint } from "../shared/tints";
 import type { Navigation } from "../pages";
+import { Keycap } from "../input/drawings";
 import { Copilot } from "./dictation";
 import { InputSources, OwnLayouts } from "./sources";
 
 const SLOWEST = 110;
 const FASTEST = 10;
 const caps = /^caps:|^ctrl:(nocaps|swapcaps)$/;
+/** What Caps Lock can do, and what its key would then say. */
 const capsActions = [
-  ["", "settings-keys-caps-lock"],
-  ["caps:ctrl_modifier", "settings-keys-ctrl"],
-  ["caps:escape", "settings-keyboard-caps-lock-escape"],
-  ["caps:swapescape", "settings-keyboard-caps-lock-swap-escape"],
+  ["", "settings-keys-caps-lock", "settings-keys-caps-lock"],
+  ["caps:ctrl_modifier", "settings-keys-ctrl", "settings-keys-ctrl"],
+  ["caps:escape", "settings-keyboard-caps-lock-escape", "settings-keys-escape"],
+  ["caps:swapescape", "settings-keyboard-caps-lock-swap-escape", "settings-keys-escape"],
   ["caps:none", "settings-keyboard-caps-lock-nothing"],
 ];
 const delay = new Intl.NumberFormat(formats, { style: "unit", unit: "millisecond" }).format;
 
 function CapsLock() {
   const keys = () => read<string[]>("sources.xkb-options");
+  const chosen = () => keys().find((option) => caps.test(option)) ?? "";
+  const printed = () => capsActions.find(([id]) => id === chosen())?.[2];
   return (
     <SelectTile
       icon="lock"
       label={t("settings-keyboard-caps-lock")}
-      current={() => keys().find((option) => caps.test(option)) ?? ""}
+      picture={<Keycap width={112}>{() => printed() && t(printed()!)}</Keycap>}
+      current={chosen}
       options={capsActions.map(([id, name]) => [id!, t(name!)] as const)}
       choose={(id) =>
         change({ "sources.xkb-options": [...keys().filter((option) => !caps.test(option)), ...(id ? [id] : [])] })
@@ -58,6 +62,7 @@ function Typing() {
         {toggleTile("keyboard.repeat", "settings-keyboard-repeat", "repeat")}
         {toggleTile("media.lock-key-notices", "settings-keyboard-lock-notices", "bell")}
         <SliderTile
+          big
           label={t("settings-keyboard-repeat-delay")}
           min={100}
           max={2000}
@@ -70,6 +75,8 @@ function Typing() {
         <SliderTile
           label={t("settings-keyboard-repeat-speed")}
           step={0.05}
+          big
+          format={percent}
           current={() => (SLOWEST - read<number>("keyboard.repeat-interval")) / (SLOWEST - FASTEST)}
           apply={(speed) => change({ "keyboard.repeat-interval": Math.round(SLOWEST - speed * (SLOWEST - FASTEST)) })}
           disabled={still}
@@ -86,8 +93,12 @@ export function Keyboard({ open, visible }: Navigation) {
       <Tiles fill>
         {visible("shortcuts") && (
           <NavTile
-            icon="keyboard"
-            plate={tint("devices")}
+            picture={
+              <view class="gap-2">
+                <Keycap width={66}>{t("settings-keys-super")}</Keycap>
+                <Keycap>C</Keycap>
+              </view>
+            }
             label={t("settings-shortcuts-title")}
             onClick={() => open("shortcuts")}
           />

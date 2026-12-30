@@ -14,7 +14,7 @@ export function Showcase({ picture, children }: { picture: Child; children: Chil
     >
       <view
         class="shrink-0 items-center justify-center rounded-row bg-surface overflow-hidden"
-        style={() => ({ width: beside() ? "36%" : "100%", minHeight: 164 })}
+        style={() => ({ width: beside() ? "42%" : "100%", minHeight: 164 })}
       >
         {picture}
       </view>

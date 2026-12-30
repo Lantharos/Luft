@@ -1,12 +1,14 @@
-import { createMemo, feed } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, feed, tw } from "@lantharos/adler";
 import { colors, Icon, IconButton, MenuButton, percent, Slider, SliderTile, t, type MenuItem } from "@luft/kontur";
 import { computer } from "../shared/system";
-import { tint } from "../shared/tints";
 import type { Choice } from "../shared/types";
 import { active, audio, loudest, sound, type Target } from "./state";
 
-const DOTS = 28;
-/** Quieter than this doesn’t light a dot, in powers of ten. */
+const MOMENTS = 36;
+const WAVE = 88;
+/** What a bar is while there’s nothing to hear. */
+const DOT = 6;
+/** Quieter than this counts as silence, in powers of ten. */
 const QUIETEST = 3;
 
 export const choices = (items: Choice[]) => items.map(({ name, description }) => [name, description] as const);
@@ -40,21 +42,63 @@ export function Mute({ name, muted, icon, mutedIcon, toggle }: MuteProps) {
   );
 }
 
-/** What is being heard right now, as a row of dots. */
-function Level({ target, muted }: { target: Target; muted: () => boolean }) {
+/** How loud it is right now, from nothing to as loud as it gets. */
+function createLevel(target: Target, muted: () => boolean) {
   const sample = feed<[number]>("settings.level." + target);
-  const lit = createMemo(() => {
+  return () => {
     const peak = sample()?.[0] ?? 0;
-    return peak > 0 && !muted() ? Math.round(DOTS * Math.max(0, 1 + Math.log10(peak) / QUIETEST)) : 0;
+    return peak > 0 && !muted() ? Math.min(1, Math.max(0, 1 + Math.log10(peak) / QUIETEST)) : 0;
+  };
+}
+
+/** What has been playing over the last moments. */
+function Waveform({ muted }: { muted: () => boolean }) {
+  const level = createLevel("output", muted);
+  const [heard, hear] = createSignal<number[]>(Array(MOMENTS).fill(0));
+  createEffect(() => {
+    const now = level();
+    hear((before) => [...before.slice(1), now]);
   });
   return (
-    <view class="h-10 items-center gap-1">
-      {Array.from({ length: DOTS }, (_, i) => (
+    <view class="grow gap-1 items-center" style={{ minHeight: WAVE + 12 }}>
+      {Array.from({ length: MOMENTS }, (_, i) => (
+        <view class="grow w-0 flex-col">
+          {[1, -1].map((side) => (
+            <view class="overflow-hidden" style={{ height: WAVE / 2 }}>
+              <view
+                class="absolute w-full rounded-full"
+                style={() => {
+                  const loud = heard()[i]!;
+                  const reach = (DOT + loud * (WAVE - DOT)) / 2;
+                  return {
+                    height: WAVE,
+                    y: side > 0 ? WAVE / 2 - reach : reach - WAVE,
+                    background: loud ? colors.accent : colors.selected,
+                  };
+                }}
+              />
+            </view>
+          ))}
+        </view>
+      ))}
+    </view>
+  );
+}
+
+/** A microphone with rings that grow as it hears more. */
+function Listening({ muted }: { muted: () => boolean }) {
+  const level = createLevel("input", muted);
+  return (
+    <view class="grow items-center justify-center" style={{ minHeight: WAVE + 12 }}>
+      {[1.05, 0.5].map((reach) => (
         <view
-          class="h-1.5 rounded-full grow"
-          style={() => ({ background: i < lit() ? colors.accent : colors.selected })}
+          class="absolute size-[52px] rounded-full"
+          style={() => ({ background: colors.accent, opacity: 0.22, scale: 1 + level() * reach, settle: "follow" })}
         />
       ))}
+      <view class="size-[52px] rounded-full items-center justify-center" style={() => ({ background: muted() ? colors.control : colors.accent })}>
+        {() => <Icon name={muted() ? "mic-off" : "mic"} size={24} color={muted() ? colors.muted : colors.accentText} />}
+      </view>
     </view>
   );
 }
@@ -79,18 +123,15 @@ export function DeviceTile({ target }: { target: Target }) {
     ];
   };
   return (
-    <view class="grow flex-col gap-3 p-4 pb-3 rounded-group bg-raised">
+    <view class="grow flex-col gap-4 px-4 pt-3.5 pb-3 rounded-group bg-raised">
       <view class="items-center gap-3">
-        <view class="size-10 shrink-0 items-center justify-center rounded-row" style={{ background: tint("devices") }}>
-          <Icon name={input ? "mic" : "speaker"} size={22} color="#ffffff" />
-        </view>
         <view class="grow min-w-0 flex-col gap-0.5">
-          <view class="text-label font-semibold truncate">{() => current()?.description}</view>
+          <view class="font-semibold truncate" style={input ? tw("text-label") : tw("text-title")}>{() => current()?.description}</view>
           <view class="text-caption text-muted">{kind}</view>
         </view>
         {() => current() && !preview && groups().length > 0 && <MenuButton icon="chevrons-up-down" label={kind} groups={groups} />}
       </view>
-      <Level target={target} muted={muted} />
+      {input ? <Listening muted={muted} /> : <Waveform muted={muted} />}
       <view class="items-center gap-2">
         <Mute
           name={() => current()?.description ?? ""}

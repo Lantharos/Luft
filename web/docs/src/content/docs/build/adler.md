@@ -58,7 +58,7 @@ Nodes move on springs:
 - **Presses:** `squeeze` presses a node in by whole pixels. A quick tap still shows the pressed style, even if the pointer button goes down and up between frames.
 - **Shared layout:** nodes sharing a `layoutId` slide from one place to the next.
 
-A themed colour names a `role` in the light and dark palettes supplied to `setPalette`. Pass one directly to a style so Adler can update the node while it’s on screen. `setSquareCorners(true)` draws every radius square.
+A themed colour names a `role` in the light and dark palettes supplied to `setPalette`. Pass one directly to a style so Adler can update the node while it’s on screen. `setSquareCorners(true)` draws every radius square, except on nodes with `round: true`, such as a drawing of something round.
 
 Luft’s apps use [Kontur](/build/kontur/), which builds windows, controls, dialogs and menus from these nodes.
 

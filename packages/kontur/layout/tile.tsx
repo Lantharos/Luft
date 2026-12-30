@@ -41,6 +41,25 @@ export function Tiles({ children, columns = 2, narrowest = 220, fill }: TilesPro
   );
 }
 
+interface PicturedProps {
+  picture: Child;
+  children: Child;
+}
+
+/** A picture with a tile’s own line under it. */
+export function Pictured({ picture, children }: PicturedProps) {
+  return (
+    <view class="grow flex-col">
+      <view class="p-1.5 pb-0 grow flex-col">
+        <view class="grow items-center justify-center rounded-row bg-surface overflow-hidden" style={{ minHeight: 132 }}>
+          {picture}
+        </view>
+      </view>
+      {children}
+    </view>
+  );
+}
+
 interface NavTileProps {
   label: string;
   value?: Child;
@@ -49,20 +68,18 @@ interface NavTileProps {
   plate?: Color;
   leading?: Child;
   trailing?: Child;
+  /** A drawing above the name, for a tile that deserves more room. */
+  picture?: Child;
   disabled?: Flag;
   onClick: () => void;
 }
 
 /** Opens a page, and says how things stand there. */
-export function NavTile({ label, value, icon, plate = colors.control, leading, trailing, disabled, onClick }: NavTileProps) {
+export function NavTile(props: NavTileProps) {
+  const { label, value, icon, plate = colors.control, leading, trailing, picture, disabled, onClick } = props;
   const off = () => active(disabled);
-  return (
-    <view
-      class="grow items-center gap-3 pl-3.5 pr-4 rounded-group bg-raised"
-      style={() => ({ minHeight: 60, ...reacts(off()) })}
-      accessibility={() => ({ role: "button", label, disabled: off() })}
-      onClick={() => !off() && onClick()}
-    >
+  const line = (
+    <view class="items-center gap-3 pl-3.5 pr-4" style={{ minHeight: picture ? 56 : 60, grow: picture ? 0 : 1 }}>
       {leading ??
         (icon && (
           <view class="size-[30px] shrink-0 rounded-small items-center justify-center" style={{ background: plate }}>
@@ -74,6 +91,16 @@ export function NavTile({ label, value, icon, plate = colors.control, leading, t
         {value !== undefined && <view class="text-caption text-muted truncate">{value}</view>}
       </view>
       {trailing ?? <Icon name="chevron-right" size={14} color={colors.muted} />}
+    </view>
+  );
+  return (
+    <view
+      class="grow rounded-group bg-raised"
+      style={() => reacts(off())}
+      accessibility={() => ({ role: "button", label, disabled: off() })}
+      onClick={() => !off() && onClick()}
+    >
+      {picture ? <Pictured picture={picture}>{line}</Pictured> : line}
     </view>
   );
 }

@@ -1,20 +1,23 @@
 import { apps, feed } from "@lantharos/adler";
 import {
   bytes,
+  colors,
   ConfirmDialog,
   Dialog,
   Empty,
   Group,
+  Icon,
   LinkRow,
   Meter,
   openDialog,
+  PictureTile,
   Row,
   Section,
   Sections,
   SelectRow,
   SelectTile,
+  Spread,
   t,
-  Tiles,
 } from "@luft/kontur";
 import { appLeading } from "../apps/choose";
 import { change, read, toggle, toggleTile } from "../shared/controls";
@@ -24,6 +27,7 @@ import type { Model, Overview } from "../shared/types";
 import { assign, collision, dictate, editable, keys, replace, shown } from "./bindings";
 import { record } from "./shortcuts";
 
+const PRESSES: Record<string, string> = { search: "search", app: "app-window", nothing: "x" };
 const HOLD = "<Super><Alt>";
 const engines = { whisper: "Whisper", parakeet: "Parakeet" };
 const info = feed<Overview | null>("settings.dictation");
@@ -151,9 +155,8 @@ export function Copilot() {
     present() && (
       <Section title={t("settings-keyboard-copilot")}>
         {() => (
-          <Tiles fill>
-            <SelectTile
-              icon="sparkles"
+          <Spread share={0.62}>
+            <PictureTile
               label={t("settings-keyboard-copilot-press")}
               current={() => read<string>("copilot.press")}
               options={[
@@ -162,6 +165,13 @@ export function Copilot() {
                 ["nothing", t("settings-keyboard-copilot-nothing")],
               ]}
               choose={(press) => change({ "copilot.press": press })}
+              picture={(press, selected) =>
+                press === "app" && read("copilot.app") ? (
+                  appLeading(read<string>("copilot.app"), 34)
+                ) : (
+                  <Icon name={PRESSES[press]!} size={28} color={() => (selected() ? colors.accent : colors.text)} />
+                )
+              }
             />
             {read("copilot.press") === "app" && (
               <SelectTile
@@ -173,8 +183,10 @@ export function Copilot() {
                 choose={(id) => change({ "copilot.app": id })}
               />
             )}
-            {toggleTile("copilot.hold", "settings-keyboard-copilot-hold", "mic")}
-          </Tiles>
+            {toggleTile("copilot.hold", "settings-keyboard-copilot-hold", "mic", {
+              tall: read("copilot.press") !== "app",
+            })}
+          </Spread>
         )}
       </Section>
     );

@@ -5,7 +5,7 @@ import { Slider, type SliderProps } from "../controls/slider.tsx";
 import { colors } from "../theme/colors.ts";
 import { active, type Flag } from "../theme/flag.ts";
 import { squeeze } from "../theme/motion.ts";
-import { NavTile, reacts } from "./tile.tsx";
+import { NavTile, Pictured, reacts } from "./tile.tsx";
 
 function Medallion({ icon, lit }: { icon: string; lit?: Accessor<boolean> }) {
   return (
@@ -18,7 +18,7 @@ function Medallion({ icon, lit }: { icon: string; lit?: Accessor<boolean> }) {
   );
 }
 
-interface ToggleTileProps {
+export interface ToggleTileProps {
   label: string;
   icon: string;
   /** For what the label can’t say. Most tiles need none. */
@@ -28,43 +28,71 @@ interface ToggleTileProps {
   disabled?: Flag;
   /** A control that only matters while this is on, such as how long to wait. */
   extra?: () => Child;
+  /** A drawing of what this changes. */
+  picture?: Child;
+  /** Puts the name under the icon, for a few that belong side by side. */
+  tall?: boolean;
 }
 
 /** Turns one thing on or off. The whole tile is the switch, and its icon lights up while it’s on. */
-export function ToggleTile({ label, icon, detail, checked, onChange, disabled, extra }: ToggleTileProps) {
+export function ToggleTile(props: ToggleTileProps) {
+  const { label, icon, detail, checked, onChange, disabled, extra, picture, tall } = props;
   const off = () => active(disabled);
+  const medallion = <Medallion icon={icon} lit={checked} />;
+  const name = (
+    <view class="min-w-0 flex-col gap-0.5" style={{ grow: tall ? 0 : 1 }}>
+      <view class="text-body font-medium">{label}</view>
+      {detail && <view class="text-caption text-muted">{detail}</view>}
+    </view>
+  );
+  const setting = () =>
+    checked() &&
+    extra && (
+      <view focusable={false} onClick={() => {}}>
+        {extra()}
+      </view>
+    );
+  const line = (
+    <view class="items-center gap-3 px-3.5 py-2" style={{ minHeight: 60, grow: picture ? 0 : 1 }}>
+      {medallion}
+      {name}
+      {setting}
+    </view>
+  );
+  const column = (
+    <view class="grow flex-col justify-between gap-3 p-3.5" style={{ minHeight: 108 }}>
+      <view class="items-center justify-between">
+        {medallion}
+        {setting}
+      </view>
+      {name}
+    </view>
+  );
   return (
     <view
-      class="grow items-center gap-3 px-3.5 py-2 rounded-group bg-raised"
-      style={() => ({ minHeight: 60, ...reacts(off()) })}
+      class="grow rounded-group bg-raised"
+      style={() => reacts(off())}
       accessibility={() => ({ role: "switch", label, checked: checked(), disabled: off() })}
       onClick={() => !off() && onChange(!checked())}
     >
-      <Medallion icon={icon} lit={checked} />
-      <view class="grow min-w-0 flex-col gap-0.5">
-        <view class="text-body font-medium">{label}</view>
-        {detail && <view class="text-caption text-muted">{detail}</view>}
-      </view>
-      {() =>
-        checked() &&
-        extra && (
-          <view focusable={false} onClick={() => {}}>
-            {extra()}
-          </view>
-        )
-      }
+      {picture ? <Pictured picture={picture}>{line}</Pictured> : tall ? column : line}
     </view>
   );
 }
 
 /** One of several choices, by name. */
-export function SelectTile<T extends string | number | boolean>({ icon, ...props }: SelectProps<T> & { icon: string }) {
+export function SelectTile<T extends string | number | boolean>({
+  icon,
+  picture,
+  ...props
+}: SelectProps<T> & { icon: string; picture?: Child }) {
   const { shown, press, menu } = createChoice(props);
   return (
     <NavTile
       label={props.label}
       value={shown}
-      leading={<Medallion icon={icon} />}
+      leading={picture ? undefined : <Medallion icon={icon} />}
+      picture={picture}
       trailing={
         <view>
           <Icon name="chevrons-up-down" size={14} color={colors.muted} />
@@ -80,27 +108,29 @@ export function SelectTile<T extends string | number | boolean>({ icon, ...props
 interface SliderTileProps extends SliderProps {
   leading?: Child;
   trailing?: Child;
-  /** Icons for either end. */
-  ends?: readonly [low: string, high: string];
+  /** What stands at the start of the slider, such as a mute button. */
+  before?: Child;
+  after?: Child;
+  /** Shows the amount large, where the number itself matters. */
+  big?: boolean;
 }
 
 /** An amount to set by feel, with room for the slider. */
-export function SliderTile({ leading, trailing, ends, ...slider }: SliderTileProps) {
-  const end = (icon: string) => <Icon name={icon} size={16} color={colors.muted} />;
+export function SliderTile({ leading, trailing, before, after, big, ...slider }: SliderTileProps) {
+  const amount = () => slider.format!(slider.current());
   return (
-    <view class="grow flex-col justify-center gap-1 px-4 pt-3 pb-2 rounded-group bg-raised">
+    <view class="grow flex-col justify-between gap-1 px-4 pt-3 pb-2 rounded-group bg-raised">
       <view class="items-center gap-2.5" style={{ minHeight: 20 }}>
         {leading}
         <view class="grow min-w-0 text-body font-medium truncate">{slider.label}</view>
-        {slider.format && (
-          <view class="text-body text-muted tabular-nums">{() => slider.format!(slider.current())}</view>
-        )}
+        {slider.format && !big && <view class="text-body text-muted tabular-nums">{amount}</view>}
         {trailing}
       </view>
-      <view class="items-center gap-3">
-        {ends && end(ends[0])}
+      {big && <view class="text-page font-semibold tabular-nums">{amount}</view>}
+      <view class="items-center gap-2">
+        {before}
         <Slider {...slider} />
-        {ends && end(ends[1])}
+        {after}
       </view>
     </view>
   );

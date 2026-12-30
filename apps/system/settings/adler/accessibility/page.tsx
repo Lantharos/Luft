@@ -1,4 +1,4 @@
-import { colors, formats, Icon, PictureTile, Section, Sections, Segmented, t, Tiles, ToggleTile } from "@luft/kontur";
+import { colors, formats, Icon, PictureTile, Section, Sections, Segmented, Spread, t, Tiles, ToggleTile } from "@luft/kontur";
 import { amount, change, read, toggleTile } from "../shared/controls";
 import { TypingAssists } from "../keyboard/page";
 import { CURSOR_SIZES } from "../input/cursors/sizes";
@@ -19,14 +19,50 @@ const seconds = new Intl.NumberFormat(formats, {
 const wait = (name: string, id: string, min: number) => () =>
   amount(name, t(id), { min, max: 3, step: 0.1, format: seconds });
 
+const factor = () => read<number>("magnifier.mag-factor");
+
+const LINE = "Aa Bb Cc Dd Ee Ff Gg";
+const SIZE = 20;
+/** How big the magnifier itself is, in use and put down. */
+const RAISED = 1.12;
+const RESTING = 0.8;
+
+/** Some text, and what the middle of it looks like through the magnifier. */
+function Magnified() {
+  const on = () => read("access.screen-magnifier-enabled") === true;
+  const rim = () => (on() ? colors.accent : { light: "#b9b5ae", dark: "#6b6865" });
+  return (
+    <view class="absolute inset-0 items-center justify-center">
+      <view class="absolute text-title font-semibold text-muted">{LINE}</view>
+      <view
+        class="absolute size-[92px] items-center justify-center"
+        style={() => ({ scale: on() ? RAISED : RESTING, settle: "smooth" })}
+      >
+        <view
+          class="absolute w-3 h-9 rounded-full"
+          style={() => ({ round: true, x: 41, y: 41, rotate: -45, background: rim() })}
+        />
+        <view class="absolute inset-0 rounded-full" style={() => ({ round: true, background: rim() })} />
+        <view class="size-[82px] shrink-0 rounded-full overflow-hidden items-center justify-center bg-surface" style={{ round: true }}>
+          <view
+            class="font-semibold shrink-0"
+            style={() => ({ fontSize: on() ? (SIZE * Math.min(factor(), 4)) / RAISED : SIZE / RESTING })}
+          >
+            {LINE}
+          </view>
+        </view>
+      </view>
+    </view>
+  );
+}
+
 function Seeing() {
   const { screenReader } = computer();
   return (
     <Section title={t("settings-accessibility-seeing")}>
-      <Tiles columns={screenReader ? 2 : 3}>
-        {screenReader &&
-          toggleTile("access.screen-reader-enabled", "settings-accessibility-screen-reader", "audio-lines")}
+      <Spread share={0.56}>
         {toggleTile("access.screen-magnifier-enabled", "settings-accessibility-zoom", "search", {
+          picture: <Magnified />,
           extra: () =>
             amount("magnifier.mag-factor", t("settings-accessibility-zoom-level"), {
               min: 1.25,
@@ -35,6 +71,8 @@ function Seeing() {
               format: (factor) => t("settings-accessibility-zoom-factor", { factor }),
             }),
         })}
+        {screenReader &&
+          toggleTile("access.screen-reader-enabled", "settings-accessibility-screen-reader", "audio-lines")}
         <ToggleTile
           icon="type"
           label={t("settings-accessibility-large-text")}
@@ -42,7 +80,7 @@ function Seeing() {
           onChange={(large) => change({ "interface.text-scaling-factor": large ? LARGE_TEXT : 1 })}
         />
         {toggleTile("seeing.high-contrast", "settings-accessibility-high-contrast", "eye")}
-      </Tiles>
+      </Spread>
       <PictureTile
         label={t("settings-accessibility-cursor-size")}
         current={() => read<number>("interface.cursor-size")}
@@ -71,10 +109,10 @@ function Pointing() {
           extra: wait("pointing.secondary-click-time", "settings-accessibility-hold-time", 0.5),
         })}
       </Tiles>
-      <Tiles columns={3} fill>
-        {toggleTile("typing.mousekeys-enable", "settings-accessibility-mouse-keys", "mouse")}
-        {toggleTile("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer", "move")}
-        {toggleTile("interface.locate-pointer", "settings-accessibility-locate-pointer", "square-mouse-pointer")}
+      <Tiles columns={3} narrowest={150} fill>
+        {toggleTile("typing.mousekeys-enable", "settings-accessibility-mouse-keys", "mouse", { tall: true })}
+        {toggleTile("luft.shake-to-find-pointer", "settings-accessibility-shake-pointer", "move", { tall: true })}
+        {toggleTile("interface.locate-pointer", "settings-accessibility-locate-pointer", "square-mouse-pointer", { tall: true })}
       </Tiles>
     </Section>
   );

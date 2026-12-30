@@ -1,3 +1,4 @@
+import type { Child } from "@lantharos/adler";
 import { colors } from "@luft/kontur";
 import { read } from "../shared/controls";
 
@@ -28,12 +29,23 @@ export function Keycaps({ size = 1 }: { size?: number }) {
   );
 }
 
+/** One key, big enough to read. */
+export function Keycap({ width = 46, children }: { width?: number; children?: Child }) {
+  return (
+    <view class="rounded-row p-1" style={{ ...shell, width, height: 48 }}>
+      <view class="grow items-center justify-center rounded-small text-caption font-semibold" style={{ ...key, margin: [0, 0, 3, 0] }}>
+        {children}
+      </view>
+    </view>
+  );
+}
+
 /** A mouse with its main button lit. Pressing a button makes it the main one, when that’s offered. */
 export function MouseBody({ size = 1, choose }: { size?: number; choose?: (right: boolean) => void }) {
   return (
     <view
       class="flex-col items-center overflow-hidden"
-      style={{ ...shell, width: 62 * size, height: 98 * size, radius: 29 * size }}
+      style={{ ...shell, width: 62 * size, height: 98 * size, radius: 29 * size, round: true }}
     >
       <view class="w-full gap-[2px]" style={{ height: 43 * size }}>
         {[false, true].map((right) => (
@@ -48,7 +60,7 @@ export function MouseBody({ size = 1, choose }: { size?: number; choose?: (right
           />
         ))}
       </view>
-      <view class="absolute bg-recess rounded-full" style={{ y: 12 * size, width: 8 * size, height: 20 * size }} />
+      <view class="absolute bg-recess rounded-full" style={{ round: true, y: 12 * size, width: 8 * size, height: 20 * size }} />
     </view>
   );
 }
@@ -102,6 +114,7 @@ export function Pad({ width, touching, edge, corner, lit = () => true }: PadProp
           <view
             class="absolute rounded-full"
             style={() => ({
+              round: true,
               background: mark(),
               x: Math.round(width * (0.445 + offset)),
               y: Math.round(height * (0.42 + (offset > 0 ? -0.05 : 0.05))),

@@ -1,5 +1,5 @@
 import { createMemo } from "@lantharos/adler";
-import { colors, Icon, NavTile, t, Tiles } from "@luft/kontur";
+import { NavTile, t, Tiles } from "@luft/kontur";
 import { read } from "../shared/controls";
 import type { Navigation } from "../pages";
 import { present } from "../shell/sections";
@@ -18,23 +18,17 @@ export function Devices({ visible, open }: Navigation) {
       {() => (
         <Tiles columns={links().length === 3 ? 3 : 2}>
           {links().map((id) => {
-            const label = t("settings-page-" + id);
             const Picture = devices[id];
             return (
-              <view
-                class="flex-col items-center gap-3 rounded-group bg-raised hover:bg-hover pt-6 pb-5"
-                style={{ pressed: { background: colors.selected } }}
-                accessibility={{ role: "button", label }}
+              <NavTile
+                label={t("settings-page-" + id)}
+                picture={
+                  <view class="h-[164px] items-center justify-center">
+                    <Picture />
+                  </view>
+                }
                 onClick={() => open(id)}
-              >
-                <view class="h-[125px] items-center justify-center">
-                  <Picture />
-                </view>
-                <view class="items-center gap-2">
-                  <view class="font-semibold text-label">{label}</view>
-                  <Icon name="chevron-right" size={14} color={colors.muted} />
-                </view>
-              </view>
+              />
             );
           })}
         </Tiles>

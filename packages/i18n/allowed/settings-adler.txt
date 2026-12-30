@@ -17,3 +17,5 @@ apps/system/settings/adler/taskbar/start.ts	Ecosia
 apps/system/settings/adler/taskbar/start.ts	Google
 apps/system/settings/adler/taskbar/start.ts	Kagi
 apps/system/settings/adler/taskbar/start.ts	Startpage
+apps/system/settings/adler/accessibility/page.tsx	Aa Bb Cc Dd Ee Ff Gg
+apps/system/settings/adler/keyboard/page.tsx	C

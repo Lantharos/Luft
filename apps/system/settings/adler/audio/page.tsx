@@ -1,5 +1,5 @@
 import { createEffect, createMemo, displaysOn } from "@lantharos/adler";
-import { Empty, Loading, NavTile, Section, Sections, SelectTile, t, Tiles } from "@luft/kontur";
+import { Empty, Loading, NavTile, Section, Sections, SelectTile, Spread, t, Tiles } from "@luft/kontur";
 import { read, toggleTile } from "../shared/controls";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
@@ -33,31 +33,33 @@ function Devices({ open }: Pick<Navigation, "open">) {
   const balanced = createMemo(() => typeof active("output")?.balance === "number");
   return (
     <view class="flex-col gap-2">
+      {() => {
+        const [first, second] = present().split(" ") as [Target | "", Target?];
+        if (!first) return;
+        return second ? (
+          <Spread share={0.6}>
+            <DeviceTile target={first} />
+            <DeviceTile target={second} />
+          </Spread>
+        ) : (
+          <DeviceTile target={first} />
+        );
+      }}
       {() => (
-        <Tiles narrowest={300} fill>
-          {present()
-            .split(" ")
-            .filter(Boolean)
-            .map((target) => (
-              <DeviceTile target={target as Target} />
-            ))}
-        </Tiles>
-      )}
-      {() => (
-        <Tiles fill>
+        <Tiles columns={balanced() ? 3 : 2} fill>
           {balanced() && <Balance />}
           {toggleTile("loudness.allow-volume-above-100-percent", "settings-sound-louder", "volume-2", {
             detail: t("settings-sound-louder-description"),
           })}
+          <NavTile
+            icon="bell"
+            plate={tint("devices")}
+            label={t("settings-sound-system")}
+            value={() => t(read("loudness.event-sounds") ? "settings-sound-system-on" : "settings-sound-system-off")}
+            onClick={() => open("effects")}
+          />
         </Tiles>
       )}
-      <NavTile
-        icon="bell"
-        plate={tint("devices")}
-        label={t("settings-sound-system")}
-        value={() => t(read("loudness.event-sounds") ? "settings-sound-system-on" : "settings-sound-system-off")}
-        onClick={() => open("effects")}
-      />
     </view>
   );
 }

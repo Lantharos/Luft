@@ -2,7 +2,6 @@ import { app, createMemo, createSignal, feed, open } from "@lantharos/adler";
 import {
   Button,
   colors,
-  FieldRow,
   Group,
   Icon,
   LinkRow,
@@ -13,6 +12,7 @@ import {
   Section,
   Showcase,
   t,
+  TextField,
   type MenuItem,
 } from "@luft/kontur";
 import { change, read } from "../shared/controls";
@@ -108,7 +108,7 @@ export function InputSources() {
         )
       }
     >
-      <Showcase picture={<Keycaps size={1.5} />}>
+      <Showcase picture={<Keycaps size={1.4} />}>
         {() =>
           sources().map(([type, id], index) => {
             const source = catalog().get(keyOf(type, id));
@@ -122,7 +122,9 @@ export function InputSources() {
           })
         }
         {switching}
-        <FieldRow label={t("settings-test-typing")} value={test} onChange={type} />
+        <view class="px-3.5 py-2">
+          <TextField label={t("settings-test-typing")} placeholder={t("settings-test-typing")} value={test} onChange={type} />
+        </view>
       </Showcase>
     </Section>
   );

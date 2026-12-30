@@ -1,4 +1,4 @@
-import { feed, post, type Child } from "@lantharos/adler";
+import { feed, post } from "@lantharos/adler";
 import {
   SelectRow,
   SliderRow,
@@ -9,6 +9,7 @@ import {
   t,
   ToggleTile,
   type RowProps,
+  type ToggleTileProps,
 } from "@luft/kontur";
 import { createTask } from "./bridge";
 
@@ -37,11 +38,9 @@ export function toggle(name: string, id: string, { on = true, off = false, ...ex
   );
 }
 
-interface TileExtras {
+interface TileExtras extends Pick<ToggleTileProps, "detail" | "extra" | "picture" | "tall"> {
   on?: Scalar;
   off?: Scalar;
-  detail?: string;
-  extra?: () => Child;
 }
 
 /** The same as `toggle`, as a tile. */

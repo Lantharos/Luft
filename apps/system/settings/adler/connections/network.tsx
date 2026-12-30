@@ -7,15 +7,17 @@ import { tint } from "../visual/tints";
 import { signalLevel } from "../../../../../packages/web/network/bridge/signal";
 import { join } from "./network/wifi";
 import { wireguard, preshared } from "./network/vpn";
+import { connectionDetails, speed } from "./network/details";
+import { channelOf } from "../../src/lib/panels/connections/network/channel";
 import { editProfile } from "./network/profile";
 import { firewall } from "./network/firewall";
 import { Traffic } from "../visual/traffic";
 import { NavTile } from "../visual/navigation";
 import { createEffect, createMemo, createSignal, feed, type Child } from "@lantharos/adler";
-import { Button, Icon, Dialog, Switch, t, Spinner, IconButton, formats, percentPoints } from "@luft/porcelain";
+import { Button, Icon, Dialog, Switch, t, Spinner, IconButton, percentPoints } from "@luft/porcelain";
 import type { Network, Failure, Firewall, Wired } from "../../src/lib/bindings";
 import { Group, heading, row } from "../controls";
-import { computer, Feature, dialog, setDialog, jump, info } from "../sections/shared";
+import { computer, Feature, dialog, setDialog, jump } from "../sections/shared";
 import { Action, loading, close, confirm, run, scroll, message } from "./common";
 
 export function Connections({ proxy, post, extras }: { proxy: () => Child; post: Child; extras: Child }) {
@@ -32,11 +34,6 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
     else message(t("settings-network-connect-failed"), problem.name);
   });
   const { preview } = computer();
-  const speed = (value: number) =>
-    new Intl.NumberFormat(formats, {
-      style: "unit",
-      unit: value >= 1000 ? "gigabit-per-second" : "megabit-per-second",
-    }).format(value >= 1000 ? value / 1000 : value);
   const wifi = createMemo(() => status()?.wifi);
   const wireless = createMemo(() => wifi()?.networks.find((n) => n.state === "connected"));
   const wired = createMemo(() => wireless() ? undefined : status()?.wired.find((n) => n.state === "connected"));
@@ -95,10 +92,12 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
             </view>
           </view>
           {() =>
-            !preview &&
-            profile() &&
+            device() &&
             allowedPath(wireless() ? "network/wifi" : "network/ethernet") && (
-              <Button label={t("settings-network-details")} onClick={() => editProfile(profile()!)} />
+              <Button label={t("settings-network-details")} onClick={() => {
+                const ssid = wireless()?.ssid;
+                connectionDetails(device()!, ssid ?? wiredTitle(wired()!), ssid);
+              }} />
             )
           }
           {() =>
@@ -119,7 +118,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
                   frequency && (
                     <view class="flex-col gap-0.5">
                       <view class="text-[17px] font-semibold">
-                        {t("settings-network-radio-band", { band: frequency >= 5925 ? 6 : frequency >= 4900 ? 5 : 2.4 })}
+                        {t("settings-network-radio-band", { band: channelOf(frequency).band })}
                       </view>
                       <view class="text-[13px] text-muted">{t("settings-network-detail-band")}</view>
                     </view>
@@ -206,40 +205,7 @@ export function Connections({ proxy, post, extras }: { proxy: () => Child; post:
           )}
         </Dialog>
       ));
-    const ethernet = (link: Wired) =>
-      setDialog(() => () => (
-        <Dialog title={link.name} onClose={close}>
-          {() => {
-            const n = status()?.wired.find((n) => n.device === link.device);
-            if (!n) return <view class="text-muted">{t("settings-network-link-unplugged")}</view>;
-            const details = n.details;
-            return (
-              <>
-                <view class="text-muted">{t("settings-network-link-" + n.state)}</view>
-                {details && (
-                  <>
-                    {!!details.ipv4.length && info("settings-network-detail-ipv4", details.ipv4.join(", "))}
-                    {!!details.ipv6.length && info("settings-network-detail-ipv6", details.ipv6.join(", "))}
-                    {details.gateway && info("settings-network-detail-router", details.gateway)}
-                    {!!details.dns.length && info("settings-network-detail-dns", details.dns.join(", "))}
-                    {details.mac && info("settings-network-detail-mac", details.mac)}
-                  </>
-                )}
-                {!preview && n.connection && jump(t("settings-network-connection-settings"), () => editProfile(n.connection!))}
-                {!preview && n.state !== "unplugged" && (
-                  <view class="justify-end">
-                    <Action
-                      label={t(n.state === "connected" ? "settings-network-disconnect" : "settings-network-connect")}
-                      op={n.state === "connected" ? "disconnect" : "activate"}
-                      data={() => (n.state === "connected" ? n.device : { device: n.device, connection: n.connection })}
-                    />
-                  </view>
-                )}
-              </>
-            );
-          }}
-        </Dialog>
-      ));
+    const ethernet = (link: Wired) => connectionDetails(link.device, link.name || wiredTitle(link));
     if (!preview) onSection("network/firewall", firewall);
     if (!preview || vpns.length) onSection("network/vpn", vpn);
     if (wired.length)

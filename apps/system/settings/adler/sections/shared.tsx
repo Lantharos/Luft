@@ -65,11 +65,11 @@ export function jump(label: string, go: () => void, value?: Child) {
   return linkRow(label, go, value);
 }
 
-export function navigation(label: string, icon: string, go: () => void, value?: Child) {
+export function navigation(label: string, icon: Child, go: () => void, value?: Child) {
   return linkRow(label, go, value, icon);
 }
 
-function linkRow(label: string, go: () => void, value?: Child, icon?: string) {
+function linkRow(label: string, go: () => void, value?: Child, icon?: Child) {
   return (
     <view
       class="items-center rounded-[12px] px-2 gap-3 hover:bg-hover"
@@ -81,7 +81,7 @@ function linkRow(label: string, go: () => void, value?: Child, icon?: string) {
       onClick={go}
       accessibility={{ role: "button", label }}
     >
-      {icon && <Icon name={icon} size={18} />}
+      {typeof icon === "string" ? <Icon name={icon} size={18} /> : icon}
       <view class="grow min-w-0 truncate text-[15px] font-medium text-text">{label}</view>
       {value && (
         <view class="text-muted text-sm truncate" style={{ maxWidth: "55%" }}>
@@ -123,13 +123,20 @@ export interface Choice<T> {
   id: T;
   label: string;
 }
+interface ChoiceVisual<T> {
+  icon: (id: T) => Child;
+  search?: string;
+  height?: number;
+}
+
 export function picker<T extends string | number>(
   label: string,
   options: Choice<T>[],
   current: () => T | null,
   choose: (next: T) => void,
+  presentation?: ChoiceVisual<T>,
 ) {
-  const show = () => chooseOption(label, options, current, choose);
+  const show = () => chooseOption(label, options, current, choose, presentation);
   return jump(label, show, () => options.find((o) => o.id === current())?.label ?? t("settings-apps-choose"));
 }
 
@@ -138,12 +145,13 @@ export function chooseOption<T extends string | number>(
   options: Choice<T>[],
   current: () => T | null,
   choose: (next: T) => void,
-  presentation?: { icon: (id: T) => Child; search: string },
+  presentation?: ChoiceVisual<T>,
 ) {
   setDialog(() => () => {
     const [term, search] = createSignal("");
     const [page, setPage] = createSignal(0);
     const count = 24;
+    const height = presentation?.height ?? 46;
     const matches = createMemo(() =>
       options.filter((item) => item.label.toLocaleLowerCase().includes(term().toLocaleLowerCase())),
     );
@@ -161,7 +169,7 @@ export function chooseOption<T extends string | number>(
             autoFocus
           />
         )}
-        <view class="flex-col min-h-0" style={{ height: Math.min(options.length, 7) * 46 }}>
+        <view class="flex-col min-h-0" style={{ height: Math.min(options.length, 7) * height }}>
           {() =>
             matches().length === 0 ? (
               <view class="py-4 text-sm text-muted">{t("settings-region-no-match")}</view>
@@ -171,8 +179,8 @@ export function chooseOption<T extends string | number>(
                   .slice(page() * count, (page() + 1) * count)
                   .map((option) => (
                     <view
-                      class="items-center gap-3 h-[46px] hover:bg-hover rounded-[11px] px-3"
-                      style={{ pressed: { background: colors.selected } }}
+                      class="items-center gap-3 hover:bg-hover rounded-[11px] px-3"
+                      style={{ height, pressed: { background: colors.selected } }}
                       onClick={() => {
                         close();
                         if (current() !== option.id) choose(option.id);

@@ -1,7 +1,8 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { Button, Dialog, Switch, t, percentPoints } from "@luft/porcelain";
-import type { PrintersState, PrinterDevice, PrinterDriver, Printer } from "../../src/lib/bindings";
+import { colors, Button, Dialog, Switch, t, percentPoints } from "@luft/porcelain";
+import type { PrintersState, PrinterDevice, PrinterDriver, Printer, PrintJob } from "../../src/lib/bindings";
 import { papers, statusLabel, SIDES, COLOR_MODES } from "../../src/lib/panels/devices/printers/details";
+import { ago } from "../sections/time";
 import { Group, heading, row } from "../controls";
 import { empty, Feature, computer, picker, setDialog, jump, navigation } from "../sections/shared";
 import { Action, close, confirm, loading, run, scroll, field } from "./common";
@@ -127,6 +128,59 @@ function printerOptions(p: Printer) {
   );
 }
 
+const SOME_LEFT = -3;
+const HELD = 4;
+const PRINTING = 5;
+
+function supplies(markers: Printer["markers"]) {
+  return (
+    <view class="flex-wrap gap-2 pb-3" accessibility={{ role: "group", label: t("settings-printers-supplies") }}>
+      {markers.map(([name, level, color]) => {
+        const ink = color.match(/#[\da-f]{6}/i)?.[0] ?? colors.muted;
+        return (
+          <view class="grow w-0 items-center gap-3 bg-raised p-3 rounded-[16px]" style={{ minWidth: 142 }}>
+            <view
+              class="w-[18px] h-10 shrink-0 rounded-[6px] overflow-hidden flex-col justify-end bg-hover"
+              style={{ borderWidth: 1, borderColor: colors.line }}
+            >
+              {level >= 0 && <view class="w-full" style={{ background: ink, height: `${Math.min(level, 100)}%` }} />}
+              {level === SOME_LEFT && <view class="w-full h-full" style={{ background: ink, opacity: 0.45 }} />}
+            </view>
+            <view class="grow min-w-0 flex-col gap-0.5">
+              <view class="truncate text-[13px] text-muted">{name}</view>
+              <view class="font-semibold">
+                {level >= 0
+                  ? percentPoints(level)
+                  : t(level === SOME_LEFT ? "settings-printers-supply-some" : "settings-printers-supply-unknown")}
+              </view>
+            </view>
+          </view>
+        );
+      })}
+    </view>
+  );
+}
+
+function queueItem(job: PrintJob, multiple: boolean) {
+  const state = job.state === PRINTING ? "printing" : job.state === HELD ? "held" : "waiting";
+  const detail = [t("settings-printers-job-" + state), multiple && job.printer, job.owner, ago(job.created)];
+  return (
+    <view class="items-center gap-3 py-2.5">
+      <view class="grow min-w-0 flex-col gap-1">
+        <view class="text-[15px] font-medium truncate">{job.name || t("settings-printers-job-untitled")}</view>
+        <view class="text-sm text-muted truncate">{detail.filter(Boolean).join(" · ")}</view>
+      </view>
+      {job.mine && !computer().preview && (
+        <Action
+          op="cancel"
+          label={t("settings-printers-job-cancel")}
+          data={() => ({ printer: job.printer, job: job.id })}
+        />
+      )}
+    </view>
+  );
+}
+
 export function Printers() {
   const status = feed<PrintersState | null>("settings.printers");
   return () => {
@@ -144,16 +198,11 @@ export function Printers() {
                 .filter(Boolean)
                 .join(" · ")}
             />
-            {(p.markers.length > 0 || !computer().preview) && (
-              <>
-                <Group>
-                  {p.markers.map(([name, level]) =>
-                    row(name, level >= 0 ? percentPoints(level) : t("settings-printers-supply-unknown")),
-                  )}
-                  {!computer().preview && printerOptions(p)}
-                </Group>
-                <view class="h-3" />
-              </>
+            {!!p.markers.length && supplies(p.markers)}
+            {!computer().preview && (
+              <view class="flex-col pb-3">
+                <Group>{printerOptions(p)}</Group>
+              </view>
             )}
           </>
         ))}
@@ -161,22 +210,7 @@ export function Printers() {
         {!!data.jobs.length && (
           <>
             {heading("settings-printers-queue")}
-            <Group>
-              {data.jobs.map((job) =>
-                row(
-                  job.name || t("settings-printers-job-untitled"),
-                  job.mine && !computer().preview ? (
-                    <Action
-                      op="cancel"
-                      label={t("settings-printers-job-cancel")}
-                      data={() => ({ printer: job.printer, job: job.id })}
-                    />
-                  ) : (
-                    job.owner
-                  ),
-                ),
-              )}
-            </Group>
+            <Group>{data.jobs.map((job) => queueItem(job, data.printers.length > 1))}</Group>
           </>
         )}
       </>

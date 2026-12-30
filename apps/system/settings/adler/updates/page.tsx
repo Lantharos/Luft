@@ -1,3 +1,4 @@
+import { ago } from "../sections/time";
 import { allowedPath } from "../visibility";
 import { feed } from "@lantharos/adler";
 import { Button, colors, Dialog, Icon, Scroll, Spinner, t, language } from "@luft/porcelain";
@@ -126,15 +127,7 @@ export function appUpdates() {
   return count == null ? "" : t("settings-updates-apps-count", { count });
 }
 function lastChecked(at: number) {
-  const delta = at - Date.now() / 1000;
-  const unit =
-    Math.abs(delta) < 60 ? "second" : Math.abs(delta) < 3600 ? "minute" : Math.abs(delta) < 86400 ? "hour" : "day";
-  const scale = { second: 1, minute: 60, hour: 3600, day: 86400 };
-  const when =
-    Math.abs(delta) < 45
-      ? t("ui-time-just-now")
-      : new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(Math.round(delta / scale[unit]), unit);
-  return t("settings-updates-last-checked", { when });
+  return t("settings-updates-last-checked", { when: ago(at) });
 }
 export function updateSchedule() {
   const data = image();

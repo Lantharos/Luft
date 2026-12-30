@@ -59,10 +59,10 @@ export function AddTile({ label, onClick }: { label: string; onClick: () => void
   );
 }
 
-export function caption(icon: string, label: string, arrow = false, action?: Child) {
+export function caption(icon: Child, label: string, arrow = false, action?: Child) {
   return (
     <view class="items-center gap-2">
-      <Icon name={icon} size={15} color={colors.muted} />
+      {typeof icon === "string" ? <Icon name={icon} size={15} color={colors.muted} /> : icon}
       <view class="grow min-w-0 truncate text-[13px] text-muted">{label}</view>
       {action}
       {arrow && <Icon name="chevron-right" size={14} color={colors.muted} />}

@@ -1,3 +1,4 @@
+import { channelOf } from './channel';
 import Wifi from '@luft/symbols/icons/wifi';
 import WifiLow from '@luft/symbols/icons/wifi-low';
 import WifiZero from '@luft/symbols/icons/wifi-zero';
@@ -59,12 +60,6 @@ export function speedParts(megabits: number) {
 			.map((part) => part.value)
 			.join('');
 	return { value: join(false), unit: join(true) };
-}
-
-function channelOf(frequency: number) {
-	if (frequency >= 5925) return { band: 6, channel: (frequency - 5950) / 5 };
-	if (frequency >= 4900) return { band: 5, channel: (frequency - 5000) / 5 };
-	return { band: 2.4, channel: frequency === 2484 ? 14 : (frequency - 2407) / 5 };
 }
 
 export const bandParts = (frequency: number) => {

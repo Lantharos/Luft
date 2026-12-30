@@ -6,6 +6,7 @@ import type { Account, Drive, OnlineAccounts, Provider, Removal } from "../../sr
 import { heading } from "../controls";
 import { computer, dialog, info, navigation, setDialog } from "../sections/shared";
 import { Action, close, field, loading, scroll, run } from "../connections/common";
+import { paths } from "../../src/lib/panels/system/accounts/online/marks/paths";
 import { names, offered, services, signIn } from "./session";
 import { Prints } from "./prints";
 import { AddTile, Dashboard, caption } from "../sections/dashboard";
@@ -13,12 +14,25 @@ import { People } from "./profile";
 import { Calendars } from "./calendars";
 import { Keys } from "./keys";
 
+function mark(provider: Provider, size: number, color = colors.text) {
+  if (provider === "caldav") return "calendar";
+  if (provider === "webdav") return "server";
+  return (
+    <image
+      src={'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + paths[provider] + '"/></svg>'}
+      style={{ width: size, height: size, shrink: 0 }}
+      tint={color}
+      fit="contain"
+    />
+  );
+}
+
 function add() {
   setDialog(() => () => (
     <Dialog title={t("settings-page-add-account")} onClose={close}>
       {scroll(
         (Object.keys(names) as Provider[]).map((id) =>
-          navigation(names[id], id === "caldav" ? "calendar" : id === "webdav" ? "server" : "globe", () => signIn(id)),
+          navigation(names[id], mark(id, 18), () => signIn(id)),
         ),
         307,
       )}
@@ -161,7 +175,7 @@ export function Accounts() {
         const tiles = accounts.map((account) => {
           const drive = drives.find((d) => d.account === account.id);
           const usage = drive?.usage;
-          const icon = account.provider === "caldav" ? "calendar" : account.provider === "webdav" ? "server" : "cloud";
+          const icon = mark(account.provider, 15, colors.muted);
           return (
             <view
               class="grow flex-col gap-2.5 p-4 bg-raised rounded-[20px]"

@@ -1,7 +1,8 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { t } from "@luft/porcelain";
+import { colors, t } from "@luft/porcelain";
 import {
   EDGES,
+  PRESETS,
   edgesIn,
   storeArrangement,
   mainEdge,
@@ -15,6 +16,8 @@ import {
 } from "../../../../../packages/web/taskbar/src/index";
 import { adjust, change, Group, heading, segment, read, select, toggle } from "../controls";
 import { Desktop, arrangement, bars } from "../visual/desktop";
+import { sketch, WIDTH, HEIGHT } from "../../src/lib/panels/personalization/appearance/taskbar/sketch";
+import { PRESETS as names } from "../../src/lib/panels/personalization/appearance/taskbar/options";
 import { picker } from "./shared";
 
 const layout = () => ({ arrangement: arrangement(), bars: bars() });
@@ -31,12 +34,25 @@ const save = ({ arrangement, bars }: Layout) => {
   change(values);
 };
 
+function miniature(id: PresetName) {
+  const { bands, islands } = sketch(PRESETS[id]);
+  return (
+    <view class="relative overflow-hidden rounded-md bg-hover" style={{ width: WIDTH, height: HEIGHT, shrink: 0 }}>
+      {bands.map(({ x, y, width, height }) => (
+        <view class="absolute" style={{ x, y, width, height, background: colors.text, opacity: 0.45 }} />
+      ))}
+      {islands.map(({ x, y, width, height }) => (
+        <view class="absolute" style={{ x, y, width, height, background: colors.text, radius: Math.min(width, height) / 2.5 }} />
+      ))}
+    </view>
+  );
+}
+
 export function Taskbar() {
   const [side, choose] = createSignal<Edge | null>(null);
   const edges = createMemo(() => edgesIn(arrangement()));
   const current = createMemo(() => (side() && edges().includes(side()!) ? side()! : mainEdge(arrangement())));
   const preset = createMemo(() => presetIn(arrangement(), bars()));
-  const presets: PresetName[] = ["classic", "centered", "mac", "two", "side"];
   return (
     <>
       <view class="h-[214px]">
@@ -46,12 +62,13 @@ export function Taskbar() {
         {toggle("luft.taskbar-shown", "settings-taskbar-shown")}
         {picker(
           t("settings-taskbar-presets"),
-          presets.map((id) => ({ id, label: t("settings-taskbar-preset-" + id) })),
+          names.map(({ value, label }) => ({ id: value, label: t(label) })),
           preset,
           (next) => {
             choose(null);
             save(presetLayout(next, layout()));
           },
+          { icon: miniature, height: HEIGHT + 16 },
         )}
         {() =>
           edges().length > 1 &&

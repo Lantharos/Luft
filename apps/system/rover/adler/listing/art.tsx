@@ -1,0 +1,59 @@
+import { untrack } from "@lantharos/adler";
+import { enter, Icon } from "@luft/kontur";
+import type { Browser, Entry } from "../model.ts";
+import { folderTint } from "../navigation/look.tsx";
+import { documentPage, folderSamples, thumbnail } from "../preview/thumbnails.ts";
+import { FolderIcon } from "./folder.tsx";
+import { classify, fileMark, fileTints } from "./types.ts";
+
+const photoShadow = { y: 2, blur: 5, color: "#00000024" };
+
+interface SymbolProps {
+  entry: Entry;
+  size: number;
+  app: Pick<Browser, "places">;
+  grid?: boolean;
+}
+
+export function Art(props: SymbolProps & { height: number }) {
+  const { entry, height } = props;
+  const source = props.size < 48 && documentPage(entry) ? undefined : thumbnail(entry);
+  const symbol = () => <SymbolArt {...props} />;
+  if (!source) return symbol();
+  const loading = untrack(source) === undefined;
+  return () => {
+    const src = source();
+    return src ? (
+      <image
+        class="w-full"
+        src={src}
+        fit={height < 48 ? "cover" : "contain"}
+        style={{
+          height,
+          radius: height < 48 ? 6 : 8,
+          ...(loading ? enter(0, 0, 1, 140) : {}),
+          iconShadow: height >= 100 ? photoShadow : undefined,
+        }}
+      />
+    ) : (
+      symbol()
+    );
+  };
+}
+
+export function SymbolArt({ entry, size, app, grid }: SymbolProps) {
+  const folder = app.places()?.find((place) => place.uri === entry.uri);
+  const name = entry.look?.icon ?? folder?.icon ?? entry.icon;
+  if (entry.directory) {
+    const samples = grid ? folderSamples(entry) : undefined;
+    return <FolderIcon name={name} size={size} color={folderTint(entry.look?.color)} samples={samples} />;
+  }
+  const mark = fileMark(entry.name);
+  return (
+    <Icon
+      name={entry.look?.icon ?? mark?.icon ?? name}
+      size={size}
+      color={mark?.color ?? fileTints[classify(false, entry.mimeType)]}
+    />
+  );
+}

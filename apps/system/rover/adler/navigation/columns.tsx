@@ -4,7 +4,7 @@ import { colors, dialogOpen, Icon, t, textFocused } from "@luft/kontur";
 import { label, type Browser, type Entry, type Place } from "../model.ts";
 import { FolderFailure } from "../listing/empty.tsx";
 import { EntryName } from "../listing/name.tsx";
-import { Art } from "../art.tsx";
+import { Art } from "../listing/art.tsx";
 import { ContextMenu } from "../actions.tsx";
 import type { Tabs } from "./tabs.tsx";
 

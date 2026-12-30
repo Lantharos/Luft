@@ -93,15 +93,7 @@ export function locationBar({
           selectAll={selectAll}
         />
       ) : (
-        <Breadcrumbs
-          trail={() => folder()?.trail ?? []}
-          start={() => start()}
-          visit={visit}
-          reload={() => {
-            const uri = location();
-            if (uri) visit(uri);
-          }}
-        />
+        <Breadcrumbs trail={() => folder()?.trail ?? []} start={() => start()} visit={visit} />
       ),
   };
 }

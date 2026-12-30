@@ -20,6 +20,9 @@ enum Request {
     Folders {
         paths: Vec<String>,
     },
+    Counts {
+        paths: Vec<String>,
+    },
     Thumbnails {
         paths: Vec<String>,
     },
@@ -69,7 +72,8 @@ enum Preview {
 
 pub fn worker(out: Sender) -> impl FnMut(&str) {
     let mut thumbnails = None;
-    let mut folders = folders::worker(out.clone());
+    let mut folders = folders::worker(out.clone(), "preview.folder", folders::samples);
+    let mut counts = folders::worker(out.clone(), "preview.count", folders::count);
     let mut session = None;
     let mut pictures = None;
     let mut snippet = snippet::worker(out.clone());
@@ -79,6 +83,7 @@ pub fn worker(out: Sender) -> impl FnMut(&str) {
         };
         match request {
             Request::Folders { paths } => folders(paths),
+            Request::Counts { paths } => counts(paths),
             Request::Thumbnails { paths } => {
                 let worker = thumbnails.get_or_insert_with(|| {
                     let out = out.clone();

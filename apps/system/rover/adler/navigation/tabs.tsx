@@ -205,7 +205,7 @@ export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
   return () =>
     multiple() && (
       <view
-        class="h-[37px] mx-5 p-[3px] rounded-row bg-recess shrink-0 gap-1 items-center mb-3"
+        class="h-9 mx-5 p-[3px] rounded-full bg-raised shrink-0 gap-1 items-center mb-3"
         onLayout={(w) => setAvailable(Math.max(1, Math.floor((w - 6) / 136)))}
         onScroll={(dy) => scroll((i) => Math.max(0, Math.min(limit(), i + Math.sign(dy))))}
       >
@@ -219,7 +219,7 @@ export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
             const title = () => query() || label(place());
             return (
               <view
-                class="h-[31px] min-w-0 w-0 grow gap-2 pl-2.5 pr-1.5 rounded-small items-center"
+                class="h-[30px] min-w-0 w-0 grow gap-2 pl-3 pr-1.5 rounded-full items-center"
                 style={() => ({
                   pressed: { background: colors.selected },
                   hover: selected() ? undefined : { background: colors.hover },
@@ -237,7 +237,7 @@ export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
                 {() =>
                   selected() && (
                     <view
-                      class="absolute inset-0 rounded-small bg-pressed"
+                      class="absolute inset-0 rounded-full bg-pressed"
                       style={{
                         layoutId: motion() === "full" ? "rover-tab" : undefined,
                         boxShadow: { y: 1, blur: 3, color: "#00000029" },

@@ -25,7 +25,8 @@ import {
 } from "@luft/kontur";
 import { completeName, filterMatcher } from "./filter.ts";
 import type { Place, Entry } from "../model.ts";
-import { Inspect, Inspector } from "../art.tsx";
+import { DetailsPane } from "../details/pane.tsx";
+import { QuickLook } from "../details/quicklook.tsx";
 import { sortItems } from "../actions.tsx";
 import { PickerSidebar } from "./sidebar.tsx";
 import { ChooserBar } from "./bar.tsx";
@@ -276,8 +277,7 @@ function picker(config: Config, places: Place[]) {
     const entry = index === null ? undefined : rows()[index];
     if (entry)
       return (
-        <Inspect
-          preview
+        <QuickLook
           entry={entry}
           app={{ places: () => places, files: rows, selectedIndex: () => preview() ?? -1, close, previewAt }}
         />
@@ -358,7 +358,7 @@ function picker(config: Config, places: Place[]) {
           {controls}
           {() => (
             <PickerMenu
-              icon={order.descending() ? "arrow-down-wide-narrow" : "arrow-up-narrow-wide"}
+              icon={() => (order.descending() ? "arrow-down-wide-narrow" : "arrow-up-narrow-wide")}
               label={t("rover-sort")}
               items={() => sortItems(order, view() === "list")}
             />
@@ -446,7 +446,7 @@ function picker(config: Config, places: Place[]) {
         </PageTransition>
         <SidePanel open={details} overlay={compact}>
           {() => (
-            <Inspector
+            <DetailsPane
               app={{
                 current: () => folder()?.trail.at(-1),
                 folder: () => ({ path: folder()?.trail ?? [] }),
@@ -454,7 +454,6 @@ function picker(config: Config, places: Place[]) {
                 places: () => places,
                 selectedEntries: chosen,
                 inspect: quickLook,
-                revealIn: visit,
               }}
             />
           )}

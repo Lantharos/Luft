@@ -41,7 +41,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const rowHeight = () => (app.list() ? 40 : tabs.grid() + 64);
   const showTrashBar = createMemo(() => app.trash() && app.trashItems().length > 0);
   const showHead = createMemo(() => app.list() && app.files().length > 0);
-  const layout = fields(tabs, width, app.location);
+  const layout = fields(tabs, width, app.hidden, app.location);
   const groups = grid(app, columns, rowHeight);
   const limit = createMemo(() => Math.max(0, groups.height() - height()));
   const offset = createMemo(() => Math.min(limit(), scroll()));

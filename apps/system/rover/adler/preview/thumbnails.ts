@@ -52,14 +52,27 @@ function previews<T>(action: string, delay: number) {
 
 const files = previews<string | null>("thumbnails", 30);
 const folders = previews<Sample[]>("folders", 100);
+const counts = previews<[number, number] | null>("counts", 60);
 const batch = feed<{ items: Item[] }>("preview.thumbnails");
 const samples = feed<[string, Sample[]]>("preview.folder");
+const counted = feed<[string, [number, number] | null]>("preview.count");
 const saved = new Map<string, Item>();
 
 createEffect(() => {
   const result = samples();
   if (result) folders.visible.get(result[0])?.result[1](result[1]);
 });
+
+createEffect(() => {
+  const result = counted();
+  if (result) counts.visible.get(result[0])?.result[1](result[1]);
+});
+
+/** How many items a folder shows, and how many more it hides. */
+export function folderCount(entry: Entry) {
+  const file = path(entry);
+  if (file && !entry.locked && !entry.trash) return counts.read(file, entry.timestamp);
+}
 
 export function folderSamples(entry: Entry) {
   const file = path(entry);

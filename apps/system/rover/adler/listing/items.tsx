@@ -1,5 +1,5 @@
 import { EntryName } from "./name.tsx";
-import { Art } from "../art.tsx";
+import { Art } from "./art.tsx";
 import { CloudMark } from "../connections/index.tsx";
 import type { Browser, Entry } from "../model.ts";
 import { Cells, type fields } from "./fields.tsx";

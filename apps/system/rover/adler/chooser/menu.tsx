@@ -6,7 +6,7 @@ export function PickerMenu(props: {
   label: string;
   items: Accessor<Item[]>;
   side?: "top";
-  icon?: string;
+  icon?: string | Accessor<string>;
   text?: Accessor<string>;
 }) {
   const [open, show] = createSignal(false);
@@ -71,7 +71,10 @@ export function PickerMenu(props: {
           <MenuChevron side={props.side} open={open} size={15} />
         </view>
       ) : (
-        <ToolbarButton icon={props.icon!} label={props.label} selected={open} onClick={toggle} />
+        () => {
+          const icon = typeof props.icon === "function" ? props.icon() : props.icon!;
+          return <ToolbarButton icon={icon} label={props.label} selected={open} onClick={toggle} />;
+        }
       )}
       {() => open() && menu()}
     </view>

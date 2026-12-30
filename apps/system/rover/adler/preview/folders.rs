@@ -6,26 +6,39 @@ use super::Sender;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct Sample {
+pub(super) struct Sample {
     name: String,
     uri: String,
     mime_type: Option<String>,
     timestamp: u64,
 }
 
-fn samples(path: &str) -> Vec<Sample> {
+fn readable(path: &str) -> bool {
     let dir = Path::new(path);
-    if !dir.is_absolute()
-        || rover_lib::is_cloud(path)
-        || rover_lib::servers::is_remote(path)
-        || !rover_lib::chooser_confinement().allows(dir)
-        || !dir.symlink_metadata().is_ok_and(|meta| meta.is_dir())
-        || rover_lib::vaults::inside_locked(dir)
-        || rover_lib::vaults::is_locked(dir, true)
-    {
+    dir.is_absolute()
+        && !rover_lib::is_cloud(path)
+        && !rover_lib::servers::is_remote(path)
+        && rover_lib::chooser_confinement().allows(dir)
+        && dir.symlink_metadata().is_ok_and(|meta| meta.is_dir())
+        && !rover_lib::vaults::inside_locked(dir)
+        && !rover_lib::vaults::is_locked(dir, true)
+}
+
+pub(super) fn count(path: &str) -> Option<[usize; 2]> {
+    let entries = readable(path).then(|| std::fs::read_dir(path).ok())??;
+    let mut items = [0; 2];
+    for entry in entries.flatten() {
+        let hidden = entry.file_name().as_encoded_bytes().starts_with(b".");
+        items[usize::from(hidden)] += 1;
+    }
+    Some(items)
+}
+
+pub(super) fn samples(path: &str) -> Vec<Sample> {
+    if !readable(path) {
         return Vec::new();
     }
-    let folder = File::for_path(dir);
+    let folder = File::for_path(path);
     let Ok(files) = folder.enumerate_children(
         "standard::name,standard::type,standard::is-hidden,standard::fast-content-type,time::modified",
         FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
@@ -61,7 +74,11 @@ fn samples(path: &str) -> Vec<Sample> {
     items
 }
 
-pub(super) fn worker(out: Sender) -> impl FnMut(Vec<String>) {
+pub(super) fn worker<T: Serialize + Send + 'static>(
+    out: Sender,
+    topic: &'static str,
+    look: fn(&str) -> T,
+) -> impl FnMut(Vec<String>) {
     let mut job: Option<glib::JoinHandle<()>> = None;
     move |paths| {
         if let Some(task) = job.take() {
@@ -75,12 +92,12 @@ pub(super) fn worker(out: Sender) -> impl FnMut(Vec<String>) {
             glib::MainContext::ref_thread_default().spawn_local(async move {
                 for path in paths {
                     if let Ok(result) = gio::spawn_blocking(move || {
-                        let items = samples(&path);
-                        (path, items)
+                        let found = look(&path);
+                        (path, found)
                     })
                     .await
                     {
-                        out.send("preview.folder", &result);
+                        out.send(topic, &result);
                     }
                 }
             }),

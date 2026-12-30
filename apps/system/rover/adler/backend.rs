@@ -115,7 +115,6 @@ struct Entry {
     icon: &'static str,
     thumbnail: Option<String>,
     size: Option<String>,
-    modified: Option<String>,
     bytes: u64,
     timestamp: u64,
     original: Option<String>,
@@ -164,10 +163,6 @@ impl Entry {
             _ => ("text-x-generic", None),
         };
         let timestamp = info.attribute_uint64("time::modified");
-        let modified = glib::DateTime::from_unix_local(timestamp as i64)
-            .and_then(|time| time.format("%x"))
-            .ok()
-            .map(String::from);
 
         let original = info
             .attribute_byte_string("trash::orig-path")
@@ -215,7 +210,6 @@ impl Entry {
             icon: if locked { "lock-keyhole" } else { icon },
             thumbnail,
             size: (!directory).then(|| glib::format_size(info.size() as u64).into()),
-            modified,
             timestamp,
             mime: mime.map(Into::into),
             bytes: info.size() as u64,

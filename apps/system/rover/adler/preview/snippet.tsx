@@ -1,7 +1,7 @@
 import { after, feed, onCleanup, post, type Child } from "@lantharos/adler";
-import { t, formats } from "@luft/kontur";
+import { t } from "@luft/kontur";
 import { isText } from "../files/classify";
-import type { Entry } from "../model";
+import { when, type Entry } from "../model";
 import type { Text } from "./text";
 import { formatted, office, sourceUri } from "./thumbnails";
 import { time } from "./view";
@@ -84,12 +84,7 @@ export function Details({ data, Row }: { data: Data; Row: (props: { name: string
           />
         )}
         {duration !== null && <Row name={t("rover-details-duration")} value={time(duration)} />}
-        {details.created !== null && (
-          <Row
-            name={t("rover-properties-created")}
-            value={new Date(details.created * 1000).toLocaleDateString(formats)}
-          />
-        )}
+        {details.created !== null && <Row name={t("rover-properties-created")} value={when(details.created)} />}
         {details.linkTarget && <Row name={t("rover-properties-points-to")} value={details.linkTarget} />}
       </>
     );

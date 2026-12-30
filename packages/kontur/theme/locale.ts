@@ -24,7 +24,7 @@ export function bytes(value: number) {
   const formatter = (byteFormats[unit] ??= new Intl.NumberFormat(formats, {
     style: "unit",
     unit: byteUnits[unit]!,
-    unitDisplay: "short",
+    unitDisplay: unit ? "short" : "long",
     maximumFractionDigits: 1,
   }));
   return formatter.format(value);

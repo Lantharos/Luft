@@ -22,7 +22,6 @@ export interface Entry extends Place {
   kind: string;
   thumbnail: string | null;
   size: string | null;
-  modified: string | null;
   bytes: number;
   timestamp: number;
   original: string | null;
@@ -45,6 +44,23 @@ export function label(place: Place) {
   if (place.icon === "user-home") return t("rover-place-home");
   if (place.icon === "drive-harddisk") return t("rover-place-computer");
   return place.name;
+}
+
+const clock = new Intl.DateTimeFormat(formats, { timeStyle: "short" }).format;
+const weekday = new Intl.DateTimeFormat(formats, { weekday: "long", hour: "numeric", minute: "numeric" }).format;
+const day = new Intl.DateTimeFormat(formats, { month: "short", day: "numeric" }).format;
+const date = new Intl.DateTimeFormat(formats, { dateStyle: "medium" }).format;
+
+/** A moment as precisely as it still matters: the time today, the date once it’s older. */
+export function when(seconds: number) {
+  const then = new Date(seconds * 1000);
+  const now = new Date();
+  const midnight = (moment: Date) => new Date(moment).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(now) - midnight(then)) / 86_400_000);
+  if (days <= 0) return clock(then);
+  if (days === 1) return t("ui-time-yesterday", { time: clock(then) });
+  if (days < 7) return weekday(then);
+  return (then.getFullYear() === now.getFullYear() ? day : date)(then);
 }
 
 export function kind(entry: Entry) {

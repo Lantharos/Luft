@@ -1,5 +1,5 @@
 import { copyText, createSignal, feed, open, type Key } from "@lantharos/adler";
-import { Button, Dialog, Icon, NavItem, TextField, colors, t, formats, language } from "@luft/kontur";
+import { Button, Dialog, Icon, NavItem, TextField, colors, t, language } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
 import { addAccount, drives, holding } from "./drives.tsx";
 import { close, cloudAction, item, Message, path, show, task, uri, type Item } from "./state.tsx";
@@ -54,7 +54,6 @@ export function cloudListing(entries: Entry[], location: string | undefined): En
       hidden: false,
       thumbnail: null,
       kind: t("rover-cloud-online-document"),
-      modified: doc.modified ? new Date(doc.modified * 1000).toLocaleDateString(formats) : null,
       timestamp: doc.modified,
       original: null,
       size: null,
@@ -109,7 +108,14 @@ function rename(entry: Entry) {
         }
       >
         <view>
-          <TextField autoFocus selectAll label={t("rover-menu-rename")} value={name} onChange={edit} onSubmit={submit} />
+          <TextField
+            autoFocus
+            selectAll
+            label={t("rover-menu-rename")}
+            value={name}
+            onChange={edit}
+            onSubmit={submit}
+          />
         </view>
         <Message text={job.error} />
       </Dialog>
@@ -191,7 +197,9 @@ export function cloudItems(app: Browser, entries: Entry[]): Item[] {
     );
   if (entries.some((e) => state(e) !== "online"))
     result.push(
-      item("rover-free-up-space", "cloud", () => cloudAction(t("rover-cloud-freeing"), { action: "free", paths }, () => {})),
+      item("rover-free-up-space", "cloud", () =>
+        cloudAction(t("rover-cloud-freeing"), { action: "free", paths }, () => {}),
+      ),
     );
   if (entries.length === 1) {
     if (drive.shareLinks)

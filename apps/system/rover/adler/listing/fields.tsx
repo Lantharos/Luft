@@ -1,13 +1,15 @@
 import { batch, createMemo, createSignal, For, type Accessor } from "@lantharos/adler";
-import { MenuPopup, Icon, colors, t, formats } from "@luft/kontur";
+import { MenuPopup, Icon, colors, t } from "@luft/kontur";
 import { defaults, type Column } from "../navigation/preferences.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
-import { kind, type Browser, type Entry } from "../model.ts";
+import { folderCount } from "../preview/thumbnails.ts";
+import { kind, when, type Browser, type Entry } from "../model.ts";
 
 const sort = (id: Column["id"]) => (id === "date" ? "modified" : id);
 export function fields(
   tabs: Pick<Tabs, "fields" | "setFields">,
   width: Accessor<number>,
+  hidden: Accessor<boolean>,
   location?: Accessor<string | undefined>,
 ) {
   function label(field: ReturnType<typeof sort> | "name") {
@@ -38,7 +40,7 @@ export function fields(
     list.splice(j, 0, ...list.splice(i, 1));
     tabs.setFields(list);
   }
-  return { label, visible, update, move, all: tabs.fields, reset: () => tabs.setFields(defaults) };
+  return { label, hidden, visible, update, move, all: tabs.fields, reset: () => tabs.setFields(defaults) };
 }
 
 type Fields = ReturnType<typeof fields>;
@@ -125,7 +127,7 @@ export function Head({
       style={{ margin: inset ? undefined : [0, 20, 6, 20] }}
       onMenu={() => show(true)}
     >
-      <view class="absolute bottom-0 h-px w-full bg-line" />
+      <view class="absolute bottom-0 left-0 right-0 h-px bg-line" />
       {header()}
       <For each={fields.visible} by={(c) => c.id}>
         {(item) => header(item)}
@@ -160,12 +162,15 @@ export function Head({
   );
 }
 
-const date = new Intl.DateTimeFormat(formats, { dateStyle: "short" });
-function value(id: Column["id"], entry: Entry) {
+function value(id: Column["id"], entry: Entry, hidden: boolean) {
   if (id === "kind") return entry.location === "~" ? t("rover-place-home") : (entry.location ?? kind(entry));
-  if (id === "size") return entry.size;
-  if (entry.trash) return entry.trash.deleted ? date.format(entry.trash.deleted * 1000) : "";
-  return entry.modified;
+  if (id === "size") {
+    if (!entry.directory) return entry.size;
+    const items = folderCount(entry)?.();
+    return items && t("rover-list-items", { count: items[0] + (hidden ? items[1] : 0) });
+  }
+  const seconds = entry.trash ? entry.trash.deleted : entry.timestamp;
+  return seconds ? when(seconds) : "";
 }
 
 export function Cells({ entry, fields }: { entry: Entry; fields: Fields }) {
@@ -173,10 +178,10 @@ export function Cells({ entry, fields }: { entry: Entry; fields: Fields }) {
     <For each={fields.visible} by={(c) => c.id}>
       {(column) => (
         <view
-          class="text-caption text-muted truncate shrink-0 pr-3"
-          style={() => ({ width: column().width, textAlign: column().id === "size" ? "end" : "start" })}
+          class="text-caption text-muted shrink-0 pr-3"
+          style={() => ({ width: column().width, justify: column().id === "size" ? "end" : "start" })}
         >
-          {value(column().id, entry)}
+          <view class="min-w-0 truncate">{() => value(column().id, entry, fields.hidden())}</view>
         </view>
       )}
     </For>

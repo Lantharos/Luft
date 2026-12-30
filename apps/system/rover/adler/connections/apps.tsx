@@ -131,6 +131,22 @@ export function DefaultApp({ uri, closeProperties }: { uri: string; closePropert
     );
   };
 }
+/** The apps that suit a file best, its usual one first. */
+export function OpenWith({ uri }: { uri: string }) {
+  post("rover.applications", uri);
+  return () => {
+    const apps = suggestedApps(uri)?.slice(0, 3);
+    if (!apps?.length) return;
+    return (
+      <view class="flex-col" style={{ margin: [0, -8, 0, -8] }}>
+        <view class="text-caption text-muted px-2 pb-1">{t("rover-open-with")}</view>
+        {apps.map((app) => (
+          <Item icon={app.icon} label={app.name} run={() => post("rover.launchWith", [uri, app.id])} />
+        ))}
+      </view>
+    );
+  };
+}
 function suggestedApps(uri: string) {
   const result = applications();
   if (result?.[0] !== uri) return null;

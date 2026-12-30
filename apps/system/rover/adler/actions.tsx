@@ -22,7 +22,8 @@ import { openServer } from "./navigation/server.tsx";
 import { RenameMany } from "./files/rename.tsx";
 import { Compress, Permissions } from "./files/edits.tsx";
 import { fileColor, folderColor } from "./listing/types.ts";
-import { Inspect, Multiple, Drive } from "./art.tsx";
+import { Drive, Multiple, Properties } from "./details/properties.tsx";
+import { QuickLook } from "./details/quicklook.tsx";
 import type { Tabs } from "./navigation/tabs.tsx";
 import type { Browser } from "./model.ts";
 import type { DialogState } from "./files/state.ts";
@@ -68,7 +69,7 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): { ite
       add("rover-empty-trash", "trash", app.emptyTrash);
     }
   } else if (!app.inTrash()) {
-    if (!app.virtual() && !entries.length) {
+    if (!toolbar && !app.virtual() && !entries.length) {
       add("rover-new-folder", "folder-plus", () => app.create("folder"), `${ctrl}+${shift}+N`);
       add("rover-new-file", "file-plus", () => app.create("file"));
     }
@@ -144,7 +145,7 @@ function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): { ite
   items.push(...connectionItems(app, entries));
   if (toolbar) add("rover-connect-to-server", "network-server", openServer);
   endGroup();
-  if (!toolbar && !entries.length) {
+  if (!entries.length) {
     add("rover-more-refresh", "refresh-cw", app.reload, "F5");
     endGroup();
   }
@@ -200,13 +201,17 @@ function Menu({
     const { items: result, trash } = choices ? { items: choices(), trash: undefined } : commands(app, tabs, !!toolbar);
     if (!choices && !app.virtual() && (toolbar || !app.selectedEntries().length))
       result.push(
+        ...(toolbar
+          ? []
+          : [
+              {
+                icon: "arrow-down-wide-narrow",
+                label: t("rover-sort"),
+                submenu: () => sortItems(app, app.list() && !tabs?.columns()),
+              },
+            ]),
         {
           divider: !!toolbar,
-          icon: "arrow-down-wide-narrow",
-          label: t("rover-sort"),
-          submenu: () => sortItems(app, app.list() && !tabs?.columns()),
-        },
-        {
           icon: app.hidden() ? "check" : "view-reveal",
           label: t("rover-more-show-hidden"),
           run: () => app.showHidden(!app.hidden()),
@@ -418,7 +423,8 @@ export function FileDialogs({ app }: { app: Browser }) {
     if (state.type === "permissions") return <Permissions app={app} edit={state} />;
     if (state.type === "multiple") return <Multiple app={app} entries={state.entries} />;
     if (state.type === "drive") return <Drive app={app} drive={state.drive} />;
-    if (state.type === "inspect") return <Inspect app={app} entry={state.entry} preview={state.preview} />;
+    if (state.type === "inspect")
+      return state.preview ? <QuickLook app={app} entry={state.entry} /> : <Properties app={app} entry={state.entry} />;
     if (state.type === "error")
       return (
         <Dialog

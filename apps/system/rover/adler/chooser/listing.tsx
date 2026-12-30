@@ -17,7 +17,7 @@ import { fields, Head } from "../listing/fields.tsx";
 import { grid as groupGrid } from "../listing/groups.ts";
 import { EmptyState } from "../listing/empty.tsx";
 import { label, fileOrder, type Browser, type Entry, type Place } from "../model.ts";
-import { Art } from "../art.tsx";
+import { Art } from "../listing/art.tsx";
 import { typeSelect } from "../navigation/type-select.ts";
 import type { Folder } from "./main.tsx";
 import { defaults, defaultView, gridSize } from "../navigation/preferences.ts";
@@ -131,7 +131,7 @@ function Pane(props: ListingProps & { parent?: Place }) {
   const size = createMemo(() => (view() === "grid" ? grid() + 64 : view() === "list" ? 40 : 35));
   const list = () => view() === "list";
   const [columnsShown, setFields] = createSignal(defaults);
-  const layout = fields({ fields: columnsShown, setFields }, width, props.location);
+  const layout = fields({ fields: columnsShown, setFields }, width, props.hidden, props.location);
   const groups = groupGrid({ files: rows, sections: parent ? () => null : props.sections, list }, columns, size);
   const limit = createMemo(() => Math.max(0, groups.height() - height()));
   const y = createMemo(() => Math.min(scroll(), limit()));

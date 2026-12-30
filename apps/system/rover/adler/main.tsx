@@ -2,20 +2,11 @@ import { AppDialogs } from "./connections/apps.tsx";
 import { FolderStyle } from "./navigation/look.tsx";
 import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
 import { searchShortcut, SearchResults } from "./navigation/search.tsx";
-import {
-  bytes,
-  PageTransition,
-  SidePanel,
-  Button,
-  Dialog,
-  ToolbarButton,
-  Shell,
-  HistoryButtons,
-  t,
-} from "@luft/kontur";
-import { ActionsMenu, FileDialogs } from "./actions.tsx";
+import { bytes, PageTransition, SidePanel, Button, Dialog, Shell, t } from "@luft/kontur";
+import { FileDialogs } from "./actions.tsx";
 import { Progress } from "./files/progress.tsx";
-import { Inspector } from "./art.tsx";
+import { DetailsPane } from "./details/pane.tsx";
+import { Actions, History } from "./toolbar.tsx";
 import { Files } from "./files.tsx";
 import { browser, type Browser } from "./model.ts";
 import { Address } from "./navigation/address.tsx";
@@ -23,74 +14,11 @@ import { Columns } from "./navigation/columns.tsx";
 import { DriveNotice, Sidebar, driveDialog } from "./navigation/sidebar.tsx";
 import { ServerDialogs } from "./navigation/server.tsx";
 import { ConnectionDialogs } from "./connections/index.tsx";
-import { tabs, TabStrip, type Tabs } from "./navigation/tabs.tsx";
-
-function History({ app }: { app: Browser }) {
-  return (
-    <HistoryButtons
-      blocked={() => !!app.dialog() || !!app.menu()}
-      back={app.back}
-      forward={app.forward}
-      canBack={() => !!app.previous().length}
-      canForward={() => !!app.next().length}
-      backLabel={t("ui-dialog-back")}
-      forwardLabel={t("rover-toolbar-forward")}
-    >
-      <ToolbarButton
-        icon="arrow-up"
-        label={t("rover-toolbar-parent")}
-        disabled={() => !app.folder()?.parent}
-        onClick={app.up}
-      />
-    </HistoryButtons>
-  );
-}
-
-function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
-  return (
-    <view class="items-center gap-3 shrink-0">
-      {() =>
-        !app.special() && (
-          <view class="items-center gap-1">
-            <ToolbarButton
-              icon="view-grid"
-              label={t("rover-view-grid")}
-              selected={() => !tabs.columns() && !app.list()}
-              onClick={() => tabs.view("grid")}
-            />
-            <ToolbarButton
-              icon="view-list"
-              label={t("rover-view-list")}
-              selected={() => !tabs.columns() && app.list()}
-              onClick={() => tabs.view("list")}
-            />
-            <ToolbarButton
-              icon="columns-3"
-              label={t("rover-view-columns")}
-              selected={tabs.columns}
-              onClick={() => tabs.view("columns")}
-            />
-          </view>
-        )
-      }
-      <view class="items-center gap-1">
-        <ToolbarButton
-          icon="sidebar-show-right"
-          label={t("rover-details")}
-          selected={app.details}
-          onClick={() => app.showDetails(!app.details())}
-        />
-        <ToolbarButton icon="plus" label={t("rover-new-tab")} onClick={() => tabs.add()} />
-        <ActionsMenu app={app} tabs={tabs} />
-      </view>
-    </view>
-  );
-}
+import { tabs, TabStrip } from "./navigation/tabs.tsx";
 
 function Status({ app }: { app: Browser }) {
   return (
-    <view class="items-center gap-4 h-[39px] px-6 shrink-0">
-      <view class="absolute top-0 left-0 right-0 h-px bg-line" />
+    <view class="items-center gap-4 h-9 px-6 shrink-0">
       <view class="text-caption text-muted grow min-w-0 truncate">
         {() => {
           const count = app.files().length;
@@ -173,27 +101,31 @@ export function Main() {
       <TabStrip tabs={windows} app={app} />
       <DriveNotice app={app} />
       <view class="flex-row grow min-h-0 overflow-hidden" onLayout={layout}>
-        <PageTransition
-          location={app.location}
-          depth={() => app.previous().length}
-          view={() => (app.searching() ? "search" : windows.columns() ? "columns" : app.list() ? "list" : "grid")}
-        >
-          {() =>
-            app.searching() ? (
-              <SearchResults app={app} />
-            ) : windows.columns() ? (
-              <Columns app={app} tabs={windows} />
-            ) : (
-              <Files app={app} tabs={windows} />
-            )
-          }
-        </PageTransition>
+        <view class="flex-col grow w-0 min-h-0">
+          <view class="grow min-h-0">
+            <PageTransition
+              location={app.location}
+              depth={() => app.previous().length}
+              view={() => (app.searching() ? "search" : windows.columns() ? "columns" : app.list() ? "list" : "grid")}
+            >
+              {() =>
+                app.searching() ? (
+                  <SearchResults app={app} />
+                ) : windows.columns() ? (
+                  <Columns app={app} tabs={windows} />
+                ) : (
+                  <Files app={app} tabs={windows} />
+                )
+              }
+            </PageTransition>
+          </view>
+          {() => !app.searching() && <Status app={app} />}
+        </view>
         <SidePanel open={() => !app.searching() && app.details()} overlay={compact}>
-          {() => <Inspector app={app} />}
+          {() => <DetailsPane app={app} />}
         </SidePanel>
         <Progress app={app} />
       </view>
-      {() => !app.searching() && <Status app={app} />}
     </Shell>
   );
 }

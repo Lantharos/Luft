@@ -1,13 +1,26 @@
-import { ContextMenu, type Item } from "../actions.tsx";
-import { SavedServers } from "./server.tsx";
+import { SavedServers } from "../navigation/server.tsx";
 import { CloudDrives } from "../connections/index.tsx";
 import { holding, quota, quotas } from "../connections/drives.tsx";
 import { path, uri } from "../connections/state.tsx";
 import { after, createEffect, createSignal, feed, onCleanup, post, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, SidebarItem, Sidebar as Navigation, Spinner, colors, t } from "@luft/kontur";
+import {
+  createContextMenu,
+  Button,
+  Dialog,
+  Icon,
+  IconButton,
+  SidebarItem,
+  Sidebar as Navigation,
+  Spinner,
+  colors,
+  t,
+  type MenuItem,
+} from "@luft/kontur";
 import { type Browser, type Place, label } from "../model.ts";
 import { Places } from "./places.tsx";
-import type { Tabs } from "./tabs.tsx";
+import type { Tabs } from "../navigation/tabs.tsx";
+
+const NEARLY_FULL = 0.9;
 
 interface Space {
   fraction: number;
@@ -15,7 +28,7 @@ interface Space {
   total: string;
 }
 
-interface Device extends Place {
+export interface Device extends Place {
   space: Space | null;
   action: "unmount" | "eject" | "disconnect" | null;
   foreign: boolean;
@@ -50,7 +63,7 @@ export function capacity(mount?: Device) {
   const space = mount ? mount.space : systemSpace();
   if (!space) return;
   const { fraction, free, total } = space;
-  return { fraction, label: t("rover-drive-summary", { free, total }) };
+  return { fraction, label: t("rover-drive-summary", { free, total }), low: fraction >= NEARLY_FULL };
 }
 
 const manageable = feed<boolean>("rover.manageable");
@@ -88,7 +101,7 @@ function detach(mount: Device) {
 const actionKey = (mount: Device) =>
   mount.action === "disconnect" ? "rover-network-disconnect" : "rover-drive-" + mount.action;
 
-function Remove({ mount }: { mount: Device }) {
+export function Remove({ mount }: { mount: Device }) {
   const busy = () => removing().has(mount.uri);
   const [waiting, wait] = createSignal(false);
   createEffect(() => {
@@ -110,49 +123,36 @@ function Remove({ mount }: { mount: Device }) {
     );
 }
 
-function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device) {
-  const id = "drive:" + drive.uri;
-  let point: [number, number] = [0, 0];
-  const choices = () => {
-    const rows: Item[] = [
+/** What can be done with a drive, wherever it’s shown. */
+export function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device): MenuItem[][] {
+  if (removing().has(drive.uri)) return [];
+  const groups: MenuItem[][] = [
+    [
       { label: t("rover-open"), icon: "folder-open", run: () => app.visit(drive.uri) },
       { label: t("rover-place-open-in-new-tab"), icon: "windows", run: () => tabs.add(drive) },
-    ];
-    if (drive.uri.startsWith("file:") && drive.icon !== "cloud") {
-      const disk = !("disk" in drive) || drive.disk;
-      if (manageable() && disk)
-        rows.push({
+    ],
+  ];
+  if (drive.uri.startsWith("file:") && drive.icon !== "cloud") {
+    const about: MenuItem[] = [];
+    if (manageable()) {
+      about.push({
+        label: t("rover-menu-explore-space"),
+        icon: "chart-pie",
+        run: () => post("rover.space", drive.uri),
+      });
+      if (!("disk" in drive) || drive.disk)
+        about.push({
           label: t("rover-drive-manage"),
           icon: "drive-harddisk",
-          divider: true,
           run: () => post("rover.manageDrive", drive.uri),
         });
-      if (manageable())
-        rows.push({
-          label: t("rover-menu-explore-space"),
-          icon: "chart-pie",
-          divider: !disk,
-          run: () => post("rover.space", drive.uri),
-        });
-      rows.push({
-        label: t("rover-menu-properties"),
-        icon: "info",
-        divider: !manageable(),
-        run: () => app.ask({ type: "drive", drive }),
-      });
     }
-    if ("action" in drive && drive.action) {
-      rows.push({ label: t(actionKey(drive)), icon: "media-eject", divider: true, run: () => detach(drive) });
-    }
-    return rows;
-  };
-  return {
-    open(x: number, y: number) {
-      point = [x, y];
-      app.setMenu(id);
-    },
-    menu: <ContextMenu app={app} id={id} point={() => point} choices={choices} />,
-  };
+    about.push({ label: t("rover-menu-properties"), icon: "info", run: () => app.ask({ type: "drive", drive }) });
+    groups.push(about);
+  }
+  if ("action" in drive && drive.action)
+    groups.push([{ label: t(actionKey(drive)), icon: "media-eject", run: () => detach(drive) }]);
+  return groups;
 }
 
 interface WindowsDrive {
@@ -251,11 +251,11 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
         {() => {
           const root = app.places()?.find((place) => place.icon === "drive-harddisk");
           if (!root) return;
-          const menu = driveMenu(app, tabs, root);
+          const menu = createContextMenu(() => driveMenu(app, tabs, root));
           return (
             <view
               class="relative flex-col"
-              onMenu={menu.open}
+              onMenu={menu.onMenu}
               onFiles={app.dropTarget(root.uri, () => app.visit(root.uri))}
               onMiddleClick={() => tabs.add(root)}
             >
@@ -273,15 +273,10 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
         <MountedDrives visit={app.visit}>
           {(mount) => {
             if (mount.icon === "cloud" && holding(path(mount))) return;
-            const menu = driveMenu(app, tabs, mount);
+            const menu = createContextMenu(() => driveMenu(app, tabs, mount));
             const busy = () => removing().has(mount.uri);
             return (
-              <view
-                class="relative flex-col"
-                onMenu={(x, y) => {
-                  if (!busy()) menu.open(x, y);
-                }}
-              >
+              <view class="relative flex-col" onMenu={menu.onMenu}>
                 <view class="items-center">
                   <view
                     class="grow min-w-0 flex-col"

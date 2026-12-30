@@ -1,3 +1,4 @@
+import type { Accessor } from "@lantharos/adler";
 import { EntryName } from "./name.tsx";
 import { Art } from "./art.tsx";
 import { CloudMark } from "../connections/index.tsx";
@@ -27,12 +28,14 @@ export function Row({
   );
 }
 
-export function Tile({ entry, app, size }: { entry: Entry; app: Pick<Browser, "places">; size: number }) {
+export function Tile({ entry, app, size }: { entry: Entry; app: Pick<Browser, "places">; size: Accessor<number> }) {
   return (
     <view class="flex-col w-full px-1.5 gap-1.5">
-      <view class="items-center justify-center" style={{ height: size + 6 }}>
-        <Art grid entry={entry} app={app} size={Math.round(size * 0.9)} height={size + 6} />
-      </view>
+      {() => (
+        <view class="items-center justify-center" style={{ height: size() + 6 }}>
+          <Art grid entry={entry} app={app} size={Math.round(size() * 0.9)} height={size() + 6} />
+        </view>
+      )}
       <view class="items-center justify-center gap-1.5">
         <EntryName app={app} entry={entry}>
           {() => <view class="w-full min-w-0 text-center text-body text-text truncate-middle">{entry.name}</view>}

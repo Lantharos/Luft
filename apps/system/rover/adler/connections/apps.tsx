@@ -1,8 +1,7 @@
-import { createMemo, createSignal, feed, post, untrack, createSubmenu, type Key } from "@lantharos/adler";
-import { Button, Dialog, Icon, MenuChevron, MenuPopup, Scroll, Spinner, colors, t } from "@luft/kontur";
+import { createSignal, feed, post, untrack } from "@lantharos/adler";
+import { AppIcon, Button, Dialog, Icon, Scroll, Spinner, t, type MenuItem } from "@luft/kontur";
 import { printableType } from "../files/classify";
-import type { Item as MenuItem } from "../actions.tsx";
-import type { Browser, Entry } from "../model.ts";
+import type { Entry } from "../model.ts";
 
 interface App {
   id: string;
@@ -62,7 +61,7 @@ export function printAction(entries: Entry[]): MenuItem | undefined {
       ),
   };
 }
-export function appActions(entries: Entry[]) {
+export function fileActions(entries: Entry[]) {
   const items: MenuItem[] = [];
   if (!localFiles(entries)) return items;
   const uris = entries.map((e) => e.uri);
@@ -183,120 +182,41 @@ function defaultPicker(uri: string) {
   );
 }
 
-export function OpenInMenu({
-  browser,
-  uri,
-  submenu,
-  other = false,
-}: {
-  browser: Browser;
-  uri: string;
-  submenu: ReturnType<typeof createSubmenu>;
-  other?: boolean;
-}) {
-  if (other) post("rover.fileApps", null);
-  else post("rover.applications", uri);
-  const child = createSubmenu();
-  const [highlight, pick] = createSignal(submenu.focusFirst() ? 0 : -1);
-  const [keyboard, navigating] = createSignal(submenu.focusFirst());
-  const list = createMemo(() => {
-    const suggested = suggestedApps(uri);
-    if (!suggested || !other) return suggested;
-    const known = new Set(suggested.map((app) => app.id));
-    return fileApps()?.filter((app) => !known.has(app.id)) ?? null;
+/** The apps that could open a file, those that suit it first and the others in a menu of their own. */
+export function openIn(uri: string): MenuItem {
+  let asked = false;
+  let askedAll = false;
+  const row = (app: App): MenuItem => ({
+    label: app.name,
+    leading: () => <AppIcon src={() => app.icon} size={18} />,
+    hint: app.id === applications()?.[1].default?.id ? t("rover-open-in-default") : undefined,
+    run: () => post("rover.launchWith", [uri, app.id]),
   });
-  function choose(app: App) {
-    browser.setMenu(null);
-    post("rover.launchWith", [uri, app.id]);
+  function others() {
+    if (!askedAll) post("rover.fileApps", null);
+    askedAll = true;
+    const suited = new Set(suggestedApps(uri)?.map((app) => app.id));
+    const rest = fileApps()?.filter((app) => !suited.has(app.id));
+    if (!rest) return null;
+    return [rest.length ? rest.map(row) : [{ label: t("rover-open-in-none"), disabled: true }]];
   }
-  function key({ key }: Key) {
-    if (key === "Escape" || key === "Left") return submenu.close();
-    const apps = list();
-    if (!apps) return;
-    const count = apps.length + (other ? 0 : 1);
-    if (!count) return;
-    const index = highlight();
-    navigating(true);
-    if (key === "Up") return pick(index <= 0 ? count - 1 : index - 1);
-    if (key === "Down") return pick((index + 1) % count);
-    if (key === "Home") return pick(0);
-    if (key === "End") return pick(count - 1);
-    if (key === "Right" && index === apps.length && !other) return child.open(index, true);
-    if (key === "Return" || key === "KP_Enter") {
-      const app = apps[index];
-      if (app) choose(app);
-      else if (!other && index === apps.length) child.open(index, true);
-    }
-  }
-  function row(index: number, label: string, app?: App) {
-    return (
-      <view
-        class="h-[34px] shrink-0 items-center px-2.5 gap-2.5 rounded-small hover:bg-hover"
-        style={() => ({ background: highlight() === index ? colors.selected : undefined })}
-        accessibility={{ role: "menuitem", label }}
-        onHover={(over) => {
-          if (!app) child.hover(index, over);
-          else if (over) child.close();
-          if (over) {
-            navigating(false);
-            pick(index);
-          }
-        }}
-        onClick={() => (app ? choose(app) : child.open(index))}
-      >
-        {app?.icon ? (
-          <image class="size-5" src={app.icon} fit="contain" />
-        ) : (
-          <Icon name={app ? "app-window" : "ellipsis"} size={16} />
-        )}
-        <view class="grow min-w-0 text-body truncate">{label}</view>
-        {app && app.id === applications()?.[1].default?.id && (
-          <view class="text-muted text-caption">{t("rover-open-in-default")}</view>
-        )}
-        {!app && <MenuChevron side="right" open={() => child.active() === index} />}
-        {!app && (() => child.active() === index && <OpenInMenu uri={uri} browser={browser} submenu={child} other />)}
-      </view>
-    );
-  }
-  return (
-    <MenuPopup width={250} side="right" align="start" gap={9} shift={-7} onClose={submenu.close} onKey={key}>
-      {() => {
-        const apps = list();
-        if (!apps)
-          return (
-            <view class="h-[34px] items-center justify-center">
-              <Spinner />
-            </view>
-          );
-        return (
-          <>
-            {apps.length ? (
-              <view class="flex-col" style={{ height: Math.min(9, apps.length) * 34 }}>
-                <Scroll
-                  reveal={() =>
-                    keyboard() && highlight() >= 0 && highlight() < apps.length ? [highlight() * 34, 34] : undefined
-                  }
-                >
-                  {apps.map((app, i) => row(i, app.name, app))}
-                </Scroll>
-              </view>
-            ) : (
-              <view class="text-body text-muted p-2">
-                {t(other ? "rover-open-in-none" : "rover-open-in-no-suggestions")}
-              </view>
-            )}
-            {!other && (
-              <>
-                <view class="h-px mx-2 my-1 bg-line shrink-0" />
-                {row(apps.length, t("rover-open-in-other"))}
-              </>
-            )}
-          </>
-        );
-      }}
-    </MenuPopup>
-  );
+  return {
+    label: t("rover-menu-open-in"),
+    icon: "app-window",
+    submenu: () => {
+      if (!asked) post("rover.applications", uri);
+      asked = true;
+      const apps = suggestedApps(uri);
+      return (
+        apps &&
+        [apps.map(row), [{ label: t("rover-open-in-other"), icon: "ellipsis", submenu: others }]].filter(
+          (group) => group.length > 0,
+        )
+      );
+    },
+  };
 }
+
 export function AppDialogs() {
   return () => {
     const state = panel();

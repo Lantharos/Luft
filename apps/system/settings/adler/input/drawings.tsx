@@ -1,7 +1,8 @@
 import type { Child } from "@lantharos/adler";
-import { colors } from "@luft/kontur";
+import { colors, materials } from "@luft/kontur";
 import { read } from "../shared/controls";
-import { shadow, shell } from "../shared/materials";
+
+const { shadow, shell } = materials;
 
 const key = { background: { light: "#ffffff", dark: "#2b2928" }, boxShadow: { y: 1, blur: 2, color: "#00000038" } };
 

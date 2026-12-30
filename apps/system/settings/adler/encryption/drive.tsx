@@ -1,6 +1,7 @@
 import type { Child } from "@lantharos/adler";
-import { colors } from "@luft/kontur";
-import { dark, shell } from "../shared/materials";
+import { colors, materials } from "@luft/kontur";
+
+const { dark, shell } = materials;
 
 function Padlock({ locked }: { locked: () => boolean }) {
   const metal = () => (locked() ? colors.accent : dark);

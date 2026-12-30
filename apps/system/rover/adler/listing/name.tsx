@@ -40,7 +40,7 @@ function Rename({ app, entry }: { app: Browser; entry: Entry }) {
     if (key.key === "F2" && !key.repeat && focused() === id) submit();
   });
   createEffect(() => {
-    if (focused() !== id || !app.contains(entry) || app.menu() || app.dialog()) cancel();
+    if (focused() !== id || !app.contains(entry) || app.dialog()) cancel();
   });
   onCleanup(cancel);
   return field;

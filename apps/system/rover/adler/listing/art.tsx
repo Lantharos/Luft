@@ -1,8 +1,8 @@
 import { untrack } from "@lantharos/adler";
 import { enter, Icon } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
-import { folderTint } from "../navigation/look.tsx";
-import { documentPage, folderSamples, thumbnail } from "../preview/thumbnails.ts";
+import { folderTint } from "../sidebar/look.tsx";
+import { documentPage, folderSamples, thumbnail } from "../preview/pictures/thumbnails.ts";
 import { FolderIcon } from "./folder.tsx";
 import { classify, fileMark, fileTints } from "./types.ts";
 

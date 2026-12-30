@@ -1,7 +1,7 @@
 import { after, createEffect, createSignal, displaysOn, feed, forgetImage, onCleanup, post } from "@lantharos/adler";
-import { APP_BUNDLES } from "../files/classify";
-import { path } from "../connections/state";
-import type { Entry } from "../model";
+import { APP_BUNDLES } from "../../files/classify";
+import { path } from "../../connections/state";
+import type { Entry } from "../../model";
 
 type Item = { path: string; modified: number; thumbnail: string | null };
 export type Sample = Pick<Entry, "uri" | "timestamp" | "name" | "mimeType">;
@@ -50,13 +50,33 @@ function previews<T>(action: string, delay: number) {
   return { read, visible };
 }
 
-const files = previews<string | null>("thumbnails", 30);
+/** Thumbnails of one size, and the last few thousand of them that came. */
+function thumbnails(action: string, topic: string) {
+  const { read, visible } = previews<string | null>(action, 30);
+  const ready = feed<{ items: Item[] }>(topic);
+  const saved = new Map<string, Item>();
+  createEffect(() => {
+    for (const item of ready()?.items ?? []) {
+      const slot = visible.get(item.path);
+      if (!slot || item.modified !== slot.modified) continue;
+      if (saved.has(item.path) && item.thumbnail) forgetImage(item.thumbnail);
+      if (saved.size >= 4000) saved.delete(saved.keys().next().value!);
+      saved.set(item.path, item);
+      slot.result[1](item.thumbnail);
+    }
+  });
+  return (file: string, modified: number) => {
+    const cached = saved.get(file);
+    return read(file, modified, cached?.modified === modified ? cached.thumbnail : undefined);
+  };
+}
+
+const small = thumbnails("thumbnails", "preview.thumbnails");
+const large = thumbnails("photos", "preview.photos");
 const folders = previews<Sample[]>("folders", 100);
 const counts = previews<[number, number] | null>("counts", 60);
-const batch = feed<{ items: Item[] }>("preview.thumbnails");
 const samples = feed<[string, Sample[]]>("preview.folder");
 const counted = feed<[string, [number, number] | null]>("preview.count");
-const saved = new Map<string, Item>();
 
 createEffect(() => {
   const result = samples();
@@ -80,18 +100,6 @@ export function folderSamples(entry: Entry) {
     return folders.read(file, entry.timestamp);
 }
 
-createEffect(() => {
-  for (const item of batch()?.items ?? []) {
-    const slot = files.visible.get(item.path);
-    if (slot && item.modified === slot.modified) {
-      if (saved.has(item.path) && item.thumbnail) forgetImage(item.thumbnail);
-      if (saved.size >= 4000) saved.delete(saved.keys().next().value!);
-      saved.set(item.path, item);
-      slot.result[1](item.thumbnail);
-    }
-  }
-});
-
 export function office(entry: Sample) {
   return /\.(doc[mx]|ppt[mx]|ppsx|xls[mx]|od[tps])$/i.test(entry.name);
 }
@@ -112,7 +120,8 @@ export function sourceUri(entry: Source) {
   return entry.trash?.uri ?? entry.uri;
 }
 
-export function thumbnail(entry: Source) {
+/** A picture of what’s in a file, large enough to fill a photo wall if asked. */
+export function thumbnail(entry: Source, photo = false) {
   if (entry.directory || entry.locked) return;
   const mime = entry.mimeType ?? "";
   if (entry.thumbnail && (mime === "image/svg+xml" || !sourceUri(entry).startsWith("file:")))
@@ -127,6 +136,5 @@ export function thumbnail(entry: Source) {
     return;
   const file = path({ uri: sourceUri(entry) });
   if (!file) return;
-  const cached = saved.get(file);
-  return files.read(file, entry.timestamp, cached?.modified === entry.timestamp ? cached.thumbnail : undefined);
+  return (photo ? large : small)(file, entry.timestamp);
 }

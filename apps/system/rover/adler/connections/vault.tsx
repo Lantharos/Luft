@@ -1,9 +1,9 @@
 import { createSignal, post } from "@lantharos/adler";
-import { Button, Dialog, IconButton, NavItem, Spinner, t } from "@luft/kontur";
+import { Button, Dialog, IconButton, NavItem, Spinner, t, type MenuItem } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
 import { holding } from "./drives.tsx";
 import { Enroll, field, options, PersonalKey, recovery, type SecurityKey, type Ways } from "./keys.tsx";
-import { close, folders, item, Message, path, show, task, uri, type Item } from "./state.tsx";
+import { close, folders, item, Message, path, show, task, uri } from "./state.tsx";
 
 type Action = "encrypt" | "decrypt" | "open" | "share" | "change";
 type Way = "password" | "key" | "recovery" | "mine";
@@ -318,7 +318,7 @@ function lock(folder: string) {
   });
 }
 
-export function vaultItems(app: Browser, entries: Entry[]): Item[] {
+export function vaultItems(app: Browser, entries: Entry[]): MenuItem[] {
   if (app.virtual()) return [];
   const open = folders() ?? [];
   if (!entries.length) {
@@ -329,7 +329,7 @@ export function vaultItems(app: Browser, entries: Entry[]): Item[] {
   }
   const paths = entries.map(path);
   if (paths.some((p) => !p || holding(p))) return [];
-  const result: Item[] = [];
+  const result: MenuItem[] = [];
   const one = entries.length === 1;
   if (paths.some((p) => open.includes(p))) return one ? [item("rover-menu-lock", "lock", () => lock(paths[0]!))] : [];
   if (entries.every((e) => e.locked)) {

@@ -1,4 +1,4 @@
-#[path = "navigation/places.rs"]
+#[path = "sidebar/places.rs"]
 mod places;
 #[path = "connections/servers.rs"]
 mod servers;

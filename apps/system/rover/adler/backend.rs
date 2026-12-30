@@ -29,6 +29,8 @@ mod locations;
 #[path = "files/operations.rs"]
 mod operations;
 mod preview;
+#[path = "home/recents.rs"]
+mod recents;
 #[path = "navigation/search.rs"]
 mod search;
 
@@ -384,6 +386,7 @@ pub fn start(out: Sender, args: Vec<String>) -> impl FnMut(&str, &str) + 'static
     let mut locations = locations::watch(out.clone());
     let search = search::worker(out.clone());
     let mut preview = preview::worker(out.clone());
+    let mut recents = recents::worker(out.clone());
     let mut connections = connections::worker(out.clone());
     let mut operations = operations::worker(out.clone());
     let mut measure = inspect::measurements(out.clone());
@@ -407,6 +410,7 @@ pub fn start(out: Sender, args: Vec<String>) -> impl FnMut(&str, &str) + 'static
                 return;
             }
             "rover.search" => return search(json),
+            "rover.recents" => return recents(json),
             "rover.paths" => {
                 if let Ok(uris) = serde_json::from_str::<Vec<String>>(json) {
                     let paths: Vec<String> = uris

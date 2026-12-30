@@ -13,7 +13,7 @@ import {
   untrack,
 } from "@lantharos/adler";
 import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@luft/kontur";
-import { type Browser, type Place, label } from "../model.ts";
+import { type Browser, type Place, type View, label } from "../model.ts";
 
 type Launch = [[Place, string[]][], "open" | "reveal" | "properties"];
 
@@ -22,8 +22,7 @@ interface Tab {
   place: Place;
   back: string[];
   next: string[];
-  list: boolean;
-  columns: boolean;
+  view: View;
   query: string;
 }
 
@@ -31,17 +30,7 @@ export function tabs(app: Browser) {
   const restored = feed<{ tabs: Place[]; active: number }>("window.restored")();
   const [items, setItems] = createSignal<Tab[]>([]);
   const [current, setCurrent] = createSignal(restored?.tabs[restored.active] ? restored.active : 0);
-  const [columnMode, setColumns] = createSignal(false);
-  const columns = createMemo(() => columnMode() && !app.special());
-  const layout = preferences(
-    app,
-    (mode) =>
-      batch(() => {
-        setColumns(mode === "columns");
-        app.showList(mode === "list");
-      }),
-    columnMode,
-  );
+  const layout = preferences(app);
   const launch = feed<Launch>("rover.launch");
   const activation = feed<Launch>("rover.activate");
   const closed: Tab[] = [];
@@ -50,8 +39,7 @@ export function tabs(app: Browser) {
     place,
     back: app.previous(),
     next: app.next(),
-    list: app.list(),
-    columns: columnMode(),
+    view: app.mode(),
     query: app.query(),
   });
   const targets = ([places, mode]: Launch) =>
@@ -87,7 +75,6 @@ export function tabs(app: Browser) {
     if (!waiting.length || !items().length || dialogOpen()) return;
     untrack(() => {
       const list = saved();
-      app.setMenu(null);
       show([...list, ...waiting.splice(0).flatMap(targets)], list.length);
     });
   });
@@ -141,8 +128,7 @@ export function tabs(app: Browser) {
       setCurrent(index);
       focusSearch(false);
       app.restore(tab.place.uri, tab.back, tab.next);
-      app.showList(tab.list);
-      setColumns(tab.columns);
+      app.show(tab.view);
       app.search(pending ? "" : tab.query);
       app.select(null);
     });
@@ -168,11 +154,11 @@ export function tabs(app: Browser) {
     if (index !== current()) show(saved(), index);
   }
   onKey((key) => {
-    if (dialogOpen() || textFocused() || app.menu() || !key.ctrl || !items().length || key.repeat) return;
+    if (dialogOpen() || textFocused() || !key.ctrl || !items().length || key.repeat) return;
     if (key.key === "1") layout.view("list");
     if (key.key === "2") layout.view("grid");
     if (key.key === "3") layout.view("columns");
-    if (!columns() && !app.list()) layout.zoomKey(key.key);
+    if (app.view() === "grid") layout.zoomKey(key.key);
     if (key.key.toLowerCase() === "t") {
       if (!key.shift) add();
       else if (closed.length) show([...saved(), closed.pop()!], items().length);
@@ -181,7 +167,7 @@ export function tabs(app: Browser) {
     if (key.key === "Tab" || key.key === "ISO_Left_Tab")
       activate((current() + (key.shift ? -1 : 1) + items().length) % items().length);
   });
-  return { items, current, activate, close, add, columns, ...layout };
+  return { items, current, activate, close, add, ...layout };
 }
 
 export type Tabs = ReturnType<typeof tabs>;

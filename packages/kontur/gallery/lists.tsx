@@ -16,6 +16,9 @@ const files: File[] = Array.from({ length: 100_000 }, (_, id) => ({
   size: `${1 + ((id * 7) % 90)} MB`,
 }));
 
+const shapes = [1.5, 0.67, 1, 1.78, 3.2, 0.75, 1.33];
+const tones = ["#5b7a99", "#b0785a", "#6d8f6b", "#8a6f9e", "#b39a55"];
+
 export function Lists() {
   const [view, setView] = createSignal("list");
   const [query, search] = createSignal("");
@@ -24,10 +27,12 @@ export function Lists() {
     return wanted ? files.filter(({ name }) => name.toLowerCase().includes(wanted)) : files;
   });
   const sections = createMemo(() =>
-    query() ? null : [
-      { key: "today", label: "Today", count: 7 },
-      { key: "older", label: "Older", count: found().length - 7 },
-    ],
+    query()
+      ? null
+      : [
+          { key: "today", label: "Today", count: 7 },
+          { key: "older", label: "Older", count: found().length - 7 },
+        ],
   );
   const selection = createSelection(found, ({ id }) => id);
   const open = ({ name }: File) => announce({ title: `Opened ${name}` });
@@ -35,7 +40,13 @@ export function Lists() {
     chosen.length
       ? [
           [{ label: "Open", icon: "external-link", run: () => open(chosen[0]!) }],
-          [{ label: chosen.length > 1 ? `Delete ${chosen.length} files` : "Delete", icon: "user-trash", destructive: true }],
+          [
+            {
+              label: chosen.length > 1 ? `Delete ${chosen.length} files` : "Delete",
+              icon: "user-trash",
+              destructive: true,
+            },
+          ],
         ]
       : [[{ label: "New folder", icon: "folder-new" }]];
   const shared = {
@@ -64,13 +75,30 @@ export function Lists() {
           options={[
             ["list", "List"],
             ["grid", "Grid"],
+            ["wall", "Wall"],
           ]}
           choose={setView}
         />
       </view>
       <view class="grow min-h-0">
         {() =>
-          view() === "list" ? (
+          view() === "wall" ? (
+            <List
+              {...shared}
+              rowHeight={118}
+              columns={(width) => Math.floor(width / 132)}
+              wall={{ height: () => 160, shape: ({ id }) => shapes[id % shapes.length]!, covers: () => true }}
+            >
+              {(file) => () => (
+                <view
+                  class="size-full items-center justify-center"
+                  style={{ background: tones[file().id % tones.length] }}
+                >
+                  <Icon name="image" size={28} color="#ffffff90" />
+                </view>
+              )}
+            </List>
+          ) : view() === "list" ? (
             <List {...shared} rowHeight={44}>
               {(file) => (
                 <view class="grow min-w-0 items-center gap-3 px-3">

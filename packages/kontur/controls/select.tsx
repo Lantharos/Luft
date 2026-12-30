@@ -76,17 +76,25 @@ export function Select<T extends string | number | boolean>(props: SelectProps<T
   );
 }
 
-export function MenuButton(props: { icon: string; label: string; groups: () => MenuItem[][]; toolbar?: boolean }) {
+export function MenuButton(props: {
+  icon: string | Accessor<string>;
+  label: string;
+  groups: () => MenuItem[][];
+  toolbar?: boolean;
+}) {
   const [open, show] = createSignal(false);
+  const { icon } = props;
   return (
     <view>
-      <IconButton
-        icon={props.icon}
-        label={props.label}
-        toolbar={props.toolbar}
-        selected={open}
-        onClick={() => show(!open())}
-      />
+      {() => (
+        <IconButton
+          icon={typeof icon === "function" ? icon() : icon}
+          label={props.label}
+          toolbar={props.toolbar}
+          selected={open}
+          onClick={() => show(!open())}
+        />
+      )}
       {() => open() && <Menu groups={props.groups()} side="bottom" align="end" gap={6} onClose={() => show(false)} />}
     </view>
   );

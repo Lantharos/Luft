@@ -15,7 +15,7 @@ import {
   untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { focusSearch, t } from "@luft/kontur";
+import { createSelection, focusSearch, t } from "@luft/kontur";
 import type { Place, Entry } from "../model.ts";
 import { isCloudDocument } from "../connections/cloud.tsx";
 
@@ -66,14 +66,9 @@ function completedTitle(command: Command) {
   }
 }
 
-export function selection(
-  files: Accessor<Entry[]>,
-  location: Accessor<string | undefined>,
-  activate: (entry: Entry) => void,
-) {
-  const [ids, mark] = createSignal(new Set<string>());
-  const [cursor, point] = createSignal<string | null>(null);
-  const [anchor, setAnchor] = createSignal<string | null>(null);
+export function selection(files: Accessor<Entry[]>, location: Accessor<string | undefined>) {
+  const chosen = createSelection(files, (entry: Entry) => entry.uri);
+  const { select, choose, toggle, selectAll } = chosen;
   const [cutItems, markCut] = createSignal(new Set<string>());
   createEffect(() => {
     if (!canPasteFiles()) markCut(new Set());
@@ -82,22 +77,9 @@ export function selection(
   const [dialog, setDialog] = createSignal<DialogState | null>(null);
   const [busy, run] = createSignal<Command | null>(null);
   const [pending, showProgress] = createSignal(false);
-  const [menu, setMenu] = createSignal<string | null>(null);
   const inTrash = () => location()?.startsWith("trash:") ?? false;
   const virtual = () => inTrash() || !!location()?.match(/^(recent|network):/);
-  const positions = createMemo(() => {
-    const entries = files();
-    let index: Map<string, number> | undefined;
-    return (uri: string | null) => {
-      if (!uri) return -1;
-      if (!index) {
-        index = new Map();
-        entries.forEach((entry, i) => index!.set(entry.uri, i));
-      }
-      return index.get(uri) ?? -1;
-    };
-  });
-  const find = (uri: string) => files()[positions()(uri)];
+  const find = (uri: string) => files().find((entry) => entry.uri === uri);
   const extract = feed<[string]>("rover.extract");
   createEffect(() => {
     const uri = extract()?.[0];
@@ -107,66 +89,16 @@ export function selection(
       if (entry?.archive && !entry.locked) execute({ action: "extract", uris: [uri] });
     });
   });
-  const selectedEntries = createMemo(() => {
-    const entries = files();
-    const lookup = positions();
-    const result: Entry[] = [];
-    for (const uri of ids()) {
-      const entry = entries[lookup(uri)];
-      if (entry) result.push(entry);
-    }
-    return result;
-  });
-  const selectedIndex = createMemo(() => positions()(cursor()));
-  const selected = createMemo(() => files()[selectedIndex()]);
-  const contains = (entry: Entry) => ids().has(entry.uri);
+  const selectedEntries = chosen.items;
+  const selected = createMemo(() => files()[chosen.index()]);
+  const contains = (entry: Entry) => chosen.has(entry.uri);
   const uris = createMemo(() => selectedEntries().map((e) => e.uri));
   const dragging = (entry: Entry) => {
     if (!contains(entry)) select(entry.uri);
     return selectedEntries().some(isCloudDocument) ? [] : uris();
   };
-  function choose(keys: string[], uri = keys.at(-1) ?? null) {
-    batch(() => {
-      mark(new Set(keys));
-      point(uri);
-      setAnchor(uri);
-    });
-  }
-  const select = (uri: string | null) => choose(uri ? [uri] : []);
-  function extend(uri: string) {
-    const start = positions()(anchor());
-    if (start < 0) return select(uri);
-    const end = positions()(uri);
-    const range = files().slice(Math.min(start, end), Math.max(start, end) + 1);
-    batch(() => {
-      mark(new Set(range.map((entry) => entry.uri)));
-      point(uri);
-    });
-  }
   let modifiers = { ctrl: false, shift: false };
   onModifiers((value) => (modifiers = value));
-  let last: { uri: string; when: number } | null = null;
-  function toggle(entry: Entry, keepFocus = false) {
-    last = null;
-    const { uri } = entry;
-    choose(contains(entry) ? uris().filter((id) => id !== uri) : [...uris(), uri], keepFocus ? uri : undefined);
-  }
-  function click(entry: Entry) {
-    focusSearch(false);
-    const { uri } = entry;
-    if (modifiers.ctrl) {
-      toggle(entry);
-    } else if (modifiers.shift) {
-      last = null;
-      extend(uri);
-    } else if (last?.uri === uri && Date.now() - last.when <= 400 && cursor() === uri) {
-      last = null;
-      activate(entry);
-    } else {
-      select(uri);
-      last = { uri, when: Date.now() };
-    }
-  }
   const close = () => setDialog(null);
   function ask(state: DialogState) {
     if (untrack(busy) && !["inspect", "multiple", "drive", "error"].includes(state.type)) return;
@@ -188,7 +120,7 @@ export function selection(
     if (list?.length) copyText(list.join("\n"));
   });
   let origin: string | undefined;
-  let initialSelection: Set<string> | undefined;
+  let initialSelection: ReadonlySet<string> | undefined;
   const [completed, complete] = createSignal<Completed | null>(null);
   const done = feed<[string[], string | null, boolean]>("operation.done");
   createEffect(() => {
@@ -200,7 +132,7 @@ export function selection(
       run(null);
       if (reversible && command) complete({ title: completedTitle(command), redo: command.action === "undo" });
       if (error) ask({ type: "error", message: error });
-      else if (origin === untrack(location) && initialSelection === untrack(ids)) {
+      else if (origin === untrack(location) && initialSelection === untrack(chosen.marked)) {
         if (uris.length && !(command?.action === "transfer" && command.destination && command.destination !== origin))
           choose(uris);
         else select(null);
@@ -224,7 +156,7 @@ export function selection(
     if (busy()) return;
     close();
     origin = location();
-    initialSelection = ids();
+    initialSelection = chosen.marked();
     complete(null);
     run(command);
     post("operation", command);
@@ -315,20 +247,18 @@ export function selection(
     };
   }
   const cancel = () => post("operation.cancel", null);
-  const selectAll = () => choose(files().map((entry) => entry.uri));
   return {
     editing,
     edit,
     find,
     choose,
     select,
-    extend,
     selectAll,
     contains,
-    click,
     toggle,
     dragging,
-    selectedIndex,
+    selection: chosen,
+    selectedIndex: chosen.index,
     selectedEntries,
     selected,
     inTrash,
@@ -341,8 +271,6 @@ export function selection(
     copyPaths,
     cutItems,
     canPasteFiles,
-    menu,
-    setMenu,
     dialog,
     ask,
     close,

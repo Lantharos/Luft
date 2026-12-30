@@ -2,11 +2,11 @@ use gio::{Cancellable, File, FileQueryInfoFlags, FileType, glib, prelude::*};
 use serde::Serialize;
 use std::path::Path;
 
-use super::Sender;
+use super::super::Sender;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub(super) struct Sample {
+pub struct Sample {
     name: String,
     uri: String,
     mime_type: Option<String>,
@@ -24,7 +24,7 @@ fn readable(path: &str) -> bool {
         && !rover_lib::vaults::is_locked(dir, true)
 }
 
-pub(super) fn count(path: &str) -> Option<[usize; 2]> {
+pub fn count(path: &str) -> Option<[usize; 2]> {
     let entries = readable(path).then(|| std::fs::read_dir(path).ok())??;
     let mut items = [0; 2];
     for entry in entries.flatten() {
@@ -34,7 +34,7 @@ pub(super) fn count(path: &str) -> Option<[usize; 2]> {
     Some(items)
 }
 
-pub(super) fn samples(path: &str) -> Vec<Sample> {
+pub fn samples(path: &str) -> Vec<Sample> {
     if !readable(path) {
         return Vec::new();
     }
@@ -74,7 +74,7 @@ pub(super) fn samples(path: &str) -> Vec<Sample> {
     items
 }
 
-pub(super) fn worker<T: Serialize + Send + 'static>(
+pub fn worker<T: Serialize + Send + 'static>(
     out: Sender,
     topic: &'static str,
     look: fn(&str) -> T,

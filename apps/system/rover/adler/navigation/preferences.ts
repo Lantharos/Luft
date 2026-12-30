@@ -1,12 +1,11 @@
 import { batch, createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
 import { mostlyMedia } from "../listing/gallery.ts";
-import type { Browser, Entry, Place } from "../model.ts";
+import type { Browser, Entry, Place, View } from "../model.ts";
 
-type Mode = "grid" | "list" | "columns";
 type Order = "name" | "type" | "date" | "size";
 const orders = { name: "name", type: "kind", date: "modified", size: "size" } as const;
 const saved = { name: "name", kind: "type", modified: "date", size: "size" } as const;
-const steps = [56, 72, 88, 112, 136, 168, 208];
+export const sizes = [56, 72, 88, 112, 136, 168, 208];
 export type Column = { id: "date" | "size" | "kind"; width: number; visible: boolean };
 export const defaults: Column[] = [
   { id: "date", width: 150, visible: true },
@@ -17,23 +16,24 @@ interface Layout {
   groupBy: "none" | "kind" | "date" | null;
   listColumns: Column[] | null;
   detailsOpen: boolean | null;
-  folderViewModes: Record<string, Mode> | null;
+  folderViewModes: Record<string, View> | null;
   gridSize: number | null;
   showHidden: boolean | null;
   sortBy: Order | null;
   sortAsc: boolean | null;
 }
 
-export function defaultView(uri: string, entries: Entry[], places: Place[]): Mode {
-  const gallery = places.some((p) => p.uri === uri && (p.icon === "folder-pictures" || p.icon === "folder-videos"));
-  return gallery || mostlyMedia(entries, (entry) => !entry.directory && !entry.hidden) ? "grid" : "list";
+export function defaultView(uri: string, entries: Entry[], places: Place[]): View {
+  const place = places.find((place) => place.uri === uri);
+  const pictured = ["user-home", "folder-pictures", "folder-videos"].includes(place?.icon ?? "");
+  return pictured || mostlyMedia(entries, (entry) => !entry.directory && !entry.hidden) ? "grid" : "list";
 }
 
-export function preferences(app: Browser, apply: (mode: Mode) => void, columns: () => boolean) {
+export function preferences(app: Browser) {
   const initial = feed<Layout>("rover.layout");
   const [fields, setFields] = createSignal(defaults);
   const sizing = gridSize();
-  const modes = new Map<string, Mode>();
+  const modes = new Map<string, View>();
   createEffect(() => {
     const data = initial();
     if (!data) return;
@@ -44,7 +44,7 @@ export function preferences(app: Browser, apply: (mode: Mode) => void, columns: 
       app.showHidden(data.showHidden ?? false);
       app.folderSort.sortBy(orders[data.sortBy ?? "name"]);
       app.folderSort.reverse(data.sortAsc === false);
-      if (data.gridSize && steps.includes(data.gridSize)) sizing.setGrid(data.gridSize);
+      if (data.gridSize && sizes.includes(data.gridSize)) sizing.setGrid(data.gridSize);
     });
   });
   createEffect(() => {
@@ -54,9 +54,9 @@ export function preferences(app: Browser, apply: (mode: Mode) => void, columns: 
     const places = app.places();
     if (!places || app.special()) return;
     untrack(() => {
-      if (columns()) return;
+      if (app.mode() === "columns") return;
       const { address, entries } = app.folder()!;
-      apply(modes.get(address) ?? layout.folderViewModes?.[address] ?? defaultView(uri, entries, places));
+      app.show(modes.get(address) ?? layout.folderViewModes?.[address] ?? defaultView(uri, entries, places));
     });
   });
   let last = "";
@@ -75,28 +75,26 @@ export function preferences(app: Browser, apply: (mode: Mode) => void, columns: 
     if (last && last !== next) post("rover.layout", value);
     last = next;
   });
-  function view(mode: Mode) {
+  function view(mode: View) {
     const path = app.folder()?.address;
     if (!path || app.special()) return;
-    apply(mode);
+    app.show(mode);
     modes.set(path, mode);
     post("rover.mode", [path, mode]);
   }
-  const { grid, zoom, zoomKey, smallest, largest } = sizing;
-  return { view, grid, zoom, zoomKey, smallest, largest, fields, setFields };
+  const { grid, setGrid, zoom, zoomKey } = sizing;
+  return { view, grid, setGrid, zoom, zoomKey, fields, setFields };
 }
 
 export function gridSize() {
   const [grid, setGrid] = createSignal(88);
   function zoom(by: number) {
-    setGrid((size) => (by === 0 ? 88 : steps[Math.max(0, Math.min(steps.length - 1, steps.indexOf(size) + by))]!));
+    setGrid((size) => (by === 0 ? 88 : sizes[Math.max(0, Math.min(sizes.length - 1, sizes.indexOf(size) + by))]!));
   }
   function zoomKey(key: string) {
     if (["plus", "equal", "KP_Add"].includes(key)) zoom(1);
     if (["minus", "KP_Subtract"].includes(key)) zoom(-1);
     if (key === "0") zoom(0);
   }
-  const smallest = () => grid() === steps[0];
-  const largest = () => grid() === steps.at(-1);
-  return { grid, setGrid, zoom, zoomKey, smallest, largest };
+  return { grid, setGrid, zoom, zoomKey };
 }

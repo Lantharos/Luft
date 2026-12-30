@@ -218,6 +218,7 @@ rover-chooser-missing-folder = There’s no folder at { $path }
 ## Right-click menu
 
 rover-menu-share = Share
+rover-menu-show-in-folder = Show in folder
 rover-menu-more = More
 rover-menu-quick-look = Quick Look
 rover-menu-open-in = Open in

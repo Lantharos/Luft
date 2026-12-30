@@ -32,3 +32,9 @@ impl App<'_> {
         }
     }
 }
+
+pub(crate) fn follow_system() {
+    for category in [libc::LC_CTYPE, libc::LC_COLLATE] {
+        unsafe { libc::setlocale(category, c"".as_ptr()) };
+    }
+}

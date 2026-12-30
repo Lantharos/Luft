@@ -1,11 +1,14 @@
+pub(super) mod snippet;
+mod syntax;
+
 use std::io::Read;
 
 use gio::{Cancellable, File, glib, prelude::*};
 use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 use serde::Serialize;
-
-use super::{pages, syntax};
 use url::Url;
+
+use super::pages;
 
 #[derive(Serialize, Default)]
 pub struct Text {

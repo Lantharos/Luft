@@ -7,7 +7,7 @@ import { trimTrailingSlash } from '#lib/utils/paths.js';
 import type { ChooserState } from '../chooser.svelte';
 import type { FileManager } from '../manager.svelte';
 import { ListMotion } from './motion.svelte';
-import { TypeSelect } from '../../../../adler/navigation/typing';
+import { TypeSelect } from './typing';
 
 export interface Viewport {
 	columns(): number;

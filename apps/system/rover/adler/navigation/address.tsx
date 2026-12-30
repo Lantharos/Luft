@@ -55,7 +55,7 @@ export function Address({ id, app, tabs }: { id: symbol; app: Browser; tabs: Tab
       untrack(() => app.ask({ type: "error", message: message || t("rover-connect-invalid-address") }));
   });
   onKey((key) => {
-    if (dialogOpen() || app.menu()) return;
+    if (dialogOpen()) return;
     if (key.ctrl && key.key === "l") start();
     else if (!textFocused() && key.ctrl && !key.shift && key.key === "d" && canPin()) pin();
     else if (!textFocused() && key.key === "slash") {

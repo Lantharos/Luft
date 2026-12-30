@@ -60,6 +60,7 @@ fn host<Handler: FnMut(&str, &str) + 'static>(
     interface: Interface,
     start: impl FnOnce(Sender) -> Handler + Send + 'static,
 ) -> Result<(), adler::Error> {
+    locale::follow_system();
     let slug = app.slug;
     let app_id = format!("com.lantharos.{slug}.adler");
     let session = if role.is_none() {

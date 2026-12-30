@@ -1,46 +1,48 @@
+import { Button, Empty, t } from "@luft/kontur";
 import type { Browser } from "../model.ts";
-import { Button, colors, Icon, t } from "@luft/kontur";
-
-type Action = { action: string; run: () => void } | { action?: never; run?: never };
-
-export function EmptyState(props: { icon: string; title: string; message?: string } & Action) {
-  return (
-    <view class="absolute inset-0 flex-col items-center justify-center gap-4 px-6">
-      <Icon name={props.icon} color={colors.muted} size={54} />
-      <view class="flex-col gap-1.5 items-center" style={{ maxWidth: 345 }}>
-        <view class="text-label font-semibold text-center">{props.title}</view>
-        {props.message && <view class="text-body text-muted text-center">{props.message}</view>}
-      </view>
-      {props.run && <Button label={props.action} onClick={props.run} />}
-    </view>
-  );
-}
 
 export function FolderFailure({ app }: { app: Browser }) {
   const error = app.folder()!.error!;
   if (error.kind === "other")
     return (
-      <EmptyState
+      <Empty
         icon="circle-alert"
         title={t("rover-empty-failed-title")}
-        message={error.message}
-        action={t("rover-more-refresh")}
-        run={app.reload}
+        detail={error.message}
+        action={<Button label={t("rover-more-refresh")} onClick={app.reload} />}
       />
     );
   const home = app.places()?.find((place) => place.icon === "user-home");
   const denied = error.kind === "denied";
   const action = app.previous().length
-    ? { action: t("rover-empty-go-back"), run: app.back }
+    ? { label: t("rover-empty-go-back"), onClick: app.back }
     : home && home.uri !== app.location()
-      ? { action: t("rover-empty-go-home"), run: () => app.visit(home.uri) }
-      : { action: t("rover-more-refresh"), run: app.reload };
+      ? { label: t("rover-empty-go-home"), onClick: () => app.visit(home.uri) }
+      : { label: t("rover-more-refresh"), onClick: app.reload };
   return (
-    <EmptyState
+    <Empty
       icon={denied ? "lock" : "folder-x"}
       title={t(denied ? "rover-empty-denied-title" : "rover-empty-missing-title")}
-      message={t(denied ? "rover-empty-denied-message" : "rover-empty-missing-message")}
-      {...action}
+      detail={t(denied ? "rover-empty-denied-message" : "rover-empty-missing-message")}
+      action={<Button {...action} />}
     />
   );
+}
+
+export function EmptyFolder({ app }: { app: Browser }) {
+  return () => {
+    const folder = app.folder();
+    if (!folder) return;
+    if (folder.error) return <FolderFailure app={app} />;
+    if (app.trash()) return <Empty icon="user-trash" title={t("rover-trash-empty")} />;
+    if (app.location() === "recent:///")
+      return <Empty icon="document-open-recent" title={t("rover-empty-recent-title")} />;
+    return (
+      <Empty
+        icon="folder-open"
+        title={t("rover-empty-folder-title")}
+        action={!app.virtual() && <Button label={t("rover-new-folder")} onClick={() => app.create("folder")} />}
+      />
+    );
+  };
 }

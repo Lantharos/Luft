@@ -1,8 +1,6 @@
 import { createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, t } from "@luft/kontur";
+import { Button, Dialog, t, type MenuItem } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
-import type { Item } from "../actions.tsx";
-export type { Item };
 
 type Panel = (app: Browser) => Child;
 interface Response {
@@ -21,7 +19,7 @@ export function show(render: Panel) {
 export function close() {
   change(null);
 }
-export const item = (key: string, icon: string, run: () => void): Item => ({ label: t(key), icon, run });
+export const item = (key: string, icon: string, run: () => void): MenuItem => ({ label: t(key), icon, run });
 export function uri(path: string) {
   return "file://" + path.split("/").map(encodeURIComponent).join("/");
 }

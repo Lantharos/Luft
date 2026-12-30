@@ -1,3 +1,6 @@
+pub(super) mod folders;
+pub(super) mod shapes;
+
 use std::sync::Arc;
 
 use gio::glib;

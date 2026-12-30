@@ -1,7 +1,6 @@
 import { createMemo, createSignal, quit, type Accessor } from "@lantharos/adler";
-import { colors, Icon, squeeze, TextField, t } from "@luft/kontur";
+import { colors, Icon, Select, squeeze, TextField, t } from "@luft/kontur";
 import type { Config, Folder } from "./main.tsx";
-import { PickerMenu } from "./menu.tsx";
 
 const period = 18 * Math.SQRT2;
 const tileWidth = 20 * period;
@@ -113,17 +112,11 @@ export function ChooserBar(props: BarProps) {
           </view>
           {config.filters.length > 0 && (
             <view class="items-center min-w-0" style={{ maxWidth: "56%" }}>
-              <PickerMenu
+              <Select
                 label={t("rover-chooser-filter")}
-                side="top"
-                items={() =>
-                  config.filters.map((option, i) => ({
-                    label: option.name,
-                    icon: props.filter() === i ? "check" : "",
-                    run: () => props.setFilter(i),
-                  }))
-                }
-                text={() => config.filters[props.filter()!]!.name}
+                options={config.filters.map((option, i) => [i, option.name] as const)}
+                current={() => props.filter()!}
+                choose={props.setFilter}
               />
             </view>
           )}

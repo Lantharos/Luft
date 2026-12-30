@@ -10,6 +10,7 @@ export function quota(usage?: Usage | null) {
   if (!usage?.total) return;
   return {
     fraction: usage.used / usage.total,
+    low: usage.used >= usage.total * 0.9,
     label: t("rover-drive-summary", { free: bytes(Math.max(0, usage.total - usage.used)), total: bytes(usage.total) }),
   };
 }

@@ -3,7 +3,7 @@ import { bytes, Button, Dialog, Icon, Spinner, Switch, t } from "@luft/kontur";
 import { DefaultApp } from "../connections/apps.tsx";
 import { Art } from "../listing/art.tsx";
 import { kind, label, type Browser, type Entry, type Place } from "../model.ts";
-import type { Text } from "../preview/text.tsx";
+import type { Text } from "../preview/text/reading.tsx";
 import { Attribute } from "./attribute.tsx";
 import { Contents, overview } from "./overview.tsx";
 

@@ -1,7 +1,6 @@
 import { createMemo, createSignal, measureText } from "@lantharos/adler";
-import { Button, Segmented, t } from "@luft/kontur";
-import { PickerMenu } from "../chooser/menu.tsx";
-import { devices } from "../navigation/sidebar.tsx";
+import { Button, Segmented, Select, t } from "@luft/kontur";
+import { devices } from "../sidebar/index.tsx";
 import type { Browser } from "../model.ts";
 
 function driveName(uri: string) {
@@ -36,19 +35,7 @@ function TrashLocation({ app }: { app: Browser }) {
           );
         if (wide())
           return <Segmented label={label} options={options()} current={app.trashRoot} choose={app.chooseTrash} />;
-        return (
-          <PickerMenu
-            label={label}
-            text={() => driveName(app.trashRoot())}
-            items={() =>
-              options().map(([uri, label]) => ({
-                label,
-                icon: app.trashRoot() === uri ? "check" : "",
-                run: () => app.chooseTrash(uri),
-              }))
-            }
-          />
-        );
+        return <Select label={label} options={options()} current={app.trashRoot} choose={app.chooseTrash} />;
       }}
     </view>
   );

@@ -2,8 +2,8 @@ import { createSignal, feed, onKey, post } from "@lantharos/adler";
 import { bytes, Button, DialogSurface, enter, IconButton, Spinner, t } from "@luft/kontur";
 import { Art, SymbolArt } from "../listing/art.tsx";
 import { kind, type Browser, type Entry } from "../model.ts";
-import { Reading } from "../preview/text.tsx";
-import { documentPage, formatted, office, sourceUri } from "../preview/thumbnails.ts";
+import { Reading } from "../preview/text/reading.tsx";
+import { documentPage, formatted, office, sourceUri } from "../preview/pictures/thumbnails.ts";
 import { pagination, Preview, previewKind } from "../preview/view.tsx";
 import type { InspectionResult } from "./properties.tsx";
 

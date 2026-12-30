@@ -1,8 +1,9 @@
 import { createMemo, type Child } from "@lantharos/adler";
-import { Icon } from "@luft/kontur";
-import { dark, edge, metal } from "../shared/materials";
+import { Icon, materials } from "@luft/kontur";
 import { hardware } from "../shared/system";
 import { currentWallpaper } from "../wallpaper/current";
+
+const { dark, edge, metal } = materials;
 
 /** This computer, with its own wallpaper behind whatever else is on the screen. */
 export function ComputerPicture({ size = 1, children }: { size?: number; children?: Child }) {

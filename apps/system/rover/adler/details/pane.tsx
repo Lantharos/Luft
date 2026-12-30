@@ -3,7 +3,7 @@ import { Button, IconButton, Scroll, t } from "@luft/kontur";
 import { OpenWith } from "../connections/apps.tsx";
 import { Art } from "../listing/art.tsx";
 import { kind, label, when, type Browser, type Entry, type Place } from "../model.ts";
-import { Details, loadSnippet, Snippet } from "../preview/snippet.tsx";
+import { Details, loadSnippet, Snippet } from "../preview/text/snippet.tsx";
 import { Attribute } from "./attribute.tsx";
 import { Contents, Cover, overview } from "./overview.tsx";
 

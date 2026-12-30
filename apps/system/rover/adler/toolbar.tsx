@@ -1,6 +1,6 @@
-import { HistoryButtons, Segmented, ToolbarButton, t } from "@luft/kontur";
-import { ActionsMenu, sortItems } from "./actions.tsx";
-import { PickerMenu } from "./chooser/menu.tsx";
+import { HistoryButtons, MenuButton, Segmented, ToolbarButton, t, type MenuItem } from "@luft/kontur";
+import { moreMenu } from "./menus/files.ts";
+import { sortMenu } from "./menus/sort.ts";
 import type { Browser } from "./model.ts";
 import type { Tabs } from "./navigation/tabs.tsx";
 
@@ -10,7 +10,7 @@ type View = keyof typeof views;
 export function History({ app }: { app: Browser }) {
   return (
     <HistoryButtons
-      blocked={() => !!app.dialog() || !!app.menu()}
+      blocked={() => !!app.dialog()}
       back={app.back}
       forward={app.forward}
       canBack={() => !!app.previous().length}
@@ -28,6 +28,24 @@ export function History({ app }: { app: Browser }) {
   );
 }
 
+function newMenu(app: Browser, tabs: Tabs): MenuItem[][] {
+  const ctrl = t("rover-key-ctrl");
+  const tab = [{ label: t("rover-new-tab"), icon: "windows", run: () => tabs.add(), hint: `${ctrl}+T` }];
+  if (app.virtual()) return [tab];
+  return [
+    [
+      {
+        label: t("rover-new-folder"),
+        icon: "folder-plus",
+        run: () => app.create("folder"),
+        hint: `${ctrl}+${t("rover-key-shift")}+N`,
+      },
+      { label: t("rover-new-file"), icon: "file-plus", run: () => app.create("file") },
+    ],
+    tab,
+  ];
+}
+
 export function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
   return (
     <view class="items-center gap-1 shrink-0">
@@ -36,7 +54,7 @@ export function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
           <view class="mr-1">
             <Segmented<View>
               label={t("rover-view")}
-              current={() => (tabs.columns() ? "columns" : app.list() ? "list" : "grid")}
+              current={app.view}
               options={[
                 ["list", t("rover-view-list")],
                 ["grid", t("rover-view-grid")],
@@ -48,42 +66,20 @@ export function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
           </view>
         )
       }
-      <PickerMenu
+      <MenuButton
+        toolbar
         icon={() => (app.descending() ? "arrow-down-wide-narrow" : "arrow-up-narrow-wide")}
         label={t("rover-sort")}
-        items={() => sortItems(app, app.list() && !tabs.columns())}
+        groups={() => sortMenu(app, app.view() !== "columns")}
       />
-      <PickerMenu
-        icon="plus"
-        label={t("rover-new")}
-        items={() => [
-          ...(app.virtual()
-            ? []
-            : [
-                {
-                  label: t("rover-new-folder"),
-                  icon: "folder-plus",
-                  run: () => app.create("folder"),
-                  hint: `${t("rover-key-ctrl")}+${t("rover-key-shift")}+N`,
-                },
-                { label: t("rover-new-file"), icon: "file-plus", run: () => app.create("file") },
-              ]),
-          {
-            label: t("rover-new-tab"),
-            icon: "windows",
-            run: () => tabs.add(),
-            hint: `${t("rover-key-ctrl")}+T`,
-            divider: !app.virtual(),
-          },
-        ]}
-      />
+      <MenuButton toolbar icon="plus" label={t("rover-new")} groups={() => newMenu(app, tabs)} />
       <ToolbarButton
         icon="sidebar-show-right"
         label={t("rover-details")}
         selected={app.details}
         onClick={() => app.showDetails(!app.details())}
       />
-      <ActionsMenu app={app} tabs={tabs} />
+      <MenuButton toolbar icon="ellipsis" label={t("rover-more")} groups={() => moreMenu(app)} />
     </view>
   );
 }

@@ -11,10 +11,8 @@ import {
   open,
   post,
   type Accessor,
-  type Key,
 } from "@lantharos/adler";
-import { MenuChevron, MenuPopup, colors, Icon, Spinner, Switch, dialogOpen, focusSearch, t } from "@luft/kontur";
-import { EmptyState } from "../listing/empty.tsx";
+import { Button, colors, Empty, Icon, Select, Spinner, Switch, dialogOpen, focusSearch, t } from "@luft/kontur";
 import { classify, fileMark, fileTints, symbols } from "../listing/types.ts";
 import { label, type Browser } from "../model.ts";
 
@@ -48,70 +46,29 @@ const days = [0, 1, 7, 30, 365];
 const sizes = ["any", "small", "medium", "large"];
 const bounds = [{}, { maxSize: 999999 }, { minSize: 1000000, maxSize: 100000000 }, { minSize: 100000001 }];
 
-function Filter(props: {
+function Filter({
+  name,
+  options,
+  value,
+  set,
+}: {
   name: string;
-  icon: string;
   options: string[];
   value: Accessor<number>;
-  set: (n: number) => void;
-  narrow: Accessor<boolean>;
+  set: (index: number) => void;
 }) {
-  const option = (index: number) => t("rover-search-" + props.name + "-" + props.options[index]);
-  const [expanded, show] = createSignal(false);
-  const [highlight, pick] = createSignal(0);
-  function choose(index: number) {
-    show(false);
-    props.set(index);
-  }
-  function key({ key }: Key) {
-    const count = props.options.length;
-    if (key === "Escape") show(false);
-    if (key === "Up") pick((highlight() + count - 1) % count);
-    if (key === "Down") pick((highlight() + 1) % count);
-    if (key === "Home") pick(0);
-    if (key === "End") pick(count - 1);
-    if (key === "Return" || key === "KP_Enter") choose(highlight());
-  }
   return (
-    <view
-      class="items-center min-w-0 gap-2 rounded-row h-[33px] px-2.5 hover:bg-hover"
-      style={() => ({ background: expanded() || props.value() ? colors.selected : colors.raised })}
-      onClick={() => {
-        pick(props.value());
-        show(!expanded());
-      }}
-      accessibility={() => ({ role: "button", label: t("rover-search-" + props.name) + " " + option(props.value()) })}
-    >
-      {() => !props.narrow() && <Icon name={props.icon} size={15} color={colors.muted} />}
-      <view class="min-w-0 truncate text-caption">{() => option(props.value())}</view>
-      <MenuChevron open={expanded} />
-      {() =>
-        expanded() && (
-          <MenuPopup side="bottom" align="start" gap={5} width={188} onClose={() => show(false)} onKey={key}>
-            {props.options.map((_, i) => (
-              <view
-                class="items-center h-[33px] rounded-small px-2.5 gap-2"
-                style={() => ({ background: highlight() === i ? colors.selected : undefined })}
-                accessibility={{ role: "menuitem", label: option(i), checked: props.value() === i }}
-                onClick={() => choose(i)}
-                onHover={(over) => {
-                  if (over) pick(i);
-                }}
-              >
-                <view class="grow min-w-0 truncate text-body">{option(i)}</view>
-                {props.value() === i && <Icon name="check" size={15} />}
-              </view>
-            ))}
-          </MenuPopup>
-        )
-      }
-    </view>
+    <Select
+      label={t("rover-search-" + name)}
+      options={options.map((option, index) => [index, t(`rover-search-${name}-${option}`)] as const)}
+      current={value}
+      choose={set}
+    />
   );
 }
 
 export function SearchResults({ app }: { app: Browser }) {
   const text = app.query;
-  const [narrow, resize] = createSignal(false);
   const [selected, select] = createSignal(-1);
   const [kind, setKind] = createSignal(0);
   const [period, setPeriod] = createSignal(0);
@@ -215,13 +172,12 @@ export function SearchResults({ app }: { app: Browser }) {
   return (
     <view
       class="flex-col grow min-h-0 min-w-0 px-5"
-      onLayout={(w) => resize(w < 540)}
       accessibility={() => ({ role: "group", label: t("rover-search-title", { folder: label(app.current()!) }) })}
     >
       <view class="gap-2 items-center flex-wrap shrink-0 mt-1 mb-3">
-        <Filter icon="files" name="kind" options={kinds} value={kind} set={setKind} narrow={narrow} />
-        <Filter icon="calendar" name="modified" options={periods} value={period} set={setPeriod} narrow={narrow} />
-        <Filter icon="drive-harddisk" name="size" options={sizes} value={size} set={setSize} narrow={narrow} />
+        <Filter name="kind" options={kinds} value={kind} set={setKind} />
+        <Filter name="modified" options={periods} value={period} set={setPeriod} />
+        <Filter name="size" options={sizes} value={size} set={setSize} />
         <view class="grow items-center justify-end gap-3">
           <view class="min-w-0 truncate text-body">{t("rover-search-contents")}</view>
           <Switch label={t("rover-search-contents")} checked={contents} onChange={setContents} />
@@ -240,14 +196,13 @@ export function SearchResults({ app }: { app: Browser }) {
           !busy() &&
           !hits().length &&
           (ready() ? (
-            <EmptyState
+            <Empty
               icon="search"
               title={t("rover-search-nothing")}
-              action={t("rover-empty-clear-search")}
-              run={reset}
+              action={<Button label={t("rover-empty-clear-search")} onClick={reset} />}
             />
           ) : (
-            <EmptyState icon="search" title={t("rover-search-title", { folder: label(app.current()!) })} />
+            <Empty icon="search" title={t("rover-search-title", { folder: label(app.current()!) })} />
           ))
         }
         <For

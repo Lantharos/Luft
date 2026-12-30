@@ -10,11 +10,12 @@ export function createMarquee(options: {
   scroller: Scroller;
   geometry: Geometry;
   margin: number;
-  width: Accessor<number>;
+  /** How much there is above the items. */
+  above: Accessor<number>;
   /** Called as the drag begins, with what should stay selected. */
   begin: () => (indices: number[]) => void;
 }) {
-  const { scroller, geometry, margin, width, begin } = options;
+  const { scroller, geometry, margin, above, begin } = options;
   const [box, draw] = createSignal<{ left: number; top: number; width: number; height: number } | null>(null);
   let origin: { x: number; y: number; from: number } | undefined;
   let choose: ((indices: number[]) => void) | undefined;
@@ -30,7 +31,7 @@ export function createMarquee(options: {
     const right = Math.max(origin.x, point.x);
     const bottom = Math.max(origin.y, y);
     draw({ left, top, width: right - left, height: bottom - top });
-    const indices = geometry.touching(left - margin, right - margin, top, bottom, width());
+    const indices = geometry.touching(left - margin, right - margin, top - above(), bottom - above());
     const key = indices.join();
     if (key !== touched) choose(indices);
     touched = key;

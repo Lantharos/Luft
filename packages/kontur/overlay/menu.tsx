@@ -1,5 +1,6 @@
 import { createSignal, createSubmenu, untrack, type Child, type Key, type PopupProps } from "@lantharos/adler";
 import { Icon } from "../controls/icon.tsx";
+import { Spinner } from "../controls/spinner.tsx";
 import { colors } from "../theme/colors.ts";
 import { MenuChevron, MenuPopup } from "./popup.tsx";
 
@@ -14,7 +15,8 @@ export interface MenuItem {
   destructive?: boolean;
   disabled?: boolean;
   run?: () => void;
-  submenu?: () => MenuItem[][];
+  /** Null while its items are on their way. */
+  submenu?: () => MenuItem[][] | null;
 }
 
 interface MenuProps extends Pick<PopupProps, "side" | "align" | "gap" | "shift"> {
@@ -108,26 +110,26 @@ export function Menu({ groups, width, onClose, onDone = onClose, focusFirst, ...
         }}
         onClick={() => run(at)}
       >
-        {item.leading?.() ?? (item.icon ? <Icon name={item.icon} size={16} color={ink} /> : icons && <view class="w-4" />)}
+        {item.leading?.() ??
+          (item.icon ? <Icon name={item.icon} size={16} color={ink} /> : icons && <view class="w-4" />)}
         <view class="grow min-w-0 text-body truncate">{item.label}</view>
         {item.hint && <view class="pl-4 text-muted text-caption">{item.hint}</view>}
         {item.checked && <Icon name="check" size={15} color={colors.accent} />}
         {item.submenu && <MenuChevron side="right" open={() => child.active() === at} />}
-        {() =>
-          item.submenu &&
-          child.active() === at && (
-            <Menu
-              side="right"
-              align="start"
-              gap={7}
-              shift={-5}
-              groups={untrack(item.submenu)}
-              focusFirst={child.focusFirst()}
-              onClose={child.close}
-              onDone={onDone}
-            />
-          )
-        }
+        {() => {
+          if (!item.submenu || child.active() !== at) return;
+          const groups = item.submenu();
+          const beside = { side: "right", align: "start", gap: 7, shift: -5, onClose: child.close } as const;
+          return groups ? (
+            <Menu {...beside} groups={groups} focusFirst={child.focusFirst()} onDone={onDone} />
+          ) : (
+            <MenuPopup {...beside} onKey={({ key }) => (key === "Escape" || key === "Left") && child.close()}>
+              <view class="items-center justify-center" style={{ height: ROW }}>
+                <Spinner />
+              </view>
+            </MenuPopup>
+          );
+        }}
       </view>
     );
   };
@@ -154,10 +156,35 @@ export function Menu({ groups, width, onClose, onDone = onClose, focusFirst, ...
 }
 
 /** A menu at the pointer. Put it in the view that was right-clicked. */
-export function ContextMenu({ x, y, groups, onClose }: { x: number; y: number; groups: MenuItem[][]; onClose: () => void }): Child {
+export function ContextMenu({
+  x,
+  y,
+  groups,
+  onClose,
+}: {
+  x: number;
+  y: number;
+  groups: MenuItem[][];
+  onClose: () => void;
+}): Child {
   return (
     <view class="absolute size-px" style={{ inset: [y, null, null, x] }}>
       <Menu groups={groups} side="bottom" align="start" onClose={onClose} />
     </view>
   );
+}
+
+/** Opens a menu where a view was right-clicked. Give the view `onMenu` and put `menu` inside it. */
+export function createContextMenu(groups: () => MenuItem[][]) {
+  const [point, open] = createSignal<{ x: number; y: number; groups: MenuItem[][] } | null>(null);
+  return {
+    onMenu(x: number, y: number) {
+      const items = untrack(groups);
+      if (items.length) open({ x, y, groups: items });
+    },
+    menu: () => {
+      const at = point();
+      return at && <ContextMenu {...at} onClose={() => open(null)} />;
+    },
+  };
 }

@@ -1,6 +1,7 @@
 import type { Child } from "@lantharos/adler";
-import { colors } from "@luft/kontur";
-import { dark, paper, shadow, shell } from "../shared/materials";
+import { colors, materials } from "@luft/kontur";
+
+const { dark, paper, shadow, shell } = materials;
 
 const lines = [40, 48, 32];
 

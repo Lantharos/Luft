@@ -1,10 +1,7 @@
 mod document;
-mod folders;
 mod pages;
 mod pictures;
 mod player;
-mod snippet;
-mod syntax;
 pub(super) mod text;
 
 use crate::Sender;
@@ -23,7 +20,14 @@ enum Request {
     Counts {
         paths: Vec<String>,
     },
+    Shapes {
+        paths: Vec<String>,
+    },
     Thumbnails {
+        paths: Vec<String>,
+    },
+    /// Thumbnails for pictures shown larger than in a grid.
+    Photos {
         paths: Vec<String>,
     },
     Pictures {
@@ -50,7 +54,7 @@ enum Request {
     Snippet {
         uri: String,
         id: u32,
-        kind: snippet::Kind,
+        kind: text::snippet::Kind,
     },
     ClearSnippet,
     Close,
@@ -71,12 +75,16 @@ enum Preview {
 }
 
 pub fn worker(out: Sender) -> impl FnMut(&str) {
-    let mut thumbnails = None;
-    let mut folders = folders::worker(out.clone(), "preview.folder", folders::samples);
-    let mut counts = folders::worker(out.clone(), "preview.count", folders::count);
+    let mut small = thumbnails(out.clone(), "preview.thumbnails", ThumbnailSize::Large);
+    let mut photos = thumbnails(out.clone(), "preview.photos", ThumbnailSize::XLarge);
+    let mut shapes = pictures::shapes::worker(out.clone());
+    let mut folders =
+        pictures::folders::worker(out.clone(), "preview.folder", pictures::folders::samples);
+    let mut counts =
+        pictures::folders::worker(out.clone(), "preview.count", pictures::folders::count);
     let mut session = None;
     let mut pictures = None;
-    let mut snippet = snippet::worker(out.clone());
+    let mut snippet = text::snippet::worker(out.clone());
     move |json| {
         let Ok(request) = serde_json::from_str::<Request>(json) else {
             return;
@@ -84,20 +92,9 @@ pub fn worker(out: Sender) -> impl FnMut(&str) {
         match request {
             Request::Folders { paths } => folders(paths),
             Request::Counts { paths } => counts(paths),
-            Request::Thumbnails { paths } => {
-                let worker = thumbnails.get_or_insert_with(|| {
-                    let out = out.clone();
-                    Thumbnails::with_renderer(
-                        "com.lantharos.rover",
-                        Some(Renderer {
-                            allows: thumbnail_allowed,
-                            render: document::thumbnail,
-                        }),
-                        move |batch| out.send("preview.thumbnails", &batch),
-                    )
-                });
-                worker.request(paths, ThumbnailSize::Large);
-            }
+            Request::Shapes { paths } => shapes(paths),
+            Request::Thumbnails { paths } => small(paths),
+            Request::Photos { paths } => photos(paths),
             Request::Pictures { id, urls } => {
                 drop(pictures.take());
                 if !urls.is_empty() {
@@ -149,6 +146,25 @@ pub fn worker(out: Sender) -> impl FnMut(&str) {
                 }
             }
         }
+    }
+}
+
+fn thumbnails(out: Sender, topic: &'static str, size: ThumbnailSize) -> impl FnMut(Vec<String>) {
+    let mut worker = None;
+    move |paths| {
+        worker
+            .get_or_insert_with(|| {
+                let out = out.clone();
+                Thumbnails::with_renderer(
+                    "com.lantharos.rover",
+                    Some(Renderer {
+                        allows: thumbnail_allowed,
+                        render: document::thumbnail,
+                    }),
+                    move |batch| out.send(topic, &batch),
+                )
+            })
+            .request(paths, size);
     }
 }
 

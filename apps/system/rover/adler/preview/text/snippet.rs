@@ -1,13 +1,13 @@
 use gio::{File, glib, prelude::*};
 use serde::{Deserialize, Serialize};
 
-use super::{Sender, document, player, text};
+use super::super::{Sender, document, player};
 
 const SLOT: &str = "rover.snippet";
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub(super) enum Kind {
+pub enum Kind {
     Video,
     Audio,
     Pdf,
@@ -24,7 +24,7 @@ struct Snippet {
     details: rover_lib::FileDetails,
     dimensions: Option<(i32, i32)>,
     duration: Option<u64>,
-    text: Option<text::Text>,
+    text: Option<super::Text>,
     picture: bool,
 }
 
@@ -50,7 +50,7 @@ fn inspect((uri, id, kind): Request) -> Option<(Snippet, Option<adler::Image>)> 
                 media = player::probe(&uri, matches!(kind, Kind::Video)).unwrap_or_default();
             }
             Kind::Text | Kind::Formatted => {
-                text = text::read(&file, matches!(kind, Kind::Formatted), true)
+                text = super::read(&file, matches!(kind, Kind::Formatted), true)
                     .ok()
                     .flatten();
             }
@@ -68,7 +68,7 @@ fn inspect((uri, id, kind): Request) -> Option<(Snippet, Option<adler::Image>)> 
     Some((snippet, media.image))
 }
 
-pub(super) fn worker(out: Sender) -> impl FnMut(Option<Request>) {
+pub fn worker(out: Sender) -> impl FnMut(Option<Request>) {
     let mut pending: Option<glib::JoinHandle<()>> = None;
     move |request| {
         if let Some(handle) = pending.take() {

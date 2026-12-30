@@ -1,9 +1,9 @@
 import type { Accessor } from "@lantharos/adler";
 import { Sidebar, SidebarItem, t } from "@luft/kontur";
 import { label, type Place } from "../model.ts";
-import { folderTint } from "../navigation/look.tsx";
-import { places } from "../navigation/places.tsx";
-import { capacity, MountedDrives } from "../navigation/sidebar.tsx";
+import { folderTint } from "../sidebar/look.tsx";
+import { places } from "../sidebar/places.tsx";
+import { capacity, MountedDrives } from "../sidebar/index.tsx";
 
 export function PickerSidebar(props: {
   places: Place[];

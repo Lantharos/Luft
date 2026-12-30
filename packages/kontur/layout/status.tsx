@@ -7,11 +7,24 @@ import { t } from "../theme/locale.ts";
 import { enter } from "../theme/motion.ts";
 
 /** Fills a page or pane that has nothing to list. */
-export function Empty({ icon, title, action }: { icon: string; title: string; action?: Child }) {
+export function Empty({
+  icon,
+  title,
+  detail,
+  action,
+}: {
+  icon: string;
+  title: string;
+  detail?: string;
+  action?: Child;
+}) {
   return (
     <view class="grow flex-col items-center justify-center gap-4 py-16 px-6">
       <Icon name={icon} size={36} color={colors.muted} />
-      <view class="text-label font-medium text-muted text-center">{title}</view>
+      <view class="flex-col items-center gap-1.5" style={{ maxWidth: 360 }}>
+        <view class="text-label font-medium text-muted text-center">{title}</view>
+        {detail && <view class="text-body text-muted text-center">{detail}</view>}
+      </view>
       {action}
     </view>
   );

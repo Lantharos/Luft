@@ -1,6 +1,6 @@
 import { colors, enter, Icon } from "@luft/kontur";
 import type { Accessor, Color } from "@lantharos/adler";
-import { thumbnail, type Sample } from "../preview/thumbnails";
+import { thumbnail, type Sample } from "../preview/pictures/thumbnails";
 import { classify, folderColor, symbols } from "./types";
 
 const marks: Record<string, string> = {

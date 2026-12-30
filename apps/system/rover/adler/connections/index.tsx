@@ -17,5 +17,5 @@ export function openLocked(entry: Entry) {
   return true;
 }
 export function connectionItems(app: Browser, entries: Entry[]) {
-  return [...cloudItems(app, entries), ...vaultItems(app, entries)];
+  return [...cloudItems(app, entries), vaultItems(app, entries)];
 }

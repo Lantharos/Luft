@@ -1,10 +1,16 @@
 import { batch, createMemo, createSignal, untrack, type Accessor } from "@lantharos/adler";
 
+interface Options<T> {
+  multiple?: boolean;
+  /** Whether an item can be selected, on its own or as one of several. */
+  allows?: (item: T, several: boolean) => boolean;
+}
+
 /** Which items of a list are selected, and where the keyboard is among them. */
 export function createSelection<T, K>(
   items: Accessor<readonly T[]>,
   by: (item: T) => K,
-  { multiple = true }: { multiple?: boolean } = {},
+  { multiple = true, allows = () => true }: Options<T> = {},
 ) {
   const [marked, mark] = createSignal<ReadonlySet<K>>(new Set());
   const [lead, setLead] = createSignal<K | null>(null);
@@ -24,7 +30,13 @@ export function createSelection<T, K>(
     return [...keys()].map((key) => all[place(key)]!);
   });
 
-  function set(next: Iterable<K>, at: K | null, from = at) {
+  function set(wanted: K[], at: K | null, from = at) {
+    const all = untrack(items);
+    const next = wanted.filter((key) => {
+      const item = all[untrack(() => place(key))];
+      return item === undefined || allows(item, wanted.length > 1);
+    });
+    if (wanted.length && !next.length) return;
     batch(() => {
       mark(new Set(next));
       setLead(() => at);
@@ -39,7 +51,7 @@ export function createSelection<T, K>(
     if (!multiple) return select(key);
     const next = new Set(untrack(keys));
     if (!next.delete(key)) next.add(key);
-    set(next, key);
+    set([...next], key);
   }
   /** Selects everything between where the selection began and this item. */
   function extend(key: K) {
@@ -60,6 +72,8 @@ export function createSelection<T, K>(
     by,
     multiple,
     keys,
+    /** What was last selected, including items that have gone since. */
+    marked,
     index,
     target,
     items: selected,

@@ -1,10 +1,9 @@
 import { createEffect, createMemo, createSignal, feed, open, post } from "@lantharos/adler";
-import { SidebarItem, WindowDragRegion, colors, t } from "@luft/kontur";
-import { ContextMenu, type Item } from "../actions.tsx";
+import { createContextMenu, SidebarItem, WindowDragRegion, colors, t, type MenuItem } from "@luft/kontur";
 import { type Browser, type Entry, label } from "../model.ts";
-import { sidebar, type Pin } from "./address.tsx";
+import { sidebar, type Pin } from "../navigation/address.tsx";
 import { folderTint } from "./look.tsx";
-import type { Tabs } from "./tabs.tsx";
+import type { Tabs } from "../navigation/tabs.tsx";
 
 const keys: Record<string, string> = {
   "user-home": "home",
@@ -55,42 +54,28 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const [receiving, receive] = createSignal(false);
   const [insertion, insert] = createSignal<number | null>(null);
   let heights: number[] = [];
-  let at: [number, number] = [0, 0];
-  let target: Pin | undefined;
   const offset = (i: number) => heights.slice(0, i).reduce((a, b) => a + b, 0);
-  function menu(x: number, y: number, place?: Pin) {
-    if (app.busy() || (!place && !list().hidden.length)) return;
-    target = place;
-    at = [x, y];
-    app.setMenu("places");
+  const hiddenPlaces = (): MenuItem[] =>
+    list().hidden.map((entry) => ({
+      label: t("rover-place-show", { name: label(entry) }),
+      icon: entry.icon,
+      run: () => restore(entry.key),
+    }));
+  function choices(place: Pin): MenuItem[][] {
+    const { uri, key, directory } = place;
+    const opening: MenuItem[] = [{ label: t("rover-open"), icon: "folder-open", run: () => visit(app, place) }];
+    if (directory)
+      opening.push({ label: t("rover-place-open-in-new-tab"), icon: "windows", run: () => tabs.add(place) });
+    if (uri.startsWith("file:"))
+      opening.push({ label: t("rover-menu-properties"), icon: "info", run: () => post("rover.placeInfo", uri) });
+    const removal = {
+      label: t("rover-menu-remove-from-sidebar"),
+      icon: "minus",
+      run: () => post("rover.sidebar", { action: "remove", key }),
+    };
+    return [opening, [removal], hiddenPlaces()].filter((group) => group.length > 0);
   }
-  function choices() {
-    const items: Item[] = [];
-    const place = target;
-    if (place) {
-      const { uri, key } = place;
-      items.push({ label: t("rover-open"), icon: "folder-open", run: () => visit(app, place) });
-      if (place.directory)
-        items.push({ label: t("rover-place-open-in-new-tab"), icon: "windows", run: () => tabs.add(place) });
-      if (uri.startsWith("file:"))
-        items.push({ label: t("rover-menu-properties"), icon: "info", run: () => post("rover.placeInfo", uri) });
-      items.push({
-        divider: true,
-        label: t("rover-menu-remove-from-sidebar"),
-        icon: "minus",
-        run: () => post("rover.sidebar", { action: "remove", key }),
-      });
-    }
-    list().hidden.forEach((entry, i) =>
-      items.push({
-        divider: i === 0,
-        label: t("rover-place-show", { name: label(entry) }),
-        icon: entry.icon,
-        run: () => restore(entry.key),
-      }),
-    );
-    return items;
-  }
+  const rest = createContextMenu(() => [hiddenPlaces()].filter((group) => group.length > 0));
   function add(uris: string[]) {
     receive(false);
     const { rows, hidden } = list();
@@ -109,6 +94,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
       !!prev &&
       (prev.key === "recent" || place.key === "trash" || prev.key.startsWith("/") !== place.key.startsWith("/"));
     const [over, hover] = createSignal(false);
+    const { onMenu, menu } = createContextMenu(() => choices(place));
     let start = 0;
     return (
       <view
@@ -116,7 +102,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
         onLayout={(_, height) => {
           heights[i] = height;
         }}
-        onMenu={(x, y) => menu(x, y + offset(i), place)}
+        onMenu={onMenu}
         onFiles={place.directory ? app.dropTarget(place.uri, () => app.visit(place.uri), hover) : undefined}
         onMiddleClick={() => (place.directory ? tabs.add(place) : open(place.uri))}
         onDrag={{
@@ -152,6 +138,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
             <view class="absolute top-0 left-2 right-2 h-0.5 rounded-full" style={{ background: colors.accent }} />
           )
         }
+        {menu}
       </view>
     );
   }
@@ -163,7 +150,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
       }}
       <view
         class="grow shrink-0 min-h-9 justify-center items-center rounded-row"
-        onMenu={(x, y) => menu(x, y + offset(list().rows.length))}
+        onMenu={rest.onMenu}
         onFiles={{ hover: receive, drop: add }}
         style={() => ({ background: receiving() ? colors.selected : undefined })}
       >
@@ -174,8 +161,8 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
             <view class="absolute top-0 left-2 right-2 h-0.5 rounded-full" style={{ background: colors.accent }} />
           )
         }
+        {rest.menu}
       </view>
-      <ContextMenu app={app} id="places" point={() => at} choices={choices} />
     </view>
   );
 }

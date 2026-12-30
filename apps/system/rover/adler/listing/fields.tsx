@@ -1,8 +1,8 @@
 import { batch, createMemo, createSignal, For, type Accessor } from "@lantharos/adler";
-import { MenuPopup, Icon, colors, t } from "@luft/kontur";
+import { createContextMenu, Icon, colors, t } from "@luft/kontur";
 import { defaults, type Column } from "../navigation/preferences.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
-import { folderCount } from "../preview/thumbnails.ts";
+import { folderCount } from "../preview/pictures/thumbnails.ts";
 import { kind, when, type Browser, type Entry } from "../model.ts";
 
 const sort = (id: Column["id"]) => (id === "date" ? "modified" : id);
@@ -53,7 +53,14 @@ export function Head({
   fields: Fields;
   inset?: boolean;
 }) {
-  const [menu, show] = createSignal(false);
+  const { onMenu, menu } = createContextMenu(() => [
+    fields.all().map((column) => ({
+      label: fields.label(sort(column.id)),
+      checked: column.visible,
+      run: () => fields.update(column, { visible: !column.visible }),
+    })),
+    [{ label: t("rover-list-reset-columns"), run: fields.reset }],
+  ]);
   function header(item?: Accessor<Column>) {
     const field = item ? sort(item().id) : "name";
     const name = () => fields.label(field);
@@ -125,39 +132,14 @@ export function Head({
     <view
       class="items-center h-8 px-2.5 mb-1.5 gap-2.5 shrink-0"
       style={{ margin: inset ? undefined : [0, 20, 6, 20] }}
-      onMenu={() => show(true)}
+      onMenu={onMenu}
     >
       <view class="absolute bottom-0 left-0 right-0 h-px bg-line" />
       {header()}
       <For each={fields.visible} by={(c) => c.id}>
         {(item) => header(item)}
       </For>
-      {() =>
-        menu() && (
-          <MenuPopup side="bottom" align="end" onClose={() => show(false)} width={205}>
-            {() =>
-              fields.all().map((column) => (
-                <view
-                  class="h-8 items-center gap-2 hover:bg-hover px-2 rounded-small text-body"
-                  onClick={() => fields.update(column, { visible: !column.visible })}
-                >
-                  {column.visible ? <Icon name="check" size={15} /> : <view class="w-[15px]" />}
-                  {fields.label(sort(column.id))}
-                </view>
-              ))
-            }
-            <view
-              class="h-8 items-center hover:bg-hover px-2 rounded-small text-body"
-              onClick={() => {
-                fields.reset();
-                show(false);
-              }}
-            >
-              {t("rover-list-reset-columns")}
-            </view>
-          </MenuPopup>
-        )
-      }
+      {menu}
     </view>
   );
 }

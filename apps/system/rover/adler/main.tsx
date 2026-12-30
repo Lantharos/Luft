@@ -1,9 +1,9 @@
 import { AppDialogs } from "./connections/apps.tsx";
-import { FolderStyle } from "./navigation/look.tsx";
+import { FolderStyle } from "./sidebar/look.tsx";
 import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
 import { searchShortcut, SearchResults } from "./navigation/search.tsx";
-import { bytes, PageTransition, SidePanel, Button, Dialog, Shell, t } from "@luft/kontur";
-import { FileDialogs } from "./actions.tsx";
+import { bytes, PageTransition, SidePanel, Slider, Button, Dialog, Shell, t } from "@luft/kontur";
+import { FileDialogs } from "./dialogs/index.tsx";
 import { Progress } from "./files/progress.tsx";
 import { DetailsPane } from "./details/pane.tsx";
 import { Actions, History } from "./toolbar.tsx";
@@ -11,12 +11,13 @@ import { Files } from "./files.tsx";
 import { browser, type Browser } from "./model.ts";
 import { Address } from "./navigation/address.tsx";
 import { Columns } from "./navigation/columns.tsx";
-import { DriveNotice, Sidebar, driveDialog } from "./navigation/sidebar.tsx";
+import { DriveNotice, Sidebar, driveDialog } from "./sidebar/index.tsx";
 import { ServerDialogs } from "./navigation/server.tsx";
 import { ConnectionDialogs } from "./connections/index.tsx";
-import { tabs, TabStrip } from "./navigation/tabs.tsx";
+import { sizes } from "./navigation/preferences.ts";
+import { tabs, TabStrip, type Tabs } from "./navigation/tabs.tsx";
 
-function Status({ app }: { app: Browser }) {
+function Status({ app, tabs }: { app: Browser; tabs: Tabs }) {
   return (
     <view class="items-center gap-4 h-9 px-6 shrink-0">
       <view class="text-caption text-muted grow min-w-0 truncate">
@@ -37,6 +38,20 @@ function Status({ app }: { app: Browser }) {
           return size && t("rover-status-free", { size });
         }}
       </view>
+      {() =>
+        app.view() === "grid" && (
+          <view class="w-24">
+            <Slider
+              label={t("rover-more-icon-size")}
+              current={() => sizes.indexOf(tabs.grid())}
+              apply={(step) => tabs.setGrid(sizes[step]!)}
+              max={sizes.length - 1}
+              step={1}
+              format={(step) => `${sizes[step]}`}
+            />
+          </view>
+        )
+      }
     </view>
   );
 }
@@ -106,12 +121,12 @@ export function Main() {
             <PageTransition
               location={app.location}
               depth={() => app.previous().length}
-              view={() => (app.searching() ? "search" : windows.columns() ? "columns" : app.list() ? "list" : "grid")}
+              view={() => (app.searching() ? "search" : app.view())}
             >
               {() =>
                 app.searching() ? (
                   <SearchResults app={app} />
-                ) : windows.columns() ? (
+                ) : app.view() === "columns" ? (
                   <Columns app={app} tabs={windows} />
                 ) : (
                   <Files app={app} tabs={windows} />
@@ -119,7 +134,7 @@ export function Main() {
               }
             </PageTransition>
           </view>
-          {() => !app.searching() && <Status app={app} />}
+          {() => !app.searching() && <Status app={app} tabs={windows} />}
         </view>
         <SidePanel open={() => !app.searching() && app.details()} overlay={compact}>
           {() => <DetailsPane app={app} />}

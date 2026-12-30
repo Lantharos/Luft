@@ -1,5 +1,6 @@
-import { colors, Icon } from "@luft/kontur";
-import { dark, metal, shell } from "../../shared/materials";
+import { colors, Icon, materials } from "@luft/kontur";
+
+const { dark, metal, shell } = materials;
 
 const WIDTH = 176;
 const HEIGHT = 132;

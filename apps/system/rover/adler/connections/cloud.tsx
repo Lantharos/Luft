@@ -1,8 +1,8 @@
 import { copyText, createSignal, feed, open, type Key } from "@lantharos/adler";
-import { Button, Dialog, Icon, NavItem, TextField, colors, t, language } from "@luft/kontur";
+import { Button, Dialog, Icon, NavItem, TextField, colors, t, language, type MenuItem } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
 import { addAccount, drives, holding } from "./drives.tsx";
-import { close, cloudAction, item, Message, path, show, task, uri, type Item } from "./state.tsx";
+import { close, cloudAction, item, Message, path, show, task, uri } from "./state.tsx";
 export { CloudDrives } from "./drives.tsx";
 
 interface Document {
@@ -142,7 +142,12 @@ export function documentShortcut(key: Key, entries: Entry[]) {
   if ((key.logo || key.ctrl) && key.key.toLowerCase() === "c") copyLinks(entries);
 }
 
-function documentItems(entry: Entry, doc: Document): Item[] {
+const removal = (entries: Entry[]): MenuItem => ({
+  ...item("rover-document-trash", "trash", () => trashDocuments(entries)),
+  destructive: true,
+});
+
+function documentItems(entry: Entry, doc: Document): MenuItem[][] {
   const file = path(entry);
   const save = () =>
     show(() => (
@@ -165,16 +170,19 @@ function documentItems(entry: Entry, doc: Document): Item[] {
       </Dialog>
     ));
   return [
-    { label: t("rover-document-open", { kind: doc.kind }), icon: "external-link", run: () => openCloud(entry) },
-    item("rover-menu-copy-link", "copy", () => copyText(doc.link)),
-    ...(doc.formats.length ? [item("rover-document-save-as", "download", save)] : []),
-    { ...item("rover-menu-rename", "pencil", () => rename(entry)), divider: true },
-    { ...item("rover-document-trash", "trash", () => trashDocuments([entry])), divider: true },
+    [
+      { label: t("rover-document-open", { kind: doc.kind }), icon: "external-link", run: () => openCloud(entry) },
+      item("rover-menu-copy-link", "copy", () => copyText(doc.link)),
+      ...(doc.formats.length ? [item("rover-document-save-as", "download", save)] : []),
+    ],
+    [item("rover-menu-rename", "pencil", () => rename(entry))],
+    [removal([entry])],
   ];
 }
 
-export function cloudItems(app: Browser, entries: Entry[]): Item[] {
-  if (!entries.length) return drives() && !app.virtual() ? [item("rover-cloud-add-account", "cloud", addAccount)] : [];
+export function cloudItems(app: Browser, entries: Entry[]): MenuItem[][] {
+  if (!entries.length)
+    return drives() && !app.virtual() ? [[item("rover-cloud-add-account", "cloud", addAccount)]] : [];
   const first = entries[0]!;
   const doc = documents.get(first);
   if (doc && entries.length === 1) return documentItems(first, doc);
@@ -183,12 +191,9 @@ export function cloudItems(app: Browser, entries: Entry[]): Item[] {
   if (!drive || !paths.every((p) => holding(p) === drive)) return [];
   if (entries.some(isCloudDocument))
     return entries.every(isCloudDocument)
-      ? [
-          item("rover-menu-copy-link", "copy", () => copyLinks(entries)),
-          { ...item("rover-document-trash", "trash", () => trashDocuments(entries)), divider: true },
-        ]
+      ? [[item("rover-menu-copy-link", "copy", () => copyLinks(entries))], [removal(entries)]]
       : [];
-  const result: Item[] = [];
+  const result: MenuItem[] = [];
   if (!entries.every((e) => state(e) === "local"))
     result.push(
       item("rover-menu-keep-on-device", "hard-drive-download", () =>
@@ -215,5 +220,5 @@ export function cloudItems(app: Browser, entries: Entry[]): Item[] {
         ),
       );
   }
-  return result;
+  return [result];
 }

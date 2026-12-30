@@ -1,6 +1,7 @@
-import { colors, Icon } from "@luft/kontur";
-import { dark, metal, shell } from "../shared/materials";
+import { colors, Icon, materials } from "@luft/kontur";
 import { ComputerPicture } from "../system/computer";
+
+const { dark, metal, shell } = materials;
 
 const lit = (on: boolean) => ({ background: on ? colors.accent : colors.control, settle: "smooth" as const });
 

@@ -7,6 +7,7 @@ import {
   For,
   onKey,
   onModifiers,
+  tone,
   untrack,
   type Accessor,
   type AdlerNode,
@@ -27,6 +28,9 @@ import type { Selection } from "./selection.ts";
 
 const DOUBLE = 400;
 const GAP = 6;
+const RING = 3;
+/** How far to scroll with Ctrl held for one step of zoom. */
+const ZOOM = 40;
 
 export interface ListProps<T, K> {
   label: string;
@@ -36,15 +40,29 @@ export interface ListProps<T, K> {
   children: (item: Accessor<T>) => Child;
   /** Lays items out as a grid with this many columns for the width it gets. */
   columns?: (width: number) => number;
+  /** Shows pictures in their own shapes, in rows about this tall that reach both edges. */
+  wall?: {
+    height: Accessor<number>;
+    /** How wide an item is for its height, or null for one that keeps to the columns. */
+    shape: (item: T) => number | null;
+    /** Whether an item covers its whole place, and is marked with a ring instead of a colour behind it. */
+    covers: (item: T) => boolean;
+  };
   /** Headings, in order, with how many items follow each. */
   sections?: Accessor<readonly ListSection[] | null>;
   /** Lets typing jump to an item. */
   name?: (item: T) => string;
   onOpen?: (item: T) => void;
   /** Opens on the first click, for choosing one item and moving on. */
-  openOnClick?: boolean;
+  openOnClick?: boolean | ((item: T) => boolean);
+  /** Takes the keys the list has no use for. */
+  onKey?: (key: Key) => boolean | void;
+  /** Scrolling with Ctrl held, one step at a time. */
+  onZoom?: (step: 1 | -1) => void;
   /** What a right click offers for these items, or for the list itself when there are none. */
   menu?: (items: T[]) => MenuItem[][];
+  /** Items that are on their way out, or can’t be chosen. */
+  faded?: (item: T) => boolean;
   /** Dropping, dragging out and middle clicks for one item. */
   item?: (item: T) => Pick<ViewProps, "onFiles" | "givesFiles" | "onMiddleClick">;
   onFiles?: ViewProps["onFiles"];
@@ -53,24 +71,39 @@ export interface ListProps<T, K> {
   /** Goes back to the top when this changes. */
   location?: Accessor<unknown>;
   empty?: Child;
+  /** Scrolls away above the items. */
+  lead?: Child;
   /** Space at both sides, where a drag can start. */
   margin?: number;
 }
 
 /** A list or grid of any length that builds only what's in sight. */
 export function List<T, K>(props: ListProps<T, K>) {
-  const { items, selection, name, onOpen, margin = 20 } = props;
+  const { items, selection, name, onOpen, wall, lead, margin = 20 } = props;
   const { by } = selection;
   const read = props.rowHeight;
   const rowHeight = typeof read === "function" ? read : () => read;
   const grid = !!props.columns;
+  const gap = grid ? GAP : 0;
+  const [above, setAbove] = createSignal<number | null>(lead ? null : 0);
   const [height, setHeight] = createSignal(0);
   const scroller = createScroller(height);
   const { offset, visible } = scroller;
   const width = createMemo(() => Math.max(0, scroller.width() - 2 * margin));
   const columns = createMemo(() => Math.max(1, props.columns?.(width()) ?? 1));
-  const geometry = createGeometry(() => items().length, props.sections ?? (() => null), columns, rowHeight);
-  createEffect(() => setHeight(geometry.height()));
+  const geometry = createGeometry({
+    count: () => items().length,
+    sections: props.sections ?? (() => null),
+    width,
+    columns,
+    rowHeight,
+    gap,
+    shape: wall && (() => (index) => wall.shape(items()[index]!)),
+    pictureHeight: wall?.height,
+  });
+  /** How far the items are scrolled, past what’s above them. */
+  const depth = () => offset() - (above() ?? 0);
+  createEffect(() => setHeight((above() ?? 0) + geometry.height()));
   const [near, approach] = createSignal(false);
   const [menu, open] = createSignal<{ x: number; y: number; groups: MenuItem[][] } | null>(null);
   const held = { shift: false, add: false };
@@ -80,16 +113,18 @@ export function List<T, K>(props: ListProps<T, K>) {
     scroller,
     geometry,
     margin,
-    width,
+    above: () => above() ?? 0,
     begin: () => {
       const kept = held.add ? [...selection.keys()] : [];
       return (indices) => selection.choose([...kept, ...indices.map((index) => by(items()[index]!))]);
     },
   });
   const shown = createMemo(() =>
-    geometry
-      .ranges(offset(), offset() + visible())
-      .flatMap(({ from, to }) => items().slice(from, to).map((item, i) => ({ item, index: from + i }))),
+    (above() === null ? [] : geometry.ranges(depth(), depth() + visible())).flatMap(({ from, to }) =>
+      items()
+        .slice(from, to)
+        .map((item, i) => ({ item, index: from + i })),
+    ),
   );
 
   if (props.location) {
@@ -108,8 +143,9 @@ export function List<T, K>(props: ListProps<T, K>) {
     if (index === -1) return;
     revealed = target;
     untrack(() => {
-      const { top } = geometry.position(index);
-      scroller.reveal(index < columns() ? 0 : top, top + rowHeight(), grid ? 0 : 4);
+      const { top, height } = geometry.box(index);
+      const start = (above() ?? 0) + top - gap / 2;
+      scroller.reveal(geometry.step(index, -1) === index ? 0 : start, start + height + gap, grid ? 0 : 4);
     });
   });
 
@@ -119,7 +155,7 @@ export function List<T, K>(props: ListProps<T, K>) {
     focusNode(node);
     if (held.shift) return selection.extend(key);
     if (held.add) return selection.toggle(key);
-    if (props.openOnClick) return onOpen?.(item);
+    if (typeof props.openOnClick === "function" ? props.openOnClick(item) : props.openOnClick) return onOpen?.(item);
     const again = last?.key === key && Date.now() - last.time < DOUBLE;
     last = again ? undefined : { key, time: Date.now() };
     if (again) onOpen?.(item);
@@ -133,7 +169,22 @@ export function List<T, K>(props: ListProps<T, K>) {
   }
 
   const finder = createFinder(() => ({ length: items().length, at: (index) => name!(items()[index]!) }));
-  function press(key: Key): boolean {
+  let zoomed = 0;
+  function scroll(delta: number) {
+    if (held.add && props.onZoom) {
+      zoomed += delta;
+      if (Math.abs(zoomed) < ZOOM) return;
+      props.onZoom(zoomed < 0 ? 1 : -1);
+      zoomed = 0;
+      return;
+    }
+    batch(() => {
+      scroller.by(delta);
+      marquee.update();
+    });
+  }
+  const press = (key: Key) => navigate(key) || !!props.onKey?.(key);
+  function navigate(key: Key): boolean {
     const count = items().length;
     if (!count || key.alt) return false;
     const at = selection.index();
@@ -148,7 +199,7 @@ export function List<T, K>(props: ListProps<T, K>) {
       else selection.select(next);
       return true;
     };
-    const page = Math.max(1, Math.floor(visible() / rowHeight())) * columns();
+    const page = visible() - rowHeight();
     switch (key.key) {
       case "Up":
         return go(at === -1 ? 0 : geometry.step(at, -1));
@@ -162,28 +213,29 @@ export function List<T, K>(props: ListProps<T, K>) {
       case "End":
         return go(count - 1);
       case "Prior":
-        return go(at - page);
+        return go(at === -1 ? 0 : geometry.jump(at, -page));
       case "Next":
-        return go(at + page);
+        return go(at === -1 ? 0 : geometry.jump(at, page));
       case "Return":
       case "KP_Enter":
         if (at === -1 || !onOpen) return false;
         if (!key.repeat) onOpen(items()[at]!);
         return true;
       case "Escape":
+        if (props.onKey?.(key)) return true;
         if (!selection.keys().size) return false;
         selection.clear();
         return true;
       case "Menu":
       case "F10": {
         if (!props.menu || (key.key === "F10" && !key.shift)) return false;
-        const point = at === -1 ? { top: 0, column: 0 } : geometry.position(at);
-        const x = margin + ((point.column + 0.5) * width()) / columns();
-        openMenu(x, point.top - offset() + rowHeight() / 2, items()[at]);
+        const box = at === -1 ? { left: 0, top: 0, width: 0, height: 0 } : geometry.box(at);
+        openMenu(margin + box.left + box.width / 2, box.top - depth() + box.height / 2, items()[at]);
         return true;
       }
     }
-    if (!name || !key.text || /[\x00-\x1f\x7f]/.test(key.text) || (key.key === "space" && !finder.typing())) return false;
+    if (!name || !key.text || /[\x00-\x1f\x7f]/.test(key.text) || (key.key === "space" && !finder.typing()))
+      return false;
     const found = finder.find(key.text, at);
     if (found !== -1) go(found);
     return true;
@@ -193,39 +245,61 @@ export function List<T, K>(props: ListProps<T, K>) {
       if (!textFocused() && !dialogOpen() && !menu()) return press(key);
     });
 
+  const chosen = () => (selection.multiple ? tone(colors.accent) + "33" : colors.selected);
   const row = (shownItem: Accessor<{ item: T; index: number }>) => {
     const { item } = untrack(shownItem);
     const key = by(item);
-    const extra = props.item?.(item);
-    const selected = () => selection.has(key);
+    const { onFiles, ...extra } = props.item?.(item) ?? {};
+    const [aimed, aim] = createSignal(false);
+    const selected = () => selection.has(key) || aimed();
+    const current = createMemo(() => shownItem().item);
+    const picture = createMemo(() => !!wall && wall.covers(current()));
     let origin = { x: 0, y: 0 };
     return (
       <view
         class="absolute items-center justify-center overflow-hidden"
         focusRing={() => shownItem().index === (selection.index() === -1 ? shown()[0]!.index : selection.index())}
         style={() => {
-          const { top, column } = geometry.position(shownItem().index);
-          const cell = width() / columns();
-          const gap = grid ? GAP : 0;
-          origin = { x: margin + column * cell + gap / 2, y: top - offset() + gap / 2 };
+          const { left, top, width, height } = geometry.box(shownItem().index);
+          origin = { x: margin + left, y: top - depth() };
           return {
             inset: [0, null, null, origin.x],
             y: origin.y,
             settle: "follow",
-            width: cell - gap,
-            height: rowHeight() - gap,
-            radius: 12,
-            background: selected() ? colors.selected : undefined,
-            hover: { background: selected() ? colors.selected : colors.hover },
-            pressed: { background: colors.selected },
+            width,
+            height,
+            radius: picture() ? 8 : 12,
+            opacity: props.faded?.(item) ? 0.5 : 1,
+            background: selected() && !picture() ? chosen() : undefined,
+            hover: picture() ? undefined : { background: selected() ? chosen() : colors.hover },
+            pressed: picture() ? undefined : { background: selected() ? chosen() : colors.selected },
           };
         }}
         accessibility={() => ({ role: "listitem", label: name?.(shownItem().item), checked: selected() })}
         onClick={() => click(shownItem().item)}
         onMenu={props.menu && ((x, y) => openMenu(origin.x + x, origin.y + y, shownItem().item))}
+        onFiles={
+          onFiles && {
+            ...onFiles,
+            hover: (over) => {
+              aim(over);
+              onFiles.hover?.(over);
+            },
+            drop: (...files) => {
+              aim(false);
+              onFiles.drop(...files);
+            },
+          }
+        }
         {...extra}
       >
-        {props.children(() => shownItem().item)}
+        {props.children(current)}
+        {() =>
+          picture() &&
+          selected() && (
+            <view class="absolute inset-0" style={{ radius: 8, borderWidth: RING, borderColor: colors.accent }} />
+          )
+        }
       </view>
     );
   };
@@ -245,22 +319,28 @@ export function List<T, K>(props: ListProps<T, K>) {
       onMenu={props.menu && openMenu}
       onFiles={props.onFiles}
       smoothScroll
-      onScroll={(delta) =>
-        batch(() => {
-          scroller.by(delta);
-          marquee.update();
-        })
-      }
+      onScroll={scroll}
       {...scroller.port}
     >
       <view class="grow min-w-0 overflow-hidden" style={() => ({ scrollFade: scroller.fade() })}>
-        <For each={() => geometry.headings(offset(), offset() + visible())} by={(section) => section.key}>
+        {lead && (
+          <view
+            class="absolute flex-col"
+            style={() => ({ inset: [0, margin, null, margin], y: -offset(), settle: "follow" })}
+            onLayout={(_, h) => setAbove(h)}
+          >
+            {lead}
+          </view>
+        )}
+        <For each={() => geometry.headings(depth(), depth() + visible())} by={(section) => section.key}>
           {(section) => (
             <view
               class="absolute h-9 items-center gap-2 px-3 text-label"
-              style={() => ({ inset: [0, margin, null, margin], y: section().top - offset(), settle: "follow" })}
+              style={() => ({ inset: [0, margin, null, margin], y: section().top - depth(), settle: "follow" })}
             >
-              <view class="font-semibold truncate" accessibility={{ role: "heading" }}>{() => section().label}</view>
+              <view class="font-semibold truncate" accessibility={{ role: "heading" }}>
+                {() => section().label}
+              </view>
               <view class="text-body text-muted">{() => section().count}</view>
             </view>
           )}
@@ -270,7 +350,7 @@ export function List<T, K>(props: ListProps<T, K>) {
         </For>
         {marquee.overlay}
       </view>
-      {() => !items().length && props.empty}
+      {() => !items().length && props.empty && <view class="absolute inset-0 flex-col">{props.empty}</view>}
       <Scrollbar scroller={scroller} near={near} />
       {() => {
         const at = menu();

@@ -1,7 +1,7 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, Dialog, Icon, Switch, TextField, colors, t } from "@luft/kontur";
 import type { Browser } from "../model.ts";
-import type { DialogState } from "./state.ts";
+import type { DialogState } from "../files/state.ts";
 
 type Props<T extends DialogState["type"]> = { app: Browser; edit: Extract<DialogState, { type: T }> };
 

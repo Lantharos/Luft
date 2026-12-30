@@ -1,10 +1,10 @@
 import { after, feed, onCleanup, post, type Child } from "@lantharos/adler";
 import { t } from "@luft/kontur";
-import { isText } from "../files/classify";
-import { when, type Entry } from "../model";
-import type { Text } from "./text";
-import { formatted, office, sourceUri } from "./thumbnails";
-import { time } from "./view";
+import { isText } from "../../files/classify";
+import { when, type Entry } from "../../model";
+import type { Text } from "./reading.tsx";
+import { formatted, office, sourceUri } from "../pictures/thumbnails.ts";
+import { time } from "../view.tsx";
 
 interface Result {
   id: number;

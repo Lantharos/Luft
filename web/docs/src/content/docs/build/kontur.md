@@ -93,9 +93,10 @@ const selection = createSelection(files, (file) => file.uri);
 Clicking, Ctrl, Shift, dragging a rectangle, the arrow keys, Ctrl+A and typing a name all select, and a double click or Enter opens. The child only draws what's inside a row.
 
 - `columns` turns it into a grid. It gets the width and returns how many columns fit.
-- `sections` puts headings between items.
+- `wall` shows pictures in their own shapes, in rows that reach both edges. It gets the height of a row and the shape of each picture, and leaves the rest in columns.
+- `sections` puts headings between items, and `lead` puts anything else above them.
 - `menu` returns what a right click offers for the selected items, or for the list itself when it gets none.
-- `item` adds file drops, dragging out and middle clicks to a row.
+- `item` adds file drops, dragging out and middle clicks to a row, and `faded` dims the ones on their way out.
 - `main` gives the list the keyboard whenever nothing else is using it, which suits a window that is mostly one list.
 - `location` takes the list back to the top when it changes, such as on opening another folder.
 
@@ -144,7 +145,7 @@ openDialog((close) => (
 
 Escape closes the dialog on top, and Enter presses its primary button. A dialog can open another over itself. Put `autoFocus` on the first field, and name each field with `Labelled`.
 
-`Menu` takes groups of items with a line between them. Items can have an icon, a shortcut, a tick or a submenu, and typing jumps to a name. `MenuButton` opens one from a button and `ContextMenu` opens one at the pointer. For anything that isn't a list of actions, use `MenuPopup`.
+`Menu` takes groups of items with a line between them. Items can have an icon, a shortcut, a tick or a submenu, and typing jumps to a name. A `submenu` that returns `null` shows a spinner until its items are there. `MenuButton` opens one from a button, and `createContextMenu` opens one where a view was right-clicked. For anything that isn't a list of actions, use `MenuPopup`.
 
 `Toast` is for something that just happened, usually with an action such as Undo. It waits while the pointer is over it.
 

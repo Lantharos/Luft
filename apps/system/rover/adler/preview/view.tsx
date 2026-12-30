@@ -10,7 +10,7 @@ import {
   untrack,
 } from "@lantharos/adler";
 import { colors, enter, Icon, IconButton, Spinner, t } from "@luft/kontur";
-import { embedded, sourceUri, thumbnail } from "./thumbnails";
+import { embedded, sourceUri, thumbnail } from "./pictures/thumbnails.ts";
 import type { Entry } from "../model.ts";
 
 let serial = 0;

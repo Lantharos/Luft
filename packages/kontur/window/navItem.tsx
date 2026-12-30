@@ -1,6 +1,7 @@
 import { batch, createMemo, motion, type Child, type Color } from "@lantharos/adler";
 import { Icon } from "../controls/icon.tsx";
 import type { Action } from "../controls/iconButton.tsx";
+import { Meter } from "../controls/meter.tsx";
 import { focusSearch, showSidebar } from "../input/focus.ts";
 import { colors } from "../theme/colors.ts";
 import { active } from "../theme/flag.ts";
@@ -9,7 +10,7 @@ import { press } from "../theme/motion.ts";
 interface NavProps extends Action {
   leading?: Child;
   detail?: string;
-  meter?: { fraction: number; label: string };
+  meter?: { fraction: number; label: string; low?: boolean };
   trailing?: Child;
   plate?: Color;
   tint?: Color;
@@ -73,14 +74,8 @@ export function NavItem(props: NavProps & { sidebar?: boolean; quiet?: boolean }
         </view>
         {props.detail && <view class="text-caption text-muted truncate">{props.detail}</view>}
         {props.meter && (
-          <view
-            class="h-1 mt-1 mr-2 bg-selected rounded-full"
-            accessibility={{ role: "label", label: props.meter.label }}
-          >
-            <view
-              class="rounded-full"
-              style={{ width: `${Math.min(1, Math.max(0, props.meter.fraction)) * 100}%`, background: colors.accent }}
-            />
+          <view class="mt-1 mr-2">
+            <Meter label={props.meter.label} fraction={() => props.meter!.fraction} low={() => !!props.meter!.low} />
           </view>
         )}
       </view>

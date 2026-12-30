@@ -2,6 +2,7 @@ import "./theme/appearance.ts";
 
 export { colors, paletteColor } from "./theme/colors.ts";
 export { bytes, formats, language, percent, percentPoints, t } from "./theme/locale.ts";
+export { materials } from "./theme/materials.ts";
 export { enter, press, squeeze, type Transition } from "./theme/motion.ts";
 
 export { ColorDialog } from "./color/dialog.tsx";
@@ -25,7 +26,14 @@ export { PasswordField } from "./input/password.tsx";
 export { SearchField } from "./input/search.tsx";
 
 export { FieldRow, SelectRow } from "./layout/controlRow.tsx";
-export { PictureTile, SelectTile, SliderTile, ToggleTile, type SliderTileProps, type ToggleTileProps } from "./layout/controlTile.tsx";
+export {
+  PictureTile,
+  SelectTile,
+  SliderTile,
+  ToggleTile,
+  type SliderTileProps,
+  type ToggleTileProps,
+} from "./layout/controlTile.tsx";
 export { FigureTile } from "./layout/figureTile.tsx";
 export { CheckRow, Choices, LinkRow, Row, SwitchRow, ValueRow, type RowProps } from "./layout/row.tsx";
 export { Group, Section, Sections } from "./layout/section.tsx";
@@ -35,7 +43,7 @@ export { Empty, Failure, Loading } from "./layout/status.tsx";
 export { NavTile, OptionTile, Tiles } from "./layout/tile.tsx";
 
 export type { ListSection } from "./list/geometry.ts";
-export { List } from "./list/list.tsx";
+export { List, type ListProps } from "./list/list.tsx";
 export { createSelection, type Selection } from "./list/selection.ts";
 
 export { AppIcon } from "./media/appIcon.tsx";
@@ -44,7 +52,7 @@ export { Avatar } from "./media/avatar.tsx";
 export { ConfirmDialog, PromptDialog } from "./overlay/ask.tsx";
 export { Dialog, DialogLayer, DialogSurface } from "./overlay/dialog.tsx";
 export { closeDialogs, openDialog } from "./overlay/dialogs.tsx";
-export { ContextMenu, Menu, type MenuItem } from "./overlay/menu.tsx";
+export { ContextMenu, createContextMenu, Menu, type MenuItem } from "./overlay/menu.tsx";
 export { PickerDialog } from "./overlay/picker.tsx";
 export { MenuChevron, MenuPopup } from "./overlay/popup.tsx";
 export { dialogOpen } from "./overlay/stack.ts";

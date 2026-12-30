@@ -29,6 +29,8 @@ export interface Entry extends Place {
   trash?: { uri: string; root: string; deleted: number | null };
 }
 
+export type View = "list" | "grid" | "columns";
+
 interface Folder {
   address: string;
   path: Place[];
@@ -128,12 +130,13 @@ export function browser() {
   createEffect(() => invalidated()?.forEach(forgetImage));
   const current = createMemo(() => folder()?.path.at(-1));
   const location = createMemo(() => current()?.uri);
+  const home = createMemo(() => !!location() && places()?.find(({ icon }) => icon === "user-home")?.uri === location());
   const [query, search] = createSignal("");
   const [hidden, showHidden] = createSignal(false);
   const trash = createMemo(() => location() === "trash:///");
   const special = createMemo(() => trash() || location() === "recent:///");
-  const [listMode, showList] = createSignal(true);
-  const list = createMemo(() => special() || listMode());
+  const [mode, show] = createSignal<View>("list");
+  const view = createMemo(() => (special() ? "list" : mode()));
   const [details, showDetails] = createSignal(true);
   const ordering = fileOrder(special);
   const { sort, sortBy, descending, reverse, groupBy, setGroup } = ordering;
@@ -176,10 +179,10 @@ export function browser() {
       return tokens.every((token) => name.includes(token));
     });
   });
-  const grouped = createMemo(() => ordering.grouped(filtered(), list()));
+  const grouped = createMemo(() => ordering.grouped(filtered(), view() !== "columns"));
   const files = createMemo(() => grouped().entries);
   const sections = createMemo(() => grouped().sections);
-  const chosen = selection(files, location, activate);
+  const chosen = selection(files, location);
   let reveal: { parent: string; uri: string } | undefined;
   function revealIn(parent: string, uri: string) {
     if (parent === location() && !query()) {
@@ -253,7 +256,6 @@ export function browser() {
     batch(() => {
       focusSearch(false);
       search("");
-      chosen.setMenu(null);
       if (reveal?.parent !== location()) reveal = undefined;
     });
   });
@@ -277,6 +279,7 @@ export function browser() {
     places,
     current,
     location,
+    home,
     files,
     ...chosen,
     sort,
@@ -288,8 +291,9 @@ export function browser() {
     search,
     hidden,
     showHidden,
-    list,
-    showList,
+    mode,
+    view,
+    show,
     details,
     showDetails,
     descending,
@@ -304,7 +308,7 @@ export function browser() {
     activate,
   };
   onKey((key) => {
-    if (textFocused() || dialogOpen() || app.dialog() || app.menu()) return;
+    if (textFocused() || dialogOpen() || app.dialog()) return;
     if (app.searching()) return;
     if (app.selectedEntries().some(isCloudDocument)) return documentShortcut(key, app.selectedEntries());
     const entry = app.selected();
@@ -319,16 +323,14 @@ export function browser() {
       if (key.repeat) return;
       switch (key.key.toLowerCase()) {
         case "space":
-          if (entry) app.toggle(entry, true);
+          if (entry) app.toggle(entry.uri);
           return;
         case "p":
-          if (!key.shift && !app.inTrash()) printAction(app.selectedEntries())?.run();
+          if (!key.shift && !app.inTrash()) printAction(app.selectedEntries())?.run?.();
           return;
         case "n":
           if (key.shift) app.create("folder");
           return;
-        case "a":
-          return app.selectAll();
         case "c":
           return key.shift ? app.copyPaths() : app.copy(false);
         case "z":

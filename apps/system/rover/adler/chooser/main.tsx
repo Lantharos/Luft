@@ -1,17 +1,9 @@
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  feed,
-  onKey,
-  onModifiers,
-  post,
-  quit,
-  untrack,
-} from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, feed, onKey, post, quit, untrack } from "@lantharos/adler";
 import {
   Button,
+  createSelection,
   Dialog,
+  MenuButton,
   ToolbarButton,
   Shell,
   TextField,
@@ -22,16 +14,16 @@ import {
   focusSearch,
   textFocused,
   t,
+  type MenuItem,
 } from "@luft/kontur";
 import { completeName, filterMatcher } from "./filter.ts";
 import type { Place, Entry } from "../model.ts";
 import { DetailsPane } from "../details/pane.tsx";
 import { QuickLook } from "../details/quicklook.tsx";
-import { sortItems } from "../actions.tsx";
+import { sortMenu } from "../menus/sort.ts";
 import { PickerSidebar } from "./sidebar.tsx";
 import { ChooserBar } from "./bar.tsx";
-import { driveDialog } from "../navigation/sidebar.tsx";
-import { PickerMenu } from "./menu.tsx";
+import { driveDialog } from "../sidebar/index.tsx";
 import { locationBar } from "./location.tsx";
 import { Listing, layout } from "./listing.tsx";
 
@@ -79,12 +71,10 @@ function picker(config: Config, places: Place[]) {
   const [mode, show] = createSignal<"create" | "replace" | "error" | null>(null);
   const [newFolder, setFolder] = createSignal("");
   const [filter, setFilter] = createSignal(config.filter ?? (config.filters.length ? 0 : null));
-  const [selected, select] = createSignal(new Set<string>());
-  const { view, grid, controls, order, zoom } = layout(folder, places);
+  const { view, sizing, controls, order } = layout(folder, places);
   const [details, setDetails] = createSignal(false);
   const [compact, setCompact] = createSignal(false);
   const toggleDetails = () => setDetails((value) => !value);
-  const [cursor, point] = createSignal(-1);
   const [preview, inspect] = createSignal<number | null>(null);
   const location = () => folder()?.uri;
   const save = config.mode === "save";
@@ -102,9 +92,14 @@ function picker(config: Config, places: Place[]) {
     );
   });
   const ordered = createMemo(() => order.order(filtered()));
-  const grouped = createMemo(() => order.grouped(ordered(), view() === "list"));
+  const grouped = createMemo(() => order.grouped(ordered(), view() !== "columns"));
   const rows = createMemo(() => grouped().entries);
-  const chosen = createMemo(() => rows().filter((e) => selected().has(e.uri)));
+  const allows = (entry: Entry) => !directory || entry.directory;
+  const selection = createSelection<Entry, string>(rows, ({ uri }) => uri, {
+    multiple: config.multiple && !save,
+    allows: (entry, several) => allows(entry) && (!several || entry.directory === directory),
+  });
+  const chosen = selection.items;
   const enter = () => chosen().length === 1 && chosen()[0]!.directory && !directory;
   const disabled = () =>
     !folder() ||
@@ -145,10 +140,6 @@ function picker(config: Config, places: Place[]) {
   const title =
     config.title ||
     t(save ? "rover-chooser-save-as" : directory ? "rover-chooser-pick-folder" : "rover-chooser-pick-file");
-  let anchor: Entry | undefined;
-  let last = 0;
-  let mods = { ctrl: false, shift: false };
-  onModifiers((value) => (mods = value));
   createEffect(() => {
     if (finished()) quit();
   });
@@ -167,78 +158,23 @@ function picker(config: Config, places: Place[]) {
   });
   createEffect(() => {
     filtered();
-    select(new Set());
-    point(-1);
-    anchor = undefined;
-    last = 0;
+    untrack(selection.clear);
   });
-  let previous: Entry[] = [];
   createEffect(() => {
-    const entries = rows();
-    const current = previous[untrack(cursor)];
-    previous = entries;
-    if (current) point(entries.indexOf(current));
-    last = 0;
+    const [entry] = chosen();
+    if (save && entry && !entry.directory) rename(entry.name);
   });
-  function pick(i: number, ctrl = false, shift = false) {
-    const entry = rows()[i];
-    if (!entry || (directory && !entry.directory)) return;
-    const multi = config.multiple && !save;
-    focusSearch(false);
-    const start = multi && shift && anchor ? rows().indexOf(anchor) : -1;
-    if (start >= 0) {
-      select(
-        new Set(
-          rows()
-            .slice(Math.min(i, start), Math.max(i, start) + 1)
-            .filter((e) => e.directory === directory)
-            .map((e) => e.uri),
-        ),
-      );
-    } else {
-      const ids =
-        multi && ctrl && entry.directory === directory
-          ? new Set(
-              chosen()
-                .filter((e) => e.directory === directory)
-                .map((e) => e.uri),
-            )
-          : new Set<string>();
-      if (!ids.delete(entry.uri)) ids.add(entry.uri);
-      select(ids);
-      anchor = entry;
-    }
-    point(i);
-    if (save && !entry.directory) rename(entry.name);
-  }
-  function click(i: number) {
-    const entry = rows()[i]!;
-    const now = Date.now();
-    if (directory && !entry.directory) return;
-    if (cursor() === i && now - last < 400 && !mods.ctrl && !mods.shift) {
-      last = 0;
-      if (entry.directory) visit(entry.uri);
-      else {
-        pick(i);
-        accept();
-      }
-      return;
-    }
-    last = mods.ctrl || mods.shift ? 0 : now;
-    pick(i, mods.ctrl, mods.shift);
+  function open(entry: Entry) {
+    if (entry.directory && chosen().length <= 1) visit(entry.uri);
+    else accept();
   }
   function previewAt(index: number) {
-    const item = rows()[index];
-    if (!item) return;
-    if (!save && selected().size <= 1) pick(index);
+    const entry = rows()[index];
+    if (!entry) return;
+    if (!save && chosen().length <= 1) selection.select(entry.uri);
     inspect(index);
   }
-  const quickLook = () => {
-    const current = rows()[cursor()];
-    const index =
-      current && selected().has(current.uri) ? cursor() : rows().findIndex((entry) => selected().has(entry.uri));
-    previewAt(Math.max(0, index));
-  };
+  const quickLook = () => previewAt(Math.max(0, selection.index()));
   const startCreate = () => {
     setFolder("");
     show("create");
@@ -250,28 +186,44 @@ function picker(config: Config, places: Place[]) {
     if (key.key === "F5" && folder()) return visit(folder()!.uri);
     if (textFocused()) return;
     if (key.key === "Escape") return quit();
-    if ((key.key === "Return" || key.key === "KP_Enter") && !key.repeat) {
-      const [item] = chosen();
-      if (item?.directory && chosen().length === 1) visit(item.uri);
-      else accept();
-      return;
-    }
+    if ((key.key === "Return" || key.key === "KP_Enter") && !key.repeat && selection.index() === -1) return accept();
     if ((key.alt && key.key === "Up") || key.key === "BackSpace") return up();
     if (key.alt && key.key.toLowerCase() === "p") return toggleDetails();
     if (key.alt && key.key === "Down") {
-      const item = rows()[cursor()];
-      if (item?.directory) visit(item.uri);
+      const [entry] = chosen();
+      if (entry?.directory) visit(entry.uri);
     }
     if (primary && key.key === "h") toggle(!hidden());
-    if (primary && key.key === "a" && config.multiple && !save)
-      select(
-        new Set(
-          rows()
-            .filter((e) => e.directory === directory)
-            .map((e) => e.uri),
-        ),
-      );
   });
+  const more = (): MenuItem[][] => [
+    [
+      {
+        label: t("rover-more-show-hidden"),
+        icon: "view-reveal",
+        checked: hidden(),
+        run: () => toggle(!hidden()),
+        hint: t("rover-key-ctrl") + "+H",
+      },
+      { label: t("rover-menu-quick-look"), icon: "eye", disabled: !rows().length, run: quickLook },
+    ],
+    ...(view() === "grid"
+      ? [
+          [
+            { label: t("rover-more-smaller-icons"), icon: "minus", run: () => sizing.zoom(-1) },
+            { label: t("rover-more-larger-icons"), icon: "plus", run: () => sizing.zoom(1) },
+          ],
+        ]
+      : []),
+    [
+      {
+        label: t("rover-more-go-to-location"),
+        icon: "square-pen",
+        run: () => bar.start(),
+        hint: t("rover-key-ctrl") + "+L",
+      },
+      { label: t("rover-more-refresh"), icon: "refresh-cw", run: () => visit(location()!), hint: "F5" },
+    ],
+  ];
   const overlay = () => {
     const index = preview();
     const entry = index === null ? undefined : rows()[index];
@@ -356,13 +308,12 @@ function picker(config: Config, places: Place[]) {
       actions={
         <>
           {controls}
-          {() => (
-            <PickerMenu
-              icon={() => (order.descending() ? "arrow-down-wide-narrow" : "arrow-up-narrow-wide")}
-              label={t("rover-sort")}
-              items={() => sortItems(order, view() === "list")}
-            />
-          )}
+          <MenuButton
+            toolbar
+            icon={() => (order.descending() ? "arrow-down-wide-narrow" : "arrow-up-narrow-wide")}
+            label={t("rover-sort")}
+            groups={() => sortMenu(order, view() !== "columns")}
+          />
           <ToolbarButton
             icon="folder-new"
             label={t("rover-new-folder")}
@@ -375,41 +326,7 @@ function picker(config: Config, places: Place[]) {
             selected={details}
             onClick={toggleDetails}
           />
-          <PickerMenu
-            icon="ellipsis"
-            label={t("rover-more")}
-            items={() => [
-              {
-                label: t("rover-more-show-hidden"),
-                icon: hidden() ? "check" : "view-reveal",
-                run: () => toggle(!hidden()),
-                hint: t("rover-key-ctrl") + "+H",
-              },
-              ...(view() === "grid"
-                ? [
-                    { label: t("rover-more-smaller-icons"), icon: "minus", run: () => zoom(-1) },
-                    { label: t("rover-more-larger-icons"), icon: "plus", run: () => zoom(1) },
-                  ]
-                : []),
-              ...(rows().length ? [{ label: t("rover-menu-quick-look"), icon: "eye", run: quickLook }] : []),
-              {
-                divider: true,
-                label: t("rover-more-go-to-location"),
-                icon: "square-pen",
-                run: () => bar.start(),
-                hint: t("rover-key-ctrl") + "+L",
-              },
-              {
-                label: t("rover-more-refresh"),
-                icon: "refresh-cw",
-                run: () => {
-                  const uri = location();
-                  if (uri) visit(uri);
-                },
-                hint: "F5",
-              },
-            ]}
-          />
+          <MenuButton toolbar icon="ellipsis" label={t("rover-more")} groups={more} />
         </>
       }
       overlay={
@@ -429,13 +346,11 @@ function picker(config: Config, places: Place[]) {
             location={location}
             places={() => places}
             view={view}
-            grid={grid}
+            sizing={sizing}
             hidden={hidden}
-            onlyFolders={directory}
-            cursor={cursor}
-            selected={selected}
-            click={click}
-            pick={pick}
+            allows={allows}
+            selection={selection}
+            open={open}
             visit={visit}
             up={up}
             preview={quickLook}
@@ -465,7 +380,7 @@ function picker(config: Config, places: Place[]) {
         count={() => chosen().length}
         name={name}
         rename={(value) => {
-          select(new Set());
+          selection.clear();
           rename(value);
         }}
         filter={filter}

@@ -26,6 +26,7 @@ pub use cache::{ThumbnailSize, private_root};
 use child::Cancellation;
 use generate::Ready;
 pub use generate::preview;
+pub use raster::dimensions;
 use specta::Type;
 use system::Registry;
 

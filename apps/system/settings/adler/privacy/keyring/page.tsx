@@ -1,4 +1,4 @@
-import { createEffect } from "@lantharos/adler";
+import { createEffect, createMemo } from "@lantharos/adler";
 import { closeDialogs, Empty, Loading, NavTile, Sections, Spread, t } from "@luft/kontur";
 import { run } from "../../shared/bridge";
 import { SystemTile } from "../../shared/controls";
@@ -15,7 +15,11 @@ const openAccess = () =>
     if (data && keyring()?.locked === false) showAccess(data);
   });
 
-function options({ chip, lockWithScreen, fingerprintUnlock, pin }: Keyring, sealed: boolean) {
+const isSealed = ({ chip, tpmSealed }: Keyring) => chip === "ready" && tpmSealed;
+
+function options(current: Keyring) {
+  const { chip, lockWithScreen, fingerprintUnlock, pin } = current;
+  const sealed = isSealed(current);
   return [
     chip === "ready" && !sealed && (
       <NavTile
@@ -34,33 +38,51 @@ function options({ chip, lockWithScreen, fingerprintUnlock, pin }: Keyring, seal
   ];
 }
 
+function Vault() {
+  const locked = createMemo(() => !!keyring()?.locked);
+  return (
+    <view class="grow flex-col items-start justify-center gap-4 px-4 py-3">
+      <Safe locked={locked} />
+      <view class="w-full flex-col gap-0.5">
+        <view class="text-page font-semibold">
+          {() => (locked() ? text("locked") : text("contents", { count: keyring()?.itemCount ?? 0 }))}
+        </view>
+        <view class="text-body text-muted">
+          {() => {
+            const current = keyring();
+            return current && text(isSealed(current) ? "protected-chip" : "protected");
+          }}
+        </view>
+      </view>
+      {() => <Action primary={locked()} op={locked() ? "unlock" : "lock"} label={text(locked() ? "unlock" : "lock")} />}
+    </view>
+  );
+}
+
 export function KeyringPage() {
   createEffect(() => {
     if (keyring()?.locked) closeDialogs();
   });
+  const running = createMemo(() => (keyring() === undefined ? undefined : !!keyring()));
   return () => {
-    const current = keyring();
     if (computer().preview) return <Empty icon="key-round" title={t("settings-unavailable")} />;
-    if (current === undefined) return <Loading label={text("title")} />;
-    if (!current) return <Empty icon="key-round" title={text("not-running")} />;
-    const { locked, chip, tpmSealed, itemCount, ssh } = current;
-    const sealed = chip === "ready" && tpmSealed;
-    const contents = (
-      <view class="grow flex-col items-center justify-center gap-4 py-3">
-        <Safe locked={() => locked} />
-        <view class="flex-col items-center gap-0.5">
-          <view class="text-title font-semibold text-center">
-            {locked ? text("locked") : text("contents", { count: itemCount })}
-          </view>
-          <view class="text-body text-muted text-center">{text(sealed ? "protected-chip" : "protected")}</view>
-        </view>
-        <Action primary={locked} op={locked ? "unlock" : "lock"} label={text(locked ? "unlock" : "lock")} />
-      </view>
-    );
+    if (running() === undefined) return <Loading label={text("title")} />;
+    if (!running()) return <Empty icon="key-round" title={text("not-running")} />;
     return (
       <Sections>
-        {locked ? contents : <Spread>{[contents, ...options(current, sealed)]}</Spread>}
-        {!locked && ssh && <SshKeys ssh={ssh} />}
+        <Spread>
+          {[
+            <Vault />,
+            () => {
+              const current = keyring();
+              return current && !current.locked && options(current);
+            },
+          ]}
+        </Spread>
+        {() => {
+          const current = keyring();
+          return current && !current.locked && current.ssh && <SshKeys ssh={current.ssh} />;
+        }}
       </Sections>
     );
   };

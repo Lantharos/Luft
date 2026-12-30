@@ -50,7 +50,7 @@ export function Safe({ locked }: { locked: () => boolean }) {
             settle: "smooth",
           })}
         >
-          <view style={() => ({ opacity: locked() ? 1 : 0, settle: "smooth" })}>
+          <view style={() => ({ opacity: locked() ? 1 : 0, settle: "follow" })}>
             <Dial />
           </view>
         </view>

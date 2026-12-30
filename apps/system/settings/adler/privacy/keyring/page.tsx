@@ -46,7 +46,7 @@ export function KeyringPage() {
     const { locked, chip, tpmSealed, itemCount, ssh } = current;
     const sealed = chip === "ready" && tpmSealed;
     const contents = (
-      <view class="grow flex-col items-center justify-center gap-4 p-5 rounded-group bg-raised">
+      <view class="grow flex-col items-center justify-center gap-4 py-3">
         <Safe locked={() => locked} />
         <view class="flex-col items-center gap-0.5">
           <view class="text-title font-semibold text-center">

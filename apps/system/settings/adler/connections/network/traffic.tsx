@@ -95,7 +95,7 @@ export function Traffic({ device, stats, band }: { device: string; stats?: Child
   );
   if (stats)
     return (
-      <view class="flex-wrap gap-7 items-end">
+      <view class="flex-wrap gap-7 items-center">
         {stats}
         {(["down", "up"] as const).map((key) => (
           <view class="flex-col gap-0.5">
@@ -104,7 +104,7 @@ export function Traffic({ device, stats, band }: { device: string; stats?: Child
           </view>
         ))}
         {band}
-        <view class="grow w-0 h-12" style={{ minWidth: 104 }}>
+        <view class="grow w-0 h-10" style={{ minWidth: 104 }}>
           {graph}
         </view>
       </view>

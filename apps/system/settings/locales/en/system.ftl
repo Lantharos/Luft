@@ -530,7 +530,7 @@ settings-apps-startup-list = Open when I sign in
 # Screen-reader label of a switch; $app is an app name
 settings-apps-startup-app = Open { $app } when you sign in
 settings-apps-startup-remove = Remove { $app } from startup
-settings-apps-startup-add = Add app
+settings-apps-startup-add = Add app…
 settings-apps-startup-add-title = Add a startup app
 settings-apps-reopen = Reopen apps when I sign in
 settings-apps-reopen-description = Apps open again where you left them after you sign out or turn off the computer

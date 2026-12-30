@@ -23,7 +23,7 @@ function add(list: Entry[]) {
     .map(({ id, name }) => [id + ".desktop", name] as const)
     .sort(([, a], [, b]) => a.localeCompare(b));
   const choose = () => chooseApp(t("settings-apps-startup-add-title"), choices, null, (id) => send(id, "add"));
-  return choices.length > 0 && <Button label={t("settings-apps-startup-add")} onClick={choose} />;
+  return choices.length > 0 && <Button icon="plus" label={t("settings-apps-startup-add")} onClick={choose} />;
 }
 
 function EntryRow({ id, name, enabled, removable }: Entry) {

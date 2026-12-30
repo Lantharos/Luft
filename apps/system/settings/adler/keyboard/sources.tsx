@@ -102,7 +102,7 @@ export function InputSources() {
       title={t("settings-keyboard-sources")}
       action={() =>
         available().length > 0 && (
-          <Button label={t("settings-keyboard-add-source-button")} onClick={() => add(available())} />
+          <Button icon="plus" label={t("settings-keyboard-add-source-button")} onClick={() => add(available())} />
         )
       }
     >

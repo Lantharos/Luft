@@ -173,7 +173,7 @@ export function Themes() {
           if (data === undefined) return <Loading label={t("settings-page-themes")} />;
           if (!data) return <view class="text-body text-muted px-4">{t("settings-change-failed")}</view>;
           return (
-            <Tiles columns={3} narrowest={190}>
+            <Tiles columns={4} narrowest={170}>
               {data.library.themes.map((theme) => (
                 <OptionTile
                   framed

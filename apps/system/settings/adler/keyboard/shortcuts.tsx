@@ -200,7 +200,7 @@ export function Shortcuts() {
     <view class="flex-col gap-5">
       <view class="items-center gap-2">
         <SearchField label={t("settings-shortcuts-search")} value={query} onChange={search} />
-        <Button label={t("settings-shortcuts-add-open")} onClick={() => editCustom()} />
+        <Button icon="plus" label={t("settings-shortcuts-add-open")} onClick={() => editCustom()} />
       </view>
       {() =>
         groups().size ? (

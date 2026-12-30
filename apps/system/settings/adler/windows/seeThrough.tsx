@@ -19,7 +19,7 @@ export function SeeThrough() {
   return (
     <Section
       title={t("settings-see-through")}
-      action={<Button label={t("settings-see-through-add")} onClick={add} />}
+      action={<Button icon="plus" label={t("settings-see-through-add")} onClick={add} />}
     >
       {() =>
         ids().length === 0 ? (

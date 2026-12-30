@@ -32,7 +32,7 @@ export function Widgets() {
   return (
     <Section
       title={t("settings-lock-widgets")}
-      action={<Button label={t("settings-lock-add")} disabled={() => selected().length >= MOST} onClick={add} />}
+      action={<Button icon="plus" label={t("settings-lock-add-open")} disabled={() => selected().length >= MOST} onClick={add} />}
     >
       {() =>
         selected().length > 0 && (

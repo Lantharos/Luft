@@ -44,7 +44,7 @@ export function routes(initial: Route[]) {
     rows: () => (
       <>
         <Row label={t("settings-network-ip-routes")}>
-          <Button label={t("settings-network-ip-add-route")} onClick={add} />
+          <Button icon="plus" label={t("settings-network-ip-add-route")} onClick={add} />
         </Row>
         <For each={items} by={(item) => item}>
           {(item) => item().render(() => set((list) => list.filter((entry) => entry !== item())))}

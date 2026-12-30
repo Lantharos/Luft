@@ -61,6 +61,14 @@ pub fn is_development_build() -> bool {
     development::is_development_build()
 }
 
+/// Where the read-only image installs the program a process runs, Luft's or
+/// not, when it runs one of the image's.
+pub fn installed_path(pidfd: BorrowedFd<'_>) -> Option<PathBuf> {
+    let pid = pid_of(pidfd)?;
+    let installed = image::running(&open_folder(pid)?)?.installed()?;
+    (pid_of(pidfd) == Some(pid)).then_some(installed)
+}
+
 /// The Luft program the process a pidfd pins runs, if it runs one.
 pub fn of_process(pidfd: BorrowedFd<'_>) -> Option<Program> {
     let pid = pid_of(pidfd)?;

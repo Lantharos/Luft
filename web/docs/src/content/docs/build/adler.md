@@ -59,6 +59,8 @@ Porcelain’s `Scroll` accepts a `transition` when a page opens. Use `"section"`
 
 For panes that change in place, wrap the content in Porcelain’s `PageTransition`. Pass the `location` and `view` accessors and, for directional movement, a `depth` accessor that reads the current history index. Item updates leave the pane still. `SidePanel` handles the entrance and exit of an inspector. `MenuPopup` handles the surface and opening motion of menus. These components follow the desktop motion setting.
 
+Use Porcelain’s `Toast` for brief feedback with an action such as Undo. Pass a `current` accessor and a `dismiss` callback that clears the notice. The notice floats over the bottom of its pane and pauses its timeout while the pointer is over it.
+
 Porcelain’s `TextField` blinks the caret every 530 ms with full motion. The caret stays steady with reduced motion or animations off. Selecting text replaces it with a highlight.
 
 Use `colors.accent` for the background of an active control and `colors.accentText` for its label or icon. Porcelain follows the desktop palette as it changes. Pass these colours directly to styles so Adler can update the control while it’s on screen. A themed colour can name a `role` in the light and dark palettes supplied to `setPalette`. Porcelain provides these palettes for Luft apps.

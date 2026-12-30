@@ -1,6 +1,19 @@
-import { after, createEffect, createMemo, createSignal, feed, onCleanup, post } from "@lantharos/adler";
-import { bytes, Button, Dialog, Icon, IconButton, Spinner, Switch, colors, t, formats } from "@luft/porcelain";
-import type { Completed } from "./state.ts";
+import { createEffect, createMemo, createSignal, feed, post } from "@lantharos/adler";
+import {
+  bytes,
+  Button,
+  Dialog,
+  Icon,
+  IconButton,
+  Spinner,
+  Switch,
+  colors,
+  t,
+  formats,
+  Toast,
+  type ToastMessage,
+} from "@luft/porcelain";
+import type { Command, Completed } from "./state.ts";
 import type { Browser } from "../model.ts";
 
 interface ConflictItem {
@@ -88,8 +101,7 @@ export function Conflict({ app, op }: { app: Browser; op: Transfer }) {
   );
 }
 
-function Running({ app }: { app: Browser }) {
-  const job = app.busy()!;
+function Running({ app, job }: { app: Browser; job: Command }) {
   const label =
     job.action === "transfer"
       ? job.cut
@@ -104,34 +116,38 @@ function Running({ app }: { app: Browser }) {
     ? t("rover-operation-preparing")
     : t("rover-operation-running", { operation: label });
   const paused = createMemo(() => operation()?.status === "Paused");
-  const stopped = () => operation()?.stoppable === false;
+  const stopped = createMemo(() => operation()?.stoppable === false);
+  const canPause = createMemo(() => !!operation() && !stopped());
   const fraction = createMemo(() => {
     const op = operation();
     if (!op) return progress()?.[1] ?? null;
     return op.totalBytes || op.itemsProcessed || op.progress ? op.progress : null;
   });
+  const determinate = createMemo(() => fraction() != null);
   const status = createMemo(() => {
     const op = operation();
     if (!op) return progress()?.[0] ?? "";
     if (op.phase === "Finalizing")
       return t(op.destinationIsRemovable ? "rover-operation-finalizing-unplug" : "rover-operation-finalizing");
     if (op.phase === "Preparing") return t("rover-operation-preparing");
-    return op.currentFile || op.destinationLabel || "";
+    return op.currentFile?.split("/").at(-1) || op.destinationLabel || "";
   });
   return (
-    <view class="shrink-0 items-center mx-3 my-1 px-4 py-3 gap-3 rounded-[14px] bg-raised">
-      {() => fraction() == null && <Spinner />}
+    <view class="w-full min-w-0 items-center pl-4 pr-2 py-3 gap-2">
+      {() => !determinate() && <Spinner />}
       <view class="grow min-w-0 flex-col gap-1.5">
         <view class="items-center gap-3">
-          <view class="text-sm font-semibold">{title}</view>
-          <view class="text-sm text-muted grow min-w-0 truncate">{status}</view>
-          <view class="text-[13px] text-muted tabular-nums">
+          <view class="text-sm font-semibold shrink-0">{title}</view>
+          <view class="text-[13px] grow min-w-0 truncate" style={{ color: colors.soft }}>
+            {status}
+          </view>
+          <view class="text-[13px] shrink-0 tabular-nums">
             {() => (fraction() != null ? t("rover-operation-percent", { percent: Math.round(fraction()! * 100) }) : "")}
           </view>
         </view>
         {() =>
-          fraction() != null && (
-            <view class="h-1.5 rounded-full bg-selected">
+          determinate() && (
+            <view class="h-1 rounded-full bg-selected">
               <view
                 class="rounded-full"
                 style={() => ({
@@ -142,7 +158,7 @@ function Running({ app }: { app: Browser }) {
             </view>
           )
         }
-        <view class="text-[13px] text-muted truncate tabular-nums">
+        <view class="text-[13px] truncate tabular-nums" style={{ color: colors.soft }}>
           {() => {
             const op = operation();
             if (!op || op.phase === "Finalizing") return "";
@@ -164,8 +180,7 @@ function Running({ app }: { app: Browser }) {
         </view>
       </view>
       {() =>
-        !!operation() &&
-        !stopped() && (
+        canPause() && (
           <IconButton
             icon={paused() ? "media-playback-start" : "media-playback-pause"}
             label={t(paused() ? "rover-operation-resume" : "rover-operation-pause")}
@@ -191,7 +206,6 @@ interface Finished extends Pick<Transfer, "status" | "phase" | "opType" | "desti
 export function Progress({ app }: { app: Browser }) {
   const finished = feed<Finished>("operation.finished");
   const [notice, show] = createSignal<{ title: string; transfer?: Finished; action?: Completed } | null>(null);
-  const [hover, hold] = createSignal(false);
   createEffect(() => {
     const op = finished();
     if (!op || (!op.full && op.status === "Failed")) return;
@@ -212,44 +226,35 @@ export function Progress({ app }: { app: Browser }) {
   createEffect(() => {
     if (app.busy()) show(null);
   });
-  createEffect(() => {
+  const current = createMemo<ToastMessage | null>(() => {
+    const job = app.busy();
+    if (job) return app.pending() && !conflict() ? { activity: () => <Running app={app} job={job} /> } : null;
     const message = notice();
-    if (!message || hover() || app.busy()) return;
-    const op = message.transfer;
-    const timeout = op?.full || op?.leftOut ? 20000 : op?.phase === "SafeToEject" ? 8000 : message.action ? 6000 : 2500;
-    onCleanup(after(timeout, () => show(null)));
-  });
-  return () => {
-    if (app.busy()) return app.pending() && !conflict() && <Running app={app} />;
-    const message = notice();
-    if (!message) return;
+    if (!message) return null;
     const { transfer: op, action } = message;
-    const dismiss = () => show(null);
-    const redo = action?.redo;
     const detail = op?.leftOut
       ? t("rover-operation-left-out", { count: op.leftOut })
-      : op?.destinationLabel ||
-        (op?.status === "Completed" ? t("rover-operation-finished", { count: op.totalItems }) : "");
-    onCleanup(() => hold(false));
-    return (
-      <view onHover={hold} class="shrink-0 items-center mx-3 my-1 px-4 py-2 gap-3 rounded-[14px] bg-raised">
-        <Icon name={!op || op.status === "Completed" ? "check" : "info"} size={18} />
-        <view class="text-sm font-semibold min-w-0 truncate">{message.title}</view>
-        <view class="text-[13px] text-muted grow min-w-0 truncate">{detail}</view>
-        {action && (
-          <Button label={t(redo ? "rover-history-redo" : "rover-history-undo")} onClick={redo ? app.redo : app.undo} />
-        )}
-        {op?.full && (
-          <Button
-            label={t("rover-free-up-space")}
-            onClick={() => {
-              post("rover.space", op.full);
-              dismiss();
-            }}
-          />
-        )}
-        <IconButton label={t("ui-dialog-close")} icon="x" onClick={dismiss} />
-      </view>
-    );
-  };
+      : op?.full || op?.phase === "SafeToEject"
+        ? (op.destinationLabel ?? undefined)
+        : op?.status === "Completed" && op.totalItems
+          ? t("rover-status-items", { count: op.totalItems })
+          : undefined;
+    const actions = [];
+    if (action) {
+      actions.push({
+        label: t(action.redo ? "rover-history-redo" : "rover-history-undo"),
+        icon: action.redo ? "redo-2" : "undo-2",
+        run: action.redo ? app.redo : app.undo,
+      });
+    }
+    if (op?.full) actions.push({ label: t("rover-free-up-space"), run: () => post("rover.space", op.full) });
+    return {
+      title: message.title,
+      detail,
+      actions,
+      icon: op?.leftOut || (op && op.status !== "Completed") ? "info" : undefined,
+      timeout: op?.full || op?.leftOut ? 20000 : op?.phase === "SafeToEject" ? 8000 : action ? 6000 : 2500,
+    };
+  });
+  return <Toast current={current} dismiss={() => show(null)} />;
 }

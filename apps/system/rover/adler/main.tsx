@@ -189,8 +189,8 @@ export function Main() {
         <SidePanel open={() => !app.searching() && app.details()} overlay={compact}>
           {() => <Inspector app={app} />}
         </SidePanel>
+        <Progress app={app} />
       </view>
-      <Progress app={app} />
       {() => !app.searching() && <Status app={app} />}
     </Shell>
   );

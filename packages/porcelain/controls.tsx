@@ -23,7 +23,7 @@ const icons = mochi;
 type Flag = boolean | Accessor<boolean>;
 const active = (flag?: Flag) => (typeof flag === "function" ? flag() : !!flag);
 
-export function Icon(props: { name: string; size?: number; color?: Color }) {
+export function Icon(props: { name: string; size?: number; color?: Color; groupHoverColor?: Color }) {
   const size = props.size ?? 17;
   const name = icons.names[props.name] ?? props.name;
   return (
@@ -31,7 +31,12 @@ export function Icon(props: { name: string; size?: number; color?: Color }) {
       src={icons.sources[name] ?? symbol(name)}
       fit="contain"
       tint={props.color ?? colors.text}
-      style={{ width: size, height: size, shrink: 0 }}
+      style={{
+        width: size,
+        height: size,
+        shrink: 0,
+        groupHover: props.groupHoverColor ? { tint: props.groupHoverColor } : undefined,
+      }}
     />
   );
 }

@@ -29,7 +29,7 @@ export type DialogState =
   | { type: "folder" | "file" }
   | { type: "empty"; uris: string[]; all?: boolean }
   | { type: "error"; message: string };
-type Command =
+export type Command =
   | { action: "renameMany"; entries: [string, string][] }
   | { action: "undo" | "redo" }
   | { action: "permissions"; uri: string; identity: string; mode: number }

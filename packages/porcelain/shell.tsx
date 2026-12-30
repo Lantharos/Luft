@@ -79,12 +79,15 @@ function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
     <view class="items-center shrink-0 gap-2 ml-2">
       {actions.map(([action, run]) => (
         <view
-          class="items-center justify-center w-[24px] h-[24px] rounded-full bg-hover hover:bg-selected"
-          style={() => ({ pressed: { ...press(0.9), background: colors.selected } })}
+          class="group items-center justify-center size-6 rounded-full bg-hover"
+          style={() => {
+            const background = action === "close" ? "#fa726b" : colors.selected;
+            return { hover: { background }, pressed: { ...press(0.9), background } };
+          }}
           accessibility={{ role: "button", label: t("ui-window-" + action) }}
           onClick={run}
         >
-          <Icon name={"window-" + action} size={16} />
+          <Icon name={"window-" + action} size={16} groupHoverColor={action === "close" ? "#221716" : undefined} />
         </view>
       ))}
     </view>

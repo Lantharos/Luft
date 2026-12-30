@@ -61,6 +61,7 @@ export function locationBar({
     if (key.key === "slash") start(true);
   });
   return {
+    id,
     start,
     depth: index,
     leading: (

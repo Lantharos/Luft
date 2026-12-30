@@ -18,7 +18,7 @@ import { WindowDragRegion } from "./navigation.tsx";
 import { Icon, ToolbarButton } from "./controls.tsx";
 import { t } from "./locale.ts";
 import { colors } from "./colors.ts";
-import { focusSearch, sidebarOpen, showSidebar, searchFocused, dialogOpen } from "./input/focus.ts";
+import { focused, focusSearch, sidebarOpen, showSidebar, searchFocused, dialogOpen } from "./input/focus.ts";
 
 export function Scroll(props: {
   children: Child;
@@ -129,6 +129,7 @@ export function PageTitle({ text }: { text: () => string | null }) {
 
 const sidebarWidth = 270;
 const frameRadius = 15;
+const panelInset = 8;
 
 interface ShellProps {
   sidebar?: Child;
@@ -136,7 +137,7 @@ interface ShellProps {
   leading?: Child;
   actions?: Child;
   overlay?: Child;
-  locationBar?: boolean;
+  locationBar?: symbol;
   closeOnly?: boolean;
   children: Child;
 }
@@ -148,9 +149,12 @@ export function Shell(props: ShellProps) {
   const narrow = createMemo(() => width() < sidebarWidth + (props.locationBar ? 700 : 593));
   const duration = 145;
   const drawer = presence(() => (hasSidebar && narrow() && sidebarOpen() ? true : null), duration);
+  const editing = createMemo(() => !!props.locationBar && focused() === props.locationBar);
   const wrap = createMemo(() => !!props.locationBar && width() < 765);
   const secondRow = createMemo(() => wrap() && width() < 590);
   const thirdRow = createMemo(() => secondRow() && width() < 470);
+  const hideNavigation = createMemo(() => editing() && !wrap());
+  const sharesPathRow = createMemo(() => secondRow() && !thirdRow());
   createEffect(() => {
     if (!narrow()) showSidebar(false);
     else if (searchFocused()) showSidebar(true);
@@ -174,11 +178,16 @@ export function Shell(props: ShellProps) {
       class="w-full h-full glass text-[15px] font-medium overflow-hidden"
       style={{ radius: frameRadius, background: colors.glass, color: colors.text }}
     >
-      <view class="shrink-0" style={() => ({ width: !hasSidebar || narrow() ? 8 : sidebarWidth })} />
+      <view class="shrink-0" style={() => ({ width: !hasSidebar || narrow() ? panelInset : sidebarWidth })} />
       <view
-        class="grow min-w-0 flex-col my-2 mr-2 overflow-hidden"
+        class="grow min-w-0 flex-col overflow-hidden"
         onClick={() => focusSearch(false)}
-        style={{ radius: frameRadius, background: colors.surface, boxShadow: { y: 2, blur: 13, color: "#00000018" } }}
+        style={{
+          margin: [panelInset, panelInset, panelInset, 0],
+          radius: frameRadius - panelInset,
+          background: colors.surface,
+          boxShadow: { y: 2, blur: 13, color: "#00000018" },
+        }}
       >
         {props.title !== undefined && (
           <view
@@ -191,11 +200,18 @@ export function Shell(props: ShellProps) {
             <WindowDragRegion />
             {() =>
               hasSidebar &&
-              narrow() && (
+              narrow() &&
+              !hideNavigation() && (
                 <ToolbarButton icon="sidebar-show" label={t("ui-window-sidebar")} onClick={() => showSidebar(true)} />
               )
             }
-            {props.leading}
+            {props.locationBar ? (
+              <view class="items-center shrink-0" style={() => ({ display: hideNavigation() ? "none" : "flex" })}>
+                {props.leading}
+              </view>
+            ) : (
+              props.leading
+            )}
             {() => wrap() && <view class="grow" />}
             <view
               class="grow min-w-0 items-center text-[25px] font-semibold truncate"
@@ -203,7 +219,7 @@ export function Shell(props: ShellProps) {
                 wrap()
                   ? {
                       position: "absolute",
-                      inset: [63, secondRow() && !thirdRow() ? actionsWidth() + 29 : 17, null, 19],
+                      inset: [63, sharesPathRow() && !editing() ? actionsWidth() + 29 : 17, null, 19],
                     }
                   : {}
               }
@@ -216,7 +232,11 @@ export function Shell(props: ShellProps) {
                 class="shrink-0 items-center gap-1"
                 onLayout={props.locationBar ? (w) => measureActions(w) : undefined}
                 style={() =>
-                  secondRow() ? { position: "absolute", inset: [thirdRow() ? 110 : 63, 17, null, null] } : {}
+                  hideNavigation() || (editing() && sharesPathRow())
+                    ? { display: "none" }
+                    : secondRow()
+                      ? { position: "absolute", inset: [thirdRow() ? 110 : 63, 17, null, null] }
+                      : {}
                 }
               >
                 {props.actions}

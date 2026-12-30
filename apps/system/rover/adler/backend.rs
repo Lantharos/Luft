@@ -321,11 +321,15 @@ fn read(folder: &File, out: &Sender) {
         Ok(entries) => (entries, None),
         Err(error) => (Vec::new(), Some(error.into())),
     };
-    let free = folder
-        .query_filesystem_info("filesystem::free", Cancellable::NONE)
-        .ok()
-        .filter(|info| info.has_attribute("filesystem::free"))
-        .map(|info| glib::format_size(info.attribute_uint64("filesystem::free")).into());
+    let free = if folder.uri() == "file:///" {
+        locations::system_space(out)
+    } else {
+        folder
+            .query_filesystem_info("filesystem::free", Cancellable::NONE)
+            .ok()
+            .filter(|info| info.has_attribute("filesystem::free"))
+            .map(|info| glib::format_size(info.attribute_uint64("filesystem::free")).into())
+    };
     out.send(
         "folder",
         &Folder {

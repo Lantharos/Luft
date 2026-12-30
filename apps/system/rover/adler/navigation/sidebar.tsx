@@ -19,10 +19,14 @@ import { type Browser, type Place, label } from "../model.ts";
 import { Places } from "./places.tsx";
 import type { Tabs } from "./tabs.tsx";
 
+interface Space {
+  fraction: number;
+  free: string;
+  total: string;
+}
+
 interface Device extends Place {
-  used: number | null;
-  free: string | null;
-  total: string | null;
+  space: Space | null;
   action: "unmount" | "eject" | "disconnect" | null;
   foreign: boolean;
   disk: boolean;
@@ -49,10 +53,14 @@ export function MountedDrives({
   );
 }
 
-export function capacity(mount: Device) {
-  if (mount.icon === "cloud") return quota(quotas()?.[mount.uri]);
-  if (mount.used === null || !mount.free || !mount.total) return;
-  return { fraction: mount.used, label: t("rover-drive-summary", { free: mount.free, total: mount.total }) };
+const systemSpace = feed<Space | null>("rover.systemSpace");
+
+export function capacity(mount?: Device) {
+  if (mount?.icon === "cloud") return quota(quotas()?.[mount.uri]);
+  const space = mount ? mount.space : systemSpace();
+  if (!space) return;
+  const { fraction, free, total } = space;
+  return { fraction, label: t("rover-drive-summary", { free, total }) };
 }
 
 const manageable = feed<boolean>("rover.manageable");
@@ -264,6 +272,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
               <SidebarItem
                 icon={root.icon}
                 label={label(root)}
+                meter={capacity()}
                 selected={() => app.location() === root.uri}
                 onClick={() => app.visit(root.uri)}
               />

@@ -338,7 +338,7 @@ function picker(config: Config, places: Place[]) {
   const bar = locationBar({ folder, hidden, visit, up });
   return (
     <Shell
-      locationBar
+      locationBar={bar.id}
       closeOnly
       sidebar={
         <PickerSidebar

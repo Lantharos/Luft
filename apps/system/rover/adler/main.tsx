@@ -90,6 +90,7 @@ function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
 function Status({ app }: { app: Browser }) {
   return (
     <view class="items-center gap-4 h-[39px] px-6 shrink-0">
+      <view class="absolute top-0 left-0 right-0 h-px bg-line" />
       <view class="text-[13px] text-muted grow min-w-0 truncate">
         {() => {
           const count = app.files().length;
@@ -134,12 +135,13 @@ export function Main() {
     } else app.showDetails(inspector);
   }
   const windows = tabs(app);
+  const location = Symbol("location");
   return (
     <Shell
-      locationBar
+      locationBar={location}
       sidebar={<Sidebar app={app} tabs={windows} />}
       leading={<History app={app} />}
-      title={<Address app={app} tabs={windows} />}
+      title={<Address id={location} app={app} tabs={windows} />}
       actions={<Actions app={app} tabs={windows} />}
       overlay={
         <>

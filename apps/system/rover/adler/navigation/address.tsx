@@ -21,9 +21,8 @@ export type Pin = Place & {
 };
 export const sidebar = feed<{ keys: string[]; pins: Pin[] }>("rover.sidebar");
 export const pins = () => sidebar()?.pins;
-export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
+export function Address({ id, app, tabs }: { id: symbol; app: Browser; tabs: Tabs }) {
   const [address, update] = createSignal("");
-  const id = Symbol("location");
   let selectPath = true;
   const editing = () => focused() === id;
 

@@ -41,14 +41,17 @@ export function PickerSidebar(props: {
         ));
       }}
       <view class="grow min-h-9" />
-      {computer && (
-        <SidebarItem
-          icon={computer.icon}
-          label={label(computer)}
-          selected={() => props.location() === computer.uri}
-          onClick={() => props.visit(computer.uri)}
-        />
-      )}
+      {() =>
+        computer && (
+          <SidebarItem
+            icon={computer.icon}
+            label={label(computer)}
+            meter={capacity()}
+            selected={() => props.location() === computer.uri}
+            onClick={() => props.visit(computer.uri)}
+          />
+        )
+      }
       <MountedDrives visit={computer ? props.visit : undefined}>
         {(mount) => (
           <view class="flex-col shrink-0">

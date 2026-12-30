@@ -17,9 +17,31 @@ struct Device {
     action: Option<&'static str>,
     foreign: bool,
     disk: bool,
-    used: Option<f64>,
-    free: Option<String>,
-    total: Option<String>,
+    space: Option<Space>,
+}
+
+#[derive(Serialize)]
+struct Space {
+    fraction: f64,
+    free: String,
+    total: String,
+}
+
+impl Space {
+    fn new(used: u64, free: u64, total: u64) -> Self {
+        Self {
+            fraction: used as f64 / total as f64,
+            free: glib::format_size(free).into(),
+            total: glib::format_size(total).into(),
+        }
+    }
+}
+
+pub(super) fn system_space(out: &Sender) -> Option<String> {
+    let space =
+        rover_lib::drive_usage("/").map(|[used, free, total]| Space::new(used, free, total));
+    out.send("rover.systemSpace", &space);
+    space.map(|s| s.free)
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -33,6 +55,7 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
     if window != Window::Picker {
         super::connections::folders(out);
     }
+    system_space(out);
     let mut devices = Vec::new();
     for mount in monitor.mounts() {
         let file = mount.root();
@@ -66,7 +89,6 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
         };
         let total = bytes("filesystem::size").filter(|n| *n > 0);
         let free = bytes("filesystem::free");
-        let format = |n| String::from(glib::format_size(n));
         let disk = local && !cloud && block_device(&mount);
         let foreign = disk
             && window == Window::Browser
@@ -98,11 +120,9 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
                 .flatten(),
             foreign,
             disk,
-            used: free
+            space: free
                 .zip(total)
-                .map(|(f, t)| 1.0 - f.min(t) as f64 / t as f64),
-            free: free.map(format),
-            total: total.map(format),
+                .map(|(f, t)| Space::new(t.saturating_sub(f), f, t)),
         });
     }
     devices.sort_by(|a, b| a.name.cmp(&b.name));

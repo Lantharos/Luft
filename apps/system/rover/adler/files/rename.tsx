@@ -204,13 +204,14 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
       <view
         class="relative overflow-hidden flex-col"
         style={{ height }}
+        smoothScroll
         onScroll={(dy) => setScroll((pos) => Math.max(0, Math.min(entries.length * line - height, pos + dy)))}
       >
         {() =>
           visible().map(({ entry, name, problem }, i) => (
             <view
               class="absolute w-full items-center gap-2"
-              style={() => ({ height: line, y: (first() + i) * line - scroll() })}
+              style={() => ({ height: line, settle: "follow", y: (first() + i) * line - scroll() })}
             >
               <view class="text-sm text-muted truncate grow min-w-0 w-0">{entry.name}</view>
               <Icon name="go-next" size={13} color={colors.muted} />

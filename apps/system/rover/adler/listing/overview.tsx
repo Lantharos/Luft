@@ -53,7 +53,7 @@ export function Cover({ photos, icon }: { photos: Entry[]; icon: string }) {
           return (
             src && (
               <image
-                class="absolute w-[132px] h-[90px] rounded-[9px]"
+                class="absolute w-[132px] h-[90px]"
                 src={src}
                 fit="cover"
                 style={{

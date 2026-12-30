@@ -105,7 +105,7 @@ function paragraph([style, value]: Block) {
         </view>
       );
     case "picture":
-      return <image src={value} class="w-full h-[202px] rounded-lg" fit="contain" />;
+      return <image src={value} class="w-full h-[202px]" fit="contain" />;
     case "link":
       return (
         <view

@@ -207,6 +207,7 @@ function Pane(props: ListingProps & { parent?: Place }) {
             setHeight(h);
           })
         }
+        smoothScroll
         onScroll={(dy) => move(Math.min(limit(), Math.max(0, y() + dy)))}
       >
         {() =>
@@ -235,7 +236,10 @@ function Pane(props: ListingProps & { parent?: Place }) {
         }
         <For each={() => groups.labels(y(), height())} by={(g) => g.key}>
           {(g) => (
-            <view class="absolute w-full h-9 items-center px-2.5 gap-2 text-sm" style={() => ({ y: g().top - y() })}>
+            <view
+              class="absolute w-full h-9 items-center px-2.5 gap-2 text-sm"
+              style={() => ({ settle: "follow", y: g().top - y() })}
+            >
               <view class="font-semibold">{() => g().label}</view>
               <view class="text-muted">{() => g().count}</view>
             </view>
@@ -257,6 +261,7 @@ function Pane(props: ListingProps & { parent?: Place }) {
                     width: w - (tile ? 6 : 0),
                     height: size() - (tile ? 6 : 0),
                     x: point.column * w + (tile ? 3 : 0),
+                    settle: "follow",
                     y: point.top - y(),
                     background: active ? tone(colors.accent) + "33" : undefined,
                     opacity: disabled ? 0.45 : 1,

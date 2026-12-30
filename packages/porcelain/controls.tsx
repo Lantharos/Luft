@@ -214,7 +214,10 @@ export function Segmented<T extends string | number | boolean>({
   const selected = createMemo(current);
   const selection = "segment-" + ++segmentNumber;
   return (
-    <view class="rounded-full bg-recess p-[3px] gap-0.5 items-center" accessibility={{ role: "group", label }}>
+    <view
+      class="rounded-full overflow-hidden bg-recess p-[3px] gap-0.5 items-center"
+      accessibility={{ role: "group", label }}
+    >
       {options.map(([value, title]) => {
         const active = () => selected() === value;
         return (

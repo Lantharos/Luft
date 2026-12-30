@@ -6,6 +6,8 @@ Use `Shell` for the window frame. Put `HistoryButtons` in `leading` and individu
 
 `HistoryButtons` handles Alt+Left, Alt+Right and the mouse’s back and forward buttons. Pass `blocked` when an app-specific interaction needs to suspend history navigation. Dialogs and the narrow sidebar already do this.
 
+`Scroll` smooths mouse wheel steps and follows touchpad motion directly. For a virtual list, put `smoothScroll` on the view with `onScroll` and use `settle: "follow"` on the translated rows.
+
 Use `PageTitle` for the title and `PageBody` inside `Scroll` for the page margins. Pass `transition="section"` to a new `Scroll` when switching sections and `"forward"` or `"back"` when moving through history. Keep that node mounted when the page’s data changes. Use `onOffset` to show a title in the toolbar when the page heading scrolls out of view.
 
 For a pane that stays mounted, wrap the contents in `PageTransition`. Pass accessors for the current `location`, the `view` name and optionally the history `depth`. Changing the view or location animates the pane. Updating items in place keeps it still. Use `SidePanel` for a trailing inspector with an `open` accessor and an `overlay` accessor for narrow windows.

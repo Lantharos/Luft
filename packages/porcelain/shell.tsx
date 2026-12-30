@@ -47,6 +47,7 @@ export function Scroll(props: {
     <view
       class="flex-col grow min-h-0 overflow-hidden"
       onLayout={(_, h) => setVisible(h)}
+      smoothScroll
       onScroll={(dy) => setOffset((value) => Math.min(end(), Math.max(0, value + dy)))}
       style={() => ({ ...entrance, scrollFade: [Math.min(18, offset()), Math.min(18, end() - offset())] })}
     >
@@ -55,7 +56,7 @@ export function Scroll(props: {
         style={() => ({
           minHeight: props.fill ? visible() : undefined,
           y: -offset(),
-          settleDuration: motion() === "full" ? 135 : 0,
+          settle: "follow",
         })}
         onLayout={(_, h) => setHeight(h)}
       >

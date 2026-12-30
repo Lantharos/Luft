@@ -3,7 +3,7 @@ import { Sidebar, SidebarItem, t } from "@luft/porcelain";
 import { label, type Place } from "../model.ts";
 import { folderTint } from "../navigation/look.tsx";
 import { places } from "../navigation/places.tsx";
-import { devices, Capacity, WindowsDrives } from "../navigation/sidebar.tsx";
+import { Capacity, MountedDrives } from "../navigation/sidebar.tsx";
 
 export function PickerSidebar(props: {
   places: Place[];
@@ -49,8 +49,8 @@ export function PickerSidebar(props: {
           onClick={() => props.visit(computer.uri)}
         />
       )}
-      {() =>
-        devices()?.map((mount) => (
+      <MountedDrives visit={computer ? props.visit : undefined}>
+        {(mount) => (
           <view class="flex-col mb-2 shrink-0">
             <SidebarItem
               icon={mount.icon}
@@ -60,9 +60,8 @@ export function PickerSidebar(props: {
             />
             <Capacity mount={mount} />
           </view>
-        ))
-      }
-      {computer && <WindowsDrives visit={props.visit} />}
+        )}
+      </MountedDrives>
     </Sidebar>
   );
 }

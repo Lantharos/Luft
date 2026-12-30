@@ -35,7 +35,7 @@ export function Art(props: { entry: Entry; size: number; height: number; app: Pi
     const src = source();
     return src ? (
       <image
-        class="w-full rounded-md"
+        class="w-full"
         src={src}
         fit="contain"
         style={{ height, ...(loading ? enter(0, 0, 1, 140) : {}), iconShadow: height >= 100 ? photoShadow : undefined }}

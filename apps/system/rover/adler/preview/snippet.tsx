@@ -47,7 +47,7 @@ export function loadSnippet(entry: Entry | null | undefined): Data {
 export function Snippet({ data, children }: { data: Data; children: Child }) {
   return () => {
     const result = data();
-    if (result?.picture) return <image class="w-full h-full rounded-lg" src="frame:rover.snippet" fit="contain" />;
+    if (result?.picture) return <image class="w-full h-full" src="frame:rover.snippet" fit="contain" />;
     if (!result?.text) return children;
     return (
       <view class="w-full h-full flex-col overflow-hidden rounded-lg bg-recess p-3" style={{ scrollFade: [0, 24] }}>

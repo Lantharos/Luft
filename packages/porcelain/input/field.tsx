@@ -206,7 +206,7 @@ export function TextField(props: FieldProps) {
     >
       {props.leading}
       <view
-        class="grow min-w-0 h-full items-center overflow-hidden"
+        class="grow w-0 min-w-0 h-full items-center overflow-hidden"
         onLayout={(w) => setExtent(w)}
         onMove={(x) => {
           pointer = x;

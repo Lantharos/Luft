@@ -187,7 +187,7 @@ function Player({ id, video, cover }: { id: number; video: boolean; cover?: () =
         ) : (
           () =>
             cover?.() ? (
-              <image class="size-[210px] rounded-xl" fit="contain" src={cover()!} />
+              <image class="size-[210px]" fit="contain" src={cover()!} />
             ) : (
               <Icon name="music" size={140} color={colors.accent} />
             )

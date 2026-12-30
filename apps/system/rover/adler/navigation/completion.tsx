@@ -99,7 +99,7 @@ export function LocationInput({ app, id, value, change, submit, cancel, selectAl
     if (key.key === "Tab" || key.key === "ISO_Left_Tab") batch(() => complete(key.shift || key.key === "ISO_Left_Tab"));
   });
   return (
-    <view class="grow min-w-0">
+    <view class="flex-col grow w-0 min-w-0">
       <TextField
         id={id}
         label={t("rover-path-location")}

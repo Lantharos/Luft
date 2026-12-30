@@ -237,6 +237,7 @@ export function SearchResults({ app }: { app: Browser }) {
       <view
         class="flex-col overflow-hidden grow min-h-0"
         onLayout={(_, h) => measure(h)}
+        smoothScroll
         onScroll={(dy) => scroll((y) => Math.max(0, Math.min(hits().length * row - height(), y + dy)))}
         style={() => ({
           scrollFade: [Math.min(14, offset()), Math.min(14, Math.max(0, hits().length * row - height() - offset()))],
@@ -274,6 +275,7 @@ export function SearchResults({ app }: { app: Browser }) {
                 onClick={() => visit(hit)}
                 style={() => ({
                   height: row,
+                  settle: "follow",
                   y: value().index * row - offset(),
                   background: selected() === value().index ? colors.selected : undefined,
                 })}

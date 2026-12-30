@@ -51,6 +51,7 @@ function Column({
         class="grow min-h-0 overflow-hidden flex-col"
         onLayout={(_, h) => setRoom(h)}
         onFiles={app.dropTarget(folder.uri)}
+        smoothScroll
         onScroll={(dy) => scroll(Math.max(0, Math.min(limit(), y() + dy)))}
       >
         {() =>
@@ -77,6 +78,7 @@ function Column({
                 class="absolute w-full items-center gap-2 px-2 rounded-lg"
                 style={() => ({
                   height,
+                  settle: "follow",
                   y: row().index * height - y(),
                   background: (parent ? app.location() === entry.uri : app.contains(entry))
                     ? colors.selected

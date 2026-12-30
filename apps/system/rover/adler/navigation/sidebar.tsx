@@ -29,6 +29,26 @@ interface Device extends Place {
 }
 
 export const devices = feed<Device[]>("rover.devices");
+export function MountedDrives({
+  visit,
+  children,
+}: {
+  visit?: (uri: string) => void;
+  children: (drive: Device) => Child;
+}) {
+  const mounts = (cloud: boolean) =>
+    devices()
+      ?.filter((mount) => (mount.icon === "cloud") === cloud)
+      .map(children);
+  return (
+    <>
+      {() => mounts(false)}
+      {visit && <WindowsDrives visit={visit} />}
+      {() => mounts(true)}
+    </>
+  );
+}
+
 export function Capacity({ mount }: { mount: Device }) {
   if (mount.used === null || !mount.free || !mount.total) return null;
   return (
@@ -157,7 +177,7 @@ export const driveDialog = () => panel()?.();
 const close = () => setPanel(null);
 const show = (render: () => Child) => setPanel(() => render);
 
-export function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
+function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
   const drives = feed<WindowsDrive[]>("rover.windows");
   const opened = feed<[string, { Ok: string } | { Err: string }]>("rover.windowsOpened");
   const [pending, setPending] = createSignal(new Map<string, string>());
@@ -260,8 +280,8 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
             </view>
           );
         }}
-        {() =>
-          devices()?.map((mount) => {
+        <MountedDrives visit={app.visit}>
+          {(mount) => {
             if (mount.icon === "cloud" && holding(path(mount))) return;
             const menu = driveMenu(app, tabs, mount);
             const busy = () => removing().has(mount.uri);
@@ -291,9 +311,8 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
                 {menu.menu}
               </view>
             );
-          })
-        }
-        <WindowsDrives visit={app.visit} />
+          }}
+        </MountedDrives>
         <SavedServers active={app.location} />
         <CloudDrives app={app} />
       </view>

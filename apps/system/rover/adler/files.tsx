@@ -39,6 +39,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const [scroll, setScroll] = createSignal(0);
   const columns = createMemo(() => (app.list() ? 1 : Math.max(1, Math.round(width() / (tabs.grid() + 72)))));
   const rowHeight = () => (app.list() ? 40 : tabs.grid() + 64);
+  const showTrashBar = createMemo(() => app.trash() && app.trashItems().length > 0);
   const showHead = createMemo(() => app.list() && app.files().length > 0);
   const layout = fields(tabs, width, app.location);
   const groups = grid(app, columns, rowHeight);
@@ -123,7 +124,9 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
     return {
       width: size - (app.list() ? 0 : 6),
       height: rowHeight() - (app.list() ? 0 : 6),
-      inset: [top, null, null, gutter + left + (app.list() ? 0 : 3)],
+      y: top,
+      settle: "follow",
+      inset: [0, null, null, gutter + left + (app.list() ? 0 : 3)],
       radius: app.list() ? 9 : 13,
       opacity: app.cutItems().has(entry.uri) ? 0.55 : 1,
       background: selected ? selection : undefined,
@@ -134,7 +137,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
 
   return (
     <view class="flex-col grow min-w-0 w-0 pt-2">
-      {() => app.trash() && app.trashItems().length > 0 && <TrashBar app={app} />}
+      {() => showTrashBar() && <TrashBar app={app} />}
       {() => showHead() && <Head app={app} fields={layout} />}
       <view
         class="relative grow min-h-0 overflow-hidden"
@@ -155,6 +158,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
           }
         }}
         onFiles={app.dropTarget()}
+        smoothScroll
         onScroll={(delta) =>
           batch(() => {
             setScroll(Math.max(0, Math.min(limit(), offset() + delta)));
@@ -169,7 +173,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
           {(group) => (
             <view
               class="absolute w-full h-9 items-center px-7 gap-2 text-sm"
-              style={() => ({ y: group().top - offset() })}
+              style={() => ({ settle: "follow", y: group().top - offset() })}
             >
               <view class="font-semibold">{() => group().label}</view>
               <view class="text-muted">{() => group().count}</view>

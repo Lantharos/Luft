@@ -122,7 +122,7 @@ export function PageTitle({ text }: { text: () => string | null }) {
   };
 }
 
-const sidebarWidth = 280;
+const sidebarWidth = 270;
 
 interface ShellProps {
   sidebar?: Child;

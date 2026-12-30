@@ -39,7 +39,7 @@ export function preferences(app: Browser) {
     if (!data) return;
     batch(() => {
       app.setGroup(data.groupBy ?? "none");
-      app.showDetails(data.detailsOpen ?? true);
+      app.showDetails(data.detailsOpen ?? false);
       if (data.listColumns?.length) setFields(data.listColumns);
       app.showHidden(data.showHidden ?? false);
       app.folderSort.sortBy(orders[data.sortBy ?? "name"]);

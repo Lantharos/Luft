@@ -1,8 +1,9 @@
-import { after, createSignal, highContrast, onCleanup } from "@lantharos/adler";
+import { highContrast } from "@lantharos/adler";
 import { focusSearch } from "../input/focus.ts";
 import { colors } from "../theme/colors.ts";
 import { active, type Flag } from "../theme/flag.ts";
-import { enter, press } from "../theme/motion.ts";
+import { press } from "../theme/motion.ts";
+import { createTooltip } from "../overlay/tooltip.tsx";
 import { Icon } from "./icon.tsx";
 
 export interface Action {
@@ -20,14 +21,7 @@ export function ToolbarButton(props: IconButtonProps) {
 
 export function IconButton(props: IconButtonProps & { toolbar?: boolean }) {
   const disabled = () => active(props.disabled);
-  const [visible, show] = createSignal(false);
-  let cancel: (() => void) | undefined;
-  function hover(inside: boolean) {
-    cancel?.();
-    show(false);
-    if (inside) cancel = after(600, () => show(true));
-  }
-  onCleanup(() => cancel?.());
+  const { hover, tooltip } = createTooltip(props.label);
   return (
     <view
       class="w-[33px] h-[33px] shrink-0 items-center justify-center rounded-full"
@@ -62,19 +56,7 @@ export function IconButton(props: IconButtonProps & { toolbar?: boolean }) {
           groupHoverColor={props.toolbar && !active(props.selected) ? colors.text : undefined}
         />
       </view>
-      {() =>
-        visible() && (
-          <popup
-            grab={false}
-            side="bottom"
-            gap={7}
-            style={enter(0, -3, 0.98, 150)}
-            class="rounded-row px-3 py-2 text-caption bg-popup text-text"
-          >
-            {props.label}
-          </popup>
-        )
-      }
+      {tooltip}
     </view>
   );
 }

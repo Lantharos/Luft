@@ -1,5 +1,6 @@
 import { createMemo, highContrast, motion, type Accessor } from "@lantharos/adler";
 import { colors } from "../theme/colors.ts";
+import { createTooltip } from "../overlay/tooltip.tsx";
 import { squeeze } from "../theme/motion.ts";
 import { Icon } from "./icon.tsx";
 
@@ -30,6 +31,7 @@ export function Segmented<T extends string | number | boolean>({
     >
       {options.map(([value, title]) => {
         const active = () => selected() === value;
+        const { hover, tooltip } = createTooltip(title);
         return (
           <view
             class="group grow h-[30px] items-center justify-center rounded-full"
@@ -40,7 +42,9 @@ export function Segmented<T extends string | number | boolean>({
               pressed: { ...squeeze(), background: colors.selected },
               hover: active() ? undefined : { background: colors.hover },
             })}
+            onHover={icons && hover}
             onClick={() => {
+              hover(false);
               if (!active()) choose(value);
             }}
           >
@@ -75,6 +79,7 @@ export function Segmented<T extends string | number | boolean>({
                 {title}
               </view>
             )}
+            {tooltip}
           </view>
         );
       })}

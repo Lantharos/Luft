@@ -127,12 +127,19 @@ fn renamed(folder: &File, source: &File, name: &str) -> Result<File> {
     Ok(target)
 }
 
+/// Something in the open folder, or found by a search below it.
 fn item(folder: &File, uri: &str) -> Result<File> {
     let file = File::for_uri(uri);
-    if !file.has_parent(Some(folder)) {
+    if !file.has_prefix(folder) {
         return Err(Failure::Message("rover-files-invalid-source"));
     }
+    check_folder(&parent(&file)?)?;
     Ok(file)
+}
+
+fn parent(file: &File) -> Result<File> {
+    file.parent()
+        .ok_or(Failure::Message("rover-files-invalid-source"))
 }
 
 fn local(file: &File) -> Result<PathBuf> {
@@ -268,7 +275,7 @@ impl Job {
             }
             Command::Rename { uri, name } => {
                 let file = item(folder, &uri)?;
-                let dest = renamed(folder, &file, &name)?;
+                let dest = renamed(&parent(&file)?, &file, &name)?;
                 if dest.equal(&file) {
                     return Ok(vec![uri]);
                 }
@@ -329,11 +336,7 @@ impl Job {
                         if file.has_uri_scheme("trash") {
                             return Err(Failure::Message("rover-files-invalid-source"));
                         }
-                        check_folder(
-                            &file
-                                .parent()
-                                .ok_or(Failure::Message("rover-files-invalid-source"))?,
-                        )?;
+                        check_folder(&parent(&file)?)?;
                         file
                     } else {
                         item(folder, &uri)?

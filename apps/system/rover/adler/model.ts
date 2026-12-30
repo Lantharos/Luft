@@ -1,9 +1,21 @@
 import { group } from "./listing/grouping.ts";
 import { fileKind } from "./files/classify.ts";
-import { batch, createEffect, createMemo, createSignal, feed, forgetImage, onKey, open, post } from "@lantharos/adler";
+import {
+  batch,
+  createEffect,
+  createMemo,
+  createSignal,
+  feed,
+  forgetImage,
+  onKey,
+  open,
+  post,
+  type Accessor,
+} from "@lantharos/adler";
 import { printAction } from "./connections/apps.tsx";
 import { cloudListing, openLocked, isCloudDocument, documentShortcut } from "./connections/index.ts";
 import { selection } from "./files/state.ts";
+import { trashes } from "./files/trash.ts";
 import { focusSearch, searchFocused, textFocused, dialogOpen, t, formats, language } from "@luft/kontur";
 
 export interface Place {
@@ -32,6 +44,20 @@ export interface Entry extends Place {
 }
 
 export type View = "list" | "grid" | "columns";
+
+/** What a search has found so far, shown in place of what’s in the folder. */
+export interface Found {
+  entries: Accessor<Entry[]>;
+  busy: Accessor<boolean>;
+  /** Whether there was more than fits. */
+  cut: Accessor<boolean>;
+}
+
+/** The folder something is in. */
+export function parentOf(uri: string) {
+  const folder = uri.slice(0, uri.lastIndexOf("/"));
+  return folder.endsWith("/") ? folder + "/" : folder;
+}
 
 interface Folder {
   address: string;
@@ -139,28 +165,15 @@ export function browser() {
   const special = createMemo(() => trash() || location() === "recent:///");
   const [mode, show] = createSignal<View>("list");
   const view = createMemo(() => (special() ? "list" : mode()));
-  const [details, showDetails] = createSignal(true);
+  const [details, showDetails] = createSignal(false);
   const ordering = fileOrder(special);
   const { sort, sortBy, descending, reverse, groupBy, setGroup } = ordering;
   const [previous, setPrevious] = createSignal<string[]>([]);
   const [next, setNext] = createSignal<string[]>([]);
 
-  const [chosenRoot, chooseTrash] = createSignal("");
-  const stores = createMemo(() => {
-    const stores = new Map<string, Entry[]>();
-    if (trash()) {
-      for (const entry of folder()?.entries ?? []) {
-        const key = entry.trash?.root ?? "trash:///";
-        const items = stores.get(key);
-        if (items) items.push(entry);
-        else stores.set(key, [entry]);
-      }
-    }
-    return stores;
-  });
-  const trashRoots = createMemo(() => [...stores().keys()].sort());
-  const trashRoot = createMemo(() => (stores().has(chosenRoot()) ? chosenRoot() : (trashRoots()[0] ?? "")));
-  const trashItems = createMemo(() => stores().get(trashRoot()) ?? []);
+  const { trashRoot, trashRoots, trashItems, chooseTrash } = trashes(trash, () =>
+    folder()?.address === "trash:///" ? folder()!.entries : undefined,
+  );
   function emptyTrash() {
     if (trashItems().length && !chosen.busy()) {
       chosen.ask({ type: "empty", uris: trashItems().map((entry) => entry.uri), all: true });
@@ -182,8 +195,10 @@ export function browser() {
     });
   });
   const grouped = createMemo(() => ordering.grouped(filtered(), view() !== "columns"));
-  const files = createMemo(() => grouped().entries);
-  const sections = createMemo(() => grouped().sections);
+  const matches = createMemo(() => grouped().entries);
+  const [found, showFound] = createSignal<Found | null>(null);
+  const files = createMemo(() => found()?.entries() ?? matches());
+  const sections = createMemo(() => (found() ? null : grouped().sections));
   const chosen = selection(files, location);
   let reveal: { parent: string; uri: string } | undefined;
   function revealIn(parent: string, uri: string) {
@@ -282,6 +297,9 @@ export function browser() {
     current,
     location,
     home,
+    matches,
+    found,
+    showFound,
     files,
     ...chosen,
     sort,
@@ -311,7 +329,6 @@ export function browser() {
   };
   onKey((key) => {
     if (textFocused() || dialogOpen() || app.dialog()) return;
-    if (app.searching()) return;
     if (app.selectedEntries().some(isCloudDocument)) return documentShortcut(app, key, app.selectedEntries());
     const entry = app.selected();
     if (key.alt) {
@@ -331,7 +348,7 @@ export function browser() {
           if (!key.shift && !app.inTrash()) printAction(app.selectedEntries())?.run?.();
           return;
         case "n":
-          if (key.shift) app.create("folder");
+          if (key.shift && !app.searching()) app.create("folder");
           return;
         case "c":
           return key.shift ? app.copyPaths() : app.copy(false);
@@ -342,7 +359,8 @@ export function browser() {
         case "x":
           return app.copy(true);
         case "v":
-          return app.paste();
+          if (!app.searching()) app.paste();
+          return;
         case "d":
           if (key.shift) app.duplicate();
           return;

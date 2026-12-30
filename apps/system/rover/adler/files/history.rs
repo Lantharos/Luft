@@ -8,7 +8,7 @@ use gio::prelude::*;
 use gio::{File, glib};
 
 use super::super::inspect;
-use super::{Command, Failure, Job, Result, item, local, publish, renamed, trash};
+use super::{Command, Failure, Job, Result, item, local, parent, publish, renamed, trash};
 
 const STALE: &str = "rover-history-changed";
 
@@ -211,7 +211,7 @@ pub(super) fn rename(
     let mut selected = Vec::new();
     for (uri, name) in entries {
         let source = item(folder, &uri)?;
-        let target = renamed(folder, &source, &name)?;
+        let target = renamed(&parent(&source)?, &source, &name)?;
         if !target.equal(&source) {
             changes.push((Stamp::read(local(&source)?)?, local(&target)?));
         }

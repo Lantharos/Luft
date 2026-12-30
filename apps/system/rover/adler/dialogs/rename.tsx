@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal } from "@lantharos/adler";
 import { Button, Checkbox, Dialog, Icon, Segmented, TextField, colors, t } from "@luft/kontur";
-import type { Browser, Entry } from "../model.ts";
+import { parentOf, type Browser, type Entry } from "../model.ts";
 
 export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] }) {
   const modes = ["replace", "number", "case"] as const;
@@ -39,12 +39,13 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
     };
   });
   const selected = new Set(entries.map((entry) => entry.uri));
+  const folders = new Set(entries.map((entry) => parentOf(entry.uri)));
   const taken = createMemo(
     () =>
       new Set(
         app
           .folder()
-          ?.entries.filter((entry) => !selected.has(entry.uri))
+          ?.entries.filter((entry) => !selected.has(entry.uri) && folders.has(parentOf(entry.uri)))
           .map((entry) => entry.name),
       ),
   );

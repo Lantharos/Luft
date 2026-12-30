@@ -5,7 +5,7 @@ import { EmptyFolder } from "./listing/empty.tsx";
 import { fields, Head } from "./listing/fields.tsx";
 import { Grid } from "./listing/grid.tsx";
 import { Row } from "./listing/items.tsx";
-import { TrashBar } from "./listing/trash.tsx";
+import { TrashDrives } from "./listing/trash.tsx";
 import { fileMenu, folderMenu } from "./menus/files.ts";
 import type { Browser, Entry } from "./model.ts";
 import type { Tabs } from "./navigation/tabs.tsx";
@@ -47,7 +47,6 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const [width, resize] = createSignal(0);
   const list = createMemo(() => app.view() === "list");
   const home = createMemo(() => app.home() && !app.query());
-  const showTrashBar = createMemo(() => app.trash() && app.trashItems().length > 0);
   const showHead = createMemo(() => list() && app.files().length > 0);
   const layout = fields(tabs, () => Math.max(0, width() - 2 * MARGIN), app.hidden, app.location);
   const shared = { ...listing(app, tabs), sections: app.sections, onKey };
@@ -64,7 +63,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
 
   return (
     <view class="flex-col grow min-w-0 w-0 pt-2" onLayout={resize}>
-      {() => showTrashBar() && <TrashBar app={app} />}
+      {() => app.trashRoots().length > 1 && <TrashDrives app={app} />}
       {() => showHead() && <Head app={app} fields={layout} />}
       {() => {
         if (list())

@@ -215,14 +215,6 @@ function picker(config: Config, places: Place[]) {
       },
       { label: t("rover-menu-quick-look"), icon: "eye", disabled: !rows().length, run: quickLook },
     ],
-    ...(view() === "grid"
-      ? [
-          [
-            { label: t("rover-more-smaller-icons"), icon: "minus", run: () => sizing.zoom(-1) },
-            { label: t("rover-more-larger-icons"), icon: "plus", run: () => sizing.zoom(1) },
-          ],
-        ]
-      : []),
     [
       {
         label: t("rover-more-go-to-location"),
@@ -330,6 +322,7 @@ function picker(config: Config, places: Place[]) {
       <ChooserBar
         config={config}
         folder={folder}
+        sizing={() => view() === "grid" && sizing}
         app={{ places: () => places }}
         chosen={chosen}
         name={name}

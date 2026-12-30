@@ -31,7 +31,7 @@ mod operations;
 mod preview;
 #[path = "home/recents.rs"]
 mod recents;
-#[path = "navigation/search.rs"]
+#[path = "search/walk.rs"]
 mod search;
 
 #[derive(Serialize)]
@@ -100,6 +100,9 @@ impl Trash {
         })
     }
 }
+
+/// What an entry is made from.
+const ATTRIBUTES: &str = "standard::name,standard::display-name,standard::type,standard::is-hidden,standard::fast-content-type,standard::size,time::modified,standard::target-uri,trash::orig-path,trash::deletion-date";
 
 #[derive(Serialize)]
 struct Entry {
@@ -259,11 +262,8 @@ fn entries(folder: &File) -> Result<Vec<Entry>, glib::Error> {
             &luft_i18n::t!(crate::l10n::L10N, "rover-chooser-confined"),
         ));
     }
-    let files = folder.enumerate_children(
-        "standard::name,standard::display-name,standard::type,standard::is-hidden,standard::fast-content-type,standard::size,time::modified,standard::target-uri,trash::orig-path,trash::deletion-date",
-        FileQueryInfoFlags::NONE,
-        Cancellable::NONE,
-    )?;
+    let files =
+        folder.enumerate_children(ATTRIBUTES, FileQueryInfoFlags::NONE, Cancellable::NONE)?;
     let mut entries = Vec::new();
     while let Some(info) = files.next_file(Cancellable::NONE)? {
         entries.push(Entry::new(folder, info));

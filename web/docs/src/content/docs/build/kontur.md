@@ -108,7 +108,7 @@ Pass `{ multiple: false }` to `createSelection` for a list where only one item c
 | --- | --- |
 | `Button` | Actions. A page or dialog has one `primary` button. `destructive` colours it red. `busy` shows a spinner in the button and `progress` fills it. |
 | `IconButton` | An action with a well-known icon. Its label shows on hover. |
-| `Segmented` | Two to four short choices that are always visible |
+| `Segmented` | Two to four short choices that are always visible. With `icons` there can be more, and each name shows on hover. |
 | `Select` | A longer list of choices |
 | `Slider`, `Stepper` | A value in a range, by feel or by the number |
 | `Checkbox` | Something to agree to in a dialog or form. In settings, use a `ToggleTile`. |

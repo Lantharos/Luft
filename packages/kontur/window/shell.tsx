@@ -112,9 +112,10 @@ export function Shell(props: ShellProps) {
   const duration = 145;
   const drawer = presence(() => (hasSidebar && narrow() && sidebarOpen() ? true : null), duration);
   const editing = createMemo(() => !!props.locationBar && focused() === props.locationBar);
-  const wrap = createMemo(() => !!props.locationBar && width() < 765);
-  const secondRow = createMemo(() => wrap() && width() < 590);
-  const thirdRow = createMemo(() => secondRow() && width() < 470);
+  const roomBesideActions = createMemo(() => width() - actionsWidth());
+  const wrap = createMemo(() => !!props.locationBar && roomBesideActions() < 505);
+  const secondRow = createMemo(() => wrap() && roomBesideActions() < 330);
+  const thirdRow = createMemo(() => secondRow() && roomBesideActions() < 210);
   const hideNavigation = createMemo(() => editing() && !wrap());
   const sharesPathRow = createMemo(() => secondRow() && !thirdRow());
   createEffect(() => {

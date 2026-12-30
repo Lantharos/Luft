@@ -1,4 +1,5 @@
-import { HistoryButtons, MenuButton, Segmented, ToolbarButton, t, type MenuItem } from "@luft/kontur";
+import { createMemo } from "@lantharos/adler";
+import { Button, HistoryButtons, MenuButton, Segmented, ToolbarButton, t, type MenuItem } from "@luft/kontur";
 import { moreMenu } from "./menus/files.ts";
 import { sortMenu } from "./menus/sort.ts";
 import type { Browser } from "./model.ts";
@@ -46,11 +47,27 @@ function newMenu(app: Browser, tabs: Tabs): MenuItem[][] {
   ];
 }
 
+function TrashActions({ app }: { app: Browser }) {
+  return (
+    <view class="items-center gap-2 mr-1">
+      <Button
+        label={t("rover-trash-restore")}
+        onClick={app.recover}
+        disabled={() => !!app.busy() || !app.selectedEntries().length}
+      />
+      <Button destructive label={t("rover-empty-trash")} onClick={app.emptyTrash} disabled={() => !!app.busy()} />
+    </view>
+  );
+}
+
 export function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
+  const trashed = createMemo(() => app.trash() && app.trashItems().length > 0);
   return (
     <view class="items-center gap-1 shrink-0">
+      {() => trashed() && <TrashActions app={app} />}
       {() =>
-        !app.special() && (
+        !app.special() &&
+        !app.searching() && (
           <view class="mr-1">
             <Segmented<View>
               label={t("rover-view")}
@@ -66,13 +83,19 @@ export function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
           </view>
         )
       }
-      <MenuButton
-        toolbar
-        icon={() => (app.descending() ? "arrow-down-wide-narrow" : "arrow-up-narrow-wide")}
-        label={t("rover-sort")}
-        groups={() => sortMenu(app, app.view() !== "columns")}
-      />
-      <MenuButton toolbar icon="plus" label={t("rover-new")} groups={() => newMenu(app, tabs)} />
+      {() =>
+        !app.searching() && (
+          <MenuButton
+            toolbar
+            icon={() => (app.descending() ? "arrow-down-wide-narrow" : "arrow-up-narrow-wide")}
+            label={t("rover-sort")}
+            groups={() => sortMenu(app, app.view() !== "columns")}
+          />
+        )
+      }
+      {() =>
+        !app.trash() && <MenuButton toolbar icon="plus" label={t("rover-new")} groups={() => newMenu(app, tabs)} />
+      }
       <ToolbarButton
         icon="sidebar-show-right"
         label={t("rover-details")}

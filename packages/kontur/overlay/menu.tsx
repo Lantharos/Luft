@@ -1,4 +1,4 @@
-import { createSignal, createSubmenu, untrack, type Child, type Key, type PopupProps } from "@lantharos/adler";
+import { createSignal, createSubmenu, screen, untrack, type Child, type Key, type PopupProps } from "@lantharos/adler";
 import { Icon } from "../controls/icon.tsx";
 import { Spinner } from "../controls/spinner.tsx";
 import { colors } from "../theme/colors.ts";
@@ -33,7 +33,8 @@ interface MenuProps extends Pick<PopupProps, "side" | "align" | "gap" | "shift">
 
 const ROW = 34;
 const LINE = 9;
-const TALLEST = 12 * ROW;
+/** Room a menu leaves above and below it on a small screen. */
+const MARGIN = 48;
 
 export function Menu({ groups, width, onClose, onDone = onClose, focusFirst, ...placement }: MenuProps) {
   const items = groups.flat();
@@ -46,7 +47,7 @@ export function Menu({ groups, width, onClose, onDone = onClose, focusFirst, ...
       total += ROW;
     }
   }
-  const height = Math.min(TALLEST, total);
+  const height = Math.min(total, untrack(screen).height - 2 * MARGIN);
   const checked = items.findIndex((item) => item.checked);
   const [lit, light] = createSignal(focusFirst ? Math.max(0, checked) : -1);
   const within = (offset: number) => Math.max(0, Math.min(total - height, offset));

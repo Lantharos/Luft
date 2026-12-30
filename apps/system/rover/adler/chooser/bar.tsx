@@ -1,7 +1,9 @@
 import { createMemo, createSignal, quit, type Accessor } from "@lantharos/adler";
 import { Button, Select, t, TextField } from "@luft/kontur";
 import { Art } from "../listing/art.tsx";
+import { IconSize } from "../listing/size.tsx";
 import type { Browser, Entry } from "../model.ts";
+import type { gridSize } from "../navigation/preferences.ts";
 import type { Config, Folder } from "./main.tsx";
 
 const SHOWN = 3;
@@ -28,6 +30,8 @@ function Picked({ app, entries }: { app: Pick<Browser, "places">; entries: Acces
 interface BarProps {
   config: Config;
   folder: Accessor<Folder | undefined>;
+  /** Set while icons are showing. */
+  sizing: Accessor<ReturnType<typeof gridSize> | false>;
   app: Pick<Browser, "places">;
   chosen: Accessor<Entry[]>;
   name: Accessor<string>;
@@ -46,7 +50,9 @@ export function ChooserBar(props: BarProps) {
   const save = config.mode === "save";
   const directory = config.directory || config.mode === "save_files";
   const [room, resize] = createSignal(748);
-  const stacked = createMemo(() => room() < 420 + (save ? 175 : 0) + (config.filters.length ? 120 : 0));
+  const spare = createMemo(() => room() - 420 - (save ? 175 : 0) - (config.filters.length ? 120 : 0));
+  const stacked = createMemo(() => spare() < 0);
+  const roomy = createMemo(() => spare() > 120);
   const detail = createMemo(() => {
     if (config.mode !== "open" && folder()?.writable === false && !count()) return t("rover-chooser-no-save");
     if (save) return title ? "" : t("rover-chooser-save-as");
@@ -125,6 +131,16 @@ export function ChooserBar(props: BarProps) {
               heading()
             )}
             {field()}
+            {() => {
+              const sizing = roomy() && props.sizing();
+              return (
+                sizing && (
+                  <view class="mr-1">
+                    <IconSize sizing={sizing} />
+                  </view>
+                )
+              );
+            }}
             {kinds()}
             {buttons()}
           </view>

@@ -151,7 +151,7 @@ pub(super) fn program(out: &Sender, json: &str, folder: &File) {
         return;
     };
     let file = File::for_uri(&uri);
-    if file.parent().as_ref() != Some(folder)
+    if !file.has_prefix(folder)
         || file
             .path()
             .is_none_or(|p| rover_lib::vaults::inside_locked(&p))

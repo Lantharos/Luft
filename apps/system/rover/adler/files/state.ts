@@ -16,7 +16,7 @@ import {
   type Accessor,
 } from "@lantharos/adler";
 import { createSelection, focusSearch, t } from "@luft/kontur";
-import type { Place, Entry } from "../model.ts";
+import { parentOf, type Place, type Entry } from "../model.ts";
 import { isCloudDocument } from "../connections/cloud.tsx";
 
 export type DialogState =
@@ -115,9 +115,24 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
   const selected = createMemo(() => files()[chosen.index()]);
   const contains = (entry: Entry) => chosen.has(entry.uri);
   const uris = createMemo(() => selectedEntries().map((e) => e.uri));
+  /** What’s selected, without anything that goes along with a selected folder. */
+  function outermost() {
+    return uris().filter((uri) => {
+      for (let at = uri.lastIndexOf("/"); at > 0; at = uri.lastIndexOf("/", at - 1))
+        if (chosen.has(uri.slice(0, at))) return false;
+      return true;
+    });
+  }
+  /** The folder that holds everything selected. */
+  const besides = createMemo(() => {
+    const [first, ...others] = new Set(uris().map(parentOf));
+    if (others.length) return;
+    const here = location();
+    return first === here?.replace(/\/$/, "") ? here : first;
+  });
   const dragging = (entry: Entry) => {
     if (!contains(entry)) select(entry.uri);
-    return selectedEntries().some(isCloudDocument) ? [] : uris();
+    return selectedEntries().some(isCloudDocument) ? [] : outermost();
   };
   let modifiers = { ctrl: false, shift: false };
   onModifiers((value) => (modifiers = value));
@@ -203,7 +218,7 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
   }
   function copy(cut: boolean) {
     if (inTrash() || (cut && virtual()) || !uris().length) return;
-    copyFiles(uris(), cut);
+    copyFiles(outermost(), cut);
     markCut(new Set(cut ? uris() : []));
   }
   function copyPaths() {
@@ -219,12 +234,12 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
     });
   }
   function duplicate() {
-    if (!virtual() && uris().length) execute({ action: "transfer", uris: uris(), cut: false });
+    if (!virtual() && besides()) execute({ action: "transfer", uris: uris(), destination: besides(), cut: false });
   }
   function remove() {
     if (!uris().length) return;
     if (location() === "trash:///") ask({ type: "empty", uris: uris() });
-    else if (!virtual()) execute({ action: "trash", uris: uris() });
+    else if (!virtual()) execute({ action: "trash", uris: outermost() });
   }
   function recover() {
     if (location() === "trash:///" && uris().length) execute({ action: "restore", uris: uris() });
@@ -281,6 +296,7 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
     selectAll,
     contains,
     toggle,
+    besides,
     dragging,
     selection: chosen,
     selectedIndex: chosen.index,

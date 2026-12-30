@@ -3,8 +3,9 @@ mod kinds;
 #[path = "../../desktop/src/search/matcher.rs"]
 mod matcher;
 
+use super::{ATTRIBUTES, Entry};
 use crate::Sender;
-use gio::{File, glib, prelude::*};
+use gio::{Cancellable, File, FileQueryInfoFlags, glib, prelude::*};
 use matcher::{Found, Matcher, SearchQuery};
 use serde::Serialize;
 use std::{
@@ -20,15 +21,12 @@ use walkdir::WalkDir;
 const LIMIT: usize = 2000;
 const ROOTS: [&str; 4] = ["/proc", "/sys", "/dev", "/run/user"];
 
+/// Something found, with where it is below the folder that was searched.
 #[derive(Serialize)]
 struct Hit {
-    name: String,
-    uri: String,
-    parent: String,
-    directory: bool,
-    mime: Option<String>,
-    path: String,
-    thumbnail: Option<String>,
+    #[serde(flatten)]
+    entry: Entry,
+    #[serde(skip_serializing_if = "Option::is_none")]
     snippet: Option<String>,
 }
 
@@ -101,32 +99,24 @@ fn walk(id: u64, current: Arc<AtomicU64>, mut query: SearchQuery, out: Sender) {
         }
         seen += 1;
         let parent = path.parent().unwrap_or(root);
+        let Ok(info) = File::for_path(path).query_info(
+            ATTRIBUTES,
+            FileQueryInfoFlags::NONE,
+            Cancellable::NONE,
+        ) else {
+            continue;
+        };
+        let mut entry = Entry::new(&File::for_path(parent), info);
+        entry.location = parent
+            .strip_prefix(root)
+            .ok()
+            .filter(|below| !below.as_os_str().is_empty())
+            .map(|below| glib::filename_display_name(below).into());
         batch.items.push(Hit {
-            mime: if directory {
-                None
-            } else {
-                rover_lib::named_mime_type(&name)
-            },
-            name: name.into(),
-            uri: File::for_path(path).uri().into(),
-            parent: File::for_path(parent).uri().into(),
-            directory,
-            path: glib::filename_display_name(parent.strip_prefix(root).unwrap_or(parent)).into(),
-            thumbnail: if item.file_type().is_file()
-                && !path.starts_with(&cloud)
-                && path.extension().is_some_and(|s| {
-                    matches!(
-                        s.to_ascii_lowercase().as_encoded_bytes(),
-                        b"jpg" | b"jpeg" | b"png" | b"webp" | b"svg"
-                    )
-                }) {
-                path.to_str().map(String::from)
-            } else {
-                None
-            },
+            entry,
             snippet: match found {
                 Found::Name => None,
-                Found::Content(s) => Some(s),
+                Found::Content(text) => Some(text),
             },
         });
         if last.elapsed() > Duration::from_millis(70) {

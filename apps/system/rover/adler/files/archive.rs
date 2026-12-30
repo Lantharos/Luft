@@ -7,7 +7,7 @@ use rover_lib::transfers::Activity;
 use walkdir::WalkDir;
 use zip::write::{SimpleFileOptions, ZipWriter};
 
-use super::{Failure, Job, Result, child, item, local, publish, stage};
+use super::{Failure, Job, Result, child, item, local, parent, publish, stage};
 
 struct Input<'a> {
     activity: &'a Activity,
@@ -196,14 +196,14 @@ pub(super) fn extract(
     last: bool,
 ) -> Result<gio::File> {
     let source = item(folder, uri)?;
+    let folder = parent(&source)?;
     let path = local(&source)?;
     let invalid = Failure::Message("rover-files-invalid-source");
     let meta = fs::symlink_metadata(&path)?;
     if !meta.is_file() {
         return Err(invalid);
     }
-    let base = local(folder)?;
-    let scratch = stage(&base)?;
+    let scratch = stage(&local(&folder)?)?;
     let output = scratch.path().join("contents");
     fs::create_dir(&output)?;
     let activity = job.activity.as_ref().unwrap().clone();
@@ -221,7 +221,7 @@ pub(super) fn extract(
     if basename.as_os_str().is_empty() || matches!(basename.to_str(), Some("." | "..")) {
         return Err(Failure::Message("rover-files-invalid-file-name"));
     }
-    let destination = job.available(folder, &basename, result.is_dir())?;
+    let destination = job.available(&folder, &basename, result.is_dir())?;
     if last {
         activity.commit().map_err(Failure::Transfer)?
     } else {

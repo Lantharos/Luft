@@ -62,7 +62,7 @@ For panes that change in place, wrap the content in Porcelain’s `PageTransitio
 
 Use Porcelain’s `Toast` for brief feedback with an action such as Undo. Pass a `current` accessor and a `dismiss` callback that clears the notice. The notice floats over the bottom of its pane and pauses its timeout while the pointer is over it.
 
-Double-click a Porcelain `TextField` to select all its text. The field blinks the caret every 530 ms with full motion. The caret stays steady with reduced motion or animations off. Selecting text replaces it with a highlight.
+A Porcelain `TextField` positions its text on the first frame so the caret is visible. Double-click to select all its text. The field blinks the caret every 530 ms with full motion. The caret stays steady with reduced motion or animations off. Selecting text replaces it with a highlight.
 
 Use `colors.accent` for the background of an active control and `colors.accentText` for its label or icon. Porcelain follows the desktop palette as it changes. Pass these colours directly to styles so Adler can update the control while it’s on screen. A themed colour can name a `role` in the light and dark palettes supplied to `setPalette`. Porcelain provides these palettes for Luft apps.
 

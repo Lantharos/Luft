@@ -48,7 +48,6 @@ export function TextField(props: FieldProps) {
   let lastClick: { time: number; x: number } | undefined;
   const active = createMemo(() => focused() === id);
   const round = id === search || props.pill;
-  const [extent, setExtent] = createSignal(0);
   const [anchor, setAnchor] = createSignal(0);
   const [caret, setCaret] = createSignal(0);
   const [lit, illuminate] = createSignal(true);
@@ -64,7 +63,7 @@ export function TextField(props: FieldProps) {
   const measure = (value: string) => width(shown(value));
   const before = createMemo(() => measure(props.value().slice(0, begin())));
   const after = createMemo(() => measure(props.value().slice(0, end())));
-  const offset = () => Math.max(0, (caret() >= anchor() ? after() : before()) - extent() + 3);
+  const caretEdge = () => (caret() >= anchor() ? after() : before()) + 3;
   const move = (pos: number, extend = false) =>
     batch(() => {
       setCaret(pos);
@@ -170,8 +169,9 @@ export function TextField(props: FieldProps) {
     if (key.text && !/[\x00-\x1f\x7f]/.test(key.text)) replace(key.text);
   });
   let pointer = 0;
-  function nearest(x: number) {
-    const target = x + offset();
+  let dragWidth = 0;
+  function nearest(x: number, scrolled = true) {
+    const target = scrolled ? x + Math.max(0, caretEdge() - dragWidth) : x;
     let prev = 0;
     for (const part of boundaries.segment(props.value())) {
       const next = measure(props.value().slice(0, part.index + part.segment.length));
@@ -211,15 +211,15 @@ export function TextField(props: FieldProps) {
     >
       {props.leading}
       <view
-        class="grow w-0 min-w-0 h-full items-center overflow-hidden"
-        onLayout={(w) => setExtent(w)}
+        class="grow w-0 min-w-0 h-full items-center justify-end overflow-hidden"
         onClick={click}
         onDrag={{
-          start: (x) => {
+          start: (x, _y, width) => {
             pointer = x;
+            dragWidth = width;
             const wasActive = active();
             focus(id);
-            if (wasActive || !props.selectAll) move(nearest(x));
+            if (wasActive || !props.selectAll) move(nearest(x, wasActive));
           },
           move: (dx) => {
             if (Math.abs(dx) > 5) lastClick = undefined;
@@ -230,12 +230,12 @@ export function TextField(props: FieldProps) {
         {() =>
           !props.value() &&
           !active() && (
-            <view class="text-muted text-[14px] truncate" style={enter(-3, 0, 1, 140)}>
+            <view class="absolute w-full text-muted text-[14px] truncate" style={enter(0, 0, 1, 140)}>
               {props.placeholder ?? props.label}
             </view>
           )
         }
-        <view class="shrink-0 items-center" style={() => ({ x: active() ? -offset() : 0 })}>
+        <view class="shrink-0 items-center" style={() => ({ minWidth: "100%", width: active() ? caretEdge() : 0 })}>
           {() =>
             active() && (
               <view

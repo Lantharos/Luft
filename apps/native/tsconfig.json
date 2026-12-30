@@ -9,7 +9,13 @@
 			"@lantharos/adler/jsx-dev-runtime": ["../../../adler/packages/adler/src/jsx-runtime.ts"],
 			"@lantharos/adler": ["../../../adler/packages/adler/src/index.ts"],
 			"@lantharos/adler/jsx-runtime": ["../../../adler/packages/adler/src/jsx-runtime.ts"],
-			"@luft/kontur": ["../../packages/kontur/index.ts"]
+			"@luft/kontur": ["../../packages/kontur/index.ts"],
+			"@luft/i18n/locales": ["../../packages/i18n/src/locales.ts"],
+			"@luft/network/signal": ["../../packages/web/network/bridge/signal.ts"],
+			"@luft/organization/bindings": ["../../packages/web/organization/bridge/bindings.ts"],
+			"@luft/organization/managed": ["../../packages/web/organization/managed.ts"],
+			"@luft/taskbar": ["../../packages/web/taskbar/src/index.ts"],
+			"@luft/ui/strength": ["../../packages/web/ui/src/security/strength/level.ts"]
 		}
 	},
 	"include": ["*.ts", "src/*.ts", "../../packages/kontur", "../system/settings/adler", "../system/rover/adler", "../system/schelf/adler"]

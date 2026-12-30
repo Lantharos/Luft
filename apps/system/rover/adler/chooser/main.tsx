@@ -23,7 +23,7 @@ import {
   textFocused,
   t,
 } from "@luft/kontur";
-import { completeName, filterMatcher } from "../../src/lib/file-manager/chooser-filter.ts";
+import { completeName, filterMatcher } from "./filter.ts";
 import type { Place, Entry } from "../model.ts";
 import { Inspect, Inspector } from "../art.tsx";
 import { sortItems } from "../actions.tsx";
@@ -320,7 +320,7 @@ function picker(config: Config, places: Place[]) {
               </>
             }
           >
-            <view class="text-sm">
+            <view class="text-body">
               {t("rover-chooser-replace-description", { count: names.length, names: names.join(", ") })}
             </view>
           </Dialog>
@@ -329,7 +329,7 @@ function picker(config: Config, places: Place[]) {
       case "error":
         return (
           <Dialog title={title} onClose={close}>
-            <view class="text-sm">{error}</view>
+            <view class="text-body">{error}</view>
           </Dialog>
         );
       default:

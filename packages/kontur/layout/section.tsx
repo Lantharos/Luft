@@ -16,7 +16,7 @@ export function Section({ title, action, children }: { title?: string; action?: 
     <view class="flex-col gap-2.5">
       {title && (
         <view class="items-center justify-between gap-3 pl-4" style={{ minHeight: 20 }}>
-          <view class="min-w-0 truncate text-[15px] font-semibold text-text" accessibility={{ role: "heading" }}>
+          <view class="min-w-0 truncate text-label font-semibold text-text" accessibility={{ role: "heading" }}>
             {title}
           </view>
           {action}
@@ -28,7 +28,7 @@ export function Section({ title, action, children }: { title?: string; action?: 
 }
 
 export function Group({ children }: { children: Child }) {
-  return <view class="flex-col bg-raised rounded-[16px] p-1">{children}</view>;
+  return <view class="flex-col bg-raised rounded-group p-1">{children}</view>;
 }
 
 interface RowProps {
@@ -54,7 +54,7 @@ export function Row({ label, icon, leading, detail, children, ...press }: RowPro
     disabled() ? { opacity: 0.5 } : { group: true, hover: { background: colors.hover }, pressed: { background: colors.selected } };
   return (
     <view
-      class="items-center gap-3.5 px-3 py-1.5 rounded-[12px]"
+      class="items-center gap-3.5 px-3 py-1.5 rounded-row"
       style={() => ({ minHeight: detail ? 60 : 52, ...(press.onClick ? interactive() : {}) })}
       onClick={press.onClick && (() => !disabled() && press.onClick!())}
       accessibility={
@@ -65,8 +65,8 @@ export function Row({ label, icon, leading, detail, children, ...press }: RowPro
     >
       {leading ?? (icon && <Icon name={icon} size={18} />)}
       <view class="grow min-w-0 flex-col gap-0.5">
-        <view class="text-[15px] font-medium text-text truncate">{label}</view>
-        {detail && <view class="text-[13px] text-muted">{detail}</view>}
+        <view class="text-label font-medium text-text truncate">{label}</view>
+        {detail && <view class="text-caption text-muted">{detail}</view>}
       </view>
       {children}
     </view>
@@ -77,7 +77,7 @@ export function LinkRow({ value, ...props }: RowProps & { value?: Child; onClick
   return (
     <Row {...props}>
       {value !== undefined && (
-        <view class="text-sm text-muted truncate" style={{ maxWidth: "55%" }}>
+        <view class="text-body text-muted truncate" style={{ maxWidth: "55%" }}>
           {value}
         </view>
       )}
@@ -89,7 +89,7 @@ export function LinkRow({ value, ...props }: RowProps & { value?: Child; onClick
 export function ValueRow({ value, ...props }: RowProps & { value: Child }) {
   return (
     <Row {...props}>
-      <view class="text-sm text-muted truncate" style={{ maxWidth: "65%" }}>
+      <view class="text-body text-muted truncate" style={{ maxWidth: "65%" }}>
         {value}
       </view>
     </Row>
@@ -147,7 +147,7 @@ interface ChoicesProps<T> {
 /** One of a few choices that need room to say what they mean. */
 export function Choices<T extends string | number | boolean>({ label, current, options, choose, disabled }: ChoicesProps<T>) {
   return (
-    <view class="flex-col bg-raised rounded-[16px] p-1" focusGroup accessibility={{ role: "group", label }}>
+    <view class="flex-col bg-raised rounded-group p-1" focusGroup accessibility={{ role: "group", label }}>
       {options.map(([value, title, detail]) => {
         const checked = () => current() === value;
         return (

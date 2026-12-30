@@ -4,7 +4,7 @@
 	import { onMount } from 'svelte';
 	import { app } from '#lib/state/app.svelte.js';
 	import ConnectionPage from './connection/ConnectionPage.svelte';
-	import type { Target } from './connection/profile';
+	import type { Target } from '../../../../../adler/connections/network/mac';
 	import EthernetPage from './ethernet/EthernetPage.svelte';
 	import FirewallPage from './firewall/FirewallPage.svelte';
 	import Overview from './Overview.svelte';

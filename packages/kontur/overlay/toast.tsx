@@ -29,9 +29,9 @@ function Message({ message, dismiss }: { message: Notice; dismiss: (action?: () 
     >
       {message.icon && <Icon name={message.icon} size={17} color={colors.soft} />}
       <view class="flex-col min-w-0 gap-0.5 mr-1">
-        <view class="text-sm truncate">{message.title}</view>
+        <view class="text-body truncate">{message.title}</view>
         {message.detail && (
-          <view class="text-[13px] truncate" style={{ color: colors.soft }}>
+          <view class="text-caption truncate" style={{ color: colors.soft }}>
             {message.detail}
           </view>
         )}
@@ -49,7 +49,7 @@ function Message({ message, dismiss }: { message: Notice; dismiss: (action?: () 
           onClick={() => dismiss(run)}
         >
           {icon && <Icon name={icon} color={colors.accentText} size={15} />}
-          <view class="text-[13px] font-semibold">{label}</view>
+          <view class="text-caption font-semibold">{label}</view>
         </view>
       ))}
       <view

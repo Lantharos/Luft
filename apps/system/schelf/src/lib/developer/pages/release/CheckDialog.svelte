@@ -2,8 +2,8 @@
 	import { t } from '@luft/i18n';
 	import { Dialog } from '@luft/ui';
 	import { checkTitle } from '../../format';
-	import type { CheckResult, Release } from '../../store';
-	import { readable, suggestedFix } from './details';
+	import type { CheckResult, Release } from '../../../../../adler/developer/types';
+	import { readable, suggestedFix } from '../../../../../adler/developer/findings';
 
 	let { check, release, onclose }: { check: CheckResult; release: Release; onclose: () => void } = $props();
 

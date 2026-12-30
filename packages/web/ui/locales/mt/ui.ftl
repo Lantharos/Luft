@@ -131,3 +131,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Dgħajfa. Passwords itwal b’taħlita ta’ kliem huma iktar diffiċli biex jiġu indovinati.
 ui-password-strength-fair = Raġonevoli. Ftit karattri oħra jagħmluha aktar b’saħħitha.
 ui-password-strength-strong = B’saħħitha
+
+## Color picker
+
+ui-color-lightness = Dawl

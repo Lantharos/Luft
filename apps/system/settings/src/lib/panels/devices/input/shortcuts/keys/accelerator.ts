@@ -1,7 +1,7 @@
 import { t } from '@luft/i18n';
 
-import { formatKeys } from './format';
-export { canonical, sameAccelerators, typesText } from './format';
+import { formatKeys } from '../../../../../../../adler/keyboard/format';
+export { canonical, sameAccelerators, typesText } from '../../../../../../../adler/keyboard/format';
 
 export const labels = (accelerator: string) => formatKeys(accelerator, t);
 

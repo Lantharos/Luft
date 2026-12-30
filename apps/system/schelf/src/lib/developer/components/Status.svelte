@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { statusLabel, statusTone } from '../format';
-	import type { ReleaseStatus } from '../store';
+	import type { ReleaseStatus } from '../../../../adler/developer/types';
 
 	let { status }: { status: ReleaseStatus } = $props();
 	</script>

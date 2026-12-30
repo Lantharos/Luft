@@ -3,10 +3,10 @@
 	import { t } from '@luft/i18n';
 	import { Dialog, Select } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
-	import { channelName } from '#lib/account/channels.js';
+	import { channelName } from '../../../../../adler/store/channels.ts';
 	import { act } from '../../state/act';
 	import { changed } from '../../state/reads';
-	import type { Release } from '../../store';
+	import type { Release } from '../../../../../adler/developer/types';
 
 	let { id, release, channels, onclose }: { id: string; release: Release; channels: string[]; onclose: () => void } = $props();
 

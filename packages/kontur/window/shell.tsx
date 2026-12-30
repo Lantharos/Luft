@@ -130,7 +130,7 @@ export function Shell(props: ShellProps) {
   return (
     <view
       onLayout={(w) => resize(w)}
-      class="w-full h-full glass text-[15px] font-medium overflow-hidden"
+      class="w-full h-full glass text-label font-medium overflow-hidden"
       style={{ radius: frameRadius, background: colors.glass, color: colors.text }}
     >
       <view class="shrink-0" style={() => ({ width: !hasSidebar || narrow() ? panelInset : sidebarWidth })} />
@@ -169,7 +169,7 @@ export function Shell(props: ShellProps) {
             )}
             {() => wrap() && <view class="grow" />}
             <view
-              class="grow min-w-0 items-center text-[25px] font-semibold truncate"
+              class="grow min-w-0 items-center text-page font-semibold truncate"
               style={() =>
                 wrap()
                   ? {

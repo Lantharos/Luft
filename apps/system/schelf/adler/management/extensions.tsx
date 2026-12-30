@@ -3,7 +3,7 @@ import { colors, Icon, Spinner, Switch, t } from "@luft/kontur";
 import { Artwork, type ListingProps } from "../browse/tiles.tsx";
 import { inventory, preview } from "../store/data.ts";
 import { extensionList, extensionStatus, run } from "../extensions/state.tsx";
-import type { Extension } from "../../../settings/src/lib/bindings";
+import type { Extension } from "../../../settings/adler/types";
 
 let roster: Pick<Extension, "id" | "name">[] = [];
 export const extensionNames = createMemo(() => {
@@ -21,7 +21,7 @@ function ExtensionSwitch({ id, label }: { id: string; label: string }) {
     const problem = extension.problem;
     return (
       <>
-        {problem && <view class="text-muted text-sm min-w-0">{problem}</view>}
+        {problem && <view class="text-muted text-body min-w-0">{problem}</view>}
         {() =>
           pending() ? (
             <Spinner />
@@ -48,10 +48,10 @@ export function ExtensionControl({ id, configure }: { id: string; configure: (id
   const settings = t("store-extension-settings");
   const present = createMemo(() => extensionList()?.data?.some((item) => item.id === id));
   return (
-    <view class="flex-col bg-raised rounded-[16px] p-1">
+    <view class="flex-col bg-raised rounded-group p-1">
       {() => {
         const error = extensionStatus();
-        if (error) return <view class="text-sm text-muted px-3 py-2">{error}</view>;
+        if (error) return <view class="text-body text-muted px-3 py-2">{error}</view>;
         if (!present()) return null;
         return (
           <view class="items-center gap-4 min-h-[48px] px-3">
@@ -61,7 +61,7 @@ export function ExtensionControl({ id, configure }: { id: string; configure: (id
         );
       }}
       <view
-        class="items-center h-12 px-3 rounded-xl hover:bg-hover active:bg-selected"
+        class="items-center h-12 px-3 rounded-row hover:bg-hover active:bg-selected"
         accessibility={{ role: "button", label: settings }}
         onClick={() => configure(id)}
       >
@@ -80,14 +80,14 @@ export function InstalledExtensions({ items, show, configure }: ListingProps & {
         const record = item.record ? records.get(item.record) : undefined;
         const id = record?.id ?? item.id;
         return (
-          <view class="items-center gap-3 bg-raised rounded-[16px] p-1 pr-4">
+          <view class="items-center gap-3 bg-raised rounded-group p-1 pr-4">
             <view
-              class="grow w-0 items-center gap-3 px-3 h-[60px] rounded-xl hover:bg-hover active:bg-selected"
+              class="grow w-0 items-center gap-3 px-3 h-[60px] rounded-row hover:bg-hover active:bg-selected"
               accessibility={{ role: "button", label: item.name }}
               onClick={() => (record ? show(item) : configure(id))}
             >
               {item.icon ? <Artwork item={item} size={40} /> : <Icon name="puzzle" size={28} color={colors.muted} />}
-              <view class="grow w-0 text-[15px] font-medium truncate">{item.name}</view>
+              <view class="grow w-0 text-label font-medium truncate">{item.name}</view>
               <Icon name="chevron-right" size={15} color={colors.muted} />
             </view>
             {record?.block?.action !== "block" && <ExtensionSwitch id={id} label={item.name} />}

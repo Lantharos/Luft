@@ -39,7 +39,7 @@ function code(lines: Line[]) {
       {lines.map((line) => (
         <view class="flex-wrap" style={{ minHeight: 17 }}>
           {line.map(([tone, text]) => (
-            <view class="font-mono text-[13px]" style={{ color: ink[tone] }}>
+            <view class="font-mono text-caption" style={{ color: ink[tone] }}>
               {text.replaceAll("\t", "    ")}
             </view>
           ))}
@@ -59,7 +59,7 @@ function paragraphs(blocks: Block[]) {
     return rows.map((row) => (
       <view class="gap-3 items-center">
         {Array.from({ length: columns }, (_, i) => (
-          <view class="text-sm tabular-nums text-text truncate grow min-w-0 w-0" style={{ maxWidth: 210 }}>
+          <view class="text-body tabular-nums text-text truncate grow min-w-0 w-0" style={{ maxWidth: 210 }}>
             {row[i] ?? ""}
           </view>
         ))}
@@ -71,9 +71,9 @@ function paragraphs(blocks: Block[]) {
       <view class="flex-col px-8 py-10 gap-4">
         {blocks.map(([kind, value]) =>
           kind === "slide" ? (
-            <view class="text-[36px] font-semibold text-text mb-3">{value}</view>
+            <view class="text-page font-semibold text-text mb-3">{value}</view>
           ) : (
-            <view class="text-[21px] text-text">{value}</view>
+            <view class="text-title text-text">{value}</view>
           ),
         )}
       </view>
@@ -98,7 +98,7 @@ function paragraphs(blocks: Block[]) {
       {() =>
         !visible() && (
           <view class="items-center gap-3">
-            <view class="grow text-sm text-muted">{t("ui-remote-images-hidden")}</view>
+            <view class="grow text-body text-muted">{t("ui-remote-images-hidden")}</view>
             <Button
               label={t("ui-remote-images-show")}
               onClick={() => {
@@ -131,7 +131,7 @@ function paragraphs(blocks: Block[]) {
 function paragraph([style, value]: Block) {
   switch (style) {
     case "empty-archive":
-      return <view class="text-sm text-muted">{t("rover-details-items", { count: Number(value) })}</view>;
+      return <view class="text-body text-muted">{t("rover-details-items", { count: Number(value) })}</view>;
     case "file":
     case "folder":
       return (
@@ -141,7 +141,7 @@ function paragraph([style, value]: Block) {
             size={19}
             color={style === "folder" ? colors.accent : colors.muted}
           />
-          <view class="grow min-w-0 text-sm truncate-middle">{value}</view>
+          <view class="grow min-w-0 text-body truncate-middle">{value}</view>
         </view>
       );
     case "picture":
@@ -149,7 +149,7 @@ function paragraph([style, value]: Block) {
     case "link":
       return (
         <view
-          class="text-[13px] truncate"
+          class="text-caption truncate"
           style={{ color: colors.accent }}
           accessibility={{ role: "button", label: value }}
           onClick={() => open(value)}
@@ -158,15 +158,15 @@ function paragraph([style, value]: Block) {
         </view>
       );
     case "title":
-      return <view class="text-[23px] font-semibold text-text">{value}</view>;
+      return <view class="text-title font-semibold text-text">{value}</view>;
     case "heading":
-      return <view class="text-[18px] font-semibold text-text">{value}</view>;
+      return <view class="text-label font-semibold text-text">{value}</view>;
     case "code":
-      return <view class="font-mono text-[13px] text-text rounded-lg bg-hover p-3">{value.trimEnd()}</view>;
+      return <view class="font-mono text-caption text-text rounded-small bg-hover p-3">{value.trimEnd()}</view>;
     case "plain":
-      return <view class="font-mono text-[13px] text-text">{value}</view>;
+      return <view class="font-mono text-caption text-text">{value}</view>;
     case "body":
-      return <view class="text-[15px] text-text">{value}</view>;
+      return <view class="text-label text-text">{value}</view>;
   }
 }
 

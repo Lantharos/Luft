@@ -15,7 +15,7 @@ function subtitle(item: Item) {
 function Group({ title, children }: { title: string; children: Child }) {
   return (
     <view class="flex-col gap-2.5">
-      <view class="text-[17px] font-semibold text-text pl-1" accessibility={{ role: "heading" }}>
+      <view class="text-label font-semibold text-text pl-1" accessibility={{ role: "heading" }}>
         {title}
       </view>
       {children}
@@ -86,7 +86,7 @@ export function packageMatches(query: string, listed: Set<string>, show: Listing
       {!system ? (
         <Spinner />
       ) : system.error ? (
-        <view class="text-sm text-muted">{t("search-packages-failed", { error: system.error })}</view>
+        <view class="text-body text-muted">{t("search-packages-failed", { error: system.error })}</view>
       ) : (
         <Packages items={items} show={show} />
       )}

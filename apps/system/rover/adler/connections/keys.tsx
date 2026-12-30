@@ -85,7 +85,7 @@ export function Enroll({ added, cancel }: { added: (key: SecurityKey) => void; c
         </>
       }
     >
-      {() => device() && <view class="text-sm text-muted">{device()!.name || t("rover-key-unnamed")}</view>}
+      {() => device() && <view class="text-body text-muted">{device()!.name || t("rover-key-unnamed")}</view>}
       {() => ask() && field(choosing() ? "rover-key-choose-pin" : "rover-key-pin", pin, setPin, submit, true)}
       {() => choosing() && field("rover-key-confirm-pin", again, repeat, submit)}
       <Message
@@ -123,10 +123,10 @@ export function recovery(key: string, opens: string[]) {
         onClose={finish}
         actions={<Button primary label={t("rover-vault-recovery-safe")} disabled={job.busy} onClick={job.finish} />}
       >
-        <view class="text-sm text-muted">{t("rover-recovery-description")}</view>
-        <view class="flex-col rounded-xl bg-selected p-3">
+        <view class="text-body text-muted">{t("rover-recovery-description")}</view>
+        <view class="flex-col rounded-row bg-selected p-3">
           {key.match(/.{1,38}/g)?.map((part) => (
-            <view class="text-sm font-medium">{part}</view>
+            <view class="text-body font-medium">{part}</view>
           ))}
         </view>
         <view class="items-center gap-2">
@@ -153,7 +153,7 @@ export function options() {
     return (
       <Dialog title={t("rover-vault-actions")} onClose={job.finish}>
         <view class="flex-col">
-          <view class="text-sm font-semibold px-2 pb-1">{t("rover-vault-idle")}</view>
+          <view class="text-body font-semibold px-2 pb-1">{t("rover-vault-idle")}</view>
           {[0, 5, 15, 30, 60].map((minutes) => (
             <NavItem
               quiet
@@ -177,13 +177,13 @@ export function PersonalKey({ job }: { job: ReturnType<typeof task> }) {
   return () =>
     key() ? (
       <view class="flex-col gap-2">
-        <view class="text-sm text-muted">{t("rover-my-key-description")}</view>
-        <view class="flex-col bg-selected rounded-xl p-3 h-28">
+        <view class="text-body text-muted">{t("rover-my-key-description")}</view>
+        <view class="flex-col bg-selected rounded-row p-3 h-28">
           <Scroll>
             {key()
               .match(/.{1,37}/g)
               ?.map((part) => (
-                <view class="text-sm shrink-0">{part}</view>
+                <view class="text-body shrink-0">{part}</view>
               ))}
           </Scroll>
         </view>

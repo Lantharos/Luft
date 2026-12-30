@@ -69,7 +69,7 @@ export function edit(
 export function info(id: string, value: Child) {
   return row(
     t(id),
-    <view class="text-sm text-muted truncate" style={{ maxWidth: "65%" }}>
+    <view class="text-body text-muted truncate" style={{ maxWidth: "65%" }}>
       {value}
     </view>,
   );
@@ -86,7 +86,7 @@ export function navigation(label: string, icon: Child, go: () => void, value?: C
 function linkRow(label: string, go: () => void, value?: Child, icon?: Child, open?: () => boolean) {
   return (
     <view
-      class="items-center rounded-[12px] px-3 gap-3 hover:bg-hover"
+      class="items-center rounded-row px-3 gap-3 hover:bg-hover"
       style={{
         minHeight: rowHeight,
         pressed: { background: colors.selected },
@@ -96,9 +96,9 @@ function linkRow(label: string, go: () => void, value?: Child, icon?: Child, ope
       accessibility={{ role: "button", label }}
     >
       {typeof icon === "string" ? <Icon name={icon} size={18} /> : icon}
-      <view class="grow min-w-0 truncate text-[15px] font-medium text-text">{label}</view>
+      <view class="grow min-w-0 truncate text-label font-medium text-text">{label}</view>
       {value && (
-        <view class="text-muted text-sm truncate" style={{ maxWidth: "55%" }}>
+        <view class="text-muted text-body truncate" style={{ maxWidth: "55%" }}>
           {value}
         </view>
       )}
@@ -114,23 +114,23 @@ function linkRow(label: string, go: () => void, value?: Child, icon?: Child, ope
 export const empty = (icon: string, key: string, action?: Child) => (
   <view class="flex-col items-center justify-center gap-3 py-16 px-5">
     <Icon name={icon} size={36} color={colors.muted} />
-    <view class="text-muted text-center text-[15px]">{t(key)}</view>
+    <view class="text-muted text-center text-label">{t(key)}</view>
     {action}
   </view>
 );
 
 export function Feature(props: { title: Child; icon: string; description?: Child; children?: Child }) {
   return (
-    <view class="items-center gap-4 px-5 py-5 rounded-[17px] bg-raised mb-3">
+    <view class="items-center gap-4 px-5 py-5 rounded-group bg-raised mb-3">
       <view
-        class="items-center justify-center size-[52px] rounded-[15px] bg-surface shrink-0"
+        class="items-center justify-center size-[52px] rounded-group bg-surface shrink-0"
         style={{ boxShadow: { y: 2, blur: 7, color: "#00000020" } }}
       >
         <Icon name={props.icon} size={25} color={colors.text} />
       </view>
       <view class="grow min-w-0 gap-1 flex-col">
-        <view class="text-xl font-semibold truncate">{props.title}</view>
-        {props.description && <view class="text-sm text-muted truncate">{props.description}</view>}
+        <view class="text-title font-semibold truncate">{props.title}</view>
+        {props.description && <view class="text-body text-muted truncate">{props.description}</view>}
       </view>
       {props.children}
     </view>
@@ -191,14 +191,14 @@ export function chooseOption<T extends string | number>(
         <view class="flex-col min-h-0" style={{ height: Math.min(options.length, 7) * height }}>
           {() =>
             matches().length === 0 ? (
-              <view class="py-4 text-sm text-muted">{t("settings-region-no-match")}</view>
+              <view class="py-4 text-body text-muted">{t("settings-region-no-match")}</view>
             ) : (
               <Scroll>
                 {matches()
                   .slice(page() * count, (page() + 1) * count)
                   .map((option) => (
                     <view
-                      class="items-center gap-3 hover:bg-hover rounded-[11px] px-3"
+                      class="items-center gap-3 hover:bg-hover rounded-row px-3"
                       style={{ height, pressed: { background: colors.selected } }}
                       onClick={() => {
                         close();
@@ -224,7 +224,7 @@ export function chooseOption<T extends string | number>(
                 disabled={() => page() === 0}
                 onClick={() => setPage((i) => i - 1)}
               />
-              <view class="text-sm text-muted">{() => page() + 1 + " / " + pages()}</view>
+              <view class="text-body text-muted">{() => page() + 1 + " / " + pages()}</view>
               <IconButton
                 icon="chevron-right"
                 label={t("settings-cursors-next")}

@@ -75,8 +75,8 @@ export function Lists() {
               {(file) => (
                 <view class="grow min-w-0 items-center gap-3 px-3">
                   <Icon name="file-text" size={18} color={colors.muted} />
-                  <view class="grow min-w-0 text-sm truncate">{() => file().name}</view>
-                  <view class="text-[13px] text-muted">{() => file().size}</view>
+                  <view class="grow min-w-0 text-body truncate">{() => file().name}</view>
+                  <view class="text-caption text-muted">{() => file().size}</view>
                 </view>
               )}
             </List>
@@ -85,7 +85,7 @@ export function Lists() {
               {(file) => (
                 <view class="grow min-w-0 flex-col items-center gap-2 px-2">
                   <Icon name="file-text" size={44} color={colors.muted} />
-                  <view class="w-full justify-center text-sm truncate">{() => file().name}</view>
+                  <view class="w-full justify-center text-body truncate">{() => file().name}</view>
                 </view>
               )}
             </List>

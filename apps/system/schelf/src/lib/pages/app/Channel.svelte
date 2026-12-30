@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { errorText, Row, Section, Segmented } from '@luft/ui';
-	import { channelName } from '#lib/account/channels.js';
+	import { channelName } from '../../../../adler/store/channels.ts';
 	import type { StoreDetails } from '#lib/bindings.js';
 	import { follow } from '#lib/catalog/store.js';
 	import type { AppDetails } from '#lib/catalog/types.js';

@@ -2,7 +2,7 @@
 	import { t } from '@luft/i18n';
 	import { Popover, Slider } from '@luft/ui';
 	import { untrack } from 'svelte';
-	import { oklchOf, rgbOf, toHex } from './oklch';
+	import { oklchOf, rgbOf, toHex } from '../../../../../../../../packages/kontur/color/oklch';
 
 	interface Props {
 		anchor: HTMLElement;
@@ -108,7 +108,7 @@
 		</div>
 		{#if fixed === undefined}
 			<Slider
-				label={t('settings-color-lightness')}
+				label={t('ui-color-lightness')}
 				min={LIGHTNESS.min}
 				max={LIGHTNESS.max}
 				step={0.01}

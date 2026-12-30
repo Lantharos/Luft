@@ -1,5 +1,5 @@
 import type { Key } from "@lantharos/adler";
-import { TypeSelect } from "../../src/lib/file-manager/view/type-select.ts";
+import { TypeSelect } from "./typing.ts";
 
 export function typeSelect(
   entries: () => readonly { name: string }[],

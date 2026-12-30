@@ -3,7 +3,7 @@ import { Button, Dialog, percentPoints, t } from "@luft/kontur";
 import { close } from "../connections/common";
 import { change, Group, heading, read, row } from "../controls";
 import { accelerator, keys } from "../keyboard/bindings";
-import type { DisplayState } from "../sections/displays";
+import type { DisplayState } from "../displays/arrangement";
 import { chooseOption, jump, setDialog } from "../sections/shared";
 import { toggleTile } from "../visual/choices";
 import { power } from "./power";
@@ -41,7 +41,7 @@ function mapping({ id, name, output, proportions }: Tablet) {
     );
   return (
     <view class="gap-3 flex-wrap mb-3">
-      <view class="grow w-0 min-w-[180px] flex-col rounded-[18px] px-4 bg-raised justify-center">
+      <view class="grow w-0 min-w-[180px] flex-col rounded-group px-4 bg-raised justify-center">
         {jump(title, choose, current.label)}
       </view>
       {toggleTile(

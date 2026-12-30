@@ -185,13 +185,13 @@ function Pane(props: ListingProps & { parent?: Place }) {
         view() === "columns" && (
           <>
             <view class="h-8 px-2 items-center gap-2">
-              <view class="grow min-w-0 text-sm font-semibold truncate">
+              <view class="grow min-w-0 text-body font-semibold truncate">
                 {() => {
                   const place = parent ?? props.folder()?.trail.at(-1);
                   return place ? label(place) : "/";
                 }}
               </view>
-              <view class="text-[13px] text-muted">{() => rows().length}</view>
+              <view class="text-caption text-muted">{() => rows().length}</view>
             </view>
             <view class="h-px mx-2 mb-1.5 bg-line shrink-0" />
           </>
@@ -237,7 +237,7 @@ function Pane(props: ListingProps & { parent?: Place }) {
         <For each={() => groups.labels(y(), height())} by={(g) => g.key}>
           {(g) => (
             <view
-              class="absolute w-full h-9 items-center px-2.5 gap-2 text-sm"
+              class="absolute w-full h-9 items-center px-2.5 gap-2 text-body"
               style={() => ({ settle: "follow", y: g().top - y() })}
             >
               <view class="font-semibold">{() => g().label}</view>
@@ -251,7 +251,7 @@ function Pane(props: ListingProps & { parent?: Place }) {
             const disabled = props.onlyFolders && !entry.directory;
             return (
               <view
-                class="absolute items-center justify-center rounded-[11px] hover:bg-hover"
+                class="absolute items-center justify-center rounded-row hover:bg-hover"
                 style={() => {
                   const w = width() / columns(),
                     point = groups.position(row().index),
@@ -280,7 +280,7 @@ function Pane(props: ListingProps & { parent?: Place }) {
                       <view class="size-[26px] shrink-0 items-center justify-center">
                         <Art app={props} entry={entry} size={18} height={26} />
                       </view>
-                      <view class="grow min-w-0 text-sm truncate-middle">{entry.name}</view>
+                      <view class="grow min-w-0 text-body truncate-middle">{entry.name}</view>
                       {entry.directory && (
                         <IconButton
                           icon="go-next"

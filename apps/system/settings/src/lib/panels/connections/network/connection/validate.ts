@@ -1,6 +1,6 @@
 import { t } from '@luft/i18n';
 import type { Enterprise, Family, Ip, Profile, Security } from '@luft/network';
-import { configurable } from './profile';
+import { configurable } from '../../../../../../adler/connections/network/mac';
 
 export type Errors = Record<string, string>;
 

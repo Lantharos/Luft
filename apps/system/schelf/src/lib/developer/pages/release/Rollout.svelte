@@ -6,7 +6,7 @@
 	import { act } from '../../state/act';
 	import { approvals } from '../../state/approval.svelte';
 	import { changed, reads } from '../../state/reads';
-	import type { Release, ReleaseSummary } from '../../store';
+	import type { Release, ReleaseSummary } from '../../../../../adler/developer/types';
 	import PercentDialog from './PercentDialog.svelte';
 
 	let { id, release, onchange }: { id: string; release: ReleaseSummary; onchange?: (release: Release) => void } = $props();

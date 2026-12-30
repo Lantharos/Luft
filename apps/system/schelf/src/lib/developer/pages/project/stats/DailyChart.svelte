@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { chartDay, count, shortCount } from '../../../format';
-	import { niceMax, path, ticks, type Day } from './scale';
+	import { niceMax, path, ticks, type Day } from '../../../../../../adler/developer/scale';
 
 	let { days, downloads }: { days: Day[]; downloads: boolean } = $props();
 

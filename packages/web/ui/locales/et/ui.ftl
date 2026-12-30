@@ -139,3 +139,7 @@ ui-password-strength-minimum =
 ui-password-strength-weak = Nõrk. Pikemaid ja mitmest sõnast koosnevaid salasõnu on raskem ära arvata.
 ui-password-strength-fair = Rahuldav. Mõne märgi lisamine muudab selle tugevamaks.
 ui-password-strength-strong = Tugev
+
+## Color picker
+
+ui-color-lightness = Heledus

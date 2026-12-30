@@ -4,6 +4,7 @@ import { rows } from "../system/settings/rows";
 import { Catalog } from "../../packages/i18n/src/core";
 import { tailwind } from "@lantharos/adler/tailwind";
 import { colors } from "@luft/kontur/colors";
+import { radii, text } from "@luft/kontur/scale";
 import { symbols } from "../../packages/symbols/src/adler.ts";
 
 const [outdir, ...apps] = process.argv.slice(2);
@@ -55,7 +56,7 @@ const result = await Bun.build({
     mochi: JSON.stringify(await symbols()),
     schelfCollection: JSON.stringify(await collection(outdir)),
   },
-  plugins: [tailwind({ colors })],
+  plugins: [tailwind({ colors, text, radii })],
 });
 
 if (!result.success) {

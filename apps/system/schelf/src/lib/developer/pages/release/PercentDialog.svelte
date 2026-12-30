@@ -3,7 +3,7 @@
 	import { t } from '@luft/i18n';
 	import { Dialog, Slider } from '@luft/ui';
 	import { percent as formatPercent } from '../../format';
-	import type { ReleaseSummary } from '../../store';
+	import type { ReleaseSummary } from '../../../../../adler/developer/types';
 
 	let { release, onclose, onset }: { release: ReleaseSummary; onclose: () => void; onset: (percent: number) => Promise<boolean | void> } = $props();
 

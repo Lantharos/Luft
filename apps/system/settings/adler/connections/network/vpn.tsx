@@ -1,6 +1,6 @@
 import { batch, copyText, createSignal } from "@lantharos/adler";
 import { Button, Dialog, TextField, t } from "@luft/kontur";
-import type { WireGuardKeys } from "../../../src/lib/bindings";
+import type { WireGuardKeys } from "../../types";
 import { setDialog } from "../../sections/shared";
 import { Action, close, field, run, scroll } from "../common";
 
@@ -65,16 +65,16 @@ function keyEditor() {
     render: () => (
       <>
         <view class="flex-col gap-1 shrink-0">
-          <view class="text-sm text-muted">{label}</view>
+          <view class="text-body text-muted">{label}</view>
           <view class="shrink-0">
             <TextField secret label={label} value={value} onChange={change} placeholder="" />
           </view>
           {() =>
-            invalid() && <view class="text-sm text-muted">{t("settings-network-wireguard-error-private-key")}</view>
+            invalid() && <view class="text-body text-muted">{t("settings-network-wireguard-error-private-key")}</view>
           }
           {() =>
             publicKey() && (
-              <view class="text-sm text-muted">{t("settings-network-wireguard-public-key", { key: publicKey() })}</view>
+              <view class="text-body text-muted">{t("settings-network-wireguard-public-key", { key: publicKey() })}</view>
             )
           }
         </view>

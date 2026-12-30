@@ -1,6 +1,6 @@
 import { after, createEffect, createSignal, feed, onCleanup, open, post, untrack } from "@lantharos/adler";
 import { Button, Dialog, TextField, t } from "@luft/kontur";
-import type { Approval } from "../../src/lib/developer/store.ts";
+import type { Approval } from "./types.ts";
 
 export type Query = {
   view: string;
@@ -128,7 +128,7 @@ export function ChangeDialog() {
                 <view>{t(current.passkey ? "developer-approval-passkey" : "developer-approval-browser")}</view>
               )}
               {current.steps.map((step) => (
-                <view class="text-sm text-muted">{step.detail || step.summary}</view>
+                <view class="text-body text-muted">{step.detail || step.summary}</view>
               ))}
             </>
           ) : (
@@ -154,7 +154,7 @@ export function ChangeDialog() {
               )}
             </>
           )}
-          {() => error() && <view class="text-sm text-muted">{error()}</view>}
+          {() => error() && <view class="text-body text-muted">{error()}</view>}
         </view>
       </Dialog>
     );

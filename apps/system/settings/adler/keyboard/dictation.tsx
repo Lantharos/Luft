@@ -1,6 +1,6 @@
 import { apps, feed } from "@lantharos/adler";
 import { Button, Dialog, t, colors } from "@luft/kontur";
-import type { Model, Overview } from "../../src/lib/bindings";
+import type { Model, Overview } from "../types";
 import { Group, heading, change, read, segment, toggle } from "../controls";
 import { computer, jump, navigation, picker, setDialog } from "../sections/shared";
 import { Action, close, scroll, message } from "../connections/common";
@@ -30,7 +30,7 @@ function model(m: Model) {
       <view class="items-center gap-2">
         <view class="grow min-w-0 flex-col gap-1">
           <view class="truncate font-semibold">{m.name}</view>
-          <view class="text-sm text-muted">{description(m)}</view>
+          <view class="text-body text-muted">{description(m)}</view>
         </view>
         {!computer().preview && (
           <>
@@ -75,7 +75,7 @@ function models() {
             {heading("settings-dictation-credits")}
             {data.models.map((m) => (
               <view class="items-center gap-2">
-                <view class="grow min-w-0 text-sm text-muted">
+                <view class="grow min-w-0 text-body text-muted">
                   {t("settings-dictation-credit", { credit: m.credit, licence: m.licence })}
                 </view>
                 {!computer().preview && (
@@ -170,8 +170,8 @@ export function Dictation() {
         if (!data)
           return (
             <view class="items-center justify-between py-3 gap-3">
-              <view class="text-[15px] font-medium">{t("settings-dictation-title")}</view>
-              <view class="text-sm text-muted">{t("settings-dictation-not-installed")}</view>
+              <view class="text-label font-medium">{t("settings-dictation-title")}</view>
+              <view class="text-body text-muted">{t("settings-dictation-not-installed")}</view>
             </view>
           );
         const options = [

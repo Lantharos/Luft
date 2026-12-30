@@ -12,7 +12,7 @@ import {
 	type Layout,
 	type Look,
 	type Shape,
-} from '../../../../../../../../../packages/web/taskbar/src/index';
+} from '@luft/taskbar';
 
 export const SCREEN_WIDTH = 1440;
 const BUTTON_SHARE = 0.84;

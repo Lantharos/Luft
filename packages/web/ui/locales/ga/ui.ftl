@@ -131,3 +131,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Lag. Is deacra pasfhocail níos faide a bhfuil meascán focal iontu a thomhas.
 ui-password-strength-fair = Measartha. Déanfaidh cúpla carachtar eile níos láidre é.
 ui-password-strength-strong = Láidir
+
+## Color picker
+
+ui-color-lightness = Gile

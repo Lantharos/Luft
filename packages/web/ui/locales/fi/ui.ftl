@@ -125,3 +125,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Heikko. Pidemmät, useista sanoista koostuvat salasanat ovat vaikeampia arvata.
 ui-password-strength-fair = Kohtalainen. Muutama merkki lisää tekee siitä vahvemman.
 ui-password-strength-strong = Vahva
+
+## Color picker
+
+ui-color-lightness = Vaaleus

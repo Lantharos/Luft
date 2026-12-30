@@ -1,6 +1,7 @@
 import { createSignal } from "@lantharos/adler";
 import {
   Button,
+  ColorDialog,
   ContextMenu,
   Dialog,
   DialogLayer,
@@ -62,7 +63,7 @@ function Delete() {
         </>
       }
     >
-      <view class="text-sm text-muted">They’ll be gone for good.</view>
+      <view class="text-body text-muted">They’ll be gone for good.</view>
     </Dialog>
   );
 }
@@ -108,6 +109,7 @@ function Network() {
 }
 
 export function Overlays() {
+  const [color, setColor] = createSignal("#3584e4");
   const [at, open] = createSignal<[number, number] | null>(null);
   return (
     <Sections>
@@ -115,6 +117,11 @@ export function Overlays() {
         <Group>
           <LinkRow label="Ask for text" onClick={() => show(Rename)} />
           <LinkRow label="Confirm something destructive" onClick={() => show(Delete)} />
+          <LinkRow
+            label="Pick a color"
+            value={color}
+            onClick={() => show(() => <ColorDialog title="Color" color={color()} onChoose={setColor} onClose={close} />)}
+          />
           <LinkRow label="Open one dialog over another" onClick={() => show(Network)} />
         </Group>
       </Section>
@@ -125,7 +132,7 @@ export function Overlays() {
           </Row>
         </Group>
         <view
-          class="h-24 items-center justify-center rounded-[16px] bg-raised text-sm text-muted"
+          class="h-24 items-center justify-center rounded-group bg-raised text-body text-muted"
           onMenu={(x, y) => open([x, y])}
         >
           Right-click here

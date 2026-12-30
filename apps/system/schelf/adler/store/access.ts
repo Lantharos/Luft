@@ -1,5 +1,5 @@
 import { formats, t } from "@luft/kontur";
-import { permissionRows, type Permissions } from "../../src/lib/app/permissionRows.ts";
+import { permissionRows, type Permissions } from "../permissions/rows.ts";
 
 export interface Extension {
   permissions: string[];

@@ -172,8 +172,9 @@ export function TextField(props: FieldProps) {
       {() =>
         active() && (
           <view
-            class="absolute inset-0 rounded-[3px]"
+            class="absolute inset-0"
             style={() => ({
+              radius: 3,
               opacity: lit() ? 1 : 0,
               background: line().from === line().to ? colors.text : tone(colors.accent) + "55",
             })}
@@ -234,7 +235,7 @@ export function TextField(props: FieldProps) {
         {() =>
           !value() &&
           !active() && (
-            <view class="absolute w-full text-muted text-[14px] truncate" style={enter(0, 0, 1, 140)}>
+            <view class="absolute w-full text-muted text-body truncate" style={enter(0, 0, 1, 140)}>
               {props.placeholder ?? props.label}
             </view>
           )

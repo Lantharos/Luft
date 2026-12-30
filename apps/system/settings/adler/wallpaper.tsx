@@ -1,10 +1,10 @@
 import { createEffect, createMemo, createSignal, feed, onKey, post, untrack, type Accessor } from "@lantharos/adler";
 import { MenuPopup, Button, colors, dialogOpen, Icon, IconButton, t, textFocused } from "@luft/kontur";
-import type { Focus, Library, Wallpaper, WallpaperGroup } from "../src/lib/bindings";
+import type { Focus, Library, Wallpaper, WallpaperGroup } from "./types";
 import { loading, run } from "./connections/common";
 import { Group, change, read, row, segments, toggle } from "./controls";
 import { dropdown } from "./devices/dropdown";
-import type { DisplayState } from "./sections/displays";
+import type { DisplayState } from "./displays/arrangement";
 import { computer, edit, hardware, navigation } from "./sections/shared";
 import { currentWallpaper } from "./visual/desktop";
 import { pagination } from "./visual/cursors";
@@ -75,7 +75,7 @@ function Picture({ path, mode, locked }: { path: string; mode: Accessor<string>;
   });
   return (
     <view
-      class="w-full rounded-[16px] overflow-hidden bg-recess items-center justify-center"
+      class="w-full rounded-group overflow-hidden bg-recess items-center justify-center"
       style={() => ({ maxWidth: Math.min(476, 244 * shape()), height: height() })}
       onLayout={(w) => resize(w)}
       onHover={(over) => (active = over)}
@@ -117,7 +117,7 @@ function Picture({ path, mode, locked }: { path: string; mode: Accessor<string>;
         movable() && (
           <view class="absolute bottom-2 px-3 h-7 bg-black/60 rounded-full items-center gap-1.5">
             <Icon name="move" color="#ffffff" size={14} />
-            <view class="text-xs text-white">{label("drag")}</view>
+            <view class="text-caption text-white">{label("drag")}</view>
           </view>
         )
       }
@@ -144,7 +144,7 @@ function Tile({
   const makeTheme = t("settings-themes-from-wallpaper");
   return (
     <view
-      class="group grow w-0 rounded-[13px] border-[2px] p-0.5"
+      class="group grow w-0 rounded-row border-[2px] p-0.5"
       style={() => ({
         height: height(),
         pressed: { opacity: 0.76 },
@@ -158,10 +158,10 @@ function Tile({
         checked: active(),
       })}
     >
-      <view class="w-full h-full rounded-[9px] bg-raised items-center justify-center">
+      <view class="w-full h-full rounded-small bg-raised items-center justify-center">
         {() =>
           sample() ? (
-            <image class="w-full h-full rounded-[9px] group-hover:opacity-90" src={sample()![0]} fit="cover" />
+            <image class="w-full h-full rounded-small group-hover:opacity-90" src={sample()![0]} fit="cover" />
           ) : (
             <Icon name="image" color={colors.muted} />
           )
@@ -180,7 +180,7 @@ function Tile({
             onClose={() => show(false)}
           >
             <view
-              class="items-center h-9 hover:bg-hover px-3 rounded-[9px] text-sm"
+              class="items-center h-9 hover:bg-hover px-3 rounded-small text-body"
               accessibility={{ role: "menuitem", label: makeTheme }}
               onClick={() => {
                 show(false);
@@ -226,7 +226,7 @@ function grid(
             },
           )
         ) : (
-          <view class="font-semibold text-[17px]">{initial.name}</view>
+          <view class="font-semibold text-label">{initial.name}</view>
         )}
         {pagination(page, () => Math.ceil(pictures().length / count), turn)}
       </view>
@@ -356,7 +356,7 @@ export function Gallery() {
       {() => {
         const collection = state();
         if (collection === undefined) return loading();
-        if (!collection) return <view class="text-muted text-sm">{t("settings-change-failed")}</view>;
+        if (!collection) return <view class="text-muted text-body">{t("settings-change-failed")}</view>;
         const [managed, library] = collection;
         const folders: WallpaperGroup[] = [
           ...(library.wallpapers.length
@@ -371,7 +371,7 @@ export function Gallery() {
               (folders.length ? (
                 grid(folders, selected, choose, theme)
               ) : (
-                <view class="text-sm text-muted">{label("empty")}</view>
+                <view class="text-body text-muted">{label("empty")}</view>
               ))}
             {!managed && !computer().preview && (
               <view class="items-center gap-2 flex-wrap">
@@ -410,7 +410,7 @@ export function Gallery() {
                 navigation(t("settings-themes-from-wallpaper"), "palette", () => theme(selected()))
               }
             </Group>
-            {() => notice() && <view class="text-sm text-muted">{notice()}</view>}
+            {() => notice() && <view class="text-body text-muted">{notice()}</view>}
           </>
         );
       }}

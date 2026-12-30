@@ -5,7 +5,7 @@
 	import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
-	import { GUST_LOOKS, WEB_SEARCH, type GustLook, type WebSearch } from './options';
+	import { GUST_LOOKS, WEB_SEARCH, type GustLook, type WebSearch } from '../../../../../../../adler/taskbar/start';
 
 	type Gust = { 'gust-look': GustLook; 'gust-pin-new-apps': boolean; 'taskbar-gust-button': boolean; 'search-web-engine': WebSearch };
 

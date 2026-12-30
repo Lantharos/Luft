@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DashboardPublisher } from '../store';
+	import type { DashboardPublisher } from '../../../../adler/developer/types';
 
 	let { publisher, size = 28 }: { publisher: DashboardPublisher; size?: number } = $props();
 	const initials = $derived(

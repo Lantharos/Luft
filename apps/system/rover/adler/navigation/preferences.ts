@@ -1,5 +1,5 @@
 import { batch, createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { mostlyMedia } from "../../src/lib/file-manager/listing/gallery.ts";
+import { mostlyMedia } from "../listing/gallery.ts";
 import type { Browser, Entry, Place } from "../model.ts";
 
 type Mode = "grid" | "list" | "columns";

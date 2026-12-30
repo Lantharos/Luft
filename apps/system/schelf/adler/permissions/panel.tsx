@@ -50,14 +50,14 @@ function Customize({ data, send }: { data: Launcher; send: Send }) {
           onClick={apply}
         />
       </view>
-      <view class="text-sm text-muted">{t("app-rename-description", { name: data.own })}</view>
+      <view class="text-body text-muted">{t("app-rename-description", { name: data.own })}</view>
       {(["icon", "symbolic"] as const).map((key) => {
         const title = t(key === "icon" ? "app-icon" : "app-symbolic-icon");
         return (
           <view class="items-center gap-3 py-1">
             <view class="grow min-w-0 flex-col gap-1">
               <view>{title}</view>
-              <view class="text-sm text-muted">
+              <view class="text-body text-muted">
                 {t(
                   key === "icon"
                     ? data.icon
@@ -91,7 +91,7 @@ function Locations({ data, send }: { data: Places; send: Send }) {
     <view class="items-center gap-3 py-1">
       <view class="grow min-w-0 gap-1 flex-col">
         <view class="truncate">{label}</view>
-        {extra && <view class="text-sm text-muted">{extra}</view>}
+        {extra && <view class="text-body text-muted">{extra}</view>}
       </view>
       <Button label={t("app-places-remove")} disabled={!!preview()} onClick={() => send(action, detail)} />
     </view>
@@ -129,7 +129,7 @@ function Locations({ data, send }: { data: Places; send: Send }) {
           <view class="font-semibold grow">{t("app-places-drives")}</view>
           <Button label={t("app-places-give-drive")} disabled={!!preview()} onClick={() => setGiving(true)} />
         </view>
-        <view class="text-sm text-muted">{t("app-places-drives-description")}</view>
+        <view class="text-body text-muted">{t("app-places-drives-description")}</view>
         {data.drives.map((drive) =>
           row(
             driveName(drive),
@@ -148,7 +148,7 @@ function Locations({ data, send }: { data: Places; send: Send }) {
             onClick={() => send("pick", { title: t("app-places-choose-folder") })}
           />
         </view>
-        <view class="text-sm text-muted">{t("app-places-folders-description")}</view>
+        <view class="text-body text-muted">{t("app-places-folders-description")}</view>
         {data.folders.map((folder) => row(folder.path, "remove", folder, folder.readOnly ? t("app-places-read-only") : ""))}
       </view>
     );
@@ -240,7 +240,7 @@ export function OptionsDialog() {
       {() =>
         restart() && (
           <view class="items-center gap-3">
-            <view class="grow w-0 text-sm text-muted">{t("app-restart-description")}</view>
+            <view class="grow w-0 text-body text-muted">{t("app-restart-description")}</view>
             <Button
               primary
               label={t("app-restart-named", { name })}
@@ -251,7 +251,7 @@ export function OptionsDialog() {
           </view>
         )
       }
-      {() => error() && <view class="text-muted text-sm">{error()}</view>}
+      {() => error() && <view class="text-muted text-body">{error()}</view>}
     </Dialog>
   );
 }

@@ -34,9 +34,9 @@
 	import { extensions } from '../../extensions/extensions.svelte';
 	import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
 	import { GLASS_SCHEMA, type Glass } from '../glass/glass';
-	import { GUST_LOOKS, WEB_SEARCH } from './gust/options';
+	import { GUST_LOOKS, WEB_SEARCH } from '../../../../../../adler/taskbar/start';
 	import { useBars } from './bars.svelte';
-	import { AUTO_HIDE, BARS, LOOKS, SHAPES, SIZE_DETENTS, TASKBAR_KEYS, type TaskbarSettings } from './options';
+	import { AUTO_HIDE, BARS, LOOKS, SHAPES, SIZE_DETENTS, TASKBAR_KEYS, type TaskbarSettings } from '../../../../../../adler/taskbar/options';
 	import Presets from './Presets.svelte';
 	import TaskbarPreview from './preview/TaskbarPreview.svelte';
 

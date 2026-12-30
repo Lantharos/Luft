@@ -37,7 +37,7 @@ function listen(title: string, initial: string[], back: () => void, accept: (v: 
           </>
         }
       >
-        <view class="items-center justify-center h-[78px] rounded-[14px] bg-recess text-xl font-semibold">
+        <view class="items-center justify-center h-[78px] rounded-group bg-recess text-title font-semibold">
           {() =>
             value() === undefined
               ? initial.length
@@ -46,7 +46,7 @@ function listen(title: string, initial: string[], back: () => void, accept: (v: 
               : shown(value() ? [value()!] : [])
           }
         </view>
-        <view class="text-muted text-sm">
+        <view class="text-muted text-body">
           {() =>
             invalid()
               ? t("settings-shortcuts-needs-modifier")
@@ -133,7 +133,7 @@ function custom(b?: Binding) {
           )}
           {() =>
             other() && (
-              <view class="text-muted text-sm">{t("settings-shortcuts-custom-taken", { name: other()!.name })}</view>
+              <view class="text-muted text-body">{t("settings-shortcuts-custom-taken", { name: other()!.name })}</view>
             )
           }
         </Dialog>

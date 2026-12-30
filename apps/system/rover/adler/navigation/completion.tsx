@@ -125,13 +125,13 @@ export function LocationInput({ app, id, value, change, submit, cancel, selectAl
                   .slice(start, start + rows)
                   .map((name, index) => (
                     <view
-                      class="items-center gap-2 px-2.5 h-[34px] rounded-[9px] hover:bg-hover"
+                      class="items-center gap-2 px-2.5 h-[34px] rounded-small hover:bg-hover"
                       style={() => ({ background: selected() === start + index ? colors.selected : undefined })}
                       accessibility={{ role: "button", label: name }}
                       onClick={() => replace(base + name + "/")}
                     >
                       <Icon name="folder" size={16} color={colors.accent} />
-                      <view class="grow min-w-0 text-sm truncate-middle">{name}</view>
+                      <view class="grow min-w-0 text-body truncate-middle">{name}</view>
                     </view>
                   ));
               }}

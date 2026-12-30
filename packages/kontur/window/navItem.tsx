@@ -39,7 +39,7 @@ export function NavItem(props: NavProps & { sidebar?: boolean; quiet?: boolean }
     >
       <view
         focusRing
-        class="absolute rounded-[11px]"
+        class="absolute rounded-row"
         style={() => ({
           inset,
           background: selected() ? colors.selected : undefined,
@@ -49,7 +49,7 @@ export function NavItem(props: NavProps & { sidebar?: boolean; quiet?: boolean }
         })}
       />
       <view
-        class="items-center justify-center size-6 rounded-[7px] shrink-0"
+        class="items-center justify-center size-6 rounded-small shrink-0"
         style={() => ({ background: props.plate, groupPressed: press(0.88) })}
       >
         {() =>
@@ -68,10 +68,10 @@ export function NavItem(props: NavProps & { sidebar?: boolean; quiet?: boolean }
         }
       </view>
       <view class="min-w-0 grow flex-col gap-0.5">
-        <view class="text-sm truncate" style={() => ({ fontWeight: selected() ? 600 : 500 })}>
+        <view class="text-body truncate" style={() => ({ fontWeight: selected() ? 600 : 500 })}>
           {props.label}
         </view>
-        {props.detail && <view class="text-[12px] text-muted truncate">{props.detail}</view>}
+        {props.detail && <view class="text-caption text-muted truncate">{props.detail}</view>}
         {props.meter && (
           <view
             class="h-1 mt-1 mr-2 bg-selected rounded-full"

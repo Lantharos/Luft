@@ -1,6 +1,6 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, colors, Icon, IconButton, Switch, bytes, t } from "@luft/kontur";
-import type { AppAccess, PluggedDrive } from "../../src/lib/bindings";
+import type { AppAccess, PluggedDrive } from "../types";
 import { row } from "../controls";
 import { scroll } from "../connections/common";
 import { permissionRow } from "./row";
@@ -64,7 +64,7 @@ export function Places({
 export function DrivePicker({ drives, change, disabled }: { drives: PluggedDrive[]; change: Change; disabled: () => boolean }) {
   const [readOnly, setReadOnly] = createSignal(false);
   const label = t("settings-apps-drive-read-only");
-  if (!drives.length) return <view class="text-sm text-muted py-4">{t("settings-apps-drive-none")}</view>;
+  if (!drives.length) return <view class="text-body text-muted py-4">{t("settings-apps-drive-none")}</view>;
   return (
     <>
       {row(label, <Switch label={label} checked={readOnly} onChange={setReadOnly} />)}
@@ -73,13 +73,13 @@ export function DrivePicker({ drives, change, disabled }: { drives: PluggedDrive
           const name = driveName(drive);
           return (
             <view
-              class="items-center h-12 gap-3 rounded-xl px-3 hover:bg-hover"
+              class="items-center h-12 gap-3 rounded-row px-3 hover:bg-hover"
               onClick={() => change("giveDrive", { drive: drive.drive, uuid: drive.uuid, readOnly: readOnly() })}
               accessibility={() => ({ role: "button", label: name, disabled: disabled() })}
             >
               <Icon name="hard-drive" size={20} color={colors.muted} />
               <view class="grow min-w-0 truncate">{name}</view>
-              {drive.label && <view class="text-sm text-muted">{bytes(drive.size)}</view>}
+              {drive.label && <view class="text-body text-muted">{bytes(drive.size)}</view>}
             </view>
           );
         }),

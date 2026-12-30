@@ -1,6 +1,6 @@
 import type { Details, Link, Network, Radio } from '@luft/network';
 import { commands } from '#lib/bindings.js';
-import type { Target } from '../profile';
+import type { Target } from '../../../../../../../adler/connections/network/mac';
 
 export interface Live {
 	state: Link;

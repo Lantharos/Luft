@@ -40,7 +40,7 @@ export function Select<T extends string | number | boolean>(props: SelectProps<T
         if (!disabled()) show(!open());
       }}
     >
-      <view class="min-w-0 text-sm font-medium truncate">{shown}</view>
+      <view class="min-w-0 text-body font-medium truncate">{shown}</view>
       <Icon name="chevrons-up-down" size={13} color={colors.muted} />
       {() => open() && <Menu focusFirst groups={[items()]} side="bottom" align="end" gap={6} onClose={() => show(false)} />}
     </view>

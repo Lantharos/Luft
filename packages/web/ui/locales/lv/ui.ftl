@@ -127,3 +127,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Vāja. Garākas paroles ar vairākiem vārdiem ir grūtāk uzminēt.
 ui-password-strength-fair = Pieņemama. Dažas papildu rakstzīmes to padarīs stiprāku.
 ui-password-strength-strong = Stipra
+
+## Color picker
+
+ui-color-lightness = Gaišums

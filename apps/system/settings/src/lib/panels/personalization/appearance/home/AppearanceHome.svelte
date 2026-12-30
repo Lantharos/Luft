@@ -18,7 +18,7 @@
 	import ExtensionRows from '../../extensions/ExtensionRows.svelte';
 	import Preview from '../lock/Preview.svelte';
 	import { useBars } from '../taskbar/bars.svelte';
-	import { PRESETS, SHAPES } from '../taskbar/options';
+	import { PRESETS, SHAPES } from '../../../../../../adler/taskbar/options';
 	import { GLASS_SCHEMA, glassLabels, type Glass } from '../glass/glass';
 
 	let { onopen }: { onopen: (section: string) => void } = $props();

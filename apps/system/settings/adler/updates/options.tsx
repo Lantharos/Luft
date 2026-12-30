@@ -1,6 +1,6 @@
 import { feed, type Child } from "@lantharos/adler";
 import { Button, colors, Icon, Switch, t } from "@luft/kontur";
-import type { Channel, ChannelChoice, Offer, StableRelease, UpdatePolicy } from "../../src/lib/bindings";
+import type { Channel, ChannelChoice, Offer, StableRelease, UpdatePolicy } from "../types";
 import { Group, heading } from "../controls";
 import { computer } from "../sections/shared";
 import { dropdown } from "../devices/dropdown";
@@ -21,7 +21,7 @@ export interface Managed {
 
 function ManagedLabel() {
   return (
-    <view class="items-center gap-2 text-muted text-sm">
+    <view class="items-center gap-2 text-muted text-body">
       <Icon name="lock" color={colors.muted} size={14} />
       <view>{t("ui-row-managed")}</view>
     </view>
@@ -33,7 +33,7 @@ function option(title: string, description: Child, action: Child) {
     <view class="py-3 items-center gap-4">
       <view class="grow min-w-0 flex-col gap-1">
         <view class="font-medium">{title}</view>
-        <view class="text-muted text-sm">{description}</view>
+        <view class="text-muted text-body">{description}</view>
       </view>
       {action}
     </view>
@@ -115,7 +115,7 @@ export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed
     <>
       {heading("settings-page-update-settings")}
       <view class="flex-wrap gap-3">
-        <view class="grow w-0 min-w-[212px] bg-raised rounded-[18px] p-4 flex-col gap-3">
+        <view class="grow w-0 min-w-[212px] bg-raised rounded-group p-4 flex-col gap-3">
           {caption("clock", look, false, managed.schedule && <ManagedLabel />)}
           {() =>
             managed.schedule || locked() ? (
@@ -132,7 +132,7 @@ export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed
           }
         </view>
         {schedule !== "never" && (
-          <view class="grow w-0 min-w-[212px] bg-raised rounded-[18px] p-4 flex-col gap-3">
+          <view class="grow w-0 min-w-[212px] bg-raised rounded-group p-4 flex-col gap-3">
             {caption("download", label, false, managed.download && <ManagedLabel />)}
             <view class="items-center h-9 justify-between gap-2">
               <view class="font-medium">{t(download ? "settings-sound-system-on" : "settings-sound-system-off")}</view>

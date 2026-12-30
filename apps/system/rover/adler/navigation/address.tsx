@@ -89,7 +89,7 @@ export function Address({ id, app, tabs }: { id: symbol; app: Browser; tabs: Tab
             {() =>
               canPin() && (
                 <view
-                  class="group size-[27px] shrink-0 items-center justify-center rounded-lg hover:bg-hover"
+                  class="group size-[27px] shrink-0 items-center justify-center rounded-small hover:bg-hover"
                   style={() => ({ pressed: press() })}
                   accessibility={() => ({
                     role: "button",
@@ -135,7 +135,7 @@ export function Breadcrumbs({
   const [room, setRoom] = createSignal(0);
   return (
     <view
-      class="grow min-w-0 h-[39px] pl-[11px] pr-[6px] gap-1 rounded-[12px] items-center bg-recess"
+      class="grow min-w-0 h-[39px] pl-[11px] pr-[6px] gap-1 rounded-row items-center bg-recess"
       style={{
         borderWidth: 1,
         borderColor: colors.line,
@@ -172,7 +172,7 @@ export function Breadcrumbs({
               <view class="min-w-0 items-center gap-1">
                 {index > 0 && <Icon name="chevron-right" color={colors.muted} size={13} />}
                 <view
-                  class="items-center h-7 px-1 rounded-lg gap-2 hover:bg-hover min-w-0"
+                  class="items-center h-7 px-1 rounded-small gap-2 hover:bg-hover min-w-0"
                   style={() => ({ pressed: squeeze() })}
                   onFiles={dropTarget?.(place.uri, () => visit(place.uri))}
                   onClick={() => (here ? start() : visit(place.uri))}
@@ -181,7 +181,7 @@ export function Breadcrumbs({
                 >
                   {index === 0 && showIcon && <Icon name={place.icon} size={16} color={colors.accent} />}
                   <view
-                    class="min-w-0 truncate text-[14.5px]"
+                    class="min-w-0 truncate text-label"
                     style={{
                       fontWeight: here ? 600 : 500,
                       color: here ? colors.text : colors.muted,
@@ -198,7 +198,7 @@ export function Breadcrumbs({
       </view>
       {children}
       <view
-        class="group size-[27px] shrink-0 items-center justify-center rounded-lg hover:bg-hover"
+        class="group size-[27px] shrink-0 items-center justify-center rounded-small hover:bg-hover"
         style={() => ({ pressed: press() })}
         onClick={reload}
         accessibility={{ role: "button", label: t("rover-more-refresh") }}

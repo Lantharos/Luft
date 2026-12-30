@@ -1,7 +1,7 @@
 import { copyText, createSignal, feed, type Child } from "@lantharos/adler";
 import { Button, colors, Dialog, formats, Icon, IconButton, percentPoints, t } from "@luft/kontur";
-import type { Details, Network, WifiNetwork, Wired } from "../../../src/lib/bindings";
-import { channelOf } from "../../../src/lib/panels/connections/network/channel";
+import type { Details, Network, WifiNetwork, Wired } from "../../types";
+import { channelOf } from "./channel";
 import { Group, row, rowHeight } from "../../controls";
 import { computer, dialog, info, setDialog } from "../../sections/shared";
 import { tint } from "../../visual/tints";
@@ -25,7 +25,7 @@ function addresses(title: string, values: string[]) {
           {scroll(
             values.map((value) => (
               <view class="h-10 items-center gap-2">
-                <view class="grow min-w-0 text-sm">{value}</view>
+                <view class="grow min-w-0 text-body">{value}</view>
                 {() => (
                   <IconButton
                     icon={copied() === value ? "check" : "copy"}
@@ -51,9 +51,9 @@ function addresses(title: string, values: string[]) {
       onClick={show}
       accessibility={{ role: "button", label: title + " " + values.join(", ") }}
     >
-      <view class="min-w-0 truncate text-[12.5px]">{values[0]}</view>
+      <view class="min-w-0 truncate text-caption">{values[0]}</view>
       {values.length > 1 && (
-        <view class="shrink-0 text-xs text-muted">{t("settings-chips-more", { count: values.length - 1 })}</view>
+        <view class="shrink-0 text-caption text-muted">{t("settings-chips-more", { count: values.length - 1 })}</view>
       )}
     </view>
   );
@@ -67,7 +67,7 @@ function route({ ipv4, ipv6, gateway, dns }: Details) {
   ].filter(({ values }) => values.length);
   if (!stops.length) return;
   return (
-    <view class="items-start rounded-[18px] p-4 bg-raised">
+    <view class="items-start rounded-group p-4 bg-raised">
       {stops.map(({ icon, title, values }, i) => (
         <>
           {i > 0 && (
@@ -79,13 +79,13 @@ function route({ ipv4, ipv6, gateway, dns }: Details) {
           )}
           <view class="flex-col gap-1.5 grow w-0 items-center">
             <view
-              class="size-12 rounded-[15px] mb-1 items-center justify-center"
+              class="size-12 rounded-group mb-1 items-center justify-center"
               style={{ background: i === 0 ? tint("connections") : colors.hover }}
             >
               <Icon name={icon} size={22} color={i === 0 ? "#ffffff" : colors.soft} />
             </view>
             {addresses(title, values)}
-            <view class="text-[13px] text-muted">{title}</view>
+            <view class="text-caption text-muted">{title}</view>
           </view>
         </>
       ))}
@@ -105,12 +105,12 @@ function facts(link: WifiNetwork | Wired) {
           <view class="items-end gap-[3px]">
             {[10, 35, 60, 80].map((step, i) => (
               <view
-                class="w-1 rounded-sm"
+                class="w-1 rounded-small"
                 style={{ height: 5 + i * 4, background: strength >= step ? colors.accent : colors.selected }}
               />
             ))}
           </view>
-          <view class="text-sm text-muted">{percentPoints(strength)}</view>
+          <view class="text-body text-muted">{percentPoints(strength)}</view>
         </view>,
       ),
     );

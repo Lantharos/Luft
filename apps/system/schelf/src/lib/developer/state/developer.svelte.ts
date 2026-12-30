@@ -2,7 +2,7 @@ import { Toasts } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import { account } from '#lib/state/account.svelte.js';
 import { navigation, type Route } from '#lib/state/navigation.svelte.js';
-import type { Account, DashboardPublisher } from '../store';
+import type { Account, DashboardPublisher } from '../../../../adler/developer/types';
 import { Resources } from './resource.svelte';
 
 const NOTICE_MS = 4000;

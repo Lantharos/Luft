@@ -7,7 +7,7 @@
 	import { commands } from '#lib/bindings.js';
 	import Hero from '#lib/components/tiles/Hero.svelte';
 	import IconTile from '#lib/components/tiles/IconTile.svelte';
-	import type { Target } from '../connection/profile';
+	import type { Target } from '../../../../../../adler/connections/network/mac';
 	import { linkLabel, radioBand, rateLabel, securityLabel, signalLabel, speedLabel } from '../describe';
 	import type { NetworkState } from '../state.svelte';
 	import { Traffic } from './traffic.svelte';

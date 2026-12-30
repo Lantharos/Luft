@@ -1,6 +1,6 @@
 import { createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
 import { Button, Dialog, DialogLayer, t } from "@luft/kontur";
-import type { Extension } from "../../../settings/src/lib/bindings";
+import type { Extension } from "../../../settings/adler/types";
 import { preview } from "../store/data.ts";
 
 export interface Roster {
@@ -40,7 +40,7 @@ export function run<T = unknown>(op: string, data: unknown, done?: (value: T) =>
     else
       setDialog(() => () => (
         <Dialog title={t("settings-change-failed")} onClose={close}>
-          <view class="text-sm text-muted">{reply.Err}</view>
+          <view class="text-body text-muted">{reply.Err}</view>
         </Dialog>
       ));
   });
@@ -65,7 +65,7 @@ export function confirm(title: string, text: string, label: string, op: string, 
     };
     return (
       <Dialog title={title} onClose={close} actions={<Button label={label} primary destructive busy={busy} onClick={apply} />}>
-        <view class="text-sm">{text}</view>
+        <view class="text-body">{text}</view>
       </Dialog>
     );
   });

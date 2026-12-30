@@ -7,7 +7,7 @@
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import ValueChips from '#lib/components/values/ValueChips.svelte';
 	import type { Wired } from '@luft/network';
-	import type { Target } from '../connection/profile';
+	import type { Target } from '../../../../../../adler/connections/network/mac';
 	import { detailRows } from '../describe';
 	import type { NetworkState } from '../state.svelte';
 

@@ -1,7 +1,7 @@
 import { createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, Icon, Switch, t, colors } from "@luft/kontur";
-import type { CalendarInfo, CalendarProblem } from "../../src/lib/bindings";
-import { NAMED, PROBLEMS, deletable, unusedColor } from "../../src/lib/panels/system/accounts/calendars/choices";
+import type { CalendarInfo, CalendarProblem } from "../types";
+import { NAMED, PROBLEMS, deletable, unusedColor } from "./calendar";
 import { Group, heading, row } from "../controls";
 import { computer, dialog, setDialog } from "../sections/shared";
 import { close, field, message, run } from "../connections/common";
@@ -31,7 +31,7 @@ function action() {
       (error) => setError(explain(error)),
     );
   }
-  return { busy, submit, notice: () => error() && <view class="text-sm text-muted">{error()}</view> };
+  return { busy, submit, notice: () => error() && <view class="text-body text-muted">{error()}</view> };
 }
 
 function remove(calendar: CalendarInfo) {
@@ -50,7 +50,7 @@ function remove(calendar: CalendarInfo) {
         />
       }
     >
-      <view class="text-muted text-sm">{t("settings-calendars-delete-description")}</view>
+      <view class="text-muted text-body">{t("settings-calendars-delete-description")}</view>
       {notice}
     </Dialog>
   ));
@@ -62,7 +62,7 @@ function swatches(initial: string, color: () => string, pick: (color: string) =>
     : [...NAMED, { color: initial, name: "settings-calendars-color-own" }];
   return (
     <view class="flex-col gap-1">
-      <view class="text-sm text-muted">{t("settings-calendars-color")}</view>
+      <view class="text-body text-muted">{t("settings-calendars-color")}</view>
       <view class="gap-1">
         {choices.map(({ color: value, name }) => (
           <view
@@ -125,7 +125,7 @@ function edit(initial: string, item?: CalendarInfo) {
         </>
       }
     >
-      {item && <view class="text-sm text-muted">{item.problem ? explain(item.problem) : sourceOf(item)}</view>}
+      {item && <view class="text-body text-muted">{item.problem ? explain(item.problem) : sourceOf(item)}</view>}
       {name.render()}
       {swatches(initial, color, pick)}
       {item && row(show, <Switch label={show} checked={shown} onChange={toggle} />)}
@@ -165,15 +165,15 @@ function calendarRow(item: CalendarInfo) {
   return (
     <view class="items-center gap-3">
       <view
-        class="grow min-w-0 items-center gap-3 rounded-xl hover:bg-hover px-2 py-2"
+        class="grow min-w-0 items-center gap-3 rounded-row hover:bg-hover px-2 py-2"
         style={{ margin: [0, 0, 0, -8] }}
         accessibility={{ role: "button", label }}
         onClick={() => edit(item.color, item)}
       >
         <view class="size-3 rounded-full" style={{ background: item.color }} />
         <view class="flex-col grow min-w-0 gap-0.5">
-          <view class="font-medium text-[15px] truncate">{label}</view>
-          <view class="text-muted text-sm truncate">{item.problem ? explain(item.problem) : sourceOf(item)}</view>
+          <view class="font-medium text-label truncate">{label}</view>
+          <view class="text-muted text-body truncate">{item.problem ? explain(item.problem) : sourceOf(item)}</view>
         </view>
         <Icon name="chevron-right" color={colors.muted} size={15} />
       </view>

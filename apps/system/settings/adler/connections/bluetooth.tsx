@@ -3,7 +3,7 @@ import { tint } from "../visual/tints";
 import { more } from "../sections/dashboard";
 import { createEffect, createSignal, feed, untrack, type Child } from "@lantharos/adler";
 import { Button, Dialog, Icon, IconButton, Switch, TextField, Spinner, t, percentPoints } from "@luft/kontur";
-import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../../src/lib/bindings";
+import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../types";
 import { Group, heading, row } from "../controls";
 import { empty, computer, dialog, setDialog, info, picker, navigation } from "../sections/shared";
 import { Action, close, confirm, loading, run } from "./common";
@@ -32,7 +32,7 @@ function pairing(request: PairingRequest) {
         />
       }
     >
-      {code && <view class="justify-center text-[29px] font-semibold py-4">{code}</view>}
+      {code && <view class="justify-center text-page font-semibold py-4">{code}</view>}
       {(kind === "pin" || kind === "passkey") && (
         <TextField label={title} value={value} autoFocus onChange={set} onSubmit={() => ready() && respond(true)} />
       )}
@@ -109,7 +109,7 @@ export function BluetoothPage() {
       const label = name || device.address;
       return (
         <view
-          class="grow w-0 h-[68px] rounded-[16px] bg-raised hover:bg-hover items-center gap-1.5 pr-2.5"
+          class="grow w-0 h-[68px] rounded-group bg-raised hover:bg-hover items-center gap-1.5 pr-2.5"
           style={{ minWidth: 208 }}
         >
           <view
@@ -123,15 +123,15 @@ export function BluetoothPage() {
             onClick={toggle}
           >
             <view
-              class="size-9 shrink-0 rounded-[11px] items-center justify-center"
+              class="size-9 shrink-0 rounded-row items-center justify-center"
               style={() => ({ background: tint(connected ? "connections" : "system") })}
             >
               <Icon name={icons[kind] ?? kind} size={20} color="#ffffff" />
             </view>
             <view class="flex-col gap-0.5 min-w-0 grow">
-              <view class="truncate text-sm font-medium">{label}</view>
+              <view class="truncate text-body font-medium">{label}</view>
               {connected && (
-                <view class="truncate text-[12.5px] text-muted">
+                <view class="truncate text-caption text-muted">
                   {battery === null
                     ? t("settings-bluetooth-connected")
                     : t("settings-bluetooth-connected-battery", { battery: percentPoints(battery) })}
@@ -148,7 +148,7 @@ export function BluetoothPage() {
       <view class="items-center gap-3 pl-2 h-[58px]">
         <Icon name={icons[kind] ?? kind} size={18} />
         <view class="grow min-w-0 truncate">{name || device.address}</view>
-        {battery !== null && <view class="text-sm text-muted">{percentPoints(battery)}</view>}
+        {battery !== null && <view class="text-body text-muted">{percentPoints(battery)}</view>}
         {!preview && (
           <Action
             label={t("settings-bluetooth-" + op)}
@@ -172,17 +172,17 @@ export function BluetoothPage() {
       s ? t("settings-bluetooth-visible-for", { minutes: s / 60 }) : t("settings-bluetooth-visible-until-off");
     return (
       <>
-        <view class="items-center gap-5 p-5 rounded-[22px] bg-raised">
+        <view class="items-center gap-5 p-5 rounded-group bg-raised">
           <view
-            class="size-[58px] shrink-0 items-center justify-center rounded-[16px]"
+            class="size-[58px] shrink-0 items-center justify-center rounded-group"
             style={() => ({ background: tint("connections") })}
           >
             <Icon name="bluetooth" size={30} color="#ffffff" />
           </view>
           <view class="grow min-w-0 flex-col gap-0.5">
-            <view class="truncate text-[22px] font-semibold">{t("settings-page-bluetooth")}</view>
+            <view class="truncate text-title font-semibold">{t("settings-page-bluetooth")}</view>
             {(data.hardwareBlocked || a.discoverable) && (
-              <view class="truncate text-sm text-muted">
+              <view class="truncate text-body text-muted">
                 {data.hardwareBlocked
                   ? t("settings-bluetooth-hardware-off")
                   : t("settings-bluetooth-visible-as", { name: a.name })}

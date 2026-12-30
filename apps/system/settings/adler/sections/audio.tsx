@@ -79,8 +79,8 @@ function meter(input: boolean, muted: () => boolean) {
     <view class="h-[26px] items-end gap-1">
       {Array.from({ length: 28 }, (_, i) => (
         <view
-          class="rounded-[2px] grow opacity-85"
-          style={() => ({ height: 3 + 23 * (levels().at(i - 28) ?? 0), background: colors.accent })}
+          class="grow opacity-85"
+          style={() => ({ radius: 2, height: 3 + 23 * (levels().at(i - 28) ?? 0), background: colors.accent })}
         />
       ))}
     </view>
@@ -113,12 +113,12 @@ function deviceCard(target: "input" | "output") {
     );
     return (
       <view
-        class="grow w-0 flex-col gap-[18px] bg-raised p-[18px] rounded-[22px]"
+        class="grow w-0 flex-col gap-[18px] bg-raised p-[18px] rounded-group"
         style={{ minWidth: 260, minHeight: 212 }}
       >
         <view class="gap-3.5 items-center">
           <view
-            class="size-11 items-center justify-center rounded-[13px] shrink-0"
+            class="size-11 items-center justify-center rounded-row shrink-0"
             style={() => ({ background: tint("devices") })}
           >
             <Icon name={icon} size={24} color="#ffffff" />
@@ -126,16 +126,16 @@ function deviceCard(target: "input" | "output") {
           <view class="flex-col grow min-w-0 gap-1">
             {() => (
               <view
-                class="gap-1.5 items-center rounded-lg"
+                class="gap-1.5 items-center rounded-small"
                 style={{ hover: canChoose() ? { background: colors.hover } : undefined }}
                 accessibility={canChoose() ? { role: "button", label: title } : undefined}
                 onClick={canChoose() ? trigger.onClick : undefined}
               >
-                <view class="text-[17px] font-semibold min-w-0 truncate">{() => device().description}</view>
+                <view class="text-label font-semibold min-w-0 truncate">{() => device().description}</view>
                 {canChoose() && <MenuChevron side="right" open={trigger.open} size={14} />}
               </view>
             )}
-            {() => port() && <view class="text-[13px] text-muted truncate">{port}</view>}
+            {() => port() && <view class="text-caption text-muted truncate">{port}</view>}
           </view>
         </view>
         <view class="grow flex-col justify-end">{meter(input, muted)}</view>
@@ -158,7 +158,7 @@ function deviceCard(target: "input" | "output") {
               disabled={() => preview() || muted()}
             />
           )}
-          <view class="w-10 justify-end text-[13px] tabular-nums">{() => percent(volume())}</view>
+          <view class="w-10 justify-end text-caption tabular-nums">{() => percent(volume())}</view>
         </view>
       </view>
     );
@@ -252,7 +252,7 @@ export function SoundPage({ open }: import("../pages").Navigation) {
         state() === "loading" ? (
           loading()
         ) : state() === "unavailable" ? (
-          <view class="text-sm text-muted py-3">{t("settings-audio-unavailable")}</view>
+          <view class="text-body text-muted py-3">{t("settings-audio-unavailable")}</view>
         ) : (
           <view class="flex-wrap gap-3 mb-3">
             {deviceCard("output")}
@@ -309,8 +309,8 @@ function MixOptions({ output, hasBalance }: { output: () => Device | undefined; 
     <view class="mt-3 gap-3 flex-wrap">
       {() =>
         hasBalance() && (
-          <view class="w-0 flex-col gap-3 p-4 rounded-[18px] bg-raised" style={{ grow: 2, minWidth: 244 }}>
-            <view class="justify-between text-sm">
+          <view class="w-0 flex-col gap-3 p-4 rounded-group bg-raised" style={{ grow: 2, minWidth: 244 }}>
+            <view class="justify-between text-body">
               <view>{t("settings-sound-balance")}</view>
               <view class="text-muted">{() => balance(current())}</view>
             </view>
@@ -329,7 +329,7 @@ function MixOptions({ output, hasBalance }: { output: () => Device | undefined; 
           </view>
         )
       }
-      <view class="grow w-0 flex-col gap-2 bg-raised rounded-[18px] p-4" style={{ minWidth: 180 }}>
+      <view class="grow w-0 flex-col gap-2 bg-raised rounded-group p-4" style={{ minWidth: 180 }}>
         <view class="items-center justify-between">
           <Icon name="volume-2" size={18} />
           <Switch
@@ -338,8 +338,8 @@ function MixOptions({ output, hasBalance }: { output: () => Device | undefined; 
             onChange={(on) => change({ "loudness.allow-volume-above-100-percent": on })}
           />
         </view>
-        <view class="text-sm">{t("settings-sound-louder")}</view>
-        <view class="text-[13px] text-muted">{t("settings-sound-louder-description")}</view>
+        <view class="text-body">{t("settings-sound-louder")}</view>
+        <view class="text-caption text-muted">{t("settings-sound-louder-description")}</view>
       </view>
     </view>
   );

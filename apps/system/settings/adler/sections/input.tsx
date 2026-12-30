@@ -27,8 +27,8 @@ function repeatSlider(
   return (
     <view class="grow w-0 min-w-[180px] gap-2 flex-col">
       <view class="items-center justify-between gap-2">
-        <view class="grow min-w-0 text-sm font-medium truncate">{label}</view>
-        <view class="text-sm text-muted tabular-nums">{() => delay(current())}</view>
+        <view class="grow min-w-0 text-body font-medium truncate">{label}</view>
+        <view class="text-body text-muted tabular-nums">{() => delay(current())}</view>
       </view>
       <view>
         <Slider
@@ -124,7 +124,7 @@ export function TypingAssist() {
         "settings-accessibility-typing-assist",
         "text-select",
         open,
-        <view class="text-sm truncate">
+        <view class="text-body truncate">
           {() => t("settings-accessibility-typing-assist-count", { count: count() })}
         </view>,
       )}
@@ -166,8 +166,8 @@ function pointerSlider(name: string, id: string) {
   const value = () => read<number>(name);
   return (
     <view class="grow min-w-[190px] flex-col gap-1 py-2">
-      <view class="text-[15px] font-medium">{label}</view>
-      <view class="items-center gap-3 text-[12.5px] text-muted">
+      <view class="text-label font-medium">{label}</view>
+      <view class="items-center gap-3 text-caption text-muted">
         <view>{t("settings-mouse-slower")}</view>
         <Slider
           label={label}
@@ -299,12 +299,12 @@ function PenTest() {
   const [marked, mark] = createSignal(false);
   return (
     <view
-      class="relative h-[165px] rounded-[16px] overflow-hidden items-center justify-center bg-recess mb-3"
+      class="relative h-[165px] rounded-group overflow-hidden items-center justify-center bg-recess mb-3"
       accessibility={{ role: "group", label: t("settings-pen-test") }}
     >
       {() =>
         !marked() && (
-          <view class="text-sm text-muted gap-2 items-center">
+          <view class="text-body text-muted gap-2 items-center">
             <Icon name="pen-line" color={colors.muted} size={17} />
             <view>{t("settings-pen-test")}</view>
           </view>

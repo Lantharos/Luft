@@ -97,7 +97,7 @@ export function Encryption({ open, visible }: Navigation) {
           )}
         </Feature>
         {state.required && disk.encrypted && (
-          <view class="text-sm text-muted">
+          <view class="text-body text-muted">
             {t(disk.encryptionCompliant ? "ui-row-managed" : "settings-encryption-pending")}
           </view>
         )}

@@ -6,7 +6,7 @@
 	import { basename, errorText, IconButton, Row, Section } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
-	import { SOUND_GROUPS } from './catalog';
+	import { SOUND_GROUPS } from '../../../../../../adler/audio/catalog';
 
 	const SET = 'set';
 

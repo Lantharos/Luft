@@ -6,7 +6,7 @@
 	import Loaded from '../../components/Loaded.svelte';
 	import { day } from '../../format';
 	import { reads } from '../../state/reads';
-	import type { DashboardPublisher, VerificationStatus } from '../../store';
+	import type { DashboardPublisher, VerificationStatus } from '../../../../../adler/developer/types';
 
 	const STATUS: Record<VerificationStatus, string> = {
 		draft: 'developer-verification-draft',

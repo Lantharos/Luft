@@ -16,7 +16,7 @@ import {
   t,
   textFocused,
 } from "@luft/kontur";
-import type { DashboardApp, DashboardPublisher, Projects } from "../../src/lib/developer/store.ts";
+import type { DashboardApp, DashboardPublisher, Projects } from "./types.ts";
 import { path } from "../store/data.ts";
 import { SidebarProgress } from "../management/activity.tsx";
 import { Dashboard, type DashboardPage } from "./dashboard.tsx";
@@ -47,7 +47,7 @@ function Mark({ url, icon, size }: { url: string; icon: string; size: number }) 
   const src = path(url);
   return () =>
     src() ? (
-      <image class="rounded-[5px]" src={src} fit="contain" style={{ width: size, height: size }} />
+      <image class="rounded-small" src={src} fit="contain" style={{ width: size, height: size }} />
     ) : (
       <Icon name={icon} size={size} />
     );
@@ -163,7 +163,7 @@ export function Developer({
               {() =>
                 list.problem() && (
                   <view class="items-center gap-3">
-                    <view class="text-sm text-muted grow min-w-0">
+                    <view class="text-body text-muted grow min-w-0">
                       {projects() ? t("developer-offline-cached") : list.problem()}
                     </view>
                     <Button label={t("developer-try-again")} onClick={list.refresh} busy={list.loading} />

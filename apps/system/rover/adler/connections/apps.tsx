@@ -1,6 +1,6 @@
 import { createMemo, createSignal, feed, post, untrack, createSubmenu, type Key } from "@lantharos/adler";
 import { Button, Dialog, Icon, MenuChevron, MenuPopup, Scroll, Spinner, colors, t } from "@luft/kontur";
-import { printableType } from "../../src/lib/utils/classify";
+import { printableType } from "../files/classify";
 import type { Item as MenuItem } from "../actions.tsx";
 import type { Browser, Entry } from "../model.ts";
 
@@ -99,7 +99,7 @@ function Item({
 }) {
   return (
     <view
-      class="items-center h-10 shrink-0 gap-3 px-2 rounded-[10px] hover:bg-hover"
+      class="items-center h-10 shrink-0 gap-3 px-2 rounded-row hover:bg-hover"
       style={{ opacity: disabled ? 0.5 : 1 }}
       accessibility={{ role: "button", label, disabled }}
       onClick={() => {
@@ -107,8 +107,8 @@ function Item({
       }}
     >
       {icon ? <image class="size-6" src={icon} fit="contain" /> : <Icon name="app-window" />}
-      <view class="grow min-w-0 text-sm truncate">{label}</view>
-      {preferred && <view class="text-[13px] text-muted">{t("rover-open-in-default")}</view>}
+      <view class="grow min-w-0 text-body truncate">{label}</view>
+      {preferred && <view class="text-caption text-muted">{t("rover-open-in-default")}</view>}
     </view>
   );
 }
@@ -119,7 +119,7 @@ export function DefaultApp({ uri, closeProperties }: { uri: string; closePropert
     if (data?.[0] !== uri || (!data[1].default && !data[1].others.length)) return;
     return (
       <view class="items-center gap-2">
-        <view class="grow text-[13px] text-muted">{t("rover-properties-opens-with")}</view>
+        <view class="grow text-caption text-muted">{t("rover-properties-opens-with")}</view>
         <Button
           label={data[1].default?.name ?? t("rover-properties-choose-app")}
           onClick={() => {
@@ -144,7 +144,7 @@ function defaultPicker(uri: string) {
       {() => {
         const apps = suggestedApps(uri);
         if (!apps) return <Spinner />;
-        if (!apps.length) return <view class="text-sm text-muted">{t("rover-no-app")}</view>;
+        if (!apps.length) return <view class="text-body text-muted">{t("rover-no-app")}</view>;
         return (
           <view class="flex-col" style={{ height: Math.min(320, apps.length * 40) }}>
             <Scroll>
@@ -215,7 +215,7 @@ export function OpenInMenu({
   function row(index: number, label: string, app?: App) {
     return (
       <view
-        class="h-[34px] shrink-0 items-center px-2.5 gap-2.5 rounded-[9px] hover:bg-hover"
+        class="h-[34px] shrink-0 items-center px-2.5 gap-2.5 rounded-small hover:bg-hover"
         style={() => ({ background: highlight() === index ? colors.selected : undefined })}
         accessibility={{ role: "menuitem", label }}
         onHover={(over) => {
@@ -233,9 +233,9 @@ export function OpenInMenu({
         ) : (
           <Icon name={app ? "app-window" : "ellipsis"} size={16} />
         )}
-        <view class="grow min-w-0 text-sm truncate">{label}</view>
+        <view class="grow min-w-0 text-body truncate">{label}</view>
         {app && app.id === applications()?.[1].default?.id && (
-          <view class="text-muted text-[12px]">{t("rover-open-in-default")}</view>
+          <view class="text-muted text-caption">{t("rover-open-in-default")}</view>
         )}
         {!app && <MenuChevron side="right" open={() => child.active() === index} />}
         {!app && (() => child.active() === index && <OpenInMenu uri={uri} browser={browser} submenu={child} other />)}
@@ -265,7 +265,7 @@ export function OpenInMenu({
                 </Scroll>
               </view>
             ) : (
-              <view class="text-sm text-muted p-2">
+              <view class="text-body text-muted p-2">
                 {t(other ? "rover-open-in-none" : "rover-open-in-no-suggestions")}
               </view>
             )}

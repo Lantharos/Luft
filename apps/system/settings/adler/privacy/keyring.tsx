@@ -1,6 +1,6 @@
 import { copyText, createEffect, createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, Switch, t } from "@luft/kontur";
-import type { Access, Keyring, SshKey } from "../../src/lib/bindings";
+import type { Access, Keyring, SshKey } from "../types";
 import { Action, close, confirm, field, loading, run, scroll } from "../connections/common";
 import { Group, heading, row, segment } from "../controls";
 import { empty, computer, Feature, jump, setDialog } from "../sections/shared";
@@ -91,7 +91,7 @@ function showKey(key: SshKey) {
       }
     >
       {note(detail)}
-      <view class="text-sm font-medium">{fingerprint}</view>
+      <view class="text-body font-medium">{fingerprint}</view>
       {() => {
         const current = status()?.ssh?.keys.find((entry) => entry.fingerprint === fingerprint);
         return (
@@ -199,8 +199,8 @@ export function KeyringPage() {
                       )}
                     {ssh.socket && (
                       <view class="gap-3 items-center py-2">
-                        <view class="grow min-w-0 rounded-[10px] bg-recess px-3 h-9 items-center">
-                          <view class="text-sm truncate-middle">{"export SSH_AUTH_SOCK=" + ssh.socket}</view>
+                        <view class="grow min-w-0 rounded-row bg-recess px-3 h-9 items-center">
+                          <view class="text-body truncate-middle">{"export SSH_AUTH_SOCK=" + ssh.socket}</view>
                         </view>
                         <Button
                           label={t("ui-edit-copy")}

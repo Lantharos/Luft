@@ -1,6 +1,6 @@
 import { colors } from "@luft/kontur";
 import { folderTint } from "../navigation/look.tsx";
-import { fileKind, type FileKind } from "../../src/lib/utils/classify.ts";
+import { fileKind, type FileKind } from "../files/classify.ts";
 
 export const folderColor = colors.accent;
 export const fileColor = colors.soft;

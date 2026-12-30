@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { Dialog, TextField } from '@luft/ui';
-	import { channelName } from '#lib/account/channels.js';
+	import { channelName } from '../../../../../adler/store/channels.ts';
 	import { approvals } from '../../state/approval.svelte';
 	import { changed } from '../../state/reads';
-	import type { Project } from '../../store';
+	import type { Project } from '../../../../../adler/developer/types';
 
 	const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

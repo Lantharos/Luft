@@ -5,7 +5,7 @@
 	import Card from '#lib/components/cards/Card.svelte';
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import ChoiceDialog from './ChoiceDialog.svelte';
-	import { FORMATS, formatsName, formatsSample, formatsTag } from './formats';
+	import { FORMATS, formatsName, formatsSample, formatsTag } from '../../../../../../adler/language/formats';
 
 	const locale = useSettings<{ region: string }>('org.gnome.system.locale', ['region']);
 

@@ -6,13 +6,13 @@
 	import type { Component } from 'svelte';
 	import { t } from '@luft/i18n';
 	import { bytes, Row, Section } from '@luft/ui';
-	import { channelName } from '#lib/account/channels.js';
+	import { channelName } from '../../../../../adler/store/channels.ts';
 	import { openUrl } from '#lib/bridge/index.js';
 	import Loaded from '../../components/Loaded.svelte';
 	import { checkTitle, day, platformName, shipped, statusLabel, statusTone, type Tone } from '../../format';
 	import { approvals } from '../../state/approval.svelte';
 	import { changed, reads } from '../../state/reads';
-	import type { Release } from '../../store';
+	import type { Release } from '../../../../../adler/developer/types';
 	import Checks from './Checks.svelte';
 	import PromoteDialog from './PromoteDialog.svelte';
 	import Rollout from './Rollout.svelte';

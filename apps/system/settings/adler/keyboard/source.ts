@@ -1,4 +1,4 @@
-import type { InputMethod, Layout } from '../../../../bindings.js';
+import type { InputMethod, Layout } from '../../src/lib/bindings.js';
 
 
 export type SourceType = 'xkb' | 'ibus';

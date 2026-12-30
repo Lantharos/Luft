@@ -7,7 +7,7 @@
 	import { list, platformName } from '../../format';
 	import { act } from '../../state/act';
 	import { reads } from '../../state/reads';
-	import type { Platform, Project } from '../../store';
+	import type { Platform, Project } from '../../../../../adler/developer/types';
 	import ToolRows from '../publisher/ToolRows.svelte';
 
 	let { project }: { project: Project } = $props();

@@ -37,7 +37,7 @@ function checkWritten(sheet: KeySheet) {
           </>
         }
       >
-        <view class="text-sm text-muted">
+        <view class="text-body text-muted">
           {t("ui-recovery-key-check", { first: indexes[0]! + 1, second: indexes[1]! + 1, third: indexes[2]! + 1 })}
         </view>
         {fields.map(([get, set], i) => {
@@ -56,7 +56,7 @@ function checkWritten(sheet: KeySheet) {
               />
               {() =>
                 get().length >= 4 &&
-                !match(i) && <view class="text-sm text-muted">{t("ui-recovery-key-word-wrong", { number })}</view>
+                !match(i) && <view class="text-body text-muted">{t("ui-recovery-key-word-wrong", { number })}</view>
               }
             </view>
           );
@@ -107,14 +107,14 @@ export function showKey(sheet: KeySheet) {
           </>
         }
       >
-        <view class="text-sm text-muted">{sheet.description}</view>
-        <view class="flex-col gap-2 bg-recess rounded-[12px] p-4">
+        <view class="text-body text-muted">{sheet.description}</view>
+        <view class="flex-col gap-2 bg-recess rounded-row p-4">
           {words.length === 12 ? (
             [0, 3, 6, 9].map((n) => (
               <view class="gap-2">
                 {words.slice(n, n + 3).map((word, i) => (
                   <view class="grow w-0 items-center gap-2">
-                    <view class="text-sm text-muted">{n + i + 1}</view>
+                    <view class="text-body text-muted">{n + i + 1}</view>
                     <view class="font-semibold">{word}</view>
                   </view>
                 ))}
@@ -187,11 +187,11 @@ export function unlock(
           </>
         }
       >
-        <view class="text-sm text-muted">{t(detail)}</view>
+        <view class="text-body text-muted">{t(detail)}</view>
         {() =>
           needsKey() && (
             <>
-              <view class="text-sm">{t("settings-encryption-unlock-disk-description")}</view>
+              <view class="text-body">{t("settings-encryption-unlock-disk-description")}</view>
               <TextField
                 secret
                 autoFocus
@@ -251,7 +251,7 @@ export function checkKey(stored: boolean, older: boolean) {
           />
         }
       >
-        <view class="text-sm text-muted">
+        <view class="text-body text-muted">
           {t(stored ? "settings-recovery-check-description-stored" : "settings-recovery-check-description")}
         </view>
         <TextField

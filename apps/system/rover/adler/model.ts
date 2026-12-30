@@ -1,5 +1,5 @@
-import { group } from "../src/lib/file-manager/listing/grouping.ts";
-import { fileKind } from "../src/lib/utils/classify.ts";
+import { group } from "./listing/grouping.ts";
+import { fileKind } from "./files/classify.ts";
 import { batch, createEffect, createMemo, createSignal, feed, forgetImage, onKey, open, post } from "@lantharos/adler";
 import { printAction } from "./connections/apps.tsx";
 import { cloudListing, openLocked, isCloudDocument, documentShortcut } from "./connections/index.tsx";

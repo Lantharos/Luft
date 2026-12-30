@@ -3,11 +3,11 @@ import { Button, colors, Dialog, Icon, Scroll, TextField, t } from "@luft/kontur
 import { close, setDialog } from "./state.tsx";
 
 export function Group({ children }: { children: Child }) {
-  return <view class="flex-col bg-raised rounded-[16px] p-1">{children}</view>;
+  return <view class="flex-col bg-raised rounded-group p-1">{children}</view>;
 }
 export function Heading({ title }: { title: string }) {
   return (
-    <view class="px-1.5 text-[17px] font-semibold" accessibility={{ role: "heading" }}>
+    <view class="px-1.5 text-label font-semibold" accessibility={{ role: "heading" }}>
       {title}
     </view>
   );
@@ -18,7 +18,7 @@ export function row(title: string, control: Child, description?: string | null) 
     <view class="items-center min-h-[48px] px-3 py-2 gap-3">
       <view class="grow w-0 flex-col gap-1">
         <view>{title}</view>
-        {description && <view class="text-sm text-muted">{description}</view>}
+        {description && <view class="text-body text-muted">{description}</view>}
       </view>
       {control}
     </view>
@@ -27,13 +27,13 @@ export function row(title: string, control: Child, description?: string | null) 
 export function jump(label: string, click: () => void, value?: string | null | (() => string | undefined)) {
   return (
     <view
-      class="items-center min-h-[48px] px-3 py-2 gap-3 rounded-xl hover:bg-hover active:bg-selected"
+      class="items-center min-h-[48px] px-3 py-2 gap-3 rounded-row hover:bg-hover active:bg-selected"
       onClick={click}
       accessibility={{ role: "button", label }}
     >
       <view class="grow min-w-0">{label}</view>
       {value && (
-        <view class="text-sm text-muted truncate" style={{ maxWidth: "55%" }}>
+        <view class="text-body text-muted truncate" style={{ maxWidth: "55%" }}>
           {value}
         </view>
       )}
@@ -56,7 +56,7 @@ export function picker<T extends string>(
             <Scroll>
               {options.map(({ id, label }) => (
                 <view
-                  class="items-center rounded-xl px-3 h-[46px] hover:bg-hover active:bg-selected"
+                  class="items-center rounded-row px-3 h-[46px] hover:bg-hover active:bg-selected"
                   onClick={() => {
                     set(id);
                     close();

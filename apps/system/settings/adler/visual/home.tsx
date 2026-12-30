@@ -2,7 +2,7 @@ import { allowedPath } from "../visibility";
 import { tint, type Tint } from "./tints";
 import { createMemo, createSignal, feed, textScale, type Child } from "@lantharos/adler";
 import { Icon, bytes, colors, t, formats, percent, percentPoints } from "@luft/kontur";
-import type { Bluetooth, Network, SoundSnapshot, Storage, Trust } from "../../src/lib/bindings";
+import type { Bluetooth, Network, SoundSnapshot, Storage, Trust } from "../types";
 import { change, read } from "../controls";
 import { run } from "../connections/common";
 import { power } from "../devices/power";
@@ -10,8 +10,8 @@ import type { Destination } from "../pages";
 import { computer } from "../sections/shared";
 import { wallpaperName } from "../wallpaper";
 import { currentWallpaper } from "./desktop";
-import { signalLevel } from "../../../../../packages/web/network/bridge/signal";
-import { Traffic } from "./traffic";
+import { signalLevel } from "@luft/network/signal";
+import { Traffic } from "../windows/buttons";
 
 type Head = [
   [string, string, string, string],
@@ -52,16 +52,16 @@ function Card({ tile, open, large }: { tile: Tile; open: (id: Destination) => vo
   const { icon, title, detail, level, picture, visual } = tile;
   return (
     <view
-      class="group grow min-w-0 w-0 flex-col rounded-[22px] bg-raised hover:bg-hover overflow-hidden py-4 px-[18px] gap-3"
+      class="group grow min-w-0 w-0 flex-col rounded-group bg-raised hover:bg-hover overflow-hidden py-4 px-[18px] gap-3"
       style={{ pressed: { opacity: 0.84 }, height: large ? 252 : 128, width: large ? 314 : 0, shrink: large ? 1 : 0 }}
       onClick={() => open(tile.id === "updates" ? "system" : tile.id)}
       accessibility={{ role: "button", label: title }}
     >
       {picture && (
-        <image class="absolute inset-0 w-full h-full rounded-[22px] group-hover:opacity-90" src={picture} fit="cover" />
+        <image class="absolute inset-0 w-full h-full rounded-group group-hover:opacity-90" src={picture} fit="cover" />
       )}
       <view>
-        <view class="size-8 items-center justify-center rounded-[10px]" style={{ background: tint(cardTint(tile.id)) }}>
+        <view class="size-8 items-center justify-center rounded-row" style={{ background: tint(cardTint(tile.id)) }}>
           <Icon name={icon} size={19} color="#ffffff" />
         </view>
       </view>
@@ -75,11 +75,11 @@ function Card({ tile, open, large }: { tile: Tile; open: (id: Destination) => vo
         </view>
       )}
       <view class="flex-col gap-px" style={picture ? { textShadow: { y: 1, blur: 6, color: "#00000099" } } : undefined}>
-        <view class="truncate text-[17px] font-semibold" style={{ color: picture ? "#ffffff" : colors.text }}>
+        <view class="truncate text-label font-semibold" style={{ color: picture ? "#ffffff" : colors.text }}>
           {title}
         </view>
         {detail && (
-          <view class="truncate text-[13px]" style={{ color: picture ? "#ffffffde" : colors.muted }}>
+          <view class="truncate text-caption" style={{ color: picture ? "#ffffffde" : colors.muted }}>
             {detail}
           </view>
         )}
@@ -198,7 +198,7 @@ function quick(icon: string, id: string, checked: () => boolean, choose: (next: 
   const label = t(id);
   return (
     <view
-      class="grow items-center rounded-[18px] px-3.5 py-2.5 gap-3 bg-raised hover:bg-hover"
+      class="grow items-center rounded-group px-3.5 py-2.5 gap-3 bg-raised hover:bg-hover"
       style={{
         pressed: disabled ? undefined : { background: colors.selected },
         minHeight: 60,
@@ -214,7 +214,7 @@ function quick(icon: string, id: string, checked: () => boolean, choose: (next: 
       >
         {() => <Icon name={icon} size={16} color={checked() ? colors.accentText : colors.text} />}
       </view>
-      <view class="grow w-0 text-sm font-medium">{label}</view>
+      <view class="grow w-0 text-body font-medium">{label}</view>
     </view>
   );
 }

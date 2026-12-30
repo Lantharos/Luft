@@ -74,7 +74,7 @@ export function marquee(
   const overlay = () =>
     visible() && (
       <view
-        class="absolute rounded-md"
+        class="absolute rounded-small"
         style={() => {
           const area = box()!;
           return {

@@ -4,7 +4,7 @@
 	import { t } from '@luft/i18n';
 	import { ActionRow, IconButton, Row, Section, Spinner } from '@luft/ui';
 	import MoreRow, { COLLAPSED } from '#lib/components/MoreRow.svelte';
-	import type { Target } from '../connection/profile';
+	import type { Target } from '../../../../../../adler/connections/network/mac';
 	import JoinDialog from './JoinDialog.svelte';
 	import { needsPassword, type Security, type Wifi, type WifiNetwork } from '@luft/network';
 	import { commands, events } from '#lib/bindings.js';

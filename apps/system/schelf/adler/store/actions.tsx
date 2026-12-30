@@ -176,7 +176,7 @@ export function Review(compact: boolean) {
   };
   const access = <Abilities rows={permissions} />;
   const body = (
-    <view class="flex-col gap-2 text-sm">
+    <view class="flex-col gap-2 text-body">
       {() => denied() && <Managed />}
       {source && <view class="text-muted">{source}</view>}
       {!!action.details?.length && list(action.details)}

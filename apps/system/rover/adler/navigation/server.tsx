@@ -128,9 +128,9 @@ function ServerDialog() {
           autoFocus
           onSubmit={submit}
         />
-        <view class="text-muted text-[13px]">{t("rover-connect-protocols")}</view>
+        <view class="text-muted text-caption">{t("rover-connect-protocols")}</view>
       </view>
-      <view class="items-center justify-between text-sm">
+      <view class="items-center justify-between text-body">
         {t("rover-connect-keep")}
         <Switch label={t("rover-connect-keep")} checked={keep} onChange={setKeep} />
       </view>
@@ -145,7 +145,7 @@ function ServerDialog() {
             style={{ height: Math.min(196, count * 36 + (recent.length ? 28 : 0) + (found.length ? 28 : 0)) }}
           >
             <Scroll>
-              {!!recent.length && <view class="text-sm font-semibold h-7">{t("rover-connect-recent")}</view>}
+              {!!recent.length && <view class="text-body font-semibold h-7">{t("rover-connect-recent")}</view>}
               {recent.map((uri) => (
                 <view class="items-center">
                   <view class="grow min-w-0 flex-col">
@@ -158,7 +158,7 @@ function ServerDialog() {
                   />
                 </view>
               ))}
-              {!!found.length && <view class="text-sm font-semibold h-7">{t("rover-connect-nearby")}</view>}
+              {!!found.length && <view class="text-body font-semibold h-7">{t("rover-connect-nearby")}</view>}
               {found.map((server) => (
                 <NavItem icon="network-server" label={server.name} onClick={() => setAddress(server.uri)} />
               ))}
@@ -185,7 +185,7 @@ function authentication(prompt: Prompt, close: () => void) {
   if (prompt.kind === "question")
     return (
       <Dialog title={t("rover-connect-title")} onClose={cancel}>
-        <view class="text-sm">{prompt.message}</view>
+        <view class="text-body">{prompt.message}</view>
         <view class="flex-col gap-2">
           {prompt.choices.map((label, choice) => (
             <Button label={label} onClick={() => send({ choice })} />
@@ -215,9 +215,9 @@ function authentication(prompt: Prompt, close: () => void) {
         </>
       }
     >
-      <view class="text-sm">{prompt.message}</view>
+      <view class="text-body">{prompt.message}</view>
       {prompt.anonymous && (
-        <view class="items-center justify-between text-sm">
+        <view class="items-center justify-between text-body">
           {t("rover-ask-as-guest")}
           <Switch label={t("rover-ask-as-guest")} checked={anonymous} onChange={guest} />
         </view>
@@ -252,7 +252,7 @@ function authentication(prompt: Prompt, close: () => void) {
               />
             )}
             {prompt.saving && (
-              <view class="items-center justify-between text-sm">
+              <view class="items-center justify-between text-body">
                 {t("rover-ask-remember")}
                 <Switch label={t("rover-ask-remember")} checked={remember} onChange={save} />
               </view>

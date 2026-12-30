@@ -1,7 +1,7 @@
 import { policy } from "../visibility";
 import { after, createEffect, createMemo, createSignal, displaysOn, feed, onCleanup } from "@lantharos/adler";
 import { colors, Icon, Button, Dialog, IconButton, Switch, t, formats, language } from "@luft/kontur";
-import type { Clock, Zone } from "../../src/lib/bindings";
+import type { Clock, Zone } from "../types";
 import {
   city,
   dayPeriods,
@@ -9,7 +9,7 @@ import {
   offsetMinutes,
   toEpoch,
   wallTime,
-} from "../../src/lib/panels/system/language/datetime/wall";
+} from "./wall";
 import { change, read, row } from "../controls";
 import { close, run } from "../connections/common";
 import { computer, dialog, chooseOption, jump, setDialog } from "../sections/shared";
@@ -30,12 +30,12 @@ function calendar(locale: string, initial: Date, choose: (date: Date) => void) {
     <view class="flex-col gap-1">
       <view class="items-center justify-between">
         <IconButton icon="chevron-left" label={t("settings-datetime-previous-month")} onClick={() => move(-1)} />
-        <view class="font-semibold text-[15px]">{() => title.format(shown())}</view>
+        <view class="font-semibold text-label">{() => title.format(shown())}</view>
         <IconButton icon="chevron-right" label={t("settings-datetime-next-month")} onClick={() => move(1)} />
       </view>
       <view>
         {cells((i) => (
-          <view class="w-0 grow text-sm text-muted text-center">{weekday.format(Date.UTC(2023, 0, 1 + start + i))}</view>
+          <view class="w-0 grow text-body text-muted text-center">{weekday.format(Date.UTC(2023, 0, 1 + start + i))}</view>
         ))}
       </view>
       {() => {
@@ -54,7 +54,7 @@ function calendar(locale: string, initial: Date, choose: (date: Date) => void) {
               return (
                 <view class="w-0 grow items-center justify-center">
                   <view
-                    class="size-9 rounded-full items-center justify-center text-sm font-medium tabular-nums"
+                    class="size-9 rounded-full items-center justify-center text-body font-medium tabular-nums"
                     style={() => ({
                       background: active() ? colors.accent : "#00000000",
                       color: active() ? colors.surface : colors.text,
@@ -82,9 +82,9 @@ function timePart(id: string, value: () => number, set: (n: number) => void, min
   const label = t(id),
     adjust = (amount: number) => set(min + ((value() - min + amount + max - min + 1) % (max - min + 1)));
   return (
-    <view class="items-center rounded-xl bg-recess p-0.5">
+    <view class="items-center rounded-row bg-recess p-0.5">
       <IconButton icon="minus" label={t("settings-datetime-decrease", { label })} onClick={() => adjust(-1)} />
-      <view class="w-9 font-semibold text-[20px] tabular-nums text-center">{() => String(value()).padStart(2, "0")}</view>
+      <view class="w-9 font-semibold text-title tabular-nums text-center">{() => String(value()).padStart(2, "0")}</view>
       <IconButton icon="plus" label={t("settings-datetime-increase", { label })} onClick={() => adjust(1)} />
     </view>
   );
@@ -106,11 +106,11 @@ function timeFields(time: { hour: number; minute: number }, locale: string) {
           half ? 1 : 0,
           half ? 12 : 23,
         )}
-        <view class="text-xl font-semibold text-muted">:</view>
+        <view class="text-title font-semibold text-muted">:</view>
         {timePart("settings-datetime-minute", minute, setMinute, 0, 59)}
         {half && (
           <view
-            class="px-3 h-10 items-center rounded-xl bg-recess hover:bg-hover"
+            class="px-3 h-10 items-center rounded-row bg-recess hover:bg-hover"
             accessibility={{ role: "button", label: t("settings-datetime-day-period") }}
             onClick={() => setHour((h) => (h + 12) % 24)}
           >
@@ -185,7 +185,7 @@ function editTime(zone: string, locale: string) {
         time.day = date.getUTCDate();
       })}
       {parts.render()}
-      {() => error() && <view class="text-muted text-sm">{t("settings-datetime-set-failed")}</view>}
+      {() => error() && <view class="text-muted text-body">{t("settings-datetime-set-failed")}</view>}
     </Dialog>
   ));
 }
@@ -250,7 +250,7 @@ export function ClockSettings({ locale, now }: { locale: () => string; now: () =
   const editable = () => !computer().preview && clock() && !managed && !automatic() && choices().length > 0;
   return (
     <view class="gap-3 flex-wrap" onLayout={(w) => resize(w >= 620)}>
-      <view class="items-center gap-6 px-6 py-[22px] bg-raised rounded-[22px] w-0" style={{ grow: 2, minWidth: 278 }}>
+      <view class="items-center gap-6 px-6 py-[22px] bg-raised rounded-group w-0" style={{ grow: 2, minWidth: 278 }}>
         {() =>
           wide() && (
             <view class="relative size-[86px] rounded-full bg-surface shrink-0 items-center justify-center">
@@ -272,7 +272,7 @@ export function ClockSettings({ locale, now }: { locale: () => string; now: () =
           <view class="font-semibold tabular-nums truncate" style={() => ({ fontSize: wide() && !hour12() ? 44 : 32 })}>
             {() => time().format(now())}
           </view>
-          <view class="text-sm text-muted truncate">{() => date().format(minute())}</view>
+          <view class="text-body text-muted truncate">{() => date().format(minute())}</view>
           {() => {
             const data = clock();
             if (!data || computer().preview) return;
@@ -282,7 +282,7 @@ export function ClockSettings({ locale, now }: { locale: () => string; now: () =
                 {data.canAutomatic && (
                   <>
                     <Switch label={label} checked={data.automatic} onChange={(enabled) => run("automatic", { enabled })} />
-                    <view class="text-[13px]">{label}</view>
+                    <view class="text-caption">{label}</view>
                   </>
                 )}
                 {!data.automatic && (
@@ -293,8 +293,8 @@ export function ClockSettings({ locale, now }: { locale: () => string; now: () =
           }}
         </view>
       </view>
-      <view class="w-0 grow flex-col gap-2.5 p-4 rounded-[20px] bg-raised" style={{ minWidth: 208 }}>
-        <view class="items-center gap-2 text-sm">
+      <view class="w-0 grow flex-col gap-2.5 p-4 rounded-group bg-raised" style={{ minWidth: 208 }}>
+        <view class="items-center gap-2 text-body">
           <Icon name="globe" size={16} color={colors.muted} />
           {t("settings-datetime-zone")}
         </view>
@@ -303,10 +303,10 @@ export function ClockSettings({ locale, now }: { locale: () => string; now: () =
             editable() ? (
               jump(city(zone()), chooseZone)
             ) : (
-              <view class="text-xl font-semibold truncate">{() => city(zone())}</view>
+              <view class="text-title font-semibold truncate">{() => city(zone())}</view>
             )
           }
-          <view class="text-[13px] text-muted">{place}</view>
+          <view class="text-caption text-muted">{place}</view>
         </view>
         {() =>
           clock() &&
@@ -318,7 +318,7 @@ export function ClockSettings({ locale, now }: { locale: () => string; now: () =
                 checked={automatic}
                 onChange={(enabled) => change({ "datetime.automatic-timezone": enabled })}
               />
-              <view class="grow min-w-0 text-[13px]">
+              <view class="grow min-w-0 text-caption">
                 {() =>
                   t(
                     automatic() && !read("location.enabled")

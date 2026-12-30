@@ -1,8 +1,8 @@
 import { t } from "@luft/i18n";
 import type { Printer, PrintJob } from "#lib/bindings.js";
 
-import { COLOR_MODES, SIDES, statusLabel } from "./details";
-export { needsAttention, papers, paperName } from "./details";
+import { COLOR_MODES, SIDES, statusLabel } from "../../../../../adler/printers/details";
+export { needsAttention, papers, paperName } from "../../../../../adler/printers/details";
 
 export function status(printer: Printer) {
   return t(statusLabel(printer));

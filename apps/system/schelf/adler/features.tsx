@@ -49,7 +49,7 @@ function Strays({ data, preview, stop }: { data: Collection; preview: Accessor<b
             </view>
           ))}
         </view>
-        <view class="flex-row w-[244px] h-[53px] items-center justify-evenly bg-[#122137]/75 rounded-[17px]">
+        <view class="flex-row w-[244px] h-[53px] items-center justify-evenly bg-[#122137]/75 rounded-group">
           <Icon name="view-grid" size={22} color="#ffffff" />
           {data.dock.map((icon) => (
             <image class="size-[34px]" src={path(icon)} fit="contain" />
@@ -70,10 +70,10 @@ function Photographs({ folder }: { folder: string }) {
     <view class="grow h-full items-center justify-center">
       {photos.map(({ src, ...position }) => (
         <view
-          class="absolute w-[230px] h-[158px] rounded-xl"
+          class="absolute w-[230px] h-[158px] rounded-row"
           style={{ ...position, boxShadow: { y: 9, blur: 20, color: "#00000055" } }}
         >
-          <image class="size-full rounded-xl" src={path(`${folder}/${src}.jpg`)} />
+          <image class="size-full rounded-row" src={path(`${folder}/${src}.jpg`)} />
         </view>
       ))}
     </view>
@@ -100,26 +100,26 @@ export function Spotlight({ data, selected, select, show }: SpotlightProps) {
     const strays = item.id === "com.lantharos.Strays";
     const action = () => (strays ? t(playing() ? "discover-stop" : "discover-play") : t("discover-show"));
     return (
-      <view class="h-[258px] flex-row items-center rounded-[18px] overflow-hidden" style={{ background: color }}>
+      <view class="h-[258px] flex-row items-center rounded-group overflow-hidden" style={{ background: color }}>
         <view class="flex-col w-[310px] justify-center items-start pl-[30px] pr-3 pb-3">
           <image class="size-[51px]" src={path(item.icon)} fit="contain" />
-          <view class="text-white text-[29px] font-semibold mt-2 mb-1">{item.name}</view>
-          <view class="text-white/90 text-[15px]">{t(copy)}</view>
+          <view class="text-white text-page font-semibold mt-2 mb-1">{item.name}</view>
+          <view class="text-white/90 text-label">{t(copy)}</view>
           <view class="flex-row gap-3 items-center mt-5">
             <view
               class="bg-white hover:bg-[#e5eafa] rounded-full px-5 h-9 justify-center items-center"
               onClick={() => (strays ? setPlaying((value) => !value) : show(item))}
               accessibility={() => ({ role: "button", label: action() })}
             >
-              <view class="text-[#2c2835] text-sm font-semibold">{action}</view>
+              <view class="text-[#2c2835] text-body font-semibold">{action}</view>
             </view>
             {strays && (
               <view
-                class="flex-row items-center px-2 gap-1 h-9 rounded-xl hover:bg-white/10"
+                class="flex-row items-center px-2 gap-1 h-9 rounded-row hover:bg-white/10"
                 accessibility={{ role: "button", label: t("app-details") }}
                 onClick={() => show(item)}
               >
-                <view class="text-white text-sm font-medium">{t("app-details")}</view>
+                <view class="text-white text-body font-medium">{t("app-details")}</view>
                 <Icon name="go-next" size={15} color="#ffffff" />
               </view>
             )}
@@ -131,7 +131,7 @@ export function Spotlight({ data, selected, select, show }: SpotlightProps) {
           <Photographs folder={data.backgrounds} />
         ) : (
           <view class="grow h-full items-center justify-center">
-            <image class="w-full h-[206px] rounded-xl -rotate-3" fit="contain" src={path(item.screenshots![0]!)} />
+            <image class="w-full h-[206px] rounded-row -rotate-3" fit="contain" src={path(item.screenshots![0]!)} />
           </view>
         )}
         <view class="absolute bottom-1 left-[212px] flex-row">

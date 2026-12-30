@@ -72,7 +72,7 @@ function installedApps() {
                 disabled={() => !start()}
                 onClick={() => setOffset(start() - count)}
               />
-              <view class="text-sm text-muted">
+              <view class="text-body text-muted">
                 {() => start() / count + 1 + " / " + Math.ceil(results().length / count)}
               </view>
               <IconButton
@@ -85,7 +85,7 @@ function installedApps() {
           )
         }
       </view>
-      <view class="flex-wrap bg-raised rounded-[16px] px-2 py-1" onLayout={(width) => resize(width >= 560)}>
+      <view class="flex-wrap bg-raised rounded-group px-2 py-1" onLayout={(width) => resize(width >= 560)}>
         {() =>
           results().length === 0 ? (
             <view class="grow flex-col">{empty("search", "settings-apps-no-match")}</view>
@@ -155,7 +155,7 @@ export function Defaults() {
           const open = () => chooseApp(label, options, current, (id) => post("settings.default", { key, id }));
           return (
             <view
-              class="flex-col rounded-[20px] bg-raised gap-2.5 p-4"
+              class="flex-col rounded-group bg-raised gap-2.5 p-4"
               style={() => ({
                 width: Math.max(0, Math.floor((width() + 12) / columns()) - 12),
                 hover: preview ? undefined : { background: colors.hover },
@@ -166,7 +166,7 @@ export function Defaults() {
               {caption(categories[key], label, !preview)}
               <view class="items-center gap-2.5 h-[30px]">
                 {active && appIcon(app(active.id).icon, 30)}
-                <view class="grow min-w-0 text-[15px] font-medium truncate">
+                <view class="grow min-w-0 text-label font-medium truncate">
                   {active?.label ?? (preview ? "—" : t("settings-apps-choose"))}
                 </view>
               </view>

@@ -26,7 +26,7 @@ export function StartLooks() {
           234,
           <view class="absolute inset-0 flex-col items-center justify-end">
             <view
-              class="flex-col gap-2 p-2 rounded-[12px] overflow-hidden"
+              class="flex-col gap-2 p-2 rounded-row overflow-hidden"
               style={{
                 width: panel ? "52%" : "76%",
                 height: panel ? "68%" : "72%",
@@ -113,7 +113,7 @@ function Places() {
                 y: free() ? Math.round(y * 180) : 10 + (i % 2) * (width + 5),
               }}
             >
-              <view class="bg-black/40 rounded-[9px] items-center justify-center w-full h-full">
+              <view class="bg-black/40 rounded-small items-center justify-center w-full h-full">
                 <Icon name={icon} size={size()} color="#ffffff" />
               </view>
             </view>

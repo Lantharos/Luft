@@ -63,7 +63,7 @@ export function Button(props: ButtonProps) {
       {() =>
         active(props.busy) ? <Spinner color={ink} /> : props.icon && <Icon name={props.icon} size={15} color={ink} />
       }
-      <view class="font-semibold text-sm">{props.label}</view>
+      <view class="font-semibold text-body">{props.label}</view>
     </view>
   ) as AdlerNode;
   if (props.primary) primaryAction(button, () => !disabled() && props.onClick());

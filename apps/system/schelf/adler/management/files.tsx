@@ -215,8 +215,8 @@ export function FileDetails() {
   const access = permissions({ access: file.permissions, fullAccess: file.unsandboxed != null });
   const fact = (title: string, value: string) => (
     <view class="items-center gap-5 py-2">
-      <view class="w-[126px] shrink-0 text-sm">{t(title)}</view>
-      <view class="grow min-w-0 text-sm text-muted">{value}</view>
+      <view class="w-[126px] shrink-0 text-body">{t(title)}</view>
+      <view class="grow min-w-0 text-body text-muted">{value}</view>
     </view>
   );
   return (
@@ -226,14 +226,14 @@ export function FileDetails() {
           <view class="flex-col gap-3">
             {file.summary && <view>{file.summary}</view>}
             {file.description && file.description !== file.summary && (
-              <view class="text-muted text-sm">{file.description}</view>
+              <view class="text-muted text-body">{file.description}</view>
             )}
             {review(file)
               .filter((text) => text !== file.url && text !== file.origin)
               .map((text) => (
-                <view class="text-sm">{text}</view>
+                <view class="text-body">{text}</view>
               ))}
-            {file.unsandboxed && <view class="text-sm">{t("app-full-access-asks", { reason: file.unsandboxed })}</view>}
+            {file.unsandboxed && <view class="text-body">{t("app-full-access-asks", { reason: file.unsandboxed })}</view>}
             {access.length > 0 && <Abilities rows={access} />}
             <view class="flex-col">
               {fact("file-file", file.path)}
@@ -265,7 +265,7 @@ function line(icon: string, text: string, warning = false) {
       <view class="pt-0.5">
         <Icon name={icon} size={16} color={color} />
       </view>
-      <view class="min-w-0 grow text-sm" style={{ color }}>
+      <view class="min-w-0 grow text-body" style={{ color }}>
         {text}
       </view>
     </view>
@@ -349,15 +349,15 @@ function heading(name: string, file?: Opened) {
       {file?.icon ? (
         <image src={file.icon} fit="contain" class="size-[72px]" />
       ) : (
-        <view class="size-[72px] items-center justify-center bg-hover rounded-[18px]">
+        <view class="size-[72px] items-center justify-center bg-hover rounded-group">
           <Icon name="box" size={38} />
         </view>
       )}
       <view class="grow min-w-0 flex-col gap-1">
-        <view class="text-[21px] font-semibold truncate" accessibility={{ role: "heading" }}>
+        <view class="text-title font-semibold truncate" accessibility={{ role: "heading" }}>
           {name}
         </view>
-        {byline && <view class="text-muted text-[13px] truncate">{byline}</view>}
+        {byline && <view class="text-muted text-caption truncate">{byline}</view>}
       </view>
     </view>
   );
@@ -417,7 +417,7 @@ function Page({ file, show }: { file: Opened; show: (item: Item) => void }) {
           {file.kind !== "program" && file.kind !== "appFolder" && (
             <view>
               <view
-                class="h-8 rounded-full px-2 items-center hover:bg-hover text-sm"
+                class="h-8 rounded-full px-2 items-center hover:bg-hover text-body"
                 accessibility={{ role: "button", label: t("install-details") }}
                 onClick={() => showDetails(file)}
               >

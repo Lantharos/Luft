@@ -29,15 +29,15 @@ export function chooseApp(
 export function AppRow(props: { icon: string; name: string; detail?: string; children?: Child; open?: () => void }) {
   return (
     <view
-      class="items-center gap-3 rounded-[12px] px-2"
+      class="items-center gap-3 rounded-row px-2"
       style={{ minHeight: props.detail ? 65 : 54, hover: props.open ? { background: colors.hover } : undefined }}
       onClick={props.open}
       accessibility={props.open ? { role: "button", label: props.name } : undefined}
     >
       {appIcon(props.icon)}
       <view class="grow min-w-0 flex-col gap-0.5">
-        <view class="truncate text-[15px] font-medium">{props.name}</view>
-        {props.detail && <view class="text-sm text-muted truncate">{props.detail}</view>}
+        <view class="truncate text-label font-medium">{props.name}</view>
+        {props.detail && <view class="text-body text-muted truncate">{props.detail}</view>}
       </view>
       {props.children}
       {props.open && <Icon name="chevron-right" size={15} color={colors.muted} />}
@@ -84,7 +84,7 @@ export function Startup({ seeAll }: OverviewProps = {}) {
             {(seeAll ? entries.slice(0, overviewCount) : entries).map((entry) => (
               <AppRow icon={installedIcon(entry.id)} name={entry.name}>
                 {preview ? (
-                  <view class="text-muted text-sm">
+                  <view class="text-muted text-body">
                     {t(entry.enabled ? "settings-sound-system-on" : "settings-sound-system-off")}
                   </view>
                 ) : (
@@ -129,15 +129,15 @@ export function Permissions({ seeAll }: OverviewProps = {}) {
       if (!seeAll) return <AppRow icon={icon} name={record.name} detail={detail} open={open} />;
       return (
         <view
-          class="grow items-center gap-3 p-3.5 rounded-[18px] bg-raised hover:bg-hover"
+          class="grow items-center gap-3 p-3.5 rounded-group bg-raised hover:bg-hover"
           style={{ minHeight: 66, pressed: { background: colors.selected } }}
           onClick={open}
           accessibility={{ role: "button", label: record.name }}
         >
           {appIcon(icon)}
           <view class="grow min-w-0 flex-col gap-0.5">
-            <view class="text-sm font-medium truncate">{record.name}</view>
-            <view class="text-muted text-[13px] truncate">{detail}</view>
+            <view class="text-body font-medium truncate">{record.name}</view>
+            <view class="text-muted text-caption truncate">{detail}</view>
           </view>
         </view>
       );

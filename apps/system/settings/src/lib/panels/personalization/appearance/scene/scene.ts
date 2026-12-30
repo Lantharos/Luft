@@ -11,8 +11,8 @@ import { KESTREL_SCHEMA } from '#lib/state/gsettings.svelte.js';
 import { GLASS_SCHEMA, type GlassStyle } from '../glass/glass.js';
 import { BAR_KEYS, barsFrom, barSchema } from '../taskbar/bars.svelte.js';
 
-import type { SceneTaskbar } from './taskbar';
-export { layTaskbar, SCREEN_WIDTH, type LaidBar } from './taskbar';
+import type { SceneTaskbar } from '../../../../../../adler/taskbar/miniature';
+export { layTaskbar, SCREEN_WIDTH, type LaidBar } from '../../../../../../adler/taskbar/miniature';
 
 export type Accent = 'wallpaper' | 'white' | 'custom';
 

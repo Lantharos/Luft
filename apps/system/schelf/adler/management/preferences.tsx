@@ -33,12 +33,12 @@ const preferences = feed<Response<State> & { key: string }>("schelf.preferences"
 function Row({ label, icon, open }: { label: string; icon: string; open: () => void }) {
   return (
     <view
-      class="h-12 items-center px-3 gap-3 rounded-xl hover:bg-hover active:bg-selected"
+      class="h-12 items-center px-3 gap-3 rounded-row hover:bg-hover active:bg-selected"
       accessibility={{ role: "button", label }}
       onClick={open}
     >
       <Icon name={icon} color={colors.muted} size={19} />
-      <view class="grow text-[15px]">{label}</view>
+      <view class="grow text-label">{label}</view>
       <Icon name="chevron-right" color={colors.muted} size={15} />
     </view>
   );
@@ -51,7 +51,7 @@ export function Preferences({ record, desktop, name }: { record?: Installed; des
   const launcher = desktop && desktop.replace(/\.desktop$/, "") + ".desktop";
   if (!launcher && !sandboxed && !record?.services.length) return null;
   return (
-    <view class="flex-col bg-raised rounded-[16px] p-1">
+    <view class="flex-col bg-raised rounded-group p-1">
       {launcher && (
         <>
           <Row icon="bell" label={t("app-notifications")} open={() => choose({ key: "notify/" + launcher, name })} />
@@ -119,7 +119,7 @@ export function PreferenceDialog() {
         busy() === setting ? (
           <Spinner />
         ) : preview() ? (
-          <view class="text-sm text-muted">{t(on ? "store-on" : "store-off")}</view>
+          <view class="text-body text-muted">{t(on ? "store-on" : "store-off")}</view>
         ) : (
           <Switch
             label={label}
@@ -148,7 +148,7 @@ export function PreferenceDialog() {
                 toggle("lock-screen-content", t("app-notifications-lock-screen-content"), state["lock-screen-content"])}
             </>
           ) : (
-            <view class="text-muted text-sm py-2">{t("app-notifications-lock-screen-hidden")}</view>
+            <view class="text-muted text-body py-2">{t("app-notifications-lock-screen-hidden")}</view>
           )}
           {(["sound", "dnd"] as const).map((setting) => (
             <view class="items-center h-11 gap-2">
@@ -170,7 +170,7 @@ export function PreferenceDialog() {
       <view class="flex-col gap-1">
         {toggle("fullAccess", t("app-full-access"), !!state.fullAccess)}
         {state.fullAccess ? (
-          <view class="text-muted text-sm">{t("app-full-access-on")}</view>
+          <view class="text-muted text-body">{t("app-full-access-on")}</view>
         ) : (
           <>
             {appImage && granted && (
@@ -245,7 +245,7 @@ export function PreferenceDialog() {
         <view class="flex-col">
           {options.map((option) => (
             <view
-              class="h-11 px-3 items-center rounded-xl hover:bg-hover"
+              class="h-11 px-3 items-center rounded-row hover:bg-hover"
               accessibility={{
                 role: "button",
                 label: t("app-notifications-" + section + "-" + option),
@@ -287,7 +287,7 @@ export function PreferenceDialog() {
           </>
         }
       >
-        <view class="flex-col text-sm gap-2">
+        <view class="flex-col text-body gap-2">
           {body}
           {() => error() && <view class="text-muted">{error()}</view>}
         </view>

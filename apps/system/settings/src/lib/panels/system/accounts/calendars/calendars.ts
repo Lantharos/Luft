@@ -1,7 +1,7 @@
 import { t } from '@luft/i18n';
 import type { CalendarInfo, CalendarProblem } from '#lib/bindings.js';
-import { NAMED, PROBLEMS } from './choices';
-export { unusedColor, deletable } from './choices';
+import { NAMED, PROBLEMS } from '../../../../../../adler/accounts/calendar';
+export { unusedColor, deletable } from '../../../../../../adler/accounts/calendar';
 
 export const explain = (problem: unknown) => t(PROBLEMS[problem as CalendarProblem] ?? PROBLEMS.failed);
 

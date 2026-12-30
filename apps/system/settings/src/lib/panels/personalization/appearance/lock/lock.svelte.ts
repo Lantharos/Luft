@@ -1,4 +1,4 @@
-import type { Face, Material, Place, Widget } from './options';
+import type { Face, Material, Place, Widget } from '../../../../../../adler/lock/options';
 import { glassLabels } from '../glass/glass';
 import { i18n } from '@luft/i18n';
 import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
@@ -39,7 +39,7 @@ export const labels = {
 	clear: 'settings-lock-clear'
 } as const;
 
-export { faces, places, parts, materials, widgets, type Face, type Place, type Part, type Material, type Widget } from './options';
+export { faces, places, parts, materials, widgets, type Face, type Place, type Part, type Material, type Widget } from '../../../../../../adler/lock/options';
 
 const initial = {
 	'lock-screen-clock': 'monument' as Face,

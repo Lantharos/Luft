@@ -7,7 +7,7 @@
 	import TimePicker from '#lib/components/pickers/TimePicker.svelte';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 	import ColorPicker from '#lib/components/pickers/color/ColorPicker.svelte';
-	import { HUE_WHEEL } from '#lib/components/pickers/color/oklch.js';
+	import { HUE_WHEEL } from '../../../../../../../../../packages/kontur/color/oklch.ts';
 	import CornerGlyph from './CornerGlyph.svelte';
 	import LivePreview from '../home/LivePreview.svelte';
 

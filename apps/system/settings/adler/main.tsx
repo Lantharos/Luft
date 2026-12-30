@@ -338,7 +338,7 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
             {matches.map((row) => nav(row.id, false, row))}
           </view>
         ) : (
-          <view class="text-sm text-muted p-3">{t("settings-search-empty")}</view>
+          <view class="text-body text-muted p-3">{t("settings-search-empty")}</view>
         );
       }}
     </Sidebar>
@@ -368,7 +368,7 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
         return (
           <Scroll transition={transition}>
             <PageBody>
-              {() => problem() && <view class="text-sm text-text py-2">{t("settings-change-failed")}</view>}
+              {() => problem() && <view class="text-body text-text py-2">{t("settings-change-failed")}</view>}
               {connection ? (
                 <ProfileEditor path={connection} back={back} />
               ) : id === "appearance" ? (

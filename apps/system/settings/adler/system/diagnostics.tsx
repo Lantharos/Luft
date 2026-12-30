@@ -5,7 +5,7 @@ import { Group, heading } from "../controls";
 import { info, jump, navigation } from "../sections/shared";
 import { close, confirm, openDialog, perform, task } from "./action";
 
-import type { About, OtherSystem } from "../../src/lib/bindings";
+import type { About, OtherSystem } from "../types";
 
 export function versionName(version: string) {
   const [release, number] = version.split("-nightly.");
@@ -52,7 +52,7 @@ function incident(problem: Problem) {
             {problem.suggestions.map((item) => (
               <view class="flex-col gap-1">
                 <view class="font-semibold">{item.step}</view>
-                <view class="text-sm text-muted">{item.detail}</view>
+                <view class="text-body text-muted">{item.detail}</view>
                 {item.action === "firmware-settings" &&
                   jump(t("settings-about-problem-firmware"), () =>
                     confirm(
@@ -68,9 +68,9 @@ function incident(problem: Problem) {
             ))}
             {problem.evidence.length > 0 && heading("settings-about-problem-what")}
             {problem.evidence.map((text) => (
-              <view class="text-sm">{text}</view>
+              <view class="text-body">{text}</view>
             ))}
-            <view class="text-sm text-muted">{t("settings-about-problem-log")}</view>
+            <view class="text-body text-muted">{t("settings-about-problem-log")}</view>
           </view>
         </Scroll>
       </view>
@@ -86,7 +86,7 @@ function protection(data: Hardware | null) {
         {items.map((item) => (
           <view class="flex-col gap-1 py-2">
             <view>{item.name}</view>
-            <view class="text-sm text-muted">{t("settings-security-hardware-fix-" + item.fix, { count: 1 })}</view>
+            <view class="text-body text-muted">{t("settings-security-hardware-fix-" + item.fix, { count: 1 })}</view>
           </view>
         ))}
       </>
@@ -105,7 +105,7 @@ function protection(data: Hardware | null) {
                 })}
               </view>
               {data.level === data.highest && (
-                <view class="text-sm text-muted">{t("settings-security-hardware-highest")}</view>
+                <view class="text-body text-muted">{t("settings-security-hardware-highest")}</view>
               )}
               {entries("settings-security-hardware-next", data.missing)}
               {entries("settings-security-hardware-inactive", data.runtime)}
@@ -133,7 +133,7 @@ function otherSystems(items: OtherSystem[]) {
     return (
       <Dialog title={t("settings-other-systems")} onClose={close}>
         {!items.length ? (
-          <view class="text-sm text-muted">{t("settings-no-systems")}</view>
+          <view class="text-body text-muted">{t("settings-no-systems")}</view>
         ) : (
           <view class="flex-col min-h-0" style={{ height: Math.min(320, 80 * items.length) }}>
             <Scroll>
@@ -142,7 +142,7 @@ function otherSystems(items: OtherSystem[]) {
                   <view class="items-center gap-3 py-3">
                     <view class="grow min-w-0 flex-col gap-1">
                       <view class="font-medium">{item.name}</view>
-                      <view class="text-sm text-muted">{() => describe(item)}</view>
+                      <view class="text-body text-muted">{() => describe(item)}</view>
                     </view>
                     <Button
                       label={t("settings-about-remove")}
@@ -192,8 +192,8 @@ export function RecentProblems() {
       "monitor-x",
       choose,
       <>
-        <view class="text-[22px] font-semibold tabular-nums">{items.length}</view>
-        <view class="text-[13px] text-muted truncate">{time(last.time)}</view>
+        <view class="text-title font-semibold tabular-nums">{items.length}</view>
+        <view class="text-caption text-muted truncate">{time(last.time)}</view>
       </>,
     );
   };
@@ -216,11 +216,11 @@ export function Diagnostics() {
               {heading("settings-about-software")}
               <Group>
                 <view class="items-center gap-3 py-2.5">
-                  <view class="grow text-[15px]">{t("settings-about-system")}</view>
+                  <view class="grow text-label">{t("settings-about-system")}</view>
                   <view class="items-end flex-col gap-1">
-                    <view class="text-sm">{systemName(data)}</view>
+                    <view class="text-body">{systemName(data)}</view>
                     {!!data.built && (
-                      <view class="text-[13px] text-muted">
+                      <view class="text-caption text-muted">
                         {t("settings-about-built", {
                           date: new Date(data.built * 1000).toLocaleDateString(formats, { dateStyle: "long" }),
                         })}

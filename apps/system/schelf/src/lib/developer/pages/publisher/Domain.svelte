@@ -8,7 +8,7 @@
 	import { approvals } from '../../state/approval.svelte';
 	import { developer } from '../../state/developer.svelte';
 	import { reads } from '../../state/reads';
-	import type { DashboardPublisher } from '../../store';
+	import type { DashboardPublisher } from '../../../../../adler/developer/types';
 	import DomainDialog from './DomainDialog.svelte';
 
 	let { publisher }: { publisher: DashboardPublisher } = $props();

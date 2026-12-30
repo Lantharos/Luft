@@ -121,7 +121,7 @@ function google() {
               <Spinner />
               {() =>
                 browser() && (
-                  <view class="grow min-w-0 text-sm text-muted">{t("rover-google-browser-description")}</view>
+                  <view class="grow min-w-0 text-body text-muted">{t("rover-google-browser-description")}</view>
                 )
               }
             </view>
@@ -145,13 +145,13 @@ function status(d: Drive) {
 function details(d: Drive) {
   show((app) => (
     <Dialog title={d.name} onClose={close}>
-      {status(d) && <view class="text-sm text-muted">{status(d)}</view>}
+      {status(d) && <view class="text-body text-muted">{status(d)}</view>}
       {d.conflicts.length > 0 && (
         <view class="flex-col" style={{ height: Math.min(290, 132 * d.conflicts.length) }}>
           <Scroll>
             {d.conflicts.map(({ path, copy }) => (
               <view class="flex-col gap-3 mb-4 shrink-0">
-                <view class="text-sm">
+                <view class="text-body">
                   {t("rover-cloud-conflict", {
                     file: path.split("/").at(-1)!,
                     copy: copy.split("/").at(-1)!,

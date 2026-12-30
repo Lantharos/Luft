@@ -3,7 +3,7 @@ import { permissions, type Ability, type Access } from "../store/access.ts";
 
 export function Abilities({ rows }: { rows: Ability[] }) {
   return (
-    <view class="flex-col gap-3 text-sm">
+    <view class="flex-col gap-3 text-body">
       {rows.map(({ icon, title, description }) => (
         <view class="items-start gap-3">
           <view class="mt-0.5">
@@ -28,7 +28,7 @@ export function AccessDialog({ access, close }: { access: Access; close: () => v
     : access.extension && t(access.inShell ? "app-abilities-inside-luft" : "app-abilities-sandboxed");
   const content = (
     <view class="flex-col gap-4">
-      {note && <view class="text-sm text-muted">{note}</view>}
+      {note && <view class="text-body text-muted">{note}</view>}
       <Abilities rows={rows} />
     </view>
   );

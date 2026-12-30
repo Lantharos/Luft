@@ -1,6 +1,6 @@
 import type { Shape } from '@luft/taskbar';
 import type { paintFor } from '../paint';
-import { SIZE_DETENTS } from '../options';
+import { SIZE_DETENTS } from '../../../../../../../adler/taskbar/options';
 
 const HEIGHT = [18, 26, 31, 36];
 const BUTTON = [15, 22, 26, 31];

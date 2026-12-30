@@ -2,11 +2,11 @@ import { allowedPath } from "../visibility";
 import { onSection } from "../launch";
 import { createSignal, feed } from "@lantharos/adler";
 import { Button, Dialog, Spinner, colors, t } from "@luft/kontur";
-import type { Account, Drive, OnlineAccounts, Provider, Removal } from "../../src/lib/bindings";
+import type { Account, Drive, OnlineAccounts, Provider, Removal } from "../types";
 import { heading } from "../controls";
 import { computer, dialog, info, navigation, setDialog } from "../sections/shared";
 import { Action, close, field, loading, scroll, run } from "../connections/common";
-import { paths } from "../../src/lib/panels/system/accounts/online/marks/paths";
+import { paths } from "./marks";
 import { names, offered, services, signIn } from "./session";
 import type { Navigation } from "../pages";
 import { NavGrid } from "../visual/navigation";
@@ -66,7 +66,7 @@ function remove(account: Account, force = false) {
       }
     >
       <view class="font-medium truncate">{account.name}</view>
-      <view class="text-sm text-muted">{note}</view>
+      <view class="text-body text-muted">{note}</view>
     </Dialog>
   ));
 }
@@ -119,7 +119,7 @@ function details(account: Account, drive?: Drive) {
           {name.render()}
           {info("settings-accounts-user", user)}
           {server && info("settings-accounts-server", server)}
-          {standing.kind === "signInAgain" && <view class="text-sm text-muted">{standing.reason}</view>}
+          {standing.kind === "signInAgain" && <view class="text-body text-muted">{standing.reason}</view>}
           {drive && info("settings-accounts-folder", drive.path)}
           {drive?.usage &&
             info(
@@ -164,9 +164,9 @@ export function Accounts({ open, visible }: Navigation) {
                 ? "settings-accounts-failed"
                 : "settings-accounts-unavailable";
           return (
-            <view class="flex-col gap-2.5 p-4 bg-raised rounded-[20px]">
+            <view class="flex-col gap-2.5 p-4 bg-raised rounded-group">
               {caption("cloud-off", t(message))}
-              <view class="text-muted text-[13px]">
+              <view class="text-muted text-caption">
                 {data?.state === "failed" ? data.error : t(message + ".description")}
               </view>
             </view>
@@ -175,14 +175,14 @@ export function Accounts({ open, visible }: Navigation) {
         if (!computer().preview) onSection("accounts/add", add);
         const { accounts, drives } = data.snapshot;
         const { preview } = computer();
-        if (preview && !accounts.length) return <view class="text-sm text-muted">{t("settings-accounts-empty")}</view>;
+        if (preview && !accounts.length) return <view class="text-body text-muted">{t("settings-accounts-empty")}</view>;
         const tiles = accounts.map((account) => {
           const drive = drives.find((d) => d.account === account.id);
           const usage = drive?.usage;
           const icon = mark(account.provider, 15, colors.muted);
           return (
             <view
-              class="grow flex-col gap-2.5 p-4 bg-raised rounded-[20px]"
+              class="grow flex-col gap-2.5 p-4 bg-raised rounded-group"
               style={
                 preview ? undefined : { hover: { background: colors.hover }, pressed: { background: colors.selected } }
               }
@@ -191,8 +191,8 @@ export function Accounts({ open, visible }: Navigation) {
             >
               {caption(icon, account.name, false, drive?.state === "connecting" && <Spinner />)}
               <view class="flex-col">
-                <view class="text-sm truncate">{account.user}</view>
-                <view class="text-[13px] text-muted truncate">{status(account, drive)}</view>
+                <view class="text-body truncate">{account.user}</view>
+                <view class="text-caption text-muted truncate">{status(account, drive)}</view>
               </view>
               {usage && usage.total > 0 && (
                 <view class="bg-selected h-1 rounded-full">

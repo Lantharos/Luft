@@ -60,7 +60,7 @@ function More({
       >
         {actions.map((action, i) => (
           <view
-            class="min-h-[34px] px-2.5 rounded-[9px] items-center hover:bg-hover"
+            class="min-h-[34px] px-2.5 rounded-small items-center hover:bg-hover"
             style={() => ({ background: highlight() === i ? colors.selected : undefined })}
             accessibility={{ role: "button", label: action.label }}
             onHover={(inside) => pick(inside ? i : -1)}
@@ -111,11 +111,11 @@ export function InstalledItems({ items, show, packages }: ListingProps & { packa
         );
         return (
           <view
-            class="items-center pr-1.5 rounded-[16px] bg-raised"
+            class="items-center pr-1.5 rounded-group bg-raised"
             style={() => ({ width: tile(), settle: "snappy" })}
           >
             <view
-              class="grow w-0 gap-2 pl-3 py-3 items-center rounded-[16px] hover:bg-hover active:bg-selected"
+              class="grow w-0 gap-2 pl-3 py-3 items-center rounded-group hover:bg-hover active:bg-selected"
               accessibility={{ role: "button", label: item.name }}
               onClick={details}
             >
@@ -125,8 +125,8 @@ export function InstalledItems({ items, show, packages }: ListingProps & { packa
                 <Artwork item={item} size={40} />
               )}
               <view class="flex-col w-0 grow gap-1">
-                <view class="text-text text-[15px] font-medium truncate">{item.name}</view>
-                {caption && <view class="text-muted text-[13px] truncate">{caption}</view>}
+                <view class="text-text text-label font-medium truncate">{item.name}</view>
+                {caption && <view class="text-muted text-caption truncate">{caption}</view>}
               </view>
             </view>
             {record ? (

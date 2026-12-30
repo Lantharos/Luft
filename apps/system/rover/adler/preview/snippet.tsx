@@ -1,6 +1,6 @@
 import { after, feed, onCleanup, post, type Child } from "@lantharos/adler";
 import { t, formats } from "@luft/kontur";
-import { isText } from "../../src/lib/utils/classify";
+import { isText } from "../files/classify";
 import type { Entry } from "../model";
 import type { Text } from "./text";
 import { formatted, office, sourceUri } from "./thumbnails";
@@ -52,8 +52,8 @@ export function Snippet({ data, children }: { data: Data; children: Child }) {
     if (result?.picture) return <image class="w-full h-full" src="frame:rover.snippet" fit="contain" />;
     if (!result?.text) return children;
     return (
-      <view class="w-full h-full flex-col overflow-hidden rounded-lg bg-recess p-3" style={{ scrollFade: [0, 24] }}>
-        <view class="shrink-0 text-xs text-text">
+      <view class="w-full h-full flex-col overflow-hidden rounded-small bg-recess p-3" style={{ scrollFade: [0, 24] }}>
+        <view class="shrink-0 text-caption text-text">
           {result.text.blocks
             .filter(([kind]) => kind !== "link")
             .slice(0, 8)

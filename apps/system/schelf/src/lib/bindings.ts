@@ -18,82 +18,82 @@ export const commands = {
 	}, options?: CallOptions) => invoke<null>("app_open_url", params, options),
 	appPage: (options?: CallOptions) => invoke<string | null>("app_page", {}, options),
 	appState: (options?: CallOptions) => invoke<AppState>("app_state", {}, options),
-	developerAccount: (options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Account>>("developer_account", {}, options),
+	developerAccount: (options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Account>>("developer_account", {}, options),
 	developerApproval: (params: {
 		id: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Approval>>("developer_approval", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Approval>>("developer_approval", params, options),
 	developerAsk: (params: {
 		actions: ApprovalAction[],
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Approval>>("developer_ask", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Approval>>("developer_ask", params, options),
 	developerCancelApproval: (params: {
 		id: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Approval>>("developer_cancel_approval", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Approval>>("developer_cancel_approval", params, options),
 	developerCheckDomain: (params: {
 		publisher: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").PublisherDomain>>("developer_check_domain", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").PublisherDomain>>("developer_check_domain", params, options),
 	developerCheckProjectDomain: (params: {
 		id: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Project>>("developer_check_project_domain", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Project>>("developer_check_project_domain", params, options),
 	developerDomain: (params: {
 		publisher: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").PublisherDomain>>("developer_domain", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").PublisherDomain>>("developer_domain", params, options),
 	developerMembers: (params: {
 		publisher: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Members>>("developer_members", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Members>>("developer_members", params, options),
 	developerNamespaces: (params: {
 		publisher: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Namespaces>>("developer_namespaces", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Namespaces>>("developer_namespaces", params, options),
 	developerPeople: (params: {
 		id: string,
 		channel: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").ChannelAccess>>("developer_people", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").ChannelAccess>>("developer_people", params, options),
 	developerProject: (params: {
 		id: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Project>>("developer_project", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Project>>("developer_project", params, options),
 	developerProjects: (params: {
 		publisher: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Projects>>("developer_projects", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Projects>>("developer_projects", params, options),
 	developerPromote: (params: {
 		id: string,
 		release: string,
 		channel: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Promoted>>("developer_promote", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Promoted>>("developer_promote", params, options),
 	developerRelease: (params: {
 		id: string,
 		release: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Release>>("developer_release", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Release>>("developer_release", params, options),
 	developerReleases: (params: {
 		id: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Releases>>("developer_releases", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Releases>>("developer_releases", params, options),
 	developerRevokeDownloadToken: (params: {
 		id: string,
 		channel: string,
 		entry: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").ChannelAccess>>("developer_revoke_download_token", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").ChannelAccess>>("developer_revoke_download_token", params, options),
 	developerRevokeMemberInvite: (params: {
 		publisher: string,
 		invite: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Members>>("developer_revoke_member_invite", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Members>>("developer_revoke_member_invite", params, options),
 	developerRollout: (params: {
 		id: string,
 		release: string,
 		change: Change,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Release>>("developer_rollout", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Release>>("developer_rollout", params, options),
 	developerStats: (params: {
 		id: string,
 		days: number,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").Stats>>("developer_stats", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").Stats>>("developer_stats", params, options),
 	developerTools: (params: {
 		publisher: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").PublisherTools>>("developer_tools", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").PublisherTools>>("developer_tools", params, options),
 	developerUninvite: (params: {
 		id: string,
 		channel: string,
 		entry: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").ChannelAccess>>("developer_uninvite", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").ChannelAccess>>("developer_uninvite", params, options),
 	developerVerification: (params: {
 		publisher: string,
-	}, options?: CallOptions) => invoke<Fetched<import("#lib/developer/store.js").VerificationState>>("developer_verification", params, options),
+	}, options?: CallOptions) => invoke<Fetched<import("../../adler/developer/types.ts").VerificationState>>("developer_verification", params, options),
 	fedoraDetails: (params: {
 		package: string,
 	}, options?: CallOptions) => invoke<FedoraDetails | null>("fedora_details", params, options),

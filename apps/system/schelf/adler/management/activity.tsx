@@ -135,7 +135,7 @@ function InlineProgress({
             settleDuration: 150,
           })}
         />
-        <view class="grow items-center gap-1.5 text-[13px] tabular-nums">
+        <view class="grow items-center gap-1.5 text-caption tabular-nums">
           {!compact && <view>{() => t(label())}</view>}
           {() => (value() != null ? <view>{percent(value()!)}</view> : visible() && <Spinner />)}
         </view>
@@ -223,7 +223,7 @@ export function SidebarProgress() {
       return (
         <view class="items-center px-3 gap-2">
           <Failed op={op()} />
-          <view class="grow min-w-0 text-sm truncate">{op().title}</view>
+          <view class="grow min-w-0 text-body truncate">{op().title}</view>
         </view>
       );
     const label = createMemo(() => stage(op()));
@@ -231,7 +231,7 @@ export function SidebarProgress() {
     const value = createMemo(() => fraction(op()));
     return (
       <view class="flex-col gap-1.5 shrink-0 mx-3 py-2">
-        <view class="items-center gap-2 text-[13px]">
+        <view class="items-center gap-2 text-caption">
           <view class="grow min-w-0 truncate">{() => t(label() + ".named", { name: title })}</view>
           <view class="shrink-0 text-muted tabular-nums">
             {() => [position(), value() == null ? "" : percent(value()!)].filter(Boolean).join(" ")}
@@ -261,7 +261,7 @@ export function OperationError() {
     <Dialog title={op.title} onClose={close} actions={<Button label={t("ui-toast-dismiss")} onClick={close} />}>
       <view style={{ height: Math.min(180, 24 * Math.ceil((op.error?.length ?? 1) / 42)) }}>
         <Scroll>
-          <view class="text-sm">{op.error}</view>
+          <view class="text-body">{op.error}</view>
         </Scroll>
       </view>
     </Dialog>
@@ -317,7 +317,7 @@ export function FailureDialog({ show }: { show: (item: Item) => void }) {
         {!!reason?.output.length && (
           <view class="h-[148px]">
             <Scroll>
-              <view class="text-sm text-muted">{reason.output.join("\n")}</view>
+              <view class="text-body text-muted">{reason.output.join("\n")}</view>
             </Scroll>
           </view>
         )}

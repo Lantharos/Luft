@@ -1,6 +1,6 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, Dialog, IconButton, formats, t } from "@luft/kontur";
-import type { Extension, Firewall, FirewallPolicy } from "../../../src/lib/bindings";
+import type { Extension, Firewall, FirewallPolicy } from "../../types";
 import { dialog, setDialog } from "../../sections/shared";
 import { Group, heading, row, segment, segmentLabel } from "../../controls";
 import { dropdown } from "../../devices/dropdown";
@@ -90,14 +90,14 @@ export function firewall() {
                     )
                   : row(
                       n.name,
-                      <view class="text-sm text-muted">
+                      <view class="text-body text-muted">
                         {t("settings-network-firewall-" + (n.networkType ?? "public"))}
                       </view>,
                     ),
               )}
               {heading("settings-network-firewall-apps")}
               {!rules.apps.length ? (
-                <view class="text-muted text-sm">{t("settings-network-firewall-apps-none")}</view>
+                <view class="text-muted text-body">{t("settings-network-firewall-apps-none")}</view>
               ) : (
                 <Group>
                   {rules.apps.map((app) =>
@@ -120,7 +120,7 @@ export function firewall() {
                   )}
                 </Group>
               )}
-              {!listening && <view class="text-sm text-muted">{t("settings-extensions-unavailable")}</view>}
+              {!listening && <view class="text-body text-muted">{t("settings-extensions-unavailable")}</view>}
               {listening && listening.length > 0 && (
                 <>
                   {heading("settings-network-firewall-extensions")}
@@ -128,7 +128,7 @@ export function firewall() {
                     {listening.map((ext) =>
                       row(
                         ext.name,
-                        <view class="text-sm text-muted min-w-0">
+                        <view class="text-body text-muted min-w-0">
                           {t("settings-network-firewall-extension-ports", {
                             count: ext.listen.length,
                             ports: ports.format(ext.listen.map(String)),

@@ -13,7 +13,7 @@
 	import ToggleTile from '#lib/components/cards/ToggleTile.svelte';
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
-	import { TASKBAR_KEYS, type TaskbarSettings } from '../options';
+	import { TASKBAR_KEYS, type TaskbarSettings } from '../../../../../../../adler/taskbar/options';
 
 	let { onclose }: { onclose: () => void } = $props();
 

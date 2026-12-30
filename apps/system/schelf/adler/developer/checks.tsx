@@ -1,7 +1,7 @@
 import { createSignal, type Child } from "@lantharos/adler";
 import { Button, colors, Dialog, DialogLayer, Icon, Scroll, t } from "@luft/kontur";
-import { byConcern, readable, suggestedFix } from "../../src/lib/developer/pages/release/details.ts";
-import type { CheckResult, Release } from "../../src/lib/developer/store.ts";
+import { byConcern, readable, suggestedFix } from "./findings.ts";
+import type { CheckResult, Release } from "./types.ts";
 import { Heading, Line } from "./dashboard.tsx";
 
 const [dialog, show] = createSignal<(() => Child) | null>(null);
@@ -44,14 +44,14 @@ export function Checks({ release }: { release: Release }) {
               <Scroll>
                 <view class="flex-col gap-3">
                   <view>{check.summary}</view>
-                  {fix && <view class="text-sm text-muted">{t(fix)}</view>}
+                  {fix && <view class="text-body text-muted">{t(fix)}</view>}
                   {pairs?.map(([key, value]) => (
                     <view class="gap-4">
-                      <view class="w-[140px] text-sm text-muted">{key}</view>
-                      <view class="grow w-0 text-sm">{value}</view>
+                      <view class="w-[140px] text-body text-muted">{key}</view>
+                      <view class="grow w-0 text-body">{value}</view>
                     </view>
                   ))}
-                  {raw && <view class="text-sm">{raw}</view>}
+                  {raw && <view class="text-body">{raw}</view>}
                 </view>
               </Scroll>
             </view>
@@ -71,7 +71,7 @@ export function Checks({ release }: { release: Release }) {
           release.status === "in-review" && flagged.length ? "developer-release-why-review" : "developer-checks-title",
         )}
       />
-      <view class="flex-col rounded-2xl bg-raised p-1">
+      <view class="flex-col rounded-group bg-raised p-1">
         {flagged.map((check) => row(check))}
         {passed > 0 && (
           <Line

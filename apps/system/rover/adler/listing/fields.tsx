@@ -90,7 +90,7 @@ export function Head({
           }
         >
           <view
-            class="min-w-0 truncate text-[13px] font-semibold"
+            class="min-w-0 truncate text-caption font-semibold"
             style={() => ({ color: app.sort() === field ? colors.text : colors.muted })}
           >
             {name}
@@ -136,7 +136,7 @@ export function Head({
             {() =>
               fields.all().map((column) => (
                 <view
-                  class="h-8 items-center gap-2 hover:bg-hover px-2 rounded-[9px] text-sm"
+                  class="h-8 items-center gap-2 hover:bg-hover px-2 rounded-small text-body"
                   onClick={() => fields.update(column, { visible: !column.visible })}
                 >
                   {column.visible ? <Icon name="check" size={15} /> : <view class="w-[15px]" />}
@@ -145,7 +145,7 @@ export function Head({
               ))
             }
             <view
-              class="h-8 items-center hover:bg-hover px-2 rounded-[9px] text-sm"
+              class="h-8 items-center hover:bg-hover px-2 rounded-small text-body"
               onClick={() => {
                 fields.reset();
                 show(false);
@@ -173,7 +173,7 @@ export function Cells({ entry, fields }: { entry: Entry; fields: Fields }) {
     <For each={fields.visible} by={(c) => c.id}>
       {(column) => (
         <view
-          class="text-[13px] text-muted truncate shrink-0 pr-3"
+          class="text-caption text-muted truncate shrink-0 pr-3"
           style={() => ({ width: column().width, textAlign: column().id === "size" ? "end" : "start" })}
         >
           {value(column().id, entry)}

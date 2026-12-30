@@ -1,12 +1,12 @@
 import { createEffect, createMemo, createSignal, feed, onCleanup, type Child } from "@lantharos/adler";
 import { Button, Spinner, t } from "@luft/kontur";
-import type { Extension, PageSection } from "../../../settings/src/lib/bindings";
-import { ORIGINS, PERMISSIONS } from "../../../settings/src/lib/panels/personalization/extensions/labels";
+import type { Extension, PageSection } from "../../../settings/adler/types";
+import { ORIGINS, PERMISSIONS } from "./labels";
 import {
   holdsAnywhere,
   shown,
   subpageOf,
-} from "../../../settings/src/lib/panels/personalization/extensions/visibility";
+} from "./visibility";
 import { confirm, run, extensionList, type Roster } from "./state.tsx";
 import { Group, heading, row } from "./rows.tsx";
 
@@ -39,7 +39,7 @@ function summary(item: Extension, data: Roster) {
 
 function enabled(extension: Extension) {
   if (preview() || extension.state === "invalid")
-    return <view class="text-sm text-muted">{t(extension.enabled ? "store-on" : "store-off")}</view>;
+    return <view class="text-body text-muted">{t(extension.enabled ? "store-on" : "store-off")}</view>;
   return toggle(t("settings-extensions-on", { name: extension.name }), extension.enabled, (on) =>
     run(on ? "enable" : "disable", { id: extension.id }),
   );
@@ -75,14 +75,14 @@ function management(extension: Extension, { developer, allowed, add }: Roster, b
     if (op === "folder") explain.push(t("settings-extensions-folder-only-yours"));
     return (
       <view
-        class="flex-col rounded-xl px-3 py-2 gap-1 hover:bg-hover active:bg-selected"
+        class="flex-col rounded-row px-3 py-2 gap-1 hover:bg-hover active:bg-selected"
         accessibility={{ role: "button", label }}
         onClick={() =>
           confirm(t("settings-extensions-" + op + "-title", { name }), explain.join("\n\n"), label, op, { id, path })
         }
       >
         <view>{label}</view>
-        <view class="text-sm text-muted">{t("settings-extensions-" + op + "-description")}</view>
+        <view class="text-body text-muted">{t("settings-extensions-" + op + "-description")}</view>
       </view>
     );
   };
@@ -128,7 +128,7 @@ function management(extension: Extension, { developer, allowed, add }: Roster, b
           )}
         </Group>
       )}
-      <view class="flex-col p-1 bg-raised rounded-[16px] pt-3 gap-1">
+      <view class="flex-col p-1 bg-raised rounded-group pt-3 gap-1">
         {note(t(ORIGINS[origin] ?? ORIGINS.own))}
         {version && note(t("settings-extensions-installed", { version }))}
         {!!ignored.length && row(t("settings-extensions-ignored", { count: ignored.length }), null, ignored.join(", "))}

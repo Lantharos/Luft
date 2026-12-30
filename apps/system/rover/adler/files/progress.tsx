@@ -47,12 +47,12 @@ function Details({ entry, heading }: { entry: ConflictItem; heading: string }) {
     <view class="items-center gap-3">
       <Icon name={entry.isDir ? "folder" : "text-x-generic"} size={32} color={colors.muted} />
       <view class="grow min-w-0 flex-col gap-1">
-        <view class="font-semibold text-sm truncate">{heading}</view>
-        <view class="text-muted text-[13px] truncate">{t("rover-conflict-in", { folder })}</view>
+        <view class="font-semibold text-body truncate">{heading}</view>
+        <view class="text-muted text-caption truncate">{t("rover-conflict-in", { folder })}</view>
       </view>
       <view class="flex-col gap-1 items-end">
-        {!entry.isDir && <view class="text-sm">{bytes(entry.size)}</view>}
-        <view class="text-muted text-[13px]">
+        {!entry.isDir && <view class="text-body">{bytes(entry.size)}</view>}
+        <view class="text-muted text-caption">
           {entry.modified
             ? new Date(entry.modified * 1000).toLocaleString(formats)
             : t("rover-conflict-modified-unknown")}
@@ -88,14 +88,14 @@ export function Conflict({ app, op }: { app: Browser; op: Transfer }) {
         </>
       }
     >
-      <view class="text-sm text-muted">
+      <view class="text-body text-muted">
         {t(merge ? "rover-conflict-merge-description" : "rover-conflict-replace-description")}
       </view>
       <Details entry={target} heading={t("rover-conflict-existing")} />
       <Details entry={source} heading={t(op.opType === "Move" ? "rover-conflict-moving" : "rover-conflict-copying")} />
       <view class="items-center gap-3">
         <Switch label={t("rover-conflict-apply-to-all")} checked={apply} onChange={toggle} />
-        <view class="text-sm">{t("rover-conflict-apply-to-all")}</view>
+        <view class="text-body">{t("rover-conflict-apply-to-all")}</view>
       </view>
     </Dialog>
   );
@@ -137,11 +137,11 @@ function Running({ app, job }: { app: Browser; job: Command }) {
       {() => !determinate() && <Spinner />}
       <view class="grow min-w-0 flex-col gap-1.5">
         <view class="items-center gap-3">
-          <view class="text-sm font-semibold shrink-0">{title}</view>
-          <view class="text-[13px] grow min-w-0 truncate" style={{ color: colors.soft }}>
+          <view class="text-body font-semibold shrink-0">{title}</view>
+          <view class="text-caption grow min-w-0 truncate" style={{ color: colors.soft }}>
             {status}
           </view>
-          <view class="text-[13px] shrink-0 tabular-nums">
+          <view class="text-caption shrink-0 tabular-nums">
             {() => (fraction() != null ? t("rover-operation-percent", { percent: Math.round(fraction()! * 100) }) : "")}
           </view>
         </view>
@@ -158,7 +158,7 @@ function Running({ app, job }: { app: Browser; job: Command }) {
             </view>
           )
         }
-        <view class="text-[13px] truncate tabular-nums" style={{ color: colors.soft }}>
+        <view class="text-caption truncate tabular-nums" style={{ color: colors.soft }}>
           {() => {
             const op = operation();
             if (!op || op.phase === "Finalizing") return "";

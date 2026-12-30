@@ -2,7 +2,7 @@ import { createSignal, feed } from "@lantharos/adler";
 import { bytes, Button, Dialog, Icon, IconButton, MenuPopup, TextField, colors, t } from "@luft/kontur";
 import { navigation } from "../sections/shared";
 import { Group, heading } from "../controls";
-import type { Users, User } from "../../src/lib/bindings";
+import type { Users, User } from "../types";
 import { openDialog, perform, task } from "./action";
 import { showKey } from "./key";
 import type { Disk } from "./encryption";
@@ -168,7 +168,7 @@ function change(target: Target) {
           </>
         }
       >
-        {detail && <view class="text-sm text-muted">{t("settings-homes-" + detail, { user })}</view>}
+        {detail && <view class="text-body text-muted">{t("settings-homes-" + detail, { user })}</view>}
         {adding && <TextField autoFocus label={t("settings-homes-name")} value={name} onChange={setName} />}
         {needsPhrase && (
           <TextField
@@ -201,7 +201,7 @@ function change(target: Target) {
               onChange={setPass}
             />
             <TextField secret label={t("settings-users-password-confirm")} value={confirm} onChange={repeat} />
-            <view class="text-sm text-muted">{t("settings-passphrase-length")}</view>
+            <view class="text-body text-muted">{t("settings-passphrase-length")}</view>
           </>
         )}
         {job.message}
@@ -228,7 +228,7 @@ export function homes(disk: Disk, required: boolean, { me, others }: Users) {
     if (!missing.length) return hasKey(me) && option("enable", "shield-check");
     return (
       <>
-        <view class="text-sm text-muted py-2">
+        <view class="text-body text-muted py-2">
           {t("settings-homes-missing", { users: missing.map(label).join(", ") })}
         </view>
         {option("request", "messages-square")}
@@ -249,7 +249,7 @@ export function homes(disk: Disk, required: boolean, { me, others }: Users) {
             <view class="font-semibold">
               {t(trusted ? "settings-homes-trusted-on" : "settings-homes-password-unlock")}
             </view>
-            <view class="text-sm text-muted">
+            <view class="text-body text-muted">
               {t(
                 trusted
                   ? "settings-homes-trusted"
@@ -302,7 +302,7 @@ function AccountMenu({ actions }: { actions: Target[] }) {
               const label = t("settings-homes-" + target.operation + "-open");
               return (
                 <view
-                  class="items-center min-h-9 px-3 py-2 text-sm hover:bg-hover rounded-[10px]"
+                  class="items-center min-h-9 px-3 py-2 text-body hover:bg-hover rounded-row"
                   style={() => ({ background: highlight() === i ? colors.selected : undefined })}
                   onHover={(over) => {
                     if (over) pick(i);
@@ -347,8 +347,8 @@ export function administration(disk: Disk, required: boolean) {
             <Icon name="archive-restore" size={16} />
           </view>
           <view class="grow min-w-0 flex-col">
-            <view class="text-sm truncate">{user}</view>
-            <view class="text-[13px] text-muted">{t("settings-homes-kept", { size: bytes(size) })}</view>
+            <view class="text-body truncate">{user}</view>
+            <view class="text-caption text-muted">{t("settings-homes-kept", { size: bytes(size) })}</view>
           </view>
           <AccountMenu actions={actions} />
         </view>

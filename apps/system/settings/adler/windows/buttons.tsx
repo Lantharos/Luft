@@ -1,4 +1,4 @@
-import { tint } from "./tints";
+import { tint } from "../visual/tints";
 import { createEffect, createMemo, createSignal, displaysOn, every, onCleanup, type Child } from "@lantharos/adler";
 import { colors, t, formats } from "@luft/kontur";
 import { run } from "../connections/common";
@@ -98,8 +98,8 @@ export function Traffic({ device, stats, band }: { device: string; stats?: Child
         {stats}
         {(["down", "up"] as const).map((key) => (
           <view class="flex-col gap-0.5">
-            <view class="text-[17px] font-semibold tabular-nums">{() => rate(history().at(-1)?.[key] ?? 0)}</view>
-            <view class="text-[13px] text-muted">{t("settings-network-" + key)}</view>
+            <view class="text-label font-semibold tabular-nums">{() => rate(history().at(-1)?.[key] ?? 0)}</view>
+            <view class="text-caption text-muted">{t("settings-network-" + key)}</view>
           </view>
         ))}
         {band}
@@ -111,7 +111,7 @@ export function Traffic({ device, stats, band }: { device: string; stats?: Child
   return (
     <view class="grow min-h-0 flex-col gap-2">
       {graph}
-      <view class="text-[13px] text-muted tabular-nums truncate">
+      <view class="text-caption text-muted tabular-nums truncate">
         {() => t("settings-home-rates", { down: rate(history().at(-1)?.down ?? 0), up: rate(history().at(-1)?.up ?? 0) })}
       </view>
     </view>

@@ -9,7 +9,7 @@ export function Mark({ checked, round }: { checked: Flag; round?: boolean }) {
     <view
       class="size-5 shrink-0 items-center justify-center"
       style={() => ({
-        radius: round ? 10 : 7,
+        radius: round ? 10 : 6,
         background: active(checked) ? colors.accent : colors.selected,
         groupPressed: press(),
       })}

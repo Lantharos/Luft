@@ -125,3 +125,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Veikt. Lengri lykilorð úr nokkrum orðum er erfiðara að giska á.
 ui-password-strength-fair = Sæmilegt. Nokkrir stafir í viðbót gera það sterkara.
 ui-password-strength-strong = Sterkt
+
+## Color picker
+
+ui-color-lightness = Ljósleiki

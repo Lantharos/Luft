@@ -1,4 +1,4 @@
-import type { Printer } from "../../../bindings";
+import type { Printer } from "../types";
 
 const PROCESSING = 4;
 const STOPPED = 5;

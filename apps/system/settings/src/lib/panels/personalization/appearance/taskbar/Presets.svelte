@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { PRESETS, type PresetName } from '@luft/taskbar';
-	import { sketch, WIDTH, HEIGHT } from './sketch';
+	import { sketch, WIDTH, HEIGHT } from '../../../../../../adler/taskbar/sketch';
 	import OptionTiles from '#lib/components/tiles/OptionTiles.svelte';
-	import { PRESETS as NAMES } from './options';
+	import { PRESETS as NAMES } from '../../../../../../adler/taskbar/options';
 
 	interface Props {
 		current: PresetName | null;

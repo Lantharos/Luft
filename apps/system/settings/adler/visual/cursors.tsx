@@ -1,6 +1,6 @@
 import { after, batch, createEffect, createMemo, createSignal, feed, onCleanup } from "@lantharos/adler";
 import { Button, Icon, IconButton, TextField, bytes, colors, formats, percent, t } from "@luft/kontur";
-import type { CursorTheme, InstallState, Order, StoreItem, StorePage } from "../../src/lib/bindings";
+import type { CursorTheme, InstallState, Order, StoreItem, StorePage } from "../types";
 import { confirm, loading, run } from "../connections/common";
 import { Group, change, read, segments, toggle } from "../controls";
 import type { Navigation } from "../pages";
@@ -24,7 +24,7 @@ export function pagination(page: () => number, pages: () => number, turn: (next:
           disabled={() => !page()}
           onClick={() => turn(page() - 1)}
         />
-        <view class="text-sm text-muted tabular-nums">
+        <view class="text-body text-muted tabular-nums">
           {() => t("settings-cursors-page", { page: page() + 1, pages: pages() })}
         </view>
         <IconButton
@@ -51,11 +51,11 @@ function Theme({ theme }: { theme: CursorTheme }) {
   if (!computer().preview) run<string>("preview", { path: theme.path }, show, undefined, () => {});
   return (
     <view
-      class="grow w-0 flex-col rounded-[16px] border-[2px] bg-raised"
+      class="grow w-0 flex-col rounded-group border-[2px] bg-raised"
       style={() => ({ borderColor: active() ? colors.accent : "#00000000" })}
     >
       <view
-        class="flex-col items-center px-3 pb-3 pt-4 gap-2 rounded-[14px] hover:bg-hover"
+        class="flex-col items-center px-3 pb-3 pt-4 gap-2 rounded-group hover:bg-hover"
         accessibility={() => ({ role: "button", label: theme.title, checked: active() })}
         onClick={() => select(theme.name)}
       >
@@ -68,7 +68,7 @@ function Theme({ theme }: { theme: CursorTheme }) {
             )
           }
         </view>
-        <view class="text-sm font-medium truncate text-center">{theme.title}</view>
+        <view class="text-body font-medium truncate text-center">{theme.title}</view>
       </view>
       {theme.removable && !computer().preview && (
         <view class="absolute top-0 right-0">
@@ -167,10 +167,10 @@ function StoreEntry({ item }: { item: StoreItem }) {
   };
   return (
     <view class="gap-3 items-center py-2">
-      <view class="w-[92px] h-16 rounded-[11px] overflow-hidden bg-raised justify-center items-center">
+      <view class="w-[92px] h-16 rounded-row overflow-hidden bg-raised justify-center items-center">
         {() =>
           preview() ? (
-            <image class="w-full h-full rounded-[11px]" src={preview()} fit="cover" />
+            <image class="w-full h-full rounded-row" src={preview()} fit="cover" />
           ) : (
             <Icon name="mouse-pointer-2" size={20} color={colors.muted} />
           )
@@ -178,7 +178,7 @@ function StoreEntry({ item }: { item: StoreItem }) {
       </view>
       <view class="flex-col gap-1 grow min-w-0">
         <view class="font-medium truncate">{item.name}</view>
-        <view class="text-[13px] text-muted truncate">
+        <view class="text-caption text-muted truncate">
           {[
             item.author,
             item.rating ? "★ " + rating.format(item.rating) : "",
@@ -197,7 +197,7 @@ function StoreEntry({ item }: { item: StoreItem }) {
           return <Button label={value || label("get")} busy onClick={choose} />;
         }
         if (!theme) return <Button label={label(item.files.length ? "get" : "view-online")} onClick={choose} />;
-        if (current() === theme) return <view class="text-sm text-muted">{label("in-use")}</view>;
+        if (current() === theme) return <view class="text-body text-muted">{label("in-use")}</view>;
         return <Button label={label("use")} onClick={() => select(theme)} />;
       }}
     </view>
@@ -277,7 +277,7 @@ export function CursorStore() {
         if (!data) return loading();
         if (!data.items.length)
           return (
-            <view class="text-sm text-muted">
+            <view class="text-body text-muted">
               {query() ? t("settings-cursors-no-match", { query: query() }) : label("empty")}
             </view>
           );

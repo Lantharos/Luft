@@ -254,11 +254,11 @@ export function List<T, K>(props: ListProps<T, K>) {
         <For each={() => geometry.headings(offset(), offset() + visible())} by={(section) => section.key}>
           {(section) => (
             <view
-              class="absolute h-9 items-center gap-2 px-3 text-[15px]"
+              class="absolute h-9 items-center gap-2 px-3 text-label"
               style={() => ({ inset: [0, margin, null, margin], y: section().top - offset(), settle: "follow" })}
             >
               <view class="font-semibold truncate" accessibility={{ role: "heading" }}>{() => section().label}</view>
-              <view class="text-sm text-muted">{() => section().count}</view>
+              <view class="text-body text-muted">{() => section().count}</view>
             </view>
           )}
         </For>

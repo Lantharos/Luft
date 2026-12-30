@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { TilingLayout, TilingMode } from './options';
+	import type { TilingLayout, TilingMode } from '../../../../../adler/windows/options';
 
 	interface Props {
 		wallpaper: string | null;

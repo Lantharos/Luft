@@ -24,4 +24,3 @@ settings-time-picker = { $label }, { $time }
 settings-time-picker-hour = Oră
 settings-time-picker-minute = Minut
 
-settings-color-lightness = Luminozitate

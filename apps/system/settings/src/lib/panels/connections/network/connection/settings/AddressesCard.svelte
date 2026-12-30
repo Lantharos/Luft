@@ -5,7 +5,7 @@
 	import { IconButton, Select } from '@luft/ui';
 	import type { Family, MacChoice, Profile } from '@luft/network';
 	import Card from '#lib/components/cards/Card.svelte';
-	import { configurable, macChoice } from '../profile';
+	import { configurable, macChoice } from '../../../../../../../adler/connections/network/mac';
 	import type { Errors } from '../validate';
 	import AdvancedDialog from './AdvancedDialog.svelte';
 	import FieldLine from './FieldLine.svelte';

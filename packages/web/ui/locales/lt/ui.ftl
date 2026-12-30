@@ -129,3 +129,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Silpnas. Ilgesnius, iš kelių žodžių sudarytus slaptažodžius sunkiau atspėti.
 ui-password-strength-fair = Vidutinis. Pridėjus dar kelis simbolius, jis taps stipresnis.
 ui-password-strength-strong = Stiprus
+
+## Color picker
+
+ui-color-lightness = Šviesumas

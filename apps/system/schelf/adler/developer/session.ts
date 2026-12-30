@@ -1,6 +1,6 @@
 import { batch, createEffect, createMemo, createSignal, untrack } from "@lantharos/adler";
 import { focusSearch } from "@luft/kontur";
-import type { Account, DashboardPublisher } from "../../src/lib/developer/store.ts";
+import type { Account, DashboardPublisher } from "./types.ts";
 import { profile } from "../store/account.tsx";
 import { clearDeveloperCache, resource } from "./resources.ts";
 import type { DashboardPage } from "./dashboard.tsx";

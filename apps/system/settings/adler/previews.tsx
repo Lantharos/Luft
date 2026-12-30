@@ -11,7 +11,7 @@ import {
   t,
   percentPoints,
 } from "@luft/kontur";
-import type { FontFamily, Role, Defaults } from "../src/lib/bindings";
+import type { FontFamily, Role, Defaults } from "./types";
 import { Action, close, loading, run } from "./connections/common";
 import { computer, dialogTrigger, jump, setDialog } from "./sections/shared";
 import { pagination } from "./visual/cursors";
@@ -65,7 +65,7 @@ const roles = ["interface", "monospace"] as const;
 function fontDetails(font: FontFamily) {
   setDialog(() => () => (
     <Dialog title={font.name} onClose={close}>
-      <view class="text-xl py-3" style={{ fontFamily: font.name }}>
+      <view class="text-title py-3" style={{ fontFamily: font.name }}>
         {t("settings-fonts-sample")}
       </view>
       <view class="flex-col">
@@ -134,18 +134,18 @@ function browse(role?: Role) {
                   .slice(page() * count, (page() + 1) * count)
                   .map((font) => (
                     <view
-                      class="h-[50px] px-3 gap-3 items-center rounded-xl hover:bg-hover"
+                      class="h-[50px] px-3 gap-3 items-center rounded-row hover:bg-hover"
                       accessibility={{ role: "button", label: font.name }}
                       onClick={() => (role ? run("use", { role, family: font.name }, close) : fontDetails(font))}
                     >
-                      <view class="grow min-w-0 truncate text-[17px]" style={{ fontFamily: font.name }}>
+                      <view class="grow min-w-0 truncate text-label" style={{ fontFamily: font.name }}>
                         {font.name}
                       </view>
                       {role ? (
                         () => current()?.[role] === font.name && <Icon name="check" color={colors.accent} />
                       ) : (
                         <>
-                          <view class="text-[13px] text-muted">
+                          <view class="text-caption text-muted">
                             {t("settings-fonts-styles", { count: font.styles })}
                           </view>
                           <Icon name="chevron-right" color={colors.muted} size={15} />
@@ -155,7 +155,7 @@ function browse(role?: Role) {
                   ))}
               </Scroll>
             ) : (
-              <view class="p-3 text-sm text-muted">{t("settings-fonts-no-match")}</view>
+              <view class="p-3 text-body text-muted">{t("settings-fonts-no-match")}</view>
             )
           }
         </view>
@@ -180,15 +180,15 @@ export function Fonts() {
                 const trigger = dialogTrigger(() => browse(role));
                 return (
                   <view
-                    class="grow w-0 min-w-[170px] flex-col gap-2 p-4 rounded-[18px] bg-raised hover:bg-hover"
+                    class="grow w-0 min-w-[170px] flex-col gap-2 p-4 rounded-group bg-raised hover:bg-hover"
                     accessibility={{ role: "button", label: t("settings-fonts-" + role + "-label") }}
                     onClick={computer().preview ? undefined : trigger.onClick}
                   >
                     <view class="items-center gap-2">
-                      <view class="grow text-sm text-muted truncate">{t("settings-fonts-" + role)}</view>
+                      <view class="grow text-body text-muted truncate">{t("settings-fonts-" + role)}</view>
                       {!computer().preview && <MenuChevron side="right" open={trigger.open} size={15} />}
                     </view>
-                    <view class="text-xl truncate" style={() => ({ fontFamily: current()?.[role] })}>
+                    <view class="text-title truncate" style={() => ({ fontFamily: current()?.[role] })}>
                       {() => current()?.[role]}
                     </view>
                   </view>

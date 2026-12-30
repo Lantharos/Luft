@@ -25,4 +25,3 @@ settings-time-picker = { $label }, { $time }
 settings-time-picker-hour = Година
 settings-time-picker-minute = Хвилина
 
-settings-color-lightness = Світлота

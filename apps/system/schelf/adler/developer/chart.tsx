@@ -1,6 +1,6 @@
 import { createMemo, createSignal, onKey, tone } from "@lantharos/adler";
 import { colors, dialogOpen, formats, t, textFocused } from "@luft/kontur";
-import { path, type Day } from "../../src/lib/developer/pages/project/stats/scale.ts";
+import { path, type Day } from "./scale.ts";
 
 export const count = new Intl.NumberFormat(formats).format;
 const shortCount = new Intl.NumberFormat(formats, { notation: "compact", maximumFractionDigits: 1 }).format;
@@ -63,19 +63,19 @@ export function DailyChart({
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${width()}" height="${height + pad * 2}" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${strokes.join("")}</svg>`;
   }
   return (
-    <view class="flex-col gap-2 rounded-2xl bg-raised px-4 py-3">
+    <view class="flex-col gap-2 rounded-group bg-raised px-4 py-3">
       <view class="items-center gap-5 h-6">
         {series.map(({ key, color }) => (
           <view class="items-center gap-2">
             <view class="size-2 rounded-full" style={{ background: color }} />
-            <view class="text-sm text-muted">{names[key]}</view>
-            <view class="text-sm font-medium tabular-nums" style={{ minWidth: 9 * count(maximum).length }}>
+            <view class="text-body text-muted">{names[key]}</view>
+            <view class="text-body font-medium tabular-nums" style={{ minWidth: 9 * count(maximum).length }}>
               {() => count(selected()[key])}
             </view>
           </view>
         ))}
         <view class="grow" />
-        <view class="text-sm text-muted tabular-nums">{currentDate}</view>
+        <view class="text-body text-muted tabular-nums">{currentDate}</view>
       </view>
       <view
         style={{ height: height + pad * 2 }}
@@ -88,7 +88,7 @@ export function DailyChart({
       >
         {ticks.map((tick) => (
           <view class="absolute w-full h-4 items-center" style={{ y: y(tick) - pad }}>
-            <view class="text-right text-[11px] text-muted tabular-nums pr-2" style={{ width: gutter }}>
+            <view class="text-right text-caption text-muted tabular-nums pr-2" style={{ width: gutter }}>
               {shortCount(tick)}
             </view>
             <view class="h-px bg-line grow mr-2" />
@@ -117,7 +117,7 @@ export function DailyChart({
       </view>
       <view class="justify-between pr-2" style={{ margin: [0, 0, 0, gutter] }}>
         {[0, Math.floor(last / 2), last].map((index) => (
-          <view class="text-[11px] text-muted">{dayLabel(index)}</view>
+          <view class="text-caption text-muted">{dayLabel(index)}</view>
         ))}
       </view>
     </view>

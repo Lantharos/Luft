@@ -1,7 +1,7 @@
 import { createSignal, feed, forgetImage } from "@lantharos/adler";
 import { Button, Dialog, Icon, Spinner, colors, t } from "@luft/kontur";
-import { PASSWORD_MINIMUM, passwordLevel } from "../../../../../packages/web/ui/src/security/strength/level";
-import type { PasswordOutcome, Users, User } from "../../src/lib/bindings";
+import { PASSWORD_MINIMUM, passwordLevel } from "@luft/ui/strength";
+import type { PasswordOutcome, Users, User } from "../types";
 import { computer, dialog, setDialog } from "../sections/shared";
 import { close, field, run } from "../connections/common";
 import { policy } from "../visibility";
@@ -68,7 +68,7 @@ export function changePassword(user: User) {
                 />
               ))}
             </view>
-            <view class="text-sm text-muted">
+            <view class="text-body text-muted">
               {t("ui-password-strength-" + ["minimum", "weak", "fair", "strong"][level], { count: PASSWORD_MINIMUM })}
             </view>
           </view>
@@ -77,10 +77,10 @@ export function changePassword(user: User) {
       {confirmation.render()}
       {() =>
         error() ? (
-          <view class="text-sm text-muted">{error()}</view>
+          <view class="text-body text-muted">{error()}</view>
         ) : (
           confirmation.get().length >= password.get().length &&
-          !match() && <view class="text-sm text-muted">{t("settings-users-password-mismatch")}</view>
+          !match() && <view class="text-body text-muted">{t("settings-users-password-mismatch")}</view>
         )
       }
     </Dialog>
@@ -120,11 +120,11 @@ export function People() {
           {me?.picture ? (
             <image class="size-[76px] rounded-full" src={me.picture} fit="cover" />
           ) : (
-            <view class="text-[30px] font-semibold">{() => display().trim().slice(0, 1).toLocaleUpperCase()}</view>
+            <view class="text-page font-semibold">{() => display().trim().slice(0, 1).toLocaleUpperCase()}</view>
           )}
           {canEdit && (
             <>
-              <view class="absolute inset-0 rounded-full items-center justify-center bg-black/50 text-white text-xs font-semibold opacity-0 group-hover:opacity-100">
+              <view class="absolute inset-0 rounded-full items-center justify-center bg-black/50 text-white text-caption font-semibold opacity-0 group-hover:opacity-100">
                 {t("settings-users-picture-edit")}
               </view>
               <view
@@ -153,8 +153,8 @@ export function People() {
                   }
             }
           />
-          {() => error() && <view class="text-sm text-muted">{error}</view>}
-          <view class="text-sm text-muted truncate">{me ? me.userName + " · " + accountType(me) : login}</view>
+          {() => error() && <view class="text-body text-muted">{error}</view>}
+          <view class="text-body text-muted truncate">{me ? me.userName + " · " + accountType(me) : login}</view>
         </view>
       </view>
     );
@@ -187,8 +187,8 @@ export function Others({ manage }: { manage: boolean }) {
                   </view>
                 )}
                 <view class="grow min-w-0 flex-col">
-                  <view class="text-sm truncate">{person.realName || person.userName}</view>
-                  <view class="text-[13px] text-muted truncate">{accountType(person)}</view>
+                  <view class="text-body truncate">{person.realName || person.userName}</view>
+                  <view class="text-caption text-muted truncate">{accountType(person)}</view>
                 </view>
                 {admin?.controls(person.userName)}
               </view>

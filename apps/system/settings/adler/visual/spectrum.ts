@@ -1,4 +1,4 @@
-import { oklchOf, rgbOf, toHex } from "../../src/lib/components/pickers/color/oklch";
+import { oklchOf, rgbOf, toHex } from "../../../../../packages/kontur/color/oklch";
 
 const lightness = 0.72;
 const min = 0.03;

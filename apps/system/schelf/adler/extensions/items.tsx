@@ -9,9 +9,9 @@ import {
   placeOf,
   storeArrangement,
   type StoredArrangement,
-} from "../../../../../packages/web/taskbar/src/index";
-import type { Extension, PageItem, PageSection } from "../../../settings/src/lib/bindings";
-import { shownSections, showing } from "../../../settings/src/lib/panels/personalization/extensions/visibility";
+} from "@luft/taskbar";
+import type { Extension, PageItem, PageSection } from "../../../settings/adler/types";
+import { shownSections, showing } from "./visibility";
 import { run } from "./state.tsx";
 import { Heading, Group, edit, jump, picker, row } from "./rows.tsx";
 import { preview } from "../store/data.ts";
@@ -78,7 +78,7 @@ export function sections(extension: Extension, pages: PageSection[], open: (key:
           <image
             src={item.image}
             accessibility={{ role: "image", label: item.description }}
-            class="w-full h-[156px] rounded-xl"
+            class="w-full h-[156px] rounded-row"
             fit="contain"
           />
         );
@@ -142,7 +142,7 @@ export function sections(extension: Extension, pages: PageSection[], open: (key:
         return item.items.length
           ? item.items.map((entry) => (
               <view class="items-center gap-3">
-                {entry.image && <image class="size-11 rounded-lg" src={entry.image} fit="contain" />}
+                {entry.image && <image class="size-11 rounded-small" src={entry.image} fit="contain" />}
                 <view class="flex-col min-w-0 grow">
                   {row(
                     entry.title,

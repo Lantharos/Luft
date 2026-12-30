@@ -6,7 +6,7 @@ import { versionName } from "../system/diagnostics";
 import { Group, heading, row } from "../controls";
 import { empty, computer, jump, setDialog } from "../sections/shared";
 
-import type { ImageOverview, Release, Status, UpdatePolicy } from "../../src/lib/bindings";
+import type { ImageOverview, Release, Status, UpdatePolicy } from "../types";
 import { busy, confirm, description, ProgressBar, ProgressLine, run, size, Stop, transferring } from "./activity";
 import { ChannelSetting, channelName, GraphicsSetting, Preferences, type Managed } from "./options";
 
@@ -61,7 +61,7 @@ function notes(release: Release) {
         <view class="flex-col h-[355px] min-h-0">
           <Scroll>
             {!!release.released && (
-              <view class="text-sm text-muted mb-3">
+              <view class="text-body text-muted mb-3">
                 {t("settings-updates-released", {
                   when: new Date(release.released * 1000).toLocaleDateString(language, { dateStyle: "long" }),
                 })}
@@ -71,7 +71,7 @@ function notes(release: Release) {
               <view class="flex-col mb-3 gap-2">
                 <view class="font-semibold">{section.title}</view>
                 {section.changes.map((text) => (
-                  <view class="text-sm text-muted">{text}</view>
+                  <view class="text-body text-muted">{text}</view>
                 ))}
               </view>
             ))}
@@ -144,11 +144,11 @@ export function updateSchedule() {
 
 export function UpdateStatus() {
   return (
-    <view class="mt-3 bg-raised rounded-[18px] px-4 py-4 items-center gap-3 flex-wrap" style={{ minHeight: 60 }}>
+    <view class="mt-3 bg-raised rounded-group px-4 py-4 items-center gap-3 flex-wrap" style={{ minHeight: 60 }}>
       {() => {
         const data = image();
         if (data === undefined) return <Spinner />;
-        if (!data) return <view class="text-sm text-muted">{t("settings-updates-unavailable")}</view>;
+        if (!data) return <view class="text-body text-muted">{t("settings-updates-unavailable")}</view>;
         const pending = data.status.returning || data.status.staged || data.status.switching;
         const icon = data.status.returning
           ? "rotate-ccw"
@@ -166,17 +166,17 @@ export function UpdateStatus() {
               <Icon name={icon} size={20} color={icon === "check" ? colors.accent : colors.text} />
             </view>
             <view class="grow w-0 min-w-[168px] gap-1 flex-col">
-              <view class="text-[16px] font-semibold">
+              <view class="text-label font-semibold">
                 {() => (transferring() || busy() === "rollback" ? description() : summary(data))}
               </view>
               {() => {
-                if (problem()) return <view class="text-sm text-muted">{problem()}</view>;
+                if (problem()) return <view class="text-body text-muted">{problem()}</view>;
                 if (transferring()) return <ProgressBar />;
                 if (pending) return;
                 const detail = data.available?.size
                   ? t("settings-updates-download-size", { size: size(data.available.size) })
                   : data.checked && lastChecked(data.checked);
-                return detail && <view class="text-sm text-muted">{detail}</view>;
+                return detail && <view class="text-body text-muted">{detail}</view>;
               }}
             </view>
             {updateActions(data, false)}
@@ -201,7 +201,7 @@ function system(data: Image) {
       : null;
   return (
     <>
-      <view class="bg-raised rounded-[20px] px-5 py-4 flex-col">
+      <view class="bg-raised rounded-group px-5 py-4 flex-col">
         <view class="items-center gap-4 flex-wrap">
           <view
             class="items-center justify-center size-12 rounded-full"
@@ -214,8 +214,8 @@ function system(data: Image) {
             />
           </view>
           <view class="grow w-0 min-w-[205px] flex-col gap-1.5">
-            <view class="text-[19px] font-semibold">{summary(data)}</view>
-            <view class="text-sm text-muted">{[installed, detail].filter(Boolean).join(" · ")}</view>
+            <view class="text-title font-semibold">{summary(data)}</view>
+            <view class="text-body text-muted">{[installed, detail].filter(Boolean).join(" · ")}</view>
           </view>
           {actions}
         </view>
@@ -260,7 +260,7 @@ function firmware(items: Firmware[]) {
         <view class="py-2 gap-3 items-center">
           <view class="grow min-w-0 flex-col gap-1">
             <view class="font-semibold truncate">{item.name}</view>
-            <view class="text-sm text-muted truncate">
+            <view class="text-body text-muted truncate">
               {[
                 item.current ? item.current + " → " + item.version : item.version,
                 item.size ? size(item.size) : null,
@@ -302,7 +302,7 @@ export function Updates() {
         )
       }
       {() => busy() === "firmware" && <ProgressLine />}
-      {() => problem() != null && <view class="text-sm py-2">{problem() || t("settings-updates-failed")}</view>}
+      {() => problem() != null && <view class="text-body py-2">{problem() || t("settings-updates-failed")}</view>}
       {() => !!devices()?.length && firmware(devices()!)}
     </>
   );

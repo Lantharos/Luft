@@ -3,7 +3,7 @@
 	import { Section } from '@luft/ui';
 	import Loaded from '../../components/Loaded.svelte';
 	import { reads } from '../../state/reads';
-	import type { DashboardPublisher } from '../../store';
+	import type { DashboardPublisher } from '../../../../../adler/developer/types';
 	import ToolRows from './ToolRows.svelte';
 
 	let { publisher }: { publisher: DashboardPublisher } = $props();

@@ -2,7 +2,7 @@
 	import { t } from '@luft/i18n';
 	import { Dialog } from '@luft/ui';
 	import { account } from '#lib/state/account.svelte.js';
-	import { channelName } from './channels.js';
+	import { channelName } from '../../../adler/store/channels.js';
 
 	const notices = $derived(account.notices);
 	const [first] = $derived(notices.lost);

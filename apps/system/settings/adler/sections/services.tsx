@@ -99,8 +99,8 @@ function PostOptions() {
         )}
         <view class="gap-2 py-2 items-center flex-wrap">
           <view class="grow min-w-0 flex-col gap-1">
-            <view class="text-[15px] font-medium">{t("settings-post-folder")}</view>
-            <view class="text-sm text-muted truncate">
+            <view class="text-label font-medium">{t("settings-post-folder")}</view>
+            <view class="text-body text-muted truncate">
               {() => folder().split("/").filter(Boolean).at(-1) || t("settings-post-folder-default")}
             </view>
           </view>

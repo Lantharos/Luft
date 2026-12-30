@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { Row, Section } from '@luft/ui';
-	import { channelName } from '#lib/account/channels.js';
+	import { channelName } from '../../../../../adler/store/channels.ts';
 	import { openUrl } from '#lib/bridge/index.js';
 	import { navigation } from '#lib/state/navigation.svelte.js';
 	import Status from '../../components/Status.svelte';
 	import { count, day, liveOn, rolloutText } from '../../format';
 	import type { Resource } from '../../state/resource.svelte';
-	import type { Project, Releases, ReleaseSummary } from '../../store';
+	import type { Project, Releases, ReleaseSummary } from '../../../../../adler/developer/types';
 
 	let { project, releases }: { project: Project; releases: Resource<Releases> } = $props();
 

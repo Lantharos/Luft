@@ -1,9 +1,9 @@
 import { app, apps, createSignal, createMemo } from "@lantharos/adler";
 import { colors, Dialog, Button, Switch, Icon, Scroll, t, enter, percentPoints } from "@luft/kontur";
 import { change, Group, heading, options, read, row, toggle } from "../controls";
-import { currentWallpaper } from "./desktop";
-import { optionTiles } from "./navigation";
-import { actionCard, tile, tileIcon } from "./choices";
+import { currentWallpaper } from "../visual/desktop";
+import { optionTiles } from "../visual/navigation";
+import { actionCard, tile, tileIcon } from "../visual/choices";
 import { AppRow, chooseApp } from "../sections/apps";
 import { jump, setDialog } from "../sections/shared";
 import { Slider } from "../devices/brightness";
@@ -16,7 +16,7 @@ import {
   NEW_WINDOWS,
   type TilingMode,
   type TilingLayout,
-} from "../../src/lib/panels/personalization/windows/options";
+} from "./options";
 
 type Frame = [number, number, number, number];
 
@@ -62,7 +62,7 @@ function preview(mode: TilingMode, layout?: TilingLayout) {
   const boxes = createMemo(() => frames(mode, layout ?? read<TilingLayout>("luft.tiling-layout"), gap()));
   return (
     <view
-      class="w-full bg-hover rounded-[10px] overflow-hidden"
+      class="w-full bg-hover rounded-row overflow-hidden"
       style={() => ({ height: (width() * 900) / 1440 })}
       onLayout={(w) => resize(w)}
     >
@@ -120,7 +120,7 @@ function placement() {
       <view class="flex-col">
         {NEW_WINDOWS.map(({ value, label }) => (
           <view
-            class="h-11 rounded-xl hover:bg-hover items-center px-2 gap-3"
+            class="h-11 rounded-row hover:bg-hover items-center px-2 gap-3"
             onClick={() => {
               change({ "luft.tiling-new-windows": value });
               more();
@@ -131,7 +131,7 @@ function placement() {
               checked: read("luft.tiling-new-windows") === value,
             })}
           >
-            <view class="grow text-sm">{t(label)}</view>
+            <view class="grow text-body">{t(label)}</view>
             {() => read("luft.tiling-new-windows") === value && <Icon name="check" color={colors.accent} />}
           </view>
         ))}
@@ -185,7 +185,7 @@ function more() {
               })
             }
             <view
-              class="h-12 gap-3 px-3 items-center hover:bg-hover rounded-xl"
+              class="h-12 gap-3 px-3 items-center hover:bg-hover rounded-row"
               style={{ margin: [0, -12, 0, -12] }}
               onClick={addApp}
               accessibility={{ role: "button", label: t("settings-see-through-add") }}
@@ -225,7 +225,7 @@ export function Windows({ visible, open }: Navigation) {
   return (
     <view class="flex-col gap-5">
       <view class="flex-col gap-2.5">
-        <view class="px-2 text-[15px] font-semibold" accessibility={{ role: "heading" }}>
+        <view class="px-2 text-label font-semibold" accessibility={{ role: "heading" }}>
           {t("settings-tiling-mode")}
         </view>
         {optionTiles(
@@ -238,7 +238,7 @@ export function Windows({ visible, open }: Navigation) {
       {() =>
         selected() === "tiling" && (
           <view class="flex-col gap-2.5" style={{ ...enter(0, 6), width: "66.667%" }}>
-            <view class="px-2 text-[15px] font-semibold" accessibility={{ role: "heading" }}>
+            <view class="px-2 text-label font-semibold" accessibility={{ role: "heading" }}>
               {t("settings-tiling-layout")}
             </view>
             {optionTiles(
@@ -255,7 +255,7 @@ export function Windows({ visible, open }: Navigation) {
           selected() !== "off" && (
             <view class="gap-3 flex-wrap">
               <view
-                class="grow min-w-0 items-center bg-raised rounded-[18px] px-3 gap-2"
+                class="grow min-w-0 items-center bg-raised rounded-group px-3 gap-2"
                 style={{ minHeight: 60, minWidth: 384 }}
               >
                 {tileIcon("columns-3")}

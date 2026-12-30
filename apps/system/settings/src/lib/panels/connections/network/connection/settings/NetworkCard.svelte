@@ -4,7 +4,7 @@
 	import { needsPassword, type Profile, type Security } from '@luft/network';
 	import Card from '#lib/components/cards/Card.svelte';
 	import { securityLabel } from '../../describe';
-	import { newEnterprise } from '../profile';
+	import { newEnterprise } from '../../../../../../../adler/connections/network/mac';
 	import type { Errors } from '../validate';
 	import EnterpriseDialog from './EnterpriseDialog.svelte';
 	import FieldLine from './FieldLine.svelte';

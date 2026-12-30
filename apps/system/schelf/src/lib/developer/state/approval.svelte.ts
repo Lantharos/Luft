@@ -1,7 +1,7 @@
 import { errorText } from '@luft/ui';
 import { commands, type ApprovalAction, type Fetched } from '#lib/bindings.js';
 import { openUrl } from '#lib/bridge/index.js';
-import type { Approval } from '../store';
+import type { Approval } from '../../../../adler/developer/types';
 import { developer } from './developer.svelte';
 import type { Problem } from './resource.svelte';
 

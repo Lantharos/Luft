@@ -80,9 +80,9 @@ export function DriveNotice({ app }: { app: Browser }) {
       .sort((a, b) => b.uri.length - a.uri.length)[0];
     if (!drive?.foreign || dismissed().has(drive.uri)) return;
     return (
-      <view class="shrink-0 items-center mx-4 my-2 pl-3 pr-1 py-1 gap-2.5 rounded-[14px] bg-raised">
+      <view class="shrink-0 items-center mx-4 my-2 pl-3 pr-1 py-1 gap-2.5 rounded-group bg-raised">
         <Icon name="lock" size={16} color={colors.muted} />
-        <view class="grow w-0 text-[13px]">{t("rover-drive-owner-notice", { drive: drive.name })}</view>
+        <view class="grow w-0 text-caption">{t("rover-drive-owner-notice", { drive: drive.name })}</view>
         <IconButton label={t("rover-dismiss")} icon="x" onClick={() => dismiss(new Set(dismissed()).add(drive.uri))} />
       </view>
     );
@@ -196,7 +196,7 @@ function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
         onClose={close}
         actions={<Button primary label={t("rover-ok")} onClick={close} />}
       >
-        <view class="text-sm">{result.Err}</view>
+        <view class="text-body">{result.Err}</view>
       </Dialog>
     ));
   });
@@ -225,7 +225,7 @@ function WindowsDrives({ visit }: { visit: (uri: string) => void }) {
           </>
         }
       >
-        <view class="text-sm">{t("rover-windows-asleep-description")}</view>
+        <view class="text-body">{t("rover-windows-asleep-description")}</view>
       </Dialog>
     ));
   }

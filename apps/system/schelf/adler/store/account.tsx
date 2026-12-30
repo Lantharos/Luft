@@ -1,6 +1,6 @@
 import { after, createEffect, createSignal, feed, onCleanup, open, post, untrack } from "@lantharos/adler";
 import { Button, Dialog, IconButton, NavItem, Scroll, Spinner, dialogOpen, t } from "@luft/kontur";
-import { channelName } from "../../src/lib/account/channels.ts";
+import { channelName } from "./channels.ts";
 import { preview, type Response } from "./data.ts";
 import type { DeveloperSession } from "../developer/session.ts";
 import type { Item } from "../catalog.ts";
@@ -77,7 +77,7 @@ export function AccessNotice({ open }: { open: () => void }) {
           </>
         }
       >
-        <view class="text-sm text-muted">{t(first ? "account-lost-description" : "account-ended-description")}</view>
+        <view class="text-body text-muted">{t(first ? "account-lost-description" : "account-ended-description")}</view>
       </Dialog>
     );
   };
@@ -177,7 +177,7 @@ export function Account({ show, session }: { session: DeveloperSession; show: (i
         {user && current ? (
           <>
             <view class="items-center gap-2">
-              <view class="grow min-w-0 text-sm text-muted truncate">{user.email}</view>
+              <view class="grow min-w-0 text-body text-muted truncate">{user.email}</view>
               <IconButton
                 icon="view-refresh"
                 label={t("store-refresh-account")}
@@ -196,7 +196,7 @@ export function Account({ show, session }: { session: DeveloperSession; show: (i
                 <>
                   {lookup?.problem() && (
                     <view class="items-center gap-3">
-                      <view class="grow min-w-0 text-sm">{lookup.problem()}</view>
+                      <view class="grow min-w-0 text-body">{lookup.problem()}</view>
                       <Button label={t("account-try-again")} onClick={lookup.refresh} />
                     </view>
                   )}
@@ -239,13 +239,13 @@ export function Account({ show, session }: { session: DeveloperSession; show: (i
                   ) : lookup?.loading() ? (
                     <Spinner />
                   ) : (
-                    <view class="text-muted text-sm">{t("account-no-invitations")}</view>
+                    <view class="text-muted text-body">{t("account-no-invitations")}</view>
                   )}
                 </>
               );
             }}
             {current.notices.lost.map(({ name, channel }) => (
-              <view class="text-sm text-muted">{t("account-lost", { name, channel: channelName(channel) })}</view>
+              <view class="text-body text-muted">{t("account-lost", { name, channel: channelName(channel) })}</view>
             ))}
             {!!current.notices.lost.length && (
               <Button label={t("ui-toast-dismiss")} disabled={waiting} onClick={() => refresh("schelf.dismiss")} />
@@ -253,13 +253,13 @@ export function Account({ show, session }: { session: DeveloperSession; show: (i
           </>
         ) : (
           <>
-            <view class="text-muted text-sm">
+            <view class="text-muted text-body">
               {t(preview() ? "store-preview" : pending ? "account-approve-description" : "account-sign-in-description")}
             </view>
-            {pending && <view class="text-[26px] font-semibold">{pending.code}</view>}
+            {pending && <view class="text-page font-semibold">{pending.code}</view>}
           </>
         )}
-        {() => error() && <view class="text-muted text-sm">{error()}</view>}
+        {() => error() && <view class="text-muted text-body">{error()}</view>}
       </Dialog>
     );
   };

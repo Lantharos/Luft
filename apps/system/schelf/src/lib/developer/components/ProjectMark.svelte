@@ -2,7 +2,7 @@
 	import AppWindow from '@luft/symbols/icons/app-window';
 	import Package from '@luft/symbols/icons/package';
 	import Puzzle from '@luft/symbols/icons/puzzle';
-	import type { DashboardApp } from '../store';
+	import type { DashboardApp } from '../../../../adler/developer/types';
 
 	let { project, size = 18 }: { project: DashboardApp; size?: number } = $props();
 	let broken = $state(false);

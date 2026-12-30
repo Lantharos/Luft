@@ -75,7 +75,7 @@ export function createMarquee(options: {
     return (
       area && (
         <view
-          class="absolute rounded-md"
+          class="absolute rounded-small"
           style={{
             inset: [area.top - scroller.offset(), null, null, area.left],
             width: area.width,

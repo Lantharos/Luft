@@ -14,7 +14,7 @@ export function choices<T extends string | number>(
   return (
     <>
       <view class="items-center justify-between px-2 pb-3" style={{ padding: [first ? 0 : 28, 8, 12, 8] }}>
-        <view class="text-[15px] font-semibold" accessibility={{ role: "heading" }}>
+        <view class="text-label font-semibold" accessibility={{ role: "heading" }}>
           {t(title)}
         </view>
         {action}
@@ -37,18 +37,18 @@ export function valueCard(title: string, icon: string, value: Child, onClick?: (
   const label = t(title);
   return (
     <view
-      class="w-0 grow flex-col p-4 rounded-[16px] gap-2 bg-raised"
+      class="w-0 grow flex-col p-4 rounded-group gap-2 bg-raised"
       style={{ minWidth: 176, hover: onClick ? { background: colors.hover } : undefined }}
       onClick={onClick}
       accessibility={onClick ? { role: "button", label } : undefined}
     >
       <view class="gap-2 items-center">
         <Icon name={icon} size={16} color={colors.muted} />
-        <view class="grow min-w-0 text-sm font-medium truncate">{label}</view>
+        <view class="grow min-w-0 text-body font-medium truncate">{label}</view>
         {onClick && <Icon name="chevron-right" size={14} color={colors.muted} />}
       </view>
-      <view class="text-xl font-semibold truncate">{value}</view>
-      {description && <view class="text-[13px] text-muted">{description}</view>}
+      <view class="text-title font-semibold truncate">{value}</view>
+      {description && <view class="text-caption text-muted">{description}</view>}
     </view>
   );
 }

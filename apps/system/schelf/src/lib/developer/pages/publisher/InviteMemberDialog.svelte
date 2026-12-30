@@ -3,7 +3,7 @@
 	import { Dialog, Segmented, TextField } from '@luft/ui';
 	import type { Invitee, Role } from '#lib/bindings.js';
 	import { approvals } from '../../state/approval.svelte';
-	import type { DashboardPublisher } from '../../store';
+	import type { DashboardPublisher } from '../../../../../adler/developer/types';
 	import { roleName } from './roles';
 
 	const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

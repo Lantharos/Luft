@@ -13,7 +13,7 @@
 	import { openKeyboards } from './api';
 	import ShortcutButton from '../shortcuts/keys/ShortcutButton.svelte';
 	import type { Binding, ShortcutStore } from '../shortcuts/store.svelte';
-	import { fromLayout, fromMethod, type Source } from './sources';
+	import { fromLayout, fromMethod, type Source } from '../../../../../../adler/keyboard/source';
 
 	type Setting = [string, string];
 

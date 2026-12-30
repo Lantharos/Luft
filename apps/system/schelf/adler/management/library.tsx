@@ -26,7 +26,7 @@ export function KindDialog() {
       <view class="flex-col gap-1">
         {options.map((key) => (
           <view
-            class="h-10 gap-2 rounded-lg px-3 items-center hover:bg-hover"
+            class="h-10 gap-2 rounded-small px-3 items-center hover:bg-hover"
             accessibility={{ role: "button", label: format(key), checked: kind() === key }}
             onClick={() =>
               batch(() => {
@@ -98,7 +98,7 @@ export function filterLibrary(items: Item[]) {
       />
       <view class="items-center gap-3">
         {inventory() && (
-          <view class="text-muted text-sm">
+          <view class="text-muted text-body">
             {t("installed-count-" + current + (total ? "-size" : ""), { count: visible.length, size: size(total) })}
           </view>
         )}

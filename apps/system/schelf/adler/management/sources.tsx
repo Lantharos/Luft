@@ -42,25 +42,25 @@ export function Sources() {
   const response = list();
   return (
     <view class="flex-col gap-3">
-      {sourceLocked() ? <Managed /> : unavailable() && <view class="text-muted text-sm">{unavailable()}</view>}
+      {sourceLocked() ? <Managed /> : unavailable() && <view class="text-muted text-body">{unavailable()}</view>}
       {!response ? (
         <view class="justify-center">
           <Spinner />
         </view>
       ) : response.error ? (
         <view class="gap-3 items-center">
-          <view class="grow min-w-0 text-muted text-sm">{response.error}</view>
+          <view class="grow min-w-0 text-muted text-body">{response.error}</view>
           <Button label={t("discover-try-again")} onClick={() => post("schelf.sources", null)} />
         </view>
       ) : response.data?.length ? (
         response.data.map((source) => (
-          <view class="gap-3 items-center bg-raised rounded-[16px] p-4">
+          <view class="gap-3 items-center bg-raised rounded-group p-4">
             <Icon name="layers" size={24} />
             <view class="flex-col grow min-w-0 gap-1">
               <view class="font-semibold truncate">{source.name}</view>
-              <view class="text-muted text-sm truncate">{source.url}</view>
+              <view class="text-muted text-body truncate">{source.url}</view>
               {!!source.packages.length && (
-                <view class="text-sm text-muted">
+                <view class="text-body text-muted">
                   {t("sources-installed-from", { packages: source.packages.join(", ") })}
                 </view>
               )}
@@ -137,7 +137,7 @@ export function SourceDialog() {
           </>
         }
       >
-        <view class="flex-col gap-3 text-sm">
+        <view class="flex-col gap-3 text-body">
           {sourceLocked() && <Managed />}
           {draft ? (
             <>

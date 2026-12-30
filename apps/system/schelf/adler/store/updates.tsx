@@ -107,8 +107,8 @@ export function AvailableUpdate({ record }: { record: Installed }) {
     const active = inProgress(keys);
     return () =>
       !active() && (
-        <view class="items-center px-4 py-3 bg-raised rounded-[16px] gap-3">
-          <view class="grow min-w-0 text-muted text-sm truncate">
+        <view class="items-center px-4 py-3 bg-raised rounded-group gap-3">
+          <view class="grow min-w-0 text-muted text-body truncate">
             {[match.from, match.to].filter(Boolean).join(" → ")}
           </view>
           <Button label={label} onClick={run} disabled={() => checking() || locked(action.key)} />
@@ -181,7 +181,7 @@ function UpToDate() {
           </view>
         </view>
       </view>
-      <view class="text-[23px] font-semibold" accessibility={{ role: "heading" }}>
+      <view class="text-title font-semibold" accessibility={{ role: "heading" }}>
         {t("updates-up-to-date")}
       </view>
       <Button label={t("updates-check-now")} onClick={check} busy={checking} />
@@ -213,17 +213,17 @@ export function Updates() {
   if (current && !state.ahead.length && !preview()) return <UpToDate />;
   const list = (names: string[]) => new Intl.ListFormat(formats).format(names);
   const notice = (icon: string, title: string, message: string) => (
-    <view class="items-center gap-3 px-4 py-3 bg-raised rounded-[16px]">
+    <view class="items-center gap-3 px-4 py-3 bg-raised rounded-group">
       <Icon name={icon} size={18} color={colors.muted} />
       <view class="flex-col gap-1 grow min-w-0">
         <view class="font-semibold">{title}</view>
-        <view class="text-sm text-muted">{message}</view>
+        <view class="text-body text-muted">{message}</view>
       </view>
     </view>
   );
   return (
     <view class="flex-col gap-3 px-8 pt-1.5 pb-6">
-      <view class="items-center gap-3 p-4 bg-raised rounded-[18px] flex-wrap">
+      <view class="items-center gap-3 p-4 bg-raised rounded-group flex-wrap">
         <view
           class="size-10 rounded-full items-center justify-center"
           style={{ borderColor: colors.selected, borderWidth: 2 }}
@@ -235,10 +235,10 @@ export function Updates() {
           />
         </view>
         <view class="grow w-0 min-w-[168px] flex-col gap-1">
-          <view class="text-base font-semibold">{summary}</view>
+          <view class="text-label font-semibold">{summary}</view>
           {() =>
             !checking() &&
-            total > 0 && <view class="text-sm text-muted">{t("app-size-download", { size: size(total) })}</view>
+            total > 0 && <view class="text-body text-muted">{t("app-size-download", { size: size(total) })}</view>
           }
         </view>
         {() =>
@@ -251,12 +251,12 @@ export function Updates() {
       {() => {
         const failure = updateError();
         return (
-          failure && failure.revision === response?.revision && <view class="text-sm text-muted">{failure.error}</view>
+          failure && failure.revision === response?.revision && <view class="text-body text-muted">{failure.error}</view>
         );
       }}
-      {response?.error && <view class="text-sm text-muted">{response.error}</view>}
+      {response?.error && <view class="text-body text-muted">{response.error}</view>}
       {state?.failed.map((problem) => (
-        <view class="text-muted text-sm">{problem}</view>
+        <view class="text-muted text-body">{problem}</view>
       ))}
       {state?.sabine &&
         notice(
@@ -276,8 +276,8 @@ export function Updates() {
         if (!section.length) return null;
         return (
           <view class="flex-col gap-2">
-            {platform && <view class="text-[17px] font-semibold pl-1.5 pt-2">{t("updates-platforms")}</view>}
-            <view class="flex-col bg-raised rounded-[16px] px-4 py-1">
+            {platform && <view class="text-label font-semibold pl-1.5 pt-2">{t("updates-platforms")}</view>}
+            <view class="flex-col bg-raised rounded-group px-4 py-1">
               {section.map(({ entry, group, action, keys, label, run }) => {
                 const version = [entry.from, entry.to].filter(Boolean).join(" → ");
                 const subheading = [
@@ -290,8 +290,8 @@ export function Updates() {
                   <view class="gap-3.5 items-center py-3">
                     <UpdateIcon entry={entry} grouped={group.length > 0} />
                     <view class="flex-col grow min-w-0 gap-1">
-                      <view class="font-semibold text-base truncate">{action.name}</view>
-                      {subheading && <view class="text-muted text-sm truncate">{subheading}</view>}
+                      <view class="font-semibold text-label truncate">{action.name}</view>
+                      {subheading && <view class="text-muted text-body truncate">{subheading}</view>}
                     </view>
                     <ActivityFor
                       keys={keys}

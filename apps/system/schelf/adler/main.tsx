@@ -86,15 +86,15 @@ function Shelf({
   return (
     <view class="flex-col mt-5 gap-2.5">
       <view class="flex-row items-center justify-between pl-1">
-        <view class="text-[17px] text-text font-semibold" accessibility={{ role: "heading" }}>
+        <view class="text-label text-text font-semibold" accessibility={{ role: "heading" }}>
           {title}
         </view>
         <view
-          class="flex-row items-center gap-1 px-2 h-8 rounded-lg hover:bg-hover"
+          class="flex-row items-center gap-1 px-2 h-8 rounded-small hover:bg-hover"
           accessibility={{ role: "button", label: t("shelf-see-all") }}
           onClick={more}
         >
-          <view class="text-sm text-muted font-medium">{t("shelf-see-all")}</view>
+          <view class="text-body text-muted font-medium">{t("shelf-see-all")}</view>
           <Icon name="chevron-right" size={14} />
         </view>
       </view>
@@ -405,7 +405,7 @@ function Store({ parcel }: { parcel: boolean }) {
             more={() => setLocalLimit((n) => n + 24)}
           />
         )}
-        {error && <view class="text-sm text-muted">{error}</view>}
+        {error && <view class="text-body text-muted">{error}</view>}
         {items.length || reply?.more ? (
           <>
             {() =>
@@ -437,7 +437,7 @@ function Store({ parcel }: { parcel: boolean }) {
           </view>
         ) : reply?.error ? (
           <view class="items-center justify-center gap-3">
-            <view class="text-sm text-muted min-w-0">{reply.error}</view>
+            <view class="text-body text-muted min-w-0">{reply.error}</view>
             <Button
               label={t("discover-try-again")}
               onClick={() => post("schelf.browse", { section: current.section, query })}

@@ -1,7 +1,7 @@
 import { open } from "@lantharos/adler";
 import { Button, percentPoints, t } from "@luft/kontur";
-import type { Release, ReleaseSummary } from "../../src/lib/developer/store.ts";
-import { channelName } from "../../src/lib/account/channels.ts";
+import type { Release, ReleaseSummary } from "./types.ts";
+import { channelName } from "../store/channels.ts";
 import { platformName } from "./stats.tsx";
 import { day, size } from "../store/data.ts";
 import { Checks } from "./checks.tsx";
@@ -40,7 +40,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
   const shipped = status === "live" || status === "rolling-out";
   return (
     <>
-      <view class="flex-col bg-raised rounded-2xl p-1">
+      <view class="flex-col bg-raised rounded-group p-1">
         <Line title={t("developer-status-" + status)} detail={release.next ?? undefined} />
         <Line
           title={t("developer-release-on", { channel: channelName(channel) })}
@@ -85,8 +85,8 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
       {shipped && (
         <>
           <Heading title={t("developer-release-rollout")} />
-          <view class="flex-col p-4 gap-3 rounded-2xl bg-raised">
-            <view class="text-sm font-medium">{rolloutText(release)}</view>
+          <view class="flex-col p-4 gap-3 rounded-group bg-raised">
+            <view class="text-body font-medium">{rolloutText(release)}</view>
             <view
               class="h-1.5 rounded-full bg-line"
               accessibility={{ role: "label", label: t("developer-rollout-progress") }}
@@ -180,7 +180,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
       {!!release.artifacts.length && (
         <>
           <Heading title={t("developer-release-files")} />
-          <view class="flex-col rounded-2xl bg-raised p-1">
+          <view class="flex-col rounded-group bg-raised p-1">
             {release.artifacts.map((file) => (
               <Line
                 title={file.name}

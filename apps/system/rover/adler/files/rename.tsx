@@ -14,15 +14,15 @@ function Options<T extends string | number>({
   label: (value: T) => string;
 }) {
   return (
-    <view class="items-center grow min-w-0 rounded-xl p-1 bg-recess">
+    <view class="items-center grow min-w-0 rounded-row p-1 bg-recess">
       {values.map((value) => (
         <view
-          class="items-center justify-center grow min-w-0 px-1 h-8 rounded-lg hover:bg-hover"
+          class="items-center justify-center grow min-w-0 px-1 h-8 rounded-small hover:bg-hover"
           style={() => ({ background: current() === value ? colors.pressed : undefined })}
           accessibility={() => ({ role: "button", label: label(value), checked: current() === value })}
           onClick={() => choose(value)}
         >
-          <view class="text-[13px] font-medium truncate">{label(value)}</view>
+          <view class="text-caption font-medium truncate">{label(value)}</view>
         </view>
       ))}
     </view>
@@ -172,7 +172,7 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
             </view>
             <view class="items-center gap-3">
               <Switch label={t("rover-rename-match-case")} checked={matchCase} onChange={setMatchCase} />
-              <view class="text-sm">{t("rover-rename-match-case")}</view>
+              <view class="text-body">{t("rover-rename-match-case")}</view>
             </view>
           </>
         ) : mode() === "number" ? (
@@ -188,13 +188,13 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
                   onSubmit={submit}
                 />
               </view>
-              <view class="text-sm text-muted">{t("rover-rename-start")}</view>
+              <view class="text-body text-muted">{t("rover-rename-start")}</view>
               <view class="w-[70px]">
                 <TextField label={t("rover-rename-start")} value={start} onChange={setStart} onSubmit={submit} />
               </view>
             </view>
             <view class="items-center gap-3">
-              <view class="text-sm">{t("rover-rename-digits")}</view>
+              <view class="text-body">{t("rover-rename-digits")}</view>
               <Options
                 values={[1, 2, 3, 4]}
                 current={digits}
@@ -226,10 +226,10 @@ export function RenameMany({ app, entries }: { app: Browser; entries: Entry[] })
               class="absolute w-full items-center gap-2"
               style={() => ({ height: line, settle: "follow", y: (first() + i) * line - scroll() })}
             >
-              <view class="text-sm text-muted truncate-middle grow min-w-0 w-0">{entry.name}</view>
+              <view class="text-body text-muted truncate-middle grow min-w-0 w-0">{entry.name}</view>
               <Icon name="go-next" size={13} color={colors.muted} />
               <view
-                class="text-sm truncate grow min-w-0 w-0"
+                class="text-body truncate grow min-w-0 w-0"
                 style={{ color: problem ? { dark: "#ff9785", light: "#aa3b2c" } : colors.text }}
               >
                 {problem ? t("rover-rename-problem-" + problem) : name}

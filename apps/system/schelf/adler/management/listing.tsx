@@ -43,12 +43,12 @@ export function Listing({ page, version, show }: { page: Alternative; version?: 
   return (
     <view class="items-center gap-3">
       <view
-        class="flex-col grow min-w-0 py-2 px-2 gap-1 rounded-xl hover:bg-hover"
+        class="flex-col grow min-w-0 py-2 px-2 gap-1 rounded-row hover:bg-hover"
         accessibility={{ role: "button", label: item.name }}
         onClick={() => show(combined([], [item])[0]!)}
       >
-        <view class="font-semibold text-base">{item.name}</view>
-        <view class="text-sm text-muted">{fact}</view>
+        <view class="font-semibold text-label">{item.name}</view>
+        <view class="text-body text-muted">{fact}</view>
       </view>
       {existing ? (
         installed &&

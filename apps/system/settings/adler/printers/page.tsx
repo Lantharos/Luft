@@ -1,11 +1,11 @@
 import { createSignal, feed } from "@lantharos/adler";
 import { colors, Button, Dialog, Switch, t, percentPoints } from "@luft/kontur";
-import type { PrintersState, PrinterDevice, PrinterDriver, Printer, PrintJob } from "../../src/lib/bindings";
-import { papers, statusLabel, SIDES, COLOR_MODES } from "../../src/lib/panels/devices/printers/details";
+import type { PrintersState, PrinterDevice, PrinterDriver, Printer, PrintJob } from "../types";
+import { papers, statusLabel, SIDES, COLOR_MODES } from "./details";
 import { ago } from "../sections/time";
 import { Group, heading, row } from "../controls";
 import { empty, Feature, computer, picker, setDialog, jump, navigation } from "../sections/shared";
-import { Action, close, confirm, loading, run, scroll, field } from "./common";
+import { Action, close, confirm, loading, run, scroll, field } from "../connections/common";
 
 function addPrinter(available: PrintersState["available"]) {
   const [devices, set] = createSignal<PrinterDevice[] | undefined>(undefined);
@@ -61,7 +61,7 @@ function addPrinter(available: PrintersState["available"]) {
             navigation(description || name, "network", () => run("use", name, close), location),
           ),
           ...(!available.length && devices()?.length === 0
-            ? [<view class="text-sm text-muted py-2">{t("settings-printers-none-found")}</view>]
+            ? [<view class="text-body text-muted py-2">{t("settings-printers-none-found")}</view>]
             : []),
           ...(devices()?.map((d) => {
             const label = d.name || d.model || d.uri;
@@ -138,16 +138,16 @@ function supplies(markers: Printer["markers"]) {
       {markers.map(([name, level, color]) => {
         const ink = color.match(/#[\da-f]{6}/i)?.[0] ?? colors.muted;
         return (
-          <view class="grow w-0 items-center gap-3 bg-raised p-3 rounded-[16px]" style={{ minWidth: 142 }}>
+          <view class="grow w-0 items-center gap-3 bg-raised p-3 rounded-group" style={{ minWidth: 142 }}>
             <view
-              class="w-[18px] h-10 shrink-0 rounded-[6px] overflow-hidden flex-col justify-end bg-hover"
+              class="w-[18px] h-10 shrink-0 rounded-small overflow-hidden flex-col justify-end bg-hover"
               style={{ borderWidth: 1, borderColor: colors.line }}
             >
               {level >= 0 && <view class="w-full" style={{ background: ink, height: `${Math.min(level, 100)}%` }} />}
               {level === SOME_LEFT && <view class="w-full h-full" style={{ background: ink, opacity: 0.45 }} />}
             </view>
             <view class="grow min-w-0 flex-col gap-0.5">
-              <view class="truncate text-[13px] text-muted">{name}</view>
+              <view class="truncate text-caption text-muted">{name}</view>
               <view class="font-semibold">
                 {level >= 0
                   ? percentPoints(level)
@@ -167,8 +167,8 @@ function queueItem(job: PrintJob, multiple: boolean) {
   return (
     <view class="items-center gap-3 py-2.5">
       <view class="grow min-w-0 flex-col gap-1">
-        <view class="text-[15px] font-medium truncate">{job.name || t("settings-printers-job-untitled")}</view>
-        <view class="text-sm text-muted truncate">{detail.filter(Boolean).join(" · ")}</view>
+        <view class="text-label font-medium truncate">{job.name || t("settings-printers-job-untitled")}</view>
+        <view class="text-body text-muted truncate">{detail.filter(Boolean).join(" · ")}</view>
       </view>
       {job.mine && !computer().preview && (
         <Action

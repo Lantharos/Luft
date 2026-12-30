@@ -74,8 +74,8 @@ function SymbolArt({ entry, size, app, grid }: SymbolProps) {
 function Attribute(props: { name: string; value: string }) {
   return (
     <view class="flex-row items-center gap-2">
-      <view class="text-[13px] text-muted shrink-0">{props.name}</view>
-      <view class="grow min-w-0 truncate text-right text-[13px] text-text">{props.value}</view>
+      <view class="text-caption text-muted shrink-0">{props.name}</view>
+      <view class="grow min-w-0 truncate text-right text-caption text-text">{props.value}</view>
     </view>
   );
 }
@@ -126,8 +126,8 @@ export function Inspector({ app }: { app: Browser | DetailsModel }) {
                     )}
                   </view>
                 )}
-                <view class="mt-3 text-[17px] font-semibold text-text text-center truncate-middle">{title}</view>
-                {subtitle && <view class="mt-1 text-sm text-muted text-center truncate">{subtitle}</view>}
+                <view class="mt-3 text-label font-semibold text-text text-center truncate-middle">{title}</view>
+                {subtitle && <view class="mt-1 text-body text-muted text-center truncate">{subtitle}</view>}
                 {"recover" in app && (entry || multi) && (
                   <view class="mt-4 items-center justify-center gap-1">
                     {!app.inTrash() &&
@@ -144,12 +144,12 @@ export function Inspector({ app }: { app: Browser | DetailsModel }) {
                 )}
                 {group && group.types.length > 0 && <Contents types={group.types} />}
                 {(entry || size || (parent && selected.length > 0)) && (
-                  <view class="flex-col gap-3 bg-raised rounded-[15px] mt-3 p-3">
+                  <view class="flex-col gap-3 bg-raised rounded-group mt-3 p-3">
                     {size && <Attribute name={t("rover-details-size")} value={size} />}
                     <Details data={snippet} Row={Attribute} />
                     {entry?.modified && <Attribute name={t("rover-sort-modified")} value={entry.modified} />}
                     {entry?.original ? (
-                      <view class="text-[13px] text-muted">{entry.original}</view>
+                      <view class="text-caption text-muted">{entry.original}</view>
                     ) : (
                       parent &&
                       selected.length > 0 && <Attribute name={t("rover-details-where")} value={label(parent)} />
@@ -158,12 +158,12 @@ export function Inspector({ app }: { app: Browser | DetailsModel }) {
                 )}
                 {parent && !selected.length && (
                   <view
-                    class="items-center gap-2 h-11 mt-3 px-3 rounded-[14px] bg-raised hover:bg-hover"
+                    class="items-center gap-2 h-11 mt-3 px-3 rounded-group bg-raised hover:bg-hover"
                     accessibility={{ role: "button", label: t("rover-toolbar-parent") + " " + label(parent) }}
                     onClick={() => app.revealIn(parent.uri, folder.uri)}
                   >
                     <Icon name="arrow-up" size={15} color={colors.muted} />
-                    <view class="grow min-w-0 text-[13px] truncate">{label(parent)}</view>
+                    <view class="grow min-w-0 text-caption truncate">{label(parent)}</view>
                     <Icon name="chevron-right" size={13} color={colors.muted} />
                   </view>
                 )}
@@ -355,8 +355,8 @@ export function Inspect({ app, entry, preview }: Inspection) {
       <view class="items-center gap-3 h-[60px] shrink-0 pl-[18px] pr-3">
         <SymbolArt entry={entry} size={28} app={app} />
         <view class="grow min-w-0 flex-col gap-0.5">
-          <view class="text-sm font-medium truncate-middle">{entry.name}</view>
-          <view class="text-xs text-muted truncate">
+          <view class="text-body font-medium truncate-middle">{entry.name}</view>
+          <view class="text-caption text-muted truncate">
             {() =>
               t(entry.directory ? "rover-quicklook-folder-subtitle" : "rover-quicklook-file-subtitle", {
                 kind: kind(entry),
@@ -424,13 +424,13 @@ function Properties({ app: browser, entry }: { app: Browser; entry: Entry }) {
         const data = result();
         if (!data || data[0] !== entry.uri || data[1]) return <Spinner />;
         const [, , info, error] = data;
-        if (!info) return <view class="text-sm text-muted">{error}</view>;
+        if (!info) return <view class="text-body text-muted">{error}</view>;
         return (
           <view class="flex-col gap-2">
             <view class="justify-center">
               <Art app={browser} entry={entry} height={82} size={52} />
             </view>
-            <view class="text-sm text-muted text-center truncate">{info.location}</view>
+            <view class="text-body text-muted text-center truncate">{info.location}</view>
             <Attribute name={t("rover-properties-kind")} value={kind(entry)} />
             {entry.directory && <MeasuredSize entries={[entry]} />}
             {info.dimensions && (
@@ -457,7 +457,7 @@ function Properties({ app: browser, entry }: { app: Browser; entry: Entry }) {
             )}
             {info.allowed !== null && info.identity && !browser.virtual() && localChild() && (
               <view class="items-center gap-2">
-                <view class="grow text-[13px]">{t("rover-properties-allow-running")}</view>
+                <view class="grow text-caption">{t("rover-properties-allow-running")}</view>
                 <Switch
                   label={t("rover-properties-allow-running")}
                   checked={info.allowed}

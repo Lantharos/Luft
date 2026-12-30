@@ -15,7 +15,7 @@ export function sample(key: string, value: string, title: string, height: number
       }}
     >
       <view
-        class="w-full rounded-[19px] p-[3px] border-[2px]"
+        class="w-full rounded-group p-[3px] border-[2px]"
         style={() => ({
           height,
           borderColor: active() ? colors.text : "#00000000",
@@ -26,7 +26,7 @@ export function sample(key: string, value: string, title: string, height: number
       </view>
       <view class="gap-1.5 items-center">
         {() => active() && <Icon name="check" size={15} />}
-        <view class="text-[15px] font-medium" style={() => ({ color: active() ? colors.text : colors.muted })}>
+        <view class="text-label font-medium" style={() => ({ color: active() ? colors.text : colors.muted })}>
           {label}
         </view>
       </view>

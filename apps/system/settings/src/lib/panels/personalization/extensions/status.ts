@@ -3,8 +3,8 @@ import type { Extension } from '#lib/bindings.js';
 import { policy } from '#lib/state/policy.svelte.js';
 import { extensions } from './extensions.svelte';
 
-import { ORIGINS } from './labels';
-export { PERMISSIONS } from './labels';
+import { ORIGINS } from '../../../../../../schelf/adler/extensions/labels';
+export { PERMISSIONS } from '../../../../../../schelf/adler/extensions/labels';
 
 const PROBLEMS: Record<string, string> = {
 	failed: 'settings-extensions-failed',

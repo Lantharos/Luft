@@ -129,3 +129,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Слабкий. Довші паролі з кількох слів важче вгадати.
 ui-password-strength-fair = Посередній. Ще кілька символів зроблять його надійнішим.
 ui-password-strength-strong = Надійний
+
+## Color picker
+
+ui-color-lightness = Світлота

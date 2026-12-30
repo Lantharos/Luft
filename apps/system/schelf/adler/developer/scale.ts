@@ -1,4 +1,4 @@
-import type { Stats } from '../../../store';
+import type { Stats } from './types';
 
 export type Day = Stats['days'][number];
 

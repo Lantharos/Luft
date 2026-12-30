@@ -16,7 +16,7 @@ import type {
   Trust,
   UsbMode,
   UsbProtection,
-} from "../../src/lib/bindings";
+} from "../types";
 import { adjust, change, Group, heading, read, row, section, toggle } from "../controls";
 import { chooseOption, empty, computer, info, jump, picker, setDialog } from "../sections/shared";
 import { Action, close, confirm, loading, run } from "../connections/common";
@@ -49,9 +49,9 @@ function Safety() {
     if (!summary) return;
     const [title, message] = summary;
     return (
-      <view class="items-center gap-5 p-5 mb-3 rounded-[22px] bg-raised">
+      <view class="items-center gap-5 p-5 mb-3 rounded-group bg-raised">
         <view
-          class="size-[58px] items-center justify-center rounded-[18px]"
+          class="size-[58px] items-center justify-center rounded-group"
           style={() => ({ background: tint(title === "settings-security-protected" ? "home" : "protection") })}
         >
           <Icon
@@ -61,8 +61,8 @@ function Safety() {
           />
         </view>
         <view class="grow min-w-0 flex-col gap-1">
-          <view class="text-[22px] font-semibold">{t(title)}</view>
-          <view class="text-sm text-muted">{t(message)}</view>
+          <view class="text-title font-semibold">{t(title)}</view>
+          <view class="text-body text-muted">{t(message)}</view>
         </view>
       </view>
     );
@@ -78,7 +78,7 @@ export function ask(title: string, description: string, label: string, op: strin
       onClose={close}
       actions={<Action label={t(label)} op={op} data={() => data} primary done={close} />}
     >
-      <view class="text-sm text-muted">{t(description)}</view>
+      <view class="text-body text-muted">{t(description)}</view>
     </Dialog>
   ));
 }
@@ -111,7 +111,7 @@ export function control(
   );
 }
 export function note(text: Child) {
-  return <view class="text-sm text-muted">{text}</view>;
+  return <view class="text-body text-muted">{text}</view>;
 }
 
 function shared(item: Shared) {
@@ -135,12 +135,12 @@ function shared(item: Shared) {
       {item.app?.icon ? (
         <image class="size-8 shrink-0" src={item.app.icon} fit="contain" />
       ) : (
-        <view class="size-8 shrink-0 items-center justify-center rounded-[10px] bg-hover">
+        <view class="size-8 shrink-0 items-center justify-center rounded-row bg-hover">
           <Icon name={item.kind === "windows-private" ? "app-window" : "monitor-up"} size={18} />
         </view>
       )}
       <view class="grow min-w-0 flex-col gap-1">
-        <view class="font-medium text-[15px] truncate">{app}</view>
+        <view class="font-medium text-label truncate">{app}</view>
         {note(details.join(" · "))}
       </view>
       <Button label={t("settings-sharing-revoke")} onClick={revoke} />
@@ -187,7 +187,7 @@ function contents() {
       {["program", "failure", "stack", "system", "install"].map((key) =>
         note(t("settings-crash-reports-holds-" + key)),
       )}
-      <view class="text-sm font-medium">{t("settings-crash-reports-never-holds")}</view>
+      <view class="text-body font-medium">{t("settings-crash-reports-never-holds")}</view>
     </Dialog>
   ));
 }
@@ -277,7 +277,7 @@ function UsbControls() {
         <Group spaced>
           <view class="items-center gap-4 py-3">
             <view class="flex-col grow min-w-0 gap-1">
-              <view class="text-[15px] font-medium">{t("settings-usb-mode")}</view>
+              <view class="text-label font-medium">{t("settings-usb-mode")}</view>
               {note(t(managed() ? "ui-row-managed" : "settings-usb-mode-" + mode + "-description"))}
             </view>
             {managed() ? (
@@ -298,7 +298,7 @@ function UsbControls() {
         </Group>
         {waiting.length > 0 && (
           <>
-            <view class="pt-5 pb-2.5 pl-1.5 text-[17px] font-semibold">
+            <view class="pt-5 pb-2.5 pl-1.5 text-label font-semibold">
               {t("settings-usb-waiting-count", { count: waiting.length })}
             </view>
             <Group>

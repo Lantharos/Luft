@@ -75,7 +75,7 @@ export function openCloud(entry: Entry) {
   if (drive && drive.state !== "ready" && (doc || state(entry) === "online")) {
     show(() => (
       <Dialog title={drive.name} onClose={close}>
-        <view class="text-sm">{t("rover-cloud-unreachable")}</view>
+        <view class="text-body">{t("rover-cloud-unreachable")}</view>
       </Dialog>
     ));
     return true;

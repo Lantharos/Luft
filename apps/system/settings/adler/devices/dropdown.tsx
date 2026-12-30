@@ -45,7 +45,7 @@ export function dropdown<T extends string | number>(
           <view class="flex-col shrink-0" style={() => ({ y: -36 * first() })}>
             {options.map((option, i) => (
               <view
-                class="h-9 items-center gap-2 px-2 rounded-[9px] text-sm hover:bg-hover"
+                class="h-9 items-center gap-2 px-2 rounded-small text-body hover:bg-hover"
                 style={() => ({ background: highlight() === i ? colors.selected : undefined })}
                 accessibility={{ role: "menuitem", label: option.label, checked: i === index() }}
                 onClick={() => commit(i)}
@@ -69,7 +69,7 @@ export function dropdown<T extends string | number>(
       accessibility={() => ({ role: "button", label: label + " " + (options[index()]?.label ?? "") })}
       onClick={() => show(true)}
     >
-      <view class="grow min-w-0 text-sm truncate" style={{ color: wide ? colors.text : colors.muted }}>
+      <view class="grow min-w-0 text-body truncate" style={{ color: wide ? colors.text : colors.muted }}>
         {() => options[index()]?.label}
       </view>
       <MenuChevron open={open} size={14} />

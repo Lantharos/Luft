@@ -1,4 +1,4 @@
-import type { CalendarInfo, CalendarProblem } from '../../../../bindings.js';
+import type { CalendarInfo, CalendarProblem } from '../../src/lib/bindings.js';
 
 export const NAMED = [
 	{ color: '#4f7cff', name: 'settings-calendars-color-blue' },

@@ -1,5 +1,5 @@
 import { t } from '@luft/i18n';
-import type { Role } from '../../store';
+import type { Role } from '../../../../../adler/developer/types';
 
 const ROLES: Record<Role, string> = {
 	owner: 'developer-role-owner',

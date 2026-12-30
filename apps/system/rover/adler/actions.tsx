@@ -259,7 +259,7 @@ function Menu({
           <>
             {i > 0 && item.divider && <view class="h-px mx-2 my-1 bg-line shrink-0" />}
             <view
-              class="h-[34px] shrink-0 items-center px-2.5 gap-2.5 rounded-[9px] hover:bg-hover"
+              class="h-[34px] shrink-0 items-center px-2.5 gap-2.5 rounded-small hover:bg-hover"
               style={() => ({ background: highlight() === i ? colors.selected : undefined })}
               accessibility={{ role: "menuitem", label: item.label }}
               onHover={(over) => {
@@ -270,7 +270,7 @@ function Menu({
               onClick={() => activate(item, i)}
             >
               {item.icon ? <Icon name={item.icon} size={15} /> : <view class="w-[15px]" />}
-              <view class="grow min-w-0 text-sm truncate">{item.label}</view>
+              <view class="grow min-w-0 text-body truncate">{item.label}</view>
               {"submenu" in item && <MenuChevron side="right" open={() => child.active() === i} />}
               {"submenu" in item &&
                 (() =>
@@ -280,7 +280,7 @@ function Menu({
                   ) : (
                     <Menu app={app} choices={item.submenu} parent={child} />
                   )))}
-              {item.hint && <view class="text-muted text-[12px]">{item.hint}</view>}
+              {item.hint && <view class="text-muted text-caption">{item.hint}</view>}
             </view>
           </>
         ))
@@ -295,7 +295,7 @@ function Menu({
             }}
           >
             <Icon name="view-grid" size={15} />
-            <view class="grow min-w-0 text-sm truncate">{t("rover-more-icon-size")}</view>
+            <view class="grow min-w-0 text-body truncate">{t("rover-more-icon-size")}</view>
             <view class="items-center">
               <IconButton
                 icon="minus"
@@ -426,7 +426,7 @@ export function FileDialogs({ app }: { app: Browser }) {
           onClose={app.close}
           actions={<Button label={t("ui-dialog-close")} onClick={app.close} />}
         >
-          <view class="text-sm">{state.message.startsWith("rover-") ? t(state.message) : state.message}</view>
+          <view class="text-body">{state.message.startsWith("rover-") ? t(state.message) : state.message}</view>
         </Dialog>
       );
     if (state.type === "empty")
@@ -448,7 +448,7 @@ export function FileDialogs({ app }: { app: Browser }) {
             </>
           }
         >
-          <view class="text-sm">
+          <view class="text-body">
             {t(state.all ? "rover-empty-trash-description" : "rover-delete-forever-description")}
           </view>
         </Dialog>

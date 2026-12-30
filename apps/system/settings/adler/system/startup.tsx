@@ -1,5 +1,5 @@
 import { Button, Dialog, t } from "@luft/kontur";
-import type { Trust } from "../../src/lib/bindings";
+import type { Trust } from "../types";
 import { Group, heading, row } from "../controls";
 import { computer, info, jump } from "../sections/shared";
 import { scroll } from "../connections/common";
@@ -38,22 +38,22 @@ function instructions(code: string, removing: boolean) {
       }
     >
       <view class="flex-col items-center gap-1">
-        <view class="text-[30px] tabular-nums font-semibold">{code.slice(0, 4) + " " + code.slice(4)}</view>
-        <view class="text-sm text-muted">{t("settings-secure-boot-code-hint")}</view>
+        <view class="text-page tabular-nums font-semibold">{code.slice(0, 4) + " " + code.slice(4)}</view>
+        <view class="text-body text-muted">{t("settings-secure-boot-code-hint")}</view>
       </view>
       {scroll(
         <>
-          <view class="text-sm text-muted">{t("settings-secure-boot-steps-description")}</view>
+          <view class="text-body text-muted">{t("settings-secure-boot-steps-description")}</view>
           {steps.map((value, i) => (
             <view class="gap-3">
-              <view class="text-muted text-sm font-semibold">{i + 1}</view>
-              <view class="grow min-w-0 text-sm">{value}</view>
+              <view class="text-muted text-body font-semibold">{i + 1}</view>
+              <view class="grow min-w-0 text-body">{value}</view>
             </view>
           ))}
-          <view class="text-sm text-muted">
+          <view class="text-body text-muted">
             {t("settings-secure-boot-wrong-code", { error: "Password doesn't match", ok: "OK" })}
           </view>
-          <view class="text-sm text-muted">
+          <view class="text-body text-muted">
             {t(removing ? "settings-security-key-steps-remove-missed" : "settings-secure-boot-missed-note")}
           </view>
         </>,
@@ -107,9 +107,9 @@ function enrollment(state: StartupState, encrypted: boolean, pending: boolean) {
           </>
         }
       >
-        <view class="text-sm">{t(detail)}</view>
+        <view class="text-body">{t(detail)}</view>
         {state.startup.withoutKey && (
-          <view class="text-sm text-muted">
+          <view class="text-body text-muted">
             {t(encrypted ? "settings-secure-boot-without-key" : "settings-secure-boot-without-key-unencrypted")}
           </view>
         )}
@@ -140,9 +140,9 @@ function remove(keys: string[]) {
           </>
         }
       >
-        <view class="text-sm text-muted">{t("settings-security-key-steps-remove-description")}</view>
+        <view class="text-body text-muted">{t("settings-security-key-steps-remove-description")}</view>
         {scroll(
-          keys.map((key) => <view class="text-sm font-medium">{key}</view>),
+          keys.map((key) => <view class="text-body font-medium">{key}</view>),
           Math.min(160, keys.length * 40),
         )}
         {job.message}
@@ -200,10 +200,10 @@ export function startupControls(state: StartupState, encrypted: boolean) {
         {antiCheat.requirements.length > 0 && (
           <view class="gap-3 py-3 items-center flex-wrap">
             <view class="flex-col grow w-0 min-w-[180px] gap-1">
-              <view class="font-medium text-[15px]">
+              <view class="font-medium text-label">
                 {t(missing ? "settings-security-anti-cheat" : "settings-security-anti-cheat-ready")}
               </view>
-              <view class="text-sm text-muted">
+              <view class="text-body text-muted">
                 {key.removingOtherKeys
                   ? t("settings-security-anti-cheat-removing")
                   : missing ||

@@ -1,4 +1,4 @@
-import { channelOf } from './channel';
+import { channelOf } from '../../../../../adler/connections/network/channel';
 import Wifi from '@luft/symbols/icons/wifi';
 import WifiLow from '@luft/symbols/icons/wifi-low';
 import WifiZero from '@luft/symbols/icons/wifi-zero';

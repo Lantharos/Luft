@@ -125,3 +125,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Feble. Les contrasenyes més llargues amb diverses paraules són més difícils d’endevinar.
 ui-password-strength-fair = Acceptable. Si hi afegiu uns quants caràcters més, serà més forta.
 ui-password-strength-strong = Forta
+
+## Color picker
+
+ui-color-lightness = Lluminositat

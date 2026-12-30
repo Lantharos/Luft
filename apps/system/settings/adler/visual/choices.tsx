@@ -32,15 +32,15 @@ export function toggleTile(id: string, icon: string, checked: () => boolean, set
   const on = createMemo(checked);
   return (
     <view
-      class="group grow w-0 gap-3 pl-3.5 pr-4 py-2.5 items-center rounded-[18px] bg-raised hover:bg-hover"
+      class="group grow w-0 gap-3 pl-3.5 pr-4 py-2.5 items-center rounded-group bg-raised hover:bg-hover"
       style={{ minHeight: 60, minWidth: 174, pressed: { background: colors.selected } }}
       accessibility={() => ({ role: "switch", label, checked: on() })}
       onClick={() => set(!on())}
     >
       {tileIcon(icon, on)}
       <view class="grow min-w-0 flex-col gap-0.5">
-        <view class="text-sm font-medium">{label}</view>
-        {description && <view class="text-[12.5px] text-muted">{t(description)}</view>}
+        <view class="text-body font-medium">{label}</view>
+        {description && <view class="text-caption text-muted">{t(description)}</view>}
       </view>
     </view>
   );
@@ -50,14 +50,14 @@ export function actionCard(id: string, icon: string, onClick: () => void, conten
   const title = t(id);
   return (
     <view
-      class="grow w-0 flex-col justify-center gap-2 p-4 bg-raised rounded-[18px] hover:bg-hover"
+      class="grow w-0 flex-col justify-center gap-2 p-4 bg-raised rounded-group hover:bg-hover"
       style={{ minHeight: 60, minWidth: 190, pressed: { background: colors.selected } }}
       accessibility={{ role: "button", label: title }}
       onClick={onClick}
     >
       <view class="items-center gap-2">
         <Icon name={icon} size={16} color={colors.muted} />
-        <view class="grow min-w-0 truncate text-[13px] text-muted">{title}</view>
+        <view class="grow min-w-0 truncate text-caption text-muted">{title}</view>
         <Icon name="chevron-right" size={14} color={colors.muted} />
       </view>
       {content}
@@ -85,15 +85,15 @@ export function showcase<T extends string>(
   return (
     <view class="gap-3" onLayout={(width) => stack(width < 480)} style={() => ({ direction: stacked() ? "column" : "row" })}>
       <view
-        class="bg-raised h-[160px] rounded-[14px] overflow-hidden"
+        class="bg-raised h-[160px] rounded-group overflow-hidden"
         onLayout={(w) => resize(w)}
         style={() => ({ width: stacked() ? "100%" : 0, grow: stacked() ? 0 : 1 })}
       >
-        {() => wallpaper() && <image class="absolute inset-0 w-full h-full rounded-[14px]" src={wallpaper()!} fit="cover" />}
+        {() => wallpaper() && <image class="absolute inset-0 w-full h-full rounded-group" src={wallpaper()!} fit="cover" />}
         {() => width() > 0 && preview(shown(), width())}
       </view>
       <view
-        class="flex-col gap-1 justify-center bg-raised p-1 rounded-[16px]"
+        class="flex-col gap-1 justify-center bg-raised p-1 rounded-group"
         style={() => ({ width: stacked() ? "100%" : "40%" })}
       >
         {items.map(({ value, label, icon }) => {
@@ -101,7 +101,7 @@ export function showcase<T extends string>(
           const text = t(label);
           return (
             <view
-              class="px-3 gap-3 items-center rounded-[12px]"
+              class="px-3 gap-3 items-center rounded-row"
               style={() => ({
                 minHeight: 48,
                 background: active() ? colors.selected : shown() === value ? colors.hover : undefined,

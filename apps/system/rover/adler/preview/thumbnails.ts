@@ -1,5 +1,5 @@
 import { after, createEffect, createSignal, displaysOn, feed, forgetImage, onCleanup, post } from "@lantharos/adler";
-import { APP_BUNDLES } from "../../src/lib/utils/classify";
+import { APP_BUNDLES } from "../files/classify";
 import { path } from "../connections/state";
 import type { Entry } from "../model";
 

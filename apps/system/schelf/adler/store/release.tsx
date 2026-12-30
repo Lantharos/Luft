@@ -16,7 +16,7 @@ export function Availability({ page, show, installed }: ReleaseProps & { install
         <view class="items-center gap-3">
           <view class="flex-col gap-1 grow min-w-0">
             <view class="font-semibold">{t("app-replaced", { name: next.app.name })}</view>
-            {next.note && <view class="text-sm text-muted">{next.note}</view>}
+            {next.note && <view class="text-body text-muted">{next.note}</view>}
           </view>
           <Button
             label={t("app-replaced-open", { name: next.app.name })}
@@ -63,29 +63,29 @@ export function Release({ page, readText }: { page: Product; readText: (title: s
         title &&
         (notes.length > 160 || notes.includes("\n") ? (
           <view
-            class="items-center gap-3 h-[56px] px-4 bg-raised rounded-[16px] hover:bg-hover active:bg-selected"
+            class="items-center gap-3 h-[56px] px-4 bg-raised rounded-group hover:bg-hover active:bg-selected"
             accessibility={{ role: "button", label: title }}
             onClick={() => readText(title, notes)}
           >
-            <view class="grow text-[15px] font-medium truncate">{title}</view>
+            <view class="grow text-label font-medium truncate">{title}</view>
             <Icon name="chevron-right" size={15} color={colors.muted} />
           </view>
         ) : (
           <view class="flex-col gap-2">
-            <view class="text-[17px] font-semibold" accessibility={{ role: "heading" }}>
+            <view class="text-label font-semibold" accessibility={{ role: "heading" }}>
               {title}
             </view>
-            <view class="text-[15px]">{notes}</view>
+            <view class="text-label">{notes}</view>
           </view>
         ))}
       {source && (
         <view class="flex-col gap-2.5">
-          <view class="text-[17px] font-semibold pl-1.5" accessibility={{ role: "heading" }}>
+          <view class="text-label font-semibold pl-1.5" accessibility={{ role: "heading" }}>
             {t("app-provenance")}
           </view>
-          <view class="flex-col gap-2 bg-raised rounded-[16px] p-4">
+          <view class="flex-col gap-2 bg-raised rounded-group p-4">
             <view>{t(built ? "app-provenance-built" : "app-provenance-uploaded")}</view>
-            <view class="text-sm text-muted">
+            <view class="text-body text-muted">
               {!built
                 ? t("app-provenance-uploaded-description")
                 : !repository

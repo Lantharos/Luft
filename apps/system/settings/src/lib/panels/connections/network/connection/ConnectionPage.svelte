@@ -12,7 +12,7 @@
 	import { describeLive } from './live/live';
 	import LiveFacts from './live/LiveFacts.svelte';
 	import LiveHero from './live/LiveHero.svelte';
-	import { macChoice, prepare, type Target } from './profile';
+	import { macChoice, prepare, type Target } from '../../../../../../adler/connections/network/mac';
 	import AddressesCard from './settings/AddressesCard.svelte';
 	import NetworkCard from './settings/NetworkCard.svelte';
 	import { checkProfile } from './validate';

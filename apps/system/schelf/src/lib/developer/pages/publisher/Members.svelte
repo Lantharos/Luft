@@ -9,7 +9,7 @@
 	import { approvals } from '../../state/approval.svelte';
 	import { developer } from '../../state/developer.svelte';
 	import { reads } from '../../state/reads';
-	import type { DashboardPublisher, Member, SentInvite } from '../../store';
+	import type { DashboardPublisher, Member, SentInvite } from '../../../../../adler/developer/types';
 	import InviteMemberDialog from './InviteMemberDialog.svelte';
 	import { roleName } from './roles';
 

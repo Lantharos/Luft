@@ -1,6 +1,6 @@
 import { createSignal } from "@lantharos/adler";
 import { Dialog, Switch, t } from "@luft/kontur";
-import type { Enterprise, WifiNetwork, Security } from "../../../src/lib/bindings";
+import type { Enterprise, WifiNetwork, Security } from "../../types";
 import { segment, row } from "../../controls";
 import { dropdown } from "../../devices/dropdown";
 import { setDialog } from "../../sections/shared";
@@ -12,7 +12,7 @@ function certificate(purpose: string, label: string, initial: string | null = nu
     row(
       t(label),
       <view class="gap-2 items-center">
-        <view class="text-sm text-muted truncate" style={{ maxWidth: 150 }}>
+        <view class="text-body text-muted truncate" style={{ maxWidth: 150 }}>
           {() => get()?.split("/").pop()}
         </view>
         <Action<string | null>

@@ -23,4 +23,3 @@ settings-time-picker = { $label }, { $time }
 settings-time-picker-hour = Óra
 settings-time-picker-minute = Perc
 
-settings-color-lightness = Világosság

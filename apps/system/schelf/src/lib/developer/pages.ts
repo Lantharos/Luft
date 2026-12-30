@@ -1,5 +1,5 @@
 import { t } from '@luft/i18n';
-import type { Project } from './store';
+import type { Project } from '../../../adler/developer/types';
 
 export type ProjectTab = 'overview' | 'releases' | 'stats' | 'channels' | 'people' | 'files';
 export type PublisherPage = 'tools' | 'members' | 'verification' | 'domain';

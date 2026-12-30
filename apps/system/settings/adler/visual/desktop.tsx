@@ -10,9 +10,9 @@ import {
   type Layout,
   type Bars,
   type StoredArrangement,
-} from "../../../../../packages/web/taskbar/src/index";
-import { paint, scene } from "../sections/taskbar/scene";
-import { Targets, type Editor } from "../sections/taskbar/arrange";
+} from "@luft/taskbar";
+import { paint, scene } from "../taskbar/scene";
+import { Targets, type Editor } from "../taskbar/arrange";
 import { read } from "../controls";
 export function currentWallpaper() {
   const suffix = read("interface.color-scheme") === "prefer-dark" ? "-dark" : "";
@@ -48,7 +48,7 @@ export function Desktop({
   const shown = createMemo(() => !compact && read<boolean>("luft.taskbar-shown"));
   return (
     <view
-      class="relative items-center justify-center bg-raised rounded-[14px] overflow-hidden group"
+      class="relative items-center justify-center bg-raised rounded-group overflow-hidden group"
       style={{ grow: 1.35, width: 0 }}
       onClick={open}
       accessibility={open ? { role: "button", label: t("settings-page-wallpaper") } : undefined}
@@ -56,7 +56,7 @@ export function Desktop({
       {() =>
         path() ? (
           <image
-            class="absolute inset-0 w-full h-full rounded-[14px]"
+            class="absolute inset-0 w-full h-full rounded-group"
             style={open ? { groupHover: { opacity: 0.9 } } : undefined}
             src={path()!}
             fit="cover"
@@ -115,7 +115,7 @@ function Taskbars({ editor }: { editor?: Editor }) {
               return (
                 <>
                   {bar.shape === "separate" && (
-                    <view class="absolute rounded-[7px]" style={{ x, y, width, height, ...paint(bar.look, edge) }} />
+                    <view class="absolute rounded-small" style={{ x, y, width, height, ...paint(bar.look, edge) }} />
                   )}
                   {handle && (
                     <view class="absolute items-center justify-center" style={handle}>

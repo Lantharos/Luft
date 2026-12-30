@@ -91,7 +91,7 @@ function Status({ app }: { app: Browser }) {
   return (
     <view class="items-center gap-4 h-[39px] px-6 shrink-0">
       <view class="absolute top-0 left-0 right-0 h-px bg-line" />
-      <view class="text-[13px] text-muted grow min-w-0 truncate">
+      <view class="text-caption text-muted grow min-w-0 truncate">
         {() => {
           const count = app.files().length;
           const entries = app.selectedEntries();
@@ -103,7 +103,7 @@ function Status({ app }: { app: Browser }) {
             : t("rover-status-selected", selection);
         }}
       </view>
-      <view class="text-[13px] text-muted">
+      <view class="text-caption text-muted">
         {() => {
           const size = app.folder()?.free;
           return size && t("rover-status-free", { size });
@@ -163,7 +163,7 @@ export function Main() {
                   </>
                 }
               >
-                <view class="text-sm">{t("rover-closing-description")}</view>
+                <view class="text-body">{t("rover-closing-description")}</view>
               </Dialog>
             )
           }

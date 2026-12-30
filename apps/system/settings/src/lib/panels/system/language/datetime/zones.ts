@@ -1,5 +1,5 @@
 import { i18n } from '@luft/i18n';
-export { city, dayPeriods, offsetLabel, offsetMinutes, toEpoch, wallTime } from './wall';
+export { city, dayPeriods, offsetLabel, offsetMinutes, toEpoch, wallTime } from '../../../../../../adler/language/wall';
 
 const timeFormatters = new Map<string, Intl.DateTimeFormat>();
 const regionNames = new Map<string, Intl.DisplayNames>();

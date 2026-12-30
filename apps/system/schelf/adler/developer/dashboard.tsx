@@ -11,7 +11,7 @@ import type {
   PublisherTools,
   Release,
   VerificationState,
-} from "../../src/lib/developer/store.ts";
+} from "./types.ts";
 import { day } from "../store/data.ts";
 import { resource } from "./resources.ts";
 import { change, type Query } from "./change.tsx";
@@ -27,7 +27,7 @@ export interface DashboardPage extends Query {
   tab?: ProjectTab;
 }
 export function Heading({ title }: { title: string }) {
-  return <view class="text-lg font-semibold mt-3">{title}</view>;
+  return <view class="text-label font-semibold mt-3">{title}</view>;
 }
 export function Line({
   title,
@@ -42,14 +42,14 @@ export function Line({
 }) {
   return (
     <view
-      class="px-3 py-2.5 gap-3 rounded-xl items-center"
+      class="px-3 py-2.5 gap-3 rounded-row items-center"
       style={onClick ? tw("hover:bg-hover") : undefined}
       accessibility={onClick ? { role: "button", label: title } : undefined}
       onClick={onClick}
     >
       <view class="flex-col grow min-w-0 gap-1">
         <view class="font-medium truncate">{title}</view>
-        {detail && <view class="text-sm text-muted">{detail}</view>}
+        {detail && <view class="text-body text-muted">{detail}</view>}
       </view>
       {children}
       {onClick && <Icon name="go-next" size={16} />}
@@ -70,7 +70,7 @@ export function Loaded({ page, render }: { page: Query; render: (data: unknown) 
       {() =>
         problem() && (
           <view class="gap-3 items-center">
-            <view class="text-sm text-muted grow min-w-0">{content() ? t("developer-offline-cached") : problem()}</view>
+            <view class="text-body text-muted grow min-w-0">{content() ? t("developer-offline-cached") : problem()}</view>
             <Button label={t("developer-try-again")} onClick={refresh} busy={loading} />
           </view>
         )
@@ -317,7 +317,7 @@ function Team({ team, publisher }: { team: Members; publisher: DashboardPublishe
 }
 export function Tools({ tools }: { tools: ProjectTool[] }) {
   return (
-    <view class="flex-col bg-raised rounded-2xl p-1">
+    <view class="flex-col bg-raised rounded-group p-1">
       {tools.map((tool) => (
         <Line
           title={tool.name}
@@ -353,7 +353,7 @@ export function People({ people, id }: { people: ChannelAccess; id: string }) {
   return (
     <>
       <view class="items-center gap-3 px-3">
-        <view class="grow min-w-0 text-sm text-muted">{!people.invites.length && t("developer-people-nobody")}</view>
+        <view class="grow min-w-0 text-body text-muted">{!people.invites.length && t("developer-people-nobody")}</view>
         <Button
           label={t("developer-invite")}
           onClick={() =>

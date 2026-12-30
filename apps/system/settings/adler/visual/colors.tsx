@@ -1,6 +1,6 @@
 import { colors } from "@luft/kontur";
 import { change, Group, options, read, toggle } from "../controls";
-import { schedule } from "../devices/clock";
+import { schedule } from "../language/clock";
 import { Accent } from "./accent";
 import { showcase } from "./choices";
 import { sampleWindows } from "./themes";

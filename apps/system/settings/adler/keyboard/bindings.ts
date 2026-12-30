@@ -1,7 +1,7 @@
 import { feed, type Key } from "@lantharos/adler";
 import { t } from "@luft/kontur";
-import type { Shortcut, Extension } from "../../src/lib/bindings";
-import { canonical, formatKeys, sameAccelerators, typesText } from "../../src/lib/panels/devices/input/shortcuts/keys/format";
+import type { Shortcut, Extension } from "../types";
+import { canonical, formatKeys, sameAccelerators, typesText } from "./format";
 import { run } from "../connections/common";
 import { computer } from "../sections/shared";
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { Row } from '@luft/ui';
-	import type { CustomDomainState } from '../store';
+	import type { CustomDomainState } from '../../../../adler/developer/types';
 	import CopyLine from './CopyLine.svelte';
 	import { since } from '../format';
 

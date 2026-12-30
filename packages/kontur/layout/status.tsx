@@ -11,7 +11,7 @@ export function Empty({ icon, title, action }: { icon: string; title: string; ac
   return (
     <view class="grow flex-col items-center justify-center gap-4 py-16 px-6">
       <Icon name={icon} size={36} color={colors.muted} />
-      <view class="text-[15px] font-medium text-muted text-center">{title}</view>
+      <view class="text-label font-medium text-muted text-center">{title}</view>
       {action}
     </view>
   );

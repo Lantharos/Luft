@@ -3,7 +3,7 @@
 	import { tick } from 'svelte';
 	import Check from '@luft/symbols/icons/check';
 	import { Dialog, SearchField } from '@luft/ui';
-	import type { Source } from './sources';
+	import type { Source } from '../../../../../../adler/keyboard/source';
 
 	interface Props {
 		sources: Source[];

@@ -52,7 +52,7 @@ function Surface(props: SurfaceProps & { artwork?: boolean }) {
       onClick={props.onClose}
     >
       <view
-        class="flex-col rounded-[20px] bg-surface text-text"
+        class="flex-col rounded-dialog bg-surface text-text"
         style={{
           ...enter(0, 16, 0.95, 290),
           width: props.width,
@@ -67,7 +67,7 @@ function Surface(props: SurfaceProps & { artwork?: boolean }) {
         onClick={() => {}}
         accessibility={{ role: "dialog", label: props.title }}
       >
-        {props.artwork && <view class="absolute inset-0 bg-raised rounded-[20px]" />}
+        {props.artwork && <view class="absolute inset-0 bg-raised rounded-dialog" />}
         {props.children}
       </view>
     </view>
@@ -88,7 +88,7 @@ export function Dialog(props: DialogProps) {
   return (
     <Surface title={props.title} width={widths[props.size ?? "small"]} onClose={props.onClose}>
       <view class="items-center gap-2" style={{ margin: [-4, -6, 0, 0] }}>
-        <view class="grow min-w-0 truncate text-[19px] font-semibold" accessibility={{ role: "heading" }}>
+        <view class="grow min-w-0 truncate text-title font-semibold" accessibility={{ role: "heading" }}>
           {props.title}
         </view>
         <IconButton icon="x" size={16} label={t("ui-dialog-close")} onClick={props.onClose} />

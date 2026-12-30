@@ -1,7 +1,7 @@
 import { createSignal, feed } from "@lantharos/adler";
 import { Button, colors, Icon, IconButton, Switch, TextField, t } from "@luft/kontur";
-import type { AppSound, SoundSet } from "../../src/lib/bindings";
-import { SOUND_GROUPS } from "../../src/lib/panels/devices/sound/system/catalog";
+import type { AppSound, SoundSet } from "../types";
+import { SOUND_GROUPS } from "./catalog";
 import { Group, change, heading, read, row, toggle } from "../controls";
 import { loading, run } from "../connections/common";
 import { Slider } from "../devices/brightness";
@@ -37,7 +37,7 @@ export function Effects({ open, visible }: Navigation) {
         {() =>
           read("loudness.event-sounds") && (
             <view class="items-center py-2 gap-5">
-              <view class="text-[15px]">{t("settings-sound-volume")}</view>
+              <view class="text-label">{t("settings-sound-volume")}</view>
               <Slider
                 label={t("settings-sound-system-volume")}
                 current={() => read<number>("sounds.volume")}
@@ -125,13 +125,13 @@ export function CustomSounds() {
     );
   };
   const error = (name: string) => () =>
-    failure()?.name === name && <view class="text-sm text-muted">{failure()!.message}</view>;
+    failure()?.name === name && <view class="text-body text-muted">{failure()!.message}</view>;
   return (
     <>
-      <view class="items-center flex-wrap gap-3 p-4 bg-raised rounded-[16px]">
+      <view class="items-center flex-wrap gap-3 p-4 bg-raised rounded-group">
         <view class="grow w-0 min-w-[200px] flex-col gap-1">
-          <view class="font-semibold text-[17px]">{t("settings-sound-set-folder")}</view>
-          <view class="text-sm text-muted">{() => result() || t("settings-sound-set-folder-description")}</view>
+          <view class="font-semibold text-label">{t("settings-sound-set-folder")}</view>
+          <view class="text-body text-muted">{() => result() || t("settings-sound-set-folder-description")}</view>
         </view>
         {() =>
           count() > 0 && (
@@ -162,8 +162,8 @@ export function CustomSounds() {
                 <>
                   <view class="items-center gap-3 py-2.5">
                     <view class="grow min-w-0 flex-col gap-1">
-                      <view class="text-[15px]">{label}</view>
-                      <view class="text-sm text-muted truncate">
+                      <view class="text-label">{label}</view>
+                      <view class="text-body text-muted truncate">
                         {() => file()?.split("/").pop() || t("settings-sound-default")}
                       </view>
                     </view>
@@ -213,7 +213,7 @@ export function NotificationSounds() {
         onChange={search}
         leading={<Icon name="search" color={colors.muted} />}
       />
-      {() => problem() && <view class="text-sm text-muted py-2">{problem()}</view>}
+      {() => problem() && <view class="text-body text-muted py-2">{problem()}</view>}
       {() => {
         const all = items();
         if (!all) return !problem() && !preview() && loading();

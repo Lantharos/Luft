@@ -15,7 +15,7 @@
 	import { app } from '#lib/state/app.svelte.js';
 	import { KESTREL_SCHEMA, useSettings } from '#lib/state/gsettings.svelte.js';
 	import { currentWallpaper } from '#lib/state/wallpaper.svelte.js';
-	import { GAPS, LAYOUTS, MODES, NEW_WINDOWS, TILING_KEYS, type TilingSettings } from './options';
+	import { GAPS, LAYOUTS, MODES, NEW_WINDOWS, TILING_KEYS, type TilingSettings } from '../../../../../adler/windows/options';
 	import TilingPreview from './TilingPreview.svelte';
 
 	const tiling = useSettings<TilingSettings>(KESTREL_SCHEMA, TILING_KEYS);

@@ -5,7 +5,7 @@
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { waitForPerson, type Known, type Network, type NetworkType } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
-	import type { Target } from '../connection/profile';
+	import type { Target } from '../../../../../../adler/connections/network/mac';
 	import { linkLabel } from '../describe';
 
 	interface Props {

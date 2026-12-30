@@ -17,7 +17,7 @@ import Usb from '@luft/symbols/icons/usb';
 import Volume2 from '@luft/symbols/icons/volume-2';
 import { i18n, t } from '@luft/i18n';
 import type { Permissions } from '#lib/bindings.js';
-import { permissionRows, type PermissionRow } from './permissionRows';
+import { permissionRows, type PermissionRow } from '../../../adler/permissions/rows';
 
 const icons = {
 	'app-window': AppWindow,

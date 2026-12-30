@@ -4,6 +4,8 @@ export { colors, paletteColor } from "./theme/colors.ts";
 export { bytes, formats, language, percent, percentPoints, t } from "./theme/locale.ts";
 export { enter, press, squeeze, type Transition } from "./theme/motion.ts";
 
+export { ColorDialog } from "./color/dialog.tsx";
+
 export { Button } from "./controls/button.tsx";
 export { Checkbox } from "./controls/checkbox.tsx";
 export { Icon } from "./controls/icon.tsx";

@@ -1,7 +1,7 @@
 import { batch, createSignal } from "@lantharos/adler";
 import { IconButton, Spinner, TextField, t } from "@luft/kontur";
-import type { Profile, Security, Wireless } from "../../../src/lib/bindings";
-import { macChoice } from "../../../src/lib/panels/connections/network/connection/profile";
+import type { Profile, Security, Wireless } from "../../types";
+import { macChoice } from "./mac";
 import { row } from "../../controls";
 import { dropdown } from "../../devices/dropdown";
 import { dialog } from "../../sections/shared";
@@ -37,11 +37,11 @@ export function linkSettings(profile: Profile) {
       <>
         {row(label, <view class="w-[280px] min-w-0">{dropdown(label, options, mode, setMode, true, 280)}</view>)}
         {() => mode() === "custom" && mac.render()}
-        {() => badMac() && <view class="text-muted text-sm">{t("settings-network-error-mac")}</view>}
+        {() => badMac() && <view class="text-muted text-body">{t("settings-network-error-mac")}</view>}
         {mtu.render()}
         {() =>
           badMtu() && (
-            <view class="text-muted text-sm">{t("settings-network-error-mtu", { lowest: 576, highest: 9000 })}</view>
+            <view class="text-muted text-body">{t("settings-network-error-mtu", { lowest: 576, highest: 9000 })}</view>
           )
         }
       </>
@@ -120,7 +120,7 @@ export function wifiSettings(path: string, original: Wireless) {
         {() =>
           protectedNetwork() && (
             <view class="flex-col gap-1">
-              <view class="text-sm text-muted">{label}</view>
+              <view class="text-body text-muted">{label}</view>
               <view class="items-center gap-2">
                 {() => (
                   <TextField
@@ -147,10 +147,10 @@ export function wifiSettings(path: string, original: Wireless) {
                   )
                 }
               </view>
-              {() => problem() && <view class="text-muted text-sm">{problem}</view>}
+              {() => problem() && <view class="text-muted text-body">{problem}</view>}
               {() =>
                 invalid() && (
-                  <view class="text-sm text-muted">
+                  <view class="text-body text-muted">
                     {minimum() === 1
                       ? t("settings-network-error-password")
                       : t("settings-network-error-password-length", { count: minimum() })}

@@ -3,7 +3,7 @@ import { createMemo, createSignal, type Child } from "@lantharos/adler";
 import { colors, Icon, t } from "@luft/kontur";
 import { read } from "./controls";
 import { details, type Destination, type Detail } from "./pages";
-import { mainEdge, presetIn } from "../../../../packages/web/taskbar/src/index";
+import { mainEdge, presetIn } from "@luft/taskbar";
 import { arrangement, bars, currentWallpaper } from "./visual/desktop";
 import { NavGrid } from "./visual/navigation";
 
@@ -17,7 +17,7 @@ function taskbarName() {
 function preview(title: string, icon: string, action: () => void, visual: Child, value?: Child) {
   return (
     <view
-      class="w-0 grow flex-col rounded-[18px] bg-raised hover:bg-hover overflow-hidden group"
+      class="w-0 grow flex-col rounded-group bg-raised hover:bg-hover overflow-hidden group"
       style={{ pressed: { opacity: 0.84 } }}
       onClick={action}
       accessibility={{ role: "button", label: title }}
@@ -25,8 +25,8 @@ function preview(title: string, icon: string, action: () => void, visual: Child,
       {visual}
       <view class="items-center h-11 gap-2.5 px-4">
         <Icon name={icon} size={17} />
-        <view class="grow min-w-0 truncate text-sm font-medium">{title}</view>
-        {value && <view class="text-[13px] text-muted">{value}</view>}
+        <view class="grow min-w-0 truncate text-body font-medium">{title}</view>
+        {value && <view class="text-caption text-muted">{value}</view>}
       </view>
     </view>
   );
@@ -107,7 +107,7 @@ export function Appearance({
               <view class="h-[62px] items-center justify-center pt-3">
                 {[colors.recess, "#eceae5", "#353330"].map((background, i) => (
                   <view
-                    class="h-[42px] rounded-lg"
+                    class="h-[42px] rounded-small"
                     style={() => ({
                       background,
                       width: "27%",
@@ -115,7 +115,7 @@ export function Appearance({
                       boxShadow: { y: 2, blur: 6, color: "#00000033" },
                     })}
                   >
-                    {() => i === 0 && path() && <image src={path()!} fit="cover" class="rounded-lg w-full h-full" />}
+                    {() => i === 0 && path() && <image src={path()!} fit="cover" class="rounded-small w-full h-full" />}
                   </view>
                 ))}
               </view>,

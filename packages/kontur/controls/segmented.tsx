@@ -67,7 +67,7 @@ export function Segmented<T extends string | number | boolean>({
               )
             ) : (
               <view
-                class="text-sm font-medium"
+                class="text-body font-medium"
                 style={() => ({
                   color: ink(active()),
                 })}

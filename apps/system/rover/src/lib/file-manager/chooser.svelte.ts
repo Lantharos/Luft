@@ -4,7 +4,7 @@ import { basename, join, parent } from '@luft/ui';
 import { commands } from '#lib/bindings.js';
 import type { ChooserConfig, FileEntry, PinnedItem } from '#lib/bindings.js';
 import { googleDocument } from '#lib/utils/kinds.js';
-import { completeName, filterMatcher } from './chooser-filter';
+import { completeName, filterMatcher } from '../../../adler/chooser/filter';
 import { expandHome } from './location/expand';
 import type { FileManager } from './manager.svelte';
 

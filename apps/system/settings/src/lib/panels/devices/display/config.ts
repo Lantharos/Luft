@@ -1,6 +1,6 @@
 import { t } from '@luft/i18n';
 import type { Displays, Logical, Mode, Monitor } from '#lib/bindings.js';
-import { inRow, isValidLayout, normalized, type Rect } from './layout';
+import { inRow, isValidLayout, normalized, type Rect } from '../../../../../adler/displays/layout';
 
 export interface Output {
 	connector: string;

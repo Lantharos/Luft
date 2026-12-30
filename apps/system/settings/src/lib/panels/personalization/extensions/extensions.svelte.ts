@@ -1,8 +1,8 @@
 import { commands, events } from '#lib/bindings.js';
 import type { Extension, ExtensionSetting, ExtensionSettingValue, PageSection } from '#lib/bindings.js';
 
-import { forAppearance, holds, shown, type Subpage } from './visibility';
-export { leftForAppearance, showing, shown, shownSections, subpageOf } from './visibility';
+import { forAppearance, holds, shown, type Subpage } from '../../../../../../schelf/adler/extensions/visibility';
+export { leftForAppearance, showing, shown, shownSections, subpageOf } from '../../../../../../schelf/adler/extensions/visibility';
 
 export type Unreviewed = 'copy' | 'folder';
 

@@ -63,7 +63,7 @@ export function task(channel: "vault" | "cloud") {
 }
 
 export function Message({ text }: { text: () => string }) {
-  return () => text() && <view class="text-sm text-muted">{text}</view>;
+  return () => text() && <view class="text-body text-muted">{text}</view>;
 }
 
 export function cloudAction(title: string, request: unknown, success: (data: string) => void, confirm?: string) {

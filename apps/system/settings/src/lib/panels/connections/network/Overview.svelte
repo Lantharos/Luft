@@ -17,7 +17,7 @@
 	import PostMore from '../post/PostMore.svelte';
 	import type { Post } from '../post/post.svelte';
 	import PostSection from '../post/PostSection.svelte';
-	import type { Target } from './connection/profile';
+	import type { Target } from '../../../../../adler/connections/network/mac';
 	import { firewallSummary } from './firewall/summary';
 	import ConnectionHero from './overview/ConnectionHero.svelte';
 	import { proxyLabel, type Proxy } from './proxy/proxy.svelte';

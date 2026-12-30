@@ -20,16 +20,16 @@ export function Permissions({ app, edit }: Props<"permissions">) {
         </>
       }
     >
-      <view class="text-sm text-muted truncate-middle">{edit.entry.name}</view>
+      <view class="text-body text-muted truncate-middle">{edit.entry.name}</view>
       <view class="flex-col gap-3">
         <view class="items-center justify-end">
           {rights.map((right) => (
-            <view class="w-[78px] text-center text-[13px] text-muted">{t("rover-permissions-" + right)}</view>
+            <view class="w-[78px] text-center text-caption text-muted">{t("rover-permissions-" + right)}</view>
           ))}
         </view>
         {["owner", "group", "everyone"].map((who, i) => (
           <view class="items-center">
-            <view class="grow min-w-0 text-sm truncate">{t("rover-permissions-" + who)}</view>
+            <view class="grow min-w-0 text-body truncate">{t("rover-permissions-" + who)}</view>
             {rights.map((right, j) => {
               const bit = 1 << (8 - i * 3 - j);
               return (
@@ -89,22 +89,22 @@ export function Compress({ app, edit }: Props<"compress">) {
           onSubmit={submit}
           onCancel={app.close}
         />
-        <view class="text-sm text-muted">{() => (zip() ? ".zip" : ".tar.zst")}</view>
+        <view class="text-body text-muted">{() => (zip() ? ".zip" : ".tar.zst")}</view>
       </view>
       <view class="flex-col gap-1">
         {[true, false].map((value) => {
           const label = t(value ? "rover-archive-zip" : "rover-archive-tar");
           return (
             <view
-              class="h-14 rounded-xl items-center px-3 gap-3 hover:bg-hover"
+              class="h-14 rounded-row items-center px-3 gap-3 hover:bg-hover"
               style={() => ({ background: value === zip() ? colors.selected : undefined })}
               accessibility={() => ({ role: "button", label, checked: zip() === value })}
               onClick={() => setZip(value)}
             >
               <Icon name="archive" size={19} />
               <view class="grow min-w-0 flex-col gap-1">
-                <view class="text-sm font-semibold">{label}</view>
-                <view class="text-[13px] text-muted truncate">
+                <view class="text-body font-semibold">{label}</view>
+                <view class="text-caption text-muted truncate">
                   {t(value ? "rover-compress-zip-hint" : "rover-compress-tar-hint")}
                 </view>
               </view>

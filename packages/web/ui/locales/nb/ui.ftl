@@ -125,3 +125,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Svakt. Lengre passord med flere ulike ord er vanskeligere å gjette.
 ui-password-strength-fair = Middels. Noen flere tegn gjør det sterkere.
 ui-password-strength-strong = Sterkt
+
+## Color picker
+
+ui-color-lightness = Lyshet

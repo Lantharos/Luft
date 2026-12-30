@@ -1,6 +1,6 @@
 import { createSignal, For } from "@lantharos/adler";
 import { colors, Button, IconButton, TextField, t } from "@luft/kontur";
-import type { Route } from "../../../src/lib/bindings";
+import type { Route } from "../../types";
 import { row } from "../../controls";
 
 function draft(route: Route) {
@@ -31,7 +31,7 @@ function draft(route: Route) {
         </view>
         {() =>
           !validPriority() && (
-            <view class="text-sm" style={{ color: colors.accent }}>
+            <view class="text-body" style={{ color: colors.accent }}>
               {t("settings-network-error-priority")}
             </view>
           )

@@ -1,6 +1,6 @@
 import { copyText, feed } from "@lantharos/adler";
 import { Dialog, Button, IconButton, t } from "@luft/kontur";
-import type { Network, RemoteLogin, RemoteLoginPolicy, AuthorizedKey, Users, SshSession } from "../../src/lib/bindings";
+import type { Network, RemoteLogin, RemoteLoginPolicy, AuthorizedKey, Users, SshSession } from "../types";
 import { Action, close, confirm, field, loading, scroll } from "../connections/common";
 import { Group, heading, row } from "../controls";
 import { empty, computer, Feature, jump, setDialog } from "../sections/shared";
@@ -54,7 +54,7 @@ function authorized(key: AuthorizedKey) {
     <view class="gap-3 py-3 items-center">
       <view class="grow min-w-0 flex-col gap-1">
         <view class="font-medium truncate">{name}</view>
-        <view class="text-sm text-muted truncate">{key.kind + " · " + key.fingerprint}</view>
+        <view class="text-body text-muted truncate">{key.kind + " · " + key.fingerprint}</view>
       </view>
       <IconButton label={text("key-copy-fingerprint")} icon="copy" onClick={() => copyText(key.fingerprint)} />
       <Button label={t("settings-protection-remove")} onClick={remove} />

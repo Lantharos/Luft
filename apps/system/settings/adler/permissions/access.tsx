@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, feed, open } from "@lantharos/adler";
 import { Button, Dialog, IconButton, Scroll, Switch, language, t } from "@luft/kontur";
-import type { AppAccess, PluggedDrive, SandboxDevice, SandboxSwitch, Switchable } from "../../src/lib/bindings";
+import type { AppAccess, PluggedDrive, SandboxDevice, SandboxSwitch, Switchable } from "../types";
 import { close, run } from "../connections/common";
 import { computer, setDialog } from "../sections/shared";
 import { permissionRow } from "./row";
@@ -68,7 +68,7 @@ function Access({ id, name }: { id: string; name: string }) {
     return permissionRow(
       label,
       preview ? (
-        <view class="text-sm text-muted">{t(checked ? "settings-allowed" : "settings-denied")}</view>
+        <view class="text-body text-muted">{t(checked ? "settings-allowed" : "settings-denied")}</view>
       ) : (
         <Switch label={label} checked={selected} onChange={set} />
       ),
@@ -149,7 +149,7 @@ function Access({ id, name }: { id: string; name: string }) {
     choose(null);
     setError("");
   };
-  const problem = () => error() && <view class="text-sm text-muted">{error()}</view>;
+  const problem = () => error() && <view class="text-body text-muted">{error()}</view>;
   return () => {
     const choices = drives();
     if (choices)

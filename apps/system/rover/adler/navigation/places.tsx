@@ -138,7 +138,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
           cancel: () => insert(null),
         }}
       >
-        {() => over() && <view class="absolute inset-0 bg-selected rounded-[11px]" />}
+        {() => over() && <view class="absolute inset-0 bg-selected rounded-row" />}
         <SidebarItem
           groupStart={groupStart}
           icon={place.look?.icon || place.icon}
@@ -162,13 +162,13 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
         return list().rows.map(row);
       }}
       <view
-        class="grow shrink-0 min-h-9 justify-center items-center rounded-[11px]"
+        class="grow shrink-0 min-h-9 justify-center items-center rounded-row"
         onMenu={(x, y) => menu(x, y + offset(list().rows.length))}
         onFiles={{ hover: receive, drop: add }}
         style={() => ({ background: receiving() ? colors.selected : undefined })}
       >
         <WindowDragRegion />
-        {() => receiving() && <view class="text-sm">{t("rover-sidebar-drop")}</view>}
+        {() => receiving() && <view class="text-body">{t("rover-sidebar-drop")}</view>}
         {() =>
           insertion() === list().rows.length && (
             <view class="absolute top-0 left-2 right-2 h-0.5 rounded-full" style={{ background: colors.accent }} />

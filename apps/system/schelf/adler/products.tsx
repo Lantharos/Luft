@@ -26,7 +26,7 @@ function readText(title: string, text: string) {
     <Dialog title={title} onClose={close} size="large">
       <view class="min-h-0 h-[320px]">
         <Scroll>
-          <view class="text-[15px] leading-[1.5]">{text}</view>
+          <view class="text-label leading-[1.5]">{text}</view>
         </Scroll>
       </view>
     </Dialog>
@@ -37,8 +37,8 @@ function Description({ name, text }: { name: string; text: string }) {
   const paragraph = text.split("\n")[0]!;
   const intro = paragraph.length <= 210 ? paragraph : paragraph.slice(0, 210).replace(/\s+\S*$/, "") + "…";
   return (
-    <view class="flex-col items-start gap-3 bg-raised rounded-[16px] p-4">
-      <view class="text-text text-[15px] leading-[1.5]">{intro}</view>
+    <view class="flex-col items-start gap-3 bg-raised rounded-group p-4">
+      <view class="text-text text-label leading-[1.5]">{intro}</view>
       {intro !== text && <Button label={t("store-more")} onClick={() => readText(name, text)} />}
     </view>
   );
@@ -72,7 +72,7 @@ function Screenshots({ images }: { images: string[] }) {
       return (
         <DialogSurface title={t("screenshots-one")} width={1120} height={740} onClose={close}>
           <view class="items-center shrink-0 h-[60px] pl-5 pr-3">
-            <view class="grow min-w-0 truncate text-[17px] font-semibold">{t("screenshots-one")}</view>
+            <view class="grow min-w-0 truncate text-label font-semibold">{t("screenshots-one")}</view>
             <IconButton icon="x" size={16} label={t("ui-dialog-close")} onClick={close} />
           </view>
           <view class="grow items-center gap-2 min-h-0 px-3 pb-5">
@@ -105,7 +105,7 @@ function Screenshots({ images }: { images: string[] }) {
       const i = start + offset;
       return (
         <view
-          class="rounded-lg p-[3px] hover:bg-hover"
+          class="rounded-small p-[3px] hover:bg-hover"
           style={() => ({ background: i === index() ? colors.accent : "#00000000" })}
           accessibility={() => ({
             role: "button",
@@ -114,7 +114,7 @@ function Screenshots({ images }: { images: string[] }) {
           })}
           onClick={() => select(i)}
         >
-          <image class="w-[68px] h-10 rounded-md" src={path(image)} />
+          <image class="w-[68px] h-10 rounded-small" src={path(image)} />
         </view>
       );
     });
@@ -170,12 +170,12 @@ function ProductHeader({
         <view class="items-center grow gap-4" style={() => ({ width: narrow() ? "100%" : 0 })}>
           <Artwork item={item} size={88} />
           <view class="flex-col gap-1 grow min-w-0">
-            <view class="text-[28px] font-semibold text-text" accessibility={{ role: "heading" }}>
+            <view class="text-page font-semibold text-text" accessibility={{ role: "heading" }}>
               {item.name}
             </view>
             {publisher && (
               <view class="items-center gap-1.5">
-                <view class="min-w-0 text-[15px] text-muted">{publisher}</view>
+                <view class="min-w-0 text-label text-muted">{publisher}</view>
                 {verified && (
                   <view accessibility={{ role: "image", label: t("store-verified") }}>
                     <Icon name="shield-check" size={16} color={colors.muted} />
@@ -187,7 +187,7 @@ function ProductHeader({
         </view>
         {children}
       </view>
-      {summary && <view class="text-[16px] text-text">{summary}</view>}
+      {summary && <view class="text-label text-text">{summary}</view>}
     </view>
   );
 }
@@ -325,7 +325,7 @@ export function Details({
                   locked(plan) ? (
                     <Managed app={item.origin !== "fedora"} />
                   ) : item.origin === "fedora" && unavailable() ? (
-                    <view class="text-sm text-muted min-w-0">{unavailable()}</view>
+                    <view class="text-body text-muted min-w-0">{unavailable()}</view>
                   ) : (
                     <Button primary disabled={!!preview()} label={t("app-install")} onClick={() => install(plan)} />
                   )
@@ -347,13 +347,13 @@ export function Details({
       {!!record?.commands.length && (
         <view class="flex-col gap-2">
           <view class="font-semibold">{t("app-commands")}</view>
-          <view class="text-sm text-muted">{record.commands.join(" · ")}</view>
+          <view class="text-body text-muted">{record.commands.join(" · ")}</view>
         </view>
       )}
       {block && (
         <view class="flex-col gap-1">
           <view class="font-semibold">{t(pulled ? "app-pulled" : "app-warning", { name: item.name })}</view>
-          <view class="text-muted text-sm">
+          <view class="text-muted text-body">
             {pulled
               ? t("app-pulled-description", { reason: block.note ?? block.reason })
               : (block.note ?? block.reason)}
@@ -364,15 +364,15 @@ export function Details({
       {!pulled && record?.source === "extension" && <ExtensionControl id={record.id} configure={configure} />}
       <Preferences name={item.name} record={record} desktop={ready ? launchId : undefined} />
       {(inspect || (chooseChannel && !noRelease)) && (
-        <view class="flex-col bg-raised rounded-[16px] p-1">
+        <view class="flex-col bg-raised rounded-group p-1">
           {inspect && (
             <view
-              class="items-center gap-3 rounded-xl px-3 h-11 hover:bg-hover active:bg-selected"
+              class="items-center gap-3 rounded-row px-3 h-11 hover:bg-hover active:bg-selected"
               accessibility={{ role: "button", label: t("store-permissions") }}
               onClick={() => read(() => () => <AccessDialog access={access} close={close} />)}
             >
               <view class="grow">{t("store-permissions")}</view>
-              {access.fullAccess && <view class="text-muted text-sm">{t("app-full-access")}</view>}
+              {access.fullAccess && <view class="text-muted text-body">{t("app-full-access")}</view>}
               <Icon name="go-next" size={16} />
             </view>
           )}
@@ -381,7 +381,7 @@ export function Details({
       )}
       {response?.error && (
         <view class="gap-3 items-center">
-          <view class="grow min-w-0 text-muted text-sm">{response.error}</view>
+          <view class="grow min-w-0 text-muted text-body">{response.error}</view>
           <Button label={t("discover-try-again")} onClick={() => post("schelf.product", item.id)} />
         </view>
       )}
@@ -389,15 +389,15 @@ export function Details({
       {body && body !== item.summary && body !== item.name && <Description name={item.name} text={body} />}
       {page && <Release page={page} readText={readText} />}
       {!!groups.length && (
-        <view class="flex-col rounded-[16px] bg-raised p-1">
+        <view class="flex-col rounded-group bg-raised p-1">
           {groups.map((key) => (
             <view
-              class="items-center gap-3 px-3 h-12 rounded-xl hover:bg-hover active:bg-selected"
+              class="items-center gap-3 px-3 h-12 rounded-row hover:bg-hover active:bg-selected"
               accessibility={{ role: "button", label: t(`category-${key}`) }}
               onClick={() => go(key)}
             >
               <Icon name={categories[key]} color={colors.muted} />
-              <view class="grow text-text text-[15px]">{t(`category-${key}`)}</view>
+              <view class="grow text-text text-label">{t(`category-${key}`)}</view>
               <Icon name="chevron-right" size={15} color={colors.muted} />
             </view>
           ))}
@@ -406,17 +406,17 @@ export function Details({
       {!!facts.length && (
         <view class="flex-col gap-2.5">
           {facts.length > 1 && (
-            <view class="text-[17px] font-semibold text-text pl-1.5" accessibility={{ role: "heading" }}>
+            <view class="text-label font-semibold text-text pl-1.5" accessibility={{ role: "heading" }}>
               {t("app-details")}
             </view>
           )}
-          <view class="flex-col rounded-[16px] bg-raised p-1">
+          <view class="flex-col rounded-group bg-raised p-1">
             {facts.map(([key, value, detail]) => (
               <view class="items-center gap-3 py-3 px-3">
-                <view class="text-muted text-[15px]">{t(key!)}</view>
+                <view class="text-muted text-label">{t(key!)}</view>
                 <view class="flex-col w-0 grow min-w-0 gap-1">
-                  <view class="text-text text-sm text-right">{value}</view>
-                  {detail && <view class="text-muted text-sm text-right">{detail}</view>}
+                  <view class="text-text text-body text-right">{value}</view>
+                  {detail && <view class="text-muted text-body text-right">{detail}</view>}
                 </view>
                 {key === "store-install-location" && (
                   <IconButton icon="copy" label={t("store-copy-path")} onClick={() => copyText(value!)} />

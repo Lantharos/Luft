@@ -74,7 +74,7 @@ export function AppIcons() {
     const clear = style === "clear";
     return (
       <view
-        class="size-12 items-center justify-center rounded-[11px] overflow-hidden"
+        class="size-12 items-center justify-center rounded-row overflow-hidden"
         style={{
           background: clear ? { dark: "#ffffff24", light: "#ffffff77" } : { dark: "#181817", light: "#f3f3ef" },
           borderWidth: clear ? 1 : 0,
@@ -132,7 +132,7 @@ export function Materials() {
           "settings-appearance-glass-" + material,
           174,
           <view
-            class="rounded-[19px] items-center justify-center overflow-hidden"
+            class="rounded-group items-center justify-center overflow-hidden"
             style={{
               width: "78%",
               height: "60%",

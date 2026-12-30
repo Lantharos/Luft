@@ -1,6 +1,6 @@
 import { createMemo, feed } from "@lantharos/adler";
 import { IconButton, Slider, t, percent } from "@luft/kontur";
-import type { Brightness } from "../../src/lib/bindings";
+import type { Brightness } from "../types";
 import { run } from "../connections/common";
 import { Group, heading, row } from "../controls";
 import { computer } from "../sections/shared";
@@ -30,7 +30,7 @@ export function levelControl(label: string, current: () => number, apply: (value
         disabled={() => current() >= 1}
         onClick={() => step(0.05)}
       />
-      <view class="text-sm text-muted tabular-nums w-11 justify-end">{() => percent(current())}</view>
+      <view class="text-body text-muted tabular-nums w-11 justify-end">{() => percent(current())}</view>
     </view>
   );
 }
@@ -38,8 +38,8 @@ export function levelControl(label: string, current: () => number, apply: (value
 function message(name: string, key: string) {
   return (
     <view class="flex-col gap-1 py-2">
-      <view class="font-medium text-[15px]">{name}</view>
-      <view class="text-sm text-muted">{t("settings-display-brightness-" + key)}</view>
+      <view class="font-medium text-label">{name}</view>
+      <view class="text-body text-muted">{t("settings-display-brightness-" + key)}</view>
     </view>
   );
 }

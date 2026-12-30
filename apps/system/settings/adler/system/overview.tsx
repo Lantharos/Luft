@@ -1,6 +1,6 @@
 import { createMemo, open as openUri, type Child } from "@lantharos/adler";
 import { Button, bytes, colors, formats, Icon, Spinner, t } from "@luft/kontur";
-import type { About, Storage } from "../../src/lib/bindings";
+import type { About, Storage } from "../types";
 import { Group, toggle } from "../controls";
 import type { Navigation } from "../pages";
 import { more } from "../sections/dashboard";
@@ -20,7 +20,7 @@ function Computer() {
   return (
     <view class="items-center justify-center flex-col w-[156px] h-[112px] shrink-0">
       <view
-        class="bg-[#111112] rounded-[9px] p-[5px]"
+        class="bg-[#111112] rounded-small p-[5px]"
         style={() => ({
           width: portable() ? 132 : 152,
           height: 88,
@@ -31,7 +31,7 @@ function Computer() {
       >
         {() =>
           wallpaper() ? (
-            <image class="w-full h-full rounded-[4px]" src={wallpaper()!} fit="cover" />
+            <image class="w-full h-full" style={{ radius: 4 }} src={wallpaper()!} fit="cover" />
           ) : (
             <view class="grow items-center justify-center">
               <Icon name="monitor" size={25} color="#ffffff" />
@@ -78,7 +78,7 @@ function identity() {
           save={preview ? undefined : (name, done) => job.run({ action: "rename", name }, done)}
         />
         {job.message}
-        <view class="text-[15px] text-muted">
+        <view class="text-label text-muted">
           {() => {
             const data = about();
             return data && "system" in data ? systemName(data) : os;
@@ -94,9 +94,9 @@ function spec(icon: string, key: string, value: Child) {
     <view class="gap-3 items-center flex-wrap py-2">
       <view class="items-center gap-2.5 min-w-[130px]">
         <Icon name={icon} size={17} color={colors.muted} />
-        <view class="text-sm text-muted">{t("settings-about-" + key)}</view>
+        <view class="text-body text-muted">{t("settings-about-" + key)}</view>
       </view>
-      <view class="grow min-w-[150px] w-0 text-[15px] font-medium">{value}</view>
+      <view class="grow min-w-[150px] w-0 text-label font-medium">{value}</view>
     </view>
   );
 }
@@ -108,11 +108,11 @@ function disk({ total, free, manageable }: Storage) {
         <view class="grow w-0 min-w-[225px] flex-col gap-1">
           <view class="items-center gap-2.5">
             <Icon name="hard-drive" size={17} color={colors.muted} />
-            <view class="text-sm text-muted">{t("settings-about-storage")}</view>
+            <view class="text-body text-muted">{t("settings-about-storage")}</view>
           </view>
           <view class="items-center gap-2 flex-wrap">
-            <view class="text-[21px] font-semibold tabular-nums">{bytes(free)}</view>
-            <view class="text-sm text-muted">{t("settings-system-storage-of", { total: bytes(total) })}</view>
+            <view class="text-title font-semibold tabular-nums">{bytes(free)}</view>
+            <view class="text-body text-muted">{t("settings-system-storage-of", { total: bytes(total) })}</view>
           </view>
         </view>
         {manageable && !computer().preview && (
@@ -145,7 +145,7 @@ export function System({ open, visible }: Navigation) {
   return (
     <>
       {identity()}
-      <view class="flex-col bg-raised rounded-[20px] px-5 pt-3 pb-5">
+      <view class="flex-col bg-raised rounded-group px-5 pt-3 pb-5">
         {() => {
           const data = about();
           if (!data)
@@ -154,7 +154,7 @@ export function System({ open, visible }: Navigation) {
                 <Spinner />
               </view>
             );
-          return "error" in data ? <view class="text-muted text-sm">{data.error}</view> : specs(data);
+          return "error" in data ? <view class="text-muted text-body">{data.error}</view> : specs(data);
         }}
       </view>
       {updates && <UpdateStatus />}

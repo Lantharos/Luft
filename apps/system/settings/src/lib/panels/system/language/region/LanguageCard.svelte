@@ -7,7 +7,7 @@
 	import { useSettings } from '#lib/state/gsettings.svelte.js';
 	import { policy } from '#lib/state/policy.svelte.js';
 	import ChoiceDialog from './ChoiceDialog.svelte';
-	import { formatsTag } from './formats';
+	import { formatsTag } from '../../../../../../adler/language/formats';
 
 	const locale = useSettings<{ region: string }>('org.gnome.system.locale', ['region']);
 

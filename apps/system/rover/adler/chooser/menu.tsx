@@ -41,7 +41,7 @@ export function PickerMenu(props: {
             <>
               {item.divider && <view class="h-px bg-line my-1 mx-2" />}
               <view
-                class="items-center gap-2.5 px-2.5 h-[34px] rounded-[9px] hover:bg-hover"
+                class="items-center gap-2.5 px-2.5 h-[34px] rounded-small hover:bg-hover"
                 style={() => ({ background: highlight() === i ? colors.selected : undefined })}
                 accessibility={{ role: "menuitem", label: item.label }}
                 onHover={(over) => {
@@ -50,8 +50,8 @@ export function PickerMenu(props: {
                 onClick={() => activate(item)}
               >
                 {item.icon ? <Icon name={item.icon} size={15} /> : <view class="w-[15px]" />}
-                <view class="grow min-w-0 text-sm truncate">{item.label}</view>
-                {item.hint && <view class="text-muted text-[12px]">{item.hint}</view>}
+                <view class="grow min-w-0 text-body truncate">{item.label}</view>
+                {item.hint && <view class="text-muted text-caption">{item.hint}</view>}
               </view>
             </>
           ))}
@@ -67,7 +67,7 @@ export function PickerMenu(props: {
           accessibility={{ role: "button", label: props.label }}
           onClick={toggle}
         >
-          <view class="text-sm min-w-0 truncate">{props.text}</view>
+          <view class="text-body min-w-0 truncate">{props.text}</view>
           <MenuChevron side={props.side} open={open} size={15} />
         </view>
       ) : (

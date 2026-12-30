@@ -26,7 +26,7 @@ function TrashLocation({ app }: { app: Browser }) {
       {() => {
         if (options().length === 1)
           return (
-            <view class="text-[13px] text-muted truncate">
+            <view class="text-caption text-muted truncate">
               {() =>
                 app.trashRoot()
                   ? driveName(app.trashRoot())

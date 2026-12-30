@@ -137,7 +137,7 @@ function edit(action: Action, entries: Entry[]) {
         <view class="flex-col gap-2">
           {modes.length > 1 && (
             <view class="items-center gap-1">
-              <view class="grow text-sm font-medium">{() => t("rover-unlock-" + way())}</view>
+              <view class="grow text-body font-medium">{() => t("rover-unlock-" + way())}</view>
               {modes.map((mode) => (
                 <IconButton
                   icon={{ password: "lock", key: "security-key", recovery: "key-round", mine: "key-round" }[mode]}
@@ -167,7 +167,7 @@ function edit(action: Action, entries: Entry[]) {
                 : way() === "key" && (
                     <view class="flex-col gap-2">
                       {w.keys.some((k) => k.pin) && field("rover-key-pin", secret, enter, submit, true)}
-                      <view class="text-sm text-muted">
+                      <view class="text-body text-muted">
                         {() => t(job.busy() ? "rover-key-touch" : "rover-key-plug-in")}
                       </view>
                     </view>

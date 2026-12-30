@@ -1,6 +1,6 @@
 import { i18n, t } from '@luft/i18n';
 import { ago, date } from '@luft/ui';
-import type { CheckName, DownloadSource, Platform, ReleaseStatus, ReleaseSummary } from './store';
+import type { CheckName, DownloadSource, Platform, ReleaseStatus, ReleaseSummary } from '../../../adler/developer/types';
 
 export type Tone = 'done' | 'active' | 'attention' | 'quiet';
 

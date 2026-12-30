@@ -1,4 +1,4 @@
-import type { CheckResult, Release } from '../../store';
+import type { CheckResult, Release } from './types';
 
 const FIXES: Partial<Record<CheckResult['name'], string>> = {
 	namespace: 'developer-fix-namespace',

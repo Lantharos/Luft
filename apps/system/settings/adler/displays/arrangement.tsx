@@ -4,8 +4,8 @@ import { createMemo, createSignal, feed, post, type Child } from "@lantharos/adl
 import { Button, colors, IconButton, Switch, t, percent } from "@luft/kontur";
 import { change, Group, read, row } from "../controls";
 import { choices } from "../devices/tiles";
-import { computer, chooseOption, type Choice } from "./shared";
-import { inRow, isValidLayout, normalized, snap } from "../../src/lib/panels/devices/display/layout";
+import { computer, chooseOption, type Choice } from "../sections/shared";
+import { inRow, isValidLayout, normalized, snap } from "./layout";
 
 type RawMode = [string, number, number, number, boolean, boolean, boolean];
 type RawHead = [[string, string, string, string], boolean, boolean, boolean, [number, number, number, number], RawMode[]];
@@ -101,7 +101,7 @@ function scaleTiles(scales: number[], current: number, select: (value: number) =
 function picker<T extends string | number>(label: string, options: Choice<T>[], current: () => T, choose: (value: T) => void) {
   return (
     <view class="h-[62px] gap-2 items-center justify-between">
-      <view class="text-sm grow min-w-0 truncate">{label}</view>
+      <view class="text-body grow min-w-0 truncate">{label}</view>
       {dropdown(label, options, current, choose)}
     </view>
   );
@@ -141,7 +141,7 @@ function editDisplays([serial, auto, heads]: DisplayState) {
   };
   return (
     <>
-      <view class="relative bg-raised rounded-[22px] overflow-hidden h-[256px]" onLayout={(w) => setWidth(w)}>
+      <view class="relative bg-raised rounded-group overflow-hidden h-[256px]" onLayout={(w) => setWidth(w)}>
         {() => {
           const rects = normalized(active().map(bounds));
           const maxW = Math.max(...rects.map((r) => r.x + r.width));
@@ -155,7 +155,7 @@ function editDisplays([serial, auto, heads]: DisplayState) {
             const top = (256 - maxH * zoom) / 2 + rect.y * zoom;
             return (
               <view
-                class="absolute rounded-[12px] p-2.5 items-center justify-center bg-hover hover:bg-selected"
+                class="absolute rounded-row p-2.5 items-center justify-center bg-hover hover:bg-selected"
                 style={() => ({
                   x: left + delta().x,
                   y: top + delta().y,
@@ -190,7 +190,7 @@ function editDisplays([serial, auto, heads]: DisplayState) {
                     style={{ background: colors.muted }}
                   />
                 )}
-                <view class="text-[13px] font-medium truncate">
+                <view class="text-caption font-medium truncate">
                   {mirrored() ? t("settings-display-mirrored") : original.find((h) => h.id === rect.id)!.name}
                 </view>
               </view>
@@ -223,7 +223,7 @@ function editDisplays([serial, auto, heads]: DisplayState) {
           stage(head, { mode: next, scale: closest(scales(next), (head.scale * next.width) / mode.width) });
         return (
           <>
-            <view class="px-2 mt-7 mb-3 text-[15px] font-semibold truncate">
+            <view class="px-2 mt-7 mb-3 text-label font-semibold truncate">
               {mirrored() ? t("settings-display-mirrored") : head.name}
             </view>
             <Group>
@@ -326,8 +326,8 @@ function editDisplays([serial, auto, heads]: DisplayState) {
                       mirrored() ? setDraft(draft().map((h) => ({ ...h, transform }))) : stage(head, { transform }),
                     (id, on) => (
                       <view
-                        class="w-10 h-[26px] rounded-[5px] border-[2px] items-center justify-center"
-                        style={() => ({ rotate: id * 90, borderColor: on() ? colors.accent : colors.muted })}
+                        class="w-10 h-[26px] border-[2px] items-center justify-center"
+                        style={() => ({ radius: 5, rotate: id * 90, borderColor: on() ? colors.accent : colors.muted })}
                       >
                         <view
                           class="absolute top-[4px] w-6 h-[3px] rounded-full"

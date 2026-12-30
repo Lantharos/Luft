@@ -8,7 +8,7 @@ import {
   type Face,
   type Part,
   type Place,
-} from "../../src/lib/panels/personalization/appearance/lock/options";
+} from "./options";
 import { Group, change, read, row, segments, select, toggle } from "../controls";
 import { Slider } from "../devices/brightness";
 import { run } from "../connections/common";
@@ -41,7 +41,7 @@ export function LockScreen() {
     <view class="flex-col gap-4">
       <view class="flex-col gap-4 items-center">
         <view
-          class="w-full overflow-hidden rounded-[20px] bg-recess"
+          class="w-full overflow-hidden rounded-group bg-recess"
           onLayout={(w) => resize(w)}
           style={() => ({ maxWidth: 432, height: (width() * 9) / 16 })}
         >
@@ -92,7 +92,7 @@ function Clock() {
       )}
       <Group spaced>
         <view class="items-center h-[56px] gap-4">
-          <view class="text-[15px] font-medium">{label("size")}</view>
+          <view class="text-label font-medium">{label("size")}</view>
           <Slider
             label={label("size")}
             current={size}
@@ -101,19 +101,19 @@ function Clock() {
             step={0.05}
             apply={(n) => change({ "luft.lock-screen-clock-size": n })}
           />
-          <view class="tabular-nums text-sm text-muted w-[56px] text-right">{() => percent(size())}</view>
+          <view class="tabular-nums text-body text-muted w-[56px] text-right">{() => percent(size())}</view>
         </view>
         {row(
           label("color"),
           <view class="items-center gap-2">
             <Button label={label("auto")} disabled={() => !color()} onClick={() => setColor("")} />
             <view
-              class="items-center gap-2 px-3.5 h-9 bg-raised hover:bg-hover rounded-[11px]"
+              class="items-center gap-2 px-3.5 h-9 bg-raised hover:bg-hover rounded-row"
               onClick={() => chooseColor(color() || "#f8f5eb", setColor)}
               accessibility={{ role: "button", label: label("custom") }}
             >
               <view class="size-4 rounded-full" style={() => ({ background: color() || colors.text })} />
-              <view class="text-sm font-medium">{label("custom")}</view>
+              <view class="text-body font-medium">{label("custom")}</view>
             </view>
           </view>,
         )}
@@ -137,7 +137,7 @@ function Picture() {
     const disabled = () => !!busy() || (kind !== "desktop" && computer().preview);
     return (
       <view
-        class="grow min-w-0 items-center justify-center px-3 gap-2 h-10 rounded-xl"
+        class="grow min-w-0 items-center justify-center px-3 gap-2 h-10 rounded-row"
         style={() => ({
           background: active() ? colors.selected : colors.raised,
           hover: { background: colors.hover },
@@ -159,7 +159,7 @@ function Picture() {
         }}
       >
         {() => (busy() === kind ? <Spinner /> : <Icon name={active() ? "check" : icon} size={17} />)}
-        <view class="text-sm font-medium truncate">{title}</view>
+        <view class="text-body font-medium truncate">{title}</view>
       </view>
     );
   };
@@ -179,7 +179,7 @@ function Picture() {
         material,
         (value) => change({ "luft.lock-screen-material": value }),
         (value) => (
-          <image class="w-full h-12 rounded-[9px]" src={"frame:settings.lock." + value} fit="cover" />
+          <image class="w-full h-12 rounded-small" src={"frame:settings.lock." + value} fit="cover" />
         ),
         3,
       )}
@@ -210,7 +210,7 @@ function Layout({ showSignIn }: { showSignIn: (show: boolean) => void }) {
           const current = createMemo(() => placement(part));
           return (
             <view
-              class="grow w-0 flex-col gap-3 rounded-[18px] bg-raised p-4 items-center"
+              class="grow w-0 flex-col gap-3 rounded-group bg-raised p-4 items-center"
               accessibility={{ role: "group", label: label(part) }}
             >
               <view class="flex-col gap-1 w-full" style={{ maxWidth: 150 }}>
@@ -220,7 +220,7 @@ function Layout({ showSignIn }: { showSignIn: (show: boolean) => void }) {
                       const active = () => current() === place;
                       return (
                         <view
-                          class="grow w-0 h-[26px] rounded-[7px] justify-center items-center"
+                          class="grow w-0 h-[26px] rounded-small justify-center items-center"
                           style={() => ({
                             background: active() ? colors.accent : colors.hover,
                             hover: active() ? undefined : { background: colors.selected },
@@ -247,7 +247,7 @@ function Layout({ showSignIn }: { showSignIn: (show: boolean) => void }) {
                   </view>
                 ))}
               </view>
-              <view class="text-sm font-medium">{label(part)}</view>
+              <view class="text-body font-medium">{label(part)}</view>
             </view>
           );
         })}

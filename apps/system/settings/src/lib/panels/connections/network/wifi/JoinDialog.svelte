@@ -3,7 +3,7 @@
 	import { t } from '@luft/i18n';
 	import { Dialog, PasswordField, Segmented, Spinner, TextField } from '@luft/ui';
 	import EnterpriseFields from '../connection/settings/EnterpriseFields.svelte';
-	import { newEnterprise } from '../connection/profile';
+	import { newEnterprise } from '../../../../../../adler/connections/network/mac';
 	import { checkEnterprise, minimumPassword, type Errors } from '../connection/validate';
 	import { needsPassword, waitForPerson, type Security } from '@luft/network';
 	import { commands, events } from '#lib/bindings.js';

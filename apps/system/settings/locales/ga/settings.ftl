@@ -26,4 +26,3 @@ settings-time-picker = { $label }, { $time }
 settings-time-picker-hour = Uair
 settings-time-picker-minute = Nóiméad
 
-settings-color-lightness = Gile

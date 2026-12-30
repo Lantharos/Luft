@@ -1,5 +1,5 @@
 import type { FileEntry, Settings, UserDirs, ViewMode } from '#lib/bindings.js';
-import { mostlyMedia } from './gallery';
+import { mostlyMedia } from '../../../../adler/listing/gallery';
 import { trimTrailingSlash } from '#lib/utils/paths.js';
 
 const GALLERY_DIRS: (keyof UserDirs)[] = ['pictures', 'videos'];

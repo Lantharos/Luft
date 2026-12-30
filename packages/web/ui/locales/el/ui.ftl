@@ -125,3 +125,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Αδύναμος. Οι μεγαλύτεροι κωδικοί με συνδυασμό λέξεων μαντεύονται πιο δύσκολα.
 ui-password-strength-fair = Μέτριος. Λίγοι ακόμη χαρακτήρες τον κάνουν ισχυρότερο.
 ui-password-strength-strong = Ισχυρός
+
+## Color picker
+
+ui-color-lightness = Φωτεινότητα

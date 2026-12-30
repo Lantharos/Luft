@@ -1,6 +1,6 @@
 import { createSignal, feed } from "@lantharos/adler";
 import { colors, Icon, Spinner, Switch, t, formats, language, percentPoints } from "@luft/kontur";
-import type { Battery, ChargeLimit, PowerState, Profiles } from "../../src/lib/bindings";
+import type { Battery, ChargeLimit, PowerState, Profiles } from "../types";
 import { run } from "../connections/common";
 import { Group, heading, row, stepper, toggle } from "../controls";
 import { choices } from "./tiles";
@@ -81,7 +81,7 @@ function chargeLimit(limit: ChargeLimit) {
           />
         ),
       )}
-      <view class="text-sm text-muted">{() => (error() ? t("settings-power-limit-failed") : limitLabel(limit))}</view>
+      <view class="text-body text-muted">{() => (error() ? t("settings-power-limit-failed") : limitLabel(limit))}</view>
     </view>
   );
 }
@@ -101,7 +101,7 @@ function batteryInfo(battery: Battery) {
     .join(" · ");
   return (
     <>
-      {health && row(t("settings-power-health"), <view class="text-muted text-sm truncate">{health}</view>)}
+      {health && row(t("settings-power-health"), <view class="text-muted text-body truncate">{health}</view>)}
       {!computer().preview && limit && chargeLimit(limit)}
     </>
   );
@@ -112,11 +112,11 @@ function batteryHero(battery: Battery) {
   const [wide, resize] = createSignal(false);
   const low = battery.charge === "discharging" && battery.level <= 10;
   return (
-    <view class="gap-6 items-center p-5 rounded-[22px] bg-raised" onLayout={(w) => resize(w >= 560)}>
+    <view class="gap-6 items-center p-5 rounded-group bg-raised" onLayout={(w) => resize(w >= 560)}>
       <view class="shrink-0 items-center gap-[3px]">
-        <view class="w-[96px] h-[50px] p-0.5 rounded-[14px]" style={{ borderWidth: 3, borderColor: colors.selected }}>
+        <view class="w-[96px] h-[50px] p-0.5 rounded-group" style={{ borderWidth: 3, borderColor: colors.selected }}>
           <view
-            class="h-full rounded-[9px]"
+            class="h-full rounded-small"
             style={() => ({
               width: `${battery.level}%`,
               background: low ? { light: "#b73731", dark: "#bb4640" } : colors.accent,
@@ -126,8 +126,8 @@ function batteryHero(battery: Battery) {
         <view class="w-[5px] h-4 rounded-full bg-selected" />
       </view>
       <view class="grow min-w-0 flex-col gap-0.5">
-        <view class="text-[28px] font-semibold tabular-nums">{percentPoints(battery.level)}</view>
-        <view class="text-sm text-muted truncate">{status(battery)}</view>
+        <view class="text-page font-semibold tabular-nums">{percentPoints(battery.level)}</view>
+        <view class="text-body text-muted truncate">{status(battery)}</view>
       </view>
       {() => {
         const samples = history();
@@ -136,8 +136,8 @@ function batteryHero(battery: Battery) {
           <view class="w-[158px] h-[48px] items-end gap-0.5">
             {samples.slice(-24).map((value) => (
               <view
-                class="w-0 grow rounded-[3px]"
-                style={() => ({ height: Math.max(2, Math.min(48, value * 0.48)), background: colors.accent })}
+                class="w-0 grow"
+                style={() => ({ radius: 3, height: Math.max(2, Math.min(48, value * 0.48)), background: colors.accent })}
               />
             ))}
           </view>
@@ -169,7 +169,7 @@ function profiles({ active, available, degraded }: Profiles, first: boolean) {
         first,
       )}
       {active === "performance" && degraded.length > 0 && (
-        <view class="text-sm text-muted mb-2">{t("settings-power-limited" + (lap ? "-lap" : "") + (hot ? "-hot" : ""))}</view>
+        <view class="text-body text-muted mb-2">{t("settings-power-limited" + (lap ? "-lap" : "") + (hot ? "-hot" : ""))}</view>
       )}
     </>
   );
@@ -209,7 +209,7 @@ export function Peripherals() {
           {devices.map((device) =>
             row(
               device.name || t("settings-power-device-" + (device.kind === "gamepad" ? "controller" : device.kind)),
-              <view class="text-sm text-muted">
+              <view class="text-body text-muted">
                 {[device.charging && t("settings-power-charging"), percentPoints(device.level)].filter(Boolean).join(" · ")}
               </view>,
             ),

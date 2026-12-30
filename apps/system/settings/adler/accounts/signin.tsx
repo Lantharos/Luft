@@ -1,6 +1,6 @@
 import { feed } from "@lantharos/adler";
 import { t } from "@luft/kontur";
-import type { Users } from "../../src/lib/bindings";
+import type { Users } from "../types";
 import type { Navigation } from "../pages";
 import { computer, navigation, info } from "../sections/shared";
 import { Group } from "../controls";

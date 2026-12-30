@@ -125,3 +125,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Zayıf. Birkaç sözcükten oluşan uzun parolaları tahmin etmek daha zordur.
 ui-password-strength-fair = Orta. Birkaç karakter daha eklemek parolayı güçlendirir.
 ui-password-strength-strong = Güçlü
+
+## Color picker
+
+ui-color-lightness = Açıklık

@@ -1,6 +1,6 @@
 import { createEffect, createSignal, onCleanup, untrack } from "@lantharos/adler";
 import { Button, Dialog, Icon, IconButton, Spinner, colors, t } from "@luft/kontur";
-import type { Firewall } from "../../../src/lib/bindings";
+import type { Firewall } from "../../types";
 import { read, change } from "../../controls";
 import { computer, setDialog } from "../../sections/shared";
 import { close, run, Action } from "../common";
@@ -25,14 +25,14 @@ function pair() {
         onClose={close}
         actions={<Button label={t("ui-dialog-cancel")} onClick={close} />}
       >
-        <view class="text-sm">{() => t("settings-post-pair.description", { name: name() })}</view>
+        <view class="text-body">{() => t("settings-post-pair.description", { name: name() })}</view>
         {() =>
           error() ? (
-            <view class="text-sm">{error()}</view>
+            <view class="text-body">{error()}</view>
           ) : pin() ? (
             <view class="flex-col gap-2 items-center">
-              <view class="text-[32px] font-semibold tabular-nums">{pin}</view>
-              <view class="gap-2 items-center text-[13px] text-muted">
+              <view class="text-page font-semibold tabular-nums">{pin}</view>
+              <view class="gap-2 items-center text-caption text-muted">
                 <Spinner />
                 {t("settings-post-pair-waiting")}
               </view>
@@ -54,14 +54,14 @@ export function Nearby({ network, reload }: { network: () => Firewall["networks"
   const link = t("settings-post-localsend-link");
   return (
     <>
-      <view class="mt-7 mb-3 px-2 text-[15px] font-semibold">{t("settings-post-devices")}</view>
-      <view class="flex-col bg-raised rounded-[16px]">
+      <view class="mt-7 mb-3 px-2 text-label font-semibold">{t("settings-post-devices")}</view>
+      <view class="flex-col bg-raised rounded-group">
         {() => {
           const current = network();
           if (disabled() || !current || current.networkType === "home") return;
           return (
             <view class="gap-2 items-center px-3.5 py-3">
-              <view class="text-sm grow min-w-0 truncate">{t("settings-post-public", { network: current.name })}</view>
+              <view class="text-body grow min-w-0 truncate">{t("settings-post-public", { network: current.name })}</view>
               <Action
                 op="classify"
                 label={t("settings-post-make-home")}
@@ -75,7 +75,7 @@ export function Nearby({ network, reload }: { network: () => Firewall["networks"
           devices().map(([id, name]) => (
             <view class="items-center gap-3 px-3.5 h-[52px]">
               <Icon name="monitor-smartphone" size={18} color={colors.muted} />
-              <view class="grow min-w-0 text-sm truncate">{name}</view>
+              <view class="grow min-w-0 text-body truncate">{name}</view>
               {!computer().preview && (
                 <IconButton
                   icon="x"
@@ -87,7 +87,7 @@ export function Nearby({ network, reload }: { network: () => Firewall["networks"
           ))
         }
         <view
-          class="items-center gap-3 px-3.5 h-[52px] rounded-[16px]"
+          class="items-center gap-3 px-3.5 h-[52px] rounded-group"
           style={() => ({ opacity: disabled() ? 0.45 : 1, hover: disabled() ? undefined : { background: colors.hover } })}
           accessibility={() => ({ role: "button", label: add, disabled: disabled() })}
           onClick={() => {
@@ -95,11 +95,11 @@ export function Nearby({ network, reload }: { network: () => Firewall["networks"
           }}
         >
           <Icon name="plus" size={18} />
-          <view class="grow text-sm">{add}</view>
+          <view class="grow text-body">{add}</view>
           <Icon name="chevron-right" size={14} color={colors.muted} />
         </view>
       </view>
-      <view class="mt-4 px-2 gap-1 flex-wrap text-[13px]">
+      <view class="mt-4 px-2 gap-1 flex-wrap text-caption">
         <view class="text-muted">{t("settings-post-localsend")}</view>
         {!computer().preview && (
           <view

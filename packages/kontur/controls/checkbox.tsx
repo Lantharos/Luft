@@ -8,7 +8,7 @@ export function Checkbox(props: { label: string; checked: Flag; disabled?: Flag;
   const disabled = () => active(props.disabled);
   return (
     <view
-      class="min-h-8 items-center gap-2.5 rounded-[8px]"
+      class="min-h-8 items-center gap-2.5 rounded-small"
       style={() => ({ group: !disabled(), opacity: disabled() ? 0.5 : 1 })}
       accessibility={() => ({ role: "checkbox", label: props.label, checked: checked(), disabled: disabled() })}
       onClick={() => {
@@ -16,7 +16,7 @@ export function Checkbox(props: { label: string; checked: Flag; disabled?: Flag;
       }}
     >
       <Mark checked={checked} />
-      <view class="min-w-0 text-sm" style={{ color: colors.text }}>
+      <view class="min-w-0 text-body" style={{ color: colors.text }}>
         {props.label}
       </view>
     </view>

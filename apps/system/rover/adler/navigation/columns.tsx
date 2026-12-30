@@ -43,8 +43,8 @@ function Column({
   return (
     <view class="flex-col grow w-0 min-h-0 px-2">
       <view class="h-8 px-2 items-center gap-2">
-        <view class="grow min-w-0 text-sm font-semibold truncate">{label(folder)}</view>
-        <view class="text-[13px] text-muted">{() => files().length}</view>
+        <view class="grow min-w-0 text-body font-semibold truncate">{label(folder)}</view>
+        <view class="text-caption text-muted">{() => files().length}</view>
       </view>
       <view class="h-px mx-2 mb-1.5 bg-line shrink-0" />
       <view
@@ -59,7 +59,7 @@ function Column({
           (!parent && app.folder()?.error ? (
             <FolderFailure app={app} />
           ) : (
-            <view class="text-sm text-muted p-3">{t("rover-empty-folder-title")}</view>
+            <view class="text-body text-muted p-3">{t("rover-empty-folder-title")}</view>
           ))
         }
         <For
@@ -75,7 +75,7 @@ function Column({
             let point: [number, number] = [0, 0];
             return (
               <view
-                class="absolute w-full items-center gap-2 px-2 rounded-lg"
+                class="absolute w-full items-center gap-2 px-2 rounded-small"
                 style={() => ({
                   height,
                   settle: "follow",
@@ -106,7 +106,7 @@ function Column({
                   <Art app={app} entry={entry} size={18} height={23} />
                 </view>
                 <EntryName app={app} entry={entry}>
-                  {() => <view class="text-sm grow min-w-0 truncate-middle">{entry.name}</view>}
+                  {() => <view class="text-body grow min-w-0 truncate-middle">{entry.name}</view>}
                 </EntryName>
                 {entry.directory && <Icon name="go-next" size={13} color={colors.muted} />}
                 {!parent && <ContextMenu tabs={tabs} app={app} id={entry.uri} point={() => point} />}

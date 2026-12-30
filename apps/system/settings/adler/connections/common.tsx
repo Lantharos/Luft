@@ -40,14 +40,14 @@ export function run<T = unknown>(
 export function message(title: string, text: string) {
   setDialog(() => () => (
     <Dialog title={title} onClose={close}>
-      <view class="text-muted text-sm">{text}</view>
+      <view class="text-muted text-body">{text}</view>
     </Dialog>
   ));
 }
 export function confirm(title: string, text: string, label: string, op: string, data: unknown) {
   setDialog(() => () => (
     <Dialog title={title} onClose={close} actions={<Action primary destructive label={label} op={op} data={() => data} done={close} />}>
-      <view class="text-sm text-muted">{text}</view>
+      <view class="text-body text-muted">{text}</view>
     </Dialog>
   ));
 }
@@ -91,7 +91,7 @@ export function field(label: string, value = "", secret = false) {
     set,
     render: () => (
       <view class="flex-col gap-1 shrink-0">
-        <view class="text-sm text-muted">{t(label)}</view>
+        <view class="text-body text-muted">{t(label)}</view>
         <view class="shrink-0">
           <TextField label={t(label)} value={get} onChange={set} secret={secret} placeholder="" />
         </view>

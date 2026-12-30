@@ -2,7 +2,7 @@
 	import { t } from '@luft/i18n';
 	import { Row } from '@luft/ui';
 	import CopyLine from '../../components/CopyLine.svelte';
-	import type { ProjectTool, ShortNameState } from '../../store';
+	import type { ProjectTool, ShortNameState } from '../../../../../adler/developer/types';
 
 	const SHORT: Record<ShortNameState, string> = {
 		resolves: 'developer-tools-short-resolves',

@@ -12,7 +12,7 @@ export function Managed({ app = false }: { app?: boolean }) {
   return (
     <view class="items-center gap-2 min-w-0">
       <Icon name="lock" size={15} />
-      <view class="text-sm text-muted min-w-0">
+      <view class="text-body text-muted min-w-0">
         {t(app && policy()?.downloaded === false ? "schelf-managed-downloaded" : "schelf-managed")}
       </view>
     </view>

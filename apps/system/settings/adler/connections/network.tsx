@@ -4,17 +4,17 @@ import { Nearby } from "./network/post";
 import { Pairs } from "../visual/pairs";
 import { more } from "../sections/dashboard";
 import { tint } from "../visual/tints";
-import { signalLevel } from "../../../../../packages/web/network/bridge/signal";
+import { signalLevel } from "@luft/network/signal";
 import { join } from "./network/wifi";
 import { wireguard, preshared } from "./network/vpn";
 import { connectionDetails, speed } from "./network/details";
-import { channelOf } from "../../src/lib/panels/connections/network/channel";
+import { channelOf } from "./network/channel";
 import { firewall } from "./network/firewall";
-import { Traffic } from "../visual/traffic";
+import { Traffic } from "../windows/buttons";
 import { NavTile } from "../visual/navigation";
 import { createEffect, createMemo, createSignal, feed, type Child } from "@lantharos/adler";
 import { Button, Icon, Dialog, Switch, t, Spinner, IconButton, percentPoints } from "@luft/kontur";
-import type { Network, Failure, Firewall, Wired } from "../../src/lib/bindings";
+import type { Network, Failure, Firewall, Wired } from "../types";
 import { Group, heading, row } from "../controls";
 import { computer, Feature, dialog, setDialog, jump } from "../sections/shared";
 import { Action, loading, close, confirm, run, scroll, message } from "./common";
@@ -70,23 +70,23 @@ export function Connections({
   const available = createMemo(() => !!status());
   const overview = () =>
     available() && (
-      <view class="flex-col gap-[18px] p-5 mb-3 rounded-[22px] bg-raised">
+      <view class="flex-col gap-[18px] p-5 mb-3 rounded-group bg-raised">
         <view class="items-center gap-5">
           <view
-            class="size-[58px] items-center justify-center rounded-[16px] shrink-0"
+            class="size-[58px] items-center justify-center rounded-group shrink-0"
             style={() => ({ background: tint("connections") })}
           >
             {() => <Icon name={wired() ? "ethernet-port" : "wifi"} size={30} color="#ffffff" />}
           </view>
           <view class="grow min-w-0 flex-col gap-0.5">
-            <view class="text-[22px] font-semibold truncate">
+            <view class="text-title font-semibold truncate">
               {() =>
                 wireless()?.ssid ??
                 (wired() ? wiredTitle(wired()!) : undefined) ??
                 t(wifi()?.enabled === false ? "settings-network-wifi-off" : "settings-network-not-connected")
               }
             </view>
-            <view class="text-sm text-muted truncate">
+            <view class="text-body text-muted truncate">
               {() =>
                 wireless()
                   ? t("settings-network-link-connected") +
@@ -135,10 +135,10 @@ export function Connections({
                 return (
                   frequency && (
                     <view class="flex-col gap-0.5">
-                      <view class="text-[17px] font-semibold">
+                      <view class="text-label font-semibold">
                         {t("settings-network-radio-band", { band: channelOf(frequency).band })}
                       </view>
-                      <view class="text-[13px] text-muted">{t("settings-network-detail-band")}</view>
+                      <view class="text-caption text-muted">{t("settings-network-detail-band")}</view>
                     </view>
                   )
                 );
@@ -146,8 +146,8 @@ export function Connections({
               stats={() =>
                 wireless() || wired()?.speed ? (
                   <view class="flex-col gap-0.5">
-                    <view class="text-[17px] font-semibold">{wireless() ? signal() : speed(wired()!.speed!)}</view>
-                    <view class="text-[13px] text-muted">
+                    <view class="text-label font-semibold">{wireless() ? signal() : speed(wired()!.speed!)}</view>
+                    <view class="text-caption text-muted">
                       {t(wireless() ? "settings-network-detail-signal" : "settings-network-detail-speed")}
                     </view>
                   </view>
@@ -249,7 +249,7 @@ export function Connections({
                     row(
                       n.ssid,
                       <view class="items-center gap-3">
-                        <view class="text-sm text-muted">{percentPoints(n.strength)}</view>
+                        <view class="text-body text-muted">{percentPoints(n.strength)}</view>
                         {!preview &&
                           n.saved &&
                           known.some((k) => k.connection === n.saved && !k.managed) &&

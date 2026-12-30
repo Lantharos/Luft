@@ -1,5 +1,5 @@
-import { APP_BUNDLES, GOOGLE, IMAGE_PREVIEWS, fileKind, isText, printableType } from './classify';
-export { fileKind, type FileKind } from './classify';
+import { APP_BUNDLES, GOOGLE, IMAGE_PREVIEWS, fileKind, isText, printableType } from '../../../adler/files/classify';
+export { fileKind, type FileKind } from '../../../adler/files/classify';
 import { t } from '@luft/i18n';
 import type { DocumentKind, FileEntry } from '#lib/bindings.js';
 

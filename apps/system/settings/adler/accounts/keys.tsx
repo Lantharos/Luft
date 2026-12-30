@@ -1,6 +1,6 @@
 import { createSignal, createEffect, feed, untrack } from "@lantharos/adler";
 import { Button, Dialog, IconButton, Switch, t, Spinner } from "@luft/kontur";
-import type { FoundSecurityKey, FoundSmartCard, SignInWay, SignInMethods, SignInChange } from "../../src/lib/bindings";
+import type { FoundSecurityKey, FoundSmartCard, SignInWay, SignInMethods, SignInChange } from "../types";
 
 import { Group, heading, row } from "../controls";
 import { computer, dialog, navigation, setDialog } from "../sections/shared";
@@ -191,7 +191,7 @@ export function Keys() {
                   )
                 ) : (
                   <view class="items-center gap-3">
-                    <view class="grow min-w-0 text-sm text-muted">
+                    <view class="grow min-w-0 text-body text-muted">
                       {t("settings-users-keys-standing-" + key.standing)}
                     </view>
                     {key.standing === "add-again" && allowed("security-key") && !preview && (

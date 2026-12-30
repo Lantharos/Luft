@@ -74,7 +74,7 @@ function Filter(props: {
   }
   return (
     <view
-      class="items-center min-w-0 gap-2 rounded-[10px] h-[33px] px-2.5 hover:bg-hover"
+      class="items-center min-w-0 gap-2 rounded-row h-[33px] px-2.5 hover:bg-hover"
       style={() => ({ background: expanded() || props.value() ? colors.selected : colors.raised })}
       onClick={() => {
         pick(props.value());
@@ -83,14 +83,14 @@ function Filter(props: {
       accessibility={() => ({ role: "button", label: t("rover-search-" + props.name) + " " + option(props.value()) })}
     >
       {() => !props.narrow() && <Icon name={props.icon} size={15} color={colors.muted} />}
-      <view class="min-w-0 truncate text-[13px]">{() => option(props.value())}</view>
+      <view class="min-w-0 truncate text-caption">{() => option(props.value())}</view>
       <MenuChevron open={expanded} />
       {() =>
         expanded() && (
           <MenuPopup side="bottom" align="start" gap={5} width={188} onClose={() => show(false)} onKey={key}>
             {props.options.map((_, i) => (
               <view
-                class="items-center h-[33px] rounded-[9px] px-2.5 gap-2"
+                class="items-center h-[33px] rounded-small px-2.5 gap-2"
                 style={() => ({ background: highlight() === i ? colors.selected : undefined })}
                 accessibility={{ role: "menuitem", label: option(i), checked: props.value() === i }}
                 onClick={() => choose(i)}
@@ -98,7 +98,7 @@ function Filter(props: {
                   if (over) pick(i);
                 }}
               >
-                <view class="grow min-w-0 truncate text-sm">{option(i)}</view>
+                <view class="grow min-w-0 truncate text-body">{option(i)}</view>
                 {props.value() === i && <Icon name="check" size={15} />}
               </view>
             ))}
@@ -223,7 +223,7 @@ export function SearchResults({ app }: { app: Browser }) {
         <Filter icon="calendar" name="modified" options={periods} value={period} set={setPeriod} narrow={narrow} />
         <Filter icon="drive-harddisk" name="size" options={sizes} value={size} set={setSize} narrow={narrow} />
         <view class="grow items-center justify-end gap-3">
-          <view class="min-w-0 truncate text-sm">{t("rover-search-contents")}</view>
+          <view class="min-w-0 truncate text-body">{t("rover-search-contents")}</view>
           <Switch label={t("rover-search-contents")} checked={contents} onChange={setContents} />
         </view>
       </view>
@@ -265,7 +265,7 @@ export function SearchResults({ app }: { app: Browser }) {
             const path = hit.path || label(app.current()!);
             return (
               <view
-                class="absolute w-full px-2 items-center gap-2.5 rounded-[11px] hover:bg-hover"
+                class="absolute w-full px-2 items-center gap-2.5 rounded-row hover:bg-hover"
                 onClick={() => visit(hit)}
                 style={() => ({
                   height: row,
@@ -283,16 +283,16 @@ export function SearchResults({ app }: { app: Browser }) {
                   )}
                 </view>
                 <view class="grow min-w-0 flex-col gap-1">
-                  <view class="text-[14.5px] truncate-middle">{hit.name}</view>
-                  {hit.snippet && <view class="text-[13px] truncate text-muted">{hit.snippet}</view>}
+                  <view class="text-label truncate-middle">{hit.name}</view>
+                  {hit.snippet && <view class="text-caption truncate text-muted">{hit.snippet}</view>}
                 </view>
                 <view
-                  class="items-center gap-1.5 min-w-0 px-2 h-8 rounded-lg hover:bg-hover"
+                  class="items-center gap-1.5 min-w-0 px-2 h-8 rounded-small hover:bg-hover"
                   style={{ maxWidth: "42%" }}
                   accessibility={{ role: "button", label: t("rover-toolbar-parent") + " " + path }}
                   onClick={() => visit(hit, true)}
                 >
-                  <view class="text-[13px] min-w-0 truncate text-muted">{path}</view>
+                  <view class="text-caption min-w-0 truncate text-muted">{path}</view>
                   <Icon name="chevron-right" size={13} color={colors.muted} />
                 </view>
               </view>
@@ -302,7 +302,7 @@ export function SearchResults({ app }: { app: Browser }) {
       </view>
       <view class="h-[39px] items-center gap-2 px-1 shrink-0">
         {() => busy() && <Spinner />}
-        {() => hits().length > 0 && <view class="min-w-0 truncate text-[13px] text-muted">{count}</view>}
+        {() => hits().length > 0 && <view class="min-w-0 truncate text-caption text-muted">{count}</view>}
       </view>
     </view>
   );

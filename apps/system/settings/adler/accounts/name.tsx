@@ -47,7 +47,7 @@ export function EditableName(props: {
       </view>
     ) : (
       <view class="items-center gap-2">
-        <view class="text-[28px] font-semibold truncate" style={{ shrink: 1 }}>
+        <view class="text-page font-semibold truncate" style={{ shrink: 1 }}>
           {props.name}
         </view>
         {props.save && (

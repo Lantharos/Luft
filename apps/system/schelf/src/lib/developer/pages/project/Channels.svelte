@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
 	import { Row, Section } from '@luft/ui';
-	import { channelName } from '#lib/account/channels.js';
+	import { channelName } from '../../../../../adler/store/channels.ts';
 	import { navigation } from '#lib/state/navigation.svelte.js';
 	import Loaded from '../../components/Loaded.svelte';
 	import { liveOn } from '../../format';
 	import type { Resource } from '../../state/resource.svelte';
-	import type { Channel, Project, Releases, ReleaseSummary } from '../../store';
+	import type { Channel, Project, Releases, ReleaseSummary } from '../../../../../adler/developer/types';
 	import Rollout from '../release/Rollout.svelte';
 
 	let { project, releases }: { project: Project; releases: Resource<Releases> } = $props();

@@ -1,7 +1,7 @@
 import { type Accessor, createSignal } from "@lantharos/adler";
 import { Segmented, percent, t } from "@luft/kontur";
-import type { Platform, Stats } from "../../src/lib/developer/store.ts";
-import { everyDay } from "../../src/lib/developer/pages/project/stats/scale.ts";
+import type { Platform, Stats } from "./types.ts";
+import { everyDay } from "./scale.ts";
 import { DailyChart, count } from "./chart.tsx";
 import { Loaded } from "./dashboard.tsx";
 
@@ -38,16 +38,16 @@ function Breakdown({ title, rows }: { title: string; rows: [string, number][] })
   return (
     <view class="flex-col grow min-w-[198px] w-0 gap-3">
       <view class="font-semibold px-1">{title}</view>
-      <view class="flex-col gap-3.5 bg-raised rounded-2xl p-4">
+      <view class="flex-col gap-3.5 bg-raised rounded-group p-4">
         {sorted.length ? (
           sorted.map(([name, value]) => (
             <view class="flex-col gap-1.5">
               <view class="items-center gap-2 tabular-nums">
-                <view class="grow min-w-0 truncate text-sm" accessibility={{ label: name }}>
+                <view class="grow min-w-0 truncate text-body" accessibility={{ label: name }}>
                   {name}
                 </view>
-                <view class="text-sm">{count(value)}</view>
-                <view class="text-xs text-muted text-right min-w-8">{percent(total ? value / total : 0)}</view>
+                <view class="text-body">{count(value)}</view>
+                <view class="text-caption text-muted text-right min-w-8">{percent(total ? value / total : 0)}</view>
               </view>
               <view class="h-1.5 rounded-full bg-line">
                 <view class="h-full rounded-full bg-accent" style={{ width: `${(value / maximum) * 100}%` }} />
@@ -55,7 +55,7 @@ function Breakdown({ title, rows }: { title: string; rows: [string, number][] })
             </view>
           ))
         ) : (
-          <view class="text-sm text-muted">{t("developer-nothing-yet")}</view>
+          <view class="text-body text-muted">{t("developer-nothing-yet")}</view>
         )}
       </view>
     </view>
@@ -80,8 +80,8 @@ function Results({
   const updates = t("developer-stats-updates");
   const total = (name: string, value: number) => (
     <view class="w-0 grow flex-col gap-0.5">
-      <view class="text-[26px] font-semibold tabular-nums">{count(value)}</view>
-      <view class="text-sm text-muted">{name}</view>
+      <view class="text-page font-semibold tabular-nums">{count(value)}</view>
+      <view class="text-body text-muted">{name}</view>
     </view>
   );
   return (

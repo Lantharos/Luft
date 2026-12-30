@@ -2,11 +2,11 @@
 	import { t } from '@luft/i18n';
 	import { ConfirmDialog, Row, Section } from '@luft/ui';
 	import { commands } from '#lib/bindings.js';
-	import { channelName } from '#lib/account/channels.js';
+	import { channelName } from '../../../../../adler/store/channels.ts';
 	import Loaded from '../../components/Loaded.svelte';
 	import { act } from '../../state/act';
 	import { reads } from '../../state/reads';
-	import type { Project } from '../../store';
+	import type { Project } from '../../../../../adler/developer/types';
 	import InviteDialog from './InviteDialog.svelte';
 	import { day } from '../../format';
 

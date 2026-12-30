@@ -11,9 +11,9 @@ import {
   type Bars,
   type Box,
   type StoredArrangement,
-} from "../../../../../packages/web/taskbar/src/index";
-import { layTaskbar, SCREEN_WIDTH } from "../../src/lib/panels/personalization/appearance/scene/taskbar";
-import type { Snapshot, Theme, Themes as Library } from "../../src/lib/bindings";
+} from "@luft/taskbar";
+import { layTaskbar, SCREEN_WIDTH } from "../taskbar/miniature";
+import type { Snapshot, Theme, Themes as Library } from "../types";
 import { close, run } from "../connections/common";
 import { themeFiles, setThemeFiles } from "../launch";
 import { computer, dialog, edit, setDialog } from "../sections/shared";
@@ -106,9 +106,9 @@ function Scene({ theme, width }: { theme: Theme; width: number }) {
     height: height * scale,
   });
   return (
-    <view class="w-full rounded-[12px] overflow-hidden bg-raised" style={{ height }}>
+    <view class="w-full rounded-row overflow-hidden bg-raised" style={{ height }}>
       {theme.wallpaper && (
-        <image class="absolute inset-0 w-full h-full rounded-[12px]" src={theme.wallpaper} fit="cover" />
+        <image class="absolute inset-0 w-full h-full rounded-row" src={theme.wallpaper} fit="cover" />
       )}
       {sampleWindows(width, height, dark, background, rounded, accent)}
       {layout.map((bar) => {
@@ -199,7 +199,7 @@ export function Themes() {
           />
         }
       >
-        <view class="text-sm text-muted">{t("settings-themes-delete-description")}</view>
+        <view class="text-body text-muted">{t("settings-themes-delete-description")}</view>
       </Dialog>
     ));
   const more = (theme: Theme) => {
@@ -271,7 +271,7 @@ export function Themes() {
           </>
         }
       >
-        <view class="text-sm text-muted">{t("settings-themes-install-description")}</view>
+        <view class="text-body text-muted">{t("settings-themes-install-description")}</view>
       </Dialog>
     ));
   });
@@ -302,13 +302,13 @@ export function Themes() {
           )}
         </view>
       )}
-      {() => notice() && <view class="text-sm text-muted truncate">{notice}</view>}
+      {() => notice() && <view class="text-body text-muted truncate">{notice}</view>}
       {() => {
         const previous = undo();
         return (
           previous && (
             <view class="gap-2 items-center px-1">
-              <view class="grow min-w-0 text-sm text-muted truncate">
+              <view class="grow min-w-0 text-body text-muted truncate">
                 {t("settings-themes-applied", { name: previous.name })}
               </view>
               <Button
@@ -325,7 +325,7 @@ export function Themes() {
         return (
           theme && (
             <view class="gap-2 items-center px-1">
-              <view class="grow min-w-0 text-sm text-muted truncate">
+              <view class="grow min-w-0 text-body text-muted truncate">
                 {t("settings-themes-changed", { name: theme.name })}
               </view>
               {theme.user && !preview && (
@@ -347,7 +347,7 @@ export function Themes() {
               <Spinner />
             </view>
           );
-        if (!data) return <view class="text-muted text-sm">{t("settings-change-failed")}</view>;
+        if (!data) return <view class="text-muted text-body">{t("settings-change-failed")}</view>;
         const columns = Math.max(1, Math.floor((width() + 8) / 200));
         const size = Math.floor((width() + 8) / columns) - 8;
         return (
@@ -358,7 +358,7 @@ export function Themes() {
               return (
                 <view class="flex-col gap-1" style={{ width: size }}>
                   <view
-                    class="rounded-[16px] p-0.5 border-[2px]"
+                    class="rounded-group p-0.5 border-[2px]"
                     style={{
                       borderColor: active ? (changed ? colors.muted : colors.accent) : "#00000000",
                       hover: active ? undefined : { borderColor: colors.line },
@@ -375,7 +375,7 @@ export function Themes() {
                     <Scene theme={theme} width={size - 8} />
                   </view>
                   <view class="items-center pl-1.5 gap-1">
-                    <view class="text-[13px] grow min-w-0 truncate">{theme.name}</view>
+                    <view class="text-caption grow min-w-0 truncate">{theme.name}</view>
                     {!preview && (
                       <IconButton
                         icon="ellipsis"

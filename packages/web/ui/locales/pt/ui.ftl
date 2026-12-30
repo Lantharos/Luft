@@ -125,3 +125,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Fraca. Palavras-passe mais longas, com várias palavras misturadas, são mais difíceis de adivinhar.
 ui-password-strength-fair = Razoável. Mais alguns carateres tornam-na mais forte.
 ui-password-strength-strong = Forte
+
+## Color picker
+
+ui-color-lightness = Luminosidade

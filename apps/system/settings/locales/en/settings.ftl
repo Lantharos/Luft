@@ -51,7 +51,6 @@ settings-time-picker-hour = Hour
 # Screen-reader label of the list of minutes in a time picker
 settings-time-picker-minute = Minute
 
-settings-color-lightness = Lightness
 
 ## Home, the first page of Settings, with cards that show how things are right now
 

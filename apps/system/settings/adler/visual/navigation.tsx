@@ -18,22 +18,22 @@ export function NavTile({
 }) {
   return (
     <view
-      class="grow w-0 items-center gap-3 px-3 rounded-[15px] bg-raised hover:bg-hover"
+      class="grow w-0 items-center gap-3 px-3 rounded-group bg-raised hover:bg-hover"
       style={{ height: 60, minWidth: 208, padding: [0, 14, 0, 13], pressed: { background: colors.selected }, settle: "snappy" }}
       accessibility={{ role: "button", label: title }}
       onClick={onClick}
     >
       <view
-        class="size-[30px] rounded-[9px] items-center justify-center shrink-0"
+        class="size-[30px] rounded-small items-center justify-center shrink-0"
         style={() => ({ background: plate(tint ?? activeTint()) })}
       >
         <Icon name={icon} size={18} color="#ffffff" />
       </view>
       <view class="grow min-w-0 flex-col gap-0.5">
-        <view class="text-sm font-medium truncate">{title}</view>
+        <view class="text-body font-medium truncate">{title}</view>
         {() => {
           const detail = typeof value === "function" ? value() : value;
-          return detail && <view class="text-[12.5px] text-muted truncate">{detail}</view>;
+          return detail && <view class="text-caption text-muted truncate">{detail}</view>;
         }}
       </view>
       <Icon name="chevron-right" size={14} color={colors.muted} />
@@ -88,7 +88,7 @@ export function optionTiles<T extends string | number>(
         const title = label.startsWith("settings-") ? t(label) : label;
         return (
           <view
-            class="flex-col gap-2 items-center p-2 rounded-[15px] border-[2px]"
+            class="flex-col gap-2 items-center p-2 rounded-group border-[2px]"
             style={() => ({
               width: Math.max(0, Math.floor((width() - 1 + 8) / count()) - 8),
               borderColor: active() ? colors.accent : "#00000000",
@@ -104,7 +104,7 @@ export function optionTiles<T extends string | number>(
           >
             {visual(value, active)}
             <view
-              class="text-[13px] text-center truncate w-full"
+              class="text-caption text-center truncate w-full"
               style={() => ({ color: active() ? colors.text : colors.muted })}
             >
               {title}

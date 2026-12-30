@@ -113,7 +113,7 @@ function dialog(entries: Entry[]) {
           <view class="items-center gap-1 justify-center">
             {icons.slice(row * 9, row * 9 + 9).map((key) => (
               <view
-                class="size-10 items-center justify-center rounded-[10px] hover:bg-hover"
+                class="size-10 items-center justify-center rounded-row hover:bg-hover"
                 accessibility={{ role: "button", label: t("rover-look-icon-" + key) }}
                 style={() => ({ background: icon() === key ? colors.selected : undefined })}
                 onClick={() => choose(key)}

@@ -19,7 +19,7 @@ const SHARED_BUNDLES: Record<string, string[]> = {
 	setup: ['ui', 'organization'],
 	meet: ['ui'],
 	rover: ['ui', 'rover-desktop'],
-	schelf: ['ui']
+	schelf: ['ui', 'settings']
 };
 const SOURCE_FILE = /\.(tsx?|js|svelte|astro|rs|toml|json)$/;
 const TEST_FILE = /\.test\.ts$/;
@@ -105,6 +105,13 @@ for (const component of components) {
 	bundleIds.set(component.bundle, ids);
 }
 
+const sourcesOf = (component: Component) => component.sources.flatMap(walk);
+const bundleText = new Map<string, string>();
+for (const component of components) {
+	const text = sourcesOf(component).map((file) => readFileSync(file, 'utf8'));
+	bundleText.set(component.bundle, [bundleText.get(component.bundle), ...text].join('\n'));
+}
+
 for (const component of components) {
 	const source = english.get(component.name)!;
 	for (const locale of LOCALES.filter((locale) => locale !== 'en')) {
@@ -126,8 +133,9 @@ for (const component of components) {
 		}
 	}
 
-	const files = component.sources.flatMap(walk);
-	const text = files.map((file) => readFileSync(file, 'utf8')).join('\n');
+	const files = sourcesOf(component);
+	const users = [component.bundle, ...Object.keys(SHARED_BUNDLES).filter((bundle) => SHARED_BUNDLES[bundle].includes(component.bundle))];
+	const text = users.map((bundle) => bundleText.get(bundle)).join('\n');
 	const visible = new Set([...(bundleIds.get(component.bundle) ?? []), ...(SHARED_BUNDLES[component.bundle] ?? []).flatMap((bundle) => [...(bundleIds.get(bundle) ?? [])])]);
 	for (const id of source.keys()) {
 		if (id.startsWith('-')) continue;

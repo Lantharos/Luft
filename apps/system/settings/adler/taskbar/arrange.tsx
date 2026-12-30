@@ -22,7 +22,7 @@ import {
   type Edge,
   type Layout,
   type Screen,
-} from "../../../../../../packages/web/taskbar/src/index";
+} from "@luft/taskbar";
 import type { Scene } from "./scene";
 
 export interface Editor {
@@ -167,7 +167,7 @@ export function Targets({
               : t("settings-taskbar-bar-" + edge);
           return (
             <view
-              class="absolute rounded-md"
+              class="absolute rounded-small"
               style={() => ({
                 x,
                 y,

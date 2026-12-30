@@ -4,10 +4,10 @@ import { more } from "./dashboard";
 import { choices, valueCard } from "../devices/tiles";
 import { tile } from "../visual/choices";
 import { levelControl } from "../devices/brightness";
-import { schedule, ClockSettings, ticker } from "../devices/clock";
-import { FORMATS, formatsSample } from "../../src/lib/panels/system/language/region/formats";
-import { MonitorLayout } from "./displays";
-import { LANGUAGES, bcp47 } from "../../../../../packages/i18n/src/locales";
+import { schedule, ClockSettings, ticker } from "../language/clock";
+import { FORMATS, formatsSample } from "../language/formats";
+import { MonitorLayout } from "../displays/arrangement";
+import { LANGUAGES, bcp47 } from "@luft/i18n/locales";
 import { feed, post, outputs, createMemo } from "@lantharos/adler";
 import { colors, Icon, language, t, percentPoints } from "@luft/kontur";
 import { adjust, change, Group, heading, options, read, row, toggle } from "../controls";
@@ -21,12 +21,12 @@ export function Displays() {
     <>
       <MonitorLayout
         fallback={() => (
-          <view class="gap-3 items-center bg-raised h-[256px] rounded-[22px] px-6">
+          <view class="gap-3 items-center bg-raised h-[256px] rounded-group px-6">
             {() =>
               outputs().map((display, index) => (
                 <view class="grow w-0 justify-center">
                   <view
-                    class="items-center justify-center flex-col gap-1 bg-hover rounded-[12px] px-3"
+                    class="items-center justify-center flex-col gap-1 bg-hover rounded-row px-3"
                     style={() => ({
                       maxWidth: "100%",
                       width: (176 * display.width) / display.height,
@@ -35,10 +35,10 @@ export function Displays() {
                       borderColor: index === 0 ? colors.accent : colors.selected,
                     })}
                   >
-                    <view class="text-[13px] font-medium truncate">
+                    <view class="text-caption font-medium truncate">
                       {display.description || display.name || t("settings-display-number", { number: index + 1 })}
                     </view>
-                    <view class="text-[13px] text-muted">{display.width + " × " + display.height}</view>
+                    <view class="text-caption text-muted">{display.width + " × " + display.height}</view>
                   </view>
                 </view>
               ))
@@ -83,10 +83,10 @@ function delayCard(id: string, icon: string, current: () => number, max: number,
   const values = options();
   if (!values.some((item) => item.id === current())) values.push({ id: current(), label: delay(current()) });
   return (
-    <view class="grow w-0 gap-3 flex-col p-[18px] bg-raised rounded-[22px]" style={{ minWidth: 176 }}>
+    <view class="grow w-0 gap-3 flex-col p-[18px] bg-raised rounded-group" style={{ minWidth: 176 }}>
       <view class="gap-2 items-center">
         <Icon name={icon} size={15} color={colors.muted} />
-        <view class="grow min-w-0 text-[13px] text-muted truncate">{t(id)}</view>
+        <view class="grow min-w-0 text-caption text-muted truncate">{t(id)}</view>
       </view>
       {dropdown(t(id), values, current, set, true)}
     </view>
@@ -213,7 +213,7 @@ export function Language() {
             () => read<string>("interface.clock-format"),
             (id) => change({ "interface.clock-format": id }),
             (id) => (
-              <view class="text-[18px] font-semibold tabular-nums">
+              <view class="text-label font-semibold tabular-nums">
                 {() =>
                   new Intl.DateTimeFormat(locale(), {
                     hour: "numeric",
@@ -236,7 +236,7 @@ export function Language() {
               const start = id === "automatic" ? new Intl.Locale(locale()).getWeekInfo().firstDay % 7 : id === "monday" ? 1 : 0;
               const format = weekday();
               return (
-                <view class="text-[11px] font-medium">
+                <view class="text-caption font-medium">
                   {Array.from({ length: 7 }, (_, i) => (
                     <view
                       class="size-[15px] items-center justify-center rounded-full"
@@ -254,7 +254,7 @@ export function Language() {
       {heading("settings-datetime-clock")}
       <view class="gap-3 flex-wrap">
         <view
-          class="w-0 grow items-center justify-end px-5 rounded-[18px] bg-raised text-sm font-medium tabular-nums"
+          class="w-0 grow items-center justify-end px-5 rounded-group bg-raised text-body font-medium tabular-nums"
           style={{ minWidth: 160, minHeight: 60 }}
         >
           {() => taskbar().format(now())}

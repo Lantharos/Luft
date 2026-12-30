@@ -23,20 +23,20 @@ function Showcase({ item, show }: { item: Item; show: ListingProps["show"] }) {
   const screenshot = () => shots.find((shot) => shot.endsWith(`/${scheme()}.webp`)) ?? shots[0]!;
   return (
     <view
-      class="items-center bg-raised rounded-[18px] gap-5 px-5 py-4 hover:bg-hover active:bg-selected"
+      class="items-center bg-raised rounded-group gap-5 px-5 py-4 hover:bg-hover active:bg-selected"
       accessibility={{ role: "button", label: item.name }}
       onClick={() => show(item)}
     >
       <view class="flex-col items-start w-0 grow gap-2">
         <Artwork item={item} size={58} />
-        <view class="text-text text-[23px] font-semibold">{item.name}</view>
-        {item.summary && item.summary !== item.name && <view class="text-muted text-[15px]">{item.summary}</view>}
+        <view class="text-text text-title font-semibold">{item.name}</view>
+        {item.summary && item.summary !== item.name && <view class="text-muted text-label">{item.summary}</view>}
         <view class="items-center gap-1 mt-2">
-          <view class="text-sm text-text font-semibold">{t("app-details")}</view>
+          <view class="text-body text-text font-semibold">{t("app-details")}</view>
           <Icon name="chevron-right" size={14} />
         </view>
       </view>
-      <image class="w-5/9 h-[196px] rounded-xl" src={() => path(screenshot())()} fit="contain" />
+      <image class="w-5/9 h-[196px] rounded-row" src={() => path(screenshot())()} fit="contain" />
     </view>
   );
 }
@@ -44,14 +44,14 @@ function Showcase({ item, show }: { item: Item; show: ListingProps["show"] }) {
 function Match({ item, show }: { item: Item; show: ListingProps["show"] }) {
   return (
     <view
-      class="items-center gap-4 p-4 bg-raised rounded-[16px] hover:bg-hover active:bg-selected"
+      class="items-center gap-4 p-4 bg-raised rounded-group hover:bg-hover active:bg-selected"
       accessibility={{ role: "button", label: item.name }}
       onClick={() => show(item)}
     >
       <Artwork item={item} size={72} />
       <view class="flex-col grow w-0 gap-1">
-        <view class="text-[21px] text-text font-semibold">{item.name}</view>
-        {item.summary && item.summary !== item.name && <view class="text-[15px] text-muted">{item.summary}</view>}
+        <view class="text-title text-text font-semibold">{item.name}</view>
+        {item.summary && item.summary !== item.name && <view class="text-label text-muted">{item.summary}</view>}
       </view>
       <Icon name="chevron-right" size={17} color={colors.muted} />
     </view>
@@ -78,7 +78,7 @@ export function EmptyResults(location: Location) {
   return (
     <view class="flex-col min-h-[320px] items-center justify-center gap-4">
       <Icon name={symbol} size={48} color={colors.muted} />
-      <view class="text-text text-lg font-semibold text-center max-w-[360px]">{title}</view>
+      <view class="text-text text-label font-semibold text-center max-w-[360px]">{title}</view>
     </view>
   );
 }

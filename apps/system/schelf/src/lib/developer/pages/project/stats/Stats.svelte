@@ -4,10 +4,10 @@
 	import Loaded from '../../../components/Loaded.svelte';
 	import { count, platformName, sourceName } from '../../../format';
 	import { reads } from '../../../state/reads';
-	import type { Project } from '../../../store';
+	import type { Project } from '../../../../../../adler/developer/types';
 	import BarList from './BarList.svelte';
 	import DailyChart from './DailyChart.svelte';
-	import { everyDay } from './scale';
+	import { everyDay } from '../../../../../../adler/developer/scale';
 
 	const PERIODS = [7, 30, 90];
 

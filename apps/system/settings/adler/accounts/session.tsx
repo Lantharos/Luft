@@ -1,6 +1,6 @@
 import { copyText, createEffect, createSignal, feed, untrack } from "@lantharos/adler";
 import { Button, Dialog, Spinner, Switch, t } from "@luft/kontur";
-import type { Account, Answer, Credentials, Provider, Service, Step, StepUpdate } from "../../src/lib/bindings";
+import type { Account, Answer, Credentials, Provider, Service, Step, StepUpdate } from "../types";
 import { row } from "../controls";
 import { navigation, setDialog } from "../sections/shared";
 import { field, run, close, scroll } from "../connections/common";
@@ -196,7 +196,7 @@ export function signIn(provider: Provider, again?: Account) {
               scroll(details, provider === "icloud" || provider === "nextcloud" ? 350 : 239)
             ) : (
               <>
-                <view class="text-sm text-muted">{t("settings-accounts-browser", { provider: name })}</view>
+                <view class="text-body text-muted">{t("settings-accounts-browser", { provider: name })}</view>
                 {details}
               </>
             );

@@ -32,7 +32,7 @@ export function task() {
   const finish = () => {
     if (!busy()) close();
   };
-  const message = () => error() && <view class="text-sm text-muted">{error}</view>;
+  const message = () => error() && <view class="text-body text-muted">{error}</view>;
   return { busy, fail, run, finish, message };
 }
 
@@ -63,7 +63,7 @@ export function confirm(title: string, detail: string, label: string, request: o
           </>
         }
       >
-        <view class="text-sm text-muted">{t(detail)}</view>
+        <view class="text-body text-muted">{t(detail)}</view>
         {job.message}
       </Dialog>
     );

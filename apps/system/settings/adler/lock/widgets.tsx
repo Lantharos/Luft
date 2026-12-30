@@ -1,8 +1,8 @@
 import { createMemo, textScale, type Accessor } from "@lantharos/adler";
 import { colors, formats, Icon, IconButton, percent, percentPoints, t } from "@luft/kontur";
-import { widgets, type Widget } from "../../src/lib/panels/personalization/appearance/lock/options";
+import { widgets, type Widget } from "./options";
 import { change, read } from "../controls";
-import { ticker } from "../devices/clock";
+import { ticker } from "../language/clock";
 import { power } from "../devices/power";
 
 const label = (name: Widget) => t("settings-lock-" + name);
@@ -142,7 +142,7 @@ export function Widgets() {
         selected().length < 4 && (
           <>
             <view
-              class="text-[17px] font-semibold mb-2 pl-1"
+              class="text-label font-semibold mb-2 pl-1"
               style={() => ({ margin: [selected().length ? 16 : 0, 0, 8, 0] })}
               accessibility={{ role: "heading" }}
             >
@@ -151,13 +151,13 @@ export function Widgets() {
             <view class="flex-wrap gap-2">
               {widgets.map((name) => (
                 <view
-                  class="grow items-center gap-3 rounded-[15px] bg-raised hover:bg-hover p-1.5 pr-4"
+                  class="grow items-center gap-3 rounded-group bg-raised hover:bg-hover p-1.5 pr-4"
                   style={() => ({ width: "45%", minWidth: 210 * textScale(), pressed: { background: colors.selected } })}
                   accessibility={{ role: "button", label: label(name) }}
                   onClick={() => save([...selected(), name])}
                 >
                   <WidgetFace name={name} size={42} now={now} />
-                  <view class="grow min-w-0 text-sm truncate">{label(name)}</view>
+                  <view class="grow min-w-0 text-body truncate">{label(name)}</view>
                   <Icon name="plus" size={16} color={colors.muted} />
                 </view>
               ))}

@@ -1,5 +1,5 @@
 import { bytes, enter, Icon, t } from "@luft/kontur";
-import type { FileKind } from "../../src/lib/utils/classify.ts";
+import type { FileKind } from "../files/classify.ts";
 import type { Entry } from "../model.ts";
 import { thumbnail } from "../preview/thumbnails.ts";
 import { FolderIcon } from "./folder";
@@ -75,13 +75,13 @@ export function Cover({ photos, icon }: { photos: Entry[]; icon: string }) {
 
 export function Contents({ types }: Pick<ReturnType<typeof overview>, "types">) {
   return (
-    <view class="flex-col gap-2.5 bg-raised rounded-[15px] mt-4 p-3">
-      <view class="text-sm font-semibold pb-1">{t("rover-details-contains")}</view>
+    <view class="flex-col gap-2.5 bg-raised rounded-group mt-4 p-3">
+      <view class="text-body font-semibold pb-1">{t("rover-details-contains")}</view>
       {types.map(([type, count]) => (
         <view class="items-center gap-2.5">
           <Icon name={symbols[type]} size={15} color={fileTints[type]} />
-          <view class="grow min-w-0 truncate text-[13px]">{t("rover-group-" + type)}</view>
-          <view class="text-[13px] tabular-nums text-muted">{count}</view>
+          <view class="grow min-w-0 truncate text-caption">{t("rover-group-" + type)}</view>
+          <view class="text-caption tabular-nums text-muted">{count}</view>
         </view>
       ))}
     </view>

@@ -1,4 +1,4 @@
-import type { FileKind } from '../../utils/classify';
+import type { FileKind } from '../files/classify';
 export type Section = { key: string; label: string; count: number };
 type Bucket<T> = { key: string; label: string; rank: number; entries: T[] };
 

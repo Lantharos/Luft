@@ -1,4 +1,4 @@
-import type { Extension, ExtensionSetting, ExtensionSettingValue, PageItem, PageSection } from '../../../bindings';
+import type { Extension, ExtensionSetting, ExtensionSettingValue, PageItem, PageSection } from '../../../settings/adler/types';
 
 function met({ when, whenMin, whenMax }: ExtensionSetting, value: ExtensionSettingValue): boolean {
 	if (when.length) return when.some((wanted) => (Array.isArray(value) ? value.includes(String(wanted)) : value === wanted));

@@ -67,7 +67,7 @@ function pinFields(change: boolean, relink = false) {
           <Button primary disabled={() => !ready()} label={t("settings-protection-continue")} onClick={submit} />
         }
       >
-        <view class="text-sm text-muted">{t("settings-encryption-pin-length", { min: 6, max: 20 })}</view>
+        <view class="text-body text-muted">{t("settings-encryption-pin-length", { min: 6, max: 20 })}</view>
         <TextField
           secret
           autoFocus
@@ -84,10 +84,10 @@ function pinFields(change: boolean, relink = false) {
         />
         {() =>
           /\D/.test(pin()) ? (
-            <view class="text-sm text-muted">{t("settings-encryption-pin-digits-only")}</view>
+            <view class="text-body text-muted">{t("settings-encryption-pin-digits-only")}</view>
           ) : (
             again() &&
-            pin() !== again() && <view class="text-sm text-muted">{t("settings-encryption-pins-differ")}</view>
+            pin() !== again() && <view class="text-body text-muted">{t("settings-encryption-pins-differ")}</view>
           )
         }
       </Dialog>
@@ -165,14 +165,14 @@ export function unlocking(disk: Disk, usable: boolean, secure: boolean) {
                 ),
               )
             ) : (
-              <view class="text-sm text-muted py-2">{t("settings-encryption-chip-needs-secure-boot")}</view>
+              <view class="text-body text-muted py-2">{t("settings-encryption-chip-needs-secure-boot")}</view>
             )}
           </Group>
         </>
       )}
       {heading("settings-recovery-title")}
       <Group>
-        <view class="text-sm text-muted pt-2">
+        <view class="text-body text-muted pt-2">
           {t(disk.olderRecoveryKey ? "settings-recovery-older-description" : "settings-recovery-description")}
         </view>
         <view class="gap-2 py-3 flex-wrap">
@@ -221,8 +221,8 @@ function ready(key: string, passphrase: string) {
         }
       >
         <view>{t("settings-encryption-summary-room")}</view>
-        <view class="text-sm text-muted">{t("settings-encryption-summary-background")}</view>
-        <view class="text-sm text-muted">
+        <view class="text-body text-muted">{t("settings-encryption-summary-background")}</view>
+        <view class="text-body text-muted">
           {t(passphrase ? "settings-encryption-summary-recovery-key" : "settings-encryption-summary-chip")}
         </view>
         {job.message}
@@ -250,7 +250,7 @@ function passphrase(key: string) {
         <view>{t("settings-encryption-unlock-passphrase")}</view>
         <TextField secret autoFocus label={t("ui-passphrase-field")} value={pass} onChange={set} />
         <TextField secret label={t("ui-passphrase-confirm")} value={again} onChange={repeat} onSubmit={submit} />
-        <view class="text-sm text-muted">
+        <view class="text-body text-muted">
           {() => t(again() && pass() !== again() ? "ui-passphrase-mismatch" : "settings-passphrase-length")}
         </view>
       </Dialog>
@@ -281,7 +281,7 @@ export function turnOn(chip: boolean) {
         actions={<Button primary busy={job.busy} label={t("settings-protection-continue")} onClick={submit} />}
       >
         <view>{t("settings-encryption-turn-on-description")}</view>
-        <view class="text-sm text-muted">
+        <view class="text-body text-muted">
           {t(chip ? "settings-encryption-unlock-chip" : "settings-encryption-unlock-passphrase")}
         </view>
         {job.message}

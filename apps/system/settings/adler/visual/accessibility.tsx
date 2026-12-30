@@ -17,13 +17,13 @@ export function CursorSize() {
   return (
     <>
       {heading("settings-accessibility-cursor-size")}
-      <view class="gap-1 p-1 bg-raised rounded-[17px]" style={{ wrap: true }}>
+      <view class="gap-1 p-1 bg-raised rounded-group" style={{ wrap: true }}>
         {sizes.map(([size, id]) => {
           const label = t("settings-cursors-size-" + id);
           const active = () => read("interface.cursor-size") === size;
           return (
             <view
-              class="grow w-0 items-center justify-center gap-1.5 rounded-[14px] flex-col py-2"
+              class="grow w-0 items-center justify-center gap-1.5 rounded-group flex-col py-2"
               onClick={() => change({ "interface.cursor-size": size })}
               accessibility={() => ({ role: "button", label, checked: active() })}
               style={() => ({
@@ -36,7 +36,7 @@ export function CursorSize() {
               <view class="items-center justify-center h-10">
                 <Icon name="mouse-pointer-2" size={Math.round(12 + size * 0.3)} />
               </view>
-              <view class="text-[13px] text-center">{label}</view>
+              <view class="text-caption text-center">{label}</view>
             </view>
           );
         })}
@@ -63,7 +63,7 @@ function motionSample(mode: MotionMode) {
         const n = steps - i;
         return (
           <view
-            class="absolute rounded-[11px] overflow-hidden bg-surface flex-col"
+            class="absolute rounded-row overflow-hidden bg-surface flex-col"
             style={{
               width: "46%",
               height: 96,
@@ -110,7 +110,7 @@ function Motion() {
     );
   return (
     <>
-      <view class="px-2 pb-2.5 text-[15px] font-semibold" accessibility={{ role: "heading" }}>
+      <view class="px-2 pb-2.5 text-label font-semibold" accessibility={{ role: "heading" }}>
         {t("settings-accessibility-motion")}
       </view>
       {showcase(modes, selected, choose, motionSample)}
@@ -120,7 +120,7 @@ function Motion() {
 
 function group(key: string) {
   return (
-    <view class="mt-5 mb-2.5 h-8 items-center px-2 text-[15px] font-semibold" accessibility={{ role: "heading" }}>
+    <view class="mt-5 mb-2.5 h-8 items-center px-2 text-label font-semibold" accessibility={{ role: "heading" }}>
       {t("settings-accessibility-" + key)}
     </view>
   );
@@ -135,15 +135,15 @@ function cursorControl() {
   );
   return (
     <view
-      class="grow w-0 gap-3 px-3.5 py-2.5 items-center bg-raised rounded-[18px] hover:bg-hover"
+      class="grow w-0 gap-3 px-3.5 py-2.5 items-center bg-raised rounded-group hover:bg-hover"
       style={{ minHeight: 60, minWidth: 235, pressed: { background: colors.selected } }}
       onClick={trigger.onClick}
       accessibility={{ role: "button", label: title }}
     >
       {tileIcon("mouse-pointer-2")}
-      <view class="grow min-w-0 truncate text-sm">{title}</view>
-      <view class="items-center rounded-[11px] bg-hover py-2 px-3 gap-2">
-        <view class="text-sm">
+      <view class="grow min-w-0 truncate text-body">{title}</view>
+      <view class="items-center rounded-row bg-hover py-2 px-3 gap-2">
+        <view class="text-body">
           {() =>
             choices.find(({ id }) => id === current())?.label ?? t("settings-taskbar-size-pixels", { size: current() })
           }
@@ -158,9 +158,9 @@ function sliderCard(key: string, id: string, min: number, max: number, step: num
   const current = () => read<number>(key);
   const label = t(id);
   return (
-    <view class="flex-col p-4 gap-2 rounded-[18px] bg-raised">
-      <view class="text-[13px] text-muted">{label}</view>
-      <view class="text-[22px] font-semibold tabular-nums">{() => format(current())}</view>
+    <view class="flex-col p-4 gap-2 rounded-group bg-raised">
+      <view class="text-caption text-muted">{label}</view>
+      <view class="text-title font-semibold tabular-nums">{() => format(current())}</view>
       <Slider
         label={label}
         current={current}
@@ -244,7 +244,7 @@ export function Accessibility() {
         {tile("wm.visual-bell", "settings-accessibility-flash", "zap")}
         {() =>
           read("wm.visual-bell") && (
-            <view class="grow rounded-[18px] bg-raised px-4 justify-center items-center">
+            <view class="grow rounded-group bg-raised px-4 justify-center items-center">
               {options("wm.visual-bell-type", "settings-accessibility-flash-type", [
                 ["frame-flash", "settings-accessibility-flash-window"],
                 ["fullscreen-flash", "settings-accessibility-flash-screen"],

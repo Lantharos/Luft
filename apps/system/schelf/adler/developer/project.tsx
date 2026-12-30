@@ -1,7 +1,7 @@
 import { copyText, open } from "@lantharos/adler";
 import { Button, Segmented, formats, t } from "@luft/kontur";
-import type { ChannelAccess, Platform, Project, Releases, ReleaseSummary } from "../../src/lib/developer/store.ts";
-import { channelName } from "../../src/lib/account/channels.ts";
+import type { ChannelAccess, Platform, Project, Releases, ReleaseSummary } from "./types.ts";
+import { channelName } from "../store/channels.ts";
 import { Domain, Heading, Line, Loaded, People, Tools, type DashboardPage } from "./dashboard.tsx";
 import { day } from "../store/data.ts";
 import { releaseDate, rolloutText } from "./release.tsx";
@@ -67,7 +67,7 @@ export function ProjectPage({
             </view>
           )}
           {shown.length ? (
-            <view class="flex-col rounded-2xl bg-raised p-1">
+            <view class="flex-col rounded-group bg-raised p-1">
               {shown.map((release) => (
                 <Line
                   title={release.version}
@@ -78,12 +78,12 @@ export function ProjectPage({
                   })}
                   onClick={() => show(release)}
                 >
-                  <view class="text-sm text-muted">{t("developer-status-" + release.status)}</view>
+                  <view class="text-body text-muted">{t("developer-status-" + release.status)}</view>
                 </Line>
               ))}
             </view>
           ) : (
-            <view class="text-sm text-muted">{t("developer-releases-empty")}</view>
+            <view class="text-body text-muted">{t("developer-releases-empty")}</view>
           )}
         </>
       );
@@ -93,7 +93,7 @@ export function ProjectPage({
         {tab === "overview" && list[0] && (
           <view class="flex-col gap-2">
             <Heading title={t("developer-overview-latest")} />
-            <view class="flex-col bg-raised rounded-2xl p-1">
+            <view class="flex-col bg-raised rounded-group p-1">
               <Line
                 title={t("developer-overview-latest-on", {
                   version: list[0].version,
@@ -102,7 +102,7 @@ export function ProjectPage({
                 detail={releaseDate(list[0])}
                 onClick={() => show(list[0]!)}
               >
-                <view class="text-sm text-muted">{t("developer-status-" + list[0].status)}</view>
+                <view class="text-body text-muted">{t("developer-status-" + list[0].status)}</view>
               </Line>
             </view>
           </view>
@@ -110,7 +110,7 @@ export function ProjectPage({
         {!!channels.length && (
           <view class="flex-col gap-2">
             {tab === "overview" && <Heading title={t("developer-overview-each-channel")} />}
-            <view class="flex-col bg-raised rounded-2xl p-1">
+            <view class="flex-col bg-raised rounded-group p-1">
               {channels.map((c) => {
                 const live = latest.get(c.name);
                 const detail =
@@ -128,7 +128,7 @@ export function ProjectPage({
                     detail={[c.invite_only && t("developer-invite-only"), detail].filter(Boolean).join(" · ")}
                     onClick={live ? () => show(live) : undefined}
                   >
-                    <view class="text-sm text-muted">
+                    <view class="text-body text-muted">
                       {c.ended_into
                         ? t("developer-overview-channel-ended", { channel: channelName(c.ended_into) })
                         : live
@@ -171,17 +171,17 @@ export function ProjectPage({
         {tab === "overview" && (
           <>
             <Heading title={t("developer-overview-project")} />
-            <view class="flex-col bg-raised rounded-2xl p-1">
+            <view class="flex-col bg-raised rounded-group p-1">
               <Line title={app.id} detail={[app.version, app.licence].filter(Boolean).join(" · ")}>
                 {links.page.startsWith("https://") && (
                   <Button label={t("app-visit")} onClick={() => open(links.page)} />
                 )}
               </Line>
               <Line title={t("developer-overview-installs-week")}>
-                <view class="text-sm">{app.installs_7d.toLocaleString(formats)}</view>
+                <view class="text-body">{app.installs_7d.toLocaleString(formats)}</view>
               </Line>
               <Line title={t("developer-overview-visibility")}>
-                <view class="text-sm">{t("developer-overview-" + app.visibility)}</view>
+                <view class="text-body">{t("developer-overview-" + app.visibility)}</view>
               </Line>
               {app.repository && (
                 <Line title={t("developer-overview-source")} detail={app.repository}>
@@ -256,13 +256,13 @@ function Files({ project }: { project: Project }) {
       {!!parts.length && (
         <>
           <Heading title={t("developer-files-parts")} />
-          <view class="flex-col bg-raised rounded-2xl p-1">
+          <view class="flex-col bg-raised rounded-group p-1">
             {parts.map(([title, part]) => (
               <Line
                 title={title}
                 detail={t("developer-files-part", { files: list.format(part.files), systems: systems(part.platforms) })}
               >
-                {part.tool && <view class="text-sm">{t("developer-files-installs", { tool: part.tool })}</view>}
+                {part.tool && <view class="text-body">{t("developer-files-installs", { tool: part.tool })}</view>}
               </Line>
             ))}
           </view>
@@ -271,13 +271,13 @@ function Files({ project }: { project: Project }) {
       {!!app.platforms?.length && (
         <>
           <Heading title={t("developer-files-systems")} />
-          <view class="flex-col bg-raised rounded-2xl p-1">
+          <view class="flex-col bg-raised rounded-group p-1">
             <Line title={systems(app.platforms)} />
           </view>
         </>
       )}
       <Heading title={t("developer-files-links")} />
-      <view class="flex-col bg-raised rounded-2xl p-1">
+      <view class="flex-col bg-raised rounded-group p-1">
         {downloads.map(({ title, url }) => (
           <Line title={title} detail={url}>
             <Button label={t("developer-copy-link")} onClick={() => copyText(url)} />

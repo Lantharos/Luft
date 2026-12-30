@@ -1,6 +1,8 @@
-apps/system/settings/adler/extensions/service.rs	Extensions disconnected
+apps/system/settings/adler/displays/arrangement.tsx	Aa
+apps/system/settings/adler/lock/options.ts	Noto Sans
+apps/system/settings/adler/lock/options.ts	Noto Serif
+apps/system/settings/adler/lock/options.ts	Open Runde
 apps/system/settings/adler/previews.tsx	Aa
-apps/system/settings/adler/sections/displays.tsx	Aa
 apps/system/settings/adler/services/startup.rs	Desktop Entry
 apps/system/settings/adler/system/startup.tsx	Delete MOK
 apps/system/settings/adler/system/startup.tsx	Delete the key(s)?
@@ -8,3 +10,10 @@ apps/system/settings/adler/system/startup.tsx	Enroll MOK
 apps/system/settings/adler/system/startup.tsx	Enroll the key(s)?
 apps/system/settings/adler/system/startup.tsx	Password doesn't match
 apps/system/settings/adler/system/startup.tsx	Press any key to perform MOK management
+apps/system/settings/adler/taskbar/start.ts	Bing
+apps/system/settings/adler/taskbar/start.ts	Brave Search
+apps/system/settings/adler/taskbar/start.ts	DuckDuckGo
+apps/system/settings/adler/taskbar/start.ts	Ecosia
+apps/system/settings/adler/taskbar/start.ts	Google
+apps/system/settings/adler/taskbar/start.ts	Kagi
+apps/system/settings/adler/taskbar/start.ts	Startpage

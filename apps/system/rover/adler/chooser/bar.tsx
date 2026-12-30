@@ -53,7 +53,7 @@ function Action({
         if (!disabled?.()) run();
       }}
     >
-      <view class="text-[13px] font-medium truncate">{label}</view>
+      <view class="text-caption font-medium truncate">{label}</view>
     </view>
   );
 }
@@ -101,13 +101,13 @@ export function ChooserBar(props: BarProps) {
       >
         <view class="grow min-w-0 items-center gap-3">
           <view class="grow min-w-0 items-center gap-3">
-            <view class="size-10 rounded-[16px] bg-selected shrink-0 items-center justify-center">
+            <view class="size-10 rounded-group bg-selected shrink-0 items-center justify-center">
               <Icon name={save ? "save" : directory ? "folder-open" : "file"} size={18} color={colors.soft} />
             </view>
             <view class="min-w-0 flex-col gap-0.5">
-              <view class="text-sm font-medium truncate">{title || detail}</view>
+              <view class="text-body font-medium truncate">{title || detail}</view>
               {() =>
-                title && title !== detail() ? <view class="text-[12px] text-muted truncate">{detail}</view> : null
+                title && title !== detail() ? <view class="text-caption text-muted truncate">{detail}</view> : null
               }
             </view>
           </view>
@@ -138,7 +138,7 @@ export function ChooserBar(props: BarProps) {
         >
           {save && (
             <view class="items-center gap-2 grow min-w-0">
-              {() => room() >= 565 && <view class="text-[12px] text-muted shrink-0">{t("rover-chooser-name")}</view>}
+              {() => room() >= 565 && <view class="text-caption text-muted shrink-0">{t("rover-chooser-name")}</view>}
               <TextField
                 autoFocus
                 selectAll

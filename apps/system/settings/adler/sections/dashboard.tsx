@@ -28,13 +28,13 @@ export function more(title: string, render: () => Child, action = "settings-more
 export function MoreButton({ label = t("settings-more"), onClick }: { label?: string; onClick: () => void }) {
   return (
     <view
-      class="items-center gap-2 h-9 px-4 rounded-xl bg-hover hover:bg-selected"
+      class="items-center gap-2 h-9 px-4 rounded-row bg-hover hover:bg-selected"
       style={{ pressed: { background: colors.selected } }}
       accessibility={{ role: "button", label }}
       onClick={onClick}
     >
       <Icon name="ellipsis" size={15} color={colors.muted} />
-      <view class="text-sm font-medium">{label}</view>
+      <view class="text-body font-medium">{label}</view>
     </view>
   );
 }
@@ -56,13 +56,13 @@ export function Dashboard({ items, columns = 3 }: { items: Child[]; columns?: nu
 export function AddTile({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <view
-      class="grow items-center justify-center px-3 gap-2 bg-raised hover:bg-hover rounded-[18px]"
+      class="grow items-center justify-center px-3 gap-2 bg-raised hover:bg-hover rounded-group"
       style={{ minHeight: 60, pressed: { background: colors.selected } }}
       onClick={onClick}
       accessibility={{ role: "button", label }}
     >
       <Icon name="plus" size={17} />
-      <view class="truncate text-sm font-medium">{label}</view>
+      <view class="truncate text-body font-medium">{label}</view>
     </view>
   );
 }
@@ -71,7 +71,7 @@ export function caption(icon: Child, label: string, arrow = false, action?: Chil
   return (
     <view class="items-center gap-2">
       {typeof icon === "string" ? <Icon name={icon} size={15} color={colors.muted} /> : icon}
-      <view class="grow min-w-0 truncate text-[13px] text-muted">{label}</view>
+      <view class="grow min-w-0 truncate text-caption text-muted">{label}</view>
       {action}
       {arrow && <Icon name="chevron-right" size={14} color={colors.muted} />}
     </view>

@@ -1,6 +1,6 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, Switch, t } from "@luft/kontur";
-import type { Ip, Profile } from "../../../src/lib/bindings";
+import type { Ip, Profile } from "../../types";
 import { dropdown } from "../../devices/dropdown";
 import { Group, heading, row, segment } from "../../controls";
 import { Action, field, run, loading } from "../common";
@@ -108,7 +108,7 @@ export function ProfileEditor({ path, back }: { path: string; back: () => void }
     return (
       <>
         <view class="items-center gap-3 mb-3">
-          <view class="grow min-w-0 truncate text-[18px] font-semibold">{profile.name}</view>
+          <view class="grow min-w-0 truncate text-label font-semibold">{profile.name}</view>
           <Button label={t("settings-network-cancel")} onClick={back} />
           <Action
             primary

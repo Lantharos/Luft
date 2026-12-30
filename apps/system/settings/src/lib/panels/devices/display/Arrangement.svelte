@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '@luft/i18n';
-	import { snap, type Rect } from './layout';
+	import { snap, type Rect } from '../../../../../adler/displays/layout';
 
 	interface Item extends Rect {
 		name: string;

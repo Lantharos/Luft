@@ -69,7 +69,7 @@ export function IconButton(props: IconButtonProps & { toolbar?: boolean }) {
             side="bottom"
             gap={7}
             style={enter(0, -3, 0.98, 150)}
-            class="rounded-[10px] px-3 py-2 text-[13px] bg-popup text-text"
+            class="rounded-row px-3 py-2 text-caption bg-popup text-text"
           >
             {props.label}
           </popup>

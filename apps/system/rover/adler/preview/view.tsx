@@ -51,7 +51,7 @@ export function pagination() {
           disabled={() => index() === 0}
           onClick={() => step(-1)}
         />
-        <view class="text-sm tabular-nums text-muted">{() => `${index() + 1} / ${count()}`}</view>
+        <view class="text-body tabular-nums text-muted">{() => `${index() + 1} / ${count()}`}</view>
         <IconButton
           icon="go-next"
           label={t("rover-preview-next-page")}
@@ -79,7 +79,7 @@ export function Preview({ entry, kind, pager }: { entry: Entry; kind: Kind; page
   onCleanup(() => send("close"));
   return () =>
     error() === id ? (
-      <view class="h-[190px] items-center justify-center text-muted text-sm">{t("rover-preview-unavailable")}</view>
+      <view class="h-[190px] items-center justify-center text-muted text-body">{t("rover-preview-unavailable")}</view>
     ) : kind === "video" || kind === "audio" ? (
       <Player id={id} video={kind === "video"} cover={kind === "audio" ? thumbnail(entry) : undefined} />
     ) : (
@@ -234,7 +234,7 @@ function Player({ id, video, cover }: { id: number; video: boolean; cover?: () =
                 <IconButton icon="media-playback-start" label={t("ui-media-play")} onClick={toggle} />
               )
             }
-            <view class="tabular-nums text-sm">{() => time(fraction() * duration())}</view>
+            <view class="tabular-nums text-body">{() => time(fraction() * duration())}</view>
             <view
               class="grow min-w-0 h-8 items-center"
               accessibility={{ role: "slider", label: t("ui-media-position") }}
@@ -265,7 +265,7 @@ function Player({ id, video, cover }: { id: number; video: boolean; cover?: () =
                 style={() => ({ background: colors.accent, x: fraction() * (width() - 12) })}
               />
             </view>
-            <view class="tabular-nums text-sm text-muted">{() => time(duration())}</view>
+            <view class="tabular-nums text-body text-muted">{() => time(duration())}</view>
             {() =>
               muted() ? (
                 <IconButton icon="volume-x" label={t("ui-media-unmute")} onClick={mute} />

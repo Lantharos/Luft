@@ -127,3 +127,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Слаба. Дуже лозинке састављене од више речи теже је погодити.
 ui-password-strength-fair = Осредња. Са још неколико знакова биће јача.
 ui-password-strength-strong = Јака
+
+## Color picker
+
+ui-color-lightness = Светлина

@@ -125,3 +125,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Débil. Las contraseñas más largas que combinan varias palabras son más difíciles de adivinar.
 ui-password-strength-fair = Aceptable. Añadir unos pocos caracteres más la hace más segura.
 ui-password-strength-strong = Segura
+
+## Color picker
+
+ui-color-lightness = Luminosidad

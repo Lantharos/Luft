@@ -3,7 +3,7 @@
 	import { appearance } from '@luft/ui';
 	import type { ExtensionSetting } from '#lib/bindings.js';
 	import ColorPicker from '#lib/components/pickers/color/ColorPicker.svelte';
-	import { HUE_WHEEL } from '#lib/components/pickers/color/oklch.js';
+	import { HUE_WHEEL } from '../../../../../../../../packages/kontur/color/oklch.ts';
 	import Swatches from '#lib/components/pickers/Swatches.svelte';
 
 	const CHROMA = { min: 0, max: 0.25 };

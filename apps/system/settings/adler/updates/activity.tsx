@@ -1,6 +1,6 @@
 import { feed, post } from "@lantharos/adler";
 import { Button, colors, Dialog, Spinner, t, formats, percent } from "@luft/kontur";
-import type { Channel, Progress, UpdateKind, Variant } from "../../src/lib/bindings";
+import type { Channel, Progress, UpdateKind, Variant } from "../types";
 import { setDialog } from "../sections/shared";
 
 export const run = (action: UpdateKind | "cancel" | "restart" | "schedule", params: object = {}) =>
@@ -38,7 +38,7 @@ export function confirm(title: string, description: string, action: string, perf
         </>
       }
     >
-      <view class="text-sm text-muted">{description}</view>
+      <view class="text-body text-muted">{description}</view>
     </Dialog>
   ));
 }
@@ -78,7 +78,7 @@ export function ProgressLine() {
   return (
     <view class="py-3 items-center gap-3">
       <Spinner />
-      <view class="text-sm">{description}</view>
+      <view class="text-body">{description}</view>
       {() =>
         progress()?.fraction != null && (
           <view class="grow flex-col">
@@ -97,7 +97,7 @@ export function SidebarProgress() {
     const fraction = progress()?.fraction;
     return (
       <view class="grow justify-end items-center">
-        {fraction == null ? <Spinner /> : <view class="tabular-nums text-[13px] text-muted">{percent(fraction)}</view>}
+        {fraction == null ? <Spinner /> : <view class="tabular-nums text-caption text-muted">{percent(fraction)}</view>}
       </view>
     );
   };

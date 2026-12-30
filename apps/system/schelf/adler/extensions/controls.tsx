@@ -1,22 +1,21 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, Scroll, Switch, colors, t, percent } from "@luft/kontur";
+import { Button, ColorDialog, Dialog, Icon, IconButton, Scroll, Switch, colors, t, percent } from "@luft/kontur";
 import type {
   Extension,
   ExtensionSetting,
   ExtensionSettingValue,
   PageOption,
-} from "../../../settings/src/lib/bindings";
+} from "../../../settings/adler/types";
 import { close, run, setDialog } from "./state.tsx";
-import { colorDialog } from "../../../settings/adler/lock/picker";
 import { row, edit, jump, picker } from "./rows.tsx";
 import { preview } from "../store/data.ts";
 
 export function note(value: string | null) {
-  return value && <view class="text-sm text-muted px-3 pb-2">{value}</view>;
+  return value && <view class="text-body text-muted px-3 pb-2">{value}</view>;
 }
 
 export function toggle(title: string, checked: boolean, set: (v: boolean) => void) {
-  if (preview()) return <view class="text-sm text-muted">{t(checked ? "store-on" : "store-off")}</view>;
+  if (preview()) return <view class="text-body text-muted">{t(checked ? "store-on" : "store-off")}</view>;
   return <Switch label={title} checked={checked} onChange={set} />;
 }
 
@@ -33,9 +32,9 @@ export function numberRow(
   const display = unit === "percent" && max > min ? percent((value - min) / (max - min)) : String(value) + (unit ?? "");
   return row(
     title,
-    <view class="items-center gap-2 bg-recess rounded-xl p-0.5">
+    <view class="items-center gap-2 bg-recess rounded-row p-0.5">
       <IconButton icon="minus" label={title + " −"} disabled={preview() || value <= min} onClick={() => adjust(-1)} />
-      <view class="text-sm tabular-nums text-text">{display}</view>
+      <view class="text-body tabular-nums text-text">{display}</view>
       <IconButton icon="plus" label={title + " +"} disabled={preview() || value >= max} onClick={() => adjust(1)} />
     </view>,
   );
@@ -45,17 +44,17 @@ export function choose(title: string, value: string, options: PageOption[], set:
   if (options.length && options.every((o) => o.image)) {
     return (
       <view class="flex-col py-2 gap-3">
-        <view class="text-[15px] font-medium text-text">{title}</view>
+        <view class="text-label font-medium text-text">{title}</view>
         <view class="flex-wrap gap-3">
           {options.map((option) => (
             <view
-              class="w-[114px] gap-1 flex-col items-center p-1.5 rounded-xl hover:bg-hover"
+              class="w-[114px] gap-1 flex-col items-center p-1.5 rounded-row hover:bg-hover"
               style={{ background: value === option.value ? colors.selected : undefined }}
               accessibility={{ role: "button", label: option.label }}
               onClick={() => set(option.value)}
             >
-              <image src={option.image!} fit="contain" class="w-full h-[72px] rounded-lg" />
-              <view class="text-sm text-text truncate">{option.label}</view>
+              <image src={option.image!} fit="contain" class="w-full h-[72px] rounded-small" />
+              <view class="text-body text-text truncate">{option.label}</view>
             </view>
           ))}
         </view>
@@ -140,7 +139,14 @@ function swatches(setting: ExtensionSetting, set: (color: string) => void) {
         icon="plus"
         label={custom}
         onClick={() =>
-          setDialog(() => () => colorDialog(/^#[0-9a-f]{6}$/i.test(value) ? value : "#808080", set, custom, close))
+          setDialog(() => () => (
+            <ColorDialog
+              title={custom}
+              color={/^#[0-9a-f]{6}$/i.test(value) ? value : "#808080"}
+              onChoose={set}
+              onClose={close}
+            />
+          ))
         }
       />
     </view>,

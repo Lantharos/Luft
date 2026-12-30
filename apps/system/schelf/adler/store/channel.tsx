@@ -21,12 +21,12 @@ export function Channels({ id, page, installed, unavailable = false }: Choice & 
   const action = unavailable ? t("product-change-channel") : channelTitle(page.choice!);
   return (
     <view
-      class="items-center gap-3 rounded-xl px-3 h-11 hover:bg-hover"
+      class="items-center gap-3 rounded-row px-3 h-11 hover:bg-hover"
       accessibility={{ role: "button", label: label + " " + action }}
       onClick={() => choose({ id, page, installed })}
     >
       <view class="grow min-w-0">{label}</view>
-      <view class="text-muted text-sm">{action}</view>
+      <view class="text-muted text-body">{action}</view>
       <Icon name="go-next" size={16} />
     </view>
   );
@@ -71,7 +71,7 @@ export function ChannelDialog() {
       <view class="flex-col gap-1">
         {page.choices!.map((channel) => (
           <view
-            class="h-10 gap-2 rounded-lg px-3 items-center hover:bg-hover"
+            class="h-10 gap-2 rounded-small px-3 items-center hover:bg-hover"
             accessibility={() => ({ role: "button", label: channelTitle(channel), checked: selected() === channel })}
             onClick={() => {
               if (!pending()) select(channel);
@@ -98,7 +98,7 @@ export function ChannelDialog() {
           if (channel === page.choice && page.releaseChannel && page.releaseChannel !== page.channel)
             hints.push(t("app-channel-newest", { channel: channelTitle(page.releaseChannel) }));
           if (installed && channel === "stable" && page.channel !== "stable") hints.push(t("app-channel-keep-stable"));
-          return hints.length > 0 && <view class="text-muted text-sm px-3">{hints.join(" ")}</view>;
+          return hints.length > 0 && <view class="text-muted text-body px-3">{hints.join(" ")}</view>;
         }}
       </view>
     </Dialog>

@@ -24,7 +24,7 @@ pub struct Store<S> {
 impl<S: Shape> Type for Store<S> {
     fn definition(_: &mut Types) -> DataType {
         DataType::Reference(specta_typescript::define(format!(
-            "import(\"#lib/developer/store.js\").{}",
+            "import(\"../../adler/developer/types.ts\").{}",
             S::NAME
         )))
     }

@@ -2,7 +2,7 @@
 	import { t } from '@luft/i18n';
 	import { Row, Section } from '@luft/ui';
 	import { checkTitle } from '../../format';
-	import type { CheckResult, Release } from '../../store';
+	import type { CheckResult, Release } from '../../../../../adler/developer/types';
 	import CheckDialog from './CheckDialog.svelte';
 	import { CHECK_ICONS } from './checks';
 	import ChecksDialog from './ChecksDialog.svelte';

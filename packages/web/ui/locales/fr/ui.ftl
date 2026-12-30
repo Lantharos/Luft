@@ -125,3 +125,7 @@ ui-password-strength-minimum = { $count ->
 ui-password-strength-weak = Faible. Un mot de passe plus long, composé de plusieurs mots, est plus difficile à deviner.
 ui-password-strength-fair = Moyen. Quelques caractères de plus le rendront plus robuste.
 ui-password-strength-strong = Robuste
+
+## Color picker
+
+ui-color-lightness = Luminosité

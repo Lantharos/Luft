@@ -6,9 +6,9 @@ import {
   type Part,
   type Place,
   type Widget,
-} from "../../src/lib/panels/personalization/appearance/lock/options";
+} from "./options";
 import { read } from "../controls";
-import { ticker } from "../devices/clock";
+import { ticker } from "../language/clock";
 import { currentWallpaper } from "../visual/desktop";
 import { WidgetFace } from "./widgets";
 

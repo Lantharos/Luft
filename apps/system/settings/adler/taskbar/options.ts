@@ -1,5 +1,5 @@
 import type { AutoHide, Edge, Look, PresetName, Shape, StoredArrangement } from '@luft/taskbar';
-import type { GustLook, WebSearch } from './gust/options';
+import type { GustLook, WebSearch } from './start';
 
 export type Displays = 'all' | 'primary';
 

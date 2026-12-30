@@ -15,7 +15,7 @@ import {
   type Layout,
   type Look,
   type Screen,
-} from "../../../../../../packages/web/taskbar/src/index";
+} from "@luft/taskbar";
 
 export function paint(look: Look, edge: Edge): Style {
   switch (look) {

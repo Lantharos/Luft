@@ -9,7 +9,7 @@
 	import SubPage from '#lib/components/shell/SubPage.svelte';
 	import { waitForPerson, type Vpn } from '@luft/network';
 	import { commands } from '#lib/bindings.js';
-	import type { Target } from '../connection/profile';
+	import type { Target } from '../../../../../../adler/connections/network/mac';
 	import type { NetworkState } from '../state.svelte';
 	import VpnCard from './VpnCard.svelte';
 	import WireGuardDialog from './WireGuardDialog.svelte';

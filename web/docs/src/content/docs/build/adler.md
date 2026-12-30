@@ -20,6 +20,8 @@ The program's build script bundles the interface with Bun, then calls `adler_eng
 
 Static `class` names and `tw("…")` calls are compiled from Tailwind at build time, so a `class` is a string written out on one line. For one that changes, return `tw("…")` calls from `style`. A node can have both a `class` and a `style`, and the style wins where they overlap.
 
+`tailwind({ colors, text, radii })` names an app's own colours, text sizes and corner radii. With `text` or `radii` set, classes can't use any other size or radius, and the build fails on one that isn't in the list.
+
 | Node or option | What it does |
 | --- | --- |
 | `<ink>` | Draws strokes on a surface. A pen tool takes a colour, width and optional pressure sensitivity. `onDrawn` receives the stroke ID and samples with position and pressure. See the Pen page in Luft’s native Settings preview. |

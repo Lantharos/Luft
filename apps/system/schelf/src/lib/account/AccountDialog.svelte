@@ -10,7 +10,7 @@
 	import { account } from '#lib/state/account.svelte.js';
 	import { navigation } from '#lib/state/navigation.svelte.js';
 	import { openListing } from '#lib/state/app.js';
-	import { channelName } from './channels.js';
+	import { channelName } from '../../../adler/store/channels.js';
 
 	const step = $derived(account.signIn);
 	const signedIn = $derived(account.signedIn);

@@ -69,7 +69,7 @@ function Picker() {
         }}
         accessibility={() => ({ role: "slider", label: title + " " + color() })}
       >
-        <image src="frame:settings.spectrum" class="w-full h-full rounded-[13px]" fit="cover" />
+        <image src="frame:settings.spectrum" class="w-full h-full rounded-row" fit="cover" />
         <view
           class="absolute size-5 rounded-full"
           style={() => ({
@@ -83,7 +83,7 @@ function Picker() {
         />
       </view>
       <view class="items-center gap-3">
-        <view class="size-9 rounded-[11px]" style={() => ({ background: color() })} />
+        <view class="size-9 rounded-row" style={() => ({ background: color() })} />
         <view class="grow w-0">
           <TextField
             label={t("settings-appearance-accent")}
@@ -137,7 +137,7 @@ export function Accent() {
                 />
               )
             }
-            <view class="text-sm font-medium">{label}</view>
+            <view class="text-body font-medium">{label}</view>
           </view>
         );
       })}

@@ -90,7 +90,7 @@ export function Menu({ groups, width, onClose, onDone = onClose, focusFirst, ...
     const ink = item.destructive ? colors.danger : colors.text;
     return (
       <view
-        class="shrink-0 items-center gap-2.5 px-2.5 rounded-[9px]"
+        class="shrink-0 items-center gap-2.5 px-2.5 rounded-row"
         style={() => ({
           height: ROW,
           color: ink,
@@ -107,8 +107,8 @@ export function Menu({ groups, width, onClose, onDone = onClose, focusFirst, ...
         onClick={() => run(at)}
       >
         {item.icon ? <Icon name={item.icon} size={16} color={ink} /> : icons && <view class="w-4" />}
-        <view class="grow min-w-0 text-sm truncate">{item.label}</view>
-        {item.hint && <view class="pl-4 text-muted text-[13px]">{item.hint}</view>}
+        <view class="grow min-w-0 text-body truncate">{item.label}</view>
+        {item.hint && <view class="pl-4 text-muted text-caption">{item.hint}</view>}
         {item.checked && <Icon name="check" size={15} color={colors.accent} />}
         {item.submenu && <MenuChevron side="right" open={() => child.active() === at} />}
         {() =>
@@ -117,8 +117,8 @@ export function Menu({ groups, width, onClose, onDone = onClose, focusFirst, ...
             <Menu
               side="right"
               align="start"
-              gap={9}
-              shift={-7}
+              gap={7}
+              shift={-5}
               groups={untrack(item.submenu)}
               focusFirst={child.focusFirst()}
               onClose={child.close}

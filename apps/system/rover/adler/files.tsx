@@ -172,7 +172,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
         <For each={() => groups.labels(offset(), height())} by={(g) => g.key}>
           {(group) => (
             <view
-              class="absolute w-full h-9 items-center px-7 gap-2 text-sm"
+              class="absolute w-full h-9 items-center px-7 gap-2 text-body"
               style={() => ({ settle: "follow", y: group().top - offset() })}
             >
               <view class="font-semibold">{() => group().label}</view>

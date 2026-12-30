@@ -15,19 +15,19 @@ import {
   type Edge,
   type Layout,
   type PresetName,
-} from "../../../../../packages/web/taskbar/src/index";
+} from "@luft/taskbar";
 import { change, Group, heading, read, row, toggle } from "../controls";
 import { Desktop, arrangement, bars, currentWallpaper } from "../visual/desktop";
-import { sketch, WIDTH, HEIGHT } from "../../src/lib/panels/personalization/appearance/taskbar/sketch";
+import { sketch, WIDTH, HEIGHT } from "./sketch";
 import {
   AUTO_HIDE,
   LOOKS,
   PRESETS as names,
   SHAPES,
-} from "../../src/lib/panels/personalization/appearance/taskbar/options";
+} from "./options";
 import { tile, toggleTile } from "../visual/choices";
 import { dropdown } from "../devices/dropdown";
-import { paint } from "./taskbar/scene";
+import { paint } from "./scene";
 
 const layout = () => ({ arrangement: arrangement(), bars: bars() });
 const save = ({ arrangement, bars }: Layout) => {
@@ -46,7 +46,7 @@ const save = ({ arrangement, bars }: Layout) => {
 function miniature(id: PresetName, selected: () => boolean) {
   const { bands, islands } = sketch(PRESETS[id]);
   return (
-    <view class="relative overflow-hidden rounded-md bg-recess" style={{ width: WIDTH, height: HEIGHT, shrink: 0 }}>
+    <view class="relative overflow-hidden rounded-small bg-recess" style={{ width: WIDTH, height: HEIGHT, shrink: 0 }}>
       {bands.map(({ x, y, width, height }) => (
         <view class="absolute" style={{ x, y, width, height, background: colors.text, opacity: 0.45 }} />
       ))}
@@ -71,7 +71,7 @@ function Layouts({ reset }: { reset: () => void }) {
   const preset = createMemo(() => presetIn(arrangement(), bars()));
   return (
     <view
-      class="gap-1 p-1 bg-raised rounded-[16px] flex-wrap"
+      class="gap-1 p-1 bg-raised rounded-group flex-wrap"
       accessibility={{ role: "group", label: t("settings-taskbar-presets") }}
     >
       {names.map(({ value, label }) => {
@@ -79,7 +79,7 @@ function Layouts({ reset }: { reset: () => void }) {
         const title = t(label);
         return (
           <view
-            class="grow w-0 flex-col items-center justify-center gap-2 py-3 px-1 rounded-[12px]"
+            class="grow w-0 flex-col items-center justify-center gap-2 py-3 px-1 rounded-row"
             style={() => ({
               minWidth: 100,
               background: active() ? tone(colors.accent) + "24" : undefined,
@@ -93,7 +93,7 @@ function Layouts({ reset }: { reset: () => void }) {
             accessibility={() => ({ role: "button", label: title, checked: active() })}
           >
             {miniature(value, active)}
-            <view class="text-[13px] text-center" style={() => ({ color: active() ? colors.accent : colors.text })}>
+            <view class="text-caption text-center" style={() => ({ color: active() ? colors.accent : colors.text })}>
               {title}
             </view>
           </view>
@@ -110,7 +110,7 @@ function Looks({ edge }: { edge: Edge }) {
   return row(
     t("settings-taskbar-look"),
     <view class="items-center gap-2">
-      <view class="text-sm text-muted mr-1">{() => t("settings-taskbar-look-" + (hover() ?? look()))}</view>
+      <view class="text-body text-muted mr-1">{() => t("settings-taskbar-look-" + (hover() ?? look()))}</view>
       {LOOKS.map(({ value, label }) => {
         const selected = () => value === look();
         return (
@@ -159,7 +159,7 @@ function Size({ edge }: { edge: Edge }) {
           format={pixels}
         />
       )}
-      <view class="w-[55px] justify-end text-sm text-muted tabular-nums">{() => pixels(size())}</view>
+      <view class="w-[55px] justify-end text-body text-muted tabular-nums">{() => pixels(size())}</view>
     </view>,
   );
 }

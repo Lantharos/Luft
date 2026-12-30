@@ -17,7 +17,7 @@ export function change(values: Record<string, Setting>) {
 export function Heading({ title, action }: { title: string; action?: Child }) {
   return (
     <view class="pt-5 pb-2.5 pl-1.5 items-center justify-between gap-3">
-      <view class="text-[17px] font-semibold text-text" accessibility={{ role: "heading" }}>
+      <view class="text-label font-semibold text-text" accessibility={{ role: "heading" }}>
         {title}
       </view>
       {action}
@@ -31,7 +31,7 @@ export function heading(id: string, action?: Child) {
 
 export function Group({ children, spaced }: { children: Child; spaced?: boolean }) {
   return (
-    <view class="flex-col bg-raised rounded-[16px] px-4 py-1" style={{ margin: spaced ? [12, 0, 0, 0] : undefined }}>
+    <view class="flex-col bg-raised rounded-group px-4 py-1" style={{ margin: spaced ? [12, 0, 0, 0] : undefined }}>
       {children}
     </view>
   );
@@ -48,11 +48,11 @@ export function row(label: string, control: Child, description?: string) {
     <view class="py-1 items-center justify-between gap-4" style={{ minHeight: rowHeight }}>
       {description ? (
         <view class="grow min-w-0 gap-1 py-2 flex-col">
-          <view class="text-[15px] font-medium">{label}</view>
-          <view class="text-sm text-muted">{description}</view>
+          <view class="text-label font-medium">{label}</view>
+          <view class="text-body text-muted">{description}</view>
         </view>
       ) : (
-        <view class="text-[15px] font-medium text-text truncate" style={{ shrink: 1 }}>
+        <view class="text-label font-medium text-text truncate" style={{ shrink: 1 }}>
           {label}
         </view>
       )}
@@ -123,7 +123,7 @@ export function stepper(
   const adjust = (delta: number) => set(Math.min(max, Math.max(min, Math.round((value() + delta) * 100) / 100)));
   return row(
     label,
-    <view class="items-center bg-recess rounded-xl p-0.5">
+    <view class="items-center bg-recess rounded-row p-0.5">
       <IconButton
         icon="minus"
         label={t("settings-datetime-decrease", { label })}
@@ -131,7 +131,7 @@ export function stepper(
         disabled={() => value() <= min}
       />
       <view class="px-1 justify-center" style={{ minWidth: valueWidth }}>
-        <view class="text-sm font-semibold tabular-nums">{() => format(value())}</view>
+        <view class="text-body font-semibold tabular-nums">{() => format(value())}</view>
       </view>
       <IconButton
         icon="plus"

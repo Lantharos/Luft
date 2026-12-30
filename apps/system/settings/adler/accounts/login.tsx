@@ -1,6 +1,6 @@
 import { feed, forgetImage } from "@lantharos/adler";
 import { Dialog, Icon, t } from "@luft/kontur";
-import type { LoginScreen, Users, User } from "../../src/lib/bindings";
+import type { LoginScreen, Users, User } from "../types";
 import { Action, close, loading, run } from "../connections/common";
 import { empty, computer, info, picker, setDialog } from "../sections/shared";
 import { Group, heading } from "../controls";
@@ -55,8 +55,8 @@ export function Login() {
         {wallpaper && (
           <Group spaced>
             <view class="items-center py-2 gap-4">
-              <view class="grow text-[15px] font-medium">{t("settings-login-picture")}</view>
-              <image class="w-[96px] h-[60px] rounded-xl" src={wallpaper} fit="cover" />
+              <view class="grow text-label font-medium">{t("settings-login-picture")}</view>
+              <image class="w-[96px] h-[60px] rounded-row" src={wallpaper} fit="cover" />
               <Action<boolean>
                 label={t("settings-login-picture-change")}
                 op="wallpaper"

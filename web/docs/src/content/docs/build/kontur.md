@@ -118,7 +118,29 @@ Tab moves through controls and shows a ring around the focused one. The sidebar,
 
 `colors` follow the desktop's palette, light or dark style and high contrast while the window is open. Use `accent` with `accentText` on it, `raised` for groups, `control` for buttons and fields, `popup` for things that float, and `danger` or `warning` for text and icons. `dangerFill` goes behind white text.
 
-Text size and square corners follow the desktop as well. Square corners apply to every radius an app sets.
+`ColorDialog` lets someone pick any colour.
+
+## Sizes
+
+An app can only use Kontur's text sizes and corners. Any other `text-` size or `rounded-` class fails the build.
+
+| Text | Use it for |
+| --- | --- |
+| `text-page` | The page title |
+| `text-title` | A dialog's title, or the name of the one thing a page is about |
+| `text-label` | Section headings and row labels |
+| `text-body` | Everything else |
+| `text-caption` | Details under a label |
+
+| Corners | Use it for |
+| --- | --- |
+| `rounded-dialog` | Dialogs |
+| `rounded-group` | Groups, tiles and menus |
+| `rounded-row` | Rows inside them, and anything selected |
+| `rounded-small` | Icon plates and thumbnails |
+| `rounded-full` | Buttons, fields and other controls |
+
+Drawings of something else, such as a small picture of the desktop, set their own `radius` and `fontSize` in `style`. Text size and square corners follow the desktop, and square corners apply to every radius an app sets.
 
 ## Text
 

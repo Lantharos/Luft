@@ -45,16 +45,16 @@ export function Products({
         const summary = !compact && (caption ? caption(item) : item.summary?.trim());
         return (
           <view
-            class="items-center gap-3 py-3 px-3 rounded-[16px] bg-raised hover:bg-hover active:bg-selected"
+            class="items-center gap-3 py-3 px-3 rounded-group bg-raised hover:bg-hover active:bg-selected"
             style={() => ({ width: tileWidth(), settle: "snappy" })}
             accessibility={{ role: "button", label: item.name }}
             onClick={() => show(item)}
           >
-            {ranked && <view class="w-6 text-right text-muted text-lg tabular-nums">{index + 1}</view>}
+            {ranked && <view class="w-6 text-right text-muted text-label tabular-nums">{index + 1}</view>}
             <Artwork size={compact ? 44 : 48} item={item} />
             <view class="flex-col w-0 grow gap-1">
-              <view class="text-text text-[15px] font-medium truncate">{item.name}</view>
-              {summary && summary !== item.name && <view class="text-muted text-[13px] truncate">{summary}</view>}
+              <view class="text-text text-label font-medium truncate">{item.name}</view>
+              {summary && summary !== item.name && <view class="text-muted text-caption truncate">{summary}</view>}
             </view>
           </view>
         );
@@ -65,17 +65,17 @@ export function Products({
 
 export function Packages({ items, show }: ListingProps) {
   return (
-    <view class="flex-col bg-raised rounded-[16px] p-1">
+    <view class="flex-col bg-raised rounded-group p-1">
       {items.map((item) => (
         <view
-          class="items-center py-3 px-2 gap-4 rounded-xl hover:bg-hover active:bg-selected"
+          class="items-center py-3 px-2 gap-4 rounded-row hover:bg-hover active:bg-selected"
           accessibility={{ role: "button", label: item.name }}
           onClick={() => show(item)}
         >
           <view class="flex-col w-0 grow gap-1">
-            <view class="text-text font-medium text-[15px] truncate">{item.name}</view>
+            <view class="text-text font-medium text-label truncate">{item.name}</view>
             {item.summary && item.summary !== item.name && (
-              <view class="text-muted text-sm truncate">{item.summary}</view>
+              <view class="text-muted text-body truncate">{item.summary}</view>
             )}
           </view>
           <Icon name="chevron-right" size={15} color={colors.muted} />

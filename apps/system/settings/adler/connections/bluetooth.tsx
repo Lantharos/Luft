@@ -2,7 +2,7 @@ import { Pairs } from "../visual/pairs";
 import { tint } from "../visual/tints";
 import { more } from "../sections/dashboard";
 import { createEffect, createSignal, feed, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, Switch, TextField, Spinner, t, percentPoints } from "@luft/porcelain";
+import { Button, Dialog, Icon, IconButton, Switch, TextField, Spinner, t, percentPoints } from "@luft/kontur";
 import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../../src/lib/bindings";
 import { Group, heading, row } from "../controls";
 import { empty, computer, dialog, setDialog, info, picker, navigation } from "../sections/shared";

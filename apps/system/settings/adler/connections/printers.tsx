@@ -1,5 +1,5 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { colors, Button, Dialog, Switch, t, percentPoints } from "@luft/porcelain";
+import { colors, Button, Dialog, Switch, t, percentPoints } from "@luft/kontur";
 import type { PrintersState, PrinterDevice, PrinterDriver, Printer, PrintJob } from "../../src/lib/bindings";
 import { papers, statusLabel, SIDES, COLOR_MODES } from "../../src/lib/panels/devices/printers/details";
 import { ago } from "../sections/time";

@@ -1,5 +1,5 @@
 import { type AppInfo } from "@lantharos/adler";
-import { t } from "@luft/porcelain";
+import { t } from "@luft/kontur";
 
 import { installedRecord } from "./management/launcher.ts";
 import { desktop, type Installed } from "./store/data.ts";

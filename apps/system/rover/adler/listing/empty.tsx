@@ -1,5 +1,5 @@
 import type { Browser } from "../model.ts";
-import { Button, colors, Icon, t } from "@luft/porcelain";
+import { Button, colors, Icon, t } from "@luft/kontur";
 
 type Action = { action: string; run: () => void } | { action?: never; run?: never };
 

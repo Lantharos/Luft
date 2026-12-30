@@ -1,4 +1,4 @@
-import { language, t } from "@luft/porcelain";
+import { language, t } from "@luft/kontur";
 
 export function ago(at: number) {
   const delta = at - Date.now() / 1000;

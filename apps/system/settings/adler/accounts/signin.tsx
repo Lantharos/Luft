@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import { t } from "@luft/porcelain";
+import { t } from "@luft/kontur";
 import type { Users } from "../../src/lib/bindings";
 import type { Navigation } from "../pages";
 import { computer, navigation, info } from "../sections/shared";

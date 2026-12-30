@@ -1,5 +1,5 @@
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Scroll, Spinner, Switch, TextField, t } from "@luft/porcelain";
+import { Button, Dialog, Scroll, Spinner, Switch, TextField, t } from "@luft/kontur";
 import { preview, size, type Response } from "../store/data.ts";
 interface Target {
   key: string;

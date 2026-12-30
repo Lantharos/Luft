@@ -1,5 +1,5 @@
 import { createMemo, motion } from "@lantharos/adler";
-import { colors, Icon, MenuChevron, t, formats } from "@luft/porcelain";
+import { colors, Icon, MenuChevron, t, formats } from "@luft/kontur";
 import { change, heading, options, read } from "../controls";
 import { TypingAssist } from "../sections/input";
 import { chooseOption, dialogTrigger, computer } from "../sections/shared";

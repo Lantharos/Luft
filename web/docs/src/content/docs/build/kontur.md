@@ -1,15 +1,15 @@
 ---
-title: Porcelain
+title: Kontur
 description: "The interface kit for Luft's apps on Adler: windows, rows, controls, dialogs and menus that look and behave the same everywhere."
 ---
 
-Porcelain is the interface kit for Luft's apps written with [Adler](/build/adler/). It decides sizes, spacing, colours, motion and keyboard behaviour, so an app only says what it wants to show. Import everything from `@luft/porcelain`.
+Kontur is the interface kit for Luft's apps written with [Adler](/build/adler/). It decides sizes, spacing, colours, motion and keyboard behaviour, so an app only says what it wants to show. Import everything from `@luft/kontur`.
 
 See every part, in light and dark, with square corners, high contrast or larger text:
 
 ```sh
 cd apps/native
-bun run preview porcelain
+bun run preview kontur
 ```
 
 ## Windows
@@ -112,7 +112,7 @@ Check `dialogOpen()` and `textFocused()` before handling an app shortcut.
 
 ## Keyboard
 
-Tab moves through controls and shows a ring around the focused one. The sidebar, a segmented control and a stepper are each one stop, with the arrow keys moving inside. A dialog keeps Tab to itself and returns focus to where it was when it closes. Porcelain's parts do this already. [Adler's focus props](/build/adler/#keyboard-focus) add it to a view of your own.
+Tab moves through controls and shows a ring around the focused one. The sidebar, a segmented control and a stepper are each one stop, with the arrow keys moving inside. A dialog keeps Tab to itself and returns focus to where it was when it closes. Kontur's parts do this already. [Adler's focus props](/build/adler/#keyboard-focus) add it to a view of your own.
 
 ## Colours
 
@@ -122,4 +122,4 @@ Text size and square corners follow the desktop as well. Square corners apply to
 
 ## Text
 
-`t` formats a Fluent message from the app or from Porcelain. Use `language` for text and `formats` for dates and numbers. `percent(0.75)` and `percentPoints(75)` both give 75%, and `bytes` formats a size.
+`t` formats a Fluent message from the app or from Kontur. Use `language` for text and `formats` for dates and numbers. `percent(0.75)` and `percentPoints(75)` both give 75%, and `bytes` formats a size.

@@ -1,6 +1,6 @@
 import { activeTint, tint as plate, type Tint } from "./tints";
 import { createSignal, textScale, type Child } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/porcelain";
+import { colors, Icon, t } from "@luft/kontur";
 import { details, panels, type Destination } from "../pages";
 
 export function NavTile({

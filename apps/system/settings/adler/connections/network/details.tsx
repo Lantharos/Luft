@@ -1,5 +1,5 @@
 import { copyText, createSignal, feed, type Child } from "@lantharos/adler";
-import { Button, colors, Dialog, formats, Icon, IconButton, percentPoints, t } from "@luft/porcelain";
+import { Button, colors, Dialog, formats, Icon, IconButton, percentPoints, t } from "@luft/kontur";
 import type { Details, Network, WifiNetwork, Wired } from "../../../src/lib/bindings";
 import { channelOf } from "../../../src/lib/panels/connections/network/channel";
 import { Group, row, rowHeight } from "../../controls";

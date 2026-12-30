@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Switch, t } from "@luft/porcelain";
+import { Button, Switch, t } from "@luft/kontur";
 import type { Ip, Profile } from "../../../src/lib/bindings";
 import { dropdown } from "../../devices/dropdown";
 import { Group, heading, row, segment } from "../../controls";

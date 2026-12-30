@@ -5,7 +5,7 @@ import { gutter, marquee } from "./listing/marquee";
 import { grid } from "./listing/groups";
 import { fields, Head } from "./listing/fields";
 import { For, batch, createEffect, createMemo, createSignal, onKey, tone, type Style } from "@lantharos/adler";
-import { colors, textFocused, dialogOpen, t } from "@luft/porcelain";
+import { colors, textFocused, dialogOpen, t } from "@luft/kontur";
 import { ContextMenu } from "./actions.tsx";
 import type { Tabs } from "./navigation/tabs.tsx";
 import { Row, Tile } from "./listing/items.tsx";

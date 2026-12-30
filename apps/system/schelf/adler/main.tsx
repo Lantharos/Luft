@@ -30,7 +30,7 @@ import {
   textFocused,
   Shell,
   t,
-} from "@luft/porcelain";
+} from "@luft/kontur";
 import {
   categories,
   combined,

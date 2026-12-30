@@ -1,7 +1,7 @@
 import { dropdown } from "../devices/dropdown";
 import { BrightnessControls } from "../devices/brightness";
 import { createMemo, createSignal, feed, post, type Child } from "@lantharos/adler";
-import { Button, colors, IconButton, Switch, t, percent } from "@luft/porcelain";
+import { Button, colors, IconButton, Switch, t, percent } from "@luft/kontur";
 import { change, Group, read, row } from "../controls";
 import { choices } from "../devices/tiles";
 import { computer, chooseOption, type Choice } from "./shared";

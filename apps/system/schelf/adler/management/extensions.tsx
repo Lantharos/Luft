@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { colors, Icon, Spinner, Switch, t } from "@luft/porcelain";
+import { colors, Icon, Spinner, Switch, t } from "@luft/kontur";
 import { Artwork, type ListingProps } from "../browse/tiles.tsx";
 import { inventory, preview } from "../store/data.ts";
 import { extensionList, extensionStatus, run } from "../extensions/state.tsx";

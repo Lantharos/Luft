@@ -1,7 +1,7 @@
 import { allowedPath } from "../visibility";
 import { tint, type Tint } from "./tints";
 import { createMemo, createSignal, feed, textScale, type Child } from "@lantharos/adler";
-import { Icon, bytes, colors, t, formats, percent, percentPoints } from "@luft/porcelain";
+import { Icon, bytes, colors, t, formats, percent, percentPoints } from "@luft/kontur";
 import type { Bluetooth, Network, SoundSnapshot, Storage, Trust } from "../../src/lib/bindings";
 import { change, read } from "../controls";
 import { run } from "../connections/common";

@@ -1,4 +1,4 @@
-import { colors, Dialog, Icon, Scroll, t } from "@luft/porcelain";
+import { colors, Dialog, Icon, Scroll, t } from "@luft/kontur";
 import { permissions, type Ability, type Access } from "../store/access.ts";
 
 export function Abilities({ rows }: { rows: Ability[] }) {

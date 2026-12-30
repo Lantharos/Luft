@@ -1,5 +1,5 @@
 import { batch, copyText, createSignal } from "@lantharos/adler";
-import { Button, Dialog, TextField, t } from "@luft/porcelain";
+import { Button, Dialog, TextField, t } from "@luft/kontur";
 import type { WireGuardKeys } from "../../../src/lib/bindings";
 import { setDialog } from "../../sections/shared";
 import { Action, close, field, run, scroll } from "../common";

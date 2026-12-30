@@ -1,5 +1,5 @@
 import { after, createEffect, createSignal, feed, onCleanup, open, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, TextField, t } from "@luft/porcelain";
+import { Button, Dialog, TextField, t } from "@luft/kontur";
 import type { Approval } from "../../src/lib/developer/store.ts";
 
 export type Query = {

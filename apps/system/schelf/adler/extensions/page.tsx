@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, onCleanup, type Child } from "@lantharos/adler";
-import { Button, Spinner, t } from "@luft/porcelain";
+import { Button, Spinner, t } from "@luft/kontur";
 import type { Extension, PageSection } from "../../../settings/src/lib/bindings";
 import { ORIGINS, PERMISSIONS } from "../../../settings/src/lib/panels/personalization/extensions/labels";
 import {

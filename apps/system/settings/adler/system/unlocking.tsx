@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, TextField, t } from "@luft/porcelain";
+import { Button, Dialog, TextField, t } from "@luft/kontur";
 import { Group, heading } from "../controls";
 import { jump } from "../sections/shared";
 import { close, confirm, openDialog, perform, task } from "./action";

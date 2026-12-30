@@ -1,5 +1,5 @@
 import { createSignal, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Icon, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, colors, t } from "@luft/kontur";
 import type { Entry } from "../model.ts";
 const icons = [
   "folder",

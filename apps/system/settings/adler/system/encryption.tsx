@@ -2,7 +2,7 @@ import { startupControls, type StartupState } from "./startup";
 import type { Navigation } from "../pages";
 import { turnOn, unlocking } from "./unlocking";
 import { feed } from "@lantharos/adler";
-import { colors, Button, Spinner, t, percentPoints } from "@luft/porcelain";
+import { colors, Button, Spinner, t, percentPoints } from "@luft/kontur";
 import { Group, heading } from "../controls";
 import { computer, Feature, jump } from "../sections/shared";
 import { confirm, perform } from "./action";

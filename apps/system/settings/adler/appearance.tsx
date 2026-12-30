@@ -1,6 +1,6 @@
 import { LockPicture } from "./lock/preview";
 import { createMemo, createSignal, type Child } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/porcelain";
+import { colors, Icon, t } from "@luft/kontur";
 import { read } from "./controls";
 import { details, type Destination, type Detail } from "./pages";
 import { mainEdge, presetIn } from "../../../../packages/web/taskbar/src/index";

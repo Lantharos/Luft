@@ -58,7 +58,7 @@ Nodes move on springs:
 
 A themed colour names a `role` in the light and dark palettes supplied to `setPalette`. Pass one directly to a style so Adler can update the node while it’s on screen. `setSquareCorners(true)` draws every radius square.
 
-Luft’s apps use [Porcelain](/build/porcelain/), which builds windows, controls, dialogs and menus from these nodes.
+Luft’s apps use [Kontur](/build/kontur/), which builds windows, controls, dialogs and menus from these nodes.
 
 ## Accessibility
 
@@ -133,7 +133,7 @@ Use `onDrag.cancel` to discard a preview when another surface takes the pointer 
 - `edited` returns the field’s `text`, `caret` and `anchor`. Set `secret` for passwords, which input methods don’t get to see.
 - `onCompose` gets what to do, in order: remove `before` and `after` around the caret, insert `commit`, then show `preedit` underlined at the caret until the next call replaces it. `marked` is the selected part of `preedit`, or `null` to hide the caret.
 
-Luft apps get all of this from Porcelain’s `TextField`.
+Luft apps get all of this from Kontur’s `TextField`.
 
 ### Clipboard
 

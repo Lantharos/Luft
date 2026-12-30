@@ -1,5 +1,5 @@
 import { batch, createMemo, createSignal, For, type Accessor } from "@lantharos/adler";
-import { MenuPopup, Icon, colors, t, formats } from "@luft/porcelain";
+import { MenuPopup, Icon, colors, t, formats } from "@luft/kontur";
 import { defaults, type Column } from "../navigation/preferences.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
 import { kind, type Browser, type Entry } from "../model.ts";

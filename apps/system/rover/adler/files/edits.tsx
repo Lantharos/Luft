@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, Icon, Switch, TextField, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, Switch, TextField, colors, t } from "@luft/kontur";
 import type { Browser } from "../model.ts";
 import type { DialogState } from "./state.ts";
 

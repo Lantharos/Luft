@@ -1,5 +1,5 @@
 import { createSignal, feed, forgetImage } from "@lantharos/adler";
-import { Button, Dialog, Icon, Spinner, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, Spinner, colors, t } from "@luft/kontur";
 import { PASSWORD_MINIMUM, passwordLevel } from "../../../../../packages/web/ui/src/security/strength/level";
 import type { PasswordOutcome, Users, User } from "../../src/lib/bindings";
 import { computer, dialog, setDialog } from "../sections/shared";

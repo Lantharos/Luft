@@ -1,5 +1,5 @@
 import { app, apps, createSignal, createMemo } from "@lantharos/adler";
-import { colors, Dialog, Button, Switch, Icon, Scroll, t, enter, percentPoints } from "@luft/porcelain";
+import { colors, Dialog, Button, Switch, Icon, Scroll, t, enter, percentPoints } from "@luft/kontur";
 import { change, Group, heading, options, read, row, toggle } from "../controls";
 import { currentWallpaper } from "./desktop";
 import { optionTiles } from "./navigation";

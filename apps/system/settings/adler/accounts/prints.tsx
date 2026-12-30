@@ -1,5 +1,5 @@
 import { createSignal, createEffect, feed, untrack } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, t, colors } from "@luft/porcelain";
+import { Button, Dialog, Icon, IconButton, t, colors } from "@luft/kontur";
 import type { Fingerprints, EnrollProgress } from "../../src/lib/bindings";
 import { Group, heading, row } from "../controls";
 import { computer, jump, navigation, setDialog } from "../sections/shared";

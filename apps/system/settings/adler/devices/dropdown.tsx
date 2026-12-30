@@ -1,5 +1,5 @@
 import { createSignal, textScale } from "@lantharos/adler";
-import { MenuChevron, MenuPopup, colors, Icon } from "@luft/porcelain";
+import { MenuChevron, MenuPopup, colors, Icon } from "@luft/kontur";
 import type { Choice } from "../sections/shared";
 
 export function dropdown<T extends string | number>(

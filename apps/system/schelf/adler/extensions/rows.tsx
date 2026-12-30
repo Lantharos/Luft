@@ -1,5 +1,5 @@
 import { createSignal, type Child } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, Scroll, TextField, t } from "@luft/porcelain";
+import { Button, colors, Dialog, Icon, Scroll, TextField, t } from "@luft/kontur";
 import { close, setDialog } from "./state.tsx";
 
 export function Group({ children }: { children: Child }) {

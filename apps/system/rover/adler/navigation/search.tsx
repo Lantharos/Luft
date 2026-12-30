@@ -13,7 +13,7 @@ import {
   type Accessor,
   type Key,
 } from "@lantharos/adler";
-import { MenuChevron, MenuPopup, colors, Icon, Spinner, Switch, dialogOpen, focusSearch, t } from "@luft/porcelain";
+import { MenuChevron, MenuPopup, colors, Icon, Spinner, Switch, dialogOpen, focusSearch, t } from "@luft/kontur";
 import { EmptyState } from "../listing/empty.tsx";
 import { classify, fileMark, fileTints, symbols } from "../listing/types.ts";
 import { label, type Browser } from "../model.ts";

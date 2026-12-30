@@ -1,5 +1,5 @@
 import { createEffect, createSignal, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Icon, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, t } from "@luft/kontur";
 import { check } from "./actions.tsx";
 import { details, preview, type Product } from "./data.ts";
 

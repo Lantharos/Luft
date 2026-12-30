@@ -1,4 +1,4 @@
-import { colors, enter, Icon } from "@luft/porcelain";
+import { colors, enter, Icon } from "@luft/kontur";
 import type { Accessor, Color } from "@lantharos/adler";
 import { thumbnail, type Sample } from "../preview/thumbnails";
 import { classify, folderColor, symbols } from "./types";

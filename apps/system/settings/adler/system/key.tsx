@@ -1,5 +1,5 @@
 import { copyText, createSignal } from "@lantharos/adler";
-import { Button, Dialog, TextField, t } from "@luft/porcelain";
+import { Button, Dialog, TextField, t } from "@luft/kontur";
 import { close, openDialog, task } from "./action";
 
 interface KeySheet {

@@ -9,10 +9,10 @@ fn start(out: Sender) -> impl FnMut(&str, &str) {
         let (name, value): (String, Value) =
             serde_json::from_str(json).expect("a look and its value");
         let feed = match name.as_str() {
-            "dark" => "porcelain.dark",
-            "square" => "porcelain.square",
-            "contrast" => "porcelain.contrast",
-            "scale" => "porcelain.scale",
+            "dark" => "kontur.dark",
+            "square" => "kontur.square",
+            "contrast" => "kontur.contrast",
+            "scale" => "kontur.scale",
             _ => return,
         };
         out.send(feed, &value);
@@ -21,15 +21,9 @@ fn start(out: Sender) -> impl FnMut(&str, &str) {
 
 fn main() -> Result<(), adler::Error> {
     let app = App {
-        slug: "porcelain",
-        title: "Porcelain".into(),
+        slug: "kontur",
+        title: "Kontur".into(),
         catalogs: &[],
     };
-    run_independent(
-        app,
-        None,
-        (1060, 720),
-        adler::interface!("porcelain"),
-        start,
-    )
+    run_independent(app, None, (1060, 720), adler::interface!("kontur"), start)
 }

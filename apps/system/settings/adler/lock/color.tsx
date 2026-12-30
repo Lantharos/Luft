@@ -1,4 +1,4 @@
-import { t } from "@luft/porcelain";
+import { t } from "@luft/kontur";
 import { setDialog } from "../sections/shared";
 import { colorDialog } from "./picker";
 

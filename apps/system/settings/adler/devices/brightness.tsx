@@ -1,5 +1,5 @@
 import { createMemo, feed } from "@lantharos/adler";
-import { IconButton, Slider, t, percent } from "@luft/porcelain";
+import { IconButton, Slider, t, percent } from "@luft/kontur";
 import type { Brightness } from "../../src/lib/bindings";
 import { run } from "../connections/common";
 import { Group, heading, row } from "../controls";

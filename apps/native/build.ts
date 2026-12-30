@@ -3,7 +3,7 @@ import { point, sample } from "../system/settings/adler/visual/spectrum";
 import { rows } from "../system/settings/rows";
 import { Catalog } from "../../packages/i18n/src/core";
 import { tailwind } from "@lantharos/adler/tailwind";
-import { colors } from "@luft/porcelain/colors";
+import { colors } from "@luft/kontur/colors";
 import { symbols } from "../../packages/symbols/src/adler.ts";
 
 const [outdir, ...apps] = process.argv.slice(2);

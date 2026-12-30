@@ -1,5 +1,5 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { Button, Dialog, Icon, Switch, t, colors } from "@luft/porcelain";
+import { Button, Dialog, Icon, Switch, t, colors } from "@luft/kontur";
 import type { CalendarInfo, CalendarProblem } from "../../src/lib/bindings";
 import { NAMED, PROBLEMS, deletable, unusedColor } from "../../src/lib/panels/system/accounts/calendars/choices";
 import { Group, heading, row } from "../controls";

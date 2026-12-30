@@ -1,5 +1,5 @@
 import { createSignal, textScale, type Child } from "@lantharos/adler";
-import { Button, Dialog, Icon, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, colors, t } from "@luft/kontur";
 import { close, scroll } from "../connections/common";
 import { setDialog } from "./shared";
 

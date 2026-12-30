@@ -8,7 +8,7 @@ import {
   type Accessor,
   type Drag,
 } from "@lantharos/adler";
-import { colors, dialogOpen } from "@luft/porcelain";
+import { colors, dialogOpen } from "@luft/kontur";
 import type { Browser } from "../model.ts";
 import type { grid } from "./groups.ts";
 

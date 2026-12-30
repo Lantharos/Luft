@@ -16,7 +16,7 @@ import {
   colors,
   focusSearch,
   t,
-} from "@luft/porcelain";
+} from "@luft/kontur";
 import { connectionItems, isCloudDocument } from "./connections/index.tsx";
 import { openServer } from "./navigation/server.tsx";
 import { RenameMany } from "./files/rename.tsx";

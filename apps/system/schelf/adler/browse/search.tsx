@@ -1,5 +1,5 @@
 import type { Accessor, Child } from "@lantharos/adler";
-import { Button, Spinner, t } from "@luft/porcelain";
+import { Button, Spinner, t } from "@luft/kontur";
 import type { Item, Page } from "../catalog.ts";
 import { installedRecord } from "../management/launcher.ts";
 import { packages, sourceName } from "../store/data.ts";

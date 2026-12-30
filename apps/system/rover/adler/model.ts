@@ -4,7 +4,7 @@ import { batch, createEffect, createMemo, createSignal, feed, forgetImage, onKey
 import { printAction } from "./connections/apps.tsx";
 import { cloudListing, openLocked, isCloudDocument, documentShortcut } from "./connections/index.tsx";
 import { selection } from "./files/state.ts";
-import { focusSearch, searchFocused, textFocused, dialogOpen, t, formats, language } from "@luft/porcelain";
+import { focusSearch, searchFocused, textFocused, dialogOpen, t, formats, language } from "@luft/kontur";
 
 export interface Place {
   uri: string;

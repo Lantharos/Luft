@@ -1,5 +1,5 @@
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Icon, Spinner, TextField, Scroll, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, Spinner, TextField, Scroll, t } from "@luft/kontur";
 import { sourceLocked, Managed, unavailable } from "../permissions/policy.tsx";
 import { ActivityFor } from "./activity.tsx";
 import { confirm } from "../store/actions.tsx";

@@ -6,4 +6,4 @@ Mochi, Luft's own icons: the symbolic icon theme the desktop and GTK apps ask fo
 
 `bun run build` writes the theme to `theme`, mirrored where right-to-left languages need it, the app icons to `icons`, and the shell’s icons into the theme. `bun run check` fails when any of them is out of date, and `bun run preview PAGE.html` writes a page of every drawing in light and dark.
 
-Adler apps use the same names through Porcelain. The lighter toolbar and window glyphs in `drawings/controls` keep their own spacing at 16 pixels. Navigation uses the filled Mochi drawings. The Adler build reads both from `src/adler.ts`.
+Adler apps use the same names through Kontur. The lighter toolbar and window glyphs in `drawings/controls` keep their own spacing at 16 pixels. Navigation uses the filled Mochi drawings. The Adler build reads both from `src/adler.ts`.

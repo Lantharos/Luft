@@ -1,5 +1,5 @@
 import { app, feed, onKey, post } from "@lantharos/adler";
-import { Button, Dialog, percentPoints, t } from "@luft/porcelain";
+import { Button, Dialog, percentPoints, t } from "@luft/kontur";
 import { close } from "../connections/common";
 import { change, Group, heading, read, row } from "../controls";
 import { accelerator, keys } from "../keyboard/bindings";

@@ -1,5 +1,5 @@
 import { createMemo, createSignal, textScale, tone } from "@lantharos/adler";
-import { colors, Segmented, Slider, t, press } from "@luft/porcelain";
+import { colors, Segmented, Slider, t, press } from "@luft/kontur";
 import {
   EDGES,
   LARGEST,

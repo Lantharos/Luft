@@ -75,7 +75,7 @@ fn host<Handler: FnMut(&str, &str) + 'static>(
         app_id,
     });
     let bridge = Bridge::new(start, session.as_ref(), context)?;
-    bridge.sender.send("porcelain.locale", &app.messages());
+    bridge.sender.send("kontur.locale", &app.messages());
     if let Some(state) = bridge.sender.restored() {
         bridge.sender.send("window.restored", state);
     }

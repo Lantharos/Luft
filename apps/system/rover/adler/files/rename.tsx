@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { Button, Dialog, Icon, Switch, TextField, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, Switch, TextField, colors, t } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
 
 function Options<T extends string | number>({

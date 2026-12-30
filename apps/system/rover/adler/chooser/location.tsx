@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onKey, post, type Accessor } from "@lantharos/adler";
-import { focus, focused, textFocused, dialogOpen, HistoryButtons, ToolbarButton, t } from "@luft/porcelain";
+import { focus, focused, textFocused, dialogOpen, HistoryButtons, ToolbarButton, t } from "@luft/kontur";
 import { Breadcrumbs } from "../navigation/address.tsx";
 import { LocationInput } from "../navigation/completion.tsx";
 import type { Folder } from "./main.tsx";

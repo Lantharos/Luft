@@ -9,7 +9,7 @@ import {
   post,
   untrack,
 } from "@lantharos/adler";
-import { Icon, colors, dialogOpen, focus, focused, press, squeeze, t, textFocused } from "@luft/porcelain";
+import { Icon, colors, dialogOpen, focus, focused, press, squeeze, t, textFocused } from "@luft/kontur";
 import { label, type Browser, type Place } from "../model.ts";
 import type { Tabs } from "./tabs.tsx";
 import { LocationInput } from "./completion.tsx";

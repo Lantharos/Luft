@@ -12,7 +12,7 @@ import {
   Shell,
   HistoryButtons,
   t,
-} from "@luft/porcelain";
+} from "@luft/kontur";
 import { ActionsMenu, FileDialogs } from "./actions.tsx";
 import { Progress } from "./files/progress.tsx";
 import { Inspector } from "./art.tsx";

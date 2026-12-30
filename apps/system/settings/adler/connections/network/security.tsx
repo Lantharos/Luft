@@ -1,5 +1,5 @@
 import { batch, createSignal } from "@lantharos/adler";
-import { IconButton, Spinner, TextField, t } from "@luft/porcelain";
+import { IconButton, Spinner, TextField, t } from "@luft/kontur";
 import type { Profile, Security, Wireless } from "../../../src/lib/bindings";
 import { macChoice } from "../../../src/lib/panels/connections/network/connection/profile";
 import { row } from "../../controls";

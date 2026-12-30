@@ -1,5 +1,5 @@
 import { copyText, open } from "@lantharos/adler";
-import { Button, Segmented, formats, t } from "@luft/porcelain";
+import { Button, Segmented, formats, t } from "@luft/kontur";
 import type { ChannelAccess, Platform, Project, Releases, ReleaseSummary } from "../../src/lib/developer/store.ts";
 import { channelName } from "../../src/lib/account/channels.ts";
 import { Domain, Heading, Line, Loaded, People, Tools, type DashboardPage } from "./dashboard.tsx";

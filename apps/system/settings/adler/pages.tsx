@@ -17,7 +17,7 @@ import { Taskbar } from "./sections/taskbar";
 import { SoundPage } from "./sections/audio";
 import { picker } from "./sections/shared";
 import { type Child } from "@lantharos/adler";
-import { t, percent, percentPoints } from "@luft/porcelain";
+import { t, percent, percentPoints } from "@luft/kontur";
 import { Colors } from "./visual/colors";
 import { Cursors, CursorStore } from "./visual/cursors";
 import { Displays, Language, Power } from "./sections/devices";

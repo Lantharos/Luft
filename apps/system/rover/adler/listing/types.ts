@@ -1,4 +1,4 @@
-import { colors } from "@luft/porcelain";
+import { colors } from "@luft/kontur";
 import { folderTint } from "../navigation/look.tsx";
 import { fileKind, type FileKind } from "../../src/lib/utils/classify.ts";
 

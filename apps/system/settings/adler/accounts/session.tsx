@@ -1,5 +1,5 @@
 import { copyText, createEffect, createSignal, feed, untrack } from "@lantharos/adler";
-import { Button, Dialog, Spinner, Switch, t } from "@luft/porcelain";
+import { Button, Dialog, Spinner, Switch, t } from "@luft/kontur";
 import type { Account, Answer, Credentials, Provider, Service, Step, StepUpdate } from "../../src/lib/bindings";
 import { row } from "../controls";
 import { navigation, setDialog } from "../sections/shared";

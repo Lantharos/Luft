@@ -1,6 +1,6 @@
 import { loading } from "../connections/common";
 import { app, apps, feed, post, createMemo, createSignal, textScale, type Child } from "@lantharos/adler";
-import { colors, Dialog, Icon, IconButton, Switch, TextField, t } from "@luft/porcelain";
+import { colors, Dialog, Icon, IconButton, Switch, TextField, t } from "@luft/kontur";
 import { change, heading, read, row } from "../controls";
 import type { Navigation } from "../pages";
 import { caption, more } from "./dashboard";

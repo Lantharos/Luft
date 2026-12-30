@@ -1,6 +1,6 @@
 import { Group } from "../controls";
 import { createEffect, createSignal, feed, onCleanup, post } from "@lantharos/adler";
-import { Button, Dialog, Icon, Scroll, TextField, formats, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, Scroll, TextField, formats, t } from "@luft/kontur";
 import { describe } from "../../../../../packages/web/organization/managed";
 import type { Joining, Member, Policy, Stick } from "../../../../../packages/web/organization/bridge/bindings";
 import { jump } from "../sections/shared";

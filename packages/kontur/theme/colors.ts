@@ -1,7 +1,7 @@
 import { createEffect, feed, setPalette, type Toned } from "@lantharos/adler";
 import { colors as tokens } from "./tokens.ts";
 
-const palette = feed<Record<"light" | "dark", Record<string, string>>>("porcelain.palette");
+const palette = feed<Record<"light" | "dark", Record<string, string>>>("kontur.palette");
 createEffect(() => setPalette(palette()));
 
 export function paletteColor(role: string, base: Toned): Toned {

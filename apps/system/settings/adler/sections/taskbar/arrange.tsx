@@ -1,5 +1,5 @@
 import { createMemo, createSignal, onKey } from "@lantharos/adler";
-import { colors, dialogOpen, t, textFocused } from "@luft/porcelain";
+import { colors, dialogOpen, t, textFocused } from "@luft/kontur";
 import {
   BUILT_IN_ELEMENTS,
   edgeNear,

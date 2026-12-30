@@ -1,5 +1,5 @@
 import { createSignal, createEffect, feed, untrack } from "@lantharos/adler";
-import { Button, Dialog, IconButton, Switch, t, Spinner } from "@luft/porcelain";
+import { Button, Dialog, IconButton, Switch, t, Spinner } from "@luft/kontur";
 import type { FoundSecurityKey, FoundSmartCard, SignInWay, SignInMethods, SignInChange } from "../../src/lib/bindings";
 
 import { Group, heading, row } from "../controls";

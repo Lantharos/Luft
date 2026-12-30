@@ -1,5 +1,5 @@
 import { after, batch, createEffect, createMemo, createSignal, feed, onCleanup } from "@lantharos/adler";
-import { Button, Icon, IconButton, TextField, bytes, colors, formats, percent, t } from "@luft/porcelain";
+import { Button, Icon, IconButton, TextField, bytes, colors, formats, percent, t } from "@luft/kontur";
 import type { CursorTheme, InstallState, Order, StoreItem, StorePage } from "../../src/lib/bindings";
 import { confirm, loading, run } from "../connections/common";
 import { Group, change, read, segments, toggle } from "../controls";

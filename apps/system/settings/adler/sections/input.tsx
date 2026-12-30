@@ -4,7 +4,7 @@ import { PenButtons, PenDevices } from "../devices/pen";
 import type { Navigation } from "../pages";
 import { Copilot } from "../keyboard/dictation";
 import { createSignal, textScale, tone } from "@lantharos/adler";
-import { colors, Dialog, Button, Icon, IconButton, Switch, t, formats, percent } from "@luft/porcelain";
+import { colors, Dialog, Button, Icon, IconButton, Switch, t, formats, percent } from "@luft/kontur";
 import { adjust, change, Group, heading, options, read, segment, select, stepper, toggle } from "../controls";
 import { MouseBody } from "../visual/devices";
 import { computer, hardware, jump, picker, setDialog } from "./shared";

@@ -1,5 +1,5 @@
 import { createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, DialogLayer, t } from "@luft/porcelain";
+import { Button, Dialog, DialogLayer, t } from "@luft/kontur";
 import type { Extension } from "../../../settings/src/lib/bindings";
 import { preview } from "../store/data.ts";
 

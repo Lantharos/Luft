@@ -1,5 +1,5 @@
 import { createMemo, createSignal, feed, post, untrack, createSubmenu, type Key } from "@lantharos/adler";
-import { Button, Dialog, Icon, MenuChevron, MenuPopup, Scroll, Spinner, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, MenuChevron, MenuPopup, Scroll, Spinner, colors, t } from "@luft/kontur";
 import { printableType } from "../../src/lib/utils/classify";
 import type { Item as MenuItem } from "../actions.tsx";
 import type { Browser, Entry } from "../model.ts";

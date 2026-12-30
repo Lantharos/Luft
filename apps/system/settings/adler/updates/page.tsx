@@ -1,7 +1,7 @@
 import { ago } from "../sections/time";
 import { allowedPath } from "../visibility";
 import { feed } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, Scroll, Spinner, t, language } from "@luft/porcelain";
+import { Button, colors, Dialog, Icon, Scroll, Spinner, t, language } from "@luft/kontur";
 import { versionName } from "../system/diagnostics";
 import { Group, heading, row } from "../controls";
 import { empty, computer, jump, setDialog } from "../sections/shared";

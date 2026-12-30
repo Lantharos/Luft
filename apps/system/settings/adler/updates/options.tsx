@@ -1,5 +1,5 @@
 import { feed, type Child } from "@lantharos/adler";
-import { Button, colors, Icon, Switch, t } from "@luft/porcelain";
+import { Button, colors, Icon, Switch, t } from "@luft/kontur";
 import type { Channel, ChannelChoice, Offer, StableRelease, UpdatePolicy } from "../../src/lib/bindings";
 import { Group, heading } from "../controls";
 import { computer } from "../sections/shared";

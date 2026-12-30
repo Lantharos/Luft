@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "@lantharos/adler";
-import { Slider, Button, Dialog, Icon, TextField, percent, t } from "@luft/porcelain";
+import { Slider, Button, Dialog, Icon, TextField, percent, t } from "@luft/kontur";
 import { oklchOf, rgbOf, toHex } from "../../src/lib/components/pickers/color/oklch";
 
 export function colorDialog(initial: string, save: (color: string) => void, title: string, close: () => void) {

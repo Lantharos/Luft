@@ -1,5 +1,5 @@
 import { createMemo, createSignal, onKey, tone } from "@lantharos/adler";
-import { colors, dialogOpen, formats, t, textFocused } from "@luft/porcelain";
+import { colors, dialogOpen, formats, t, textFocused } from "@luft/kontur";
 import { path, type Day } from "../../src/lib/developer/pages/project/stats/scale.ts";
 
 export const count = new Intl.NumberFormat(formats).format;

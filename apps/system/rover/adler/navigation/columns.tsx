@@ -1,6 +1,6 @@
 import { typeSelect } from "./type-select.ts";
 import { createEffect, createMemo, createSignal, feed, onKey, post, type Accessor, For } from "@lantharos/adler";
-import { colors, dialogOpen, Icon, t, textFocused } from "@luft/porcelain";
+import { colors, dialogOpen, Icon, t, textFocused } from "@luft/kontur";
 import { label, type Browser, type Entry, type Place } from "../model.ts";
 import { FolderFailure } from "../listing/empty.tsx";
 import { EntryName } from "../listing/name.tsx";

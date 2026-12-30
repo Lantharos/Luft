@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, onCleanup, onKey, type Child } from "@lantharos/adler";
-import { focused, t, TextField } from "@luft/porcelain";
+import { focused, t, TextField } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
 
 type Props = { app: Browser | Pick<Browser, "places">; entry: Entry; children: () => Child };

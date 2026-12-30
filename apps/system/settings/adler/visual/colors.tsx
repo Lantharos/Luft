@@ -1,4 +1,4 @@
-import { colors } from "@luft/porcelain";
+import { colors } from "@luft/kontur";
 import { change, Group, options, read, toggle } from "../controls";
 import { schedule } from "../devices/clock";
 import { Accent } from "./accent";

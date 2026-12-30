@@ -1,5 +1,5 @@
 import { after, feed, onCleanup, post, type Child } from "@lantharos/adler";
-import { t, formats } from "@luft/porcelain";
+import { t, formats } from "@luft/kontur";
 import { isText } from "../../src/lib/utils/classify";
 import type { Entry } from "../model";
 import type { Text } from "./text";

@@ -11,7 +11,7 @@ import {
   Switch,
   TextField,
   t,
-} from "@luft/porcelain";
+} from "@luft/kontur";
 
 interface Server {
   name: string;

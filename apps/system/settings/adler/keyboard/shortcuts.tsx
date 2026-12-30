@@ -1,5 +1,5 @@
 import { createSignal, createMemo, onKey } from "@lantharos/adler";
-import { Button, Dialog, IconButton, TextField, t } from "@luft/porcelain";
+import { Button, Dialog, IconButton, TextField, t } from "@luft/kontur";
 import { row, Group, Heading } from "../controls";
 import { setDialog, jump } from "../sections/shared";
 import { field, close, run, message } from "../connections/common";

@@ -5,7 +5,7 @@ import { choices } from "../devices/tiles";
 import { NavTile } from "../visual/navigation";
 import { Connections } from "../connections/network";
 import { createSignal } from "@lantharos/adler";
-import { Button, Icon, colors, Dialog, TextField, t } from "@luft/porcelain";
+import { Button, Icon, colors, Dialog, TextField, t } from "@luft/kontur";
 import { Action } from "../connections/common";
 import { change, Group, heading, read, segment, toggle } from "../controls";
 import { computer, edit, jump, setDialog } from "./shared";

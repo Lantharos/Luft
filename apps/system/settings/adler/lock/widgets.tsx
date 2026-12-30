@@ -1,5 +1,5 @@
 import { createMemo, textScale, type Accessor } from "@lantharos/adler";
-import { colors, formats, Icon, IconButton, percent, percentPoints, t } from "@luft/porcelain";
+import { colors, formats, Icon, IconButton, percent, percentPoints, t } from "@luft/kontur";
 import { widgets, type Widget } from "../../src/lib/panels/personalization/appearance/lock/options";
 import { change, read } from "../controls";
 import { ticker } from "../devices/clock";

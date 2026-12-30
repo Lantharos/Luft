@@ -1,5 +1,5 @@
 import { type Accessor, createSignal } from "@lantharos/adler";
-import { Segmented, percent, t } from "@luft/porcelain";
+import { Segmented, percent, t } from "@luft/kontur";
 import type { Platform, Stats } from "../../src/lib/developer/store.ts";
 import { everyDay } from "../../src/lib/developer/pages/project/stats/scale.ts";
 import { DailyChart, count } from "./chart.tsx";

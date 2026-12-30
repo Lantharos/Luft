@@ -21,7 +21,7 @@ import {
   Spinner,
   Switch,
   t,
-} from "@luft/porcelain";
+} from "@luft/kontur";
 import { kind, label, type Browser, type Entry, type Place } from "./model.ts";
 
 const photoShadow = { y: 2, blur: 5, color: "#00000024" };

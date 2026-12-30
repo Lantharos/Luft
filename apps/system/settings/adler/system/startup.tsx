@@ -1,4 +1,4 @@
-import { Button, Dialog, t } from "@luft/porcelain";
+import { Button, Dialog, t } from "@luft/kontur";
 import type { Trust } from "../../src/lib/bindings";
 import { Group, heading, row } from "../controls";
 import { computer, info, jump } from "../sections/shared";

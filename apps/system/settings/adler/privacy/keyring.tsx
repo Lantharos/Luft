@@ -1,5 +1,5 @@
 import { copyText, createEffect, createSignal, feed } from "@lantharos/adler";
-import { Button, Dialog, Switch, t } from "@luft/porcelain";
+import { Button, Dialog, Switch, t } from "@luft/kontur";
 import type { Access, Keyring, SshKey } from "../../src/lib/bindings";
 import { Action, close, confirm, field, loading, run, scroll } from "../connections/common";
 import { Group, heading, row, segment } from "../controls";

@@ -1,7 +1,7 @@
 import { launcher } from "./management/launcher.ts";
 import { ActivityFor } from "./management/activity.tsx";
 import { copyText, createSignal, onKey, open, post, scheme, textScale, type Child } from "@lantharos/adler";
-import { Button, colors, Dialog, DialogLayer, DialogSurface, Icon, IconButton, Scroll, Spinner, t } from "@luft/porcelain";
+import { Button, colors, Dialog, DialogLayer, DialogSurface, Icon, IconButton, Scroll, Spinner, t } from "@luft/kontur";
 import { categories, type Item, type Section } from "./catalog.ts";
 import { day, details, inventory, path, preview, size as bytes, sourceName } from "./store/data.ts";
 import { Preferences } from "./management/preferences.tsx";

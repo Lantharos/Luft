@@ -1,7 +1,7 @@
 import { desktopAllowed } from "../permissions/policy.tsx";
 import { options } from "../permissions/panel.tsx";
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, Scroll, Spinner, Switch, t } from "@luft/porcelain";
+import { Button, colors, Dialog, Icon, Scroll, Spinner, Switch, t } from "@luft/kontur";
 import { Abilities } from "../permissions/abilities.tsx";
 import { permissions, type Access } from "../store/access.ts";
 import { preview, type Installed, type Response } from "../store/data.ts";

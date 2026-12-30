@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, open, post } from "@lantharos/adler";
-import { SidebarItem, WindowDragRegion, colors, t } from "@luft/porcelain";
+import { SidebarItem, WindowDragRegion, colors, t } from "@luft/kontur";
 import { ContextMenu, type Item } from "../actions.tsx";
 import { type Browser, type Entry, label } from "../model.ts";
 import { sidebar, type Pin } from "./address.tsx";

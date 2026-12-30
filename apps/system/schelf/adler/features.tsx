@@ -1,6 +1,6 @@
 import { path } from "./store/data.ts";
 import { after, createEffect, createSignal, displaysOn, onCleanup, type Accessor } from "@lantharos/adler";
-import { Icon, t } from "@luft/porcelain";
+import { Icon, t } from "@luft/kontur";
 import type { Collection, Item } from "./catalog.ts";
 
 const sky = "#192e47";

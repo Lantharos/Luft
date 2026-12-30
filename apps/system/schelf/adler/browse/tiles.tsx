@@ -1,5 +1,5 @@
 import { createMemo, createSignal, textScale } from "@lantharos/adler";
-import { colors, Icon } from "@luft/porcelain";
+import { colors, Icon } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
 import { path } from "../store/data.ts";
 

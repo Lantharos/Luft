@@ -9,7 +9,7 @@ import {
   untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { MenuPopup, colors, dialogOpen, focused, Icon, language, t, TextField } from "@luft/porcelain";
+import { MenuPopup, colors, dialogOpen, focused, Icon, language, t, TextField } from "@luft/kontur";
 import type { Browser } from "../model.ts";
 
 const compare = new Intl.Collator(language, { sensitivity: "base", numeric: true }).compare;

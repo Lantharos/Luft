@@ -11,7 +11,7 @@ import {
   untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { colors, IconButton, Segmented, dialogOpen, sidebarOpen, t, textFocused } from "@luft/porcelain";
+import { colors, IconButton, Segmented, dialogOpen, sidebarOpen, t, textFocused } from "@luft/kontur";
 import { Row, Tile } from "../listing/items.tsx";
 import { fields, Head } from "../listing/fields.tsx";
 import { grid as groupGrid } from "../listing/groups.ts";

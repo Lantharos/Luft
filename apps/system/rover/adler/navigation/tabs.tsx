@@ -12,7 +12,7 @@ import {
   requestClose,
   untrack,
 } from "@lantharos/adler";
-import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@luft/porcelain";
+import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@luft/kontur";
 import { type Browser, type Place, label } from "../model.ts";
 
 type Launch = [[Place, string[]][], "open" | "reveal" | "properties"];

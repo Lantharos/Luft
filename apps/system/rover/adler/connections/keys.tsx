@@ -1,5 +1,5 @@
 import { copyText, createSignal, post } from "@lantharos/adler";
-import { Button, Dialog, NavItem, Scroll, TextField, t } from "@luft/porcelain";
+import { Button, Dialog, NavItem, Scroll, TextField, t } from "@luft/kontur";
 import { Message, show, task } from "./state.tsx";
 
 export interface SecurityKey {

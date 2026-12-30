@@ -1,7 +1,7 @@
 import { grants, showAccess, summary } from "../permissions/access";
 import { loading } from "../connections/common";
 import { app, apps, feed, post, type Child } from "@lantharos/adler";
-import { Button, colors, Icon, IconButton, Switch, t } from "@luft/porcelain";
+import { Button, colors, Icon, IconButton, Switch, t } from "@luft/kontur";
 import { Dashboard } from "./dashboard";
 import { Group, heading } from "../controls";
 import { chooseOption, computer, empty, jump, type Choice } from "./shared";

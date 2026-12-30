@@ -1,4 +1,4 @@
-import { colors } from "@luft/porcelain";
+import { colors } from "@luft/kontur";
 import type { Style } from "@lantharos/adler";
 import {
   FADE,

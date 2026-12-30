@@ -1,6 +1,6 @@
 import { InstalledItems } from "./installed.tsx";
 import { createSignal, scheme, textScale } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/porcelain";
+import { colors, Icon, t } from "@luft/kontur";
 import { path } from "../store/data.ts";
 import { categories, type Item, type Page, type Section } from "../catalog.ts";
 import type { LibrarySection } from "../management/library.tsx";

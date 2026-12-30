@@ -1,4 +1,4 @@
-import { bytes, enter, Icon, t } from "@luft/porcelain";
+import { bytes, enter, Icon, t } from "@luft/kontur";
 import type { FileKind } from "../../src/lib/utils/classify.ts";
 import type { Entry } from "../model.ts";
 import { thumbnail } from "../preview/thumbnails.ts";

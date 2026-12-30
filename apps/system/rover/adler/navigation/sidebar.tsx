@@ -14,7 +14,7 @@ import {
   Spinner,
   colors,
   t,
-} from "@luft/porcelain";
+} from "@luft/kontur";
 import { type Browser, type Place, label } from "../model.ts";
 import { Places } from "./places.tsx";
 import type { Tabs } from "./tabs.tsx";

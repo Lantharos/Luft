@@ -1,5 +1,5 @@
 import { batch, createSignal } from "@lantharos/adler";
-import { Button, Dialog, Icon, Segmented, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, Segmented, t } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
 import { extensionNames } from "./extensions.tsx";
 import { inventory, size } from "../store/data.ts";

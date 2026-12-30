@@ -1,7 +1,7 @@
 import { locked, Managed, unavailable } from "../permissions/policy.tsx";
 import { Listing, matched } from "./listing.tsx";
 import { app, createEffect, createSignal, feed, launch, post, quit, untrack, windowAction } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, Scroll, Spinner, t } from "@luft/porcelain";
+import { Button, colors, Dialog, Icon, Scroll, Spinner, t } from "@luft/kontur";
 import { completed, confirm, remove } from "../store/actions.tsx";
 import { FileProgress } from "./activity.tsx";
 import { Abilities } from "../permissions/abilities.tsx";

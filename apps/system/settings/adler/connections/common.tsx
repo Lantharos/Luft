@@ -1,5 +1,5 @@
 import { createSignal, createEffect, feed, post, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, Scroll, TextField, t, Spinner } from "@luft/porcelain";
+import { Button, Dialog, Scroll, TextField, t, Spinner } from "@luft/kontur";
 import { dialog, setDialog } from "../sections/shared";
 
 type Reply = { id: number; result: { Ok: unknown } | { Err: string } };

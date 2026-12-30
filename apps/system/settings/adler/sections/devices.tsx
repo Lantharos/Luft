@@ -9,7 +9,7 @@ import { FORMATS, formatsSample } from "../../src/lib/panels/system/language/reg
 import { MonitorLayout } from "./displays";
 import { LANGUAGES, bcp47 } from "../../../../../packages/i18n/src/locales";
 import { feed, post, outputs, createMemo } from "@lantharos/adler";
-import { colors, Icon, language, t, percentPoints } from "@luft/porcelain";
+import { colors, Icon, language, t, percentPoints } from "@luft/kontur";
 import { adjust, change, Group, heading, options, read, row, toggle } from "../controls";
 import { Hardware, Peripherals, duration, power } from "../devices/power";
 import { computer, chooseOption } from "./shared";

@@ -1,5 +1,5 @@
 import { createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, Spinner, t } from "@luft/porcelain";
+import { Button, Dialog, Spinner, t } from "@luft/kontur";
 import { setDialog } from "../sections/shared";
 
 const result = feed<{ id: number; value: unknown; error?: string }>("settings.maintenanceResult");

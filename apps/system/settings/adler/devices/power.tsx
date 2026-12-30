@@ -1,5 +1,5 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { colors, Icon, Spinner, Switch, t, formats, language, percentPoints } from "@luft/porcelain";
+import { colors, Icon, Spinner, Switch, t, formats, language, percentPoints } from "@luft/kontur";
 import type { Battery, ChargeLimit, PowerState, Profiles } from "../../src/lib/bindings";
 import { run } from "../connections/common";
 import { Group, heading, row, stepper, toggle } from "../controls";

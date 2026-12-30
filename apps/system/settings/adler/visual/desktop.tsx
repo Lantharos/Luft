@@ -1,5 +1,5 @@
 import { app, createMemo, createSignal, type Child } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/porcelain";
+import { colors, Icon, t } from "@luft/kontur";
 import {
   BUILT_IN_ELEMENTS,
   EDGES,

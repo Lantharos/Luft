@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Dialog, Switch, t } from "@luft/porcelain";
+import { Dialog, Switch, t } from "@luft/kontur";
 import type { Enterprise, WifiNetwork, Security } from "../../../src/lib/bindings";
 import { segment, row } from "../../controls";
 import { dropdown } from "../../devices/dropdown";

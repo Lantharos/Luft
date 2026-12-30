@@ -10,7 +10,7 @@ import {
   colors,
   t,
   percentPoints,
-} from "@luft/porcelain";
+} from "@luft/kontur";
 import type { FontFamily, Role, Defaults } from "../src/lib/bindings";
 import { Action, close, loading, run } from "./connections/common";
 import { computer, dialogTrigger, jump, setDialog } from "./sections/shared";

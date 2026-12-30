@@ -9,8 +9,8 @@
 			"@lantharos/adler/jsx-dev-runtime": ["../../../adler/packages/adler/src/jsx-runtime.ts"],
 			"@lantharos/adler": ["../../../adler/packages/adler/src/index.ts"],
 			"@lantharos/adler/jsx-runtime": ["../../../adler/packages/adler/src/jsx-runtime.ts"],
-			"@luft/porcelain": ["../../packages/porcelain/index.ts"]
+			"@luft/kontur": ["../../packages/kontur/index.ts"]
 		}
 	},
-	"include": ["*.ts", "src/*.ts", "../../packages/porcelain", "../system/settings/adler", "../system/rover/adler", "../system/schelf/adler"]
+	"include": ["*.ts", "src/*.ts", "../../packages/kontur", "../system/settings/adler", "../system/rover/adler", "../system/schelf/adler"]
 }

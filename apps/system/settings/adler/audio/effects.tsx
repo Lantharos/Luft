@@ -1,5 +1,5 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { Button, colors, Icon, IconButton, Switch, TextField, t } from "@luft/porcelain";
+import { Button, colors, Icon, IconButton, Switch, TextField, t } from "@luft/kontur";
 import type { AppSound, SoundSet } from "../../src/lib/bindings";
 import { SOUND_GROUPS } from "../../src/lib/panels/devices/sound/system/catalog";
 import { Group, change, heading, read, row, toggle } from "../controls";

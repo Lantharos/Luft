@@ -1,5 +1,5 @@
 import { open } from "@lantharos/adler";
-import { Button, colors, Icon, language, t } from "@luft/porcelain";
+import { Button, colors, Icon, language, t } from "@luft/kontur";
 import { combined, type Item } from "../catalog.ts";
 import type { Product } from "./data.ts";
 

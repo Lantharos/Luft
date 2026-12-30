@@ -1,6 +1,6 @@
 import { policy } from "../visibility";
 import { after, createEffect, createMemo, createSignal, displaysOn, feed, onCleanup } from "@lantharos/adler";
-import { colors, Icon, Button, Dialog, IconButton, Switch, t, formats, language } from "@luft/porcelain";
+import { colors, Icon, Button, Dialog, IconButton, Switch, t, formats, language } from "@luft/kontur";
 import type { Clock, Zone } from "../../src/lib/bindings";
 import {
   city,

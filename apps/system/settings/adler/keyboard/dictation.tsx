@@ -1,5 +1,5 @@
 import { apps, feed } from "@lantharos/adler";
-import { Button, Dialog, t, colors } from "@luft/porcelain";
+import { Button, Dialog, t, colors } from "@luft/kontur";
 import type { Model, Overview } from "../../src/lib/bindings";
 import { Group, heading, change, read, segment, toggle } from "../controls";
 import { computer, jump, navigation, picker, setDialog } from "../sections/shared";

@@ -69,7 +69,7 @@ Message IDs are stable and name what the message is for, starting with its featu
 | Where | How |
 | --- | --- |
 | Svelte apps | `import { t, i18n } from '@luft/i18n'`, then `t('id', { count })`. `t` is reactive. Use `i18n.formats` as the locale of every `Intl` formatter |
-| Adler apps | Import `t` and `formats` from `@luft/porcelain`. Reuse the app’s Fluent IDs and the shared UI messages. Use `formats` for dates and numbers, and `language` for sorting and language names. |
+| Adler apps | Import `t` and `formats` from `@luft/kontur`. Reuse the app’s Fluent IDs and the shared UI messages. Use `formats` for dates and numbers, and `language` for sorting and language names. |
 | Kestrel | An `i18n::Localizer` that includes each language's file from `crates/kestrel/locales` |
 | Website | `const { t } = localize(Astro)` from `web/site/src/i18n/pages`, then `t('id')`. A message with a link holds the `<a>` itself, with its address as a variable, and goes into the page with `set:html` |
 | Roof | `t('id', { count })` from Roof's `app/i18n`. Text that stays on screen reads it in a function child, `{() => t('id')}`, or another reactive scope, so it follows a change of language, and `formats()` is the locale for `Intl`. Each part's `main.rs` names its files with `localizer!("../../locales", ["taskbar", "shell"])`, and its Rust code uses `t!(crate::L10N, "id")` |

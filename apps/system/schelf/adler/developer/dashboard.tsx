@@ -1,5 +1,5 @@
 import { type Child, tw, copyText, open } from "@lantharos/adler";
-import { Button, Icon, Spinner, t } from "@luft/porcelain";
+import { Button, Icon, Spinner, t } from "@luft/kontur";
 import type {
   ChannelAccess,
   DashboardPublisher,

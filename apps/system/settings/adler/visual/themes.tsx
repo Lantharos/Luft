@@ -1,6 +1,6 @@
 import { allowedPath } from "../visibility";
 import { createEffect, createMemo, createSignal, feed, type Color } from "@lantharos/adler";
-import { Button, Dialog, IconButton, Spinner, colors, t } from "@luft/porcelain";
+import { Button, Dialog, IconButton, Spinner, colors, t } from "@luft/kontur";
 import {
   EDGES,
   BUILT_IN_ELEMENTS,

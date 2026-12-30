@@ -1,5 +1,5 @@
 import { copyText, feed } from "@lantharos/adler";
-import { Dialog, Button, IconButton, t } from "@luft/porcelain";
+import { Dialog, Button, IconButton, t } from "@luft/kontur";
 import type { Network, RemoteLogin, RemoteLoginPolicy, AuthorizedKey, Users, SshSession } from "../../src/lib/bindings";
 import { Action, close, confirm, field, loading, scroll } from "../connections/common";
 import { Group, heading, row } from "../controls";

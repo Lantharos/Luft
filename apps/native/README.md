@@ -1,6 +1,6 @@
 # Luft apps on Adler
 
-Settings, Rover and Schelf have development builds here. The image still ships their Sabine builds. Each app keeps its native interface and backend in its own `adler` directory. [Porcelain](../../packages/porcelain) supplies the window, navigation, controls and appearance. [Building with Adler](https://docs.luft.computer/build/adler/) describes the renderer and input APIs.
+Settings, Rover and Schelf have development builds here. The image still ships their Sabine builds. Each app keeps its native interface and backend in its own `adler` directory. [Kontur](../../packages/kontur) supplies the window, navigation, controls and appearance. [Building with Adler](https://docs.luft.computer/build/adler/) describes the renderer and input APIs.
 
 Use sibling checkouts of [Adler](https://github.com/Lantharos/Adler), [Kestrel](https://github.com/Lantharos/Kestrel) and Luft. Install the dependencies at the Luft root and in this directory.
 
@@ -11,7 +11,7 @@ bun install
 bun run preview settings
 bun run preview rover "$HOME/Pictures"
 bun run preview schelf
-bun run preview porcelain
+bun run preview kontur
 ```
 
 The apps embed their Fluent catalogs at build time. Use `LUFT_LOCALE=de bun run preview settings` to try German or `LUFT_LOCALE=en-XA` to check text expansion. Missing messages use English.

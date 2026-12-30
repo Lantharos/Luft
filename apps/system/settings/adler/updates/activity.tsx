@@ -1,5 +1,5 @@
 import { feed, post } from "@lantharos/adler";
-import { Button, colors, Dialog, Spinner, t, formats, percent } from "@luft/porcelain";
+import { Button, colors, Dialog, Spinner, t, formats, percent } from "@luft/kontur";
 import type { Channel, Progress, UpdateKind, Variant } from "../../src/lib/bindings";
 import { setDialog } from "../sections/shared";
 

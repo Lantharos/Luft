@@ -1,5 +1,5 @@
 import { createSignal, feed } from "@lantharos/adler";
-import { bytes, Button, Dialog, Scroll, t, formats } from "@luft/porcelain";
+import { bytes, Button, Dialog, Scroll, t, formats } from "@luft/kontur";
 import { actionCard } from "../visual/choices";
 import { Group, heading } from "../controls";
 import { info, jump, navigation } from "../sections/shared";

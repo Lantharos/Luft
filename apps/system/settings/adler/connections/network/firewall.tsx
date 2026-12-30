@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, IconButton, formats, t } from "@luft/porcelain";
+import { Button, Dialog, IconButton, formats, t } from "@luft/kontur";
 import type { Extension, Firewall, FirewallPolicy } from "../../../src/lib/bindings";
 import { dialog, setDialog } from "../../sections/shared";
 import { Group, heading, row, segment, segmentLabel } from "../../controls";

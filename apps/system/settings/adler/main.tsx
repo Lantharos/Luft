@@ -18,7 +18,7 @@ import {
   Sidebar,
   Shell,
   t,
-} from "@luft/porcelain";
+} from "@luft/kontur";
 import { Home } from "./visual/home";
 import { Appearance } from "./appearance";
 import { details, panels, type Destination, type Page } from "./pages";

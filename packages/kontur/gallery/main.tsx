@@ -37,7 +37,7 @@ const pages: Record<string, { title: string; icon: string; body: () => Child; wh
   palette: { title: "Colors and text", icon: "palette", body: Palette },
 };
 
-const square = feed<boolean>("porcelain.square");
+const square = feed<boolean>("kontur.square");
 const look = (name: string, value: boolean | number) => post("gallery.look", [name, value]);
 const settings = () => [
   [

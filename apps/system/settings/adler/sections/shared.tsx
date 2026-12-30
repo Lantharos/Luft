@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, type Child } from "@lantharos/adler";
-import { Button, Dialog, MenuChevron, Icon, IconButton, Scroll, TextField, colors, t } from "@luft/porcelain";
+import { Button, Dialog, MenuChevron, Icon, IconButton, Scroll, TextField, colors, t } from "@luft/kontur";
 import { row, rowHeight } from "../controls";
 
 interface Computer {

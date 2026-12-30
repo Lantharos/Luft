@@ -1,5 +1,5 @@
 import { createMemo, createSignal, textScale } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/porcelain";
+import { colors, Icon, t } from "@luft/kontur";
 import { NavTile } from "./navigation";
 import { read } from "../controls";
 import type { Destination } from "../pages";

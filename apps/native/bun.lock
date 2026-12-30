@@ -6,7 +6,7 @@
       "name": "luft-native",
       "dependencies": {
         "@lantharos/adler": "workspace:*",
-        "@luft/porcelain": "workspace:*",
+        "@luft/kontur": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -17,8 +17,8 @@
       "name": "@lantharos/adler",
       "version": "0.1.0",
     },
-    "../../packages/porcelain": {
-      "name": "@luft/porcelain",
+    "../../packages/kontur": {
+      "name": "@luft/kontur",
       "peerDependencies": {
         "@lantharos/adler": "*",
       },
@@ -27,7 +27,7 @@
   "packages": {
     "@lantharos/adler": ["@lantharos/adler@workspace:../../../adler/packages/adler"],
 
-    "@luft/porcelain": ["@luft/porcelain@workspace:../../packages/porcelain"],
+    "@luft/kontur": ["@luft/kontur@workspace:../../packages/kontur"],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 

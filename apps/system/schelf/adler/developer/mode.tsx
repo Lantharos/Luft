@@ -15,7 +15,7 @@ import {
   sidebarOpen,
   t,
   textFocused,
-} from "@luft/porcelain";
+} from "@luft/kontur";
 import type { DashboardApp, DashboardPublisher, Projects } from "../../src/lib/developer/store.ts";
 import { path } from "../store/data.ts";
 import { SidebarProgress } from "../management/activity.tsx";

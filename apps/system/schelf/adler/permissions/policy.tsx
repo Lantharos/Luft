@@ -1,5 +1,5 @@
 import { createMemo, feed } from "@lantharos/adler";
-import { Icon, t } from "@luft/porcelain";
+import { Icon, t } from "@luft/kontur";
 const policy = feed<{ desktop: boolean; downloaded: boolean; sources: boolean; blocked: string[] }>("schelf.policy");
 export const unavailable = feed<string | null>("schelf.unavailable");
 const blocked = createMemo(() => new Set(policy()?.blocked));

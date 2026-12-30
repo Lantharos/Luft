@@ -7,7 +7,7 @@ import { tint } from "../visual/tints";
 import { dropdown } from "../devices/dropdown";
 import { NavGrid } from "../visual/navigation";
 import { createSignal, feed, type Child } from "@lantharos/adler";
-import { Button, Dialog, Icon, Spinner, Switch, t, formats } from "@luft/porcelain";
+import { Button, Dialog, Icon, Spinner, Switch, t, formats } from "@luft/kontur";
 import type {
   CrashReportsState,
   Keyring,

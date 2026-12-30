@@ -1,5 +1,5 @@
 import { feed, createEffect, createSignal, displaysOn, every, onCleanup, type Child } from "@lantharos/adler";
-import { Button, t } from "@luft/porcelain";
+import { Button, t } from "@luft/kontur";
 import {
   BUILT_IN_ELEMENTS,
   ELEMENT_PLACES,

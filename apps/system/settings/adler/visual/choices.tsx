@@ -1,5 +1,5 @@
 import { createMemo, createSignal, type Child } from "@lantharos/adler";
-import { colors, Icon, press, t } from "@luft/porcelain";
+import { colors, Icon, press, t } from "@luft/kontur";
 import { currentWallpaper } from "./desktop";
 import { change, read } from "../controls";
 

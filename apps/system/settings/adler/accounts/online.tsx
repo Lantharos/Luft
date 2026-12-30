@@ -1,7 +1,7 @@
 import { allowedPath } from "../visibility";
 import { onSection } from "../launch";
 import { createSignal, feed } from "@lantharos/adler";
-import { Button, Dialog, Spinner, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Spinner, colors, t } from "@luft/kontur";
 import type { Account, Drive, OnlineAccounts, Provider, Removal } from "../../src/lib/bindings";
 import { heading } from "../controls";
 import { computer, dialog, info, navigation, setDialog } from "../sections/shared";

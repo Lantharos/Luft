@@ -1,6 +1,6 @@
 import { optionTiles } from "../visual/navigation";
 import type { Child } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/porcelain";
+import { colors, Icon, t } from "@luft/kontur";
 
 export function choices<T extends string | number>(
   title: string,

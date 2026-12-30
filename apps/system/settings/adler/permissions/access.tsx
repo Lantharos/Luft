@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, open } from "@lantharos/adler";
-import { Button, Dialog, IconButton, Scroll, Switch, language, t } from "@luft/porcelain";
+import { Button, Dialog, IconButton, Scroll, Switch, language, t } from "@luft/kontur";
 import type { AppAccess, PluggedDrive, SandboxDevice, SandboxSwitch, Switchable } from "../../src/lib/bindings";
 import { close, run } from "../connections/common";
 import { computer, setDialog } from "../sections/shared";

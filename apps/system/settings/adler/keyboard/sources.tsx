@@ -1,6 +1,6 @@
 import { allowedPath } from "../visibility";
 import { app, createMemo, createSignal, feed, open } from "@lantharos/adler";
-import { Button, Icon, IconButton, TextField, t } from "@luft/porcelain";
+import { Button, Icon, IconButton, TextField, t } from "@luft/kontur";
 import type { InputMethod, Layout } from "../../src/lib/bindings";
 import { fromLayout, fromMethod, type Source } from "../../src/lib/panels/devices/input/keyboard/sources";
 import { change, Group, heading, read, row } from "../controls";

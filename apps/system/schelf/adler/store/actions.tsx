@@ -3,7 +3,7 @@ import { locked, Managed } from "../permissions/policy.tsx";
 import { Abilities } from "../permissions/abilities.tsx";
 import { permissions as listPermissions, type Access } from "./access.ts";
 import { after, batch, onCleanup, createEffect, createSignal, feed, post, untrack, type Child } from "@lantharos/adler";
-import { Button, Dialog, Scroll, t } from "@luft/porcelain";
+import { Button, Dialog, Scroll, t } from "@luft/kontur";
 import type { UpdateResult } from "./updates.tsx";
 import { preview, size, type Installed, type Response } from "./data.ts";
 

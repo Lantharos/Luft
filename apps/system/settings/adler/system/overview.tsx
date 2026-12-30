@@ -1,5 +1,5 @@
 import { createMemo, open as openUri, type Child } from "@lantharos/adler";
-import { Button, bytes, colors, formats, Icon, Spinner, t } from "@luft/porcelain";
+import { Button, bytes, colors, formats, Icon, Spinner, t } from "@luft/kontur";
 import type { About, Storage } from "../../src/lib/bindings";
 import { Group, toggle } from "../controls";
 import type { Navigation } from "../pages";

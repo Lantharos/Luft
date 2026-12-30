@@ -1,4 +1,4 @@
-import { formats, t } from "@luft/porcelain";
+import { formats, t } from "@luft/kontur";
 import { permissionRows, type Permissions } from "../../src/lib/app/permissionRows.ts";
 
 export interface Extension {

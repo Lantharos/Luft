@@ -1,5 +1,5 @@
 import { app, createMemo, createSignal } from "@lantharos/adler";
-import { colors, Icon } from "@luft/porcelain";
+import { colors, Icon } from "@luft/kontur";
 import { Group, read, select, toggle, heading } from "../controls";
 import { Desktop } from "./desktop";
 import { sample } from "./samples";

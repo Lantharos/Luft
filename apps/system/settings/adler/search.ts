@@ -1,5 +1,5 @@
 import { allowedPath, policy } from "./visibility";
-import { t } from "@luft/porcelain";
+import { t } from "@luft/kontur";
 import { hardware } from "./sections/shared";
 import type { Destination } from "./pages";
 

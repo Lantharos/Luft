@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, onKey, post, untrack, type Accessor } from "@lantharos/adler";
-import { MenuPopup, Button, colors, dialogOpen, Icon, IconButton, t, textFocused } from "@luft/porcelain";
+import { MenuPopup, Button, colors, dialogOpen, Icon, IconButton, t, textFocused } from "@luft/kontur";
 import type { Focus, Library, Wallpaper, WallpaperGroup } from "../src/lib/bindings";
 import { loading, run } from "./connections/common";
 import { Group, change, read, row, segments, toggle } from "./controls";

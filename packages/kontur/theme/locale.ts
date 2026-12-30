@@ -1,7 +1,7 @@
 import { feed, setAppLanguage } from "@lantharos/adler";
 import { Catalog, type Args } from "../../i18n/src/core.ts";
 
-const locale = feed<{ language: string; formats: string; source: string }>("porcelain.locale")()!;
+const locale = feed<{ language: string; formats: string; source: string }>("kontur.locale")()!;
 export const formats = locale.formats;
 export const language = locale.language;
 setAppLanguage(language);

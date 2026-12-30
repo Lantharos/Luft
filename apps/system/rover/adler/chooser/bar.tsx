@@ -1,5 +1,5 @@
 import { createMemo, createSignal, quit, type Accessor } from "@lantharos/adler";
-import { colors, Icon, squeeze, TextField, t } from "@luft/porcelain";
+import { colors, Icon, squeeze, TextField, t } from "@luft/kontur";
 import type { Config, Folder } from "./main.tsx";
 import { PickerMenu } from "./menu.tsx";
 

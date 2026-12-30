@@ -1,5 +1,5 @@
 import { feed, post, type Child } from "@lantharos/adler";
-import { Segmented, IconButton, Switch, t } from "@luft/porcelain";
+import { Segmented, IconButton, Switch, t } from "@luft/kontur";
 
 type Scalar = boolean | number | string;
 type Setting = Scalar | string[] | number[] | [string, string[]][] | [string, string][];

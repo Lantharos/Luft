@@ -1,5 +1,5 @@
 import { createSignal, type Child } from "@lantharos/adler";
-import { Button, colors, Dialog, DialogLayer, Icon, Scroll, t } from "@luft/porcelain";
+import { Button, colors, Dialog, DialogLayer, Icon, Scroll, t } from "@luft/kontur";
 import { byConcern, readable, suggestedFix } from "../../src/lib/developer/pages/release/details.ts";
 import type { CheckResult, Release } from "../../src/lib/developer/store.ts";
 import { Heading, Line } from "./dashboard.tsx";

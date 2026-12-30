@@ -1,5 +1,5 @@
 import { createMemo, createSignal, measureText } from "@lantharos/adler";
-import { Button, Segmented, t } from "@luft/porcelain";
+import { Button, Segmented, t } from "@luft/kontur";
 import { PickerMenu } from "../chooser/menu.tsx";
 import { devices } from "../navigation/sidebar.tsx";
 import type { Browser } from "../model.ts";

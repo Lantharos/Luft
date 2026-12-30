@@ -15,7 +15,7 @@ import {
   untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { focusSearch, t } from "@luft/porcelain";
+import { focusSearch, t } from "@luft/kontur";
 import type { Place, Entry } from "../model.ts";
 import { isCloudDocument } from "../connections/cloud.tsx";
 

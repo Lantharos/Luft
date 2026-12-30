@@ -22,7 +22,7 @@ import {
   focusSearch,
   textFocused,
   t,
-} from "@luft/porcelain";
+} from "@luft/kontur";
 import { completeName, filterMatcher } from "../../src/lib/file-manager/chooser-filter.ts";
 import type { Place, Entry } from "../model.ts";
 import { Inspect, Inspector } from "../art.tsx";

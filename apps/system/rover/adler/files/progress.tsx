@@ -12,7 +12,7 @@ import {
   formats,
   Toast,
   type ToastMessage,
-} from "@luft/porcelain";
+} from "@luft/kontur";
 import type { Command, Completed } from "./state.ts";
 import type { Browser } from "../model.ts";
 

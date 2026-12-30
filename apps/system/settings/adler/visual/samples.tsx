@@ -1,5 +1,5 @@
 import { createMemo, type Child } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/porcelain";
+import { colors, Icon, t } from "@luft/kontur";
 import { change, read } from "../controls";
 import { Desktop } from "./desktop";
 

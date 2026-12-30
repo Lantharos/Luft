@@ -1,5 +1,5 @@
 import { createEffect, createSignal, onCleanup, untrack } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, Spinner, colors, t } from "@luft/porcelain";
+import { Button, Dialog, Icon, IconButton, Spinner, colors, t } from "@luft/kontur";
 import type { Firewall } from "../../../src/lib/bindings";
 import { read, change } from "../../controls";
 import { computer, setDialog } from "../../sections/shared";

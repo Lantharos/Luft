@@ -1,5 +1,5 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, Scroll, Switch, colors, t, percent } from "@luft/porcelain";
+import { Button, Dialog, Icon, IconButton, Scroll, Switch, colors, t, percent } from "@luft/kontur";
 import type {
   Extension,
   ExtensionSetting,

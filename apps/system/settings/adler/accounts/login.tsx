@@ -1,5 +1,5 @@
 import { feed, forgetImage } from "@lantharos/adler";
-import { Dialog, Icon, t } from "@luft/porcelain";
+import { Dialog, Icon, t } from "@luft/kontur";
 import type { LoginScreen, Users, User } from "../../src/lib/bindings";
 import { Action, close, loading, run } from "../connections/common";
 import { empty, computer, info, picker, setDialog } from "../sections/shared";

@@ -1,7 +1,7 @@
 import { createEffect, feed, untrack } from "@lantharos/adler";
 import { installedItems, type Item, type Page } from "../catalog.ts";
 import { reviewAccess } from "../management/preferences.tsx";
-import { dialogOpen } from "@luft/porcelain";
+import { dialogOpen } from "@luft/kontur";
 import { chooseLibrary } from "../management/library.tsx";
 import { inventory } from "./data.ts";
 

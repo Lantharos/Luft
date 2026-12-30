@@ -1,6 +1,6 @@
 import { tint } from "./tints";
 import { createEffect, createMemo, createSignal, displaysOn, every, onCleanup, type Child } from "@lantharos/adler";
-import { colors, t, formats } from "@luft/porcelain";
+import { colors, t, formats } from "@luft/kontur";
 import { run } from "../connections/common";
 
 type Counters = { received: number; sent: number };

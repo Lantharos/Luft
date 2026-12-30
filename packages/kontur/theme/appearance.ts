@@ -9,10 +9,10 @@ import {
 } from "@lantharos/adler";
 import { colors } from "./colors.ts";
 
-const dark = feed<boolean>("porcelain.dark");
-const scale = feed<number>("porcelain.scale");
-const contrast = feed<boolean>("porcelain.contrast");
-const square = feed<boolean>("porcelain.square");
+const dark = feed<boolean>("kontur.dark");
+const scale = feed<number>("kontur.scale");
+const contrast = feed<boolean>("kontur.contrast");
+const square = feed<boolean>("kontur.square");
 
 createEffect(() => setScheme(dark() ? "dark" : "light"));
 createEffect(() => setHighContrast(contrast()!));

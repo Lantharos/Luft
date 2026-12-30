@@ -1,5 +1,5 @@
 import { createMemo, createSignal, textScale, type Key } from "@lantharos/adler";
-import { MenuPopup, colors, Icon, IconButton, t } from "@luft/porcelain";
+import { MenuPopup, colors, Icon, IconButton, t } from "@luft/kontur";
 import { ActivityFor } from "../management/activity.tsx";
 import { launcher } from "../management/launcher.ts";
 import { locked } from "../permissions/policy.tsx";

@@ -13,7 +13,7 @@ import { firewall } from "./network/firewall";
 import { Traffic } from "../visual/traffic";
 import { NavTile } from "../visual/navigation";
 import { createEffect, createMemo, createSignal, feed, type Child } from "@lantharos/adler";
-import { Button, Icon, Dialog, Switch, t, Spinner, IconButton, percentPoints } from "@luft/porcelain";
+import { Button, Icon, Dialog, Switch, t, Spinner, IconButton, percentPoints } from "@luft/kontur";
 import type { Network, Failure, Firewall, Wired } from "../../src/lib/bindings";
 import { Group, heading, row } from "../controls";
 import { computer, Feature, dialog, setDialog, jump } from "../sections/shared";

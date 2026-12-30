@@ -1,5 +1,5 @@
 import { createMemo, createEffect, createSignal, displaysOn, feed, post, untrack, type Child } from "@lantharos/adler";
-import { colors, Switch, Dialog, Icon, MenuChevron, IconButton, t, percent } from "@luft/porcelain";
+import { colors, Switch, Dialog, Icon, MenuChevron, IconButton, t, percent } from "@luft/kontur";
 import { change, read, row, stepper } from "../controls";
 import { computer, chooseOption, dialogTrigger, picker, setDialog } from "./shared";
 import { close, loading, scroll } from "../connections/common";

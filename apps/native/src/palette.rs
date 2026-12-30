@@ -49,7 +49,7 @@ fn scheme(proxy: &DBusProxy, key: &str) -> Option<Value> {
 
 fn publish(proxy: &DBusProxy, out: &Sender) {
     if let (Some(light), Some(dark)) = (scheme(proxy, "LightColors"), scheme(proxy, "DarkColors")) {
-        out.send("porcelain.palette", &json!({"light":light,"dark":dark}));
+        out.send("kontur.palette", &json!({"light":light,"dark":dark}));
     }
 }
 

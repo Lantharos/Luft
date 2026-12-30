@@ -1,5 +1,5 @@
 import { createSignal, type Accessor } from "@lantharos/adler";
-import { IconButton, Spinner, TextField, t } from "@luft/porcelain";
+import { IconButton, Spinner, TextField, t } from "@luft/kontur";
 
 export function EditableName(props: {
   name: Accessor<string>;

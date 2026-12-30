@@ -304,8 +304,6 @@ function Store({ parcel }: { parcel: boolean }) {
   };
   onKey((key) => {
     if (dialogOpen() || sidebarOpen() || developer.active()) return;
-    if (key.alt && key.key === "Left") back();
-    if (key.alt && key.key === "Right") forward();
     if (key.key === "Escape" && !textFocused()) installing() ? requestClose() : back();
   });
 

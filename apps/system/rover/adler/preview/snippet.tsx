@@ -3,6 +3,7 @@ import { t, formats } from "@luft/porcelain";
 import { isText } from "../../src/lib/utils/classify";
 import type { Entry } from "../model";
 import type { Text } from "./text";
+import { sourceUri } from "./thumbnails";
 import { time } from "./view";
 
 interface Result {
@@ -32,10 +33,10 @@ function source(mime: string) {
 }
 
 export function loadSnippet(entry: Entry | null | undefined): Data {
-  if (!entry || entry.locked || !entry.uri.startsWith("file:")) return () => undefined;
+  if (!entry || entry.locked || !sourceUri(entry).startsWith("file:")) return () => undefined;
   const id = ++serial;
   const kind = source(entry.mimeType ?? "");
-  const cancel = after(180, () => post("rover.preview", { action: "snippet", id, uri: entry.uri, kind }));
+  const cancel = after(180, () => post("rover.preview", { action: "snippet", id, uri: sourceUri(entry), kind }));
   onCleanup(() => {
     cancel();
     post("rover.preview", { action: "clearSnippet" });
@@ -82,7 +83,10 @@ export function Details({ data, Row }: { data: Data; Row: (props: { name: string
         )}
         {duration !== null && <Row name={t("rover-details-duration")} value={time(duration)} />}
         {details.created !== null && (
-          <Row name={t("rover-properties-created")} value={new Date(details.created * 1000).toLocaleDateString(formats)} />
+          <Row
+            name={t("rover-properties-created")}
+            value={new Date(details.created * 1000).toLocaleDateString(formats)}
+          />
         )}
         {details.linkTarget && <Row name={t("rover-properties-points-to")} value={details.linkTarget} />}
       </>

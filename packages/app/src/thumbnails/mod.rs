@@ -1,7 +1,7 @@
 mod album;
 mod cache;
 mod child;
-mod easel;
+mod embedded;
 mod generate;
 mod photoshop;
 mod priority;
@@ -25,6 +25,7 @@ use crate::bridge::events::Events;
 pub use cache::{ThumbnailSize, private_root};
 use child::Cancellation;
 use generate::Ready;
+pub use generate::preview;
 use specta::Type;
 use system::Registry;
 
@@ -58,7 +59,13 @@ pub struct Thumbnails {
     inner: Arc<Inner>,
 }
 
+pub struct Renderer {
+    pub allows: fn(&std::path::Path) -> bool,
+    pub render: fn(&std::path::Path, &str, u32) -> Option<image::RgbaImage>,
+}
+
 struct Inner {
+    renderer: Option<Renderer>,
     state: Mutex<State>,
     available: Condvar,
     results: Sender<Ready>,
@@ -68,16 +75,27 @@ struct Inner {
 
 impl Thumbnails {
     pub fn new(app_id: &str, events: Events, ready_event: AppEvent<ThumbnailBatch>) -> Self {
+        Self::with_renderer(app_id, None, move |batch| {
+            events.emit(ready_event, batch);
+        })
+    }
+
+    pub fn with_renderer(
+        app_id: &str,
+        renderer: Option<Renderer>,
+        deliver: impl Fn(ThumbnailBatch) + Send + 'static,
+    ) -> Self {
         cache::open(app_id);
         let (results, receiver) = mpsc::channel();
         let inner = Arc::new(Inner {
             state: Mutex::default(),
             available: Condvar::new(),
             results,
+            renderer,
             registry: OnceLock::new(),
             workers: Once::new(),
         });
-        thread::spawn(move || emit_batches(&receiver, &events, ready_event));
+        thread::spawn(move || emit_batches(&receiver, deliver));
         Self { inner }
     }
 
@@ -120,7 +138,8 @@ impl Inner {
         let registry = self.registry.get_or_init(Registry::load);
         loop {
             let (path, size, cancellation) = self.next_job();
-            let ready = generate::thumbnail(&path, size, registry, &cancellation);
+            let ready =
+                generate::thumbnail(&path, size, registry, &cancellation, self.renderer.as_ref());
             let current = {
                 let mut state = self.state.lock();
                 state.running.remove(&path);
@@ -149,11 +168,7 @@ impl Inner {
     }
 }
 
-fn emit_batches(
-    receiver: &Receiver<Ready>,
-    events: &Events,
-    ready_event: AppEvent<ThumbnailBatch>,
-) {
+fn emit_batches(receiver: &Receiver<Ready>, deliver: impl Fn(ThumbnailBatch)) {
     while let Ok(first) = receiver.recv() {
         let mut items = vec![first];
         let deadline = Instant::now() + BATCH_WINDOW;
@@ -164,6 +179,6 @@ fn emit_batches(
                 Err(RecvTimeoutError::Disconnected) => return,
             }
         }
-        events.emit(ready_event, ThumbnailBatch { items });
+        deliver(ThumbnailBatch { items });
     }
 }

@@ -5,13 +5,13 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use specta::Type;
 
-use super::album;
 use super::cache::{self, Source, ThumbnailSize};
 use super::child::Cancellation;
-use super::easel;
+use super::embedded;
 use super::photoshop;
 use super::raster;
 use super::system::{Failure, Registry};
+use super::{Renderer, album};
 
 const SNIFF_BYTES: usize = 4096;
 
@@ -27,7 +27,11 @@ pub(super) fn thumbnail(
     size: ThumbnailSize,
     registry: &Registry,
     cancellation: &Cancellation,
+    renderer: Option<&Renderer>,
 ) -> Option<Ready> {
+    if renderer.is_some_and(|renderer| !(renderer.allows)(path)) {
+        return None;
+    }
     let source = Source::new(path.to_path_buf())?;
     if source.is_cache_file() {
         return None;
@@ -44,12 +48,12 @@ pub(super) fn thumbnail(
         return Some(ready(None));
     }
     let mime = content_type(&source.path);
-    let generated = if raster::decodes(&mime, source.bytes) {
-        raster::render(&source.path, size.pixels())
-    } else if easel::is_document(&mime, &source.path) {
-        easel::render(&source.path, size.pixels())
-    } else if photoshop::is_photoshop(&mime) {
-        photoshop::render(&source.path, size.pixels())
+    let generated = if let Some(image) = decode(&source.path, &mime, source.bytes, size.pixels()) {
+        image
+    } else if let Some(image) =
+        renderer.and_then(|f| (f.render)(&source.path, &mime, size.pixels()))
+    {
+        Ok(image)
     } else {
         let thumbnailed = match registry.find(&mime) {
             Some(thumbnailer) => match thumbnailer.run(&source, size, cancellation) {
@@ -86,4 +90,30 @@ fn content_type(path: &Path) -> String {
     gio::content_type_guess(Some(path), Some(data.as_slice()))
         .0
         .to_string()
+}
+
+pub fn preview(path: &Path, pixels: u32) -> Option<Result<image::RgbaImage, String>> {
+    decode(
+        path,
+        &content_type(path),
+        path.metadata().ok()?.len(),
+        pixels,
+    )
+}
+
+fn decode(
+    path: &Path,
+    mime: &str,
+    bytes: u64,
+    pixels: u32,
+) -> Option<Result<image::RgbaImage, String>> {
+    if raster::decodes(mime, bytes) {
+        Some(raster::render(path, pixels))
+    } else if let Some(names) = embedded::pictures(mime, path) {
+        Some(embedded::render(path, names, pixels))
+    } else if photoshop::is_photoshop(mime, path) {
+        Some(photoshop::render(path, pixels))
+    } else {
+        None
+    }
 }

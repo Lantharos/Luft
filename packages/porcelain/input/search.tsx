@@ -1,5 +1,5 @@
 import { onKey, type Accessor } from "@lantharos/adler";
-import { enter } from "../motion.ts";
+import { enter, press } from "../motion.ts";
 import { Icon } from "../controls.tsx";
 import { colors } from "../colors.ts";
 import { t } from "../locale.ts";
@@ -38,7 +38,7 @@ export function Search(props: SearchProps) {
           props.value() && (
             <view
               class="items-center justify-center w-5 h-5 rounded-full hover:bg-hover"
-              style={{ ...enter(0, 0, 0.82, 145), pressed: { scale: 0.87 } }}
+              style={() => ({ ...enter(0, 0, 0.82, 145), pressed: press() })}
               accessibility={{ role: "button", label: t("ui-dialog-close") }}
               onClick={clear}
             >

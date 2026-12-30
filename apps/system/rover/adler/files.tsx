@@ -1,3 +1,4 @@
+import { TrashBar } from "./listing/trash.tsx";
 import { typeSelect } from "./navigation/type-select.ts";
 import { EmptyState, FolderFailure } from "./listing/empty.tsx";
 import { gutter, marquee } from "./listing/marquee";
@@ -39,7 +40,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const columns = createMemo(() => (app.list() ? 1 : Math.max(1, Math.round(width() / (tabs.grid() + 72)))));
   const rowHeight = () => (app.list() ? 40 : tabs.grid() + 64);
   const showHead = createMemo(() => app.list() && app.files().length > 0);
-  const layout = fields(tabs, width);
+  const layout = fields(tabs, width, app.location);
   const groups = grid(app, columns, rowHeight);
   const limit = createMemo(() => Math.max(0, groups.height() - height()));
   const offset = createMemo(() => Math.min(limit(), scroll()));
@@ -48,6 +49,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
 
   createEffect(() => {
     app.location();
+    app.trashRoot();
     app.query();
     app.hidden();
     app.descending();
@@ -132,6 +134,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
 
   return (
     <view class="flex-col grow min-w-0 w-0 pt-2">
+      {() => app.trash() && app.trashItems().length > 0 && <TrashBar app={app} />}
       {() => showHead() && <Head app={app} fields={layout} />}
       <view
         class="relative grow min-h-0 overflow-hidden"
@@ -182,7 +185,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
                 class="absolute items-center justify-center overflow-hidden"
                 style={() => style(item().index, entry)}
                 onClick={() => app.click(entry)}
-                onMiddleClick={entry.directory && !entry.locked ? () => tabs.add(entry) : undefined}
+                onMiddleClick={!app.inTrash() && entry.directory && !entry.locked ? () => tabs.add(entry) : undefined}
                 onMenu={(x, y) => {
                   if (!app.busy()) {
                     point = [x, y];
@@ -191,7 +194,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
                   }
                 }}
                 onFiles={
-                  entry.directory && !entry.locked
+                  !app.inTrash() && entry.directory && !entry.locked
                     ? app.dropTarget(
                         entry.uri,
                         () => app.visit(entry.uri),
@@ -199,7 +202,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
                       )
                     : undefined
                 }
-                givesFiles={() => ({ uris: app.dragging(entry) })}
+                givesFiles={app.inTrash() ? undefined : () => ({ uris: app.dragging(entry) })}
                 accessibility={{ role: "listitem", label: entry.name }}
               >
                 <ContextMenu tabs={tabs} app={app} id={entry.uri} point={() => point} />

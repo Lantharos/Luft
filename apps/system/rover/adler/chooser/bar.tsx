@@ -1,5 +1,5 @@
-import { createMemo, createSignal, motion, quit, type Accessor } from "@lantharos/adler";
-import { colors, Icon, TextField, t } from "@luft/porcelain";
+import { createMemo, createSignal, quit, type Accessor } from "@lantharos/adler";
+import { colors, Icon, squeeze, TextField, t } from "@luft/porcelain";
 import type { Config, Folder } from "./main.tsx";
 import { PickerMenu } from "./menu.tsx";
 
@@ -46,7 +46,7 @@ function Action({
         color: primary ? colors.surface : colors.text,
         opacity: disabled?.() ? 0.4 : 1,
         hover: disabled?.() ? undefined : primary ? { opacity: 0.94 } : { background: colors.pressed },
-        pressed: disabled?.() ? undefined : { opacity: 0.8, squeeze: motion() === "full" },
+        pressed: disabled?.() ? undefined : squeeze(),
       })}
       accessibility={() => ({ role: "button", label, disabled: disabled?.() ?? false })}
       onClick={() => {

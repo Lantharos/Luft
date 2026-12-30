@@ -14,7 +14,7 @@ use app::state::RoverState;
 use luft_app::{Backdrop, GlassWindow};
 use sabine::SabineWindow;
 
-pub use archives::{is_archive, offer_app, unpack_archive};
+pub use archives::{ArchiveListing, archive_listing, is_archive, offer_app, unpack_archive};
 pub use details::inspect::{
     details::{FileDetails, inspect as file_details},
     open_with,
@@ -40,6 +40,7 @@ pub use integration::{
     confinement::current as chooser_confinement,
     portal::run_native as run_native_portal,
 };
+pub use locations::cloud::is_cloud;
 pub use locations::drives::{
     belongs_to_someone_else, can_manage as can_manage_drives, closed_windows,
     explore as explore_space, manage as manage_drive, open_windows, usage as drive_usage,

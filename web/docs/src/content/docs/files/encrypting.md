@@ -66,9 +66,9 @@ The same key works on any computer with Luft. Too many wrong PINs lock the key i
 
 ## Sharing
 
-**Share › Share encrypted…** in the right-click menu saves an encrypted copy for someone else, locked with either:
+**More › Share encrypted…** in the right-click menu saves an encrypted copy for someone else, locked with either:
 
 - **A password**: tell it to them some other way than the file. Anyone can open it with Luft or any age app.
 - **Their key**: paste their age public key. Only they can open it.
 
-**Your encryption key**, in Rover's **More** menu, shows your own public key to give to others. Luft Keyring keeps its private half, so files shared with you open without a password while you're signed in.
+To see your public key, right-click a file and choose **More › Share encrypted…**, then **Their key › Your encryption key**. You can also find it under **Encryption…** inside an unlocked vault. Luft Keyring keeps its private half, so files shared with you open without a password while you're signed in.

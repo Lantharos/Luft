@@ -1,5 +1,5 @@
 import { createMemo, createSignal, textScale, type Key } from "@lantharos/adler";
-import { colors, Icon, IconButton, t } from "@luft/porcelain";
+import { MenuPopup, colors, Icon, IconButton, t } from "@luft/porcelain";
 import { ActivityFor } from "../management/activity.tsx";
 import { launcher } from "../management/launcher.ts";
 import { locked } from "../permissions/policy.tsx";
@@ -50,14 +50,13 @@ function More({
       if (action && (event.key === "Return" || event.key === "KP_Enter")) activate(action);
     }
     return (
-      <popup
+      <MenuPopup
         side="bottom"
         align="end"
         gap={5}
         onClose={close}
         onKey={key}
-        class="w-[200px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
-        style={{ borderWidth: 1, borderColor: colors.line }}
+        width={200}
       >
         {actions.map((action, i) => (
           <view
@@ -70,7 +69,7 @@ function More({
             {action.label}
           </view>
         ))}
-      </popup>
+      </MenuPopup>
     );
   }
   return (

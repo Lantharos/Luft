@@ -1,5 +1,6 @@
 import { batch, createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import type { Browser } from "../model.ts";
+import { mostlyMedia } from "../../src/lib/file-manager/listing/gallery.ts";
+import type { Browser, Entry, Place } from "../model.ts";
 
 type Mode = "grid" | "list" | "columns";
 type Order = "name" | "type" | "date" | "size";
@@ -23,7 +24,12 @@ interface Layout {
   sortAsc: boolean | null;
 }
 
-export function preferences(app: Browser, apply: (mode: Mode) => void) {
+export function defaultView(uri: string, entries: Entry[], places: Place[]): Mode {
+  const gallery = places.some((p) => p.uri === uri && (p.icon === "folder-pictures" || p.icon === "folder-videos"));
+  return gallery || mostlyMedia(entries, (entry) => !entry.directory && !entry.hidden) ? "grid" : "list";
+}
+
+export function preferences(app: Browser, apply: (mode: Mode) => void, columns: () => boolean) {
   const initial = feed<Layout>("rover.layout");
   const [fields, setFields] = createSignal(defaults);
   const sizing = gridSize();
@@ -36,11 +42,8 @@ export function preferences(app: Browser, apply: (mode: Mode) => void) {
       app.showDetails(data.detailsOpen ?? true);
       if (data.listColumns?.length) setFields(data.listColumns);
       app.showHidden(data.showHidden ?? false);
-      untrack(() => {
-        if (app.location()?.startsWith("recent:")) return;
-        app.sortBy(orders[data.sortBy ?? "name"]);
-        app.reverse(data.sortAsc === false);
-      });
+      app.folderSort.sortBy(orders[data.sortBy ?? "name"]);
+      app.folderSort.reverse(data.sortAsc === false);
       if (data.gridSize && steps.includes(data.gridSize)) sizing.setGrid(data.gridSize);
     });
   });
@@ -48,21 +51,25 @@ export function preferences(app: Browser, apply: (mode: Mode) => void) {
     const uri = app.location(),
       layout = initial();
     if (!uri || !layout) return;
-    const path = untrack(() => app.folder()!.address);
-    const mode = modes.get(path) ?? layout.folderViewModes?.[path];
-    if (mode) untrack(() => apply(mode));
+    const places = app.places();
+    if (!places || app.special()) return;
+    untrack(() => {
+      if (columns()) return;
+      const { address, entries } = app.folder()!;
+      apply(modes.get(address) ?? layout.folderViewModes?.[address] ?? defaultView(uri, entries, places));
+    });
   });
   let last = "";
   createEffect(() => {
-    if (!initial() || !app.location() || app.location() === "recent:///") return;
+    if (!initial() || !app.location()) return;
     const value = {
       groupBy: app.groupBy(),
       listColumns: fields(),
       detailsOpen: app.details(),
       showHidden: app.hidden(),
       gridSize: sizing.grid(),
-      sortBy: saved[app.sort()],
-      sortAsc: !app.descending(),
+      sortBy: saved[app.folderSort.sort()],
+      sortAsc: !app.folderSort.descending(),
     };
     const next = JSON.stringify(value);
     if (last && last !== next) post("rover.layout", value);
@@ -70,7 +77,7 @@ export function preferences(app: Browser, apply: (mode: Mode) => void) {
   });
   function view(mode: Mode) {
     const path = app.folder()?.address;
-    if (!path) return;
+    if (!path || app.special()) return;
     apply(mode);
     modes.set(path, mode);
     post("rover.mode", [path, mode]);

@@ -1,5 +1,5 @@
 import { createSignal, type Accessor } from "@lantharos/adler";
-import { Icon, IconButton, Scroll, colors } from "@luft/porcelain";
+import { MenuPopup, Icon, IconButton, Scroll, colors } from "@luft/porcelain";
 import type { Item } from "../actions.tsx";
 
 export function PickerMenu(props: {
@@ -21,7 +21,7 @@ export function PickerMenu(props: {
     }
     const top = (index: number) => index * 34 + items.slice(0, index + 1).filter((item) => item.divider).length * 9;
     return (
-      <popup
+      <MenuPopup
         side={props.side ?? "bottom"}
         align="end"
         gap={6}
@@ -33,8 +33,8 @@ export function PickerMenu(props: {
           if (key === "Up") set(i <= 0 ? items.length - 1 : i - 1);
           if ((key === "Return" || key === "KP_Enter") && items[i]) activate(items[i]!);
         }}
-        class="w-[234px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
-        style={{ height: Math.min(360, top(items.length) + 14), borderWidth: 1, borderColor: colors.line }}
+        width={234}
+        height={Math.min(360, top(items.length) + 14)}
       >
         <Scroll reveal={() => (highlight() >= 0 ? [top(highlight()), 34] : undefined)}>
           {items.map((item, i) => (
@@ -56,7 +56,7 @@ export function PickerMenu(props: {
             </>
           ))}
         </Scroll>
-      </popup>
+      </MenuPopup>
     );
   }
   return (

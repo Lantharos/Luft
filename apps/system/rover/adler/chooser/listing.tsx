@@ -8,6 +8,7 @@ import {
   onKey,
   post,
   tone,
+  untrack,
   type Accessor,
 } from "@lantharos/adler";
 import { colors, IconButton, Segmented, dialogOpen, sidebarOpen, t, textFocused } from "@luft/porcelain";
@@ -19,12 +20,33 @@ import { label, fileOrder, type Browser, type Entry, type Place } from "../model
 import { Art } from "../art.tsx";
 import { typeSelect } from "../navigation/type-select.ts";
 import type { Folder } from "./main.tsx";
-import { defaults, gridSize } from "../navigation/preferences.ts";
+import { defaults, defaultView, gridSize } from "../navigation/preferences.ts";
 
 const views = { list: "view-list", grid: "view-grid", columns: "columns-3" };
 type Layout = keyof typeof views;
-export function layout(recent: Accessor<boolean>) {
-  const [view, setView] = createSignal<Layout>("list");
+export function layout(folder: Accessor<Folder | undefined>, places: Place[]) {
+  const saved = feed<Record<string, Layout>>("chooser.modes");
+  const overrides = new Map<string, Layout>();
+  const location = createMemo(() => folder()?.uri);
+  const recent = createMemo(() => location() === "recent:///");
+  const [mode, apply] = createSignal<Layout>("list");
+  const view = createMemo(() => (recent() ? "list" : mode()));
+  createEffect(() => {
+    const uri = location();
+    const modes = saved();
+    if (!uri || recent()) return;
+    untrack(() => {
+      if (mode() === "columns") return;
+      const { entries, path } = folder()!;
+      apply(overrides.get(path) ?? modes?.[path] ?? defaultView(uri, entries, places));
+    });
+  });
+  function setView(mode: Layout) {
+    const path = folder()?.path;
+    if (!path || recent()) return;
+    overrides.set(path, mode);
+    apply(mode);
+  }
   const { grid, zoomKey, zoom } = gridSize();
   onKey((key) => {
     if (dialogOpen() || textFocused() || !(key.ctrl || key.logo)) return;
@@ -34,15 +56,16 @@ export function layout(recent: Accessor<boolean>) {
     if (view() === "grid") zoomKey(key.key);
   });
   const options = (Object.keys(views) as Layout[]).map((value) => [value, t("rover-view-" + value)] as const);
-  const controls = (
-    <Segmented
-      label={t("rover-view")}
-      current={view}
-      options={options}
-      icons={(value) => views[value]}
-      choose={setView}
-    />
-  );
+  const controls = () =>
+    !recent() && (
+      <Segmented
+        label={t("rover-view")}
+        current={view}
+        options={options}
+        icons={(value) => views[value]}
+        choose={setView}
+      />
+    );
   return { view, grid, controls, order: fileOrder(recent), zoom };
 }
 
@@ -108,7 +131,7 @@ function Pane(props: ListingProps & { parent?: Place }) {
   const size = createMemo(() => (view() === "grid" ? grid() + 64 : view() === "list" ? 40 : 35));
   const list = () => view() === "list";
   const [columnsShown, setFields] = createSignal(defaults);
-  const layout = fields({ fields: columnsShown, setFields }, width);
+  const layout = fields({ fields: columnsShown, setFields }, width, props.location);
   const groups = groupGrid({ files: rows, sections: parent ? () => null : props.sections, list }, columns, size);
   const limit = createMemo(() => Math.max(0, groups.height() - height()));
   const y = createMemo(() => Math.min(scroll(), limit()));

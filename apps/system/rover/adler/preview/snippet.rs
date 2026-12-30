@@ -45,7 +45,7 @@ fn inspect((uri, id, kind): Request) -> Option<(Snippet, Option<adler::Image>)> 
     let mut text = None;
     if meta.is_file() {
         match kind {
-            Kind::Pdf => media.image = document::cover(&path),
+            Kind::Pdf => media.image = document::cover(&path, 360.),
             Kind::Video | Kind::Audio => {
                 media = player::probe(&uri, matches!(kind, Kind::Video)).unwrap_or_default();
             }

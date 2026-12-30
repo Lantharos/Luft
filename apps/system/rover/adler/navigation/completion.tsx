@@ -9,7 +9,7 @@ import {
   untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { colors, dialogOpen, focused, Icon, language, t, TextField } from "@luft/porcelain";
+import { MenuPopup, colors, dialogOpen, focused, Icon, language, t, TextField } from "@luft/porcelain";
 import type { Browser } from "../model.ts";
 
 const compare = new Intl.Collator(language, { sensitivity: "base", numeric: true }).compare;
@@ -111,14 +111,13 @@ export function LocationInput({ app, id, value, change, submit, cancel, selectAl
       />
       {() =>
         showing() && (
-          <popup
+          <MenuPopup
             side="bottom"
             align="start"
             gap={6}
             grab={false}
             onClose={clear}
-            class="w-[300px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
-            style={{ borderWidth: 1, borderColor: colors.line }}
+            width={300}
           >
             <view
               class="flex-col"
@@ -142,7 +141,7 @@ export function LocationInput({ app, id, value, change, submit, cancel, selectAl
                   ));
               }}
             </view>
-          </popup>
+          </MenuPopup>
         )
       }
     </view>

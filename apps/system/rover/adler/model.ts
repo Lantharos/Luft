@@ -26,6 +26,8 @@ export interface Entry extends Place {
   bytes: number;
   timestamp: number;
   original: string | null;
+  location?: string;
+  trash?: { uri: string; root: string; deleted: number | null };
 }
 
 interface Folder {
@@ -49,30 +51,35 @@ export function kind(entry: Entry) {
   return entry.directory ? t("rover-kind-folder") : entry.kind;
 }
 
-export function fileOrder(recent = () => false) {
+function listedTime(entry: Entry) {
+  return entry.trash ? (entry.trash.deleted ?? 0) : entry.timestamp;
+}
+
+export function fileOrder(special = () => false) {
   type Field = "name" | "kind" | "size" | "modified";
   const [normalField, setNormalField] = createSignal<Field>("name");
-  const [recentField, setRecentField] = createSignal<Field>("modified");
+  const [specialField, setSpecialField] = createSignal<Field>("modified");
   const [normalDirection, setNormalDirection] = createSignal(false);
-  const [recentDirection, setRecentDirection] = createSignal(true);
-  const descending = () => (recent() ? recentDirection() : normalDirection());
-  const sort = () => (recent() ? recentField() : normalField());
-  const sortBy = (field: Field) => (recent() ? setRecentField : setNormalField)(field);
-  const reverse = (value: boolean) => (recent() ? setRecentDirection : setNormalDirection)(value);
+  const [specialDirection, setSpecialDirection] = createSignal(true);
+  const descending = () => (special() ? specialDirection() : normalDirection());
+  const sort = () => (special() ? specialField() : normalField());
+  const sortBy = (field: Field) => (special() ? setSpecialField : setNormalField)(field);
+  const reverse = (value: boolean) => (special() ? setSpecialDirection : setNormalDirection)(value);
   const compare = new Intl.Collator(language, { numeric: true });
   function order(entries: Entry[]) {
     const field = sort();
     const direction = descending() ? -1 : 1;
-    if (recent() ? field === "modified" && descending() : field === "name" && !descending()) return entries;
+    const byDate = special();
+    if (byDate ? field === "modified" && direction === -1 : field === "name" && direction === 1) return entries;
     return entries.slice().sort((a, b) => {
-      if (a.directory !== b.directory) return a.directory ? -1 : 1;
+      if (!byDate && a.directory !== b.directory) return a.directory ? -1 : 1;
       const primary =
         field === "kind"
-          ? compare.compare(kind(a), kind(b))
+          ? compare.compare(a.location ?? kind(a), b.location ?? kind(b))
           : field === "size"
             ? a.bytes - b.bytes
             : field === "modified"
-              ? a.timestamp - b.timestamp
+              ? listedTime(a) - listedTime(b)
               : 0;
       return direction * (primary || compare.compare(a.name, b.name));
     });
@@ -84,12 +91,18 @@ export function fileOrder(recent = () => false) {
       enabled ? groupBy() : "none",
       sort() === "modified" && !descending(),
       (entry) => fileKind({ isDir: entry.directory, mimeType: entry.mimeType ?? null }),
-      (entry) => entry.timestamp || null,
+      (entry) => listedTime(entry) || null,
       t,
       (seconds) => new Date(seconds * 1000).toLocaleString(formats, { month: "long" }),
     );
   }
-  return { order, grouped, sort, sortBy, descending, reverse, groupBy, setGroup };
+  const folderSort = {
+    sort: normalField,
+    sortBy: setNormalField,
+    descending: normalDirection,
+    reverse: setNormalDirection,
+  };
+  return { order, grouped, sort, sortBy, descending, reverse, groupBy, setGroup, folderSort };
 }
 
 export function browser() {
@@ -101,17 +114,44 @@ export function browser() {
   const location = createMemo(() => current()?.uri);
   const [query, search] = createSignal("");
   const [hidden, showHidden] = createSignal(false);
-  const [list, showList] = createSignal(false);
+  const trash = createMemo(() => location() === "trash:///");
+  const special = createMemo(() => trash() || location() === "recent:///");
+  const [listMode, showList] = createSignal(true);
+  const list = createMemo(() => special() || listMode());
   const [details, showDetails] = createSignal(true);
-  const ordering = fileOrder(() => location() === "recent:///");
+  const ordering = fileOrder(special);
   const { sort, sortBy, descending, reverse, groupBy, setGroup } = ordering;
   const [previous, setPrevious] = createSignal<string[]>([]);
   const [next, setNext] = createSignal<string[]>([]);
 
-  const ordered = createMemo(() => ordering.order(cloudListing(folder()?.entries ?? [], location())));
+  const [chosenRoot, chooseTrash] = createSignal("");
+  const stores = createMemo(() => {
+    const stores = new Map<string, Entry[]>();
+    if (trash()) {
+      for (const entry of folder()?.entries ?? []) {
+        const key = entry.trash?.root ?? "trash:///";
+        const items = stores.get(key);
+        if (items) items.push(entry);
+        else stores.set(key, [entry]);
+      }
+    }
+    return stores;
+  });
+  const trashRoots = createMemo(() => [...stores().keys()].sort());
+  const trashRoot = createMemo(() => (stores().has(chosenRoot()) ? chosenRoot() : (trashRoots()[0] ?? "")));
+  const trashItems = createMemo(() => stores().get(trashRoot()) ?? []);
+  function emptyTrash() {
+    if (trashItems().length && !chosen.busy()) {
+      chosen.ask({ type: "empty", uris: trashItems().map((entry) => entry.uri), all: true });
+    }
+  }
+
+  const ordered = createMemo(() =>
+    ordering.order(trash() ? trashItems() : cloudListing(folder()?.entries ?? [], location())),
+  );
   const filtered = createMemo(() => {
     const needle = query().trim().toLowerCase();
-    const all = hidden();
+    const all = trash() || hidden();
     if (!needle) return all ? ordered() : ordered().filter((file) => !file.hidden);
     const tokens = needle.split(/\s+/);
     return ordered().filter((file) => {
@@ -120,7 +160,7 @@ export function browser() {
       return tokens.every((token) => name.includes(token));
     });
   });
-  const grouped = createMemo(() => ordering.grouped(filtered()));
+  const grouped = createMemo(() => ordering.grouped(filtered(), list()));
   const files = createMemo(() => grouped().entries);
   const sections = createMemo(() => grouped().sections);
   const chosen = selection(files, location, activate);
@@ -137,6 +177,7 @@ export function browser() {
   }
   createEffect(() => {
     const here = location();
+    trashRoot();
     const text = query();
     hidden();
     if (reveal && reveal.parent === here && !text) {
@@ -183,6 +224,7 @@ export function browser() {
   }
 
   function activate(entry: Entry) {
+    if (trash()) return;
     if (openLocked(entry)) return;
     if (entry.directory) visit(entry.uri);
     else if (entry.archive && location()?.startsWith("file:") && chosen.find(entry.uri))
@@ -202,6 +244,14 @@ export function browser() {
 
   const searching = createMemo(() => (searchFocused() || !!query().trim()) && !!location()?.startsWith("file:"));
   const app = {
+    folderSort: ordering.folderSort,
+    special,
+    trash,
+    trashRoots,
+    trashRoot,
+    trashItems,
+    chooseTrash,
+    emptyTrash,
     searching,
     groupBy,
     setGroup,
@@ -244,8 +294,6 @@ export function browser() {
     const entry = app.selected();
     if (key.alt) {
       if (key.key === "Return" && !key.repeat) app.inspect(false);
-      if (key.key === "Left") app.back();
-      if (key.key === "Right") app.forward();
       if (key.key === "Up") app.up();
       if (key.key === "Down" && entry?.directory) app.activate(entry);
       if (key.key === "p") app.showDetails(!app.details());

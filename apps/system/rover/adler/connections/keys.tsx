@@ -148,8 +148,6 @@ export function options() {
   show(() => {
     const job = task("vault");
     const [idle, choose] = createSignal<number | undefined>(undefined);
-    const [key, reveal] = createSignal("");
-    const [copied, copiedKey] = createSignal(false);
     job.run<number>({ action: "idle" }, choose);
     const change = (minutes: number) => job.run<number>({ action: "idle", minutes }, choose);
     return (
@@ -166,39 +164,44 @@ export function options() {
             />
           ))}
         </view>
-        {() =>
-          key() ? (
-            <view class="flex-col gap-2">
-              <view class="text-sm text-muted">{t("rover-my-key-description")}</view>
-              <view class="flex-col bg-selected rounded-xl p-3 h-28">
-                <Scroll>
-                  {key()
-                    .match(/.{1,37}/g)
-                    ?.map((part) => (
-                      <view class="text-sm shrink-0">{part}</view>
-                    ))}
-                </Scroll>
-              </view>
-              {() => (
-                <Button
-                  label={t(copied() ? "rover-my-key-copied" : "rover-my-key-copy")}
-                  onClick={() => {
-                    copyText(key());
-                    copiedKey(true);
-                  }}
-                />
-              )}
-            </view>
-          ) : (
-            <Button
-              label={t("rover-my-key-title")}
-              busy={job.busy}
-              onClick={() => job.run<string>({ action: "mine" }, reveal)}
-            />
-          )
-        }
+        <PersonalKey job={job} />
         <Message text={job.error} />
       </Dialog>
     );
   });
+}
+
+export function PersonalKey({ job }: { job: ReturnType<typeof task> }) {
+  const [key, reveal] = createSignal("");
+  const [copied, copiedKey] = createSignal(false);
+  return () =>
+    key() ? (
+      <view class="flex-col gap-2">
+        <view class="text-sm text-muted">{t("rover-my-key-description")}</view>
+        <view class="flex-col bg-selected rounded-xl p-3 h-28">
+          <Scroll>
+            {key()
+              .match(/.{1,37}/g)
+              ?.map((part) => (
+                <view class="text-sm shrink-0">{part}</view>
+              ))}
+          </Scroll>
+        </view>
+        {() => (
+          <Button
+            label={t(copied() ? "rover-my-key-copied" : "rover-my-key-copy")}
+            onClick={() => {
+              copyText(key());
+              copiedKey(true);
+            }}
+          />
+        )}
+      </view>
+    ) : (
+      <Button
+        label={t("rover-my-key-title")}
+        busy={job.busy}
+        onClick={() => job.run<string>({ action: "mine" }, reveal)}
+      />
+    );
 }

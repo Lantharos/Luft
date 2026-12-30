@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, open, post } from "@lantharos/adler";
-import { SidebarItem, colors, t } from "@luft/porcelain";
+import { SidebarItem, WindowDragRegion, colors, t } from "@luft/porcelain";
 import { ContextMenu, type Item } from "../actions.tsx";
 import { type Browser, type Entry, label } from "../model.ts";
 import { sidebar, type Pin } from "./address.tsx";
@@ -167,6 +167,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
         onFiles={{ hover: receive, drop: add }}
         style={() => ({ background: receiving() ? colors.selected : undefined })}
       >
+        <WindowDragRegion />
         {() => receiving() && <view class="text-sm">{t("rover-sidebar-drop")}</view>}
         {() =>
           insertion() === list().rows.length && (

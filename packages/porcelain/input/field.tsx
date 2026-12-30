@@ -192,7 +192,10 @@ export function TextField(props: FieldProps) {
         background: active() ? colors.recess : round ? colors.selected : colors.field,
         borderWidth: 1.5,
         borderColor: active() ? colors.accent : round ? "#00000000" : colors.line,
-        hover: active() ? undefined : { background: round ? { light: "#0000001a", dark: "#ffffff2b" } : colors.hover },
+        hover: {
+          background: active() ? colors.recess : round ? { light: "#0000001a", dark: "#ffffff2b" } : colors.hover,
+        },
+        pressed: { background: colors.recess, borderColor: colors.accent },
       })}
       accessibility={{ role: "group", label: props.label }}
       onClick={() => focus(id)}

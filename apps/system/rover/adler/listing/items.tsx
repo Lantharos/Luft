@@ -19,7 +19,7 @@ export function Row({
         <Art entry={entry} app={app} size={21} height={26} />
       </view>
       <EntryName app={app} entry={entry}>
-        <view class="text-sm text-text truncate grow min-w-0">{entry.name}</view>
+        {() => <view class="text-sm text-text truncate grow min-w-0">{entry.name}</view>}
       </EntryName>
       <CloudMark entry={entry} />
       <Cells entry={entry} fields={layout} />
@@ -37,14 +37,16 @@ export function Tile({ entry, app, size }: { entry: Entry; app: Pick<Browser, "p
       </view>
       <view class="items-center justify-center gap-1.5">
         <EntryName app={app} entry={entry}>
-          <view class="items-center min-w-0 text-sm text-text">
-            <view class="min-w-0 truncate">{stem}</view>
-            {dot > 0 && (
-              <view class="shrink-0 truncate" style={{ maxWidth: "45%" }}>
-                {entry.name.slice(dot)}
-              </view>
-            )}
-          </view>
+          {() => (
+            <view class="w-full items-center justify-center min-w-0 text-sm text-text">
+              <view class="min-w-0 truncate">{stem}</view>
+              {dot > 0 && (
+                <view class="shrink-0 truncate" style={{ maxWidth: "45%" }}>
+                  {entry.name.slice(dot)}
+                </view>
+              )}
+            </view>
+          )}
         </EntryName>
         <CloudMark entry={entry} />
       </view>

@@ -51,11 +51,13 @@ Nodes move on springs:
 
 - **Variants:** `hover:`, `active:`, `group-hover:` and `group-active:` animate translation, scale, rotation and opacity, and fade background and border colours.
 - **Settling:** `ease-` picks how a node settles: snappy, a gentle arrival, a smooth glide without overshoot, or following a finger without lag. A style's `settleDuration` stretches its spring to that many milliseconds.
-- **Entrances:** `starting:` sets where a node comes in from.
-- **Presses:** `squeeze` presses a node in by whole pixels.
+- **Entrances:** `starting:` sets where a node comes in from. Change the numeric `transitionKey` in a style to replay the entrance while keeping the node and its children mounted.
+- **Presses:** `squeeze` presses a node in by whole pixels. A quick tap still shows the pressed style, even if the pointer button goes down and up between frames.
 - **Shared layout:** nodes sharing a `layoutId` slide from one place to the next.
 
 Porcelain’s `Scroll` accepts a `transition` when a page opens. Use `"section"` for a sidebar selection, `"forward"` to open a subpage and `"back"` to return. Keep the scroll view mounted while its data updates so the page keeps its position.
+
+For panes that change in place, wrap the content in Porcelain’s `PageTransition`. Pass the `location` and `view` accessors and, for directional movement, a `depth` accessor that reads the current history index. Item updates leave the pane still. `SidePanel` handles the entrance and exit of an inspector. `MenuPopup` handles the surface and opening motion of menus. These components follow the desktop motion setting.
 
 Porcelain’s `TextField` blinks the caret every 530 ms with full motion. The caret stays steady with reduced motion or animations off. Selecting text replaces it with a highlight.
 
@@ -98,7 +100,7 @@ Use `hidden: true` for decorative subtrees. Set `disabled` when a control is una
 | `holds(ancestor, node)` | Whether a node is inside another |
 | `cursor(shape)` | Use `text` for the I-beam over editable text, `crosshair` for precise pointing, `hidden` to hide the pointer and `default` to restore the arrow |
 | `onModifiers` | Which modifier keys are held while the app has the keyboard |
-| `onKey` | Keys pressed while the app has the keyboard. `repeat` is set on the ones a held key sends |
+| `onKey` | Keys pressed while the app has the keyboard. Mouse Back and Forward buttons send `XF86Back` and `XF86Forward`. `repeat` is set on the ones a held key sends |
 | `onKey` on a `<sheet>` or `<layer>` | Keys pressed while that surface has the keyboard |
 
 A finger on a touchscreen clicks and drags like the pointer.
@@ -147,22 +149,22 @@ A `<popup>` inside a node opens as its own surface next to it, such as a menu.
 
 ### Submenus
 
-Use `createSubmenu()` from `@lantharos/adler` for each row that opens a side menu. Pass its `hover` handler to both the row and the popup, and call `open()` on click. Use `open(true)` on Right Arrow so the child menu can read `focusFirst()` when it opens and highlight its first item. Call `close` on Left Arrow or Escape in the child menu.
+Use one `createSubmenu()` from `@lantharos/adler` per menu. Give each row its index. Call `open(index, true)` on Right Arrow so the child can read `focusFirst()` and highlight its first item. Call `close()` on Left Arrow or Escape in the child, or when the pointer enters a sibling without a submenu.
 
 ```tsx
 const menu = createSubmenu();
 
-<view onHover={menu.hover} onClick={menu.open}>
+<view onHover={(over) => menu.hover(index, over)} onClick={() => menu.open(index)}>
   <view>Open in</view>
-  {() => menu.visible() && (
-    <popup side="right" align="start" onHover={menu.hover} onClose={menu.close}>
+  {() => menu.active() === index && (
+    <popup side="right" align="start" onClose={menu.close}>
       {choices}
     </popup>
   )}
 </view>
 ```
 
-Adler keeps the row highlighted while the pointer moves diagonally toward the child popup. It uses the actual edge of the popup, including when the compositor flips it to the left. Moving away, pausing over a different row or clicking it lets that row take over.
+Adler keeps the row highlighted while the pointer moves diagonally toward the child popup. It uses the actual edge of the popup, including when the compositor flips it to the left. A menu stays open if it shrinks under the pointer. Pausing over a different row or clicking it lets that row take over.
 
 ### Fluid popups
 

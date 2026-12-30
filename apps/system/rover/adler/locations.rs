@@ -46,7 +46,10 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
         } else {
             file.uri()
         };
-        let stats = local
+        let cloud = file
+            .path()
+            .is_some_and(|path| path.to_str().is_some_and(rover_lib::is_cloud));
+        let stats = (local && !cloud)
             .then(|| {
                 file.query_filesystem_info(
                     "filesystem::size,filesystem::free,filesystem::readonly",
@@ -64,7 +67,7 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
         let total = bytes("filesystem::size").filter(|n| *n > 0);
         let free = bytes("filesystem::free");
         let format = |n| String::from(glib::format_size(n));
-        let disk = local && block_device(&mount);
+        let disk = local && !cloud && block_device(&mount);
         let foreign = disk
             && window == Window::Browser
             && stats
@@ -77,14 +80,20 @@ fn volumes(monitor: &VolumeMonitor, out: &Sender, window: Window) {
         devices.push(Device {
             uri: uri.into(),
             name: mount.name().into(),
-            icon: if mount.can_eject() || mount.drive().is_some_and(|drive| drive.is_removable()) {
+            icon: if cloud {
+                "cloud"
+            } else if mount.can_eject()
+                || mount
+                    .drive()
+                    .is_some_and(|drive| drive.is_removable() || drive.is_media_removable())
+            {
                 "media-removable"
             } else if local {
                 "drive-harddisk"
             } else {
                 "folder-remote"
             },
-            action: (window == Window::Browser)
+            action: (window == Window::Browser && !cloud)
                 .then(|| removal(&mount))
                 .flatten(),
             foreign,
@@ -361,6 +370,7 @@ fn monitor_drives(out: &Sender, window: Window) -> (VolumeMonitor, impl Fn(&str)
 pub(super) fn picker_places(out: &Sender) -> impl Fn(&str) + use<> {
     let data = load().map(|(data, _)| data).unwrap_or_else(|_| json!({}));
     places::send(out, &data);
+    out.send("chooser.modes", &data["folderViewModes"]);
     let (monitor, open) = monitor_drives(out, Window::Picker);
     move |json| {
         let _watch = &monitor;

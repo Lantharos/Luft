@@ -2,7 +2,17 @@ import { AppDialogs } from "./connections/apps.tsx";
 import { FolderStyle } from "./navigation/look.tsx";
 import { createEffect, createSignal, onCloseRequest, quit } from "@lantharos/adler";
 import { searchShortcut, SearchResults } from "./navigation/search.tsx";
-import { bytes, colors, enter, Button, Dialog, IconButton, Shell, HistoryButtons, t } from "@luft/porcelain";
+import {
+  bytes,
+  PageTransition,
+  SidePanel,
+  Button,
+  Dialog,
+  IconButton,
+  Shell,
+  HistoryButtons,
+  t,
+} from "@luft/porcelain";
 import { ActionsMenu, FileDialogs } from "./actions.tsx";
 import { Progress } from "./files/progress.tsx";
 import { Inspector } from "./art.tsx";
@@ -18,6 +28,7 @@ import { tabs, TabStrip, type Tabs } from "./navigation/tabs.tsx";
 function History({ app }: { app: Browser }) {
   return (
     <HistoryButtons
+      blocked={() => !!app.dialog() || !!app.menu()}
       back={app.back}
       forward={app.forward}
       canBack={() => !!app.previous().length}
@@ -38,26 +49,30 @@ function History({ app }: { app: Browser }) {
 function Actions({ app, tabs }: { app: Browser; tabs: Tabs }) {
   return (
     <view class="items-center gap-3 shrink-0">
-      <view class="items-center gap-1">
-        <IconButton
-          icon="view-grid"
-          label={t("rover-view-grid")}
-          selected={() => !tabs.columns() && !app.list()}
-          onClick={() => tabs.view("grid")}
-        />
-        <IconButton
-          icon="view-list"
-          label={t("rover-view-list")}
-          selected={() => !tabs.columns() && app.list()}
-          onClick={() => tabs.view("list")}
-        />
-        <IconButton
-          icon="columns-3"
-          label={t("rover-view-columns")}
-          selected={tabs.columns}
-          onClick={() => tabs.view("columns")}
-        />
-      </view>
+      {() =>
+        !app.special() && (
+          <view class="items-center gap-1">
+            <IconButton
+              icon="view-grid"
+              label={t("rover-view-grid")}
+              selected={() => !tabs.columns() && !app.list()}
+              onClick={() => tabs.view("grid")}
+            />
+            <IconButton
+              icon="view-list"
+              label={t("rover-view-list")}
+              selected={() => !tabs.columns() && app.list()}
+              onClick={() => tabs.view("list")}
+            />
+            <IconButton
+              icon="columns-3"
+              label={t("rover-view-columns")}
+              selected={tabs.columns}
+              onClick={() => tabs.view("columns")}
+            />
+          </view>
+        )
+      }
       <view class="items-center gap-1">
         <IconButton
           icon="sidebar-show-right"
@@ -156,30 +171,24 @@ export function Main() {
       <TabStrip tabs={windows} app={app} />
       <DriveNotice app={app} />
       <view class="flex-row grow min-h-0 overflow-hidden" onLayout={layout}>
-        {() =>
-          app.searching() ? (
-            <SearchResults app={app} />
-          ) : windows.columns() ? (
-            <Columns app={app} tabs={windows} />
-          ) : (
-            <Files app={app} tabs={windows} />
-          )
-        }
-        {() =>
-          !app.searching() &&
-          app.details() && (
-            <view
-              class="shrink-0"
-              style={() => ({
-                ...enter(14),
-                background: colors.surface,
-                ...(compact() ? { position: "absolute", inset: [0, 0, 0, null] } : {}),
-              })}
-            >
-              <Inspector app={app} />
-            </view>
-          )
-        }
+        <PageTransition
+          location={app.location}
+          depth={() => app.previous().length}
+          view={() => (app.searching() ? "search" : windows.columns() ? "columns" : app.list() ? "list" : "grid")}
+        >
+          {() =>
+            app.searching() ? (
+              <SearchResults app={app} />
+            ) : windows.columns() ? (
+              <Columns app={app} tabs={windows} />
+            ) : (
+              <Files app={app} tabs={windows} />
+            )
+          }
+        </PageTransition>
+        <SidePanel open={() => !app.searching() && app.details()} overlay={compact}>
+          {() => <Inspector app={app} />}
+        </SidePanel>
       </view>
       <Progress app={app} />
       {() => !app.searching() && <Status app={app} />}

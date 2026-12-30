@@ -16,8 +16,8 @@ import {
   Shell,
   TextField,
   sidebarOpen,
-  enter as entrance,
-  colors,
+  PageTransition,
+  SidePanel,
   dialogOpen,
   focusSearch,
   textFocused,
@@ -79,7 +79,7 @@ function picker(config: Config, places: Place[]) {
   const [newFolder, setFolder] = createSignal("");
   const [filter, setFilter] = createSignal(config.filter ?? (config.filters.length ? 0 : null));
   const [selected, select] = createSignal(new Set<string>());
-  const { view, grid, controls, order, zoom } = layout(() => folder()?.uri === "recent:///");
+  const { view, grid, controls, order, zoom } = layout(folder, places);
   const [details, setDetails] = createSignal(false);
   const [compact, setCompact] = createSignal(false);
   const toggleDetails = () => setDetails((value) => !value);
@@ -414,53 +414,45 @@ function picker(config: Config, places: Place[]) {
       }
     >
       <view class="grow min-h-0 overflow-hidden" onLayout={(width) => setCompact(width < 590)}>
-        <Listing
-          folder={folder}
-          rows={rows}
-          order={order}
-          sections={() => grouped().sections}
-          location={location}
-          places={() => places}
-          view={view}
-          grid={grid}
-          hidden={hidden}
-          onlyFolders={directory}
-          cursor={cursor}
-          selected={selected}
-          click={click}
-          pick={pick}
-          visit={visit}
-          up={up}
-          preview={quickLook}
-          searching={() => !!query()}
-          clear={() => search("")}
-          create={startCreate}
-        />
-
-        {() =>
-          details() && (
-            <view
-              class="shrink-0"
-              style={() => ({
-                ...entrance(14),
-                background: colors.surface,
-                ...(compact() ? { position: "absolute", inset: [0, 0, 0, null] } : {}),
-              })}
-            >
-              <Inspector
-                app={{
-                  current: () => folder()?.trail.at(-1),
-                  folder: () => ({ path: folder()?.trail ?? [] }),
-                  files: rows,
-                  places: () => places,
-                  selectedEntries: chosen,
-                  inspect: quickLook,
-                  revealIn: visit,
-                }}
-              />
-            </view>
-          )
-        }
+        <PageTransition location={location} view={view} depth={bar.depth}>
+          <Listing
+            folder={folder}
+            rows={rows}
+            order={order}
+            sections={() => grouped().sections}
+            location={location}
+            places={() => places}
+            view={view}
+            grid={grid}
+            hidden={hidden}
+            onlyFolders={directory}
+            cursor={cursor}
+            selected={selected}
+            click={click}
+            pick={pick}
+            visit={visit}
+            up={up}
+            preview={quickLook}
+            searching={() => !!query()}
+            clear={() => search("")}
+            create={startCreate}
+          />
+        </PageTransition>
+        <SidePanel open={details} overlay={compact}>
+          {() => (
+            <Inspector
+              app={{
+                current: () => folder()?.trail.at(-1),
+                folder: () => ({ path: folder()?.trail ?? [] }),
+                files: rows,
+                places: () => places,
+                selectedEntries: chosen,
+                inspect: quickLook,
+                revealIn: visit,
+              }}
+            />
+          )}
+        </SidePanel>
       </view>
       <ChooserBar
         config={config}

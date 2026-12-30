@@ -58,12 +58,11 @@ export function locationBar({
     if (dialogOpen()) return;
     if ((key.ctrl || key.logo) && key.key.toLowerCase() === "l") return start();
     if (textFocused()) return;
-    if (key.alt && key.key === "Left") back();
-    if (key.alt && key.key === "Right") forward();
     if (key.key === "slash") start(true);
   });
   return {
     start,
+    depth: index,
     leading: (
       <HistoryButtons
         back={back}

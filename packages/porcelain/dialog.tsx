@@ -1,5 +1,4 @@
 import {
-  after,
   createEffect,
   createSignal,
   displaysOn,
@@ -10,7 +9,7 @@ import {
   type Accessor,
   type Child,
 } from "@lantharos/adler";
-import { enter } from "./motion.ts";
+import { enter, presence, squeeze } from "./motion.ts";
 import { colors } from "./colors.ts";
 import { IconButton } from "./controls.tsx";
 import { setDialogOpen } from "./input/focus.ts";
@@ -25,18 +24,8 @@ interface DialogProps {
 }
 
 export function DialogLayer({ current }: { current: Accessor<(() => Child) | null> }) {
-  const [shown, show] = createSignal<(() => Child) | null>(null);
-  const [leaving, leave] = createSignal(false);
-  createEffect(() => {
-    const next = current();
-    if (next || motion() === "off") {
-      leave(false);
-      show(() => next);
-    } else if (shown()) {
-      leave(true);
-      onCleanup(after(120, () => show(null)));
-    }
-  });
+  const duration = 145;
+  const { shown, leaving } = presence(current, duration);
   return () => {
     const content = shown();
     if (!content) return null;
@@ -47,7 +36,7 @@ export function DialogLayer({ current }: { current: Accessor<(() => Child) | nul
           opacity: leaving() ? 0 : 1,
           scale: leaving() && motion() === "full" ? 0.98 : 1,
           settle: "smooth",
-          settleDuration: 120,
+          settleDuration: duration,
         })}
       >
         {content}
@@ -57,34 +46,57 @@ export function DialogLayer({ current }: { current: Accessor<(() => Child) | nul
   };
 }
 
-export function Dialog(props: DialogProps) {
+type SurfaceProps = Omit<DialogProps, "actions"> & { height?: number };
+
+export function DialogSurface(props: SurfaceProps) {
+  return <Surface {...props} artwork />;
+}
+
+function Surface(props: SurfaceProps & { artwork?: boolean }) {
   setDialogOpen(true);
   onCleanup(() => setDialogOpen(false));
   onKey((key) => {
     if (key.key === "Escape") props.onClose();
   });
   return (
-    <view class="absolute inset-0 items-center justify-center bg-black/30" style={enter(0, 0, 1, 165)} onClick={props.onClose}>
+    <view
+      class="absolute inset-0 items-center justify-center bg-black/30"
+      style={{ ...enter(0, 0, 1, 165), padding: props.artwork ? [36, 48, 36, 48] : undefined }}
+      onClick={props.onClose}
+    >
       <view
-        class="flex-col gap-4 p-5 rounded-[19px] bg-surface text-text"
+        class="flex-col rounded-[19px] bg-surface text-text"
         style={{
-          ...enter(0, 13, 0.955, 260),
+          ...enter(0, 16, 0.95, 290),
           width: props.width ?? 422,
-          maxWidth: "95%",
-          maxHeight: "95%",
+          height: props.height,
+          maxWidth: props.artwork ? "100%" : "95%",
+          maxHeight: props.artwork ? "100%" : "95%",
+          clip: props.artwork,
+          padding: props.artwork ? undefined : [20, 20, 20, 20],
+          gap: props.artwork ? 0 : 16,
           boxShadow: { y: 12, blur: 38, color: "#00000055" },
         }}
         onClick={() => {}}
         accessibility={{ role: "group", label: props.title }}
       >
-        <view class="items-center gap-2">
-          <view class="grow min-w-0 truncate text-[19px] font-semibold">{props.title}</view>
-          <IconButton icon="x" label={t("ui-dialog-close")} onClick={props.onClose} />
-        </view>
+        {props.artwork && <view class="absolute inset-0 bg-raised rounded-[19px]" />}
         {props.children}
-        {props.actions && <view class="items-center justify-end gap-2 pt-1">{props.actions}</view>}
       </view>
     </view>
+  );
+}
+
+export function Dialog(props: DialogProps) {
+  return (
+    <Surface title={props.title} width={props.width} onClose={props.onClose}>
+      <view class="items-center gap-2">
+        <view class="grow min-w-0 truncate text-[19px] font-semibold">{props.title}</view>
+        <IconButton icon="x" label={t("ui-dialog-close")} onClick={props.onClose} />
+      </view>
+      {props.children}
+      {props.actions && <view class="items-center justify-end gap-2 pt-1">{props.actions}</view>}
+    </Surface>
   );
 }
 
@@ -127,7 +139,7 @@ export function Button(props: {
         color: props.destructive ? "#ffffff" : props.primary ? colors.accentText : colors.text,
         opacity: active(props.disabled) ? 0.48 : 1,
         hover: disabled() ? undefined : props.primary || props.destructive ? { opacity: 0.9 } : { background: colors.selected },
-        pressed: disabled() ? undefined : { opacity: 0.8, squeeze: motion() === "full" },
+        pressed: disabled() ? undefined : squeeze(),
       })}
       accessibility={() => ({ role: "button", label: props.label, disabled: disabled() })}
       onClick={() => {

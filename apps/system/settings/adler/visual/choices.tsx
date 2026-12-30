@@ -1,5 +1,5 @@
-import { motion, createMemo, createSignal, type Child } from "@lantharos/adler";
-import { colors, Icon, t } from "@luft/porcelain";
+import { createMemo, createSignal, type Child } from "@lantharos/adler";
+import { colors, Icon, press, t } from "@luft/porcelain";
 import { currentWallpaper } from "./desktop";
 import { change, read } from "../controls";
 
@@ -9,7 +9,7 @@ export function tileIcon(icon: string, on: () => boolean = () => false) {
       class="items-center justify-center rounded-full size-[34px] shrink-0"
       style={() => ({
         background: on() ? colors.accent : colors.hover,
-        groupPressed: motion() === "full" ? { scale: 0.86 } : undefined,
+        groupPressed: press(),
       })}
     >
       {() => <Icon name={icon} size={16} color={on() ? colors.accentText : colors.text} />}

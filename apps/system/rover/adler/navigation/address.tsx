@@ -9,7 +9,7 @@ import {
   post,
   untrack,
 } from "@lantharos/adler";
-import { Icon, colors, dialogOpen, focus, focused, t, textFocused } from "@luft/porcelain";
+import { Icon, colors, dialogOpen, focus, focused, press, squeeze, t, textFocused } from "@luft/porcelain";
 import { label, type Browser, type Place } from "../model.ts";
 import type { Tabs } from "./tabs.tsx";
 import { LocationInput } from "./completion.tsx";
@@ -91,6 +91,7 @@ export function Address({ app, tabs }: { app: Browser; tabs: Tabs }) {
               canPin() && (
                 <view
                   class="size-[27px] shrink-0 items-center justify-center rounded-lg hover:bg-hover"
+                  style={() => ({ pressed: press() })}
                   accessibility={() => ({
                     role: "button",
                     label: t(saved() ? "rover-menu-remove-from-sidebar" : "rover-menu-add-to-sidebar"),
@@ -172,6 +173,7 @@ export function Breadcrumbs({
                 {index > 0 && <Icon name="chevron-right" color={colors.muted} size={13} />}
                 <view
                   class="items-center h-7 px-1 rounded-lg gap-2 hover:bg-hover min-w-0"
+                  style={() => ({ pressed: squeeze() })}
                   onFiles={dropTarget?.(place.uri, () => visit(place.uri))}
                   onClick={() => (here ? start() : visit(place.uri))}
                   onMiddleClick={add ? () => add(place) : undefined}
@@ -197,6 +199,7 @@ export function Breadcrumbs({
       {children}
       <view
         class="size-[27px] shrink-0 items-center justify-center rounded-lg hover:bg-hover"
+        style={() => ({ pressed: press() })}
         onClick={reload}
         accessibility={{ role: "button", label: t("rover-more-refresh") }}
       >

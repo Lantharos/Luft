@@ -45,8 +45,11 @@ impl Merged {
     }
 }
 
-pub(super) fn is_photoshop(mime: &str) -> bool {
+pub(super) fn is_photoshop(mime: &str, path: &Path) -> bool {
     mime == MIME
+        || path.extension().is_some_and(|suffix| {
+            suffix.eq_ignore_ascii_case("psb") || suffix.eq_ignore_ascii_case("psd")
+        })
 }
 
 pub(super) fn render(path: &Path, max: u32) -> Result<RgbaImage, String> {

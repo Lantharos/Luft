@@ -46,14 +46,16 @@ In the file dialog, choose **Recent** or a pinned file to open it directly. Apps
 
 ## Browsing and searching files
 
-- **Tabs**, and list, grid and column views. If Rover is already open, opening a folder from another app adds a tab to the same window. Rover remembers the view for each folder, and folders mostly of pictures and videos open in the grid until you pick another. List columns can be sorted, resized and reordered. In grid view, open **⋯** and use **Icon size** to fit more files or see larger previews.
+- **Tabs**, and list, grid and column views. If Rover is already open, opening a folder from another app adds a tab to the same window. Pictures, Videos and folders mostly full of pictures or videos open in the grid. Other folders start in list view. Rover remembers the view you choose for each folder. List columns can be sorted, resized and reordered. In grid view, open **⋯** and use **Icon size** to fit more files or see larger previews.
 - Drag from empty space across the files you want to select. Hold <kbd>Ctrl</kbd> as you drag to add to the selection. The status bar shows the combined size of selected files.
 - Press <kbd>Ctrl</kbd>+<kbd>L</kbd> to type a path. Use <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> to cycle through matching folders.
+- Drag empty space in the sidebar to move the window. The Back and Forward buttons on your mouse follow your folder history.
 - **The sidebar** holds your folders, Recent, Trash, drives, [cloud drives](/files/cloud-drives/), network locations, and Windows' drive when it's on the same computer.
 - **More › Add to sidebar** in the right-click menu of any file or folder puts it in the sidebar, as does dropping it there, and **Remove from sidebar** takes it out. Drag places and pins to reorder them. Drives and network locations stay at the bottom of the sidebar. Home, Recent and the other places you removed come back with **Show** in the right-click menu of the sidebar.
 - **More › Change icon…** in the right-click menu of any folder lets you choose its icon and color. Folders follow your desktop accent unless you pick a different color. The icon is kept with the folder itself, so it stays when you move or rename it, and copies made in Rover keep it too. Drives formatted as FAT32 or exFAT can't keep folder icons.
 - **Search** by name or by what's inside files, narrowed by kind, date and size. Searching your home folder leaves cloud drives out, and inside a cloud drive it goes by name only, so nothing is downloaded just to be searched. <kbd>Ctrl</kbd>+<kbd>F</kbd> searches the current folder and its subfolders. Turn on **Look inside files** to search file contents.
-- **The details pane** and **Quick Look** (<kbd>Space</kbd>) preview pictures, video, audio, text, code, Markdown and PDFs without opening an app.
+- **The details pane** and **Quick Look** (<kbd>Space</kbd>) preview pictures, video, audio, text, code, Markdown and PDFs without opening an app. Photoshop files show their merged picture. Documents from Easel, Krita, OpenRaster, OpenDocument, Microsoft Office and iWork show a preview when the file includes one.
+- **Quick Look** also lists files in ZIP, TAR and 7z archives without extracting them. Large archives show the first part of the list.
 - **App icons**: AppImages, Flatpak bundles and Flatpak references show the icon of the app inside them.
 - **Group** a folder by date or kind.
 
@@ -62,7 +64,7 @@ If a folder has moved or you don’t have permission to open it, choose **Go bac
 ## Working with files
 
 - Copy and move run in the background, with a choice when names clash. Copying, moving, deleting, compressing and encrypting can all be paused or cancelled. Moving to another drive deletes the originals only once everything has reached it, so a drive pulled out too early never costs you a file, and keeps an original that you changed meanwhile. When a change can be reversed, choose **Undo** in the notification. Choose **Redo** to apply it again. Copies on the same Btrfs or XFS drive are instant and take no extra space until one of them changes, and files with empty stretches, such as virtual machine disks, stay as small as they were.
-- **Trash** shows when each file was deleted and where it came from. Right-click to restore files or delete them for good, and press <kbd>Space</kbd> to look at one first. Emptying the trash can be paused or cancelled like any other deletion, and what's left stays in the trash.
+- **Trash** shows when each file was deleted and where it came from. Choose a drive if more than one has trashed files. Select files and choose **Restore**, or choose **Empty trash** to permanently delete everything in the selected trash. Press <kbd>Space</kbd> to look at a file first. Emptying the trash can be paused or cancelled like any other deletion, and what's left stays in the trash.
 - **Copy** and **Cut** put files on the clipboard for other apps as well, and **Paste** takes files copied anywhere.
 - While files are being copied, moved or deleted, the computer won't go to sleep or shut down without asking, and closing Rover asks first.
 - Changing files that belong to the system or to someone else asks for an administrator's password, once for everything you selected, in a prompt that says what is about to change. The password covers that change only. Files you move to the trash this way land in your own trash.
@@ -71,7 +73,7 @@ If a folder has moved or you don’t have permission to open it, choose **Go bac
 - Press <kbd>F2</kbd> to edit a name in place. Rover selects the name up to the extension. Press <kbd>Enter</kbd> to save or <kbd>Esc</kbd> to cancel. Select several items to change case, replace text or number them together.
 - **Compress** to zip or tar.zst, and **extract** zip, tar, 7z and single compressed files. Opening an archive extracts it next to itself and selects what came out, and when what came out is an app's folder, Parcel offers to [install it](/apps/schelf/#installing-and-updating).
 - **More › Convert…** in the right-click menu brings the selection to [Convertible](/apps/convertible/), when it's installed.
-- Right-click a file, point to **Open in** and choose an app to use just this once. **Other apps** lists installed apps that accept files even if they don’t advertise support for this type. To change the default, use **Properties**.
+- Right-click a file, point to **Open in** and choose an app to use just this once. Point to **Other apps** for installed apps that accept files even if they don’t advertise support for this type. To change the default, use **Properties**.
 - Right-click empty space in a local folder to **Search in this folder** or open its **Properties**.
 - **Properties** shows permissions as a grid you can change, and the app that opens this kind of file. For a program, **Allow running** lets it start without [Parcel](/apps/schelf/) asking first. For a folder it adds up everything inside, counting a file it reaches twice, through hard links or a folder mounted in two places, only once, and leaving out cloud and system folders mounted inside it. For a drive it shows how much space is used and free, and **Free up space** opens [Disks](/apps/disks/) on what's using it. A copy or move that doesn't fit on a drive offers the same.
 - **More › Open in terminal** opens [Terminal](/apps/terminal/) in that folder.
@@ -88,7 +90,7 @@ To keep internal drives closed until you open them, turn off **Mount internal dr
 
 If Windows hibernated or used Fast Startup, select its drive in the sidebar and choose **Open read-only** to view your files. To change files on them, start Windows and hold Shift while you choose Shut down.
 
-Right-click a drive and choose **Manage drive…** to open it in [Disks](/apps/disks/). To remove a drive, choose **Eject** or **Unmount**. For a network share, choose **Disconnect**.
+Removable drives have an eject button beside their name. Right-click a drive and choose **Manage drive…** to open it in [Disks](/apps/disks/). To remove a drive, choose **Eject** or **Unmount**. For a network share, choose **Disconnect**.
 
 Rover warns you when another account owns a drive and you may be unable to change its files.
 
@@ -112,7 +114,10 @@ Rover connects to SFTP, SMB, FTP, WebDAV and NFS servers. Choose **Connect to se
 | Shortcut | Does |
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> | Copy, cut, paste |
-| <kbd>Space</kbd> | Quick Look |
+| <kbd>Space</kbd> | Open or close Quick Look |
+| <kbd>↑</kbd> / <kbd>↓</kbd> in Quick Look | Previous or next file |
+| <kbd>Page Up</kbd> / <kbd>Page Down</kbd> in Quick Look | Previous or next page |
+| <kbd>+</kbd> / <kbd>-</kbd> in Quick Look | Zoom a picture or PDF. Drag to pan. |
 | <kbd>Enter</kbd> | Open |
 | <kbd>Shift</kbd>+arrow keys | Select a range |
 | Typing a name | Jump to the first file that matches |

@@ -1,28 +1,52 @@
-import { classify, fileTints, symbols, folderColor, fileColor } from "./listing/types.ts";
-import type { FileKind } from "../src/lib/utils/classify.ts";
+import { classify, fileTints, folderColor } from "./listing/types.ts";
+import { overview, Cover, Contents } from "./listing/overview.tsx";
 import { folderTint } from "./navigation/look.tsx";
 import { DefaultApp } from "./connections/apps.tsx";
-import { createMemo, feed, onCleanup, onKey, post } from "@lantharos/adler";
+import { createMemo, feed, onCleanup, onKey, post, untrack } from "@lantharos/adler";
 import { Reading, type Text } from "./preview/text";
 import { loadSnippet, Snippet, Details } from "./preview/snippet";
-import { Preview, previewKind } from "./preview/view";
-import { bytes, colors, Button, Dialog, Icon, IconButton, Scroll, Spinner, Switch, t } from "@luft/porcelain";
+import { thumbnail, sourceUri } from "./preview/thumbnails";
+import { Preview, previewKind, pagination } from "./preview/view";
+import {
+  bytes,
+  colors,
+  Button,
+  Dialog,
+  DialogSurface,
+  enter,
+  Icon,
+  IconButton,
+  Scroll,
+  Spinner,
+  Switch,
+  t,
+} from "@luft/porcelain";
 import { kind, label, type Browser, type Entry, type Place } from "./model.ts";
 
 const photoShadow = { y: 2, blur: 5, color: "#00000024" };
 
 export function Art(props: { entry: Entry; size: number; height: number; app: Pick<Browser, "places"> }) {
-  const { entry, size, height, app } = props;
-  if (entry.thumbnail) {
-    return (
+  const { entry, height } = props;
+  const source = thumbnail(entry);
+  const symbol = () => <SymbolArt {...props} />;
+  if (!source) return symbol();
+  const loading = untrack(source) === undefined;
+  return () => {
+    const src = source();
+    return src ? (
       <image
         class="w-full rounded-md"
-        src={entry.thumbnail}
+        src={src}
         fit="contain"
-        style={{ height, iconShadow: height >= 100 ? photoShadow : undefined }}
+        style={{ height, ...(loading ? enter(0, 0, 1, 140) : {}), iconShadow: height >= 100 ? photoShadow : undefined }}
       />
+    ) : (
+      symbol()
     );
-  }
+  };
+}
+
+function SymbolArt({ entry, size, app }: { entry: Entry; size: number; app: Pick<Browser, "places"> }) {
   const folder = app.places()?.find((place) => place.uri === entry.uri);
   return (
     <Icon
@@ -40,80 +64,6 @@ function Attribute(props: { name: string; value: string }) {
     <view class="flex-row items-center gap-2">
       <view class="text-[13px] text-muted shrink-0">{props.name}</view>
       <view class="grow min-w-0 truncate text-right text-[13px] text-text">{props.value}</view>
-    </view>
-  );
-}
-
-function overview(entries: Entry[]) {
-  const photos: string[] = [];
-  const counts = new Map<FileKind, number>();
-  const kinds = new Map<string, FileKind>();
-  let size = 0;
-  for (const entry of entries) {
-    if (photos.length < 3 && entry.thumbnail) photos.push(entry.thumbnail);
-    let type: FileKind = "folder";
-    if (!entry.directory) {
-      const mimeType = entry.mimeType ?? "";
-      const cached = kinds.get(mimeType);
-      if (cached) type = cached;
-      else {
-        type = classify(false, mimeType);
-        kinds.set(mimeType, type);
-      }
-      size += entry.bytes;
-    }
-    counts.set(type, (counts.get(type) ?? 0) + 1);
-  }
-  const folders = counts.get("folder") ?? 0,
-    files = entries.length - folders;
-  const summary = !folders
-    ? "rover-properties-kind-files"
-    : !files
-      ? "rover-properties-kind-folders"
-      : "rover-properties-kind-mixed";
-  return {
-    photos: photos.reverse(),
-    types: [...counts].sort((a, b) => b[1] - a[1]),
-    summary: t(summary, { folders, files }),
-    size: !folders && files ? bytes(size) : undefined,
-  };
-}
-
-function Cover({ photos, icon }: { photos: string[]; icon: string }) {
-  if (!photos.length) return <Icon name={icon} size={92} color={icon === "files" ? fileColor : folderColor} />;
-  return (
-    <view class="relative items-center justify-center w-full h-full">
-      {photos.map((photo, i) => {
-        const level = photos.length - i - 1;
-        return (
-          <image
-            class="absolute w-[132px] h-[90px] rounded-[9px]"
-            src={photo}
-            fit="cover"
-            style={{
-              rotate: level === 2 ? -10 : level === 1 ? 8 : 0,
-              x: level === 2 ? -11 : level === 1 ? 10 : 0,
-              y: 9 - level * 8,
-              iconShadow: { y: 3, blur: 8, color: "#00000055" },
-            }}
-          />
-        );
-      })}
-    </view>
-  );
-}
-
-function Contents({ types }: Pick<ReturnType<typeof overview>, "types">) {
-  return (
-    <view class="flex-col gap-2.5 bg-raised rounded-[15px] mt-4 p-3">
-      <view class="text-sm font-semibold pb-1">{t("rover-details-contains")}</view>
-      {types.map(([type, count]) => (
-        <view class="items-center gap-2.5">
-          <Icon name={symbols[type]} size={15} color={fileTints[type]} />
-          <view class="grow min-w-0 truncate text-[13px]">{t("rover-group-" + type)}</view>
-          <view class="text-[13px] tabular-nums text-muted">{count}</view>
-        </view>
-      ))}
     </view>
   );
 }
@@ -168,13 +118,12 @@ export function Inspector({ app }: { app: Browser | DetailsModel }) {
                 {subtitle && <view class="mt-1 text-sm text-muted text-center truncate">{subtitle}</view>}
                 {"recover" in app && (entry || multi) && (
                   <view class="mt-4 items-center justify-center gap-1">
-                    {app.location() === "trash:///" ? (
-                      <Button label={t("rover-trash-restore")} onClick={app.recover} disabled={() => !!app.busy()} />
-                    ) : multi ? (
-                      <Button label={t("ui-edit-copy")} onClick={() => app.copy(false)} />
-                    ) : (
-                      <Button label={t("rover-open")} onClick={() => app.activate(entry!)} />
-                    )}
+                    {!app.inTrash() &&
+                      (multi ? (
+                        <Button label={t("ui-edit-copy")} onClick={() => app.copy(false)} />
+                      ) : (
+                        <Button label={t("rover-open")} onClick={() => app.activate(entry!)} />
+                      ))}
                     {preview && (
                       <IconButton label={t("rover-menu-quick-look")} icon="eye" onClick={() => app.inspect(true)} />
                     )}
@@ -350,10 +299,18 @@ type Inspection = { entry: Entry } & ({ app: Browser; preview: boolean } | { app
 export function Inspect({ app, entry, preview }: Inspection) {
   const browser = "previewAt" in app ? undefined : app;
   const result = feed<[string, boolean, Metadata | null, string | null]>("rover.metadata");
-  const media = preview && previewKind(entry);
-  const localChild = () =>
-    browser?.selected()?.uri === entry.uri || browser?.folder()?.entries.some((item) => item.uri === entry.uri);
-  const text = preview && !entry.thumbnail && !entry.directory && !media && !entry.locked;
+  if (!preview) return <Properties app={app} entry={entry} />;
+  const media = previewKind(entry);
+  const uri = sourceUri(entry);
+  const text = !entry.thumbnail && !entry.directory && !media && !entry.locked;
+  const pager = pagination();
+  const open =
+    browser && !browser.inTrash()
+      ? () => {
+          app.close();
+          browser.activate(entry);
+        }
+      : undefined;
   const step = (by: number) => {
     const next = app.files()[app.selectedIndex() + by];
     if (!next) return;
@@ -361,43 +318,76 @@ export function Inspect({ app, entry, preview }: Inspection) {
     app.select(next.uri);
     app.ask({ type: "inspect", entry: next, preview: true });
   };
-  if (!media) post("rover.inspect", [entry.uri, text, entry.mimeType === "text/markdown"]);
+  if (text) post("rover.inspect", [uri, true, entry.mimeType === "text/markdown"]);
   onKey((key) => {
-    if (!preview) return;
     if (key.key === "space" && !key.repeat) app.close();
+    if (key.key === "Return" && !key.repeat) open?.();
     if (key.key === "Up" || (key.key === "Left" && media !== "audio" && media !== "video")) step(-1);
     if (key.key === "Down" || (key.key === "Right" && media !== "audio" && media !== "video")) step(1);
   });
   return (
+    <DialogSurface
+      title={t("rover-quicklook-label", { name: entry.name })}
+      width={1120}
+      height={780}
+      onClose={app.close}
+    >
+      <view class="items-center gap-3 h-[60px] shrink-0 pl-[18px] pr-3">
+        <SymbolArt entry={entry} size={28} app={app} />
+        <view class="grow min-w-0 flex-col gap-0.5">
+          <view class="text-sm font-medium truncate">{entry.name}</view>
+          <view class="text-xs text-muted truncate">
+            {() =>
+              t(entry.directory ? "rover-quicklook-folder-subtitle" : "rover-quicklook-file-subtitle", {
+                kind: kind(entry),
+                size: bytes(entry.bytes),
+                position: app.selectedIndex() + 1,
+                count: app.files().length,
+              })
+            }
+          </view>
+        </view>
+        {pager.controls}
+        {open && <Button label={t("rover-open")} onClick={open} />}
+        <IconButton icon="x" label={t("rover-close")} onClick={app.close} size={17} />
+      </view>
+      <view class="h-px shrink-0 bg-line" />
+      <view class="grow min-h-0 items-center justify-center overflow-hidden bg-surface" style={enter(0, 0, 1, 160)}>
+        {() => {
+          if (media) return <Preview entry={entry} kind={media} pager={pager} />;
+          if (text) {
+            const data = result();
+            if (!data || data[0] !== uri || !data[1]) return <Spinner />;
+            if (data[2]?.text) return <Reading text={data[2].text} pager={pager} />;
+          }
+          return (
+            <view class="items-center justify-center w-[290px]">
+              <Art app={app} entry={entry} height={250} size={144} />
+            </view>
+          );
+        }}
+      </view>
+    </DialogSurface>
+  );
+}
+
+function Properties({ app: browser, entry }: { app: Browser; entry: Entry }) {
+  const result = feed<[string, boolean, Metadata | null, string | null]>("rover.metadata");
+  const localChild = () =>
+    browser.selected()?.uri === entry.uri || browser.folder()?.entries.some((item) => item.uri === entry.uri);
+  post("rover.inspect", [entry.uri, false, false]);
+  return (
     <Dialog
       title={entry.name}
-      width={preview ? (media === "audio" ? 480 : 720) : undefined}
-      onClose={app.close}
+      onClose={browser.close}
       actions={
         <>
-          {preview && (
-            <>
-              <IconButton
-                icon="go-previous"
-                label={t("rover-preview-previous-file")}
-                disabled={() => app.selectedIndex() <= 0}
-                onClick={() => step(-1)}
-              />
-              <IconButton
-                icon="go-next"
-                label={t("rover-preview-next-file")}
-                disabled={() => app.selectedIndex() >= app.files().length - 1}
-                onClick={() => step(1)}
-              />
-              <view class="grow" />
-            </>
-          )}
-          <Button label={t("ui-dialog-done")} onClick={app.close} />
-          {browser && !browser.inTrash() && (
+          <Button label={t("ui-dialog-done")} onClick={browser.close} />
+          {!browser.inTrash() && (
             <Button
               label={t("rover-open")}
               onClick={() => {
-                app.close();
+                browser.close();
                 browser.activate(entry);
               }}
               primary
@@ -407,26 +397,18 @@ export function Inspect({ app, entry, preview }: Inspection) {
       }
     >
       {() => {
-        if (media) return <Preview entry={entry} kind={media} />;
         const data = result();
-        if (!data || data[0] !== entry.uri || data[1] !== text) return <Spinner />;
+        if (!data || data[0] !== entry.uri || data[1]) return <Spinner />;
         const [, , info, error] = data;
         if (!info) return <view class="text-sm text-muted">{error}</view>;
-        if (preview && entry.thumbnail) return <Art app={app} entry={entry} size={100} height={400} />;
-        if (text)
-          return info.text ? (
-            <Reading text={info.text} />
-          ) : (
-            <view class="text-sm text-muted">{t("rover-preview-binary")}</view>
-          );
         return (
           <view class="flex-col gap-2">
             <view class="justify-center">
-              <Art app={app} entry={entry} height={82} size={52} />
+              <Art app={browser} entry={entry} height={82} size={52} />
             </view>
             <view class="text-sm text-muted text-center truncate">{info.location}</view>
             <Attribute name={t("rover-properties-kind")} value={kind(entry)} />
-            {!preview && entry.directory && <MeasuredSize entries={[entry]} />}
+            {entry.directory && <MeasuredSize entries={[entry]} />}
             {info.dimensions && (
               <Attribute
                 name={t("rover-properties-dimensions")}
@@ -446,13 +428,10 @@ export function Inspect({ app, entry, preview }: Inspection) {
             {info.created && <Attribute name={t("rover-properties-created")} value={info.created} />}
             {info.modified && <Attribute name={t("rover-properties-modified")} value={info.modified} />}
             {info.accessed && <Attribute name={t("rover-properties-opened")} value={info.accessed} />}
-            {!preview &&
-              !entry.directory &&
-              !entry.locked &&
-              browser &&
-              !browser.virtual() &&
-              entry.uri.startsWith("file:") && <DefaultApp uri={entry.uri} closeProperties={app.close} />}
-            {info.allowed !== null && info.identity && browser && !browser.virtual() && localChild() && (
+            {!entry.directory && !entry.locked && !browser.virtual() && entry.uri.startsWith("file:") && (
+              <DefaultApp uri={entry.uri} closeProperties={browser.close} />
+            )}
+            {info.allowed !== null && info.identity && !browser.virtual() && localChild() && (
               <view class="items-center gap-2">
                 <view class="grow text-[13px]">{t("rover-properties-allow-running")}</view>
                 <Switch
@@ -471,7 +450,7 @@ export function Inspect({ app, entry, preview }: Inspection) {
               />
             )}
             {info.mode &&
-              (info.identity && browser && !browser.virtual() && localChild() ? (
+              (info.identity && !browser.virtual() && localChild() ? (
                 <Button
                   label={t("rover-properties-permissions") + " · " + info.mode}
                   onClick={() =>

@@ -5,9 +5,8 @@ import { launchPath, requestSection, setThemeFiles } from "./launch";
 import { NavGrid } from "./visual/navigation";
 import { Devices } from "./visual/devices";
 import { useDevices } from "./connections/common";
-import { batch, createEffect, post, createMemo, createSignal, feed, onKey, untrack } from "@lantharos/adler";
+import { batch, createEffect, post, createMemo, createSignal, feed, untrack } from "@lantharos/adler";
 import {
-  textFocused,
   dialogOpen,
   HistoryButtons,
   PageTitle,
@@ -253,11 +252,6 @@ function Settings({ initialLaunch }: { initialLaunch: boolean }) {
       const id = destination(target);
       if (id) open(id, target);
     });
-  });
-  onKey((key) => {
-    if (textFocused() || dialogOpen()) return;
-    if (key.alt && key.key === "Left") back();
-    if (key.alt && key.key === "Right") forward();
   });
   const battery = createMemo(() => hardware()?.battery);
   const wifi = createMemo(() => hardware()?.wifi);

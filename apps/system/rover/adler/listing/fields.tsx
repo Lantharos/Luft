@@ -1,11 +1,21 @@
 import { batch, createMemo, createSignal, For, type Accessor } from "@lantharos/adler";
-import { Icon, colors, t } from "@luft/porcelain";
+import { MenuPopup, Icon, colors, t, formats } from "@luft/porcelain";
 import { defaults, type Column } from "../navigation/preferences.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
 import { kind, type Browser, type Entry } from "../model.ts";
 
 const sort = (id: Column["id"]) => (id === "date" ? "modified" : id);
-export function fields(tabs: Pick<Tabs, "fields" | "setFields">, width: Accessor<number>) {
+export function fields(
+  tabs: Pick<Tabs, "fields" | "setFields">,
+  width: Accessor<number>,
+  location?: Accessor<string | undefined>,
+) {
+  function label(field: ReturnType<typeof sort> | "name") {
+    const uri = location?.();
+    if (uri === "trash:///" && field === "modified") return t("rover-list-deleted");
+    if ((uri === "trash:///" || uri === "recent:///") && field === "kind") return t("rover-list-location");
+    return t("rover-sort-" + field);
+  }
   const visible = createMemo(() => {
     let room = width() - 164;
     const shown: Column[] = [];
@@ -28,7 +38,7 @@ export function fields(tabs: Pick<Tabs, "fields" | "setFields">, width: Accessor
     list.splice(j, 0, ...list.splice(i, 1));
     tabs.setFields(list);
   }
-  return { visible, update, move, all: tabs.fields, reset: () => tabs.setFields(defaults) };
+  return { label, visible, update, move, all: tabs.fields, reset: () => tabs.setFields(defaults) };
 }
 
 type Fields = ReturnType<typeof fields>;
@@ -44,7 +54,7 @@ export function Head({
   const [menu, show] = createSignal(false);
   function header(item?: Accessor<Column>) {
     const field = item ? sort(item().id) : "name";
-    const name = t("rover-sort-" + field);
+    const name = () => fields.label(field);
     const [delta, shift] = createSignal(0);
     let initial = 0;
     return (
@@ -59,7 +69,7 @@ export function Head({
             justify: field === "size" ? "end" : "start",
             background: delta() ? colors.selected : undefined,
           })}
-          accessibility={{ role: "button", label: name }}
+          accessibility={() => ({ role: "button", label: name() })}
           onDrag={
             item
               ? {
@@ -94,7 +104,7 @@ export function Head({
         {item && (
           <view
             class="w-2 h-7 justify-center items-center"
-            accessibility={{ role: "button", label: t("rover-list-resize", { column: name }) }}
+            accessibility={() => ({ role: "button", label: t("rover-list-resize", { column: name() }) })}
             onDrag={{
               start: () => {
                 initial = item().width;
@@ -122,12 +132,7 @@ export function Head({
       </For>
       {() =>
         menu() && (
-          <popup
-            side="bottom"
-            align="end"
-            onClose={() => show(false)}
-            class="w-[205px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
-          >
+          <MenuPopup side="bottom" align="end" onClose={() => show(false)} width={205}>
             {() =>
               fields.all().map((column) => (
                 <view
@@ -135,7 +140,7 @@ export function Head({
                   onClick={() => fields.update(column, { visible: !column.visible })}
                 >
                   {column.visible ? <Icon name="check" size={15} /> : <view class="w-[15px]" />}
-                  {t("rover-sort-" + sort(column.id))}
+                  {fields.label(sort(column.id))}
                 </view>
               ))
             }
@@ -148,11 +153,19 @@ export function Head({
             >
               {t("rover-list-reset-columns")}
             </view>
-          </popup>
+          </MenuPopup>
         )
       }
     </view>
   );
+}
+
+const date = new Intl.DateTimeFormat(formats, { dateStyle: "short" });
+function value(id: Column["id"], entry: Entry) {
+  if (id === "kind") return entry.location === "~" ? t("rover-place-home") : (entry.location ?? kind(entry));
+  if (id === "size") return entry.size;
+  if (entry.trash) return entry.trash.deleted ? date.format(entry.trash.deleted * 1000) : "";
+  return entry.modified;
 }
 
 export function Cells({ entry, fields }: { entry: Entry; fields: Fields }) {
@@ -163,7 +176,7 @@ export function Cells({ entry, fields }: { entry: Entry; fields: Fields }) {
           class="text-[13px] text-muted truncate pr-3"
           style={() => ({ width: column().width, textAlign: column().id === "size" ? "end" : "start" })}
         >
-          {column().id === "kind" ? kind(entry) : column().id === "date" ? entry.modified : entry.size}
+          {value(column().id, entry)}
         </view>
       )}
     </For>

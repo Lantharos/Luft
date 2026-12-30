@@ -2,7 +2,7 @@ import { createSignal, post } from "@lantharos/adler";
 import { Button, Dialog, IconButton, NavItem, Spinner, t } from "@luft/porcelain";
 import type { Browser, Entry } from "../model.ts";
 import { holding } from "./drives.tsx";
-import { Enroll, field, options, recovery, type SecurityKey, type Ways } from "./keys.tsx";
+import { Enroll, field, options, PersonalKey, recovery, type SecurityKey, type Ways } from "./keys.tsx";
 import { close, folders, item, Message, path, show, task, uri, type Item } from "./state.tsx";
 
 type Action = "encrypt" | "decrypt" | "open" | "share" | "change";
@@ -109,7 +109,9 @@ function edit(action: Action, entries: Entry[]) {
           });
         case "change": {
           const next =
-            wantsPassword() && password() ? { kind: "set", password: password() } : { kind: remove() ? "remove" : "keep" };
+            wantsPassword() && password()
+              ? { kind: "set", password: password() }
+              : { kind: remove() ? "remove" : "keep" };
           return job.run({ action, path: file, unlocking, password: next, keys: keys() }, finish);
         }
         case "share": {
@@ -153,13 +155,21 @@ function edit(action: Action, entries: Entry[]) {
           )}
           {() =>
             way() === "password"
-              ? field(action === "change" ? "rover-vault-input-current" : "rover-unlock-password", secret, enter, submit, true)
+              ? field(
+                  action === "change" ? "rover-vault-input-current" : "rover-unlock-password",
+                  secret,
+                  enter,
+                  submit,
+                  true,
+                )
               : way() === "recovery"
                 ? field("rover-unlock-recovery", secret, enter, submit, true)
                 : way() === "key" && (
                     <view class="flex-col gap-2">
                       {w.keys.some((k) => k.pin) && field("rover-key-pin", secret, enter, submit, true)}
-                      <view class="text-sm text-muted">{() => t(job.busy() ? "rover-key-touch" : "rover-key-plug-in")}</view>
+                      <view class="text-sm text-muted">
+                        {() => t(job.busy() ? "rover-key-touch" : "rover-key-plug-in")}
+                      </view>
                     </view>
                   )
           }
@@ -222,10 +232,22 @@ function edit(action: Action, entries: Entry[]) {
                 selected={() => !shareWithKey()}
                 onClick={() => share(false)}
               />
-              <NavItem label={t("rover-share-person")} icon="key-round" selected={shareWithKey} onClick={() => share(true)} />
+              <NavItem
+                label={t("rover-share-person")}
+                icon="key-round"
+                selected={shareWithKey}
+                onClick={() => share(true)}
+              />
             </view>
           )}
-          {() => shareWithKey() && field("rover-share-person-field", recipient, setRecipient, submit, true, false)}
+          {() =>
+            shareWithKey() && (
+              <>
+                {field("rover-share-person-field", recipient, setRecipient, submit, true, false)}
+                <PersonalKey job={job} />
+              </>
+            )
+          }
           {() =>
             wantsPassword() && (
               <view class="flex-col gap-2">
@@ -259,7 +281,9 @@ function edit(action: Action, entries: Entry[]) {
             </view>
           )}
           <Message
-            text={() => job.error() || (mismatch() && again().length >= password().length ? t("rover-encrypt-mismatch") : "")}
+            text={() =>
+              job.error() || (mismatch() && again().length >= password().length ? t("rover-encrypt-mismatch") : "")
+            }
           />
         </Dialog>
       );
@@ -300,10 +324,8 @@ export function vaultItems(app: Browser, entries: Entry[]): Item[] {
   if (!entries.length) {
     const current = path({ uri: app.location() ?? "" });
     const folder = open.find((p) => current === p || current.startsWith(p + "/"));
-    return [
-      ...(folder ? [item("rover-menu-lock", "lock", () => lock(folder))] : []),
-      item("rover-vault-settings", "key-round", options),
-    ];
+    if (!folder) return [];
+    return [item("rover-menu-lock", "lock", () => lock(folder)), item("rover-vault-settings", "key-round", options)];
   }
   const paths = entries.map(path);
   if (paths.some((p) => !p || holding(p))) return [];
@@ -313,7 +335,9 @@ export function vaultItems(app: Browser, entries: Entry[]): Item[] {
   if (entries.every((e) => e.locked)) {
     result.push(item("rover-menu-decrypt", "lock-open", () => edit("decrypt", entries)));
     if (one) result.push(item("rover-menu-change-lock", "key-round", () => edit("change", entries)));
-  } else if (entries.every((e) => !e.locked)) result.push(item("rover-menu-encrypt", "lock", () => edit("encrypt", entries)));
-  if (one && !entries[0]!.directory) result.push(item("rover-menu-share-encrypted", "send", () => edit("share", entries)));
+  } else if (entries.every((e) => !e.locked))
+    result.push(item("rover-menu-encrypt", "lock", () => edit("encrypt", entries)));
+  if (one && !entries[0]!.directory)
+    result.push(item("rover-menu-share-encrypted", "send", () => edit("share", entries)));
   return result;
 }

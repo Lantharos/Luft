@@ -31,12 +31,16 @@ export function tabs(app: Browser) {
   const restored = feed<{ tabs: Place[]; active: number }>("window.restored")();
   const [items, setItems] = createSignal<Tab[]>([]);
   const [current, setCurrent] = createSignal(restored?.tabs[restored.active] ? restored.active : 0);
-  const [columns, setColumns] = createSignal(false);
-  const layout = preferences(app, (mode) =>
-    batch(() => {
-      setColumns(mode === "columns");
-      app.showList(mode === "list");
-    }),
+  const [columnMode, setColumns] = createSignal(false);
+  const columns = createMemo(() => columnMode() && !app.special());
+  const layout = preferences(
+    app,
+    (mode) =>
+      batch(() => {
+        setColumns(mode === "columns");
+        app.showList(mode === "list");
+      }),
+    columnMode,
   );
   const launch = feed<Launch>("rover.launch");
   const activation = feed<Launch>("rover.activate");
@@ -47,7 +51,7 @@ export function tabs(app: Browser) {
     back: app.previous(),
     next: app.next(),
     list: app.list(),
-    columns: columns(),
+    columns: columnMode(),
     query: app.query(),
   });
   const targets = ([places, mode]: Launch) =>

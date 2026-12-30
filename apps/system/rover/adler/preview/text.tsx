@@ -1,7 +1,12 @@
-import { createEffect, createSignal, feed, forgetImage, onCleanup, onKey, open, post, type Child } from "@lantharos/adler";
-import { Button, IconButton, Scroll, Spinner, colors, t } from "@luft/porcelain";
+import { createEffect, createSignal, feed, forgetImage, onCleanup, open, post, type Child } from "@lantharos/adler";
+import { Button, Icon, Scroll, Spinner, colors, t } from "@luft/porcelain";
 
-type Block = ["plain" | "body" | "title" | "heading" | "code" | "link" | "picture" | "remote", string];
+import type { Pager } from "./view";
+
+type Block = [
+  "empty-archive" | "file" | "folder" | "plain" | "body" | "title" | "heading" | "code" | "link" | "picture" | "remote",
+  string,
+];
 const ink = {
   text: colors.text,
   comment: colors.muted,
@@ -70,7 +75,13 @@ function paragraphs(blocks: Block[]) {
           : () => {
               if (!visible()) return;
               const path = results[urls.indexOf(block[1])][0]();
-              return path === undefined ? <Spinner /> : path ? paragraph(["picture", path]) : paragraph(["link", block[1]]);
+              return path === undefined ? (
+                <Spinner />
+              ) : path ? (
+                paragraph(["picture", path])
+              ) : (
+                paragraph(["link", block[1]])
+              );
             },
       )}
     </>
@@ -79,6 +90,20 @@ function paragraphs(blocks: Block[]) {
 
 function paragraph([style, value]: Block) {
   switch (style) {
+    case "empty-archive":
+      return <view class="text-sm text-muted">{t("rover-details-items", { count: Number(value) })}</view>;
+    case "file":
+    case "folder":
+      return (
+        <view class="items-center gap-3">
+          <Icon
+            name={style === "folder" ? "folder" : "text-x-generic"}
+            size={19}
+            color={style === "folder" ? colors.accent : colors.muted}
+          />
+          <view class="grow min-w-0 text-sm truncate">{value}</view>
+        </view>
+      );
     case "picture":
       return <image src={value} class="w-full h-[202px] rounded-lg" fit="contain" />;
     case "link":
@@ -143,39 +168,15 @@ function paginate({ blocks, truncated, lines }: Text) {
   return pages;
 }
 
-export function Reading({ text }: { text: Text }) {
+export function Reading({ text, pager }: { text: Text; pager: Pager }) {
   const pages = paginate(text);
-  const [page, select] = createSignal(0);
-  const step = (by: number) => select((at) => Math.max(0, Math.min(at + by, pages.length - 1)));
-  onKey(({ key }) => {
-    if (key === "Next") step(1);
-    if (key === "Prior") step(-1);
-  });
+  pager.total(pages.length);
   return (
-    <view class="flex-col min-h-0 gap-2">
-      <view class="h-[400px] flex-col min-h-0 rounded-xl bg-recess px-5 py-4">
-        {() => (
-          <Scroll>
-            <view class="flex-col gap-3">{pages[page()]()}</view>
-          </Scroll>
-        )}
-      </view>
-      {pages.length > 1 && (
-        <view class="items-center justify-center gap-2">
-          <IconButton
-            icon="go-previous"
-            label={t("rover-preview-previous-page")}
-            disabled={() => !page()}
-            onClick={() => step(-1)}
-          />
-          <view class="text-sm text-muted tabular-nums">{() => `${page() + 1} / ${pages.length}`}</view>
-          <IconButton
-            icon="go-next"
-            label={t("rover-preview-next-page")}
-            disabled={() => page() === pages.length - 1}
-            onClick={() => step(1)}
-          />
-        </view>
+    <view class="w-full h-full flex-col px-6 py-5">
+      {() => (
+        <Scroll>
+          <view class="flex-col gap-3">{pages[pager.index()]()}</view>
+        </Scroll>
       )}
     </view>
   );

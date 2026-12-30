@@ -13,7 +13,8 @@ import {
   type Child,
 } from "@lantharos/adler";
 import { Search, type SearchProps } from "./input/search.tsx";
-import { enter } from "./motion.ts";
+import { enter, pageEntrance, presence, press, type Transition } from "./motion.ts";
+import { WindowDragRegion } from "./navigation.tsx";
 import { Icon, IconButton } from "./controls.tsx";
 import { t } from "./locale.ts";
 import { colors } from "./colors.ts";
@@ -24,13 +25,13 @@ export function Scroll(props: {
   fill?: boolean;
   onOffset?: (offset: number) => void;
   reveal?: () => [top: number, height: number] | undefined;
-  transition?: "back" | "forward" | "section";
+  transition?: Transition;
 }) {
   const [visible, setVisible] = createSignal(0);
   const [height, setHeight] = createSignal(0);
   const [offset, setOffset] = createSignal(0);
   const { onOffset, transition, reveal } = props;
-  const entrance = transition === "section" ? enter(0, 9) : transition ? enter(transition === "back" ? -26 : 26) : {};
+  const entrance = pageEntrance(transition);
   if (reveal)
     createEffect(() => {
       const item = reveal();
@@ -78,7 +79,7 @@ function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
       {actions.map(([action, run]) => (
         <view
           class="items-center justify-center w-[24px] h-[24px] rounded-full bg-hover hover:bg-selected"
-          style={() => ({ pressed: { scale: motion() === "full" ? 0.9 : 1, background: colors.selected } })}
+          style={() => ({ pressed: { ...press(0.9), background: colors.selected } })}
           accessibility={{ role: "button", label: t("ui-window-" + action) }}
           onClick={run}
         >
@@ -93,7 +94,10 @@ export function Sidebar({ children, footer, ...search }: SearchProps & { childre
   return (
     <>
       <Search {...search} />
-      <Scroll fill>{children}</Scroll>
+      <Scroll fill>
+        <WindowDragRegion />
+        {children}
+      </Scroll>
       {footer}
     </>
   );
@@ -114,36 +118,6 @@ export function PageTitle({ text }: { text: () => string | null }) {
   };
 }
 
-export function HistoryButtons(props: {
-  back: () => void;
-  forward: () => void;
-  backLabel: string;
-  forwardLabel: string;
-  canBack: () => boolean;
-  canForward: () => boolean;
-  children?: Child;
-}) {
-  return (
-    <view class="items-center gap-[7px] mr-2">
-      <IconButton
-        icon="chevron-left"
-        size={24}
-        label={props.backLabel}
-        disabled={() => !props.canBack()}
-        onClick={props.back}
-      />
-      <IconButton
-        icon="chevron-right"
-        size={24}
-        label={props.forwardLabel}
-        disabled={() => !props.canForward()}
-        onClick={props.forward}
-      />
-      {props.children}
-    </view>
-  );
-}
-
 const sidebarWidth = 280;
 
 interface ShellProps {
@@ -162,6 +136,8 @@ export function Shell(props: ShellProps) {
   const hasSidebar = props.sidebar !== undefined;
   const [actionsWidth, measureActions] = createSignal(0);
   const narrow = createMemo(() => width() < sidebarWidth + (props.locationBar ? 700 : 593));
+  const duration = 145;
+  const drawer = presence(() => (hasSidebar && narrow() && sidebarOpen() ? true : null), duration);
   const wrap = createMemo(() => !!props.locationBar && width() < 765);
   const secondRow = createMemo(() => wrap() && width() < 590);
   const thirdRow = createMemo(() => secondRow() && width() < 470);
@@ -202,7 +178,7 @@ export function Shell(props: ShellProps) {
               padding: [0, 17, thirdRow() ? 90 : wrap() ? 44 : 0, 19],
             })}
           >
-            <view class="absolute inset-0" onDrag={{ start: () => windowAction("move") }} />
+            <WindowDragRegion />
             {() =>
               hasSidebar &&
               narrow() && (
@@ -249,10 +225,10 @@ export function Shell(props: ShellProps) {
       {() =>
         hasSidebar &&
         narrow() &&
-        sidebarOpen() && (
+        drawer.shown() && (
           <view
             class="absolute inset-0 bg-black/30"
-            style={enter()}
+            style={() => ({ ...enter(), opacity: drawer.leaving() ? 0 : 1, settleDuration: duration })}
             onClick={() => {
               showSidebar(false);
               focusSearch(false);
@@ -266,11 +242,15 @@ export function Shell(props: ShellProps) {
           style={() => ({
             inset: [0, null, 0, 0],
             width: sidebarWidth,
-            ...(narrow() && sidebarOpen() ? enter(-24, 0, 1, 220) : {}),
-            display: !narrow() || sidebarOpen() ? "flex" : "none",
+            ...(narrow() && sidebarOpen() ? { ...enter(-52, 0, 1, 280), transitionKey: 1 } : {}),
+            ...(narrow() && drawer.leaving()
+              ? { x: motion() === "full" ? -52 : 0, opacity: 0, settleDuration: duration }
+              : {}),
+            display: !narrow() || drawer.shown() ? "flex" : "none",
             background: narrow() ? colors.surface : undefined,
           })}
         >
+          <WindowDragRegion />
           {props.sidebar}
         </view>
       )}

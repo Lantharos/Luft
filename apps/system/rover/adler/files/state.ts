@@ -27,7 +27,7 @@ export type DialogState =
   | { type: "permissions"; entry: Entry; identity: string; mode: number }
   | { type: "inspect"; entry: Entry; preview: boolean }
   | { type: "folder" | "file" }
-  | { type: "empty"; uris: string[] }
+  | { type: "empty"; uris: string[]; all?: boolean }
   | { type: "error"; message: string };
 type Command =
   | { action: "renameMany"; entries: [string, string][] }

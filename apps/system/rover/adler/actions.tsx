@@ -3,7 +3,18 @@ import { Conflict, conflict } from "./files/progress.tsx";
 import { customize } from "./navigation/look.tsx";
 import { pins } from "./navigation/address.tsx";
 import { post, createSubmenu, createMemo, createSignal, onCleanup, type Key } from "@lantharos/adler";
-import { Button, Dialog, Icon, IconButton, TextField, colors, focusSearch, t } from "@luft/porcelain";
+import {
+  Button,
+  Dialog,
+  DialogLayer,
+  MenuPopup,
+  Icon,
+  IconButton,
+  TextField,
+  colors,
+  focusSearch,
+  t,
+} from "@luft/porcelain";
 import { connectionItems, isCloudDocument } from "./connections/index.tsx";
 import { openServer } from "./navigation/server.tsx";
 import { RenameMany } from "./files/rename.tsx";
@@ -23,20 +34,16 @@ export interface Item {
   icon: string;
   run: () => void;
   hint?: string;
-  openIn?: string;
-  submenu?: "back" | "next";
   divider?: boolean;
 }
 
-function commands(
-  app: Browser,
-  tabs: Tabs | undefined,
-  toolbar: boolean,
-  openApps: () => void,
-): { items: Item[]; trash?: Item } {
+type Row = Item | (Omit<Item, "run"> & { submenu: string | (() => Row[]) });
+type Branch = ReturnType<typeof createSubmenu>;
+
+function commands(app: Browser, tabs: Tabs | undefined, toolbar: boolean): { items: Row[]; trash?: Item } {
   const entries = toolbar ? [] : app.selectedEntries();
   if (entries.some(isCloudDocument)) return { items: connectionItems(app, entries) };
-  const items: Item[] = [];
+  const items: Row[] = [];
   let trashLabel: string | undefined;
   let groupStart = 0;
   const endGroup = () => {
@@ -56,9 +63,7 @@ function commands(
       add("rover-trash-restore", "archive-restore", app.recover);
       trashLabel = t("rover-menu-delete-permanently");
     } else if (app.folder()?.entries.length) {
-      add("rover-empty-trash", "trash", () =>
-        app.ask({ type: "empty", uris: app.folder()!.entries.map((e) => e.uri) }),
-      );
+      add("rover-empty-trash", "trash", app.emptyTrash);
     }
   } else if (!app.inTrash()) {
     if (!app.virtual() && !entries.length) {
@@ -73,9 +78,7 @@ function commands(
         items.push({
           label: t("rover-menu-open-in"),
           icon: "app-window",
-          openIn: entry.uri,
-          submenu: "next",
-          run: openApps,
+          submenu: entry.uri,
         });
     }
   }
@@ -152,13 +155,11 @@ function commands(
 export function sortItems(
   app: Pick<Browser, "sort" | "groupBy" | "descending" | "sortBy" | "setGroup" | "reverse">,
   groups: boolean,
-  back = false,
 ): Item[] {
   const fields = ["name", "kind", "modified", "size"] as const;
   return [
     ...fields.map((field) => ({
       label: t("rover-sort-" + field),
-      divider: back && field === "name",
       icon: app.sort() === field ? "check" : "",
       run: () => app.sortBy(field),
     })),
@@ -184,37 +185,24 @@ function Menu({
   toolbar,
   tabs,
   choices,
+  parent,
 }: {
   app: Browser;
   toolbar?: boolean;
   tabs?: Tabs;
-  choices?: () => Item[];
+  choices?: () => Row[];
+  parent?: Branch;
 }) {
-  const apps = createSubmenu();
-  const [sorting, sort] = createSignal(false);
-  const [page, show] = createSignal(0);
-  function changePage(value: boolean) {
-    sort(value);
-    pick(-1);
-  }
-  const items = createMemo<Item[]>(() => {
-    if (sorting()) {
-      return [
-        { label: t("rover-sort"), icon: "go-previous", run: () => changePage(false), submenu: "back" },
-        ...sortItems(app, true, true),
-      ];
-    }
-    const { items: result, trash } = choices
-      ? { items: choices(), trash: undefined }
-      : commands(app, tabs, !!toolbar, apps.open);
-    if (!choices && (toolbar || !app.selectedEntries().length))
+  const child = createSubmenu();
+  const items = createMemo<Row[]>(() => {
+    const { items: result, trash } = choices ? { items: choices(), trash: undefined } : commands(app, tabs, !!toolbar);
+    if (!choices && !app.virtual() && (toolbar || !app.selectedEntries().length))
       result.push(
         {
           divider: !!toolbar,
           icon: "arrow-down-wide-narrow",
           label: t("rover-sort"),
-          run: () => changePage(true),
-          submenu: "next",
+          submenu: () => sortItems(app, app.list() && !tabs?.columns()),
         },
         {
           icon: app.hidden() ? "check" : "view-reveal",
@@ -223,55 +211,46 @@ function Menu({
           hint: `${ctrl}+H`,
         },
       );
-    const limit = 11;
-    if (result.length <= limit) return trash ? [...result, trash] : result;
-    const start = page() ? 1 + page() * (limit - 2) : 0;
-    const capacity = start ? limit - 1 : limit;
-    const more = result.length > start + capacity;
-    const shown = result.slice(start, start + capacity - (more ? 1 : 0));
-    const turn = (step: number) => {
-      show(page() + step);
-      pick(-1);
-    };
-    if (start) {
-      if (shown[0]) shown[0].divider = true;
-      shown.unshift({ label: t("ui-dialog-back"), icon: "go-previous", submenu: "back", run: () => turn(-1) });
+    if (result.length > 11) {
+      const rest = result.splice(10);
+      result.push({ label: t("rover-menu-more"), icon: "ellipsis", submenu: () => rest });
     }
-    if (more) shown.push({ label: t("rover-menu-more"), icon: "ellipsis", submenu: "next", run: () => turn(1) });
-    if (!start && trash) shown.push(trash);
-    return shown;
+    if (trash) result.push(trash);
+    return result;
   });
-  const showZoom = () => toolbar && tabs && !sorting() && !page() && !app.list() && !tabs.columns() && !app.searching();
-  const [highlight, pick] = createSignal(-1);
+  const showZoom = () => toolbar && tabs && !app.virtual() && !app.list() && !tabs.columns() && !app.searching();
+  const [highlight, pick] = createSignal(parent?.focusFirst() ? 0 : -1);
   const close = () => app.setMenu(null);
-  function activate(item: Item) {
-    if (!item.submenu) close();
+  function activate(item: Row, index: number, keyboard = false) {
+    if ("submenu" in item) return child.open(index, keyboard);
+    close();
     item.run();
   }
   function key(event: Key) {
-    if (apps.visible() && (event.key === "Left" || event.key === "Escape")) return apps.close();
-    if (event.key === "Escape") return close();
+    if (event.key === "Escape" || event.key === "Left") {
+      if (child.active() !== null) return child.close();
+      if (parent) return parent.close();
+      if (event.key === "Escape") close();
+      return;
+    }
     if (event.ctrl && tabs && showZoom()) return tabs.zoomKey(event.key);
-    if (event.key === "Left" && sorting()) return changePage(false);
-    if (event.key === "Left" && page() > 0) return items()[0]?.run();
-    if (event.key === "Up" || event.key === "Down") apps.close();
+    if (event.key === "Up" || event.key === "Down") child.close();
     if (event.key === "Up") pick(highlight() <= 0 ? items().length - 1 : highlight() - 1);
     if (event.key === "Down") pick((highlight() + 1) % items().length);
     const item = items()[highlight()];
-    if (item?.openIn && (event.key === "Right" || event.key === "Return" || event.key === "KP_Enter"))
-      return apps.open(true);
-    if (event.key === "Right" && item?.submenu === "next") return item.run();
-    if (item && (event.key === "Return" || event.key === "KP_Enter")) activate(item);
+    if (!item) return;
+    if (event.key === "Right" && "submenu" in item) return child.open(highlight(), true);
+    if (event.key === "Return" || event.key === "KP_Enter") activate(item, highlight(), true);
   }
   return (
-    <popup
-      side="bottom"
+    <MenuPopup
+      width={266}
+      side={parent ? "right" : "bottom"}
       align={toolbar ? "end" : "start"}
-      gap={toolbar ? 6 : 0}
-      onClose={close}
+      gap={parent ? 9 : toolbar ? 6 : 0}
+      shift={parent ? -7 : 0}
+      onClose={parent?.close ?? close}
       onKey={key}
-      class="w-[266px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
-      style={{ borderWidth: 1, borderColor: colors.line }}
     >
       {() =>
         items().map((item, i) => (
@@ -282,16 +261,23 @@ function Menu({
               style={() => ({ background: highlight() === i ? colors.selected : undefined })}
               accessibility={{ role: "menuitem", label: item.label }}
               onHover={(over) => {
-                if (item.openIn) apps.hover(over);
-                else if (over) apps.close();
+                if ("submenu" in item) child.hover(i, over);
+                else if (over) child.close();
                 if (over) pick(i);
               }}
-              onClick={() => activate(item)}
+              onClick={() => activate(item, i)}
             >
               {item.icon ? <Icon name={item.icon} size={15} /> : <view class="w-[15px]" />}
               <view class="grow min-w-0 text-sm truncate">{item.label}</view>
-              {item.submenu === "next" && <Icon name="go-next" size={13} color={colors.muted} />}
-              {item.openIn && (() => apps.visible() && <OpenInMenu uri={item.openIn!} browser={app} submenu={apps} />)}
+              {"submenu" in item && <Icon name="go-next" size={13} color={colors.muted} />}
+              {"submenu" in item &&
+                (() =>
+                  child.active() === i &&
+                  (typeof item.submenu === "string" ? (
+                    <OpenInMenu uri={item.submenu} browser={app} submenu={child} />
+                  ) : (
+                    <Menu app={app} choices={item.submenu} parent={child} />
+                  )))}
               {item.hint && <view class="text-muted text-[12px]">{item.hint}</view>}
             </view>
           </>
@@ -300,7 +286,12 @@ function Menu({
       {() =>
         tabs &&
         showZoom() && (
-          <view class="h-[38px] items-center pl-2.5 pr-1 gap-2.5">
+          <view
+            class="h-[38px] items-center pl-2.5 pr-1 gap-2.5"
+            onHover={(over) => {
+              if (over) child.close();
+            }}
+          >
             <Icon name="view-grid" size={15} />
             <view class="grow min-w-0 text-sm truncate">{t("rover-more-icon-size")}</view>
             <view class="items-center">
@@ -322,7 +313,7 @@ function Menu({
           </view>
         )
       }
-    </popup>
+    </MenuPopup>
   );
 }
 
@@ -409,10 +400,17 @@ function Name({ app, edit }: { app: Browser; edit: Extract<DialogState, { type: 
 }
 
 export function FileDialogs({ app }: { app: Browser }) {
-  return () => {
-    if (conflict()) return <Conflict app={app} op={conflict()!} />;
-    const state = app.dialog();
-    if (!state) return;
+  return (
+    <DialogLayer
+      current={() => {
+        const op = conflict();
+        if (op) return () => <Conflict app={app} op={op} />;
+        const state = app.dialog();
+        return state && (() => render(state));
+      }}
+    />
+  );
+  function render(state: DialogState) {
     if (state.type === "renameMany") return <RenameMany app={app} entries={state.entries} />;
     if (state.type === "compress") return <Compress app={app} edit={state} />;
     if (state.type === "permissions") return <Permissions app={app} edit={state} />;
@@ -432,22 +430,26 @@ export function FileDialogs({ app }: { app: Browser }) {
     if (state.type === "empty")
       return (
         <Dialog
-          title={t("rover-delete-forever-title", { count: state.uris.length })}
+          title={
+            state.all ? t("rover-empty-trash-title") : t("rover-delete-forever-title", { count: state.uris.length })
+          }
           onClose={app.close}
           actions={
             <>
               <Button label={t("ui-dialog-cancel")} onClick={app.close} />
               <Button
-                label={t("rover-delete-forever-confirm")}
+                label={t(state.all ? "rover-empty-trash" : "rover-delete-forever-confirm")}
                 destructive
                 onClick={() => app.execute({ action: "empty", uris: state.uris })}
               />
             </>
           }
         >
-          <view class="text-sm">{t("rover-delete-forever-description")}</view>
+          <view class="text-sm">
+            {t(state.all ? "rover-empty-trash-description" : "rover-delete-forever-description")}
+          </view>
         </Dialog>
       );
     return <Name app={app} edit={state} />;
-  };
+  }
 }

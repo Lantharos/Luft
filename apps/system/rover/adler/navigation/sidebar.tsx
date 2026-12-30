@@ -1,7 +1,8 @@
 import { ContextMenu, type Item } from "../actions.tsx";
 import { SavedServers } from "./server.tsx";
 import { CloudDrives } from "../connections/index.tsx";
-import { uri } from "../connections/state.tsx";
+import { holding } from "../connections/drives.tsx";
+import { path, uri } from "../connections/state.tsx";
 import { after, createEffect, createSignal, feed, onCleanup, post, untrack, type Child } from "@lantharos/adler";
 import {
   Button,
@@ -108,7 +109,7 @@ function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device) {
       { label: t("rover-open"), icon: "folder-open", run: () => app.visit(drive.uri) },
       { label: t("rover-place-open-in-new-tab"), icon: "windows", run: () => tabs.add(drive) },
     ];
-    if (drive.uri.startsWith("file:")) {
+    if (drive.uri.startsWith("file:") && drive.icon !== "cloud") {
       const disk = !("disk" in drive) || drive.disk;
       if (manageable() && disk)
         rows.push({
@@ -261,6 +262,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
         }}
         {() =>
           devices()?.map((mount) => {
+            if (mount.icon === "cloud" && holding(path(mount))) return;
             const menu = driveMenu(app, tabs, mount);
             const busy = () => removing().has(mount.uri);
             return (
@@ -283,7 +285,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
                       onClick={() => !busy() && app.visit(mount.uri)}
                     />
                   </view>
-                  {mount.action && <Remove mount={mount} />}
+                  {mount.icon === "media-removable" && mount.action && <Remove mount={mount} />}
                 </view>
                 <Capacity mount={mount} />
                 {menu.menu}

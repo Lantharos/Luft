@@ -7,6 +7,7 @@ pub(super) mod text;
 
 use crate::Sender;
 use gio::{File, prelude::*};
+use luft_app::thumbnails::{Renderer, ThumbnailSize, Thumbnails};
 use serde::Deserialize;
 
 const FRAME: &str = "rover.preview";
@@ -14,6 +15,9 @@ const FRAME: &str = "rover.preview";
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "camelCase")]
 enum Request {
+    Thumbnails {
+        paths: Vec<String>,
+    },
     Pictures {
         id: u32,
         urls: Vec<String>,
@@ -59,6 +63,7 @@ enum Preview {
 }
 
 pub fn worker(out: Sender) -> impl FnMut(&str) {
+    let mut thumbnails = None;
     let mut session = None;
     let mut pictures = None;
     let mut snippet = snippet::worker(out.clone());
@@ -67,6 +72,20 @@ pub fn worker(out: Sender) -> impl FnMut(&str) {
             return;
         };
         match request {
+            Request::Thumbnails { paths } => {
+                let worker = thumbnails.get_or_insert_with(|| {
+                    let out = out.clone();
+                    Thumbnails::with_renderer(
+                        "com.lantharos.rover",
+                        Some(Renderer {
+                            allows: readable,
+                            render: document::thumbnail,
+                        }),
+                        move |batch| out.send("preview.thumbnails", &batch),
+                    )
+                });
+                worker.request(paths, ThumbnailSize::Large);
+            }
             Request::Pictures { id, urls } => {
                 drop(pictures.take());
                 if !urls.is_empty() {
@@ -122,11 +141,13 @@ pub fn worker(out: Sender) -> impl FnMut(&str) {
 }
 
 fn local_file(file: &File) -> Option<std::path::PathBuf> {
-    file.path().filter(|p| {
-        file.is_native()
-            && !rover_lib::vaults::inside_locked(p)
-            && rover_lib::chooser_confinement().allows(p)
-            && !rover_lib::vaults::is_locked(p, false)
-            && p.symlink_metadata().is_ok_and(|m| m.is_file())
-    })
+    file.path().filter(|p| file.is_native() && readable(p))
+}
+
+fn readable(path: &std::path::Path) -> bool {
+    path.is_absolute()
+        && !rover_lib::vaults::inside_locked(path)
+        && rover_lib::chooser_confinement().allows(path)
+        && !rover_lib::vaults::is_locked(path, false)
+        && path.symlink_metadata().is_ok_and(|m| m.is_file())
 }

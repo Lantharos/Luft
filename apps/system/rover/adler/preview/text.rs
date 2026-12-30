@@ -15,6 +15,26 @@ pub struct Text {
 }
 
 pub fn read(file: &File, markdown: bool, compact: bool) -> Result<Option<Text>, glib::Error> {
+    if !compact
+        && let Some(path) = file.path()
+        && rover_lib::is_archive(&path)
+        && let Some(path) = super::local_file(file)
+        && let Some(contents) = rover_lib::archive_listing(&path)
+    {
+        return Ok(Some(Text {
+            blocks: if contents.entries.is_empty() {
+                vec![("empty-archive", "0".to_string())]
+            } else {
+                contents
+                    .entries
+                    .into_iter()
+                    .map(|(folder, name)| (if folder { "folder" } else { "file" }, name))
+                    .collect()
+            },
+            truncated: contents.truncated,
+            lines: Vec::new(),
+        }));
+    }
     let limit = if compact { 2048 } else { 256 * 1024 };
     let mut bytes = Vec::new();
     file.read(Cancellable::NONE)?

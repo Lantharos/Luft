@@ -73,6 +73,33 @@ fn places() -> Vec<Place> {
 }
 
 #[derive(Serialize)]
+struct Trash {
+    uri: String,
+    root: String,
+    deleted: Option<i64>,
+}
+
+impl Trash {
+    fn new(target: &File, info: &FileInfo) -> Option<Self> {
+        let store = target.path()?.parent()?.parent()?.to_owned();
+        let root = if store == glib::user_data_dir().join("Trash") {
+            String::new()
+        } else {
+            let mut root = store.parent()?;
+            if root.ends_with(".Trash") {
+                root = root.parent()?;
+            }
+            File::for_path(root).uri().into()
+        };
+        Some(Self {
+            uri: target.uri().into(),
+            root,
+            deleted: info.deletion_date().map(|date| date.to_unix()),
+        })
+    }
+}
+
+#[derive(Serialize)]
 struct Entry {
     uri: String,
     name: String,
@@ -92,6 +119,10 @@ struct Entry {
     bytes: u64,
     timestamp: u64,
     original: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    location: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    trash: Option<Trash>,
 }
 
 fn image_path(file: &File) -> Option<String> {
@@ -138,6 +169,25 @@ impl Entry {
             .ok()
             .map(String::from);
 
+        let original = info
+            .attribute_byte_string("trash::orig-path")
+            .map(|raw| File::for_path(std::ffi::OsStr::from_bytes(raw.as_bytes())));
+        let location = original
+            .as_ref()
+            .or_else(|| folder.has_uri_scheme("recent").then_some(file))
+            .and_then(|file| file.parent())
+            .map(|parent| {
+                if let Some(path) = parent.path()
+                    && let Ok(tail) = path.strip_prefix(glib::home_dir())
+                {
+                    return std::path::Path::new("~")
+                        .join(tail)
+                        .to_string_lossy()
+                        .into_owned();
+                }
+                parent.parse_name().into()
+            });
+
         Self {
             uri: file.uri().into(),
             name: if locked {
@@ -169,11 +219,12 @@ impl Entry {
             timestamp,
             mime: mime.map(Into::into),
             bytes: info.size() as u64,
-            original: info.attribute_byte_string("trash::orig-path").map(|raw| {
-                File::for_path(std::ffi::OsStr::from_bytes(raw.as_bytes()))
-                    .parse_name()
-                    .into()
-            }),
+            original: original.map(|file| file.parse_name().into()),
+            location,
+            trash: target
+                .as_ref()
+                .filter(|_| folder.has_uri_scheme("trash"))
+                .and_then(|target| Trash::new(target, &info)),
         }
     }
 }
@@ -189,7 +240,7 @@ fn entries(folder: &File) -> Result<Vec<Entry>, glib::Error> {
         ));
     }
     let files = folder.enumerate_children(
-        "standard::name,standard::display-name,standard::type,standard::is-hidden,standard::fast-content-type,standard::size,time::modified,standard::target-uri,trash::orig-path",
+        "standard::name,standard::display-name,standard::type,standard::is-hidden,standard::fast-content-type,standard::size,time::modified,standard::target-uri,trash::orig-path,trash::deletion-date",
         FileQueryInfoFlags::NONE,
         Cancellable::NONE,
     )?;
@@ -197,7 +248,11 @@ fn entries(folder: &File) -> Result<Vec<Entry>, glib::Error> {
     while let Some(info) = files.next_file(Cancellable::NONE)? {
         entries.push(Entry::new(folder, info));
     }
-    if folder.has_uri_scheme("recent") {
+    if folder.has_uri_scheme("trash") {
+        entries.sort_by_key(|entry| {
+            std::cmp::Reverse(entry.trash.as_ref().and_then(|trash| trash.deleted))
+        });
+    } else if folder.has_uri_scheme("recent") {
         entries.sort_by_key(|entry| std::cmp::Reverse(entry.timestamp));
     } else {
         entries.sort_by_cached_key(|entry| {

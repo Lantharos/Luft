@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, feed, onKey, post, untrack, type Accessor } from "@lantharos/adler";
-import { Button, colors, dialogOpen, Icon, IconButton, t, textFocused } from "@luft/porcelain";
+import { MenuPopup, Button, colors, dialogOpen, Icon, IconButton, t, textFocused } from "@luft/porcelain";
 import type { Focus, Library, Wallpaper, WallpaperGroup } from "../src/lib/bindings";
 import { loading, run } from "./connections/common";
 import { Group, change, read, row, segments, toggle } from "./controls";
@@ -174,11 +174,10 @@ function Tile({
       </view>
       {() =>
         menu() && (
-          <popup
+          <MenuPopup
             side="bottom"
             align="start"
             onClose={() => show(false)}
-            class="flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
           >
             <view
               class="items-center h-9 hover:bg-hover px-3 rounded-[9px] text-sm"
@@ -190,7 +189,7 @@ function Tile({
             >
               {makeTheme}
             </view>
-          </popup>
+          </MenuPopup>
         )
       }
     </view>

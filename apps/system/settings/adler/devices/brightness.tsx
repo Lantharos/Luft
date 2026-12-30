@@ -1,5 +1,5 @@
 import { after, createEffect, createMemo, createSignal, feed, onCleanup } from "@lantharos/adler";
-import { colors, IconButton, t, percent } from "@luft/porcelain";
+import { colors, IconButton, t, percent, press } from "@luft/porcelain";
 import type { Brightness } from "../../src/lib/bindings";
 import { run } from "../connections/common";
 import { Group, heading, row } from "../controls";
@@ -83,7 +83,7 @@ export function Slider({
         style={() => ({
           background: colors.accent,
           x: ratio() * (width() - 14),
-          groupPressed: disabled() ? undefined : { scale: 1.13 },
+          groupPressed: disabled() ? undefined : press(1.13),
           settle: "follow",
           boxShadow: { y: 1, blur: 3, color: "#00000044" },
         })}

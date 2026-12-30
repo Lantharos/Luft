@@ -13,7 +13,7 @@ import {
   type Accessor,
   type Key,
 } from "@lantharos/adler";
-import { colors, Icon, Spinner, Switch, dialogOpen, focusSearch, t } from "@luft/porcelain";
+import { MenuPopup, colors, Icon, Spinner, Switch, dialogOpen, focusSearch, t } from "@luft/porcelain";
 import { EmptyState } from "../listing/empty.tsx";
 import { classify, fileTints, symbols } from "../listing/types.ts";
 import { label, type Browser } from "../model.ts";
@@ -87,12 +87,11 @@ function Filter(props: {
       <Icon name="go-down" size={13} color={colors.muted} />
       {() =>
         expanded() && (
-          <popup
+          <MenuPopup
             side="bottom"
             align="start"
             gap={5}
-            class="w-[188px] flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
-            style={{ borderWidth: 1, borderColor: colors.line }}
+            width={188}
             onClose={() => show(false)}
             onKey={key}
           >
@@ -110,7 +109,7 @@ function Filter(props: {
                 {props.value() === i && <Icon name="check" size={15} />}
               </view>
             ))}
-          </popup>
+          </MenuPopup>
         )
       }
     </view>

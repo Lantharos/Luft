@@ -12,7 +12,7 @@ import {
   type Child,
   type Color,
 } from "@lantharos/adler";
-import { enter } from "./motion.ts";
+import { enter, press, squeeze } from "./motion.ts";
 import { focusSearch, showSidebar } from "./input/focus.ts";
 import { colors } from "./colors.ts";
 
@@ -75,7 +75,7 @@ export function IconButton(props: Action & { disabled?: Flag; keepFocus?: boolea
     >
       <view
         style={() => ({
-          groupPressed: !disabled() && motion() === "full" ? { scale: 0.84 } : undefined,
+          groupPressed: disabled() ? undefined : press(),
         })}
       >
         <Icon name={props.icon} size={props.size ?? 18} />
@@ -139,7 +139,7 @@ export function NavItem(props: NavProps & { sidebar?: boolean; quiet?: boolean }
       />
       <view
         class="items-center justify-center size-6 rounded-[7px] shrink-0"
-        style={() => ({ background: props.plate, groupPressed: motion() === "full" ? { scale: 0.88 } : undefined })}
+        style={() => ({ background: props.plate, groupPressed: press(0.88) })}
       >
         {() =>
           props.leading ?? (
@@ -174,6 +174,7 @@ export function Switch(props: { checked: Flag; label: string; onChange: (value: 
       class="w-[52px] h-[30px] p-[3px] rounded-full shrink-0 group"
       style={() => ({
         background: checked() ? colors.accent : colors.selected,
+        justify: motion() !== "full" && checked() ? "end" : "start",
         hover: { opacity: 0.9 },
         pressed: { opacity: 0.82 },
       })}
@@ -183,10 +184,10 @@ export function Switch(props: { checked: Flag; label: string; onChange: (value: 
       <view
         class="size-6 rounded-full"
         style={() => ({
-          x: checked() ? 22 : 0,
-          groupPressed: motion() === "full" ? { scale: 0.84 } : undefined,
-          settle: "arrive",
-          settleDuration: 270,
+          x: motion() === "full" && checked() ? 22 : 0,
+          groupPressed: press(),
+          settle: motion() === "full" ? "arrive" : "follow",
+          settleDuration: motion() === "full" ? 290 : 0,
           boxShadow: { y: 1, blur: 3, color: "#00000028" },
           background: checked() ? colors.accentText : "#ffffff",
         })}
@@ -223,7 +224,7 @@ export function Segmented<T extends string | number | boolean>({
             style={() => ({
               minWidth: icons ? 33 : options.length <= 3 ? 81 : 58,
               padding: icons ? undefined : [0, 12, 0, 12],
-              pressed: { background: colors.selected },
+              pressed: { ...squeeze(), background: colors.selected },
               hover: active() ? undefined : { background: colors.hover },
             })}
             onClick={() => {

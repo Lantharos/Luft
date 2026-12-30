@@ -136,7 +136,7 @@ fn decode(
     }
 }
 
-fn sniff(start: &[u8]) -> Option<Codec> {
+pub(super) fn sniff(start: &[u8]) -> Option<Codec> {
     [
         (&[0x1f, 0x8b][..], Codec::Gzip),
         (b"BZh", Codec::Bzip2),
@@ -148,7 +148,7 @@ fn sniff(start: &[u8]) -> Option<Codec> {
     .map(|(_, codec)| codec)
 }
 
-fn decoder<'a>(codec: Codec, reader: impl Read + 'a) -> io::Result<Box<dyn Read + 'a>> {
+pub(super) fn decoder<'a>(codec: Codec, reader: impl Read + 'a) -> io::Result<Box<dyn Read + 'a>> {
     Ok(match codec {
         Codec::Plain => Box::new(reader),
         Codec::Gzip => Box::new(flate2::read::MultiGzDecoder::new(reader)),

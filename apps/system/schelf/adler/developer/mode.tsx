@@ -134,8 +134,7 @@ export function Developer({
   });
   onKey((key) => {
     if (dialogOpen() || sidebarOpen() || textFocused()) return;
-    if ((key.alt && key.key === "Left") || key.key === "Escape") session.back();
-    if (key.alt && key.key === "Right") session.forward();
+    if (key.key === "Escape") session.back();
   });
   return (
     <Shell

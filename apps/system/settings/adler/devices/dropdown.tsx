@@ -1,5 +1,5 @@
 import { createSignal, textScale } from "@lantharos/adler";
-import { colors, Icon } from "@luft/porcelain";
+import { MenuPopup, colors, Icon } from "@luft/porcelain";
 import type { Choice } from "../sections/shared";
 
 export function dropdown<T extends string | number>(
@@ -22,7 +22,7 @@ export function dropdown<T extends string | number>(
       if (options[i].id !== current()) choose(options[i].id);
     };
     return (
-      <popup
+      <MenuPopup
         side="bottom"
         align={wide ? "start" : "end"}
         gap={4}
@@ -35,8 +35,7 @@ export function dropdown<T extends string | number>(
           pick(next);
           scroll(Math.max(next - count + 1, Math.min(first(), next)));
         }}
-        class="flex-col p-1.5 rounded-[15px] bg-toolbar text-text"
-        style={{ width: menuWidth, borderWidth: 1, borderColor: colors.line }}
+        width={menuWidth}
       >
         <view
           class="flex-col overflow-hidden"
@@ -60,7 +59,7 @@ export function dropdown<T extends string | number>(
             ))}
           </view>
         </view>
-      </popup>
+      </MenuPopup>
     );
   };
   return (

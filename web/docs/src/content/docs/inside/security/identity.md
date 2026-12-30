@@ -49,7 +49,7 @@ A few calls are for one of Luft's programs alone. Before answering one, the serv
 - it is the one program the call is for;
 - no file from outside the image that still exists is mapped in as code, its starting environment holds none of the unsafe variables, and a Sabine app wasn't started with switches that open its browser to others, such as `--remote-debugging-port`.
 
-Installing a [system package](/inside/system/system-packages/) merges a new `/usr` over the old one. Programs already running keep their file on the old `/usr`, which isn't mounted anywhere any more, so the kernel names it from that `/usr`'s own root, such as `/bin/kestrel`, and it is a different file from the one now at `/usr/bin/kestrel`. Such a program counts when its file holds the same program, byte for byte, as the image's file at that path. Only root can make a file that passes the other checks, so a copy that matches is the image's program, and an older version of it doesn't match. The service compares the two once, then remembers the result while it keeps the old file open, which keeps its device and inode from being given to any other file. Kestrel's graphics watchdog and the keyring's unlock service check their callers' programs the same way.
+Installing a [system package](/inside/system/system-packages/) merges a new `/usr` over the old one. Programs already running keep their file on the old `/usr`, which isn't mounted anywhere any more, so the kernel names it from that `/usr`'s own root, such as `/bin/kestrel`, and it is a different file from the one now at `/usr/bin/kestrel`. Such a program counts when its file holds the same program, byte for byte, as the image's file at that path. Only root can make a file that passes the other checks, so a copy that matches is the image's program, and an older version of it doesn't match. The service compares the two once, then remembers the result while it keeps the old file open, which keeps its device and inode from being given to any other file. Kestrel's graphics watchdog, Kestrel's check for the windows of Tandem's private workspaces and the keyring's unlock service look at programs the same way.
 
 The parts of Roof that share [one program](/inside/desktop/vulkan-compositor/#roof) are the same file under several names, so they are told apart by the path they were started from. A program can mount one of the names over another in a view of the files of its own, which is why a program file that is a mount by itself never counts.
 
@@ -64,8 +64,12 @@ Code a program makes for itself, as graphics drivers and JIT compilers do from m
 | `com.lantharos.Firewall1` | `SetExtensionPorts` | Roof’s extension service |
 | `com.lantharos.Firewall1` | `SetPostOpen` | Post |
 | `com.lantharos.Changes1` | `Apply` | Roof’s guard |
+| `com.lantharos.Roof.Dialogs`, `com.lantharos.Roof.Sharing` | Asking for and sharing windows with an agent | Tandem |
+| `com.lantharos.Roof.Screencast` | Recording the screen | Roof’s shell |
+| `com.lantharos.Roof.LockScreen` | Notifications and media | Roof’s lock screen |
+| `com.lantharos.Roof.Memory` | Low memory warnings | `luft-settings` |
 
-`luft-identity` has this as `caller::luft_program`. The calls from Roof and Post also check, as `caller::session_unit`, that the caller runs in the right unit of `session.slice` in its own systemd: `kestrel.service` or `luft-post.service`. None of them gives more than your own programs could get anyway: one port on home networks, the ports you agreed to for an extension, devices you plugged in, settings an administrator approved.
+`luft-identity` has this as `caller::luft_program`. The calls Roof and Post make to Luft's services also check, as `caller::session_unit`, that the caller runs in the right unit of `session.slice` in its own systemd: `kestrel.service` or `luft-post.service`. None of them gives more than your own programs could get anyway: one port on home networks, the ports you agreed to for an extension, devices you plugged in, settings an administrator approved.
 
 `/usr/bin/luft` is one of Luft's programs, but it is on none of these lists, so it is never taken for Settings, Roof or Post. [Confirming it's you](/inside/security/confirming/#changes-from-the-command-line) covers what it does instead.
 

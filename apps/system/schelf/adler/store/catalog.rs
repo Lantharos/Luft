@@ -1,3 +1,4 @@
+use luft_native::text::{html, markdown, plain};
 use luft_software::system::catalog::Repositories;
 use schelf_core::catalog::{fedora, flathub};
 use schelf_core::library::InstalledApp;
@@ -53,7 +54,25 @@ fn store_page(id: &str) -> Result<(Value, Option<Job>), String> {
                 full_access: product.extension.is_none() && product.access.is_none(),
             },
         });
-    Ok((json!(product), job))
+    let mut page = json!(product);
+    page["description"] = json!(markdown(&product.description));
+    page["notes"] = json!(markdown(&product.notes));
+    Ok((page, job))
+}
+
+/// Who Flathub checked an app comes from, such as its website.
+fn verified(metadata: &Value) -> Option<Value> {
+    let known = |name| &metadata[format!("flathub::verification::{name}")];
+    if *known("verified") != true && *known("verified") != "true" {
+        return None;
+    }
+    Some(
+        [known("website"), known("login_name")]
+            .into_iter()
+            .find(|by| by.is_string())
+            .cloned()
+            .unwrap_or(json!(true)),
+    )
 }
 
 fn mirror(id: &str) -> Result<(Value, Option<Job>), String> {
@@ -77,12 +96,13 @@ fn mirror(id: &str) -> Result<(Value, Option<Job>), String> {
                     .unwrap_or(0)
                     .abs_diff(752)
             })?;
-            Some(json!({"url":best["src"].as_str()?}))
+            Some(json!({"url":best["src"].as_str()?, "caption":shot["caption"]}))
         })
         .collect();
     let mut details = json!({
-        "description": page["description"],
+        "description": html(page["description"].as_str().unwrap_or_default()),
         "developer": page["developer_name"],
+        "verified": verified(&page["metadata"]),
         "license": page["project_license"],
         "homepage": page["urls"]["homepage"],
         "screenshots": images,
@@ -92,6 +112,7 @@ fn mirror(id: &str) -> Result<(Value, Option<Job>), String> {
     });
     if let Some(release) = release {
         details["version"] = release["version"].clone();
+        details["notes"] = json!(html(release["description"].as_str().unwrap_or_default()));
         details["published"] = release["timestamp"]
             .as_str()
             .and_then(|text| text.parse::<i64>().ok())
@@ -119,7 +140,7 @@ fn package(name: &str) -> Result<(Value, Option<Job>), String> {
         ),
     };
     Ok((
-        json!({"added":added,"disk":info.size,"description":info.description,"license":info.license,"version":info.version,"homepage":info.homepage,"size":info.download}),
+        json!({"added":added,"disk":info.size,"description":plain(&info.description),"license":info.license,"version":info.version,"homepage":info.homepage,"size":info.download}),
         Some(Job::InstallSystemPackages {
             packages: vec![info.package],
         }),

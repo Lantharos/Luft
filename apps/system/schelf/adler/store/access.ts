@@ -59,6 +59,10 @@ const extensionIcons: Record<string, string> = {
   calendar: "calendar",
 };
 
+/** What an extension needs a permission for, as part of a sentence. */
+export const needed = (name: string) =>
+  name === "listen" || extensionIcons[name] ? t(`extension-access-${name}.needs`) : name;
+
 const list = new Intl.ListFormat(formats, { type: "conjunction" });
 function extensionAccess(extension: Extension) {
   const { permissions, network, listen, helper } = extension;

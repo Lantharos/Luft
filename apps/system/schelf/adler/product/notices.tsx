@@ -1,12 +1,15 @@
 import type { Child } from "@lantharos/adler";
-import { Button, colors, Icon, t } from "@luft/kontur";
+import { Button, colors, formats, Icon, t } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
 import { beingWorkedOn } from "../management/activity.tsx";
 import { locked } from "../permissions/policy.tsx";
 import { checking } from "../store/actions.ts";
 import { updateFor, versions } from "../updates/model.ts";
 import { channelTitle, chooseChannel } from "./channel.tsx";
+import { needed } from "../store/access.ts";
 import type { Product } from "./model.ts";
+
+const sentence = new Intl.ListFormat(formats, { type: "conjunction" });
 
 interface NoticeProps {
   icon: string;
@@ -64,7 +67,13 @@ function availability(product: Product, show: (item: Item) => void) {
         title={t(page.version ? "app-newest-needs-luft" : "app-needs-luft", { version: needsLuft })}
       />
     ),
-    !!needsReview?.length && <Notice icon="hourglass" title={t("app-needs-review")} />,
+    !!needsReview?.length && (
+      <Notice
+        icon="hourglass"
+        title={t("app-needs-review")}
+        detail={t("app-needs-review-lacks", { needs: sentence.format(needsReview.map(needed)) })}
+      />
+    ),
     endedChannel && channel && (
       <Notice
         icon="git-branch"

@@ -14,6 +14,8 @@ app-download = Download
 # $version is a Luft version, such as 1.4
 app-needs-luft = Needs { -luft } { $version } or newer
 app-needs-review = Waiting for schelf.store's approval
+# $needs lists what it couldn't do in a sandbox, such as "type into other apps and play sounds"
+app-needs-review-lacks = It needs to { $needs }, which a sandbox doesn't allow.
 app-newest-needs-luft = The newest version needs { -luft } { $version }
 app-runs-on-luft = Runs on { -luft } { $version } and newer
 # $version is the app's version

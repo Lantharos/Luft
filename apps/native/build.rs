@@ -23,9 +23,9 @@ fn main() {
     }
     println!("cargo::rustc-link-arg-bins=-Wl,-z,pack-relative-relocs");
     let apps = [
-        "settings", "rover", "schelf", "terminal", "chooser", "kontur",
+        "settings", "rover", "schelf", "terminal", "barometer", "chooser", "kontur",
     ];
-    for app in &apps[..4] {
+    for app in &apps[..5] {
         println!("cargo::rerun-if-changed=../system/{app}/adler");
     }
     let status = Command::new("bun")

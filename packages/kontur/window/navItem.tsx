@@ -9,7 +9,7 @@ import { press } from "../theme/motion.ts";
 
 interface NavProps extends Action {
   leading?: Child;
-  detail?: string;
+  detail?: Child;
   meter?: { fraction: number; label: string; low?: boolean };
   trailing?: Child;
   plate?: Color;

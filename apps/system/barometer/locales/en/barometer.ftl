@@ -2,6 +2,7 @@
 
 barometer-views = Views
 barometer-processes-title = Processes
+barometer-apps-title = Running
 barometer-cpu-title = Processor
 barometer-memory-title = Memory
 barometer-battery-title = Battery
@@ -20,15 +21,14 @@ barometer-preferences-speed-fast = Fast
 barometer-preferences-speed-faster = Faster
 # How far back the graphs reach.
 barometer-preferences-history = History
-barometer-preferences-temperature = Temperature
+barometer-preferences-celsius = Celsius
+barometer-preferences-fahrenheit = Fahrenheit
+barometer-preferences-network = Network speed
+barometer-preferences-bytes = Bytes
 barometer-preferences-glide = Glide graphs
-barometer-preferences-glide-description = Slide graphs along as new values come in
-barometer-preferences-bits = Network speed in bits
-barometer-preferences-bits-description = Show Mbit/s instead of MB/s
+barometer-preferences-bits = Bits
 barometer-preferences-share = Share of the whole processor
-barometer-preferences-share-description = Process usage out of all cores instead of one
 barometer-preferences-virtual = Virtual devices
-barometer-preferences-virtual-description = Loop devices, bridges and other virtual drives and networks
 
 ## Processes
 
@@ -59,8 +59,8 @@ barometer-group-system = System
 # Collapses a group of the list; the variable is its name, such as Apps.
 barometer-group-hide = Hide { $group }
 barometer-group-show = Show { $group }
-barometer-processes-hide = Hide processes
-barometer-processes-show = Show processes
+barometer-fold = Fold
+barometer-unfold = Unfold
 
 barometer-note-stopping = Stopping
 barometer-note-unresponsive = Not responding
@@ -178,7 +178,8 @@ barometer-temperature = Temperature
 barometer-free = Free
 barometer-yes = Yes
 barometer-no = No
-barometer-since-startup = Since startup
+barometer-since-startup = since startup
+barometer-each-second = each second
 # The highest a value goes, such as a processor's speed.
 barometer-up-to = Up to { $value }
 # Under an amount, the total it is part of.
@@ -191,7 +192,8 @@ barometer-range = { $from } – { $to }
 barometer-cpu-utilization = Utilization
 barometer-cpu-speed = Speed
 barometer-cpu-load = Load average
-barometer-cpu-load-detail = 1, 5 and 15 minutes
+# The load over the last 5 and 15 minutes, under that of the last minute.
+barometer-cpu-load-before = { $five } · { $fifteen } before
 barometer-cpu-switches = Context switches
 barometer-cpu-uptime = Up for
 barometer-cpu-cores-title = Each core
@@ -230,6 +232,8 @@ barometer-memory-apps = Apps
 barometer-memory-apps-detail = Private memory of programs
 barometer-memory-cached = Cached files
 barometer-memory-shared = Shared
+# What the system itself keeps in memory.
+barometer-memory-system = System
 barometer-memory-kernel = Kernel
 barometer-memory-dirty = Waiting to be written
 barometer-memory-committed = Committed
@@ -249,6 +253,7 @@ barometer-swap-ratio = Compression ratio
 barometer-gpu-integrated = Integrated graphics
 barometer-gpu-usage = Usage
 barometer-gpu-engines = Video engines
+barometer-gpu-engines-detail = { $decode } decoding, { $encode } encoding
 barometer-gpu-power = Power
 barometer-gpu-clock = Clock
 barometer-gpu-memory-clock = Memory clock
@@ -279,6 +284,7 @@ barometer-drive-activity = Activity
 barometer-drive-busy = Busy
 # How much of the last ten seconds the app that waited longest couldn't go on before a drive answered; also the title of the list of apps and services that waited.
 barometer-drive-waiting = Waiting for drives
+barometer-drive-waiting-apps = Waited for drives
 barometer-drive-metadata-full = This drive has no room left to keep track of files, so saving anything takes long.
 barometer-drive-speed = Transfer speed
 barometer-drive-read = Read
@@ -331,7 +337,8 @@ barometer-battery-charge = Charge
 barometer-battery-charging-rate = Charging rate
 barometer-battery-power-draw = Power draw
 barometer-battery-full-in = Full in
-barometer-battery-time-left = Time left
+barometer-battery-remaining = { $duration } left
+barometer-battery-until-full = Full in { $duration }
 barometer-battery-charging-at = Charging at
 barometer-battery-drawing = Drawing
 barometer-battery-health = Health

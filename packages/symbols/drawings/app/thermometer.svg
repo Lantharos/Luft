@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+	<g class="ink">
+		<rect x="5.25" y="0.9" width="5.5" height="11" rx="2.75"/>
+		<circle cx="8" cy="11.4" r="3.75"/>
+	</g>
+	<g class="cut">
+		<rect x="6.75" y="2.4" width="2.5" height="9" rx="1.25"/>
+		<circle cx="8" cy="11.4" r="2.35"/>
+	</g>
+	<g class="shade">
+		<rect x="7.25" y="5.6" width="1.5" height="6" rx="0.75"/>
+		<circle cx="8" cy="11.4" r="1.6"/>
+	</g>
+</svg>

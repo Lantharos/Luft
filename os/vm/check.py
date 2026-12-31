@@ -295,7 +295,7 @@ def packages(check: Check, _: argparse.Namespace):
     check.open_settings()
     install(check, "figlet")
     kestrel = check.output(f"pgrep -u {USER} -x kestrel")
-    settings = check.output(f"pgrep -u {USER} -o -f {SETTINGS_PROGRAM}")
+    settings = check.output(f"pgrep -u {USER} -o -x settings")
     if not (runs_from_before(check, kestrel, "/usr/bin/kestrel") and runs_from_before(check, settings, SETTINGS_PROGRAM)):
         raise MachineError("Kestrel or Settings runs from the /usr now mounted, so the merges changed nothing to check")
     check.log(f"Kestrel and Settings run from earlier /usr mounts: {check.output(f'readlink /proc/{settings}/exe')}")

@@ -42,14 +42,23 @@ async fn watch(out: Sender, commands: async_channel::Receiver<Layout>) {
             let _ = dirty.try_send(());
         },
     );
+    out.send("settings.displays.applying", &false);
     loop {
         out.send("settings.display", &read(&connection).await);
-        tokio::select! {
-            _ = changed.recv() => {},
-            command = commands.recv() => {
-                let Ok(layout) = command else { break };
-                let ok = layout.apply(&connection).await;
-                out.send("settings.error", &!ok);
+        loop {
+            let layout = tokio::select! {
+                _ = changed.recv() => break,
+                command = commands.recv() => match command {
+                    Ok(layout) => layout,
+                    Err(_) => return,
+                },
+            };
+            out.send("settings.displays.applying", &true);
+            let applied = layout.apply(&connection).await;
+            out.send("settings.displays.applying", &false);
+            out.send("settings.error", &!applied);
+            if applied {
+                break;
             }
         }
     }

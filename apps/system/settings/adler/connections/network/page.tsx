@@ -121,7 +121,9 @@ export function NetworkPage({ editProfile }: Navigation) {
     const network = wireless();
     const link = wired();
     if (network)
-      return t("settings-network-link-connected") + " · " + t("settings-network-security-" + network.security);
+      return secured(network.security)
+        ? t("settings-network-link-connected") + " · " + t("settings-network-security-" + network.security)
+        : t("settings-network-link-connected");
     if (link)
       return link.speed
         ? t("settings-network-wired-connected", { speed: speed(link.speed) })

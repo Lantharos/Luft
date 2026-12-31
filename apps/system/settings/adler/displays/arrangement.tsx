@@ -1,4 +1,4 @@
-import { createMemo, createSignal, post, type Accessor } from "@lantharos/adler";
+import { createMemo, createSignal, feed, post, type Accessor } from "@lantharos/adler";
 import {
   Button,
   colors,
@@ -15,7 +15,18 @@ import {
 } from "@luft/kontur";
 import { change, read } from "../shared/controls";
 import { computer } from "../shared/system";
-import { closest, parse, resolution, scales, tidy, type Display, type DisplayState, type Mode } from "./model";
+import {
+  apart,
+  closest,
+  parse,
+  reshape,
+  resolution,
+  scales,
+  turnOn,
+  type Display,
+  type DisplayState,
+  type Mode,
+} from "./model";
 import { Stage } from "./stage";
 
 const SCALES_SHOWN = 6;
@@ -107,6 +118,7 @@ function TouchTaskbar({ head }: { head: Display }) {
 
 /** Changes stay a draft until they’re applied, since a wrong one can leave the screen dark. */
 export function Arrangement({ state: [serial, rotatesItself, heads] }: { state: DisplayState }) {
+  const applying = feed<boolean>("settings.displays.applying");
   const original = heads.map(parse);
   const [draft, setDraft] = createSignal(original);
   const [selected, select] = createSignal(original.find((head) => head.enabled)!.id);
@@ -117,8 +129,7 @@ export function Arrangement({ state: [serial, rotatesItself, heads] }: { state: 
   const common = original[0]!.modes.filter((mode) =>
     original.every((head) => head.modes.some((other) => resolution(other) === resolution(mode) && !other.variable)),
   );
-  const stage = (id: string, patch: Partial<Display>) =>
-    setDraft(tidy(draft().map((head) => (head.id === id ? { ...head, ...patch } : head))));
+  const stage = (id: string, patch: Partial<Display>) => setDraft(reshape(draft(), id, patch));
 
   function mirror(wanted: Mode) {
     const lead = active()[0]!;
@@ -146,7 +157,9 @@ export function Arrangement({ state: [serial, rotatesItself, heads] }: { state: 
     draft() !== original && (
       <view class="items-center gap-2">
         <Button label={t("settings-display-reset")} onClick={() => setDraft(original)} />
-        {!computer().preview && <Button label={t("settings-display-apply")} primary onClick={apply} />}
+        {!computer().preview && (
+          <Button label={t("settings-display-apply")} primary busy={() => !!applying()} onClick={apply} />
+        )}
       </view>
     );
 
@@ -205,9 +218,13 @@ function Options({ original, draft, setDraft, active, mirrored, select, head, co
     if (variable) change({ "luft.variable-refresh": choice });
     if (variable !== mode.variable) use(variants.find((other) => other.hz === mode.hz && other.variable === variable)!);
   };
-  const enable = (id: string, enabled: boolean) => {
-    stage(id, { enabled });
-    select(enabled ? id : active()[0]!.id);
+  const turnOff = () => {
+    stage(head.id, { enabled: false });
+    select(active()[0]!.id);
+  };
+  const enable = (id: string) => {
+    setDraft(turnOn(draft(), id));
+    select(id);
   };
   return (
     <Tiles columns={3} narrowest={190} fill>
@@ -260,24 +277,19 @@ function Options({ original, draft, setDraft, active, mirrored, select, head, co
           onChange={(on) =>
             on
               ? mirror(common.find((mode) => resolution(mode) === resolution(active()[0]!.mode)) ?? common[0]!)
-              : setDraft(tidy(draft()))
+              : setDraft(apart(draft(), original))
           }
         />
       )}
       {alone && active().length > 1 && (
-        <ToggleTile
-          icon="power"
-          label={t("settings-display-use")}
-          checked={() => true}
-          onChange={() => enable(head.id, false)}
-        />
+        <ToggleTile icon="power" label={t("settings-display-use")} checked={() => true} onChange={turnOff} />
       )}
       {alone && !head.builtin && head.direct && <TouchTaskbar head={head} />}
       {alone &&
         draft()
           .filter(({ enabled }) => !enabled)
           .map(({ id, name }) => (
-            <ToggleTile icon="monitor-x" label={name} checked={() => false} onChange={() => enable(id, true)} />
+            <ToggleTile icon="monitor-x" label={name} checked={() => false} onChange={() => enable(id)} />
           ))}
     </Tiles>
   );

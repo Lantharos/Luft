@@ -1,4 +1,4 @@
-import { createSignal } from "@lantharos/adler";
+import { createSignal, type Accessor } from "@lantharos/adler";
 import { Button, bytes, Dialog, IconButton, NavTile, openDialog, Section, Sections, t, ToggleTile } from "@luft/kontur";
 import { preview, type Response } from "../store/data.ts";
 import type { Send } from "./panel.tsx";
@@ -23,41 +23,52 @@ const driveName = (drive: Drive) => drive.label || t("app-places-drive-unnamed",
 
 interface GiveProps {
   name: string;
-  available: Response<Drive[]>;
+  available: Accessor<Response<Drive[]>>;
   give: (drive: Drive) => void;
   close: () => void;
 }
 
-function Give({ name, available: { data, error }, give, close }: GiveProps) {
+function Give({ name, available, give, close }: GiveProps) {
   const [readOnly, limit] = createSignal(true);
   return (
     <Dialog title={t("app-places-give-title", { name })} onClose={close}>
-      {data?.length ? (
-        <>
-          <ToggleTile icon="eye" label={t("app-places-read-only-switch")} checked={readOnly} onChange={limit} />
-          <view class="flex-col gap-2">
-            {data.map((drive) => (
-              <NavTile
-                icon="hard-drive"
-                label={driveName(drive)}
-                value={drive.label && bytes(drive.size)}
-                onClick={() => {
-                  close();
-                  give({ ...drive, readOnly: readOnly() });
-                }}
-              />
-            ))}
-          </view>
-        </>
-      ) : (
-        <view class="text-body text-muted">{error ?? t("app-places-no-drives")}</view>
-      )}
+      {() => {
+        const { data, error } = available();
+        return data?.length ? (
+          <>
+            <ToggleTile icon="eye" label={t("app-places-read-only-switch")} checked={readOnly} onChange={limit} />
+            <view class="flex-col gap-2">
+              {data.map((drive) => (
+                <NavTile
+                  icon="hard-drive"
+                  label={driveName(drive)}
+                  value={drive.label && bytes(drive.size)}
+                  onClick={() => {
+                    close();
+                    give({ ...drive, readOnly: readOnly() });
+                  }}
+                />
+              ))}
+            </view>
+          </>
+        ) : (
+          <view class="text-body text-muted">{error ?? t("app-places-no-drives")}</view>
+        );
+      }}
     </Dialog>
   );
 }
 
+interface LocationsProps {
+  name: string;
+  data: Places;
+  /** The drives there are to give, which can change while someone chooses. */
+  available: Accessor<Response<Drive[]>>;
+  send: Send;
+}
+
 /** The drives and folders an app was given on top of what its sandbox allows. */
-export function Locations({ name, data, send }: { name: string; data: Places; send: Send }) {
+export function Locations({ name, data, available, send }: LocationsProps) {
   const off = () => !!preview();
   const place = (icon: string, label: string, notes: (string | false)[], stop: () => void) => (
     <NavTile
@@ -83,7 +94,7 @@ export function Locations({ name, data, send }: { name: string; data: Places; se
             disabled={off}
             onClick={() =>
               openDialog((close) => (
-                <Give name={name} available={data.available} give={(drive) => send("give", drive)} close={close} />
+                <Give name={name} available={available} give={(drive) => send("give", drive)} close={close} />
               ))
             }
           />

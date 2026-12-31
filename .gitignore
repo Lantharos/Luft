@@ -5,6 +5,7 @@
 /kestrel/build/
 /kestrel/install/
 /kestrel/run/
+/packages/ghostty/out/
 
 target/
 dist/

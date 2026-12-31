@@ -20,6 +20,7 @@ ui-edit-select-all = Select all
 ui-edit-add-to-dictionary = Add to dictionary
 # The Control key, before a shortcut's letter in a menu, as in Ctrl+C
 ui-key-ctrl = Ctrl
+ui-key-shift = Shift
 
 ## Settings rows
 

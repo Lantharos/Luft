@@ -30,6 +30,25 @@ export function bytes(value: number) {
   return formatter.format(value);
 }
 
+const lengths = new Intl.DurationFormat(formats, { style: "narrow" });
+
+/** How long something took, from its seconds, in the two largest units that say something. */
+export function duration(seconds: number) {
+  const total = Math.max(0, Math.round(seconds));
+  const parts = [
+    ["days", Math.floor(total / 86400)],
+    ["hours", Math.floor(total / 3600) % 24],
+    ["minutes", Math.floor(total / 60) % 60],
+    ["seconds", total % 60],
+  ] as const;
+  const first = Math.max(
+    0,
+    parts.findIndex(([, count]) => count),
+  );
+  const shown = total ? parts.slice(first, first + 2).filter(([, count]) => count) : [["seconds", 0] as const];
+  return lengths.format(Object.fromEntries(shown));
+}
+
 const spans: [Intl.RelativeTimeFormatUnit, number][] = [
   ["day", 86400],
   ["hour", 3600],

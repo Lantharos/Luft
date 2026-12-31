@@ -46,7 +46,7 @@ The session identifies as `Luft:GNOME`, since Chromium and Electron apps keep th
 
 ## The apps
 
-Settings, Rover and Schelf are native apps written with [Adler](/build/adler/) and its interface kit, [Kontur](/build/kontur/). Their programs are in `/usr/lib/luft/apps`. The other apps are built with [Sabine](https://github.com/Lantharos/Sabine): a Svelte interface on a Rust native side, running on a system-wide web runtime that ships in the image, so no app prepares anything on first launch. [Writing a Luft app](/build/writing-apps/) starts one, and [Opening Settings and Keyboards](/build/links/) has the links any app can use to open their pages.
+Settings, Rover, Schelf and Terminal are native apps written with [Adler](/build/adler/) and its interface kit, [Kontur](/build/kontur/). Their programs are in `/usr/lib/luft/apps`. The other apps are built with [Sabine](https://github.com/Lantharos/Sabine): a Svelte interface on a Rust native side, running on a system-wide web runtime that ships in the image, so no app prepares anything on first launch. [Writing a Luft app](/build/writing-apps/) starts one, and [Opening Settings and Keyboards](/build/links/) has the links any app can use to open their pages.
 
 | Package | Provides |
 | --- | --- |

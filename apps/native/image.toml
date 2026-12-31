@@ -2,6 +2,7 @@ part = "native"
 sources = [
     "desktop/versions.env",
     "desktop/stack/checkout.sh",
+    "packages/ghostty",
     "packages/i18n",
     "packages/kontur",
     "packages/symbols",

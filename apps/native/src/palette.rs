@@ -8,12 +8,26 @@ use crate::Sender;
 
 const SERVICE: &str = "com.lantharos.Roof.Appearance";
 
+/// The colour behind an app's content.
+pub fn surface(colors: &HashMap<String, String>, dark: bool) -> Option<&String> {
+    let surface = colors.get("surface")?;
+    if dark && !is_black(surface)? {
+        colors.get("surfaceContainer")
+    } else {
+        Some(surface)
+    }
+}
+
+fn is_black(surface: &str) -> Option<bool> {
+    Some(surface.parse::<OpaqueColor<Oklch>>().ok()?.components[0] == 0.0)
+}
+
 fn scheme(proxy: &DBusProxy, key: &str) -> Option<Value> {
     let colors = proxy
         .cached_property(key)?
         .get::<HashMap<String, String>>()?;
     let surface = colors.get("surface")?;
-    let black = surface.parse::<OpaqueColor<Oklch>>().ok()?.components[0] == 0.0;
+    let black = is_black(surface)?;
     let primary = colors.get("primary")?;
     let [light, chroma, hue] = primary.parse::<OpaqueColor<Oklch>>().ok()?.components;
     let plate = |offset: f32, saturation: f32| {
@@ -29,7 +43,7 @@ fn scheme(proxy: &DBusProxy, key: &str) -> Option<Value> {
         "accent": primary,
         "secondary": colors.get("secondary")?,
         "tertiary": colors.get("tertiary")?,
-        "surface": colors.get(if key == "DarkColors" && !black { "surfaceContainer" } else { "surface" })?,
+        "surface": self::surface(&colors, key == "DarkColors")?,
         "recess": colors.get(if black { "surfaceContainer" } else if key == "DarkColors" { "surfaceDim" } else { "surfaceContainerLow" })?,
         "popup": colors.get(if key == "DarkColors" { "surfaceContainerHighest" } else { "surfaceContainerLowest" })?,
         "pressed": colors.get(if key == "DarkColors" { "surfaceVariant" } else { "surfaceContainerLowest" })?,

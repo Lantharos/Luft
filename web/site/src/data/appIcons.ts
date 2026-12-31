@@ -1,3 +1,3 @@
-const icons = import.meta.glob<string>('../../../../apps/*/*/public/favicon.svg', { eager: true, query: '?no-inline', import: 'default' });
+const icons = import.meta.glob<string>(['../../../../apps/*/*/public/favicon.svg', '../../../../apps/*/*/data/com.lantharos.*.svg'], { eager: true, query: '?no-inline', import: 'default' });
 
-export const appIcon = (id: string) => Object.entries(icons).find(([path]) => path.split('/').at(-3) === id)?.[1];
+export const appIcon = (id: string) => Object.entries(icons).find(([path]) => path.endsWith(`/${id}/public/favicon.svg`) || path.endsWith(`/com.lantharos.${id}.svg`))?.[1];

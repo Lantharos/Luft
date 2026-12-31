@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+GenericName=Terminal
+Exec=terminal %U
+Icon=com.lantharos.terminal
+Keywords=terminal;console;shell;command line;command prompt;cmd;powershell;prompt;cli;tty;bash;zsh;fish;xterm;konsole;ptyxis;
+Categories=System;TerminalEmulator;
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.lantharos.terminal

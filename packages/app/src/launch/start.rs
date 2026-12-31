@@ -13,9 +13,20 @@ fn not_opened(error: String) -> glib::Error {
     glib::Error::new(gio::IOErrorEnum::Failed, &error)
 }
 
+/// The app for the scheme comes first, because looking at the file itself would
+/// ask the website for a web link.
+fn handler(uri: &str) -> Result<gio::AppInfo, glib::Error> {
+    uri.split_once(':')
+        .filter(|(scheme, _)| !scheme.eq_ignore_ascii_case("file"))
+        .and_then(|(scheme, _)| gio::AppInfo::default_for_uri_scheme(&scheme.to_ascii_lowercase()))
+        .map_or_else(
+            || gio::File::for_uri(uri).query_default_handler(gio::Cancellable::NONE),
+            Ok,
+        )
+}
+
 fn open_here(uri: &str, token: Option<&str>) -> Result<(), glib::Error> {
-    let app = gio::File::for_uri(uri).query_default_handler(gio::Cancellable::NONE)?;
-    start(&app, &[uri], token)
+    start(&handler(uri)?, &[uri], token)
 }
 
 /// Opens `uri` in the person's default app for it. From inside a sandbox the

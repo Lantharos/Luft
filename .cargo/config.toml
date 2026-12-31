@@ -1,3 +1,4 @@
 [env]
 ORT_LIB_PATH = "/usr/lib64"
 ORT_PREFER_DYNAMIC_LINK = "1"
+GHOSTTY_DIR = { value = "packages/ghostty/out", relative = true }

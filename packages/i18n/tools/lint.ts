@@ -19,7 +19,8 @@ const SHARED_BUNDLES: Record<string, string[]> = {
 	setup: ['ui', 'organization'],
 	meet: ['ui'],
 	rover: ['ui', 'rover-desktop'],
-	schelf: ['ui', 'settings']
+	schelf: ['ui', 'settings'],
+	terminal: ['ui']
 };
 const APP_CODE: Record<string, string[]> = {
 	settings: ['apps/system/settings/desktop/src', 'services', 'packages/system'],

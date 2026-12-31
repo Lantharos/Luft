@@ -1,21 +1,35 @@
+use std::collections::BTreeMap;
 use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use adler::{Activation, Feed, Frame, Image, Update};
+use adler::{Activation, Feed, Frame, GridCursor, GridPicture, GridRow, GridUpdate, Image, Update};
 use gio::glib;
 use rustix::event::{EventfdFlags, eventfd};
 use rustix::io::{read, write};
+
+/// What changed in a grid since it was last shown.
+#[derive(Default)]
+struct Grid {
+    rows: u16,
+    changed: BTreeMap<u16, GridRow>,
+    cursor: Option<GridCursor>,
+    pictures: Option<Vec<GridPicture>>,
+}
 
 #[derive(Default)]
 struct Pending {
     activation: Option<Activation>,
     updates: Vec<Update>,
     frames: Vec<Frame>,
+    grids: BTreeMap<u32, Grid>,
 }
 
 impl Pending {
     fn is_empty(&self) -> bool {
-        self.updates.is_empty() && self.frames.is_empty() && self.activation.is_none()
+        self.updates.is_empty()
+            && self.frames.is_empty()
+            && self.grids.is_empty()
+            && self.activation.is_none()
     }
 }
 
@@ -59,6 +73,18 @@ impl Sender {
         });
     }
 
+    pub fn grid(&self, update: GridUpdate) {
+        self.queue(|pending| {
+            let grid = pending.grids.entry(update.grid).or_default();
+            grid.rows = update.rows;
+            grid.cursor = update.cursor;
+            grid.changed.extend(update.changed);
+            if update.pictures.is_some() {
+                grid.pictures = update.pictures;
+            }
+        });
+    }
+
     fn queue(&self, add: impl FnOnce(&mut Pending)) {
         let mut pending = self.0.pending.lock().unwrap();
         let wake = pending.is_empty();
@@ -74,6 +100,7 @@ pub struct Bridge {
     changes: Option<crate::session::Changes>,
     pub sender: Sender,
     frames: Vec<Frame>,
+    grids: BTreeMap<u32, Grid>,
     commands: async_channel::Sender<(String, String)>,
 }
 
@@ -109,6 +136,7 @@ impl Bridge {
             sender,
             commands,
             frames: Vec::new(),
+            grids: BTreeMap::new(),
         })
     }
 }
@@ -138,11 +166,35 @@ impl Feed for Bridge {
         }
         self.activation = pending.activation.take();
         std::mem::swap(&mut self.frames, &mut pending.frames);
+        std::mem::swap(&mut self.grids, &mut pending.grids);
         std::mem::take(&mut pending.updates)
     }
 
     fn frames(&mut self) -> Vec<Frame> {
         std::mem::take(&mut self.frames)
+    }
+
+    fn grids(&mut self) -> Vec<GridUpdate> {
+        std::mem::take(&mut self.grids)
+            .into_iter()
+            .map(
+                |(
+                    grid,
+                    Grid {
+                        rows,
+                        changed,
+                        cursor,
+                        pictures,
+                    },
+                )| GridUpdate {
+                    grid,
+                    rows,
+                    changed: changed.into_iter().collect(),
+                    cursor,
+                    pictures,
+                },
+            )
+            .collect()
     }
 
     /// A topic that starts with `activate:` gets an activation token in its value, for opening

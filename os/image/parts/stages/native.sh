@@ -13,13 +13,16 @@ source "$luft/os/image/parts/stages/programs.sh"
 ln -sfn "$work/adler" "$work/kestrel" "$(dirname "$luft")"
 "$luft/os/image/parts/stages/packages.sh" "$luft"
 "$luft/os/image/parts/stages/packages.sh" "$luft/apps/native"
+mkdir -p "$work/ghostty"
+ln -sfn "$work/ghostty" "$luft/packages/ghostty/out"
+"$luft/packages/ghostty/build.sh"
 (
   cd "$luft/apps/native"
   cargo build --release --locked --bin luft-apps
 )
 apps="$destdir/usr/lib/luft/apps"
 stage_programs "usr/lib/luft/apps" luft-apps
-for app in settings rover schelf; do
+for app in settings rover schelf terminal; do
   mkdir "$apps/com.lantharos.$app"
   ln "$apps/luft-apps" "$apps/com.lantharos.$app/$app"
 done

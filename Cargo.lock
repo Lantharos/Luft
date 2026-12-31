@@ -12174,23 +12174,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "terminal"
-version = "0.1.0"
-dependencies = [
- "base64 0.23.1",
- "dirs",
- "luft-app",
- "luft-i18n",
- "parking_lot 0.13.0",
- "rustix",
- "sabine",
- "serde",
- "specta",
- "uzers",
- "zbus 6.9.0",
-]
-
-[[package]]
 name = "terminal_size"
 version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"

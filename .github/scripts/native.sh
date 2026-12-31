@@ -7,6 +7,7 @@ for name in adler kestrel; do
   [[ -e "../$name" ]] || ln -s "$work/$name" "../$name"
 done
 
+packages/ghostty/build.sh
 bun install --frozen-lockfile
 cd apps/native
 bun install --frozen-lockfile

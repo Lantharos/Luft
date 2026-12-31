@@ -65,7 +65,7 @@ at_startup() {
 kiosk_runs_only_its_app() {
   eventually "the kiosk runs its app" runs kiosk /usr/lib/sabine/org.example.Signage/run
   eventually "the kiosk can't run other apps" refused kiosk /usr/lib/sabine/org.example.Other/run
-  refused kiosk /usr/lib/sabine/com.lantharos.terminal/terminal || fail "the kiosk can run Terminal"
+  refused kiosk /usr/lib/luft/apps/com.lantharos.terminal/terminal || fail "the kiosk can run Terminal"
   refused kiosk /usr/lib/luft/apps/com.lantharos.settings/settings || fail "the kiosk can run Settings"
   refused kiosk /usr/lib/luft/apps/com.lantharos.rover/rover || fail "the kiosk can run Rover"
   refused kiosk "$flatpak" || fail "the kiosk can run a Flatpak it isn't allowed"
@@ -81,7 +81,7 @@ one_app_runs_only_its_apps() {
   runs desk "$own/org.example.Pos/install/run" || fail "a one-app account can't run its app from the store"
   refused desk /usr/lib/sabine/org.example.Other/run || fail "a one-app account runs another app"
   refused desk "$own/org.example.Store/install/run" || fail "a one-app account runs another store app it installed"
-  refused desk /usr/lib/sabine/com.lantharos.terminal/terminal || fail "a one-app account can run Terminal"
+  refused desk /usr/lib/luft/apps/com.lantharos.terminal/terminal || fail "a one-app account can run Terminal"
   allowed desk /usr/lib/luft/apps/com.lantharos.rover/rover || fail "a one-app account choosing files in Documents can't run Rover's chooser"
   allowed desk /usr/lib/luft/apps/com.lantharos.settings/settings --version || fail "a one-app account can't run Settings"
   refused desk "$flatpak" || fail "a one-app account runs a Flatpak it isn't allowed"
@@ -97,16 +97,16 @@ no_way_out_without_an_administrator() {
     denied desk "$method" || fail "a one-app account gets past $method without an administrator"
   done
   [[ ! -e /run/luft/kiosk/left ]] || fail "the kiosk was left without an administrator"
-  refused desk /usr/lib/sabine/com.lantharos.terminal/terminal || fail "a one-app account was unlocked without an administrator"
+  refused desk /usr/lib/luft/apps/com.lantharos.terminal/terminal || fail "a one-app account was unlocked without an administrator"
   say "ok: nothing gets out of the kiosk or a one-app session without an administrator"
 }
 
 administrator_unlocks() {
   printf 'polkit.addRule(function (action, subject) {\n    if (action.id == "com.lantharos.kiosk.manage" && subject.user == "desk") {\n        return polkit.Result.YES;\n    }\n});\n' > "$rules"
   eventually "an administrator unlocks the one-app account" as desk busctl call "${kiosk[@]}" Unlock
-  eventually "an unlocked account runs every app" allowed desk /usr/lib/sabine/com.lantharos.terminal/terminal --version
+  eventually "an unlocked account runs every app" allowed desk /usr/lib/luft/apps/com.lantharos.terminal/terminal
   as desk busctl call "${kiosk[@]}" Lock || fail "the account can't lock itself again"
-  eventually "a locked account is confined again" refused desk /usr/lib/sabine/com.lantharos.terminal/terminal
+  eventually "a locked account is confined again" refused desk /usr/lib/luft/apps/com.lantharos.terminal/terminal
   rm "$rules"
   say "ok: an administrator lets a one-app account out until it locks again"
 }

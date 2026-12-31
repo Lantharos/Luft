@@ -17,6 +17,7 @@ asks:
   - { ask: ps1, to: the-prompt }
   - { ask: fastfetch, to: the-prompt }
   - { ask: neofetch, to: the-prompt }
+  - { ask: pictures in terminal, to: what-it-does }
   - { ask: terminal transparency, to: preferences }
   - { ask: copy paste in terminal, to: keyboard-shortcuts }
 ---
@@ -28,6 +29,8 @@ Terminal follows your accent, light or dark style, monospace font and text size,
 
 - Tabs and split panes with draggable dividers. New tabs and panes open in the folder you're in.
 - Jump between prompts, and get a notification when a long command finishes while you're elsewhere.
+- A command stays on top, with how long it's been running, when its output is longer than the window. Click it to go back to where it started. A red dot marks the ones that failed.
+- Pictures and animations from programs that show them, such as `kitten icat`, `chafa` and `yazi`.
 - Find, with match case and regular expressions.
 - <kbd>Ctrl</kbd>+click opens links, including ones programs mark up themselves, such as `ls --hyperlink`.
 - Drop files or folders onto a terminal to type their paths, quoted where needed.
@@ -47,7 +50,7 @@ Setting `PS1` in `~/.bashrc` replaces it with your own.
 
 ## Preferences
 
-Style, text size, a see-through background and how see-through it is, the cursor's shape and blinking, how much history to keep, which shell to start, and copying text as soon as it's selected.
+Style, text size, how see-through the background is, the cursor's shape and blinking, how much history to keep, which shell to start, and copying text as soon as it's selected.
 
 ## Keyboard shortcuts
 
@@ -62,7 +65,7 @@ Style, text size, a see-through background and how see-through it is, the cursor
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> / <kbd>V</kbd> | Copy, paste |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | Find |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Up</kbd> / <kbd>Down</kbd> | Previous, next prompt |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> | Clear the history |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> | Clear everything above the prompt |
 | <kbd>Ctrl</kbd>+<kbd>,</kbd> | Preferences |
 
 From the command line, `terminal --working-directory ~/Projects` starts in a folder and `terminal -e ssh example.org` runs a command. If Terminal is already open, these open a new tab.

@@ -1,181 +1,147 @@
-import { createSignal, tone, type Accessor } from "@lantharos/adler";
-import { colors, Dialog, PictureTile, SelectTile, SliderTile, Tiles, ToggleTile } from "@luft/kontur";
-import { Cursor, Grid, type CursorShape } from "../grid.tsx";
-import { ink } from "../palette.ts";
-import type { Line } from "../sample.ts";
+import { tone } from "@lantharos/adler";
+import {
+  colors,
+  Dialog,
+  openDialog,
+  percent,
+  PictureTile,
+  SelectTile,
+  SliderTile,
+  t,
+  Tiles,
+  ToggleTile,
+} from "@luft/kontur";
+import { system } from "../workspace/workspace.ts";
+import { Cursor, Preview } from "./preview.tsx";
+import { change, settings, TEXT_SIZES, type Settings } from "./settings.ts";
 
-type Look = "desktop" | "light" | "dark";
+const HISTORY = [1_000, 10_000, 100_000];
+const CLEAREST = 0.8;
 
-const preview: Line[] = [
-  {
-    spans: [
-      { text: "~/Pictures", color: ink.blue, weight: 700 },
-      { text: " › ", color: ink.muted },
-      { text: "ls", color: ink.green, weight: 600 },
-    ],
-  },
-  {
-    spans: [
-      { text: "durrës.jpg  ", color: ink.magenta },
-      { text: "notes.txt  ", color: ink.text },
-      { text: "summer", color: ink.blue, weight: 700 },
-    ],
-  },
-  {
-    spans: [
-      { text: "~/Pictures", color: ink.blue, weight: 700 },
-      { text: " › ", color: ink.muted },
-    ],
-  },
-];
+const SHADES = { light: "#fbfbf9", dark: "#1f1f1f" };
+const INKS = { light: ["#1f6bb0", "#33793a", "#2a2a27"], dark: ["#73aceb", "#7aba7c", "#e4e4de"] };
 
-function Mini({ look }: { look: Look }) {
-  const shades = { light: "#fbfbf9", dark: "#1f1f1f" };
-  const inks = { light: ["#1f6bb0", "#33793a", "#2a2a27"], dark: ["#73aceb", "#7aba7c", "#e4e4de"] };
+const name = (path: string) => path.split("/").at(-1)!;
+
+function Mini({ scheme }: { scheme: Settings["scheme"] }) {
   const half = (side: "light" | "dark") => (
-    <view class="grow w-0 h-full flex-col gap-[5px] pt-[9px] pl-2 overflow-hidden" style={{ background: shades[side] }}>
-      {[22, 30, 15].map((width, i) => (
-        <view class="h-[3px] shrink-0 rounded-full" style={{ width, background: inks[side][i] }} />
+    <view class="grow w-0 h-full flex-col gap-[5px] pt-[9px] pl-2 overflow-hidden" style={{ background: SHADES[side] }}>
+      {[22, 30, 15].map((width, index) => (
+        <view class="h-[3px] shrink-0 rounded-full" style={{ width, background: INKS[side][index] }} />
       ))}
     </view>
   );
   return (
     <view class="overflow-hidden rounded-small" style={{ width: 74, height: 46 }}>
-      {look !== "dark" && half("light")}
-      {look !== "light" && half("dark")}
+      {scheme !== "dark" && half("light")}
+      {scheme !== "light" && half("dark")}
       <view class="absolute inset-0 rounded-small" style={{ borderWidth: 1, borderColor: colors.line }} />
     </view>
   );
 }
 
-function Preview({
-  size,
-  shape,
-  clear,
-}: {
-  size: Accessor<number>;
-  shape: Accessor<CursorShape>;
-  clear: Accessor<number>;
-}) {
-  const veil = (alpha: number) =>
-    Math.round(alpha * 255)
-      .toString(16)
-      .padStart(2, "0");
+function Preferences({ onClose }: { onClose: () => void }) {
+  const history = [...new Set([...HISTORY, settings().scrollback])].sort((a, b) => a - b);
   return (
-    <view class="rounded-group overflow-hidden shrink-0" style={{ height: 118 }}>
-      <image
-        class="absolute inset-0 size-full"
-        fit="cover"
-        src="/usr/share/backgrounds/luft/Luft/Night.jpg"
-        style={() => ({ opacity: clear() > 0 ? 1 : 0 })}
-      />
-      <view
-        class="grow flex-col justify-center"
-        style={() => ({ background: tone(colors.surface) + veil(1 - clear()) })}
-      >
-        {() => <Grid lines={preview} size={(size() * 4) / 3} shape={shape()} focused={() => true} />}
-      </view>
-    </view>
-  );
-}
-
-export function Preferences({ onClose }: { onClose: () => void }) {
-  const [look, setLook] = createSignal<Look>("desktop");
-  const [shape, setShape] = createSignal<CursorShape>("block");
-  const [size, setSize] = createSignal(10);
-  const [clear, setClear] = createSignal(0.25);
-  const [blink, setBlink] = createSignal(false);
-  const [copy, setCopy] = createSignal(false);
-  const [read, setRead] = createSignal(false);
-  const [shell, setShell] = createSignal("");
-  const [history, setHistory] = createSignal(10000);
-  return (
-    <Dialog title="Preferences" size="large" onClose={onClose}>
+    <Dialog title={t("terminal-preferences")} size="large" onClose={onClose}>
       <view class="flex-col gap-2">
-        <Preview size={size} shape={shape} clear={clear} />
+        <Preview />
         <Tiles>
           <PictureTile
-            label="Style"
-            current={look}
+            label={t("terminal-style")}
+            current={() => settings().scheme}
             options={[
-              ["desktop", "Desktop"],
-              ["light", "Light"],
-              ["dark", "Dark"],
+              ["system", t("terminal-style-desktop")],
+              ["light", t("terminal-style-light")],
+              ["dark", t("terminal-style-dark")],
             ]}
-            choose={setLook}
-            picture={(id) => <Mini look={id} />}
+            choose={(scheme) => change({ scheme })}
+            picture={(scheme) => <Mini scheme={scheme} />}
           />
           <PictureTile
-            label="Cursor"
-            current={shape}
+            label={t("terminal-cursor")}
+            current={() => settings().cursorStyle}
             options={[
-              ["block", "Block"],
-              ["bar", "Bar"],
-              ["underline", "Underline"],
+              ["block", t("terminal-cursor-block")],
+              ["bar", t("terminal-cursor-bar")],
+              ["underline", t("terminal-cursor-underline")],
             ]}
-            choose={setShape}
-            picture={(id) => (
+            choose={(cursorStyle) => change({ cursorStyle })}
+            picture={(shape) => (
               <view class="h-[46px] items-center gap-[3px]">
-                <view style={{ family: "mono", fontSize: 21, color: ink.muted }}>a</view>
-                <Cursor shape={id} size={20} focused />
+                <view class="text-muted" style={{ family: "mono", fontSize: 21 }}>
+                  a
+                </view>
+                {() => <Cursor shape={shape} size={20} color={tone(colors.text)} />}
               </view>
             )}
           />
           <SliderTile
-            label="Text size"
-            current={size}
-            min={7}
-            max={20}
+            label={t("terminal-text-size")}
+            current={() => settings().fontSize}
+            min={TEXT_SIZES.least}
+            max={TEXT_SIZES.most}
             step={1}
-            apply={setSize}
-            format={(value) => `${value} pt`}
+            apply={(fontSize) => change({ fontSize })}
+            format={(size) => t("terminal-text-size-points", { size })}
           />
           <SliderTile
-            label="See-through"
-            current={clear}
+            label={t("terminal-see-through")}
+            current={() => settings().seeThrough}
             min={0}
-            max={0.8}
+            max={CLEAREST}
             step={0.05}
-            apply={setClear}
-            format={(value) => (value ? `${Math.round(value * 100)}%` : "Off")}
+            apply={(seeThrough) => change({ seeThrough })}
+            format={(clear) => (clear ? percent(clear) : t("terminal-see-through-off"))}
           />
         </Tiles>
         <Tiles columns={3} narrowest={150}>
-          <ToggleTile tall icon="insert-text" label="Blinking cursor" checked={blink} onChange={setBlink} />
-          <ToggleTile tall icon="copy" label="Copy on select" checked={copy} onChange={setCopy} />
+          <ToggleTile
+            tall
+            icon="insert-text"
+            label={t("terminal-cursor-blink")}
+            checked={() => settings().cursorBlink}
+            onChange={(cursorBlink) => change({ cursorBlink })}
+          />
+          <ToggleTile
+            tall
+            icon="copy"
+            label={t("terminal-copy-on-select")}
+            checked={() => settings().copyOnSelect}
+            onChange={(copyOnSelect) => change({ copyOnSelect })}
+          />
           <ToggleTile
             tall
             icon="clipboard-paste"
-            label="Programs can read copied text"
-            checked={read}
-            onChange={setRead}
+            label={t("terminal-clipboard-reads")}
+            checked={() => settings().clipboardReads}
+            onChange={(clipboardReads) => change({ clipboardReads })}
           />
         </Tiles>
         <Tiles>
           <SelectTile
             icon="terminal"
-            label="Shell"
-            current={shell}
+            label={t("terminal-shell")}
+            current={() => settings().shell ?? ""}
             options={[
-              ["", "bash, your default"],
-              ["zsh", "zsh"],
-              ["fish", "fish"],
+              ["", t("terminal-shell-default", { shell: name(system().defaultShell) })],
+              ...system().shells.map((shell) => [shell, name(shell)] as const),
             ]}
-            choose={setShell}
+            choose={(shell) => change({ shell: shell || null })}
           />
           <SelectTile
             icon="history"
-            label="History"
-            current={history}
-            options={[
-              [1000, "1,000 lines"],
-              [10000, "10,000 lines"],
-              [100000, "100,000 lines"],
-            ]}
-            choose={setHistory}
+            label={t("terminal-history")}
+            current={() => settings().scrollback}
+            options={history.map((count) => [count, t("terminal-history-lines", { count })] as const)}
+            choose={(scrollback) => change({ scrollback })}
           />
         </Tiles>
       </view>
     </Dialog>
   );
+}
+
+export function openPreferences() {
+  openDialog((close) => <Preferences onClose={close} />);
 }

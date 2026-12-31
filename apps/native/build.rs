@@ -22,7 +22,9 @@ fn main() {
         println!("cargo::rerun-if-changed={path}");
     }
     println!("cargo::rustc-link-arg-bins=-Wl,-z,pack-relative-relocs");
-    let apps = ["settings", "rover", "schelf", "terminal", "chooser", "kontur"];
+    let apps = [
+        "settings", "rover", "schelf", "terminal", "chooser", "kontur",
+    ];
     for app in &apps[..4] {
         println!("cargo::rerun-if-changed=../system/{app}/adler");
     }

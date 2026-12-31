@@ -1,1 +1,8 @@
-part = "app-terminal"
+part = "native"
+
+[files]
+"/usr/share/applications/" = ["data/com.lantharos.terminal.desktop"]
+"/usr/share/icons/hicolor/scalable/apps/" = ["data/com.lantharos.terminal.svg"]
+
+[links]
+"/usr/bin/terminal" = "../lib/luft/apps/com.lantharos.terminal/terminal"

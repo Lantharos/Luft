@@ -2,14 +2,11 @@
 
 ## Tabs
 
-terminal-tabs = Tabs
-# A tab whose shell hasn't named its folder or program yet
+# A tab whose shell is in the home folder, or hasn't named its folder yet
 terminal-tab-untitled = Terminal
 terminal-tab-close = Close tab
 terminal-tab-new = New tab
 terminal-preferences = Preferences
-# Shown to Luft while commands still run, such as when shutting down
-terminal-activity-running = Running commands
 
 ## Finding text in a terminal
 
@@ -64,42 +61,35 @@ terminal-paste-confirm = Paste
 # $duration is how long it ran, such as 2m 5s
 terminal-finished = Finished in { $duration }
 terminal-failed = Failed after { $duration }
+# The button that shows the tab the command ran in
+terminal-notice-show = Show
 
 ## Preferences
 
-terminal-appearance = Appearance
 terminal-style = Style
 # Follows the light or dark style of the desktop
 terminal-style-desktop = Desktop
 terminal-style-light = Light
 terminal-style-dark = Dark
-terminal-translucent = See-through background
-terminal-translucent-description = Lets the desktop show through, softly blurred.
-terminal-opacity = Background strength
+# How much of the desktop shows through a terminal
+terminal-see-through = See-through
+terminal-see-through-off = Off
 terminal-text-size = Text size
 # $size is the text size in points
 terminal-text-size-points = { $size } pt
 terminal-cursor = Cursor
-terminal-cursor-shape = Shape
-terminal-cursor-shape-label = Cursor shape
 terminal-cursor-block = Block
 terminal-cursor-bar = Bar
 terminal-cursor-underline = Underline
-# Whether the cursor blinks
-terminal-cursor-blink = Blink
-terminal-behavior = Behavior
+terminal-cursor-blink = Blinking cursor
 terminal-shell = Shell
-terminal-shell-description = New tabs and panes start with this shell.
 # $shell is the name of the account's shell, such as bash
 terminal-shell-default = Default ({ $shell })
 # How many lines of output a terminal keeps
 terminal-history = History
-terminal-history-description = Lines kept to scroll back through.
 terminal-history-lines = { $count ->
     [one] { $count } line
    *[other] { $count } lines
 }
-terminal-copy-on-select = Copy selected text
-terminal-clipboard-reads = Let programs read the clipboard
-terminal-clipboard-reads-description = Including programs on other computers over SSH.
-terminal-done = Done
+terminal-copy-on-select = Copy on select
+terminal-clipboard-reads = Programs can read copied text

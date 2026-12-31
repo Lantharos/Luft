@@ -41,3 +41,4 @@ tpm2-tss-devel
 unzip
 vulkan-headers
 vulkan-loader-devel
+xz

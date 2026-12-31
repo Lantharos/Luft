@@ -17,7 +17,7 @@ import {
 import { LibraryPage } from "./browse/installed.tsx";
 import { Listing } from "./browse/listing.tsx";
 import { SearchPage } from "./browse/search.tsx";
-import { categories, pageTitle, primary, type Collection, type Section } from "./catalog.ts";
+import { categories, pageTitle, primary, searchesInstalled, type Collection, type Section } from "./catalog.ts";
 import { ChangeDialog } from "./developer/change.tsx";
 import { Developer } from "./developer/mode.tsx";
 import { developerSession } from "./developer/session.ts";
@@ -91,7 +91,7 @@ function Store({ parcel }: { parcel: boolean }) {
         icon={icon}
         groupStart={map === categories && index === 0}
         label={t(map === categories ? `category-${id}` : `sidebar-${id}`)}
-        selected={() => page().section === id && !page().query}
+        selected={() => page().section === id && (!page().query || searchesInstalled(page().section))}
         onClick={() => go(id as Section)}
       />
     ));
@@ -99,7 +99,8 @@ function Store({ parcel }: { parcel: boolean }) {
     <Sidebar
       value={() => page().query ?? ""}
       onChange={navigation.search}
-      placeholder={t("sidebar-search")}
+      label={t("sidebar-search")}
+      placeholder={() => t(searchesInstalled(page().section) ? "sidebar-search-installed" : "sidebar-search")}
       footer={
         <>
           <SidebarProgress />
@@ -156,7 +157,13 @@ function Store({ parcel }: { parcel: boolean }) {
     if (product) return <ProductPage item={product} title={setTitle} show={show} go={go} configure={configure} />;
     if (query)
       return (
-        <SearchPage section={section} query={() => page().query?.trim() ?? ""} collection={collection} show={show} />
+        <SearchPage
+          section={section}
+          query={() => page().query?.trim() ?? ""}
+          collection={collection}
+          show={show}
+          searchStore={() => visit({ section: "discover", query: page().query })}
+        />
       );
     if (section === "discover") return <Discover collection={collection} show={show} go={go} />;
     if (section === "installed") return <LibraryPage collection={collection} show={show} configure={configure} />;

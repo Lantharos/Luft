@@ -65,9 +65,7 @@ export interface Response<T> {
 export const preview = feed<boolean>("schelf.preview");
 export const inventory = feed<Installed[]>("schelf.library");
 export const details = feed<Response<Product> & { id: string }>("schelf.detail");
-export const matches = feed<Response<Item[]> & { section: string; query: string; more: boolean }>("schelf.results");
 export const discovery = feed<Response<{ popular: Item[]; updated: Item[] }>>("schelf.discovery");
-export const packages = feed<Response<{ package: string; summary: string }[]> & { query: string }>("schelf.packages");
 
 const [catalog, renew] = createSignal(0);
 /** Counts up each time a newer list of apps arrives. */

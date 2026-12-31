@@ -19,6 +19,8 @@ title-release = { $project } { $version }
 ## Sidebar
 
 sidebar-search = Search apps
+# In the search field while Installed or Updates is open
+sidebar-search-installed = Search your apps
 sidebar-discover = Discover
 sidebar-installed = Installed
 sidebar-updates = Updates

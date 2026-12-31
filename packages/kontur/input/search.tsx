@@ -7,7 +7,10 @@ import { TextField, type FieldProps } from "./field.tsx";
 import { FieldButton } from "./fieldButton.tsx";
 import { focusSearch, search } from "./focus.ts";
 
-type SearchFieldProps = Pick<FieldProps, "label" | "value" | "onChange" | "onSubmit" | "onCancel" | "autoFocus" | "id">;
+type SearchFieldProps = Pick<
+  FieldProps,
+  "label" | "placeholder" | "value" | "onChange" | "onSubmit" | "onCancel" | "autoFocus" | "id"
+>;
 
 /** Narrows down a list. The button at its end clears it. */
 export function SearchField(props: SearchFieldProps) {
@@ -22,12 +25,10 @@ export function SearchField(props: SearchFieldProps) {
   );
 }
 
-export interface SearchProps extends Pick<FieldProps, "value" | "onChange" | "onSubmit"> {
-  placeholder: string;
-}
+export type SearchProps = Pick<FieldProps, "label" | "placeholder" | "value" | "onChange" | "onSubmit">;
 
 /** The sidebar’s search, which Ctrl+F goes to. */
-export function Search({ placeholder, value, onChange, onSubmit }: SearchProps) {
+export function Search({ label, placeholder, value, onChange, onSubmit }: SearchProps) {
   onKey((key) => {
     if (!dialogOpen() && key.ctrl && !key.shift && key.key.toLowerCase() === "f") focusSearch(true);
   });
@@ -35,7 +36,8 @@ export function Search({ placeholder, value, onChange, onSubmit }: SearchProps) 
     <view class="shrink-0 mb-[11px]">
       <SearchField
         id={search}
-        label={placeholder}
+        label={label}
+        placeholder={placeholder}
         value={value}
         onChange={onChange}
         onSubmit={() => {

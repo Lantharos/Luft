@@ -71,7 +71,7 @@ function Tile({ item, show, plain }: { item: Item; show: (item: Item) => void; p
   );
 }
 
-function Tiles({ items, show, plain }: ListingProps & { plain: boolean }) {
+export function InstalledTiles({ items, show, plain = false }: ListingProps & { plain?: boolean }) {
   const [shown, extend] = createSignal(PAGE);
   return (
     <Endless ready={() => items().length > shown()} load={() => extend((count) => count + PAGE)}>
@@ -150,7 +150,7 @@ export function LibraryPage({ collection, show, configure }: LibraryPageProps) {
           );
         }
         if (section === "extensions") return <InstalledExtensions items={items} show={show} configure={configure} />;
-        return <Tiles items={items} show={show} plain={section === "packages"} />;
+        return <InstalledTiles items={items} show={show} plain={section === "packages"} />;
       }}
     </view>
   );

@@ -230,7 +230,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
     });
   });
   return (
-    <Navigation value={app.query} onChange={app.search} placeholder={t("rover-filter-folder")}>
+    <Navigation value={app.query} onChange={app.search} label={t("rover-filter-folder")}>
       <Places app={app} tabs={tabs} />
       <view class="flex-col shrink-0 pt-3">
         {() => {

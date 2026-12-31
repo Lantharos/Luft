@@ -47,7 +47,7 @@ export function SettingsSidebar({ current, open }: SettingsSidebarProps) {
   };
 
   return (
-    <Sidebar value={query} onChange={setQuery} onSubmit={submit} placeholder={t("settings-search")}>
+    <Sidebar value={query} onChange={setQuery} onSubmit={submit} label={t("settings-search")}>
       {() => {
         if (!query().trim())
           return (

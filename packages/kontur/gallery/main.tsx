@@ -69,7 +69,7 @@ export function Gallery() {
       }
       sidebar={
         <Sidebar
-          placeholder="Search"
+          label="Search"
           value={query}
           onChange={search}
           onSubmit={() => {

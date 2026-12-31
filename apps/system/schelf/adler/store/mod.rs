@@ -121,9 +121,6 @@ pub fn start(out: Sender, installer: Option<Installing>, preview: bool) -> impl 
     let inventory = latest(&store, |store, _: ()| store.take_inventory());
     let products = latest(&store, |store, id: String| store.show_product(&id));
     let results = latest(&store, |store, arg: Value| browse(store, &arg));
-    let packages = latest(&store, |store, query: String| {
-        catalog::packages(&store.out, &query)
-    });
     let alternatives = latest(&store, |store, (plan, id): (String, String)| {
         store.offer_listing(plan, &id)
     });
@@ -193,12 +190,7 @@ pub fn start(out: Sender, installer: Option<Installing>, preview: bool) -> impl 
             "schelf.inventory" => inventory.send(()).ok(),
             "schelf.product" => products.send(string(&arg)).ok(),
             "schelf.discover" => discovery.send(()).ok(),
-            "schelf.browse" => {
-                if arg["limit"].is_null() {
-                    let _ = packages.send(text(&arg, "query").to_owned());
-                }
-                results.send(arg).ok()
-            }
+            "schelf.browse" => results.send(arg).ok(),
             "schelf.options" | "schelf.preferences" => settings.send(named(arg)).ok(),
             "schelf.parcel" => installs.send(named(arg)).ok(),
             "schelf.sources" => sources.send(named(arg)).ok(),

@@ -33,15 +33,6 @@ pub fn discover() -> Result<Value, String> {
     Ok(json!({"popular":first(Collection::Popular),"updated":first(Collection::Updated)}))
 }
 
-pub fn packages(out: &crate::Sender, query: &str) {
-    if query.chars().count() < 2 {
-        return;
-    }
-    let mut reply = super::result(schelf_core::catalog::packages::search(query));
-    reply["query"] = json!(query);
-    out.send("schelf.packages", &reply);
-}
-
 fn store_page(id: &str) -> Result<(Value, Option<Job>), String> {
     let product = store::details(id)?;
     let job = product

@@ -1,7 +1,6 @@
 import { type AppInfo } from "@lantharos/adler";
 import { t } from "@luft/kontur";
 
-import { installedRecord } from "./management/launcher.ts";
 import { desktop, type Installed } from "./store/data.ts";
 
 export const primary = {
@@ -116,36 +115,20 @@ export function results(section: Section, items: Item[]): Item[] {
   return items.filter((item) => item.categories.some((category) => category.toLowerCase() === section));
 }
 
-export function searchResults(query: string, store: Item[], installed: Item[], remote: Item[]) {
+/** Whether a search from there looks through what’s installed instead of the store. */
+export const searchesInstalled = (section: Section) => section === "installed" || section === "updates";
+
+/** The items a search is about, the ones named like it first. */
+export function matching(query: string, items: Item[]) {
   const needle = query.toLowerCase();
   const matches = (text: string) => text.toLowerCase().includes(needle);
-  const metadata = (item: Item) => matches(item.summary) || matches(item.id) || item.keywords.some(matches);
-  const computer = new Map<string, Item>();
-  const packages = new Set<string>();
-  const exact: Item[] = [];
-  const named: Item[] = [];
-  const related: Item[] = [];
-  for (const item of installed) {
-    const record = installedRecord(item);
-    const name = item.record && record ? record.name : item.name;
-    if (!matches(name) && !metadata(item)) continue;
-    const key = record?.key ?? item.id;
-    if (record?.source === "system") packages.add(record.id);
-    const entry = item.record && record ? { ...item, name, icon: record.icon || item.icon } : item;
-    if (!computer.has(key) || item.record) computer.set(key, entry);
+  const [exact, named, related]: [Item[], Item[], Item[]] = [[], [], []];
+  for (const item of items) {
+    if (item.name.toLowerCase() === needle) exact.push(item);
+    else if (matches(item.name)) named.push(item);
+    else if (matches(item.summary) || matches(item.id) || item.keywords.some(matches)) related.push(item);
   }
-  for (const item of computer.values()) {
-    const name = item.name.toLowerCase();
-    if (name === needle) exact.push(item);
-    else if (name.includes(needle)) named.push(item);
-    else related.push(item);
-  }
-  const local = store.filter((item) => matches(item.name) || metadata(item));
-  const items = combined(local, remote).filter((item) => {
-    if (item.package) packages.add(item.package);
-    return !computer.has(installedRecord(item)?.key ?? item.id);
-  });
-  return { items, computer: [...exact, ...named, ...related], packages };
+  return [...exact, ...named, ...related];
 }
 
 export function combined(local: Item[], remote: Item[]) {

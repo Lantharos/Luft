@@ -3,6 +3,7 @@ import { bytes, t } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
 import { inventory } from "../store/data.ts";
 import { extensionNames } from "./extensions.tsx";
+import { installedRecord } from "./launcher.ts";
 
 export const sections = ["apps", "packages", "extensions"] as const;
 type LibrarySection = (typeof sections)[number];
@@ -23,6 +24,13 @@ export function format(key: string) {
   return t("installed-kind-" + key);
 }
 
+function sectionOf(source?: string): LibrarySection {
+  if (source === "extension") return "extensions";
+  return source === "system" || source === "storeTool" ? "packages" : "apps";
+}
+
+export const inPackages = (item: Item) => sectionOf(installedRecord(item)?.source) === "packages";
+
 /** What’s installed, sorted into apps, packages and extensions. */
 export function createLibrary(installed: Accessor<Item[]>) {
   const sorted = createMemo(() => {
@@ -30,9 +38,7 @@ export function createLibrary(installed: Accessor<Item[]>) {
     return installed().map((item) => {
       const record = records.get(item.record ?? "");
       const source = record?.source;
-      const section: LibrarySection =
-        source === "extension" ? "extensions" : source === "system" || source === "storeTool" ? "packages" : "apps";
-      return { item, section, format: record?.listing ? "store" : source, bytes: record?.size ?? 0 };
+      return { item, section: sectionOf(source), format: record?.listing ? "store" : source, bytes: record?.size ?? 0 };
     });
   });
   const formats = createMemo(() => [

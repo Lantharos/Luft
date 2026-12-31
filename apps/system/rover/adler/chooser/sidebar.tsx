@@ -15,7 +15,7 @@ export function PickerSidebar(props: {
 }) {
   const computer = props.places.find((place) => place.icon === "drive-harddisk");
   return (
-    <Sidebar placeholder={t("rover-filter-folder")} value={props.query} onChange={props.search}>
+    <Sidebar label={t("rover-filter-folder")} value={props.query} onChange={props.search}>
       {() => {
         if (!computer)
           return props.places.map((place) => (

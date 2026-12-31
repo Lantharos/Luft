@@ -324,12 +324,12 @@ search-apps-failed = Apps can't be searched right now. { $error }
 search-apps-unavailable = Apps can't be searched right now
 # $query is what was typed into search
 search-nothing = Nothing matches “{ $query }”.
+# Looks for the same thing in the store, after nothing installed matched
+search-store = Search the store
 search-packages = Packages
 search-packages-description = From Fedora and your software sources, for everyone on this computer.
 # $error says why
 search-packages-failed = Packages can't be searched right now. { $error }
-# When Fedora and the software sources can't be searched
-search-packages-unavailable = Packages can't be searched right now
 search-installed = Installed
 search-install = Install
 

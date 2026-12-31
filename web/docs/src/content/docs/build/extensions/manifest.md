@@ -94,7 +94,7 @@ Each `[[settings]]` table is one setting. Schelf draws it with Luft's own contro
 | `switch` | `true` or `false` | | A switch |
 | `choice` | One option's `value` | `options`, a list of `{ value, label, image? }` with message ids as labels | Buttons side by side for up to three options, a menu for more, or pictures when every option has an `image` |
 | `choices` | A list of options' `value`s, any number of them at once | `options`, as for `choice`, and `min`, the fewest that stay picked: `min = 1` keeps the last one from being turned off | Buttons side by side that turn on and off one by one |
-| `slider` | A number from `min` to `max` | `min`, `max`, `step`, and `unit = "percent"` to show it as a percentage | A slider |
+| `slider` | A number from `min` to `max` | `min`, `max`, `step`, about a hundredth of the range if you leave it out, and `unit = "percent"` to show it as a percentage | A slider |
 | `color` | `#rrggbb`, `accent` for the accent colour, or `wallpaper` for the colour the wallpaper suggests | `swatches`, a list of `{ value, label }` offered first | Swatches and a colour picker |
 
 ```toml

@@ -1,4 +1,4 @@
-import { apps, feed } from "@lantharos/adler";
+import { apps, createMemo, feed } from "@lantharos/adler";
 import {
   bytes,
   colors,
@@ -199,29 +199,29 @@ export function Dictation() {
     const data = info();
     if (data === undefined) return;
     if (!data) return <Empty icon="mic" title={t("settings-dictation-not-installed")} />;
-    const model = () => {
-      const language = data.languages.find(({ code }) => code === read("dictation.language")) ?? data.language;
-      const engine = data.engines.find((id) => id === read("dictation.engine")) ?? language.engine;
-      const used = data.models.find((model) => model.engine === engine);
-      return used ? used.name : t("settings-dictation-language-unavailable", { language: language.name });
+    const language = () => data.languages.find(({ code }) => code === read("dictation.language")) ?? data.language;
+    const model = createMemo(() => {
+      const engine = data.engines.find((id) => id === read("dictation.engine")) ?? language().engine;
+      return data.models.find((model) => model.engine === engine);
+    });
+    const missing = () => {
+      const used = model();
+      return (
+        used &&
+        !used.installed && (
+          <Group>
+            <ModelRow model={used} />
+          </Group>
+        )
+      );
     };
+    const name = () => model()?.name ?? t("settings-dictation-language-unavailable", { language: language().name });
     return (
-      <Tiles fill>
-        {toggleTile("dictation.enabled", "settings-dictation-title", "mic")}
-        {dictate() && <Shortcut />}
-        <SelectTile
-          icon="languages"
-          label={t("settings-dictation-language")}
-          current={() => read<string>("dictation.language")}
-          options={[
-            ["", t("settings-dictation-language-automatic-current", { language: data.language.name })],
-            ...data.languages
-              .filter(({ engine }) => data.engines.includes(engine))
-              .map(({ code, name }) => [code, name] as const),
-          ]}
-          choose={(language) => change({ "dictation.language": language })}
-        />
-        {data.engines.length > 1 && (
+      <view class="flex-col gap-2">
+        {missing}
+        <Tiles fill>
+          {toggleTile("dictation.enabled", "settings-dictation-title", "mic")}
+          {dictate() && <Shortcut />}
           <SelectTile
             icon="cpu"
             label={t("settings-dictation-engine")}
@@ -232,9 +232,21 @@ export function Dictation() {
             ]}
             choose={(engine) => change({ "dictation.engine": engine })}
           />
-        )}
-        <NavTile icon="package" label={t("settings-dictation-models")} value={model} onClick={models} />
-      </Tiles>
+          {data.engines.length > 1 && (
+            <SelectTile
+              icon="cpu"
+              label={t("settings-dictation-engine")}
+              current={() => read<string>("dictation.engine")}
+              options={[
+                ["automatic", t("settings-dictation-engine-automatic")],
+                ...data.engines.map((id) => [id, engines[id]] as const),
+              ]}
+              choose={(engine) => change({ "dictation.engine": engine })}
+            />
+          )}
+          <NavTile icon="package" label={t("settings-dictation-models")} value={name} onClick={models} />
+        </Tiles>
+      </view>
     );
   };
 }

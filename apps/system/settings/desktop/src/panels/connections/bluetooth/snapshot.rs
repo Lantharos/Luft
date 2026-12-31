@@ -1,12 +1,11 @@
 use luft_app::dbus::objects::{Object, Objects};
 use serde::Serialize;
-use specta::Type;
 
 use super::{ADAPTER, BATTERY, DEVICE};
 
 const BLOCKED: &str = "off-blocked";
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Adapter {
     pub path: String,
@@ -18,7 +17,7 @@ pub struct Adapter {
     name: String,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "lowercase")]
 enum BluetoothDeviceKind {
     Headphones,
@@ -35,7 +34,7 @@ enum BluetoothDeviceKind {
     Other,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BluetoothDevice {
     path: String,
@@ -47,7 +46,7 @@ pub struct BluetoothDevice {
     battery: Option<u8>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Bluetooth {
     pub adapter: Option<Adapter>,

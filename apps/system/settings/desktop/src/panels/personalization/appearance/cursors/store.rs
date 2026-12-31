@@ -6,7 +6,6 @@ use luft_i18n::t;
 use luft_tls::Peer;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use specta::Type;
 use ureq::Agent;
 
 use super::archive;
@@ -19,7 +18,7 @@ const CURSOR_CATEGORY: u32 = 107;
 const PAGE_SIZE: u32 = 20;
 const USER_AGENT: &str = "Luft Settings";
 
-#[derive(Deserialize, Clone, Copy, Type)]
+#[derive(Deserialize, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
 pub enum Order {
     Popular,
@@ -37,7 +36,7 @@ impl Order {
     }
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Query {
     search: String,
@@ -45,7 +44,7 @@ pub struct Query {
     page: u32,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StoreFile {
     pub index: u32,
@@ -53,7 +52,7 @@ pub struct StoreFile {
     pub size: u64,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StoreItem {
     id: u64,
@@ -65,7 +64,7 @@ pub struct StoreItem {
     files: Vec<StoreFile>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StorePage {
     items: Vec<StoreItem>,

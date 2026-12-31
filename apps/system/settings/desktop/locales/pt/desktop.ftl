@@ -2,9 +2,6 @@ desktop-app-name = Definições
 
 ## Settings storage
 desktop-gsettings-none-installed = Não há definições instaladas
-desktop-gsettings-not-installed = { $schema } não está instalado
-desktop-gsettings-no-schema = As definições não têm esquema
-desktop-gsettings-watcher-stopped = A monitorização das definições parou
 ## Online accounts
 desktop-accounts-not-web-address = Isso não é um endereço Web
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Não há nenhum adaptador Bluetooth
 desktop-bluetooth-windows-import-failed = Não foi possível trazer os dispositivos Bluetooth do Windows
 
 ## Keyboard and dictation
-desktop-keyboards-missing = O Keyboards não está instalado
 desktop-dictation-not-web-address = Isso não é um endereço Web
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Empilhar na coluna à direita
 
 ## Sound
 desktop-sound-meter-stream = Nível de entrada
-desktop-sound-unavailable = O som não está disponível neste momento
 
 ## Folders
 desktop-no-cache-folder = Não há pasta de cache
 desktop-no-data-folder = Não há pasta de dados
-desktop-no-config-folder = Não há pasta de configuração
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Não é possível contactar o GNOME-Look neste momento. Verifique a ligação e tente novamente.
@@ -182,9 +176,6 @@ desktop-admin-required = São necessários direitos de administrador para altera
 desktop-about-disks-missing = A aplicação Discos não está instalada
 
 ## Apps
-desktop-apps-uninstalled = Esta aplicação já não está instalada
-desktop-apps-no-longer-starts = Esta aplicação já não é iniciada automaticamente
-desktop-apps-cannot-autostart = Esta aplicação não pode ser iniciada automaticamente
 
 ## Login screen
 desktop-login-missing-property = O ecrã de início de sessão não indicou { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Não é possível abrir esta imagem
 desktop-updates-nvidia-summary = Tire o máximo partido da sua placa gráfica NVIDIA
 desktop-updates-nvidia-body = Mude para o controlador da própria NVIDIA nas Definições.
 desktop-updates-notification-open = Abrir
-desktop-updates-already-downloading = Já está a ser transferida outra coisa.
-desktop-updates-system-busy = Outro processo está a alterar o sistema neste momento.
-desktop-updates-already-installing = Já está a ser instalada outra coisa.
-desktop-updates-firmware-unnamed = Firmware do dispositivo
-desktop-updates-firmware-current = Este dispositivo já está atualizado.
-desktop-updates-firmware-no-download = Não é possível transferir esta atualização.

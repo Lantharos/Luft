@@ -3,7 +3,6 @@ use std::path::{Path, PathBuf};
 
 use luft_i18n::t;
 use serde::Serialize;
-use specta::Type;
 
 use super::archive::{self, Format};
 use super::download::download;
@@ -13,13 +12,11 @@ use crate::L10N;
 
 const MAX_SEARCH_DEPTH: usize = 6;
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(tag = "state", rename_all = "camelCase")]
 pub enum InstallState {
     Downloading { received: u64, total: Option<u64> },
     Installing,
-    Installed { themes: Vec<String> },
-    Failed { error: String },
 }
 
 struct Staging(PathBuf);

@@ -2,9 +2,6 @@ desktop-app-name = Ayarlar
 
 ## Settings storage
 desktop-gsettings-none-installed = Yüklü ayar yok
-desktop-gsettings-not-installed = Yüklü değil: { $schema }
-desktop-gsettings-no-schema = Ayarların şeması yok
-desktop-gsettings-watcher-stopped = Ayar izleyicisi durdu
 ## Online accounts
 desktop-accounts-not-web-address = Bu bir web adresi değil
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Bluetooth bağdaştırıcısı yok
 desktop-bluetooth-windows-import-failed = Windows’taki Bluetooth cihazları aktarılamadı
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Keyboards uygulaması yüklü değil
 desktop-dictation-not-web-address = Bu bir web adresi değil
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Sağdaki sütuna yığ
 
 ## Sound
 desktop-sound-meter-stream = Giriş düzeyi
-desktop-sound-unavailable = Ses şu anda kullanılamıyor
 
 ## Folders
 desktop-no-cache-folder = Önbellek klasörü yok
 desktop-no-data-folder = Veri klasörü yok
-desktop-no-config-folder = Yapılandırma klasörü yok
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look’a şu anda ulaşılamıyor. Bağlantınızı denetleyip yeniden deneyin.
@@ -182,9 +176,6 @@ desktop-admin-required = Bunu değiştirmek için yönetici hakları gerekir
 desktop-about-disks-missing = Diskler uygulaması yüklü değil
 
 ## Apps
-desktop-apps-uninstalled = Bu uygulama artık yüklü değil
-desktop-apps-no-longer-starts = Bu uygulama artık otomatik olarak başlamıyor
-desktop-apps-cannot-autostart = Bu uygulama otomatik olarak başlayamaz
 
 ## Login screen
 desktop-login-missing-property = Oturum açma ekranı bir özelliği bildirmedi: { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Bu resim açılamıyor
 desktop-updates-nvidia-summary = NVIDIA ekran kartınızdan en iyi şekilde yararlanın
 desktop-updates-nvidia-body = Ayarlar’dan NVIDIA’nın kendi sürücüsüne geçin.
 desktop-updates-notification-open = Aç
-desktop-updates-already-downloading = Şu anda zaten bir şey indiriliyor.
-desktop-updates-system-busy = Şu anda sistemde başka bir değişiklik yapılıyor.
-desktop-updates-already-installing = Şu anda zaten bir şey yükleniyor.
-desktop-updates-firmware-unnamed = Cihaz üretici yazılımı
-desktop-updates-firmware-current = Bu cihaz zaten güncel.
-desktop-updates-firmware-no-download = Bu güncelleme indirilemiyor.

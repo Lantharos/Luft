@@ -3,7 +3,6 @@ use std::collections::HashMap;
 use luft_app::dbus::explain;
 use luft_app::dbus::service::Service;
 use serde::Serialize;
-use specta::Type;
 
 const PRINTERS: Service = Service {
     name: "com.lantharos.Printers1",
@@ -11,14 +10,14 @@ const PRINTERS: Service = Service {
     interface: "com.lantharos.Printers1",
 };
 
-#[derive(Serialize, Type, Clone, Copy, PartialEq, Eq)]
+#[derive(Serialize, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum PrinterLink {
     Usb,
     Network,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PrinterDevice {
     uri: String,
@@ -28,7 +27,7 @@ pub struct PrinterDevice {
     device_id: String,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PrinterDriver {
     name: String,

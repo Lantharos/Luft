@@ -2,9 +2,6 @@ desktop-app-name = Indstillinger
 
 ## Settings storage
 desktop-gsettings-none-installed = Der er ikke installeret nogen indstillinger
-desktop-gsettings-not-installed = { $schema } er ikke installeret
-desktop-gsettings-no-schema = Indstillingerne har intet skema
-desktop-gsettings-watcher-stopped = Overvågningen af indstillingerne stoppede
 ## Online accounts
 desktop-accounts-not-web-address = Det er ikke en webadresse
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Der er ingen Bluetooth-adapter
 desktop-bluetooth-windows-import-failed = Bluetooth-enhederne fra Windows blev ikke hentet
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Keyboards er ikke installeret
 desktop-dictation-not-web-address = Det er ikke en webadresse
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Stak i kolonnen til højre
 
 ## Sound
 desktop-sound-meter-stream = Inputniveau
-desktop-sound-unavailable = Lyd er ikke tilgængelig lige nu
 
 ## Folders
 desktop-no-cache-folder = Der er ingen cachemappe
 desktop-no-data-folder = Der er ingen datamappe
-desktop-no-config-folder = Der er ingen konfigurationsmappe
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look kan ikke nås lige nu. Kontroller din forbindelse, og prøv igen.
@@ -182,9 +176,6 @@ desktop-admin-required = Der kræves administratorrettigheder for at ændre dett
 desktop-about-disks-missing = Diske er ikke installeret
 
 ## Apps
-desktop-apps-uninstalled = Denne app er ikke længere installeret
-desktop-apps-no-longer-starts = Denne app starter ikke længere automatisk
-desktop-apps-cannot-autostart = Denne app kan ikke starte automatisk
 
 ## Login screen
 desktop-login-missing-property = Loginskærmen udelod { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Dette billede kan ikke åbnes
 desktop-updates-nvidia-summary = Få mest muligt ud af din NVIDIA-grafik
 desktop-updates-nvidia-body = Skift til NVIDIAs egen driver i Indstillinger.
 desktop-updates-notification-open = Åbn
-desktop-updates-already-downloading = Der hentes allerede noget.
-desktop-updates-system-busy = Noget andet ændrer systemet lige nu.
-desktop-updates-already-installing = Der installeres allerede noget.
-desktop-updates-firmware-unnamed = Enhedsfirmware
-desktop-updates-firmware-current = Denne enhed er allerede opdateret.
-desktop-updates-firmware-no-download = Denne opdatering kan ikke hentes.

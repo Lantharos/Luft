@@ -1,9 +1,6 @@
 use futures_util::StreamExt;
-use luft_app::Events;
 use luft_app::dbus::{self, error_message, failed};
-use sabine::AppEvent;
 use serde::Serialize;
-use specta::Type;
 use zbus::proxy::{Builder, CacheProperties, MethodFlags};
 use zbus::{OwnedObjectPath, Proxy};
 
@@ -15,9 +12,7 @@ const SSHD: &str = "sshd";
 const CLOSING: &str = "closing";
 const MICROSECONDS: u64 = 1_000_000;
 
-pub const CHANGED: AppEvent<Vec<SshSession>> = AppEvent::new("remote-login.sessions");
-
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct SshSession {
     id: String,
     account: String,
@@ -84,12 +79,6 @@ pub async fn observe(publish: impl Fn(Vec<SshSession>)) {
             publish(sessions);
         }
     }
-}
-
-pub fn watch(events: Events) {
-    luft_app::spawn(observe(move |sessions| {
-        events.emit(CHANGED, sessions);
-    }));
 }
 
 pub async fn disconnect(id: String) -> Result<(), String> {

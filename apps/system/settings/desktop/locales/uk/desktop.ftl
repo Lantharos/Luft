@@ -2,9 +2,6 @@ desktop-app-name = Параметри
 
 ## Settings storage
 desktop-gsettings-none-installed = Не встановлено жодних параметрів
-desktop-gsettings-not-installed = Схему { $schema } не встановлено
-desktop-gsettings-no-schema = Параметри не мають схеми
-desktop-gsettings-watcher-stopped = Стеження за параметрами зупинилося
 ## Online accounts
 desktop-accounts-not-web-address = Це не веб-адреса
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Немає адаптера Bluetooth
 desktop-bluetooth-windows-import-failed = Не вдалося перенести пристрої Bluetooth з Windows
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Програму Keyboards не встановлено
 desktop-dictation-not-web-address = Це не веб-адреса
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Додати до колонки прав�
 
 ## Sound
 desktop-sound-meter-stream = Рівень входу
-desktop-sound-unavailable = Звук зараз недоступний
 
 ## Folders
 desktop-no-cache-folder = Немає папки кешу
 desktop-no-data-folder = Немає папки даних
-desktop-no-config-folder = Немає папки конфігурації
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Зараз не вдається зв’язатися з GNOME-Look. Перевірте з’єднання і спробуйте ще раз.
@@ -182,9 +176,6 @@ desktop-admin-required = Щоб змінити це, потрібні права
 desktop-about-disks-missing = Програму «Диски» не встановлено
 
 ## Apps
-desktop-apps-uninstalled = Цю програму більше не встановлено
-desktop-apps-no-longer-starts = Ця програма більше не запускається автоматично
-desktop-apps-cannot-autostart = Ця програма не може запускатися автоматично
 
 ## Login screen
 desktop-login-missing-property = Екран входу не передав { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Це зображення не вдається в�
 desktop-updates-nvidia-summary = Отримайте максимум від графіки NVIDIA
 desktop-updates-nvidia-body = Перейдіть на власний драйвер NVIDIA в Параметрах.
 desktop-updates-notification-open = Відкрити
-desktop-updates-already-downloading = Уже щось завантажується.
-desktop-updates-system-busy = Систему зараз змінює щось інше.
-desktop-updates-already-installing = Уже щось встановлюється.
-desktop-updates-firmware-unnamed = Мікропрограма пристрою
-desktop-updates-firmware-current = Цей пристрій уже оновлено.
-desktop-updates-firmware-no-download = Це оновлення не вдається завантажити.

@@ -1,16 +1,12 @@
 use std::future::ready;
 
 use futures_util::StreamExt;
-use luft_app::Events;
 use luft_app::dbus::{self, objects};
-use sabine::AppEvent;
 use zbus::fdo::PropertiesChanged;
 use zbus::message::Message;
 
 use super::bus::{ACCESS, PATH, PROPERTIES, SERVICE, SSH, STATUS};
 use super::snapshot::{self, Keyring};
-
-pub const CHANGED: AppEvent<Keyring> = AppEvent::new("keyring.changed");
 
 fn concerns_keyring(message: &Message) -> bool {
     let header = message.header();
@@ -42,10 +38,4 @@ pub async fn observe(publish: impl Fn(Keyring)) {
             publish(keyring);
         }
     }
-}
-
-pub fn watch(events: Events) {
-    luft_app::spawn(observe(move |keyring| {
-        events.emit(CHANGED, keyring);
-    }));
 }

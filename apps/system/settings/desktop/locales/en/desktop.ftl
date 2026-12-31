@@ -4,9 +4,6 @@ desktop-app-name = Settings
 ## Settings storage
 desktop-gsettings-none-installed = No settings are installed
 # $schema is a technical settings schema name, such as org.gnome.desktop.interface
-desktop-gsettings-not-installed = { $schema } is not installed
-desktop-gsettings-no-schema = Settings have no schema
-desktop-gsettings-watcher-stopped = The settings watcher stopped
 ## Online accounts
 desktop-accounts-not-web-address = That isn't a web address
 
@@ -24,7 +21,6 @@ desktop-bluetooth-windows-import-failed = Windows' Bluetooth devices weren't bro
 
 ## Keyboard and dictation
 # Keyboards is the name of an app
-desktop-keyboards-missing = Keyboards isn't installed
 desktop-dictation-not-web-address = That isn't a web address
 
 ## Keyboard shortcuts
@@ -174,12 +170,10 @@ desktop-shortcut-tiling-stack-right = Stack into the column on the right
 ## Sound
 # Name of the recording stream Settings opens to show the microphone level; other sound apps may list it
 desktop-sound-meter-stream = Input level
-desktop-sound-unavailable = Sound isn't available right now
 
 ## Folders
 desktop-no-cache-folder = There is no cache folder
 desktop-no-data-folder = There is no data folder
-desktop-no-config-folder = There is no config folder
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look can't be reached right now. Check your connection and try again.
@@ -239,9 +233,6 @@ desktop-admin-required = Administrator rights are needed to change this
 desktop-about-disks-missing = Disks isn't installed
 
 ## Apps
-desktop-apps-uninstalled = This app is no longer installed
-desktop-apps-no-longer-starts = This app no longer starts automatically
-desktop-apps-cannot-autostart = This app can't start automatically
 
 ## Login screen
 # $property is a technical property name the login screen should have reported
@@ -275,13 +266,7 @@ desktop-updates-nvidia-summary = Get the most out of your NVIDIA graphics
 desktop-updates-nvidia-body = Switch to NVIDIA's own driver in Settings.
 # Button on the update notifications (verb)
 desktop-updates-notification-open = Open
-desktop-updates-already-downloading = Something is already being downloaded.
-desktop-updates-system-busy = Something else is changing the system right now.
-desktop-updates-already-installing = Something is already being installed.
 # Name for a device's firmware when the device has no name
-desktop-updates-firmware-unnamed = Device firmware
-desktop-updates-firmware-current = This device is already up to date.
-desktop-updates-firmware-no-download = This update can't be downloaded.
 
 # Title of the folder chooser that opens a folder to a sandboxed app
 

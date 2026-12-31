@@ -1,24 +1,20 @@
 use futures_util::{Stream, StreamExt, stream};
 use luft_app::dbus::{self, failed, objects};
-use luft_app::{Commands, Empty};
-use sabine::SabineWindow;
 use serde::Serialize;
-use specta::Type;
 use zbus::{MatchRule, MessageStream, Proxy};
 
 const PATH: &str = "/com/lantharos/Roof/Pens";
 const PENS: &str = "com.lantharos.Roof.Pens";
 const BUS: &str = "org.freedesktop.DBus";
-const NOTES: &str = "com.lantharos.heft.desktop";
 
-#[derive(Serialize, Clone, PartialEq, Eq, Type)]
+#[derive(Serialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum PenKind {
     Screen,
     Tablet,
 }
 
-#[derive(Serialize, Clone, PartialEq, Eq, Type)]
+#[derive(Serialize, Clone, PartialEq, Eq)]
 pub struct PenDevice {
     pub id: String,
     pub name: String,
@@ -63,12 +59,4 @@ pub async fn changes() -> Result<impl Stream<Item = ()>, String> {
         .map_err(failed)?;
     let devices = objects::signals(session, PENS, PATH).await?;
     Ok(stream::select(owners, devices).map(drop))
-}
-
-pub fn register(window: SabineWindow) -> SabineWindow {
-    window
-        .command_async("pen_devices", |Empty {}| read())
-        .command("pen_notes_installed", |Empty {}| {
-            Ok(gio_unix::DesktopAppInfo::new(NOTES).is_some())
-        })
 }

@@ -1,7 +1,6 @@
 use luft_app::dbus::{error_message, failed};
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use super::properties::{Map, Service, absent, get};
 use crate::L10N;
@@ -12,7 +11,7 @@ pub const USB_PROTECTION: Service = Service {
     interface: "com.lantharos.UsbProtection1",
 };
 
-#[derive(Clone, Copy, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum UsbMode {
     Off,
@@ -41,14 +40,14 @@ impl UsbMode {
     }
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UsbDevice {
     id: String,
     name: String,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UsbProtection {
     mode: UsbMode,

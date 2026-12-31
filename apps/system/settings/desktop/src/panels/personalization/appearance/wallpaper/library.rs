@@ -1,26 +1,20 @@
-use sabine::AppEvent;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, OnceLock};
-use std::time::Duration;
 
 use gio::glib;
 use gio::prelude::*;
-use luft_app::watch::{FolderWatcher, Report, Watch, WatchMask};
-use luft_app::{Events, folders, launch};
+use luft_app::{folders, launch};
 use luft_i18n::t;
 use serde::Serialize;
-use specta::Type;
 
 use super::cache::failed;
 use crate::L10N;
 
-pub const WALLPAPERS_CHANGED: AppEvent<Library> = AppEvent::new("appearance.wallpapers");
 pub(super) const IMAGE_EXTENSIONS: [&str; 6] = ["jpg", "jpeg", "png", "webp", "jxl", "avif"];
 const VIDEO_EXTENSIONS: [&str; 4] = ["mp4", "webm", "mkv", "mov"];
 const FIRST_SYSTEM_GROUP: &str = "Luft";
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Wallpaper {
     path: String,
@@ -28,7 +22,7 @@ pub struct Wallpaper {
     live: bool,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WallpaperGroup {
     name: String,
@@ -36,7 +30,7 @@ pub struct WallpaperGroup {
     wallpapers: Vec<Wallpaper>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Library {
     system: Vec<WallpaperGroup>,
@@ -190,46 +184,4 @@ pub fn open_folder(token: Option<&str>) -> Result<(), String> {
     let folder = folders::wallpapers();
     fs::create_dir_all(&folder).map_err(failed)?;
     launch::open(&gio::File::for_path(&folder).uri(), token).map_err(failed)
-}
-
-pub fn watch(events: Events) {
-    let folder = folders::wallpapers();
-    let watch = Watch {
-        events: WatchMask::CLOSE_WRITE
-            | WatchMask::CREATE
-            | WatchMask::DELETE
-            | WatchMask::MOVED_FROM
-            | WatchMask::MOVED_TO
-            | WatchMask::DELETE_SELF
-            | WatchMask::MOVE_SELF,
-        report: Report::Folders,
-        quiet: Duration::from_millis(150),
-        latest: Duration::from_millis(600),
-    };
-    let watcher = Arc::new(OnceLock::new());
-    let following = watcher.clone();
-    let wallpapers = folder.clone();
-    let Ok(spawned) = FolderWatcher::spawn(watch, move |_| {
-        if let Some(watcher) = following.get() {
-            follow(watcher, &wallpapers);
-            if let Ok(listed) = list() {
-                events.emit(WALLPAPERS_CHANGED, listed);
-            }
-        }
-    }) else {
-        return;
-    };
-    follow(watcher.get_or_init(|| spawned), &folder);
-}
-
-fn follow(watcher: &FolderWatcher, folder: &Path) {
-    let Some(existing) = folder.ancestors().find(|path| path.is_dir()) else {
-        return;
-    };
-    let groups = if existing == folder {
-        entries(folder).filter(|path| is_group(path)).collect()
-    } else {
-        Vec::new()
-    };
-    let _ = watcher.watch([existing.to_path_buf()].into_iter().chain(groups));
 }

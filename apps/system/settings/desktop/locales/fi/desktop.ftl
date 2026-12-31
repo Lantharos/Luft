@@ -2,9 +2,6 @@ desktop-app-name = Asetukset
 
 ## Settings storage
 desktop-gsettings-none-installed = Asetuksia ei ole asennettu
-desktop-gsettings-not-installed = Ei asennettu: { $schema }
-desktop-gsettings-no-schema = Asetuksilla ei ole skeemaa
-desktop-gsettings-watcher-stopped = Asetusten valvonta pysähtyi
 ## Online accounts
 desktop-accounts-not-web-address = Tämä ei ole verkko-osoite
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Bluetooth-sovitinta ei ole
 desktop-bluetooth-windows-import-failed = Windowsin Bluetooth-laitteita ei voitu tuoda
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Keyboards-sovellusta ei ole asennettu
 desktop-dictation-not-web-address = Tämä ei ole verkko-osoite
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Pinoa oikeanpuoleiseen sarakkeeseen
 
 ## Sound
 desktop-sound-meter-stream = Sisääntulon taso
-desktop-sound-unavailable = Ääni ei ole käytettävissä juuri nyt
 
 ## Folders
 desktop-no-cache-folder = Välimuistikansiota ei ole
 desktop-no-data-folder = Datakansiota ei ole
-desktop-no-config-folder = Asetuskansiota ei ole
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Lookiin ei saada yhteyttä juuri nyt. Tarkista verkkoyhteys ja yritä uudelleen.
@@ -182,9 +176,6 @@ desktop-admin-required = Tämän muuttaminen vaatii järjestelmänvalvojan oikeu
 desktop-about-disks-missing = Levyt-sovellusta ei ole asennettu
 
 ## Apps
-desktop-apps-uninstalled = Tätä sovellusta ei ole enää asennettu
-desktop-apps-no-longer-starts = Tämä sovellus ei enää käynnisty automaattisesti
-desktop-apps-cannot-autostart = Tämä sovellus ei voi käynnistyä automaattisesti
 
 ## Login screen
 desktop-login-missing-property = Kirjautumisnäytöltä puuttui tieto: { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Tätä kuvaa ei voi avata
 desktop-updates-nvidia-summary = Ota kaikki irti NVIDIA-näytönohjaimestasi
 desktop-updates-nvidia-body = Vaihda NVIDIAn omaan ohjaimeen Asetuksissa.
 desktop-updates-notification-open = Avaa
-desktop-updates-already-downloading = Jotain ladataan jo.
-desktop-updates-system-busy = Jokin muu muuttaa järjestelmää juuri nyt.
-desktop-updates-already-installing = Jotain asennetaan jo.
-desktop-updates-firmware-unnamed = Laitteen laiteohjelmisto
-desktop-updates-firmware-current = Tämä laite on jo ajan tasalla.
-desktop-updates-firmware-no-download = Tätä päivitystä ei voi ladata.

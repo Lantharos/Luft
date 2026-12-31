@@ -2,13 +2,12 @@ use std::fs;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use super::cache::{cached_path, failed, store};
 use super::saliency;
-use super::thumbnail::{Image, preview};
+use super::thumbnail::preview;
 
-#[derive(Clone, Copy, Serialize, Deserialize, Type)]
+#[derive(Clone, Copy, Serialize, Deserialize)]
 #[serde(from = "(f64, f64)", into = "(f64, f64)")]
 pub struct Focus {
     pub x: f64,
@@ -66,8 +65,4 @@ pub fn of(wallpaper: &Path) -> Focus {
     from_details(wallpaper)
         .or_else(|| estimated(wallpaper).ok())
         .unwrap_or(Focus::CENTER)
-}
-
-pub fn focus(Image { path }: Image) -> Result<Focus, String> {
-    Ok(of(Path::new(&path)))
 }

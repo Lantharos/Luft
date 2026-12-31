@@ -3,13 +3,12 @@ use std::process::Command;
 
 use roxmltree::{Document, Node};
 use serde::Serialize;
-use specta::Type;
 use tokio::task::spawn_blocking;
 
 pub const COMPONENTS: &str = "/usr/share/ibus/component";
 const XKB_PREFIX: &str = "xkb:";
 
-#[derive(Debug, PartialEq, Serialize, Type)]
+#[derive(Debug, PartialEq, Serialize)]
 pub struct InputMethod {
     id: String,
     name: String,

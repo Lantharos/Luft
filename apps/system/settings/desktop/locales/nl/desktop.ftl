@@ -2,9 +2,6 @@ desktop-app-name = Instellingen
 
 ## Settings storage
 desktop-gsettings-none-installed = Er zijn geen instellingen geïnstalleerd
-desktop-gsettings-not-installed = { $schema } is niet geïnstalleerd
-desktop-gsettings-no-schema = De instellingen hebben geen schema
-desktop-gsettings-watcher-stopped = Het bewaken van de instellingen is gestopt
 ## Online accounts
 desktop-accounts-not-web-address = Dat is geen webadres
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Er is geen Bluetooth-adapter
 desktop-bluetooth-windows-import-failed = De Bluetooth-apparaten uit Windows zijn niet overgezet
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Keyboards is niet geïnstalleerd
 desktop-dictation-not-web-address = Dat is geen webadres
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = In de kolom rechts stapelen
 
 ## Sound
 desktop-sound-meter-stream = Invoerniveau
-desktop-sound-unavailable = Geluid is nu niet beschikbaar
 
 ## Folders
 desktop-no-cache-folder = Er is geen cachemap
 desktop-no-data-folder = Er is geen gegevensmap
-desktop-no-config-folder = Er is geen configuratiemap
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look is nu niet bereikbaar. Controleer je verbinding en probeer het opnieuw.
@@ -182,9 +176,6 @@ desktop-admin-required = Je hebt beheerdersrechten nodig om dit te wijzigen
 desktop-about-disks-missing = Schijven is niet geïnstalleerd
 
 ## Apps
-desktop-apps-uninstalled = Deze app is niet meer geïnstalleerd
-desktop-apps-no-longer-starts = Deze app start niet meer automatisch
-desktop-apps-cannot-autostart = Deze app kan niet automatisch starten
 
 ## Login screen
 desktop-login-missing-property = Het aanmeldscherm heeft { $property } niet doorgegeven
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Deze afbeelding kan niet worden geopend
 desktop-updates-nvidia-summary = Haal het meeste uit je grafische kaart van NVIDIA
 desktop-updates-nvidia-body = Stap in Instellingen over op de eigen driver van NVIDIA.
 desktop-updates-notification-open = Openen
-desktop-updates-already-downloading = Er wordt al iets gedownload.
-desktop-updates-system-busy = Er wordt nu al iets anders aan het systeem gewijzigd.
-desktop-updates-already-installing = Er wordt al iets geïnstalleerd.
-desktop-updates-firmware-unnamed = Apparaatfirmware
-desktop-updates-firmware-current = Dit apparaat is al up-to-date.
-desktop-updates-firmware-no-download = Deze update kan niet worden gedownload.

@@ -2,10 +2,9 @@ use std::collections::HashMap;
 
 use luft_app::identity::permissions::{self, KEYRING_ITEMS, YES};
 use serde::Serialize;
-use specta::Type;
 use zbus::Connection;
 
-#[derive(Serialize, Default, Clone, Copy, Type)]
+#[derive(Serialize, Default, Clone, Copy)]
 pub struct Remembered {
     allowed: usize,
     total: usize,

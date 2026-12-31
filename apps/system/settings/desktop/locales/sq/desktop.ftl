@@ -2,9 +2,6 @@ desktop-app-name = Cilësimet
 
 ## Settings storage
 desktop-gsettings-none-installed = Nuk ka cilësime të instaluara
-desktop-gsettings-not-installed = { $schema } nuk është i instaluar
-desktop-gsettings-no-schema = Cilësimet nuk kanë skemë
-desktop-gsettings-watcher-stopped = Vëzhguesi i cilësimeve ndaloi
 ## Online accounts
 desktop-accounts-not-web-address = Kjo nuk është adresë uebi
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Nuk ka përshtatës Bluetooth
 desktop-bluetooth-windows-import-failed = Pajisjet Bluetooth të Windows nuk u sollën
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Keyboards nuk është i instaluar
 desktop-dictation-not-web-address = Kjo nuk është adresë uebi
 
 ## Keyboard shortcuts
@@ -144,12 +140,10 @@ desktop-shortcut-tiling-stack-right = Fute në kolonën djathtas
 
 ## Sound
 desktop-sound-meter-stream = Niveli i hyrjes
-desktop-sound-unavailable = Zëri nuk ofrohet tani
 
 ## Folders
 desktop-no-cache-folder = Nuk ka dosje memorieje të përkohshme
 desktop-no-data-folder = Nuk ka dosje të dhënash
-desktop-no-config-folder = Nuk ka dosje konfigurimi
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look nuk mund të arrihet tani. Kontrollo lidhjen dhe provo sërish.
@@ -189,9 +183,6 @@ desktop-admin-required = Për ta ndryshuar këtë duhen të drejta administrator
 desktop-about-disks-missing = Aplikacioni Disqet nuk është i instaluar
 
 ## Apps
-desktop-apps-uninstalled = Ky aplikacion nuk është më i instaluar
-desktop-apps-no-longer-starts = Ky aplikacion nuk niset më automatikisht
-desktop-apps-cannot-autostart = Ky aplikacion nuk mund të niset automatikisht
 
 ## Login screen
 desktop-login-missing-property = Ekrani i hyrjes nuk raportoi { $property }
@@ -205,9 +196,3 @@ desktop-picture-unopenable = Kjo figurë nuk mund të hapet
 desktop-updates-nvidia-summary = Përfito sa më shumë nga grafika jote NVIDIA
 desktop-updates-nvidia-body = Kalo te drajveri i vetë NVIDIA në Cilësimet.
 desktop-updates-notification-open = Hap
-desktop-updates-already-downloading = Diçka po shkarkohet tashmë.
-desktop-updates-system-busy = Diçka tjetër po e ndryshon sistemin tani.
-desktop-updates-already-installing = Diçka po instalohet tashmë.
-desktop-updates-firmware-unnamed = Firmware i pajisjes
-desktop-updates-firmware-current = Kjo pajisje është tashmë e përditësuar.
-desktop-updates-firmware-no-download = Ky përditësim nuk mund të shkarkohet.

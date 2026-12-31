@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use super::keys::{Group, Key};
 use crate::L10N;
-use crate::gsettings::value::{from_json, to_json};
+use crate::gsettings::{from_json, to_json};
 
 pub type Values = BTreeMap<String, BTreeMap<String, Value>>;
 

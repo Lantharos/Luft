@@ -2,9 +2,6 @@ desktop-app-name = Configuració
 
 ## Settings storage
 desktop-gsettings-none-installed = No hi ha cap configuració instal·lada
-desktop-gsettings-not-installed = { $schema } no està instal·lat
-desktop-gsettings-no-schema = La configuració no té esquema
-desktop-gsettings-watcher-stopped = El supervisor de la configuració s’ha aturat
 ## Online accounts
 desktop-accounts-not-web-address = Això no és una adreça web
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = No hi ha cap adaptador Bluetooth
 desktop-bluetooth-windows-import-failed = No s’han pogut portar els dispositius Bluetooth de Windows
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Keyboards no està instal·lat
 desktop-dictation-not-web-address = Això no és una adreça web
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Apila a la columna de la dreta
 
 ## Sound
 desktop-sound-meter-stream = Nivell d’entrada
-desktop-sound-unavailable = Ara mateix el so no està disponible
 
 ## Folders
 desktop-no-cache-folder = No hi ha cap carpeta de memòria cau
 desktop-no-data-folder = No hi ha cap carpeta de dades
-desktop-no-config-folder = No hi ha cap carpeta de configuració
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Ara mateix no es pot accedir a GNOME-Look. Comproveu la connexió i torneu-ho a provar.
@@ -182,9 +176,6 @@ desktop-admin-required = Cal tenir permisos d’administrador per canviar això
 desktop-about-disks-missing = Discs no està instal·lat
 
 ## Apps
-desktop-apps-uninstalled = Aquesta aplicació ja no està instal·lada
-desktop-apps-no-longer-starts = Aquesta aplicació ja no s’inicia automàticament
-desktop-apps-cannot-autostart = Aquesta aplicació no es pot iniciar automàticament
 
 ## Login screen
 desktop-login-missing-property = La pantalla d’inici de sessió no ha indicat { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Aquesta imatge no es pot obrir
 desktop-updates-nvidia-summary = Traieu el màxim profit de la targeta gràfica NVIDIA
 desktop-updates-nvidia-body = Passeu al controlador propi de NVIDIA a la Configuració.
 desktop-updates-notification-open = Obre
-desktop-updates-already-downloading = Ja s’està baixant alguna cosa.
-desktop-updates-system-busy = Ara mateix una altra cosa està modificant el sistema.
-desktop-updates-already-installing = Ja s’està instal·lant alguna cosa.
-desktop-updates-firmware-unnamed = Microprogramari del dispositiu
-desktop-updates-firmware-current = Aquest dispositiu ja està actualitzat.
-desktop-updates-firmware-no-download = Aquesta actualització no es pot baixar.

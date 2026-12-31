@@ -1,10 +1,9 @@
 use luft_disks::systems::{self, Kind, Role};
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use super::launch_disks;
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OtherSystem {
     id: String,
@@ -13,7 +12,7 @@ pub struct OtherSystem {
     size: u64,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Removal {
     id: String,
     token: Option<String>,

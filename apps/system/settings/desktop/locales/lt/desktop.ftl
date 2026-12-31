@@ -2,9 +2,6 @@ desktop-app-name = Nustatymai
 
 ## Settings storage
 desktop-gsettings-none-installed = Neįdiegta jokių nustatymų
-desktop-gsettings-not-installed = { $schema } neįdiegta
-desktop-gsettings-no-schema = Nustatymai neturi schemos
-desktop-gsettings-watcher-stopped = Nustatymų stebėjimas sustojo
 ## Online accounts
 desktop-accounts-not-web-address = Tai nėra žiniatinklio adresas
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Bluetooth adapterio nėra
 desktop-bluetooth-windows-import-failed = Nepavyko perkelti Bluetooth įrenginių iš Windows
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Programa Keyboards neįdiegta
 desktop-dictation-not-web-address = Tai nėra žiniatinklio adresas
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Įdėti į stulpelį dešinėje
 
 ## Sound
 desktop-sound-meter-stream = Įvesties lygis
-desktop-sound-unavailable = Garsas šiuo metu nepasiekiamas
 
 ## Folders
 desktop-no-cache-folder = Podėlio aplanko nėra
 desktop-no-data-folder = Duomenų aplanko nėra
-desktop-no-config-folder = Konfigūracijos aplanko nėra
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Šiuo metu nepavyksta pasiekti GNOME-Look. Patikrinkite ryšį ir bandykite dar kartą.
@@ -182,9 +176,6 @@ desktop-admin-required = Kad tai pakeistumėte, reikia administratoriaus teisių
 desktop-about-disks-missing = Programa Diskai neįdiegta
 
 ## Apps
-desktop-apps-uninstalled = Ši programa nebeįdiegta
-desktop-apps-no-longer-starts = Ši programa nebepasileidžia automatiškai
-desktop-apps-cannot-autostart = Ši programa negali pasileisti automatiškai
 
 ## Login screen
 desktop-login-missing-property = Prisijungimo ekranas nepateikė { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Šio paveikslėlio atidaryti negalima
 desktop-updates-nvidia-summary = Išnaudokite visas NVIDIA vaizdo plokštės galimybes
 desktop-updates-nvidia-body = Nustatymuose perjunkite į NVIDIA tvarkyklę.
 desktop-updates-notification-open = Atidaryti
-desktop-updates-already-downloading = Kažkas jau atsisiunčiama.
-desktop-updates-system-busy = Sistemą šiuo metu keičia kažkas kita.
-desktop-updates-already-installing = Kažkas jau diegiama.
-desktop-updates-firmware-unnamed = Įrenginio programinė aparatinė įranga
-desktop-updates-firmware-current = Šis įrenginys jau atnaujintas.
-desktop-updates-firmware-no-download = Šio naujinimo atsisiųsti negalima.

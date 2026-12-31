@@ -1,9 +1,7 @@
+use luft_app::Empty;
 use luft_app::dbus::explain;
-use luft_app::{Commands, Empty, Events};
 use luft_security_keys::{SignInChange, outcome, service};
-use sabine::SabineWindow;
-use serde::{Deserialize, Serialize};
-use specta::Type;
+use serde::Serialize;
 use zbus::DynamicType;
 use zbus::proxy::MethodFlags;
 use zbus::zvariant::DynamicDeserialize;
@@ -11,7 +9,7 @@ use zbus::zvariant::DynamicDeserialize;
 type Listed = Vec<(String, String)>;
 type ListedKeys = Vec<(String, String, bool, String)>;
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 struct SignInEnrolled {
     id: String,
     name: String,
@@ -19,7 +17,7 @@ struct SignInEnrolled {
 
 /// Whether a key counts, must be added again so the organization can check its model, or
 /// doesn't count under the organization's policy.
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "kebab-case")]
 enum KeyStanding {
     Counts,
@@ -37,7 +35,7 @@ impl KeyStanding {
     }
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SignInKey {
     id: String,
@@ -46,33 +44,17 @@ struct SignInKey {
     standing: KeyStanding,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SignInMethods {
     security_keys: Vec<SignInKey>,
     smart_cards: Vec<SignInEnrolled>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct FoundSmartCard {
     found: bool,
     name: String,
-}
-
-#[derive(Deserialize, Type)]
-struct SignInPin {
-    pin: String,
-}
-
-#[derive(Deserialize, Type)]
-struct SignInId {
-    id: String,
-}
-
-#[derive(Deserialize, Type)]
-struct KeyLock {
-    id: String,
-    lock: bool,
 }
 
 async fn call<R: for<'d> DynamicDeserialize<'d>>(
@@ -114,13 +96,6 @@ pub async fn methods(Empty {}: Empty) -> Result<SignInMethods, String> {
     })
 }
 
-pub async fn find_card(Empty {}: Empty) -> Result<FoundSmartCard, String> {
-    let (found, name) = call("FindSmartCard", &())
-        .await
-        .map_err(|error| explain(&error))?;
-    Ok(FoundSmartCard { found, name })
-}
-
 /// Finds the card that's in a reader, waiting for one when there is none yet.
 pub async fn wait_for_card() -> Result<FoundSmartCard, String> {
     loop {
@@ -158,22 +133,4 @@ pub async fn add_card(pin: String) -> Result<SignInChange, String> {
 }
 pub async fn remove_card(id: String) -> Result<SignInChange, String> {
     change::<()>("RemoveSmartCard", &id).await
-}
-
-pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
-    luft_security_keys::register(window, events, add_key)
-        .command_async("sign_in_methods", methods)
-        .command_async("sign_in_remove_key", |SignInId { id }| async move {
-            remove_key(id).await
-        })
-        .command_async("sign_in_set_key_lock", |KeyLock { id, lock }| async move {
-            set_lock(id, lock).await
-        })
-        .command_async("sign_in_find_card", find_card)
-        .command_async("sign_in_add_card", |SignInPin { pin }| async move {
-            add_card(pin).await
-        })
-        .command_async("sign_in_remove_card", |SignInId { id }| async move {
-            remove_card(id).await
-        })
 }

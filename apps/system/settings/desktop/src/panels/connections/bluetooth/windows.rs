@@ -1,7 +1,6 @@
 use luft_app::dbus::{self, failed};
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zbus::Proxy;
 use zbus::proxy::MethodFlags;
 
@@ -20,7 +19,7 @@ struct Installation {
     bluetooth: Vec<WindowsDevice>,
 }
 
-#[derive(Deserialize, Serialize, Type)]
+#[derive(Deserialize, Serialize)]
 pub struct WindowsDevice {
     device: String,
     name: Option<String>,

@@ -2,9 +2,6 @@ desktop-app-name = Paramètres
 
 ## Settings storage
 desktop-gsettings-none-installed = Aucun paramètre n’est installé
-desktop-gsettings-not-installed = { $schema } n’est pas installé
-desktop-gsettings-no-schema = Les paramètres n’ont pas de schéma
-desktop-gsettings-watcher-stopped = La surveillance des paramètres s’est arrêtée
 ## Online accounts
 desktop-accounts-not-web-address = Ce n’est pas une adresse web
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Aucun adaptateur Bluetooth n’est disponible
 desktop-bluetooth-windows-import-failed = Les appareils Bluetooth de Windows n’ont pas pu être récupérés
 
 ## Keyboard and dictation
-desktop-keyboards-missing = L’application Keyboards n’est pas installée
 desktop-dictation-not-web-address = Ce n’est pas une adresse web
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Empiler dans la colonne de droite
 
 ## Sound
 desktop-sound-meter-stream = Niveau d’entrée
-desktop-sound-unavailable = Le son n’est pas disponible pour le moment
 
 ## Folders
 desktop-no-cache-folder = Aucun dossier de cache
 desktop-no-data-folder = Aucun dossier de données
-desktop-no-config-folder = Aucun dossier de configuration
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Impossible de joindre GNOME-Look pour le moment. Vérifiez votre connexion et réessayez.
@@ -182,9 +176,6 @@ desktop-admin-required = Des droits d’administrateur sont nécessaires pour mo
 desktop-about-disks-missing = L’application Disques n’est pas installée
 
 ## Apps
-desktop-apps-uninstalled = Cette application n’est plus installée
-desktop-apps-no-longer-starts = Cette application ne démarre plus automatiquement
-desktop-apps-cannot-autostart = Cette application ne peut pas démarrer automatiquement
 
 ## Login screen
 desktop-login-missing-property = L’écran de connexion n’a pas indiqué { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Impossible d’ouvrir cette image
 desktop-updates-nvidia-summary = Tirez le meilleur parti de votre carte graphique NVIDIA
 desktop-updates-nvidia-body = Passez au pilote NVIDIA officiel dans les Paramètres.
 desktop-updates-notification-open = Ouvrir
-desktop-updates-already-downloading = Un téléchargement est déjà en cours.
-desktop-updates-system-busy = Le système est déjà en cours de modification.
-desktop-updates-already-installing = Une installation est déjà en cours.
-desktop-updates-firmware-unnamed = Micrologiciel de l’appareil
-desktop-updates-firmware-current = Cet appareil est déjà à jour.
-desktop-updates-firmware-no-download = Impossible de télécharger cette mise à jour.

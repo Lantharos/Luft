@@ -26,7 +26,6 @@ libc.workspace = true
 luft-tls = { workspace = true, features = ["ureq"] }
 uzers.workspace = true
 liblzma.workspace = true
-libpulse-binding.workspace = true
 luft-accounts = { workspace = true, features = ["default"] }
 luft-calendar.workspace = true
 luft-app = { workspace = true, features = ["apps", "folders", "fonts", "launch", "recovery", "watch"] }
@@ -46,10 +45,8 @@ luft-unpack.workspace = true
 percent-encoding.workspace = true
 pipewire.workspace = true
 roxmltree.workspace = true
-sabine.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-specta.workspace = true
 tar.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["net", "rt", "sync", "time"] }

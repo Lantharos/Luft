@@ -2,9 +2,6 @@ desktop-app-name = Setări
 
 ## Settings storage
 desktop-gsettings-none-installed = Nu este instalată nicio setare
-desktop-gsettings-not-installed = { $schema } nu este instalată
-desktop-gsettings-no-schema = Setările nu au o schemă
-desktop-gsettings-watcher-stopped = Monitorizarea setărilor s-a oprit
 ## Online accounts
 desktop-accounts-not-web-address = Aceasta nu este o adresă web
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Nu există niciun adaptor Bluetooth
 desktop-bluetooth-windows-import-failed = Dispozitivele Bluetooth din Windows nu au putut fi preluate
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Aplicația Keyboards nu este instalată
 desktop-dictation-not-web-address = Aceasta nu este o adresă web
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Adaugă în coloana din dreapta
 
 ## Sound
 desktop-sound-meter-stream = Nivel de intrare
-desktop-sound-unavailable = Sunetul nu este disponibil momentan
 
 ## Folders
 desktop-no-cache-folder = Nu există un folder cache
 desktop-no-data-folder = Nu există un folder de date
-desktop-no-config-folder = Nu există un folder de configurare
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look nu poate fi accesat momentan. Verificați conexiunea și încercați din nou.
@@ -182,9 +176,6 @@ desktop-admin-required = Pentru a schimba acest lucru, sunt necesare drepturi de
 desktop-about-disks-missing = Aplicația Discuri nu este instalată
 
 ## Apps
-desktop-apps-uninstalled = Această aplicație nu mai este instalată
-desktop-apps-no-longer-starts = Această aplicație nu mai pornește automat
-desktop-apps-cannot-autostart = Această aplicație nu poate porni automat
 
 ## Login screen
 desktop-login-missing-property = Ecranul de conectare nu a raportat { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Această imagine nu poate fi deschisă
 desktop-updates-nvidia-summary = Profitați la maximum de placa video NVIDIA
 desktop-updates-nvidia-body = Treceți la driverul NVIDIA din Setări.
 desktop-updates-notification-open = Deschide
-desktop-updates-already-downloading = Se descarcă deja altceva.
-desktop-updates-system-busy = Altceva modifică sistemul în acest moment.
-desktop-updates-already-installing = Se instalează deja altceva.
-desktop-updates-firmware-unnamed = Firmware-ul dispozitivului
-desktop-updates-firmware-current = Acest dispozitiv este deja actualizat.
-desktop-updates-firmware-no-download = Această actualizare nu poate fi descărcată.

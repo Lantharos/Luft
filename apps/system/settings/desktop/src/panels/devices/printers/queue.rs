@@ -3,7 +3,7 @@ use luft_dbus_macros::introspect;
 use serde::Serialize;
 use zbus::{Connection, DeserializeDict, proxy};
 
-#[derive(DeserializeDict, zbus::Type, Serialize, specta::Type)]
+#[derive(DeserializeDict, zbus::Type, Serialize)]
 #[zbus(signature = "a{sv}", rename_all = "kebab-case")]
 #[serde(rename_all = "camelCase")]
 pub struct Printer {
@@ -27,7 +27,7 @@ pub struct Printer {
     color_mode_default: String,
 }
 
-#[derive(DeserializeDict, zbus::Type, Serialize, specta::Type)]
+#[derive(DeserializeDict, zbus::Type, Serialize)]
 #[zbus(signature = "a{sv}", rename_all = "kebab-case")]
 #[serde(rename_all = "camelCase")]
 pub struct PrintJob {

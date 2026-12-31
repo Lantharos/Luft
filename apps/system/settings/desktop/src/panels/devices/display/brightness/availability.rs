@@ -3,11 +3,10 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
 use serde::Serialize;
-use specta::Type;
 
 const PROGRAM: &str = "ddcutil";
 
-#[derive(Serialize, Clone, Copy, Type)]
+#[derive(Serialize, Clone, Copy)]
 #[serde(rename_all = "kebab-case")]
 pub enum ExternalBrightness {
     Ready,

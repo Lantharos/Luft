@@ -5,24 +5,14 @@ use luft_i18n::t;
 use pipewire as pw;
 use pw::properties::properties;
 use pw::spa;
-use sabine::AppEvent;
-use serde::Serialize;
 use spa::param::audio::{AudioFormat, AudioInfoRaw};
 use spa::pod::Pod;
 use spa::pod::serialize::PodSerializer;
-use specta::Type;
 
 use super::Direction;
 use crate::L10N;
 
-pub const SOUND_LEVEL: AppEvent<Level> = AppEvent::new("sound.level");
 const UPDATES_PER_SECOND: u32 = 25;
-
-#[derive(Serialize, Type, Clone, Copy)]
-pub struct Level {
-    pub(super) direction: Direction,
-    pub(super) peak: f32,
-}
 
 #[derive(Default)]
 pub struct Meters([Option<Meter>; 2]);

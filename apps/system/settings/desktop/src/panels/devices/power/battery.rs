@@ -2,7 +2,6 @@ use std::path::{Path, PathBuf};
 
 use luft_app::dbus;
 use serde::Serialize;
-use specta::Type;
 use zbus::{Connection, OwnedObjectPath};
 
 use super::failed;
@@ -21,7 +20,7 @@ const STATE_CHARGING: u32 = 1;
 const PLAUSIBLE_ESTIMATE: std::ops::RangeInclusive<i64> = 60..=24 * 3600;
 const SMALLEST_RATE: f64 = 0.1;
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "kebab-case")]
 enum Charge {
     Charging,
@@ -31,13 +30,13 @@ enum Charge {
     NotCharging,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct Capacity {
     full: f64,
     design: f64,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Battery {
     level: f64,
@@ -50,7 +49,7 @@ pub struct Battery {
     limit: Option<ChargeLimit>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "lowercase")]
 enum PowerDeviceKind {
     Mouse,
@@ -65,7 +64,7 @@ enum PowerDeviceKind {
     Other,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct PowerDevice {
     id: String,
     name: Option<String>,

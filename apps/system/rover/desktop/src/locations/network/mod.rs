@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::OnceLock;
 
 pub use discover::browse;
-pub use session::{Answer, NetworkAsk, mount, respond};
+pub use session::{mount, respond};
 
 static FUSE_ROOT: OnceLock<String> = OnceLock::new();
 

@@ -1,14 +1,13 @@
 use luft_app::portal::{self, FileChooser, Filter};
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use std::fs;
 
 use super::cache::failed;
 use super::library::{self, IMAGE_EXTENSIONS};
 use crate::L10N;
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum WallpaperChoice {
     Picture,
@@ -16,7 +15,7 @@ enum WallpaperChoice {
     Wallpaper,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Choice {
     kind: WallpaperChoice,
 }
@@ -27,7 +26,7 @@ impl Choice {
     };
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct ChosenPicture {
     pub uri: String,
     shown: String,

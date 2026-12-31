@@ -104,7 +104,7 @@ pub async fn run(command: Value) -> Result<Value, String> {
         FirewallDetails => {
             let (rules, extensions) = tokio::join!(
                 firewall::read(luft_app::Empty {}),
-                settings_lib::extensions::list()
+                schelf_lib::extensions::list()
             );
             return Ok(json!({
                 "rules": rules?,

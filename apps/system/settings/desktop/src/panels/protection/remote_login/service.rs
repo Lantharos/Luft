@@ -1,7 +1,6 @@
 use luft_app::dbus::service::{Service, get};
 use luft_app::dbus::{self, error_message, failed};
 use serde::Serialize;
-use specta::Type;
 use zbus::wire::DynamicDeserialize;
 use zbus::{DynamicType, Proxy};
 
@@ -11,13 +10,13 @@ pub const REMOTE_LOGIN: Service = Service {
     interface: "com.lantharos.RemoteLogin1",
 };
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct HostKey {
     kind: String,
     fingerprint: String,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct AuthorizedKey {
     kind: String,
     comment: String,
@@ -34,7 +33,7 @@ impl From<(String, String, String)> for AuthorizedKey {
     }
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RemoteLogin {
     enabled: bool,

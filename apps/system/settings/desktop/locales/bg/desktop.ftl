@@ -2,9 +2,6 @@ desktop-app-name = Настройки
 
 ## Settings storage
 desktop-gsettings-none-installed = Няма инсталирани настройки
-desktop-gsettings-not-installed = Схемата { $schema } не е инсталирана
-desktop-gsettings-no-schema = Настройките нямат схема
-desktop-gsettings-watcher-stopped = Наблюдението на настройките спря
 ## Online accounts
 desktop-accounts-not-web-address = Това не е уеб адрес
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Няма Bluetooth адаптер
 desktop-bluetooth-windows-import-failed = Bluetooth устройствата от Windows не бяха пренесени
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Приложението Keyboards не е инсталирано
 desktop-dictation-not-web-address = Това не е уеб адрес
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Добавяне към колоната �
 
 ## Sound
 desktop-sound-meter-stream = Входно ниво
-desktop-sound-unavailable = В момента звукът не е наличен
 
 ## Folders
 desktop-no-cache-folder = Няма папка за кеш
 desktop-no-data-folder = Няма папка за данни
-desktop-no-config-folder = Няма папка за конфигурация
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = В момента няма връзка с GNOME-Look. Проверете връзката си и опитайте отново.
@@ -182,9 +176,6 @@ desktop-admin-required = За да промените това, са нужни 
 desktop-about-disks-missing = Приложението Дискове не е инсталирано
 
 ## Apps
-desktop-apps-uninstalled = Това приложение вече не е инсталирано
-desktop-apps-no-longer-starts = Това приложение вече не се стартира автоматично
-desktop-apps-cannot-autostart = Това приложение не може да се стартира автоматично
 
 ## Login screen
 desktop-login-missing-property = Екранът за вход не предостави { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Тази снимка не може да бъде �
 desktop-updates-nvidia-summary = Извлечете максимума от графиката NVIDIA
 desktop-updates-nvidia-body = Превключете към собствения драйвер на NVIDIA в Настройки.
 desktop-updates-notification-open = Отвори
-desktop-updates-already-downloading = Вече се изтегля нещо друго.
-desktop-updates-system-busy = В момента нещо друго променя системата.
-desktop-updates-already-installing = Вече се инсталира нещо друго.
-desktop-updates-firmware-unnamed = Фърмуер на устройството
-desktop-updates-firmware-current = Това устройство вече е актуално.
-desktop-updates-firmware-no-download = Тази актуализация не може да бъде изтеглена.

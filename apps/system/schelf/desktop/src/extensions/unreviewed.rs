@@ -8,7 +8,7 @@ use zbus::Fd;
 
 use super::{ExtensionTarget, request};
 
-#[derive(Deserialize, specta::Type)]
+#[derive(Deserialize)]
 pub struct UnreviewedExtension {
     id: String,
     path: String,

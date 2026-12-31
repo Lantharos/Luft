@@ -1,15 +1,14 @@
 use gio::prelude::*;
 use luft_app::apps::{App, notifications};
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct AppSound {
     app: App,
     sound: String,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct SoundChoice {
     desktop: String,
     sound: String,

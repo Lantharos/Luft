@@ -1,13 +1,9 @@
-use std::sync::Once;
-
 use futures_util::StreamExt;
+use luft_app::Empty;
 use luft_app::apps::App;
 use luft_app::dbus::service::{Map, absent, get};
 use luft_app::dbus::{self, explain};
-use luft_app::{Commands, Empty, Events};
-use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zbus::Proxy;
 
 use crate::parse::parse;
@@ -15,12 +11,8 @@ use crate::parse::parse;
 const SERVICE: &str = "com.lantharos.Roof";
 const PATH: &str = "/com/lantharos/Roof/Sharing";
 const INTERFACE: &str = "com.lantharos.Roof.Sharing";
-const CHANGED: AppEvent<Vec<Shared>> = AppEvent::new("sharing.changed");
 
-const TANDEM_CHANGED: AppEvent<bool> = AppEvent::new("tandem.changed");
-static WATCH: Once = Once::new();
-
-#[derive(Deserialize, Serialize, Type)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case")]
 enum SharedKind {
     Screen,
@@ -32,7 +24,7 @@ enum SharedKind {
     WindowsRecord,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Shared {
     id: String,
@@ -44,7 +36,7 @@ pub struct Shared {
     active: bool,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct SharedTarget {
     id: String,
 }
@@ -105,20 +97,6 @@ pub async fn observe(publish: impl Fn(Vec<Shared>)) {
         }
     }
 }
-fn watch(events: Events) {
-    let settings = events.clone();
-    luft_app::spawn(observe_tandem(move |value| {
-        settings.emit(TANDEM_CHANGED, value);
-    }));
-    luft_app::spawn(observe(move |shared| {
-        events.emit(CHANGED, shared);
-    }));
-}
-
-async fn list(events: Events, Empty {}: Empty) -> Result<Vec<Shared>, String> {
-    WATCH.call_once(|| watch(events));
-    read().await
-}
 
 pub async fn revoke(SharedTarget { id }: SharedTarget) -> Result<(), String> {
     proxy()
@@ -128,7 +106,7 @@ pub async fn revoke(SharedTarget { id }: SharedTarget) -> Result<(), String> {
         .map_err(|error| explain(&error))
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct TandemSwitch {
     enabled: bool,
 }
@@ -158,14 +136,4 @@ pub async fn set_enabled(TandemSwitch { enabled }: TandemSwitch) -> Result<(), S
         .call("SetEnabled", &(enabled,))
         .await
         .map_err(|error| explain(&error))
-}
-
-pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
-    window
-        .command_async("tandem_enabled", enabled)
-        .command_async("tandem_set_enabled", set_enabled)
-        .bridge_event(&TANDEM_CHANGED)
-        .bridge_event(&CHANGED)
-        .with_async("sharing_list", events, list)
-        .command_async("sharing_revoke", revoke)
 }

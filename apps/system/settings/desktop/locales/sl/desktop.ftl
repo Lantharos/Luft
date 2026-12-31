@@ -2,9 +2,6 @@ desktop-app-name = Nastavitve
 
 ## Settings storage
 desktop-gsettings-none-installed = Ni nameščenih nastavitev
-desktop-gsettings-not-installed = Shema { $schema } ni nameščena
-desktop-gsettings-no-schema = Nastavitve nimajo sheme
-desktop-gsettings-watcher-stopped = Spremljanje nastavitev se je ustavilo
 ## Online accounts
 desktop-accounts-not-web-address = To ni spletni naslov
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Ni vmesnika Bluetooth
 desktop-bluetooth-windows-import-failed = Naprav Bluetooth iz sistema Windows ni bilo mogoče prenesti
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Aplikacija Keyboards ni nameščena
 desktop-dictation-not-web-address = To ni spletni naslov
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Zloži v stolpec na desni
 
 ## Sound
 desktop-sound-meter-stream = Raven vhoda
-desktop-sound-unavailable = Zvok trenutno ni na voljo
 
 ## Folders
 desktop-no-cache-folder = Ni mape s predpomnilnikom
 desktop-no-data-folder = Ni mape s podatki
-desktop-no-config-folder = Ni mape z nastavitvami
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Spletno mesto GNOME-Look trenutno ni dosegljivo. Preverite povezavo in poskusite znova.
@@ -182,9 +176,6 @@ desktop-admin-required = Za to spremembo so potrebne skrbniške pravice
 desktop-about-disks-missing = Aplikacija Diski ni nameščena
 
 ## Apps
-desktop-apps-uninstalled = Ta aplikacija ni več nameščena
-desktop-apps-no-longer-starts = Ta aplikacija se ne zažene več samodejno
-desktop-apps-cannot-autostart = Ta aplikacija se ne more zagnati samodejno
 
 ## Login screen
 desktop-login-missing-property = Zaslon za prijavo ni sporočil lastnosti { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Te slike ni mogoče odpreti
 desktop-updates-nvidia-summary = Izkoristite vse zmožnosti grafike NVIDIA
 desktop-updates-nvidia-body = V Nastavitvah preklopite na gonilnik podjetja NVIDIA.
 desktop-updates-notification-open = Odpri
-desktop-updates-already-downloading = Nekaj se že prenaša.
-desktop-updates-system-busy = Sistem trenutno spreminja nekaj drugega.
-desktop-updates-already-installing = Nekaj se že namešča.
-desktop-updates-firmware-unnamed = Vdelana programska oprema naprave
-desktop-updates-firmware-current = Ta naprava je že posodobljena.
-desktop-updates-firmware-no-download = Te posodobitve ni mogoče prenesti.

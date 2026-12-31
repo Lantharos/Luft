@@ -2,13 +2,12 @@ use std::path::Path;
 
 use luft_app::dbus;
 use serde::Deserialize;
-use specta::Type;
 use zbus::Proxy;
 
 const SOUNDS_PATH: &str = "/com/lantharos/Roof/Sounds";
 const SOUNDS: &str = "com.lantharos.Roof.Sounds";
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Sound {
     name: String,
 }

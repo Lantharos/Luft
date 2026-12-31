@@ -6,7 +6,6 @@ mod watch;
 pub use watch::observe;
 
 use std::collections::{BTreeSet, HashMap};
-use std::sync::Once;
 
 use luft_app::apps::App;
 use luft_app::dbus;
@@ -14,24 +13,16 @@ use luft_app::identity::permissions::{
     self, Apps, BUS, DEVICES, DOWNLOADS, FOLDERS, MICROPHONE, NETWORK, NO, READ_ONLY_FOLDERS, X11,
     YES,
 };
-use luft_app::launch;
-use luft_app::{Commands, Empty, Events};
 use luft_software::apps::places::{self, Access, DriveTarget, GivenDrive, PluggedDrive};
 use luft_software::apps::{appimage, flatpak};
-use sabine::SabineWindow;
 use serde::{Deserialize, Serialize};
 use zbus::Connection;
 
 use grants::{SWITCHES, Switchable};
 use passwords::Remembered;
 use sandbox::{SandboxDevice, SandboxSwitch};
-use specta::Type;
 
-const FULL_ACCESS_LINK: &str = "schelf:full-access?";
-
-static WATCH: Once = Once::new();
-
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppAccess {
     #[serde(flatten)]
@@ -54,51 +45,45 @@ pub struct AppAccess {
     services: Vec<String>,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct PermissionChange {
     kind: Switchable,
     app: String,
     allowed: bool,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct AppTarget {
     app: String,
 }
 
-#[derive(Deserialize, Type)]
-struct FullAccess {
-    app: String,
-    token: Option<String>,
-}
-
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Revoke {
     app: String,
     app_image: bool,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Folder {
     pub app: String,
     pub folder: String,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct SwitchChange {
     app: String,
     switch: SandboxSwitch,
     on: bool,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Service {
     app: String,
     service: String,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct DeviceChange {
     app: String,
     device: SandboxDevice,
@@ -211,11 +196,6 @@ fn explain(error: zbus::Error) -> String {
     dbus::explain(&error)
 }
 
-async fn list(events: Events, Empty {}: Empty) -> Result<Vec<AppAccess>, String> {
-    WATCH.call_once(|| watch::watch(events));
-    read(dbus::session().await?).await.map_err(explain)
-}
-
 pub async fn set(PermissionChange { kind, app, allowed }: PermissionChange) -> Result<(), String> {
     grants::set(dbus::session().await?, kind, &app, allowed)
         .await
@@ -228,11 +208,6 @@ pub async fn revoke_full_access(Revoke { app, app_image }: Revoke) -> Result<(),
     } else {
         flatpak::set_full_access(&app, false).await
     }
-}
-
-fn ask_for_full_access(FullAccess { app, token }: FullAccess) -> Result<(), String> {
-    launch::open(&format!("{FULL_ACCESS_LINK}{app}"), token.as_deref())
-        .map_err(|error| error.to_string())
 }
 
 pub async fn forget_passwords(AppTarget { app }: AppTarget) -> Result<(), String> {
@@ -277,22 +252,4 @@ pub async fn set_device(DeviceChange { app, device, on }: DeviceChange) -> Resul
     sandbox::set_device(dbus::session().await?, &app, device, on)
         .await
         .map_err(explain)
-}
-
-pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
-    window
-        .bridge_event(&watch::CHANGED)
-        .with_async("apps_permissions", events, list)
-        .command_async("apps_permission_set", set)
-        .command_async("apps_full_access_revoke", revoke_full_access)
-        .command("apps_full_access_ask", ask_for_full_access)
-        .command_async("apps_passwords_forget", forget_passwords)
-        .command_async("apps_folder_add", add_folder)
-        .command_async("apps_folder_remove", remove_folder)
-        .command_async("apps_drives_plugged", plugged_drives)
-        .command_async("apps_drive_give", give_drive)
-        .command_async("apps_drive_take", take_drive)
-        .command_async("apps_device_set", set_device)
-        .command_async("apps_sandbox_set", set_switch)
-        .command_async("apps_service_remove", remove_service)
 }

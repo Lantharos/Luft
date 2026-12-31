@@ -1,16 +1,14 @@
+use luft_app::Empty;
 use luft_app::dbus::{self, failed};
 use luft_app::launch::{self, Token};
-use luft_app::{Commands, Empty};
-use sabine::SabineWindow;
 use serde::Serialize;
-use specta::Type;
 use zbus::Proxy;
 
 const NAME: &str = "com.lantharos.Luft.Post";
 const LOCALSEND: &str = "https://localsend.org";
 const PATH: &str = "/com/lantharos/Luft/Post";
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct PostState {
     alias: String,
     folder: String,
@@ -44,12 +42,4 @@ pub async fn stop_pairing(Empty {}: Empty) -> Result<(), String> {
 
 pub fn get_localsend(Token { token }: Token) -> Result<(), String> {
     launch::open_web_link(LOCALSEND, token.as_deref())
-}
-
-pub fn register(window: SabineWindow) -> SabineWindow {
-    window
-        .command_async("post_state", state)
-        .command_async("post_start_pairing", start_pairing)
-        .command_async("post_stop_pairing", stop_pairing)
-        .command("post_get_localsend", get_localsend)
 }

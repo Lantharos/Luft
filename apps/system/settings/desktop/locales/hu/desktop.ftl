@@ -2,9 +2,6 @@ desktop-app-name = Beállítások
 
 ## Settings storage
 desktop-gsettings-none-installed = Nincsenek telepített beállítások
-desktop-gsettings-not-installed = Nincs telepítve: { $schema }
-desktop-gsettings-no-schema = A beállításoknak nincs sémája
-desktop-gsettings-watcher-stopped = A beállítások figyelője leállt
 ## Online accounts
 desktop-accounts-not-web-address = Ez nem webcím
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Nincs Bluetooth-adapter
 desktop-bluetooth-windows-import-failed = Nem sikerült átvenni a Windows Bluetooth-eszközeit
 
 ## Keyboard and dictation
-desktop-keyboards-missing = A Keyboards alkalmazás nincs telepítve
 desktop-dictation-not-web-address = Ez nem webcím
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Hozzáadás a jobb oldali oszlophoz
 
 ## Sound
 desktop-sound-meter-stream = Bemeneti szint
-desktop-sound-unavailable = A hang jelenleg nem érhető el
 
 ## Folders
 desktop-no-cache-folder = Nincs gyorsítótármappa
 desktop-no-data-folder = Nincs adatmappa
-desktop-no-config-folder = Nincs konfigurációs mappa
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = A GNOME-Look most nem érhető el. Ellenőrizze a kapcsolatot, és próbálja újra.
@@ -182,9 +176,6 @@ desktop-admin-required = Ennek módosításához rendszergazdai jogok szüksége
 desktop-about-disks-missing = A Lemezek alkalmazás nincs telepítve
 
 ## Apps
-desktop-apps-uninstalled = Ez az alkalmazás már nincs telepítve
-desktop-apps-no-longer-starts = Ez az alkalmazás már nem indul el automatikusan
-desktop-apps-cannot-autostart = Ez az alkalmazás nem tud automatikusan elindulni
 
 ## Login screen
 desktop-login-missing-property = A bejelentkezési képernyő nem adta meg ezt: { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Ez a kép nem nyitható meg
 desktop-updates-nvidia-summary = Hozza ki a legtöbbet NVIDIA-videokártyájából
 desktop-updates-nvidia-body = Váltson az NVIDIA saját illesztőprogramjára a Beállításokban.
 desktop-updates-notification-open = Megnyitás
-desktop-updates-already-downloading = Már folyamatban van egy letöltés.
-desktop-updates-system-busy = Jelenleg valami más módosítja a rendszert.
-desktop-updates-already-installing = Már folyamatban van egy telepítés.
-desktop-updates-firmware-unnamed = Eszköz firmware-e
-desktop-updates-firmware-current = Ez az eszköz már naprakész.
-desktop-updates-firmware-no-download = Ez a frissítés nem tölthető le.

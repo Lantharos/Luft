@@ -11,8 +11,6 @@ mod audio;
 mod lock;
 #[path = "updates/mod.rs"]
 mod updates;
-#[path = "../desktop/src/gsettings/value.rs"]
-mod value;
 #[path = "wallpaper/service.rs"]
 mod wallpaper;
 
@@ -56,7 +54,7 @@ impl Scope {
                                     .and_then(|p| p.into_os_string().into_string().ok()),
                             )
                         }
-                        _ => value::to_json(&settings.value(key)),
+                        _ => settings_lib::gsettings::to_json(&settings.value(key)),
                     };
                     (key.to_owned(), value)
                 })
@@ -97,7 +95,7 @@ fn update(groups: &Groups, json: &str) -> Option<()> {
         }
         let settings = &groups[scope.id];
         let spec = settings.settings_schema()?.key(key);
-        let value = value::from_json(input, &spec.value_type()).ok()?;
+        let value = settings_lib::gsettings::from_json(input, &spec.value_type()).ok()?;
         if !spec.range_check(&value) || !settings.is_writable(key) {
             return None;
         }

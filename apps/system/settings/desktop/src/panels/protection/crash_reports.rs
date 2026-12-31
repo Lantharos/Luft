@@ -1,20 +1,18 @@
+use luft_app::Empty;
 use luft_app::dbus::{self, failed};
-use luft_app::{Commands, Empty};
-use sabine::SabineWindow;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zbus::Proxy;
 
 const NAME: &str = "com.lantharos.CrashReports1";
 const PATH: &str = "/com/lantharos/CrashReports1";
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct CrashReportsState {
     available: bool,
     choice: String,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct CrashReportsChoice {
     choice: String,
 }
@@ -46,10 +44,4 @@ pub async fn reset(Empty {}: Empty) -> Result<(), String> {
         .call("ResetInstall", &())
         .await
         .map_err(failed)
-}
-pub fn register(window: SabineWindow) -> SabineWindow {
-    window
-        .command_async("crash_reports_state", state)
-        .command_async("crash_reports_choose", choose)
-        .command_async("crash_reports_reset_install", reset)
 }

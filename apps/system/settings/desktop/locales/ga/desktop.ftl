@@ -2,9 +2,6 @@ desktop-app-name = Socruithe
 
 ## Settings storage
 desktop-gsettings-none-installed = Níl aon socruithe suiteáilte
-desktop-gsettings-not-installed = Níl { $schema } suiteáilte
-desktop-gsettings-no-schema = Níl scéimre ag na socruithe
-desktop-gsettings-watcher-stopped = Stop faireoir na socruithe
 ## Online accounts
 desktop-accounts-not-web-address = Ní seoladh gréasáin é sin
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Níl cuibheoir Bluetooth ann
 desktop-bluetooth-windows-import-failed = Níor tugadh gléasanna Bluetooth Windows anall
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Níl Keyboards suiteáilte
 desktop-dictation-not-web-address = Ní seoladh gréasáin é sin
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Cruach sa cholún ar dheis
 
 ## Sound
 desktop-sound-meter-stream = Leibhéal ionchuir
-desktop-sound-unavailable = Níl fuaim ar fáil faoi láthair
 
 ## Folders
 desktop-no-cache-folder = Níl fillteán taisce ann
 desktop-no-data-folder = Níl fillteán sonraí ann
-desktop-no-config-folder = Níl fillteán cumraíochta ann
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Ní féidir teacht ar GNOME-Look faoi láthair. Seiceáil do cheangal agus bain triail eile as.
@@ -182,9 +176,6 @@ desktop-admin-required = Tá cearta riarthóra ag teastáil chun é seo a athrú
 desktop-about-disks-missing = Níl Dioscaí suiteáilte
 
 ## Apps
-desktop-apps-uninstalled = Níl an aip seo suiteáilte a thuilleadh
-desktop-apps-no-longer-starts = Ní thosaíonn an aip seo go huathoibríoch a thuilleadh
-desktop-apps-cannot-autostart = Ní féidir leis an aip seo tosú go huathoibríoch
 
 ## Login screen
 desktop-login-missing-property = D’fhág an scáileán sínithe isteach { $property } ar lár
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Ní féidir an pictiúr seo a oscailt
 desktop-updates-nvidia-summary = Bain an leas is fearr as do chárta grafaice NVIDIA
 desktop-updates-nvidia-body = Athraigh go tiománaí NVIDIA féin sna Socruithe.
 desktop-updates-notification-open = Oscail
-desktop-updates-already-downloading = Tá rud éigin á íoslódáil cheana.
-desktop-updates-system-busy = Tá rud éigin eile ag athrú an chórais faoi láthair.
-desktop-updates-already-installing = Tá rud éigin á shuiteáil cheana.
-desktop-updates-firmware-unnamed = Dochtearraí an ghléis
-desktop-updates-firmware-current = Tá an gléas seo cothrom le dáta cheana.
-desktop-updates-firmware-no-download = Ní féidir an nuashonrú seo a íoslódáil.

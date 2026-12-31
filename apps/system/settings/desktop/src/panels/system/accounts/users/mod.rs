@@ -5,12 +5,10 @@ pub mod sign_in;
 use std::path::Path;
 
 use futures_util::future::{try_join, try_join_all};
+use luft_app::Empty;
 use luft_app::dbus::{self, error_name, failed};
-use luft_app::{Commands, Empty, Events};
 use luft_i18n::t;
-use sabine::SabineWindow;
-use serde::{Deserialize, Serialize};
-use specta::Type;
+use serde::Serialize;
 use zbus::proxy::MethodFlags;
 use zbus::{DynamicType, OwnedObjectPath, Proxy};
 
@@ -22,7 +20,7 @@ const USER: &str = "org.freedesktop.Accounts.User";
 const ADMINISTRATOR: i32 = 1;
 const REGULAR_PASSWORD: i32 = 0;
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct User {
     user_name: String,
@@ -32,15 +30,10 @@ struct User {
     has_password: bool,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct Users {
     me: User,
     others: Vec<User>,
-}
-
-#[derive(Deserialize, Type)]
-struct UserRename {
-    name: String,
 }
 
 fn explain(error: zbus::Error) -> String {
@@ -119,15 +112,4 @@ pub async fn choose_picture(Empty {}: Empty) -> Result<bool, String> {
 
 pub async fn rename_user(name: &str) -> Result<(), String> {
     change("SetRealName", &name.trim()).await
-}
-
-pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
-    let window = window
-        .command_async("users", users)
-        .command_async("users_rename", |UserRename { name }| async move {
-            rename_user(&name).await
-        })
-        .command_async("users_choose_picture", choose_picture)
-        .command_async("users_change_password", password::change);
-    sign_in::register(luft_fingerprint::register(window, events), events)
 }

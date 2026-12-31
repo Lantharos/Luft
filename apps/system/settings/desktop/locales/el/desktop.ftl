@@ -2,9 +2,6 @@ desktop-app-name = Ρυθμίσεις
 
 ## Settings storage
 desktop-gsettings-none-installed = Δεν υπάρχουν εγκατεστημένες ρυθμίσεις
-desktop-gsettings-not-installed = Το { $schema } δεν είναι εγκατεστημένο
-desktop-gsettings-no-schema = Οι ρυθμίσεις δεν έχουν σχήμα
-desktop-gsettings-watcher-stopped = Η παρακολούθηση των ρυθμίσεων σταμάτησε
 ## Online accounts
 desktop-accounts-not-web-address = Αυτή δεν είναι διεύθυνση web
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Δεν υπάρχει προσαρμογέας Bl
 desktop-bluetooth-windows-import-failed = Δεν ήταν δυνατή η μεταφορά των συσκευών Bluetooth από τα Windows
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Το Keyboards δεν είναι εγκατεστημένο
 desktop-dictation-not-web-address = Αυτή δεν είναι διεύθυνση web
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Στοίβαξη στη στήλη δεξ�
 
 ## Sound
 desktop-sound-meter-stream = Στάθμη εισόδου
-desktop-sound-unavailable = Ο ήχος δεν είναι διαθέσιμος αυτήν τη στιγμή
 
 ## Folders
 desktop-no-cache-folder = Δεν υπάρχει φάκελος προσωρινής μνήμης
 desktop-no-data-folder = Δεν υπάρχει φάκελος δεδομένων
-desktop-no-config-folder = Δεν υπάρχει φάκελος ρυθμίσεων
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Δεν είναι δυνατή η πρόσβαση στο GNOME-Look αυτήν τη στιγμή. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.
@@ -182,9 +176,6 @@ desktop-admin-required = Για να το αλλάξετε αυτό, χρειά�
 desktop-about-disks-missing = Η εφαρμογή Δίσκοι δεν είναι εγκατεστημένη
 
 ## Apps
-desktop-apps-uninstalled = Αυτή η εφαρμογή δεν είναι πλέον εγκατεστημένη
-desktop-apps-no-longer-starts = Αυτή η εφαρμογή δεν ξεκινά πλέον αυτόματα
-desktop-apps-cannot-autostart = Αυτή η εφαρμογή δεν μπορεί να ξεκινά αυτόματα
 
 ## Login screen
 desktop-login-missing-property = Η οθόνη σύνδεσης δεν ανέφερε την ιδιότητα { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Δεν είναι δυνατό το άνοιγμα 
 desktop-updates-nvidia-summary = Αξιοποιήστε πλήρως την κάρτα γραφικών NVIDIA
 desktop-updates-nvidia-body = Μεταβείτε στο πρόγραμμα οδήγησης της NVIDIA από τις Ρυθμίσεις.
 desktop-updates-notification-open = Άνοιγμα
-desktop-updates-already-downloading = Ήδη γίνεται λήψη κάποιου στοιχείου.
-desktop-updates-system-busy = Κάτι άλλο κάνει αλλαγές στο σύστημα αυτήν τη στιγμή.
-desktop-updates-already-installing = Ήδη γίνεται εγκατάσταση κάποιου στοιχείου.
-desktop-updates-firmware-unnamed = Υλικολογισμικό συσκευής
-desktop-updates-firmware-current = Αυτή η συσκευή είναι ήδη ενημερωμένη.
-desktop-updates-firmware-no-download = Δεν είναι δυνατή η λήψη αυτής της ενημέρωσης.

@@ -5,7 +5,6 @@ use std::sync::{LazyLock, Mutex};
 use luft_app::dbus::{self, failed};
 use luft_dbus_macros::introspect;
 use serde::Serialize;
-use specta::Type;
 use tokio::sync::oneshot;
 use zbus::{ObjectPath, OwnedVariant, Proxy};
 
@@ -19,7 +18,7 @@ pub trait Prompt: Send + Sync + 'static {
 const PATH: &str = "/com/lantharos/Settings/BluetoothAgent";
 const CAPABILITY: &str = "KeyboardDisplay";
 
-#[derive(Serialize, Clone, Copy, Type)]
+#[derive(Serialize, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
 enum PairingKind {
     Confirm,
@@ -29,7 +28,7 @@ enum PairingKind {
     Display,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PairingRequest {
     id: u32,

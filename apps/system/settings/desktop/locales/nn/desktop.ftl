@@ -2,9 +2,6 @@ desktop-app-name = Innstillingar
 
 ## Settings storage
 desktop-gsettings-none-installed = Ingen innstillingar er installerte
-desktop-gsettings-not-installed = { $schema } er ikkje installert
-desktop-gsettings-no-schema = Innstillingane har ikkje noko skjema
-desktop-gsettings-watcher-stopped = Overvakinga av innstillingane stoppa
 ## Online accounts
 desktop-accounts-not-web-address = Det er ikkje ei nettadresse
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Det finst ingen Bluetooth-adapter
 desktop-bluetooth-windows-import-failed = Bluetooth-einingane frå Windows vart ikkje tekne med
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Keyboards er ikkje installert
 desktop-dictation-not-web-address = Det er ikkje ei nettadresse
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Stable i kolonnen til høgre
 
 ## Sound
 desktop-sound-meter-stream = Inngangsnivå
-desktop-sound-unavailable = Lyd er ikkje tilgjengeleg no
 
 ## Folders
 desktop-no-cache-folder = Det finst inga mellomlagermappe
 desktop-no-data-folder = Det finst inga datamappe
-desktop-no-config-folder = Det finst inga konfigurasjonsmappe
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Får ikkje kontakt med GNOME-Look no. Sjekk tilkoplinga og prøv igjen.
@@ -182,9 +176,6 @@ desktop-admin-required = Du treng administratorrettar for å endre dette
 desktop-about-disks-missing = Diskar er ikkje installert
 
 ## Apps
-desktop-apps-uninstalled = Denne appen er ikkje installert lenger
-desktop-apps-no-longer-starts = Denne appen startar ikkje automatisk lenger
-desktop-apps-cannot-autostart = Denne appen kan ikkje starte automatisk
 
 ## Login screen
 desktop-login-missing-property = Innloggingsskjermen utelét { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Dette biletet kan ikkje opnast
 desktop-updates-nvidia-summary = Få mest mogleg ut av NVIDIA-grafikkortet
 desktop-updates-nvidia-body = Byt til drivaren frå NVIDIA i Innstillingar.
 desktop-updates-notification-open = Opne
-desktop-updates-already-downloading = Noko blir alt lasta ned.
-desktop-updates-system-busy = Noko anna endrar systemet akkurat no.
-desktop-updates-already-installing = Noko blir alt installert.
-desktop-updates-firmware-unnamed = Einingsfastvare
-desktop-updates-firmware-current = Denne eininga er alt oppdatert.
-desktop-updates-firmware-no-download = Denne oppdateringa kan ikkje lastast ned.

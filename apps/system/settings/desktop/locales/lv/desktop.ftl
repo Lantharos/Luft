@@ -2,9 +2,6 @@ desktop-app-name = Iestatījumi
 
 ## Settings storage
 desktop-gsettings-none-installed = Nav instalēts neviens iestatījums
-desktop-gsettings-not-installed = { $schema } nav instalēta
-desktop-gsettings-no-schema = Iestatījumiem nav shēmas
-desktop-gsettings-watcher-stopped = Iestatījumu uzraudzība ir apturēta
 ## Online accounts
 desktop-accounts-not-web-address = Tā nav tīmekļa adrese
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Nav Bluetooth adaptera
 desktop-bluetooth-windows-import-failed = Neizdevās pārnest Bluetooth ierīces no Windows
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Lietotne Keyboards nav instalēta
 desktop-dictation-not-web-address = Tā nav tīmekļa adrese
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Pievienot kolonnai pa labi
 
 ## Sound
 desktop-sound-meter-stream = Ievades līmenis
-desktop-sound-unavailable = Skaņa pašlaik nav pieejama
 
 ## Folders
 desktop-no-cache-folder = Nav kešatmiņas mapes
 desktop-no-data-folder = Nav datu mapes
-desktop-no-config-folder = Nav konfigurācijas mapes
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look pašlaik nav sasniedzams. Pārbaudiet savienojumu un mēģiniet vēlreiz.
@@ -182,9 +176,6 @@ desktop-admin-required = Lai to mainītu, nepieciešamas administratora tiesība
 desktop-about-disks-missing = Lietotne Diski nav instalēta
 
 ## Apps
-desktop-apps-uninstalled = Šī lietotne vairs nav instalēta
-desktop-apps-no-longer-starts = Šī lietotne vairs netiek palaista automātiski
-desktop-apps-cannot-autostart = Šo lietotni nevar palaist automātiski
 
 ## Login screen
 desktop-login-missing-property = Pierakstīšanās ekrāns nenorādīja { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Šo attēlu nevar atvērt
 desktop-updates-nvidia-summary = Izmantojiet visas NVIDIA grafikas iespējas
 desktop-updates-nvidia-body = Iestatījumos pārslēdzieties uz NVIDIA draiveri.
 desktop-updates-notification-open = Atvērt
-desktop-updates-already-downloading = Kaut kas jau tiek lejupielādēts.
-desktop-updates-system-busy = Sistēmu pašlaik maina kaut kas cits.
-desktop-updates-already-installing = Kaut kas jau tiek instalēts.
-desktop-updates-firmware-unnamed = Ierīces aparātprogrammatūra
-desktop-updates-firmware-current = Šī ierīce jau ir atjaunināta.
-desktop-updates-firmware-no-download = Šo atjauninājumu nevar lejupielādēt.

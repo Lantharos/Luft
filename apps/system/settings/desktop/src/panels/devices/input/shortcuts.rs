@@ -3,7 +3,6 @@ use std::fs;
 use std::path::PathBuf;
 
 use serde::Serialize;
-use specta::Type;
 
 pub use super::super::hardware::copilot_key;
 use super::names;
@@ -16,7 +15,7 @@ const SCHEMAS: [&str; 3] = [
 const KESTREL: &str = "com.lantharos.luft.keybindings";
 const DESCRIPTIONS: &str = "luft/keybindings";
 
-#[derive(Serialize, Clone, Copy, Type)]
+#[derive(Serialize, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
 enum Category {
     System,
@@ -27,7 +26,7 @@ enum Category {
     Media,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct Shortcut {
     pub schema: String,
     pub key: String,

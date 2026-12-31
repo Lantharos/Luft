@@ -5,7 +5,6 @@ use std::sync::{LazyLock, Mutex};
 
 use serde::Serialize;
 use serde_json::Value;
-use specta::Type;
 
 use super::super::wallpaper::{library::is_wallpaper, thumbnail};
 use super::files::path_of;
@@ -19,7 +18,7 @@ use super::store::{Folders, Stored};
 
 const WHITE: &str = "#ffffff";
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Theme {
     id: String,
@@ -30,7 +29,7 @@ pub struct Theme {
     wallpaper_accent: Option<String>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Themes {
     themes: Vec<Theme>,

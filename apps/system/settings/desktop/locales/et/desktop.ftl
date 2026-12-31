@@ -3,9 +3,6 @@ desktop-app-name = Seadistused
 ## Settings storage
 
 desktop-gsettings-none-installed = Seadistused pole paigaldatud
-desktop-gsettings-not-installed = { $schema } pole installitud
-desktop-gsettings-no-schema = Sätetel pole skeemi
-desktop-gsettings-watcher-stopped = Sätete jälgija peatus
 
 ## Online accounts
 
@@ -25,7 +22,6 @@ desktop-bluetooth-windows-import-failed = Windowsi Bluetoothi seadmeid ei õnnes
 
 ## Keyboard and dictation
 
-desktop-keyboards-missing = Rakendus Keyboards pole installitud
 desktop-dictation-not-web-address = See pole veebiaadress
 
 ## Keyboard shortcuts
@@ -144,13 +140,11 @@ desktop-shortcut-tiling-stack-right = Virna parempoolsesse veergu
 ## Sound
 
 desktop-sound-meter-stream = Sisendi tase
-desktop-sound-unavailable = Heli pole praegu saadaval
 
 ## Folders
 
 desktop-no-cache-folder = Vahemälukausta pole
 desktop-no-data-folder = Andmekausta pole
-desktop-no-config-folder = Konfiguratsioonikausta pole
 
 ## Cursor themes downloaded from GNOME-Look
 
@@ -198,10 +192,6 @@ desktop-about-disks-missing = Rakendus Kettad pole installitud
 
 ## Apps
 
-desktop-apps-uninstalled = See rakendus pole enam installitud
-desktop-apps-no-longer-starts = See rakendus ei käivitu enam automaatselt
-desktop-apps-cannot-autostart = See rakendus ei saa automaatselt käivituda
-
 ## Login screen
 
 desktop-login-missing-property = Sisselogimiskuva jättis teatamata atribuudi { $property }
@@ -217,12 +207,6 @@ desktop-picture-unopenable = Seda pilti ei saa avada
 desktop-updates-nvidia-summary = Kasuta oma NVIDIA graafikakaarti täiel määral
 desktop-updates-nvidia-body = Lülitu Sätetes NVIDIA enda draiverile.
 desktop-updates-notification-open = Ava
-desktop-updates-already-downloading = Midagi juba laaditakse alla.
-desktop-updates-system-busy = Midagi muud muudab praegu süsteemi.
-desktop-updates-already-installing = Midagi juba installitakse.
-desktop-updates-firmware-unnamed = Seadme püsivara
-desktop-updates-firmware-current = See seade on juba ajakohane.
-desktop-updates-firmware-no-download = Seda värskendust ei saa alla laadida.
 desktop-shortcut-terminal = Ava terminal
 desktop-shortcut-tiling-maximize-column = Kasuta täislaiuses veergu
 desktop-shortcut-tiling-expand-column = Laienda veerg vabasse ruumi

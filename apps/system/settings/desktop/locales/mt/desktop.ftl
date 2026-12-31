@@ -2,9 +2,6 @@ desktop-app-name = Settings
 
 ## Settings storage
 desktop-gsettings-none-installed = L-ebda settings mhuma installati
-desktop-gsettings-not-installed = { $schema } mhux installat
-desktop-gsettings-no-schema = Is-settings m’għandhomx schema
-desktop-gsettings-watcher-stopped = Il-monitoraġġ tas-settings waqaf
 ## Online accounts
 desktop-accounts-not-web-address = Dak mhuwiex indirizz tal-web
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = M’hemm l-ebda adapter tal-Bluetooth
 desktop-bluetooth-windows-import-failed = L-apparati Bluetooth ta’ Windows ma setgħux jinġiebu
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Keyboards mhux installat
 desktop-dictation-not-web-address = Dak mhuwiex indirizz tal-web
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Għaqqad fil-kolonna fuq il-lemin
 
 ## Sound
 desktop-sound-meter-stream = Livell tal-input
-desktop-sound-unavailable = Il-ħoss mhux disponibbli bħalissa
 
 ## Folders
 desktop-no-cache-folder = M’hemm l-ebda fowlder tal-cache
 desktop-no-data-folder = M’hemm l-ebda fowlder tad-data
-desktop-no-config-folder = M’hemm l-ebda fowlder tal-konfigurazzjoni
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look ma jistax jintlaħaq bħalissa. Iċċekkja l-konnessjoni u erġa’ pprova.
@@ -182,9 +176,6 @@ desktop-admin-required = Biex tibdel dan għandek bżonn drittijiet ta’ ammini
 desktop-about-disks-missing = Diski mhux installat
 
 ## Apps
-desktop-apps-uninstalled = Din l-app m’għadhiex installata
-desktop-apps-no-longer-starts = Din l-app m’għadhiex tibda awtomatikament
-desktop-apps-cannot-autostart = Din l-app ma tistax tibda awtomatikament
 
 ## Login screen
 desktop-login-missing-property = L-iskrin tad-dħul ħalla barra { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Din l-istampa ma tistax tinfetaħ
 desktop-updates-nvidia-summary = Ikseb l-aħjar mill-grafika NVIDIA
 desktop-updates-nvidia-body = Aqleb għad-drajver ta’ NVIDIA stess fis-Settings.
 desktop-updates-notification-open = Iftaħ
-desktop-updates-already-downloading = Diġà qed titniżżel xi ħaġa.
-desktop-updates-system-busy = Xi ħaġa oħra qed tibdel is-sistema bħalissa.
-desktop-updates-already-installing = Diġà qed tiġi installata xi ħaġa.
-desktop-updates-firmware-unnamed = Firmware tal-apparat
-desktop-updates-firmware-current = Dan l-apparat diġà aġġornat.
-desktop-updates-firmware-no-download = Dan l-aġġornament ma jistax jitniżżel.

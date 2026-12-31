@@ -5,22 +5,15 @@ mod limit;
 mod profiles;
 mod properties;
 
-use futures_util::StreamExt;
+use luft_app::Empty;
 use luft_app::dbus::{self, failed};
-use luft_app::{Commands, Empty, Events};
-use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
-use tokio::sync::OnceCell;
 use zbus::message::Type;
 use zbus::{MatchRule, MessageStream};
 
-const POWER_CHANGED: AppEvent<PowerState> = AppEvent::new("power.changed");
-
 const UPOWER_NAMESPACE: &str = "/org/freedesktop/UPower";
 
-static WATCH: OnceCell<()> = OnceCell::const_new();
-
-#[derive(Serialize, specta::Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PowerState {
     battery: Option<battery::Battery>,
@@ -29,17 +22,17 @@ pub struct PowerState {
     profiles: Option<profiles::Profiles>,
 }
 
-#[derive(Deserialize, specta::Type)]
+#[derive(Deserialize)]
 pub struct PowerProfile {
     profile: String,
 }
 
-#[derive(Deserialize, specta::Type)]
+#[derive(Deserialize)]
 pub struct ChargeLimitChange {
     enabled: bool,
 }
 
-#[derive(Deserialize, specta::Type)]
+#[derive(Deserialize)]
 pub struct KeyboardBrightness {
     id: String,
     level: i32,
@@ -74,25 +67,6 @@ pub async fn changes() -> Result<MessageStream, String> {
         .map_err(failed)
 }
 
-async fn watch(events: Events) -> Result<(), String> {
-    let mut signals = changes().await?;
-    luft_app::spawn(async move {
-        while let Some(signal) = signals.next().await {
-            if signal.is_ok()
-                && let Ok(state) = read().await
-            {
-                events.emit(POWER_CHANGED, state);
-            }
-        }
-    });
-    Ok(())
-}
-
-async fn state(events: Events, Empty {}: Empty) -> Result<PowerState, String> {
-    WATCH.get_or_try_init(|| watch(events)).await?;
-    read().await
-}
-
 pub async fn charge_history(Empty {}: Empty) -> Result<Vec<f64>, String> {
     history::charge(dbus::system().await?).await
 }
@@ -111,14 +85,4 @@ pub async fn set_keyboard(
     KeyboardBrightness { id, level }: KeyboardBrightness,
 ) -> Result<(), String> {
     keyboard::set(dbus::system().await?, &id, level).await
-}
-
-pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
-    window
-        .bridge_event(&POWER_CHANGED)
-        .with_async("power_state", events, state)
-        .command_async("power_charge_history", charge_history)
-        .command_async("power_set_profile", set_profile)
-        .command_async("power_set_charge_limit", set_charge_limit)
-        .command_async("power_set_keyboard", set_keyboard)
 }

@@ -2,9 +2,6 @@ desktop-app-name = Ustawienia
 
 ## Settings storage
 desktop-gsettings-none-installed = Nie zainstalowano żadnych ustawień
-desktop-gsettings-not-installed = Schemat { $schema } nie jest zainstalowany
-desktop-gsettings-no-schema = Ustawienia nie mają schematu
-desktop-gsettings-watcher-stopped = Monitorowanie ustawień zostało zatrzymane
 ## Online accounts
 desktop-accounts-not-web-address = To nie jest adres internetowy
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Brak adaptera Bluetooth
 desktop-bluetooth-windows-import-failed = Nie udało się przenieść urządzeń Bluetooth z systemu Windows
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Aplikacja Keyboards nie jest zainstalowana
 desktop-dictation-not-web-address = To nie jest adres internetowy
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Dołącz do kolumny po prawej
 
 ## Sound
 desktop-sound-meter-stream = Poziom wejścia
-desktop-sound-unavailable = Dźwięk jest teraz niedostępny
 
 ## Folders
 desktop-no-cache-folder = Brak folderu pamięci podręcznej
 desktop-no-data-folder = Brak folderu danych
-desktop-no-config-folder = Brak folderu konfiguracji
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Serwis GNOME-Look jest teraz niedostępny. Sprawdź połączenie i spróbuj ponownie.
@@ -182,9 +176,6 @@ desktop-admin-required = Do zmiany tego ustawienia potrzebne są uprawnienia adm
 desktop-about-disks-missing = Aplikacja Dyski nie jest zainstalowana
 
 ## Apps
-desktop-apps-uninstalled = Ta aplikacja nie jest już zainstalowana
-desktop-apps-no-longer-starts = Ta aplikacja nie uruchamia się już automatycznie
-desktop-apps-cannot-autostart = Ta aplikacja nie może uruchamiać się automatycznie
 
 ## Login screen
 desktop-login-missing-property = Ekran logowania nie zgłosił właściwości { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Nie można otworzyć tego obrazu
 desktop-updates-nvidia-summary = Wykorzystaj pełnię możliwości karty graficznej NVIDIA
 desktop-updates-nvidia-body = Przełącz się na sterownik firmy NVIDIA w Ustawieniach.
 desktop-updates-notification-open = Otwórz
-desktop-updates-already-downloading = Trwa już pobieranie.
-desktop-updates-system-busy = Coś innego zmienia teraz system.
-desktop-updates-already-installing = Trwa już instalacja.
-desktop-updates-firmware-unnamed = Oprogramowanie układowe urządzenia
-desktop-updates-firmware-current = To urządzenie jest już aktualne.
-desktop-updates-firmware-no-download = Nie można pobrać tej aktualizacji.

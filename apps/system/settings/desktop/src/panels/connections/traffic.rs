@@ -1,11 +1,8 @@
 use std::fs;
 use std::sync::Mutex;
 
-use luft_app::Commands;
 use luft_app::dbus::{self, failed};
-use sabine::SabineWindow;
-use serde::{Deserialize, Serialize};
-use specta::Type;
+use serde::Serialize;
 use zbus::Proxy;
 
 const SERVICE: &str = "org.freedesktop.NetworkManager";
@@ -13,12 +10,7 @@ const DEVICE: &str = "org.freedesktop.NetworkManager.Device";
 
 static INTERFACES: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
 
-#[derive(Deserialize, Type)]
-struct TrafficOf {
-    device: String,
-}
-
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct Traffic {
     received: u64,
     sent: u64,
@@ -56,18 +48,10 @@ fn counter(interface: &str, name: &str) -> Result<u64, String> {
         .map_err(failed)
 }
 
-async fn traffic(TrafficOf { device }: TrafficOf) -> Result<Traffic, String> {
-    sample(&device).await
-}
-
 pub async fn sample(device: &str) -> Result<Traffic, String> {
     let interface = interface(device).await?;
     Ok(Traffic {
         received: counter(&interface, "rx_bytes")?,
         sent: counter(&interface, "tx_bytes")?,
     })
-}
-
-pub fn register(window: SabineWindow) -> SabineWindow {
-    window.command_async("network_traffic", traffic)
 }

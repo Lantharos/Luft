@@ -2,7 +2,6 @@ use gio::{BusType, DBusCallFlags, DBusConnection, DBusSignalFlags, glib, prelude
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::value;
 use crate::Sender;
 
 const NAME: &str = "com.lantharos.Roof.Displays";
@@ -22,7 +21,7 @@ async fn read(connection: &DBusConnection) -> Option<Value> {
         )
         .await
         .ok()?;
-    Some(value::to_json(&result))
+    Some(settings_lib::gsettings::to_json(&result))
 }
 
 async fn watch(out: Sender, commands: async_channel::Receiver<Layout>) {

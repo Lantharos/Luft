@@ -10,7 +10,6 @@ use luft_app::Empty;
 use luft_app::portal::{self, Filter};
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use super::roof::{self, Verdict};
 use crate::L10N;
@@ -21,18 +20,18 @@ const THEME_FOLDER: &str = "stereo";
 const EXTENSIONS: [&str; 8] = ["oga", "ogg", "opus", "wav", "flac", "mp3", "m4a", "aac"];
 const LONGEST_SECONDS: u32 = 10;
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Sound {
     name: String,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct SoundFolder {
     folder: PathBuf,
     names: Vec<String>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct SoundSet {
     used: u32,
     skipped: Vec<String>,

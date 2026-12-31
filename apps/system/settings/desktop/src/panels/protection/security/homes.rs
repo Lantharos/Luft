@@ -1,9 +1,8 @@
 use luft_recovery_key::{WORDS, checks};
 use serde::Deserialize;
-use specta::Type;
 use zeroize::Zeroize;
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Change {
     operation: String,
     user: String,

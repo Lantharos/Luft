@@ -6,8 +6,6 @@ use gstreamer as gst;
 use gstreamer::prelude::*;
 use image::{DynamicImage, ImageFormat, RgbImage};
 use luft_i18n::t;
-use serde::Deserialize;
-use specta::Type;
 
 use super::cache::{cached_path, failed, store};
 use super::library::{extension, is_video};
@@ -17,11 +15,6 @@ const THUMBNAIL_WIDTH: u32 = 480;
 const DECODABLE_IMAGES: [&str; 5] = ["jpg", "jpeg", "png", "webp", "jxl"];
 const PREROLL_TIMEOUT_SECONDS: u64 = 10;
 const DECODED_FRAME_SINK: &str = "capsfilter caps=video/x-raw ! fakesink";
-
-#[derive(Deserialize, Type)]
-pub struct Image {
-    pub path: String,
-}
 
 fn decode_image(source: &Path) -> Result<DynamicImage, String> {
     if extension(source) == "jxl" {
@@ -81,10 +74,6 @@ fn first_frame(source: &Path) -> Result<RgbImage, String> {
 
 fn no_picture() -> String {
     t!(L10N, "desktop-wallpaper-video-no-picture")
-}
-
-pub fn thumbnail(Image { path }: Image) -> Result<String, String> {
-    Ok(preview(Path::new(&path))?.to_string_lossy().into_owned())
 }
 
 pub fn preview(source: &Path) -> Result<PathBuf, String> {

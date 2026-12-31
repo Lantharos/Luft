@@ -3,9 +3,9 @@ use futures_util::StreamExt;
 use gio::prelude::*;
 use luft_app::Empty;
 use luft_dbus::runtime;
+use schelf_lib::extensions::{self, ExtensionTarget, unreviewed};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use settings_lib::extensions::{self, ExtensionTarget, unreviewed};
 use settings_lib::protection::developer;
 
 type Arrangement = Vec<(String, Vec<String>)>;

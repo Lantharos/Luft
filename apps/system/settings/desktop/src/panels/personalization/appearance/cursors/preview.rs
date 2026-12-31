@@ -7,7 +7,6 @@ use image::imageops::{self, FilterType};
 use image::{ImageFormat, RgbaImage};
 use luft_i18n::t;
 use serde::Deserialize;
-use specta::Type;
 
 use super::xcursor;
 use crate::L10N;
@@ -28,7 +27,7 @@ const SHAPES: [&[&str]; 5] = [
     ],
 ];
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct ThemePath {
     path: String,
 }

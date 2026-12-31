@@ -1,16 +1,10 @@
 use std::collections::HashMap;
 use std::fs;
-use std::sync::Once;
 
-use futures_util::StreamExt;
+use luft_app::Empty;
 use luft_app::dbus::{self, failed};
-use luft_app::{Commands, Empty, Events};
-use sabine::{AppEvent, SabineWindow};
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zbus::{DynamicType, Proxy};
-
-const CLOCK_CHANGED: AppEvent<Clock> = AppEvent::new("datetime.changed");
 
 const TIMEDATED: &str = "org.freedesktop.timedate1";
 const TIMEDATED_PATH: &str = "/org/freedesktop/timedate1";
@@ -18,9 +12,7 @@ const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
 const ZONE_TABLE: &str = "/usr/share/zoneinfo/zone.tab";
 const UTC: &str = "UTC";
 
-static WATCH: Once = Once::new();
-
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Clock {
     timezone: String,
@@ -28,23 +20,23 @@ pub struct Clock {
     can_automatic: bool,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct Zone {
     id: String,
     country: Option<String>,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Timezone {
     timezone: String,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Automatic {
     enabled: bool,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Time {
     usec: i64,
 }
@@ -70,24 +62,6 @@ pub async fn changes() -> Result<zbus::proxy::SignalStream<'static>, String> {
         .receive_signal("PropertiesChanged")
         .await
         .map_err(failed)
-}
-
-fn watch(events: Events) {
-    luft_app::spawn(async move {
-        let Ok(mut changes) = changes().await else {
-            return;
-        };
-        while changes.next().await.is_some() {
-            if let Ok(clock) = read().await {
-                events.emit(CLOCK_CHANGED, clock);
-            }
-        }
-    });
-}
-
-async fn clock(events: Events, Empty {}: Empty) -> Result<Clock, String> {
-    WATCH.call_once(|| watch(events));
-    read().await
 }
 
 fn countries() -> HashMap<String, String> {
@@ -142,14 +116,4 @@ pub async fn set_automatic(Automatic { enabled }: Automatic) -> Result<(), Strin
 
 pub async fn set_time(Time { usec }: Time) -> Result<(), String> {
     call("SetTime", &(usec, false, true)).await
-}
-
-pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
-    window
-        .bridge_event(&CLOCK_CHANGED)
-        .with_async("datetime_clock", events, clock)
-        .command_async("datetime_zones", zones)
-        .command_async("datetime_set_timezone", set_timezone)
-        .command_async("datetime_set_automatic", set_automatic)
-        .command_async("datetime_set_time", set_time)
 }

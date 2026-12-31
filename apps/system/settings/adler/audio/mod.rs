@@ -15,10 +15,8 @@ use libpulse_binding::mainloop::{
 use libpulse_binding::proplist::{Proplist, properties};
 use mixer::{Command, Mixer};
 
-#[path = "../../desktop/src/panels/devices/sound/card.rs"]
 mod card;
 mod mixer;
-#[path = "../../desktop/src/panels/devices/sound/model.rs"]
 mod model;
 
 pub struct Sound {

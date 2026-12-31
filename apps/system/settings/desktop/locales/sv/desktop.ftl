@@ -2,9 +2,6 @@ desktop-app-name = Inställningar
 
 ## Settings storage
 desktop-gsettings-none-installed = Inga inställningar är installerade
-desktop-gsettings-not-installed = { $schema } är inte installerat
-desktop-gsettings-no-schema = Inställningarna saknar schema
-desktop-gsettings-watcher-stopped = Bevakningen av inställningarna har stoppats
 ## Online accounts
 desktop-accounts-not-web-address = Det är ingen webbadress
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Det finns ingen Bluetooth-adapter
 desktop-bluetooth-windows-import-failed = Bluetooth-enheterna från Windows fördes inte över
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Keyboards är inte installerad
 desktop-dictation-not-web-address = Det är ingen webbadress
 
 ## Keyboard shortcuts
@@ -150,12 +146,10 @@ desktop-shortcut-tiling-stack-right = Lägg fönstret i stapeln i kolumnen till 
 
 ## Sound
 desktop-sound-meter-stream = Ingångsnivå
-desktop-sound-unavailable = Ljud är inte tillgängligt just nu
 
 ## Folders
 desktop-no-cache-folder = Det finns ingen cachemapp
 desktop-no-data-folder = Det finns ingen datamapp
-desktop-no-config-folder = Det finns ingen konfigurationsmapp
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Det går inte att nå GNOME-Look just nu. Kontrollera anslutningen och försök igen.
@@ -204,9 +198,6 @@ desktop-admin-required = Administratörsbehörighet krävs för att ändra det h
 desktop-about-disks-missing = Appen Diskar är inte installerad
 
 ## Apps
-desktop-apps-uninstalled = Appen är inte längre installerad
-desktop-apps-no-longer-starts = Appen startar inte längre automatiskt
-desktop-apps-cannot-autostart = Appen kan inte starta automatiskt
 
 ## Login screen
 desktop-login-missing-property = Inloggningsskärmen utelämnade { $property }
@@ -227,12 +218,6 @@ desktop-picture-unopenable = Det går inte att öppna bilden
 desktop-updates-nvidia-summary = Få ut mesta möjliga av ditt NVIDIA-grafikkort
 desktop-updates-nvidia-body = Byt till NVIDIA:s egen drivrutin i Inställningar.
 desktop-updates-notification-open = Öppna
-desktop-updates-already-downloading = Något hämtas redan.
-desktop-updates-system-busy = Något annat ändrar systemet just nu.
-desktop-updates-already-installing = Något installeras redan.
-desktop-updates-firmware-unnamed = Enhetens firmware
-desktop-updates-firmware-current = Enheten är redan uppdaterad.
-desktop-updates-firmware-no-download = Det går inte att hämta uppdateringen.
 desktop-erase-unavailable = Datorn kan inte raderas härifrån
 desktop-wallpaper-unopenable = Filen kan inte öppnas
 desktop-wallpaper-add-title = Lägg till bakgrundsbilder

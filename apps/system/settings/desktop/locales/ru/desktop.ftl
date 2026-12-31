@@ -2,9 +2,6 @@ desktop-app-name = Настройки
 
 ## Settings storage
 desktop-gsettings-none-installed = Не установлено ни одной схемы настроек
-desktop-gsettings-not-installed = Схема { $schema } не установлена
-desktop-gsettings-no-schema = У настроек нет схемы
-desktop-gsettings-watcher-stopped = Отслеживание настроек остановилось
 ## Online accounts
 desktop-accounts-not-web-address = Это не веб-адрес
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Нет адаптера Bluetooth
 desktop-bluetooth-windows-import-failed = Не удалось перенести устройства Bluetooth из Windows
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Приложение Keyboards не установлено
 desktop-dictation-not-web-address = Это не веб-адрес
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Добавить в колонку спр�
 
 ## Sound
 desktop-sound-meter-stream = Уровень входного сигнала
-desktop-sound-unavailable = Звук сейчас недоступен
 
 ## Folders
 desktop-no-cache-folder = Нет папки кеша
 desktop-no-data-folder = Нет папки данных
-desktop-no-config-folder = Нет папки конфигурации
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look сейчас недоступен. Проверьте подключение и попробуйте ещё раз.
@@ -182,9 +176,6 @@ desktop-admin-required = Чтобы изменить это, нужны прав
 desktop-about-disks-missing = Приложение Диски не установлено
 
 ## Apps
-desktop-apps-uninstalled = Это приложение больше не установлено
-desktop-apps-no-longer-starts = Это приложение больше не запускается автоматически
-desktop-apps-cannot-autostart = Это приложение не может запускаться автоматически
 
 ## Login screen
 desktop-login-missing-property = Экран входа не сообщил { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Не удаётся открыть это изоб�
 desktop-updates-nvidia-summary = Раскройте возможности видеокарты NVIDIA
 desktop-updates-nvidia-body = Перейдите на фирменный драйвер NVIDIA в Настройках.
 desktop-updates-notification-open = Открыть
-desktop-updates-already-downloading = Уже идёт другая загрузка.
-desktop-updates-system-busy = Систему сейчас изменяет другой процесс.
-desktop-updates-already-installing = Уже идёт другая установка.
-desktop-updates-firmware-unnamed = Прошивка устройства
-desktop-updates-firmware-current = На этом устройстве уже установлена последняя версия.
-desktop-updates-firmware-no-download = Это обновление нельзя скачать.

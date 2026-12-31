@@ -2,9 +2,6 @@ desktop-app-name = Stillingar
 
 ## Settings storage
 desktop-gsettings-none-installed = Engar stillingar eru uppsettar
-desktop-gsettings-not-installed = Stillingaskemað { $schema } er ekki uppsett
-desktop-gsettings-no-schema = Stillingarnar hafa ekkert skema
-desktop-gsettings-watcher-stopped = Vöktun stillinga stöðvaðist
 ## Online accounts
 desktop-accounts-not-web-address = Þetta er ekki vefslóð
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Ekkert Bluetooth-millistykki fannst
 desktop-bluetooth-windows-import-failed = Ekki tókst að flytja Bluetooth-tækin úr Windows
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Forritið Keyboards er ekki uppsett
 desktop-dictation-not-web-address = Þetta er ekki vefslóð
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Stafla í dálkinn til hægri
 
 ## Sound
 desktop-sound-meter-stream = Inntaksstyrkur
-desktop-sound-unavailable = Hljóð er ekki í boði eins og er
 
 ## Folders
 desktop-no-cache-folder = Engin skyndiminnismappa er til
 desktop-no-data-folder = Engin gagnamappa er til
-desktop-no-config-folder = Engin stillingamappa er til
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = Ekki næst í GNOME-Look eins og er. Athugaðu tenginguna og reyndu aftur.
@@ -182,9 +176,6 @@ desktop-admin-required = Stjórnandaréttindi þarf til að breyta þessu
 desktop-about-disks-missing = Forritið Diskar er ekki uppsett
 
 ## Apps
-desktop-apps-uninstalled = Þetta forrit er ekki lengur uppsett
-desktop-apps-no-longer-starts = Þetta forrit ræsist ekki lengur sjálfkrafa
-desktop-apps-cannot-autostart = Þetta forrit getur ekki ræst sjálfkrafa
 
 ## Login screen
 desktop-login-missing-property = Innskráningarskjárinn gaf ekki upp { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Ekki er hægt að opna þessa mynd
 desktop-updates-nvidia-summary = Fáðu sem mest út úr NVIDIA-skjákortinu
 desktop-updates-nvidia-body = Skiptu yfir í rekil frá NVIDIA í Stillingum.
 desktop-updates-notification-open = Opna
-desktop-updates-already-downloading = Þegar er verið að sækja eitthvað.
-desktop-updates-system-busy = Eitthvað annað er að breyta kerfinu núna.
-desktop-updates-already-installing = Þegar er verið að setja eitthvað upp.
-desktop-updates-firmware-unnamed = Fastbúnaður tækis
-desktop-updates-firmware-current = Þetta tæki er þegar uppfært.
-desktop-updates-firmware-no-download = Ekki er hægt að sækja þessa uppfærslu.

@@ -2,9 +2,6 @@ desktop-app-name = Поставки
 
 ## Settings storage
 desktop-gsettings-none-installed = Нема инсталирани поставки
-desktop-gsettings-not-installed = Шемата { $schema } не е инсталирана
-desktop-gsettings-no-schema = Поставките немаат шема
-desktop-gsettings-watcher-stopped = Следењето на поставките запре
 ## Online accounts
 desktop-accounts-not-web-address = Тоа не е веб-адреса
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Нема Bluetooth-адаптер
 desktop-bluetooth-windows-import-failed = Bluetooth-уредите од Windows не можеа да се пренесат
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Апликацијата Keyboards не е инсталирана
 desktop-dictation-not-web-address = Тоа не е веб-адреса
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Нареди во колоната дес�
 
 ## Sound
 desktop-sound-meter-stream = Ниво на влезот
-desktop-sound-unavailable = Звукот моментално не е достапен
 
 ## Folders
 desktop-no-cache-folder = Нема папка за кеш
 desktop-no-data-folder = Нема папка за податоци
-desktop-no-config-folder = Нема папка за конфигурација
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look моментално не е достапен. Проверете ја врската и обидете се повторно.
@@ -182,9 +176,6 @@ desktop-admin-required = За ова да се промени потребни �
 desktop-about-disks-missing = Апликацијата Дискови не е инсталирана
 
 ## Apps
-desktop-apps-uninstalled = Оваа апликација веќе не е инсталирана
-desktop-apps-no-longer-starts = Оваа апликација веќе не се стартува автоматски
-desktop-apps-cannot-autostart = Оваа апликација не може да се стартува автоматски
 
 ## Login screen
 desktop-login-missing-property = Екранот за најава не го пријави { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Оваа слика не може да се отв�
 desktop-updates-nvidia-summary = Извлечете го најдоброто од графиката NVIDIA
 desktop-updates-nvidia-body = Префрлете се на сопствениот двигател на NVIDIA во Поставки.
 desktop-updates-notification-open = Отвори
-desktop-updates-already-downloading = Веќе се презема нешто друго.
-desktop-updates-system-busy = Нешто друго моментално го менува системот.
-desktop-updates-already-installing = Веќе се инсталира нешто друго.
-desktop-updates-firmware-unnamed = Фирмвер на уредот
-desktop-updates-firmware-current = Овој уред е веќе ажуриран.
-desktop-updates-firmware-no-download = Ова ажурирање не може да се преземе.

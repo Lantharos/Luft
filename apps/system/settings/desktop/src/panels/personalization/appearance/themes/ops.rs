@@ -3,7 +3,6 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use specta::Type;
 
 use super::super::wallpaper::{focus, library::is_video};
 use super::files::{failed, stored};
@@ -16,7 +15,7 @@ use super::palette;
 use super::settings::{Source, Values};
 use super::store::{self, Folders, ThemeFile};
 
-#[derive(Serialize, Deserialize, Type)]
+#[derive(Serialize, Deserialize)]
 pub struct Snapshot {
     settings: Values,
     applied: Option<String>,

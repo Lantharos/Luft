@@ -1,13 +1,10 @@
 mod availability;
 
 use std::collections::BTreeMap;
-use std::sync::Once;
 
 use futures_util::StreamExt;
-use luft_app::{Events, dbus};
-use sabine::AppEvent;
+use luft_app::dbus;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zbus::Proxy;
 
 use availability::ExternalBrightness;
@@ -16,11 +13,8 @@ const NAME: &str = "com.lantharos.Roof.Brightness";
 const PATH: &str = "/com/lantharos/Roof/Brightness";
 const LEVELS: &str = "Levels";
 type Readings = (BTreeMap<String, f64>, Vec<String>, Vec<String>);
-static WATCH: Once = Once::new();
 
-pub const BRIGHTNESS_CHANGED: AppEvent<Brightness> = AppEvent::new("display.brightness");
-
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(tag = "state", rename_all = "kebab-case")]
 pub enum BrightnessControl {
     Ready { level: f64 },
@@ -28,13 +22,13 @@ pub enum BrightnessControl {
     Unsupported,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct Brightness {
     displays: BTreeMap<String, BrightnessControl>,
     external: ExternalBrightness,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct BrightnessChange {
     connector: String,
     level: f64,
@@ -73,25 +67,6 @@ async fn watch(proxy: Proxy<'static>, publish: impl Fn(Brightness), external: Ex
             publish(snapshot(readings, external));
         }
     }
-}
-
-pub async fn current(events: Events) -> Result<Brightness, String> {
-    let proxy = proxy().await?;
-    let external = availability::availability();
-    WATCH.call_once(|| {
-        luft_app::spawn(watch(
-            proxy.clone(),
-            move |brightness| {
-                events.emit(BRIGHTNESS_CHANGED, brightness);
-            },
-            external,
-        ));
-    });
-    proxy
-        .get_property(LEVELS)
-        .await
-        .map(|readings| snapshot(readings, external))
-        .map_err(|error| error.to_string())
 }
 
 pub async fn set(BrightnessChange { connector, level }: BrightnessChange) -> Result<(), String> {

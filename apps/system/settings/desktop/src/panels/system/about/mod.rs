@@ -7,21 +7,19 @@ use std::ffi::CString;
 use std::fs;
 
 use gio::prelude::*;
-use luft_app::dbus::{self, failed, power};
-use luft_app::launch::{self, Token};
-use luft_app::{Commands, Empty, Events};
+use luft_app::Empty;
+use luft_app::dbus::{self, failed};
+use luft_app::launch::{self};
 use luft_i18n::t;
 use luft_software::system::image::{Deployments, Release};
-use sabine::SabineWindow;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zbus::Proxy;
 
 use crate::L10N;
 
 const DISKS: &str = "com.lantharos.disks.desktop";
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct About {
     device_name: String,
@@ -36,7 +34,7 @@ pub struct About {
     storage: Option<Storage>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Storage {
     total: u64,
@@ -44,7 +42,7 @@ pub struct Storage {
     manageable: bool,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct ComputerRename {
     pub name: String,
 }
@@ -265,21 +263,4 @@ pub async fn rename(ComputerRename { name }: ComputerRename) -> Result<(), Strin
         .await
         .map(|_| ())
         .map_err(failed)
-}
-
-pub fn register(window: SabineWindow, _events: &Events) -> SabineWindow {
-    window
-        .command_async("about", about)
-        .command("about_storage", |Empty {}| Ok::<_, String>(storage()))
-        .command_async("about_rename", rename)
-        .command("about_open_disks", |Token { token }| {
-            launch_disks("file:///", token.as_deref())
-        })
-        .command_async("about_other_systems", |Empty {}| systems::list())
-        .command("about_remove_system", systems::remove)
-        .command("about_problems", |Empty {}| problems::problems())
-        .command_async("about_report_problem", report::report)
-        .command_async("about_firmware_restart", |Empty {}| {
-            power::restart_to_firmware()
-        })
 }

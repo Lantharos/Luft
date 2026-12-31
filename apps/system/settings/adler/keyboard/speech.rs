@@ -1,12 +1,10 @@
 use super::decode;
 use crate::Sender;
 use futures_util::StreamExt;
+use schelf_lib::extensions;
 use serde::Deserialize;
 use serde_json::Value;
-use settings_lib::{
-    dictation::{self, client},
-    extensions,
-};
+use settings_lib::dictation::{self, client};
 use std::pin::pin;
 
 async fn speech(out: &Sender) -> Result<(), String> {

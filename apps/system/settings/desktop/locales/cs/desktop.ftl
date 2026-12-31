@@ -2,9 +2,6 @@ desktop-app-name = Nastavení
 
 ## Settings storage
 desktop-gsettings-none-installed = Nejsou nainstalována žádná nastavení
-desktop-gsettings-not-installed = Schéma { $schema } není nainstalované
-desktop-gsettings-no-schema = Nastavení nemají schéma
-desktop-gsettings-watcher-stopped = Sledování nastavení se zastavilo
 ## Online accounts
 desktop-accounts-not-web-address = Toto není webová adresa
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Není k dispozici žádný adaptér Bluetooth
 desktop-bluetooth-windows-import-failed = Zařízení Bluetooth ze systému Windows se nepodařilo převzít
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Aplikace Keyboards není nainstalovaná
 desktop-dictation-not-web-address = Toto není webová adresa
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Přidat do sloupce vpravo
 
 ## Sound
 desktop-sound-meter-stream = Úroveň vstupu
-desktop-sound-unavailable = Zvuk teď není k dispozici
 
 ## Folders
 desktop-no-cache-folder = Neexistuje složka mezipaměti
 desktop-no-data-folder = Neexistuje složka dat
-desktop-no-config-folder = Neexistuje složka konfigurace
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look teď není dostupný. Zkontrolujte připojení a zkuste to znovu.
@@ -182,9 +176,6 @@ desktop-admin-required = Ke změně jsou potřeba oprávnění správce
 desktop-about-disks-missing = Aplikace Disky není nainstalovaná
 
 ## Apps
-desktop-apps-uninstalled = Tato aplikace už není nainstalovaná
-desktop-apps-no-longer-starts = Tato aplikace se už nespouští automaticky
-desktop-apps-cannot-autostart = Tato aplikace se nemůže spouštět automaticky
 
 ## Login screen
 desktop-login-missing-property = Přihlašovací obrazovka neposkytla { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Tento obrázek nelze otevřít
 desktop-updates-nvidia-summary = Vytěžte ze své grafiky NVIDIA maximum
 desktop-updates-nvidia-body = V Nastavení přepněte na vlastní ovladač od NVIDIA.
 desktop-updates-notification-open = Otevřít
-desktop-updates-already-downloading = Už se něco stahuje.
-desktop-updates-system-busy = Systém teď mění něco jiného.
-desktop-updates-already-installing = Už se něco instaluje.
-desktop-updates-firmware-unnamed = Firmware zařízení
-desktop-updates-firmware-current = Toto zařízení je už aktuální.
-desktop-updates-firmware-no-download = Tuto aktualizaci nelze stáhnout.

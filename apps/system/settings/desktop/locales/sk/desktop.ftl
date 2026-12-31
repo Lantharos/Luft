@@ -2,9 +2,6 @@ desktop-app-name = Nastavenia
 
 ## Settings storage
 desktop-gsettings-none-installed = Nie sú nainštalované žiadne nastavenia
-desktop-gsettings-not-installed = { $schema } nie je nainštalované
-desktop-gsettings-no-schema = Nastavenia nemajú schému
-desktop-gsettings-watcher-stopped = Sledovanie nastavení sa zastavilo
 ## Online accounts
 desktop-accounts-not-web-address = Toto nie je webová adresa
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Nie je k dispozícii žiadny adaptér Bluetooth
 desktop-bluetooth-windows-import-failed = Zariadenia Bluetooth zo systému Windows sa nepodarilo preniesť
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Aplikácia Keyboards nie je nainštalovaná
 desktop-dictation-not-web-address = Toto nie je webová adresa
 
 ## Keyboard shortcuts
@@ -137,12 +133,10 @@ desktop-shortcut-tiling-stack-right = Pridať do stĺpca vpravo
 
 ## Sound
 desktop-sound-meter-stream = Úroveň vstupu
-desktop-sound-unavailable = Zvuk momentálne nie je k dispozícii
 
 ## Folders
 desktop-no-cache-folder = Neexistuje priečinok vyrovnávacej pamäte
 desktop-no-data-folder = Neexistuje priečinok s údajmi
-desktop-no-config-folder = Neexistuje priečinok s konfiguráciou
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look je momentálne nedostupný. Skontrolujte pripojenie a skúste to znova.
@@ -182,9 +176,6 @@ desktop-admin-required = Na zmenu sú potrebné práva správcu
 desktop-about-disks-missing = Aplikácia Disky nie je nainštalovaná
 
 ## Apps
-desktop-apps-uninstalled = Táto aplikácia už nie je nainštalovaná
-desktop-apps-no-longer-starts = Táto aplikácia sa už nespúšťa automaticky
-desktop-apps-cannot-autostart = Táto aplikácia sa nemôže spúšťať automaticky
 
 ## Login screen
 desktop-login-missing-property = Prihlasovacia obrazovka neposkytla { $property }
@@ -198,9 +189,3 @@ desktop-picture-unopenable = Tento obrázok sa nedá otvoriť
 desktop-updates-nvidia-summary = Vyťažte z grafiky NVIDIA maximum
 desktop-updates-nvidia-body = V Nastaveniach prepnite na vlastný ovládač od NVIDIA.
 desktop-updates-notification-open = Otvoriť
-desktop-updates-already-downloading = Už sa niečo sťahuje.
-desktop-updates-system-busy = Iný program práve mení systém.
-desktop-updates-already-installing = Už sa niečo inštaluje.
-desktop-updates-firmware-unnamed = Firmvér zariadenia
-desktop-updates-firmware-current = Toto zariadenie je už aktuálne.
-desktop-updates-firmware-no-download = Túto aktualizáciu nemožno stiahnuť.

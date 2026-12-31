@@ -2,7 +2,6 @@ use std::io::{PipeReader, Write};
 
 use luft_app::dbus::{self, error, explain};
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zbus::Fd;
 use zbus::proxy::MethodFlags;
 
@@ -11,13 +10,13 @@ use crate::parse::parse;
 const SERVICE: &str = "com.lantharos.Password1";
 const PATH: &str = "/com/lantharos/Password1";
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct PasswordChange {
     current: Option<String>,
     password: String,
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy, Type)]
+#[derive(Serialize, Deserialize, Clone, Copy)]
 #[serde(rename_all = "kebab-case")]
 pub enum Weakness {
     TooShort,
@@ -28,7 +27,7 @@ pub enum Weakness {
     Rejected,
 }
 
-#[derive(Serialize, Clone, Copy, Type)]
+#[derive(Serialize, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
 pub enum PasswordOutcome {
     Changed,

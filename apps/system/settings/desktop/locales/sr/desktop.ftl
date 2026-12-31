@@ -2,9 +2,6 @@ desktop-app-name = Подешавања
 
 ## Settings storage
 desktop-gsettings-none-installed = Ниједно подешавање није инсталирано
-desktop-gsettings-not-installed = { $schema } није инсталирана
-desktop-gsettings-no-schema = Подешавања немају шему
-desktop-gsettings-watcher-stopped = Праћење подешавања је заустављено
 ## Online accounts
 desktop-accounts-not-web-address = То није веб адреса
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Нема Bluetooth адаптера
 desktop-bluetooth-windows-import-failed = Bluetooth уређаји из система Windows нису пренети
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Апликација Keyboards није инсталирана
 desktop-dictation-not-web-address = То није веб адреса
 
 ## Keyboard shortcuts
@@ -144,12 +140,10 @@ desktop-shortcut-tiling-stack-right = Сложи у колону десно
 
 ## Sound
 desktop-sound-meter-stream = Ниво улаза
-desktop-sound-unavailable = Звук тренутно није доступан
 
 ## Folders
 desktop-no-cache-folder = Нема фасцикле за кеш
 desktop-no-data-folder = Нема фасцикле за податке
-desktop-no-config-folder = Нема фасцикле за конфигурацију
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look тренутно није доступан. Проверите везу и покушајте поново.
@@ -189,9 +183,6 @@ desktop-admin-required = За ову промену потребна су адм
 desktop-about-disks-missing = Апликација Дискови није инсталирана
 
 ## Apps
-desktop-apps-uninstalled = Ова апликација више није инсталирана
-desktop-apps-no-longer-starts = Ова апликација се више не покреће аутоматски
-desktop-apps-cannot-autostart = Ова апликација не може да се покреће аутоматски
 
 ## Login screen
 desktop-login-missing-property = Екран за пријаву није пријавио { $property }
@@ -205,9 +196,3 @@ desktop-picture-unopenable = Ова слика не може да се отво�
 desktop-updates-nvidia-summary = Извуците највише из своје NVIDIA графике
 desktop-updates-nvidia-body = Пређите на NVIDIA драјвер у Подешавањима.
 desktop-updates-notification-open = Отвори
-desktop-updates-already-downloading = Нешто се већ преузима.
-desktop-updates-system-busy = Нешто друго тренутно мења систем.
-desktop-updates-already-installing = Нешто се већ инсталира.
-desktop-updates-firmware-unnamed = Фирмвер уређаја
-desktop-updates-firmware-current = Овај уређај је већ ажуран.
-desktop-updates-firmware-no-download = Ово ажурирање не може да се преузме.

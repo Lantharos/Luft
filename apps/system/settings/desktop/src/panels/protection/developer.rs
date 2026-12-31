@@ -1,16 +1,14 @@
+use luft_app::Empty;
 use luft_app::dbus::service::absent;
 use luft_app::dbus::{self, explain};
-use luft_app::{Commands, Empty};
-use sabine::SabineWindow;
 use serde::Deserialize;
-use specta::Type;
 use zbus::Proxy;
 use zbus::proxy::MethodFlags;
 
 const GREETER: &str = "com.lantharos.Greeter1";
 const GREETER_PATH: &str = "/com/lantharos/Greeter1";
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct DeveloperTools {
     on: bool,
 }
@@ -40,10 +38,4 @@ pub async fn set(DeveloperTools { on }: DeveloperTools) -> Result<(), String> {
         .await
         .map(drop)
         .map_err(|error| explain(&error))
-}
-
-pub fn register(window: SabineWindow) -> SabineWindow {
-    window
-        .command_async("developer_tools", read)
-        .command_async("developer_tools_set", set)
 }

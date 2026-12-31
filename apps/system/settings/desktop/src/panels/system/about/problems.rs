@@ -1,24 +1,23 @@
 use std::fs;
 
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 const INCIDENTS: &str = "/var/lib/luft-watchdog/incidents";
 
-#[derive(Deserialize, Serialize, Type)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case")]
 enum SuggestionAction {
     FirmwareSettings,
 }
 
-#[derive(Deserialize, Serialize, Type)]
+#[derive(Deserialize, Serialize)]
 pub struct Suggestion {
     step: String,
     detail: String,
     action: Option<SuggestionAction>,
 }
 
-#[derive(Deserialize, Serialize, Type)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 enum Restart {
     Graceful,
@@ -41,7 +40,7 @@ struct Incident {
     suggestions: Vec<Suggestion>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Problem {
     id: String,

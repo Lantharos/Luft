@@ -2,9 +2,6 @@ desktop-app-name = Podešavanja
 
 ## Settings storage
 desktop-gsettings-none-installed = Nijedno podešavanje nije instalirano
-desktop-gsettings-not-installed = { $schema } nije instalirana
-desktop-gsettings-no-schema = Podešavanja nemaju šemu
-desktop-gsettings-watcher-stopped = Praćenje podešavanja je zaustavljeno
 ## Online accounts
 desktop-accounts-not-web-address = To nije veb adresa
 
@@ -20,7 +17,6 @@ desktop-bluetooth-no-adapter = Nema Bluetooth adaptera
 desktop-bluetooth-windows-import-failed = Bluetooth uređaji iz sistema Windows nisu preneti
 
 ## Keyboard and dictation
-desktop-keyboards-missing = Aplikacija Keyboards nije instalirana
 desktop-dictation-not-web-address = To nije veb adresa
 
 ## Keyboard shortcuts
@@ -144,12 +140,10 @@ desktop-shortcut-tiling-stack-right = Složi u kolonu desno
 
 ## Sound
 desktop-sound-meter-stream = Nivo ulaza
-desktop-sound-unavailable = Zvuk trenutno nije dostupan
 
 ## Folders
 desktop-no-cache-folder = Nema fascikle za keš
 desktop-no-data-folder = Nema fascikle za podatke
-desktop-no-config-folder = Nema fascikle za konfiguraciju
 
 ## Cursor themes downloaded from GNOME-Look
 desktop-cursors-store-unreachable = GNOME-Look trenutno nije dostupan. Proverite vezu i pokušajte ponovo.
@@ -189,9 +183,6 @@ desktop-admin-required = Za ovu promenu potrebna su administratorska prava
 desktop-about-disks-missing = Aplikacija Diskovi nije instalirana
 
 ## Apps
-desktop-apps-uninstalled = Ova aplikacija više nije instalirana
-desktop-apps-no-longer-starts = Ova aplikacija se više ne pokreće automatski
-desktop-apps-cannot-autostart = Ova aplikacija ne može da se pokreće automatski
 
 ## Login screen
 desktop-login-missing-property = Ekran za prijavu nije prijavio { $property }
@@ -205,9 +196,3 @@ desktop-picture-unopenable = Ova slika ne može da se otvori
 desktop-updates-nvidia-summary = Izvucite najviše iz svoje NVIDIA grafike
 desktop-updates-nvidia-body = Pređite na NVIDIA drajver u Podešavanjima.
 desktop-updates-notification-open = Otvori
-desktop-updates-already-downloading = Nešto se već preuzima.
-desktop-updates-system-busy = Nešto drugo trenutno menja sistem.
-desktop-updates-already-installing = Nešto se već instalira.
-desktop-updates-firmware-unnamed = Firmver uređaja
-desktop-updates-firmware-current = Ovaj uređaj je već ažuran.
-desktop-updates-firmware-no-download = Ovo ažuriranje ne može da se preuzme.

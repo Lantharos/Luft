@@ -2,18 +2,17 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 use gio::prelude::*;
-use luft_app::fonts::{self, Defaults, Face, Role};
+use luft_app::fonts::{self, Face, Role};
 use luft_app::{Empty, launch};
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use crate::L10N;
 
 const MAGPIE: &str = "com.lantharos.magpie.desktop";
 const REGULAR_STYLES: [&str; 4] = ["regular", "book", "normal", "roman"];
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FontFamily {
     name: String,
@@ -23,24 +22,24 @@ pub struct FontFamily {
     removable: bool,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Open {
     file: String,
     token: Option<String>,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Remove {
     family: String,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Use {
     role: Role,
     family: String,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Reset {
     role: Role,
 }
@@ -112,10 +111,6 @@ pub fn remove(Remove { family }: Remove) -> Result<(), String> {
         .filter(|file| fonts::belongs_to_user(file))
         .collect();
     fonts::remove(&files.into_iter().collect::<Vec<_>>())
-}
-
-pub fn defaults(Empty {}: Empty) -> Result<Defaults, String> {
-    Ok(fonts::defaults())
 }
 
 pub fn use_family(Use { role, family }: Use) -> Result<(), String> {

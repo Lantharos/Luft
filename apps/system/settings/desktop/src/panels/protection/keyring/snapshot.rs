@@ -11,7 +11,7 @@ type Store = (String, String, String, u32);
 type Record = (u64, String, String, String, String);
 type Key = (String, String, String, bool, bool, u64);
 
-#[derive(Deserialize, Serialize, Type, specta::Type)]
+#[derive(Deserialize, Serialize, Type)]
 #[zvariant(signature = "s")]
 #[serde(rename_all = "kebab-case")]
 enum Chip {
@@ -24,7 +24,7 @@ enum Chip {
     Unavailable,
 }
 
-#[derive(Deserialize, Serialize, specta::Type)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 enum Action {
     Read,
@@ -34,7 +34,7 @@ enum Action {
     Signed,
 }
 
-#[derive(Deserialize, Serialize, specta::Type)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 enum KeyKind {
     #[serde(rename = "mldsa44-ed25519")]
@@ -43,7 +43,7 @@ enum KeyKind {
     Ecdsa,
 }
 
-#[derive(DeserializeDict, Type, Serialize, specta::Type)]
+#[derive(DeserializeDict, Type, Serialize)]
 #[zbus(signature = "a{sv}", rename_all = "PascalCase")]
 #[serde(rename_all = "camelCase")]
 struct KeyringStatus {
@@ -63,7 +63,7 @@ struct Agent {
     chip_keys: bool,
 }
 
-#[derive(Serialize, specta::Type)]
+#[derive(Serialize)]
 struct Identity {
     key: String,
     name: String,
@@ -71,14 +71,14 @@ struct Identity {
     icon: Option<String>,
 }
 
-#[derive(Serialize, specta::Type)]
+#[derive(Serialize)]
 struct AppStore {
     #[serde(flatten)]
     app: Identity,
     secrets: u32,
 }
 
-#[derive(Serialize, specta::Type)]
+#[derive(Serialize)]
 struct AccessEvent {
     time: u64,
     app: String,
@@ -86,7 +86,7 @@ struct AccessEvent {
     what: String,
 }
 
-#[derive(Serialize, specta::Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SshKey {
     fingerprint: String,
@@ -98,13 +98,13 @@ struct SshKey {
     loaded: bool,
 }
 
-#[derive(Serialize, specta::Type)]
+#[derive(Serialize)]
 pub struct Access {
     stores: Vec<AppStore>,
     history: Vec<AccessEvent>,
 }
 
-#[derive(Serialize, specta::Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Ssh {
     socket: String,
@@ -112,7 +112,7 @@ struct Ssh {
     keys: Vec<SshKey>,
 }
 
-#[derive(Serialize, specta::Type)]
+#[derive(Serialize)]
 pub struct Keyring {
     #[serde(flatten)]
     status: KeyringStatus,

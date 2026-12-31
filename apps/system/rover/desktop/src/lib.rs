@@ -7,7 +7,7 @@ mod integration;
 mod l10n;
 mod locations;
 
-pub use archives::{ArchiveListing, archive_listing, is_archive, offer_app, unpack_archive};
+pub use archives::{archive_listing, is_archive, offer_app, unpack_archive};
 pub use details::inspect::{
     details::{FileDetails, inspect as file_details},
     open_with,
@@ -22,7 +22,7 @@ pub use files::entries::{create_empty_file, create_empty_folder, named_mime_type
 pub use files::folders::list_folders;
 pub use files::identity;
 pub use files::transfer::seen::Seen;
-pub use files::trash::{Trashed, put as trash_item, put_denied, put_or_defer, restore_item};
+pub use files::trash::{Trashed, put as trash_item, restore_item};
 pub use history::native as transfers;
 pub use integration::activation::claim_before_threads as claim_activation;
 pub use integration::file_actions;
@@ -32,7 +32,7 @@ pub use integration::file_manager_bus::{
 pub use integration::portal::install as install_file_chooser_portal;
 pub use integration::terminal::open as open_terminal;
 pub use integration::{
-    chooser::{ChooserConfig, ChooserFilter, ChooserMode, ChooserResponse},
+    chooser::{ChooserConfig, ChooserMode, ChooserResponse},
     confinement::current as chooser_confinement,
     portal::run as run_portal_backend,
 };

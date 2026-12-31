@@ -1,23 +1,18 @@
 use std::collections::HashMap;
 use std::fmt::Display;
 use std::fs::File;
-use std::sync::Once;
 
 use futures_util::StreamExt;
+use luft_app::Empty;
 use luft_app::dbus::{self, error_message, error_name, failed, service::absent};
 use luft_app::portal::{self, Filter};
-use luft_app::{Commands, Empty, Events};
 use luft_i18n::t;
-use sabine::{AppEvent, SabineWindow};
-use serde::{Deserialize, Serialize};
-use specta::Type;
+use serde::Serialize;
 use zbus::proxy::MethodFlags;
 use zbus::{DynamicType, Fd, OwnedVariant, Proxy};
 
 use crate::L10N;
 use crate::panels::personalization::appearance::wallpaper;
-
-const LOGIN_CHANGED: AppEvent<LoginScreen> = AppEvent::new("login.changed");
 
 const GREETER: &str = "com.lantharos.Greeter1";
 const GREETER_PATH: &str = "/com/lantharos/Greeter1";
@@ -25,18 +20,16 @@ const GREETER_ERROR: &str = "com.lantharos.Greeter1.Error.";
 const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
 const PICTURES: [&str; 5] = ["jpg", "jpeg", "png", "webp", "jxl"];
 
-static WATCH: Once = Once::new();
-
 type Properties = HashMap<String, OwnedVariant>;
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct LoginSession {
     id: String,
     name: String,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LoginScreen {
     shared_wallpaper: Option<String>,
@@ -44,21 +37,6 @@ pub struct LoginScreen {
     hidden_users: Vec<String>,
     default_session: String,
     sessions: Vec<LoginSession>,
-}
-
-#[derive(Deserialize, Type)]
-struct ShowUsers {
-    enabled: bool,
-}
-
-#[derive(Deserialize, Type)]
-struct HiddenUsers {
-    users: Vec<String>,
-}
-
-#[derive(Deserialize, Type)]
-struct DefaultSession {
-    session: String,
 }
 
 fn explain(error: zbus::Error) -> String {
@@ -125,20 +103,6 @@ pub async fn observe(publish: impl Fn(LoginScreen)) {
     }
 }
 
-fn watch(events: Events) {
-    luft_app::spawn(observe(move |screen| {
-        events.emit(LOGIN_CHANGED, screen);
-    }));
-}
-
-async fn screen(events: Events, Empty {}: Empty) -> Result<Option<LoginScreen>, String> {
-    let screen = read().await?;
-    if screen.is_some() {
-        WATCH.call_once(|| watch(events));
-    }
-    Ok(screen)
-}
-
 pub async fn change<B: Serialize + DynamicType>(method: &str, body: &B) -> Result<(), String> {
     greeter(GREETER)
         .await?
@@ -173,25 +137,4 @@ pub async fn choose_wallpaper(Empty {}: Empty) -> Result<bool, String> {
         .into();
     change("SetSharedWallpaper", &(Fd::from(&picture), focus)).await?;
     Ok(true)
-}
-
-pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
-    window
-        .bridge_event(&LOGIN_CHANGED)
-        .with_async("login_screen", events, screen)
-        .command_async("login_choose_wallpaper", choose_wallpaper)
-        .command_async("login_clear_wallpaper", |Empty {}| {
-            change("ClearSharedWallpaper", &())
-        })
-        .command_async("login_set_show_users", |ShowUsers { enabled }| async move {
-            change("SetShowUsers", &enabled).await
-        })
-        .command_async(
-            "login_set_hidden_users",
-            |HiddenUsers { users }| async move { change("SetHiddenUsers", &users).await },
-        )
-        .command_async(
-            "login_set_default_session",
-            |DefaultSession { session }| async move { change("SetDefaultSession", &session).await },
-        )
 }

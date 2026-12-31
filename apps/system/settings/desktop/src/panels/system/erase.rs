@@ -1,10 +1,9 @@
 use futures_util::future::join;
+use luft_app::Empty;
 use luft_app::dbus::service::{Service, absent, get};
 use luft_app::dbus::{error_message, error_name, failed};
-use luft_app::{Commands, Empty};
 use luft_i18n::t;
 use luft_trust::{TRUST, group};
-use sabine::SabineWindow;
 
 use crate::L10N;
 
@@ -42,10 +41,4 @@ pub async fn erase(Empty {}: Empty) -> Result<(), String> {
             None => failed(error),
         }
     })
-}
-
-pub fn register(window: SabineWindow) -> SabineWindow {
-    window
-        .command_async("erase_available", erasable)
-        .command_async("erase_everything", erase)
 }

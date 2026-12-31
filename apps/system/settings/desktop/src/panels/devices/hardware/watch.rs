@@ -1,9 +1,7 @@
 use std::pin::pin;
 
 use futures_util::{Stream, StreamExt, stream};
-use luft_app::Events;
 use luft_app::dbus::{self, failed, objects};
-use sabine::AppEvent;
 use zbus::message::Type;
 use zbus::{MatchRule, MessageStream};
 
@@ -11,7 +9,6 @@ use super::{Hardware, detect, pointers};
 use crate::panels::connections::bluetooth::rfkill;
 use crate::panels::devices::pen;
 
-pub const CHANGED: AppEvent<Hardware> = AppEvent::new("hardware.changed");
 const BUS: &str = "org.freedesktop.DBus";
 const BLUEZ: &str = "org.bluez";
 const OBJECT_MANAGER: &str = "org.freedesktop.DBus.ObjectManager";
@@ -44,12 +41,6 @@ async fn signals() -> Result<impl Stream<Item = ()>, String> {
     let [owner, interfaces, power] = rules().map_err(failed)?;
     let bluez = stream::select(subscribe(owner).await?, subscribe(interfaces).await?);
     Ok(stream::select(bluez, subscribe(power).await?).map(drop))
-}
-
-pub fn start(events: Events) {
-    luft_app::spawn(observe(move |value| {
-        events.emit(CHANGED, value);
-    }));
 }
 
 pub async fn observe(publish: impl Fn(Hardware)) {

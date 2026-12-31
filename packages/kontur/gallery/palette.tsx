@@ -1,5 +1,5 @@
-import type { Color } from "@lantharos/adler";
-import { colors, Section, Sections } from "../index.ts";
+import { tw, type Color } from "@lantharos/adler";
+import { colors, RichText, Section, Sections, Selectable } from "../index.ts";
 
 const swatches = ["accent", "surface", "popup", "recess", "control", "selected", "danger", "warning"] as const;
 
@@ -24,6 +24,26 @@ export function Palette() {
           <view class="text-label font-medium">Row label</view>
           <view class="text-body">Control and body text</view>
           <view class="text-caption text-muted">Detail</view>
+        </view>
+      </Section>
+      <Section title="Selectable text">
+        <view class="flex-col px-4" style={{ maxWidth: 560 }}>
+          <Selectable style={tw("gap-2 text-body")}>
+            <RichText
+              parts={[
+                { text: "Faster search", strong: true },
+                { text: " in large folders, with " },
+                { text: "the same", emphasis: true },
+                { text: " results. Read " },
+                { text: "how it works", href: "https://docs.luft.computer" },
+                { text: " or " },
+                { text: "what else changed", href: "https://luft.computer" },
+                { text: "." },
+              ]}
+            />
+            <RichText parts={[{ text: "Run " }, { text: "luft update", code: true }, { text: " to get it now." }]} />
+            <view>Drag across these lines, or press twice for a word and three times for a line.</view>
+          </Selectable>
         </view>
       </Section>
     </Sections>

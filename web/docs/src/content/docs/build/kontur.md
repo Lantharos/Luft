@@ -72,6 +72,16 @@ Leave out `detail` unless the label can't say enough on its own. When something 
 
 `SelectRow` shows two or three short choices side by side and longer lists as a dropdown.
 
+## Text
+
+Wrap content people may want to copy, such as a log or release notes, in `Selectable`. It brings the I-beam, Ctrl+C and a menu. Labels, headings and buttons stay outside it. `RichText` is a paragraph with links, code and emphasis:
+
+```tsx
+<Selectable>
+  <RichText parts={[{ text: "Read " }, { text: "how it works", href: page }, { text: "." }]} />
+</Selectable>
+```
+
 ## Lists
 
 `List` shows any number of items and only builds the ones in sight, so a folder with 100,000 files opens as fast as one with ten.

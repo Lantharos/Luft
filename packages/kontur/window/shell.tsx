@@ -14,6 +14,7 @@ import { focused, focusSearch, searchFocused, showSidebar, sidebarOpen } from ".
 import { Search, type SearchProps } from "../input/search.tsx";
 import { Dialogs } from "../overlay/dialogs.tsx";
 import { dialogOpen } from "../overlay/stack.ts";
+import { copySelection } from "../text/selectable.tsx";
 import { colors } from "../theme/colors.ts";
 import { t } from "../theme/locale.ts";
 import { enter, presence, press } from "../theme/motion.ts";
@@ -122,6 +123,7 @@ export function Shell(props: ShellProps) {
     if (!narrow()) showSidebar(false);
     else if (searchFocused()) showSidebar(true);
   });
+  copySelection();
   onKey((key) => {
     if (!narrow() || dialogOpen()) return;
     if (key.key === "Escape" && sidebarOpen()) {

@@ -70,6 +70,9 @@ export { Scrollbar } from "./scroll/scrollbar.tsx";
 export { Strip, type StripItem } from "./scroll/strip.tsx";
 export { createScroller, type Scroller } from "./scroll/scroller.ts";
 
+export { RichText, type TextPart } from "./text/richText.tsx";
+export { Selectable } from "./text/selectable.tsx";
+
 export { HistoryButtons, PageTransition, SidePanel, WindowDragRegion } from "./window/navigation.tsx";
 export { NavItem, SidebarItem } from "./window/navItem.tsx";
 export { PageBody, PageTitle, Shell, Sidebar } from "./window/shell.tsx";

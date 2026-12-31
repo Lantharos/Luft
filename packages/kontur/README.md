@@ -12,6 +12,7 @@ The interface kit for [Luft’s Adler apps](../../apps/native): windows, pages, 
 | `input` | Text, password and search fields |
 | `color` | The colour dialog and conversions |
 | `media` | App icons and avatars |
+| `text` | Text people can select, with links and code in it |
 | `overlay` | Dialogs, menus and messages |
 | `theme` | Colours, motion, text and the desktop’s appearance |
 | `gallery` | An app that shows every part |

@@ -139,6 +139,12 @@ Use `onDrag.cancel` to discard a preview when another surface takes the pointer 
 
 Luft apps get all of this from Kontur’s `TextField`.
 
+### Selecting text
+
+Set `selectable` to a color on a view to let people select the text inside it, across paragraphs. A double click takes a word and a triple click the whole paragraph. `selectedText()` is what's selected in the window, and `selectAll(node)` takes everything in a view.
+
+Give a view `spans` for a text that changes its look along the way, with a `weight`, `color`, `mono` or `italic` for each piece. `onClick` gets the span that was clicked and `onSpanHover` the one the pointer is on, which is how you build a link.
+
 ### Clipboard
 
 Use `copyText(text)` to copy a selection. Pass a callback to `pasteText` to receive UTF-8 text from the Wayland clipboard. The transfer is asynchronous, so check that the same field still has focus before inserting the result.
@@ -229,6 +235,7 @@ Keep the popup mounted for `fluidCloseMs` after setting the target to false. Can
 | `represents` | Tells the compositor which windows a button minimizes to |
 | `<preview toplevel={id}>` | Shows that window's live picture, scaled to fit |
 | `shortcut()` | Binds keys that work wherever the focus is, such as Super on its own. `lockScreen` keeps them on the lock screen, `repeats` repeats them while held, and `pressed` gets the pointer's output. |
+| `inhibitShortcuts()` | Sends the window the keys the desktop uses itself, such as Super, until what called it goes away. Use it to record a shortcut. |
 | `lockKeys()` | Follows Caps Lock and Num Lock |
 | `inputSources()` and `activateInputSource` | List and switch the keyboard layouts and input methods picked in Settings. An input method's own menu comes as `properties`, and `activateInputProperty` picks from it. |
 | `idle(ms, { idled, resumed })` | Says when the person has been away that long, and when they come back |

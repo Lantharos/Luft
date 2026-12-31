@@ -2,11 +2,10 @@ use std::collections::HashSet;
 use std::fs;
 use std::os::unix::fs::MetadataExt;
 
-use super::{
-    COPY, Failure, Job, LINK, Result, check_folder, identity, local, publish, removal, seen, stage,
-};
+use super::{COPY, Failure, Job, LINK, Result, check_folder, local, publish, removal, stage};
 use gio::{File, FileInfo, FileType, IOErrorEnum, prelude::*};
 use rover_lib::transfers::{Change, Conflict, ConflictItem, OperationType, Resolution};
+use rover_lib::{Seen, identity};
 
 const META: &str = "standard::name,standard::type,standard::display-name,standard::size,time::modified,etag::value,id::file";
 
@@ -160,7 +159,7 @@ impl Job {
         source: &File,
         target: &File,
         directory: bool,
-        seen: &mut Option<seen::Seen>,
+        seen: &mut Option<Seen>,
     ) -> Result<()> {
         self.check()?;
         let cancel = self.cancel.clone();
@@ -340,7 +339,7 @@ impl Job {
             if !cut || from.is_some() {
                 let scratch = stage(&to)?;
                 let staged = scratch.path().join("data");
-                let mut seen = cut.then(seen::Seen::default);
+                let mut seen = cut.then(Seen::default);
                 self.copy(source, &File::for_path(&staged), directory, &mut seen)?;
                 self.displace(target, replace)?;
                 publish(&staged, target)?;

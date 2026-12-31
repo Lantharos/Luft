@@ -1,19 +1,16 @@
 mod locations;
 mod put;
 
-use std::ffi::{OsStr, OsString};
+use std::ffi::OsStr;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use luft_i18n::t;
-use serde::Serialize;
 
-use super::entries::{FileEntry, file_entry};
 use super::operations::{OperationPhase, OperationType, OperationsQueue};
 use super::privileged::{self, remove_or_defer};
-use crate::files::text::first_name;
-use crate::history::{History, Step};
+use crate::history::{Step, Steps};
 use crate::l10n::L10N;
 use crate::locations::cloud::is_cloud;
 pub use locations::TrashLocation;
@@ -23,63 +20,12 @@ pub use put::{
     Trashed, put, put_denied, put_or_defer, restore as restore_item, restore_denied,
     restore_or_defer,
 };
-use specta::Type;
-
-#[derive(Debug, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct TrashItem {
-    #[serde(flatten)]
-    pub entry: FileEntry,
-    pub original_path: String,
-    pub trash_path: String,
-    pub deleted_at: Option<i64>,
-}
-
-#[derive(Debug, Serialize, Type)]
-pub struct TrashContents {
-    pub items: Vec<TrashItem>,
-    pub locations: Vec<TrashLocation>,
-}
-
-pub fn list_trash() -> Result<TrashContents, String> {
-    let mut items = Vec::new();
-    let mut locations = Vec::new();
-    for location in trash_locations()? {
-        let trash = Path::new(&location.path);
-        let Ok(entries) = fs::read_dir(trash.join("files")) else {
-            continue;
-        };
-        let count = items.len();
-        items.extend(
-            entries
-                .flatten()
-                .filter_map(|entry| trash_item(trash, &location.path, &entry.path())),
-        );
-        if items.len() > count {
-            locations.push(location);
-        }
-    }
-    items.sort_by_key(|item| std::cmp::Reverse(item.deleted_at));
-    Ok(TrashContents { items, locations })
-}
 
 pub fn move_to_trash(
     paths: Vec<String>,
     queue: &OperationsQueue,
-    history: &History,
+    record: &Steps,
 ) -> Result<(), String> {
-    let label = t!(
-        L10N,
-        "rover-history-trashed",
-        count = paths.len(),
-        name = first_name(&paths)
-    );
-    let undo_label = t!(
-        L10N,
-        "rover-history-put-back",
-        count = paths.len(),
-        name = first_name(&paths)
-    );
     let mut steps = Vec::new();
     let mut denied = Vec::new();
     let (id, placed) = run_batch(
@@ -100,13 +46,11 @@ pub fn move_to_trash(
         steps.extend(put_denied(&denied)?.into_iter().map(Step::Trashed));
         Ok(())
     });
-    history.record(label, undo_label, steps, true);
+    record.keep(steps);
     queue.finish(&id, result)
 }
 
-pub fn restore(ids: Vec<String>, queue: &OperationsQueue, history: &History) -> Result<(), String> {
-    let label = t!(L10N, "rover-history-restored", count = ids.len());
-    let undo_label = t!(L10N, "rover-history-trashed-again", count = ids.len());
+pub fn restore(ids: Vec<String>, queue: &OperationsQueue, record: &Steps) -> Result<(), String> {
     let mut steps = Vec::new();
     let mut denied = Vec::new();
     let locations = trash_locations()?;
@@ -128,7 +72,7 @@ pub fn restore(ids: Vec<String>, queue: &OperationsQueue, history: &History) -> 
         steps.extend(restored.into_iter().map(Step::Created));
         result
     });
-    history.record(label, undo_label, steps, false);
+    record.keep(steps);
     queue.finish(&id, result)
 }
 
@@ -154,29 +98,6 @@ pub fn delete_permanently(ids: Vec<String>, queue: &OperationsQueue) -> Result<(
         .map(|id| Located::find(id, &locations))
         .collect::<Result<_, _>>()?;
     remove_for_good(items, queue)
-}
-
-pub fn empty_trash(trash_path: Option<String>, queue: &OperationsQueue) -> Result<(), String> {
-    let locations = trash_locations()?;
-    let emptied: Vec<PathBuf> = match trash_path {
-        Some(path) if locations.iter().any(|location| location.path == path) => vec![path.into()],
-        Some(path) => return Err(t!(L10N, "rover-trash-unknown-location", path = path)),
-        None => locations
-            .into_iter()
-            .map(|location| location.path.into())
-            .collect(),
-    };
-    let items: Vec<Located> = emptied
-        .iter()
-        .flat_map(|trash| {
-            names_in(trash.join("files")).map(|name| Located::named(trash.clone(), &name))
-        })
-        .collect();
-    if !items.is_empty() {
-        remove_for_good(items, queue)?;
-    }
-    emptied.iter().for_each(|trash| forget_strays(trash));
-    Ok(())
 }
 
 /// Deletes what it can of the items, asks an administrator once about the
@@ -213,27 +134,6 @@ fn remove_for_good(items: Vec<Located>, queue: &OperationsQueue) -> Result<(), S
         failed
     });
     queue.finish(&id, result)
-}
-
-/// Removes the notes about items that left the trash without them.
-fn forget_strays(trash: &Path) {
-    let info = trash.join("info");
-    for name in names_in(info.clone()) {
-        let gone = Path::new(&name).file_stem().is_some_and(|item| {
-            let file = trash.join("files").join(item);
-            file.symlink_metadata()
-                .is_err_and(|error| error.kind() == io::ErrorKind::NotFound)
-        });
-        if gone {
-            let _ = fs::remove_file(info.join(name));
-        }
-    }
-}
-
-fn names_in(folder: PathBuf) -> impl Iterator<Item = OsString> {
-    fs::read_dir(folder)
-        .into_iter()
-        .flat_map(|entries| entries.flatten().map(|entry| entry.file_name()))
 }
 
 /// Runs `action` on every item, showing how far it got, and answers the
@@ -307,17 +207,4 @@ impl Located {
             info: self.info,
         })
     }
-}
-
-fn trash_item(trash: &Path, trash_path: &str, path: &Path) -> Option<TrashItem> {
-    let entry = file_entry(path).ok()?;
-    let info = Located::named(trash.to_path_buf(), path.file_name()?).info;
-    let (original_path, deleted_at) =
-        parse_trashinfo(&info, trash).unwrap_or_else(|| (entry.path.clone(), None));
-    Some(TrashItem {
-        entry,
-        original_path,
-        trash_path: trash_path.to_string(),
-        deleted_at,
-    })
 }

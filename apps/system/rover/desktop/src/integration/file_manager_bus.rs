@@ -8,11 +8,13 @@ use zbus::message::Header;
 use zbus::{Connection, interface};
 
 use super::activation;
-use super::launch_args::{PROPERTIES, REVEAL};
 use super::{install_dbus_service, serve_dbus};
 
 const BUS_NAME: &str = "org.freedesktop.FileManager1";
 const SERVICE_PATH: &str = "/org/freedesktop/FileManager1";
+
+const REVEAL: &str = "--reveal";
+const PROPERTIES: &str = "--properties";
 
 struct FileManager;
 

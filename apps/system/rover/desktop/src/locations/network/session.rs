@@ -1,20 +1,11 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::mpsc;
 
-use gio::glib;
 use gio::prelude::*;
-use luft_app::Events;
-use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
-use super::discover;
-use super::mounts::{self, NetworkLocation, PluggedDevice};
-use crate::app::events::{NETWORK_ASK as ASK, NETWORK_CHANGED as CHANGED};
-use crate::app::settings::NetworkPlace;
-use crate::l10n::L10N;
+use super::mounts::{self};
 
 static NEXT_REQUEST: AtomicU32 = AtomicU32::new(1);
 
@@ -22,13 +13,7 @@ thread_local! {
     static WAITING: RefCell<HashMap<u32, gio::MountOperation>> = RefCell::new(HashMap::new());
 }
 
-#[derive(Clone)]
-pub struct Session {
-    context: glib::MainContext,
-    events: Events,
-}
-
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(
     rename_all = "camelCase",
     rename_all_fields = "camelCase",
@@ -56,7 +41,7 @@ pub enum NetworkAsk {
     },
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Answer {
     id: u32,
@@ -67,97 +52,6 @@ pub struct Answer {
     anonymous: bool,
     remember: bool,
     choice: Option<i32>,
-}
-
-impl Session {
-    pub fn start(events: Events) -> Self {
-        let context = glib::MainContext::new();
-        let session = Self {
-            context: context.clone(),
-            events: events.clone(),
-        };
-        std::thread::Builder::new()
-            .name("network".into())
-            .spawn(move || {
-                context
-                    .with_thread_default(|| {
-                        let monitor = gio::VolumeMonitor::get();
-                        let notify = move || {
-                            events.emit(CHANGED, ());
-                        };
-                        let added = notify.clone();
-                        monitor.connect_mount_added(move |_, _| added());
-                        let removed = notify.clone();
-                        monitor.connect_mount_removed(move |_, _| removed());
-                        let changed = notify.clone();
-                        monitor.connect_mount_changed(move |_, _| changed());
-                        let plugged = notify.clone();
-                        monitor.connect_volume_added(move |_, _| plugged());
-                        monitor.connect_volume_removed(move |_, _| notify());
-                        glib::MainLoop::new(Some(&context), false).run();
-                    })
-                    .expect("the network thread owns its context");
-            })
-            .expect("the network thread starts");
-        session
-    }
-
-    fn call<R: Send + 'static>(
-        &self,
-        work: impl FnOnce(mpsc::Sender<R>) + Send + 'static,
-    ) -> Result<R, String> {
-        let (sender, receiver) = mpsc::channel();
-        self.context.invoke(move || work(sender));
-        receiver
-            .recv()
-            .map_err(|_| t!(L10N, "rover-network-stopped"))
-    }
-
-    pub fn locations(&self) -> Vec<NetworkLocation> {
-        self.call(|reply| {
-            let _ = reply.send(mounts::list());
-        })
-        .unwrap_or_default()
-    }
-
-    pub fn plugged(&self) -> Vec<PluggedDevice> {
-        self.call(|reply| {
-            let _ = reply.send(mounts::plugged());
-        })
-        .unwrap_or_default()
-    }
-
-    pub fn connect(&self, uri: String) -> Result<NetworkLocation, String> {
-        let events = self.events.clone();
-        self.call(move |reply| {
-            mount(
-                uri,
-                gio::Cancellable::NONE,
-                move |question| {
-                    events.emit(ASK, question);
-                },
-                move |mounted| {
-                    let _ = reply.send(mounted.and_then(|file| mounts::locate(&file)));
-                },
-            );
-        })?
-    }
-
-    pub fn answer(&self, answer: Answer) {
-        self.context.invoke(move || respond(answer));
-    }
-
-    pub fn disconnect(&self, uri: String) -> Result<(), String> {
-        self.call(move |reply| mounts::unmount(&uri, reply))?
-    }
-
-    pub fn discover(&self) -> Result<Vec<NetworkPlace>, String> {
-        self.call(|reply| {
-            discover::browse(move |result| {
-                let _ = reply.send(result);
-            })
-        })?
-    }
 }
 
 pub fn respond(answer: Answer) {

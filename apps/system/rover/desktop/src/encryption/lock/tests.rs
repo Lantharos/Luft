@@ -5,7 +5,6 @@ use std::path::{Path, PathBuf};
 
 use age::secrecy::{ExposeSecret, SecretString};
 use age::{Decryptor, Identity, pq, scrypt};
-use luft_app::Events;
 
 use super::seeds::{self, Seed};
 use super::{Lock, PasswordIdentity, RecoveryIdentity, Sealer, Ways};
@@ -26,7 +25,7 @@ fn locked(folder: &Path) -> (PathBuf, Seed) {
         Vec::new(),
         recovery,
     );
-    let queue = OperationsQueue::new(Events::default());
+    let queue = OperationsQueue::new(|_| {});
     let encrypted = files::encrypt(
         &plain,
         &lock,

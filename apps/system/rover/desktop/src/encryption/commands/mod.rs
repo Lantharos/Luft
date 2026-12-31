@@ -6,36 +6,34 @@ use std::path::{Path, PathBuf};
 use age::secrecy::ExposeSecret;
 use luft_i18n::t;
 use serde::Deserialize;
-use specta::Type;
 use zeroize::Zeroizing;
 
 pub use opening::{Opening, lock, open};
 pub use sharing::{Sharing, my_key, print_recovery_key, save_recovery_key, share};
 
 use super::files;
-use super::keys::{self, PluggedKey};
+use super::keys::{self};
 use super::lock::seeds::{self, Seed};
 use super::lock::{Key, RecoveryIdentity, Sealer, SecurityKey, Unlocked, Ways};
 use super::unlocking::{Opener, Unlocking};
 use super::vault;
-use crate::app::state::RoverState;
 use crate::files::operations::{OperationPhase, OperationType, OperationsQueue, Progress};
 use crate::l10n::L10N;
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Encrypting {
     paths: Vec<String>,
     password: Option<String>,
     keys: Vec<SecurityKey>,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Decrypting {
     paths: Vec<String>,
     unlocking: Unlocking,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum PasswordChange {
     Keep,
@@ -43,7 +41,7 @@ pub enum PasswordChange {
     Remove,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Changing {
     path: String,
     unlocking: Unlocking,
@@ -51,7 +49,7 @@ pub struct Changing {
     keys: Vec<SecurityKey>,
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Enrolling {
     pin: Option<String>,
 }
@@ -63,10 +61,6 @@ pub fn ways(path: &str) -> Result<Ways, String> {
     } else {
         files::ways(path)
     }
-}
-
-pub fn plugged_key() -> Option<PluggedKey> {
-    keys::plugged()
 }
 
 pub async fn enroll(
@@ -86,7 +80,6 @@ pub async fn enroll(
 /// Encrypts each item and answers the recovery key that opens them, or
 /// nothing when it was cancelled before any was done.
 pub async fn encrypt(
-    state: RoverState,
     Encrypting {
         paths,
         password,
@@ -106,7 +99,7 @@ pub async fn encrypt(
             .expose_secret()
             .to_owned(),
     );
-    let queue = state.queue.clone();
+    let queue = OperationsQueue::new(|_| {});
     let id = queue.start(
         OperationType::Encrypt,
         OperationPhase::Encrypting,
@@ -151,13 +144,10 @@ fn enrolled(keys: Vec<SecurityKey>, kept: &[Key]) -> Result<Vec<(SecurityKey, Se
         .collect()
 }
 
-pub async fn decrypt(
-    state: RoverState,
-    Decrypting { paths, unlocking }: Decrypting,
-) -> Result<(), String> {
+pub async fn decrypt(Decrypting { paths, unlocking }: Decrypting) -> Result<(), String> {
     super::keep_from_dumps();
     let opener = Opener::new(unlocking).await?;
-    let queue = state.queue.clone();
+    let queue = OperationsQueue::new(|_| {});
     let id = queue.start(
         OperationType::Decrypt,
         OperationPhase::Decrypting,

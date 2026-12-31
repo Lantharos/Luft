@@ -1,9 +1,8 @@
 use std::{env, process};
 
+use luft_app::launch::TOKEN_VARIABLES;
 use luft_dbus_macros::introspect;
 use zbus::{Connection, proxy};
-
-const TOKEN: &str = "XDG_ACTIVATION_TOKEN";
 
 #[introspect]
 #[proxy(
@@ -25,8 +24,13 @@ pub async fn token_for(connection: &Connection, pid: u32) -> Option<String> {
     (!token.is_empty()).then_some(token)
 }
 
+/// Asks the desktop for the token of whatever started this process, when it didn't pass one on.
+/// It goes into the environment, so this comes before any thread starts.
 pub fn claim_before_threads() {
-    if env::var_os(TOKEN).is_some() || env::var_os("DESKTOP_STARTUP_ID").is_some() {
+    if TOKEN_VARIABLES
+        .iter()
+        .any(|variable| env::var_os(variable).is_some())
+    {
         return;
     }
     let Ok(runtime) = tokio::runtime::Builder::new_current_thread()
@@ -39,6 +43,6 @@ pub fn claim_before_threads() {
         .block_on(async { token_for(&Connection::session().await.ok()?, process::id()).await });
     drop(runtime);
     if let Some(token) = token {
-        unsafe { env::set_var(TOKEN, token) };
+        unsafe { env::set_var(TOKEN_VARIABLES[0], token) };
     }
 }

@@ -3,25 +3,24 @@ use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
-use crate::app::state::RoverState;
 use crate::encryption::files::{self, failed};
 use crate::encryption::hold::{self, Claim, Claimed, StoredStanza};
+use crate::encryption::idle;
 use crate::encryption::unlocking::{Opener, Unlocking};
 use crate::encryption::vault;
 
 const PRIVATE: u32 = 0o600;
 const READ_ONLY: u32 = 0o400;
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Opening {
     path: String,
     unlocking: Unlocking,
     token: Option<String>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Opened {
     File,
@@ -29,7 +28,6 @@ pub enum Opened {
 }
 
 pub async fn open(
-    state: RoverState,
     Opening {
         path,
         unlocking,
@@ -38,7 +36,7 @@ pub async fn open(
 ) -> Result<Opened, String> {
     crate::encryption::keep_from_dumps();
     let opener = Opener::new(unlocking).await?;
-    let idle = state.settings.read().vault_idle();
+    let idle = idle::limit();
     tokio::task::spawn_blocking(move || {
         let path = PathBuf::from(path);
         if vault::is_vault(&path) {

@@ -1,6 +1,4 @@
-#[path = "../../desktop/src/search/kinds.rs"]
 mod kinds;
-#[path = "../../desktop/src/search/matcher.rs"]
 mod matcher;
 
 use super::{ATTRIBUTES, Entry};

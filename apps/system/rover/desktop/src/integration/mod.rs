@@ -3,7 +3,6 @@ pub mod chooser;
 pub mod confinement;
 pub mod file_actions;
 pub mod file_manager_bus;
-pub mod launch_args;
 mod native;
 pub mod portal;
 pub mod terminal;

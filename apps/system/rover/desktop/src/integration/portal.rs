@@ -10,8 +10,7 @@ use zbus::{ObjectServer, OwnedObjectPath, OwnedVariant, Variant};
 
 use super::chooser::{ChooserConfig, ChooserFilter, ChooserMode, ChooserResponse};
 use super::confinement::{self, Confinement};
-use super::{data_dir, install_dbus_service, serve, write_file};
-use crate::app::state::RoverState;
+use super::{data_dir, install_dbus_service, write_file};
 
 const BUS_NAME: &str = "org.freedesktop.impl.portal.desktop.rover";
 const PORTAL_PATH: &str = "/org/freedesktop/portal/desktop";
@@ -26,10 +25,7 @@ type Filter = (String, Vec<(u32, String)>);
 
 const GLOB: u32 = 0;
 
-enum FileChooser {
-    Desktop(RoverState),
-    Native,
-}
+struct FileChooser;
 
 /// What an app is waiting for, which the desktop portal closes when the app
 /// changes its mind or quits.
@@ -132,30 +128,9 @@ impl FileChooser {
         }
         let filters = option_filters(options);
         let config = confined(chooser_config(title, options, &filters, mode), confinement);
-        let response = match self {
-            Self::Native => tokio::select! {
-                response = super::native::choose(config, parent_window) => response.map_err(|e| zbus::fdo::Error::Failed(e.to_string()))?,
-                () = ended.notified() => return Ok((RESPONSE_ENDED, Results::new())),
-            },
-            Self::Desktop(desktop) => {
-                let state = desktop.clone();
-                let shown = tokio::task::spawn_blocking(move || {
-                    let closing = state.clone();
-                    state.choosers.open(config, &parent_window, move |request| {
-                        closing.finish_chooser(request, ChooserResponse::default());
-                    })
-                })
-                .await
-                .map_err(|error| zbus::fdo::Error::Failed(error.to_string()))?
-                .map_err(zbus::fdo::Error::Failed)?;
-                tokio::select! {
-                    response = shown.answered => response.unwrap_or_default(),
-                    () = ended.notified() => {
-                        desktop.events.close_window(shown.window);
-                        return Ok((RESPONSE_ENDED, Results::new()));
-                    }
-                }
-            }
+        let response = tokio::select! {
+            response = super::native::choose(config, parent_window) => response.map_err(|error| zbus::fdo::Error::Failed(error.to_string()))?,
+            () = ended.notified() => return Ok((RESPONSE_ENDED, Results::new())),
         };
         if !response
             .paths
@@ -168,35 +143,9 @@ impl FileChooser {
     }
 }
 
-/// Answers the desktop portal's file chooser requests from one process that
-/// stays without a window of its own and opens one for each chooser.
-pub fn run() -> ! {
-    let state = RoverState::new();
-    let choosers = state.choosers.clone();
-    let serving = state.clone();
-    luft_app::run(
-        &state.events,
-        |window| {
-            let window = crate::glass_window(window, crate::APP_NAME, None)
-                .background()
-                .on_launched(move |process| choosers.attach(process));
-            crate::app::bridge::register(window, &state)
-        },
-        move |events| {
-            crate::locations::drives::watch_mounts(events);
-            luft_app::spawn(async move {
-                let chooser = FileChooser::Desktop(serving);
-                if let Err(error) = serve(BUS_NAME, PORTAL_PATH, chooser).await {
-                    eprintln!("Rover file chooser portal failed: {error}");
-                    std::process::exit(1);
-                }
-            });
-        },
-    )
-}
-
-pub fn run_native() -> Result<(), String> {
-    super::serve_dbus(BUS_NAME, PORTAL_PATH, FileChooser::Native)
+/// Answers the desktop portal's file chooser requests, each with a window of its own process.
+pub fn run() -> Result<(), String> {
+    super::serve_dbus(BUS_NAME, PORTAL_PATH, FileChooser)
 }
 
 pub fn install() -> Result<(), String> {

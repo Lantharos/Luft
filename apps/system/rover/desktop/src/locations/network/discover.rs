@@ -1,10 +1,16 @@
 use gio::prelude::*;
-
-use crate::app::settings::NetworkPlace;
+use serde::Serialize;
 
 const NETWORK: &str = "network:///";
 const ATTRIBUTES: &str = "standard::display-name,standard::target-uri";
 const BATCH: i32 = 64;
+
+/// A server found nearby.
+#[derive(Serialize)]
+pub struct NetworkPlace {
+    pub name: String,
+    pub uri: String,
+}
 
 pub fn browse(reply: impl FnOnce(Result<Vec<NetworkPlace>, String>) + 'static) {
     gio::File::for_uri(NETWORK).enumerate_children_async(

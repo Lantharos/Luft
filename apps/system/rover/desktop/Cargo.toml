@@ -22,9 +22,7 @@ scrypt.workspace = true
 sha2.workspace = true
 zeroize.workspace = true
 luft-dbus-macros.workspace = true
-sabine.workspace = true
 serde_json.workspace = true
-specta.workspace = true
 serde.workspace = true
 tokio = { workspace = true, features = ["io-util", "macros", "net", "process", "rt", "signal", "sync", "time"] }
 walkdir.workspace = true
@@ -32,7 +30,6 @@ dirs.workspace = true
 chrono.workspace = true
 parking_lot.workspace = true
 libc.workspace = true
-luft-accounts = { workspace = true, features = ["default"] }
 luft-unpack.workspace = true
 luft-files.workspace = true
 luft-i18n.workspace = true
@@ -42,15 +39,12 @@ luft-app = { workspace = true, features = ["apps", "launch", "recovery", "settin
 gio.workspace = true
 gio-unix.workspace = true
 imagesize.workspace = true
-roxmltree.workspace = true
 zbus = { workspace = true, features = ["proxy", "service", "tokio"] }
 futures-util.workspace = true
 url.workspace = true
 percent-encoding.workspace = true
 ignore.workspace = true
-regex.workspace = true
 rustc-hash.workspace = true
-memchr.workspace = true
 zip = { workspace = true, features = ["bzip2", "chrono", "lzma", "xz", "zstd"] }
 tar.workspace = true
 zstd = { workspace = true, features = ["zstdmt"] }

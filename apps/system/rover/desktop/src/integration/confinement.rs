@@ -2,10 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use luft_i18n::t;
 use luft_policy::{Confined, FilePicker, Policy};
-
-use crate::l10n::L10N;
 
 const DOCUMENTS: &str = "Documents";
 
@@ -51,15 +48,6 @@ impl Confinement {
 pub fn current() -> &'static Confinement {
     static CURRENT: OnceLock<Confinement> = OnceLock::new();
     CURRENT.get_or_init(Confinement::of_this_account)
-}
-
-/// Refuses a folder the chooser has to stay out of.
-pub fn check(path: &str) -> Result<(), String> {
-    if current().allows(Path::new(path)) {
-        Ok(())
-    } else {
-        Err(t!(L10N, "rover-chooser-confined"))
-    }
 }
 
 /// Whether Rover may show files at all here, rather than only answer choosers.

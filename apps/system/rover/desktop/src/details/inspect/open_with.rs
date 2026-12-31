@@ -3,13 +3,12 @@ use luft_app::apps::App;
 use luft_app::launch;
 use luft_i18n::t;
 use serde::Serialize;
-use specta::Type;
 
 use crate::l10n::L10N;
 
 const CONVERTER: &str = "com.lantharos.convertible.desktop";
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct OpenWithApps {
     default: Option<App>,
     others: Vec<App>,

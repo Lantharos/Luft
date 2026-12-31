@@ -3,26 +3,23 @@ mod mounts;
 mod watch;
 mod windows;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::ffi::CString;
 use std::fs;
 use std::mem::MaybeUninit;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use gio::prelude::*;
 use luft_app::launch;
 use luft_i18n::t;
 use serde::Serialize;
-use specta::Type;
 
 use crate::l10n::L10N;
 
 #[cfg(test)]
 pub(crate) use mount_table::parse_mountinfo;
 pub(crate) use mount_table::{MountEntry, mount_table};
-pub use watch::watch_mounts;
 pub use windows::{closed_windows, open_windows};
 
 const DISKS: &str = "com.lantharos.disks.desktop";
@@ -30,13 +27,11 @@ const GIB: u64 = 1024 * 1024 * 1024;
 const SAMPLE_SYSTEM_SPACE: (u64, u64) = (931 * GIB, 612 * GIB);
 const SAMPLE_DRIVE_SPACE: (u64, u64) = (64 * GIB, 41 * GIB);
 
-#[derive(Debug, Serialize, Clone, Type)]
+#[derive(Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct DriveInfo {
     pub name: String,
     pub mount_point: String,
-    #[serde(skip)]
-    pub device: String,
     pub total_space: u64,
     pub available_space: u64,
     pub used_space: u64,
@@ -45,27 +40,11 @@ pub struct DriveInfo {
     pub foreign: bool,
 }
 
-/// The drives to list, and the volume the person's home has to itself, whose free space is what
-/// their files can take up.
-#[derive(Debug, Serialize, Type)]
-pub struct Drives {
-    list: Vec<DriveInfo>,
-    home: Option<DriveInfo>,
-}
-
 struct Space {
     total: u64,
     used: u64,
     available: u64,
     read_only: bool,
-}
-
-/// The folders that show up as drives of their own.
-pub(crate) fn drive_folders() -> HashSet<PathBuf> {
-    mounts::drives()
-        .into_iter()
-        .map(|drive| drive.folder.into())
-        .collect()
 }
 
 fn info(drive: mounts::Drive, labels: &HashMap<String, String>) -> Option<DriveInfo> {
@@ -86,7 +65,6 @@ fn info(drive: mounts::Drive, labels: &HashMap<String, String>) -> Option<DriveI
         is_removable,
         foreign: !space.read_only && belongs_to_someone_else(&folder),
         mount_point: folder,
-        device: mount.device,
         total_space: space.total,
         available_space: space.available,
         used_space: space.used,
@@ -114,7 +92,6 @@ fn home() -> Option<DriveInfo> {
     Some(DriveInfo {
         name: t!(L10N, "rover-drives-home"),
         mount_point: home.to_string_lossy().into_owned(),
-        device: mount.device,
         total_space: space.total,
         available_space: space.available,
         used_space: space.used,
@@ -124,54 +101,12 @@ fn home() -> Option<DriveInfo> {
     })
 }
 
-pub fn drives() -> Drives {
-    Drives {
-        list: list_drives(),
-        home: home(),
-    }
-}
-
 pub(crate) fn drive_for_path(path: &Path) -> Option<DriveInfo> {
     list_drives()
         .into_iter()
         .chain(home())
         .filter(|drive| path.starts_with(&drive.mount_point))
         .max_by_key(|drive| drive.mount_point.len())
-}
-
-pub fn eject_drive(mount_point: String) -> Result<(), String> {
-    let drive = list_drives()
-        .into_iter()
-        .find(|drive| drive.mount_point == mount_point)
-        .ok_or_else(|| {
-            t!(
-                L10N,
-                "rover-drives-not-found",
-                folder = mount_point.as_str()
-            )
-        })?;
-    if !drive.can_unmount {
-        return Err(t!(L10N, "rover-drives-cant-unmount", drive = drive.name));
-    }
-
-    let attempts: [(&str, [&str; 3]); 3] = [
-        ("gio", ["mount", "-e", &drive.mount_point]),
-        ("gio", ["mount", "-u", &drive.mount_point]),
-        ("udisksctl", ["unmount", "-b", &drive.device]),
-    ];
-    let mut errors = Vec::new();
-    for (program, args) in attempts {
-        match run(program, &args) {
-            Ok(()) => return Ok(()),
-            Err(error) => errors.push(error),
-        }
-    }
-    Err(t!(
-        L10N,
-        "rover-drives-eject-failed",
-        drive = drive.name,
-        error = errors.join("; ")
-    ))
 }
 
 fn launch_disks(argument: &str, token: Option<&str>) -> Result<(), String> {
@@ -191,27 +126,6 @@ pub fn explore(path: &str, token: Option<&str>) -> Result<(), String> {
 
 pub fn can_manage() -> bool {
     gio_unix::DesktopAppInfo::new(DISKS).is_some()
-}
-
-fn run(program: &str, args: &[&str]) -> Result<(), String> {
-    let output = Command::new(program)
-        .args(args)
-        .output()
-        .map_err(|error| format!("{program}: {error}"))?;
-    if output.status.success() {
-        return Ok(());
-    }
-    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
-    Err(if stderr.is_empty() {
-        t!(
-            L10N,
-            "rover-drives-tool-exited",
-            program = program,
-            status = output.status.to_string()
-        )
-    } else {
-        format!("{program}: {stderr}")
-    })
 }
 
 pub fn usage(path: &str) -> Option<[u64; 3]> {

@@ -8,7 +8,7 @@ use walkdir::WalkDir;
 /// carried, so an original with anything newer or skipped in it can be told
 /// apart before it's removed.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
-pub(super) struct Seen(u64);
+pub struct Seen(u64);
 
 impl Seen {
     pub fn add(&mut self, path: &Path, metadata: &Metadata) {

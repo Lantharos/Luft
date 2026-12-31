@@ -4,9 +4,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 pub use super::keep_hidden_suffix;
-use super::{commands, files, keys, vault};
-use crate::app::settings::Settings;
-use crate::app::state::RoverState;
+use super::{commands, files, idle, keys, vault};
 
 pub fn is_locked(path: &Path, directory: bool) -> bool {
     if directory {
@@ -72,24 +70,18 @@ impl Request {
         match self {
             Request::Ways { path } => Ok(json!(commands::ways(&path)?)),
             Request::Enroll(input) => Ok(json!(commands::enroll(touched, input).await?)),
-            Request::Encrypt(input) => {
-                Ok(json!(commands::encrypt(RoverState::new(), input).await?))
-            }
-            Request::Decrypt(input) => commands::decrypt(RoverState::new(), input)
-                .await
-                .map(|()| Value::Null),
-            Request::Open(input) => Ok(json!(commands::open(RoverState::new(), input).await?)),
+            Request::Encrypt(input) => Ok(json!(commands::encrypt(input).await?)),
+            Request::Decrypt(input) => commands::decrypt(input).await.map(|()| Value::Null),
+            Request::Open(input) => Ok(json!(commands::open(input).await?)),
             Request::Lock { path } => commands::lock(&path).map(|()| Value::Null),
             Request::Change(input) => commands::change(input).await.map(|()| Value::Null),
             Request::Share(input) => Ok(json!(commands::share(input).await?)),
             Request::Mine => Ok(json!(commands::my_key().await?)),
             Request::Idle { minutes } => {
-                let mut settings = Settings::load();
                 if let Some(minutes) = minutes {
-                    settings.vault_idle_minutes = minutes;
-                    settings.save()?;
+                    idle::set(minutes)?;
                 }
-                Ok(json!(settings.vault_idle_minutes))
+                Ok(json!(idle::minutes()))
             }
             Request::Save { key, opens } => {
                 Ok(json!(commands::save_recovery_key(key, opens).await?))

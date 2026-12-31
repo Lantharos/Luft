@@ -18,7 +18,7 @@ fn main() -> Result<(), adler::Error> {
         Some(rover_lib::HOLD_VAULT) => rover_lib::hold_vault()?,
         Some("--file-manager-bus") => rover_lib::run_file_manager_bus()?,
         Some("--install-file-manager-bus") => rover_lib::install_file_manager_bus()?,
-        Some("--portal-backend") => rover_lib::run_native_portal()?,
+        Some("--portal-backend") => rover_lib::run_portal_backend()?,
         Some("--install-file-chooser-portal") => rover_lib::install_file_chooser_portal()?,
         Some("--chooser") => {
             let (config, parent): (rover_lib::ChooserConfig, String) =
@@ -36,14 +36,17 @@ fn main() -> Result<(), adler::Error> {
                 move |out| backend::chooser::start(config, out),
             )?;
         }
-        _ if !rover_lib::browsing_refused() => run(
-            app,
-            (1200, 840),
-            adler::interface!("rover"),
-            backend::arguments(),
-            backend::start,
-            backend::activate,
-        )?,
+        _ if !rover_lib::browsing_refused() => {
+            rover_lib::claim_activation();
+            run(
+                app,
+                (1200, 840),
+                adler::interface!("rover"),
+                backend::arguments(),
+                backend::start,
+                backend::activate,
+            )?;
+        }
         _ => {}
     }
     Ok(())

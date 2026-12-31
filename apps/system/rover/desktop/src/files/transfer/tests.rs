@@ -5,14 +5,12 @@ use std::path::Path;
 use std::process::Command;
 use std::time::{Duration, SystemTime};
 
-use luft_app::Events;
-
 use super::copy::copy_to;
 use super::resolve::{Resolver, available_destination};
 use super::tracker::{Mode, Tracker};
 use super::{copy_all, copy_items, move_all};
 use crate::files::operations::OperationsQueue;
-use crate::history::{History, Step};
+use crate::history::{Step, Steps};
 
 fn with_pipe_and_socket(folder: &Path) {
     fs::create_dir(folder).unwrap();
@@ -28,7 +26,7 @@ fn a_folder_with_a_pipe_and_a_socket_is_copied_whole() {
     let (source, destination) = (scratch.path().join("tree"), scratch.path().join("there"));
     with_pipe_and_socket(&source);
     fs::create_dir(&destination).unwrap();
-    let queue = OperationsQueue::new(Events::default());
+    let queue = OperationsQueue::new(|_| {});
     let mut tracker = Tracker::new(&queue, "", Mode::Copy, Resolver::default());
 
     copy_all(&vec![(source, destination.clone())], &mut tracker).unwrap();
@@ -52,7 +50,7 @@ fn a_move_that_stops_halfway_leaves_every_item_in_one_place() {
     with_pipe_and_socket(&moved);
     let missing = here.path().join("missing");
     let plan = [&moved, &missing].map(|source| (source.clone(), there.path().to_path_buf()));
-    let queue = OperationsQueue::new(Events::default());
+    let queue = OperationsQueue::new(|_| {});
     let mut tracker = Tracker::new(&queue, "", Mode::Move, Resolver::default());
 
     assert!(move_all(&plan.to_vec(), &mut tracker).is_err());
@@ -70,7 +68,7 @@ fn an_original_that_changed_during_a_move_stays() {
     let scratch = tempfile::tempdir().unwrap();
     let there = scratch.path().join("there");
     fs::create_dir(&there).unwrap();
-    let queue = OperationsQueue::new(Events::default());
+    let queue = OperationsQueue::new(|_| {});
     let mut tracker = Tracker::new(&queue, "", Mode::Move, Resolver::default());
     for name in ["edited", "grown", "untouched"] {
         let folder = scratch.path().join(name);
@@ -98,15 +96,13 @@ fn a_folder_is_not_copied_into_itself_through_a_link() {
     let link = scratch.path().join("link");
     symlink(&folder, &link).unwrap();
     let text = |path: &Path| path.to_string_lossy().into_owned();
-    let events = Events::default();
-    let queue = OperationsQueue::new(events.clone());
-    let history = History::new(events, queue.clone());
+    let queue = OperationsQueue::new(|_| {});
 
     copy_items(
         vec![text(&folder)],
         text(&link.join("inside")),
         &queue,
-        &history,
+        &Steps::default(),
     )
     .unwrap_err();
 }
@@ -121,7 +117,7 @@ fn a_copied_folder_keeps_its_date() {
     let date = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
     let folder = fs::File::open(&source).unwrap();
     folder.set_modified(date).unwrap();
-    let queue = OperationsQueue::new(Events::default());
+    let queue = OperationsQueue::new(|_| {});
     let mut tracker = Tracker::new(&queue, "", Mode::Copy, Resolver::default());
 
     copy_all(&vec![(source, destination.clone())], &mut tracker).unwrap();

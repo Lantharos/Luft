@@ -1,15 +1,7 @@
-use std::sync::Once;
-
 use futures_util::{StreamExt, stream};
-use luft_app::{Commands, Empty, Events};
 use luft_dbus_macros::introspect;
-use sabine::SabineWindow;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use zbus::{Connection, DeserializeDict, proxy};
-
-use crate::app::events::FILE_ACTIONS_CHANGED;
-
-static WATCH: Once = Once::new();
 
 #[introspect]
 #[proxy(
@@ -52,7 +44,7 @@ struct ListedAction {
     items: Option<Vec<ListedChoice>>,
 }
 
-#[derive(Clone, Serialize, specta::Type)]
+#[derive(Clone, Serialize)]
 #[serde(
     tag = "kind",
     rename_all = "camelCase",
@@ -69,7 +61,7 @@ pub enum FileActionChoice {
     Separator,
 }
 
-#[derive(Clone, Copy, Serialize, specta::Type)]
+#[derive(Clone, Copy, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum FileActionTargets {
     Files,
@@ -77,7 +69,7 @@ pub enum FileActionTargets {
     Any,
 }
 
-#[derive(Clone, Serialize, specta::Type)]
+#[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FileAction {
     id: String,
@@ -130,18 +122,6 @@ impl From<ListedAction> for FileAction {
     }
 }
 
-#[derive(Deserialize, specta::Type)]
-struct Opening {
-    id: String,
-}
-
-#[derive(Deserialize, specta::Type)]
-struct Activation {
-    id: String,
-    choice: Option<String>,
-    paths: Vec<String>,
-}
-
 async fn proxy() -> zbus::Result<FileActionsProxy<'static>> {
     FileActionsProxy::new(&Connection::session().await?).await
 }
@@ -156,34 +136,16 @@ async fn current(proxy: &FileActionsProxy<'_>) -> Vec<FileAction> {
         .collect()
 }
 
-pub async fn watch(changed_actions: impl Fn(Vec<FileAction>), initial: bool) -> zbus::Result<()> {
+pub async fn watch(changed_actions: impl Fn(Vec<FileAction>)) -> zbus::Result<()> {
     let proxy = proxy().await?;
     let owners = proxy.inner().receive_owner_changed().await?.map(|_| ());
     let changes = proxy.receive_changed().await?.map(|_| ());
     let mut changed = stream::select(owners, changes);
-    if initial {
-        changed_actions(current(&proxy).await);
-    }
+    changed_actions(current(&proxy).await);
     while changed.next().await.is_some() {
         changed_actions(current(&proxy).await);
     }
     Ok(())
-}
-
-async fn actions(events: Events, Empty {}: Empty) -> Result<Vec<FileAction>, String> {
-    WATCH.call_once(|| {
-        luft_app::spawn(async move {
-            let _ = watch(
-                move |items| {
-                    events.emit(FILE_ACTIONS_CHANGED, items);
-                },
-                false,
-            )
-            .await;
-        });
-    });
-    let proxy = proxy().await.map_err(|error| error.to_string())?;
-    Ok(current(&proxy).await)
 }
 
 pub async fn opened(id: &str) -> Result<(), String> {
@@ -197,18 +159,4 @@ pub async fn activate(id: &str, choice: &str, paths: &[String]) -> Result<(), St
         .activate(id, choice, paths)
         .await
         .map_err(|error| error.to_string())
-}
-
-pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
-    window
-        .with_async("file_actions", events, actions)
-        .command_async("file_action_opened", |Opening { id }| async move {
-            opened(&id).await
-        })
-        .command_async(
-            "run_file_action",
-            |Activation { id, choice, paths }| async move {
-                activate(&id, choice.as_deref().unwrap_or_default(), &paths).await
-            },
-        )
 }

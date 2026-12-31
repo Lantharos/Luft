@@ -4,8 +4,6 @@ use std::path::Path;
 
 use luft_unpack::{Rules, unpack_tar, unpack_zip};
 
-use crate::files::operations::Progress;
-
 const READ_BUFFER: usize = 256 * 1024;
 const UNBOUNDED: Rules = Rules {
     max_bytes: u64::MAX,
@@ -65,23 +63,6 @@ pub(super) fn detect(path: &Path) -> Option<(Format, String)> {
         .iter()
         .find(|(suffix, _)| lowered.ends_with(suffix))
         .map(|(suffix, codec)| (Format::Stream(*codec), strip(suffix)))
-}
-
-pub(super) fn unpack(
-    format: Format,
-    archive: &Path,
-    stem: &str,
-    staging: &Path,
-    progress: &Progress,
-) -> io::Result<()> {
-    decode(
-        format,
-        progress.counted(File::open(archive)?),
-        stem,
-        staging,
-        UNBOUNDED,
-        |path| progress.item(&staging.join(path)),
-    )
 }
 
 pub fn unpack_archive(

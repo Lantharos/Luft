@@ -15,7 +15,6 @@ use age_core::format::{FileKey, Stanza};
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD_NO_PAD as BASE64;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zeroize::Zeroizing;
 
 pub use identities::{KeyIdentity, PasswordIdentity, Probe, RecoveryIdentity, Unlocked};
@@ -32,7 +31,7 @@ const CANONICAL: &[u8] = b"luft.computer/encrypted-files/lock\n";
 
 /// A security key that opens a file, as the key made it. Nothing here is
 /// secret: the key derives the secret from its credential and salt.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Type)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SecurityKey {
     pub credential: String,
@@ -149,7 +148,7 @@ impl Sealer {
 }
 
 /// The ways that open a file, for people to see and change.
-#[derive(Clone, Debug, Default, Serialize, Type)]
+#[derive(Clone, Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Ways {
     pub password: bool,

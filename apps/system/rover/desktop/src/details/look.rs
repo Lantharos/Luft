@@ -1,21 +1,17 @@
-use std::collections::HashMap;
 use std::ffi::{CStr, CString};
 use std::io;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
-use luft_app::Commands;
 use luft_i18n::t;
-use sabine::SabineWindow;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
 use crate::l10n::L10N;
 
 const ATTRIBUTE: &CStr = c"user.luft.look";
 const LONGEST: usize = 64;
 
-#[derive(PartialEq, Serialize, Deserialize, Type)]
+#[derive(PartialEq, Serialize, Deserialize)]
 pub struct FolderLook {
     pub icon: Option<String>,
     pub color: Option<String>,
@@ -38,33 +34,6 @@ impl FolderLook {
             self.color.as_deref().unwrap_or_default()
         )
     }
-}
-
-#[derive(Deserialize, Type)]
-struct Folders {
-    paths: Vec<String>,
-}
-
-#[derive(Deserialize, Type)]
-struct Change {
-    paths: Vec<String>,
-    look: Option<FolderLook>,
-}
-
-pub fn register(window: SabineWindow) -> SabineWindow {
-    window
-        .command("folder_looks", |Folders { paths }| {
-            Ok(paths
-                .into_iter()
-                .filter_map(|path| read(Path::new(&path)).map(|look| (path, look)))
-                .collect::<HashMap<_, _>>())
-        })
-        .command("set_folder_look", |Change { paths, look }| {
-            paths
-                .iter()
-                .try_for_each(|path| write(Path::new(path), look.as_ref()))
-                .map_err(|error| explain(&error))
-        })
 }
 
 pub fn read(path: &Path) -> Option<FolderLook> {

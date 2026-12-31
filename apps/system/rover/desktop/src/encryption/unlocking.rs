@@ -2,7 +2,6 @@ use age::secrecy::SecretString;
 use age::{DecryptError, Identity, scrypt};
 use luft_i18n::t;
 use serde::Deserialize;
-use specta::Type;
 use zeroize::Zeroizing;
 
 use super::keys::KeyProblem;
@@ -12,7 +11,7 @@ use crate::l10n::L10N;
 const MOST_SHARED_WORK: u8 = 20;
 
 /// How a person opens a locked file: what they typed, or the key they touch.
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Unlocking {
     Password { password: String },

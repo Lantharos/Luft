@@ -23,13 +23,6 @@ pub(super) struct Resolver {
 }
 
 impl Resolver {
-    pub fn forced(resolution: Resolution) -> Self {
-        Self {
-            forced: Some(resolution),
-            ..Self::default()
-        }
-    }
-
     pub fn resolve(
         &mut self,
         queue: &OperationsQueue,

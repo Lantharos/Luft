@@ -1,14 +1,12 @@
-pub mod counts;
 pub mod entries;
 pub mod folders;
-pub(crate) mod identity;
+pub mod identity;
 pub mod operations;
 pub mod privileged;
 pub mod rename;
 pub mod text;
 pub mod transfer;
 pub mod trash;
-pub mod watch;
 
 use std::ffi::CString;
 use std::io;

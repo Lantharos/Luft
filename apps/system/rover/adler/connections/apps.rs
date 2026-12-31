@@ -15,7 +15,7 @@ pub fn watch(out: Sender) -> gio::AppInfoMonitor {
         changed.send("rover.convertible", &open_with::converter_installed());
     });
     runtime::spawn(async move {
-        let _ = file_actions::watch(|items| out.send("rover.extensions", &items), true).await;
+        let _ = file_actions::watch(|items| out.send("rover.extensions", &items)).await;
     });
     monitor
 }

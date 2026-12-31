@@ -10,7 +10,6 @@ use chrono::{Local, NaiveDateTime};
 use luft_i18n::t;
 use percent_encoding::percent_decode_str;
 use serde::Serialize;
-use specta::Type;
 
 use crate::files::identity;
 use crate::files::text::name_of;
@@ -19,7 +18,7 @@ use crate::locations::drives::{self, MountEntry};
 
 const REMOTE_PATIENCE: Duration = Duration::from_secs(2);
 
-#[derive(Debug, Serialize, Clone, Type)]
+#[derive(Debug, Serialize, Clone)]
 pub struct TrashLocation {
     pub name: String,
     pub path: String,

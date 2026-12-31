@@ -142,8 +142,6 @@ fn revert_step(
 mod tests {
     use std::fs;
 
-    use luft_app::Events;
-
     use super::*;
     use crate::files::operations::{OperationPhase, OperationType};
 
@@ -152,7 +150,7 @@ mod tests {
         let scratch = tempfile::tempdir().unwrap();
         let (from, to) = (scratch.path().join("from"), scratch.path().join("to"));
         fs::write(&to, "contents").unwrap();
-        let queue = OperationsQueue::new(Events::default());
+        let queue = OperationsQueue::new(|_| {});
         let id = queue.start(OperationType::Move, OperationPhase::Moving, 1);
         let moved = vec![Step::Moved {
             from: from.clone(),

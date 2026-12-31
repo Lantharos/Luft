@@ -6,7 +6,6 @@ use luft_app::portal::{FileChooser, uri_path};
 use luft_app::recovery::Sheet;
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zeroize::Zeroizing;
 
 use crate::encryption::files::{self, failed};
@@ -14,14 +13,14 @@ use crate::encryption::unlocking::{Opener, Unlocking};
 use crate::encryption::{identity, vault};
 use crate::l10n::L10N;
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum ShareTo {
     Password { password: String },
     Person { recipient: String },
 }
 
-#[derive(Deserialize, Type)]
+#[derive(Deserialize)]
 pub struct Sharing {
     path: String,
     unlocking: Option<Unlocking>,
@@ -100,7 +99,7 @@ pub async fn my_key() -> Result<String, String> {
 }
 
 /// Where a recovery key went, and whether that's beside what it opens.
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SavedKey {
     saved: bool,

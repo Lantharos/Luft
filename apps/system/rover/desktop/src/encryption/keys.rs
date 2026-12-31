@@ -4,7 +4,6 @@ use luft_fido::{Device, Error};
 use luft_i18n::t;
 use parking_lot::Mutex;
 use serde::Serialize;
-use specta::Type;
 use zeroize::Zeroizing;
 
 use super::lock::SecurityKey;
@@ -19,7 +18,7 @@ const MOST_ENROLLED: usize = 16;
 static WAITING: Mutex<Option<Arc<Device>>> = Mutex::new(None);
 static ENROLLED: Mutex<Vec<(String, Seed)>> = Mutex::new(Vec::new());
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Type)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum KeyProblem {
     NoKey,
@@ -65,7 +64,7 @@ impl From<Error> for KeyProblem {
 
 /// A security key plugged in that can lock files: one that derives secrets
 /// with hmac-secret.
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PluggedKey {
     name: String,

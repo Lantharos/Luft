@@ -4,7 +4,6 @@ use std::path::Path;
 use luft_app::dbus::{self, failed};
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
-use specta::Type;
 use zbus::Variant;
 
 use crate::l10n::L10N;
@@ -23,7 +22,7 @@ struct Drive {
     mounted: bool,
 }
 
-#[derive(PartialEq, Serialize, Type)]
+#[derive(PartialEq, Serialize)]
 pub struct WindowsDrive {
     pub device: String,
     pub name: String,

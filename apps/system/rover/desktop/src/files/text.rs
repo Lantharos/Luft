@@ -10,13 +10,6 @@ pub fn name_of(path: &Path) -> String {
         .into_owned()
 }
 
-pub fn first_name(paths: &[impl AsRef<Path>]) -> String {
-    paths
-        .first()
-        .map(|path| name_of(path.as_ref()))
-        .unwrap_or_default()
-}
-
 /// Where a file name's ending starts, with endings that belong together kept
 /// whole, as in `.tar.gz` and `.jpg.age`.
 pub fn ending_at(name: &OsStr) -> usize {

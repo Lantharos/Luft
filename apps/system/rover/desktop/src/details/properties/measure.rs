@@ -5,14 +5,11 @@ use std::thread;
 use std::time::Duration;
 
 use ignore::{WalkBuilder, WalkState};
-use luft_app::Events;
 use parking_lot::Mutex;
 use rustc_hash::FxHashSet;
 use serde::Serialize;
-use specta::Type;
 
 use super::scope::{self, Scope};
-use crate::app::events::MEASURE_PROGRESS;
 use crate::locations::drives;
 
 const REPORT_INTERVAL: Duration = Duration::from_millis(120);
@@ -36,7 +33,7 @@ impl Linked {
     }
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 pub struct Measurement {
     id: u64,
     bytes: u64,
@@ -57,12 +54,6 @@ struct Inner {
 }
 
 impl Measurements {
-    pub fn new(events: Events) -> Self {
-        Self::observed(move |value| {
-            events.emit(MEASURE_PROGRESS, value);
-        })
-    }
-
     pub fn observed(report: impl Fn(Measurement) + Send + Sync + 'static) -> Self {
         Self {
             inner: Arc::new(Inner {

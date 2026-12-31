@@ -1,7 +1,7 @@
 mod copy;
 mod moving;
 mod resolve;
-mod seen;
+pub mod seen;
 mod space;
 #[cfg(test)]
 mod tests;
@@ -14,58 +14,33 @@ use std::thread;
 use luft_i18n::t;
 
 use super::identity::{self, Identity};
-use super::operations::{OperationPhase, OperationType, OperationsQueue, Resolution};
-use crate::files::text::{first_name, name_of};
-use crate::history::{History, Step};
+use super::operations::{OperationPhase, OperationType, OperationsQueue};
+use crate::history::{Step, Steps};
 use crate::l10n::L10N;
 use resolve::Resolver;
-pub(crate) use resolve::{available_destination, available_name};
-pub(crate) use space::path_size;
 use tracker::{Mode, Tracker};
 
 type Plan = Vec<(PathBuf, PathBuf)>;
-
-struct Labels {
-    done: String,
-    undone: String,
-}
 
 pub fn copy_items(
     sources: Vec<String>,
     destination: String,
     queue: &OperationsQueue,
-    history: &History,
+    steps: &Steps,
 ) -> Result<String, String> {
     let destination = PathBuf::from(destination);
-    let labels = Labels {
-        done: t!(
-            L10N,
-            "rover-history-copied",
-            count = sources.len(),
-            name = first_name(&sources),
-            folder = name_of(&destination)
-        ),
-        undone: copies_removed(&sources),
-    };
     let plan = sources
         .into_iter()
         .map(|source| (PathBuf::from(source), destination.clone()))
         .collect();
-    start(
-        Mode::Copy,
-        plan,
-        Resolver::default(),
-        labels,
-        queue,
-        history,
-    )
+    start(Mode::Copy, plan, Resolver::default(), queue, steps)
 }
 
 pub fn move_items(
     sources: Vec<String>,
     destination: String,
     queue: &OperationsQueue,
-    history: &History,
+    steps: &Steps,
 ) -> Result<String, String> {
     let destination = PathBuf::from(destination);
     let here = identity::of_folder(&destination);
@@ -76,59 +51,11 @@ pub fn move_items(
     if sources.is_empty() {
         return Err(t!(L10N, "rover-operations-already-here"));
     }
-    let labels = Labels {
-        done: t!(
-            L10N,
-            "rover-history-moved",
-            count = sources.len(),
-            name = first_name(&sources),
-            folder = name_of(&destination)
-        ),
-        undone: t!(
-            L10N,
-            "rover-history-moved-back",
-            count = sources.len(),
-            name = first_name(&sources)
-        ),
-    };
     let plan = sources
         .into_iter()
         .map(|source| (PathBuf::from(source), destination.clone()))
         .collect();
-    start(
-        Mode::Move,
-        plan,
-        Resolver::default(),
-        labels,
-        queue,
-        history,
-    )
-}
-
-pub fn duplicate_items(
-    paths: Vec<String>,
-    queue: &OperationsQueue,
-    history: &History,
-) -> Result<String, String> {
-    let labels = Labels {
-        done: t!(
-            L10N,
-            "rover-history-duplicated",
-            count = paths.len(),
-            name = first_name(&paths)
-        ),
-        undone: copies_removed(&paths),
-    };
-    let plan = paths
-        .into_iter()
-        .map(PathBuf::from)
-        .map(|path| {
-            let parent = copy::parent(&path).to_path_buf();
-            (path, parent)
-        })
-        .collect();
-    let resolver = Resolver::forced(Resolution::KeepBoth);
-    start(Mode::Copy, plan, resolver, labels, queue, history)
+    start(Mode::Move, plan, Resolver::default(), queue, steps)
 }
 
 /// Items an undo brings back from another drive, all at once so the drive is
@@ -162,9 +89,8 @@ fn start(
     mode: Mode,
     plan: Plan,
     resolver: Resolver,
-    labels: Labels,
     queue: &OperationsQueue,
-    history: &History,
+    steps: &Steps,
 ) -> Result<String, String> {
     let mut around: Option<(&Path, HashSet<Identity>)> = None;
     for (source, destination) in &plan {
@@ -185,7 +111,7 @@ fn start(
     };
     let id = queue.start(op_type, OperationPhase::Preparing, plan.len());
     let queue = queue.clone();
-    let history = history.clone();
+    let steps = steps.clone();
     let operation_id = id.clone();
     thread::spawn(move || {
         let mut tracker = Tracker::new(&queue, &operation_id, mode, resolver);
@@ -196,15 +122,10 @@ fn start(
         if mode == Mode::Copy && result.is_err() {
             tracker.roll_back();
         }
-        let notify = mode == Mode::Move
-            || tracker
-                .steps
-                .iter()
-                .any(|step| matches!(step, Step::Trashed(_)));
         if mode == Mode::Move && result.is_ok() {
             queue.set_created(&operation_id, moving::arrivals(&plan, &tracker.steps));
         }
-        history.record(labels.done, labels.undone, tracker.steps, notify);
+        steps.keep(tracker.steps);
         let _ = queue.finish(&operation_id, result);
     });
     Ok(id)
@@ -251,13 +172,4 @@ fn target(source: &Path, destination: &Path) -> Result<PathBuf, String> {
         .file_name()
         .map(|name| destination.join(name))
         .ok_or_else(|| t!(L10N, "rover-files-invalid-source"))
-}
-
-fn copies_removed(paths: &[String]) -> String {
-    t!(
-        L10N,
-        "rover-history-copies-removed",
-        count = paths.len(),
-        name = first_name(paths)
-    )
 }

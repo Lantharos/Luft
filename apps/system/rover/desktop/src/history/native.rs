@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
 
-use super::{History, Step, revert};
+use super::{Step, Steps, revert};
 use crate::files::operations::{Decision, OperationPhase, OperationsQueue};
 use crate::files::{transfer, trash};
 use crate::l10n::L10N;
@@ -73,13 +73,11 @@ impl Change {
     fn record(
         &mut self,
         control: &Control,
-        work: impl FnOnce(&OperationsQueue, &History) -> Result<(), String>,
+        work: impl FnOnce(&OperationsQueue, &Steps) -> Result<(), String>,
     ) -> Result<(), String> {
-        let history = History::new(Default::default(), control.0.clone());
-        let result = work(&control.0, &history);
-        if let Some(record) = history.inner.stacks.lock().undo.pop() {
-            self.0 = record.steps;
-        }
+        let steps = Steps::default();
+        let result = work(&control.0, &steps);
+        self.0 = steps.take();
         result
     }
 
@@ -93,15 +91,15 @@ impl Change {
 
 impl Transfer {
     pub fn trash(&self, paths: Vec<String>, change: &mut Change) -> Result<(), String> {
-        change.record(&self.control, |queue, history| {
-            trash::move_to_trash(paths, queue, history)
+        change.record(&self.control, |queue, steps| {
+            trash::move_to_trash(paths, queue, steps)
         })
     }
 
     /// Puts items back where they were, and answers where that is.
     pub fn restore(&self, items: Vec<String>, change: &mut Change) -> Result<Vec<PathBuf>, String> {
-        change.record(&self.control, |queue, history| {
-            trash::restore(items, queue, history)
+        change.record(&self.control, |queue, steps| {
+            trash::restore(items, queue, steps)
         })?;
         Ok(change.created().cloned().collect())
     }
@@ -118,7 +116,7 @@ impl Transfer {
 
     pub fn new(notify: impl Fn(&Operation) + Send + Sync + 'static) -> Self {
         let (sender, finished) = mpsc::channel();
-        let queue = OperationsQueue::observed(move |op| {
+        let queue = OperationsQueue::new(move |op| {
             notify(op);
             if op.completed_at.is_some() {
                 let _ = sender.send(());
@@ -154,11 +152,11 @@ impl Transfer {
         change: &mut Change,
     ) -> Result<Vec<PathBuf>, String> {
         let target = PathBuf::from(&destination);
-        change.record(&self.control, |queue, history| {
+        change.record(&self.control, |queue, steps| {
             if moving {
-                transfer::move_items(sources, destination, queue, history)?;
+                transfer::move_items(sources, destination, queue, steps)?;
             } else {
-                transfer::copy_items(sources, destination, queue, history)?;
+                transfer::copy_items(sources, destination, queue, steps)?;
             }
             self.finished
                 .recv()

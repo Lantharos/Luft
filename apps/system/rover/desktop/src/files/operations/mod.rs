@@ -7,13 +7,10 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvError, Sender};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use luft_app::Events;
 use luft_i18n::t;
 use parking_lot::{Condvar, Mutex, RwLock};
 use serde::{Deserialize, Serialize};
-use specta::Type;
 
-use crate::app::events::OPERATIONS_CHANGED;
 use crate::l10n::L10N;
 use awake::Awake;
 pub use progress::Progress;
@@ -21,7 +18,7 @@ pub use progress::Progress;
 const PROGRESS_EMIT_INTERVAL: Duration = Duration::from_millis(100);
 const FINISHED_RETENTION_MS: i64 = 30_000;
 
-#[derive(Debug, Clone, Copy, Serialize, PartialEq, Type)]
+#[derive(Debug, Clone, Copy, Serialize, PartialEq)]
 pub enum OperationType {
     Copy,
     Move,
@@ -33,7 +30,7 @@ pub enum OperationType {
     Decrypt,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, PartialEq, Type)]
+#[derive(Debug, Clone, Copy, Serialize, PartialEq)]
 pub enum OperationStatus {
     InProgress,
     Paused,
@@ -42,7 +39,7 @@ pub enum OperationStatus {
     Cancelled,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, PartialEq, Type)]
+#[derive(Debug, Clone, Copy, Serialize, PartialEq)]
 pub enum OperationPhase {
     Preparing,
     Copying,
@@ -57,7 +54,7 @@ pub enum OperationPhase {
     SafeToEject,
 }
 
-#[derive(Debug, Clone, Serialize, Type)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ConflictItem {
     pub path: String,
@@ -68,13 +65,13 @@ pub struct ConflictItem {
     pub modified: Option<i64>,
 }
 
-#[derive(Debug, Clone, Serialize, Type)]
+#[derive(Debug, Clone, Serialize)]
 pub struct Conflict {
     pub source: ConflictItem,
     pub target: ConflictItem,
 }
 
-#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Type)]
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub enum Resolution {
     Replace,
@@ -89,7 +86,7 @@ pub struct Decision {
     pub apply_to_all: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Type)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Operation {
     pub id: String,
@@ -125,17 +122,12 @@ pub struct OperationsQueue {
     inner: Arc<Inner>,
 }
 
-enum Sink {
-    Window(Events),
-    Native(Box<dyn Fn(&Operation) + Send + Sync>),
-}
-
 struct Inner {
     operations: RwLock<Vec<Operation>>,
     decisions: Mutex<HashMap<String, Sender<Decision>>>,
     pausing: Mutex<()>,
     unpaused: Condvar,
-    sink: Sink,
+    notify: Box<dyn Fn(&Operation) + Send + Sync>,
     awake: Awake,
     last_emit: Mutex<Instant>,
     next_id: AtomicU64,
@@ -143,22 +135,14 @@ struct Inner {
 }
 
 impl OperationsQueue {
-    pub fn new(events: Events) -> Self {
-        Self::with_sink(Sink::Window(events))
-    }
-
-    pub(crate) fn observed(notify: impl Fn(&Operation) + Send + Sync + 'static) -> Self {
-        Self::with_sink(Sink::Native(Box::new(notify)))
-    }
-
-    fn with_sink(sink: Sink) -> Self {
+    pub(crate) fn new(notify: impl Fn(&Operation) + Send + Sync + 'static) -> Self {
         Self {
             inner: Arc::new(Inner {
                 operations: RwLock::new(Vec::new()),
                 decisions: Mutex::new(HashMap::new()),
                 pausing: Mutex::new(()),
                 unpaused: Condvar::new(),
-                sink,
+                notify: Box::new(notify),
                 awake: Awake::new(),
                 last_emit: Mutex::new(Instant::now()),
                 next_id: AtomicU64::new(1),
@@ -216,14 +200,6 @@ impl OperationsQueue {
         }
         self.emit();
         id
-    }
-
-    pub fn is_busy(&self) -> bool {
-        self.inner
-            .operations
-            .read()
-            .iter()
-            .any(|operation| !operation.is_finished())
     }
 
     pub fn operations(&self) -> Vec<Operation> {
@@ -469,15 +445,8 @@ impl OperationsQueue {
 
     fn emit(&self) {
         *self.inner.last_emit.lock() = Instant::now();
-        match &self.inner.sink {
-            Sink::Window(events) => {
-                events.emit(OPERATIONS_CHANGED, self.operations());
-            }
-            Sink::Native(notify) => {
-                if let Some(op) = self.inner.operations.read().last() {
-                    notify(op)
-                }
-            }
+        if let Some(operation) = self.inner.operations.read().last() {
+            (self.inner.notify)(operation);
         }
     }
 }

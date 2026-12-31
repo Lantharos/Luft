@@ -14,14 +14,10 @@ use rover_lib::transfers::{Activity, OperationType, Transfer};
 mod archive;
 #[path = "history.rs"]
 mod history;
-#[path = "../../desktop/src/files/identity.rs"]
-mod identity;
 #[path = "jobs.rs"]
 mod jobs;
 #[path = "removal.rs"]
 mod removal;
-#[path = "../../desktop/src/files/transfer/seen.rs"]
-mod seen;
 #[path = "transfer.rs"]
 mod transfer;
 

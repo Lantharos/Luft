@@ -19,7 +19,7 @@ pub type Recent = Rc<RefCell<HashSet<PathBuf>>>;
 #[derive(Serialize)]
 struct Folder {
     uri: String,
-    path: String,
+    address: String,
     parent: Option<Place>,
     trail: Vec<Place>,
     writable: bool,
@@ -40,7 +40,7 @@ impl Open {
             out,
             folder: Folder {
                 uri: folder.uri().into(),
-                path: folder.parse_name().into(),
+                address: folder.parse_name().into(),
                 parent: path
                     .parent()
                     .filter(|parent| allowed(parent))
@@ -58,7 +58,7 @@ impl Open {
             out,
             folder: Folder {
                 uri: folder.uri().into(),
-                path: String::new(),
+                address: String::new(),
                 parent: None,
                 trail: breadcrumbs(folder, None),
                 writable: false,

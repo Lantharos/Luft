@@ -1,13 +1,4 @@
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  feed,
-  onKey,
-  untrack,
-  type Accessor,
-  type Key,
-} from "@lantharos/adler";
+import { createMemo, createSignal, onKey, type Accessor, type Key } from "@lantharos/adler";
 import {
   Button,
   dialogOpen,
@@ -24,46 +15,26 @@ import type { Listings } from "../folder/listings.ts";
 import { fields, Head } from "../listing/fields.tsx";
 import { Grid } from "../listing/grid.tsx";
 import { Row } from "../listing/items.tsx";
-import { fileOrder, type Browser, type Entry, type Place, type View } from "../model.ts";
+import type { fileOrder, Browser, Entry, Place, View } from "../model.ts";
 import { ColumnStrip, columnRow } from "../navigation/columns.tsx";
-import { defaults, defaultView, gridSize } from "../navigation/preferences.ts";
+import { preferences, type Arranged } from "../navigation/preferences.ts";
 import type { Folder } from "./main.tsx";
 
 const MARGIN = 20;
 const views = { list: "view-list", grid: "view-grid", columns: "columns-3" };
 
-export function layout(folder: Accessor<Folder | undefined>, entries: Accessor<Entry[] | undefined>, places: Place[]) {
-  const saved = feed<Record<string, View>>("chooser.modes");
-  const overrides = new Map<string, View>();
-  const location = createMemo(() => folder()?.uri);
-  const recent = createMemo(() => location() === "recent:///");
-  const [mode, apply] = createSignal<View>("list");
+/** How the folder is shown, which it has in common with Rover’s windows. */
+export function layout(app: Omit<Arranged, "mode" | "show" | "special">) {
+  const recent = createMemo(() => app.location() === "recent:///");
+  const [mode, show] = createSignal<View>("list");
   const view = createMemo(() => (recent() ? "list" : mode()));
-  createEffect(() => {
-    const uri = location();
-    const modes = saved();
-    const loaded = !!entries();
-    if (!uri || recent()) return;
-    untrack(() => {
-      if (mode() === "columns") return;
-      const { path } = folder()!;
-      const known = overrides.get(path) ?? modes?.[path];
-      if (known || loaded) apply(known ?? defaultView(uri, entries()!, places));
-    });
-  });
-  function setView(mode: View) {
-    const path = folder()?.path;
-    if (!path || recent()) return;
-    overrides.set(path, mode);
-    apply(mode);
-  }
-  const sizing = gridSize();
+  const arranged = preferences({ ...app, mode, show, special: recent });
   onKey((key) => {
     if (dialogOpen() || textFocused() || !(key.ctrl || key.logo)) return;
-    if (key.key === "1") setView("list");
-    if (key.key === "2") setView("grid");
-    if (key.key === "3") setView("columns");
-    if (view() === "grid") sizing.zoomKey(key.key);
+    if (key.key === "1") arranged.view("list");
+    if (key.key === "2") arranged.view("grid");
+    if (key.key === "3") arranged.view("columns");
+    if (view() === "grid") arranged.zoomKey(key.key);
   });
   const options = (Object.keys(views) as View[]).map((value) => [value, t("rover-view-" + value)] as const);
   const controls = () =>
@@ -73,10 +44,10 @@ export function layout(folder: Accessor<Folder | undefined>, entries: Accessor<E
         current={view}
         options={options}
         icons={(value) => views[value]}
-        choose={setView}
+        choose={arranged.view}
       />
     );
-  return { view, sizing, controls, order: fileOrder(recent) };
+  return { arranged, view, controls };
 }
 
 interface ListingProps {
@@ -89,7 +60,7 @@ interface ListingProps {
   location: Accessor<string | undefined>;
   places: Accessor<Place[]>;
   view: Accessor<View>;
-  sizing: ReturnType<typeof gridSize>;
+  arranged: ReturnType<typeof preferences>;
   hidden: Accessor<boolean>;
   allows: (entry: Entry) => boolean;
   selection: Selection<Entry, string>;
@@ -107,9 +78,8 @@ interface ListingProps {
 export function Listing(props: ListingProps) {
   const { folder, rows, location, view, hidden, allows, selection, open, visit, up, preview, sections } = props;
   const [width, resize] = createSignal(0);
-  const [columnsShown, setFields] = createSignal(defaults);
   const room = () => Math.max(0, width() - 2 * MARGIN);
-  const layout = fields({ fields: columnsShown, setFields }, room, hidden, location);
+  const layout = fields(props.arranged, room, hidden, location);
   const app = { places: props.places };
 
   function empty() {
@@ -185,7 +155,7 @@ export function Listing(props: ListingProps) {
             </ColumnStrip>
           );
         if (!props.loaded()) return waiting();
-        if (view() === "grid") return <Grid {...shared} app={app} sizing={props.sizing} sections={sections} />;
+        if (view() === "grid") return <Grid {...shared} app={app} sizing={props.arranged} sections={sections} />;
         return (
           <>
             <Head app={props.order} fields={layout} />

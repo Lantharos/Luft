@@ -19,7 +19,7 @@ import {
 } from "@luft/kontur";
 import { completeName, filterMatcher } from "./filter.ts";
 import { createListings } from "../folder/listings.ts";
-import type { Place, Entry } from "../model.ts";
+import { fileOrder, type Place, type Entry } from "../model.ts";
 import { DetailsPane } from "../details/pane.tsx";
 import { QuickLook } from "../details/quicklook.tsx";
 import { sortMenu } from "../menus/sort.ts";
@@ -41,7 +41,7 @@ export interface Config {
 }
 export interface Folder {
   trail: Place[];
-  path: string;
+  address: string;
   uri: string;
   parent: Place | null;
   writable: boolean;
@@ -67,15 +67,30 @@ function picker(config: Config, places: Place[]) {
   const error = feed<string>("chooser.error");
   const [query, search] = createSignal("");
   const [name, rename] = createSignal(config.currentName ?? "");
-  const [hidden, toggle] = createSignal(false);
+  const [hidden, showHidden] = createSignal(false);
   const [filter, setFilter] = createSignal(config.filter ?? (config.filters.length ? 0 : null));
   const location = createMemo(() => folder()?.uri);
   const listing = createMemo(() => listings.of(location()));
   const entries = () => listing()?.entries;
-  const { view, sizing, controls, order } = layout(folder, entries, places);
-  const [details, setDetails] = createSignal(false);
+  const [details, showDetails] = createSignal(false);
   const [compact, setCompact] = createSignal(false);
-  const toggleDetails = () => setDetails((value) => !value);
+  const toggleDetails = () => showDetails((value) => !value);
+  const order = fileOrder(() => location() === "recent:///");
+  const { groupBy, setGroup, folderSort } = order;
+  const { view, controls, arranged } = layout({
+    location,
+    folder,
+    loaded: () => !!listing(),
+    entries: () => entries() ?? [],
+    places: () => places,
+    details,
+    showDetails,
+    hidden,
+    showHidden,
+    groupBy,
+    setGroup,
+    folderSort,
+  });
   const [preview, inspect] = createSignal<number | null>(null);
   const save = config.mode === "save";
   const directory = config.directory || config.mode === "save_files";
@@ -219,7 +234,7 @@ function picker(config: Config, places: Place[]) {
       const [entry] = chosen();
       if (entry?.directory) visit(entry.uri);
     }
-    if (primary && key.key === "h") toggle(!hidden());
+    if (primary && key.key === "h") showHidden(!hidden());
   });
   const more = (): MenuItem[][] => [
     [
@@ -227,7 +242,7 @@ function picker(config: Config, places: Place[]) {
         label: t("rover-more-show-hidden"),
         icon: "view-reveal",
         checked: hidden(),
-        run: () => toggle(!hidden()),
+        run: () => showHidden(!hidden()),
         hint: t("rover-key-ctrl") + "+H",
       },
       { label: t("rover-menu-quick-look"), icon: "eye", disabled: !rows().length, run: quickLook },
@@ -312,7 +327,7 @@ function picker(config: Config, places: Place[]) {
             location={location}
             places={() => places}
             view={view}
-            sizing={sizing}
+            arranged={arranged}
             hidden={hidden}
             allows={allows}
             selection={selection}
@@ -343,7 +358,7 @@ function picker(config: Config, places: Place[]) {
       <ChooserBar
         config={config}
         folder={folder}
-        sizing={() => view() === "grid" && sizing}
+        sizing={() => view() === "grid" && arranged}
         app={{ places: () => places }}
         chosen={chosen}
         name={name}

@@ -10,6 +10,7 @@ import { IconSize } from "./listing/size.tsx";
 import { browser, type Browser } from "./model.ts";
 import { Address } from "./navigation/address.tsx";
 import { Columns } from "./navigation/columns.tsx";
+import { followPlaces } from "./sidebar/about.ts";
 import { DriveNotice, Sidebar } from "./sidebar/index.tsx";
 import { followServers } from "./navigation/servers/state.tsx";
 import { tabs, TabStrip, type Tabs } from "./navigation/tabs.tsx";
@@ -48,6 +49,7 @@ function Status({ app, tabs }: { app: Browser; tabs: Tabs }) {
 export function Main() {
   const app = browser();
   followServers(app);
+  followPlaces(app);
   let stay: (() => void) | undefined;
   onCloseRequest(() => {
     if (!app.jobs().length) return quit();

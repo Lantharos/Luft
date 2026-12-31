@@ -3,13 +3,27 @@ import { CloudDrives } from "../connections/index.ts";
 import { holding, quota, quotas } from "../connections/drives.tsx";
 import { path, uri } from "../connections/state.tsx";
 import { lockFolder, openFolderItems } from "../encryption/index.ts";
-import { after, createEffect, createSignal, feed, onCleanup, post, untrack, type Child } from "@lantharos/adler";
 import {
+  after,
+  copyText,
+  createEffect,
+  createSignal,
+  feed,
+  onCleanup,
+  post,
+  untrack,
+  type Child,
+} from "@lantharos/adler";
+import {
+  Button,
   ConfirmDialog,
   createContextMenu,
+  Dialog,
   Icon,
   IconButton,
   openDialog,
+  RichText,
+  Selectable,
   showMessage,
   SidebarItem,
   Sidebar as Navigation,
@@ -79,6 +93,23 @@ function contains(root: string, path?: string) {
   return path === root || path?.startsWith(root.endsWith("/") ? root : root + "/");
 }
 
+/** Says how to take over a drive that another account owns. */
+function explain(drive: Device) {
+  const command = `sudo chown -R "$USER": "${path(drive)}"`;
+  const [before, after] = t("rover-drive-foreign", { drive: drive.name, command }).split(command);
+  openDialog((close) => (
+    <Dialog
+      title={drive.name}
+      onClose={close}
+      actions={<Button primary label={t("rover-drive-foreign-copy")} onClick={() => copyText(command)} />}
+    >
+      <Selectable>
+        <RichText parts={[{ text: before! }, { text: command, code: true }, { text: after! }]} />
+      </Selectable>
+    </Dialog>
+  ));
+}
+
 export function DriveNotice({ app }: { app: Browser }) {
   const [dismissed, dismiss] = createSignal(new Set<string>());
   return () => {
@@ -91,6 +122,7 @@ export function DriveNotice({ app }: { app: Browser }) {
       <view class="shrink-0 items-center mx-4 my-2 pl-3 pr-1 py-1 gap-2.5 rounded-group bg-raised">
         <Icon name="lock" size={16} color={colors.muted} />
         <view class="grow w-0 text-caption">{t("rover-drive-owner-notice", { drive: drive.name })}</view>
+        <Button label={t("ui-details")} onClick={() => explain(drive)} />
         <IconButton label={t("rover-dismiss")} icon="x" onClick={() => dismiss(new Set(dismissed()).add(drive.uri))} />
       </view>
     );

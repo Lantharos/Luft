@@ -1,5 +1,16 @@
-import { createEffect, createSignal, feed, forgetImage, onCleanup, open, post, type Child } from "@lantharos/adler";
-import { Button, Icon, Scroll, Spinner, colors, t } from "@luft/kontur";
+import {
+  createEffect,
+  createSignal,
+  feed,
+  forgetImage,
+  onCleanup,
+  open,
+  post,
+  tone,
+  tw,
+  type Child,
+} from "@lantharos/adler";
+import { Button, Icon, Scroll, Selectable, Spinner, colors, t } from "@luft/kontur";
 
 import type { Pager } from "../view.tsx";
 
@@ -33,21 +44,15 @@ const ink = {
 type Line = [keyof typeof ink, string][];
 export type Text = { blocks: Block[]; truncated: boolean; lines: Line[] };
 
-function code(lines: Line[]) {
-  return (
-    <view class="flex-col">
-      {lines.map((line) => (
-        <view class="flex-wrap" style={{ minHeight: 17 }}>
-          {line.map(([tone, text]) => (
-            <view class="font-mono text-caption" style={{ color: ink[tone] }}>
-              {text.replaceAll("\t", "    ")}
-            </view>
-          ))}
-        </view>
-      ))}
-    </view>
-  );
-}
+const code = (lines: Line[]) => (
+  <view
+    class="font-mono text-caption"
+    spans={lines.flatMap((line, index) => [
+      ...line.map(([shade, text]) => ({ text: text.replaceAll("\t", "    "), color: tone(ink[shade]) })),
+      ...(index < lines.length - 1 ? [{ text: "\n" }] : []),
+    ])}
+  />
+);
 
 let serial = 0;
 const received = feed<[number, number, string | null]>("preview.picture");
@@ -219,7 +224,7 @@ export function Reading({ text, pager }: { text: Text; pager: Pager }) {
     <view class="w-full h-full flex-col px-6 py-5">
       {() => (
         <Scroll>
-          <view class="flex-col gap-3">{pages[pager.index()]()}</view>
+          <Selectable style={tw("gap-3")}>{pages[pager.index()]()}</Selectable>
         </Scroll>
       )}
     </view>

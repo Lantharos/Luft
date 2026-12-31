@@ -3,7 +3,7 @@ import { Button, Select, t, TextField } from "@luft/kontur";
 import { Art } from "../listing/art.tsx";
 import { IconSize } from "../listing/size.tsx";
 import type { Browser, Entry } from "../model.ts";
-import type { gridSize } from "../navigation/preferences.ts";
+import type { Sizing } from "../navigation/preferences.ts";
 import type { Config, Folder } from "./main.tsx";
 
 const SHOWN = 3;
@@ -31,7 +31,7 @@ interface BarProps {
   config: Config;
   folder: Accessor<Folder | undefined>;
   /** Set while icons are showing. */
-  sizing: Accessor<ReturnType<typeof gridSize> | false>;
+  sizing: Accessor<Sizing | false>;
   app: Pick<Browser, "places">;
   chosen: Accessor<Entry[]>;
   name: Accessor<string>;
@@ -58,7 +58,7 @@ export function ChooserBar(props: BarProps) {
     if (save) return title ? "" : t("rover-chooser-save-as");
     if (config.mode === "save_files") return t("rover-chooser-files", { count: config.files.length });
     if (count()) return t("rover-chooser-selected", { count: count() });
-    if (directory && folder()) return folder()!.trail.at(-1)?.name || folder()!.path;
+    if (directory && folder()) return folder()!.trail.at(-1)?.name || folder()!.address;
     return t(directory ? "rover-chooser-pick-folder" : "rover-chooser-pick-file");
   });
   const heading = () => (

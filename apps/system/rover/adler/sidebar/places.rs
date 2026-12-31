@@ -1,6 +1,6 @@
-use super::super::{Entry, Place};
+use super::super::{ATTRIBUTES, Entry, Place};
 use crate::Sender;
-use gio::{Cancellable, File, FileQueryInfoFlags, prelude::*};
+use gio::{Cancellable, File, FileQueryInfoFlags, glib, prelude::*};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -21,6 +21,7 @@ struct Pin {
     #[serde(flatten)]
     place: Place,
     directory: bool,
+    locked: bool,
     look: Option<rover_lib::FolderLook>,
 }
 
@@ -64,6 +65,10 @@ fn pin(entry: &Value) -> Option<Pin> {
         key: id.to_owned(),
         place,
         directory,
+        locked: !directory
+            && file
+                .path()
+                .is_some_and(|path| rover_lib::vaults::is_locked(&path, false)),
         look: if directory {
             file.path().and_then(|path| rover_lib::folder_look(&path))
         } else {
@@ -177,22 +182,45 @@ pub(super) fn update(
     Ok(())
 }
 
-pub(super) fn info(out: &Sender, json: &str) {
-    let Ok(uri) = serde_json::from_str::<String>(json) else {
+/// Looks up a file or folder for something the interface wants to do with it.
+pub(super) fn about(out: Sender, json: &str) {
+    let Ok((uri, action)) = serde_json::from_str::<(String, String)>(json) else {
         return;
     };
     let file = File::for_uri(&uri);
     let Some(parent) = file.parent() else { return };
-    let Some(path) = file.path() else { return };
-    if rover_lib::vaults::inside_locked(&path) {
-        return;
-    }
-    match file.query_info(
-        "standard::name,standard::display-name,standard::type,standard::fast-content-type,standard::size,time::modified",
-        FileQueryInfoFlags::NONE,
-        Cancellable::NONE,
-    ) {
-        Ok(info) => out.send("rover.placeInfo", &Entry::new(&parent,info)),
-        Err(error) => out.send("rover.locationError", &[error.message()]),
-    }
+    glib::MainContext::ref_thread_default().spawn_local(async move {
+        let found = gio::spawn_blocking(move || {
+            file.query_info(ATTRIBUTES, FileQueryInfoFlags::NONE, Cancellable::NONE)
+                .map(|info| Entry::new(&parent, info))
+        })
+        .await
+        .expect("file lookup");
+        match found {
+            Ok(entry) => out.send("rover.about", &(entry, action)),
+            Err(error) => out.send("rover.locationError", &[error.message()]),
+        }
+    });
+}
+
+/// Finds everything in the trash, whichever drive it's from.
+pub(super) fn trashed(out: Sender) {
+    gio::spawn_blocking(move || {
+        let trash = File::for_uri("trash:///");
+        let uris = trash
+            .enumerate_children(
+                "standard::name",
+                FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
+                Cancellable::NONE,
+            )
+            .and_then(|files| {
+                files
+                    .map(|info| Ok(trash.child(info?.name()).uri().to_string()))
+                    .collect::<Result<Vec<_>, _>>()
+            });
+        match uris {
+            Ok(uris) => out.send("rover.trashed", &[uris]),
+            Err(error) => out.send("rover.locationError", &[error.message()]),
+        }
+    });
 }

@@ -1,7 +1,7 @@
 import { createEffect, createSignal, feed, forgetImage, untrack } from "@lantharos/adler";
 import type { Entry } from "../model.ts";
 
-export type Problem = { kind: "denied" | "missing" } | { kind: "disconnected" | "other"; message: string };
+export type Problem = { kind: "denied" | "missing" } | { kind: "locked" | "disconnected" | "other"; message: string };
 
 interface Listing {
   uri: string;

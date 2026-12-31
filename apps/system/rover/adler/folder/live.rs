@@ -26,12 +26,24 @@ const MANY: usize = 500;
 pub enum Failure {
     Denied,
     Missing,
+    /// It's inside this encrypted folder.
+    Locked(String),
     Disconnected(String),
     Other(String),
 }
 
-impl From<glib::Error> for Failure {
-    fn from(error: glib::Error) -> Self {
+impl Failure {
+    fn new(folder: &File, error: glib::Error) -> Self {
+        let gone = matches!(
+            error.kind::<IOErrorEnum>(),
+            Some(IOErrorEnum::PermissionDenied | IOErrorEnum::NotFound)
+        );
+        if gone
+            && let Some(path) = folder.path()
+            && let Some(vault) = rover_lib::vaults::vault_of(&path)
+        {
+            return Self::Locked(File::for_path(vault).uri().into());
+        }
         match error.kind::<IOErrorEnum>() {
             Some(IOErrorEnum::PermissionDenied) => Self::Denied,
             Some(IOErrorEnum::NotFound) => Self::Missing,
@@ -177,7 +189,7 @@ impl<H: Host> Follower<H> {
                 self.folder = parent;
                 self.monitor = None;
             } else {
-                break Err(error.into());
+                break Err(Failure::new(&self.folder, error));
             }
         };
         match result {

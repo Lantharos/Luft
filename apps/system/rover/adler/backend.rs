@@ -117,7 +117,7 @@ pub fn start(out: Sender, args: Vec<String>) -> impl FnMut(&str, &str) + 'static
         if apps::request(topic, json, &out)
             || folders.request(topic, json)
             || connections(topic, json, &folder)
-            || locations(topic, json, &folder)
+            || locations(topic, json)
             || operations(topic, json, &folder)
         {
             return;

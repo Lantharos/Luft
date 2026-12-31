@@ -1,9 +1,10 @@
-import { createEffect, createMemo, createSignal, feed, open, post } from "@lantharos/adler";
+import { createMemo, createSignal, open, post } from "@lantharos/adler";
 import { createContextMenu, SidebarItem, WindowDragRegion, colors, t, type MenuItem } from "@luft/kontur";
-import { type Browser, type Entry, isPlace, label } from "../model.ts";
+import { type Browser, isPlace, label } from "../model.ts";
 import { sidebar, type Pin } from "../navigation/address.tsx";
 import { folderTint } from "../listing/types.ts";
 import type { Tabs } from "../navigation/tabs.tsx";
+import { about } from "./about.ts";
 
 const keys: Record<string, string> = {
   "user-home": "home",
@@ -23,11 +24,12 @@ export function places(app: Pick<Browser, "places">) {
     name: t("rover-place-recent"),
     icon: "document-open-recent",
     directory: true,
+    locked: false,
     look: null,
   });
   for (const place of app.places() ?? []) {
     const key = keys[place.icon];
-    if (key) builtins.set(key, { ...place, key, directory: true, look: null });
+    if (key) builtins.set(key, { ...place, key, directory: true, locked: false, look: null });
   }
   const available = new Map(builtins);
   const data = sidebar();
@@ -41,16 +43,15 @@ export function places(app: Pick<Browser, "places">) {
   return { rows, hidden: [...builtins.values()] };
 }
 
-const visit = (app: Browser, place: Pin) => (place.directory ? app.visit(place.uri) : open(place.uri));
+function visit(app: Browser, { uri, directory, locked }: Pin) {
+  if (directory) app.visit(uri);
+  else if (locked) about(uri, "unlock");
+  else open(uri);
+}
 const restore = (key: string) => post("rover.sidebar", { action: "show", key });
 
 export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
   const list = createMemo(() => places(app));
-  const info = feed<Entry>("rover.placeInfo");
-  createEffect(() => {
-    const entry = info();
-    if (entry) app.ask({ type: "inspect", entry, preview: false });
-  });
   const [receiving, receive] = createSignal(false);
   const [insertion, insert] = createSignal<number | null>(null);
   let heights: number[] = [];
@@ -67,13 +68,20 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
     if (directory)
       opening.push({ label: t("rover-place-open-in-new-tab"), icon: "windows", run: () => tabs.add(place) });
     if (isPlace(uri))
-      opening.push({ label: t("rover-menu-properties"), icon: "info", run: () => post("rover.placeInfo", uri) });
-    const removal = {
-      label: t("rover-menu-remove-from-sidebar"),
-      icon: "minus",
-      run: () => post("rover.sidebar", { action: "remove", key }),
-    };
-    return [opening, [removal], hiddenPlaces()].filter((group) => group.length > 0);
+      opening.push({ label: t("rover-menu-properties"), icon: "info", run: () => about(uri, "properties") });
+    const row: MenuItem[] = [
+      {
+        label: t("rover-menu-remove-from-sidebar"),
+        icon: "minus",
+        run: () => post("rover.sidebar", { action: "remove", key }),
+      },
+    ];
+    if (directory && key.includes("/"))
+      row.unshift({ label: t("rover-menu-change-icon"), icon: "palette", run: () => about(uri, "look") });
+    const trash: MenuItem[] = [
+      { label: t("rover-empty-trash"), icon: "trash", destructive: true, run: () => post("rover.trashed", null) },
+    ];
+    return [opening, row, hiddenPlaces(), key === "trash" ? trash : []].filter((group) => group.length > 0);
   }
   const rest = createContextMenu(() => [hiddenPlaces()].filter((group) => group.length > 0));
   function add(uris: string[]) {
@@ -103,7 +111,7 @@ export function Places({ app, tabs }: { app: Browser; tabs: Tabs }) {
         }}
         onMenu={onMenu}
         onFiles={place.directory ? app.dropTarget(place.uri, () => app.visit(place.uri), hover) : undefined}
-        onMiddleClick={() => (place.directory ? tabs.add(place) : open(place.uri))}
+        onMiddleClick={() => (place.directory ? tabs.add(place) : visit(app, place))}
         onDrag={{
           start: (_, y) => {
             start = y;

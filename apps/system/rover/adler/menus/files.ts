@@ -2,8 +2,10 @@ import { focusSearch, t, type MenuItem } from "@luft/kontur";
 import { post } from "@lantharos/adler";
 import { fileActions, openIn } from "../connections/apps.tsx";
 import { connectionItems, isCloudDocument } from "../connections/index.ts";
+import { showOwnKey } from "../encryption/share.tsx";
 import { isPlace, parentOf, type Browser, type Entry } from "../model.ts";
 import { pins } from "../navigation/address.tsx";
+import { about } from "../sidebar/about.ts";
 import { customize } from "../sidebar/look.tsx";
 import { openServer } from "../navigation/servers/state.tsx";
 import type { Tabs } from "../navigation/tabs.tsx";
@@ -165,7 +167,7 @@ export function folderMenu(app: Browser): MenuItem[][] {
       real && item("rover-menu-search-here", "search", () => focusSearch(true), `${ctrl}+F`),
       real && item("rover-menu-explore-space", "chart-pie", () => post("rover.space", here)),
       real && item("rover-menu-terminal-here", "terminal", () => post("rover.terminal", here)),
-      real && here !== "file:///" && item("rover-menu-properties", "info", () => post("rover.placeInfo", here)),
+      real && here !== "file:///" && item("rover-menu-properties", "info", () => about(here, "properties")),
     ],
     ...connectionItems(app, []),
   ]);
@@ -177,6 +179,10 @@ export function moreMenu(app: Browser): MenuItem[][] {
     [emptyTrash(app)],
     history(app),
     [!app.virtual() && showHidden(app), refresh(app)],
-    [item("rover-connect-to-server", "network-server", openServer), ...connectionItems(app, []).flat()],
+    [
+      item("rover-connect-to-server", "network-server", openServer),
+      item("rover-my-key-title", "key-round", showOwnKey),
+      ...connectionItems(app, []).flat(),
+    ],
   ]);
 }

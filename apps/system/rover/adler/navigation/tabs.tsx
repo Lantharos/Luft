@@ -199,7 +199,7 @@ export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
     multiple() && (
       <view
         class="h-9 mx-5 p-[3px] rounded-full bg-raised shrink-0 gap-1 items-center mb-3"
-        onLayout={(w) => setAvailable(Math.max(1, Math.floor((w - 6) / 136)))}
+        onLayout={(w) => setAvailable(Math.max(1, Math.floor((w - 40) / 136)))}
         onScroll={(dy) => scroll((i) => Math.max(0, Math.min(limit(), i + Math.sign(dy))))}
       >
         <For each={visible} by={(index) => index}>
@@ -262,6 +262,13 @@ export function TabStrip({ tabs, app }: { tabs: Tabs; app: Browser }) {
             );
           }}
         </For>
+        <view
+          class="size-[30px] shrink-0 rounded-full items-center justify-center hover:bg-hover"
+          accessibility={{ role: "button", label: t("rover-new-tab") }}
+          onClick={() => tabs.add()}
+        >
+          <Icon name="plus" size={15} color={colors.muted} />
+        </view>
       </view>
     );
 }

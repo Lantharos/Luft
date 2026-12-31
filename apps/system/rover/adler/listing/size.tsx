@@ -1,8 +1,8 @@
 import { Slider, t } from "@luft/kontur";
-import { sizes, type gridSize } from "../navigation/preferences.ts";
+import { sizes, type Sizing } from "../navigation/preferences.ts";
 
 /** How large the icons in a grid are. */
-export function IconSize({ sizing }: { sizing: Pick<ReturnType<typeof gridSize>, "grid" | "setGrid"> }) {
+export function IconSize({ sizing }: { sizing: Pick<Sizing, "grid" | "setGrid"> }) {
   return (
     <view class="w-24 shrink-0">
       <Slider

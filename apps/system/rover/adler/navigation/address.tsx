@@ -17,6 +17,7 @@ import { LocationInput } from "./completion.tsx";
 export type Pin = Place & {
   key: string;
   directory: boolean;
+  locked: boolean;
   look: { icon: string | null; color: string | null } | null;
 };
 export const sidebar = feed<{ keys: string[]; pins: Pin[] }>("rover.sidebar");

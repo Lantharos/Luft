@@ -24,8 +24,9 @@ export const openEncrypted = (app: Browser, entry: Entry) =>
     run: (close) => (unlocking, job) =>
       job.run<Opened>({ action: "open", path: path(entry), unlocking, token: null }, (opened) => {
         close();
-        if (opened.kind === "folder") app.visit(uri(opened.path));
-        else app.reload();
+        const folder = opened.kind === "folder" ? uri(opened.path) : app.location();
+        if (folder === app.location()) app.reload();
+        else app.visit(folder!);
       }),
   });
 

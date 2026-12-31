@@ -1,4 +1,4 @@
-import { batch, createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
+import { batch, createEffect, createSignal, feed, post, untrack, type Accessor } from "@lantharos/adler";
 import { mostlyMedia } from "../listing/gallery.ts";
 import type { Browser, Entry, Place, View } from "../model.ts";
 
@@ -29,7 +29,26 @@ export function defaultView(uri: string, entries: Entry[], places: Place[]): Vie
   return pictured || mostlyMedia(entries, (entry) => !entry.directory && !entry.hidden) ? "grid" : "list";
 }
 
-export function preferences(app: Browser) {
+/** What shows folders the way someone left them. */
+export type Arranged = Pick<
+  Browser,
+  | "location"
+  | "loaded"
+  | "entries"
+  | "places"
+  | "special"
+  | "mode"
+  | "show"
+  | "details"
+  | "showDetails"
+  | "hidden"
+  | "showHidden"
+  | "groupBy"
+  | "setGroup"
+  | "folderSort"
+> & { folder: Accessor<{ address: string } | undefined> };
+
+export function preferences(app: Arranged) {
   const initial = feed<Layout>("rover.layout");
   const [fields, setFields] = createSignal(defaults);
   const sizing = gridSize();
@@ -88,7 +107,9 @@ export function preferences(app: Browser) {
   return { view, grid, setGrid, zoom, zoomKey, fields, setFields };
 }
 
-export function gridSize() {
+export type Sizing = ReturnType<typeof gridSize>;
+
+function gridSize() {
   const [grid, setGrid] = createSignal(88);
   function zoom(by: number) {
     setGrid((size) => (by === 0 ? 88 : sizes[Math.max(0, Math.min(sizes.length - 1, sizes.indexOf(size) + by))]!));

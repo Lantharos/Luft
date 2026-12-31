@@ -12,6 +12,16 @@ use luft_dbus::runtime;
 use serde_json::{Value, json};
 use std::path::PathBuf;
 
+const LAYOUT: [&str; 7] = [
+    "sortBy",
+    "sortAsc",
+    "gridSize",
+    "showHidden",
+    "listColumns",
+    "groupBy",
+    "detailsOpen",
+];
+
 fn detach(monitor: &VolumeMonitor, uri: String, out: Sender) {
     let mount = monitor.mounts().into_iter().find(|m| m.root().uri() == uri);
     glib::MainContext::ref_thread_default().spawn_local(async move {
@@ -130,15 +140,7 @@ fn update(
         }
         "rover.layout" => {
             let layout: Value = serde_json::from_str(json)?;
-            for key in [
-                "sortBy",
-                "sortAsc",
-                "gridSize",
-                "showHidden",
-                "listColumns",
-                "groupBy",
-                "detailsOpen",
-            ] {
+            for key in LAYOUT {
                 value[key] = layout[key].clone();
             }
         }
@@ -274,19 +276,37 @@ fn monitor_drives(out: &Sender, window: Window) -> (VolumeMonitor, impl Fn(&str)
     })
 }
 
-pub(super) fn picker_places(out: &Sender) -> impl Fn(&str) + use<> {
+/// How folders are shown.
+pub(super) fn layout(out: &Sender, settings: &Value) {
+    let mut layout = json!({ "folderViewModes": settings["folderViewModes"] });
+    for key in LAYOUT {
+        layout[key] = settings[key].clone();
+    }
+    out.send("rover.layout", &layout);
+}
+
+pub(super) fn picker_places(out: Sender) -> impl FnMut(&str, &str) {
     let data = load().map(|(data, _)| data).unwrap_or_else(|_| json!({}));
-    places::send(out, &data);
-    out.send("chooser.modes", &data["folderViewModes"]);
-    let (monitor, open) = monitor_drives(out, Window::Picker);
+    places::send(&out, &data);
+    layout(&out, &data);
+    let (monitor, open) = monitor_drives(&out, Window::Picker);
     runtime::spawn(super::connections::watch(out.clone(), true));
-    move |json| {
+    let mut preview = preview().then_some(data);
+    move |topic, json| {
         let _watch = &monitor;
-        open(json);
+        match topic {
+            "rover.openWindows" => open(json),
+            "rover.mode" | "rover.layout" => {
+                if let Err(error) = update(topic, json, &out, &mut preview) {
+                    out.send("chooser.error", &error.to_string());
+                }
+            }
+            _ => {}
+        }
     }
 }
 
-pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
+pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str) -> bool {
     let memory = preview();
     let (monitor, open) = monitor_drives(
         &out,
@@ -300,16 +320,10 @@ pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
     let data = load().map(|(data, _)| data).unwrap_or_else(|_| json!({}));
     servers::list(&out, &data);
     places::send(&out, &data);
-    out.send(
-        "rover.layout",
-        &json!({
-            "listColumns":data["listColumns"],"groupBy":data["groupBy"],"detailsOpen":data["detailsOpen"],"folderViewModes":data["folderViewModes"],"gridSize":data["gridSize"],
-            "sortBy":data["sortBy"],"sortAsc":data["sortAsc"],"showHidden":data["showHidden"],
-        }),
-    );
+    layout(&out, &data);
     let mut active = Cancellable::new();
     let mut preview = memory.then_some(data);
-    move |topic, json, folder| {
+    move |topic, json| {
         match topic {
             "rover.complete" => complete(out.clone(), json),
             "rover.address" => {
@@ -335,9 +349,6 @@ pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
                 {
                     for uri in uris {
                         let file = File::for_uri(&uri);
-                        if file.parent().as_ref() != Some(folder) {
-                            continue;
-                        }
                         if let Some(path) = file.path()
                             && !rover_lib::vaults::inside_locked(&path)
                             && let Err(error) = rover_lib::set_folder_look(&path, look.as_ref())
@@ -353,7 +364,8 @@ pub(super) fn watch(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
                     }
                 }
             }
-            "rover.placeInfo" => places::info(&out, json),
+            "rover.about" => places::about(out.clone(), json),
+            "rover.trashed" => places::trashed(out.clone()),
             "rover.remember" | "rover.forget" | "rover.pin" | "rover.sidebar" | "rover.mode"
             | "rover.layout" => {
                 if let Err(err) = update(topic, json, &out, &mut preview) {

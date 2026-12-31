@@ -26,7 +26,7 @@ export function locationBar({
     const here = folder();
     if (!here) return;
     selectAll = !root;
-    update(root ? "/" : here.path);
+    update(root ? "/" : here.address);
     focus(id);
   };
   const finish = () => focus(null);

@@ -2,6 +2,7 @@ use gio::{File, glib, prelude::*};
 use luft_i18n::t;
 use rover_lib::{ChooserConfig, ChooserMode, ChooserResponse, chooser_confinement, vaults};
 use serde::Deserialize;
+use serde_json::json;
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -311,22 +312,18 @@ pub fn start(mut config: ChooserConfig, out: Sender) -> impl FnMut(&str, &str) {
         let _ = picker.visit(picker.folder.clone());
         picker.out.send("chooser.error", &error);
     }
-    let mounts = picker
-        .config
-        .root
-        .is_none()
-        .then(|| locations::picker_places(&picker.out));
+    let mut settings = if picker.config.root.is_none() {
+        Some(locations::picker_places(picker.out.clone()))
+    } else {
+        locations::layout(&picker.out, &json!({}));
+        None
+    };
     let mut media = preview::worker(picker.out.clone());
     move |topic, json| {
         if picker.finished {
             return;
         }
         match topic {
-            "rover.openWindows" => {
-                if let Some(open) = &mounts {
-                    open(json);
-                }
-            }
             "folder.refresh" => {
                 if let Some(open) = &picker.open {
                     open.refresh();
@@ -361,7 +358,11 @@ pub fn start(mut config: ChooserConfig, out: Sender) -> impl FnMut(&str, &str) {
                     picker.out.send("chooser.error", &error);
                 }
             }
-            _ => {}
+            _ => {
+                if let Some(settings) = &mut settings {
+                    settings(topic, json);
+                }
+            }
         }
     }
 }

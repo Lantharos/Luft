@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -21,6 +21,13 @@ pub fn inside_locked(path: &Path) -> bool {
         || path
             .canonicalize()
             .is_ok_and(|resolved| resolved != path && resolved.ancestors().any(vault::is_vault))
+}
+
+/// The encrypted folder that holds what used to be at `path`, or that `path` is in.
+pub fn vault_of(path: &Path) -> Option<PathBuf> {
+    path.ancestors()
+        .flat_map(|folder| [folder.to_owned(), vault::locked_name(folder)])
+        .find(|folder| vault::is_vault(folder))
 }
 
 pub fn open_folders() -> Vec<String> {

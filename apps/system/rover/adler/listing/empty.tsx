@@ -1,5 +1,6 @@
 import { Button, Empty, t } from "@luft/kontur";
 import type { Browser } from "../model.ts";
+import { about } from "../sidebar/about.ts";
 
 export function FolderFailure({ app }: { app: Browser }) {
   const error = app.error()!;
@@ -10,6 +11,14 @@ export function FolderFailure({ app }: { app: Browser }) {
         title={t("rover-empty-disconnected-title")}
         detail={error.message || undefined}
         action={<Button primary label={t("rover-connect")} onClick={app.reload} />}
+      />
+    );
+  if (error.kind === "locked")
+    return (
+      <Empty
+        icon="lock"
+        title={t("rover-empty-locked-title")}
+        action={<Button primary label={t("rover-unlock")} onClick={() => about(error.message, "unlock")} />}
       />
     );
   if (error.kind === "other")

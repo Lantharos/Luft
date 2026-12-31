@@ -1,7 +1,7 @@
 import { createMemo, type Accessor } from "@lantharos/adler";
 import { List, type ListProps } from "@luft/kontur";
 import type { Browser, Entry } from "../model.ts";
-import type { gridSize } from "../navigation/preferences.ts";
+import type { Sizing } from "../navigation/preferences.ts";
 import { fills, measure, shape } from "../preview/pictures/shapes.ts";
 import { mostlyMedia } from "./gallery.ts";
 import { Tile } from "./items.tsx";
@@ -9,7 +9,7 @@ import { Photo } from "./photo.tsx";
 
 type Props = Omit<ListProps<Entry, string>, "children" | "rowHeight"> & {
   app: Browser | Pick<Browser, "places">;
-  sizing: Pick<ReturnType<typeof gridSize>, "grid" | "zoom">;
+  sizing: Pick<Sizing, "grid" | "zoom">;
 };
 
 /** Files as tiles, or as a wall of photos when that’s mostly what they are. */

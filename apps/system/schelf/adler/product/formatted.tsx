@@ -62,17 +62,17 @@ function shape({ kind, depth = 0, number, spans }: Block) {
   switch (kind) {
     case "heading":
       return (
-        <view class="font-semibold" accessibility={{ role: "heading" }}>
+        <view class="flex-col font-semibold" accessibility={{ role: "heading" }}>
           {text}
         </view>
       );
     case "code":
-      return <view class="rounded-row bg-recess px-3.5 py-3 font-mono text-body">{text}</view>;
+      return <view class="flex-col rounded-row bg-recess px-3.5 py-3 font-mono text-body">{text}</view>;
     case "quote":
       return (
         <view class="gap-3 text-muted">
           <view class="w-[3px] shrink-0 rounded-full bg-line" />
-          <view class="grow min-w-0">{text}</view>
+          <view class="flex-col grow min-w-0">{text}</view>
         </view>
       );
     case "item":
@@ -81,11 +81,15 @@ function shape({ kind, depth = 0, number, spans }: Block) {
           <view class="shrink-0 text-muted tabular-nums" style={{ minWidth: INDENT }}>
             {number === undefined ? "•" : number + "."}
           </view>
-          <view class="grow min-w-0">{text}</view>
+          <view class="flex-col grow min-w-0">{text}</view>
         </view>
       );
     case "paragraph":
-      return <view style={{ padding: [0, 0, 0, depth * INDENT] }}>{text}</view>;
+      return (
+        <view class="flex-col" style={{ padding: [0, 0, 0, depth * INDENT] }}>
+          {text}
+        </view>
+      );
   }
 }
 

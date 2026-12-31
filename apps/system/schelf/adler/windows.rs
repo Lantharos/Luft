@@ -98,8 +98,8 @@ fn open(
             (1240, 860)
         };
         let close = activations.clone();
-        let result = luft_native::run_independent(
-            luft_native::App {
+        let result = crate::run_independent(
+            crate::App {
                 slug: "schelf",
                 title: "Schelf".into(),
                 catalogs: &[&SCHELF, &EXTENSIONS],

@@ -1,7 +1,7 @@
 mod pdf;
 mod render;
 
-use crate::l10n::L10N;
+use crate::apps::rover::L10N;
 use luft_app::portal::print as portal;
 use luft_i18n::t;
 use std::fs::File;

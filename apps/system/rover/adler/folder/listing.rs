@@ -63,7 +63,7 @@ impl Listing {
         {
             return Err(glib::Error::new(
                 gio::IOErrorEnum::PermissionDenied,
-                &luft_i18n::t!(crate::l10n::L10N, "rover-chooser-confined"),
+                &luft_i18n::t!(crate::apps::rover::L10N, "rover-chooser-confined"),
             ));
         }
         let files =

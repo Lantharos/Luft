@@ -13,7 +13,7 @@ use folder::{Beside, Open, Recent};
 
 use super::folder::{Live, Neighbours};
 use super::{Place, inspect, locations, places, preview};
-use crate::{Sender, l10n::L10N};
+use crate::{Sender, apps::rover::L10N};
 
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "camelCase")]

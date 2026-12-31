@@ -197,7 +197,9 @@ fn begin(jobs: &Rc<RefCell<Jobs>>, out: &Sender, folder: &File, id: u32, command
 }
 
 /// Runs what people do to their files. Several of these can go on at once.
-pub(in crate::backend) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
+pub(in crate::apps::rover::backend) fn worker(
+    out: Sender,
+) -> impl FnMut(&str, &str, &File) -> bool {
     let jobs = Rc::new(RefCell::new(Jobs::default()));
     move |topic, json, folder| {
         if topic != "operation" {

@@ -1,10 +1,22 @@
 import { feed } from "@lantharos/adler";
-import { Button, Empty, Group, Loading, Row, Section, Sections, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
+import {
+  ago,
+  Button,
+  Empty,
+  Group,
+  Loading,
+  Row,
+  Section,
+  Sections,
+  SelectTile,
+  t,
+  Tiles,
+  ToggleTile,
+} from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { Action, confirm, notify } from "../shared/dialogs";
 import { Managed } from "../shared/managed";
 import { computer } from "../shared/system";
-import { ago } from "../shared/time";
 import type { Printer, PrintersState, PrintJob } from "./types";
 import { policy } from "../shell/visibility";
 import { addPrinter } from "./add";

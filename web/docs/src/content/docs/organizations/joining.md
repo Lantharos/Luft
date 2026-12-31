@@ -14,7 +14,7 @@ asks:
   - { ask: leave organization, to: letting-a-computer-go }
 ---
 
-A computer that joins your organization follows your [policy](/organizations/policy/) and fetches newer policy from your web server every few hours. Joining needs nothing but a signed file: put it on a USB stick, or give people a short code. Install Luft offers to join when it finds either, and so does Settings under **System › More**.
+A computer that joins your organization follows your [policy](/organizations/policy/) and fetches newer policy from your web server every few hours. Joining needs nothing but a signed file: put it on a USB stick, or give people a short code. Install Luft offers to join when it finds either, and so does Settings under **System**.
 
 ## Your organization's folder
 
@@ -58,7 +58,7 @@ Codes ignore capital letters, so name the file in lowercase. Anyone who knows th
 luft org stick
 ```
 
-puts `enrollment.toml` on the USB stick that's plugged in, as `luft-enrollment.toml`; name the stick's folder when several are plugged in. Plug it in before Install Luft asks who the computer is for, and after that question it says **This computer will join Acme**, with what you decide in plain words, and the computer joins. When the file on the stick can't be used, such as one changed after you signed it, Install Luft says why and installs without joining. The same works in Settings under **System › More › Join an organization**, as an administrator.
+puts `enrollment.toml` on the USB stick that's plugged in, as `luft-enrollment.toml`; name the stick's folder when several are plugged in. Plug it in before Install Luft asks who the computer is for, and after that question it says **This computer will join Acme**, with what you decide in plain words, and the computer joins. When the file on the stick can't be used, such as one changed after you signed it, Install Luft says why and installs without joining. The same works in Settings under **System › Join an organization**, as an administrator.
 
 ## With a code
 

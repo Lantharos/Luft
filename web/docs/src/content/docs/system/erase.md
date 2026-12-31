@@ -13,7 +13,7 @@ asks:
 
 ## Erasing
 
-In Settings, open **System**, choose **More**, then **Erase** next to **Erase everything**. Luft asks whether you're sure and for an administrator's password, then restarts and erases before anything else starts. It takes a few seconds. If the power goes, it finishes the next time the computer starts.
+In Settings, open **System** and choose **Erase** next to **Erase everything**. Luft asks whether you're sure and for an administrator's password, then restarts and erases before anything else starts. It takes a few seconds. If the power goes, it finishes the next time the computer starts.
 
 Afterwards the computer [welcomes its next owner](/start/for-someone-else/#when-its-owner-starts-it) as if Luft had just been installed for them.
 

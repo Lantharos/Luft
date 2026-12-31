@@ -19,7 +19,7 @@ pub(super) fn put(file: &File, cancel: &Cancellable) -> Result<Option<rover_lib:
 }
 
 /// Whether something goes to a trash when it is deleted. Cloud drives and most servers have none.
-pub(in crate::backend) fn has_trash(file: &File) -> bool {
+pub(in crate::apps::rover::backend) fn has_trash(file: &File) -> bool {
     if file.is_native() {
         return file
             .path()

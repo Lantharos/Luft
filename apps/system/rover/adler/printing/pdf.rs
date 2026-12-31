@@ -1,5 +1,5 @@
 use super::{Source, failed, name, render, unreadable};
-use crate::l10n::L10N;
+use crate::apps::rover::L10N;
 use lopdf::{Document, Object, ObjectId, dictionary, text_string};
 use luft_app::portal::print::Layout;
 use luft_i18n::t;

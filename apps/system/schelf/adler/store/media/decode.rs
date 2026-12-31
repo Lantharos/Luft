@@ -1,9 +1,9 @@
 use std::io::{Write, stdout};
 use std::path::Path;
 
+use crate::video::{caps, pixels};
 use gstreamer::{self as gst, ClockTime, MessageView, SeekFlags, SeekType, State, prelude::*};
 use gstreamer_app::{AppSink, AppSinkCallbacks};
-use luft_native::video::{caps, pixels};
 
 /// The argument that makes this program decode a video and nothing else.
 pub const MODE: &str = "--decode-clip";

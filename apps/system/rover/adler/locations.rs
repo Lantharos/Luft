@@ -93,7 +93,7 @@ fn windows(monitor: &VolumeMonitor, out: Sender) -> async_channel::Sender<(Strin
                         let result = if known {
                             rover_lib::open_windows(&device, read_only).await
                         } else {
-                            Err(luft_i18n::t!(crate::l10n::L10N, "rover-drives-not-drive"))
+                            Err(luft_i18n::t!(crate::apps::rover::L10N, "rover-drives-not-drive"))
                         };
                         out.send("rover.windowsOpened", &(device, result));
                         let _ = signal.try_send(());

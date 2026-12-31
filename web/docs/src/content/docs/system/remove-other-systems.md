@@ -14,7 +14,7 @@ asks:
   - { ask: use windows space for luft, to: where-the-space-goes }
 ---
 
-Once Luft starts the computer, you can remove the other systems on it and use their space for Luft or your files. Disks shows them on each drive, below its partitions, and Settings lists them under System, **More**.
+Once Luft starts the computer, you can remove the other systems on it and use their space for Luft or your files. Disks shows them on each drive, below its partitions, and Settings lists them under System.
 
 **Remove** names everything that goes and how big it is, and offers to open the system's files in [Rover](/apps/rover/) first, so you can copy what you still need.
 

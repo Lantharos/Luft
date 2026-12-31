@@ -16,7 +16,7 @@ import { Button, bytes, colors, confirmsWithEnter, Dialog, Icon, Scroll, Selecta
 import { completed } from "../store/actions.ts";
 import { confirm, remove } from "../store/review.tsx";
 import { Formatted, type Block } from "../product/formatted.tsx";
-import { FileProgress } from "./activity.tsx";
+import { accepted, FileProgress } from "./activity.tsx";
 import { Open } from "./open.tsx";
 import { Abilities } from "../permissions/abilities.tsx";
 import { permissions, sensitiveAccess, type Access } from "../store/access.ts";
@@ -178,18 +178,31 @@ function Actions({ file, name, record }: { file: Opened; name: string; record?: 
               ? "install-reinstall"
               : "install-install",
   );
-  const install = () =>
+  const [starting, wait] = createSignal(false);
+  createEffect(() => {
+    const reply = accepted();
+    if (!reply || !untrack(starting)) return;
+    wait(false);
+    fail(reply.error);
+  });
+  const install = () => {
+    const questions = review(file);
+    const access = { access: file.permissions, fullAccess: file.unsandboxed != null, reason: file.unsandboxed };
+    if (!questions.length && !access.fullAccess && !permissions(access).length) {
+      wait(true);
+      fail("");
+      return post("schelf.run", { key, title: name });
+    }
     confirm({
       key,
       kind: update ? "update" : "install",
       name,
-      access: file.permissions,
-      fullAccess: file.unsandboxed != null,
-      reason: file.unsandboxed,
-      details: review(file),
+      ...access,
+      details: questions,
       title: source ? t("source-trust-title", { name }) : unverified ? t("file-unverified-title", { name }) : undefined,
       label: file.unsandboxed != null ? t("file-full-access-confirm") : label,
     });
+  };
   return (
     <view class="gap-2 items-center">
       {record?.removable &&
@@ -220,6 +233,7 @@ function Actions({ file, name, record }: { file: Opened; name: string; record?: 
               }
               label={other && !previous ? t("install-file") : label}
               disabled={!!preview()}
+              busy={starting}
               onClick={install}
             />
           )
@@ -440,7 +454,7 @@ function Page({ file, show }: { file: Opened; show: (item: Item) => void }) {
           {line("file", file.size ? t("install-file-size", { file: filename, size: bytes(file.size) }) : filename)}
           {() => {
             const error = runError() ?? installer()?.runError;
-            return file.kind === "program" && error && line("circle-alert", error, true);
+            return error && line("circle-alert", error, true);
           }}
         </view>
       </Scroll>

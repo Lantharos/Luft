@@ -15,9 +15,13 @@ ln -sfn "$work/adler" "$work/kestrel" "$(dirname "$luft")"
 "$luft/os/image/parts/stages/packages.sh" "$luft/apps/native"
 (
   cd "$luft/apps/native"
-  cargo build --release --locked --bin settings --bin rover --bin schelf
+  cargo build --release --locked --bin luft-apps
 )
+apps="$destdir/usr/lib/luft/apps"
+stage_programs "usr/lib/luft/apps" luft-apps
 for app in settings rover schelf; do
-  stage_programs "usr/lib/luft/apps/com.lantharos.$app" "$app"
+  mkdir "$apps/com.lantharos.$app"
+  ln "$apps/luft-apps" "$apps/com.lantharos.$app/$app"
 done
+rm "$apps/luft-apps"
 bun "$luft/os/image/parts/components/install.ts" "$destdir" --part native

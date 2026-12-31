@@ -1,7 +1,15 @@
 import { createMemo, feed, post } from "@lantharos/adler";
-import { bytes, t } from "@luft/kontur";
-import type { Channel, ChannelChoice, ImageOverview, Progress, Status, UpdateKind, UpdatePolicy, Variant } from "./types";
-import { ago } from "../shared/time";
+import { ago, bytes, t } from "@luft/kontur";
+import type {
+  Channel,
+  ChannelChoice,
+  ImageOverview,
+  Progress,
+  Status,
+  UpdateKind,
+  UpdatePolicy,
+  Variant,
+} from "./types";
 import { versionName } from "../system/about";
 import { allowedPath } from "../shell/visibility";
 
@@ -36,9 +44,7 @@ export const fraction = () => progress()?.fraction ?? null;
 /** Something is on its way that can still be stopped. */
 export function stoppable() {
   const action = busy();
-  return (
-    (action === "download" || action === "channel" || action === "switch") && progress()?.stage !== "installing"
-  );
+  return (action === "download" || action === "channel" || action === "switch") && progress()?.stage !== "installing";
 }
 
 /** What is changing on this computer right now. */

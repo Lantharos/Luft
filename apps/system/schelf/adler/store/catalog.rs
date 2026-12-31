@@ -1,4 +1,4 @@
-use luft_native::text::{html, markdown, plain};
+use crate::text::{html, markdown, plain};
 use luft_software::system::catalog::Repositories;
 use schelf_core::catalog::{fedora, flathub};
 use schelf_core::library::InstalledApp;

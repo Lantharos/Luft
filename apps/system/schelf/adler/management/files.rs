@@ -1,5 +1,5 @@
 use super::operations::Plan;
-use luft_native::text::plain;
+use crate::text::plain;
 use schelf_core::files::{self, OpenedFile};
 use schelf_core::operations::Job;
 use serde_json::{Value, json};

@@ -1,4 +1,4 @@
-use luft_native::text::markdown;
+use crate::text::markdown;
 use schelf_core::store::invited;
 use schelf_publish::client::{
     Dashboard, Error, STORE_ORIGIN, approval_of, cancel_approval, request_approval,

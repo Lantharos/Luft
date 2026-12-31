@@ -2,10 +2,10 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
+use crate::video::{caps, image};
 use gio::glib;
 use gstreamer::{self as gst, ClockTime, MessageView, State, prelude::*};
 use gstreamer_app::{AppSink, AppSinkCallbacks};
-use luft_native::video::{caps, image};
 
 use super::{FRAME, Request, Sender};
 

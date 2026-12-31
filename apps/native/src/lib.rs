@@ -1,5 +1,6 @@
 mod activation;
 mod appearance;
+pub mod apps;
 mod bridge;
 mod locale;
 mod palette;

@@ -22,4 +22,6 @@ Name a page to open Settings there, such as `bun run preview settings sound/cust
 
 Rover also serves file dialogs and FileManager1, with `rover --portal-backend` and `rover --file-manager-bus`. Try those in a separate session.
 
+The image ships the three as one program, `luft-apps`, linked under each name, so they share their code on disk and in memory. It opens the app it's named after.
+
 Run `bun run check`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` here. To run directly on a desktop with matching Kestrel protocols and schemas, use `cargo run --bin settings`, `cargo run --bin rover` or `cargo run --bin schelf`. Direct launches use your normal desktop settings.

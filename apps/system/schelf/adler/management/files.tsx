@@ -1,10 +1,22 @@
 import { locked, Managed, unavailable } from "../permissions/policy.tsx";
 import { Listing, matched } from "./listing.tsx";
-import { app, createEffect, createSignal, feed, launch, post, quit, untrack, windowAction } from "@lantharos/adler";
-import { Button, bytes, colors, Dialog, Icon, Scroll, Spinner, t } from "@luft/kontur";
+import {
+  app,
+  createEffect,
+  createSignal,
+  feed,
+  post,
+  quit,
+  untrack,
+  windowAction,
+  type AdlerNode,
+} from "@lantharos/adler";
+import { Button, bytes, colors, confirmsWithEnter, Dialog, Icon, Scroll, Spinner, t } from "@luft/kontur";
 import { completed } from "../store/actions.ts";
 import { confirm, remove } from "../store/review.tsx";
+import { Formatted, type Block } from "../product/formatted.tsx";
 import { FileProgress } from "./activity.tsx";
+import { Open } from "./open.tsx";
 import { Abilities } from "../permissions/abilities.tsx";
 import { permissions, sensitiveAccess, type Access } from "../store/access.ts";
 import { desktop, inventory, preview, type Installed, type Response } from "../store/data.ts";
@@ -30,7 +42,7 @@ interface Opened {
   maintainer?: string;
   installed?: boolean;
   summary?: string;
-  description?: string;
+  description?: Block[];
   size?: number;
   icon?: string;
   installable: boolean;
@@ -131,7 +143,7 @@ function Program({ id }: { id: string }) {
         if (busy() || preview() || locked(id)) return;
         wait(true);
         fail("");
-        post("schelf.program", id);
+        post("activate:schelf.program", { key: id });
       }}
     />
   );
@@ -185,11 +197,8 @@ function Actions({ file, name, record }: { file: Opened; name: string; record?: 
         ) : (
           <Button label={t("app-remove")} disabled={!!preview()} onClick={() => remove(record)} />
         ))}
-      {launchId && record?.block?.action !== "block" && app(launchId).launchable && (
-        <Button
-          label={t("app-open")}
-          onClick={() => (record?.desktop && !preview() ? post("schelf.launch", record.key) : launch(launchId))}
-        />
+      {launchId && record.block?.action !== "block" && app(launchId).launchable && (
+        <Open record={record} id={launchId} primary={!update} />
       )}
       {!installedFile() &&
         file.installable &&
@@ -200,12 +209,13 @@ function Actions({ file, name, record }: { file: Opened; name: string; record?: 
           !(file.kind === "package" && unavailable()) && (
             <Button
               primary={
-                !other ||
-                !!(
-                  other.version &&
-                  file.version &&
-                  file.version.localeCompare(other.version, undefined, { numeric: true }) > 0
-                )
+                (!record || update) &&
+                (!other ||
+                  !!(
+                    other.version &&
+                    file.version &&
+                    file.version.localeCompare(other.version, undefined, { numeric: true }) > 0
+                  ))
               }
               label={other && !previous ? t("install-file") : label}
               disabled={!!preview()}
@@ -234,9 +244,7 @@ export function FileDetails() {
         <Scroll>
           <view class="flex-col gap-3">
             {file.summary && <view>{file.summary}</view>}
-            {file.description && file.description !== file.summary && (
-              <view class="text-muted text-body">{file.description}</view>
-            )}
+            {file.description && <Formatted blocks={file.description} />}
             {review(file)
               .filter((text) => text !== file.url && text !== file.origin)
               .map((text) => (
@@ -450,8 +458,8 @@ function Page({ file, show }: { file: Opened; show: (item: Item) => void }) {
 export function Parcel({ show }: { show: (item: Item) => void }) {
   const inspect = () => post("schelf.parcel", null);
   inspect();
-  return (
-    <view class="flex-col grow min-h-0 p-7 pb-6 gap-5">
+  return confirmsWithEnter(
+    (<view class="flex-col grow min-h-0 p-7 pb-6 gap-5">
       {() => {
         const state = inspected();
         if (!state)
@@ -466,11 +474,11 @@ export function Parcel({ show }: { show: (item: Item) => void }) {
             {heading(installer()!.path.split("/").at(-1)!)}
             <Scroll>{line("circle-alert", state.error!, true)}</Scroll>
             <view class="justify-end">
-              <Button label={t("install-try-again")} onClick={inspect} />
+              <Button primary label={t("install-try-again")} onClick={inspect} />
             </view>
           </>
         );
       }}
-    </view>
+    </view>) as AdlerNode,
   );
 }

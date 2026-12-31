@@ -1,12 +1,35 @@
+use crate::Sender;
 use gio::prelude::*;
 use luft_app::{
     apps,
     portal::{self, FileChooser, Filter},
 };
+use luft_dbus::{objects::settle, runtime};
 use luft_software::apps::places::{self, Access, DriveTarget};
 use luft_software::http::missing;
 use schelf_core::library::{InstalledApp, Source};
 use serde_json::{Value, json};
+
+/// Says each time the drives plugged in may have changed, until it's dropped.
+pub struct Drives(tokio::task::JoinHandle<()>);
+
+impl Drop for Drives {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
+}
+
+pub fn watch(out: Sender) -> Drives {
+    Drives(runtime::spawn(async move {
+        let mut changes = match places::changes().await {
+            Ok(changes) => changes,
+            Err(error) => return eprintln!("Schelf can't follow drives: {error}"),
+        };
+        while settle(&mut changes).await {
+            out.send("schelf.drives", &[true]);
+        }
+    }))
+}
 
 async fn customize(desktop: &str, arg: &Value) -> Result<Value, String> {
     let own = gio_unix::DesktopAppInfo::new(desktop)
@@ -94,7 +117,7 @@ async fn locations(app: &InstalledApp, arg: &Value) -> Result<Value, String> {
             }
         }
         Some("restart") => {
-            super::preferences::restart(app)?;
+            super::preferences::restart(app, arg["token"].as_str())?;
             Some(false)
         }
         _ => None,

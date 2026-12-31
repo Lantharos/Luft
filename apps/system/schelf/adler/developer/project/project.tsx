@@ -1,11 +1,14 @@
 import { copyText, open } from "@lantharos/adler";
 import { Button, Segmented, formats, t } from "@luft/kontur";
-import type { ChannelAccess, Platform, Project, Releases, ReleaseSummary } from "./types.ts";
-import { channelName } from "../store/channels.ts";
-import { Domain, Heading, Line, Loaded, People, Tools, type DashboardPage } from "./dashboard.tsx";
-import { day } from "../store/data.ts";
-import { releaseDate, rolloutText } from "./release.tsx";
-import { StatsPage, platformName } from "./stats.tsx";
+import type { ChannelAccess, Platform, Project, Releases, ReleaseSummary } from "../types.ts";
+import { channelName } from "../../store/channels.ts";
+import { Heading, Line, Loaded, type DashboardPage } from "../dashboard.tsx";
+import { DomainRecords } from "../publisher/domain.tsx";
+import { Tools } from "../publisher/tools.tsx";
+import { People } from "./people.tsx";
+import { day } from "../../store/data.ts";
+import { releaseDate, rolloutText } from "../release/release.tsx";
+import { StatsPage, platformName } from "../stats/stats.tsx";
 
 const tabs = ["overview", "releases", "stats", "channels", "people", "files"] as const;
 export type ProjectTab = (typeof tabs)[number];
@@ -287,7 +290,9 @@ function Files({ project }: { project: Project }) {
       {app.domain && (
         <>
           <Heading title={t("developer-page-domain")} />
-          <Domain domain={app.domain} project id={app.id} />
+          <view class="flex-col bg-raised rounded-group p-1">
+            <DomainRecords domain={app.domain} query={{ view: "checkProject", id: app.id }} />
+          </view>
         </>
       )}
     </>

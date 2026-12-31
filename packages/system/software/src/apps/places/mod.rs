@@ -20,7 +20,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use zbus::Connection;
 
-pub use drives::{Drive, mounted};
+pub use drives::{Drive, changes, mounted};
 pub use shown::{DriveTarget, GivenDrive, PluggedDrive, give_chosen, given, plugged, take_chosen};
 pub use store::{Answer, Known};
 

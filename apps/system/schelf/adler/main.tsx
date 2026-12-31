@@ -18,6 +18,7 @@ import { LibraryPage } from "./browse/installed.tsx";
 import { Listing } from "./browse/listing.tsx";
 import { SearchPage } from "./browse/search.tsx";
 import { categories, pageTitle, primary, searchesInstalled, type Section } from "./catalog.ts";
+import { Approvals } from "./developer/approval.tsx";
 import { ChangeDialog } from "./developer/change.tsx";
 import { Developer } from "./developer/mode.tsx";
 import { developerSession } from "./developer/session.ts";
@@ -30,8 +31,8 @@ import { AddSource, Sources } from "./management/sources.tsx";
 import { createNavigation } from "./navigation.ts";
 import { ProductPage } from "./product/page.tsx";
 import { Account, AccessNotice, observeProfile, profile } from "./store/account.tsx";
-import { checkOnce, listen } from "./store/actions.ts";
-import { watchStore } from "./store/data.ts";
+import { checkOnce, listen, waiting } from "./store/actions.ts";
+import { inventory, watchStore } from "./store/data.ts";
 import { loadPictures } from "./store/media/pictures.ts";
 import { route } from "./store/routing.ts";
 import { Updates } from "./updates/page.tsx";
@@ -45,6 +46,10 @@ export function Main() {
       }}
     </view>
   );
+}
+
+function Waiting() {
+  return () => !!waiting() && <view class="text-body text-muted tabular-nums pr-1">{waiting()}</view>;
 }
 
 function Store({ parcel }: { parcel: boolean }) {
@@ -72,11 +77,8 @@ function Store({ parcel }: { parcel: boolean }) {
   if (!parcel) {
     watchStore();
     route(visit);
+    createEffect(() => inventory() && checkOnce());
   }
-  createEffect(() => {
-    const { section, query, product } = page();
-    if (!product && !query && (section === "updates" || section === "installed")) checkOnce();
-  });
   onKey((key) => {
     if (dialogOpen() || sidebarOpen() || developer.active()) return;
     if (key.key === "Escape" && !textFocused()) installing() ? requestClose() : back();
@@ -88,6 +90,7 @@ function Store({ parcel }: { parcel: boolean }) {
         icon={icon}
         groupStart={map === categories && index === 0}
         label={t(map === categories ? `category-${id}` : `sidebar-${id}`)}
+        trailing={id === "updates" ? <Waiting /> : undefined}
         selected={() => page().section === id && (!page().query || searchesInstalled(page().section))}
         onClick={() => go(id as Section)}
       />
@@ -170,6 +173,7 @@ function Store({ parcel }: { parcel: boolean }) {
     <>
       {FileDetails}
       {ChangeDialog}
+      {Approvals}
       {() => AccessNotice({ open: developer.account })}
       {() => developer.accountOpen() && <Account show={show} session={developer} />}
     </>
@@ -210,7 +214,7 @@ function Store({ parcel }: { parcel: boolean }) {
                   onOffset={navigation.scrolled}
                   reveal={query ? () => (page(), [0, 0]) : undefined}
                 >
-                  {updates ? <Updates /> : <PageBody>{content()}</PageBody>}
+                  {updates ? <Updates show={show} /> : <PageBody>{content()}</PageBody>}
                 </Scroll>
               );
             }}

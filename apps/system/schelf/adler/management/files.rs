@@ -1,4 +1,5 @@
 use super::operations::Plan;
+use luft_native::text::plain;
 use schelf_core::files::{self, OpenedFile};
 use schelf_core::operations::Job;
 use serde_json::{Value, json};
@@ -83,6 +84,10 @@ impl Parcel {
         }
         let job = job(opened);
         file.as_object_mut().unwrap().remove("blocked");
+        if let Some(text) = file["description"].as_str() {
+            let blocks = (file["summary"] != text).then(|| plain(text));
+            file["description"] = json!(blocks);
+        }
         file["installable"] = json!(job.is_some());
         Ok(Self {
             path,
@@ -122,7 +127,7 @@ impl Parcel {
         Ok(())
     }
 
-    pub fn run(&self) -> Result<(), String> {
+    pub fn run(&self, token: Option<&str>) -> Result<(), String> {
         if self.file["kind"] != "program" || self.file["runsHere"] != true {
             return Err(luft_software::http::missing());
         }
@@ -131,16 +136,16 @@ impl Parcel {
             self.path
                 .to_str()
                 .ok_or_else(luft_software::http::missing)?,
-            None,
+            token,
         )
     }
 
     pub fn approved(&self) -> Result<Plan, String> {
         self.verify()?;
         let job = self.job.clone().ok_or_else(luft_software::http::missing)?;
-        Ok(Plan {
+        Ok(Plan::new(
             job,
-            key: Some(format!("file:{}", self.path.display())),
-        })
+            Some(format!("file:{}", self.path.display())),
+        ))
     }
 }

@@ -18,10 +18,7 @@ pub fn list() -> (Value, Jobs) {
             if let Some(file) = entry["file"].as_str() {
                 jobs.insert(
                     format!("source/{file}"),
-                    Plan {
-                        job: Job::RemoveRepository { file: file.into() },
-                        key: None,
-                    },
+                    Plan::new(Job::RemoveRepository { file: file.into() }, None),
                 );
             }
         }

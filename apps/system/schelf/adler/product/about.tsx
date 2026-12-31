@@ -18,35 +18,33 @@ import { AccessDialog } from "../permissions/abilities.tsx";
 import { permissions } from "../store/access.ts";
 import { day } from "../store/data.ts";
 import { channelTitle, chooseChannel } from "./channel.tsx";
+import { Formatted, intro, type Block } from "./formatted.tsx";
 import type { Product } from "./model.ts";
 
 const SIDE_BY_SIDE = 640;
 const INTRO = 260;
+const EMPTY: Block[] = [];
 /** The most kinds of access to show as symbols on a tile. */
 const SHOWN = 3;
 
-const read = (title: string, text: string) =>
+const read = (title: string, blocks: Block[]) =>
   openDialog((close) => (
     <Dialog title={title} size="large" onClose={close}>
-      <view class="text-label leading-[1.5]">{text}</view>
+      <Formatted blocks={blocks} />
     </Dialog>
   ));
 
+const license = (value: string) =>
+  /proprietary/i.test(value) ? t("app-license-proprietary") : value.replace(/LicenseRef-/g, "");
+
 function Description({ product }: { product: Product }) {
   return () => {
-    const text = product.description();
-    let intro = "";
-    for (const line of text.split("\n")) {
-      if (intro && intro.length + line.length > INTRO) break;
-      intro += line + "\n";
-    }
-    intro = intro.replace(/(\n[^\n]*:\s*)+$/, "").trim();
-    if (intro.length > INTRO) intro = intro.slice(0, INTRO).replace(/\s+\S*$/, "") + "…";
-    const whole = intro === text;
+    const blocks = product.description();
+    const start = intro(blocks, INTRO);
     return (
       <view class="flex-col items-start gap-3.5 pl-1">
-        <view class="text-label font-normal leading-[1.6]">{intro}</view>
-        {!whole && <Button label={t("store-more")} onClick={() => read(product.item().name, text)} />}
+        <Formatted blocks={start} />
+        {start !== blocks && <Button label={t("store-more")} onClick={() => read(product.item().name, blocks)} />}
       </view>
     );
   };
@@ -147,6 +145,7 @@ function sourceTile(product: Product) {
         ? from
         : t(item().origin === "flathub" ? "app-from-flathub" : "app-from-fedora");
   const maker = developer();
+  const verified = page()?.verified;
   const art = store && app("com.lantharos.schelf").icon;
   return (
     <NavTile
@@ -156,8 +155,13 @@ function sourceTile(product: Product) {
       leading={art ? <image class="size-[32px] shrink-0" src={art} fit="contain" /> : undefined}
       trailing={
         <view class="shrink-0 items-center gap-2.5">
-          {maker && page()?.verified && (
-            <view accessibility={{ role: "image", label: t("store-verified") }}>
+          {maker && verified && (
+            <view
+              accessibility={{
+                role: "image",
+                label: typeof verified === "string" ? t("verified-as", { name: verified }) : t("store-verified"),
+              }}
+            >
               <Icon name="badge-check" size={18} color={colors.accent} />
             </view>
           )}
@@ -172,8 +176,11 @@ function sourceTile(product: Product) {
 function Facts({ product, close }: { product: Product; close: () => void }) {
   const item = product.item();
   const record = product.record();
+  const page = product.page();
+  const runsOn = page?.luft && !record && t("app-runs-on-luft", { version: page.luft });
   const facts: [title: string, value: string | undefined][] = [
-    ["app-license", product.page()?.license],
+    ["app-version", [product.version(), runsOn].filter(Boolean).join(" · ")],
+    ["app-license", page?.license && license(page.license)],
     [
       "app-source",
       record?.source === "flatpak" && record.installation
@@ -216,9 +223,9 @@ interface AboutProps {
 function More({ product, go, source }: AboutProps & { source: Accessor<boolean> }) {
   return () => {
     const page = product.page();
-    const notes = page?.notes?.trim();
+    const notes = page?.notes ?? EMPTY;
     const website = page?.homepage?.startsWith("https://") ? page.homepage : undefined;
-    const news = page?.version && notes ? t("app-whats-new", { version: page.version }) : undefined;
+    const news = page?.version && notes.length ? t("app-whats-new", { version: page.version }) : undefined;
     const group = product
       .item()
       .categories?.map((key) => key.toLowerCase())
@@ -227,7 +234,7 @@ function More({ product, go, source }: AboutProps & { source: Accessor<boolean> 
       <Tiles columns={4} narrowest={190} fill>
         {[
           source() && sourceTile(product),
-          news && <NavTile icon="sparkles" label={news} onClick={() => read(news, notes!)} />,
+          news && <NavTile icon="sparkles" label={news} onClick={() => read(news, notes)} />,
           page && product.channels() && !product.unreleased() && (
             <NavTile
               icon="git-branch"
@@ -263,7 +270,7 @@ function Column({ children }: { children: Child }) {
 /** What an app is, beside the facts that help decide about it. */
 export function About({ product, go }: AboutProps) {
   const [width, resize] = createSignal(0);
-  const told = createMemo(() => !!product.description());
+  const told = createMemo(() => !!product.description().length);
   const beside = createMemo(() => told() && width() >= SIDE_BY_SIDE * textScale());
   const known = createMemo(() => told() || !!product.version() || !!product.record()?.size);
   const facts = () => (

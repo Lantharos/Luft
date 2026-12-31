@@ -1,5 +1,6 @@
 import { createMemo, createSignal, onKey, type Accessor } from "@lantharos/adler";
 import { colors, DialogSurface, Icon, IconButton, openDialog, Spinner, Strip, t } from "@luft/kontur";
+import type { Screenshot } from "../store/data.ts";
 import { picture } from "../store/media/pictures.ts";
 
 const TALL = 400;
@@ -14,8 +15,11 @@ function within([wide, tall]: [number, number], [width, height]: [number, number
   return { width: Math.round(wide * scale), height: Math.round(tall * scale) };
 }
 
-function Viewer({ images, first, close }: { images: string[]; first: number; close: () => void }) {
+const named = ({ caption }: Screenshot, index: number) => caption || t("screenshots-numbered", { number: index + 1 });
+
+function Viewer({ images, first, close }: { images: Screenshot[]; first: number; close: () => void }) {
   const [index, select] = createSignal(first);
+  const name = () => named(images[index()]!, index());
   const [room, measure] = createSignal<[width: number, height: number]>([0, 0]);
   const step = (by: number) => select((at) => (at + by + images.length) % images.length);
   onKey(({ key }) => {
@@ -33,9 +37,7 @@ function Viewer({ images, first, close }: { images: string[]; first: number; clo
   return (
     <DialogSurface title={t("screenshots-one")} width={1120} height={740} onClose={close}>
       <view class="items-center shrink-0 h-[60px] pl-5 pr-3">
-        <view class="grow min-w-0 truncate text-label font-semibold">
-          {() => t("screenshots-numbered", { number: index() + 1 })}
-        </view>
+        <view class="grow min-w-0 truncate text-label font-semibold">{name}</view>
         <IconButton icon="x" size={16} label={t("ui-dialog-close")} onClick={close} />
       </view>
       <view class="grow items-center gap-2 min-h-0 px-3 pb-5">
@@ -45,14 +47,14 @@ function Viewer({ images, first, close }: { images: string[]; first: number; clo
           onLayout={(width, height) => measure([width, height])}
         >
           {() => {
-            const shot = picture(images[index()]!)();
+            const shot = picture(images[index()]!.url)();
             return shot ? (
               <image
                 class="shrink-0 rounded-row"
                 style={() => within(shot.size ?? [USUAL, 1], room())}
                 src={shot.path}
                 fit="cover"
-                accessibility={{ role: "image", label: t("screenshots-numbered", { number: index() + 1 }) }}
+                accessibility={{ role: "image", label: name() }}
               />
             ) : (
               <Spinner />
@@ -89,21 +91,21 @@ function Shot({ url, height }: { url: string; height: Accessor<number> }) {
 }
 
 /** Screenshots side by side. */
-export function Screenshots({ images }: { images: string[] }) {
+export function Screenshots({ images }: { images: Screenshot[] }) {
   const [width, resize] = createSignal(0);
   const height = createMemo(() => {
     if (images.length > 1) return Math.round(Math.min(TALL, Math.max(200, width() * 0.6)));
-    const size = picture(images[0]!)()?.size;
+    const size = picture(images[0]!.url)()?.size;
     return Math.round(Math.min(TALLEST, width() / (size ? size[0] / size[1] : USUAL)));
   });
   return (
     <view class="flex-col" onLayout={(span) => resize(span)}>
       <Strip
         bleed={EDGE}
-        items={images.map((url, index) => ({
-          label: t("screenshots-numbered", { number: index + 1 }),
+        items={images.map((shot, index) => ({
+          label: named(shot, index),
           onClick: () => openDialog((close) => <Viewer images={images} first={index} close={close} />),
-          content: <Shot url={url} height={height} />,
+          content: <Shot url={shot.url} height={height} />,
         }))}
       />
     </view>

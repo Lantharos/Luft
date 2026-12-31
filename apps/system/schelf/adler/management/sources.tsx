@@ -1,5 +1,17 @@
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Empty, Failure, Loading, NavTile, openDialog, TextField, Tiles, t } from "@luft/kontur";
+import {
+  Button,
+  Dialog,
+  Empty,
+  Failure,
+  formats,
+  Loading,
+  NavTile,
+  openDialog,
+  TextField,
+  Tiles,
+  t,
+} from "@luft/kontur";
 import { sourceLocked, Managed, unavailable } from "../permissions/policy.tsx";
 import { ActivityFor } from "./activity.tsx";
 import { confirm } from "../store/review.tsx";
@@ -16,7 +28,8 @@ interface Checked {
   added: boolean;
   described: { file: string; sources: { name: string; url: string }[]; keys: { fingerprint: string; user: string }[] };
 }
-const list = feed<Response<Source[]>>("schelf.sources");
+const list = new Intl.ListFormat(formats);
+const added = feed<Response<Source[]>>("schelf.sources");
 const inspected = feed<Response<Checked>>("schelf.inspected");
 const trusted = feed<Response<null>>("schelf.trusted");
 
@@ -31,6 +44,20 @@ function remove(source: Source) {
       : t("sources-remove-nothing"),
   });
 }
+
+/** Where a source is, and what came from it. */
+const inspect = ({ name, url, packages }: Source) =>
+  openDialog((close) => (
+    <Dialog title={name} onClose={close}>
+      <view class="text-body text-muted">{url}</view>
+      <view class="text-body">{came(packages)}</view>
+    </Dialog>
+  ));
+
+const came = (packages: string[]) =>
+  packages.length
+    ? t("sources-installed-from", { packages: list.format(packages) })
+    : t("sources-remove-nothing");
 
 export function AddSource() {
   if (sourceLocked() || unavailable()) return null;
@@ -52,7 +79,7 @@ export function Sources() {
         sourceLocked() ? <Managed /> : unavailable() && <view class="text-muted text-body">{unavailable()}</view>
       }
       {() => {
-        const response = list();
+        const response = added();
         if (!response) return <Loading label={t("title-sources")} />;
         if (response.error)
           return (
@@ -65,7 +92,8 @@ export function Sources() {
               <NavTile
                 icon="layers"
                 label={source.name}
-                value={source.url.replace(/^https:\/\//, "")}
+                value={source.packages.length ? list.format(source.packages) : came([])}
+                onClick={() => inspect(source)}
                 trailing={
                   <ActivityFor
                     keys={["source/" + source.file]}

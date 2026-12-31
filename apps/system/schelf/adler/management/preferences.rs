@@ -3,6 +3,15 @@ use luft_software::apps::{appimage, flatpak};
 use schelf_core::library::{InstalledApp, Source, full_access};
 use serde_json::{Value, json};
 
+/// Why an AppImage says it needs full access.
+fn reason(app: &InstalledApp) -> Option<String> {
+    if app.source != Source::AppImage {
+        return None;
+    }
+    let file = appimage::find(&app.id).ok()?;
+    appimage::inspect(&file.path).ok()?.declaration?.unsandboxed
+}
+
 fn read(app: &InstalledApp) -> Result<Value, String> {
     let missing = luft_software::http::missing;
     let permissions = match app.source {
@@ -14,14 +23,14 @@ fn read(app: &InstalledApp) -> Result<Value, String> {
         _ => return Err(missing()),
     };
     let full = block_on(flatpak::has_full_access(&app.id));
-    Ok(json!({"fullAccess":full,"access":permissions}))
+    Ok(json!({"fullAccess":full,"access":permissions,"reason":reason(app)}))
 }
 
 pub(super) fn needs_restart(app: &InstalledApp) -> Result<bool, String> {
     Ok(app.desktop.is_some() && schelf_lib::native::running(&app.id)?)
 }
 
-pub(super) fn restart(app: &InstalledApp) -> Result<(), String> {
+pub(super) fn restart(app: &InstalledApp, token: Option<&str>) -> Result<(), String> {
     if !matches!(app.source, Source::AppImage | Source::Flatpak) {
         return Err(luft_software::http::missing());
     }
@@ -29,7 +38,7 @@ pub(super) fn restart(app: &InstalledApp) -> Result<(), String> {
         .desktop
         .as_deref()
         .ok_or_else(luft_software::http::missing)?;
-    schelf_lib::native::restart(&app.id, desktop)
+    schelf_lib::native::restart(&app.id, desktop, token)
 }
 
 fn change(app: &InstalledApp, setting: &str, on: bool) -> Result<(), String> {
@@ -116,7 +125,7 @@ pub fn handle(
                         (request["setting"].as_str(), request["on"].as_bool())
                 {
                     if setting == "restart" {
-                        restart(app)?;
+                        restart(app, request["token"].as_str())?;
                     } else {
                         change(app, setting, on)?;
                         let mut state = read(app)?;

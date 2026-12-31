@@ -1,4 +1,4 @@
-import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
+import { createEffect, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
 import { Dialog, Failure, openDialog, Spinner, t, ToggleTile } from "@luft/kontur";
 import { preview, type Response } from "../store/data.ts";
 import { Customize, type Launcher } from "./launcher.tsx";
@@ -12,6 +12,8 @@ type Answer = Launcher | Places | Services;
 export type Send = (action?: string, detail?: object) => void;
 
 const reply = feed<Response<Answer> & { key: string }>("schelf.options");
+/** Something new each time a drive was plugged in or taken out. */
+const drives = feed<[true]>("schelf.drives");
 
 /** Opens what can be set for an app: `launcher/`, `services/` or, for a sandboxed app, its drives and folders. */
 export const openOptions = (key: string, name: string) =>
@@ -26,7 +28,7 @@ function Options({ subject: key, name, close }: { subject: string; name: string;
     if (untrack(pending)) return;
     wait(action ?? "loading");
     fail("");
-    post("schelf.options", { ...detail, key, action });
+    post(action === "restart" ? "activate:schelf.options" : "schelf.options", { ...detail, key, action });
   };
   const last = untrack(reply);
   createEffect(() => {
@@ -41,7 +43,19 @@ function Options({ subject: key, name, close }: { subject: string; name: string;
   });
   send();
   const launcher = key.startsWith("launcher/");
-  const title = key.startsWith("services/")
+  const services = key.startsWith("services/");
+  if (!launcher && !services) {
+    let seen = untrack(drives);
+    post("schelf.drives", true);
+    onCleanup(() => post("schelf.drives", false));
+    createEffect(() => {
+      const latest = drives();
+      if (latest === seen || pending()) return;
+      seen = latest;
+      send();
+    });
+  }
+  const title = services
     ? t("app-services-title", { name })
     : t(launcher ? "app-name-and-icon" : "app-places");
   return (
@@ -71,7 +85,9 @@ function Options({ subject: key, name, close }: { subject: string; name: string;
             </view>
           );
         if ("own" in data) return <Customize desktop={key.slice("launcher/".length)} data={data} send={send} />;
-        return <Locations name={name} data={data} send={send} />;
+        return (
+          <Locations name={name} data={data} available={() => (value() as Places).available} send={send} />
+        );
       }}
       {() => restart() && <Restart name={name} busy={() => pending() === "restart"} restart={() => send("restart")} />}
       {() => value() && error() && <view class="text-danger text-body">{error()}</view>}

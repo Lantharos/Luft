@@ -1,11 +1,12 @@
+use luft_native::text::markdown;
 use schelf_core::store::invited;
-use schelf_publish::client::{
-    Dashboard, Error, STORE_ORIGIN, approval_of, cancel_approval, request_approval,
-};
+use schelf_lib::native::store_origin;
+use schelf_publish::client::{Dashboard, Error, approval_of, cancel_approval, request_approval};
 use serde_json::{Value, json};
 
 fn call(arg: &Value, token: &str) -> Result<Value, Error> {
-    let api = Dashboard::new(STORE_ORIGIN, token);
+    let origin = store_origin();
+    let api = Dashboard::new(&origin, token);
     let field = |key: &str| arg[key].as_str().unwrap_or_default();
     let id = field("id");
     let sub = field("item");
@@ -29,8 +30,8 @@ fn call(arg: &Value, token: &str) -> Result<Value, Error> {
         "revokeToken" => api.revoke_channel_token(id, channel, sub),
         "uninvite" => api.uninvite(id, channel, sub),
         "promote" => api.promote(id, sub, channel),
-        "approval" => approval_of(STORE_ORIGIN, token, id),
-        "cancel" => cancel_approval(STORE_ORIGIN, token, id),
+        "approval" => approval_of(&origin, token, id),
+        "cancel" => cancel_approval(&origin, token, id),
         "rollout"
             if matches!(
                 arg["change"]["action"].as_str(),
@@ -53,11 +54,15 @@ fn call(arg: &Value, token: &str) -> Result<Value, Error> {
                 )
             ) =>
         {
-            request_approval(STORE_ORIGIN, token, std::slice::from_ref(&arg["action"]))
+            request_approval(&origin, token, std::slice::from_ref(&arg["action"]))
         }
         _ => return Err(Error::failure(luft_software::http::missing())),
     }?;
-    Ok(reply.value)
+    let mut value = reply.value;
+    if let Some(notes) = value["notes"].as_str() {
+        value["notes"] = json!(markdown(notes));
+    }
+    Ok(value)
 }
 
 pub fn request(arg: &Value) -> Value {

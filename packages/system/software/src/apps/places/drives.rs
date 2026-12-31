@@ -2,7 +2,7 @@ use std::ffi::OsString;
 use std::os::unix::ffi::OsStringExt;
 use std::path::{Path, PathBuf};
 
-use luft_dbus::objects::{Object, Objects};
+use luft_dbus::objects::{self, Object, Objects, Signals};
 
 const UDISKS: &str = "org.freedesktop.UDisks2";
 const ROOT: &str = "/org/freedesktop/UDisks2";
@@ -93,6 +93,11 @@ fn read(objects: &Objects) -> Vec<Drive> {
         .collect();
     drives.sort_by(|one, other| one.mount_points.cmp(&other.mount_points));
     drives
+}
+
+/// Every sign of a drive being plugged in, mounted or taken away.
+pub async fn changes() -> Result<Signals, String> {
+    objects::signals(luft_dbus::system().await?, UDISKS, ROOT).await
 }
 
 /// The drives mounted now that an app could be given.

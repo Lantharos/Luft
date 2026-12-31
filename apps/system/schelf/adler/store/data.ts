@@ -2,6 +2,7 @@ import { formats, t } from "@luft/kontur";
 import type { Access } from "./access.ts";
 import { after, createEffect, createSignal, displaysOn, feed, onCleanup, post, untrack } from "@lantharos/adler";
 import type { Item } from "../catalog.ts";
+import type { Block } from "../product/formatted.tsx";
 
 export interface Installed {
   key: string;
@@ -27,6 +28,7 @@ export interface Installed {
 export interface Screenshot {
   url: string;
   scheme?: "light" | "dark" | null;
+  caption?: string | null;
 }
 export interface Product extends Access {
   listing?: Item;
@@ -36,19 +38,22 @@ export interface Product extends Access {
   summary?: string;
   provenance?: { origin: string; repository?: string; run?: string; commit?: string };
   replacedBy?: { app: Item; note: string };
-  verified?: boolean;
-  notes?: string;
+  /** Whether its store checked who made it, or as whom. */
+  verified?: boolean | string;
+  notes?: Block[];
   published?: string | number;
   endedChannel?: string;
   releaseChannel?: string;
   declared?: { unsandboxed?: string };
   download?: { url: string; name: string; size: number };
   withdrawn?: boolean;
+  /** The oldest version of Luft it runs on. */
+  luft?: string;
   needsLuft?: string;
   needsReview?: string[];
   added?: boolean;
   disk?: number;
-  description: string;
+  description: Block[];
   developer?: string;
   license?: string;
   homepage?: string;

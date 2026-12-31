@@ -32,7 +32,7 @@ export function launcher(item: Item) {
   const launchId = primary ? desktop(record) : item.id;
   const ready = !!inventory() && record?.block?.action !== "block" && app(launchId).launchable;
   function start() {
-    if (primary && record.desktop && !preview()) post("schelf.launch", record.key);
+    if (primary && record.desktop && !preview()) post("activate:schelf.launch", { key: record.key });
     else launch(launchId);
   }
   return { record, launchId, ready, start };

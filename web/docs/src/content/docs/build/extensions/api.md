@@ -263,7 +263,7 @@ Without anything else, an extension's page in Schelf → Installed → Extension
 | `{ type: 'row', title, description?, value?, onActivate? }` | A line with a value at its end, which opens something with `onActivate` |
 | `{ type: 'switch', title, description?, checked, onToggled(checked) }` | A switch for a value the extension keeps itself |
 | `{ type: 'choice', title, description?, value, options, onChanged(value) }` | Options as `{ value, label, image? }`, with text labels |
-| `{ type: 'slider', title, description?, value, min, max, step?, unit?, onChanged(value) }` | A slider |
+| `{ type: 'slider', title, description?, value, min, max, step?, unit?, onChanged(value) }` | A slider. Without `step`, it moves by about a hundredth of the range |
 | `{ type: 'button', title, description?, label, danger?, onActivate() }` | A row with a button |
 | `{ type: 'entry', title, description?, value, placeholder?, onSubmit(text) }` | A text field, submitted on Enter or when it loses focus |
 | `{ type: 'preview', image, description }` | A picture across the page |

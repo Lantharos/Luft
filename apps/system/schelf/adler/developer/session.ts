@@ -2,6 +2,7 @@ import { batch, createEffect, createMemo, createSignal, untrack } from "@lanthar
 import { focusSearch } from "@luft/kontur";
 import type { Account, DashboardPublisher } from "./types.ts";
 import { profile } from "../store/account.tsx";
+import { forgetChanges } from "./change.tsx";
 import { clearDeveloperCache, resource } from "./resources.ts";
 import type { DashboardPage } from "./dashboard.tsx";
 
@@ -24,6 +25,7 @@ export function developerSession() {
   createEffect(() => {
     const email = owner();
     clearDeveloperCache();
+    forgetChanges();
     if (!email) setAccountOpen(false);
     reset();
     select(undefined);

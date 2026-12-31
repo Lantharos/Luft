@@ -36,7 +36,7 @@ luft-software = { path = "../../packages/system/software", default-features = fa
 luft-trust = { path = "../../packages/system/trust" }
 memchr = "2.8.4"
 pangocairo = "0.22.9"
-pulldown-cmark = { version = "0.13.6", default-features = false }
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 percent-encoding = "2.3.2"
 regex = "1.13.2"
 rover_lib = { package = "rover", path = "../system/rover/desktop" }

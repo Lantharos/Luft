@@ -12,21 +12,7 @@ import {
   type Screenshot,
 } from "../store/data.ts";
 import { confirm } from "../store/review.tsx";
-
-const entities: Record<string, string> = { amp: "&", quot: '"', "#39": "'", apos: "'", lt: "<", gt: ">", nbsp: " " };
-
-function plain(text: string) {
-  const markup = /<\/?(p|ul|ol|li)\b/i.test(text);
-  return (markup ? text.replace(/\s+/g, " ") : text)
-    .replace(/<li[^>]*>\s*/gi, "• ")
-    .replace(/\s*<(\/li|br\s*\/?)>\s*/gi, "\n")
-    .replace(/\s*<\/(p|ul|ol|h[1-6])>\s*/gi, "\n\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&(#39|\w+);/g, (whole, name) => entities[name] ?? whole)
-    .replace(/^[ \t]+/gm, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
+import { paragraph, plain } from "./formatted.tsx";
 
 function sourceOf(item: Item, page?: Page, record?: Installed) {
   if (record) return sourceName(record);
@@ -94,18 +80,18 @@ export function createProduct(base: Item) {
     return summary !== name && summary !== source() && summary !== record()?.origin ? summary : "";
   });
   const description = createMemo(() => {
-    const text = plain(page()?.description || item().description || "");
-    const body = text.startsWith(summary() + "\n") ? text.slice(summary().length).trim() : text;
-    return body === item().summary || body === item().name ? "" : body;
+    const { name, summary, description = "" } = item();
+    const told = page()?.description;
+    const blocks = told?.length ? told : paragraph(description);
+    const known = blocks[0] && [name, summary].includes(plain(blocks[0].spans));
+    return known ? blocks.slice(1) : blocks;
   });
   const screenshots = createMemo(() => {
     const shots = (page()?.screenshots ?? []).filter((shot) => shot.url.startsWith("https://"));
     const fitting = (shot: Screenshot) => Number((shot.scheme ?? "light") === scheme());
-    return shots
-      .sort((a, b) => fitting(b) - fitting(a))
-      .map((shot) => shot.url)
-      .join("\n");
+    return JSON.stringify(shots.sort((a, b) => fitting(b) - fitting(a)));
   });
+  const images = createMemo((): Screenshot[] => JSON.parse(screenshots()));
   return {
     id: base.id,
     item,
@@ -119,7 +105,7 @@ export function createProduct(base: Item) {
     summary,
     description,
     /** Its screenshots, the ones in the colours in use first. */
-    images: () => screenshots().split("\n").filter(Boolean),
+    images,
     ask,
     error: createMemo(() => response()?.error),
     /** Whether the store and this computer have both answered. */

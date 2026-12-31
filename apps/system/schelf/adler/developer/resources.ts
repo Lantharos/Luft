@@ -1,5 +1,33 @@
-import { createEffect, createSignal, displaysOn, untrack } from "@lantharos/adler";
-import { listen, revision, send, type Query } from "./change.tsx";
+import { createEffect, createSignal, displaysOn, feed, post, untrack } from "@lantharos/adler";
+import { t } from "@luft/kontur";
+
+export type Query = {
+  view: string;
+  id?: string;
+  item?: string;
+  channel?: string;
+  days?: string;
+  action?: object;
+  change?: object;
+};
+type Answer = { request: number; data?: unknown; error?: string; state?: "offline" | "signed-out" };
+const reply = feed<Answer>("schelf.dashboard");
+let serial = 0;
+export function send(query: Query) {
+  post("schelf.dashboard", { ...query, request: ++serial });
+  return serial;
+}
+export function listen(request: () => number, done: (data: unknown, error: string, state?: Answer["state"]) => void) {
+  createEffect(() => {
+    const result = reply();
+    if (result?.request !== request()) return;
+    if (result.state === "signed-out") post("schelf.account", null);
+    untrack(() =>
+      done(result.data, result.state ? t("developer-problem-" + result.state) : (result.error ?? ""), result.state),
+    );
+  });
+}
+export const [revision, reload] = createSignal(0);
 
 const freshFor = 30_000;
 type Entry = { data: unknown; time: number; revision: number };

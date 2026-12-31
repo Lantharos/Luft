@@ -106,7 +106,7 @@ export function Preview({ item, show }: { item: Item; show: (item: Item) => void
         </view>
         <Actions product={product} />
       </view>
-      {() => !!product.images().length && <Shots images={product.images()} />}
+      {() => !!product.images().length && <Shots images={product.images().map(({ url }) => url)} />}
     </view>
   );
 }

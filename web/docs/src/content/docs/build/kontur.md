@@ -159,7 +159,7 @@ openDialog((close) => (
 | `ColorDialog` | Any colour |
 | `DialogSurface` | A dialog with its own header, such as a file preview |
 
-Escape closes the dialog on top, and Enter presses its primary button. A dialog can open another over itself. Put `autoFocus` on the first field, and name each field with `Labelled`.
+Escape closes the dialog on top, and Enter presses its primary button. For a window that asks one thing, such as an installer, wrap its page in `confirmsWithEnter` and Enter works there too. A dialog can open another over itself. Put `autoFocus` on the first field, and name each field with `Labelled`.
 
 `Menu` takes groups of items with a line between them. Items can have an icon, a shortcut, a tick or a submenu, and typing jumps to a name. A `submenu` that returns `null` shows a spinner until its items are there. `MenuButton` opens one from a button, and `createContextMenu` opens one where a view was right-clicked. For anything that isn't a list of actions, use `MenuPopup`.
 
@@ -199,4 +199,4 @@ Drawings of something else, such as a small picture of the desktop, set their ow
 
 ## Text
 
-`t` formats a Fluent message from the app or from Kontur. Use `language` for text and `formats` for dates and numbers. `percent(0.75)` and `percentPoints(75)` both give 75%, and `bytes` formats a size.
+`t` formats a Fluent message from the app or from Kontur. Use `language` for text and `formats` for dates and numbers. `percent(0.75)` and `percentPoints(75)` both give 75%, `bytes` formats a size, and `ago` says how long ago a time in seconds was.

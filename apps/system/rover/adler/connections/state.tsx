@@ -77,7 +77,7 @@ export function cloudAction(app: Browser, request: unknown, told: Told = {}, use
     },
     (error) => {
       app.say(null);
-      app.ask({ type: "error", message: error });
+      app.fail(error);
     },
   );
 }

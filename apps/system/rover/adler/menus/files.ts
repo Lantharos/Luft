@@ -53,7 +53,6 @@ function trashed(app: Browser, entries: Entry[]) {
 
 /** What can be done with the selected files. */
 export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[][] {
-  if (app.busy()) return [];
   if (entries.some(isCloudDocument)) return connectionItems(app, entries);
   if (app.inTrash()) return trashed(app, entries);
   const [first, ...others] = entries;
@@ -119,13 +118,22 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
       item("rover-menu-properties", "info", () => app.inspect(false), `${alt}+↵`),
       more.length > 0 && { label: t("rover-menu-more"), icon: "ellipsis", submenu: () => more },
     ],
-    [real && { ...item("rover-menu-move-to-trash", "trash", app.remove, t("rover-key-delete")), destructive: true }],
+    [
+      real && {
+        ...item(
+          app.folder()?.trashless ? "rover-menu-delete-permanently" : "rover-menu-move-to-trash",
+          "trash",
+          app.remove,
+          t("rover-key-delete"),
+        ),
+        destructive: true,
+      },
+    ],
   ]);
 }
 
 /** What can be done with the folder itself. */
 export function folderMenu(app: Browser): MenuItem[][] {
-  if (app.busy()) return [];
   const real = !app.virtual();
   const here = app.location()!;
   const local = here.startsWith("file:");

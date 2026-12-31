@@ -3,7 +3,7 @@ use std::fs;
 use std::os::unix::fs::MetadataExt;
 
 use super::{
-    COPY, Failure, Job, LINK, Result, check_folder, identity, local, publish, seen, stage, trash,
+    COPY, Failure, Job, LINK, Result, check_folder, identity, local, publish, removal, seen, stage,
 };
 use gio::{File, FileInfo, FileType, IOErrorEnum, prelude::*};
 use rover_lib::transfers::{Change, Conflict, ConflictItem, OperationType, Resolution};
@@ -305,7 +305,7 @@ impl Job {
             return Ok(());
         };
         self.verify(target, previous)?;
-        let trashed = trash::put(target, &self.cancel)?;
+        let trashed = removal::put(target, &self.cancel)?;
         self.record.trashed(trashed);
         Ok(())
     }
@@ -348,7 +348,7 @@ impl Job {
                     if !seen.is_all_of(&original) {
                         return Err(Failure::Message("rover-original-changed"));
                     }
-                    trash::put(source, &self.cancel)?;
+                    removal::put(source, &self.cancel)?;
                 }
                 return Ok(());
             }

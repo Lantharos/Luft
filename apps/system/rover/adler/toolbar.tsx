@@ -50,12 +50,8 @@ function newMenu(app: Browser, tabs: Tabs): MenuItem[][] {
 function TrashActions({ app }: { app: Browser }) {
   return (
     <view class="items-center gap-2 mr-1">
-      <Button
-        label={t("rover-trash-restore")}
-        onClick={app.recover}
-        disabled={() => !!app.busy() || !app.selectedEntries().length}
-      />
-      <Button destructive label={t("rover-empty-trash")} onClick={app.emptyTrash} disabled={() => !!app.busy()} />
+      <Button label={t("rover-trash-restore")} onClick={app.recover} disabled={() => !app.selectedEntries().length} />
+      <Button destructive label={t("rover-empty-trash")} onClick={app.emptyTrash} />
     </view>
   );
 }

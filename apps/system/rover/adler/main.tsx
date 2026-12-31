@@ -49,7 +49,7 @@ export function Main() {
   followServers(app);
   let stay: (() => void) | undefined;
   onCloseRequest(() => {
-    if (!app.busy()) return quit();
+    if (!app.jobs().length) return quit();
     stay?.();
     stay = openDialog((close) => (
       <ConfirmDialog
@@ -63,7 +63,7 @@ export function Main() {
     ));
   });
   createEffect(() => {
-    if (!app.busy()) stay?.();
+    if (!app.jobs().length) stay?.();
   });
   searchShortcut();
   const [compact, resize] = createSignal(false);

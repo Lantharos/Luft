@@ -224,7 +224,7 @@ export function Sidebar({ app, tabs }: { app: Browser; tabs: Tabs }) {
       const active = new Set(removing());
       if (!active.delete(root)) return;
       update(active);
-      if (error) return app.ask({ type: "error", message: error });
+      if (error) return app.fail(error);
       const home = app.places()?.find((place) => place.icon === "user-home");
       if (home && contains(root, app.location())) app.visit(home.uri);
     });

@@ -16,7 +16,7 @@ export function lockFolder(app: Browser, folder: string) {
       app.visit(uri(folder.slice(0, folder.lastIndexOf("/")) || "/"));
     else app.reload();
   };
-  task("vault").run({ action: "lock", path: folder }, locked, (error) => app.ask({ type: "error", message: error }));
+  task("vault").run({ action: "lock", path: folder }, locked, (error) => app.fail(error));
 }
 
 export const encryptionOptions = () =>

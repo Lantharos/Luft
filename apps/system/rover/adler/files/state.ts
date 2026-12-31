@@ -4,7 +4,6 @@ import {
   pasteFiles,
   canPasteFiles,
   copyText,
-  batch,
   createEffect,
   createMemo,
   createSignal,
@@ -15,7 +14,8 @@ import {
   untrack,
   type Accessor,
 } from "@lantharos/adler";
-import { createSelection, focusSearch, t } from "@luft/kontur";
+import { createSelection, focusSearch } from "@luft/kontur";
+import { completedTitle, createJobs, subject, type Command, type Completed } from "./jobs.ts";
 import { parentOf, type Place, type Entry } from "../model.ts";
 import { isCloudDocument } from "../connections/cloud.tsx";
 
@@ -36,59 +36,20 @@ export type DialogState =
   | { type: "inspect"; entry: Entry; preview: boolean }
   | { type: "folder" | "file" }
   | { type: "empty"; uris: string[]; all?: boolean }
-  | { type: "error"; message: string };
-export type Command =
-  | { action: "renameMany"; entries: [string, string][] }
-  | { action: "undo" | "redo" }
-  | { action: "permissions"; uri: string; identity: string; mode: number }
-  | { action: "compress"; uris: string[]; name: string; zip: boolean }
-  | { action: "extract"; uris: string[] }
-  | { action: "folder" | "file"; name: string }
-  | { action: "rename"; original: string; name: string; uri: string }
-  | { action: "transfer"; cut: boolean; uris: string[]; destination?: string; clipboard?: boolean }
-  | { action: "trash" | "restore" | "empty"; uris: string[]; dropped?: boolean };
-
-export type Completed = { title: string; detail?: string; redo: boolean };
-
+  /** Deletes files where there is no trash. */
+  | { type: "delete"; uris: string[] };
 /** Something to say about work that isn’t a file operation. */
 export interface Said {
   title: string;
   busy?: boolean;
 }
 
-/** What a command was about: its only file, or how many there were. */
-function subject(command: Command) {
-  if (!("uris" in command) || !command.uris.length || command.action === "restore") return;
-  const [uri] = command.uris;
-  if (command.uris.length > 1) return t("rover-status-items", { count: command.uris.length });
-  return decodeURIComponent(uri!.slice(uri!.lastIndexOf("/") + 1));
-}
-
-function completedTitle(command: Command) {
-  switch (command.action) {
-    case "undo":
-      return t("rover-history-undone");
-    case "redo":
-      return t("rover-history-redone");
-    case "permissions":
-      return t("rover-history-permissions");
-    case "file":
-    case "folder":
-      return t("rover-history-created", { name: command.name });
-    case "rename":
-      return t("rover-history-renamed", { from: command.original, to: command.name });
-    case "renameMany":
-      return t("rover-history-renamed-many", { count: command.entries.length });
-    case "restore":
-      return t("rover-history-restored", { count: command.uris.length });
-    default:
-      return t("rover-operation-done", {
-        operation: command.action === "transfer" ? (command.cut ? "move" : "copy") : command.action,
-      });
-  }
-}
-
-export function selection(files: Accessor<Entry[]>, location: Accessor<string | undefined>) {
+export function selection(
+  files: Accessor<Entry[]>,
+  location: Accessor<string | undefined>,
+  /** Whether what’s deleted here is gone for good. */
+  erases: Accessor<boolean>,
+) {
   const chosen = createSelection(files, (entry: Entry) => entry.uri);
   const { select, choose, toggle, selectAll } = chosen;
   const [cutItems, markCut] = createSignal(new Set<string>());
@@ -97,8 +58,7 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
   });
   const [editing, edit] = createSignal<string | null>(null);
   const [dialog, setDialog] = createSignal<DialogState | null>(null);
-  const [busy, run] = createSignal<Command | null>(null);
-  const [pending, showProgress] = createSignal(false);
+  const { jobs, start } = createJobs();
   const inTrash = () => location()?.startsWith("trash:") ?? false;
   const virtual = () => inTrash() || !!location()?.match(/^(recent|network):/);
   const find = (uri: string) => files().find((entry) => entry.uri === uri);
@@ -138,7 +98,6 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
   onModifiers((value) => (modifiers = value));
   const close = () => setDialog(null);
   function ask(state: DialogState) {
-    if (untrack(busy) && !["inspect", "multiple", "drive", "error"].includes(state.type)) return;
     focusSearch(false);
     setDialog(state);
   }
@@ -156,50 +115,36 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
     const list = paths();
     if (list?.length) copyText(list.join("\n"));
   });
-  let origin: string | undefined;
-  let initialSelection: ReadonlySet<string> | undefined;
   const [completed, complete] = createSignal<Completed | null>(null);
   const [said, say] = createSignal<Said | null>(null);
-  const done = feed<[string[], string | null, boolean]>("operation.done");
-  createEffect(() => {
-    const result = done();
-    if (!result) return;
-    const [uris, error, reversible] = result;
-    const command = untrack(busy);
-    batch(() => {
-      run(null);
-      if (reversible && command) {
-        complete({ title: completedTitle(command), detail: subject(command), redo: command.action === "undo" });
-      }
-      if (error) ask({ type: "error", message: error });
-      else if (origin === untrack(location) && initialSelection === untrack(chosen.marked)) {
-        if (uris.length && !(command?.action === "transfer" && command.destination && command.destination !== origin))
-          choose(uris);
+  const [failures, setFailures] = createSignal<string[]>([]);
+  const fail = (message: string) => setFailures([...failures(), message]);
+  const forgetFailure = () => setFailures(failures().slice(1));
+  function execute(command: Command) {
+    close();
+    const origin = location();
+    const before = chosen.marked();
+    const pasted = command.action === "transfer" && command.clipboard && command.cut ? command.uris : undefined;
+    complete(null);
+    start(command, (made, error, reversible, job) => {
+      if (reversible)
+        complete({ job, title: completedTitle(command), detail: subject(command), redo: command.action === "undo" });
+      if (error === "trashless" && "uris" in command) ask({ type: "delete", uris: command.uris });
+      else if (error) fail(error);
+      else if (origin === location() && before === chosen.marked()) {
+        const elsewhere = command.action === "transfer" && command.destination && command.destination !== origin;
+        if (made.length && !elsewhere) choose(made);
         else select(null);
       }
-      initialSelection = undefined;
-      if (command?.action === "transfer" && command.cut && command.clipboard && !error && uris.length) {
+      if (pasted && !error && made.length) {
         markCut(new Set());
         pasteFiles((offered, cut) => {
-          if (cut && offered.length === command.uris.length && offered.every((uri, i) => uri === command.uris[i]))
-            copyFiles(uris, false);
+          if (cut && offered.length === pasted.length && offered.every((uri, i) => uri === pasted[i]))
+            copyFiles(made, false);
         });
       }
+      if (origin === location()) post("refresh", null);
     });
-    if (origin === untrack(location)) post("refresh", null);
-  });
-  createEffect(() => {
-    if (!busy()) return showProgress(false);
-    onCleanup(after(250, () => showProgress(true)));
-  });
-  function execute(command: Command) {
-    if (busy()) return;
-    close();
-    origin = location();
-    initialSelection = chosen.marked();
-    complete(null);
-    run(command);
-    post("operation", command);
   }
   function create(type: "file" | "folder") {
     if (!virtual()) ask({ type });
@@ -213,7 +158,7 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
   function rename() {
     if (virtual()) return;
     const entries = selectedEntries();
-    if (entries.length === 1 && !busy()) edit(entries[0]!.uri);
+    if (entries.length === 1) edit(entries[0]!.uri);
     if (entries.length > 1 && location()?.startsWith("file:")) ask({ type: "renameMany", entries });
   }
   function copy(cut: boolean) {
@@ -236,10 +181,15 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
   function duplicate() {
     if (!virtual() && besides()) execute({ action: "transfer", uris: uris(), destination: besides(), cut: false });
   }
+  /** Moves files to the trash, or asks to delete them where there is none. */
+  function discard(uris: string[]) {
+    if (erases()) ask({ type: "delete", uris });
+    else execute({ action: "trash", uris });
+  }
   function remove() {
     if (!uris().length) return;
     if (location() === "trash:///") ask({ type: "empty", uris: uris() });
-    else if (!virtual()) execute({ action: "trash", uris: outermost() });
+    else if (!virtual()) discard(outermost());
   }
   function recover() {
     if (location() === "trash:///" && uris().length) execute({ action: "restore", uris: uris() });
@@ -262,7 +212,7 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
       hover(over: boolean) {
         if (!over) return leave();
         const uri = target();
-        if (!uri || busy() || /^(recent|network):/.test(uri)) return;
+        if (!uri || /^(recent|network):/.test(uri)) return;
         highlight?.(true);
         if (open && !stop && (delay === 450 || uri !== location())) stop = after(delay, open);
       },
@@ -271,14 +221,13 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
         const dest = target();
         if (
           !dest ||
-          busy() ||
           !uris.length ||
           /^(recent|network):/.test(dest) ||
           uris.some((uri) => dest === uri || dest.startsWith(uri + "/"))
         )
           return;
         if (dest === "trash:///") {
-          if (!uris.some((uri) => uri.startsWith("trash:"))) execute({ action: "trash", uris, dropped: true });
+          if (!uris.some((uri) => uri.startsWith("trash:"))) execute({ action: "trash", uris });
           return;
         }
         const cut = internal ? !modifiers.ctrl : modifiers.shift;
@@ -286,7 +235,6 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
       },
     };
   }
-  const cancel = () => post("operation.cancel", null);
   return {
     editing,
     edit,
@@ -327,8 +275,9 @@ export function selection(files: Accessor<Entry[]>, location: Accessor<string | 
     recover,
     dropTarget,
     execute,
-    busy,
-    pending,
-    cancel,
+    jobs,
+    failures,
+    fail,
+    forgetFailure,
   };
 }

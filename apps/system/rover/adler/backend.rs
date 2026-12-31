@@ -309,6 +309,7 @@ struct Folder {
     entries: Vec<Entry>,
     error: Option<FolderError>,
     free: Option<String>,
+    trashless: bool,
 }
 
 fn breadcrumbs(folder: &File, root: Option<&File>) -> Vec<Place> {
@@ -360,6 +361,7 @@ fn read(folder: &File, out: &Sender) {
             entries,
             error,
             free,
+            trashless: !operations::has_trash(folder),
         },
     );
 }

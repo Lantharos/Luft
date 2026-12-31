@@ -1,4 +1,13 @@
-import { after, createEffect, createSignal, motion, onCleanup, type Accessor, type Child } from "@lantharos/adler";
+import {
+  after,
+  createEffect,
+  createSignal,
+  motion,
+  onCleanup,
+  type Accessor,
+  type Child,
+  type Style,
+} from "@lantharos/adler";
 import { Icon } from "../controls/icon.tsx";
 import { colors } from "../theme/colors.ts";
 import { t } from "../theme/locale.ts";
@@ -10,7 +19,7 @@ interface Action {
   run: () => void;
 }
 
-interface Notice {
+export interface ToastMessage {
   title: string;
   detail?: string;
   icon?: string;
@@ -18,9 +27,7 @@ interface Notice {
   timeout?: number;
 }
 
-export type ToastMessage = Notice | { activity: () => Child };
-
-function Message({ message, dismiss }: { message: Notice; dismiss: (action?: () => void) => void }) {
+function Message({ message, dismiss }: { message: ToastMessage; dismiss: (action?: () => void) => void }) {
   return (
     <view
       class="items-center min-w-0 gap-2 pl-4 pr-1.5 py-1.5"
@@ -64,63 +71,100 @@ function Message({ message, dismiss }: { message: Notice; dismiss: (action?: () 
   );
 }
 
-export function Toast(props: { current: Accessor<ToastMessage | null>; dismiss: () => void }) {
-  const duration = 150;
-  const { shown, leaving } = presence(props.current, duration);
+const LEAVES = 150;
+
+function Notice({ current, dismiss }: { current: Accessor<ToastMessage | null>; dismiss: () => void }) {
+  const { shown, leaving } = presence(current, LEAVES);
   return () => {
     const message = shown();
     if (!message) return;
-    const active = "activity" in message;
     const [hovered, hover] = createSignal(false);
     const [offset, move] = createSignal(0);
     const [dragging, drag] = createSignal(false);
-    const dismiss = (action?: () => void) => {
-      if (props.current() !== message) return;
-      props.dismiss();
+    const leave = (action?: () => void) => {
+      if (current() !== message) return;
+      dismiss();
       action?.();
     };
-    if (!active)
-      createEffect(() => {
-        if (!hovered() && !dragging() && !leaving()) onCleanup(after(message.timeout ?? 5000, dismiss));
-      });
+    createEffect(() => {
+      if (!hovered() && !dragging() && !leaving()) onCleanup(after(message.timeout ?? 5000, leave));
+    });
     return (
-      <view class="absolute left-3 right-3 bottom-3 justify-center">
-        <view
-          class="min-w-0 bg-popup text-text"
-          style={() => ({
-            ...enter(0, 10, 0.985, 220),
-            maxWidth: "100%",
-            width: active ? 476 : undefined,
-            radius: active ? 18 : 22,
-            boxShadow: { y: 5, blur: 18, color: "#00000038" },
-            x: offset(),
-            y: leaving() && motion() === "full" ? 8 : 0,
-            opacity: leaving() ? 0 : 1 - Math.min(0.7, Math.abs(offset()) / 200),
-            settle: dragging() ? "follow" : "smooth",
-            settleDuration: dragging() ? 0 : leaving() ? duration : motion() === "full" ? 220 : 120,
-          })}
-          onHover={hover}
-          onDrag={
-            active
-              ? undefined
-              : {
-                  start: () => drag(true),
-                  move: (dx) => move(dx),
-                  end: () => {
-                    drag(false);
-                    if (Math.abs(offset()) >= 64) dismiss();
-                    else move(0);
-                  },
-                  cancel: () => {
-                    drag(false);
-                    move(0);
-                  },
-                }
-          }
-        >
-          {active ? message.activity() : <Message message={message} dismiss={dismiss} />}
-        </view>
+      <view
+        class="min-w-0 bg-popup text-text"
+        style={() => ({
+          ...rise(leaving()),
+          radius: 22,
+          x: offset(),
+          opacity: leaving() ? 0 : 1 - Math.min(0.7, Math.abs(offset()) / 200),
+          settle: dragging() ? "follow" : "smooth",
+          settleDuration: dragging() ? 0 : settling(leaving()),
+        })}
+        onHover={hover}
+        onDrag={{
+          start: () => drag(true),
+          move: (dx) => move(dx),
+          end: () => {
+            drag(false);
+            if (Math.abs(offset()) >= 64) leave();
+            else move(0);
+          },
+          cancel: () => {
+            drag(false);
+            move(0);
+          },
+        }}
+      >
+        <Message message={message} dismiss={leave} />
       </view>
     );
   };
+}
+
+function Activity({ current }: { current: Accessor<(() => Child) | null> }) {
+  const { shown, leaving } = presence(current, LEAVES);
+  return () => {
+    const activity = shown();
+    return (
+      activity && (
+        <view
+          class="min-w-0 flex-col bg-popup text-text"
+          style={() => ({
+            ...rise(leaving()),
+            width: 476,
+            radius: 18,
+            opacity: leaving() ? 0 : 1,
+            settle: "smooth",
+            settleDuration: settling(leaving()),
+          })}
+        >
+          {activity()}
+        </view>
+      )
+    );
+  };
+}
+
+const settling = (leaving: boolean) => (leaving ? LEAVES : motion() === "full" ? 220 : 120);
+const rise = (leaving: boolean): Style => ({
+  ...enter(0, 10, 0.985, 220),
+  maxWidth: "100%",
+  boxShadow: { y: 5, blur: 18, color: "#00000038" },
+  y: leaving && motion() === "full" ? 8 : 0,
+});
+
+interface ToastProps {
+  current: Accessor<ToastMessage | null>;
+  dismiss: () => void;
+  /** Work that goes on, shown below the message for as long as it lasts. */
+  activity?: Accessor<(() => Child) | null>;
+}
+
+export function Toast({ current, dismiss, activity }: ToastProps) {
+  return (
+    <view class="absolute left-3 right-3 bottom-3 flex-col items-center gap-2">
+      <Notice current={current} dismiss={dismiss} />
+      {activity && <Activity current={activity} />}
+    </view>
+  );
 }

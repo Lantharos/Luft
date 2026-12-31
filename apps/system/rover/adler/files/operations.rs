@@ -1,8 +1,6 @@
-use std::cell::RefCell;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Component, Path, PathBuf};
-use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gio::prelude::*;
@@ -10,7 +8,7 @@ use gio::{Cancellable, File, FileCopyFlags, FileCreateFlags, FileQueryInfoFlags,
 use serde::Deserialize;
 
 use crate::Sender;
-use rover_lib::transfers::{Activity, Control, OperationType, Resolution, Transfer};
+use rover_lib::transfers::{Activity, OperationType, Transfer};
 
 #[path = "archive.rs"]
 mod archive;
@@ -18,12 +16,17 @@ mod archive;
 mod history;
 #[path = "../../desktop/src/files/identity.rs"]
 mod identity;
+#[path = "jobs.rs"]
+mod jobs;
+#[path = "removal.rs"]
+mod removal;
 #[path = "../../desktop/src/files/transfer/seen.rs"]
 mod seen;
 #[path = "transfer.rs"]
 mod transfer;
-#[path = "trash.rs"]
-mod trash;
+
+pub(super) use jobs::worker;
+pub(super) use removal::has_trash;
 
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "camelCase")]
@@ -63,12 +66,15 @@ enum Command {
     },
     Trash {
         uris: Vec<String>,
-        #[serde(default)]
-        dropped: bool,
+    },
+    /// Deletes files where they are, for places without a trash.
+    Delete {
+        uris: Vec<String>,
     },
     Restore {
         uris: Vec<String>,
     },
+    /// Deletes files that are in the trash.
     Empty {
         uris: Vec<String>,
     },
@@ -76,6 +82,8 @@ enum Command {
 
 #[derive(Debug)]
 enum Failure {
+    /// These have no trash to go to.
+    Trashless,
     Message(&'static str),
     Io(glib::Error),
     Transfer(String),
@@ -165,6 +173,7 @@ const COPY: FileCopyFlags = FileCopyFlags::NOFOLLOW_SYMLINKS;
 const LINK: FileQueryInfoFlags = FileQueryInfoFlags::NOFOLLOW_SYMLINKS;
 
 struct Job {
+    id: u32,
     record: history::Record,
     cancel: Cancellable,
     out: Sender,
@@ -197,7 +206,7 @@ impl Job {
             None
         };
         self.out
-            .send("operation.progress", &(name.as_deref(), fraction));
+            .send("operation.step", &(self.id, name.as_deref(), fraction));
     }
 
     fn begin(&mut self, kind: OperationType, count: usize) {
@@ -328,52 +337,10 @@ impl Job {
                     selected.push(result.uri().into());
                 }
             }
-            Command::Trash { uris, dropped } => {
-                let mut denied = Vec::new();
-                for uri in uris {
-                    let file = if dropped {
-                        let file = File::for_uri(&uri);
-                        if file.has_uri_scheme("trash") {
-                            return Err(Failure::Message("rover-files-invalid-source"));
-                        }
-                        check_folder(&parent(&file)?)?;
-                        file
-                    } else {
-                        item(folder, &uri)?
-                    };
-                    self.progress(&file, 0, 0);
-                    self.check()?;
-                    if file.is_native() {
-                        let target = rover_lib::put_or_defer(&local(&file)?, &mut denied)
-                            .map_err(Failure::Transfer)?;
-                        self.record.trashed(target);
-                    } else {
-                        file.trash(Some(&self.cancel))?;
-                    }
-                }
-                self.check()?;
-                for trashed in rover_lib::put_denied(&denied).map_err(Failure::Transfer)? {
-                    self.record.trashed(Some(trashed));
-                }
-            }
-            Command::Restore { uris } => {
-                for uri in uris {
-                    let file = item(folder, &uri)?;
-                    self.progress(&file, 0, 0);
-                    let path = trash::restore(&file, &self.cancel)?;
-                    self.record.created(&File::for_path(path));
-                }
-            }
-            Command::Empty { uris } => {
-                for uri in uris {
-                    let file = item(folder, &uri)?;
-                    if !folder.equal(&File::for_uri("trash:///")) {
-                        return Err(Failure::Message("rover-files-invalid-source"));
-                    }
-                    self.progress(&file, 0, 0);
-                    file.delete(Some(&self.cancel))?;
-                }
-            }
+            Command::Trash { uris } => self.trash(&uris)?,
+            Command::Delete { uris } => self.delete(&uris)?,
+            Command::Restore { uris } => return self.restore(&uris),
+            Command::Empty { uris } => self.empty(&uris)?,
         }
         Ok(selected)
     }
@@ -387,134 +354,4 @@ fn check_folder(folder: &File) -> Result<()> {
         return Err(Failure::Message("rover-files-invalid-source"));
     }
     Ok(())
-}
-
-pub(super) fn worker(out: Sender) -> impl FnMut(&str, &str, &File) -> bool {
-    let history = Rc::new(RefCell::new(history::History::default()));
-    let active = Rc::new(RefCell::new(None::<(Cancellable, Option<Control>)>));
-    move |topic, json, folder| {
-        if let Some((cancel, engine)) = &*active.borrow() {
-            match topic {
-                "operation.cancel" => {
-                    if let Some(engine) = engine {
-                        engine.cancel();
-                    }
-                    cancel.cancel();
-                    return true;
-                }
-                "operation.pause" => {
-                    if let Some(engine) = engine {
-                        engine.paused(json == "true");
-                    }
-                    return true;
-                }
-                "operation.resolve" => {
-                    if let Some(engine) = engine
-                        && let Ok((resolution, all)) =
-                            serde_json::from_str::<(Resolution, bool)>(json)
-                    {
-                        engine.decide(resolution, all);
-                    }
-                    return true;
-                }
-                _ => {}
-            }
-        }
-        if topic != "operation" {
-            return false;
-        }
-        if active.borrow().is_some() {
-            return true;
-        }
-        let out = out.clone();
-        let active = active.clone();
-        let history = history.clone();
-        let cancel = Cancellable::new();
-        out.send("operation.progress", &(None::<String>, None::<f64>));
-        let target = folder.clone();
-        let command = serde_json::from_str(json);
-        let extracting = matches!(&command, Ok(Command::Extract { .. }));
-        let engine = matches!(
-            &command,
-            Ok(Command::Transfer { .. }
-                | Command::Undo
-                | Command::Redo
-                | Command::Compress { .. }
-                | Command::Extract { .. })
-        )
-        .then(|| {
-            let sender = out.clone();
-            Transfer::new(move |op| {
-                if let Some(end) = op.completed_at {
-                    sender.send("operation.finished", &serde_json::json!({
-                        "status": op.status, "phase": op.phase, "opType": op.op_type,
-                        "destinationLabel": op.destination_label, "duration": end - op.started_at,
-                        "leftOut": op.left_out, "totalItems": op.total_items,
-                        "full": op.full.as_ref().map(|path| File::for_path(path).uri().to_string()),
-                    }));
-                } else {
-                    sender.send("operation.transfer", op);
-                }
-            })
-        });
-        active.replace(Some((
-            cancel.clone(),
-            engine.as_ref().map(Transfer::control),
-        )));
-        glib::MainContext::ref_thread_default().spawn_local(async move {
-            let job_cancel = cancel.clone();
-            let mut job = Job {
-                record: history::Record::default(),
-                cancel,
-                out: out.clone(),
-                update: Instant::now(),
-                engine,
-                activity: None,
-                index: 0,
-                grouped: false,
-            };
-            let mut stacks = history.take();
-            let (stacks, result) = gio::spawn_blocking(move || {
-                let result = command
-                    .map_err(|_| Failure::Message("rover-files-invalid-source"))
-                    .and_then(|cmd| {
-                        check_folder(&target)?;
-                        stacks.run(&mut job, &target, cmd)
-                    });
-                if let Some(activity) = job.activity.take() {
-                    let status = result.as_ref().map(|_| ()).map_err(|error| match error {
-                        Failure::Io(e) => e.message().to_string(),
-                        Failure::Message(id) => id.to_string(),
-                        Failure::Transfer(e) => e.clone(),
-                    });
-                    activity.finish(status);
-                }
-                (stacks, result)
-            })
-            .await
-            .expect("file operation worker");
-            out.send("operation.history", &stacks.state());
-            history.replace(stacks);
-            active.take();
-            let reversible = matches!(result, Ok((_, true)));
-            let (items, error) = match result {
-                Ok((items, _)) => (items, None),
-                Err(Failure::Transfer(_)) if job_cancel.is_cancelled() => (Vec::new(), None),
-                Err(Failure::Transfer(error)) => (Vec::new(), Some(error)),
-                Err(Failure::Message(id)) => (Vec::new(), Some(id.to_string())),
-                Err(Failure::Io(error))
-                    if job_cancel.is_cancelled() || error.matches(gio::IOErrorEnum::Cancelled) =>
-                {
-                    (Vec::new(), None)
-                }
-                Err(Failure::Io(error)) => (Vec::new(), Some(error.message().to_owned())),
-            };
-            out.send("operation.transfer", &serde_json::Value::Null);
-            out.send("operation.done", &(&items, &error, reversible));
-            if extracting && error.is_none() && !items.is_empty() {
-                archive::offer_apps(out, items);
-            }
-        });
-        true
-    }
 }

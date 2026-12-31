@@ -72,7 +72,7 @@ export function followServers(app: Browser) {
       wait(null);
       const message = failure[0] || t("rover-connect-invalid-address");
       if (closeConnect) report(message);
-      else app.ask({ type: "error", message });
+      else app.fail(message);
     });
   });
   createEffect(() => {

@@ -8,7 +8,7 @@ use gio::prelude::*;
 use gio::{File, glib};
 
 use super::super::inspect;
-use super::{Command, Failure, Job, Result, item, local, parent, publish, renamed, trash};
+use super::{Failure, Job, Result, item, local, parent, publish, removal, renamed};
 
 const STALE: &str = "rover-history-changed";
 
@@ -130,7 +130,7 @@ impl Step {
                 origin.check()?;
                 let file = File::for_path(&origin.path);
                 job.progress(&file, 0, 0);
-                let target = trash::put(&file, &job.cancel)?.ok_or(Failure::Message(STALE))?;
+                let target = removal::put(&file, &job.cancel)?.ok_or(Failure::Message(STALE))?;
                 Ok(Self::Restore(Stamp::read(target.file.clone())?, target))
             }
             Self::Restore(stamp, trashed) => {
@@ -153,7 +153,7 @@ pub(super) struct Record(
     Option<(rover_lib::transfers::Change, Vec<Stamp>)>,
 );
 impl Record {
-    fn is_empty(&self) -> bool {
+    pub(super) fn is_empty(&self) -> bool {
         self.0.is_empty() && self.1.is_none()
     }
 
@@ -224,80 +224,92 @@ pub(super) fn rename(
     Ok(selected)
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum Way {
+    Undo,
+    Redo,
+}
+
+/// What can be undone and redone. One of these runs at a time, beside any other work.
 #[derive(Default)]
 pub(super) struct History {
     undo: Vec<Record>,
     redo: Vec<Record>,
+    replaying: bool,
 }
 
 impl History {
-    pub(super) fn run(
-        &mut self,
-        job: &mut Job,
-        folder: &File,
-        command: Command,
-    ) -> Result<(Vec<String>, bool)> {
-        match command {
-            Command::Undo => Self::replay(job, &mut self.undo, &mut self.redo),
-            Command::Redo => Self::replay(job, &mut self.redo, &mut self.undo),
-            other => {
-                let result = job.run(folder, other);
-                let reversible = !job.record.is_empty();
-                if result.is_ok() || reversible {
-                    self.redo.clear();
-                }
-                if reversible {
-                    self.undo.push(std::mem::take(&mut job.record));
-                    if self.undo.len() > 100 {
-                        self.undo.remove(0);
-                    }
-                }
-                result.map(|items| (items, reversible))
-            }
+    pub(super) fn add(&mut self, record: Record) {
+        self.undo.push(record);
+        if self.undo.len() > 100 {
+            self.undo.remove(0);
         }
     }
-    fn replay(
-        job: &mut Job,
-        from: &mut Vec<Record>,
-        to: &mut Vec<Record>,
-    ) -> Result<(Vec<String>, bool)> {
-        let Some(mut record) = from.pop() else {
-            return Ok((Vec::new(), false));
+
+    pub(super) fn forget_undone(&mut self) {
+        self.redo.clear();
+    }
+
+    pub(super) fn begin(&mut self, way: Way) -> Option<Record> {
+        if self.replaying {
+            return None;
+        }
+        let record = match way {
+            Way::Undo => self.undo.pop(),
+            Way::Redo => self.redo.pop(),
+        }?;
+        self.replaying = true;
+        Some(record)
+    }
+
+    /// Takes back what is left of a record that was replayed, and what brings back the rest.
+    pub(super) fn replayed(&mut self, way: Way, left: Record, reversed: Record) {
+        self.replaying = false;
+        let (from, to) = match way {
+            Way::Undo => (&mut self.undo, &mut self.redo),
+            Way::Redo => (&mut self.redo, &mut self.undo),
         };
-        let mut reversed = Record::default();
-        let mut result = Ok(Vec::new());
-        if let Some((mut change, stamps)) = record.1.take() {
-            for stamp in stamps {
-                stamp.check()?;
-            }
-            job.check()?;
-            let (inverse, status) = change.reverse(&job.engine.as_ref().unwrap().control());
-            record.transferred(change);
-            reversed.transferred(inverse);
-            result = status.map(|()| Vec::new()).map_err(Failure::Transfer);
-        }
-        while let Some(step) = record.0.pop() {
-            match step.apply(job) {
-                Ok(inverse) => reversed.0.push(inverse),
-                Err(error) => {
-                    if !matches!(error, Failure::Message(STALE)) {
-                        record.0.push(step);
-                    }
-                    result = Err(error);
-                    break;
-                }
-            }
-        }
-        if !record.is_empty() {
-            from.push(record);
-        }
-        let reversible = !reversed.is_empty();
-        if reversible {
-            to.push(reversed);
-        }
-        result.map(|items| (items, reversible))
+        from.extend(Some(left).filter(|record| !record.is_empty()));
+        to.extend(Some(reversed).filter(|record| !record.is_empty()));
     }
+
     pub(super) fn state(&self) -> (bool, bool) {
-        (!self.undo.is_empty(), !self.redo.is_empty())
+        (
+            !self.replaying && !self.undo.is_empty(),
+            !self.replaying && !self.redo.is_empty(),
+        )
     }
+}
+
+/// Takes the steps of a record back one by one, and answers what is left of it, what brings the
+/// rest back and how it went.
+pub(super) fn replay(job: &mut Job, mut record: Record) -> (Record, Record, Result<()>) {
+    let mut reversed = Record::default();
+    let mut result = Ok(());
+    if let Some((mut change, stamps)) = record.1.take() {
+        if let Err(error) = stamps
+            .iter()
+            .try_for_each(Stamp::check)
+            .and_then(|()| job.check())
+        {
+            return (record, reversed, Err(error));
+        }
+        let (inverse, status) = change.reverse(&job.engine.as_ref().unwrap().control());
+        record.transferred(change);
+        reversed.transferred(inverse);
+        result = status.map_err(Failure::Transfer);
+    }
+    while let Some(step) = record.0.pop() {
+        match step.apply(job) {
+            Ok(inverse) => reversed.0.push(inverse),
+            Err(error) => {
+                if !matches!(error, Failure::Message(STALE)) {
+                    record.0.push(step);
+                }
+                result = Err(error);
+                break;
+            }
+        }
+    }
+    (record, reversed, result)
 }

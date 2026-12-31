@@ -3,7 +3,7 @@ use std::sync::mpsc::{self, Receiver};
 
 use super::{History, Step, revert};
 use crate::files::operations::{Decision, OperationPhase, OperationsQueue};
-use crate::files::transfer;
+use crate::files::{transfer, trash};
 use crate::l10n::L10N;
 use luft_i18n::t;
 
@@ -68,7 +68,54 @@ impl Control {
     }
 }
 
+impl Change {
+    /// Runs something that records what it did, and keeps that, even when it failed partway.
+    fn record(
+        &mut self,
+        control: &Control,
+        work: impl FnOnce(&OperationsQueue, &History) -> Result<(), String>,
+    ) -> Result<(), String> {
+        let history = History::new(Default::default(), control.0.clone());
+        let result = work(&control.0, &history);
+        if let Some(record) = history.inner.stacks.lock().undo.pop() {
+            self.0 = record.steps;
+        }
+        result
+    }
+
+    fn created(&self) -> impl Iterator<Item = &PathBuf> {
+        self.0.iter().filter_map(|step| match step {
+            Step::Created(path) => Some(path),
+            _ => None,
+        })
+    }
+}
+
 impl Transfer {
+    pub fn trash(&self, paths: Vec<String>, change: &mut Change) -> Result<(), String> {
+        change.record(&self.control, |queue, history| {
+            trash::move_to_trash(paths, queue, history)
+        })
+    }
+
+    /// Puts items back where they were, and answers where that is.
+    pub fn restore(&self, items: Vec<String>, change: &mut Change) -> Result<Vec<PathBuf>, String> {
+        change.record(&self.control, |queue, history| {
+            trash::restore(items, queue, history)
+        })?;
+        Ok(change.created().cloned().collect())
+    }
+
+    /// Deletes items that are in a trash.
+    pub fn empty(&self, items: Vec<String>) -> Result<(), String> {
+        trash::delete_permanently(items, &self.control.0)
+    }
+
+    /// Deletes files where they are, without a trash.
+    pub fn delete(&self, paths: Vec<String>) -> Result<(), String> {
+        trash::delete_items(paths, &self.control.0)
+    }
+
     pub fn new(notify: impl Fn(&Operation) + Send + Sync + 'static) -> Self {
         let (sender, finished) = mpsc::channel();
         let queue = OperationsQueue::observed(move |op| {
@@ -106,21 +153,20 @@ impl Transfer {
         moving: bool,
         change: &mut Change,
     ) -> Result<Vec<PathBuf>, String> {
-        let queue = &self.control.0;
-        let history = History::new(Default::default(), queue.clone());
         let target = PathBuf::from(&destination);
-        if moving {
-            transfer::move_items(sources, destination, queue, &history)?;
-        } else {
-            transfer::copy_items(sources, destination, queue, &history)?;
-        }
-        self.finished
-            .recv()
-            .map_err(|_| t!(L10N, "rover-operations-cancelled"))?;
-        if let Some(record) = history.inner.stacks.lock().undo.pop() {
-            change.0 = record.steps;
-        }
-        let operation = queue
+        change.record(&self.control, |queue, history| {
+            if moving {
+                transfer::move_items(sources, destination, queue, history)?;
+            } else {
+                transfer::copy_items(sources, destination, queue, history)?;
+            }
+            self.finished
+                .recv()
+                .map_err(|_| t!(L10N, "rover-operations-cancelled"))
+        })?;
+        let operation = self
+            .control
+            .0
             .operations()
             .into_iter()
             .next()
@@ -132,12 +178,9 @@ impl Transfer {
             Ok(operation.created.into_iter().map(PathBuf::from).collect())
         } else {
             Ok(change
-                .0
-                .iter()
-                .filter_map(|step| match step {
-                    Step::Created(path) if path.parent() == Some(&target) => Some(path.clone()),
-                    _ => None,
-                })
+                .created()
+                .filter(|path| path.parent() == Some(&target))
+                .cloned()
                 .collect())
         }
     }

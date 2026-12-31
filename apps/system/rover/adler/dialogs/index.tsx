@@ -1,6 +1,6 @@
+import { createMemo } from "@lantharos/adler";
 import { Button, ConfirmDialog, Dialog, DialogLayer, t } from "@luft/kontur";
 import { QuickLook } from "../details/quicklook.tsx";
-import { conflict } from "../files/progress.tsx";
 import type { DialogState } from "../files/state.ts";
 import type { Browser } from "../model.ts";
 import { Compress } from "./compress.tsx";
@@ -12,14 +12,29 @@ import { File } from "./properties/file.tsx";
 import { Several } from "./properties/several.tsx";
 import { RenameMany } from "./rename.tsx";
 
+function Failed({ message, onClose }: { message: string; onClose: () => void }) {
+  return (
+    <Dialog
+      title={t("rover-operation-failed")}
+      onClose={onClose}
+      actions={<Button primary label={t("ui-dialog-done")} onClick={onClose} />}
+    >
+      <view class="text-body text-muted">{message.startsWith("rover-") ? t(message) : message}</view>
+    </Dialog>
+  );
+}
+
 export function FileDialogs({ app }: { app: Browser }) {
+  const asking = createMemo(() => app.jobs().find((job) => job.transfer()?.conflict));
   return (
     <DialogLayer
       current={() => {
-        const op = conflict();
-        if (op) return () => <Conflict app={app} op={op} />;
         const state = app.dialog();
-        return state && (() => render(state));
+        if (state) return () => render(state);
+        const job = asking();
+        if (job) return () => <Conflict app={app} job={job} />;
+        const [message] = app.failures();
+        return message ? () => <Failed message={message} onClose={app.forgetFailure} /> : null;
       }}
     />
   );
@@ -31,30 +46,18 @@ export function FileDialogs({ app }: { app: Browser }) {
     if (state.type === "drive") return <Drive app={app} drive={state.drive} />;
     if (state.type === "inspect")
       return state.preview ? <QuickLook app={app} entry={state.entry} /> : <File app={app} entry={state.entry} />;
-    if (state.type === "error")
-      return (
-        <Dialog
-          title={t("rover-operation-failed")}
-          onClose={app.close}
-          actions={<Button primary label={t("ui-dialog-done")} onClick={app.close} />}
-        >
-          <view class="text-body text-muted">
-            {state.message.startsWith("rover-") ? t(state.message) : state.message}
-          </view>
-        </Dialog>
-      );
-    if (state.type === "empty")
+    if (state.type === "empty" || state.type === "delete") {
+      const all = state.type === "empty" && state.all;
       return (
         <ConfirmDialog
-          title={
-            state.all ? t("rover-empty-trash-title") : t("rover-delete-forever-title", { count: state.uris.length })
-          }
-          detail={t(state.all ? "rover-empty-trash-description" : "rover-delete-forever-description")}
-          action={t(state.all ? "rover-empty-trash" : "rover-delete-forever-confirm")}
-          onConfirm={() => app.execute({ action: "empty", uris: state.uris })}
+          title={all ? t("rover-empty-trash-title") : t("rover-delete-forever-title", { count: state.uris.length })}
+          detail={t(all ? "rover-empty-trash-description" : "rover-delete-forever-description")}
+          action={t(all ? "rover-empty-trash" : "rover-delete-forever-confirm")}
+          onConfirm={() => app.execute({ action: state.type, uris: state.uris })}
           onClose={app.close}
         />
       );
+    }
     return <Name app={app} edit={state} />;
   }
 }

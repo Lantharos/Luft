@@ -66,6 +66,8 @@ interface Folder {
   entries: Entry[];
   error: { kind: "denied" | "missing" } | { kind: "other"; message: string } | null;
   free: string | null;
+  /** Whether what’s deleted here is gone for good. */
+  trashless: boolean;
 }
 
 export function label(place: Place) {
@@ -175,7 +177,7 @@ export function browser() {
     folder()?.address === "trash:///" ? folder()!.entries : undefined,
   );
   function emptyTrash() {
-    if (trashItems().length && !chosen.busy()) {
+    if (trashItems().length) {
       chosen.ask({ type: "empty", uris: trashItems().map((entry) => entry.uri), all: true });
     }
   }
@@ -199,7 +201,7 @@ export function browser() {
   const [found, showFound] = createSignal<Found | null>(null);
   const files = createMemo(() => found()?.entries() ?? matches());
   const sections = createMemo(() => (found() ? null : grouped().sections));
-  const chosen = selection(files, location);
+  const chosen = selection(files, location, () => !!folder()?.trashless);
   let reveal: { parent: string; uri: string } | undefined;
   function revealIn(parent: string, uri: string) {
     if (parent === location() && !query()) {

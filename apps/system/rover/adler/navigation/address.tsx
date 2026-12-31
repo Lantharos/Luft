@@ -51,8 +51,7 @@ export function Address({ id, app, tabs }: { id: symbol; app: Browser; tabs: Tab
   });
   createEffect(() => {
     const message = error()?.[0];
-    if (message !== undefined)
-      untrack(() => app.ask({ type: "error", message: message || t("rover-connect-invalid-address") }));
+    if (message !== undefined) untrack(() => app.fail(message || t("rover-connect-invalid-address")));
   });
   onKey((key) => {
     if (dialogOpen()) return;

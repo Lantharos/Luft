@@ -1,7 +1,7 @@
-import { createSignal, post } from "@lantharos/adler";
+import { createSignal, untrack } from "@lantharos/adler";
 import { bytes, Button, Checkbox, colors, Dialog, t } from "@luft/kontur";
 import { uri } from "../connections/state.tsx";
-import type { ConflictItem, Transfer } from "../files/progress.tsx";
+import type { ConflictItem, Job, Resolution } from "../files/jobs.ts";
 import { Art } from "../listing/art.tsx";
 import { when, type Browser } from "../model.ts";
 
@@ -44,20 +44,21 @@ function Side({ app, item, heading, newer }: SideProps) {
   );
 }
 
-export function Conflict({ app, op }: { app: Browser; op: Transfer }) {
-  const { source, target } = op.conflict!;
+export function Conflict({ app, job }: { app: Browser; job: Job }) {
+  const { opType, conflict } = untrack(job.transfer)!;
+  const { source, target } = conflict!;
   const merge = source.isDir && target.isDir;
   const [apply, toggle] = createSignal(false);
-  const resolve = (action: "merge" | "replace" | "skip" | "keepBoth") => post("operation.resolve", [action, apply()]);
+  const resolve = (resolution: Resolution) => job.resolve(resolution, apply());
   const changed = (item: ConflictItem) => item.modified ?? 0;
   return (
     <Dialog
       size="medium"
       title={t("rover-conflict-title", { kind: merge ? "folder" : "item", name: target.name })}
-      onClose={app.cancel}
+      onClose={job.cancel}
       actions={
         <>
-          <Button label={t("rover-conflict-stop")} onClick={app.cancel} />
+          <Button label={t("rover-conflict-stop")} onClick={job.cancel} />
           <view class="grow" />
           <Button label={t("rover-conflict-skip")} onClick={() => resolve("skip")} />
           <Button label={t("rover-conflict-keep-both")} onClick={() => resolve("keepBoth")} />
@@ -83,7 +84,7 @@ export function Conflict({ app, op }: { app: Browser; op: Transfer }) {
         <Side
           app={app}
           item={source}
-          heading={t(op.opType === "Move" ? "rover-conflict-moving" : "rover-conflict-copying")}
+          heading={t(opType === "Move" ? "rover-conflict-moving" : "rover-conflict-copying")}
           newer={changed(source) > changed(target)}
         />
       </view>

@@ -1,29 +1,24 @@
-export interface Span {
-  text: string;
-  strong?: boolean;
-  emphasis?: boolean;
-  code?: boolean;
-  href?: string;
-}
+import { tw } from "@lantharos/adler";
+import { RichText, Selectable, type TextPart } from "@luft/kontur";
 
 export interface Block {
   kind: "heading" | "paragraph" | "item" | "code" | "quote";
   /** How many lists it’s in. */
   depth?: number;
   number?: number;
-  spans: Span[];
+  spans: TextPart[];
 }
 
 const INDENT = 22;
 
-export const plain = (spans: Span[]) => spans.map(({ text }) => text).join("");
+export const plain = (spans: TextPart[]) => spans.map(({ text }) => text).join("");
 
 export const length = (blocks: Block[]) => blocks.reduce((sum, { spans }) => sum + plain(spans).length, 0);
 
 export const paragraph = (text: string): Block[] => (text ? [{ kind: "paragraph", spans: [{ text }] }] : []);
 
 function cut(block: Block, most: number): Block {
-  const spans: Span[] = [];
+  const spans: TextPart[] = [];
   let left = most;
   for (const span of block.spans) {
     if (span.text.length >= left) {
@@ -47,10 +42,6 @@ export function intro(blocks: Block[], most: number) {
   return kept.length ? kept : [...start, cut(blocks[end]!, most - length(start))];
 }
 
-function Text({ spans }: { spans: Span[] }) {
-  return <view>{plain(spans)}</view>;
-}
-
 function space({ kind }: Block, before?: Block) {
   if (!before) return 0;
   if (kind === "heading") return 18;
@@ -58,7 +49,7 @@ function space({ kind }: Block, before?: Block) {
 }
 
 function shape({ kind, depth = 0, number, spans }: Block) {
-  const text = <Text spans={spans} />;
+  const text = <RichText parts={spans} />;
   switch (kind) {
     case "heading":
       return (
@@ -96,12 +87,12 @@ function shape({ kind, depth = 0, number, spans }: Block) {
 /** Text its author formatted, such as a description or what’s new in a release. */
 export function Formatted({ blocks }: { blocks: Block[] }) {
   return (
-    <view class="flex-col text-label font-normal leading-[1.6]">
+    <Selectable style={tw("text-label font-normal leading-[1.6]")}>
       {blocks.map((block, index) => (
         <view class="flex-col" style={{ margin: [space(block, blocks[index - 1]), 0, 0, 0] }}>
           {shape(block)}
         </view>
       ))}
-    </view>
+    </Selectable>
   );
 }

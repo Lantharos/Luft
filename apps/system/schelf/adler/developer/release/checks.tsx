@@ -1,4 +1,5 @@
-import { colors, Dialog, Icon, openDialog, t } from "@luft/kontur";
+import { tw } from "@lantharos/adler";
+import { colors, Dialog, Icon, openDialog, Selectable, t } from "@luft/kontur";
 import { byConcern, readable, suggestedFix } from "../findings.ts";
 import type { CheckResult } from "../types.ts";
 import type { ReleaseDetails } from "./release.tsx";
@@ -25,7 +26,7 @@ export function Checks({ release }: { release: ReleaseDetails }) {
         const raw = !pairs && check.detail != null ? JSON.stringify(check.detail, null, 2) : null;
         return (
           <Dialog title={title} size="medium" onClose={close}>
-            <view class="flex-col gap-3">
+            <Selectable style={tw("gap-3")}>
               <view>{check.summary}</view>
               {fix && <view class="text-body text-muted">{t(fix)}</view>}
               {pairs?.map(([key, value]) => (
@@ -34,8 +35,8 @@ export function Checks({ release }: { release: ReleaseDetails }) {
                   <view class="grow w-0 text-body">{value}</view>
                 </view>
               ))}
-              {raw && <view class="text-body">{raw}</view>}
-            </view>
+              {raw && <view class="text-body font-mono">{raw}</view>}
+            </Selectable>
           </Dialog>
         );
       });

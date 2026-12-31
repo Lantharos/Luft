@@ -72,7 +72,9 @@ export function Loaded({ page, render }: { page: Query; render: (data: unknown) 
       {() =>
         problem() && (
           <view class="gap-3 items-center">
-            <view class="text-body text-muted grow min-w-0">{content() ? t("developer-offline-cached") : problem()}</view>
+            <view class="text-body text-muted grow min-w-0">
+              {content() ? t("developer-offline-cached") : problem()}
+            </view>
             <Button label={t("developer-try-again")} onClick={refresh} busy={loading} />
           </view>
         )

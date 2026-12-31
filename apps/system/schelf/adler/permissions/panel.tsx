@@ -55,9 +55,7 @@ function Options({ subject: key, name, close }: { subject: string; name: string;
       send();
     });
   }
-  const title = services
-    ? t("app-services-title", { name })
-    : t(launcher ? "app-name-and-icon" : "app-places");
+  const title = services ? t("app-services-title", { name }) : t(launcher ? "app-name-and-icon" : "app-places");
   return (
     <Dialog title={title} size="medium" onClose={close}>
       {() => {
@@ -85,9 +83,7 @@ function Options({ subject: key, name, close }: { subject: string; name: string;
             </view>
           );
         if ("own" in data) return <Customize desktop={key.slice("launcher/".length)} data={data} send={send} />;
-        return (
-          <Locations name={name} data={data} available={() => (value() as Places).available} send={send} />
-        );
+        return <Locations name={name} data={data} available={() => (value() as Places).available} send={send} />;
       }}
       {() => restart() && <Restart name={name} busy={() => pending() === "restart"} restart={() => send("restart")} />}
       {() => value() && error() && <view class="text-danger text-body">{error()}</view>}

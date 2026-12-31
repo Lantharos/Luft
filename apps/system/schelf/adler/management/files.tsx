@@ -7,11 +7,12 @@ import {
   feed,
   post,
   quit,
+  tw,
   untrack,
   windowAction,
   type AdlerNode,
 } from "@lantharos/adler";
-import { Button, bytes, colors, confirmsWithEnter, Dialog, Icon, Scroll, Spinner, t } from "@luft/kontur";
+import { Button, bytes, colors, confirmsWithEnter, Dialog, Icon, Scroll, Selectable, Spinner, t } from "@luft/kontur";
 import { completed } from "../store/actions.ts";
 import { confirm, remove } from "../store/review.tsx";
 import { Formatted, type Block } from "../product/formatted.tsx";
@@ -242,7 +243,7 @@ export function FileDetails() {
     <Dialog title={t("install-details")} onClose={() => showDetails(null)}>
       <view class="flex-col h-[250px] min-h-0">
         <Scroll>
-          <view class="flex-col gap-3">
+          <Selectable style={tw("gap-3")}>
             {file.summary && <view>{file.summary}</view>}
             {file.description && <Formatted blocks={file.description} />}
             {review(file)
@@ -276,7 +277,7 @@ export function FileDetails() {
               {file.license && fact("file-license", file.license)}
               {file.homepage && fact("app-website", file.homepage)}
             </view>
-          </view>
+          </Selectable>
         </Scroll>
       </view>
     </Dialog>
@@ -459,26 +460,30 @@ export function Parcel({ show }: { show: (item: Item) => void }) {
   const inspect = () => post("schelf.parcel", null);
   inspect();
   return confirmsWithEnter(
-    (<view class="flex-col grow min-h-0 p-7 pb-6 gap-5">
-      {() => {
-        const state = inspected();
-        if (!state)
+    (
+      <view class="flex-col grow min-h-0 p-7 pb-6 gap-5">
+        {() => {
+          const state = inspected();
+          if (!state)
+            return (
+              <view class="grow items-center justify-center">
+                <Spinner />
+              </view>
+            );
+          if (state.data) return Page({ file: state.data, show });
           return (
-            <view class="grow items-center justify-center">
-              <Spinner />
-            </view>
+            <>
+              {heading(installer()!.path.split("/").at(-1)!)}
+              <Scroll>
+                <Selectable>{line("circle-alert", state.error!, true)}</Selectable>
+              </Scroll>
+              <view class="justify-end">
+                <Button primary label={t("install-try-again")} onClick={inspect} />
+              </view>
+            </>
           );
-        if (state.data) return Page({ file: state.data, show });
-        return (
-          <>
-            {heading(installer()!.path.split("/").at(-1)!)}
-            <Scroll>{line("circle-alert", state.error!, true)}</Scroll>
-            <view class="justify-end">
-              <Button primary label={t("install-try-again")} onClick={inspect} />
-            </view>
-          </>
-        );
-      }}
-    </view>) as AdlerNode,
+        }}
+      </view>
+    ) as AdlerNode,
   );
 }

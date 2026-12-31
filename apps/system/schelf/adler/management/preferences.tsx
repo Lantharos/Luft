@@ -173,11 +173,7 @@ function Sandbox({ of, name, appImage }: { of: Settings; name: string; appImage:
         />
         {() => {
           const { reason } = of.state();
-          return (
-            reason && (
-              <view class="text-body text-muted px-1">{t("app-full-access-declared", { reason })}</view>
-            )
-          );
+          return reason && <view class="text-body text-muted px-1">{t("app-full-access-declared", { reason })}</view>;
         }}
         {() =>
           appImage &&

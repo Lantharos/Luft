@@ -167,7 +167,7 @@ For a modal window opened on behalf of another app, use `Role::Dialog` with the 
 
 An app can be one of three things:
 
-- **A window.** Use `windowAction("move")` when a title bar drag starts. The compositor handles the drag. The window buttons can call `windowAction("minimize")`, `windowAction("toggle-maximize")` and `quit()`. These actions work without listing other windows.
+- **A window.** Use `windowAction("move")` when a title bar drag starts. The compositor handles the drag. The window buttons can call `windowAction("minimize")`, `windowAction("toggle-maximize")` and `quit()`. These actions work without listing other windows. `windowFocused()` tells whether the app has the keyboard, so it can catch up on what changed while you were elsewhere.
 - **A layer-shell surface**, such as a panel or wallpaper. `hideLayer` takes it off the screen, and `showLayer` brings it back at a new size, exclusive zone and margin. `focusLayer` gives the keyboard to a `<layer>` that takes it on demand, and the layer’s `onBlur` runs once the keyboard goes elsewhere. Setting `keyboard` to `none` gives it back to the window that had it. `passive` lets clicks through along the top, right, bottom and left of a `<layer>`, by that many pixels, so it can draw past its own edge without covering what is behind.
 - **A lock screen**, which locks the session through `ext-session-lock-v1` until it calls `quit()`.
   - A lock screen that crashes leaves the session locked.

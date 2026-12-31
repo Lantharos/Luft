@@ -54,9 +54,7 @@ export function Listing({ page, version, show }: { page: Alternative; version?: 
       {existing ? (
         installed &&
         existing.block?.action !== "block" &&
-        app(installed).launchable && (
-          <Open record={existing} id={installed} primary={order == null || order <= 0} />
-        )
+        app(installed).launchable && <Open record={existing} id={installed} primary={order == null || order <= 0} />
       ) : locked(page.plan) ? (
         <Managed app />
       ) : (

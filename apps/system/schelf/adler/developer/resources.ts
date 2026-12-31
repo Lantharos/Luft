@@ -1,4 +1,4 @@
-import { createEffect, createSignal, displaysOn, feed, post, untrack } from "@lantharos/adler";
+import { createEffect, createSignal, displaysOn, feed, post, untrack, windowFocused } from "@lantharos/adler";
 import { t } from "@luft/kontur";
 
 export type Query = {
@@ -59,6 +59,9 @@ export function resource({ view, id, item, channel, days }: Query) {
   createEffect(() => {
     revision();
     if (displaysOn()) check();
+  });
+  createEffect(() => {
+    if (windowFocused()) untrack(check);
   });
   listen(
     () => request,

@@ -1,4 +1,14 @@
-import { app, copyText, createMemo, createSignal, open, textScale, type Accessor, type Child } from "@lantharos/adler";
+import {
+  app,
+  copyText,
+  createMemo,
+  createSignal,
+  open,
+  textScale,
+  tw,
+  type Accessor,
+  type Child,
+} from "@lantharos/adler";
 import {
   Button,
   bytes,
@@ -10,6 +20,7 @@ import {
   IconButton,
   NavTile,
   openDialog,
+  Selectable,
   t,
   Tiles,
 } from "@luft/kontur";
@@ -125,7 +136,7 @@ function Origin({ product, close }: { product: Product; close: () => void }) {
         </>
       }
     >
-      <view class="text-body text-muted">{detail}</view>
+      <Selectable style={tw("text-body text-muted")}>{detail}</Selectable>
     </Dialog>
   );
 }
@@ -195,7 +206,7 @@ function Facts({ product, close }: { product: Product; close: () => void }) {
   ];
   return (
     <Dialog title={t("app-details")} size="medium" onClose={close}>
-      <view class="flex-col gap-3.5">
+      <Selectable style={tw("gap-3.5")}>
         {facts.map(
           ([title, value]) =>
             value && (
@@ -210,7 +221,7 @@ function Facts({ product, close }: { product: Product; close: () => void }) {
               </view>
             ),
         )}
-      </view>
+      </Selectable>
     </Dialog>
   );
 }

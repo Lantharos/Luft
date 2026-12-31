@@ -1,4 +1,4 @@
-import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
+import { createEffect, createSignal, feed, post, tw, untrack } from "@lantharos/adler";
 import {
   Button,
   Dialog,
@@ -8,6 +8,7 @@ import {
   Loading,
   NavTile,
   openDialog,
+  Selectable,
   TextField,
   Tiles,
   t,
@@ -49,15 +50,13 @@ function remove(source: Source) {
 const inspect = ({ name, url, packages }: Source) =>
   openDialog((close) => (
     <Dialog title={name} onClose={close}>
-      <view class="text-body text-muted">{url}</view>
+      <Selectable style={tw("text-body text-muted")}>{url}</Selectable>
       <view class="text-body">{came(packages)}</view>
     </Dialog>
   ));
 
 const came = (packages: string[]) =>
-  packages.length
-    ? t("sources-installed-from", { packages: list.format(packages) })
-    : t("sources-remove-nothing");
+  packages.length ? t("sources-installed-from", { packages: list.format(packages) }) : t("sources-remove-nothing");
 
 export function AddSource() {
   if (sourceLocked() || unavailable()) return null;
@@ -172,13 +171,13 @@ function Adding({ leave }: { leave: () => void }) {
           {draft ? (
             <>
               <view class="text-muted">{t("source-trust-description")}</view>
-              <view class="flex-col gap-2">
+              <Selectable style={tw("gap-2")}>
                 {draft.sources.map((source) => (
                   <NavTile icon="layers" label={source.name} value={source.url} />
                 ))}
-              </view>
+              </Selectable>
               {!!draft.keys.length && (
-                <view class="flex-col gap-2">
+                <Selectable style={tw("gap-2")}>
                   <view>{t("source-trust-keys", { count: draft.keys.length })}</view>
                   {draft.keys.map(({ user, fingerprint }) => {
                     const [, owner = user, email] = user.match(/^(.+?)\s*<(.+)>$/) ?? [];
@@ -187,7 +186,7 @@ function Adding({ leave }: { leave: () => void }) {
                       <NavTile icon="key-round" label={owner} detail={[email, spaced].filter(Boolean).join("\n")} />
                     );
                   })}
-                </view>
+                </Selectable>
               )}
             </>
           ) : (

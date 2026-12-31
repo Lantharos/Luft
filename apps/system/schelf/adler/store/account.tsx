@@ -201,10 +201,7 @@ export function Account({ show, session }: { session: DeveloperSession; show: (i
                     </view>
                   )}
                   {count ? (
-                    <view
-                      class="flex-col"
-                      style={{ height: Math.min(270, count * 48) }}
-                    >
+                    <view class="flex-col" style={{ height: Math.min(270, count * 48) }}>
                       <Scroll>
                         {publishers.map((p) => (
                           <NavItem

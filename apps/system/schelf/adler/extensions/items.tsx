@@ -57,12 +57,7 @@ function sprite(item: Extract<PageItem, { type: "sprite" }>) {
   );
 }
 
-export function sections(
-  extension: Extension,
-  pages: PageSection[],
-  amounts: Amounts,
-  open: (key: string) => void,
-) {
+export function sections(extension: Extension, pages: PageSection[], amounts: Amounts, open: (key: string) => void) {
   const act = (control: string, value: boolean | number | string = true) => {
     if (!preview()) run("act", { id: extension.id, control, value });
   };

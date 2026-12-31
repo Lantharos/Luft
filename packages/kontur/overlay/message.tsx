@@ -1,5 +1,6 @@
-import type { Child } from "@lantharos/adler";
+import { tw, type Child } from "@lantharos/adler";
 import { Button } from "../controls/button.tsx";
+import { Selectable } from "../text/selectable.tsx";
 import { t } from "../theme/locale.ts";
 import { Dialog } from "./dialog.tsx";
 import { openDialog } from "./dialogs.tsx";
@@ -8,7 +9,7 @@ import { openDialog } from "./dialogs.tsx";
 export function showMessage(title: string, text: Child) {
   return openDialog((close) => (
     <Dialog title={title} onClose={close} actions={<Button label={t("ui-dialog-done")} primary onClick={close} />}>
-      <view class="text-body text-muted">{text}</view>
+      <Selectable style={tw("text-body text-muted")}>{text}</Selectable>
     </Dialog>
   ));
 }

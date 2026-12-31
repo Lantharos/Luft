@@ -1,4 +1,4 @@
-import { createMemo, createSignal, onKey, scheme, type Accessor } from "@lantharos/adler";
+import { createMemo, createSignal, onKey, type Accessor } from "@lantharos/adler";
 import { colors, DialogSurface, Icon, IconButton, openDialog, Spinner, Strip, t } from "@luft/kontur";
 import { picture } from "../store/pictures.ts";
 
@@ -88,23 +88,21 @@ function Shot({ url, height }: { url: string; height: Accessor<number> }) {
   );
 }
 
-/** Screenshots side by side, with the ones in the colours in use first. */
+/** Screenshots side by side. */
 export function Screenshots({ images }: { images: string[] }) {
   const [width, resize] = createSignal(0);
-  const mine = images.findIndex((url) => url.endsWith(`/${scheme()}.webp`));
-  const ordered = mine > 0 ? [images[mine]!, ...images.filter((_, index) => index !== mine)] : images;
   const height = createMemo(() => {
-    if (ordered.length > 1) return Math.round(Math.min(TALL, Math.max(200, width() * 0.6)));
-    const size = picture(ordered[0]!)()?.size;
+    if (images.length > 1) return Math.round(Math.min(TALL, Math.max(200, width() * 0.6)));
+    const size = picture(images[0]!)()?.size;
     return Math.round(Math.min(TALLEST, width() / (size ? size[0] / size[1] : USUAL)));
   });
   return (
     <view class="flex-col" onLayout={(span) => resize(span)}>
       <Strip
         bleed={EDGE}
-        items={ordered.map((url, index) => ({
+        items={images.map((url, index) => ({
           label: t("screenshots-numbered", { number: index + 1 }),
-          onClick: () => openDialog((close) => <Viewer images={ordered} first={index} close={close} />),
+          onClick: () => openDialog((close) => <Viewer images={images} first={index} close={close} />),
           content: <Shot url={url} height={height} />,
         }))}
       />

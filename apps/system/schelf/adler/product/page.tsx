@@ -1,4 +1,3 @@
-import { createMemo } from "@lantharos/adler";
 import { Failure, t } from "@luft/kontur";
 import type { Item, Section } from "../catalog.ts";
 import { About } from "./about.tsx";
@@ -19,17 +18,12 @@ interface ProductPageProps {
 
 export function ProductPage({ item, title, show, go, configure }: ProductPageProps) {
   const product = createProduct(item);
-  const images = createMemo(() => {
-    const own = product.item().screenshots;
-    const listed = own?.length ? own : product.page()?.screenshots?.map((shot) => shot.url);
-    return (listed ?? []).filter((url) => /^(https:\/\/|bundled:)/.test(url)).join("\n");
-  });
   return (
     <view class="flex-col gap-5">
       <Header product={product} onVisibility={(visible) => title(visible ? "" : product.item().name)} />
       <Notices product={product} show={show} />
       <Options product={product} configure={configure} />
-      {() => images() && <Screenshots images={images().split("\n")} />}
+      {() => !!product.images().length && <Screenshots images={product.images()} />}
       {() => {
         const reason = !product.record() && product.error();
         return reason ? (

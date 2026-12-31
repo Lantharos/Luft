@@ -28,7 +28,7 @@ function Get({ product }: { product: Product }) {
   };
 }
 
-function Actions({ product }: { product: Product }) {
+export function Actions({ product }: { product: Product }) {
   const { item, record, start } = product;
   const ready = createMemo(() => start().ready);
   const keys = createMemo(() => {

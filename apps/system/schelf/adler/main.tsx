@@ -208,7 +208,7 @@ function Store({ parcel }: { parcel: boolean }) {
               const updates = section === "updates" && !product && !query;
               return (
                 <Scroll
-                  fill={updates}
+                  fill={updates || !!query}
                   transition={navigation.transition()}
                   start={offset}
                   onOffset={navigation.scrolled}

@@ -1,4 +1,4 @@
-import { createMemo, post, untrack } from "@lantharos/adler";
+import { createMemo, post, scheme, untrack } from "@lantharos/adler";
 import { t } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
 import { installedRecord, launcher } from "../management/launcher.ts";
@@ -91,6 +91,15 @@ export function createProduct(base: Item) {
     const body = text.startsWith(summary() + "\n") ? text.slice(summary().length).trim() : text;
     return body === item().summary || body === item().name ? "" : body;
   });
+  const screenshots = createMemo(() => {
+    const own = item().screenshots;
+    const urls = own?.length ? own : (page()?.screenshots ?? []).map((shot) => shot.url);
+    const mine = (url: string) => Number(url.endsWith(`/${scheme()}.webp`));
+    return urls
+      .filter((url) => /^(https:\/\/|bundled:)/.test(url))
+      .sort((a, b) => mine(b) - mine(a))
+      .join("\n");
+  });
   return {
     id: base.id,
     item,
@@ -103,6 +112,8 @@ export function createProduct(base: Item) {
     developer,
     summary,
     description,
+    /** Its screenshots, the ones in the colours in use first. */
+    images: () => screenshots().split("\n").filter(Boolean),
     ask,
     error: createMemo(() => response()?.error),
     /** Whether the store and this computer have both answered. */

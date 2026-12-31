@@ -17,7 +17,7 @@ export function Endless({ ready, load, children }: EndlessProps) {
     if (near() && ready()) untrack(load);
   });
   return (
-    <view class="flex-col">
+    <view class="flex-col grow">
       <view class="absolute" style={{ inset: [null, 0, 0, 0], height: AHEAD }} onVisibility={approach} />
       {children}
     </view>

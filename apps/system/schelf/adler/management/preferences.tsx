@@ -129,7 +129,7 @@ function Desktop({ of }: { of: Settings }) {
   );
 }
 
-function askFullAccess(name: string, allow: () => void) {
+function askFullAccess(name: string, reason: string | undefined, allow: () => void) {
   openDialog((close) => (
     <Dialog
       title={t("app-full-access-consent-title", { name })}
@@ -149,6 +149,7 @@ function askFullAccess(name: string, allow: () => void) {
         </>
       }
     >
+      {reason && <view class="text-body text-muted">{t("app-full-access-declared", { reason })}</view>}
       <Abilities rows={permissions({ fullAccess: true })} />
     </Dialog>
   ));
@@ -166,10 +167,18 @@ function Sandbox({ of, name, appImage }: { of: Settings; name: string; appImage:
           checked={full}
           disabled={() => !!preview()}
           onChange={(on) => {
-            if (on) askFullAccess(name, () => of.change("fullAccess", true));
+            if (on) askFullAccess(name, of.state().reason, () => of.change("fullAccess", true));
             else of.change("fullAccess", false);
           }}
         />
+        {() => {
+          const { reason } = of.state();
+          return (
+            reason && (
+              <view class="text-body text-muted px-1">{t("app-full-access-declared", { reason })}</view>
+            )
+          );
+        }}
         {() =>
           appImage &&
           !full() && (
@@ -216,7 +225,7 @@ function Preferences({ target, close }: { target: Target; close: () => void }) {
     wait(setting ?? "loading");
     fail("");
     if (setting) ask({ [setting]: on! });
-    post("schelf.preferences", { key, setting, on });
+    post(setting === "restart" ? "activate:schelf.preferences" : "schelf.preferences", { key, setting, on });
   };
   const last = untrack(preferences);
   createEffect(() => {
@@ -228,7 +237,7 @@ function Preferences({ target, close }: { target: Target; close: () => void }) {
     fail(reply.error ?? "");
     wait("");
     if (first && wantsFullAccess && reply.data && !reply.data.fullAccess && !untrack(preview))
-      untrack(() => askFullAccess(name, () => change("fullAccess", true)));
+      untrack(() => askFullAccess(name, reply.data!.reason, () => change("fullAccess", true)));
   });
   change();
   const settings: Settings = {

@@ -145,6 +145,22 @@ impl Feed for Bridge {
         std::mem::take(&mut self.frames)
     }
 
+    /// A topic that starts with `activate:` gets an activation token in its value, for opening
+    /// another app.
+    fn receive_with_activation(
+        &mut self,
+        topic: &str,
+        json: &str,
+        token: &mut dyn FnMut() -> Option<String>,
+    ) -> bool {
+        let Some(topic) = topic.strip_prefix("activate:") else {
+            return self.receive(topic, json);
+        };
+        let mut value: serde_json::Value = serde_json::from_str(json).expect("the posted value");
+        value["token"] = token().into();
+        self.receive(topic, &value.to_string())
+    }
+
     fn receive(&mut self, topic: &str, json: &str) -> bool {
         if topic == "window.keep" {
             if let Some(changes) = &self.changes {

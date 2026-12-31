@@ -46,7 +46,7 @@ pub enum Fetched<T> {
 
 /// The store the developer view talks to. Debug builds take another one from
 /// `SCHELF_API`, as the schelf command does, to develop against a stand-in.
-fn origin() -> String {
+pub fn store_origin() -> String {
     #[cfg(debug_assertions)]
     if let Ok(origin) = std::env::var("SCHELF_API") {
         return origin.trim_end_matches('/').to_owned();
@@ -61,7 +61,7 @@ pub fn ask<S>(
     let Some(token) = invited::token()? else {
         return Ok(Fetched::SignedOut);
     };
-    Ok(match call(&Dashboard::new(&origin(), &token)) {
+    Ok(match call(&Dashboard::new(&store_origin(), &token)) {
         Ok(json) => Fetched::Ready {
             data: Store {
                 json: json.raw,

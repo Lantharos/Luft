@@ -1,8 +1,9 @@
-import { app, feed, launch, post } from "@lantharos/adler";
+import { app, feed } from "@lantharos/adler";
 import { Button, t } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
 import { locked, Managed } from "../permissions/policy.tsx";
 import { confirm } from "../store/review.tsx";
+import { Open } from "./open.tsx";
 import { desktop, inventory, preview, type Product } from "../store/data.ts";
 
 type Alternative = Product & { listing: Item; plan: string };
@@ -54,10 +55,7 @@ export function Listing({ page, version, show }: { page: Alternative; version?: 
         installed &&
         existing.block?.action !== "block" &&
         app(installed).launchable && (
-          <Button
-            label={t("app-open")}
-            onClick={() => (existing.desktop && !preview() ? post("schelf.launch", existing.key) : launch(installed))}
-          />
+          <Open record={existing} id={installed} primary={order == null || order <= 0} />
         )
       ) : locked(page.plan) ? (
         <Managed app />

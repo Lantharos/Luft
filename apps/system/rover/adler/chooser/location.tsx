@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onKey, post, type Accessor } from "@lantharos/adler";
+import { createEffect, createSignal, onKey, post, shortcutKey, type Accessor } from "@lantharos/adler";
 import { focus, focused, textFocused, dialogOpen, HistoryButtons, ToolbarButton, t } from "@luft/kontur";
 import { Breadcrumbs } from "../navigation/address.tsx";
 import { LocationInput } from "../navigation/completion.tsx";
@@ -56,7 +56,7 @@ export function locationBar({
   const forward = () => go(1);
   onKey((key) => {
     if (dialogOpen()) return;
-    if ((key.ctrl || key.logo) && key.key.toLowerCase() === "l") return start();
+    if ((key.ctrl || key.logo) && shortcutKey(key) === "l") return start();
     if (textFocused()) return;
     if (key.key === "slash") start(true);
   });

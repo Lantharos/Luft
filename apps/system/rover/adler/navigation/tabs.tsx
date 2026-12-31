@@ -10,6 +10,7 @@ import {
   onKey,
   post,
   requestClose,
+  shortcutKey,
   untrack,
 } from "@lantharos/adler";
 import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@luft/kontur";
@@ -166,11 +167,11 @@ export function tabs(app: Browser) {
     if (key.key === "2") layout.view("grid");
     if (key.key === "3") layout.view("columns");
     if (app.view() === "grid") layout.zoomKey(key.key);
-    if (key.key.toLowerCase() === "t") {
+    if (shortcutKey(key) === "t") {
       if (!key.shift) add();
       else if (closed.length) show([...saved(), closed.pop()!], items().length);
     }
-    if (key.key === "w") close(current());
+    if (shortcutKey(key) === "w") close(current());
     if (key.key === "Tab" || key.key === "ISO_Left_Tab")
       activate((current() + (key.shift ? -1 : 1) + items().length) % items().length);
   });

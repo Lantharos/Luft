@@ -1,4 +1,14 @@
-import { createEffect, createMemo, createSignal, feed, onKey, post, quit, untrack } from "@lantharos/adler";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  feed,
+  onKey,
+  post,
+  quit,
+  shortcutKey,
+  untrack,
+} from "@lantharos/adler";
 import {
   ConfirmDialog,
   createSelection,
@@ -223,18 +233,18 @@ function picker(config: Config, places: Place[]) {
   onKey((key) => {
     if (dialogOpen() || sidebarOpen()) return;
     const primary = key.ctrl || key.logo;
-    if (primary && key.shift && key.key.toLowerCase() === "n" && folder()?.writable) return create();
+    if (primary && key.shift && shortcutKey(key) === "n" && folder()?.writable) return create();
     if (key.key === "F5") return refresh();
     if (textFocused()) return;
     if (key.key === "Escape") return quit();
     if ((key.key === "Return" || key.key === "KP_Enter") && !key.repeat && selection.index() === -1) return accept();
     if ((key.alt && key.key === "Up") || key.key === "BackSpace") return up();
-    if (key.alt && key.key.toLowerCase() === "p") return toggleDetails();
+    if (key.alt && shortcutKey(key) === "p") return toggleDetails();
     if (key.alt && key.key === "Down") {
       const [entry] = chosen();
       if (entry?.directory) visit(entry.uri);
     }
-    if (primary && key.key === "h") showHidden(!hidden());
+    if (primary && shortcutKey(key) === "h") showHidden(!hidden());
   });
   const more = (): MenuItem[][] => [
     [

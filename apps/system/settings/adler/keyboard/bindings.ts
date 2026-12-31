@@ -1,4 +1,4 @@
-import { feed, type Key } from "@lantharos/adler";
+import { feed, shortcutKey, type Key } from "@lantharos/adler";
 import { t } from "@luft/kontur";
 import type { Shortcut } from "./types";
 import { extensions } from "../shared/extensions";
@@ -146,7 +146,7 @@ export function accelerator(event: Key) {
     (event.shift ? "<Shift>" : "");
   if (!mods && event.key === "BackSpace") return "";
   if (event.key === "Escape") return;
-  const key = event.key === "ISO_Left_Tab" ? "Tab" : event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  const key = event.key === "ISO_Left_Tab" ? "Tab" : shortcutKey(event);
   return mods + key;
 }
 

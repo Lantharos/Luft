@@ -4,6 +4,7 @@ import {
   createMemo,
   createSignal,
   pasteText,
+  shortcutKey,
   untrack,
   type Accessor,
   type Composition,
@@ -135,7 +136,7 @@ export function createEditor(props: {
 
   /** Handles editing keys, and says whether it did. */
   function press(key: Key, allowed: () => boolean): boolean {
-    const letter = key.key.toLowerCase();
+    const letter = shortcutKey(key);
     if (key.ctrl) {
       if (letter === "a") selectAll();
       else if (letter === "c") copy();

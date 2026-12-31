@@ -1,13 +1,14 @@
 import {
-  type Accessor,
-  type Child,
   createEffect,
   createSignal,
   feed,
   measureText,
   onKey,
   post,
+  shortcutKey,
   untrack,
+  type Accessor,
+  type Child,
 } from "@lantharos/adler";
 import { Icon, colors, dialogOpen, focus, focused, press, squeeze, t, textFocused } from "@luft/kontur";
 import { isPlace, label, type Browser, type Place } from "../model.ts";
@@ -55,8 +56,8 @@ export function Address({ id, app, tabs }: { id: symbol; app: Browser; tabs: Tab
   });
   onKey((key) => {
     if (dialogOpen()) return;
-    if (key.ctrl && key.key === "l") start();
-    else if (!textFocused() && key.ctrl && !key.shift && key.key === "d" && canPin()) pin();
+    if (key.ctrl && shortcutKey(key) === "l") start();
+    else if (!textFocused() && key.ctrl && !key.shift && shortcutKey(key) === "d" && canPin()) pin();
     else if (!textFocused() && key.key === "slash") {
       selectPath = false;
       update("/");

@@ -1,4 +1,4 @@
-import { copyText, feed, open, type Key } from "@lantharos/adler";
+import { copyText, feed, open, shortcutKey, type Key } from "@lantharos/adler";
 import {
   ConfirmDialog,
   Dialog,
@@ -157,7 +157,7 @@ export function documentShortcut(app: Browser, key: Key, entries: Entry[]) {
   if (key.repeat || !entries.every(isCloudDocument)) return;
   if (key.key === "F2" && entries.length === 1) rename(app, entries[0]!);
   if (key.key === "Delete") trashDocuments(app, entries);
-  if ((key.logo || key.ctrl) && key.key.toLowerCase() === "c") copyLinks(app, entries);
+  if ((key.logo || key.ctrl) && shortcutKey(key) === "c") copyLinks(app, entries);
 }
 
 const removal = (app: Browser, entries: Entry[]): MenuItem => ({

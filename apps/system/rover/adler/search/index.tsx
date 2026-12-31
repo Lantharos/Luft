@@ -1,4 +1,4 @@
-import { onKey, type Accessor, type Key } from "@lantharos/adler";
+import { onKey, shortcutKey, type Accessor, type Key } from "@lantharos/adler";
 import { Button, colors, Empty, focusSearch, Icon, List, searchFocused, dialogOpen, t } from "@luft/kontur";
 import { listing } from "../files.tsx";
 import { Art } from "../listing/art.tsx";
@@ -10,7 +10,7 @@ import { find, type Hit } from "./find.ts";
 
 export function searchShortcut() {
   onKey((key) => {
-    if (!dialogOpen() && key.ctrl && key.shift && key.key.toLowerCase() === "f") focusSearch(true);
+    if (!dialogOpen() && key.ctrl && key.shift && shortcutKey(key) === "f") focusSearch(true);
   });
 }
 

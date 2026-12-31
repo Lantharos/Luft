@@ -1,4 +1,4 @@
-import { onKey } from "@lantharos/adler";
+import { onKey, shortcutKey } from "@lantharos/adler";
 import { Icon } from "../controls/icon.tsx";
 import { dialogOpen } from "../overlay/stack.ts";
 import { colors } from "../theme/colors.ts";
@@ -30,7 +30,7 @@ export type SearchProps = Pick<FieldProps, "label" | "placeholder" | "value" | "
 /** The sidebar’s search, which Ctrl+F goes to. */
 export function Search({ label, placeholder, value, onChange, onSubmit }: SearchProps) {
   onKey((key) => {
-    if (!dialogOpen() && key.ctrl && !key.shift && key.key.toLowerCase() === "f") focusSearch(true);
+    if (!dialogOpen() && key.ctrl && !key.shift && shortcutKey(key) === "f") focusSearch(true);
   });
   return (
     <view class="shrink-0 mb-[11px]">

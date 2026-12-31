@@ -6,6 +6,7 @@ import {
   onKey,
   selectAll,
   selectedText,
+  shortcutKey,
   tone,
   type AdlerNode,
   type Child,
@@ -22,8 +23,8 @@ export function copySelection() {
   createEffect(() => {
     if (selectedText()) focus(null);
   });
-  onKey(({ key, ctrl }) => {
-    if (ctrl && key.toLowerCase() === "c" && !textFocused() && selectedText()) copyText(selectedText());
+  onKey((key) => {
+    if (key.ctrl && shortcutKey(key) === "c" && !textFocused() && selectedText()) copyText(selectedText());
   });
 }
 

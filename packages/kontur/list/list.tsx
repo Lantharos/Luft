@@ -7,6 +7,7 @@ import {
   For,
   onKey,
   onModifiers,
+  shortcutKey,
   tone,
   untrack,
   type Accessor,
@@ -192,7 +193,7 @@ export function List<T, K>(props: ListProps<T, K>) {
     if (!count || key.alt) return false;
     const at = selection.index();
     if (key.ctrl || key.logo) {
-      if (key.key.toLowerCase() !== "a" || !selection.multiple) return false;
+      if (shortcutKey(key) !== "a" || !selection.multiple) return false;
       selection.selectAll();
       return true;
     }

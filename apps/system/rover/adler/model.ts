@@ -10,6 +10,7 @@ import {
   onKey,
   open,
   post,
+  shortcutKey,
   untrack,
   type Accessor,
 } from "@lantharos/adler";
@@ -405,12 +406,12 @@ export function browser() {
       if (key.key === "Return" && !key.repeat) app.inspect(false);
       if (key.key === "Up") app.up();
       if (key.key === "Down" && entry?.directory) app.activate(entry);
-      if (key.key === "p") app.showDetails(!app.details());
+      if (shortcutKey(key) === "p") app.showDetails(!app.details());
       return;
     }
     if (key.ctrl || key.logo) {
       if (key.repeat) return;
-      switch (key.key.toLowerCase()) {
+      switch (shortcutKey(key)) {
         case "space":
           if (entry) app.toggle(entry.uri);
           return;
@@ -435,7 +436,7 @@ export function browser() {
           if (key.shift) app.duplicate();
           return;
       }
-      if (key.key === "h") app.showHidden(!app.hidden());
+      if (shortcutKey(key) === "h") app.showHidden(!app.hidden());
       return;
     }
     if (key.key === "F5") reload();

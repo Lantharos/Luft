@@ -10,7 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from control import DEFAULT_VM, PASSWORD, LockedError, Machine, MachineError
-from memory import memory
+from memory import WINDOWS, memory
 
 HERE = Path(__file__).resolve().parent
 USER = os.environ.get("VM_USER", "luft")
@@ -182,9 +182,9 @@ class Check:
         self.log("the desktop works and the watchdog saw no problems")
 
     def open_settings(self):
-        self.output(f"systemd-run --user --machine={USER}@ --unit={SETTINGS} --setenv=SABINE_TRACE=1 settings")
-        painted = f"journalctl -b --no-pager -o cat _SYSTEMD_USER_UNIT={SETTINGS}.service | grep -q ' first_paint$'"
-        self.wait("Settings shows its first frame", lambda: self.succeeds(painted), 120)
+        self.output(f"systemd-run --user --machine={USER}@ --unit={SETTINGS} settings")
+        shown = as_user(f"busctl --user call {WINDOWS}") + " | grep -q com.lantharos.settings.desktop"
+        self.wait("Settings shows its window", lambda: self.succeeds(shown), 120)
         self.wake()
         self.screenshot("settings")
 

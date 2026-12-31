@@ -73,7 +73,7 @@ On a computer with a graphics card the desktop checks use virtio-gpu Venus, whic
 
 With `GPU=venus`, `qemu.sh` checks the host with `vulkaninfo` and excludes Lavapipe when a hardware GPU is available. An explicit choice of Vulkan drivers takes precedence.
 
-For Sabine to share frames with Kestrel, the host’s Virgl renderer must advertise compatible buffer layouts to Venus. A guest can run Kestrel on the GPU while Settings still paints on the CPU. Check for `Painting without shared` in the guest journal and check the host’s Virgl build when this happens.
+For Sabine to share frames with Kestrel, the host’s Virgl renderer must advertise compatible buffer layouts to Venus. A guest can run Kestrel on the GPU while apps built on Sabine still paint on the CPU. Check for `Painting without shared` in the guest journal and check the host’s Virgl build when this happens.
 
 The `session` and `packages` checks require SELinux to be enforcing, and so do both rollback checks in the start after going back. They check the system and user managers for failed units and the boot journal for failed generators, failed starts, repeated automatic restarts and SELinux denials. Missing diagnostics also fail the check.
 

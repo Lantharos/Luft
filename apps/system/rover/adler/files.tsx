@@ -6,7 +6,7 @@ import { fields, Head } from "./listing/fields.tsx";
 import { Grid } from "./listing/grid.tsx";
 import { Row } from "./listing/items.tsx";
 import { TrashDrives } from "./listing/trash.tsx";
-import { fileMenu, folderMenu } from "./menus/files.ts";
+import { fileMenu, folderMenu, openSeveral } from "./menus/files.ts";
 import type { Browser, Entry } from "./model.ts";
 import type { Tabs } from "./navigation/tabs.tsx";
 
@@ -21,10 +21,12 @@ export function listing(app: Browser, tabs: Tabs) {
     selection: app.selection,
     name: ({ name }: Entry) => name,
     onOpen: app.activate,
+    onOpenSeveral: (entries: Entry[]) => openSeveral(app, tabs, entries),
     menu: (entries: Entry[]) => (entries.length ? fileMenu(app, tabs, entries) : folderMenu(app)),
     main: true,
     location: () => [
       app.location(),
+      app.landing(),
       app.trashRoot(),
       app.query(),
       app.hidden(),
@@ -32,6 +34,8 @@ export function listing(app: Browser, tabs: Tabs) {
       app.sort(),
       app.groupBy(),
     ],
+    start: app.land,
+    onOffset: app.scrolled,
     faded: (entry: Entry) => app.cutItems().has(entry.uri),
     item: (entry: Entry) => ({
       onMiddleClick: free(entry) ? () => tabs.add(entry) : undefined,

@@ -53,6 +53,8 @@ export interface ListProps<T, K> {
   /** Lets typing jump to an item. */
   name?: (item: T) => string;
   onOpen?: (item: T) => void;
+  /** Opens everything that’s selected when Enter is pressed with several items selected. */
+  onOpenSeveral?: (items: T[]) => void;
   /** Opens on the first click, for choosing one item and moving on. */
   openOnClick?: boolean | ((item: T) => boolean);
   /** Takes the keys the list has no use for. */
@@ -68,8 +70,11 @@ export interface ListProps<T, K> {
   onFiles?: ViewProps["onFiles"];
   /** Takes the list’s keys whenever nothing else has them. */
   main?: boolean;
-  /** Goes back to the top when this changes. */
+  /** Goes back to the top when this changes, or as far down as `start` says. */
   location?: Accessor<unknown>;
+  start?: () => number;
+  /** Hears how far the list is scrolled. */
+  onOffset?: (offset: number) => void;
   empty?: Child;
   /** Scrolls away above the items. */
   lead?: Child;
@@ -127,14 +132,12 @@ export function List<T, K>(props: ListProps<T, K>) {
     ),
   );
 
-  if (props.location) {
-    let seen = false;
+  if (props.location)
     createEffect(() => {
       props.location!();
-      if (seen) untrack(() => scroller.to(0));
-      seen = true;
+      untrack(() => scroller.to(props.start?.() ?? 0));
     });
-  }
+  if (props.onOffset) createEffect(() => props.onOffset!(offset()));
   let revealed: unknown;
   createEffect(() => {
     const target = selection.target();
@@ -219,7 +222,9 @@ export function List<T, K>(props: ListProps<T, K>) {
       case "Return":
       case "KP_Enter":
         if (at === -1 || !onOpen) return false;
-        if (!key.repeat) onOpen(items()[at]!);
+        if (key.repeat) return true;
+        if (props.onOpenSeveral && selection.items().length > 1) props.onOpenSeveral(selection.items());
+        else onOpen(items()[at]!);
         return true;
       case "Escape":
         if (props.onKey?.(key)) return true;

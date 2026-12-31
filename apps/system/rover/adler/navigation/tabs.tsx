@@ -13,15 +13,16 @@ import {
   untrack,
 } from "@lantharos/adler";
 import { Icon, colors, dialogOpen, focusSearch, t, textFocused } from "@luft/kontur";
-import { type Browser, type Place, type View, label } from "../model.ts";
+import { type Browser, type Place, type Spot, type View, label } from "../model.ts";
 
 type Launch = [[Place, string[]][], "open" | "reveal" | "properties"];
 
 interface Tab {
   reveal?: { uris: string[]; mode: Launch[1] };
   place: Place;
-  back: string[];
-  next: string[];
+  spot: Spot;
+  back: Spot[];
+  next: Spot[];
   view: View;
   query: string;
 }
@@ -35,8 +36,17 @@ export function tabs(app: Browser) {
   const activation = feed<Launch>("rover.activate");
   const closed: Tab[] = [];
   let pending: string | null = null;
-  const snapshot = (place: Place): Tab => ({
+  const fresh = (place: Place): Tab => ({
     place,
+    spot: { uri: place.uri, scroll: 0, marked: [] },
+    back: [],
+    next: [],
+    view: app.mode(),
+    query: "",
+  });
+  const snapshot = (): Tab => ({
+    place: app.current()!,
+    spot: app.spot(),
     back: app.previous(),
     next: app.next(),
     view: app.mode(),
@@ -44,10 +54,7 @@ export function tabs(app: Browser) {
   });
   const targets = ([places, mode]: Launch) =>
     places.map(([place, uris]): Tab => ({
-      ...snapshot(place),
-      back: [],
-      next: [],
-      query: "",
+      ...fresh(place),
       reveal: uris.length ? { uris, mode } : undefined,
     }));
   createEffect(() => {
@@ -60,7 +67,7 @@ export function tabs(app: Browser) {
         setItems(targets(first));
       } else {
         const tabs = restored?.tabs.length ? restored.tabs : [place];
-        setItems(tabs.map(snapshot));
+        setItems(tabs.map(fresh));
       }
     });
   });
@@ -117,7 +124,7 @@ export function tabs(app: Browser) {
   });
   function saved() {
     const list = items().slice();
-    if (!pending && app.current()) list[current()] = snapshot(app.current()!);
+    if (!pending && app.current()) list[current()] = snapshot();
     return list;
   }
   function show(list: Tab[], index: number) {
@@ -127,16 +134,15 @@ export function tabs(app: Browser) {
       setItems(list);
       setCurrent(index);
       focusSearch(false);
-      app.restore(tab.place.uri, tab.back, tab.next);
+      app.restore(tab.spot, tab.back, tab.next);
       app.show(tab.view);
-      app.search(pending ? "" : tab.query);
-      app.select(null);
+      if (!pending) app.search(tab.query);
     });
   }
   function add(place = app.current()) {
     if (!place) return;
     const list = saved();
-    show([...list, { ...snapshot(place), back: [], next: [], query: "" }], list.length);
+    show([...list, fresh(place)], list.length);
   }
   function close(index: number) {
     const list = saved();

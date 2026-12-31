@@ -78,6 +78,8 @@ export function SearchResults({ app, tabs }: { app: Browser; tabs: Tabs }) {
       <List
         {...shared}
         label={title}
+        start={undefined}
+        onOffset={undefined}
         items={app.files as Accessor<Hit[]>}
         rowHeight={54}
         onKey={press}

@@ -51,6 +51,16 @@ function trashed(app: Browser, entries: Entry[]) {
   ]);
 }
 
+/** Opens every file, and every folder in a tab of its own. */
+export function openSeveral(app: Browser, tabs: Tabs, entries: Entry[]) {
+  if (app.trash()) return;
+  for (const entry of entries) {
+    if (entry.locked) continue;
+    if (entry.directory) tabs.add(entry);
+    else app.activate(entry);
+  }
+}
+
 /** What can be done with the selected files. */
 export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[][] {
   if (entries.some(isCloudDocument)) return connectionItems(app, entries);
@@ -90,6 +100,7 @@ export function fileMenu(app: Browser, tabs: Tabs, entries: Entry[]): MenuItem[]
   return given([
     [
       !!only && item("rover-open", only.directory ? "folder-open" : "external-link", () => app.activate(only), "↵"),
+      !only && item("rover-open", "external-link", () => openSeveral(app, tabs, entries), "↵"),
       !!inside && item("rover-menu-open-in-tab", "windows", () => tabs.add(inside)),
       !!only &&
         app.searching() &&

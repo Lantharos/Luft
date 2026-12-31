@@ -10,6 +10,7 @@ import {
   onKey,
   open,
   post,
+  untrack,
   type Accessor,
 } from "@lantharos/adler";
 import { printAction } from "./connections/apps.tsx";
@@ -45,6 +46,13 @@ export interface Entry extends Place {
 
 export type View = "list" | "grid" | "columns";
 
+/** Where someone was in a folder. */
+export interface Spot {
+  uri: string;
+  scroll: number;
+  marked: string[];
+}
+
 /** What a search has found so far, shown in place of what’s in the folder. */
 export interface Found {
   entries: Accessor<Entry[]>;
@@ -57,6 +65,12 @@ export interface Found {
 export function parentOf(uri: string) {
   const folder = uri.slice(0, uri.lastIndexOf("/"));
   return folder.endsWith("/") ? folder + "/" : folder;
+}
+
+/** What in a folder leads to something further down in it. */
+function towards(folder: string, uri: string) {
+  const inside = folder.replace(/\/?$/, "/");
+  if (uri.length > inside.length && uri.startsWith(inside)) return inside + uri.slice(inside.length).split("/")[0];
 }
 
 interface Folder {
@@ -170,8 +184,8 @@ export function browser() {
   const [details, showDetails] = createSignal(false);
   const ordering = fileOrder(special);
   const { sort, sortBy, descending, reverse, groupBy, setGroup } = ordering;
-  const [previous, setPrevious] = createSignal<string[]>([]);
-  const [next, setNext] = createSignal<string[]>([]);
+  const [previous, setPrevious] = createSignal<Spot[]>([]);
+  const [next, setNext] = createSignal<Spot[]>([]);
 
   const { trashRoot, trashRoots, trashItems, chooseTrash } = trashes(trash, () =>
     folder()?.address === "trash:///" ? folder()!.entries : undefined,
@@ -203,6 +217,31 @@ export function browser() {
   const sections = createMemo(() => (found() ? null : grouped().sections));
   const chosen = selection(files, location, () => !!folder()?.trashless);
   let reveal: { parent: string; uri: string } | undefined;
+  let scroll = 0;
+  /** Where to go in the folder that is on its way, and the one it was opened from. */
+  let arrival: { to: Spot; from?: string } | undefined;
+  const [landing, setLanding] = createSignal({ scroll: 0 });
+  /** How far down to start, asked once for every folder. */
+  function land() {
+    const { scroll } = landing();
+    landing().scroll = 0;
+    return scroll;
+  }
+  const spot = (): Spot => ({ uri: location()!, scroll, marked: [...chosen.selection.marked()] });
+  function go(to: Spot) {
+    arrival = { to, from: location() };
+    post("visit", to.uri);
+  }
+  function arrive(here: string | undefined) {
+    const { to, from } = arrival?.to.uri === here ? arrival! : {};
+    arrival = undefined;
+    setLanding({ scroll: to?.scroll ?? 0 });
+    if (reveal?.parent === here) chosen.select(reveal!.uri);
+    else if (to?.marked.length) chosen.choose(to.marked);
+    else chosen.select((from && towards(here!, from)) || null);
+    reveal = undefined;
+  }
+
   function revealIn(parent: string, uri: string) {
     if (parent === location() && !query()) {
       focusSearch(false);
@@ -210,24 +249,37 @@ export function browser() {
       return;
     }
     reveal = { parent, uri };
-    search("");
-    visit(parent);
+    if (parent === location()) search("");
+    else visit(parent);
   }
+  let shown: string | undefined;
+  let cleared = false;
   createEffect(() => {
     const here = location();
     trashRoot();
     const text = query();
     hidden();
-    if (reveal && reveal.parent === here && !text) {
-      chosen.select(reveal.uri);
-      reveal = undefined;
-    } else chosen.select(null);
+    untrack(() => {
+      if (here !== shown) {
+        shown = here;
+        cleared = !!text;
+        batch(() => {
+          focusSearch(false);
+          search("");
+          arrive(here);
+        });
+      } else if (cleared) cleared = false;
+      else if (reveal && !text) arrive(here);
+      else chosen.select(null);
+    });
   });
-  function restore(uri: string, previous: string[], next: string[]) {
+  function restore(to: Spot, previous: Spot[], next: Spot[]) {
     batch(() => {
       setPrevious(previous);
       setNext(next);
-      if (location() !== uri) post("visit", uri);
+      if (location() !== to.uri) return go(to);
+      setLanding({ scroll: to.scroll });
+      chosen.choose(to.marked);
     });
   }
 
@@ -235,25 +287,25 @@ export function browser() {
     focusSearch(false);
     const here = location();
     if (!here || here === uri) return;
-    setPrevious([...previous(), here]);
+    setPrevious([...previous(), spot()]);
     setNext([]);
-    post("visit", uri);
+    go({ uri, scroll: 0, marked: [] });
   }
 
   function back() {
-    const uri = previous().at(-1);
-    if (!uri) return;
+    const to = previous().at(-1);
+    if (!to) return;
     setPrevious(previous().slice(0, -1));
-    setNext([...next(), location()!]);
-    post("visit", uri);
+    setNext([...next(), spot()]);
+    go(to);
   }
 
   function forward() {
-    const uri = next().at(-1);
-    if (!uri) return;
+    const to = next().at(-1);
+    if (!to) return;
     setNext(next().slice(0, -1));
-    setPrevious([...previous(), location()!]);
-    post("visit", uri);
+    setPrevious([...previous(), spot()]);
+    go(to);
   }
 
   function up() {
@@ -269,15 +321,6 @@ export function browser() {
       post("rover.launchWith", [entry.uri, null]);
     else open(entry.uri);
   }
-
-  createEffect(() => {
-    location();
-    batch(() => {
-      focusSearch(false);
-      search("");
-      if (reveal?.parent !== location()) reveal = undefined;
-    });
-  });
 
   const searching = createMemo(() => (searchFocused() || !!query().trim()) && !!location()?.startsWith("file:"));
   const app = {
@@ -307,8 +350,10 @@ export function browser() {
     sort,
     sortBy,
     restore,
-    setPrevious,
-    setNext,
+    spot,
+    landing,
+    land,
+    scrolled: (offset: number) => (scroll = offset),
     query,
     search,
     hidden,

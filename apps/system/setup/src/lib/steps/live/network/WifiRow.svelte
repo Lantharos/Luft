@@ -5,7 +5,9 @@
 	import WifiZero from '@luft/symbols/icons/wifi-zero';
 	import { t } from '@luft/i18n';
 	import { PasswordField, Spinner } from '@luft/ui';
-	import { needsPassword, signalLevel, type SignalLevel, type WifiNetwork } from '@luft/network';
+	import { signalLevel, type SignalLevel } from '@luft/network';
+	import type { WifiNetwork } from '#lib/bindings.js';
+	import { needsPassword } from './wifi';
 
 	interface Props {
 		network: WifiNetwork;

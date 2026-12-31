@@ -15,7 +15,7 @@ futures-util.workspace = true
 gio.workspace = true
 gio-unix.workspace = true
 libc.workspace = true
-luft-app = { workspace = true, features = ["apps", "launch", "settings"] }
+luft-app = { workspace = true, features = ["apps", "launch", "sabine", "settings"] }
 luft-dbus-macros.workspace = true
 luft-files.workspace = true
 luft-i18n.workspace = true

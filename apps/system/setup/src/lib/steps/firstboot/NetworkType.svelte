@@ -3,8 +3,7 @@
 	import House from '@luft/symbols/icons/house';
 	import { i18n, t } from '@luft/i18n';
 	import { Spinner } from '@luft/ui';
-	import type { NetworkType } from '@luft/network';
-	import { commands } from '#lib/bindings.js';
+	import { commands, type NetworkType } from '#lib/bindings.js';
 	import OptionRow from '#lib/components/OptionRow.svelte';
 	import StepFrame from '#lib/components/StepFrame.svelte';
 	import { flow } from '#lib/state/flow.svelte.js';

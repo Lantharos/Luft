@@ -3,7 +3,6 @@ use std::fmt::Display;
 use std::fs::File;
 
 use futures_util::StreamExt;
-use luft_app::Empty;
 use luft_app::dbus::{self, error_message, error_name, failed, service::absent};
 use luft_app::portal::{self, Filter};
 use luft_i18n::t;
@@ -112,7 +111,7 @@ pub async fn change<B: Serialize + DynamicType>(method: &str, body: &B) -> Resul
         .map_err(explain)
 }
 
-pub async fn choose_wallpaper(Empty {}: Empty) -> Result<bool, String> {
+pub async fn choose_wallpaper() -> Result<bool, String> {
     let title = t!(L10N, "desktop-picture-choose-title");
     let filter = t!(L10N, "desktop-picture-filter");
     let Some(uri) = portal::open_file(

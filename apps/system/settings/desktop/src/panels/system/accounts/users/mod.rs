@@ -5,7 +5,6 @@ pub mod sign_in;
 use std::path::Path;
 
 use futures_util::future::{try_join, try_join_all};
-use luft_app::Empty;
 use luft_app::dbus::{self, error_name, failed};
 use luft_i18n::t;
 use serde::Serialize;
@@ -90,7 +89,7 @@ async fn describe(path: OwnedObjectPath) -> Result<User, String> {
     })
 }
 
-pub async fn users(Empty {}: Empty) -> Result<Users, String> {
+pub async fn users() -> Result<Users, String> {
     let cached: Vec<OwnedObjectPath> = accounts()
         .await?
         .call("ListCachedUsers", &())
@@ -102,7 +101,7 @@ pub async fn users(Empty {}: Empty) -> Result<Users, String> {
     Ok(Users { me, others })
 }
 
-pub async fn choose_picture(Empty {}: Empty) -> Result<bool, String> {
+pub async fn choose_picture() -> Result<bool, String> {
     let Some(picture) = picture::choose().await? else {
         return Ok(false);
     };

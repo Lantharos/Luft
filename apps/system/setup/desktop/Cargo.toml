@@ -14,7 +14,7 @@ name = "setup_lib"
 futures-util.workspace = true
 gio.workspace = true
 gio-unix.workspace = true
-luft-app = { workspace = true, features = ["launch", "recovery"] }
+luft-app = { workspace = true, features = ["launch", "recovery", "sabine"] }
 luft-disks.workspace = true
 luft-fingerprint.workspace = true
 libc.workspace = true

@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 
 use gio::glib;
 use gio::prelude::*;
-use luft_app::Empty;
 use luft_app::portal::{self, Filter};
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
@@ -196,7 +195,7 @@ pub fn reset(Sound { name }: Sound) -> Result<(), String> {
     remove_folder(&store().join(&name)).map_err(failed)
 }
 
-pub fn reset_all(Empty {}: Empty) -> Result<(), String> {
+pub fn reset_all() -> Result<(), String> {
     remember(HashMap::clear)?;
     remove_folder(&store()).map_err(failed)
 }

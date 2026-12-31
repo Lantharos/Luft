@@ -5,9 +5,7 @@ use std::time::Duration;
 use futures_util::{Stream, StreamExt, stream};
 use inotify::{Inotify, WatchMask};
 use luft_app::dbus::{self, error_name, explain};
-use luft_app::{Commands, Empty, Events};
-use sabine::{AppEvent, SabineWindow};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use specta::Type;
 use zbus::message::Type as MessageType;
 use zbus::{MatchRule, MessageStream, Proxy};
@@ -20,19 +18,12 @@ const HID_DEVICE: &str = "hidraw";
 const EVENT_BUFFER: usize = 4096;
 const WAIT_FOR_TOUCH: Duration = Duration::from_secs(300);
 
-pub const TOUCH: AppEvent<u32> = AppEvent::new("security-key.touch");
-
 #[derive(Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct FoundSecurityKey {
     found: bool,
     has_pin: bool,
     checks_fingerprints: bool,
-}
-
-#[derive(Deserialize, Type)]
-struct SecurityKeyPin {
-    pin: String,
 }
 
 /// Why adding or changing failed, for the page to say in its own words.
@@ -113,7 +104,7 @@ pub async fn plugged_in() -> bool {
     plugged().await.is_ok_and(|(found, _, _)| found)
 }
 
-pub async fn find(Empty {}: Empty) -> Result<FoundSecurityKey, String> {
+pub async fn find() -> Result<FoundSecurityKey, String> {
     let (found, has_pin, checks_fingerprints) = plugged().await.map_err(|error| explain(&error))?;
     Ok(FoundSecurityKey {
         found,
@@ -144,7 +135,7 @@ pub async fn wait_for_key() -> Result<FoundSecurityKey, String> {
     let arrivals = arrivals().map_err(|error| error.to_string())?;
     let mut looks = pin!(stream::iter([()]).chain(arrivals));
     while looks.next().await.is_some() {
-        let key = find(Empty {}).await?;
+        let key = find().await?;
         if key.found {
             return Ok(key);
         }
@@ -190,26 +181,4 @@ where
     tokio::time::timeout(WAIT_FOR_TOUCH, async { outcome(add(pin).await) })
         .await
         .unwrap_or(Ok(SignInChange::Refused(SignInRefusal::TimedOut)))
-}
-
-/// Finding a plugged-in key and adding it, with `add` asking for the key
-/// to be enrolled: the sign-in service itself, or whoever may do it for
-/// the person.
-pub fn register<Fut>(window: SabineWindow, events: &Events, add: fn(String) -> Fut) -> SabineWindow
-where
-    Fut: Future<Output = zbus::Result<String>> + Send + 'static,
-{
-    window
-        .bridge_event(&TOUCH)
-        .command_async("security_key_find", find)
-        .with_async(
-            "security_key_add",
-            events,
-            move |events: Events, SecurityKeyPin { pin }: SecurityKeyPin| async move {
-                enroll(pin, add, move |step| {
-                    events.emit(TOUCH, step);
-                })
-                .await
-            },
-        )
 }

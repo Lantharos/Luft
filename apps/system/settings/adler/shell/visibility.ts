@@ -1,6 +1,6 @@
 import { feed } from "@lantharos/adler";
 import { pages, type Destination } from "../pages";
-import type { Policy } from "../shared/types";
+import type { Policy } from "@luft/organization/types";
 
 /** What an organization decided, and whether this account only gets the apps chosen for it. */
 export const policy = feed<Policy & { limited: boolean }>("settings.policy");

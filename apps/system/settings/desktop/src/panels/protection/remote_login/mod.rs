@@ -2,7 +2,6 @@ pub mod service;
 pub mod sessions;
 
 use gio::prelude::*;
-use luft_app::Empty;
 use luft_app::portal::{self, Filter};
 use luft_i18n::t;
 use serde::Deserialize;
@@ -17,7 +16,7 @@ pub struct NewKey {
     key: String,
 }
 
-pub async fn keys(Empty {}: Empty) -> Result<Vec<AuthorizedKey>, String> {
+pub async fn keys() -> Result<Vec<AuthorizedKey>, String> {
     let keys: Vec<(String, String, String)> = service::change("AuthorizedKeys", &()).await?;
     Ok(keys.into_iter().map(AuthorizedKey::from).collect())
 }
@@ -27,7 +26,7 @@ pub async fn add_key(NewKey { key }: NewKey) -> Result<AuthorizedKey, String> {
     Ok(added.into())
 }
 
-pub async fn choose_key(Empty {}: Empty) -> Result<Option<String>, String> {
+pub async fn choose_key() -> Result<Option<String>, String> {
     let title = t!(L10N, "desktop-remote-login-choose-title");
     let filter = t!(L10N, "desktop-remote-login-filter");
     let Some(uri) = portal::open_file(

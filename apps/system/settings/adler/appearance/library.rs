@@ -1,7 +1,6 @@
 use super::decode;
 use crate::Sender;
 use gio::prelude::*;
-use luft_app::Empty;
 use pangocairo::pango::FontDescription;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -35,7 +34,7 @@ fn current_fonts(out: &Sender) {
 
 pub async fn fonts(out: &Sender) -> Result<(), String> {
     current_fonts(out);
-    let families = blocking(|| fonts::list(Empty {})).await?;
+    let families = blocking(fonts::list).await?;
     out.send("settings.fonts", &families);
     Ok(())
 }

@@ -1,4 +1,3 @@
-use luft_app::Empty;
 use luft_app::dbus::explain;
 use luft_security_keys::{SignInChange, outcome, service};
 use serde::Serialize;
@@ -75,7 +74,7 @@ async fn change<R: for<'d> DynamicDeserialize<'d>>(
     outcome(call::<R>(method, body).await)
 }
 
-pub async fn methods(Empty {}: Empty) -> Result<SignInMethods, String> {
+pub async fn methods() -> Result<SignInMethods, String> {
     let (keys, cards): (ListedKeys, Listed) = call("Methods", &())
         .await
         .map_err(|error| explain(&error))?;

@@ -14,7 +14,7 @@ name = "soundboard_lib"
 getrandom.workspace = true
 gstreamer.workspace = true
 gstreamer-app.workspace = true
-luft-app = { workspace = true, features = ["folders", "settings"] }
+luft-app = { workspace = true, features = ["folders", "sabine", "settings"] }
 luft-i18n.workspace = true
 memmap2.workspace = true
 parking_lot.workspace = true

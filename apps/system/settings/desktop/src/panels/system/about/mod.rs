@@ -7,7 +7,6 @@ use std::ffi::CString;
 use std::fs;
 
 use gio::prelude::*;
-use luft_app::Empty;
 use luft_app::dbus::{self, failed};
 use luft_app::launch::{self};
 use luft_i18n::t;
@@ -180,7 +179,7 @@ async fn installed() -> Release {
         .unwrap_or_default()
 }
 
-pub async fn about(Empty {}: Empty) -> Result<About, String> {
+pub async fn about() -> Result<About, String> {
     let hostnamed = hostnamed().await?;
     let hostname: String = hostnamed
         .get_property("StaticHostname")

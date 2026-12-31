@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 use gio::prelude::*;
 use luft_app::fonts::{self, Face, Role};
-use luft_app::{Empty, launch};
+use luft_app::launch;
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 
@@ -76,7 +76,7 @@ fn user_files(faces: &[Face]) -> HashSet<PathBuf> {
         .collect()
 }
 
-pub fn list(Empty {}: Empty) -> Result<Vec<FontFamily>, String> {
+pub fn list() -> Result<Vec<FontFamily>, String> {
     let faces = fonts::installed()?;
     let user_files = user_files(&faces);
     let mut grouped: HashMap<String, Vec<Face>> = HashMap::new();

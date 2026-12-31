@@ -1,7 +1,6 @@
 use super::decode;
 use crate::Sender;
 use futures_util::StreamExt;
-use luft_app::Empty;
 use serde::Deserialize;
 use serde_json::Value;
 use settings_lib::{brightness, datetime, power};
@@ -12,7 +11,7 @@ pub async fn observe_power(out: &Sender, history: bool) -> Result<(), String> {
     if history {
         out.send(
             "settings.history",
-            &power::charge_history(Empty {}).await.ok(),
+            &power::charge_history().await.ok(),
         );
     }
     while let Some(signal) = changes.next().await {
@@ -28,7 +27,7 @@ pub async fn observe_power(out: &Sender, history: bool) -> Result<(), String> {
 pub async fn observe_clock(out: &Sender) -> Result<(), String> {
     let mut changes = datetime::changes().await?;
     out.send("settings.clock", &datetime::read().await?);
-    out.send("settings.zones", &datetime::zones(Empty {}).await.ok());
+    out.send("settings.zones", &datetime::zones().await.ok());
     while changes.next().await.is_some() {
         if let Ok(clock) = datetime::read().await {
             out.send("settings.clock", &clock);

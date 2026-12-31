@@ -1,4 +1,6 @@
-import type { Enterprise, Kind, MacChoice, Profile } from '@luft/network';
+import type { Enterprise, Kind, Profile } from '../types';
+
+export type MacChoice = 'builtin' | 'random' | 'stable' | 'custom';
 
 export const newEnterprise = (): Enterprise => ({
 	method: 'peap',

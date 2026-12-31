@@ -1,12 +1,11 @@
 use std::env;
 use std::path::{Component, Path, PathBuf};
 
-use sabine::SingleInstanceActivation;
-use sabine::documents::{self, Handed};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::portal;
+use crate::reach::{self, Handed};
 
 const ROOT: &str = "/";
 
@@ -19,8 +18,9 @@ pub struct Activation {
     working_directory: Option<PathBuf>,
 }
 
-impl From<&SingleInstanceActivation> for Activation {
-    fn from(activation: &SingleInstanceActivation) -> Self {
+#[cfg(feature = "sabine")]
+impl From<&sabine::SingleInstanceActivation> for Activation {
+    fn from(activation: &sabine::SingleInstanceActivation) -> Self {
         Self {
             arguments: activation
                 .arguments
@@ -62,7 +62,7 @@ impl Activation {
     /// with the ones an app Sabine holds to its declaration can't open
     /// itself shown to it through the document portal.
     pub async fn paths_within_reach(&self) -> Result<Vec<PathBuf>, String> {
-        documents::within_reach(self.paths().collect(), Handed::Existing).await
+        reach::within_reach(self.paths().collect(), Handed::Existing).await
     }
 
     pub fn path(&self, argument: &str) -> Option<PathBuf> {

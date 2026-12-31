@@ -13,7 +13,7 @@ name = "terrarium_lib"
 [dependencies]
 base64.workspace = true
 futures-util.workspace = true
-luft-app.workspace = true
+luft-app = { workspace = true, features = ["sabine"] }
 luft-dbus-macros.workspace = true
 luft-i18n.workspace = true
 luft-machines.workspace = true

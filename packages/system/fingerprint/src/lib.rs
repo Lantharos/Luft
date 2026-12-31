@@ -2,14 +2,10 @@ use std::sync::{Mutex, OnceLock};
 
 use futures_util::StreamExt;
 use luft_app::dbus;
-use luft_app::{Commands, Empty, Events};
-use sabine::{AppEvent, SabineWindow};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use zbus::message::Type;
 use zbus::proxy::MethodFlags;
 use zbus::{DynamicType, MatchRule, MessageStream, OwnedObjectPath, Proxy};
-
-pub const PROGRESS: AppEvent<EnrollProgress> = AppEvent::new("fingerprint.enroll");
 
 const SERVICE: &str = "net.reactivated.Fprint";
 const MANAGER_PATH: &str = "/net/reactivated/Fprint/Manager";
@@ -23,11 +19,6 @@ pub struct Fingerprints {
     swipe: bool,
     stages: i32,
     enrolled: Vec<String>,
-}
-
-#[derive(Deserialize, specta::Type)]
-struct Finger {
-    finger: String,
 }
 
 #[derive(Serialize, specta::Type)]
@@ -85,7 +76,7 @@ async fn call(
         .map_err(|error| explain(&error))
 }
 
-pub async fn list(Empty {}: Empty) -> Result<Option<Fingerprints>, String> {
+pub async fn list() -> Result<Option<Fingerprints>, String> {
     let Some(reader) = reader().await else {
         return Ok(None);
     };
@@ -167,33 +158,4 @@ async fn listen(progress: impl Fn(EnrollProgress)) {
             stop().await;
         }
     }
-}
-
-pub fn register_reader(window: SabineWindow) -> SabineWindow {
-    window
-        .command_async("fingerprint_reader", |Empty {}| async {
-            Ok(reader_present().await)
-        })
-        .command_async("fingerprint_list", list)
-}
-
-pub fn register(window: SabineWindow, events: &Events) -> SabineWindow {
-    register_reader(window)
-        .bridge_event(&PROGRESS)
-        .with_async(
-            "fingerprint_enroll",
-            events,
-            |events: Events, Finger { finger }: Finger| {
-                enroll(finger, move |progress| {
-                    events.emit(PROGRESS, progress);
-                })
-            },
-        )
-        .command_async("fingerprint_stop", |Empty {}| async {
-            stop().await;
-            Ok(())
-        })
-        .command_async("fingerprint_delete", |Finger { finger }: Finger| {
-            delete(finger)
-        })
 }

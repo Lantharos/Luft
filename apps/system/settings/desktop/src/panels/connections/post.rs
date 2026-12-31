@@ -1,4 +1,3 @@
-use luft_app::Empty;
 use luft_app::dbus::{self, failed};
 use luft_app::launch::{self, Token};
 use serde::Serialize;
@@ -20,7 +19,7 @@ async fn post() -> Result<Proxy<'static>, String> {
         .map_err(failed)
 }
 
-pub async fn state(Empty {}: Empty) -> Result<PostState, String> {
+pub async fn state() -> Result<PostState, String> {
     let post = post().await?;
     Ok(PostState {
         alias: post.get_property("Alias").await.map_err(failed)?,
@@ -28,7 +27,7 @@ pub async fn state(Empty {}: Empty) -> Result<PostState, String> {
     })
 }
 
-pub async fn start_pairing(Empty {}: Empty) -> Result<String, String> {
+pub async fn start_pairing() -> Result<String, String> {
     post()
         .await?
         .call("StartPairing", &())
@@ -36,7 +35,7 @@ pub async fn start_pairing(Empty {}: Empty) -> Result<String, String> {
         .map_err(failed)
 }
 
-pub async fn stop_pairing(Empty {}: Empty) -> Result<(), String> {
+pub async fn stop_pairing() -> Result<(), String> {
     post().await?.call("StopPairing", &()).await.map_err(failed)
 }
 

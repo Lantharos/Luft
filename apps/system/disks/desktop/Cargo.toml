@@ -16,7 +16,7 @@ futures-util.workspace = true
 gio.workspace = true
 libc.workspace = true
 luft-i18n.workspace = true
-luft-app = { workspace = true, features = ["launch", "recovery"] }
+luft-app = { workspace = true, features = ["launch", "recovery", "sabine"] }
 luft-disks.workspace = true
 luft-trust.workspace = true
 parking_lot.workspace = true

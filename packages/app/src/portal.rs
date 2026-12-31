@@ -6,12 +6,12 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use futures_util::StreamExt;
-use sabine::documents::{self, Handed};
 use serde::Serialize;
 use zbus::zvariant::DynamicType;
 use zbus::{MessageStream, OwnedObjectPath, OwnedVariant, Proxy, Variant};
 
 use crate::dbus::{self, failed};
+use crate::reach::{self, Handed};
 
 pub(crate) const PORTAL: &str = "org.freedesktop.portal.Desktop";
 pub(crate) const PORTAL_PATH: &str = "/org/freedesktop/portal/desktop";
@@ -130,11 +130,9 @@ impl FileChooser<'_> {
     }
 }
 
-/// The picked `uris`, with every one an app Sabine holds to its declaration
-/// can't use itself replaced by where the document portal shows it.
 async fn within_reach(uris: Vec<String>, handed: Handed) -> Result<Vec<String>, String> {
     let paths = uris.iter().filter_map(|uri| uri_path(uri)).collect();
-    Ok(documents::within_reach(paths, handed)
+    Ok(reach::within_reach(paths, handed)
         .await?
         .iter()
         .map(|path| path_uri(path))

@@ -1,5 +1,4 @@
 use super::{Sender, decode};
-use luft_app::Empty;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use settings_lib::protection::keyring::{
@@ -45,8 +44,8 @@ pub async fn run(command: Value) -> Result<Value, String> {
         Unlock => return Ok(json!(bus::call::<_, bool>(STATUS, "Unlock", &()).await?)),
         SetPin(on) => return Ok(json!(bus::call::<_, bool>(STATUS, "SetPin", &(on,)).await?)),
         Screen(on) => bus::set_property(STATUS, "LockWithScreen", on).await?,
-        Reseal => keyring::reseal(Empty {}).await?,
-        Access => return Ok(json!(keyring::access(Empty {}).await?)),
+        Reseal => keyring::reseal().await?,
+        Access => return Ok(json!(keyring::access().await?)),
         Forget(app) => return Ok(json!(keyring::confirmed("ForgetApp", &(app,)).await?)),
         Clear => return Ok(json!(keyring::confirmed("ClearHistory", &()).await?)),
         Generate(key) => return Ok(json!(keyring::generate(key).await?)),

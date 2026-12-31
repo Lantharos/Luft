@@ -1,5 +1,4 @@
 use futures_util::StreamExt;
-use luft_app::Empty;
 use luft_app::apps::App;
 use luft_app::dbus::service::{Map, absent, get};
 use luft_app::dbus::{self, explain};
@@ -122,7 +121,7 @@ async fn tandem() -> Result<Proxy<'static>, String> {
     .map_err(|error| explain(&error))
 }
 
-pub async fn enabled(Empty {}: Empty) -> Result<bool, String> {
+pub async fn enabled() -> Result<bool, String> {
     tandem()
         .await?
         .call("Enabled", &())

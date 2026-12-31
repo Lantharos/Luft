@@ -4,7 +4,6 @@ use crate::Sender;
 use futures_util::StreamExt;
 use luft_accounts::client::{self, Signal};
 use luft_accounts::types::{Answer, Credentials, Provider, Service};
-use luft_app::Empty;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use settings_lib::{
@@ -40,12 +39,12 @@ async fn watch(out: &Sender) -> Result<(), String> {
     Ok(())
 }
 async fn methods(out: &Sender) {
-    out.send("settings.signin", &sign_in::methods(Empty {}).await.ok());
+    out.send("settings.signin", &sign_in::methods().await.ok());
 }
 async fn prints(out: &Sender) {
     out.send(
         "settings.prints",
-        &fingerprints::list(Empty {}).await.ok().flatten(),
+        &fingerprints::list().await.ok().flatten(),
     );
 }
 async fn watch_calendars(out: &Sender) {
@@ -147,7 +146,7 @@ pub async fn run(command: Value, out: &Sender) -> Result<Value, String> {
             login::people(out).await;
         }
         Picture => {
-            if settings_lib::choose_picture(Empty {}).await? {
+            if settings_lib::choose_picture().await? {
                 login::people(out).await;
             }
         }

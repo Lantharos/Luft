@@ -1,7 +1,6 @@
 use crate::Sender;
 use futures_util::StreamExt;
 use gio::prelude::*;
-use luft_app::Empty;
 use luft_dbus::runtime;
 use schelf_lib::extensions::{self, ExtensionTarget, unreviewed};
 use serde::Deserialize;
@@ -79,7 +78,7 @@ async fn observe(out: &Sender) -> Result<(), String> {
         .receive_signal("PageChanged")
         .await
         .map_err(luft_dbus::failed)?;
-    let developer = developer::read(Empty {})
+    let developer = developer::read()
         .await
         .ok()
         .flatten()

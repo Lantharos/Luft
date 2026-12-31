@@ -2,7 +2,7 @@ mod management;
 
 use crate::Sender;
 use futures_util::StreamExt;
-use luft_app::{Empty, launch::Token};
+use luft_app::launch::Token;
 use luft_dbus::{power, runtime::spawn};
 use luft_trust::{DRIVES, TRUST, call};
 use serde::Deserialize;
@@ -20,7 +20,7 @@ pub(super) struct Maintenance {
 }
 
 async fn describe(out: &Sender) {
-    match about::about(Empty {}).await {
+    match about::about().await {
         Ok(info) => out.send("settings.about", &info),
         Err(error) => out.send("settings.about", &json!({ "error": error })),
     }
@@ -119,7 +119,7 @@ async fn perform(out: &Sender, action: Action) -> Result<Value, String> {
         Action::VerifyHome(key) => json!(homes::check(key).await?),
         Action::Home(change) => {
             homes::change(change).await?;
-            out.send("settings.users", &settings_lib::users(Empty {}).await.ok());
+            out.send("settings.users", &settings_lib::users().await.ok());
             Value::Null
         }
         Action::Save { key } => json!(recovery::save(&key).await?),
@@ -137,7 +137,7 @@ async fn perform(out: &Sender, action: Action) -> Result<Value, String> {
         Action::Enrollment(code) => json!(settings_lib::joining::from_code(code).await?),
         Action::Join(data) => json!(settings_lib::joining::join(data).await?),
         Action::Leave(data) => json!(settings_lib::joining::leave(data).await?),
-        Action::Erase => json!(settings_lib::erase::erase(Empty {}).await?),
+        Action::Erase => json!(settings_lib::erase::erase().await?),
         Action::OtherSystems => json!(about::systems::list().await?),
         Action::RemoveSystem(removal) => json!(about::systems::remove(removal)?),
     })

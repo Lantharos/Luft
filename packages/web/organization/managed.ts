@@ -1,4 +1,4 @@
-import type { AppSource, Policy, SignInWay, UsbProtectionMode } from './bridge/bindings';
+import type { AppSource, Policy, SignInWay, UsbProtectionMode } from './types';
 
 const SOURCES: Record<AppSource, string> = {
 	'schelf-store': 'schelf.store',

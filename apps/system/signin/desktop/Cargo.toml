@@ -12,7 +12,7 @@ name = "signin_lib"
 
 [dependencies]
 futures-util.workspace = true
-luft-app.workspace = true
+luft-app = { workspace = true, features = ["sabine"] }
 sabine.workspace = true
 sabine-service.workspace = true
 serde.workspace = true

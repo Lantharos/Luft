@@ -3,18 +3,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex, OnceLock};
 
 use futures_util::{StreamExt, stream};
-use luft_app::Events;
 use luft_app::dbus;
 use luft_app::dbus::objects;
-use sabine::AppEvent;
 use serde::Serialize;
 use specta::Type;
 use zbus::Message;
 
 use super::{CONNECTION, DEVICE, MANAGER_PATH, Network, SERVICE, airplane, saved, snapshot};
-
-pub const CHANGED: AppEvent<Network> = AppEvent::new("network.changed");
-pub const FAILED: AppEvent<Failure> = AppEvent::new("network.failed");
 
 const DEVICE_FAILED: u32 = 120;
 const DEVICE_ACTIVATED: u32 = 100;
@@ -52,14 +47,7 @@ pub trait Observer: Clone + Send + Sync + 'static {
     fn changed(&self, network: Network);
     fn failed(&self, failure: Failure);
 }
-impl Observer for Events {
-    fn changed(&self, network: Network) {
-        self.emit(CHANGED, network);
-    }
-    fn failed(&self, failure: Failure) {
-        self.emit(FAILED, failure);
-    }
-}
+
 pub fn open(events: &impl Observer) {
     OPEN.store(true, Ordering::Relaxed);
     STARTED.get_or_init(|| start(events.clone()));

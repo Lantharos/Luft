@@ -5,7 +5,6 @@ mod limit;
 mod profiles;
 mod properties;
 
-use luft_app::Empty;
 use luft_app::dbus::{self, failed};
 use serde::{Deserialize, Serialize};
 use zbus::message::Type;
@@ -67,7 +66,7 @@ pub async fn changes() -> Result<MessageStream, String> {
         .map_err(failed)
 }
 
-pub async fn charge_history(Empty {}: Empty) -> Result<Vec<f64>, String> {
+pub async fn charge_history() -> Result<Vec<f64>, String> {
     history::charge(dbus::system().await?).await
 }
 

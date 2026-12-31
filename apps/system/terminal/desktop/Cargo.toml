@@ -13,7 +13,7 @@ name = "terminal_lib"
 [dependencies]
 base64.workspace = true
 dirs.workspace = true
-luft-app = { workspace = true, features = ["launch", "settings"] }
+luft-app = { workspace = true, features = ["launch", "sabine", "settings"] }
 luft-i18n.workspace = true
 parking_lot.workspace = true
 rustix = { workspace = true, features = ["event", "fs", "pipe", "process", "pty", "stdio", "system", "termios"] }

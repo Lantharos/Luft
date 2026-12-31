@@ -20,7 +20,7 @@ import {
   ToggleTile,
   showMessage,
 } from "@luft/kontur";
-import { signalLevel } from "@luft/network/signal";
+import { signalLevel } from "@luft/network";
 import { run } from "../../shared/bridge";
 import { Action } from "../../shared/dialogs";
 import { Header } from "../../shared/header";

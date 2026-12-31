@@ -1,4 +1,3 @@
-use luft_app::Empty;
 use luft_app::apps::App;
 use luft_app::dbus::{self, error_message, failed};
 use serde::{Deserialize, Serialize};
@@ -250,7 +249,7 @@ async fn own_user(connection: &zbus::Connection) -> Result<u32, String> {
         .map_err(failed)
 }
 
-pub async fn read(Empty {}: Empty) -> Result<Option<Firewall>, String> {
+pub async fn read() -> Result<Option<Firewall>, String> {
     let firewall = proxy().await?;
     let Ok(ports) = firewall
         .get_property::<Vec<(u16, String, String)>>("OpenPorts")

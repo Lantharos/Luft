@@ -13,7 +13,7 @@ fn main() {
         "../../packages/web/taskbar/src",
         "../../packages/web/settings-pages/locales/en/pages.ftl",
         "../../packages/web/organization/managed.ts",
-        "../../packages/web/network/bridge/signal.ts",
+        "../../packages/web/network/signal.ts",
         "../../packages/web/ui/src/security/strength/level.ts",
         "../../packages/i18n/src",
         "../../packages/symbols/src",

@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 use std::fs;
 
-use luft_app::Empty;
 use luft_app::dbus::{self, failed};
 use serde::{Deserialize, Serialize};
 use zbus::{DynamicType, Proxy};
@@ -78,7 +77,7 @@ fn countries() -> HashMap<String, String> {
         .collect()
 }
 
-pub async fn zones(Empty {}: Empty) -> Result<Vec<Zone>, String> {
+pub async fn zones() -> Result<Vec<Zone>, String> {
     let listed: Vec<String> = proxy(TIMEDATED)
         .await?
         .call("ListTimezones", &())

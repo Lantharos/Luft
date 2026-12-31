@@ -1,12 +1,11 @@
 use super::decode;
 use crate::Sender;
-use luft_app::Empty;
 use serde::Deserialize;
 use serde_json::Value;
 use settings_lib::login;
 
 pub(super) async fn people(out: &Sender) {
-    out.send("settings.users", &settings_lib::users(Empty {}).await.ok());
+    out.send("settings.users", &settings_lib::users().await.ok());
 }
 
 pub async fn observe(out: &Sender) -> Result<(), String> {
@@ -33,7 +32,7 @@ enum Command {
 pub async fn run(command: Value) -> Result<Value, String> {
     use Command::*;
     match decode(command)? {
-        Wallpaper => return Ok(Value::Bool(login::choose_wallpaper(Empty {}).await?)),
+        Wallpaper => return Ok(Value::Bool(login::choose_wallpaper().await?)),
         Individual => login::change("ClearSharedWallpaper", &()).await?,
         ShowUsers(enabled) => login::change("SetShowUsers", &enabled).await?,
         HiddenUsers(users) => login::change("SetHiddenUsers", &users).await?,

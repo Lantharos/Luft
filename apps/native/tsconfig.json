@@ -11,8 +11,8 @@
 			"@lantharos/adler/jsx-runtime": ["../../../adler/packages/adler/src/jsx-runtime.ts"],
 			"@luft/kontur": ["../../packages/kontur/index.ts"],
 			"@luft/i18n/locales": ["../../packages/i18n/src/locales.ts"],
-			"@luft/network/signal": ["../../packages/web/network/bridge/signal.ts"],
-			"@luft/organization/bindings": ["../../packages/web/organization/bridge/bindings.ts"],
+			"@luft/network": ["../../packages/web/network/signal.ts"],
+			"@luft/organization/types": ["../../packages/web/organization/types.ts"],
 			"@luft/organization/managed": ["../../packages/web/organization/managed.ts"],
 			"@luft/taskbar": ["../../packages/web/taskbar/src/index.ts"],
 			"@luft/ui/strength": ["../../packages/web/ui/src/security/strength/level.ts"]

@@ -160,12 +160,20 @@ pub fn open(app_id: &str) {
     APP_ID.get_or_init(|| app_id.to_owned());
 }
 
+#[cfg(feature = "sabine")]
+use sabine::documents::confined;
+
+#[cfg(not(feature = "sabine"))]
+const fn confined() -> bool {
+    false
+}
+
 /// The desktop's shared thumbnail cache, or the app's own once Sabine
 /// confines the app, which keeps the shared one out of its reach.
 fn root() -> &'static Path {
     static ROOT: OnceLock<PathBuf> = OnceLock::new();
     ROOT.get_or_init(|| {
-        let cache = if sabine::documents::confined() {
+        let cache = if confined() {
             crate::folders::cache(APP_ID.get().expect("the thumbnail cache is open"))
         } else {
             dirs::cache_dir().unwrap_or_else(std::env::temp_dir)

@@ -2,7 +2,6 @@ pub mod bus;
 pub mod snapshot;
 pub mod watch;
 
-use luft_app::Empty;
 use luft_i18n::t;
 use serde::{Deserialize, Serialize};
 use zbus::DynamicType;
@@ -43,11 +42,11 @@ pub struct Confirm {
     confirm: bool,
 }
 
-pub async fn access(Empty {}: Empty) -> Result<Option<Access>, String> {
+pub async fn access() -> Result<Option<Access>, String> {
     Ok(bus::optional(snapshot::access().await)?)
 }
 
-pub async fn reseal(Empty {}: Empty) -> Result<(), String> {
+pub async fn reseal() -> Result<(), String> {
     bus::call(STATUS, "Reseal", &())
         .await
         .map_err(|problem| match problem {

@@ -1,4 +1,3 @@
-use luft_app::Empty;
 use luft_app::dbus::service::absent;
 use luft_app::dbus::{self, explain};
 use serde::Deserialize;
@@ -19,7 +18,7 @@ async fn greeter() -> Result<Proxy<'static>, String> {
         .map_err(|error| explain(&error))
 }
 
-pub async fn read(Empty {}: Empty) -> Result<Option<bool>, String> {
+pub async fn read() -> Result<Option<bool>, String> {
     match greeter().await?.get_property("DeveloperTools").await {
         Ok(on) => Ok(Some(on)),
         Err(error) if absent(&error) => Ok(None),

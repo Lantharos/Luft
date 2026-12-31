@@ -7,13 +7,9 @@ license.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 
-[package.metadata.bindings]
-path = "../../web/ui/src/bindings/fingerprint.ts"
-
 [dependencies]
 futures-util.workspace = true
 luft-app.workspace = true
-sabine.workspace = true
 serde.workspace = true
 specta.workspace = true
 zbus = { workspace = true, features = ["proxy", "tokio"] }

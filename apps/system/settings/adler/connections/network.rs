@@ -79,7 +79,7 @@ pub async fn run(command: Value) -> Result<Value, String> {
         ProfileSecret(path) => return Ok(json!(profile::secret(&path).await?)),
         Save(save) => profile::save(*save).await?,
         Certificate(purpose) => return Ok(json!(certificate::choose(purpose).await?)),
-        PostState => return Ok(json!(settings_lib::post::state(luft_app::Empty {}).await?)),
+        PostState => return Ok(json!(settings_lib::post::state().await?)),
         PostFolder { title, from } => {
             let chooser = FileChooser {
                 title: &title,
@@ -95,15 +95,15 @@ pub async fn run(command: Value) -> Result<Value, String> {
         }
         StartPairing => {
             return Ok(json!(
-                settings_lib::post::start_pairing(luft_app::Empty {}).await?
+                settings_lib::post::start_pairing().await?
             ));
         }
-        StopPairing => settings_lib::post::stop_pairing(luft_app::Empty {}).await?,
+        StopPairing => settings_lib::post::stop_pairing().await?,
         GetLocalsend => settings_lib::post::get_localsend(luft_app::launch::Token { token: None })?,
-        Firewall => return Ok(json!(firewall::read(luft_app::Empty {}).await?)),
+        Firewall => return Ok(json!(firewall::read().await?)),
         FirewallDetails => {
             let (rules, extensions) = tokio::join!(
-                firewall::read(luft_app::Empty {}),
+                firewall::read(),
                 schelf_lib::extensions::list()
             );
             return Ok(json!({

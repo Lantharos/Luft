@@ -2,7 +2,7 @@ use gio::prelude::*;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::desktop::typography::{self, INTERFACE, INTERFACE_FONT, MONOSPACE_FONT};
+use crate::pango::{self, INTERFACE, INTERFACE_FONT, MONOSPACE_FONT};
 
 const DEFAULT_SIZE: f64 = 11.0;
 
@@ -14,7 +14,7 @@ pub fn describe(family: &str, size: f64) -> String {
     let separator = if family
         .split_whitespace()
         .last()
-        .is_some_and(typography::is_option)
+        .is_some_and(pango::is_option)
     {
         ", "
     } else {
@@ -52,7 +52,7 @@ fn settings() -> gio::Settings {
 fn default_family(settings: &gio::Settings, role: Role) -> String {
     settings
         .default_value(role.key())
-        .and_then(|value| value.str().map(typography::family))
+        .and_then(|value| value.str().map(pango::family))
         .unwrap_or_default()
 }
 
@@ -82,7 +82,7 @@ pub fn reset(role: Role) {
 #[cfg(test)]
 mod tests {
     use super::{describe, size};
-    use crate::desktop::typography::family;
+    use crate::pango::family;
 
     #[test]
     fn writes_descriptions_pango_reads_back() {

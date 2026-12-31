@@ -1,4 +1,3 @@
-use luft_app::Empty;
 use luft_app::dbus::{self, failed};
 use serde::{Deserialize, Serialize};
 use zbus::Proxy;
@@ -23,7 +22,7 @@ async fn reports() -> Result<Proxy<'static>, String> {
         .map_err(failed)
 }
 
-pub async fn state(Empty {}: Empty) -> Result<CrashReportsState, String> {
+pub async fn state() -> Result<CrashReportsState, String> {
     let reports = reports().await?;
     Ok(CrashReportsState {
         available: reports.get_property("Available").await.map_err(failed)?,
@@ -38,7 +37,7 @@ pub async fn choose(CrashReportsChoice { choice }: CrashReportsChoice) -> Result
         .await
         .map_err(failed)
 }
-pub async fn reset(Empty {}: Empty) -> Result<(), String> {
+pub async fn reset() -> Result<(), String> {
     reports()
         .await?
         .call("ResetInstall", &())

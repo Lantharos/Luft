@@ -1,6 +1,5 @@
 use super::{Sender, decode};
 use futures_util::StreamExt;
-use luft_app::Empty;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use settings_lib::protection::remote_login::{self, service, sessions};
@@ -8,7 +7,7 @@ use settings_lib::protection::remote_login::{self, service, sessions};
 async fn keys(out: &Sender) {
     out.send(
         "settings.authorized",
-        &remote_login::keys(Empty {}).await.ok(),
+        &remote_login::keys().await.ok(),
     );
 }
 
@@ -44,7 +43,7 @@ pub async fn observe(out: &Sender) -> Result<(), String> {
         async {
             out.send(
                 "settings.remote.users",
-                &settings_lib::users(Empty {}).await.ok(),
+                &settings_lib::users().await.ok(),
             );
         },
         async {
@@ -72,7 +71,7 @@ pub async fn run(command: Value, out: &Sender) -> Result<Value, String> {
     use Command::*;
     let policy = luft_policy::Policy::load().remote_login;
     match decode(command)? {
-        ChooseKey => return Ok(json!(remote_login::choose_key(Empty {}).await?)),
+        ChooseKey => return Ok(json!(remote_login::choose_key().await?)),
         Disconnect(id) => sessions::disconnect(id).await?,
         Enabled(true) if !policy.allowed => return Err(String::new()),
         Enabled(value) => service::change::<_, ()>("SetEnabled", &value).await?,

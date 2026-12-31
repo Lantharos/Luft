@@ -1,5 +1,4 @@
 use futures_util::future::join;
-use luft_app::Empty;
 use luft_app::dbus::service::{Service, absent, get};
 use luft_app::dbus::{error_message, error_name, failed};
 use luft_i18n::t;
@@ -14,7 +13,7 @@ const INSTALLER: Service = Service {
 };
 const INSTALLED: &str = "installed";
 
-pub async fn erasable(Empty {}: Empty) -> Result<bool, String> {
+pub async fn erasable() -> Result<bool, String> {
     let (installer, trust) = join(INSTALLER.read(), TRUST.read()).await;
     let encrypted = trust?
         .and_then(|properties| get(&group(&properties, "Disk"), "Encrypted"))
@@ -25,11 +24,11 @@ pub async fn erasable(Empty {}: Empty) -> Result<bool, String> {
             .is_some_and(|phase| phase == INSTALLED))
 }
 
-pub async fn erase(Empty {}: Empty) -> Result<(), String> {
+pub async fn erase() -> Result<(), String> {
     if luft_policy::Policy::load().erase.allowed == Some(luft_policy::Erasing::NoOne) {
         return Err(luft_policy::MANAGED.to_owned());
     }
-    if !erasable(Empty {}).await? {
+    if !erasable().await? {
         return Err(t!(L10N, "desktop-erase-unavailable"));
     }
     INSTALLER.change("Erase", &()).await.map_err(|error| {

@@ -1,8 +1,6 @@
 import { t } from '@luft/i18n';
-import type { SignInChange, SignInRefusal } from '../bindings/securityKeys';
-import { errorText } from '../text/errors';
-
-export type { SignInChange, SignInRefusal } from '../bindings/securityKeys';
+import { errorText } from '@luft/ui';
+import type { SignInChange, SignInRefusal } from '#lib/bindings.js';
 
 const REFUSALS: Record<SignInRefusal, string> = {
 	'not-authorized': 'ui-sign-in-not-authorized',

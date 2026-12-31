@@ -8,7 +8,6 @@ export const commands = {
 		finger: string,
 	}, options?: CallOptions) => invoke<null>("fingerprint_enroll", params, options),
 	fingerprintList: (options?: CallOptions) => invoke<Fingerprints | null>("fingerprint_list", {}, options),
-	fingerprintReader: (options?: CallOptions) => invoke<boolean>("fingerprint_reader", {}, options),
 	fingerprintStop: (options?: CallOptions) => invoke<null>("fingerprint_stop", {}, options),
 	installerAccount: (params: {
 		name: string,
@@ -49,29 +48,8 @@ export const commands = {
 		connection?: string | null,
 		device?: string | null,
 	}, options?: CallOptions) => invoke<null>("network_activate", params, options),
-	networkChooseCertificate: (params: {
-		purpose: Purpose,
-	}, options?: CallOptions) => invoke<string | null>("network_choose_certificate", params, options),
 	networkClose: (options?: CallOptions) => invoke<null>("network_close", {}, options),
-	networkClosePort: (params: {
-		port: number,
-		protocol: Protocol,
-		networks: PortNetworks,
-	}, options?: CallOptions) => invoke<null>("network_close_port", params, options),
-	networkDeactivate: (params: {
-		active: string,
-	}, options?: CallOptions) => invoke<null>("network_deactivate", params, options),
-	networkDisconnect: (params: {
-		device: string,
-	}, options?: CallOptions) => invoke<null>("network_disconnect", params, options),
 	networkFirewall: (options?: CallOptions) => invoke<Firewall | null>("network_firewall", {}, options),
-	networkForget: (params: {
-		ssid: string,
-	}, options?: CallOptions) => invoke<null>("network_forget", params, options),
-	networkForgetApp: (params: {
-		kind: FirewallAppKind,
-		id: string,
-	}, options?: CallOptions) => invoke<null>("network_forget_app", params, options),
 	networkJoin: (params: {
 		device: string,
 		ssid: string,
@@ -83,69 +61,13 @@ export const commands = {
 		saved?: string | null,
 	}, options?: CallOptions) => invoke<null>("network_join", params, options),
 	networkOpen: (options?: CallOptions) => invoke<Network>("network_open", {}, options),
-	networkOpenPort: (params: {
-		port: number,
-		protocol: Protocol,
-		networks: PortNetworks,
-	}, options?: CallOptions) => invoke<null>("network_open_port", params, options),
-	networkProfile: (params: {
-		path: string,
-	}, options?: CallOptions) => invoke<Profile>("network_profile", params, options),
-	networkProfileSave: (params: {
-		path: string,
-		profile: Profile,
-		secret?: string | null,
-	}, options?: CallOptions) => invoke<null>("network_profile_save", params, options),
-	networkProfileSecret: (params: {
-		path: string,
-	}, options?: CallOptions) => invoke<string | null>("network_profile_secret", params, options),
-	networkRemove: (params: {
-		path: string,
-	}, options?: CallOptions) => invoke<null>("network_remove", params, options),
-	networkSetAirplane: (params: {
-		enabled: boolean,
-	}, options?: CallOptions) => invoke<null>("network_set_airplane", params, options),
-	networkSetAppAccess: (params: {
-		kind: FirewallAppKind,
-		id: string,
-		access: FirewallAccess,
-	}, options?: CallOptions) => invoke<null>("network_set_app_access", params, options),
-	networkSetType: (params: {
-		connection: string,
-		networkType: NetworkType,
-	}, options?: CallOptions) => invoke<null>("network_set_type", params, options),
 	networkSetWifi: (params: {
 		enabled: boolean,
 	}, options?: CallOptions) => invoke<null>("network_set_wifi", params, options),
-	networkVpnImport: (options?: CallOptions) => invoke<boolean>("network_vpn_import", {}, options),
-	networkWireguardAdd: (params: {
-		name: string,
-		privateKey: string,
-		addresses: string[],
-		dns: string[],
-		mtu?: number | null,
-		listenPort?: number | null,
-		peers: WireGuardPeer[],
-	}, options?: CallOptions) => invoke<null>("network_wireguard_add", params, options),
-	networkWireguardKeys: (options?: CallOptions) => invoke<WireGuardKeys>("network_wireguard_keys", {}, options),
-	networkWireguardPresharedKey: (params: {
-		path: string,
-		key: string,
-	}, options?: CallOptions) => invoke<null>("network_wireguard_preshared_key", params, options),
-	networkWireguardPublicKey: (params: {
-		key: string,
-	}, options?: CallOptions) => invoke<string>("network_wireguard_public_key", params, options),
 	organizationCurrent: (options?: CallOptions) => invoke<Member>("organization_current", {}, options),
 	organizationFromCode: (params: {
 		code: string,
 	}, options?: CallOptions) => invoke<Joining>("organization_from_code", params, options),
-	organizationJoin: (params: {
-		text: string,
-	}, options?: CallOptions) => invoke<null>("organization_join", params, options),
-	organizationLeave: (params: {
-		title: string,
-		files: string,
-	}, options?: CallOptions) => invoke<boolean>("organization_leave", params, options),
 	organizationOnSticks: (options?: CallOptions) => invoke<Stick | null>("organization_on_sticks", {}, options),
 	regionalCatalog: (options?: CallOptions) => invoke<Catalog>("regional_catalog", {}, options),
 	regionalFormatsCountry: (options?: CallOptions) => invoke<string | null>("regional_formats_country", {}, options),
@@ -348,11 +270,11 @@ export type Enterprise = {
 	inner: string,
 	identity: string,
 	anonymousIdentity: string,
-	caCertificate: string | null,
+	caCertificate?: string | null,
 	systemCertificates: boolean,
 	domain: string,
-	clientCertificate: string | null,
-	privateKey: string | null,
+	clientCertificate?: string | null,
+	privateKey?: string | null,
 };
 
 export type ErasePolicy = {
@@ -462,17 +384,6 @@ export type InstallerState = {
 
 export type Intent = "try" | "install";
 
-export type Ip = {
-	method: string,
-	addresses: string[],
-	gateway: string,
-	dns: string[],
-	search: string[],
-	automaticDns: boolean,
-	automaticRoutes: boolean,
-	routes: Route[],
-};
-
 /**  An organization's enrollment file, checked, with what its policy decides. */
 export type Joining = {
 	name: string,
@@ -498,8 +409,6 @@ export type KeyboardLayout = {
 	variant: string,
 	name: string,
 };
-
-export type Kind = "wired" | "wifi" | "vpn" | "other";
 
 export type KioskPolicy = {
 	/**  The account that signs in by itself and shows only the kiosk. */
@@ -576,8 +485,6 @@ export type Member = {
 	key: string,
 	computer: string,
 };
-
-export type Metered = "automatic" | "yes" | "no";
 
 export type Motion = "full" | "reduced" | "off";
 
@@ -680,22 +587,7 @@ export type PortNetworks = "home" | "anywhere";
 /**  Whether the computer is used as a laptop or folded into a tablet. */
 export type Posture = "laptop" | "tablet";
 
-export type Profile = {
-	kind: Kind,
-	name: string,
-	autoconnect: boolean,
-	allUsers: boolean,
-	metered: Metered,
-	ipv4: Ip,
-	ipv6: Ip,
-	mtu: number,
-	mac: string,
-	wireless: Wireless | null,
-};
-
 export type Protocol = "tcp" | "udp";
-
-export type Purpose = "authority" | "client" | "key";
 
 export type Radio = {
 	frequency: number,
@@ -738,12 +630,6 @@ export type Room = {
 	offset: number,
 	size: number,
 	otherDrive: boolean,
-};
-
-export type Route = {
-	destination: string,
-	gateway: string,
-	metric: number | null,
 };
 
 export type SchemeColors = {
@@ -917,19 +803,6 @@ export type WindowsVolume = {
 	blocked: WindowsBlock | null,
 };
 
-export type WireGuardKeys = {
-	privateKey: string,
-	publicKey: string,
-};
-
-export type WireGuardPeer = {
-	publicKey: string,
-	presharedKey: string,
-	endpoint: string,
-	allowedIps: string[],
-	keepalive?: number | null,
-};
-
 export type Wired = {
 	device: string,
 	connection: string | null,
@@ -938,11 +811,6 @@ export type Wired = {
 	state: Link,
 	speed: number | null,
 	details: Details | null,
-};
-
-export type Wireless = {
-	security: Security,
-	enterprise: Enterprise | null,
 };
 
 export type Zone = {

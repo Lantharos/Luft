@@ -7,14 +7,10 @@ license.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 
-[package.metadata.bindings]
-path = "../../web/ui/src/bindings/securityKeys.ts"
-
 [dependencies]
 futures-util.workspace = true
 inotify = { workspace = true, features = ["stream"] }
 luft-app.workspace = true
-sabine.workspace = true
 serde.workspace = true
 specta.workspace = true
 tokio = { workspace = true, features = ["time"] }

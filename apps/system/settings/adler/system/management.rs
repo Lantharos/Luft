@@ -1,12 +1,11 @@
 use crate::Sender;
-use luft_app::Empty;
 use luft_dbus::runtime::spawn;
 use serde_json::json;
 use settings_lib::{erase, joining};
 use tokio::sync::watch;
 
 pub(super) async fn publish(out: &Sender) {
-    let (member, available) = tokio::join!(joining::current(), erase::erasable(Empty {}));
+    let (member, available) = tokio::join!(joining::current(), erase::erasable());
     out.send(
         "settings.management",
         &json!({ "member": member.ok(), "erasable": available.unwrap_or(false) }),

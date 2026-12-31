@@ -2,11 +2,9 @@
 	import { t } from '@luft/i18n';
 	import SecurityKey from '@luft/symbols/icons/security-key';
 	import { onDestroy } from 'svelte';
-	import Dialog from '../dialogs/Dialog.svelte';
+	import { Dialog, PasswordField, Spinner } from '@luft/ui';
+	import { commands, events, type FoundSecurityKey } from '#lib/bindings.js';
 	import KeyTouch from './KeyTouch.svelte';
-	import PasswordField from '../controls/PasswordField.svelte';
-	import Spinner from '../notices/Spinner.svelte';
-	import { commands, events, type FoundSecurityKey } from '../bindings/securityKeys';
 	import { signInAttempt, SIGN_IN_WAIT } from './signIn';
 
 	interface Props {

@@ -5,13 +5,10 @@
 	"type": "module",
 	"license": "GPL-3.0-or-later",
 	"exports": {
-		".": "./bridge/index.ts"
+		".": "./signal.ts"
 	},
 	"scripts": {
 		"check": "tsc --project tsconfig.json"
-	},
-	"dependencies": {
-		"@lantharos/sabine": "github:Lantharos/Sabine#v0.127"
 	},
 	"devDependencies": {
 		"typescript": "^7.1.2"

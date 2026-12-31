@@ -1,4 +1,3 @@
-use luft_app::Empty;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use settings_lib::{
@@ -29,7 +28,7 @@ pub(super) async fn run(command: Value) -> Result<Value, String> {
             return Ok(json!(custom::choose_set(title, names).await?));
         }
         Action::Reset(sound) => custom::reset(sound)?,
-        Action::ResetAll => custom::reset_all(Empty {})?,
+        Action::ResetAll => custom::reset_all()?,
         Action::List => return Ok(json!(app_sounds::list())),
         Action::Set(choice) => app_sounds::set(choice)?,
     };

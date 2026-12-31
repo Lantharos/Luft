@@ -14,7 +14,7 @@ name = "keyboards_lib"
 dirs.workspace = true
 futures-util.workspace = true
 gio.workspace = true
-luft-app = { workspace = true, features = ["ibus"] }
+luft-app = { workspace = true, features = ["ibus", "sabine"] }
 luft-dbus-macros.workspace = true
 luft-i18n.workspace = true
 roxmltree.workspace = true

@@ -28,7 +28,7 @@ pub fn state(app_id: &str) -> PathBuf {
 }
 
 fn own(folder: Option<PathBuf>, app_id: &str) -> PathBuf {
-    folder
-        .expect("the desktop has its folders")
-        .join(sabine::AppEnvironment::current().app_id(app_id))
+    #[cfg(feature = "sabine")]
+    let app_id = sabine::AppEnvironment::current().app_id(app_id);
+    folder.expect("the desktop has its folders").join(app_id)
 }

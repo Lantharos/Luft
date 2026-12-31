@@ -4,7 +4,6 @@ mod remote;
 use super::decode;
 use crate::Sender;
 use futures_util::StreamExt;
-use luft_app::Empty;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use settings_lib::protection::{crash_reports, developer, privacy, sharing};
@@ -14,7 +13,7 @@ pub use keyring::{observe as watch_keyring, run as keyring};
 pub use remote::{observe as watch_remote, run as remote};
 
 async fn status(out: &Sender) {
-    let (reports, tools) = tokio::join!(crash_reports::state(Empty {}), developer::read(Empty {}));
+    let (reports, tools) = tokio::join!(crash_reports::state(), developer::read());
     out.send(
         "settings.privacy",
         &json!({
@@ -47,7 +46,7 @@ pub async fn observe(out: &Sender) -> Result<(), String> {
 
 pub async fn watch_sharing(out: &Sender) -> Result<(), String> {
     let initial = async {
-        out.send("settings.tandem", &sharing::enabled(Empty {}).await.ok());
+        out.send("settings.tandem", &sharing::enabled().await.ok());
         out.send("settings.sharing", &sharing::read().await.ok());
     };
     tokio::join!(
@@ -78,12 +77,12 @@ pub async fn run(cmd: Value, out: &Sender) -> Result<Value, String> {
         Privacy::UsbMode(_) => return Err(String::new()),
         Privacy::AllowUsb(id) => return usb::allow(id).await.map(|_| Value::Null),
         Privacy::ForgetUsb(id) => return usb::forget(id).await.map(|_| Value::Null),
-        Privacy::ClearHistory => privacy::clear_history(Empty {})?,
+        Privacy::ClearHistory => privacy::clear_history()?,
         Privacy::Reports(choice) if luft_policy::Policy::load().crash_reports.send.is_none() => {
             crash_reports::choose(choice).await?
         }
         Privacy::Reports(_) => return Err(String::new()),
-        Privacy::ResetReports => crash_reports::reset(Empty {}).await?,
+        Privacy::ResetReports => crash_reports::reset().await?,
         Privacy::Developer(tools) => developer::set(tools).await?,
     }
     status(out).await;

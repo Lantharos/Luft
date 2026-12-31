@@ -1,6 +1,6 @@
 import { createEffect, feed, onCleanup, post } from "@lantharos/adler";
 import { Button, closeDialogs, Dialog, formats, NavTile, t, Tiles } from "@luft/kontur";
-import type { Joining, Member, Policy, Stick } from "@luft/organization/bindings";
+import type { Joining, Member, Policy, Stick } from "@luft/organization/types";
 import { describe } from "@luft/organization/managed";
 import { field } from "../shared/form";
 import { tint } from "../shared/tints";

@@ -121,7 +121,7 @@ function titles(source: string, prefix: string) {
 }
 
 export async function rows(): Promise<Row[]> {
-  const files = [...new Bun.Glob("*/**/*.{ts,tsx}").scanSync(PAGES)].sort();
+  const files = [...new Bun.Glob("*/**/*.{ts,tsx}").scanSync(PAGES)].filter((file) => !file.endsWith("/types.ts")).sort();
   const sources = new Map(await Promise.all(files.map(async (file) => [file, await Bun.file(PAGES + file).text()] as const)));
   const found = files.flatMap((file) => {
     const match = FILES.find(([prefix]) => file.startsWith(prefix));

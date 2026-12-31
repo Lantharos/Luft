@@ -20,7 +20,7 @@ hickory-resolver.workspace = true
 libc.workspace = true
 lol_html.workspace = true
 lettre = { workspace = true, features = ["aws-lc-rs", "hostname", "rustls", "rustls-platform-verifier", "smtp-transport"] }
-luft-app = { workspace = true, features = ["folders"] }
+luft-app = { workspace = true, features = ["folders", "sabine"] }
 luft-i18n.workspace = true
 luft-tls = { workspace = true, features = ["ureq"] }
 mail-builder.workspace = true

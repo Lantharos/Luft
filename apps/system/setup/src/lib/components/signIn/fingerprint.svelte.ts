@@ -1,9 +1,6 @@
-import { errorText } from '../text/errors';
 import { t } from '@luft/i18n';
-
-import { commands, events, type Fingerprints } from '../bindings/fingerprint';
-
-export type { Fingerprints } from '../bindings/fingerprint';
+import { errorText } from '@luft/ui';
+import { commands, events, type Fingerprints } from '#lib/bindings.js';
 
 const WAIT_FOR_PERMISSION = 300_000;
 

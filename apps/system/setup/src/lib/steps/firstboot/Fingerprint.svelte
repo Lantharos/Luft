@@ -3,8 +3,11 @@
 	import FingerprintIcon from '@luft/symbols/icons/fingerprint';
 	import SecurityKey from '@luft/symbols/icons/security-key';
 	import { t } from '@luft/i18n';
-	import { FINGERS, fingerLabel, FingerprintDial, FingerprintEnrollment, SecurityKeyDialog, Select, type Fingerprints } from '@luft/ui';
-	import { commands } from '#lib/bindings.js';
+	import { Select } from '@luft/ui';
+	import { commands, type Fingerprints } from '#lib/bindings.js';
+	import { FINGERS, fingerLabel, FingerprintEnrollment } from '#lib/components/signIn/fingerprint.svelte.js';
+	import FingerprintDial from '#lib/components/signIn/FingerprintDial.svelte';
+	import SecurityKeyDialog from '#lib/components/signIn/SecurityKeyDialog.svelte';
 	import StepFrame from '#lib/components/StepFrame.svelte';
 	import { flow } from '#lib/state/flow.svelte.js';
 	import { setup } from '#lib/state/setup.svelte.js';

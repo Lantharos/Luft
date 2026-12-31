@@ -154,7 +154,7 @@ fn position(path: &Path) -> Focus {
 pub(super) async fn run(command: Value) -> Result<Value, String> {
     let op = command["op"].as_str().unwrap_or_default();
     match op {
-        "add" => wallpaper::add_wallpapers(luft_app::Empty {})
+        "add" => wallpaper::add_wallpapers()
             .await
             .map(|_| Value::Null),
         "folder" => library::open_folder(None).map(|_| Value::Null),

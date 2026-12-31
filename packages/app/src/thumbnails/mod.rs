@@ -18,10 +18,8 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use parking_lot::{Condvar, Mutex};
-use sabine::AppEvent;
 use serde::Serialize;
 
-use crate::bridge::events::Events;
 pub use cache::{ThumbnailSize, private_root};
 use child::Cancellation;
 use generate::Ready;
@@ -76,7 +74,12 @@ struct Inner {
 }
 
 impl Thumbnails {
-    pub fn new(app_id: &str, events: Events, ready_event: AppEvent<ThumbnailBatch>) -> Self {
+    #[cfg(feature = "sabine")]
+    pub fn new(
+        app_id: &str,
+        events: crate::Events,
+        ready_event: sabine::AppEvent<ThumbnailBatch>,
+    ) -> Self {
         Self::with_renderer(app_id, None, move |batch| {
             events.emit(ready_event, batch);
         })

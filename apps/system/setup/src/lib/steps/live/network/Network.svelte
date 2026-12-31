@@ -2,8 +2,8 @@
 	import Cable from '@luft/symbols/icons/cable';
 	import { t } from '@luft/i18n';
 	import { Spinner, Switch } from '@luft/ui';
-	import { needsPassword, type Network, type WifiNetwork } from '@luft/network';
-	import { commands, events } from '#lib/bindings.js';
+	import { commands, events, type Network, type WifiNetwork } from '#lib/bindings.js';
+	import { needsPassword } from './wifi';
 	import StepFrame from '#lib/components/StepFrame.svelte';
 	import { flow } from '#lib/state/flow.svelte.js';
 	import { regional } from '#lib/state/regional.svelte.js';

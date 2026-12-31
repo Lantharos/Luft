@@ -1,7 +1,7 @@
 import { Button, NavTile, Section, t, Tiles } from "@luft/kontur";
 import { confirm, perform, restart } from "../system/action";
 import { enroll, removeKeys } from "./secureBoot";
-import type { Trust } from "../shared/types";
+import type { Trust } from "./types";
 
 const install = () =>
   confirm(

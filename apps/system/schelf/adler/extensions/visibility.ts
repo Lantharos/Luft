@@ -4,7 +4,7 @@ import type {
   ExtensionSettingValue,
   PageItem,
   PageSection,
-} from "../../../settings/adler/shared/types";
+} from "./types";
 
 function met({ when, whenMin, whenMax }: ExtensionSetting, value: ExtensionSettingValue): boolean {
   if (when.length)

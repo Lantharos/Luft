@@ -2,7 +2,7 @@ import { Empty, Loading, NavTile, percentPoints, Section, Sections, t } from "@l
 import { Header } from "../shared/header";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
-import type { Trust } from "../shared/types";
+import type { Trust } from "./types";
 import { manageDrives } from "../system/action";
 import { Drive } from "./drive";
 import { Protections } from "./startup";

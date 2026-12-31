@@ -17,7 +17,8 @@ import {
 } from "@luft/kontur";
 import { createTask, run } from "../../shared/bridge";
 import { Action } from "../../shared/dialogs";
-import type { Extension, Firewall, FirewallApp } from "../../shared/types";
+import type { Firewall, FirewallApp } from "../types";
+import type { Extension } from "../../../../schelf/adler/extensions/types";
 import { field } from "../../shared/form";
 import { Managed } from "../../shared/managed";
 import { policy } from "../../shell/visibility";

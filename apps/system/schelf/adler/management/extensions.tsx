@@ -4,7 +4,7 @@ import { Columns } from "../browse/columns.tsx";
 import { Artwork, type ListingProps } from "../browse/tiles.tsx";
 import { inventory, preview } from "../store/data.ts";
 import { extensionList, run, watchExtensions } from "../extensions/state.tsx";
-import type { Extension } from "../../../settings/adler/shared/types";
+import type { Extension } from "../extensions/types";
 
 let roster: Pick<Extension, "id" | "name">[] = [];
 export const extensionNames = createMemo(() => {

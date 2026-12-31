@@ -1,6 +1,6 @@
 import { createSignal, For } from "@lantharos/adler";
 import { Button, IconButton, Row, t, TextField } from "@luft/kontur";
-import type { Route } from "../../shared/types";
+import type { Route } from "../types";
 import { EXAMPLES, isAddress, isNetwork, type Family } from "./addresses";
 
 const HIGHEST = 0xffffffff;

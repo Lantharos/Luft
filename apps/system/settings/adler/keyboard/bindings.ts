@@ -1,6 +1,6 @@
 import { feed, type Key } from "@lantharos/adler";
 import { t } from "@luft/kontur";
-import type { Shortcut } from "../shared/types";
+import type { Shortcut } from "./types";
 import { extensions } from "../shared/extensions";
 import { canonical, formatKeys, sameAccelerators, typesText } from "./format";
 import { run } from "../shared/bridge";

@@ -17,7 +17,7 @@ import {
 } from "@luft/kontur";
 import { change, read } from "../shared/controls";
 import { computer } from "../shared/system";
-import type { InputMethod, Layout } from "../shared/types";
+import type { InputMethod, Layout } from "./types";
 import { Keycaps } from "../input/drawings";
 import { allowedPath } from "../shell/visibility";
 import { bindings, shown } from "./bindings";

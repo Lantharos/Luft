@@ -27,7 +27,7 @@ import { Header } from "../../shared/header";
 import { onSection } from "../../shell/launch";
 import type { Navigation } from "../../pages";
 import { computer } from "../../shared/system";
-import type { Failure, Firewall, Network, Profile, WifiNetwork, Wired } from "../../shared/types";
+import type { Failure, Firewall, Network, Profile, WifiNetwork, Wired } from "../types";
 import { allowedPath } from "../../shell/visibility";
 import { activeTint, tint } from "../../shared/tints";
 import { Route } from "../pictures";

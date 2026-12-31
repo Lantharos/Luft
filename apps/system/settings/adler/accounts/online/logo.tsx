@@ -1,5 +1,5 @@
 import { colors, Icon } from "@luft/kontur";
-import type { Provider } from "../../shared/types";
+import type { Provider } from "../types";
 import { paths } from "./marks";
 
 export function Logo({ provider }: { provider: Provider }) {

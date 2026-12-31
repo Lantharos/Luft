@@ -1,6 +1,6 @@
 import { createEffect, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
 import { ConfirmDialog, openDialog, showMessage, t } from "@luft/kontur";
-import type { Extension } from "../../../settings/adler/shared/types";
+import type { Extension } from "./types";
 import { preview } from "../store/data.ts";
 
 export interface Roster {

@@ -17,7 +17,7 @@ import { ManagedTile } from "../shared/managed";
 import { amount, change, optionsTile, read, toggleTile } from "../shared/controls";
 import { Screen, Shade } from "../shared/screen";
 import { computer } from "../shared/system";
-import type { PowerState, Profiles } from "../shared/types";
+import type { PowerState, Profiles } from "./types";
 import { BatteryOverview } from "./battery";
 import { duration } from "./duration";
 import { policy } from "../shell/visibility";

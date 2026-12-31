@@ -18,7 +18,7 @@ import { run } from "../shared/bridge";
 import { change, optionsTile, read, toggleTile } from "../shared/controls";
 import { ManagedTile } from "../shared/managed";
 import { computer } from "../shared/system";
-import type { Clock, Zone } from "../shared/types";
+import type { Clock, Zone } from "./types";
 import { policy } from "../shell/visibility";
 import { ClockFace, ticker } from "./clock";
 import { FORMATS, formatsSample } from "./formats";

@@ -2,7 +2,7 @@ import { createEffect, feed, untrack } from "@lantharos/adler";
 import { Dialog, Group, IconButton, Row, Select, t } from "@luft/kontur";
 import { run } from "../../shared/bridge";
 import { confirm } from "../../shared/dialogs";
-import type { Network, NetworkType } from "../../shared/types";
+import type { Network, NetworkType } from "../types";
 import { allowedPath, policy } from "../../shell/visibility";
 
 interface Saved {

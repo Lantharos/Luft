@@ -4,7 +4,7 @@ import { Homes } from "../../encryption/homes";
 import { needsRecovery, security } from "../../encryption/state";
 import type { Navigation } from "../../pages";
 import { computer } from "../../shared/system";
-import type { Users } from "../../shared/types";
+import type { Users } from "../types";
 import { Keys } from "./keys";
 import { changePassword, passwordTitle } from "./password";
 import { Prints } from "./prints";

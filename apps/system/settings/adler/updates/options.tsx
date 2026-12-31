@@ -1,6 +1,6 @@
 import { feed } from "@lantharos/adler";
 import { Button, bytes, NavTile, Section, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
-import type { ChannelChoice, Offer, StableRelease, UpdatePolicy } from "../shared/types";
+import type { ChannelChoice, Offer, StableRelease, UpdatePolicy } from "./types";
 import { ManagedTile } from "../shared/managed";
 import { computer } from "../shared/system";
 import { policy as decided } from "../shell/visibility";

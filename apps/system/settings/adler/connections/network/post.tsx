@@ -21,7 +21,7 @@ import { Action, edit } from "../../shared/dialogs";
 import { Managed } from "../../shared/managed";
 import { computer } from "../../shared/system";
 import { policy } from "../../shell/visibility";
-import type { Firewall } from "../../shared/types";
+import type { Firewall } from "../types";
 
 type Guarded = Firewall["networks"][number];
 

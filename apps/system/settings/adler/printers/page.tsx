@@ -5,7 +5,7 @@ import { Action, confirm, notify } from "../shared/dialogs";
 import { Managed } from "../shared/managed";
 import { computer } from "../shared/system";
 import { ago } from "../shared/time";
-import type { Printer, PrintersState, PrintJob } from "../shared/types";
+import type { Printer, PrintersState, PrintJob } from "./types";
 import { policy } from "../shell/visibility";
 import { addPrinter } from "./add";
 import { COLOR_MODES, needsAttention, papers, SIDES, statusLabel } from "./details";

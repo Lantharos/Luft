@@ -18,7 +18,7 @@ import {
   t,
 } from "@luft/kontur";
 import { run } from "../../shared/bridge";
-import type { InstallState, Order, StoreItem, StorePage } from "../../shared/types";
+import type { InstallState, Order, StoreItem, StorePage } from "../types";
 import { cursorTheme, cursorThemes, useCursors } from "./page";
 
 const archive = /\.(tar\.(gz|bz2|xz)|tgz|tbz2?|txz|tar|zip)$/i;

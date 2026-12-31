@@ -12,7 +12,7 @@ import {
   t,
   Tiles,
 } from "@luft/kontur";
-import type { About, Storage } from "../shared/types";
+import type { About, Storage } from "./types";
 import { toggleTile } from "../shared/controls";
 import { Header } from "../shared/header";
 import type { Navigation } from "../pages";

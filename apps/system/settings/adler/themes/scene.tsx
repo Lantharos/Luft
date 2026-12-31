@@ -13,7 +13,7 @@ import {
 } from "@luft/taskbar";
 import { SampleWindows } from "../appearance/windows";
 import { layTaskbar, SCREEN_WIDTH } from "../taskbar/miniature";
-import type { Theme } from "../shared/types";
+import type { Theme } from "./types";
 import { DESKTOP, KESTREL } from "./selection";
 
 const RATIO = 16 / 9;

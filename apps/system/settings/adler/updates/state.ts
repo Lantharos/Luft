@@ -1,15 +1,6 @@
 import { createMemo, feed, post } from "@lantharos/adler";
 import { bytes, t } from "@luft/kontur";
-import type {
-  Channel,
-  ChannelChoice,
-  ImageOverview,
-  Progress,
-  Status,
-  UpdateKind,
-  UpdatePolicy,
-  Variant,
-} from "../shared/types";
+import type { Channel, ChannelChoice, ImageOverview, Progress, Status, UpdateKind, UpdatePolicy, Variant } from "./types";
 import { ago } from "../shared/time";
 import { versionName } from "../system/about";
 import { allowedPath } from "../shell/visibility";

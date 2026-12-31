@@ -2,7 +2,7 @@ import { createEffect, createSignal, feed, onCleanup, untrack } from "@lantharos
 import { Button, Dialog, Group, openDialog, t } from "@luft/kontur";
 import { run } from "../../shared/bridge";
 import { field } from "../../shared/form";
-import type { Enterprise, Failure, Network, Security, WifiNetwork } from "../../shared/types";
+import type { Enterprise, Failure, Network, Security, WifiNetwork } from "../types";
 import { enterprise, minimumPassword, SecurityRow } from "./enterprise";
 
 const status = feed<Network | null>("settings.network");

@@ -2,7 +2,7 @@ import { createSignal } from "@lantharos/adler";
 import { Button, createNewPassword, Dialog, openDialog, t } from "@luft/kontur";
 import { createTask } from "../../shared/bridge";
 import { field } from "../../shared/form";
-import type { PasswordOutcome, User } from "../../shared/types";
+import type { PasswordOutcome, User } from "../types";
 
 function explain(result: Exclude<PasswordOutcome, "changed">) {
   if (result === "wrongPassword") return t("settings-users-password-wrong");

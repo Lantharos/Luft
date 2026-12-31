@@ -2,7 +2,7 @@ import { createMemo, createSignal, untrack, type Accessor } from "@lantharos/adl
 import { Button, colors, ContextMenu, Icon, Section, Select, t, Tiles } from "@luft/kontur";
 import { computer } from "../shared/system";
 import { themeFromWallpaper } from "../themes/page";
-import type { Wallpaper, WallpaperGroup } from "../shared/types";
+import type { Wallpaper, WallpaperGroup } from "./types";
 import { displayShape, thumbnail } from "./picture";
 
 const COLUMNS = 4;

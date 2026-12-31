@@ -1,6 +1,6 @@
 import { createSignal } from "@lantharos/adler";
 import { Group, SwitchRow, t } from "@luft/kontur";
-import type { Provider, Service } from "../../shared/types";
+import type { Provider, Service } from "../types";
 
 export const names: Record<Provider, string> = {
   icloud: "iCloud",

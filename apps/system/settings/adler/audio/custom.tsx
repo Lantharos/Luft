@@ -2,7 +2,7 @@ import { createSignal } from "@lantharos/adler";
 import { Button, Group, IconButton, Row, Section, Sections, t } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { computer } from "../shared/system";
-import type { SoundSet } from "../shared/types";
+import type { SoundSet } from "./types";
 import { SOUND_GROUPS, type SoundEntry } from "./catalog";
 import { customSounds, Play } from "./effects";
 

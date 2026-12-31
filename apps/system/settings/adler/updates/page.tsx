@@ -16,7 +16,7 @@ import {
   t,
 } from "@luft/kontur";
 import type { Navigation } from "../pages";
-import type { Release } from "../shared/types";
+import type { Release } from "./types";
 import { computer } from "../shared/system";
 import { versionName } from "../system/about";
 import { ComputerPicture } from "../system/computer";

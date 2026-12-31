@@ -2,7 +2,7 @@ import { createSignal } from "@lantharos/adler";
 import { Button, Empty, FieldRow, Group, Loading, Section, Sections, SelectRow, t } from "@luft/kontur";
 import { run } from "../../shared/bridge";
 import { Action } from "../../shared/dialogs";
-import type { Ip, Profile } from "../../shared/types";
+import type { Ip, Profile } from "../types";
 import { choice, field, list } from "../../shared/form";
 import { EXAMPLES, isAddress, isDomain, isNetwork, type Family } from "./addresses";
 import { configurable } from "./mac";

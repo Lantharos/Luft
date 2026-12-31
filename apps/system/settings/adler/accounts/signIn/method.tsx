@@ -2,7 +2,7 @@ import { createEffect, createSignal, feed, onCleanup, untrack, type Child } from
 import { Button, ConfirmDialog, Dialog, openDialog, SecurityKeyTile, showMessage, Spinner, t } from "@luft/kontur";
 import { createTask, run } from "../../shared/bridge";
 import { field } from "../../shared/form";
-import type { FoundSecurityKey, FoundSmartCard, SignInChange } from "../../shared/types";
+import type { FoundSecurityKey, FoundSmartCard, SignInChange } from "../types";
 
 type Method = "key" | "card";
 type Found = FoundSecurityKey | FoundSmartCard;

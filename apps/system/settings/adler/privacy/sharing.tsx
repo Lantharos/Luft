@@ -4,7 +4,7 @@ import { SystemTile } from "../shared/controls";
 import { confirm } from "../shared/dialogs";
 import { computer } from "../shared/system";
 import { timestamp } from "../shared/time";
-import type { Shared } from "../shared/types";
+import type { Shared } from "./types";
 
 function SharingApp({ id, app, program, kind, active, since }: Shared) {
   const name = app?.name || program?.split("/").at(-1) || t("settings-sharing-unknown-app");

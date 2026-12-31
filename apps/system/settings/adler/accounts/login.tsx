@@ -18,7 +18,7 @@ import { createTask, run } from "../shared/bridge";
 import { SystemTile } from "../shared/controls";
 import { Cover } from "../shared/screen";
 import { computer } from "../shared/system";
-import type { LoginScreen, User, Users } from "../shared/types";
+import type { LoginScreen, User, Users } from "./types";
 
 const current = feed<LoginScreen | null>("settings.login");
 const users = feed<Users | null>("settings.users");

@@ -4,7 +4,7 @@ import { run } from "../shared/bridge";
 import { SystemTile, toggleTile } from "../shared/controls";
 import { confirm } from "../shared/dialogs";
 import { computer } from "../shared/system";
-import type { CrashReportsState } from "../shared/types";
+import type { CrashReportsState } from "./types";
 import { ManagedTile } from "../shared/managed";
 import { policy } from "../shell/visibility";
 

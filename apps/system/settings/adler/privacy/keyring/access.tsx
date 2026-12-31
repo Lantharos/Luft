@@ -1,7 +1,7 @@
 import { Button, Dialog, Group, openDialog, Row, Section, Sections } from "@luft/kontur";
 import { confirm } from "../../shared/dialogs";
 import { timestamp } from "../../shared/time";
-import type { Access } from "../../shared/types";
+import type { Access } from "../types";
 import { text } from "./state";
 
 /** What apps keep in the keyring, and when they used it. */

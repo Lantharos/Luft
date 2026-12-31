@@ -4,7 +4,7 @@ import { run } from "../../shared/bridge";
 import { SystemTile } from "../../shared/controls";
 import { Action } from "../../shared/dialogs";
 import { computer } from "../../shared/system";
-import type { Access, Keyring } from "../../shared/types";
+import type { Access, Keyring } from "../types";
 import { showAccess } from "./access";
 import { Safe } from "./safe";
 import { SshKeys } from "./ssh";

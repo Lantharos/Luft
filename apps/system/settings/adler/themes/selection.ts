@@ -1,4 +1,4 @@
-import type { Snapshot, Theme, Themes } from "../shared/types";
+import type { Snapshot, Theme, Themes } from "./types";
 
 export const KESTREL = "com.lantharos.luft";
 export const DESKTOP = "org.gnome.desktop.interface";

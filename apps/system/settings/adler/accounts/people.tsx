@@ -5,7 +5,7 @@ import { administration } from "../encryption/homes";
 import { needsRecovery, security } from "../encryption/state";
 import { Header } from "../shared/header";
 import { computer } from "../shared/system";
-import type { User, Users } from "../shared/types";
+import type { User, Users } from "./types";
 import { policy } from "../shell/visibility";
 
 const users = feed<Users | null>("settings.users");

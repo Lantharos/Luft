@@ -20,7 +20,7 @@ import { run } from "../shared/bridge";
 import { confirm, edit, notify } from "../shared/dialogs";
 import { setThemeFiles, themeFiles } from "../shell/launch";
 import { computer } from "../shared/system";
-import type { Snapshot, Theme } from "../shared/types";
+import type { Snapshot, Theme } from "./types";
 import { allowedPath } from "../shell/visibility";
 import { currentWallpaper, wallpaperName } from "../wallpaper/current";
 import { Scene } from "./scene";

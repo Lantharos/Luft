@@ -2,7 +2,7 @@ import { createSignal } from "@lantharos/adler";
 import { Button, Dialog, Group, LinkRow, Loading, openDialog, PickerDialog, t } from "@luft/kontur";
 import { createTask, run } from "../shared/bridge";
 import { field } from "../shared/form";
-import type { PrinterDevice, PrinterDriver, PrintersState } from "../shared/types";
+import type { PrinterDevice, PrinterDriver, PrintersState } from "./types";
 
 const chooseDriver = (name: string, drivers: PrinterDriver[], add: (driver: string) => void) =>
   openDialog((close) => (

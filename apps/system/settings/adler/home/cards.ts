@@ -4,7 +4,10 @@ import { bytes, formats, percent, percentPoints, t } from "@luft/kontur";
 import { power } from "../power/page";
 import { computer } from "../shared/system";
 import { versionName } from "../system/about";
-import type { Network, SoundSnapshot, Storage, Trust } from "../shared/types";
+import type { SoundSnapshot } from "../audio/types";
+import type { Network } from "../connections/types";
+import type { Trust } from "../encryption/types";
+import type { Storage } from "../system/types";
 import { fraction, image, work, type Image } from "../updates/state";
 import type { CardProps } from "./card";
 

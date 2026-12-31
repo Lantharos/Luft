@@ -1,6 +1,6 @@
 import { Button, closeDialogs, Dialog, t } from "@luft/kontur";
 import { restart, step, task } from "../system/action";
-import type { Trust } from "../shared/types";
+import type { Trust } from "./types";
 import { withoutKey } from "./state";
 
 /** What the blue screen asks for, quoted as it says it. */

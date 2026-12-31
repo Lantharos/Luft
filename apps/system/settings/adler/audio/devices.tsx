@@ -2,7 +2,7 @@ import { createEffect, createMemo, createSignal, feed, tw } from "@lantharos/adl
 import { colors, Icon, IconButton, MenuButton, percent, Slider, SliderTile, t, type MenuItem } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { computer } from "../shared/system";
-import type { Choice } from "../shared/types";
+import type { Choice } from "./types";
 import { active, audio, loudest, sound, type Target } from "./state";
 
 const MOMENTS = 36;

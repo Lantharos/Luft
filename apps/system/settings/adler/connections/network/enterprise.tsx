@@ -3,7 +3,7 @@ import { colors, Icon, Row, SelectRow, t } from "@luft/kontur";
 import { run } from "../../shared/bridge";
 import { Action } from "../../shared/dialogs";
 import { field } from "../../shared/form";
-import type { Enterprise, Security } from "../../shared/types";
+import type { Enterprise, Security } from "../types";
 import { isDomain } from "./addresses";
 
 const inners = { peap: ["mschapv2", "gtc", "md5"], ttls: ["pap", "mschap", "mschapv2", "chap"], tls: [] };

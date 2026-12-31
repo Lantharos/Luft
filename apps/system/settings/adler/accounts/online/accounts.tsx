@@ -2,7 +2,7 @@ import { feed } from "@lantharos/adler";
 import { Button, Dialog, Group, LinkRow, Loading, openDialog, Row, Section, Spinner, t } from "@luft/kontur";
 import { onSection } from "../../shell/launch";
 import { computer } from "../../shared/system";
-import type { Account, Drive, OnlineAccounts, Provider } from "../../shared/types";
+import type { Account, Drive, OnlineAccounts, Provider } from "../types";
 import { allowedPath } from "../../shell/visibility";
 import { showDetails, usageOf } from "./details";
 import { Logo } from "./logo";

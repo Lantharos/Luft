@@ -17,7 +17,7 @@ import { change, read, toggleTile } from "../../shared/controls";
 import { confirm } from "../../shared/dialogs";
 import type { Navigation } from "../../pages";
 import { computer } from "../../shared/system";
-import type { CursorTheme } from "../../shared/types";
+import type { CursorTheme } from "../types";
 import { CURSOR_SIZES } from "./sizes";
 
 export const cursorThemes = feed<CursorTheme[] | null>("settings.cursors");

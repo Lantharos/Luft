@@ -3,7 +3,7 @@ import { Dialog, Group, LinkRow, Loading, NavTile, openDialog, PickerDialog, Sec
 import { run } from "../shared/bridge";
 import { Action } from "../shared/dialogs";
 import { computer } from "../shared/system";
-import type { Defaults, FontFamily, Role } from "../shared/types";
+import type { Defaults, FontFamily, Role } from "./types";
 
 const families = feed<FontFamily[] | null>("settings.fonts");
 const current = feed<Defaults>("settings.fonts.current");

@@ -24,7 +24,7 @@ import { appLeading } from "../apps/choose";
 import { change, read, toggleTile } from "../shared/controls";
 import { Action } from "../shared/dialogs";
 import { computer } from "../shared/system";
-import type { Model, Overview } from "../shared/types";
+import type { Model, Overview } from "./types";
 import { assign, collision, dictate, editable, keys, replace, shown } from "./bindings";
 import { record } from "./shortcuts";
 

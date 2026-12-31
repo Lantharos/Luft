@@ -1,4 +1,4 @@
-import type { CalendarInfo, CalendarProblem } from "../../shared/types";
+import type { CalendarInfo, CalendarProblem } from "../types";
 
 export const NAMED = [
 	{ color: '#4f7cff', name: 'settings-calendars-color-blue' },

@@ -1,6 +1,6 @@
 import { feed, post } from "@lantharos/adler";
 import { read } from "../shared/controls";
-import type { SoundSnapshot } from "../shared/types";
+import type { SoundSnapshot } from "./types";
 
 export type Target = "input" | "output";
 

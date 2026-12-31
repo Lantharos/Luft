@@ -1,5 +1,5 @@
 import { colors, Icon, percentPoints, t } from "@luft/kontur";
-import type { Printer } from "../shared/types";
+import type { Printer } from "./types";
 
 const SOME_LEFT = -3;
 const LOW = 10;

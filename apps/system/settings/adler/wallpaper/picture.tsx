@@ -3,7 +3,7 @@ import { colors, dialogOpen, Icon, t, textFocused } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { read } from "../shared/controls";
 import type { DisplayState } from "../displays/model";
-import type { Focus } from "../shared/types";
+import type { Focus } from "./types";
 import { wallpaperName } from "./current";
 
 const displays = feed<DisplayState | null>("settings.display");

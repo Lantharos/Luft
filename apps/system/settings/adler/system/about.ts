@@ -1,6 +1,6 @@
 import { feed } from "@lantharos/adler";
 import { t } from "@luft/kontur";
-import type { About } from "../shared/types";
+import type { About } from "./types";
 
 const state = feed<About | { error: string }>("settings.about");
 

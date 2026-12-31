@@ -2,7 +2,7 @@ import { createSignal } from "@lantharos/adler";
 import { Button, bytes, ConfirmDialog, Dialog, Group, openDialog, Row, t, ValueRow } from "@luft/kontur";
 import { createTask, run } from "../../shared/bridge";
 import { field } from "../../shared/form";
-import type { Account, Drive, Removal } from "../../shared/types";
+import type { Account, Drive, Removal } from "../types";
 import { names, pickServices } from "./services";
 import { signIn } from "./session";
 

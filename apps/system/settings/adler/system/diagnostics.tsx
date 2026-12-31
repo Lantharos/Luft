@@ -12,7 +12,7 @@ import {
   Tiles,
   ValueRow,
 } from "@luft/kontur";
-import type { OtherSystem } from "../shared/types";
+import type { OtherSystem } from "./types";
 import { about, systemName } from "./about";
 import { confirm, perform, step } from "./action";
 

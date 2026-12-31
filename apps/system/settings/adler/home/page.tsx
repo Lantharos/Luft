@@ -5,7 +5,7 @@ import { Traffic } from "../connections/network/traffic";
 import { change, read } from "../shared/controls";
 import type { Navigation } from "../pages";
 import { computer } from "../shared/system";
-import type { Bluetooth } from "../shared/types";
+import type { Bluetooth } from "../connections/types";
 import { allowedPath } from "../shell/visibility";
 import { currentWallpaper, wallpaperName } from "../wallpaper/current";
 import { Card } from "./card";

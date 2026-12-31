@@ -15,7 +15,7 @@ import {
 } from "@luft/kontur";
 import { Action } from "../../shared/dialogs";
 import { computer } from "../../shared/system";
-import type { Details, Network, WifiNetwork, Wired } from "../../shared/types";
+import type { Details, Network, WifiNetwork, Wired } from "../types";
 import { tint } from "../../shared/tints";
 import { channelOf } from "./channel";
 

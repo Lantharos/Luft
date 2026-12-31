@@ -2,7 +2,7 @@ import { copyText, createEffect, createSignal, feed, untrack } from "@lantharos/
 import { Button, Dialog, Group, LinkRow, openDialog, Spinner, SwitchRow, t } from "@luft/kontur";
 import { run } from "../../shared/bridge";
 import { field } from "../../shared/form";
-import type { Account, Answer, Credentials, Provider, Step, StepUpdate } from "../../shared/types";
+import type { Account, Answer, Credentials, Provider, Step, StepUpdate } from "../types";
 import { names, offered, pickServices } from "./services";
 
 const CODE = 6;

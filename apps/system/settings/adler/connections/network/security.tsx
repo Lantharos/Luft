@@ -1,7 +1,7 @@
 import { batch, createSignal } from "@lantharos/adler";
 import { FieldRow, SelectRow, t } from "@luft/kontur";
 import { createTask } from "../../shared/bridge";
-import type { Profile, Security, Wireless } from "../../shared/types";
+import type { Profile, Security, Wireless } from "../types";
 import { field } from "../../shared/form";
 import { macChoice } from "./mac";
 import { enterprise, minimumPassword, SecurityRow } from "./enterprise";

@@ -1,5 +1,5 @@
 import { Button, bytes, Icon, MenuButton, NavTile, Row, Section, t, Tiles } from "@luft/kontur";
-import type { User, Users } from "../shared/types";
+import type { User, Users } from "../accounts/types";
 import { change, type Operation, type Target } from "./change";
 import type { Disk } from "./state";
 import { Managed } from "../shared/managed";

@@ -1,6 +1,6 @@
 import { createSignal } from "@lantharos/adler";
 import { Button, bytes, Dialog, Group, IconButton, openDialog, Row, Section, SwitchRow, t } from "@luft/kontur";
-import type { AppAccess, PluggedDrive } from "../shared/types";
+import type { AppAccess, PluggedDrive } from "./types";
 import type { Change } from "./access";
 
 const driveName = (drive: PluggedDrive) => drive.label || t("settings-apps-drive-unnamed", { size: bytes(drive.size) });

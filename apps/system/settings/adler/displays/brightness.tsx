@@ -2,7 +2,7 @@ import { createMemo, feed } from "@lantharos/adler";
 import { colors, Icon, NavTile, percent, SliderTile, Section, t, Tiles } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { computer } from "../shared/system";
-import type { Brightness as State } from "../shared/types";
+import type { Brightness as State } from "./types";
 import type { Display } from "./model";
 
 export function Brightness({ displays }: { displays: Display[] }) {

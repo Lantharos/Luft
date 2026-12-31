@@ -1,6 +1,6 @@
 import type { Accessor } from "@lantharos/adler";
 import { formats, percent, Slider, Stepper } from "@luft/kontur";
-import type { Extension, PageItem, PageSection } from "../../../settings/adler/shared/types";
+import type { Extension, PageItem, PageSection } from "./types";
 import { preview } from "../store/data.ts";
 import { row } from "./rows.tsx";
 

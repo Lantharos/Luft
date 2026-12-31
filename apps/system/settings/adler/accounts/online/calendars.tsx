@@ -15,7 +15,7 @@ import { createTask } from "../../shared/bridge";
 import { SystemSwitch } from "../../shared/controls";
 import { field } from "../../shared/form";
 import { computer } from "../../shared/system";
-import type { CalendarInfo, CalendarProblem } from "../../shared/types";
+import type { CalendarInfo, CalendarProblem } from "../types";
 import { deletable, PROBLEMS, unusedColor } from "./calendar";
 import { Swatches } from "./swatches";
 

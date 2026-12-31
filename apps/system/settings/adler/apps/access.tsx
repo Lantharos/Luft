@@ -15,7 +15,7 @@ import {
 } from "@luft/kontur";
 import { createTask } from "../shared/bridge";
 import { computer } from "../shared/system";
-import type { AppAccess, PluggedDrive, SandboxDevice, SandboxSwitch, Switchable } from "../shared/types";
+import type { AppAccess, PluggedDrive, SandboxDevice, SandboxSwitch, Switchable } from "./types";
 import { chooseDrive, Places } from "./places";
 
 export const grants = feed<AppAccess[] | null>("settings.grants");

@@ -17,7 +17,7 @@ import { run } from "../../shared/bridge";
 import { confirm } from "../../shared/dialogs";
 import { Managed } from "../../shared/managed";
 import { computer } from "../../shared/system";
-import type { EnrollProgress, Fingerprints } from "../../shared/types";
+import type { EnrollProgress, Fingerprints } from "../types";
 import { allowedWay } from "./ways";
 
 const fingers = ["index-finger", "thumb", "middle-finger", "ring-finger", "little-finger"].flatMap((finger) => [

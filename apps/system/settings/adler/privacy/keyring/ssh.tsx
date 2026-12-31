@@ -4,7 +4,7 @@ import { SystemSwitch } from "../../shared/controls";
 import { Action, confirm } from "../../shared/dialogs";
 import { field } from "../../shared/form";
 import { timestamp } from "../../shared/time";
-import type { Keyring, SshKey } from "../../shared/types";
+import type { Keyring, SshKey } from "../types";
 import { keyring, text } from "./state";
 
 const kinds = { ed25519: "Ed25519", "mldsa44-ed25519": "ML-DSA-44 + Ed25519", ecdsa: "ECDSA" };

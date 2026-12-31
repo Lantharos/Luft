@@ -3,7 +3,7 @@ import { Button, IconButton, NavTile, Section, t, Tiles, ToggleTile } from "@luf
 import { run } from "../../shared/bridge";
 import { Managed } from "../../shared/managed";
 import { computer } from "../../shared/system";
-import type { SignInChange, SignInEnrolled, SignInKey, SignInMethods } from "../../shared/types";
+import type { SignInChange, SignInEnrolled, SignInKey, SignInMethods } from "../types";
 import { addMethod, removeMethod, reportRefusal } from "./method";
 import { allowedWay } from "./ways";
 

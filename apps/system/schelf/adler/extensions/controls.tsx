@@ -5,7 +5,7 @@ import type {
   ExtensionSetting,
   ExtensionSettingValue,
   PageOption,
-} from "../../../settings/adler/shared/types";
+} from "./types";
 import { Amount, type Amounts } from "./amounts.tsx";
 import { run } from "./state.tsx";
 import { row, edit, jump, picker } from "./rows.tsx";

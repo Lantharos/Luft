@@ -3,7 +3,7 @@ import { colors, FigureTile, formats, Icon, language, NavTile, percentPoints, Sp
 import { createTask } from "../shared/bridge";
 import { toggleTile } from "../shared/controls";
 import { computer } from "../shared/system";
-import type { Battery, ChargeLimit } from "../shared/types";
+import type { Battery, ChargeLimit } from "./types";
 import { duration } from "./duration";
 
 const LOW = 10;

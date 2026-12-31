@@ -4,7 +4,7 @@ import { run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
 import { Managed } from "../shared/managed";
 import { computer } from "../shared/system";
-import type { UsbMode, UsbProtection } from "../shared/types";
+import type { UsbMode, UsbProtection } from "./types";
 import { policy } from "../shell/visibility";
 
 const modes: UsbMode[] = ["off", "while-locked", "no-drives", "known-only"];

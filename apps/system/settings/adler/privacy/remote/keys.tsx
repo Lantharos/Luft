@@ -2,7 +2,7 @@ import { copyText } from "@lantharos/adler";
 import { Button, Dialog, Group, IconButton, openDialog, Row, Section, t } from "@luft/kontur";
 import { Action, confirm } from "../../shared/dialogs";
 import { field } from "../../shared/form";
-import type { AuthorizedKey, RemoteLogin } from "../../shared/types";
+import type { AuthorizedKey, RemoteLogin } from "../types";
 
 export const text = (name: string, values?: Record<string, string>) => t("settings-remote-login-" + name, values);
 

@@ -1,5 +1,5 @@
 import { feed } from "@lantharos/adler";
-import type { Trust } from "../shared/types";
+import type { Trust } from "./types";
 import { policy } from "../shell/visibility";
 
 export type Disk = Trust["disk"];

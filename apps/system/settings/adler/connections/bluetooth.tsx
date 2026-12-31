@@ -26,7 +26,7 @@ import {
 import { createTask, run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
 import { computer } from "../shared/system";
-import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../shared/types";
+import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "./types";
 import { policy } from "../shell/visibility";
 import { Gathering } from "./pictures";
 

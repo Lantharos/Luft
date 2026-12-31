@@ -19,7 +19,7 @@ import { Managed } from "../shared/managed";
 import { computer, hardware } from "../shared/system";
 import { policy } from "../shell/visibility";
 import { themeFromWallpaper } from "../themes/page";
-import type { Focus, Library as Collection, WallpaperGroup } from "../shared/types";
+import type { Focus, Library as Collection, WallpaperGroup } from "./types";
 import { Library } from "./library";
 import { Picture, suffix } from "./picture";
 

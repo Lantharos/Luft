@@ -1,4 +1,4 @@
-part = "app-schelf"
+part = "native"
 
 [programs]
 "/usr/bin/schelf" = "schelf-cli"

@@ -69,7 +69,16 @@ function missingFiles() {
   );
 }
 
-const problems = [...missingFiles(), ...partNames(tree).flatMap(outsideReads)];
+function missingApps() {
+  return partNames(tree).flatMap((part) => {
+    if (!part.startsWith('app-')) return [];
+    const name = part.slice('app-'.length);
+    const app = new Bun.Glob(`apps/*/${name}/App.toml`);
+    return tree.files.some((file) => app.match(file)) ? [] : [`${part} builds the Sabine app ${name}, which has no App.toml`];
+  });
+}
+
+const problems = [...missingFiles(), ...missingApps(), ...partNames(tree).flatMap(outsideReads)];
 
 if (problems.length > 0) {
   problems.forEach((problem) => console.error(problem));

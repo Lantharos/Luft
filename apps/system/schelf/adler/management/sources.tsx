@@ -1,5 +1,17 @@
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Empty, Failure, formats, Loading, NavTile, openDialog, TextField, Tiles, t } from "@luft/kontur";
+import {
+  Button,
+  Dialog,
+  Empty,
+  Failure,
+  formats,
+  Loading,
+  NavTile,
+  openDialog,
+  TextField,
+  Tiles,
+  t,
+} from "@luft/kontur";
 import { sourceLocked, Managed, unavailable } from "../permissions/policy.tsx";
 import { ActivityFor } from "./activity.tsx";
 import { confirm } from "../store/review.tsx";

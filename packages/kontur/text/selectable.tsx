@@ -1,5 +1,6 @@
 import {
   copyText,
+  createEffect,
   cursor,
   onCleanup,
   onKey,
@@ -10,7 +11,7 @@ import {
   type Child,
   type Style,
 } from "@lantharos/adler";
-import { textFocused } from "../input/focus.ts";
+import { focus, textFocused } from "../input/focus.ts";
 import { createContextMenu } from "../overlay/menu.tsx";
 import { colors } from "../theme/colors.ts";
 import { t } from "../theme/locale.ts";
@@ -18,6 +19,9 @@ import { pointedLink } from "./link.ts";
 
 /** Copies selected text with Ctrl+C. `Shell` does this for everything inside it. */
 export function copySelection() {
+  createEffect(() => {
+    if (selectedText()) focus(null);
+  });
   onKey(({ key, ctrl }) => {
     if (ctrl && key.toLowerCase() === "c" && !textFocused() && selectedText()) copyText(selectedText());
   });

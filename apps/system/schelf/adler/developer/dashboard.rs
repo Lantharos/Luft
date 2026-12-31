@@ -1,8 +1,19 @@
 use luft_native::text::markdown;
 use schelf_core::store::invited;
-use schelf_lib::native::store_origin;
-use schelf_publish::client::{Dashboard, Error, approval_of, cancel_approval, request_approval};
+use schelf_publish::client::{
+    Dashboard, Error, STORE_ORIGIN, approval_of, cancel_approval, request_approval,
+};
 use serde_json::{Value, json};
+
+/// The store the developer view talks to. Debug builds take another one from
+/// `SCHELF_API`, as the schelf command does, to develop against a stand-in.
+fn store_origin() -> String {
+    #[cfg(debug_assertions)]
+    if let Ok(origin) = std::env::var("SCHELF_API") {
+        return origin.trim_end_matches('/').to_owned();
+    }
+    STORE_ORIGIN.to_owned()
+}
 
 fn call(arg: &Value, token: &str) -> Result<Value, Error> {
     let origin = store_origin();

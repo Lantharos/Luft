@@ -4,7 +4,7 @@ use std::rc::Rc;
 use std::thread;
 
 use gio::{Application, ApplicationFlags, glib, prelude::*};
-use schelf_lib::native::{Installing, Launch};
+use schelf_lib::{Installing, Launch};
 
 static SCHELF: luft_i18n::Localizer = luft_i18n::localizer!(
     "../system/schelf/locales",

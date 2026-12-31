@@ -27,7 +27,7 @@ fn read(app: &InstalledApp) -> Result<Value, String> {
 }
 
 pub(super) fn needs_restart(app: &InstalledApp) -> Result<bool, String> {
-    Ok(app.desktop.is_some() && schelf_lib::native::running(&app.id)?)
+    Ok(app.desktop.is_some() && schelf_lib::running(&app.id)?)
 }
 
 pub(super) fn restart(app: &InstalledApp, token: Option<&str>) -> Result<(), String> {
@@ -38,7 +38,7 @@ pub(super) fn restart(app: &InstalledApp, token: Option<&str>) -> Result<(), Str
         .desktop
         .as_deref()
         .ok_or_else(luft_software::http::missing)?;
-    schelf_lib::native::restart(&app.id, desktop, token)
+    schelf_lib::restart(&app.id, desktop, token)
 }
 
 fn change(app: &InstalledApp, setting: &str, on: bool) -> Result<(), String> {

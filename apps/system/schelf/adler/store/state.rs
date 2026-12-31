@@ -9,7 +9,7 @@ use luft_software::system::system_packages;
 use schelf_core::library::{InstalledApp, Source};
 use schelf_core::operations::Job;
 use schelf_core::store::{invited, listing::channel};
-use schelf_lib::native::{self, Installing};
+use schelf_lib::{Installing, Opening};
 use serde_json::{Value, json};
 
 use super::files::Parcel;
@@ -108,7 +108,7 @@ impl Store {
     }
 
     pub fn take_inventory(&self) {
-        let apps = native::installed();
+        let apps = schelf_lib::installed();
         let (entries, plans) = operations::inventory(&apps);
         let library = json!(entries);
         self.plan("remove/", plans);
@@ -270,7 +270,14 @@ impl Store {
         let (out, source, name) = (self.out.clone(), app.source, app.name.clone());
         let token = arg["token"].as_str().map(str::to_owned);
         luft_dbus::runtime::spawn(async move {
-            let mut reply = result(native::open(desktop, source, token).await);
+            let mut reply = result(
+                schelf_lib::open(Opening {
+                    desktop,
+                    source,
+                    token,
+                })
+                .await,
+            );
             reply["name"] = json!(name);
             out.send("schelf.opened", &reply);
         });

@@ -1,15 +1,12 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use luft_app::apps::App;
-use luft_app::{Commands, Empty};
-use sabine::SabineWindow;
 use schelf_core::library::Source;
 use schelf_core::store;
 use schelf_core::updates::{self, AppUpdate, Found};
 use serde::Serialize;
-use specta::Type;
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Updates {
     pub apps: Vec<AppUpdate>,
@@ -23,7 +20,7 @@ pub struct Updates {
     stranded: Vec<String>,
 }
 
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SabineHold {
     version: String,
@@ -59,7 +56,7 @@ fn named(mut apps: Vec<AppUpdate>) -> Vec<AppUpdate> {
     apps
 }
 
-pub async fn check_updates() -> Result<Updates, String> {
+pub async fn check() -> Result<Updates, String> {
     let Found {
         apps,
         failed,
@@ -84,12 +81,4 @@ pub async fn check_updates() -> Result<Updates, String> {
         sabine: sabine_hold(),
         stranded,
     })
-}
-
-async fn check(Empty {}: Empty) -> Result<Updates, String> {
-    check_updates().await
-}
-
-pub fn register(window: SabineWindow) -> SabineWindow {
-    window.command_async("updates_check", check)
 }

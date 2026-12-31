@@ -8,6 +8,6 @@ fn main() -> Result<(), adler::Error> {
         return done;
     }
     schelf_core::store::identify(schelf_core::store::Client::App);
-    schelf_lib::native::dispatch();
+    schelf_lib::dispatch();
     backend::run()
 }

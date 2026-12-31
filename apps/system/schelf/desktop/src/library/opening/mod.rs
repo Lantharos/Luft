@@ -5,8 +5,7 @@ use gio::prelude::*;
 use gio_unix::DesktopAppInfo;
 use luft_i18n::t;
 use luft_software::system::system_packages;
-use serde::{Deserialize, Serialize};
-use specta::Type;
+use serde::Serialize;
 
 use diagnosis::Missing;
 use schelf_core::library::Source;
@@ -17,15 +16,14 @@ use crate::l10n::L10N;
 const DBUS_ACTIVATABLE: &str = "DBusActivatable";
 const LAST_LINES: usize = 12;
 
-#[derive(Deserialize, Type)]
 pub struct Opening {
-    pub(crate) desktop: String,
-    pub(crate) token: Option<String>,
-    pub(crate) source: Source,
+    pub desktop: String,
+    pub token: Option<String>,
+    pub source: Source,
 }
 
 /// Why an app closed right after it started.
-#[derive(Serialize, Type)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Failure {
     crashed: bool,

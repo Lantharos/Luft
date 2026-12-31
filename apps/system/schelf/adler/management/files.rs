@@ -132,7 +132,7 @@ impl Parcel {
             return Err(luft_software::http::missing());
         }
         self.verify()?;
-        schelf_lib::native::run_program(
+        schelf_lib::run_program(
             self.path
                 .to_str()
                 .ok_or_else(luft_software::http::missing)?,

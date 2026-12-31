@@ -7,7 +7,7 @@ use schelf_core::library::{InstalledApp, Source};
 use schelf_core::operations::{Job, Outcome, Request};
 use schelf_core::store::revocations::{self, Block};
 use schelf_core::updates::AppUpdate;
-use schelf_lib::native::{self, Activity, Notice, Queue};
+use schelf_lib::{Activity, Notice, Queue};
 
 use crate::Sender;
 
@@ -60,11 +60,11 @@ pub fn start(out: Sender) -> Arc<Client> {
     });
     WINDOWS.lock().unwrap().push(Arc::downgrade(&client));
     let queue = QUEUE.get_or_init(|| {
-        std::thread::spawn(native::integrate_apps);
+        std::thread::spawn(schelf_lib::integrate_apps);
         let queue = Queue::observe(report);
         let served = queue.clone();
         runtime::spawn(async move {
-            if let Err(error) = native::serve(served).await {
+            if let Err(error) = schelf_lib::serve(served).await {
                 eprintln!("Schelf can't take operations from the command line: {error}");
             }
         });
@@ -121,7 +121,7 @@ pub fn inventory(apps: &[InstalledApp]) -> (Vec<Entry<'_>>, Jobs) {
 }
 
 pub async fn check() -> (serde_json::Value, Jobs) {
-    let found = native::check_updates().await;
+    let found = schelf_lib::check_updates().await;
     let mut jobs = Jobs::new();
     if let Ok(updates) = &found {
         for item in &updates.apps {

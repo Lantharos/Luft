@@ -5,24 +5,19 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-use luft_app::{Commands, Empty, Events};
 use luft_software::progress::Progress;
 use luft_software::task::{Cancel, Task};
-use sabine::{AppEvent, SabineWindow};
-use serde::{Deserialize, Serialize};
-use specta::Type;
+use serde::Serialize;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use order::runnable;
 use schelf_core::operations::{Action, Job, OperationState, Outcome, Request};
 use schelf_core::updates;
 
-const OPERATIONS: AppEvent<Vec<Operation>> = AppEvent::new("schelf.operations");
-const LIBRARY: AppEvent<Finished> = AppEvent::new("schelf.library");
 const AT_ONCE: usize = 3;
 const PROGRESS_INTERVAL: Duration = Duration::from_millis(120);
 
-#[derive(Serialize, Clone, Type)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Operation {
     id: u64,
@@ -41,14 +36,6 @@ struct Entry {
     cancel: Cancel,
 }
 
-#[derive(Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-struct Finished {
-    keys: Vec<String>,
-    action: Action,
-    succeeded: bool,
-}
-
 pub enum Notice {
     Changed {
         id: u64,
@@ -62,18 +49,8 @@ pub enum Notice {
     },
 }
 
-#[derive(Deserialize, Type)]
-struct Id {
-    id: u64,
-}
-
 #[derive(Clone)]
 pub struct Queue(Arc<Inner>);
-
-enum Listener {
-    Window(Events),
-    Native(Box<dyn Fn(Activity<'_>) + Send + Sync>),
-}
 
 pub enum Activity<'a> {
     List(Vec<Operation>),
@@ -81,7 +58,7 @@ pub enum Activity<'a> {
 }
 
 struct Inner {
-    events: Listener,
+    listener: Box<dyn Fn(Activity<'_>) + Send + Sync>,
     entries: Mutex<Vec<Entry>>,
     wake: Condvar,
     settled: Condvar,
@@ -90,17 +67,9 @@ struct Inner {
 }
 
 impl Queue {
-    pub fn start(events: Events) -> Self {
-        Self::with_listener(Listener::Window(events))
-    }
-
     pub fn observe(listener: impl Fn(Activity<'_>) + Send + Sync + 'static) -> Self {
-        Self::with_listener(Listener::Native(Box::new(listener)))
-    }
-
-    fn with_listener(events: Listener) -> Self {
         let queue = Self(Arc::new(Inner {
-            events,
+            listener: Box::new(listener),
             entries: Mutex::new(Vec::new()),
             wake: Condvar::new(),
             settled: Condvar::new(),
@@ -135,9 +104,7 @@ impl Queue {
     }
 
     fn notify(&self, notice: Notice) {
-        if let Listener::Native(listener) = &self.0.events {
-            listener(Activity::Notice(&notice));
-        }
+        (self.0.listener)(Activity::Notice(&notice));
         if let Some(sender) = self
             .0
             .notices
@@ -158,12 +125,7 @@ impl Queue {
 
     pub fn publish(&self) {
         let operations = Self::snapshot(&self.entries());
-        match &self.0.events {
-            Listener::Window(events) => {
-                events.emit(OPERATIONS, operations);
-            }
-            Listener::Native(listener) => listener(Activity::List(operations)),
-        }
+        (self.0.listener)(Activity::List(operations));
         self.0.settled.notify_all();
     }
 
@@ -243,41 +205,33 @@ impl Queue {
                 Err(_) => Outcome::Failed,
             };
             let error = result.err();
-            let finished = {
+            let done = {
                 let mut entries = self.entries();
-                let position = entries.iter().position(|entry| entry.operation.id == id);
-                let finished = position.map(|position| {
-                    let operation = &entries[position].operation;
-                    Finished {
-                        keys: std::iter::once(operation.key.clone())
-                            .chain(operation.members.iter().cloned())
-                            .collect(),
-                        action: operation.action,
-                        succeeded: outcome == Outcome::Done,
+                match entries.iter().position(|entry| entry.operation.id == id) {
+                    Some(position) if outcome == Outcome::Failed => {
+                        let operation = &mut entries[position].operation;
+                        operation.state = OperationState::Failed;
+                        operation.error.clone_from(&error);
+                        None
                     }
-                });
-                match (outcome, position) {
-                    (Outcome::Failed, Some(position)) => {
-                        entries[position].operation.state = OperationState::Failed;
-                        entries[position].operation.error.clone_from(&error);
-                    }
-                    (_, Some(position)) => {
-                        entries.remove(position);
-                    }
-                    _ => {}
+                    Some(position) => Some(entries.remove(position).operation),
+                    None => None,
                 }
-                finished
             };
             self.0.wake.notify_all();
             self.publish();
             self.notify(Notice::Finished { id, outcome, error });
-            if let Some(finished) = finished {
-                if finished.succeeded && finished.action != Action::Install {
-                    updates::installed(&finished.keys);
-                }
-                if let Listener::Window(events) = &self.0.events {
-                    events.emit(LIBRARY, finished);
-                }
+            if outcome == Outcome::Done
+                && let Some(Operation {
+                    key,
+                    mut members,
+                    action,
+                    ..
+                }) = done
+                && action != Action::Install
+            {
+                members.push(key);
+                updates::installed(&members);
             }
         }
     }
@@ -328,11 +282,6 @@ impl Queue {
         Ok(id)
     }
 
-    fn cancel(&self, Id { id }: Id) -> Result<(), String> {
-        self.stop(id);
-        Ok(())
-    }
-
     pub fn stop(&self, id: u64) {
         let cancel = {
             let mut entries = self.entries();
@@ -374,15 +323,4 @@ fn steady(previous: Option<Progress>, next: Progress) -> Progress {
         }
         _ => next,
     }
-}
-
-pub fn register(window: SabineWindow, queue: &Queue) -> SabineWindow {
-    window
-        .bridge_event(&OPERATIONS)
-        .bridge_event(&LIBRARY)
-        .with("operations_list", queue, |queue, Empty {}| {
-            Ok(Queue::snapshot(&queue.entries()))
-        })
-        .with("operations_start", queue, Queue::enqueue)
-        .with("operations_cancel", queue, Queue::cancel)
 }

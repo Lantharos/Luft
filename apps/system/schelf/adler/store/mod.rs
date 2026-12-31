@@ -26,7 +26,7 @@ use schelf_core::store::{
     self,
     invited::{self, signin},
 };
-use schelf_lib::native::Installing;
+use schelf_lib::Installing;
 use serde::Serialize;
 use serde_json::{Value, json};
 

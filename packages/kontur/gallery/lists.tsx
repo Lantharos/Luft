@@ -59,7 +59,7 @@ export function Lists() {
     menu,
     main: true,
     location: query,
-    empty: (
+    empty: () => (
       <Empty icon="search" title="No matches" action={<Button label="Clear search" onClick={() => search("")} />} />
     ),
   };

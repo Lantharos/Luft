@@ -77,11 +77,11 @@ export function PickerDialog<T extends string | number | boolean>(props: PickerP
           name={([, label]) => label}
           onOpen={choose}
           openOnClick
-          empty={
+          empty={() => (
             <view class="absolute inset-0 items-center justify-center text-body text-muted">
               {t("ui-picker-empty")}
             </view>
-          }
+          )}
         >
           {(option) => (
             <view class="grow min-w-0 items-center gap-3 px-3">
@@ -90,7 +90,13 @@ export function PickerDialog<T extends string | number | boolean>(props: PickerP
                 {() => (props.render ? props.render(option()[0]) : option()[1])}
               </view>
               {() => props.trailing?.(option()[0])}
-              {() => option()[0] === props.current() && <Icon name="check" size={16} color={colors.accent} />}
+              {() =>
+                option()[0] === props.current() ? (
+                  <Icon name="check" size={16} color={colors.accent} />
+                ) : (
+                  props.trailing && <view class="size-4 shrink-0" />
+                )
+              }
             </view>
           )}
         </List>

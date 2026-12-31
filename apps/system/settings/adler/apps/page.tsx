@@ -94,7 +94,7 @@ function AllApps({ close }: { close: () => void }) {
           name={({ name }) => name}
           onOpen={({ id, name }) => configure(name, id + ".desktop")}
           openOnClick
-          empty={<Empty icon="search" title={t("settings-apps-no-match")} />}
+          empty={() => <Empty icon="search" title={t("settings-apps-no-match")} />}
         >
           {(app) => (
             <view class="grow min-w-0 items-center gap-3 px-3">

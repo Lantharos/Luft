@@ -240,6 +240,12 @@ developer-people-tokens = Download tokens
 developer-people-last-used = Last used { $date }
 developer-people-not-used = Not used yet
 developer-people-revoke = Revoke
+# $name is the download token's name
+developer-people-revoke-title = Revoke { $name }?
+developer-people-revoke-description = Anything using it stops getting this channel.
+# $name is the invited person's email
+developer-people-remove-title = Remove { $name }?
+developer-people-remove-description = They keep what they installed and go back to public releases.
 # $channel is the channel's name
 developer-people-invite-title = Invite to { $channel }
 developer-people-invite-description = You approve it in your browser first.

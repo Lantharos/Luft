@@ -1,4 +1,5 @@
 binutils
+cairo-gobject-devel
 clang-devel
 cldr-emoji-annotation
 cmake
@@ -8,6 +9,7 @@ file
 fontconfig-devel
 gcc
 gcc-c++
+gdk-pixbuf2-devel
 git-core
 glslc
 gstreamer1-devel
@@ -26,6 +28,7 @@ mesa-libgbm-devel
 onnxruntime-devel
 openssl-devel
 pam-devel
+pango-devel
 pipewire-devel
 pulseaudio-libs-devel
 python3

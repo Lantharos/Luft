@@ -123,12 +123,17 @@ app-consent-update-full = Uppdatera med fullständig åtkomst
 app-consent-replace-full = Ersätt med fullständig åtkomst
 app-consent-size = { $size } att hämta
 discover-offline = Det går inte att nå schelf.store just nu. Dina appar finns kvar.
+installed-show = Visa
+installed-apps = Appar
+installed-packages = Paket
+installed-extensions = Tillägg
 installed-kind = Typ av app
 installed-kind-any = Alla typer
 installed-kind-store = Från schelf.store
 installed-kind-folder = Från en mapp
 installed-sources = Programkällor
 installed-empty = Inga appar här ännu.
+installed-empty-packages = Verktyg och paket som du installerar från Fedora, dina programkällor och schelf.store visas här.
 installed-count-apps = { $count ->
     [one] { $count } app
    *[other] { $count } appar

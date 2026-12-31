@@ -219,6 +219,7 @@ rover-drive-eject-named = Mata ut { $name }
 rover-drive-unmount-named = Avmontera { $name }
 rover-drive-manage = Hantera disk…
 rover-network-disconnect = Koppla från
+rover-network-disconnect-named = Koppla från { $name }
 rover-windows-asleep-title = Windows sover fortfarande
 rover-windows-asleep-description = Windows försattes i dvala eller stängdes av med Snabbstart, så disken öppnas skrivskyddad. Om du vill ändra filer på den startar du Windows och håller ned Skift när du väljer Stäng av.
 rover-windows-open-read-only = Öppna skrivskyddat

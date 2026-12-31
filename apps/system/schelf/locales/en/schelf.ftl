@@ -3,19 +3,28 @@
 
 ## The heading at the top of each page
 
+title-back = Back
 title-discover = Discover
 title-installed = Installed
+title-updates = Updates
+title-extensions = Extensions
 title-popular = Popular
 title-updated = New and updated
 # $query is what was searched for
 title-search = Results for “{ $query }”
 title-sources = Software sources
+# $project is the app being published and $version one of its releases
+title-release = { $project } { $version }
 
 ## Sidebar
 
 sidebar-search = Search apps
 # In the search field while Installed or Updates is open
 sidebar-search-installed = Search your apps
+sidebar-discover = Discover
+sidebar-installed = Installed
+sidebar-updates = Updates
+sidebar-extensions = Extensions
 sidebar-account = Account
 
 ## Pieces shared by several pages
@@ -23,6 +32,19 @@ sidebar-account = Account
 access-title = What it can access
 shelf-see-all = See all
 progress-cancel = Cancel
+
+## Categories in the sidebar
+
+category-office = Productivity
+category-graphics = Graphics & Photos
+category-audiovideo = Audio & Video
+category-game = Games
+category-development = Developer Tools
+category-education = Education
+category-science = Science
+category-network = Internet
+category-utility = Utilities
+category-system = System
 
 ## Screenshots of an app
 
@@ -34,16 +56,31 @@ screenshots-next = Next screenshot
 
 ## What an install, update or removal is doing; .named is the same with the app's name, as $name
 
+operation-installing = Installing
+    .named = Installing { $name }
+operation-removing = Removing
+    .named = Removing { $name }
+operation-updating = Updating
+    .named = Updating { $name }
 operation-waiting-install = Waiting to install
     .named = Waiting to install { $name }
 operation-waiting-remove = Waiting to remove
     .named = Waiting to remove { $name }
 operation-waiting-update = Waiting to update
     .named = Waiting to update { $name }
+operation-preparing = Getting ready
+    .named = Getting ready { $name }
+operation-downloading = Downloading
+    .named = Downloading { $name }
 # $done and $total are sizes, such as 12 MB of 84 MB
 operation-transferred = { $done } of { $total }
 # Position of the operation in the current queue, alongside its percentage
 operation-position = ({ $index }/{ $total })
+# $count is how many more installs, updates or removals wait after this one
+operation-more-waiting = { $count ->
+    [one] { $count } more waiting
+   *[other] { $count } more waiting
+}
 
 ## Where an installed app came from
 
@@ -188,6 +225,14 @@ verified-as = Verified as { $name }
 ## Removing an app
 
 remove-title = Remove { $name }?
+remove-extension = { $name } will be removed from your desktop.
+# $folder is the folder the app's file is kept in
+remove-appimage = Its file in { $folder } is deleted too.
+remove-app = Your files and settings stay.
+remove-folder = Its folder is deleted. Your files and settings stay.
+remove-system = { $name } is removed for everyone, with its settings.
+remove-flatpak = { $name } will be removed from this computer and loses the drives and folders you gave it. Your files and settings stay.
+remove-cancel = Cancel
 remove-confirm = Remove
 
 ## When an app didn't start
@@ -249,6 +294,8 @@ account-sign-in-title = Sign in to schelf.store
 account-sign-in-description = Get the apps you were invited to try.
 account-approve-title = Approve in your browser
 account-approve-description = Approve it if the page shows this code.
+account-declined = The sign-in was declined in the browser.
+account-expired = The code ran out before it was approved.
 account-no-invitations = You aren't invited to anything yet.
 account-sign-in = Sign in
 # Opens the sign-in dialog again after a sign-in ended
@@ -264,6 +311,7 @@ account-lost-several = You no longer have access to some apps
 # $channel is the name of the version, such as Beta; $name is the app
 account-lost = You no longer have { $name } { $channel }
 account-lost-description = You get the public versions from now on.
+account-close = Close
 account-not-now = Not now
 
 # Shown instead of installing when the person's organization doesn't allow it

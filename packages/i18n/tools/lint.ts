@@ -36,7 +36,8 @@ const REFERENCES = [
 	new RegExp(`\\.(?:t|format)\\(\\s*"${ID}"`, 'g')
 ];
 
-const BUILT = /["'`]([a-z][a-z0-9]*(?:-[a-z0-9]+)+-)(?:["']\s*\+|\$\{)/g;
+const BUILT = /["'`]([a-z][a-z0-9]*(?:-[a-z0-9]+)*-)(?:["']\s*\+|\$\{)/g;
+const SUFFIX = /(?<!\+\s*)(?<![\w.)\]])[\w.]+(?:\([^()]*\))?\s*\+\s*["'`](-[a-z][a-z-]*)["'`]/g;
 const WORD = /[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*/g;
 
 const components: Component[] = JSON.parse(readFileSync(join(import.meta.dir, '../components.json'), 'utf8'));
@@ -123,10 +124,12 @@ function madeOf(words: Set<string>, text: string): boolean {
 	return [...text.matchAll(/-/g)].some(({ index }) => words.has(text.slice(0, index)) && madeOf(words, text.slice(index + 1)));
 }
 
-const bundleText = new Map<string, string>();
+const quoted = (text: string, id: string) => new RegExp(`['"\`]${id}(?:\\.[a-z-]+)?['"\`]`).test(text);
+
+const bundleTexts = new Map<string, string[]>();
 for (const component of components) {
-	const text = sourcesOf(component).map((file) => readFileSync(file, 'utf8'));
-	bundleText.set(component.bundle, [bundleText.get(component.bundle), ...text].join('\n'));
+	const texts = sourcesOf(component).map((file) => readFileSync(file, 'utf8'));
+	bundleTexts.set(component.bundle, [...(bundleTexts.get(component.bundle) ?? []), ...texts]);
 }
 
 for (const component of components) {
@@ -152,11 +155,15 @@ for (const component of components) {
 
 	const files = sourcesOf(component);
 	const users = [component.bundle, ...Object.keys(SHARED_BUNDLES).filter((bundle) => SHARED_BUNDLES[bundle].includes(component.bundle))];
-	const text = users.map((bundle) => bundleText.get(bundle)).join('\n');
+	const texts = users.flatMap((bundle) => bundleTexts.get(bundle) ?? []);
+	const text = texts.join('\n');
+	const suffixed = texts.map((text) => ({ text, suffixes: [...new Set([...text.matchAll(SUFFIX)].map(([, suffix]) => suffix))] })).filter(({ suffixes }) => suffixes.length);
 	const built = [...new Set([...text.matchAll(BUILT)].map(([, start]) => start))];
 	const words = built.length ? wordsOf([text, ...(APP_CODE[component.bundle] ?? []).flatMap(walk).map((file) => readFileSync(file, 'utf8'))].join('\n')) : new Set<string>();
 	const used = (id: string) =>
-		new RegExp(`['"\`]${id}(?:\\.[a-z-]+)?['"\`]`).test(text) || built.some((start) => id.startsWith(start) && madeOf(words, id.slice(start.length)));
+		quoted(text, id) ||
+		built.some((start) => id.startsWith(start) && madeOf(words, id.slice(start.length))) ||
+		suffixed.some(({ text, suffixes }) => suffixes.some((suffix) => id.endsWith(suffix) && quoted(text, id.slice(0, -suffix.length))));
 	const visible = new Set([...(bundleIds.get(component.bundle) ?? []), ...(SHARED_BUNDLES[component.bundle] ?? []).flatMap((bundle) => [...(bundleIds.get(bundle) ?? [])])]);
 	for (const id of source.keys()) {
 		if (id.startsWith('-')) continue;

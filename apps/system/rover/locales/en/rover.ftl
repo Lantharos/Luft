@@ -295,6 +295,8 @@ rover-drive-eject-named = Eject { $name }
 rover-drive-unmount-named = Unmount { $name }
 rover-drive-manage = Manage drive…
 rover-network-disconnect = Disconnect
+# The variable is a server's name.
+rover-network-disconnect-named = Disconnect { $name }
 rover-windows-asleep-title = Windows is still asleep
 rover-windows-asleep-description = Its drive is read-only. In Windows, hold Shift while you choose Shut down.
 rover-windows-open-read-only = Open read-only

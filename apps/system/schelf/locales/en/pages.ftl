@@ -200,6 +200,10 @@ product-failed = Nothing to read about this app right now
 
 ## Installed
 
+installed-show = Show
+installed-apps = Apps
+installed-packages = Packages
+installed-extensions = Extensions
 installed-kind = Kind of app
 installed-kind-any = Every kind
 installed-kind-store = From schelf.store
@@ -208,6 +212,7 @@ installed-kind-folder = From a folder
 installed-sources = Software sources
 installed-empty = No apps here yet.
 installed-extensions-failed = Your extensions can't be listed right now
+installed-empty-packages = Tools and packages you install from Fedora, your software sources and schelf.store show up here.
 # How many are shown, under the filter that's picked
 installed-count-apps = { $count ->
     [one] { $count } app

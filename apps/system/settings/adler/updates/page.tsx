@@ -1,6 +1,7 @@
 import { createSignal } from "@lantharos/adler";
 import {
   Button,
+  bytes,
   Dialog,
   Empty,
   Group,
@@ -20,7 +21,7 @@ import { versionName } from "../system/about";
 import { ComputerPicture } from "../system/computer";
 import { allowedPath } from "../shell/visibility";
 import { ChannelSetting, GraphicsSetting, Preferences } from "./options";
-import { busy, detail, devices, image, run, size, summary, work, type Firmware, type Image } from "./state";
+import { busy, detail, devices, image, run, summary, work, type Firmware, type Image } from "./state";
 import { ask, statusIcon, UpdateAction, UpdateMeter } from "./status";
 
 function showNotes({ version, released, notes }: Release) {
@@ -124,12 +125,12 @@ function FirmwareUpdates({ items }: { items: Firmware[] }) {
   return (
     <Section title={t("settings-updates-firmware")}>
       <Group>
-        {items.map(({ id, name, version, current, size: bytes, restart }) => (
+        {items.map(({ id, name, version, current, size, restart }) => (
           <Row
             label={name}
             detail={[
               current ? current + " → " + version : version,
-              bytes && size(bytes),
+              size && bytes(size),
               restart && t("settings-updates-firmware-restart"),
             ]
               .filter(Boolean)

@@ -1,5 +1,4 @@
 use super::operations::{Jobs, Plan};
-use crate::Sender;
 use luft_dbus::runtime;
 use luft_software::system::{
     repositories::{self, Draft},
@@ -11,9 +10,9 @@ use schelf_core::{
 };
 use serde_json::{Value, json};
 
-pub fn list(out: &Sender, jobs: &mut Jobs) {
+pub fn list() -> (Value, Jobs) {
+    let mut jobs = Jobs::new();
     let result = sources::list().map(|sources| json!(sources));
-    jobs.retain(|key, _| !key.starts_with("source/"));
     if let Ok(Value::Array(entries)) = &result {
         for entry in entries {
             if let Some(file) = entry["file"].as_str() {
@@ -27,7 +26,7 @@ pub fn list(out: &Sender, jobs: &mut Jobs) {
             }
         }
     }
-    out.send("schelf.sources", &super::result(result));
+    (super::result(result), jobs)
 }
 
 #[derive(Default)]

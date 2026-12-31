@@ -21,7 +21,7 @@ bun run preview kontur
 | `Sidebar`, `SidebarItem` | Search, the list of pages and an optional footer. `groupStart` leaves a gap above an item. |
 | `HistoryButtons` | Back and forward, with Alt+Left, Alt+Right and the mouse's own buttons |
 | `ToolbarButton` | Actions beside the window controls |
-| `Scroll`, `PageBody` | A page that scrolls, with the standard margins. `fit` keeps a list in a dialog as short as its content. Page Up, Page Down, Home and End move it. Set `aside` on a panel beside it, so the keys stay with the page. |
+| `Scroll`, `PageBody` | A page that scrolls, with the standard margins. `fit` keeps a list in a dialog as short as its content. Page Up, Page Down, Home and End move it. Set `aside` on a panel beside it, so the keys stay with the page, and `start` for a page someone comes back to, so it opens where they left it. |
 | `PageTransition` | A pane that moves when its `location` or `view` changes and stays still when its data does |
 | `SidePanel` | An inspector at the end of the window |
 | `WindowDragRegion` | Empty space that moves the window. Put it behind controls as a sibling. |
@@ -61,9 +61,11 @@ A page is a `Sections` with a `Section` for each topic. Settings are tiles, laid
 - **Give every page a shape.** Start with the piece that matters most, drawn or shown large, and put smaller tiles around it. `Spread` puts one big piece beside a stack of small ones, and `Tiles` lines equal ones up in columns. `fill` widens a short row to reach the edge.
 - **A round icon can be switched, a square one opens something.** The tiles do this on their own, so pick the tile and the icon follows.
 - **Draw what a setting does.** `NavTile`, `ToggleTile` and `SelectTile` take a `picture`. Give round things in a drawing the `round` style, so they stay round with square corners on.
+- **Show pictures in a `Strip`.** Large ones, such as screenshots, sit side by side and move with a sideways scroll, the keyboard or the arrows that show on hover. Set `bleed` to the page's margin to let them run to the window's edge.
+- **Colour a tile after its icon.** `washOf` turns a hue into a calm background with its hover and pressed colours, for light and dark.
 - **Rows are for lists and forms.** Put paired devices, installed apps and the fields of a dialog in a `Group` of `Row`, `LinkRow`, `SwitchRow`, `SelectRow`, `FieldRow` or `ValueRow`.
 - **Commands ask for more with an ellipsis.** That's how **Add a device…** differs from a link to a page.
-- **Every page has the same three states.** `Empty` when there's nothing to list, `Loading` while it's on its way and `Failure` with a way to try again.
+- **Every page has the same three states.** `Empty` when there's nothing to list, `Loading` while it's on its way and `Failure` with a way to try again. Give `Failure` the system's own message as its `reason`, and it goes behind a **Details** button.
 - **Choices that need explaining get a row each.** `Choices` is for picking one and `CheckRow` for picking any.
 
 Leave out `detail` unless the label can't say enough on its own. When something goes wrong with a row, `problem` takes its place in red.
@@ -119,7 +121,7 @@ Pass `{ multiple: false }` to `createSelection` for a list where only one item c
 | `SearchField` | Narrowing down a list. The sidebar already has one. |
 | `AppIcon`, `Avatar` | An app's artwork and someone's picture, with a stand-in when there is none |
 | `SecurityKeyTile` | A drawing of a security key that says to plug it in or touch it |
-| `Meter`, `Spinner` | How full something is, and work with no known end |
+| `Meter`, `Ring`, `Spinner` | How full something is, progress around an icon, and work with no known end |
 
 Pass signals and other accessors for anything that changes. Icons are [Mochi](https://github.com/Lantharos/Luft/tree/main/packages/symbols) names.
 

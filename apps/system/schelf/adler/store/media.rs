@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::PathBuf;
@@ -7,7 +6,16 @@ use std::time::Duration;
 use luft_software::http;
 use serde_json::json;
 
+use super::tint;
 use crate::Sender;
+
+const HOSTS: [&str; 5] = [
+    "dl.schelf.store",
+    "schelf.store",
+    "flathub.org",
+    "dl.flathub.org",
+    "images.schelf.store",
+];
 
 fn bundled(url: &str) -> Option<(&'static str, &'static [u8])> {
     include!(concat!(env!("OUT_DIR"), "/art.rs"))
@@ -51,38 +59,56 @@ fn save(path: PathBuf, bytes: &[u8]) -> Option<PathBuf> {
     Some(path)
 }
 
-pub fn loader(out: Sender) -> impl FnMut(String) {
-    let (tx, rx) = async_channel::unbounded::<String>();
+enum Wanted {
+    Picture(String),
+    Tint(String),
+}
+
+fn answer(out: &Sender, wanted: Wanted) {
+    match wanted {
+        Wanted::Picture(url) => {
+            if let Some(path) = cache(&url) {
+                let size = luft_app::thumbnails::dimensions(&path);
+                out.send("schelf.image", &json!({"url":url,"path":path,"size":size}));
+            }
+        }
+        Wanted::Tint(url) => {
+            let file = if url.starts_with('/') {
+                Some(PathBuf::from(&url))
+            } else {
+                cache(&url)
+            };
+            let hue = file.and_then(|path| tint::hue(&path));
+            out.send("schelf.tint", &json!({"url":url,"hue":hue}));
+        }
+    }
+}
+
+fn known(url: &str) -> bool {
+    let host = url
+        .strip_prefix("https://")
+        .and_then(|rest| rest.split('/').next());
+    url.starts_with("bundled:") || host.is_some_and(|host| HOSTS.contains(&host))
+}
+
+pub fn loader(out: Sender) -> impl FnMut(&str, String) {
+    let (tx, rx) = async_channel::unbounded::<Wanted>();
     for _ in 0..4 {
         let queue = rx.clone();
         let out = out.clone();
         std::thread::spawn(move || {
-            while let Ok(url) = queue.recv_blocking() {
-                if let Some(path) = cache(&url) {
-                    out.send("schelf.image", &json!({"url":url,"path":path}));
-                }
+            while let Ok(wanted) = queue.recv_blocking() {
+                answer(&out, wanted);
             }
         });
     }
-    let mut seen = HashSet::new();
-    move |url: String| {
-        let host = url
-            .strip_prefix("https://")
-            .and_then(|s| s.split('/').next());
-        if (url.starts_with("bundled:")
-            || matches!(
-                host,
-                Some(
-                    "dl.schelf.store"
-                        | "schelf.store"
-                        | "flathub.org"
-                        | "dl.flathub.org"
-                        | "images.schelf.store"
-                )
-            ))
-            && seen.insert(url.clone())
-        {
-            let _ = tx.try_send(url);
+    move |topic, url| {
+        if topic == "schelf.tint" {
+            if known(&url) || url.starts_with('/') {
+                let _ = tx.try_send(Wanted::Tint(url));
+            }
+        } else if known(&url) {
+            let _ = tx.try_send(Wanted::Picture(url));
         }
     }
 }

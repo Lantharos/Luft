@@ -4,7 +4,7 @@ mod icons;
 pub mod notifications;
 
 pub use custom_icons::{
-    custom_icon, has_custom_symbolic, reset_custom_icons, set_custom_icon, set_custom_symbolic,
+    custom_icon, custom_symbolic, reset_custom_icons, set_custom_icon, set_custom_symbolic,
 };
 pub use custom_names::{custom_name, set_custom_name};
 

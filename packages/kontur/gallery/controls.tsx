@@ -2,8 +2,10 @@ import { after, createSignal, type Child } from "@lantharos/adler";
 import {
   Button,
   Group,
+  Icon,
   IconButton,
   Meter,
+  Ring,
   Row,
   Section,
   Sections,
@@ -111,6 +113,11 @@ export function Controls() {
             <view class="w-60">
               <Meter label="Storage" fraction={() => 0.94} low={() => true} />
             </view>
+          </Row>
+          <Row label="Ring">
+            <Ring label="Updating" size={44} fraction={() => progress() ?? 0.35}>
+              <Icon name="package" size={18} />
+            </Ring>
           </Row>
           <Row label="Spinner">
             <Spinner />

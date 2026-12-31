@@ -2,10 +2,10 @@ import { createEffect, feed, untrack } from "@lantharos/adler";
 import { installedItems, type Item, type Page } from "../catalog.ts";
 import { reviewAccess } from "../management/preferences.tsx";
 import { dialogOpen } from "@luft/kontur";
-import { chooseLibrary } from "../management/library.tsx";
+import { chooseLibrary } from "../management/library.ts";
 import { inventory } from "./data.ts";
 
-export function route(visit: (destination: Page) => void, load: () => void, items: Item[]) {
+export function route(visit: (destination: Page) => void, items: Item[]) {
   const link = feed<{ target: string }>("schelf.route");
   let handled: ReturnType<typeof link>;
   createEffect(() => {
@@ -26,7 +26,6 @@ export function route(visit: (destination: Page) => void, load: () => void, item
     if (target.startsWith("app/")) {
       const id = target.slice(4);
       if (!id || id.includes("/")) return;
-      load();
       const records = inventory();
       if (!records) return;
       const record = records.find((app) => app.listing === id);
@@ -49,7 +48,6 @@ export function route(visit: (destination: Page) => void, load: () => void, item
     const action = target.slice(0, delimiter);
     const id = target.slice(delimiter + 1);
     if (delimiter < 0 || !id || !["app", "access", "full-access"].includes(action)) return;
-    load();
     const records = inventory();
     if (!records) return;
     const record =

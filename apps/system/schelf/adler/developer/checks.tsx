@@ -1,59 +1,39 @@
-import { createSignal, type Child } from "@lantharos/adler";
-import { Button, colors, Dialog, DialogLayer, Icon, Scroll, t } from "@luft/kontur";
+import { colors, Dialog, Icon, openDialog, t } from "@luft/kontur";
 import { byConcern, readable, suggestedFix } from "./findings.ts";
 import type { CheckResult, Release } from "./types.ts";
 import { Heading, Line } from "./dashboard.tsx";
 
-const [dialog, show] = createSignal<(() => Child) | null>(null);
-const close = () => show(null);
 const icons = { passed: "circle-check", warning: "triangle-alert", failed: "circle-x" };
-
-export function CheckDialog() {
-  return <DialogLayer current={dialog} />;
-}
 
 export function Checks({ release }: { release: Release }) {
   if (!release.checks.length) return null;
   const flagged = release.checks.filter((check) => check.status !== "passed");
   const passed = release.checks.length - flagged.length;
   const all = () =>
-    show(() => () => (
+    openDialog((close) => (
       <Dialog title={t("developer-checks-of", { version: release.version })} size="large" onClose={close}>
-        <view class="h-[360px]">
-          <Scroll>
-            <view class="flex-col">{byConcern(release.checks).map((check) => row(check, all))}</view>
-          </Scroll>
-        </view>
+        <view class="flex-col">{byConcern(release.checks).map(row)}</view>
       </Dialog>
     ));
-  function row(check: CheckResult, back?: () => void) {
+  function row(check: CheckResult) {
     const title = t("developer-check-" + check.name);
     const fix = suggestedFix(check, release);
     const details = () =>
-      show(() => () => {
+      openDialog((close) => {
         const pairs = readable(check.detail);
         const raw = !pairs && check.detail != null ? JSON.stringify(check.detail, null, 2) : null;
         return (
-          <Dialog
-            title={title}
-            size="medium"
-            onClose={close}
-            actions={back && <Button label={t("ui-dialog-back")} onClick={back} />}
-          >
-            <view class="flex-col min-h-0" style={{ maxHeight: 340 }}>
-              <Scroll>
-                <view class="flex-col gap-3">
-                  <view>{check.summary}</view>
-                  {fix && <view class="text-body text-muted">{t(fix)}</view>}
-                  {pairs?.map(([key, value]) => (
-                    <view class="gap-4">
-                      <view class="w-[140px] text-body text-muted">{key}</view>
-                      <view class="grow w-0 text-body">{value}</view>
-                    </view>
-                  ))}
-                  {raw && <view class="text-body">{raw}</view>}
+          <Dialog title={title} size="medium" onClose={close}>
+            <view class="flex-col gap-3">
+              <view>{check.summary}</view>
+              {fix && <view class="text-body text-muted">{t(fix)}</view>}
+              {pairs?.map(([key, value]) => (
+                <view class="gap-4">
+                  <view class="w-[140px] text-body text-muted">{key}</view>
+                  <view class="grow w-0 text-body">{value}</view>
                 </view>
-              </Scroll>
+              ))}
+              {raw && <view class="text-body">{raw}</view>}
             </view>
           </Dialog>
         );
@@ -72,7 +52,7 @@ export function Checks({ release }: { release: Release }) {
         )}
       />
       <view class="flex-col rounded-group bg-raised p-1">
-        {flagged.map((check) => row(check))}
+        {flagged.map(row)}
         {passed > 0 && (
           <Line
             title={t(flagged.length ? "developer-checks-more-passed" : "developer-checks-all-passed", {

@@ -4,7 +4,7 @@ use gio::prelude::*;
 use luft_i18n::t;
 
 use luft_app::apps::{
-    custom_icon, has_custom_symbolic, reset_custom_icons, set_custom_icon, set_custom_symbolic,
+    custom_icon, custom_symbolic, reset_custom_icons, set_custom_icon, set_custom_symbolic,
 };
 use luft_app::portal::{self, Filter};
 use serde::{Deserialize, Serialize};
@@ -26,7 +26,7 @@ pub struct CustomIcons {
 pub fn state(Icon { desktop }: Icon) -> Result<CustomIcons, String> {
     Ok(CustomIcons {
         icon: custom_icon(&desktop).is_some(),
-        symbolic: has_custom_symbolic(&desktop),
+        symbolic: custom_symbolic(&desktop).is_some(),
     })
 }
 

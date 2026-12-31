@@ -88,19 +88,18 @@ pub fn stop(id: u64) {
 pub type Jobs = HashMap<String, Plan>;
 
 #[derive(serde::Serialize)]
-struct Entry<'a> {
+pub struct Entry<'a> {
     #[serde(flatten)]
     app: &'a InstalledApp,
     removable: bool,
     block: Option<Block>,
 }
 
-pub fn inventory(out: &Sender, jobs: &mut Jobs) -> Vec<InstalledApp> {
-    let apps = native::installed();
-    jobs.retain(|key, _| !key.starts_with("remove/"));
+pub fn inventory(apps: &[InstalledApp]) -> (Vec<Entry<'_>>, Jobs) {
+    let mut jobs = Jobs::new();
     let list = revocations::current();
     let mut entries = Vec::with_capacity(apps.len());
-    for app in &apps {
+    for app in apps {
         let removal = remove(app);
         let block = app
             .listing
@@ -121,8 +120,7 @@ pub fn inventory(out: &Sender, jobs: &mut Jobs) -> Vec<InstalledApp> {
             );
         }
     }
-    out.send("schelf.library", &entries);
-    apps
+    (entries, jobs)
 }
 
 pub async fn check() -> (serde_json::Value, Jobs) {

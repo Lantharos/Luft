@@ -1,0 +1,279 @@
+use std::collections::HashMap;
+use std::path::Path;
+use std::sync::{Arc, Mutex, MutexGuard};
+
+use luft_policy::Policy;
+use luft_software::http::missing;
+use schelf_core::library::InstalledApp;
+use schelf_core::store::listing::channel;
+use schelf_lib::native::{self, Installing};
+use serde_json::{Value, json};
+
+use super::files::Parcel;
+use super::operations::{self, Client, Jobs, Plan};
+use super::{catalog, options, policy, preferences, result, sources, text};
+use crate::Sender;
+
+const PARCEL: &str = "file/local";
+
+pub struct State {
+    apps: Vec<InstalledApp>,
+    parcels: HashMap<String, Parcel>,
+    jobs: Jobs,
+    listing: Option<String>,
+    pages: u64,
+    revision: u64,
+    policy: Policy,
+}
+
+/// What one window knows. Slow work happens outside the lock, so nothing waits for it.
+pub struct Store {
+    pub out: Sender,
+    client: Option<Arc<Client>>,
+    installer: Option<Installing>,
+    preview: bool,
+    state: Mutex<State>,
+}
+
+impl Store {
+    pub fn new(
+        out: Sender,
+        client: Option<Arc<Client>>,
+        installer: Option<Installing>,
+        preview: bool,
+    ) -> Self {
+        let store = Self {
+            out,
+            client,
+            installer,
+            preview,
+            state: Mutex::new(State {
+                apps: Vec::new(),
+                parcels: HashMap::new(),
+                jobs: Jobs::new(),
+                listing: None,
+                pages: 0,
+                revision: 0,
+                policy: Policy::load(),
+            }),
+        };
+        store.publish(&store.state());
+        store
+    }
+
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap()
+    }
+
+    fn publish(&self, state: &State) {
+        policy::publish(&self.out, &state.policy, &state.jobs, &state.parcels);
+    }
+
+    /// Swaps the plans under a prefix for new ones.
+    fn plan(&self, prefix: &str, plans: Jobs) {
+        let mut state = self.state();
+        state.jobs.retain(|key, _| !key.starts_with(prefix));
+        state.jobs.extend(plans);
+        self.publish(&state);
+    }
+
+    pub fn change_policy(&self, policy: Policy) {
+        let mut state = self.state();
+        if state.policy != policy {
+            state.policy = policy;
+            self.publish(&state);
+        }
+    }
+
+    pub fn take_inventory(&self) {
+        let apps = native::installed();
+        let (entries, plans) = operations::inventory(&apps);
+        let library = json!(entries);
+        self.plan("remove/", plans);
+        self.state().apps = apps;
+        self.out.send("schelf.library", &library);
+    }
+
+    fn send_page(
+        &self,
+        id: &str,
+        page: Result<(Value, Option<schelf_core::operations::Job>), String>,
+    ) {
+        let reply = page.map(|(mut page, job)| {
+            let mut state = self.state();
+            state.pages += 1;
+            let key = format!("install/{}", state.pages);
+            drop(state);
+            let mut plans = Jobs::new();
+            if let Some(job) = job {
+                page["plan"] = json!(key);
+                plans.insert(key, Plan { job, key: None });
+            }
+            self.plan("install/", plans);
+            page
+        });
+        let mut reply = result(reply);
+        reply["id"] = json!(id);
+        self.out.send("schelf.detail", &reply);
+    }
+
+    pub fn show_product(&self, id: &str) {
+        self.send_page(id, catalog::detail(id));
+    }
+
+    pub fn follow_channel(&self, id: &str, name: &str) {
+        self.send_page(
+            id,
+            channel::follow(id, name).and_then(|()| catalog::detail(id)),
+        );
+    }
+
+    pub fn change_options(&self, arg: &Value) {
+        let mut apps = self.state().apps.clone();
+        let reply = options::request(&mut apps, arg, self.preview);
+        if let Some(changed) = apps
+            .into_iter()
+            .find(|app| text(arg, "key").strip_prefix("services/") == Some(&app.key))
+            && let Some(app) = self
+                .state()
+                .apps
+                .iter_mut()
+                .find(|app| app.key == changed.key)
+        {
+            app.services = changed.services;
+        }
+        self.out.send("schelf.options", &reply);
+    }
+
+    pub fn change_preferences(&self, arg: &Value) {
+        let (apps, policy) = {
+            let state = self.state();
+            (state.apps.clone(), state.policy.clone())
+        };
+        self.out.send(
+            "schelf.preferences",
+            &preferences::handle(&apps, arg, self.preview, &policy),
+        );
+    }
+
+    /// Reads the file this window was opened for, and returns the plan and app to look up when
+    /// a store might have it too.
+    pub fn inspect_parcel(&self) -> Option<(String, String)> {
+        let file = self.installer.as_ref()?;
+        let parcel = Parcel::inspect(Path::new(&file.path));
+        let mut state = self.state();
+        state.parcels.remove(PARCEL);
+        if let Some(previous) = state.listing.take() {
+            state.jobs.remove(&previous);
+        }
+        let mut wanted = None;
+        let reply = parcel.map(|parcel| {
+            let mut file = parcel.details().clone();
+            if let Some(id) = parcel.listing_id() {
+                state.pages += 1;
+                let plan = format!("{PARCEL}/{}", state.pages);
+                file["listingKey"] = json!(plan);
+                state.listing = Some(plan.clone());
+                wanted = Some((plan, id.to_owned()));
+            }
+            state.parcels.insert(PARCEL.to_owned(), parcel);
+            file
+        });
+        self.out.send("schelf.parcel", &result(reply));
+        self.publish(&state);
+        wanted
+    }
+
+    pub fn offer_listing(&self, key: String, id: &str) {
+        let Some((mut page, job)) = catalog::alternative(id) else {
+            return;
+        };
+        let mut state = self.state();
+        if state.listing.as_ref() == Some(&key) {
+            page["plan"] = json!(key);
+            state.jobs.insert(key, Plan { job, key: None });
+            self.publish(&state);
+            self.out.send("schelf.alternative", &page);
+        }
+    }
+
+    pub fn run_program(&self, id: &str) {
+        let response = self
+            .state()
+            .parcels
+            .get(id)
+            .ok_or_else(missing)
+            .and_then(Parcel::run);
+        let mut reply = result(response);
+        reply["key"] = json!(id);
+        self.out.send("schelf.program", &reply);
+    }
+
+    pub fn list_sources(&self) {
+        let (reply, plans) = sources::list();
+        self.plan("source/", plans);
+        self.out.send("schelf.sources", &reply);
+    }
+
+    pub fn launch(&self, key: &str) {
+        let state = self.state();
+        let Some(app) = state.apps.iter().find(|app| app.key == key) else {
+            return;
+        };
+        let Some(desktop) = app.desktop.clone() else {
+            return;
+        };
+        let (out, source, name) = (self.out.clone(), app.source, app.name.clone());
+        luft_dbus::runtime::spawn(async move {
+            let mut reply = result(native::open(desktop, source).await);
+            reply["name"] = json!(name);
+            out.send("schelf.opened", &reply);
+        });
+    }
+
+    pub fn offer_updates(&self, mut reply: Value, plans: Jobs) {
+        self.plan("update/", plans);
+        let mut state = self.state();
+        state.revision += 1;
+        reply["revision"] = json!(state.revision);
+        self.out.send("schelf.updates", &reply);
+    }
+
+    fn enqueue(&self, plan: Plan, state: &State, arg: &Value) -> Result<u64, String> {
+        let client = self.client.as_ref().expect("active operation queue");
+        operations::enqueue(
+            client,
+            plan,
+            &state.jobs,
+            text(arg, "key"),
+            text(arg, "title"),
+        )
+    }
+
+    pub fn update(&self, arg: &Value) {
+        let state = self.state();
+        let id = text(arg, "key");
+        if arg["revision"] == state.revision
+            && id.starts_with("update/")
+            && let Some(plan) = state.jobs.get(id)
+            && plan.job.allowed_by(&state.policy)
+            && let Err(error) = self.enqueue(plan.clone(), &state, arg)
+        {
+            self.out.send(
+                "schelf.updateError",
+                &json!({"revision":state.revision, "error":error}),
+            );
+        }
+    }
+
+    pub fn run(&self, arg: &Value) {
+        let state = self.state();
+        let id = text(arg, "key");
+        let plan = match state.parcels.get(id) {
+            Some(parcel) => parcel.approved(),
+            None => state.jobs.get(id).cloned().ok_or_else(missing),
+        };
+        let accepted = plan.and_then(|plan| self.enqueue(plan, &state, arg));
+        self.out.send("schelf.accepted", &result(accepted));
+    }
+}

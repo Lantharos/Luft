@@ -1,17 +1,10 @@
-import { desktopAllowed } from "../permissions/policy.tsx";
-import { options } from "../permissions/panel.tsx";
-import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, Scroll, Spinner, Switch, t } from "@luft/kontur";
+import { createEffect, createMemo, createSignal, feed, post, untrack } from "@lantharos/adler";
+import { Button, Dialog, Failure, openDialog, SelectTile, Spinner, t, Tiles, ToggleTile } from "@luft/kontur";
 import { Abilities } from "../permissions/abilities.tsx";
+import { Restart } from "../permissions/restart.tsx";
 import { permissions, type Access } from "../store/access.ts";
 import { preview, type Installed, type Response } from "../store/data.ts";
 
-interface Target {
-  key: string;
-  name: string;
-  appImage?: boolean;
-  askFullAccess?: boolean;
-}
 interface State extends Access {
   restart?: boolean;
   pinned: boolean;
@@ -26,272 +19,262 @@ interface State extends Access {
   sound: string;
   dnd: string;
 }
-type Page = "restart" | "main" | "fullAccess" | "sound" | "dnd";
-const [target, choose] = createSignal<Target | null>(null);
-const preferences = feed<Response<State> & { key: string }>("schelf.preferences");
+type Value = boolean | string;
+interface Settings {
+  state: () => State;
+  /** How a setting stands, or will once the change that was just made is through. */
+  value: (setting: string) => Value | undefined;
+  change: (setting: string, value: Value) => void;
+}
 
-function Row({ label, icon, open }: { label: string; icon: string; open: () => void }) {
+const preferences = feed<Response<State> & { key: string }>("schelf.preferences");
+const sounds = ["automatic", "luft", "app", "none"];
+const interruptions = ["never", "urgent", "always"];
+
+const sandboxed: Record<string, (access: Access["access"]) => boolean | undefined> = {
+  microphone: (access) => access?.devices?.includes("microphone"),
+  camera: (access) => access?.devices?.includes("camera"),
+  downloads: (access) => access?.filesystems?.includes("xdg-download"),
+  x11: (access) => access?.sockets?.includes("x11"),
+};
+
+/** What an app may use, without what has a switch. */
+function unlisted({ access, ...state }: State): Access {
+  if (!access || state.fullAccess) return { ...state, access };
+  const without = (list: string[] = [], names: string[]) => list.filter((name) => !names.includes(name));
+  return {
+    ...state,
+    access: {
+      ...access,
+      devices: without(access.devices, ["microphone", "camera"]),
+      filesystems: without(access.filesystems, ["xdg-download"]),
+      sockets: without(access.sockets, ["x11"]),
+    },
+  };
+}
+
+interface SettingProps {
+  of: Settings;
+  setting: string;
+  icon: string;
+  label: string;
+  detail?: string;
+  tall?: boolean;
+  off?: () => boolean;
+}
+
+function Setting({ of, setting, off, ...tile }: SettingProps) {
   return (
-    <view
-      class="h-12 items-center px-3 gap-3 rounded-row hover:bg-hover active:bg-selected"
-      accessibility={{ role: "button", label }}
-      onClick={open}
-    >
-      <Icon name={icon} color={colors.muted} size={19} />
-      <view class="grow text-label">{label}</view>
-      <Icon name="chevron-right" color={colors.muted} size={15} />
+    <ToggleTile
+      {...tile}
+      checked={() => !!of.value(setting)}
+      disabled={() => !!preview() || !!off?.()}
+      onChange={(on) => of.change(setting, on)}
+    />
+  );
+}
+
+function Alerts({ of }: { of: Settings }) {
+  const hidden = !untrack(of.state).lockEnabled;
+  const silent = () => !of.value("allow");
+  const choice = (setting: "sound" | "dnd", icon: string, options: string[]) => (
+    <SelectTile
+      icon={icon}
+      label={t(`app-notifications-${setting}`)}
+      current={() => of.value(setting) as string}
+      options={options.map((option) => [option, t(`app-notifications-${setting}-${option}`)] as const)}
+      choose={(option) => of.change(setting, option)}
+      disabled={() => silent() || !!preview()}
+    />
+  );
+  return (
+    <view class="flex-col gap-2">
+      <Setting of={of} setting="allow" icon="bell" label={t("app-notifications-allow")} />
+      <Tiles narrowest={200}>
+        {[
+          <Setting of={of} setting="banners" icon="panel-top" label={t("app-notifications-banners")} off={silent} />,
+          <Setting of={of} setting="keep" icon="list" label={t("app-notifications-keep")} off={silent} />,
+          <Setting
+            of={of}
+            setting="lock-screen"
+            icon="lock"
+            label={t("app-notifications-lock-screen")}
+            detail={hidden ? t("app-notifications-lock-screen-hidden") : undefined}
+            off={() => silent() || hidden}
+          />,
+          <Setting
+            of={of}
+            setting="lock-screen-content"
+            icon="eye"
+            label={t("app-notifications-lock-screen-content")}
+            off={() => silent() || hidden || !of.value("lock-screen")}
+          />,
+          choice("sound", "volume-2", sounds),
+          choice("dnd", "bell-off", interruptions),
+        ]}
+      </Tiles>
     </view>
   );
 }
-export function reviewAccess(record: Installed, askFullAccess = false) {
-  choose({ key: record.key, name: record.name, appImage: record.source === "appImage", askFullAccess });
-}
-export function Preferences({ record, desktop, name }: { record?: Installed; desktop?: string; name: string }) {
-  const sandboxed = record && (record.source === "flatpak" || record.source === "appImage");
-  const launcher = desktop && desktop.replace(/\.desktop$/, "") + ".desktop";
-  if (!launcher && !sandboxed && !record?.services.length) return null;
+
+function Desktop({ of }: { of: Settings }) {
   return (
-    <view class="flex-col bg-raised rounded-group p-1">
-      {launcher && (
-        <>
-          <Row icon="bell" label={t("app-notifications")} open={() => choose({ key: "notify/" + launcher, name })} />
-          {() =>
-            desktopAllowed() && (
-              <Row
-                icon="app-window"
-                label={t("store-start-windows")}
-                open={() => choose({ key: "desktop/" + launcher, name })}
-              />
-            )
-          }
-          <Row icon="pen-tool" label={t("app-name-and-icon")} open={() => options("launcher/" + launcher, name)} />
-        </>
-      )}
-      {sandboxed && (
-        <>
-          <Row icon="shield-check" label={t("store-permissions")} open={() => reviewAccess(record)} />
-          <Row icon="drive-harddisk" label={t("app-places")} open={() => options(record.key, name)} />
-        </>
-      )}
-      {!!record?.services.length && (
-        <Row icon="wrench" label={t("app-services")} open={() => options("services/" + record.key, name)} />
-      )}
-    </view>
+    <Tiles columns={3} narrowest={130}>
+      {[
+        <Setting of={of} setting="pinned" icon="layout-grid" label={t("store-pin-to-start")} tall />,
+        <Setting of={of} setting="floating" icon="picture-in-picture-2" label={t("store-float-when-tiling")} tall />,
+        <Setting of={of} setting="transparent" icon="blend" label={t("store-see-through")} tall />,
+      ]}
+    </Tiles>
   );
 }
-export function PreferenceDialog() {
-  const selected = target();
-  if (!selected) return null;
-  const { key, name, appImage } = selected;
-  const desktop = key.startsWith("desktop/");
-  const notifications = key.startsWith("notify/");
-  const [page, setPage] = createSignal<Page>("main");
-  const [busy, wait] = createSignal("loading");
-  const [error, fail] = createSignal("");
-  const [current, setCurrent] = createSignal<State | null>(null);
-  const initial = untrack(preferences);
-  const close = () => {
-    if (busy()) return;
-    if (page() !== "main") setPage("main");
-    else choose(null);
-  };
-  const change = (setting?: string, on?: boolean | string) => {
-    wait(setting ?? "loading");
-    fail("");
-    post("schelf.preferences", { key, setting, on });
-  };
-  createEffect(() => {
-    const reply = preferences();
-    if (reply?.key !== key || reply === initial) return;
-    if (reply.data) {
-      const ask = selected.askFullAccess && !untrack(current) && !reply.data.fullAccess && !untrack(preview);
-      setCurrent(reply.data);
-      setPage(ask ? "fullAccess" : reply.data.restart ? "restart" : "main");
-    }
-    fail(reply.error ?? "");
-    wait("");
-  });
-  change();
-  const toggle = (setting: string, label: string, on: boolean) => (
-    <view class="h-11 gap-3 items-center">
-      <view class="grow">{label}</view>
-      {() =>
-        busy() === setting ? (
-          <Spinner />
-        ) : preview() ? (
-          <view class="text-body text-muted">{t(on ? "store-on" : "store-off")}</view>
-        ) : (
-          <Switch
-            label={label}
-            checked={on}
-            onChange={(value) => {
-              if (busy()) return;
-              if (value && setting === "fullAccess") setPage("fullAccess");
-              else change(setting, value);
+
+function askFullAccess(name: string, allow: () => void) {
+  openDialog((close) => (
+    <Dialog
+      title={t("app-full-access-consent-title", { name })}
+      size="medium"
+      onClose={close}
+      actions={
+        <>
+          <Button label={t("ui-dialog-cancel")} onClick={close} />
+          <Button
+            primary
+            label={t("app-full-access-consent-confirm")}
+            onClick={() => {
+              close();
+              allow();
             }}
           />
+        </>
+      }
+    >
+      <view class="text-body text-muted">{t("app-full-access-consent-description", { name })}</view>
+      <Abilities rows={permissions({ fullAccess: true })} />
+    </Dialog>
+  ));
+}
+
+function Sandbox({ of, name, appImage }: { of: Settings; name: string; appImage: boolean }) {
+  const full = createMemo(() => !!of.value("fullAccess"));
+  const home = createMemo(() => !!of.state().access?.filesystems?.includes("home"));
+  return (
+    <view class="flex-col gap-5">
+      <view class="flex-col gap-2">
+        <ToggleTile
+          icon="shield-off"
+          label={t("app-full-access")}
+          detail={() => full() && t("app-full-access-on")}
+          checked={full}
+          disabled={() => !!preview()}
+          onChange={(on) => {
+            if (on) askFullAccess(name, () => of.change("fullAccess", true));
+            else of.change("fullAccess", false);
+          }}
+        />
+        {() =>
+          appImage &&
+          !full() && (
+            <Tiles narrowest={180} fill>
+              {[
+                <Setting of={of} setting="microphone" icon="mic" label={t("app-sandbox-microphone")} />,
+                <Setting of={of} setting="camera" icon="camera" label={t("app-sandbox-camera")} />,
+                !home() && (
+                  <Setting of={of} setting="downloads" icon="folder-download" label={t("app-sandbox-downloads")} />
+                ),
+                <Setting of={of} setting="x11" icon="app-window" label={t("app-sandbox-x11")} />,
+              ]}
+            </Tiles>
+          )
+        }
+      </view>
+      {() => <Abilities rows={permissions(appImage ? unlisted(of.state()) : of.state())} />}
+    </view>
+  );
+}
+
+interface Target {
+  key: string;
+  name: string;
+  appImage?: boolean;
+  wantsFullAccess?: boolean;
+}
+
+/** Opens what can be set for an app: `notify/`, `desktop/` or, for a sandboxed app, what it may use. */
+export const openPreferences = (target: Target) => openDialog((close) => <Preferences target={target} close={close} />);
+
+export const reviewAccess = (record: Installed, wantsFullAccess = false) =>
+  openPreferences({ key: record.key, name: record.name, appImage: record.source === "appImage", wantsFullAccess });
+
+function Preferences({ target, close }: { target: Target; close: () => void }) {
+  const { key, name, appImage = false, wantsFullAccess } = target;
+  const [state, know] = createSignal<State | null>(null);
+  const [asked, ask] = createSignal<Record<string, Value>>({});
+  const [busy, wait] = createSignal("");
+  const [error, fail] = createSignal("");
+  const loaded = createMemo(() => !!state());
+  const change = (setting?: string, on?: Value) => {
+    if (untrack(busy)) return;
+    wait(setting ?? "loading");
+    fail("");
+    if (setting) ask({ [setting]: on! });
+    post("schelf.preferences", { key, setting, on });
+  };
+  const last = untrack(preferences);
+  createEffect(() => {
+    const reply = preferences();
+    if (reply?.key !== key || reply === last) return;
+    const first = !untrack(loaded);
+    if (reply.data) know(reply.data);
+    ask({});
+    fail(reply.error ?? "");
+    wait("");
+    if (first && wantsFullAccess && reply.data && !reply.data.fullAccess && !untrack(preview))
+      untrack(() => askFullAccess(name, () => change("fullAccess", true)));
+  });
+  change();
+  const settings: Settings = {
+    state: () => state()!,
+    change,
+    value: (setting) =>
+      asked()[setting] ??
+      (sandboxed[setting] ? sandboxed[setting](state()!.access) : (state()![setting as keyof State] as Value)),
+  };
+  const desktop = key.startsWith("desktop/");
+  const notifications = key.startsWith("notify/");
+  return (
+    <Dialog
+      title={
+        notifications ? t("app-notifications") : desktop ? t("store-start-windows") : t("app-sandbox-title", { name })
+      }
+      size={notifications ? "large" : "medium"}
+      onClose={close}
+    >
+      {() => {
+        if (!loaded())
+          return busy() ? (
+            <view class="justify-center py-8">
+              <Spinner />
+            </view>
+          ) : (
+            <Failure title={t("app-options-failed")} reason={error()} retry={() => change()} />
+          );
+        return untrack(() =>
+          notifications ? (
+            <Alerts of={settings} />
+          ) : desktop ? (
+            <Desktop of={settings} />
+          ) : (
+            <Sandbox of={settings} name={name} appImage={appImage} />
+          ),
+        );
+      }}
+      {() =>
+        state()?.restart && (
+          <Restart name={name} busy={() => busy() === "restart"} restart={() => change("restart", true)} />
         )
       }
-    </view>
+      {() => loaded() && error() && <view class="text-danger text-body">{error()}</view>}
+    </Dialog>
   );
-  const alerts = (state: State) => (
-    <view class="flex-col">
-      {toggle("allow", t("app-notifications-allow"), state.allow)}
-      {state.allow && (
-        <>
-          {toggle("banners", t("app-notifications-banners"), state.banners)}
-          {toggle("keep", t("app-notifications-keep"), state.keep)}
-          {state.lockEnabled ? (
-            <>
-              {toggle("lock-screen", t("app-notifications-lock-screen"), state["lock-screen"])}
-              {state["lock-screen"] &&
-                toggle("lock-screen-content", t("app-notifications-lock-screen-content"), state["lock-screen-content"])}
-            </>
-          ) : (
-            <view class="text-muted text-body py-2">{t("app-notifications-lock-screen-hidden")}</view>
-          )}
-          {(["sound", "dnd"] as const).map((setting) => (
-            <view class="items-center h-11 gap-2">
-              <view class="grow">{t("app-notifications-" + setting)}</view>
-              <Button
-                label={t("app-notifications-" + setting + "-" + state[setting])}
-                disabled={() => !!busy() || !!preview()}
-                onClick={() => setPage(setting)}
-              />
-            </view>
-          ))}
-        </>
-      )}
-    </view>
-  );
-  const sandbox = (state: State) => {
-    const granted = state.access;
-    return (
-      <view class="flex-col gap-1">
-        {toggle("fullAccess", t("app-full-access"), !!state.fullAccess)}
-        {state.fullAccess ? (
-          <view class="text-muted text-body">{t("app-full-access-on")}</view>
-        ) : (
-          <>
-            {appImage && granted && (
-              <>
-                {toggle("microphone", t("app-sandbox-microphone"), !!granted.devices?.includes("microphone"))}
-                {toggle("camera", t("app-sandbox-camera"), !!granted.devices?.includes("camera"))}
-                {!granted.filesystems?.includes("home") &&
-                  toggle("downloads", t("app-sandbox-downloads"), !!granted.filesystems?.includes("xdg-download"))}
-                {toggle("x11", t("app-sandbox-x11"), !!granted.sockets?.includes("x11"))}
-              </>
-            )}
-          </>
-        )}
-        <view class="mt-2 flex-col min-h-0" style={{ maxHeight: state.fullAccess ? 240 : 148 }}>
-          <Scroll>
-            <Abilities rows={permissions(state)} />
-          </Scroll>
-        </view>
-      </view>
-    );
-  };
-  return () => {
-    const section = page();
-    const full = section === "fullAccess";
-    const title =
-      section === "restart"
-        ? t("app-restart-title", { name })
-        : full
-          ? t("app-full-access-consent-title", { name })
-          : section !== "main"
-            ? t("app-notifications-" + section)
-            : notifications
-              ? t("app-notifications")
-              : desktop
-                ? t("store-start-windows")
-                : t("app-sandbox-title", { name });
-    const body = () => {
-      const state = current();
-      if (!state)
-        return busy() ? (
-          <view class="justify-center h-16">
-            <Spinner />
-          </view>
-        ) : (
-          <view>
-            <Button label={t("discover-try-again")} onClick={() => change()} />
-          </view>
-        );
-      if (section === "restart") return <view>{t("app-restart-description")}</view>;
-      if (full)
-        return (
-          <view class="flex-col gap-2">
-            <view>{t("app-full-access-consent-description", { name })}</view>
-            <view class="flex-col min-h-0" style={{ maxHeight: 240 }}>
-              <Scroll>
-                <Abilities rows={permissions({ fullAccess: true })} />
-              </Scroll>
-            </view>
-          </view>
-        );
-      if (desktop)
-        return (
-          <view class="flex-col">
-            {toggle("pinned", t("store-pin-to-start"), state.pinned)}
-            {toggle("floating", t("store-float-when-tiling"), state.floating)}
-            {toggle("transparent", t("store-see-through"), state.transparent)}
-          </view>
-        );
-      if (section === "main") return notifications ? alerts(state) : sandbox(state);
-      const options = section === "sound" ? ["automatic", "luft", "app", "none"] : ["never", "urgent", "always"];
-      return (
-        <view class="flex-col">
-          {options.map((option) => (
-            <view
-              class="h-11 px-3 items-center rounded-row hover:bg-hover"
-              accessibility={{
-                role: "button",
-                label: t("app-notifications-" + section + "-" + option),
-                checked: state[section] === option,
-              }}
-              onClick={() => {
-                if (!busy()) change(section, option);
-              }}
-            >
-              <view class="grow">{t("app-notifications-" + section + "-" + option)}</view>
-              {state[section] === option && <Icon name="object-select" size={16} />}
-            </view>
-          ))}
-        </view>
-      );
-    };
-    return (
-      <Dialog
-        title={title}
-        onClose={close}
-        actions={
-          <>
-            <Button
-              label={t(section === "main" ? "ui-dialog-done" : "ui-dialog-cancel")}
-              onClick={close}
-              disabled={() => !!busy()}
-            />
-            {section === "restart" && (
-              <Button primary label={t("app-restart")} onClick={() => change("restart", true)} busy={() => !!busy()} />
-            )}
-            {full && (
-              <Button
-                primary
-                label={t("app-full-access-consent-confirm")}
-                onClick={() => change("fullAccess", true)}
-                busy={() => !!busy()}
-              />
-            )}
-          </>
-        }
-      >
-        <view class="flex-col text-body gap-2">
-          {body}
-          {() => error() && <view class="text-muted">{error()}</view>}
-        </view>
-      </Dialog>
-    );
-  };
 }

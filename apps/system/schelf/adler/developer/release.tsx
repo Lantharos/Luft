@@ -1,9 +1,9 @@
 import { open } from "@lantharos/adler";
-import { Button, percentPoints, t } from "@luft/kontur";
+import { Button, bytes, percentPoints, t } from "@luft/kontur";
 import type { Release, ReleaseSummary } from "./types.ts";
 import { channelName } from "../store/channels.ts";
 import { platformName } from "./stats.tsx";
-import { day, size } from "../store/data.ts";
+import { day } from "../store/data.ts";
 import { Checks } from "./checks.tsx";
 import { change } from "./change.tsx";
 import { Line, Heading, type DashboardPage } from "./dashboard.tsx";
@@ -187,7 +187,7 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
                 detail={t(file.part ? "developer-release-file-part" : "developer-release-file", {
                   part: file.part ?? "",
                   platform: platformName(file.platform),
-                  size: size(file.size),
+                  size: bytes(file.size),
                 })}
               />
             ))}

@@ -2,6 +2,8 @@
 
 app-from-flathub = From Flathub
 app-from-fedora = From Fedora
+# $developer is who made the app
+app-made-by = Made by { $developer }
 app-withdrawn = No longer available on { -schelf }
 app-remove = Remove
 app-update = Update
@@ -35,6 +37,8 @@ app-version = Version
 # $date is when this version came out
 app-released = Released { $date }
 app-size = Size
+# Above how much there is to download, such as 38 MB
+app-download-size = Download
 # $size is a size such as 84 MB
 app-size-on-disk = { $size } on disk
 app-size-download = { $size } to download
@@ -120,7 +124,7 @@ app-notifications-sound-automatic = Automatic
 app-notifications-sound-luft = { -luft }’s sound
 app-notifications-sound-app = The app’s own
 app-notifications-sound-none = None
-app-notifications-dnd = Allow during Do Not Disturb
+app-notifications-dnd = During Do Not Disturb
 app-notifications-dnd-description = Urgent means alarms and calls
 app-notifications-dnd-never = Never
 app-notifications-dnd-urgent = Urgent only
@@ -174,7 +178,7 @@ app-places-drive-unnamed = { $size } drive
 # $name is the app's name
 app-places-title = Drives and folders { $name } can use
 app-places-drives = Drives
-app-places-drives-description = It can use everything on these drives, from the next time it opens.
+app-places-drives-description = It can use everything on these drives once it opens again.
 app-places-give-drive = Give a drive…
 app-places-unplugged = Not plugged in
 app-places-read-only = Read only
@@ -182,7 +186,7 @@ app-places-read-only = Read only
 app-places-stop-sharing = Stop sharing { $place }
 app-places-remove = Remove
 app-places-folders = Folders
-app-places-folders-description = It can read and change everything in these folders, from the next time it opens.
+app-places-folders-description = It can read and change these folders once it opens again.
 app-places-add-folder = Add folder…
 app-places-give-title = Give { $name } a drive
 app-places-read-only-switch = Only let it read
@@ -255,6 +259,9 @@ browse-extensions = Extensions add to your desktop, from the wallpaper to quick 
 
 discover-offline = schelf.store can't be reached right now. The apps you have are still here.
 discover-try-again = Try again
+# When a category or another page of the store can't be loaded
+browse-failed = This page can't be loaded right now
+product-failed = There's nothing to read about this app right now
 discover-empty = There are no apps here yet. Check back soon.
 
 ## Installed
@@ -270,6 +277,7 @@ installed-kind-store = From schelf.store
 installed-kind-folder = From a folder
 installed-sources = Software sources
 installed-empty = No apps here yet.
+installed-extensions-failed = Your extensions can't be listed right now
 installed-empty-packages = Tools and packages you install from Fedora, your software sources and schelf.store show up here.
 # How many are shown, under the filter that's picked
 installed-count-apps = { $count ->
@@ -313,12 +321,16 @@ search-extensions = Extensions
 search-apps = Apps
 # $error says what went wrong
 search-apps-failed = Apps can't be searched right now. { $error }
+# When the store can't be searched
+search-apps-unavailable = Apps can't be searched right now
 # $query is what was typed into search
 search-nothing = Nothing matches “{ $query }”.
 search-packages = Packages
 search-packages-description = From Fedora and your software sources, for everyone on this computer.
 # $error says why
 search-packages-failed = Packages can't be searched right now. { $error }
+# When Fedora and the software sources can't be searched
+search-packages-unavailable = Packages can't be searched right now
 search-installed = Installed
 search-install = Install
 
@@ -353,12 +365,22 @@ sources-repo-file-description = Its full https:// address, from the maker's inst
 sources-copr = A COPR project
 sources-copr-description = Community builds for Fedora, typed like copr:owner/project.
 sources-done = Done
+sources-failed = Your software sources can't be listed right now
 
 ## Updates
 
 updates-checking = Checking for updates
 updates-title = Updates
 updates-none-found = No updates found
+# The heading above the updates that are ready
+updates-count = { $count ->
+    [one] { $count } update
+   *[other] { $count } updates
+}
+updates-failed = Updates can't be checked right now
+# When some of the places apps come from didn't answer
+updates-incomplete = Some updates couldn't be checked
+updates-not-started = The update couldn't start
 updates-up-to-date = Your apps are up to date
 updates-available = { $count ->
     [one] { $count } update available
@@ -397,3 +419,4 @@ updates-sabine-stranded = Waiting for updates that run on this Sabine
 # $apps lists those apps, such as Easel and Mailman
 updates-sabine-stranded-for = { $apps } won't open until then
 app-places-choose-folder = Choose a folder
+app-options-failed = These options aren't available right now

@@ -1,73 +1,67 @@
-import type { Accessor, Child } from "@lantharos/adler";
-import { Button, Spinner, t } from "@luft/kontur";
-import type { Item, Page } from "../catalog.ts";
+import { apps, createMemo, createSignal, type Accessor } from "@lantharos/adler";
+import { Button, Empty, Failure, Loading, Section, Spinner, t } from "@luft/kontur";
+import { installedItems, searchResults, type Collection, type Item, type Section as Place } from "../catalog.ts";
 import { installedRecord } from "../management/launcher.ts";
-import { packages, sourceName } from "../store/data.ts";
-import { CollectionResults } from "./collection.tsx";
-import { Packages, Products, type ListingProps } from "./tiles.tsx";
+import { inventory, packages, sourceName } from "../store/data.ts";
+import { Endless } from "./more.tsx";
+import { createResults } from "./results.ts";
+import { Heading, Installed, Products, saying, washed } from "./tiles.tsx";
+
+/** How many apps on this computer show before asking for all of them. */
+const FEW = 6;
 
 function subtitle(item: Item) {
   const record = installedRecord(item);
-  if (!record) return item.summary;
-  return sourceName(record);
+  return record ? sourceName(record) : saying(item);
 }
 
-function Group({ title, children }: { title: string; children: Child }) {
+function Match({ item, show }: { item: Item; show: (item: Item) => void }) {
   return (
-    <view class="flex-col gap-2.5">
-      <view class="text-label font-semibold text-text pl-1" accessibility={{ role: "heading" }}>
-        {title}
-      </view>
-      {children}
+    <view
+      class="flex-col p-5 rounded-group"
+      style={washed(item)}
+      accessibility={{ role: "button", label: item.name }}
+      onClick={() => show(item)}
+    >
+      <Heading item={item} size={72}>
+        <Installed item={item} />
+      </Heading>
     </view>
   );
 }
 
-export function ComputerMatches({
-  items,
-  show,
-  limit,
-  more,
-}: ListingProps & { limit: Accessor<number>; more: () => void }) {
-  return (
-    <Group title={t("search-on-computer")}>
-      {() => <Products items={items.slice(0, limit())} show={show} caption={subtitle} />}
-      {() =>
-        items.length > limit() && (
-          <view class="justify-center">
-            <Button label={t("store-more")} onClick={more} />
-          </view>
-        )
-      }
-    </Group>
-  );
+interface SearchPageProps {
+  section: Place;
+  query: Accessor<string>;
+  collection: Collection;
+  show: (item: Item) => void;
 }
 
-export function StoreMatches({ items, show, page }: ListingProps & { page: Page }) {
-  const groups = new Map<Item["kind"], Item[]>();
-  for (const item of items) {
-    const group = groups.get(item.kind);
-    if (group) group.push(item);
-    else groups.set(item.kind, [item]);
-  }
-  return (
-    <>
-      {[...groups].map(([kind, matches]) => (
-        <Group title={t(kind === "extension" ? "search-extensions" : "search-apps")}>
-          <CollectionResults items={matches} show={show} page={page} />
-        </Group>
-      ))}
-    </>
-  );
-}
-
-export function packageMatches(query: string, listed: Set<string>, show: ListingProps["show"]) {
-  if ([...query].length < 2) return null;
-  const result = packages();
-  const system = result?.query === query ? result : undefined;
-  const items: Item[] =
-    system?.data
-      ?.filter((entry) => !listed.has(entry.package))
+/** Everything a search finds, on this computer and in the stores. It stays in place while the words change. */
+export function SearchPage({ section, query, collection, show }: SearchPageProps) {
+  const store = createResults(section, query);
+  const installed = createMemo(() => installedItems(apps(), collection.items, inventory() ?? []));
+  const found = createMemo(() => {
+    const needle = query().toLowerCase();
+    const remote = store.current()
+      ? store.items()
+      : store.items().filter(({ name, summary }) => (name + "\n" + summary).toLowerCase().includes(needle));
+    return searchResults(query(), collection.items, installed(), remote);
+  });
+  const [all, showAll] = createSignal(false);
+  const here = createMemo(() => (all() ? found().computer : found().computer.slice(0, FEW)));
+  const match = createMemo(() => found().items.find((item) => item.name.toLowerCase() === query().toLowerCase())?.id);
+  const offered = (kind: "app" | "extension") =>
+    createMemo(() =>
+      found().items.filter((item) => (item.kind === "extension") === (kind === "extension") && item.id !== match()),
+    );
+  const listed = offered("app");
+  const extensions = offered("extension");
+  const system = createMemo((): Item[] => {
+    const reply = packages();
+    if (reply?.query !== query()) return [];
+    return (reply.data ?? [])
+      .filter((entry) => !found().packages.has(entry.package))
       .map((entry) => ({
         id: "package/" + entry.package,
         name: entry.package,
@@ -79,17 +73,90 @@ export function packageMatches(query: string, listed: Set<string>, show: Listing
         description: "",
         keywords: [],
         categories: [],
-      })) ?? [];
-  if (system && !system.error && !items.length) return null;
+      }));
+  });
+  const lookingForPackages = () => [...query()].length > 1 && packages()?.query !== query();
+  const any = (items: Accessor<Item[]>) => createMemo(() => items().length > 0);
+  const [onComputer, inStore, extending, packaged] = [any(here), any(listed), any(extensions), any(system)];
+  const nothing = createMemo(
+    () => !onComputer() && !match() && !inStore() && !extending() && !packaged() && !lookingForPackages(),
+  );
+  const more = createMemo(() => !all() && found().computer.length > FEW);
+
   return (
-    <Group title={t("search-packages")}>
-      {!system ? (
-        <Spinner />
-      ) : system.error ? (
-        <view class="text-body text-muted">{t("search-packages-failed", { error: system.error })}</view>
-      ) : (
-        <Packages items={items} show={show} />
-      )}
-    </Group>
+    <Endless ready={store.hasMore} load={store.more}>
+      <view class="flex-col gap-6">
+        {() => {
+          const id = match();
+          const item = id && found().items.find((entry) => entry.id === id);
+          return item && <Match item={item} show={show} />;
+        }}
+        {() =>
+          onComputer() && (
+            <Section title={t("search-on-computer")}>
+              <Products items={here} show={show} caption={subtitle} />
+              {() =>
+                more() && (
+                  <view class="justify-center">
+                    <Button label={t("store-more")} onClick={() => showAll(true)} />
+                  </view>
+                )
+              }
+            </Section>
+          )
+        }
+        {() =>
+          extending() && (
+            <Section title={t("search-extensions")}>
+              <Products items={extensions} show={show} />
+            </Section>
+          )
+        }
+        {() =>
+          inStore() && (
+            <Section title={t("search-apps")}>
+              <Products items={listed} show={show} />
+            </Section>
+          )
+        }
+        {() => {
+          const reason = store.error();
+          return reason && <Failure title={t("search-apps-unavailable")} reason={reason} retry={store.retry} />;
+        }}
+        {() =>
+          (packaged() || lookingForPackages()) && (
+            <Section title={t("search-packages")}>
+              {() =>
+                packaged() ? (
+                  <Products items={system} show={show} />
+                ) : (
+                  <view class="h-16 pl-4 items-center">
+                    <Spinner />
+                  </view>
+                )
+              }
+            </Section>
+          )
+        }
+        {() => {
+          const reply = packages();
+          return (
+            reply?.error &&
+            reply.query === query() && (
+              <Failure title={t("search-packages-unavailable")} reason={reply.error} retry={store.retry} />
+            )
+          );
+        }}
+        {() =>
+          nothing() &&
+          !store.error() &&
+          (store.waiting() || !inventory() ? (
+            <Loading label={t("sidebar-search")} />
+          ) : (
+            <Empty icon="search" title={t("search-nothing", { query: query() })} />
+          ))
+        }
+      </view>
+    </Endless>
   );
 }

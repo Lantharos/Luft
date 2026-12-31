@@ -1,24 +1,34 @@
 use std::collections::HashMap;
+use std::sync::Arc;
 
-use super::{files::Parcel, operations::Jobs};
+use super::{files::Parcel, operations::Jobs, state::Store};
 use crate::Sender;
 use luft_policy::{Follow, Policy};
 use serde_json::json;
+use tokio::task::JoinHandle;
 
-pub fn watch(changed: impl Fn(Policy) -> bool + Send + 'static) -> tokio::task::JoinHandle<()> {
-    luft_dbus::runtime::spawn(async move {
-        if let Err(error) = observe(changed).await {
-            eprintln!("Schelf stopped following the policy: {error}");
-        }
-    })
+pub struct Following(JoinHandle<()>);
+
+impl Drop for Following {
+    fn drop(&mut self) {
+        self.0.abort();
+    }
 }
 
-async fn observe(changed: impl Fn(Policy) -> bool) -> std::io::Result<()> {
+pub fn follow(store: Arc<Store>) -> Following {
+    Following(luft_dbus::runtime::spawn(async move {
+        if let Err(error) = observe(&store).await {
+            eprintln!("Schelf stopped following the policy: {error}");
+        }
+    }))
+}
+
+async fn observe(store: &Store) -> std::io::Result<()> {
     let mut policy = Follow::start()?;
-    while changed(policy.current().clone()) {
+    loop {
+        store.change_policy(policy.current().clone());
         policy.changed().await?;
     }
-    Ok(())
 }
 
 pub fn desktop_allowed(policy: &Policy) -> bool {

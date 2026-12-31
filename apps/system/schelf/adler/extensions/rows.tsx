@@ -1,6 +1,5 @@
-import { createSignal, type Child } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, Scroll, TextField, t } from "@luft/kontur";
-import { close, setDialog } from "./state.tsx";
+import type { Child } from "@lantharos/adler";
+import { colors, Icon, openDialog, PickerDialog, PromptDialog, t } from "@luft/kontur";
 
 export function Group({ children }: { children: Child }) {
   return <view class="flex-col bg-raised rounded-group p-1">{children}</view>;
@@ -50,41 +49,27 @@ export function picker<T extends string>(
   return jump(
     title,
     () =>
-      setDialog(() => () => (
-        <Dialog title={title} onClose={close}>
-          <view class="min-h-0" style={{ height: Math.min(options.length * 46, 360) }}>
-            <Scroll>
-              {options.map(({ id, label }) => (
-                <view
-                  class="items-center rounded-row px-3 h-[46px] hover:bg-hover active:bg-selected"
-                  onClick={() => {
-                    set(id);
-                    close();
-                  }}
-                  accessibility={{ role: "button", label, checked: id === current() }}
-                >
-                  <view class="grow min-w-0 truncate">{label}</view>
-                  {id === current() && <Icon name="check" size={16} />}
-                </view>
-              ))}
-            </Scroll>
-          </view>
-        </Dialog>
+      openDialog((close) => (
+        <PickerDialog
+          title={title}
+          current={current}
+          options={options.map(({ id, label }) => [id, label] as const)}
+          choose={set}
+          onClose={close}
+        />
       )),
     () => options.find((o) => o.id === current())?.label,
   );
 }
 export function edit(title: string, initial: string, save: (v: string) => void) {
-  setDialog(() => () => {
-    const [value, change] = createSignal(initial);
-    const submit = () => {
-      save(value());
-      close();
-    };
-    return (
-      <Dialog title={title} onClose={close} actions={<Button primary label={t("ui-dialog-done")} onClick={submit} />}>
-        <TextField label={title} value={value} onChange={change} onSubmit={submit} autoFocus selectAll />
-      </Dialog>
-    );
-  });
+  openDialog((close) => (
+    <PromptDialog
+      title={title}
+      value={initial}
+      action={t("ui-dialog-done")}
+      valid={() => true}
+      onSubmit={save}
+      onClose={close}
+    />
+  ));
 }

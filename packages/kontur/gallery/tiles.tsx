@@ -15,8 +15,10 @@ import {
   SliderTile,
   Spread,
   Stepper,
+  Strip,
   Tiles,
   ToggleTile,
+  washOf,
 } from "../index.ts";
 
 const layouts = [
@@ -121,6 +123,22 @@ export function TilePage() {
             </OptionTile>
           ))}
         </Tiles>
+      </Section>
+      <Section title="Large pictures">
+        <Strip
+          items={[25, 90, 150, 220, 290].map((hue, index) => ({
+            label: `Picture ${index + 1}`,
+            onClick: () => {},
+            content: (
+              <view
+                class="items-center justify-center rounded-group"
+                style={{ width: 280, height: 170, background: washOf(hue).rest }}
+              >
+                <Icon name="image" size={34} color={colors.muted} />
+              </view>
+            ),
+          }))}
+        />
       </Section>
       <Section title="Security key">
         <Tiles columns={3} narrowest={200}>

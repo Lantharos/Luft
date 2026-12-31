@@ -48,7 +48,7 @@ async fn customize(desktop: &str, arg: &Value) -> Result<Value, String> {
         _ => (),
     }
     Ok(
-        json!({"own":own,"custom":apps::custom_name(desktop),"icon":apps::custom_icon(desktop).is_some(),"symbolic":apps::has_custom_symbolic(desktop)}),
+        json!({"own":own,"custom":apps::custom_name(desktop),"icon":apps::custom_icon(desktop).is_some(),"symbolic":apps::custom_symbolic(desktop)}),
     )
 }
 

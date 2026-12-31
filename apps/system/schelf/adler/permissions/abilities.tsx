@@ -1,4 +1,4 @@
-import { colors, Dialog, Icon, Scroll, t } from "@luft/kontur";
+import { colors, Dialog, Icon, t } from "@luft/kontur";
 import { permissions, type Ability, type Access } from "../store/access.ts";
 
 export function Abilities({ rows }: { rows: Ability[] }) {
@@ -26,17 +26,10 @@ export function AccessDialog({ access, close }: { access: Access; close: () => v
       ? t("app-full-access-declared", { reason: access.reason })
       : t("app-full-access-unsandboxed")
     : access.extension && t(access.inShell ? "app-abilities-inside-luft" : "app-abilities-sandboxed");
-  const content = (
-    <view class="flex-col gap-4">
-      {note && <view class="text-body text-muted">{note}</view>}
-      <Abilities rows={rows} />
-    </view>
-  );
   return (
     <Dialog title={t(access.extension ? "app-abilities" : "access-title")} size="medium" onClose={close}>
-      <view class="min-h-0 flex-col" style={{ maxHeight: 310 }}>
-        <Scroll>{content}</Scroll>
-      </view>
+      {note && <view class="text-body text-muted">{note}</view>}
+      <Abilities rows={rows} />
     </Dialog>
   );
 }

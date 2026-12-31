@@ -49,6 +49,11 @@ ui-stepper-less = Less
 ui-stepper-more = More
 # Button under a message that something couldn’t be loaded
 ui-retry = Try again
+# Opens what the system said about it
+ui-details = Details
+# Arrows that move a row of pictures
+ui-strip-previous = Previous
+ui-strip-next = Next
 
 ## Media playback controls
 

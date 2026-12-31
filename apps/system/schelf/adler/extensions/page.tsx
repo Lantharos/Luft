@@ -2,12 +2,8 @@ import { createEffect, createMemo, createSignal, feed, onCleanup, type Child } f
 import { Button, Spinner, t } from "@luft/kontur";
 import type { Extension, PageSection } from "../../../settings/adler/shared/types";
 import { ORIGINS, PERMISSIONS } from "./labels";
-import {
-  holdsAnywhere,
-  shown,
-  subpageOf,
-} from "./visibility";
-import { confirm, run, extensionList, type Roster } from "./state.tsx";
+import { holdsAnywhere, shown, subpageOf } from "./visibility";
+import { confirm, extensionList, run, type Roster, watchExtensions } from "./state.tsx";
 import { Group, heading, row } from "./rows.tsx";
 
 import { preview } from "../store/data.ts";
@@ -169,6 +165,7 @@ export function ExtensionPage({
   enter: (key: string) => void;
   title: (name: string) => void;
 }) {
+  watchExtensions();
   const [page, update] = createSignal<PageSection[]>([]);
   const selected = createMemo(() => extensionList()?.data?.find((ext) => ext.id.toLowerCase() === id.toLowerCase()));
   createEffect(() => {

@@ -21,7 +21,11 @@ export function States() {
         ) : state() === "loading" ? (
           <Loading label="Loading" />
         ) : (
-          <Failure title="Couldn’t load your printers" retry={() => setState("loading")} />
+          <Failure
+            title="Couldn’t load your printers"
+            reason="cups: connection refused"
+            retry={() => setState("loading")}
+          />
         )
       }
     </view>

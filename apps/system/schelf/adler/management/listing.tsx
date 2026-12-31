@@ -2,7 +2,7 @@ import { app, feed, launch, post } from "@lantharos/adler";
 import { Button, t } from "@luft/kontur";
 import { combined, type Item } from "../catalog.ts";
 import { locked, Managed } from "../permissions/policy.tsx";
-import { confirm } from "../store/actions.tsx";
+import { confirm } from "../store/review.tsx";
 import { desktop, inventory, preview, type Product } from "../store/data.ts";
 
 type Alternative = Product & { listing: Item; plan: string };

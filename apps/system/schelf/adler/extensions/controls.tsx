@@ -1,12 +1,12 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, ColorDialog, Dialog, Icon, IconButton, Scroll, Switch, colors, t, percent } from "@luft/kontur";
+import { Button, ColorDialog, colors, Dialog, Icon, IconButton, openDialog, percent, Switch, t } from "@luft/kontur";
 import type {
   Extension,
   ExtensionSetting,
   ExtensionSettingValue,
   PageOption,
 } from "../../../settings/adler/shared/types";
-import { close, run, setDialog } from "./state.tsx";
+import { run } from "./state.tsx";
 import { row, edit, jump, picker } from "./rows.tsx";
 import { preview } from "../store/data.ts";
 
@@ -73,7 +73,7 @@ function multiple(setting: ExtensionSetting, values: string[], set: (next: strin
   return jump(
     setting.label,
     () =>
-      setDialog(() => () => {
+      openDialog((close) => {
         const [selection, update] = createSignal(values);
         return (
           <Dialog
@@ -91,23 +91,21 @@ function multiple(setting: ExtensionSetting, values: string[], set: (next: strin
               />
             }
           >
-            <view class="min-h-0" style={{ height: Math.min(360, setting.options.length * 48) }}>
-              <Scroll>
-                {setting.options.map((option) =>
-                  row(
-                    option.label,
-                    <Switch
-                      label={option.label}
-                      checked={() => selection().includes(option.value)}
-                      onChange={(on) =>
-                        update((current) =>
-                          on ? [...current, option.value] : current.filter((key) => key !== option.value),
-                        )
-                      }
-                    />,
-                  ),
-                )}
-              </Scroll>
+            <view class="flex-col">
+              {setting.options.map((option) =>
+                row(
+                  option.label,
+                  <Switch
+                    label={option.label}
+                    checked={() => selection().includes(option.value)}
+                    onChange={(on) =>
+                      update((current) =>
+                        on ? [...current, option.value] : current.filter((key) => key !== option.value),
+                      )
+                    }
+                  />,
+                ),
+              )}
             </view>
           </Dialog>
         );
@@ -139,7 +137,7 @@ function swatches(setting: ExtensionSetting, set: (color: string) => void) {
         icon="plus"
         label={custom}
         onClick={() =>
-          setDialog(() => () => (
+          openDialog((close) => (
             <ColorDialog
               title={custom}
               color={/^#[0-9a-f]{6}$/i.test(value) ? value : "#808080"}

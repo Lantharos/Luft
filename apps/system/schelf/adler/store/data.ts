@@ -1,17 +1,6 @@
 import { formats, t } from "@luft/kontur";
 import type { Access } from "./access.ts";
-import {
-  after,
-  createEffect,
-  createSignal,
-  displaysOn,
-  feed,
-  onCleanup,
-  post,
-  untrack,
-  type Accessor,
-  type Setter,
-} from "@lantharos/adler";
+import { after, createEffect, createSignal, displaysOn, feed, onCleanup, post, untrack } from "@lantharos/adler";
 import type { Item } from "../catalog.ts";
 
 export interface Installed {
@@ -80,23 +69,27 @@ export const matches = feed<Response<Item[]> & { section: string; query: string;
 export const discovery = feed<Response<{ popular: Item[]; updated: Item[] }>>("schelf.discovery");
 export const packages = feed<Response<{ package: string; summary: string }[]> & { query: string }>("schelf.packages");
 
-export function watchStore(reload: () => void) {
+const [catalog, renew] = createSignal(0);
+/** Counts up each time a newer list of apps arrives. */
+export const catalogAge = catalog;
+
+export function watchStore() {
   const refreshed = feed<{ catalog: boolean }>("schelf.refreshed");
   const hour = 60 * 60 * 1000;
-  let catalog = 0;
+  let listing = 0;
   let revocations = 0;
   createEffect(() => {
     if (preview() !== false || !displaysOn()) return;
     let cancel: () => void;
     const check = () => {
       const now = Date.now();
-      if (now >= revocations || now >= catalog) {
-        const full = now >= catalog;
+      if (now >= revocations || now >= listing) {
+        const full = now >= listing;
         post("schelf.refresh", full);
-        if (full) catalog = now + 6 * hour;
+        if (full) listing = now + 6 * hour;
         revocations = now + hour;
       }
-      cancel = after(Math.min(catalog, revocations) - now, check);
+      cancel = after(Math.min(listing, revocations) - now, check);
     };
     check();
     onCleanup(() => cancel());
@@ -105,34 +98,12 @@ export function watchStore(reload: () => void) {
     const update = refreshed();
     if (!update) return;
     if (untrack(inventory)) post("schelf.inventory", null);
-    if (update.catalog) untrack(reload);
+    if (update.catalog) renew((age) => age + 1);
   });
 }
 
-const images = new Map<string, [Accessor<string>, Setter<string>]>();
-export function loadImages() {
-  const image = feed<{ url: string; path: string }>("schelf.image");
-  createEffect(() => {
-    const art = image();
-    if (art) images.get(art.url)?.[1](art.path);
-  });
-}
-export function path(url: string) {
-  if (!url.startsWith("https://") && !url.startsWith("bundled:")) return () => url;
-  let slot = images.get(url);
-  if (!slot) {
-    slot = createSignal("");
-    images.set(url, slot);
-    post("schelf.image", url);
-  }
-  return slot[0];
-}
 export function desktop(record: Installed) {
   return record.desktop?.replace(/\.desktop$/, "") ?? record.listing ?? record.id;
-}
-export function size(bytes: number) {
-  const unit = bytes >= 1e9 ? 3 : bytes >= 1e6 ? 2 : bytes >= 1e3 ? 1 : 0;
-  return (bytes / 1000 ** unit).toFixed(unit ? 1 : 0) + " " + ["B", "kB", "MB", "GB"][unit];
 }
 
 const calendar = new Intl.DateTimeFormat(formats, { dateStyle: "medium" });

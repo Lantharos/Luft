@@ -1,8 +1,8 @@
 import { feed } from "@lantharos/adler";
-import { Button, NavTile, Section, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
+import { Button, bytes, NavTile, Section, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
 import type { ChannelChoice, Offer, StableRelease, UpdatePolicy } from "../shared/types";
 import { computer } from "../shared/system";
-import { busy, channelName, other, run, size, type Managed } from "./state";
+import { busy, channelName, other, run, type Managed } from "./state";
 import { ask } from "./status";
 
 const stable = feed<StableRelease | null>("updates.stable");
@@ -98,7 +98,7 @@ export function GraphicsSetting() {
     const title = t("settings-updates-variant-" + offer.to);
     const reason = t("settings-updates-variant-" + offer.to + "-reason");
     const detail = offer.size
-      ? reason + " · " + t("settings-updates-download-size", { size: size(offer.size) })
+      ? reason + " · " + t("settings-updates-download-size", { size: bytes(offer.size) })
       : reason;
     const change = () =>
       ask({

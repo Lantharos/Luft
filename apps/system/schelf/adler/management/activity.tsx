@@ -13,7 +13,7 @@ import {
   type Accessor,
   type Child,
 } from "@lantharos/adler";
-import { colors, Button, Dialog, Icon, IconButton, Scroll, Spinner, percent, t } from "@luft/kontur";
+import { colors, Button, Dialog, Icon, IconButton, openDialog, Spinner, percent, t } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
 import type { Response } from "../store/data.ts";
 
@@ -36,8 +36,6 @@ interface Operation {
 const opened = feed<Response<Failure> & { name: string }>("schelf.opened");
 const activity = feed<Operation[]>("schelf.activity");
 export const accepted = feed<Response<number>>("schelf.accepted");
-const [closed, dismiss] = createSignal<ReturnType<typeof opened>>(undefined);
-const [failure, inspect] = createSignal<Operation | null>(null);
 const operations = createMemo(() => {
   const index = new Map<string, Operation>();
   for (const op of activity() ?? []) {
@@ -58,9 +56,12 @@ export function activityFor(keys: string[]) {
   });
 }
 
+export const beingWorkedOn = (keys: string[]) => keys.some((key) => operations().has(key));
+
 const [inline, updateInline] = createSignal(new Map<number, number>());
 
-function observe(id: number) {
+/** Says that a page shows this work, so the sidebar doesn’t have to. */
+export function observe(id: number) {
   const [visible, setVisible] = createSignal(false);
   const change = (shown: boolean) => {
     if (shown === untrack(visible)) return;
@@ -89,8 +90,45 @@ function fraction(op: Operation) {
   return op.state === "running" ? op.progress?.fraction : undefined;
 }
 
-function Failed({ op }: { op: Operation }) {
+function inspect(op: Operation) {
+  openDialog((close) => {
+    const dismiss = () => {
+      close();
+      post("schelf.stop", op.id);
+    };
+    return (
+      <Dialog
+        title={op.title}
+        onClose={dismiss}
+        actions={<Button primary label={t("ui-toast-dismiss")} onClick={dismiss} />}
+      >
+        <view class="text-body text-muted">{op.error}</view>
+      </Dialog>
+    );
+  });
+}
+
+export function Failed({ op }: { op: Operation }) {
   return <IconButton icon="dialog-warning" label={op.error || op.title} onClick={() => inspect(op)} />;
+}
+
+/** What’s being done about one app, for a page that shows it itself instead of leaving it to the sidebar. */
+export function createActivity(current: Accessor<Operation | undefined>) {
+  const id = createMemo(() => current()?.id);
+  return {
+    op: current,
+    id,
+    failed: createMemo(() => current()?.state === "failed"),
+    stage: createMemo(() => {
+      const op = current();
+      return op ? stage(op) : "";
+    }),
+    fraction: createMemo(() => {
+      const op = current();
+      return op && fraction(op);
+    }),
+    cancel: () => post("schelf.stop", id()!),
+  };
 }
 
 function InlineProgress({
@@ -102,8 +140,7 @@ function InlineProgress({
   idle: () => Child;
   compact?: boolean;
 }) {
-  const id = createMemo(() => current()?.id);
-  const failed = createMemo(() => current()?.state === "failed");
+  const { id, failed, stage: label, fraction: value, cancel } = createActivity(current);
   return () => {
     const job = id();
     if (job === undefined) return idle();
@@ -114,9 +151,6 @@ function InlineProgress({
           <Failed op={current()!} />
         </view>
       );
-    const op = () => current()!;
-    const label = createMemo(() => stage(op()));
-    const value = createMemo(() => fraction(op()));
     const [width, resize] = createSignal(0);
     return (
       <view
@@ -142,7 +176,7 @@ function InlineProgress({
         <view
           class="size-7 rounded-full items-center justify-center hover:bg-hover active:bg-selected"
           accessibility={{ role: "button", label: t("progress-cancel") }}
-          onClick={() => post("schelf.stop", job)}
+          onClick={cancel}
         >
           <Icon name="x" size={14} />
         </view>
@@ -212,9 +246,8 @@ export function SidebarProgress() {
   const current = createMemo(
     () => hidden().find((op) => op.state === "running") ?? hidden().find((op) => op.state === "failed"),
   );
-  const id = createMemo(() => current()?.id);
+  const { id, failed, stage: label, fraction: value, cancel } = createActivity(current);
   const position = queuePosition(id);
-  const failed = createMemo(() => current()?.state === "failed");
   return () => {
     const job = id();
     if (job === undefined) return null;
@@ -226,9 +259,7 @@ export function SidebarProgress() {
           <view class="grow min-w-0 text-body truncate">{op().title}</view>
         </view>
       );
-    const label = createMemo(() => stage(op()));
     const title = untrack(op).title;
-    const value = createMemo(() => fraction(op()));
     return (
       <view class="flex-col gap-1.5 shrink-0 mx-3 py-2">
         <view class="items-center gap-2 text-caption">
@@ -239,7 +270,7 @@ export function SidebarProgress() {
           <view
             class="size-6 items-center justify-center rounded-full hover:bg-hover active:bg-selected"
             accessibility={{ role: "button", label: t("progress-cancel") }}
-            onClick={() => post("schelf.stop", job)}
+            onClick={cancel}
           >
             <Icon name="x" size={13} />
           </view>
@@ -250,78 +281,59 @@ export function SidebarProgress() {
   };
 }
 
-export function OperationError() {
-  const op = failure();
-  if (!op) return null;
-  const close = () => {
-    inspect(null);
-    post("schelf.stop", op.id);
+function Closed({ name, error, data, show, close }: Response<Failure> & ClosedProps) {
+  const added = data?.package;
+  const needed = data?.missing && t("open-failed-need", { ...data.missing });
+  const message =
+    error ??
+    (needed
+      ? added
+        ? t("open-failed-missing-package", { needed, package: added })
+        : t("open-failed-missing", { needed })
+      : t(data?.crashed ? "open-failed-crashed" : "open-failed-closed"));
+  const add = (name: string) => {
+    close();
+    show({
+      id: "package/" + name,
+      name,
+      package: name,
+      origin: "fedora",
+      kind: "app",
+      description: "",
+      summary: "",
+      icon: "",
+      keywords: [],
+      categories: [],
+    });
   };
   return (
-    <Dialog title={op.title} onClose={close} actions={<Button label={t("ui-toast-dismiss")} onClick={close} />}>
-      <view style={{ height: Math.min(180, 24 * Math.ceil((op.error?.length ?? 1) / 42)) }}>
-        <Scroll>
-          <view class="text-body">{op.error}</view>
-        </Scroll>
-      </view>
-    </Dialog>
-  );
-}
-export function FailureDialog({ show }: { show: (item: Item) => void }) {
-  const reply = opened();
-  if (!reply || reply === closed() || (!reply.error && !reply.data)) return null;
-  const close = () => dismiss(reply);
-  const reason = reply.data;
-  const name = reason?.package;
-  const needed = reason?.missing && t("open-failed-need", { ...reason.missing });
-  const message =
-    reply.error ??
-    (needed
-      ? name
-        ? t("open-failed-missing-package", { needed, package: name })
-        : t("open-failed-missing", { needed })
-      : t(reason?.crashed ? "open-failed-crashed" : "open-failed-closed"));
-  return (
     <Dialog
-      title={t("open-failed-title", { name: reply.name })}
+      title={t("open-failed-title", { name })}
       onClose={close}
       actions={
         <>
           <Button label={t("ui-dialog-close")} onClick={close} />
-          {name && (
-            <Button
-              primary
-              label={t("open-failed-add", { name })}
-              onClick={() => {
-                close();
-                show({
-                  id: "package/" + name,
-                  name,
-                  package: name,
-                  origin: "fedora",
-                  kind: "app",
-                  description: "",
-                  summary: "",
-                  icon: "",
-                  keywords: [],
-                  categories: [],
-                });
-              }}
-            />
-          )}
+          {added && <Button primary label={t("open-failed-add", { name: added })} onClick={() => add(added)} />}
         </>
       }
     >
-      <view class="flex-col gap-3">
-        <view>{message}</view>
-        {!!reason?.output.length && (
-          <view class="h-[148px]">
-            <Scroll>
-              <view class="text-body text-muted">{reason.output.join("\n")}</view>
-            </Scroll>
-          </view>
-        )}
-      </view>
+      <view>{message}</view>
+      {!!data?.output.length && <view class="text-body text-muted">{data.output.join("\n")}</view>}
     </Dialog>
   );
+}
+
+interface ClosedProps {
+  name: string;
+  show: (item: Item) => void;
+  close: () => void;
+}
+
+/** Says why an app that was just opened didn’t stay open. */
+export function listenToFailures(show: (item: Item) => void) {
+  createEffect(() => {
+    const reply = opened();
+    if (reply?.error || reply?.data)
+      untrack(() => openDialog((close) => <Closed {...reply} show={show} close={close} />));
+  });
 }

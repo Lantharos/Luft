@@ -1,8 +1,8 @@
 import { createEffect, createSignal, feed, post, untrack } from "@lantharos/adler";
-import { Button, Dialog, Icon, Spinner, TextField, Scroll, t } from "@luft/kontur";
+import { Button, Dialog, Empty, Failure, Loading, NavTile, openDialog, TextField, Tiles, t } from "@luft/kontur";
 import { sourceLocked, Managed, unavailable } from "../permissions/policy.tsx";
 import { ActivityFor } from "./activity.tsx";
-import { confirm } from "../store/actions.tsx";
+import { confirm } from "../store/review.tsx";
 import { preview, type Response } from "../store/data.ts";
 
 interface Source {
@@ -19,7 +19,6 @@ interface Checked {
 const list = feed<Response<Source[]>>("schelf.sources");
 const inspected = feed<Response<Checked>>("schelf.inspected");
 const trusted = feed<Response<null>>("schelf.trusted");
-const [adding, show] = createSignal(false);
 
 function remove(source: Source) {
   const count = source.packages.length;
@@ -35,60 +34,65 @@ function remove(source: Source) {
 
 export function AddSource() {
   if (sourceLocked() || unavailable()) return null;
-  return <Button primary label={t("sources-add-title")} disabled={!!preview()} onClick={() => show(true)} />;
+  return (
+    <Button
+      primary
+      label={t("sources-add-title")}
+      disabled={!!preview()}
+      onClick={() => openDialog((close) => <Adding leave={close} />)}
+    />
+  );
 }
 
 export function Sources() {
-  const response = list();
+  post("schelf.sources", null);
   return (
     <view class="flex-col gap-3">
-      {sourceLocked() ? <Managed /> : unavailable() && <view class="text-muted text-body">{unavailable()}</view>}
-      {!response ? (
-        <view class="justify-center">
-          <Spinner />
-        </view>
-      ) : response.error ? (
-        <view class="gap-3 items-center">
-          <view class="grow min-w-0 text-muted text-body">{response.error}</view>
-          <Button label={t("discover-try-again")} onClick={() => post("schelf.sources", null)} />
-        </view>
-      ) : response.data?.length ? (
-        response.data.map((source) => (
-          <view class="gap-3 items-center bg-raised rounded-group p-4">
-            <Icon name="layers" size={24} />
-            <view class="flex-col grow min-w-0 gap-1">
-              <view class="font-semibold truncate">{source.name}</view>
-              <view class="text-muted text-body truncate">{source.url}</view>
-              {!!source.packages.length && (
-                <view class="text-body text-muted">
-                  {t("sources-installed-from", { packages: source.packages.join(", ") })}
-                </view>
-              )}
-            </view>
-            <ActivityFor
-              keys={["source/" + source.file]}
-              idle={() => <Button label={t("sources-remove")} disabled={!!preview()} onClick={() => remove(source)} />}
-            />
-          </view>
-        ))
-      ) : (
-        <view class="items-center justify-center h-[210px] gap-4 flex-col">
-          <Icon name="layers" size={36} />
-          <view class="text-muted">{t("store-no-sources")}</view>
-        </view>
-      )}
+      {() =>
+        sourceLocked() ? <Managed /> : unavailable() && <view class="text-muted text-body">{unavailable()}</view>
+      }
+      {() => {
+        const response = list();
+        if (!response) return <Loading label={t("title-sources")} />;
+        if (response.error)
+          return (
+            <Failure title={t("sources-failed")} reason={response.error} retry={() => post("schelf.sources", null)} />
+          );
+        if (!response.data?.length) return <Empty icon="layers" title={t("store-no-sources")} />;
+        return (
+          <Tiles columns={2} narrowest={330}>
+            {response.data.map((source) => (
+              <NavTile
+                icon="layers"
+                label={source.name}
+                value={source.url.replace(/^https:\/\//, "")}
+                detail={
+                  !!source.packages.length && t("sources-installed-from", { packages: source.packages.join(", ") })
+                }
+                trailing={
+                  <ActivityFor
+                    keys={["source/" + source.file]}
+                    idle={() => (
+                      <Button label={t("sources-remove")} disabled={!!preview()} onClick={() => remove(source)} />
+                    )}
+                  />
+                }
+              />
+            ))}
+          </Tiles>
+        );
+      }}
     </view>
   );
 }
 
-export function SourceDialog() {
-  if (!adding()) return null;
+function Adding({ leave }: { leave: () => void }) {
   const [address, change] = createSignal("");
   const [error, fail] = createSignal("");
   const [pending, wait] = createSignal(false);
   const [review, select] = createSignal<Checked | null>(null);
   const close = () => {
-    if (!pending()) show(false);
+    if (!pending()) leave();
   };
   const initial = untrack(inspected);
   const previous = untrack(trusted);
@@ -107,7 +111,7 @@ export function SourceDialog() {
     if (!result || result === previous) return;
     wait(false);
     if (result.error) fail(result.error);
-    else show(false);
+    else leave();
   });
   const proceed = () => {
     if (sourceLocked() || pending() || !address().trim()) return;
@@ -123,6 +127,7 @@ export function SourceDialog() {
     return (
       <Dialog
         title={draft ? t("source-trust-title", { name }) : t("sources-add-title")}
+        size={draft ? "medium" : "small"}
         onClose={close}
         actions={
           <>
@@ -141,26 +146,24 @@ export function SourceDialog() {
           {sourceLocked() && <Managed />}
           {draft ? (
             <>
-              <view>{t("source-trust-description")}</view>
-              <view class="h-[170px]">
-                <Scroll>
-                  <view class="flex-col gap-3">
-                    {draft.sources.map((source) => (
-                      <view class="flex-col gap-1">
-                        <view class="font-semibold">{source.name}</view>
-                        <view class="text-muted">{source.url}</view>
-                      </view>
-                    ))}
-                    {!!draft.keys.length && <view>{t("source-trust-keys", { count: draft.keys.length })}</view>}
-                    {draft.keys.map((key) => (
-                      <view class="flex-col gap-1">
-                        <view>{key.user}</view>
-                        <view class="text-muted">{key.fingerprint.match(/.{1,4}/g)?.join(" ")}</view>
-                      </view>
-                    ))}
-                  </view>
-                </Scroll>
+              <view class="text-muted">{t("source-trust-description")}</view>
+              <view class="flex-col gap-2">
+                {draft.sources.map((source) => (
+                  <NavTile icon="layers" label={source.name} value={source.url} />
+                ))}
               </view>
+              {!!draft.keys.length && (
+                <view class="flex-col gap-2">
+                  <view>{t("source-trust-keys", { count: draft.keys.length })}</view>
+                  {draft.keys.map(({ user, fingerprint }) => {
+                    const [, owner = user, email] = user.match(/^(.+?)\s*<(.+)>$/) ?? [];
+                    const spaced = fingerprint.match(/.{1,4}/g)!.join(" ");
+                    return (
+                      <NavTile icon="key-round" label={owner} detail={[email, spaced].filter(Boolean).join("\n")} />
+                    );
+                  })}
+                </view>
+              )}
             </>
           ) : (
             <>
@@ -176,7 +179,7 @@ export function SourceDialog() {
               <view class="text-muted">{t("sources-copr-description")}</view>
             </>
           )}
-          {() => error() && <view>{error()}</view>}
+          {() => error() && <view class="text-danger">{error()}</view>}
         </view>
       </Dialog>
     );

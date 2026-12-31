@@ -74,8 +74,8 @@ pub fn custom_icon(desktop_id: &str) -> Option<PathBuf> {
     index.as_ref()?.icons.get(desktop_id).cloned()
 }
 
-pub fn has_custom_symbolic(desktop_id: &str) -> bool {
-    symbolic_path(desktop_id).exists()
+pub fn custom_symbolic(desktop_id: &str) -> Option<PathBuf> {
+    Some(symbolic_path(desktop_id)).filter(|path| path.exists())
 }
 
 fn remove_custom_icon(desktop_id: &str) -> io::Result<()> {

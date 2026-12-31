@@ -1,5 +1,5 @@
 import { feed, post } from "@lantharos/adler";
-import { formats, t } from "@luft/kontur";
+import { bytes, t } from "@luft/kontur";
 import type {
   Channel,
   ChannelChoice,
@@ -71,13 +71,6 @@ export function work() {
   return t("settings-updates-downloading");
 }
 
-export const size = (bytes: number) =>
-  new Intl.NumberFormat(formats, {
-    style: "unit",
-    unit: bytes >= 1e9 ? "gigabyte" : "megabyte",
-    maximumFractionDigits: 1,
-  }).format(bytes / (bytes >= 1e9 ? 1e9 : 1e6));
-
 /** What a restart finishes. */
 export const pending = ({ status: { returning, staged, switching } }: Image) => returning || staged || switching;
 
@@ -96,7 +89,7 @@ export function detail(data: Image) {
   const wrong = problem();
   if (wrong != null) return wrong || t("settings-updates-failed");
   if (work() || pending(data)) return undefined;
-  if (data.available?.size) return t("settings-updates-download-size", { size: size(data.available.size) });
+  if (data.available?.size) return t("settings-updates-download-size", { size: bytes(data.available.size) });
   return data.checked && !data.available
     ? t("settings-updates-last-checked", { when: ago(data.checked) })
     : undefined;

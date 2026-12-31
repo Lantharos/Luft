@@ -57,6 +57,8 @@ export interface Page {
   product?: Item;
   extension?: string;
   subpage?: string;
+  /** How far down the page was when it was left. */
+  offset?: number;
 }
 
 export function pageTitle(page: Page): string | null {
@@ -108,13 +110,10 @@ export function installedItems(apps: AppInfo[], store: Item[], records: Installe
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function results(section: Section, store: Item[], installed: Item[]): Item[] {
-  if (section === "extensions") return store.filter((item) => item.kind === "extension");
-  if (section === "apps") return store.filter((item) => item.kind === "app");
-
-  const known = new Set(store.map((item) => item.id));
-  const all = [...store, ...installed.filter((item) => !known.has(item.id))];
-  return all.filter((item) => item.categories.some((category) => category.toLowerCase() === section));
+export function results(section: Section, items: Item[]): Item[] {
+  if (section === "extensions") return items.filter((item) => item.kind === "extension");
+  if (section === "apps") return items.filter((item) => item.kind === "app");
+  return items.filter((item) => item.categories.some((category) => category.toLowerCase() === section));
 }
 
 export function searchResults(query: string, store: Item[], installed: Item[], remote: Item[]) {

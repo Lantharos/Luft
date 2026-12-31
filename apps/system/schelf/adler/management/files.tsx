@@ -1,12 +1,13 @@
 import { locked, Managed, unavailable } from "../permissions/policy.tsx";
 import { Listing, matched } from "./listing.tsx";
 import { app, createEffect, createSignal, feed, launch, post, quit, untrack, windowAction } from "@lantharos/adler";
-import { Button, colors, Dialog, Icon, Scroll, Spinner, t } from "@luft/kontur";
-import { completed, confirm, remove } from "../store/actions.tsx";
+import { Button, bytes, colors, Dialog, Icon, Scroll, Spinner, t } from "@luft/kontur";
+import { completed } from "../store/actions.ts";
+import { confirm, remove } from "../store/review.tsx";
 import { FileProgress } from "./activity.tsx";
 import { Abilities } from "../permissions/abilities.tsx";
 import { permissions, sensitiveAccess, type Access } from "../store/access.ts";
-import { desktop, inventory, preview, size, type Installed, type Response } from "../store/data.ts";
+import { desktop, inventory, preview, type Installed, type Response } from "../store/data.ts";
 import type { Item } from "../catalog.ts";
 
 interface Opened {
@@ -76,7 +77,9 @@ function installed(file: Opened) {
 }
 
 function compare(file: Opened, record?: Installed) {
-  return file.version && record?.version ? file.version.localeCompare(record.version, undefined, { numeric: true }) : undefined;
+  return file.version && record?.version
+    ? file.version.localeCompare(record.version, undefined, { numeric: true })
+    : undefined;
 }
 
 function review(file: Opened) {
@@ -90,7 +93,8 @@ function review(file: Opened) {
       details.push(t(source.added ? "file-source-added" : "file-source-adds"));
       if (!source.added) details.push(t("source-trust-description"));
       for (const repo of source.described.sources) details.push(repo.name + " · " + repo.url);
-      for (const key of source.described.keys) details.push(key.user + " · " + key.fingerprint.match(/.{1,4}/g)?.join(" "));
+      for (const key of source.described.keys)
+        details.push(key.user + " · " + key.fingerprint.match(/.{1,4}/g)?.join(" "));
     }
   }
   if (file.kind === "deb") details.push(t("file-installs-to-ubuntu"));
@@ -146,7 +150,8 @@ function Actions({ file, name, record }: { file: Opened; name: string; record?: 
   const reinstall = (file.kind === "appImage" || file.kind === "appFolder") && (order === undefined || order === 0);
   const unverified = file.kind === "package" && !file.repository && !file.verified;
   const adds = file.repository && !file.repository.added;
-  const launchId = record && (record.desktop ? desktop(record) : (file.desktop?.replace(/\.desktop$/, "") ?? desktop(record)));
+  const launchId =
+    record && (record.desktop ? desktop(record) : (file.desktop?.replace(/\.desktop$/, "") ?? desktop(record)));
   const label = t(
     source
       ? "install-add-source"
@@ -196,7 +201,11 @@ function Actions({ file, name, record }: { file: Opened; name: string; record?: 
             <Button
               primary={
                 !other ||
-                !!(other.version && file.version && file.version.localeCompare(other.version, undefined, { numeric: true }) > 0)
+                !!(
+                  other.version &&
+                  file.version &&
+                  file.version.localeCompare(other.version, undefined, { numeric: true }) > 0
+                )
               }
               label={other && !previous ? t("install-file") : label}
               disabled={!!preview()}
@@ -233,7 +242,9 @@ export function FileDetails() {
               .map((text) => (
                 <view class="text-body">{text}</view>
               ))}
-            {file.unsandboxed && <view class="text-body">{t("app-full-access-asks", { reason: file.unsandboxed })}</view>}
+            {file.unsandboxed && (
+              <view class="text-body">{t("app-full-access-asks", { reason: file.unsandboxed })}</view>
+            )}
             {access.length > 0 && <Abilities rows={access} />}
             <view class="flex-col">
               {fact("file-file", file.path)}
@@ -245,7 +256,13 @@ export function FileDetails() {
               {file.kind !== "flatpakRepo" &&
                 fact(
                   "file-installs-to",
-                  t(file.kind === "package" ? "file-system" : file.kind === "deb" ? "store-ubuntu" : "file-your-account"),
+                  t(
+                    file.kind === "package"
+                      ? "file-system"
+                      : file.kind === "deb"
+                        ? "store-ubuntu"
+                        : "file-your-account",
+                  ),
                 )}
               {file.verified && fact("store-signature", t("install-signed"))}
               {file.license && fact("file-license", file.license)}
@@ -290,7 +307,10 @@ function facts(file: Opened) {
       ];
     case "flatpakRepo":
     case "flatpakRef":
-      return line("globe", t(file.kind === "flatpakRef" ? "install-installs-from" : "install-adds-flatpak-source", { host }));
+      return line(
+        "globe",
+        t(file.kind === "flatpakRef" ? "install-installs-from" : "install-adds-flatpak-source", { host }),
+      );
     case "package": {
       const repo = file.repository;
       const source = repo?.described.sources.map((item) => item.name).join(", ");
@@ -298,7 +318,9 @@ function facts(file: Opened) {
         repo && source && line("refresh-cw", t(repo.added ? "install-from-source" : "install-adds-source", { source })),
         file.repositoryError && line("shield-alert", t("install-source-unusable"), true),
         !repo &&
-          (file.verified ? line("shield-check", t("install-signed")) : line("shield-alert", t("install-unsigned"), true)),
+          (file.verified
+            ? line("shield-check", t("install-signed"))
+            : line("shield-alert", t("install-unsigned"), true)),
         line("users", t("install-for-everyone")),
       ];
     }
@@ -409,26 +431,19 @@ function Page({ file, show }: { file: Opened; show: (item: Item) => void }) {
             const reason = file.kind === "package" && unavailable();
             return reason ? line("circle-alert", reason, true) : [version(file, record), facts(file)];
           }}
-          {line("file", file.size ? t("install-file-size", { file: filename, size: size(file.size) }) : filename)}
+          {line("file", file.size ? t("install-file-size", { file: filename, size: bytes(file.size) }) : filename)}
           {() => {
             const error = runError() ?? installer()?.runError;
             return file.kind === "program" && error && line("circle-alert", error, true);
           }}
-          {file.kind !== "program" && file.kind !== "appFolder" && (
-            <view>
-              <view
-                class="h-8 rounded-full px-2 items-center hover:bg-hover text-body"
-                accessibility={{ role: "button", label: t("install-details") }}
-                onClick={() => showDetails(file)}
-              >
-                {t("install-details")}
-              </view>
-            </view>
-          )}
         </view>
       </Scroll>
-      <view class="items-center gap-2 shrink-0">
-        <view class="grow" />
+      <view class="items-center justify-between gap-2 shrink-0">
+        <view>
+          {file.kind !== "program" && file.kind !== "appFolder" && (
+            <Button label={t("install-details")} onClick={() => showDetails(file)} />
+          )}
+        </view>
         <FileProgress idle={() => Actions({ file, name, record })} />
       </view>
     </>

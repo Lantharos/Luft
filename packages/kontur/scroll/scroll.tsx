@@ -1,4 +1,4 @@
-import { createEffect, createSignal, type Child } from "@lantharos/adler";
+import { createEffect, createSignal, untrack, type Child } from "@lantharos/adler";
 import { pageEntrance, type Transition } from "../theme/motion.ts";
 import { takePageKeys } from "./pages.ts";
 import { Scrollbar } from "./scrollbar.tsx";
@@ -13,6 +13,8 @@ export function Scroll(props: {
   /** Leaves Page Up, Page Down, Home and End to the page beside it. */
   aside?: boolean;
   onOffset?: (offset: number) => void;
+  /** Starts this far down, for a page someone comes back to. */
+  start?: number;
   reveal?: () => [top: number, height: number] | undefined;
   transition?: Transition;
 }) {
@@ -28,6 +30,13 @@ export function Scroll(props: {
       const item = reveal();
       if (item) scroller.reveal(item[0], item[0] + item[1]);
     });
+  let start = props.start ?? 0;
+  createEffect(() => {
+    if (!start || scroller.end() < start) return;
+    const back = start;
+    start = 0;
+    untrack(() => scroller.to(back));
+  });
   if (onOffset) createEffect(() => onOffset(offset()));
   return (
     <view
@@ -35,7 +44,10 @@ export function Scroll(props: {
       style={{ ...entrance, grow: props.fit ? 0 : 1 }}
       onHover={approach}
       smoothScroll
-      onScroll={scroller.by}
+      onScroll={(delta) => {
+        start = 0;
+        scroller.by(delta);
+      }}
       {...scroller.port}
     >
       <view

@@ -8,8 +8,6 @@ use schelf_core::store::{
 };
 use serde_json::{Value, json};
 
-use super::operations::{Jobs, Plan};
-
 pub fn browse(section: &str, query: &str) -> Result<Vec<CatalogApp>, String> {
     let listings = catalog::current()?;
     Ok(if !query.is_empty() {
@@ -35,22 +33,13 @@ pub fn discover() -> Result<Value, String> {
     Ok(json!({"popular":first(Collection::Popular),"updated":first(Collection::Updated)}))
 }
 
-pub fn packages(out: crate::Sender) -> impl Fn(String) {
-    let (tx, rx) = std::sync::mpsc::channel::<String>();
-    std::thread::spawn(move || {
-        while let Ok(query) = rx.recv() {
-            let query = rx.try_iter().last().unwrap_or(query);
-            if query.chars().count() < 2 {
-                continue;
-            }
-            let mut reply = super::result(schelf_core::catalog::packages::search(&query));
-            reply["query"] = json!(query);
-            out.send("schelf.packages", &reply);
-        }
-    });
-    move |query| {
-        let _ = tx.send(query);
+pub fn packages(out: &crate::Sender, query: &str) {
+    if query.chars().count() < 2 {
+        return;
     }
+    let mut reply = super::result(schelf_core::catalog::packages::search(query));
+    reply["query"] = json!(query);
+    out.send("schelf.packages", &reply);
 }
 
 fn store_page(id: &str) -> Result<(Value, Option<Job>), String> {
@@ -140,20 +129,13 @@ fn package(name: &str) -> Result<(Value, Option<Job>), String> {
     ))
 }
 
-pub fn detail(id: &str, sequence: u64, jobs: &mut Jobs) -> Result<Value, String> {
-    let key = format!("install/{sequence}");
-    jobs.retain(|key, _| !key.starts_with("install/"));
+pub fn detail(id: &str) -> Result<(Value, Option<Job>), String> {
     let entry = if id.starts_with("package/") {
         None
     } else {
         store::entry(id)?
     };
-    let (mut page, job) = resolve(id, entry)?;
-    if let Some(job) = job {
-        page["plan"] = json!(key);
-        jobs.insert(key, Plan { job, key: None });
-    }
-    Ok(page)
+    resolve(id, entry)
 }
 
 fn resolve(id: &str, entry: Option<CatalogApp>) -> Result<(Value, Option<Job>), String> {
@@ -171,40 +153,12 @@ fn resolve(id: &str, entry: Option<CatalogApp>) -> Result<(Value, Option<Job>), 
     Ok((page, job))
 }
 
-pub struct Alternative {
-    pub page: Value,
-    pub key: String,
-    pub plan: Plan,
-}
-
-fn alternative(key: String, id: &str) -> Option<Alternative> {
+/// The same app from a store that keeps it up to date, for a file someone opened.
+pub fn alternative(id: &str) -> Option<(Value, Job)> {
     let listing = store::entry(id).ok()??;
     if listing.origin == Origin::Fedora {
         return None;
     }
-    let (mut page, job) = resolve(id, Some(listing)).ok()?;
-    page["plan"] = json!(key);
-    Some(Alternative {
-        page,
-        key,
-        plan: Plan {
-            job: job?,
-            key: None,
-        },
-    })
-}
-
-pub fn alternatives(ready: impl Fn(Alternative) + Send + 'static) -> impl Fn(String, String) {
-    let (tx, rx) = std::sync::mpsc::channel::<(String, String)>();
-    std::thread::spawn(move || {
-        while let Ok(input) = rx.recv() {
-            let (key, id) = rx.try_iter().last().unwrap_or(input);
-            if let Some(option) = alternative(key, &id) {
-                ready(option);
-            }
-        }
-    });
-    move |key, id| {
-        let _ = tx.send((key, id));
-    }
+    let (page, job) = resolve(id, Some(listing)).ok()?;
+    Some((page, job?))
 }

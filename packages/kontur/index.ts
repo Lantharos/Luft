@@ -3,6 +3,7 @@ import "./theme/appearance.ts";
 export { colors, paletteColor } from "./theme/colors.ts";
 export { bytes, formats, language, percent, percentPoints, t } from "./theme/locale.ts";
 export { materials } from "./theme/materials.ts";
+export { washOf } from "./theme/wash.ts";
 export { enter, press, squeeze, type Transition } from "./theme/motion.ts";
 
 export { ColorDialog } from "./color/dialog.tsx";
@@ -12,6 +13,7 @@ export { Checkbox } from "./controls/checkbox.tsx";
 export { Icon } from "./controls/icon.tsx";
 export { IconButton, ToolbarButton } from "./controls/iconButton.tsx";
 export { Meter } from "./controls/meter.tsx";
+export { Ring } from "./controls/ring.tsx";
 export { Segmented } from "./controls/segmented.tsx";
 export { MenuButton, Select } from "./controls/select.tsx";
 export { Slider } from "./controls/slider.tsx";
@@ -64,6 +66,7 @@ export { Toast, type ToastMessage } from "./overlay/toast.tsx";
 
 export { Scroll } from "./scroll/scroll.tsx";
 export { Scrollbar } from "./scroll/scrollbar.tsx";
+export { Strip, type StripItem } from "./scroll/strip.tsx";
 export { createScroller, type Scroller } from "./scroll/scroller.ts";
 
 export { HistoryButtons, PageTransition, SidePanel, WindowDragRegion } from "./window/navigation.tsx";

@@ -1,144 +1,157 @@
-import { createMemo, createSignal, textScale, type Key } from "@lantharos/adler";
-import { MenuPopup, colors, Icon, IconButton, t } from "@luft/kontur";
+import { apps, createEffect, createMemo, createSignal, post } from "@lantharos/adler";
+import {
+  createContextMenu,
+  Empty,
+  Failure,
+  Loading,
+  MenuButton,
+  Segmented,
+  Select,
+  t,
+  type MenuItem,
+} from "@luft/kontur";
+import { installedItems, type Collection, type Item } from "../catalog.ts";
+import { extensionStatus, watchExtensions } from "../extensions/state.tsx";
 import { ActivityFor } from "../management/activity.tsx";
+import { InstalledExtensions } from "../management/extensions.tsx";
 import { launcher } from "../management/launcher.ts";
+import { chooseLibrary, createLibrary, format, librarySection, sections } from "../management/library.ts";
 import { locked } from "../permissions/policy.tsx";
-import { remove } from "../store/actions.tsx";
-import { shortcut } from "../store/updates.tsx";
-import { preview, type Installed } from "../store/data.ts";
+import { remove } from "../store/review.tsx";
+import { inventory, preview } from "../store/data.ts";
+import { shortcut } from "../updates/model.ts";
+import { Columns } from "./columns.tsx";
+import { Endless } from "./more.tsx";
 import { Artwork, type ListingProps } from "./tiles.tsx";
 
-interface Action {
-  label: string;
-  run: () => void;
-}
+const PAGE = 48;
 
-function More({
-  name,
-  record,
-  details,
-  start,
-}: {
-  name: string;
-  record?: Installed;
-  details: () => void;
-  start?: () => void;
-}) {
-  const [open, toggle] = createSignal(false);
-  const close = () => toggle(false);
-  function menu() {
-    const actions: Action[] = [];
-    if (start) actions.push({ label: t("installed-open"), run: start });
-    actions.push({ label: t("installed-details"), run: details });
-    if (record && !preview()) {
-      const update = shortcut(record);
-      if (update) actions.push(update);
-      if (record.removable && !locked("remove/" + record.key)) {
-        actions.push({ label: t("installed-remove"), run: () => remove(record, name) });
-      }
-    }
-    const [highlight, pick] = createSignal(-1);
-    function activate(action: Action) {
-      close();
-      action.run();
-    }
-    function key(event: Key) {
-      if (event.key === "Escape") return close();
-      if (event.key === "Down") pick((highlight() + 1) % actions.length);
-      if (event.key === "Up") pick(highlight() <= 0 ? actions.length - 1 : highlight() - 1);
-      const action = actions[highlight()];
-      if (action && (event.key === "Return" || event.key === "KP_Enter")) activate(action);
-    }
-    return (
-      <MenuPopup
-        side="bottom"
-        align="end"
-        gap={5}
-        onClose={close}
-        onKey={key}
-        width={200}
-      >
-        {actions.map((action, i) => (
-          <view
-            class="min-h-[34px] px-2.5 rounded-small items-center hover:bg-hover"
-            style={() => ({ background: highlight() === i ? colors.selected : undefined })}
-            accessibility={{ role: "button", label: action.label }}
-            onHover={(inside) => pick(inside ? i : -1)}
-            onClick={() => activate(action)}
-          >
-            {action.label}
-          </view>
-        ))}
-      </MenuPopup>
-    );
-  }
+function Tile({ item, show, plain }: { item: Item; show: (item: Item) => void; plain: boolean }) {
+  const current = createMemo(() => launcher(item));
+  const details = () => show(item);
+  const actions = (): MenuItem[][] => {
+    const { record, ready, start } = current();
+    const first: MenuItem[] = [];
+    if (ready) first.push({ label: t("installed-open"), run: start });
+    first.push({ label: t("installed-details"), run: details });
+    if (!record || preview()) return [first];
+    const update = shortcut(record);
+    if (update) first.push(update);
+    return record.removable && !locked("remove/" + record.key)
+      ? [first, [{ label: t("installed-remove"), destructive: true, run: () => remove(record, item.name) }]]
+      : [first];
+  };
+  const { onMenu, menu } = createContextMenu(actions);
+  const caption = () => {
+    const { record } = current();
+    const services = record?.services.filter((service) => service.on).map((service) => service.unit);
+    return [record?.version, services?.length ? t("installed-runs", { services: services.join(", ") }) : record?.origin]
+      .filter(Boolean)
+      .join(" · ");
+  };
+  const more = () => <MenuButton icon="ellipsis" label={t("installed-more", { name: item.name })} groups={actions} />;
   return (
-    <view class="relative shrink-0">
-      <IconButton
-        icon="ellipsis"
-        label={t("installed-more", { name })}
-        selected={open}
-        onClick={() => toggle(!open())}
-      />
-      {() => open() && menu()}
+    <view
+      class="grow items-center gap-3 pl-3 pr-1.5 py-2.5 rounded-group bg-raised hover:bg-hover active:bg-selected"
+      accessibility={{ role: "button", label: item.name }}
+      onClick={details}
+      onMenu={onMenu}
+    >
+      <Artwork item={item} size={plain ? 32 : 42} />
+      <view class="flex-col grow min-w-0 gap-0.5">
+        <view class="text-label font-medium truncate">{item.name}</view>
+        {plain && <view class="text-caption text-muted truncate">{caption}</view>}
+      </view>
+      {() => {
+        const key = current().record?.key;
+        return key ? <ActivityFor compact keys={[key]} idle={more} /> : more();
+      }}
+      {menu}
     </view>
   );
 }
 
-export function InstalledItems({ items, show, packages }: ListingProps & { packages: boolean }) {
-  const [width, resize] = createSignal(0);
-  const tile = createMemo(() => {
-    const span = width() + 12;
-    const columns = packages ? 1 : Math.max(1, Math.floor(span / (218 * textScale())));
-    return Math.max(0, Math.floor(span / columns) - 12);
-  });
+function Tiles({ items, show, plain }: ListingProps & { plain: boolean }) {
+  const [shown, extend] = createSignal(PAGE);
   return (
-    <view class="flex-wrap gap-3" onLayout={(w) => resize(Math.floor(w))}>
-      {items.map((item) => {
-        const { record, ready, start } = launcher(item);
-        const details = () => show(item);
-        const services =
-          packages &&
-          record?.services
-            .filter((service) => service.on)
-            .map((service) => service.unit)
-            .join(", ");
-        const caption =
-          packages &&
-          [record?.version, services ? t("installed-runs", { services }) : record?.origin].filter(Boolean).join(" · ");
-        const actions = () => (
-          <More name={item.name} record={record} details={details} start={ready ? start : undefined} />
-        );
-        return (
-          <view
-            class="items-center pr-1.5 rounded-group bg-raised"
-            style={() => ({ width: tile(), settle: "snappy" })}
-          >
-            <view
-              class="grow w-0 gap-2 pl-3 py-3 items-center rounded-group hover:bg-hover active:bg-selected"
-              accessibility={{ role: "button", label: item.name }}
-              onClick={details}
-            >
-              {packages && !item.icon ? (
-                <Icon name="package" size={32} color={colors.soft} />
-              ) : (
-                <Artwork item={item} size={40} />
-              )}
-              <view class="flex-col w-0 grow gap-1">
-                <view class="text-text text-label font-medium truncate">{item.name}</view>
-                {caption && <view class="text-muted text-caption truncate">{caption}</view>}
-              </view>
-            </view>
-            {record ? (
-              <ActivityFor compact keys={[record.key]} idle={actions} />
-            ) : ready ? (
-              actions()
-            ) : (
-              <IconButton icon="chevron-right" label={t("installed-details")} onClick={details} />
-            )}
-          </view>
-        );
-      })}
+    <Endless ready={() => items().length > shown()} load={() => extend((count) => count + PAGE)}>
+      <Columns
+        items={() => items().slice(0, shown())}
+        by={(item) => item.record ?? item.id}
+        most={plain ? 2 : 4}
+        narrowest={plain ? 330 : 205}
+        gap={8}
+      >
+        {(item) => <Tile item={item()} show={show} plain={plain} />}
+      </Columns>
+    </Endless>
+  );
+}
+
+interface LibraryPageProps {
+  collection: Collection;
+  show: (item: Item) => void;
+  configure: (extension: string) => void;
+}
+
+export function LibraryPage({ collection, show, configure }: LibraryPageProps) {
+  const installed = createMemo(() => installedItems(apps(), collection.items, inventory() ?? []));
+  const { items, formats, kind, filter, summary } = createLibrary(installed);
+  const none = createMemo(() => !items().length);
+  const inExtensions = createMemo(() => librarySection() === "extensions");
+  createEffect(() => {
+    if (inExtensions()) watchExtensions();
+  });
+  const loading = () => !inventory() || (inExtensions() && extensionStatus() === undefined);
+  return (
+    <view class="flex-col gap-4">
+      <view class="items-center gap-3 justify-between flex-wrap">
+        <Segmented
+          label={t("title-installed")}
+          current={librarySection}
+          options={sections.map((key) => [key, t("installed-" + key)] as const)}
+          choose={chooseLibrary}
+        />
+        <view class="items-center gap-3">
+          <view class="text-muted text-body">{summary}</view>
+          {() =>
+            librarySection() === "apps" &&
+            formats().length > 2 && (
+              <Select
+                label={t("installed-kind")}
+                current={kind}
+                options={formats().map((key) => [key, format(key)] as const)}
+                choose={filter}
+              />
+            )
+          }
+        </view>
+      </view>
+      {() => {
+        const section = librarySection();
+        const reason = section === "extensions" && extensionStatus();
+        if (reason)
+          return (
+            <Failure
+              title={t("installed-extensions-failed")}
+              reason={reason}
+              retry={() => post("schelf.extensions", true)}
+            />
+          );
+        if (none()) {
+          if (loading()) return <Loading label={t("title-installed")} />;
+          return section === "packages" ? (
+            <Empty icon="package-open" title={t("store-no-packages")} detail={t("installed-empty-packages")} />
+          ) : (
+            <Empty
+              icon={section === "apps" ? "hard-drive" : "puzzle"}
+              title={t(section === "apps" ? "installed-empty" : "store-no-extensions")}
+            />
+          );
+        }
+        if (section === "extensions") return <InstalledExtensions items={items} show={show} configure={configure} />;
+        return <Tiles items={items} show={show} plain={section === "packages"} />;
+      }}
     </view>
   );
 }

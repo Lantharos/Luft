@@ -2,6 +2,7 @@ import { after, createSignal, onCleanup, type Child } from "@lantharos/adler";
 import { Button } from "../controls/button.tsx";
 import { Icon } from "../controls/icon.tsx";
 import { Spinner } from "../controls/spinner.tsx";
+import { showMessage } from "../overlay/message.tsx";
 import { colors } from "../theme/colors.ts";
 import { t } from "../theme/locale.ts";
 import { enter } from "../theme/motion.ts";
@@ -47,6 +48,19 @@ export function Loading({ label }: { label: string }) {
   );
 }
 
-export function Failure({ title, retry }: { title: string; retry: () => void }) {
-  return <Empty icon="triangle-alert" title={title} action={<Button label={t("ui-retry")} onClick={retry} />} />;
+interface FailureProps {
+  title: string;
+  /** What the system said, for whoever wants to know. */
+  reason?: string;
+  retry: () => void;
+}
+
+export function Failure({ title, reason, retry }: FailureProps) {
+  const actions = (
+    <view class="gap-2">
+      {reason && <Button label={t("ui-details")} onClick={() => showMessage(title, reason)} />}
+      <Button label={t("ui-retry")} onClick={retry} />
+    </view>
+  );
+  return <Empty icon="triangle-alert" title={title} action={actions} />;
 }

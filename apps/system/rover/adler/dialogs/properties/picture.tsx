@@ -1,6 +1,6 @@
 import { tone, type Child, type Color } from "@lantharos/adler";
 import { colors, Icon, materials } from "@luft/kontur";
-import type { capacity } from "../sidebar/index.tsx";
+import type { capacity } from "../../sidebar/index.tsx";
 
 const HEIGHT = 76;
 const FULL: Color = { light: "#d8483d33", dark: "#e4655a3d" };
@@ -64,13 +64,11 @@ function Case({ icon, children }: CaseProps) {
 interface DriveProps {
   icon: string;
   name: string;
-  detail?: () => string | undefined;
   space: () => ReturnType<typeof capacity>;
-  trailing?: Child;
 }
 
 /** A drive with its name on the label, which fills up as the drive does. */
-export function DrivePicture({ icon, name, detail, space, trailing }: DriveProps) {
+export function DrivePicture({ icon, name, space }: DriveProps) {
   return (
     <Case icon={icon}>
       <view class="grow w-0 items-center gap-3 px-3.5 rounded-small bg-recess overflow-hidden">
@@ -82,19 +80,8 @@ export function DrivePicture({ icon, name, detail, space, trailing }: DriveProps
             settle: "smooth",
           })}
         />
-        <view class="absolute inset-0" style={{ groupHover: { background: colors.hover } }} />
         {!/^(drive-harddisk|media-removable)$/.test(icon) && <Icon name={icon} size={20} color={colors.soft} />}
-        <view class="grow min-w-0 flex-col gap-0.5">
-          <view class="text-body font-semibold truncate">{name}</view>
-          {() =>
-            detail?.() && (
-              <view class="text-caption truncate" style={{ color: colors.soft }}>
-                {detail()}
-              </view>
-            )
-          }
-        </view>
-        {trailing}
+        <view class="grow min-w-0 text-body font-semibold truncate">{name}</view>
       </view>
     </Case>
   );

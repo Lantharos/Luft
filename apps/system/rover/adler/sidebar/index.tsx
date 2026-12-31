@@ -52,7 +52,7 @@ export interface Device extends Place {
 }
 
 /** An encrypted folder that’s open, which mounts like a drive does. */
-export const isUnlocked = (place: Place) => place.icon === "lock-open";
+const isUnlocked = (place: Place) => place.icon === "lock-open";
 
 export const devices = feed<Device[]>("rover.devices");
 export function MountedDrives({
@@ -161,7 +161,7 @@ export function Remove({ mount }: { mount: Device }) {
 }
 
 /** What can be done with a drive, wherever it’s shown. */
-export function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device): MenuItem[][] {
+function driveMenu(app: Browser, tabs: Tabs, drive: Place | Device): MenuItem[][] {
   if (removing().has(drive.uri)) return [];
   const groups: MenuItem[][] = [
     [

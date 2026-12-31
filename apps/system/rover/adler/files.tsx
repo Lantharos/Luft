@@ -1,6 +1,6 @@
 import { createMemo, createSignal, type Key } from "@lantharos/adler";
 import { List, Loading, t } from "@luft/kontur";
-import { Home } from "./home/index.tsx";
+import { Recents } from "./home/recents.tsx";
 import { EmptyFolder } from "./listing/empty.tsx";
 import { fields, Head } from "./listing/fields.tsx";
 import { Grid } from "./listing/grid.tsx";
@@ -77,7 +77,7 @@ export function Files({ app, tabs }: { app: Browser; tabs: Tabs }) {
               {(item) => () => <Row app={app} entry={item()} layout={layout} />}
             </List>
           );
-        return <Grid {...shared} app={app} sizing={tabs} lead={home() && <Home app={app} tabs={tabs} />} />;
+        return <Grid {...shared} app={app} sizing={tabs} lead={home() && <Recents app={app} />} />;
       }}
     </view>
   );

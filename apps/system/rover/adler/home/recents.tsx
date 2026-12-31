@@ -62,7 +62,7 @@ export function Recents({ app }: { app: Browser }) {
   const [width, resize] = createSignal(0);
   return () =>
     !!recents()?.length && (
-      <view class="flex-col gap-2.5" onLayout={resize}>
+      <view class="flex-col gap-2.5 pt-1 pb-5" onLayout={resize}>
         <view>
           <view
             class="items-center gap-1 rounded-small px-1.5 h-8 hover:bg-hover"

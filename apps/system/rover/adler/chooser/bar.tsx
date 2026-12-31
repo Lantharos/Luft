@@ -1,5 +1,5 @@
 import { createMemo, createSignal, quit, type Accessor } from "@lantharos/adler";
-import { Button, Select, t, TextField } from "@luft/kontur";
+import { Button, colors, Select, t, TextField } from "@luft/kontur";
 import { Art } from "../listing/art.tsx";
 import { IconSize } from "../listing/size.tsx";
 import type { Browser, Entry } from "../model.ts";
@@ -8,6 +8,27 @@ import type { Config, Folder } from "./main.tsx";
 
 const SHOWN = 3;
 const PICTURE = 38;
+
+const PERIOD = 18 * Math.SQRT2;
+const TILE = { width: 20 * PERIOD, height: 180 };
+const stripes = `<svg xmlns="http://www.w3.org/2000/svg" width="${TILE.width}" height="${TILE.height}">
+  <path stroke="white" stroke-width="9" d="${Array.from({ length: 28 }, (_, i) => `M${i * PERIOD + PERIOD / 4} 0l-180 180`).join("")}"/>
+</svg>`;
+
+/** Slanted stripes in the accent colour, which set a file dialog apart from Rover itself. */
+function Stripes() {
+  const [tiles, setTiles] = createSignal(2);
+  return (
+    <view class="absolute inset-0 overflow-hidden" onLayout={(width) => setTiles(Math.ceil(width / TILE.width))}>
+      {() =>
+        Array.from({ length: tiles() }, () => (
+          <image class="shrink-0 opacity-[0.09]" src={stripes} tint={colors.accent} style={TILE} />
+        ))
+      }
+      <view class="absolute top-0 w-full h-[2px] opacity-[0.55]" style={{ background: colors.accent }} />
+    </view>
+  );
+}
 
 /** The first few of the files that were picked. */
 function Picked({ app, entries }: { app: Pick<Browser, "places">; entries: Accessor<Entry[]> }) {
@@ -74,7 +95,7 @@ export function ChooserBar(props: BarProps) {
   );
   const kinds = () =>
     config.filters.length > 0 && (
-      <view class="shrink-0 items-center" style={{ maxWidth: 200 }}>
+      <view class="shrink-0 items-center rounded-full bg-surface" style={{ maxWidth: 200 }}>
         <Select
           label={t("rover-chooser-filter")}
           options={config.filters.map((option, i) => [i, option.name] as const)}
@@ -85,8 +106,12 @@ export function ChooserBar(props: BarProps) {
     );
   const buttons = () => (
     <view class="shrink-0 items-center justify-end gap-2">
-      <Button label={t("rover-cancel")} onClick={quit} />
-      <Button primary label={props.action} disabled={props.disabled} onClick={props.accept} />
+      <view class="rounded-full bg-surface">
+        <Button label={t("rover-cancel")} onClick={quit} />
+      </view>
+      <view class="rounded-full bg-surface">
+        <Button primary label={props.action} disabled={props.disabled} onClick={props.accept} />
+      </view>
     </view>
   );
   const field = () =>
@@ -105,10 +130,8 @@ export function ChooserBar(props: BarProps) {
       </view>
     );
   return (
-    <view
-      class="shrink-0 mx-3 mb-3 mt-1 rounded-group bg-raised justify-center flex-col gap-2 pl-4 pr-3 py-2.5 min-h-[60px]"
-      onLayout={resize}
-    >
+    <view class="shrink-0 overflow-hidden justify-center flex-col gap-2 px-5 py-3 min-h-[68px]" onLayout={resize}>
+      <Stripes />
       {() =>
         stacked() ? (
           <>

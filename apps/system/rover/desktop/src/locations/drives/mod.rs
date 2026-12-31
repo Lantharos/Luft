@@ -48,8 +48,8 @@ struct Space {
 }
 
 fn info(drive: mounts::Drive, labels: &HashMap<String, String>) -> Option<DriveInfo> {
+    let space = drive_space(&drive)?;
     let mounts::Drive { mount, folder } = drive;
-    let space = disk_space(&mount.mount_point)?;
     let user_media = mounts::is_user_media(&folder);
     let is_removable = is_removable_device(&mount.device).unwrap_or(user_media);
     Some(DriveInfo {
@@ -133,11 +133,19 @@ pub fn usage(path: &str) -> Option<[u64; 3]> {
         let drive = mounts::drives()
             .into_iter()
             .find(|drive| drive.folder == "/")?;
-        disk_space(&drive.mount.mount_point)?
+        drive_space(&drive)?
     } else {
         disk_space(path)?
     };
     Some([space.used, space.available, space.total])
+}
+
+/// A drive's space. The computer's is that of the volume personal files go to, when they have their own.
+fn drive_space(drive: &mounts::Drive) -> Option<Space> {
+    let home = (drive.folder == "/")
+        .then(|| mounts::home_volume(&gio::glib::home_dir()))
+        .flatten();
+    disk_space(&home.as_ref().unwrap_or(&drive.mount).mount_point)
 }
 
 fn disk_space(mount_point: &str) -> Option<Space> {

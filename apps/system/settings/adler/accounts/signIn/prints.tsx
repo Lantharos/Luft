@@ -97,7 +97,7 @@ const enroll = (reader: Fingerprints, finger: string, free: string[]) =>
       <Dialog title={nameOf(finger)} onClose={stop} actions={actions}>
         <view class="flex-col items-center gap-4 py-3">
           <Icon name="fingerprint" color={colors.accent} size={52} />
-          <view class="w-full text-body text-center">
+          <view class="w-full justify-center text-body text-center">
             {() => error() || instruction(reader, finger, phase().result)}
           </view>
           {reader.stages > 0 && (

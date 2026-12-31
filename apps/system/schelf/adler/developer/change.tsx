@@ -59,6 +59,7 @@ export function ChangeDialog() {
   return (
     <Dialog
       title={task.title}
+      size="medium"
       onClose={close}
       actions={
         <>

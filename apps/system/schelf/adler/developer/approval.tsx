@@ -55,7 +55,12 @@ function watch(request: Request) {
   });
   listen(
     () => serial,
-    (data, error) => {
+    (data, error, state) => {
+      if (error && !state && cancelling()) {
+        drop(request);
+        reload((value) => value + 1);
+        return;
+      }
       report(error);
       const next = data as Approval;
       if (error || next.status === "pending") {
@@ -85,6 +90,7 @@ function Details({ request }: { request: Request }) {
   return (
     <Dialog
       title={title}
+      size="medium"
       onClose={close}
       actions={() =>
         pending(request) ? (
@@ -132,12 +138,14 @@ export function Approvals() {
 
 export function SidebarApprovals() {
   return () =>
-    asked().map((request) => (
-      <SidebarItem
-        icon="circle-alert"
-        label={request.title}
-        leading={() => (pending(request) ? <Spinner /> : <Icon name="circle-alert" size={18} />)}
-        onClick={() => show(request)}
-      />
-    ));
+    asked()
+      .filter((request) => request !== shown())
+      .map((request) => (
+        <SidebarItem
+          icon="circle-alert"
+          label={request.title}
+          leading={() => (pending(request) ? <Spinner /> : <Icon name="circle-alert" size={18} />)}
+          onClick={() => show(request)}
+        />
+      ));
 }

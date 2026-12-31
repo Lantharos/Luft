@@ -31,7 +31,9 @@ export function DomainRecords({ domain, query }: { domain: CustomDomainState; qu
   return (
     <>
       <Line title={domain.domain} detail={[domain.waiting, checked].filter(Boolean).join(" · ")}>
-        <view class="text-body text-muted">{t("developer-domain-" + domain.status)}</view>
+        {(domain.status !== "proving" || !domain.waiting) && (
+          <view class="text-body text-muted">{t("developer-domain-" + domain.status)}</view>
+        )}
         {query && domain.status !== "active" && <CheckAgain domain={domain.domain} query={query} />}
       </Line>
       {domain.records.map(({ type, name, value }) => (
@@ -59,10 +61,11 @@ export function Domain({ domain, id, manage }: { domain: PublisherDomain; id: st
       asks: (value) => t("developer-domain-serve", { domain: value.toLowerCase() }),
       submit: (value) => ask(value.toLowerCase()),
     });
-  const stop = () =>
+  const stop = (domain: string) =>
     change({
-      title: t("developer-domain-stop-serving"),
+      title: t("developer-domain-stop-using", { domain }),
       label: t("developer-domain-stop"),
+      asks: () => t("developer-domain-stop-serving"),
       submit: () => ask(null),
     });
   return (
@@ -72,7 +75,7 @@ export function Domain({ domain, id, manage }: { domain: PublisherDomain; id: st
           <DomainRecords domain={domain} query={manage ? { view: "checkDomain", id } : undefined} />
           {manage && (
             <Line title={t("developer-domain-stop-using", { domain: domain.domain })}>
-              <Button label={t("developer-domain-stop")} onClick={stop} />
+              <Button label={t("developer-domain-stop")} onClick={() => stop(domain.domain)} />
             </Line>
           )}
         </>

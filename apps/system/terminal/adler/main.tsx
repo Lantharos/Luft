@@ -1,6 +1,8 @@
 import {
   copyText,
   createEffect,
+  createMemo,
+  createSignal,
   feed,
   onCloseRequest,
   onKey,
@@ -24,14 +26,16 @@ import {
 import { followModifiers } from "./pane/input.ts";
 import { Panes } from "./pane/panes.tsx";
 import { openPreferences } from "./preferences/index.tsx";
-import { shades } from "./preferences/settings.ts";
-import { Tabs } from "./tabs.tsx";
+import { settings, shades } from "./preferences/settings.ts";
+import { TabList, Tabs } from "./tabs.tsx";
 import { closeWindow } from "./workspace/actions.tsx";
 import { shortcut } from "./workspace/shortcuts.ts";
 import { begin, current, find, ready } from "./workspace/workspace.ts";
 
 const RADIUS = 15;
 const PANEL = 8;
+/** The narrowest window with room for tabs on the side. */
+const ROOMY = 640;
 
 interface Finished {
   id: number;
@@ -73,35 +77,40 @@ function follow() {
 }
 
 function Window() {
+  const [width, resize] = createSignal(ROOMY);
+  const aside = createMemo(() => settings().tabs === "side" && width() >= ROOMY);
   follow();
   begin();
   return (
-    <>
-      <view class="shrink-0 items-center h-12 pl-2 pr-3 gap-1">
-        <WindowDragRegion />
-        <Tabs />
-        <IconButton
-          icon="search"
-          size={16}
-          keepFocus
-          label={t("terminal-search-find")}
-          onClick={() => find(current()!.pane())}
-        />
-        <IconButton icon="settings" size={16} label={t("terminal-preferences")} onClick={openPreferences} />
-        <WindowControls />
-      </view>
-      <view class="grow min-w-0 min-h-0" style={{ padding: [0, PANEL, PANEL, PANEL] }}>
-        <Panes />
+    <view class="size-full" onLayout={(width) => resize(width)}>
+      {() => aside() && <TabList />}
+      <view class="grow min-w-0 flex-col">
+        <view class="shrink-0 items-center h-12 pl-2 pr-3 gap-1">
+          <WindowDragRegion />
+          {() => (aside() ? <view class="grow" /> : <Tabs />)}
+          <IconButton
+            icon="search"
+            size={16}
+            keepFocus
+            label={t("terminal-search-find")}
+            onClick={() => find(current()!.pane())}
+          />
+          <IconButton icon="settings" size={16} label={t("terminal-preferences")} onClick={openPreferences} />
+          <WindowControls />
+        </view>
+        <view class="grow min-w-0 min-h-0" style={() => ({ padding: [0, PANEL, PANEL, aside() ? 0 : PANEL] })}>
+          <Panes />
+        </view>
       </view>
       <Dialogs />
-    </>
+    </view>
   );
 }
 
 export function Main() {
   return (
     <view
-      class="size-full flex-col glass text-label font-medium overflow-hidden"
+      class="size-full glass text-label font-medium overflow-hidden"
       style={{ radius: RADIUS, background: colors.glass, color: colors.text }}
     >
       {() => ready() && <Window />}

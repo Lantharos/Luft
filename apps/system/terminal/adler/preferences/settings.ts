@@ -8,6 +8,7 @@ export interface Settings {
   /** How much of the desktop shows behind the text, from 0 to 1. */
   seeThrough: number;
   scheme: "system" | "light" | "dark";
+  tabs: "top" | "side";
   shell: string | null;
   copyOnSelect: boolean;
   clipboardReads: boolean;

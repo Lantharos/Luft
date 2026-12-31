@@ -71,6 +71,10 @@ terminal-style = Style
 terminal-style-desktop = Desktop
 terminal-style-light = Light
 terminal-style-dark = Dark
+# Where the tabs are
+terminal-tabs = Tabs
+terminal-tabs-top = On top
+terminal-tabs-side = On the side
 # How much of the desktop shows through a terminal
 terminal-see-through = See-through
 terminal-see-through-off = Off

@@ -1,4 +1,4 @@
-import { tone } from "@lantharos/adler";
+import { tone, type Accessor } from "@lantharos/adler";
 import {
   colors,
   Dialog,
@@ -40,6 +40,30 @@ function Mini({ scheme }: { scheme: Settings["scheme"] }) {
   );
 }
 
+/** A small window with its tabs where they would be. */
+function Miniature({ tabs, chosen }: { tabs: Settings["tabs"]; chosen: Accessor<boolean> }) {
+  const aside = tabs === "side";
+  return (
+    <view
+      class="rounded-small p-1.5 gap-1.5"
+      style={{ width: 112, height: 74, background: colors.control, direction: aside ? "row" : "column" }}
+    >
+      <view class="shrink-0 gap-1" style={{ direction: aside ? "column" : "row", width: aside ? 28 : undefined }}>
+        {[0, 1, 2].map((tab) => (
+          <view
+            class="rounded-full h-[7px] shrink-0"
+            style={() => ({
+              width: aside ? 28 : 22,
+              background: tab ? colors.line : chosen() ? colors.accent : colors.muted,
+            })}
+          />
+        ))}
+      </view>
+      <view class="grow min-w-0 min-h-0 bg-surface" style={{ radius: 4 }} />
+    </view>
+  );
+}
+
 function Preferences({ onClose }: { onClose: () => void }) {
   const history = [...new Set([...HISTORY, settings().scrollback])].sort((a, b) => a - b);
   return (
@@ -76,24 +100,36 @@ function Preferences({ onClose }: { onClose: () => void }) {
               </view>
             )}
           />
-          <SliderTile
-            label={t("terminal-text-size")}
-            current={() => settings().fontSize}
-            min={TEXT_SIZES.least}
-            max={TEXT_SIZES.most}
-            step={1}
-            apply={(fontSize) => change({ fontSize })}
-            format={(size) => t("terminal-text-size-points", { size })}
+          <PictureTile
+            label={t("terminal-tabs")}
+            current={() => settings().tabs}
+            options={[
+              ["top", t("terminal-tabs-top")],
+              ["side", t("terminal-tabs-side")],
+            ]}
+            choose={(tabs) => change({ tabs })}
+            picture={(tabs, chosen) => <Miniature tabs={tabs} chosen={chosen} />}
           />
-          <SliderTile
-            label={t("terminal-see-through")}
-            current={() => settings().seeThrough}
-            min={0}
-            max={CLEAREST}
-            step={0.05}
-            apply={(seeThrough) => change({ seeThrough })}
-            format={(clear) => (clear ? percent(clear) : t("terminal-see-through-off"))}
-          />
+          <view class="grow flex-col gap-2">
+            <SliderTile
+              label={t("terminal-text-size")}
+              current={() => settings().fontSize}
+              min={TEXT_SIZES.least}
+              max={TEXT_SIZES.most}
+              step={1}
+              apply={(fontSize) => change({ fontSize })}
+              format={(size) => t("terminal-text-size-points", { size })}
+            />
+            <SliderTile
+              label={t("terminal-see-through")}
+              current={() => settings().seeThrough}
+              min={0}
+              max={CLEAREST}
+              step={0.05}
+              apply={(seeThrough) => change({ seeThrough })}
+              format={(clear) => (clear ? percent(clear) : t("terminal-see-through-off"))}
+            />
+          </view>
         </Tiles>
         <Tiles columns={3} narrowest={150}>
           <ToggleTile

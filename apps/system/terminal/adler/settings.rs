@@ -16,6 +16,13 @@ pub enum SchemePreference {
     Light,
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum TabPlace {
+    Top,
+    Side,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
@@ -25,6 +32,7 @@ pub struct Settings {
     pub cursor_blink: bool,
     pub see_through: f32,
     pub scheme: SchemePreference,
+    pub tabs: TabPlace,
     pub shell: Option<String>,
     pub copy_on_select: bool,
     pub clipboard_reads: bool,
@@ -39,6 +47,7 @@ impl Default for Settings {
             cursor_blink: true,
             see_through: 0.0,
             scheme: SchemePreference::System,
+            tabs: TabPlace::Top,
             shell: None,
             copy_on_select: false,
             clipboard_reads: false,

@@ -61,7 +61,7 @@ export { ContextMenu, createContextMenu, Menu, type MenuItem } from "./overlay/m
 export { showMessage } from "./overlay/message.tsx";
 export { PickerDialog } from "./overlay/picker.tsx";
 export { MenuPopup } from "./overlay/popup.tsx";
-export { dialogOpen } from "./overlay/stack.ts";
+export { confirmsWithEnter, dialogOpen } from "./overlay/stack.ts";
 export { Toast, type ToastMessage } from "./overlay/toast.tsx";
 export { createTooltip } from "./overlay/tooltip.tsx";
 

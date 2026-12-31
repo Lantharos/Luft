@@ -4,6 +4,7 @@ import {
   createMemo,
   createSignal,
   displaysOn,
+  every,
   For,
   motion,
   onCleanup,
@@ -19,6 +20,10 @@ import { HEIGHT, Slide } from "./slide.tsx";
 const STAY = 7000;
 const STAY_WITH_VIDEO = 10_000;
 const FADE = 450;
+/** How often the time that’s passed is drawn. The dot grows by less than half a pixel each time. */
+const TICK = 100;
+const DOT = 6;
+const PILL = 26;
 
 interface SpotlightProps {
   items: Accessor<Item[]>;
@@ -37,6 +42,9 @@ export function Spotlight({ items, selected, select, show }: SpotlightProps) {
   const featured = createMemo(() => items().length > 0);
   const lively = createMemo(() => visible() && displaysOn() && motion() === "full");
   const video = createMemo(() => items()[at()]?.video);
+  const advances = createMemo(() => motion() === "full" && items().length > 1);
+  const stay = () => (video() ? STAY_WITH_VIDEO : STAY);
+  const [passed, pass] = createSignal(0);
   /** The one on show, on top of the one it’s covering. */
   const [slides, stack] = createSignal<Item[]>([]);
 
@@ -59,9 +67,15 @@ export function Spotlight({ items, selected, select, show }: SpotlightProps) {
     onCleanup(() => post("schelf.clip", null));
   });
   createEffect(() => {
-    if (!lively() || hovered() || items().length < 2) return;
-    const next = (at() + 1) % items().length;
-    onCleanup(after(video() ? STAY_WITH_VIDEO : STAY, () => select(next)));
+    id();
+    pass(0);
+  });
+  createEffect(() => {
+    if (!advances() || !lively() || hovered()) return;
+    onCleanup(every(TICK, () => pass(passed() + TICK)));
+  });
+  createEffect(() => {
+    if (passed() >= stay()) untrack(() => select((at() + 1) % items().length));
   });
 
   return () =>
@@ -87,17 +101,26 @@ export function Spotlight({ items, selected, select, show }: SpotlightProps) {
           {() =>
             items().map(({ name }, index) => (
               <view
-                class="size-6 items-center justify-center"
+                class="h-6 items-center justify-center"
+                style={() => ({ width: (index === at() ? PILL : DOT) + 18 })}
                 accessibility={{ role: "button", label: name }}
                 onClick={() => select(index)}
               >
                 <view
-                  class="h-[6px] rounded-full"
-                  style={() => ({
-                    width: index === at() ? 15 : 6,
-                    background: index === at() ? "#ffffff" : "#ffffff70",
-                  })}
-                />
+                  class="h-[6px] rounded-full bg-[#ffffff70]"
+                  style={() => ({ width: index === at() ? PILL : DOT })}
+                >
+                  {() =>
+                    index === at() && (
+                      <view
+                        class="absolute left-0 h-full rounded-full bg-white"
+                        style={() => ({
+                          width: DOT + (PILL - DOT) * (advances() ? Math.min(1, passed() / stay()) : 1),
+                        })}
+                      />
+                    )
+                  }
+                </view>
               </view>
             ))
           }

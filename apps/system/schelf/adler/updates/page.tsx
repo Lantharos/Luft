@@ -13,13 +13,14 @@ import {
   t,
   Tiles,
 } from "@luft/kontur";
+import type { Item } from "../catalog.ts";
 import { beingWorkedOn } from "../management/activity.tsx";
 import { locked } from "../permissions/policy.tsx";
-import { check, checking, enqueue, found } from "../store/actions.ts";
+import { check, checking, found, waiting as total } from "../store/actions.ts";
 import { preview } from "../store/data.ts";
 import { path } from "../store/media/pictures.ts";
 import { Fan } from "./fan.tsx";
-import { updates, type UpdateGroup } from "./model.ts";
+import { updateAll, updates, type UpdateGroup } from "./model.ts";
 import { iconOf, UpdateRow } from "./row.tsx";
 
 const failure = feed<{ revision: number; error: string }>("schelf.updateError");
@@ -54,14 +55,13 @@ function Hero({ standing }: { standing: Standing }) {
   const waiting = createMemo(() =>
     updates().filter(({ review, action, keys }) => !review && !locked(action.key) && !beingWorkedOn(keys)),
   );
-  const count = () => found()?.data?.apps.length ?? 0;
-  const total = () => updates().reduce((sum, { action }) => sum + action.size, 0);
+  const size = () => updates().reduce((sum, { action }) => sum + action.size, 0);
   const icons = createMemo(() => [...new Set(updates().map(iconOf).filter(Boolean))].join("\n"));
   const titles: Record<Standing, () => string> = {
     preview: () => t("store-preview"),
     checking: () => t("updates-checking"),
     failed: () => t("updates-title"),
-    available: () => t("updates-count", { count: count() }),
+    available: () => t("updates-count", { count: total() }),
     held: () => t("updates-none-found"),
     current: () => t("updates-up-to-date"),
   };
@@ -102,7 +102,7 @@ function Hero({ standing }: { standing: Standing }) {
         </view>
         {() =>
           standing === "available" &&
-          total() > 0 && <view class="text-body text-muted">{t("app-size-download", { size: bytes(total()) })}</view>
+          size() > 0 && <view class="text-body text-muted">{t("app-size-download", { size: bytes(size()) })}</view>
         }
       </view>
       {standing !== "checking" && standing !== "preview" && (
@@ -114,7 +114,7 @@ function Hero({ standing }: { standing: Standing }) {
                 primary
                 label={t("updates-update-all")}
                 disabled={checking}
-                onClick={() => waiting().forEach(({ action }) => enqueue(action))}
+                onClick={() => updateAll(waiting())}
               />
             )
           }
@@ -172,18 +172,18 @@ function Notices() {
   };
 }
 
-function Rows({ platform }: { platform: boolean }) {
+function Rows({ platform, show }: { platform: boolean; show: (item: Item) => void }) {
   const shown = () => updates().filter(({ entry }) => entry.platform === platform);
   return (
     <view class="flex-col">
       <For each={shown} by={({ entry }: UpdateGroup) => entry.key}>
-        {(update) => <UpdateRow update={update} />}
+        {(update) => <UpdateRow update={update} show={show} />}
       </For>
     </view>
   );
 }
 
-export function Updates() {
+export function Updates({ show }: { show: (item: Item) => void }) {
   const standing = createMemo((): Standing => {
     if (preview()) return "preview";
     const reply = found();
@@ -205,11 +205,11 @@ export function Updates() {
         )
       }
       <Notices />
-      <Rows platform={false} />
+      <Rows platform={false} show={show} />
       {() =>
         platforms() && (
           <Section title={t("updates-platforms")}>
-            <Rows platform />
+            <Rows platform show={show} />
           </Section>
         )
       }

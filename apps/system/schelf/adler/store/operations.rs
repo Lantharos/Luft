@@ -113,10 +113,7 @@ pub fn inventory(apps: &[InstalledApp]) -> (Vec<Entry<'_>>, Jobs) {
         if let Some(job) = removal {
             jobs.insert(
                 format!("remove/{}", app.key),
-                Plan {
-                    job,
-                    key: Some(app.key.clone()),
-                },
+                Plan::new(job, Some(app.key.clone())),
             );
         }
     }
@@ -131,10 +128,7 @@ pub async fn check() -> (serde_json::Value, Jobs) {
             if let Some(job) = update(item) {
                 jobs.insert(
                     format!("update/{}", item.key),
-                    Plan {
-                        job,
-                        key: Some(item.key.clone()),
-                    },
+                    Plan::new(job, Some(item.key.clone())),
                 );
             }
         }
@@ -191,6 +185,17 @@ fn update(item: &AppUpdate) -> Option<Job> {
 pub struct Plan {
     pub job: Job,
     pub key: Option<String>,
+    members: Vec<String>,
+}
+
+impl Plan {
+    pub fn new(job: Job, key: Option<String>) -> Self {
+        Self {
+            job,
+            key,
+            members: Vec::new(),
+        }
+    }
 }
 
 fn request(plan: Plan, jobs: &Jobs, id: &str, name: &str) -> Request {
@@ -203,7 +208,7 @@ fn request(plan: Plan, jobs: &Jobs, id: &str, name: &str) -> Request {
             .filter_map(|other| other.key.clone())
             .collect()
     } else {
-        Vec::new()
+        plan.members
     };
     Request {
         key: plan.key.unwrap_or_else(|| match &plan.job {
@@ -218,6 +223,44 @@ fn request(plan: Plan, jobs: &Jobs, id: &str, name: &str) -> Request {
         members,
         job: plan.job,
     }
+}
+
+/// Updates several Flatpaks of one installation as one job, which downloads what they share once.
+fn together(plans: &[Plan]) -> Option<Plan> {
+    let mut plans = plans.iter().cloned();
+    let mut batch = plans.next()?;
+    for plan in plans {
+        let (
+            Job::UpdateFlatpaks {
+                installation,
+                references,
+            },
+            Job::UpdateFlatpaks {
+                installation: other,
+                references: more,
+            },
+        ) = (&mut batch.job, plan.job)
+        else {
+            return None;
+        };
+        if *installation != other {
+            return None;
+        }
+        references.extend(more);
+        batch.members.extend(plan.key);
+    }
+    Some(batch)
+}
+
+pub fn enqueue_updates(
+    client: &Client,
+    plans: &[Plan],
+    jobs: &Jobs,
+    command: &str,
+    name: &str,
+) -> Result<u64, String> {
+    let plan = together(plans).ok_or_else(luft_software::http::missing)?;
+    enqueue(client, plan, jobs, command, name)
 }
 
 pub fn enqueue(

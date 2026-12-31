@@ -24,6 +24,7 @@ interface Update {
   from?: string;
   to?: string;
   size: number;
+  installation?: string;
   platform: boolean;
   store?: Access & {
     consent: Access & { permissions?: { unsandboxed?: string } };
@@ -92,7 +93,20 @@ const byKey = createMemo(() => {
 
 export const updateFor = (record: Installed) => byKey().get(record.key);
 
-export const versions = ({ from, to }: Update) => [from, to].filter(Boolean).join(" → ");
+export const versions = ({ from, to }: Update) => [from !== to && from, to].filter(Boolean).join(" → ");
+
+/** Starts these updates, the Flatpak apps of one installation as one job. */
+export function updateAll(rows: UpdateGroup[]) {
+  for (const batch of Map.groupBy(rows, ({ entry }) => entry.installation ?? entry.key).values()) {
+    const action = batch[0]!.action;
+    if (batch.length === 1) enqueue(action);
+    else
+      enqueue(
+        { ...action, name: t("updates-batch", { count: batch.length }) },
+        batch.map((row) => row.action.key),
+      );
+  }
+}
 
 export function shortcut(record: Installed) {
   const row = updateFor(record);

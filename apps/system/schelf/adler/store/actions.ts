@@ -1,4 +1,4 @@
-import { after, createEffect, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
+import { after, createEffect, createMemo, createSignal, feed, onCleanup, post, untrack } from "@lantharos/adler";
 import { locked } from "../permissions/policy.tsx";
 import type { UpdateResult } from "../updates/model.ts";
 import { preview, type Response } from "./data.ts";
@@ -9,8 +9,10 @@ const [checking, setChecking] = createSignal(false);
 const response = feed<Response<UpdateResult> & { revision: number }>("schelf.updates");
 const [found, publish] = createSignal<ReturnType<typeof response>>(undefined);
 export { found, checking };
+/** How many updates there are. */
+export const waiting = createMemo(() => found()?.data?.apps.length ?? 0);
 const finished = feed<{ key: string }>("schelf.finished");
-export function enqueue(action: { key: string; name: string; revision?: number }) {
+export function enqueue(action: { key: string; name: string; revision?: number }, keys = [action.key]) {
   if (
     action.revision !== undefined &&
     !preview() &&
@@ -18,7 +20,7 @@ export function enqueue(action: { key: string; name: string; revision?: number }
     !locked(action.key) &&
     action.revision === found()?.revision
   )
-    post("schelf.update", { key: action.key, title: action.name, revision: action.revision });
+    post("schelf.update", { keys, title: action.name, revision: action.revision });
 }
 
 export function checkOnce() {

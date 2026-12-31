@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use luft_policy::Policy;
 use luft_software::http::missing;
 use schelf_core::library::InstalledApp;
-use schelf_core::store::listing::channel;
+use schelf_core::store::{invited, listing::channel};
 use schelf_lib::native::{self, Installing};
 use serde_json::{Value, json};
 
@@ -24,6 +24,7 @@ pub struct State {
     pages: u64,
     revision: u64,
     policy: Policy,
+    profile: Value,
 }
 
 /// What one window knows. Slow work happens outside the lock, so nothing waits for it.
@@ -55,6 +56,7 @@ impl Store {
                 pages: 0,
                 revision: 0,
                 policy: Policy::load(),
+                profile: Value::Null,
             }),
         };
         store.publish(&store.state());
@@ -85,6 +87,23 @@ impl Store {
         }
     }
 
+    pub fn show_profile(&self, profile: Value) {
+        self.out.send("schelf.profile", &profile);
+        self.state().profile = profile;
+    }
+
+    /// Looks again at who is signed in and what they were invited to, which any answer of the
+    /// store can change.
+    pub fn refresh_profile(&self) {
+        if self.preview || self.installer.is_some() {
+            return;
+        }
+        let profile = result(Ok(invited::state()));
+        if self.state().profile != profile {
+            self.show_profile(profile);
+        }
+    }
+
     pub fn take_inventory(&self) {
         let apps = native::installed();
         let (entries, plans) = operations::inventory(&apps);
@@ -92,6 +111,7 @@ impl Store {
         self.plan("remove/", plans);
         self.state().apps = apps;
         self.out.send("schelf.library", &library);
+        self.refresh_profile();
     }
 
     pub fn show_front(&self) {
@@ -113,7 +133,7 @@ impl Store {
             let mut plans = Jobs::new();
             if let Some(job) = job {
                 page["plan"] = json!(key);
-                plans.insert(key, Plan { job, key: None });
+                plans.insert(key, Plan::new(job, None));
             }
             self.plan("install/", plans);
             page
@@ -125,6 +145,7 @@ impl Store {
 
     pub fn show_product(&self, id: &str) {
         self.send_page(id, catalog::detail(id));
+        self.refresh_profile();
     }
 
     pub fn follow_channel(&self, id: &str, name: &str) {
@@ -132,6 +153,7 @@ impl Store {
             id,
             channel::follow(id, name).and_then(|()| catalog::detail(id)),
         );
+        self.refresh_profile();
     }
 
     pub fn change_options(&self, arg: &Value) {
@@ -197,19 +219,20 @@ impl Store {
         let mut state = self.state();
         if state.listing.as_ref() == Some(&key) {
             page["plan"] = json!(key);
-            state.jobs.insert(key, Plan { job, key: None });
+            state.jobs.insert(key, Plan::new(job, None));
             self.publish(&state);
             self.out.send("schelf.alternative", &page);
         }
     }
 
-    pub fn run_program(&self, id: &str) {
+    pub fn run_program(&self, arg: &Value) {
+        let id = text(arg, "key");
         let response = self
             .state()
             .parcels
             .get(id)
             .ok_or_else(missing)
-            .and_then(Parcel::run);
+            .and_then(|parcel| parcel.run(arg["token"].as_str()));
         let mut reply = result(response);
         reply["key"] = json!(id);
         self.out.send("schelf.program", &reply);
@@ -221,7 +244,8 @@ impl Store {
         self.out.send("schelf.sources", &reply);
     }
 
-    pub fn launch(&self, key: &str) {
+    pub fn launch(&self, arg: &Value) {
+        let key = text(arg, "key");
         let state = self.state();
         let Some(app) = state.apps.iter().find(|app| app.key == key) else {
             return;
@@ -230,8 +254,9 @@ impl Store {
             return;
         };
         let (out, source, name) = (self.out.clone(), app.source, app.name.clone());
+        let token = arg["token"].as_str().map(str::to_owned);
         luft_dbus::runtime::spawn(async move {
-            let mut reply = result(native::open(desktop, source).await);
+            let mut reply = result(native::open(desktop, source, token).await);
             reply["name"] = json!(name);
             out.send("schelf.opened", &reply);
         });
@@ -245,31 +270,40 @@ impl Store {
         self.out.send("schelf.updates", &reply);
     }
 
-    fn enqueue(&self, plan: Plan, state: &State, arg: &Value) -> Result<u64, String> {
-        let client = self.client.as_ref().expect("active operation queue");
-        operations::enqueue(
-            client,
-            plan,
-            &state.jobs,
-            text(arg, "key"),
-            text(arg, "title"),
-        )
-    }
-
     pub fn update(&self, arg: &Value) {
         let state = self.state();
-        let id = text(arg, "key");
-        if arg["revision"] == state.revision
-            && id.starts_with("update/")
-            && let Some(plan) = state.jobs.get(id)
-            && plan.job.allowed_by(&state.policy)
-            && let Err(error) = self.enqueue(plan.clone(), &state, arg)
+        if arg["revision"] != state.revision {
+            return;
+        }
+        let keys: Vec<&str> = arg["keys"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter(|key| key.starts_with("update/"))
+            .collect();
+        let plans: Vec<Plan> = keys
+            .iter()
+            .filter_map(|key| state.jobs.get(*key))
+            .filter(|plan| plan.job.allowed_by(&state.policy))
+            .cloned()
+            .collect();
+        let Some(command) = keys.first().filter(|_| !plans.is_empty()) else {
+            return;
+        };
+        let title = text(arg, "title");
+        if let Err(error) =
+            operations::enqueue_updates(self.client(), &plans, &state.jobs, command, title)
         {
             self.out.send(
                 "schelf.updateError",
                 &json!({"revision":state.revision, "error":error}),
             );
         }
+    }
+
+    fn client(&self) -> &Client {
+        self.client.as_ref().expect("active operation queue")
     }
 
     pub fn run(&self, arg: &Value) {
@@ -279,7 +313,9 @@ impl Store {
             Some(parcel) => parcel.approved(),
             None => state.jobs.get(id).cloned().ok_or_else(missing),
         };
-        let accepted = plan.and_then(|plan| self.enqueue(plan, &state, arg));
+        let accepted = plan.and_then(|plan| {
+            operations::enqueue(self.client(), plan, &state.jobs, id, text(arg, "title"))
+        });
         self.out.send("schelf.accepted", &result(accepted));
     }
 }

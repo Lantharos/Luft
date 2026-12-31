@@ -13,7 +13,7 @@ import {
   type Accessor,
   type Child,
 } from "@lantharos/adler";
-import { colors, Button, Dialog, Icon, IconButton, openDialog, Spinner, percent, t } from "@luft/kontur";
+import { bytes, colors, Button, Dialog, Icon, IconButton, openDialog, Spinner, percent, t } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
 import type { Response } from "../store/data.ts";
 
@@ -31,9 +31,9 @@ interface Operation {
   error?: string;
   action: "install" | "remove" | "update";
   state: "queued" | "running" | "failed";
-  progress?: { stage: string; fraction: number | null } | null;
+  progress?: { stage: string; fraction: number | null; transfer?: { done: number; total: number } | null } | null;
 }
-const opened = feed<Response<Failure> & { name: string }>("schelf.opened");
+export const opened = feed<Response<Failure> & { name: string }>("schelf.opened");
 const activity = feed<Operation[]>("schelf.activity");
 export const accepted = feed<Response<number>>("schelf.accepted");
 const operations = createMemo(() => {
@@ -88,6 +88,14 @@ function stage(op: Operation) {
 
 function fraction(op: Operation) {
   return op.state === "running" ? op.progress?.fraction : undefined;
+}
+
+/** How much of a download is here, such as 12 of 84 MB. */
+export function transferred(op?: Operation) {
+  const transfer = op?.state === "running" && op.progress?.transfer;
+  return transfer && transfer.total
+    ? t("operation-transferred", { done: bytes(transfer.done), total: bytes(transfer.total) })
+    : "";
 }
 
 function inspect(op: Operation) {
@@ -170,7 +178,7 @@ function InlineProgress({
           })}
         />
         <view class="grow items-center gap-1.5 text-caption tabular-nums">
-          {!compact && <view>{() => t(label())}</view>}
+          {!compact && <view>{() => transferred(current()) || t(label())}</view>}
           {() => (value() != null ? <view>{percent(value()!)}</view> : visible() && <Spinner />)}
         </view>
         <view
@@ -276,6 +284,10 @@ export function SidebarProgress() {
           </view>
         </view>
         <SidebarLine value={value} />
+        {() => {
+          const amount = transferred(current());
+          return amount && <view class="text-caption text-muted tabular-nums">{amount}</view>;
+        }}
       </view>
     );
   };

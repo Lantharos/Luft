@@ -1,9 +1,10 @@
-import { app, type Accessor } from "@lantharos/adler";
-import { Button, bytes, colors, Icon, Ring, t } from "@luft/kontur";
-import { activityFor, createActivity, Failed, observe } from "../management/activity.tsx";
+import { app, apps, tw, untrack, type Accessor } from "@lantharos/adler";
+import { Button, bytes, colors, Dialog, Icon, openDialog, Ring, t, ValueRow } from "@luft/kontur";
+import { installedItems, type Item } from "../catalog.ts";
+import { activityFor, createActivity, Failed, observe, transferred } from "../management/activity.tsx";
 import { locked, Managed } from "../permissions/policy.tsx";
 import { checking } from "../store/actions.ts";
-
+import { inventory } from "../store/data.ts";
 import { path } from "../store/media/pictures.ts";
 import { versions, type UpdateGroup } from "./model.ts";
 
@@ -32,8 +33,30 @@ function Picture({ update, size }: { update: UpdateGroup; size: number }) {
     );
 }
 
-export function UpdateRow({ update }: { update: Accessor<UpdateGroup> }) {
-  const { keys } = update();
+/** Every package in an update, with what each one goes to. */
+const list = ({ group, action }: UpdateGroup) =>
+  openDialog((close) => (
+    <Dialog title={action.name} size="medium" onClose={close}>
+      <view class="flex-col" style={{ margin: [0, -12, 0, -12] }}>
+        {group.map((item) => (
+          <ValueRow label={item.name} value={versions(item)} />
+        ))}
+      </view>
+    </Dialog>
+  ));
+
+interface UpdateRowProps {
+  update: Accessor<UpdateGroup>;
+  show: (item: Item) => void;
+}
+
+export function UpdateRow({ update, show }: UpdateRowProps) {
+  const { keys, group, entry } = untrack(update);
+  const open = () => {
+    if (group.length) return list(update());
+    const item = installedItems(apps(), inventory() ?? []).find(({ record }) => record === entry.key);
+    if (item) show(item);
+  };
   const { op, id, failed, stage, fraction, cancel } = createActivity(activityFor(keys));
   const about = () => {
     const { entry, group, action } = update();
@@ -41,7 +64,12 @@ export function UpdateRow({ update }: { update: Accessor<UpdateGroup> }) {
     return [version, action.size ? bytes(action.size) : ""].filter(Boolean).join(" · ");
   };
   return (
-    <view class="items-center gap-3 px-2 py-1">
+    <view
+      class="items-center gap-3 px-2 py-1 rounded-group"
+      style={entry.platform && !group.length ? undefined : tw("hover:bg-raised active:bg-hover")}
+      accessibility={{ role: "button", label: untrack(update).action.name }}
+      onClick={entry.platform && !group.length ? undefined : open}
+    >
       <view class="shrink-0 items-center justify-center" style={{ width: PLACE, height: PLACE }}>
         {() =>
           id() !== undefined && !failed() ? (
@@ -56,7 +84,7 @@ export function UpdateRow({ update }: { update: Accessor<UpdateGroup> }) {
       <view class="flex-col grow min-w-0 gap-0.5">
         <view class="text-label font-medium truncate">{() => update().action.name}</view>
         <view class="text-body text-muted truncate">
-          {() => (failed() ? op()!.error : stage() ? t(stage()) : about())}
+          {() => (failed() ? op()!.error : stage() ? [t(stage()), transferred(op())].filter(Boolean).join(" · ") : about())}
         </view>
       </view>
       {() => {

@@ -61,7 +61,7 @@ fn browse(store: &Store, arg: &Value) {
 }
 
 fn account(store: &Store, topic: &str, arg: &Value) {
-    let profile = |reply: &Value| store.out.send("schelf.profile", reply);
+    let profile = |reply: Value| store.show_profile(reply);
     let current = || result(Ok(invited::state()));
     match topic {
         "schelf.refreshAccount" | "schelf.dismiss" => {
@@ -74,19 +74,19 @@ fn account(store: &Store, topic: &str, arg: &Value) {
             if let Err(error) = refreshed {
                 reply["error"] = json!(error);
             }
-            profile(&reply);
+            profile(reply);
         }
-        "schelf.account" => profile(&current()),
+        "schelf.account" => profile(current()),
         "schelf.signin" => store.out.send("schelf.approval", &result(signin::start())),
         "schelf.poll" => {
             let state = signin::poll(arg.as_u64().unwrap_or(5000));
             if matches!(state, Ok(signin::SignIn::Approved { .. })) {
-                profile(&current());
+                profile(current());
             }
             store.out.send("schelf.signin-state", &result(state));
         }
         "schelf.abort" => signin::cancel(),
-        _ => profile(&result(invited::sign_out())),
+        _ => profile(result(invited::sign_out())),
     }
 }
 
@@ -106,9 +106,6 @@ pub fn start(out: Sender, installer: Option<Installing>, preview: bool) -> impl 
     out.send("schelf.preview", &preview);
     let client = (!preview).then(|| operations::start(out.clone()));
     out.send("schelf.installer", &installer);
-    if !preview && installer.is_none() {
-        out.send("schelf.profile", &result(Ok(invited::state())));
-    }
     out.send(
         "schelf.unavailable",
         &schelf_core::library::system::unavailable(),
@@ -116,6 +113,7 @@ pub fn start(out: Sender, installer: Option<Installing>, preview: bool) -> impl 
     let mut extensions = extensions::start(out.clone(), preview);
     let mut media = media::loader(out.clone());
     let store = Arc::new(Store::new(out, client, installer, preview));
+    store.refresh_profile();
     let policy = policy::follow(store.clone());
 
     let inventory = latest(&store, |store, _: ()| store.take_inventory());
@@ -141,7 +139,7 @@ pub fn start(out: Sender, installer: Option<Installing>, preview: bool) -> impl 
                     let _ = alternatives.send(listing);
                 }
             }
-            "schelf.program" => store.run_program(arg.as_str().unwrap_or_default()),
+            "schelf.program" => store.run_program(&arg),
             "schelf.update" => store.update(&arg),
             _ => store.run(&arg),
         },
@@ -173,6 +171,8 @@ pub fn start(out: Sender, installer: Option<Installing>, preview: bool) -> impl 
             .send("schelf.dashboard", &dashboard::request(&arg))
     });
 
+    let mut drives = None;
+
     move |topic, json| {
         let _following = &policy;
         let Ok(arg) = serde_json::from_str::<Value>(json) else {
@@ -182,6 +182,14 @@ pub fn start(out: Sender, installer: Option<Installing>, preview: bool) -> impl 
         let string = |arg: &Value| arg.as_str().unwrap_or_default().to_owned();
         let _ = match topic {
             "schelf.extensions" => return extensions(arg),
+            "schelf.drives" => {
+                if arg == true {
+                    drives.get_or_insert_with(|| options::watch(store.out.clone()));
+                } else {
+                    drives.take();
+                }
+                return;
+            }
             "schelf.image" | "schelf.tint" | "schelf.clip" => return media(topic, arg),
             "schelf.inventory" => inventory.send(()).ok(),
             "schelf.product" => products.send(string(&arg)).ok(),
@@ -196,7 +204,7 @@ pub fn start(out: Sender, installer: Option<Installing>, preview: bool) -> impl 
             "schelf.inspect" | "schelf.trust" => sources.send(named(arg)).ok(),
             "schelf.dashboard" => dashboard.send(arg).ok(),
             "schelf.refresh" => refreshes.send(arg).ok(),
-            "schelf.launch" => return store.launch(&string(&arg)),
+            "schelf.launch" => return store.launch(&arg),
             "schelf.stop" => return operations::stop(arg.as_u64().unwrap_or_default()),
             "schelf.check" => {
                 let store = store.clone();

@@ -1,7 +1,7 @@
 import { createSignal, textScale } from "@lantharos/adler";
 import type { Item } from "../catalog.ts";
 import { Artwork, saying } from "../browse/tiles.tsx";
-import { cover, picture } from "../store/pictures.ts";
+import { cover, picture } from "../store/media/pictures.ts";
 
 const GAP = 12;
 const HEIGHT = 176;

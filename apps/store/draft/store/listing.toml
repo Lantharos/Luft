@@ -3,7 +3,7 @@ summary = "A text and code editor that remembers where you left off"
 description = "Over a hundred languages, multiple cursors and a Markdown preview, and it remembers where you left off."
 keywords = ["text editor", "notepad", "editor", "code editor", "code", "notes", "plain text", "write", "markdown", "ide", "programming", "gedit", "textedit", "kate", "wordpad"]
 icon = "icon.svg"
-screenshots = ["light.webp", "dark.webp"]
+screenshots = ["light.webp", { file = "dark.webp", scheme = "dark" }]
 categories = ["Utility", "Development"]
 homepage = "https://luft.computer"
 support = "https://github.com/Lantharos/Luft/issues"

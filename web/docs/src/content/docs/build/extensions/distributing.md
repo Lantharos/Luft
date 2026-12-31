@@ -28,6 +28,10 @@ minimum = "1.2"
 inside = true
 ```
 
+### Pictures
+
+Schelf shows the first screenshot in its lists, and beside the name when the extension is featured, which the store picks by itself every week. Make it a close one: on a display set to 200%, the taskbar and whatever your extension adds fill the picture instead of getting lost in a corner. A short `video` in `listing.toml` plays there instead, without sound and from the start again when it ends. The [listing reference](https://schelf.store/docs/listing-toml) has the sizes both can be.
+
 ## Where Luft keeps them
 
 An extension from Schelf is installed by the system for that account only, where nothing but the system can change it: into `/var/lib/luft/extensions/<uid>/<id>/` when the store approved the release to run inside the desktop, otherwise into `/var/lib/luft/sandboxed-extensions/<uid>/<id>/`. Luft doesn't ship extensions of its own; Seasons and the others come from Schelf too. An extension you put in `~/.local/share/luft/extensions/<id>/` yourself runs in a sandbox, and a copy there of one installed from Schelf is ignored.

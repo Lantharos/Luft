@@ -345,17 +345,12 @@ schelf-managed-downloaded = Your organization doesn't allow downloaded apps
 ## Discovery and app management
 
 title-forward = Forward
-discover-picks = Our picks
+discover-suggested = You might like
 discover-desktop = For your desktop
-discover-show = View app
-discover-play = Try it
-discover-stop = Stop preview
+discover-show = View
 product-change-channel = Change channel…
 product-unavailable = No compatible release
 product-unavailable-channel = No compatible release on { $channel }
-feature-magpie = Open photos, films, music and PDFs.
-feature-easel = Edit pictures or sketch on a whiteboard.
-feature-strays = Little companions for your desktop.
 store-preview = Nothing can be changed in this preview
 store-update-group = Update packages
 store-debian = Debian packages

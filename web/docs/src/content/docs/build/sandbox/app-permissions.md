@@ -107,6 +107,10 @@ Schelf reads one catalog from schelf.store: the store's apps, then a mirror of F
 
 A store app's own file decides what installs, and a download whose size or SHA-256 differs from the signed entry is thrown away. AppImages install with the permissions in the signed release. Flathub apps' details still come from Flathub's API, and Fedora apps' from Fedora's repositories. Extensions go through the system instead; [How extensions run](/build/extensions/how-extensions-run/) covers what's checked before one runs inside the desktop.
 
+Anyone who publishes an app can put a video in its listing, so Schelf never decodes one itself. It starts a copy of itself with that one file and the system's own files to read, no network and no other programs in sight, and only takes finished pictures back from it.
+
+What Schelf suggests on its first page follows from the apps you have. It works that out on your computer from the catalog it already has, and the store isn't told.
+
 ### Invited channels
 
 Someone signed in to schelf.store in Schelf has a session the store gave through its device sign-in, kept only in [Luft Keyring](/inside/security/keyring/). For an app they're invited to, Schelf reads `invited/index/v1/apps/<id>/<channel>.json`, which holds the public releases and that channel's, and downloads files under `invited/` with the session. Nothing else gets the session. The listing goes through every check above, with its own `path` and serial, and the system only installs an extension from it when it's signed for one of that extension's paths. When the store answers `403`, the invitation was taken back, so Schelf forgets that channel and goes back to the public listing. When it answers `401`, the sign-in ended: Schelf signs out on this computer, uses the public listing meanwhile and keeps the channel for the next sign-in.

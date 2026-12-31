@@ -1,14 +1,13 @@
 import { createEffect, createMemo, createSignal, post, type Child } from "@lantharos/adler";
 import { Failure, Icon, Loading, Section, Sections, t } from "@luft/kontur";
 import { Pictures, Products } from "../browse/tiles.tsx";
-import { combined, type Collection, type Item, type Section as Place } from "../catalog.ts";
-import { catalogAge, discovery } from "../store/data.ts";
+import type { Item, Section as Place } from "../catalog.ts";
+import { catalogAge, discovery, inventory } from "../store/data.ts";
 import { Picks } from "./picks.tsx";
 import { Spotlight } from "./spotlight.tsx";
 
-const SHOWN = 5;
-const PICKS = ["easel", "heft", "mailman"];
-const DESKTOP = ["Seasons", "Phosphor", "NowPlaying"];
+/** How many suggestions fill their shelf. */
+const SUGGESTIONS = 3;
 const [spotlight, select] = createSignal(0);
 
 interface ShelfProps {
@@ -36,58 +35,50 @@ function Shelf({ title, more, children }: ShelfProps) {
 }
 
 interface DiscoverProps {
-  collection: Collection;
   show: (item: Item) => void;
   go: (section: Place) => void;
 }
 
-export function Discover({ collection, show, go }: DiscoverProps) {
-  const named = (names: string[]) =>
-    names.flatMap((name) => collection.items.filter((item) => item.id === "com.lantharos." + name));
-  const picks = named(PICKS);
-  const desktop = named(DESKTOP);
+export function Discover({ show, go }: DiscoverProps) {
   const ask = () => post("schelf.discover", null);
+  const owned = createMemo(() =>
+    inventory()
+      ?.map(({ key }) => key)
+      .sort()
+      .join("\n"),
+  );
   createEffect(() => {
     catalogAge();
-    ask();
-  });
-  const popular = createMemo(() => combined([], discovery()?.data?.popular.slice(0, SHOWN) ?? []));
-  const updated = createMemo(() => {
-    const seen = new Set([...picks, ...desktop, ...popular()].map((item) => item.id));
-    const fresh = discovery()?.data?.updated.filter((item) => !seen.has(item.id)) ?? [];
-    return combined([], fresh.slice(0, SHOWN));
+    if (owned() !== undefined) ask();
   });
   const state = createMemo(() => {
     const reply = discovery();
     return !reply ? "loading" : reply.data ? "ready" : "failed";
   });
-  return (
-    <Sections>
-      <Spotlight data={collection} show={show} selected={spotlight} select={select} />
-      <Shelf title={t("discover-picks")} more={() => go("apps")}>
-        <Picks items={picks} show={show} />
-      </Shelf>
-      {() =>
-        state() === "ready" ? (
-          <Shelf title={t("title-popular")} more={() => go("popular")}>
-            <Products items={popular} show={show} from={1} rows={1} />
-          </Shelf>
-        ) : state() === "loading" ? (
-          <Loading label={t("title-popular")} />
-        ) : (
-          <Failure title={t("discover-offline")} reason={discovery()?.error} retry={ask} />
-        )
-      }
-      <Shelf title={t("discover-desktop")} more={() => go("extensions")}>
-        <Pictures items={() => desktop} show={show} />
-      </Shelf>
-      {() =>
-        state() === "ready" && (
-          <Shelf title={t("title-updated")} more={() => go("updated")}>
-            <Products items={updated} show={show} rows={1} />
-          </Shelf>
-        )
-      }
-    </Sections>
-  );
+  const front = () => discovery()!.data!;
+  return () => {
+    if (state() === "loading") return <Loading label={t("title-discover")} />;
+    if (state() === "failed") return <Failure title={t("discover-offline")} reason={discovery()?.error} retry={ask} />;
+    return (
+      <Sections>
+        <Spotlight items={() => front().featured} show={show} selected={spotlight} select={select} />
+        {() =>
+          front().suggested.length === SUGGESTIONS && (
+            <Shelf title={t("discover-suggested")} more={() => go("apps")}>
+              <Picks items={front().suggested} show={show} />
+            </Shelf>
+          )
+        }
+        <Shelf title={t("title-popular")} more={() => go("popular")}>
+          <Products items={() => front().popular} show={show} from={1} rows={1} />
+        </Shelf>
+        <Shelf title={t("discover-desktop")} more={() => go("extensions")}>
+          <Pictures items={() => front().desktop} show={show} />
+        </Shelf>
+        <Shelf title={t("title-updated")} more={() => go("updated")}>
+          <Products items={() => front().updated} show={show} rows={1} />
+        </Shelf>
+      </Sections>
+    );
+  };
 }

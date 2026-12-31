@@ -87,10 +87,12 @@ fn screenshot(entry: &Screenshot) -> Toml {
             file,
             caption,
             platform,
+            scheme,
         } => table(vec![
             ("file", Some(file.as_str().into())),
             ("caption", caption.clone().map(Toml::Text)),
             ("platform", platform.clone().map(Toml::Text)),
+            ("scheme", scheme.clone().map(Toml::Text)),
         ]),
     }
 }
@@ -138,6 +140,7 @@ pub fn listing_toml_for(listing: &ListingToml) -> String {
                 .as_ref()
                 .map(|shots| Toml::List(shots.iter().map(screenshot).collect())),
         ),
+        ("video", listing.video.clone().map(Toml::Text)),
         ("listed", listing.listed.map(Toml::Truth)),
         ("indexed", listing.indexed.map(Toml::Truth)),
         ("translations", translations),

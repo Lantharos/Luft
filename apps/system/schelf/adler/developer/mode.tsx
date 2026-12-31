@@ -17,7 +17,7 @@ import {
   textFocused,
 } from "@luft/kontur";
 import type { DashboardApp, DashboardPublisher, Projects } from "./types.ts";
-import { path } from "../store/pictures.ts";
+import { path } from "../store/media/pictures.ts";
 import { SidebarProgress } from "../management/activity.tsx";
 import { Dashboard, type DashboardPage } from "./dashboard.tsx";
 import { reload } from "./change.tsx";

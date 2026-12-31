@@ -25,6 +25,9 @@ const unlisted = (installed: InstalledApp, id: string): CatalogApp => ({
 	summary: installed.summary ?? '',
 	icon: installed.icon,
 	art: null,
+	artDark: null,
+	video: null,
+	brandColor: null,
 	developer: null,
 	package: null
 });
@@ -34,7 +37,7 @@ async function listingFor(installed: InstalledApp | null): Promise<CatalogApp | 
 	if (installed?.source === 'flatpak' && installed.origin === 'flathub') {
 		const found = await store.entry(installed.id).catch(() => null);
 		if (found?.origin === 'flathub') return found;
-		return { id: installed.id, kind: 'app', origin: 'flathub', name: installed.name, summary: installed.summary ?? '', icon: null, art: null, developer: null, package: null };
+		return { id: installed.id, kind: 'app', origin: 'flathub', name: installed.name, summary: installed.summary ?? '', icon: null, art: null, artDark: null, video: null, brandColor: null, developer: null, package: null };
 	}
 	return null;
 }

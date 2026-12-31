@@ -3,7 +3,14 @@ import { t } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
 import { installedRecord, launcher } from "../management/launcher.ts";
 import type { Access } from "../store/access.ts";
-import { details, inventory, sourceName, type Installed, type Product as Page } from "../store/data.ts";
+import {
+  details,
+  inventory,
+  sourceName,
+  type Installed,
+  type Product as Page,
+  type Screenshot,
+} from "../store/data.ts";
 import { confirm } from "../store/review.tsx";
 
 const entities: Record<string, string> = { amp: "&", quot: '"', "#39": "'", apos: "'", lt: "<", gt: ">", nbsp: " " };
@@ -92,12 +99,11 @@ export function createProduct(base: Item) {
     return body === item().summary || body === item().name ? "" : body;
   });
   const screenshots = createMemo(() => {
-    const own = item().screenshots;
-    const urls = own?.length ? own : (page()?.screenshots ?? []).map((shot) => shot.url);
-    const mine = (url: string) => Number(url.endsWith(`/${scheme()}.webp`));
-    return urls
-      .filter((url) => /^(https:\/\/|bundled:)/.test(url))
-      .sort((a, b) => mine(b) - mine(a))
+    const shots = (page()?.screenshots ?? []).filter((shot) => shot.url.startsWith("https://"));
+    const fitting = (shot: Screenshot) => Number((shot.scheme ?? "light") === scheme());
+    return shots
+      .sort((a, b) => fitting(b) - fitting(a))
+      .map((shot) => shot.url)
       .join("\n");
   });
   return {

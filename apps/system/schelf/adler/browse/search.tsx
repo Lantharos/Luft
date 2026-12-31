@@ -1,14 +1,6 @@
 import { apps, createMemo, untrack, type Accessor } from "@lantharos/adler";
 import { Button, colors, Empty, Failure, Loading, t } from "@luft/kontur";
-import {
-  combined,
-  installedItems,
-  matching,
-  searchesInstalled,
-  type Collection,
-  type Item,
-  type Section,
-} from "../catalog.ts";
+import { installedItems, matching, searchesInstalled, type Item, type Section } from "../catalog.ts";
 import { launcher } from "../management/launcher.ts";
 import { inPackages } from "../management/library.ts";
 import { inventory } from "../store/data.ts";
@@ -57,7 +49,6 @@ function Match({ item, show }: { item: Item; show: (item: Item) => void }) {
 interface SearchPageProps {
   section: Section;
   query: Accessor<string>;
-  collection: Collection;
   show: (item: Item) => void;
   searchStore: () => void;
 }
@@ -85,10 +76,8 @@ function createFocus(query: Accessor<string>, found: Accessor<Item[]>, settled: 
   };
 }
 
-function InstalledSearch({ query, collection, show, searchStore }: SearchPageProps) {
-  const installed = createMemo(() =>
-    installedItems(apps(), collection.items, inventory() ?? []).filter((item) => !inPackages(item)),
-  );
+function InstalledSearch({ query, show, searchStore }: SearchPageProps) {
+  const installed = createMemo(() => installedItems(apps(), inventory() ?? []).filter((item) => !inPackages(item)));
   const found = createMemo(() => matching(query(), installed()));
   const none = createMemo(() => !found().length);
   const { others, view } = createFocus(query, found, () => true);
@@ -111,14 +100,12 @@ function InstalledSearch({ query, collection, show, searchStore }: SearchPagePro
     );
 }
 
-function StoreSearch({ section, query, collection, show }: SearchPageProps) {
+function StoreSearch({ section, query, show }: SearchPageProps) {
   const store = createResults(section, query);
   const found = createMemo(() => {
     const needle = query().toLowerCase();
-    const remote = store.current()
-      ? store.items()
-      : store.items().filter(({ name, summary }) => (name + "\n" + summary).toLowerCase().includes(needle));
-    return combined(matching(query(), collection.items), remote);
+    if (store.current()) return store.items();
+    return store.items().filter(({ name, summary }) => (name + "\n" + summary).toLowerCase().includes(needle));
   });
   const { others, view } = createFocus(query, found, () => !store.waiting());
   const none = createMemo(() => !found().length);

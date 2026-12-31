@@ -62,24 +62,39 @@ impl Sandbox {
         program: &str,
         arguments: &[String],
     ) -> io::Result<Command> {
-        let (filter, mut writer) = io::pipe()?;
-        writer.write_all(&seccomp::no_new_namespaces())?;
-        drop(writer);
-        let mut command = Command::new("bwrap");
-        command.args(base_arguments());
-        if program.starts_with('/') && !program.starts_with("/usr/") {
-            command.args(["--ro-bind", program, program]);
-        }
-        command
-            .arg("--ro-bind")
-            .args([input, input])
-            .arg("--bind")
-            .args([&self.folder, &self.folder])
-            .args(["--seccomp", "0", "--", program])
-            .args(arguments)
-            .stdin(filter);
-        Ok(command)
+        let folder = &self.folder;
+        isolated(input, program, |command| {
+            command.arg("--bind").args([folder, folder]);
+        })
+        .map(|mut command| {
+            command.args(arguments);
+            command
+        })
     }
+}
+
+/// Runs a program that has to deal with a file someone else made, where it can
+/// read that file and the system but reach nothing of yours, the network or
+/// another program. Its standard input is taken.
+pub fn confined(input: &Path, program: &str) -> io::Result<Command> {
+    isolated(input, program, |_| {})
+}
+
+fn isolated(input: &Path, program: &str, more: impl FnOnce(&mut Command)) -> io::Result<Command> {
+    let (filter, mut writer) = io::pipe()?;
+    writer.write_all(&seccomp::no_new_namespaces())?;
+    drop(writer);
+    let mut command = Command::new("bwrap");
+    command.args(base_arguments());
+    if program.starts_with('/') && !program.starts_with("/usr/") {
+        command.args(["--ro-bind", program, program]);
+    }
+    command.arg("--ro-bind").args([input, input]);
+    more(&mut command);
+    command
+        .args(["--seccomp", "0", "--", program])
+        .stdin(filter);
+    Ok(command)
 }
 
 impl Drop for Sandbox {

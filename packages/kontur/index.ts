@@ -3,7 +3,7 @@ import "./theme/appearance.ts";
 export { colors, paletteColor } from "./theme/colors.ts";
 export { bytes, formats, language, percent, percentPoints, t } from "./theme/locale.ts";
 export { materials } from "./theme/materials.ts";
-export { washOf } from "./theme/wash.ts";
+export { deepOf, washOf } from "./theme/wash.ts";
 export { enter, press, squeeze, type Transition } from "./theme/motion.ts";
 
 export { ColorDialog } from "./color/dialog.tsx";

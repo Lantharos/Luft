@@ -3,7 +3,7 @@ summary = "Play sounds into games and calls, with your voice still coming throug
 description = "Gives your computer a second microphone called Soundboard that carries your voice and your sounds together. Pick it in a game or a call, then play sounds from a grid of tiles or with hotkeys that work while the game has focus."
 keywords = ["soundboard", "sound board", "sound effects", "sfx", "sounds", "meme sounds", "virtual microphone", "virtual mic", "voicemod", "soundux", "discord", "hotkeys", "push to play"]
 icon = "icon.svg"
-screenshots = ["light.webp", "dark.webp"]
+screenshots = ["light.webp", { file = "dark.webp", scheme = "dark" }]
 categories = ["AudioVideo", "Utility"]
 homepage = "https://luft.computer"
 support = "https://github.com/Lantharos/Luft/issues"

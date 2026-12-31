@@ -225,11 +225,8 @@ export function Account({ show, session }: { session: DeveloperSession; show: (i
                                 id: invite.app,
                                 name: invite.name,
                                 summary: invite.channel,
-                                description: "",
                                 icon: "",
                                 kind: "app",
-                                categories: [],
-                                keywords: [],
                               })
                             }
                           />

@@ -1,11 +1,11 @@
 import { createEffect, feed, untrack } from "@lantharos/adler";
-import { installedItems, type Item, type Page } from "../catalog.ts";
+import { installedItems, type Page } from "../catalog.ts";
 import { reviewAccess } from "../management/preferences.tsx";
 import { dialogOpen } from "@luft/kontur";
 import { chooseLibrary } from "../management/library.ts";
 import { inventory } from "./data.ts";
 
-export function route(visit: (destination: Page) => void, items: Item[]) {
+export function route(visit: (destination: Page) => void) {
   const link = feed<{ target: string }>("schelf.route");
   let handled: ReturnType<typeof link>;
   createEffect(() => {
@@ -29,19 +29,9 @@ export function route(visit: (destination: Page) => void, items: Item[]) {
       const records = inventory();
       if (!records) return;
       const record = records.find((app) => app.listing === id);
-      const product = record ? installedItems([], items, [record])[0] : items.find((item) => item.id === id);
       return open({
         section: "discover",
-        product: product ?? {
-          id,
-          name: id,
-          summary: "",
-          icon: "",
-          kind: "app",
-          description: "",
-          categories: [],
-          keywords: [],
-        },
+        product: record ? installedItems([], [record])[0] : { id, name: id, summary: "", icon: "", kind: "app" },
       });
     }
     const delimiter = target.indexOf("?");
@@ -57,7 +47,7 @@ export function route(visit: (destination: Page) => void, items: Item[]) {
           (action === "full-access" ? records.find((item) => item.source === "flatpak" && item.id === id) : undefined));
     handled = request;
     if (!record) return;
-    open({ section: "installed", product: installedItems([], items, [record])[0] });
+    open({ section: "installed", product: installedItems([], [record])[0] });
     if (action !== "app") reviewAccess(record, action === "full-access");
   });
 }

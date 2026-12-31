@@ -30,24 +30,20 @@ export interface Item {
   id: string;
   name: string;
   summary: string;
-  description: string;
-  categories: string[];
-  keywords: string[];
   icon: string;
   kind: "app" | "extension" | "installed";
   origin?: string;
   developer?: string;
   package?: string;
   record?: string;
-  licence?: string;
-  screenshots?: string[];
-}
-
-export interface Collection {
-  items: Item[];
-  backgrounds: string;
-  packs: string;
-  dock: string[];
+  description?: string;
+  categories?: string[];
+  keywords?: string[];
+  /** Its first screenshot, and the first in dark colours. */
+  art?: string;
+  artDark?: string;
+  video?: string;
+  brandColor?: string;
 }
 
 export interface Page {
@@ -70,35 +66,28 @@ export function pageTitle(page: Page): string | null {
   return t(page.section in primary ? `title-${page.section}` : `category-${page.section}`);
 }
 
-export function installedItems(apps: AppInfo[], store: Item[], records: Installed[]): Item[] {
-  const catalog = new Map(store.map((item) => [item.id, item]));
-  const entries: Item[] = apps
+export function installedItems(apps: AppInfo[], records: Installed[]): Item[] {
+  const entries = apps
     .filter((app) => app.launchable)
-    .map(
-      (app) =>
-        catalog.get(app.id) ?? {
-          id: app.id,
-          name: app.name,
-          summary: app.genericName || app.description,
-          description: app.description,
-          categories: app.categories,
-          keywords: app.keywords,
-          icon: app.icon,
-          kind: "installed",
-        },
-    );
+    .map((app): Item => ({
+      id: app.id,
+      name: app.name,
+      summary: app.genericName || app.description,
+      description: app.description,
+      categories: app.categories,
+      keywords: app.keywords,
+      icon: app.icon,
+      kind: "installed",
+    }));
   const byId = new Map(entries.map((item) => [item.id, item]));
   for (const record of records) {
     const system = record.source === "system";
     const id = system ? record.id : (record.listing ?? desktop(record));
-    const match = system ? undefined : (catalog.get(id) ?? byId.get(desktop(record)));
+    const match = system ? undefined : byId.get(desktop(record));
     if (!system) byId.delete(desktop(record));
     byId.set(record.key, {
       name: record.name,
       summary: record.summary ?? record.origin,
-      description: "",
-      categories: [],
-      keywords: [],
       icon: record.icon ?? "",
       ...match,
       id,
@@ -109,10 +98,8 @@ export function installedItems(apps: AppInfo[], store: Item[], records: Installe
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function results(section: Section, items: Item[]): Item[] {
-  if (section === "extensions") return items.filter((item) => item.kind === "extension");
-  if (section === "apps") return items.filter((item) => item.kind === "app");
-  return items.filter((item) => item.categories.some((category) => category.toLowerCase() === section));
+export function inCategory(section: Section, items: Item[]) {
+  return items.filter((item) => item.categories?.some((category) => category.toLowerCase() === section));
 }
 
 /** Whether a search from there looks through what’s installed instead of the store. */
@@ -126,17 +113,7 @@ export function matching(query: string, items: Item[]) {
   for (const item of items) {
     if (item.name.toLowerCase() === needle) exact.push(item);
     else if (matches(item.name)) named.push(item);
-    else if (matches(item.summary) || matches(item.id) || item.keywords.some(matches)) related.push(item);
+    else if (matches(item.summary) || matches(item.id) || item.keywords?.some(matches)) related.push(item);
   }
   return [...exact, ...named, ...related];
-}
-
-export function combined(local: Item[], remote: Item[]) {
-  const merged = new Map(local.map((item) => [item.id, item]));
-  for (const entry of remote) {
-    const existing = merged.get(entry.id);
-    if (existing?.kind === "installed") continue;
-    merged.set(entry.id, { ...entry, keywords: [], categories: [], description: "", ...existing });
-  }
-  return [...merged.values()];
 }

@@ -18,27 +18,29 @@ use crate::setup::workflow::listing_toml_for;
 use crate::ui::output::{blank, done, emit, field, note, title};
 use crate::ui::{OK, USAGE};
 
-/// A picture of the store page, saved under the listing folder.
-pub struct Image {
+/// A picture or video of the store page, saved under the listing folder.
+pub struct Media {
     pub path: String,
     pub bytes: Vec<u8>,
 }
 
-fn image(
-    fetch: &dyn Fn(&str) -> std::result::Result<Vec<u8>, String>,
-    url: &str,
-    name: &str,
-) -> Result<Image> {
-    let bytes = fetch(url).map_err(|status| {
+type Fetch<'a> = &'a dyn Fn(&str) -> std::result::Result<Vec<u8>, String>;
+
+fn fetched(fetch: Fetch, url: &str) -> Result<Vec<u8>> {
+    fetch(url).map_err(|status| {
         Error::hinted(
             format!("Couldn't download {url}"),
             format!("It answered {status}."),
             crate::ui::FAILED,
         )
-    })?;
+    })
+}
+
+fn image(fetch: Fetch, url: &str, name: &str) -> Result<Media> {
+    let bytes = fetched(fetch, url)?;
     let sniffed = sniff_image(&bytes, true)
         .ok_or_else(|| Error::failure(format!("{url} isn't a PNG, JPEG, WebP or SVG")))?;
-    Ok(Image {
+    Ok(Media {
         path: format!("{name}.{}", sniffed.extension),
         bytes,
     })
@@ -60,10 +62,7 @@ fn words(value: &Value) -> Option<Vec<String>> {
 }
 
 /// The store page as the dashboard has it, as listing.toml and its pictures.
-pub fn listing_of(
-    settings: &Value,
-    fetch: &dyn Fn(&str) -> std::result::Result<Vec<u8>, String>,
-) -> Result<(ListingToml, Vec<Image>)> {
+pub fn listing_of(settings: &Value, fetch: Fetch) -> Result<(ListingToml, Vec<Media>)> {
     let languages = settings["listing"].as_object().cloned().unwrap_or_default();
     let english = languages
         .get("en")
@@ -87,18 +86,28 @@ pub fn listing_of(
         .iter()
         .zip(items(&settings["screenshots"]))
         .map(|(saved, shot)| {
-            let (caption, platform) = (given(&shot["caption"]), given(&shot["platform"]));
-            if caption.is_none() && platform.is_none() {
+            let [caption, platform, scheme] =
+                ["caption", "platform", "scheme"].map(|key| given(&shot[key]));
+            if caption.is_none() && platform.is_none() && scheme.is_none() {
                 Screenshot::File(saved.path.clone())
             } else {
                 Screenshot::Described {
                     file: saved.path.clone(),
                     caption,
                     platform,
+                    scheme,
                 }
             }
         })
         .collect();
+    let video = given(&meta["video"])
+        .map(|url| {
+            Ok::<_, Error>(Media {
+                path: "video.webm".to_owned(),
+                bytes: fetched(fetch, &url)?,
+            })
+        })
+        .transpose()?;
     let app = &settings["app"];
     let translations: BTreeMap<String, Translation> = languages
         .iter()
@@ -132,11 +141,15 @@ pub fn listing_of(
         brand_color: given(&meta["brand_color"]),
         icon: icon.as_ref().map(|icon| icon.path.clone()),
         screenshots: (!screenshots.is_empty()).then_some(screenshots),
+        video: video.as_ref().map(|video| video.path.clone()),
         listed: listed.then_some(true),
         indexed: indexed.then_some(true),
         translations: (!translations.is_empty()).then_some(translations),
     };
-    Ok((listing, icon.into_iter().chain(shots).collect()))
+    Ok((
+        listing,
+        icon.into_iter().chain(shots).chain(video).collect(),
+    ))
 }
 
 #[derive(Serialize)]
@@ -208,7 +221,7 @@ fn pull(args: &mut Args) -> Result<i32> {
 pub const VERBS: [Verb; 1] = [Verb {
     name: "pull",
     usage: "pull [--force]",
-    about: "Write the store page as it is now into listing.toml, with its icon and screenshots",
+    about: "Write the store page as it is now into listing.toml, with its icon, screenshots and video",
     run: pull,
 }];
 
@@ -266,6 +279,7 @@ mod tests {
                     file: "screenshots/1.svg".into(),
                     caption: Some("The editor".into()),
                     platform: None,
+                    scheme: None,
                 }]),
                 indexed: Some(true),
                 translations: Some(BTreeMap::from([(

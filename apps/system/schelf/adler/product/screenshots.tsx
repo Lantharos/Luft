@@ -1,6 +1,6 @@
 import { createMemo, createSignal, onKey, type Accessor } from "@lantharos/adler";
 import { colors, DialogSurface, Icon, IconButton, openDialog, Spinner, Strip, t } from "@luft/kontur";
-import { picture } from "../store/pictures.ts";
+import { picture } from "../store/media/pictures.ts";
 
 const TALL = 400;
 const TALLEST = 520;

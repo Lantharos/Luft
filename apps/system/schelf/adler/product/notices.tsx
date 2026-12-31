@@ -1,6 +1,6 @@
 import type { Child } from "@lantharos/adler";
 import { Button, colors, Icon, t } from "@luft/kontur";
-import { combined, type Item } from "../catalog.ts";
+import type { Item } from "../catalog.ts";
 import { beingWorkedOn } from "../management/activity.tsx";
 import { locked } from "../permissions/policy.tsx";
 import { checking } from "../store/actions.ts";
@@ -53,12 +53,7 @@ function availability(product: Product, show: (item: Item) => void) {
         icon="arrow-right-left"
         title={t("app-replaced", { name: next.app.name })}
         detail={next.note}
-        action={
-          <Button
-            label={t("app-replaced-open", { name: next.app.name })}
-            onClick={() => show(combined([], [next.app])[0]!)}
-          />
-        }
+        action={<Button label={t("app-replaced-open", { name: next.app.name })} onClick={() => show(next.app)} />}
       />
     ) : (
       withdrawn && <Notice icon="circle-minus" title={t("app-withdrawn")} />

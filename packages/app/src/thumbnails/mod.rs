@@ -27,6 +27,7 @@ use child::Cancellation;
 use generate::Ready;
 pub use generate::preview;
 pub use raster::dimensions;
+pub use sandbox::confined;
 use specta::Type;
 use system::Registry;
 

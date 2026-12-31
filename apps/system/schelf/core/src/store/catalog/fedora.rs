@@ -79,6 +79,10 @@ impl Component {
             summary: self.summary,
             icon: Some(icon),
             art: None,
+            art_dark: None,
+            video: None,
+            brand_color: None,
+            keywords: Vec::new(),
             categories: self.categories,
             publisher: Some(Publisher {
                 name: self.developer,

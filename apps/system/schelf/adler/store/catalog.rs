@@ -1,9 +1,10 @@
 use luft_software::system::catalog::Repositories;
 use schelf_core::catalog::{fedora, flathub};
+use schelf_core::library::InstalledApp;
 use schelf_core::operations::Job;
 use schelf_core::store::{
     self,
-    catalog::{self, CatalogApp, Collection, Origin},
+    catalog::{self, CatalogApp, Collection, Front, Origin},
     install::Consent,
 };
 use serde_json::{Value, json};
@@ -27,10 +28,15 @@ pub fn browse(section: &str, query: &str) -> Result<Vec<CatalogApp>, String> {
     })
 }
 
-pub fn discover() -> Result<Value, String> {
-    let entries = catalog::current()?;
-    let first = |list| entries.collection(list, Some(18));
-    Ok(json!({"popular":first(Collection::Popular),"updated":first(Collection::Updated)}))
+/// The first page, for a computer with these apps.
+pub fn front(apps: &[InstalledApp]) -> Result<Front, String> {
+    let ids = apps
+        .iter()
+        .flat_map(|app| [Some(&app.id), app.listing.as_ref()])
+        .flatten()
+        .map(|id| id.to_lowercase())
+        .collect();
+    Ok(catalog::current()?.front(&ids))
 }
 
 fn store_page(id: &str) -> Result<(Value, Option<Job>), String> {

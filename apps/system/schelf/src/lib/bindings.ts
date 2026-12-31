@@ -402,8 +402,13 @@ export type CatalogApp = {
 	name: string,
 	summary: string,
 	icon: string | null,
-	/**  An extension's wide picture, cut from its first screenshot. */
+	/**  Its first screenshot. */
 	art: string | null,
+	/**  The first screenshot of it in dark colours. */
+	artDark: string | null,
+	/**  A short clip of it at work. */
+	video: string | null,
+	brandColor: string | null,
 	developer: string | null,
 	package: string | null,
 };
@@ -980,6 +985,8 @@ export type ScreenLockPolicy = {
 export type Screenshot = {
 	url: string,
 	caption: string | null,
+	/**  Whether it shows the app in `light` or `dark` colours, when it says. */
+	scheme: string | null,
 };
 
 export type Setting = { setting: "allowed"; value: boolean } | { setting: "banners"; value: boolean } | { setting: "lockScreen"; value: boolean } | { setting: "detailsOnLockScreen"; value: boolean } | { setting: "sound"; value: string } | { setting: "duringDoNotDisturb"; value: string } | { setting: "keptInList"; value: boolean };

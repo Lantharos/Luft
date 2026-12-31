@@ -1,6 +1,6 @@
 import { app, feed, launch, post } from "@lantharos/adler";
 import { Button, t } from "@luft/kontur";
-import { combined, type Item } from "../catalog.ts";
+import type { Item } from "../catalog.ts";
 import { locked, Managed } from "../permissions/policy.tsx";
 import { confirm } from "../store/review.tsx";
 import { desktop, inventory, preview, type Product } from "../store/data.ts";
@@ -45,7 +45,7 @@ export function Listing({ page, version, show }: { page: Alternative; version?: 
       <view
         class="flex-col grow min-w-0 py-2 px-2 gap-1 rounded-row hover:bg-hover"
         accessibility={{ role: "button", label: item.name }}
-        onClick={() => show(combined([], [item])[0]!)}
+        onClick={() => show(item)}
       >
         <view class="font-semibold text-label">{item.name}</view>
         <view class="text-body text-muted">{fact}</view>

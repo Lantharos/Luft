@@ -2,7 +2,7 @@ import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
 import { colors, createTooltip, Icon, washOf } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
 import { launcher } from "../management/launcher.ts";
-import { cover, path, picture, tint } from "../store/pictures.ts";
+import { cover, path, tint } from "../store/media/pictures.ts";
 import { Columns } from "./columns.tsx";
 
 export interface ListingProps {
@@ -132,35 +132,26 @@ export function Products({ items, show, from, large, rows }: ProductsProps) {
   );
 }
 
-/** Where a screenshot of a whole desktop shows what it’s about, and how close to look. */
-const views: Record<string, [x: number, y: number, zoom: number]> = {
-  Focus: [0.9, 0.86, 2.9],
-  NowPlaying: [0.86, 1, 3],
-  Soundscapes: [0.85, 0.28, 2.1],
-  Strays: [1, 0.9, 3.2],
-  Visualizer: [0.5, 1, 1.5],
-};
+/** The shape of a screen, which most pictures of a desktop have. */
+export const SCREEN = 1.6;
 
 function Pictured({ item, show }: ItemProps) {
   const wash = washed(item);
-  const shot = () => cover(item);
+  const [width, resize] = createSignal(0);
   return (
     <view
       class="grow flex-col rounded-group overflow-hidden bg-raised hover:bg-hover active:bg-selected"
       accessibility={{ role: "button", label: item.name }}
       onClick={() => show(item)}
+      onLayout={(span) => resize(span)}
     >
       <view
-        class="h-[150px] items-center justify-center overflow-hidden"
-        style={() => ({ background: wash().background })}
+        class="items-center justify-center"
+        style={() => ({ height: Math.round(width() / SCREEN), background: wash().background })}
       >
         {() => {
-          const url = shot();
-          return url ? (
-            <Closeup url={url} view={views[item.id.split(".").at(-1)!]} />
-          ) : (
-            <Artwork item={item} size={76} />
-          );
+          const url = cover(item);
+          return url ? <image class="size-full" src={path(url)} fit="cover" /> : <Artwork item={item} size={76} />;
         }}
       </view>
       <view class="items-center gap-3 px-4 py-3.5">
@@ -171,32 +162,6 @@ function Pictured({ item, show }: ItemProps) {
         </view>
         <Installed item={item} />
       </view>
-    </view>
-  );
-}
-
-function Closeup({ url, view: [x, y, zoom] = [0.5, 0.5, 1] }: { url: string; view?: [number, number, number] }) {
-  const [room, resize] = createSignal<[width: number, height: number]>([0, 0]);
-  const shot = picture(url);
-  return (
-    <view class="absolute inset-0" onLayout={(width, height) => resize([width, height])}>
-      {() => {
-        const [width, height] = room();
-        const loaded = shot();
-        if (!width || !loaded?.size) return null;
-        const scale = Math.max(width / loaded.size[0], height / loaded.size[1]) * zoom;
-        const [wide, tall] = [loaded.size[0] * scale, loaded.size[1] * scale];
-        const start = (at: number, whole: number, shown: number) =>
-          Math.min(0, Math.max(shown - whole, shown / 2 - at * whole));
-        return (
-          <image
-            class="absolute"
-            style={{ inset: [start(y, tall, height), null, null, start(x, wide, width)], width: wide, height: tall }}
-            src={loaded.path}
-            fit="cover"
-          />
-        );
-      }}
     </view>
   );
 }

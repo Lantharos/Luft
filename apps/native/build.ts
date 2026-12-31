@@ -1,4 +1,3 @@
-import { collection } from "./collection";
 import { rows } from "../system/settings/adler/shell/rows";
 import { Catalog } from "../../packages/i18n/src/core";
 import { tailwind } from "@lantharos/adler/tailwind";
@@ -29,7 +28,6 @@ const result = await Bun.build({
   define: {
     settingsRows: JSON.stringify(await searchRows()),
     mochi: JSON.stringify(await symbols()),
-    schelfCollection: JSON.stringify(await collection(outdir)),
   },
   plugins: [tailwind({ colors, text, radii })],
 });

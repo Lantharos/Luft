@@ -18,7 +18,6 @@ mod lane;
 mod media;
 pub mod operations;
 mod state;
-mod tint;
 
 use std::sync::Arc;
 
@@ -32,6 +31,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 
 use lane::{latest, ordered};
+pub use media::decoding;
 use state::Store;
 
 fn result(value: Result<impl Serialize, String>) -> Value {
@@ -114,7 +114,7 @@ pub fn start(out: Sender, installer: Option<Installing>, preview: bool) -> impl 
         &schelf_core::library::system::unavailable(),
     );
     let mut extensions = extensions::start(out.clone(), preview);
-    let mut image = media::loader(out.clone());
+    let mut media = media::loader(out.clone());
     let store = Arc::new(Store::new(out, client, installer, preview));
     let policy = policy::follow(store.clone());
 
@@ -124,11 +124,7 @@ pub fn start(out: Sender, installer: Option<Installing>, preview: bool) -> impl 
     let alternatives = latest(&store, |store, (plan, id): (String, String)| {
         store.offer_listing(plan, &id)
     });
-    let discovery = latest(&store, |store, _: ()| {
-        store
-            .out
-            .send("schelf.discovery", &result(catalog::discover()))
-    });
+    let discovery = latest(&store, |store, _: ()| store.show_front());
     let refreshes = ordered(&store, |store, catalog: Value| refresh(store, &catalog));
     let settings = ordered(&store, |store, (topic, arg): (String, Value)| {
         match topic.as_str() {
@@ -186,7 +182,7 @@ pub fn start(out: Sender, installer: Option<Installing>, preview: bool) -> impl 
         let string = |arg: &Value| arg.as_str().unwrap_or_default().to_owned();
         let _ = match topic {
             "schelf.extensions" => return extensions(arg),
-            "schelf.image" | "schelf.tint" => return image(topic, string(&arg)),
+            "schelf.image" | "schelf.tint" | "schelf.clip" => return media(topic, arg),
             "schelf.inventory" => inventory.send(()).ok(),
             "schelf.product" => products.send(string(&arg)).ok(),
             "schelf.discover" => discovery.send(()).ok(),

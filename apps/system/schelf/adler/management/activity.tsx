@@ -299,11 +299,8 @@ function Closed({ name, error, data, show, close }: Response<Failure> & ClosedPr
       package: name,
       origin: "fedora",
       kind: "app",
-      description: "",
       summary: "",
       icon: "",
-      keywords: [],
-      categories: [],
     });
   };
   return (

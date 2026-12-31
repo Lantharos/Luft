@@ -17,7 +17,7 @@ import { beingWorkedOn } from "../management/activity.tsx";
 import { locked } from "../permissions/policy.tsx";
 import { check, checking, enqueue, found } from "../store/actions.ts";
 import { preview } from "../store/data.ts";
-import { path } from "../store/pictures.ts";
+import { path } from "../store/media/pictures.ts";
 import { Fan } from "./fan.tsx";
 import { updates, type UpdateGroup } from "./model.ts";
 import { iconOf, UpdateRow } from "./row.tsx";

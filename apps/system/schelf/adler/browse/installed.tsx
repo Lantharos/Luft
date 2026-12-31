@@ -10,7 +10,7 @@ import {
   t,
   type MenuItem,
 } from "@luft/kontur";
-import { installedItems, type Collection, type Item } from "../catalog.ts";
+import { installedItems, type Item } from "../catalog.ts";
 import { extensionStatus, watchExtensions } from "../extensions/state.tsx";
 import { ActivityFor } from "../management/activity.tsx";
 import { InstalledExtensions } from "../management/extensions.tsx";
@@ -89,13 +89,12 @@ export function InstalledTiles({ items, show, plain = false }: ListingProps & { 
 }
 
 interface LibraryPageProps {
-  collection: Collection;
   show: (item: Item) => void;
   configure: (extension: string) => void;
 }
 
-export function LibraryPage({ collection, show, configure }: LibraryPageProps) {
-  const installed = createMemo(() => installedItems(apps(), collection.items, inventory() ?? []));
+export function LibraryPage({ show, configure }: LibraryPageProps) {
+  const installed = createMemo(() => installedItems(apps(), inventory() ?? []));
   const { items, formats, kind, filter, summary } = createLibrary(installed);
   const none = createMemo(() => !items().length);
   const inExtensions = createMemo(() => librarySection() === "extensions");

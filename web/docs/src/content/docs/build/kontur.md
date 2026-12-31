@@ -62,7 +62,7 @@ A page is a `Sections` with a `Section` for each topic. Settings are tiles, laid
 - **A round icon can be switched, a square one opens something.** The tiles do this on their own, so pick the tile and the icon follows.
 - **Draw what a setting does.** `NavTile`, `ToggleTile` and `SelectTile` take a `picture`. Give round things in a drawing the `round` style, so they stay round with square corners on.
 - **Show pictures in a `Strip`.** Large ones, such as screenshots, sit side by side and move with a sideways scroll, the keyboard or the arrows that show on hover. Set `bleed` to the page's margin to let them run to the window's edge.
-- **Colour a tile after its icon.** `washOf` turns a hue into a calm background with its hover and pressed colours, for light and dark.
+- **Colour a tile after its icon.** `washOf` turns a hue into a calm background with its hover and pressed colours, for light and dark. `deepOf` makes a dark one from a brand colour, for white text.
 - **Rows are for lists and forms.** Put paired devices, installed apps and the fields of a dialog in a `Group` of `Row`, `LinkRow`, `SwitchRow`, `SelectRow`, `FieldRow` or `ValueRow`.
 - **Commands ask for more with an ellipsis.** That's how **Add a device…** differs from a link to a page.
 - **Every page has the same three states.** `Empty` when there's nothing to list, `Loading` while it's on its way and `Failure` with a way to try again. Give `Failure` the system's own message as its `reason`, and it goes behind a **Details** button.

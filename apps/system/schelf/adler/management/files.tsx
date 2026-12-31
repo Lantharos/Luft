@@ -412,9 +412,6 @@ function Page({ file, show }: { file: Opened; show: (item: Item) => void }) {
                       name: alternate.name,
                       summary: alternate.summary ?? "",
                       icon: alternate.icon ?? "",
-                      description: "",
-                      keywords: [],
-                      categories: [],
                     })
                   }
                 />

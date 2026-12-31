@@ -4,6 +4,7 @@ mod bridge;
 mod locale;
 mod palette;
 mod session;
+pub mod video;
 
 use adler::{AppOptions, Interface, Role};
 

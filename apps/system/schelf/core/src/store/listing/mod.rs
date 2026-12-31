@@ -39,6 +39,8 @@ struct Text {
 pub struct Screenshot {
     pub url: String,
     pub caption: Option<String>,
+    /// Whether it shows the app in `light` or `dark` colours, when it says.
+    pub scheme: Option<String>,
 }
 
 /// The app schelf.store says takes this one's place.

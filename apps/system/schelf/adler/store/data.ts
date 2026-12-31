@@ -24,6 +24,10 @@ export interface Installed {
   commands: string[];
   services: { unit: string; on: boolean }[];
 }
+export interface Screenshot {
+  url: string;
+  scheme?: "light" | "dark" | null;
+}
 export interface Product extends Access {
   listing?: Item;
   name?: string;
@@ -52,7 +56,7 @@ export interface Product extends Access {
   choice?: string;
   choices?: string[];
   invited?: string[];
-  screenshots?: { url: string }[];
+  screenshots?: Screenshot[];
   version?: string;
   size?: number;
   plan?: string;
@@ -65,7 +69,9 @@ export interface Response<T> {
 export const preview = feed<boolean>("schelf.preview");
 export const inventory = feed<Installed[]>("schelf.library");
 export const details = feed<Response<Product> & { id: string }>("schelf.detail");
-export const discovery = feed<Response<{ popular: Item[]; updated: Item[] }>>("schelf.discovery");
+/** What the first page of the store shows. */
+type Front = Record<"featured" | "suggested" | "popular" | "desktop" | "updated", Item[]>;
+export const discovery = feed<Response<Front>>("schelf.discovery");
 
 const [catalog, renew] = createSignal(0);
 /** Counts up each time a newer list of apps arrives. */

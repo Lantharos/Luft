@@ -102,6 +102,11 @@ pub fn config_bundle(root: &Path, schelf_toml: &Path) -> Result<ConfigBundle> {
                 .enumerate()
                 .map(|(index, shot)| (shot.file().to_owned(), format!("screenshots.{index}"))),
         )
+        .chain(
+            page.video
+                .iter()
+                .map(|video| (video.clone(), "video".to_owned())),
+        )
         .collect();
     let read: Vec<std::result::Result<(ConfigMedia, PathBuf), ConfigIssue>> =
         map_limit(&entries, CONCURRENCY, |(file, key)| {

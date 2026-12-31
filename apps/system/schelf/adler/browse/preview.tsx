@@ -3,7 +3,7 @@ import { colors, enter } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
 import { Actions } from "../product/header.tsx";
 import { createProduct } from "../product/model.ts";
-import { picture } from "../store/pictures.ts";
+import { picture } from "../store/media/pictures.ts";
 import { Artwork, washed } from "./tiles.tsx";
 
 const SHORTEST = 430;

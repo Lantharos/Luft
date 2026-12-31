@@ -5,47 +5,13 @@ use std::time::Duration;
 use gio::glib;
 use gstreamer::{self as gst, ClockTime, MessageView, State, prelude::*};
 use gstreamer_app::{AppSink, AppSinkCallbacks};
-use gstreamer_video::{VideoFrameRef, VideoInfo, prelude::*};
+use luft_native::video::{caps, image};
 
 use super::{FRAME, Request, Sender};
-
-fn image(sample: gst::Sample) -> Result<adler::Image, gst::FlowError> {
-    let error = gst::FlowError::Error;
-    let info = VideoInfo::from_caps(sample.caps().ok_or(error)?).map_err(|_| error)?;
-    let view = VideoFrameRef::from_buffer_ref_readable(sample.buffer().ok_or(error)?, &info)
-        .map_err(|_| error)?;
-    let row = view.width() as usize * 4;
-    let stride = usize::try_from(view.plane_stride()[0]).map_err(|_| error)?;
-    let data = view.plane_data(0).map_err(|_| error)?;
-    let len = row * view.height() as usize;
-    let pixels = if stride == row {
-        std::sync::Arc::from(&data[..len])
-    } else {
-        let mut packed = Vec::with_capacity(len);
-        for line in data.chunks(stride).take(view.height() as usize) {
-            packed.extend_from_slice(&line[..row]);
-        }
-        packed.into()
-    };
-    Ok(adler::Image::from_premultiplied_arc(
-        view.width(),
-        view.height(),
-        pixels,
-    ))
-}
 
 fn frame(sample: gst::Sample, out: &Sender) -> Result<gst::FlowSuccess, gst::FlowError> {
     out.frame(FRAME, Some(image(sample)?));
     Ok(gst::FlowSuccess::Ok)
-}
-
-fn caps(width: i32, height: i32) -> gst::Caps {
-    gst::Caps::builder("video/x-raw")
-        .field("format", "RGBA")
-        .field("pixel-aspect-ratio", gst::Fraction::new(1, 1))
-        .field("width", gst::IntRange::<i32>::new(1, width))
-        .field("height", gst::IntRange::<i32>::new(1, height))
-        .build()
 }
 
 #[derive(Default)]

@@ -66,9 +66,6 @@ export function createLibrary(installed: Accessor<Item[]>) {
         kind: "extension",
         icon: "",
         summary: "",
-        description: "",
-        keywords: [],
-        categories: [],
       }));
     return [...items, ...others].sort((a, b) => a.name.localeCompare(b.name));
   });

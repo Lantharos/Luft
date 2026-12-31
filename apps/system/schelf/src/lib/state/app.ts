@@ -45,7 +45,7 @@ async function unlisted(id: string): Promise<CatalogApp | null> {
 	if (!details) return null;
 	const { kind, name, summary, icon, developer, screenshots } = details;
 	const art = kind === 'extension' ? (screenshots[0]?.url ?? null) : null;
-	return { id: details.id, kind, origin: 'schelf', name, summary, icon, art, developer, package: null };
+	return { id: details.id, kind, origin: 'schelf', name, summary, icon, art, artDark: null, video: null, brandColor: null, developer, package: null };
 }
 
 export async function openListing(id: string) {

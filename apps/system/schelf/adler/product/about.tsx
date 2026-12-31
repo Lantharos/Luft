@@ -173,7 +173,7 @@ function Facts({ product, close }: { product: Product; close: () => void }) {
   const item = product.item();
   const record = product.record();
   const facts: [title: string, value: string | undefined][] = [
-    ["app-license", product.page()?.license ?? item.licence],
+    ["app-license", product.page()?.license],
     [
       "app-source",
       record?.source === "flatpak" && record.installation
@@ -221,7 +221,7 @@ function More({ product, go, source }: AboutProps & { source: Accessor<boolean> 
     const news = page?.version && notes ? t("app-whats-new", { version: page.version }) : undefined;
     const group = product
       .item()
-      .categories.map((key) => key.toLowerCase())
+      .categories?.map((key) => key.toLowerCase())
       .find((key): key is keyof typeof categories => Object.hasOwn(categories, key));
     return (
       <Tiles columns={4} narrowest={190} fill>

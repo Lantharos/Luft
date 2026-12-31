@@ -4,7 +4,7 @@ import { activityFor, createActivity, Failed, observe } from "../management/acti
 import { locked, Managed } from "../permissions/policy.tsx";
 import { checking } from "../store/actions.ts";
 
-import { path } from "../store/pictures.ts";
+import { path } from "../store/media/pictures.ts";
 import { versions, type UpdateGroup } from "./model.ts";
 
 const PLACE = 60;

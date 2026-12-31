@@ -94,6 +94,12 @@ impl Store {
         self.out.send("schelf.library", &library);
     }
 
+    pub fn show_front(&self) {
+        let apps = self.state().apps.clone();
+        self.out
+            .send("schelf.discovery", &result(catalog::front(&apps)));
+    }
+
     fn send_page(
         &self,
         id: &str,

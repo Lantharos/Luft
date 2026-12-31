@@ -8,10 +8,13 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 mod fedora;
+mod front;
 
 use super::device;
 use super::listing::channel;
 use super::signed::{self, Age};
+
+pub use front::Front;
 
 const STORE: &str = "index/v1/catalog.json";
 const FLATHUB: &str = "index/v1/mirror/flathub.json";
@@ -60,7 +63,15 @@ pub struct Entry {
     pub icon: Option<String>,
     pub art: Option<String>,
     #[serde(default)]
+    pub art_dark: Option<String>,
+    #[serde(default)]
+    pub video: Option<String>,
+    #[serde(default)]
+    pub brand_color: Option<String>,
+    #[serde(default)]
     pub categories: Vec<String>,
+    #[serde(default)]
+    pub keywords: Vec<String>,
     pub publisher: Option<Publisher>,
     #[serde(default)]
     platforms: BTreeMap<String, IgnoredAny>,
@@ -105,8 +116,13 @@ pub struct CatalogApp {
     pub name: String,
     pub summary: String,
     pub icon: Option<String>,
-    /// An extension's wide picture, cut from its first screenshot.
+    /// Its first screenshot.
     pub art: Option<String>,
+    /// The first screenshot of it in dark colours.
+    pub art_dark: Option<String>,
+    /// A short clip of it at work.
+    pub video: Option<String>,
+    pub brand_color: Option<String>,
     pub developer: Option<String>,
     pub package: Option<String>,
 }
@@ -121,6 +137,9 @@ impl From<&Entry> for CatalogApp {
             summary: entry.summary.clone(),
             icon: entry.icon.clone(),
             art: entry.art.clone(),
+            art_dark: entry.art_dark.clone(),
+            video: entry.video.clone(),
+            brand_color: entry.brand_color.clone(),
             developer: entry
                 .publisher
                 .as_ref()
@@ -133,6 +152,9 @@ impl From<&Entry> for CatalogApp {
 #[derive(Deserialize)]
 struct Listed {
     apps: Vec<Entry>,
+    /// What the store shows first this week. The mirror has no such list.
+    #[serde(default)]
+    featured: Vec<String>,
 }
 
 #[derive(Deserialize, Clone, Copy, Type)]
@@ -161,13 +183,14 @@ fn category_of(listed: &str) -> Option<&'static str> {
 
 pub struct Catalog {
     entries: Vec<Entry>,
+    featured: Vec<String>,
 }
 
 impl Catalog {
-    fn merge(store: Vec<Entry>, flathub: Vec<Entry>) -> Self {
+    fn merge(store: Listed, flathub: Vec<Entry>) -> Self {
         let mut seen = HashSet::new();
         let mut entries = Vec::new();
-        for (origin, list) in [(Origin::Schelf, store), (Origin::Flathub, flathub)] {
+        for (origin, list) in [(Origin::Schelf, store.apps), (Origin::Flathub, flathub)] {
             for mut entry in list {
                 entry.origin = origin;
                 if entry.runs_here() && seen.insert(entry.id.to_lowercase()) {
@@ -188,7 +211,10 @@ impl Catalog {
                 entries.push(entry.clone());
             }
         }
-        Self { entries }
+        Self {
+            entries,
+            featured: store.featured,
+        }
     }
 
     pub fn find(&self, id: &str) -> Option<&Entry> {
@@ -214,6 +240,13 @@ impl Catalog {
 
     /// The apps of a collection in its order, all of them or the first `limit`.
     pub fn collection(&self, collection: Collection, limit: Option<usize>) -> Vec<CatalogApp> {
+        self.ordered(collection, limit)
+            .into_iter()
+            .map(CatalogApp::from)
+            .collect()
+    }
+
+    fn ordered(&self, collection: Collection, limit: Option<usize>) -> Vec<&Entry> {
         let order = |a: &&Entry, b: &&Entry| match collection {
             Collection::Popular => (a.origin, b.installs).cmp(&(b.origin, a.installs)),
             Collection::Updated => (a.origin, &b.updated).cmp(&(b.origin, &a.updated)),
@@ -224,7 +257,7 @@ impl Catalog {
             apps.truncate(limit);
         }
         apps.sort_by(order);
-        apps.into_iter().map(CatalogApp::from).collect()
+        apps
     }
 
     pub fn extensions(&self) -> Vec<CatalogApp> {
@@ -250,15 +283,15 @@ impl Catalog {
     }
 }
 
-/// How well an entry's name or summary matches what was searched for, best
-/// first. `Similar` is a match only the store's typo-forgiving search found.
+/// How well an entry's name, summary or keywords match what was searched for,
+/// best first. `Similar` is a match only the store's typo-forgiving search found.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub enum Match {
     Exact,
     Starts,
     WordStarts,
     Contains,
-    Summary,
+    Related,
     Similar,
 }
 
@@ -282,8 +315,13 @@ impl Match {
             Some(Self::WordStarts)
         } else if name.contains(needle) {
             Some(Self::Contains)
-        } else if entry.summary.to_lowercase().contains(needle) {
-            Some(Self::Summary)
+        } else if entry.summary.to_lowercase().contains(needle)
+            || entry
+                .keywords
+                .iter()
+                .any(|word| word.to_lowercase().contains(needle))
+        {
+            Some(Self::Related)
         } else {
             None
         }
@@ -296,18 +334,16 @@ impl Match {
     }
 }
 
-fn list(document: &str, age: Age) -> Result<Vec<Entry>, String> {
+fn list(document: &str, age: Age) -> Result<Listed, String> {
     let bytes = signed::fetch(document, age)?;
-    serde_json::from_slice::<Listed>(&bytes)
-        .map(|listed| listed.apps)
-        .map_err(|error| error.to_string())
+    serde_json::from_slice(&bytes).map_err(|error| error.to_string())
 }
 
 /// A mirror the store hasn't published yet has nothing in it.
 fn mirror(document: &str, age: Age) -> Result<Vec<Entry>, String> {
     match list(document, age) {
         Err(error) if error == missing() => Ok(Vec::new()),
-        listed => listed,
+        listed => listed.map(|listed| listed.apps),
     }
 }
 

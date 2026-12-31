@@ -1,13 +1,17 @@
+mod clip;
+mod decode;
+mod tint;
+
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use luft_software::http;
-use serde_json::json;
+use serde_json::{Value, json};
 
-use super::tint;
 use crate::Sender;
+use clip::Clips;
 
 const HOSTS: [&str; 5] = [
     "dl.schelf.store",
@@ -17,20 +21,8 @@ const HOSTS: [&str; 5] = [
     "images.schelf.store",
 ];
 
-fn bundled(url: &str) -> Option<(&'static str, &'static [u8])> {
-    include!(concat!(env!("OUT_DIR"), "/art.rs"))
-}
-
 fn cache(url: &str) -> Option<PathBuf> {
     let dir = gio::glib::user_cache_dir().join("com.lantharos.schelf/art");
-    if url.starts_with("bundled:") {
-        let (name, bytes) = bundled(url)?;
-        let path = dir.join(name);
-        if path.is_file() {
-            return Some(path);
-        }
-        return save(path, bytes);
-    }
     let mut hash = DefaultHasher::new();
     url.hash(&mut hash);
     let suffix = if url.ends_with(".svg") {
@@ -88,10 +80,18 @@ fn known(url: &str) -> bool {
     let host = url
         .strip_prefix("https://")
         .and_then(|rest| rest.split('/').next());
-    url.starts_with("bundled:") || host.is_some_and(|host| HOSTS.contains(&host))
+    host.is_some_and(|host| HOSTS.contains(&host))
 }
 
-pub fn loader(out: Sender) -> impl FnMut(&str, String) {
+/// Decodes a video for the Schelf that started this one, when that's all it's for.
+pub fn decoding() -> Option<Result<(), adler::Error>> {
+    let mut arguments = std::env::args_os().skip(1);
+    let file = (arguments.next()? == decode::MODE).then(|| arguments.next())??;
+    Some(decode::run(Path::new(&file)))
+}
+
+pub fn loader(out: Sender) -> impl FnMut(&str, Value) {
+    let mut clips = Clips::new(out.clone());
     let (tx, rx) = async_channel::unbounded::<Wanted>();
     for _ in 0..4 {
         let queue = rx.clone();
@@ -102,7 +102,12 @@ pub fn loader(out: Sender) -> impl FnMut(&str, String) {
             }
         });
     }
-    move |topic, url| {
+    move |topic, arg| {
+        let url = arg.as_str().map(str::to_owned);
+        if topic == "schelf.clip" {
+            return clips.play(url);
+        }
+        let Some(url) = url else { return };
         if topic == "schelf.tint" {
             if known(&url) || url.starts_with('/') {
                 let _ = tx.try_send(Wanted::Tint(url));

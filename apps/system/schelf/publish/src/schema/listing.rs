@@ -20,7 +20,11 @@ static LOCALE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$").unwrap());
 static COLOUR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^#[0-9a-fA-F]{6}$").unwrap());
 
-const KEYS: [&str; 15] = [
+pub const MIN_VIDEO_EDGE: u64 = 360;
+pub const MAX_VIDEO_EDGE: u64 = 1920;
+pub const MAX_VIDEO_SECONDS: f64 = 30.0;
+
+const KEYS: [&str; 16] = [
     "name",
     "summary",
     "description",
@@ -33,10 +37,12 @@ const KEYS: [&str; 15] = [
     "brand_color",
     "icon",
     "screenshots",
+    "video",
     "listed",
     "indexed",
     "translations",
 ];
+const SCHEMES: [&str; 2] = ["light", "dark"];
 const WORDS: [&str; 4] = ["name", "summary", "description", "keywords"];
 const PATH_MESSAGE: &str = "A path inside the listing folder, like screenshots/main.png";
 
@@ -50,6 +56,8 @@ pub enum Screenshot {
         caption: Option<String>,
         #[serde(skip_serializing_if = "Option::is_none")]
         platform: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        scheme: Option<String>,
     },
 }
 
@@ -99,6 +107,8 @@ pub struct ListingToml {
     pub icon: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub screenshots: Option<Vec<Screenshot>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub video: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub listed: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -220,18 +230,22 @@ fn screenshot(checker: &mut Checker, path: &[String], value: &Value) -> Option<S
             let platform = optional(table, "platform", |value| {
                 checker.choice(&at(path, "platform"), Some(value), &PLATFORMS, None)
             });
-            checker.strict(path, table, &["file", "caption", "platform"]);
+            let scheme = optional(table, "scheme", |value| {
+                checker.choice(&at(path, "scheme"), Some(value), &SCHEMES, None)
+            });
+            checker.strict(path, table, &["file", "caption", "platform", "scheme"]);
             checker.clean(since).then_some(())?;
             Some(Screenshot::Described {
                 file: file?,
                 caption: caption?,
                 platform: platform?,
+                scheme: scheme?,
             })
         }
         _ => {
             let message = match checker.words {
                 Words::Plain => {
-                    "should be a path, or a table with file and an optional caption and platform"
+                    "should be a path, or a table with file and an optional caption, platform and scheme"
                 }
                 Words::Schema => "Invalid input",
             };
@@ -288,6 +302,9 @@ fn fields(checker: &mut Checker, table: &Table) -> Option<ListingToml> {
             screenshot,
         )
     });
+    let video = optional(table, "video", |value| {
+        media(checker, &top("video"), Some(value))
+    });
     let listed = optional(table, "listed", |value| {
         checker.truth(&top("listed"), Some(value))
     });
@@ -317,6 +334,7 @@ fn fields(checker: &mut Checker, table: &Table) -> Option<ListingToml> {
         brand_color: brand_color?,
         icon: icon?,
         screenshots: screenshots?,
+        video: video?,
         listed: listed?,
         indexed: indexed?,
         translations: translations?,

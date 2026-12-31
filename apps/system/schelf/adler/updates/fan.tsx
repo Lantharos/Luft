@@ -1,6 +1,6 @@
 import type { Child } from "@lantharos/adler";
 import { enter } from "@luft/kontur";
-import { path } from "../store/pictures.ts";
+import { path } from "../store/media/pictures.ts";
 
 const spread = [
   { x: -80, y: -6, rotate: -8, size: 74 },

@@ -17,7 +17,7 @@ import {
 import { LibraryPage } from "./browse/installed.tsx";
 import { Listing } from "./browse/listing.tsx";
 import { SearchPage } from "./browse/search.tsx";
-import { categories, pageTitle, primary, searchesInstalled, type Collection, type Section } from "./catalog.ts";
+import { categories, pageTitle, primary, searchesInstalled, type Section } from "./catalog.ts";
 import { ChangeDialog } from "./developer/change.tsx";
 import { Developer } from "./developer/mode.tsx";
 import { developerSession } from "./developer/session.ts";
@@ -32,12 +32,9 @@ import { ProductPage } from "./product/page.tsx";
 import { Account, AccessNotice, observeProfile, profile } from "./store/account.tsx";
 import { checkOnce, listen } from "./store/actions.ts";
 import { watchStore } from "./store/data.ts";
-import { loadPictures } from "./store/pictures.ts";
+import { loadPictures } from "./store/media/pictures.ts";
 import { route } from "./store/routing.ts";
 import { Updates } from "./updates/page.tsx";
-
-declare const schelfCollection: Collection;
-const collection = schelfCollection;
 
 export function Main() {
   return (
@@ -74,7 +71,7 @@ function Store({ parcel }: { parcel: boolean }) {
   };
   if (!parcel) {
     watchStore();
-    route(visit, collection.items);
+    route(visit);
   }
   createEffect(() => {
     const { section, query, product } = page();
@@ -160,15 +157,14 @@ function Store({ parcel }: { parcel: boolean }) {
         <SearchPage
           section={section}
           query={() => page().query?.trim() ?? ""}
-          collection={collection}
           show={show}
           searchStore={() => visit({ section: "discover", query: page().query })}
         />
       );
-    if (section === "discover") return <Discover collection={collection} show={show} go={go} />;
-    if (section === "installed") return <LibraryPage collection={collection} show={show} configure={configure} />;
+    if (section === "discover") return <Discover show={show} go={go} />;
+    if (section === "installed") return <LibraryPage show={show} configure={configure} />;
     if (section === "sources") return <Sources />;
-    return <Listing section={section} collection={collection} show={show} />;
+    return <Listing section={section} show={show} />;
   };
   const overlay = () => (
     <>

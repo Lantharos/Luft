@@ -1,5 +1,5 @@
 import { createEffect, createSignal, feed, post, scheme, type Accessor, type Setter } from "@lantharos/adler";
-import type { Item } from "../catalog.ts";
+import type { Item } from "../../catalog.ts";
 
 interface Picture {
   url: string;
@@ -43,12 +43,10 @@ export const picture = (url: string) => ask(pictures, "schelf.image", url);
 export const tint = (icon: string) => ask(tints, "schelf.tint", icon);
 
 export function path(url: string) {
-  if (!url.startsWith("https://") && !url.startsWith("bundled:")) return () => url;
+  if (!url.startsWith("https://")) return () => url;
   const loaded = picture(url);
   return () => loaded()?.path ?? "";
 }
 
 /** The screenshot that says the most about an app, in the colours in use. */
-export function cover({ screenshots = [] }: Item) {
-  return screenshots.find((url) => url.endsWith(`/${scheme()}.webp`)) ?? screenshots[0];
-}
+export const cover = ({ art, artDark }: Item) => (scheme() === "dark" && artDark) || art;

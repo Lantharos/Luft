@@ -6,6 +6,7 @@ pub mod images;
 pub mod kinds;
 pub mod release;
 pub mod version;
+pub mod videos;
 
 use std::collections::BTreeMap;
 use std::fs::File;

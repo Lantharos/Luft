@@ -9,6 +9,7 @@ The interface kit for [Luft’s Adler apps](../../apps/native): windows, pages, 
 | `list` | Lists and grids of any length, with selection |
 | `layout` | Sections, rows, tiles and page states |
 | `controls` | Buttons, switches, dropdowns, sliders and icons |
+| `graph` | Lines through values that keep arriving |
 | `input` | Text, password and search fields |
 | `color` | The colour dialog and conversions |
 | `media` | App icons and avatars |

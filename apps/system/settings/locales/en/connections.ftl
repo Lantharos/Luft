@@ -76,6 +76,8 @@ settings-network-detail-mac = Hardware address
 
 # Button on the current connection that opens its details and settings
 settings-network-details = Details
+# Read out for the graph of the network traffic.
+settings-network-traffic = Network traffic
 # Current download and upload speed of the connection
 settings-network-down = Down
 settings-network-up = Up

@@ -21,6 +21,9 @@ export { Spinner } from "./controls/spinner.tsx";
 export { Stepper } from "./controls/stepper.tsx";
 export { Switch } from "./controls/switch.tsx";
 
+export { Graph } from "./graph/graph.tsx";
+export { ceilingOf, peakOf } from "./graph/scale.ts";
+
 export { focus, focused, focusSearch, searchFocused, sidebarOpen, textFocused } from "./input/focus.ts";
 export { TextField } from "./input/field.tsx";
 export { Labelled } from "./input/labelled.tsx";

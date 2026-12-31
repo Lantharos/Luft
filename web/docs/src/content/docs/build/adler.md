@@ -26,6 +26,7 @@ Static `class` names and `tw("…")` calls are compiled from Tailwind at build t
 | --- | --- |
 | `<ink>` | Draws strokes on a surface. A pen tool takes a colour, width and optional pressure sensitivity. `onDrawn` receives the stroke ID and samples with position and pressure. See the Pen page in Settings. |
 | `<image>` | Shows PNG, JPEG, WebP and SVG files. `tint`, or a `tint-` class that hover variants can change, recolours symbolic icons. `pixelated` keeps pixel art sharp when it's shown larger than it was drawn. An app icon from the icon theme with a wide empty margin is cropped to match the size of the others. Icons in the Clear style bend Rina glass like a `lens`. |
+| `<graph>` | Draws smooth lines through evenly spaced values. `view` returns the `lines` with their colours, how many `points` there's room for, the `most` at the top and the `count` of values so far. As the count grows, the lines slide along. A `null` value leaves a gap. |
 | `glass` | Blurs what is behind the node where the compositor offers it. |
 | `lens` | Bends Rina glass along the node's own edge, like a control set into the glass. |
 | `truncate` | Keeps text on one line and ends it with an ellipsis. |

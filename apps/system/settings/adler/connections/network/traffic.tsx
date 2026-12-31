@@ -1,10 +1,11 @@
-import { tint } from "../../shared/tints";
-import { createEffect, createMemo, createSignal, displaysOn, every, onCleanup, type Child } from "@lantharos/adler";
-import { colors, t, formats } from "@luft/kontur";
+import { batch, createEffect, createSignal, displaysOn, every, onCleanup, type Child } from "@lantharos/adler";
+import { colors, formats, Graph, peakOf, t } from "@luft/kontur";
 import { run } from "../../shared/bridge";
 
 type Counters = { received: number; sent: number };
 const COUNT = 40;
+/** Values kept past the edge while the lines slide. */
+const SLIDING = 4;
 const rate = (bytes: number) => {
   const bits = bytes * 8;
   const scale = bits >= 1e9 ? 1e9 : bits >= 1e6 ? 1e6 : 1000;
@@ -17,6 +18,7 @@ const rate = (bytes: number) => {
 
 export function Traffic({ device, stats, band }: { device: string; stats?: Child; band?: Child }) {
   const [history, set] = createSignal<{ down: number; up: number }[]>([]);
+  const [count, setCount] = createSignal(0);
   createEffect(() => {
     if (!displaysOn()) return;
     let last: (Counters & { at: number }) | undefined;
@@ -37,7 +39,10 @@ export function Traffic({ device, stats, band }: { device: string; stats?: Child
               down: Math.max(0, received - last.received) / elapsed,
               up: Math.max(0, sent - last.sent) / elapsed,
             };
-            set((previous) => [...previous, point].slice(-COUNT));
+            batch(() => {
+              set((previous) => [...previous, point].slice(-COUNT - SLIDING));
+              setCount((count) => count + 1);
+            });
           }
           last = { received, sent, at };
         },
@@ -55,43 +60,18 @@ export function Traffic({ device, stats, band }: { device: string; stats?: Child
     });
   });
   const latest = (key: "down" | "up") => rate(history().at(-1)?.[key] ?? 0);
-  const max = createMemo(() => Math.max(1, ...history().map((p) => Math.max(p.down, p.up))));
-  const [width, resize] = createSignal(0);
-  const [height, measure] = createSignal(0);
+  const lines = () => [
+    { values: history().map(({ down }) => down), color: colors.accent, fill: 0.14 },
+    { values: history().map(({ up }) => up), color: colors.muted },
+  ];
   const graph = (
-    <view
-      class="grow relative overflow-hidden"
-      onLayout={(w, h) => {
-        resize(w);
-        measure(h);
-      }}
-    >
-      {(["up", "down"] as const).map((key) =>
-        Array.from({ length: COUNT - 1 }, (_, index) => (
-          <view
-            class="absolute rounded-full"
-            style={() => {
-              const points = history();
-              const i = index + points.length - COUNT;
-              if (i < 0 || !width() || !height()) return { opacity: 0 };
-              const dx = width() / (COUNT - 1);
-              const scale = (height() - 4) / max();
-              const dy = (points[i][key] - points[i + 1][key]) * scale;
-              const length = Math.hypot(dx, dy);
-              return {
-                x: (index + 0.5) * dx - length / 2,
-                y: height() - 3 - points[i][key] * scale + dy / 2,
-                width: length + 1,
-                height: 2,
-                rotate: (Math.atan2(dy, dx) * 180) / Math.PI,
-                background: key === "down" ? tint("connections") : colors.muted,
-                opacity: key === "down" ? 1 : 0.6,
-              };
-            }}
-          />
-        )),
-      )}
-    </view>
+    <Graph
+      label={t("settings-network-traffic")}
+      lines={lines}
+      count={count}
+      points={() => COUNT}
+      most={() => Math.max(1, peakOf(lines(), COUNT))}
+    />
   );
   if (stats)
     return (

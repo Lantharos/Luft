@@ -13,6 +13,7 @@ import {
 } from "../index.ts";
 import { Controls } from "./controls.tsx";
 import { Fields } from "./fields.tsx";
+import { Graphs } from "./graphs.tsx";
 import { Lists } from "./lists.tsx";
 import { Overlays } from "./overlays.tsx";
 import { Palette } from "./palette.tsx";
@@ -29,6 +30,7 @@ const pages: Record<string, { title: string; icon: string; body: () => Child; wh
   controls: { title: "Controls", icon: "sliders-horizontal", body: Controls },
   rows: { title: "Rows", icon: "view-list", body: Rows },
   tiles: { title: "Tiles", icon: "view-grid", body: TilePage },
+  graphs: { title: "Graphs", icon: "gauge", body: Graphs },
   lists: { title: "Lists", icon: "files", body: Lists, whole: true },
   fields: { title: "Text fields", icon: "insert-text", body: Fields },
   overlays: { title: "Dialogs and menus", icon: "app-window", body: Overlays },

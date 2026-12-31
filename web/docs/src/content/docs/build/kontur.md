@@ -132,6 +132,7 @@ Pass `{ multiple: false }` to `createSelection` for a list where only one item c
 | `SearchField` | Narrowing down a list. The sidebar already has one. |
 | `AppIcon`, `Avatar` | An app's artwork and someone's picture, with a stand-in when there is none |
 | `SecurityKeyTile` | A drawing of a security key that says to plug it in or touch it |
+| `Graph` | Lines through values that keep arriving, such as network traffic. `ceilingOf` and `peakOf` pick a round number for its top. |
 | `Meter`, `Ring`, `Spinner` | How full something is, progress around an icon, and work with no known end |
 
 Pass signals and other accessors for anything that changes. Icons are [Mochi](https://github.com/Lantharos/Luft/tree/main/packages/symbols) names.

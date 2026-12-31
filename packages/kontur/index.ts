@@ -56,7 +56,7 @@ export { SecurityKeyTile } from "./media/securityKey.tsx";
 
 export { ConfirmDialog, PromptDialog } from "./overlay/ask.tsx";
 export { Dialog, DialogLayer, DialogSurface } from "./overlay/dialog.tsx";
-export { closeDialogs, openDialog } from "./overlay/dialogs.tsx";
+export { closeDialogs, Dialogs, openDialog } from "./overlay/dialogs.tsx";
 export { ContextMenu, createContextMenu, Menu, type MenuItem } from "./overlay/menu.tsx";
 export { showMessage } from "./overlay/message.tsx";
 export { PickerDialog } from "./overlay/picker.tsx";
@@ -75,4 +75,4 @@ export { Selectable } from "./text/selectable.tsx";
 
 export { HistoryButtons, PageTransition, SidePanel, WindowDragRegion } from "./window/navigation.tsx";
 export { NavItem, SidebarItem } from "./window/navItem.tsx";
-export { PageBody, PageTitle, Shell, Sidebar } from "./window/shell.tsx";
+export { PageBody, PageTitle, Shell, Sidebar, WindowControls } from "./window/shell.tsx";

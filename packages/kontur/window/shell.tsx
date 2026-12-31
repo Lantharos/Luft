@@ -21,7 +21,7 @@ import { enter, presence, press } from "../theme/motion.ts";
 import { WindowDragRegion } from "./navigation.tsx";
 import { Scroll } from "../scroll/scroll.tsx";
 
-function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
+export function WindowControls({ closeOnly }: { closeOnly?: boolean }) {
   const close = ["close", requestClose] as const;
   const actions = closeOnly
     ? [close]

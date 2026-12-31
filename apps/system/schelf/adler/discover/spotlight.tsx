@@ -41,9 +41,11 @@ function Strays({ data, preview, stop }: { data: Collection; preview: Accessor<b
               <image
                 class="absolute left-0 top-0 w-[288px] h-[504px]"
                 src={path(`${data.packs}/${name}/sheet.png`)}
+                pixelated
                 style={() => ({
                   x: -2 - 72 * (step() % frames),
                   y: -3 - 72 * (preview() ? row : still),
+                  settle: "follow",
                 })}
               />
             </view>

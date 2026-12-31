@@ -105,6 +105,7 @@ export function TextField(props: FieldProps) {
       drawn: [start, start + preedit.length] as const,
     };
   });
+  const blank = createMemo(() => !line().text);
   const edge = (at: number) => measure(line().text.slice(0, at));
   const from = createMemo(() => edge(line().from));
   const to = createMemo(() => edge(line().to));
@@ -233,7 +234,7 @@ export function TextField(props: FieldProps) {
         }}
       >
         {() =>
-          !line().text && (
+          blank() && (
             <view class="absolute w-full text-muted text-body truncate" style={enter(0, 0, 1, 140)}>
               {props.placeholder ?? props.label}
             </view>

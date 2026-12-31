@@ -15,7 +15,8 @@ import { shownSections, showing } from "./visibility";
 import { run } from "./state.tsx";
 import { Heading, Group, edit, jump, picker, row } from "./rows.tsx";
 import { preview } from "../store/data.ts";
-import { choose, declared, note, numberRow, toggle } from "./controls";
+import { Amount, type Amounts } from "./amounts.tsx";
+import { choose, declared, note, toggle } from "./controls";
 
 const stored = feed<StoredArrangement>("schelf.arrangement");
 function taskbar(element: string) {
@@ -56,7 +57,12 @@ function sprite(item: Extract<PageItem, { type: "sprite" }>) {
   );
 }
 
-export function sections(extension: Extension, pages: PageSection[], open: (key: string) => void) {
+export function sections(
+  extension: Extension,
+  pages: PageSection[],
+  amounts: Amounts,
+  open: (key: string) => void,
+) {
   const act = (control: string, value: boolean | number | string = true) => {
     if (!preview()) run("act", { id: extension.id, control, value });
   };
@@ -70,6 +76,7 @@ export function sections(extension: Extension, pages: PageSection[], open: (key:
         return declared(
           extension,
           extension.settings.find((s) => s.key === item.key)!,
+          amounts,
         );
       case "text":
         return note(item.text);
@@ -111,9 +118,15 @@ export function sections(extension: Extension, pages: PageSection[], open: (key:
       case "slider":
         return (
           <view class="flex-col">
-            {numberRow(item.title, item.value, item.min, item.max, item.step ?? 0.01, item.unit, (v) =>
-              act(item.action, v),
-            )}
+            <Amount
+              title={item.title}
+              value={() => amounts.slider(item.action)}
+              min={item.min}
+              max={item.max}
+              step={item.step}
+              unit={item.unit}
+              set={(value) => act(item.action, value)}
+            />
             {note(item.description)}
           </view>
         );

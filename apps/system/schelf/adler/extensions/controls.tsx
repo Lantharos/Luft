@@ -1,11 +1,12 @@
 import { createSignal } from "@lantharos/adler";
-import { Button, ColorDialog, colors, Dialog, Icon, IconButton, openDialog, percent, Switch, t } from "@luft/kontur";
+import { Button, ColorDialog, colors, Dialog, Icon, IconButton, openDialog, Switch, t } from "@luft/kontur";
 import type {
   Extension,
   ExtensionSetting,
   ExtensionSettingValue,
   PageOption,
 } from "../../../settings/adler/shared/types";
+import { Amount, type Amounts } from "./amounts.tsx";
 import { run } from "./state.tsx";
 import { row, edit, jump, picker } from "./rows.tsx";
 import { preview } from "../store/data.ts";
@@ -17,27 +18,6 @@ export function note(value: string | null) {
 export function toggle(title: string, checked: boolean, set: (v: boolean) => void) {
   if (preview()) return <view class="text-body text-muted">{t(checked ? "store-on" : "store-off")}</view>;
   return <Switch label={title} checked={checked} onChange={set} />;
-}
-
-export function numberRow(
-  title: string,
-  value: number,
-  min: number,
-  max: number,
-  step: number,
-  unit: string | null,
-  set: (v: number) => void,
-) {
-  const adjust = (by: number) => set(Math.max(min, Math.min(max, Number((value + by * step).toFixed(6)))));
-  const display = unit === "percent" && max > min ? percent((value - min) / (max - min)) : String(value) + (unit ?? "");
-  return row(
-    title,
-    <view class="items-center gap-2 bg-recess rounded-row p-0.5">
-      <IconButton icon="minus" label={title + " −"} disabled={preview() || value <= min} onClick={() => adjust(-1)} />
-      <view class="text-body tabular-nums text-text">{display}</view>
-      <IconButton icon="plus" label={title + " +"} disabled={preview() || value >= max} onClick={() => adjust(1)} />
-    </view>,
-  );
 }
 
 export function choose(title: string, value: string, options: PageOption[], set: (v: string) => void) {
@@ -151,7 +131,7 @@ function swatches(setting: ExtensionSetting, set: (color: string) => void) {
   );
 }
 
-export function declared(extension: Extension, setting: ExtensionSetting) {
+export function declared(extension: Extension, setting: ExtensionSetting, amounts: Amounts) {
   const { label, value, kind, options, images } = setting;
   const set = (value: ExtensionSettingValue) => {
     if (!preview()) run("set", { id: extension.id, key: setting.key, value });
@@ -167,8 +147,11 @@ export function declared(extension: Extension, setting: ExtensionSetting) {
         set,
       );
     if (kind === "color") return swatches(setting, set);
-    if (typeof value === "number")
-      return numberRow(label, value, setting.min ?? 0, setting.max ?? 1, setting.step ?? 0.01, setting.unit, set);
+    if (typeof value === "number") {
+      const { min, max, step, unit } = setting;
+      const current = () => amounts.setting(setting.key);
+      return <Amount title={label} value={current} min={min} max={max} step={step} unit={unit} set={set} />;
+    }
     return jump(label, () => edit(label, String(value), set), String(value));
   }
   return (

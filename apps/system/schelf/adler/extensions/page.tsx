@@ -1,6 +1,7 @@
-import { createEffect, createMemo, createSignal, feed, onCleanup, type Child } from "@lantharos/adler";
+import { createEffect, createMemo, createSignal, feed, onCleanup, untrack, type Child } from "@lantharos/adler";
 import { Button, Spinner, t } from "@luft/kontur";
 import type { Extension, PageSection } from "../../../settings/adler/shared/types";
+import { amountsOf, frameOf } from "./amounts.tsx";
 import { ORIGINS, PERMISSIONS } from "./labels";
 import { holdsAnywhere, shown, subpageOf } from "./visibility";
 import { confirm, extensionList, run, type Roster, watchExtensions } from "./state.tsx";
@@ -195,7 +196,13 @@ export function ExtensionPage({
   });
   const detail = createMemo(() => (subpage ? subpageOf(page(), subpage) : null));
   createEffect(() => title(detail()?.title ?? selected()?.name ?? t("store-extension-settings")));
-  return (): Child => {
+  const amounts = amountsOf(selected, page);
+  const frame = createMemo(() => {
+    const ext = selected();
+    const roster = { ...extensionList(), data: null };
+    return frameOf([roster, ext, ext?.settings.map((setting) => shown(ext, setting)), page()]);
+  });
+  const content = (): Child => {
     const data = extensionList();
     if (data === undefined) return <Spinner />;
     const ext = selected();
@@ -207,7 +214,7 @@ export function ExtensionPage({
       );
     const custom = page();
     const sub = detail();
-    if (sub) return <view class="flex-col gap-4">{sections(ext, sub.sections, enter)}</view>;
+    if (sub) return <view class="flex-col gap-4">{sections(ext, sub.sections, amounts, enter)}</view>;
     const alert = ext.problem || (ext.state === "running" ? warning(ext, data) : summary(ext, data));
     const settings = ext.settings.filter(
       (setting) =>
@@ -224,11 +231,11 @@ export function ExtensionPage({
         </Group>
         {ext.state === "running" && (
           <>
-            {sections(ext, custom, enter)}
+            {sections(ext, custom, amounts, enter)}
             {!!settings.length && (
               <>
                 {heading("settings-extensions-settings")}
-                <Group>{settings.map((setting) => declared(ext, setting))}</Group>
+                <Group>{settings.map((setting) => declared(ext, setting, amounts))}</Group>
               </>
             )}
           </>
@@ -237,5 +244,9 @@ export function ExtensionPage({
         {management(ext, data, back)}
       </view>
     );
+  };
+  return () => {
+    frame();
+    return untrack(content);
   };
 }

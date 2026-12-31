@@ -10,6 +10,7 @@ use settings_lib::{
 #[serde(tag = "op", content = "data", rename_all = "camelCase")]
 enum Action {
     Play(effects::Sample),
+    VolumeChanged,
     Choose(custom::Sound),
     ChooseSet { title: String, names: Vec<String> },
     Reset(custom::Sound),
@@ -22,6 +23,7 @@ pub(super) async fn run(command: Value) -> Result<Value, String> {
     let action = serde_json::from_value(command).map_err(|error| error.to_string())?;
     match action {
         Action::Play(sound) => effects::preview(sound).await?,
+        Action::VolumeChanged => effects::play("audio-volume-change".into()).await?,
         Action::Choose(sound) => custom::choose(sound).await?,
         Action::ChooseSet { title, names } => {
             return Ok(json!(custom::choose_set(title, names).await?));

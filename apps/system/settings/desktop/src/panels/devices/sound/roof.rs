@@ -13,6 +13,12 @@ pub struct Sound {
     name: String,
 }
 
+impl From<&str> for Sound {
+    fn from(name: &str) -> Self {
+        Self { name: name.into() }
+    }
+}
+
 pub enum Verdict {
     Playable,
     TooLong,

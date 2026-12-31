@@ -1,9 +1,9 @@
 import { type Accessor, createSignal } from "@lantharos/adler";
 import { Segmented, percent, t } from "@luft/kontur";
-import type { Platform, Stats } from "./types.ts";
-import { everyDay } from "./scale.ts";
+import type { Platform, Stats } from "../types.ts";
+import { everyDay } from "../scale.ts";
 import { DailyChart, count } from "./chart.tsx";
-import { Loaded } from "./dashboard.tsx";
+import { Loaded } from "../dashboard.tsx";
 
 const platforms: Record<Platform, string> = {
   "linux-x86_64": "linux",

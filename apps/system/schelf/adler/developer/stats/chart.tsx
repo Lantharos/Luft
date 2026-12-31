@@ -1,6 +1,6 @@
 import { createMemo, createSignal, onKey, tone } from "@lantharos/adler";
 import { colors, dialogOpen, formats, t, textFocused } from "@luft/kontur";
-import { path, type Day } from "./scale.ts";
+import { path, type Day } from "../scale.ts";
 
 export const count = new Intl.NumberFormat(formats).format;
 const shortCount = new Intl.NumberFormat(formats, { notation: "compact", maximumFractionDigits: 1 }).format;

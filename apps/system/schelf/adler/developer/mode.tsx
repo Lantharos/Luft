@@ -20,8 +20,8 @@ import type { DashboardApp, DashboardPublisher, Projects } from "./types.ts";
 import { path } from "../store/media/pictures.ts";
 import { SidebarProgress } from "../management/activity.tsx";
 import { Dashboard, type DashboardPage } from "./dashboard.tsx";
-import { reload } from "./change.tsx";
-import { resource } from "./resources.ts";
+import { SidebarApprovals } from "./approval.tsx";
+import { reload, resource } from "./resources.ts";
 import type { DeveloperSession } from "./session.ts";
 
 const sections = {
@@ -102,6 +102,7 @@ function Navigation({
           })}
         </view>
       </Scroll>
+      <SidebarApprovals />
       <SidebarProgress />
       <SidebarItem icon="store" label={t("developer-back-to-store")} onClick={session.leave} />
     </>

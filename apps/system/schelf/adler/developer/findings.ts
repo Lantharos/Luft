@@ -12,7 +12,7 @@ const FIXES: Partial<Record<CheckResult['name'], string>> = {
 	licence: 'developer-fix-licence'
 };
 
-export function suggestedFix(check: CheckResult, release: Release) {
+export function suggestedFix(check: CheckResult, release: Pick<Release, 'permissions_widened'>) {
 	return check.status === 'passed' && !release.permissions_widened ? undefined : FIXES[check.name];
 }
 

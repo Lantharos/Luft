@@ -1,11 +1,12 @@
 import { colors, Dialog, Icon, openDialog, t } from "@luft/kontur";
-import { byConcern, readable, suggestedFix } from "./findings.ts";
-import type { CheckResult, Release } from "./types.ts";
-import { Heading, Line } from "./dashboard.tsx";
+import { byConcern, readable, suggestedFix } from "../findings.ts";
+import type { CheckResult } from "../types.ts";
+import type { ReleaseDetails } from "./release.tsx";
+import { Heading, Line } from "../dashboard.tsx";
 
 const icons = { passed: "circle-check", warning: "triangle-alert", failed: "circle-x" };
 
-export function Checks({ release }: { release: Release }) {
+export function Checks({ release }: { release: ReleaseDetails }) {
   if (!release.checks.length) return null;
   const flagged = release.checks.filter((check) => check.status !== "passed");
   const passed = release.checks.length - flagged.length;

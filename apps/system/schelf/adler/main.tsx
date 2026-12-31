@@ -18,6 +18,7 @@ import { LibraryPage } from "./browse/installed.tsx";
 import { Listing } from "./browse/listing.tsx";
 import { SearchPage } from "./browse/search.tsx";
 import { categories, pageTitle, primary, searchesInstalled, type Section } from "./catalog.ts";
+import { Approvals } from "./developer/approval.tsx";
 import { ChangeDialog } from "./developer/change.tsx";
 import { Developer } from "./developer/mode.tsx";
 import { developerSession } from "./developer/session.ts";
@@ -172,6 +173,7 @@ function Store({ parcel }: { parcel: boolean }) {
     <>
       {FileDetails}
       {ChangeDialog}
+      {Approvals}
       {() => AccessNotice({ open: developer.account })}
       {() => developer.accountOpen() && <Account show={show} session={developer} />}
     </>

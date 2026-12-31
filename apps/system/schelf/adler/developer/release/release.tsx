@@ -1,12 +1,15 @@
 import { open } from "@lantharos/adler";
 import { Button, bytes, percentPoints, t } from "@luft/kontur";
-import type { Release, ReleaseSummary } from "./types.ts";
-import { channelName } from "../store/channels.ts";
-import { platformName } from "./stats.tsx";
-import { day } from "../store/data.ts";
+import type { Release, ReleaseSummary } from "../types.ts";
+import { channelName } from "../../store/channels.ts";
+import { platformName } from "../stats/stats.tsx";
+import { day } from "../../store/data.ts";
 import { Checks } from "./checks.tsx";
-import { change } from "./change.tsx";
-import { Line, Heading, type DashboardPage } from "./dashboard.tsx";
+import { change } from "../change.tsx";
+import { Formatted, type Block } from "../../product/formatted.tsx";
+import { Line, Heading, type DashboardPage } from "../dashboard.tsx";
+
+export type ReleaseDetails = Omit<Release, "notes"> & { notes: Block[] };
 
 export function releaseDate(release: ReleaseSummary, withApproval = false) {
   const date = day(release.created_at);
@@ -31,7 +34,7 @@ export function rolloutText(release: ReleaseSummary) {
   });
 }
 
-export function ReleasePage({ page, release }: { page: DashboardPage; release: Release }) {
+export function ReleasePage({ page, release }: { page: DashboardPage; release: ReleaseDetails }) {
   const id = page.id!;
   const item = release.id;
   const { version, channel, status } = release;
@@ -175,7 +178,14 @@ export function ReleasePage({ page, release }: { page: DashboardPage; release: R
             })}
         </view>
       )}
-      {release.notes && <Line title={t("developer-release-notes")} detail={release.notes} />}
+      {!!release.notes.length && (
+        <>
+          <Heading title={t("developer-release-notes")} />
+          <view class="flex-col p-4 rounded-group bg-raised">
+            <Formatted blocks={release.notes} />
+          </view>
+        </>
+      )}
       <Checks release={release} />
       {!!release.artifacts.length && (
         <>

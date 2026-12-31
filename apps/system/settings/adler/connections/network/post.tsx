@@ -18,7 +18,9 @@ import {
 import { createTask, run } from "../../shared/bridge";
 import { change, read, toggleTile } from "../../shared/controls";
 import { Action, edit } from "../../shared/dialogs";
+import { Managed } from "../../shared/managed";
 import { computer } from "../../shared/system";
+import { policy } from "../../shell/visibility";
 import type { Firewall } from "../../shared/types";
 
 type Guarded = Firewall["networks"][number];
@@ -110,6 +112,7 @@ function Folder() {
 export function Post({ network, reload }: { network: () => Guarded | undefined; reload: () => void }) {
   const { preview } = computer();
   const name = t("settings-post-name");
+  const managed = () => policy()!["nearby-sharing"]["visible-to"] !== null;
   const rename = () =>
     edit(
       name,
@@ -119,10 +122,11 @@ export function Post({ network, reload }: { network: () => Guarded | undefined; 
     );
   return (
     <>
-      <Section title={t("settings-post-visibility")}>
+      <Section title={t("settings-post-visibility")} action={() => managed() && <Managed />}>
         <PictureTile
           untitled
           label={t("settings-post-visibility")}
+          disabled={managed}
           current={visibility}
           options={Object.keys(audience).map((id) => [id, t("settings-post-visibility-" + id)] as const)}
           choose={(id) => change({ "post.visibility": id })}

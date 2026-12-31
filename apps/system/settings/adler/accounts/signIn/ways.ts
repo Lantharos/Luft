@@ -1,7 +1,5 @@
-import { feed } from "@lantharos/adler";
 import type { SignInWay } from "../../shared/types";
-
-const ways = feed<SignInWay[] | null>("settings.signin.ways");
+import { policy } from "../../shell/visibility";
 
 /** Whether an organization lets people sign in this way. */
-export const allowedWay = (way: SignInWay) => ways()?.includes(way) ?? true;
+export const allowedWay = (way: SignInWay) => policy()!["sign-in"].ways?.includes(way) ?? true;

@@ -1,24 +1,17 @@
 import { feed } from "@lantharos/adler";
 import { pages, type Destination } from "../pages";
+import type { Policy } from "../shared/types";
 
-interface Policy {
-  hidden: string[];
-  oneApp: boolean;
-  oneAppAccounts: string[];
-  kiosk: string | null;
-  language: string | null;
-  timezone: string | null;
-}
+/** What an organization decided, and whether this account only gets the apps chosen for it. */
+export const policy = feed<Policy & { limited: boolean }>("settings.policy");
 
-export const policy = feed<Policy>("settings.policy");
-
-/** All that’s left in an account that gets only the apps chosen for it. */
-const limited = new Set(["network", "network/wifi", "sound", "sound/custom"]);
+/** All that’s left in a limited account. */
+const essential = new Set(["network", "network/wifi", "sound", "sound/custom"]);
 
 export function allowedPath(path: string) {
-  const { oneApp, hidden } = policy()!;
-  if (oneApp && !limited.has(path)) return false;
-  return !hidden.some((key) => path === key || path.startsWith(key + "/"));
+  const { limited, settings } = policy()!;
+  if (limited && !essential.has(path)) return false;
+  return !settings.hidden.some((key) => path === key || path.startsWith(key + "/"));
 }
 
 export function visible(id: Destination): boolean {

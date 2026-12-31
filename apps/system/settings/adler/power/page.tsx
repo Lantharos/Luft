@@ -13,12 +13,14 @@ import {
   Tiles,
 } from "@luft/kontur";
 import { run } from "../shared/bridge";
+import { ManagedTile } from "../shared/managed";
 import { amount, change, optionsTile, read, toggleTile } from "../shared/controls";
 import { Screen, Shade } from "../shared/screen";
 import { computer } from "../shared/system";
 import type { PowerState, Profiles } from "../shared/types";
 import { BatteryOverview } from "./battery";
 import { duration } from "./duration";
+import { policy } from "../shell/visibility";
 
 const SCREEN_OFF = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 0];
 const SLEEP = [5, 10, 15, 20, 30, 45, 60, 90, 120, 0];
@@ -111,9 +113,14 @@ interface DelayProps {
   seconds: () => number;
   choose: (seconds: number) => void;
   picture: Child;
+  /** An organization decided this. */
+  managed?: boolean;
 }
 
-function Delay({ id, minutes, seconds, choose, picture }: DelayProps) {
+const delayLabel = (seconds: number) => (seconds ? duration(seconds) : t("settings-power-never"));
+
+function Delay({ id, minutes, seconds, choose, picture, managed }: DelayProps) {
+  if (managed) return <ManagedTile label={t(id)} value={() => delayLabel(seconds())} picture={picture} />;
   const offered = createMemo(() => {
     const all = minutes.map((count) => count * 60);
     const set = seconds();
@@ -125,7 +132,7 @@ function Delay({ id, minutes, seconds, choose, picture }: DelayProps) {
       picture={picture}
       label={t(id)}
       current={seconds}
-      options={offered().map((delay) => [delay, delay ? duration(delay) : t("settings-power-never")] as const)}
+      options={offered().map((delay) => [delay, delayLabel(delay)] as const)}
       choose={choose}
     />
   );
@@ -172,6 +179,7 @@ function Inactive({ battery, saver }: { battery: () => boolean; saver: () => boo
             minutes={SCREEN_OFF}
             seconds={() => read<number>("session.idle-delay")}
             choose={(delay) => change({ "session.idle-delay": delay })}
+            managed={policy()!["screen-lock"]["screen-off"] !== null}
             picture={
               <Screen width={124}>
                 <Shade amount={() => 0.62} />

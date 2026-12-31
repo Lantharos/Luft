@@ -1,7 +1,7 @@
 import { feed } from "@lantharos/adler";
 import { Loading, NavTile, Sections, t } from "@luft/kontur";
 import { Homes } from "../../encryption/homes";
-import { security } from "../../encryption/state";
+import { needsRecovery, security } from "../../encryption/state";
 import type { Navigation } from "../../pages";
 import { computer } from "../../shared/system";
 import type { Users } from "../../shared/types";
@@ -36,11 +36,7 @@ export function SignIn({ visible }: Navigation) {
           const state = security();
           const disk = state?.trust?.disk;
           const people = users();
-          return (
-            state &&
-            people &&
-            disk?.encrypted && <Homes disk={disk} required={state.needsRecovery} users={people} />
-          );
+          return state && people && disk?.encrypted && <Homes disk={disk} required={needsRecovery()} users={people} />;
         })}
     </Sections>
   );

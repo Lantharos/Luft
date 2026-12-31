@@ -29,10 +29,17 @@ export function change(values: Record<string, Setting>) {
 interface TileExtras extends Pick<ToggleTileProps, "detail" | "extra" | "action" | "picture" | "tall"> {
   on?: Scalar;
   off?: Scalar;
+  /** An organization decided this. */
+  managed?: boolean;
 }
 
 /** A setting that has two values. */
-export function toggleTile(name: string, id: string, icon: string, { on = true, off = false, ...extras }: TileExtras = {}) {
+export function toggleTile(
+  name: string,
+  id: string,
+  icon: string,
+  { on = true, off = false, managed, ...extras }: TileExtras = {},
+) {
   return (
     <ToggleTile
       label={t(id)}
@@ -40,6 +47,7 @@ export function toggleTile(name: string, id: string, icon: string, { on = true, 
       checked={() => read(name) === on}
       onChange={(checked) => change({ [name]: checked ? on : off })}
       {...extras}
+      {...(managed && { disabled: true, detail: t("ui-row-managed") })}
     />
   );
 }
@@ -86,18 +94,24 @@ export function SystemSwitch(props: Request & Omit<RowProps, "problem"> & { chec
   );
 }
 
+interface SystemTileProps extends Request, Pick<ToggleTileProps, "label" | "icon" | "detail" | "tall"> {
+  checked: boolean;
+  /** An organization decided this. */
+  managed?: boolean;
+}
+
 /** The same as `SystemSwitch`, as a tile. */
-export function SystemTile(props: Request & Pick<ToggleTileProps, "label" | "icon" | "detail" | "tall"> & { checked: boolean }) {
-  const { label, icon, detail, tall, checked } = props;
+export function SystemTile(props: SystemTileProps) {
+  const { label, icon, detail, tall, checked, managed } = props;
   const { busy, send } = createRequest(props);
   return (
     <ToggleTile
       label={label}
       icon={icon}
-      detail={detail}
+      detail={managed ? t("ui-row-managed") : detail}
       tall={tall}
       checked={() => checked}
-      disabled={busy}
+      disabled={() => managed || busy()}
       onChange={send}
       action={() => busy() && <Spinner />}
     />

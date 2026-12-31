@@ -62,9 +62,6 @@ async fn watch_calendars(out: &Sender) {
 }
 
 pub async fn observe(out: &Sender) -> Result<(), String> {
-    let policy = luft_policy::Policy::load();
-    out.send("settings.signin.ways", &policy.sign_in.ways);
-    out.send("settings.users.add", &policy.accounts.add);
     let accounts = async {
         if watch(out).await.is_err() {
             out.send("settings.accounts", &Value::Null);

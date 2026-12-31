@@ -15,6 +15,7 @@ import {
 } from "@luft/kontur";
 import { run } from "../../shared/bridge";
 import { confirm } from "../../shared/dialogs";
+import { Managed } from "../../shared/managed";
 import { computer } from "../../shared/system";
 import type { EnrollProgress, Fingerprints } from "../../shared/types";
 import { allowedWay } from "./ways";
@@ -109,19 +110,22 @@ export function Prints() {
     const reader = data();
     if (!reader) return null;
     const free = fingers.filter((finger) => !reader.enrolled.includes(finger));
-    const canAdd = !preview && allowedWay("fingerprint") && free.length > 0;
+    const canAdd = !preview && free.length > 0;
     if (!canAdd && !reader.enrolled.length) return null;
     return (
       <Section
         title={t("settings-users-fingerprints")}
         action={
-          canAdd && (
+          canAdd &&
+          (allowedWay("fingerprint") ? (
             <Button
               icon="plus"
               label={t("settings-users-fingerprint-add-open")}
               onClick={() => chooseFinger(reader, free)}
             />
-          )
+          ) : (
+            <Managed />
+          ))
         }
       >
         <Tiles columns={3} narrowest={200}>

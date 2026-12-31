@@ -1,15 +1,18 @@
 import { feed } from "@lantharos/adler";
 import { Button, bytes, NavTile, Section, SelectTile, t, Tiles, ToggleTile } from "@luft/kontur";
 import type { ChannelChoice, Offer, StableRelease, UpdatePolicy } from "../shared/types";
+import { ManagedTile } from "../shared/managed";
 import { computer } from "../shared/system";
-import { busy, channelName, other, run, type Managed } from "./state";
+import { policy as decided } from "../shell/visibility";
+import { busy, channelName, other, run } from "./state";
 import { ask } from "./status";
 
 const stable = feed<StableRelease | null>("updates.stable");
 const variant = feed<Offer | null>("updates.variant");
 const schedules = ["daily", "weekly", "never"] as const;
 
-export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed: Managed }) {
+export function Preferences({ policy }: { policy: UpdatePolicy }) {
+  const rules = decided()!.updates;
   const { schedule, download } = policy;
   const look = t("settings-updates-look");
   const background = t("settings-updates-background");
@@ -19,8 +22,8 @@ export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed
   return (
     <Section title={t("settings-page-update-settings")}>
       <Tiles fill>
-        {managed.schedule ? (
-          <NavTile icon="calendar" label={look} value={name(schedule)} detail={t("ui-row-managed")} />
+        {rules.schedule !== null ? (
+          <ManagedTile icon="calendar" label={look} value={name(schedule)} />
         ) : (
           <SelectTile
             icon="calendar"
@@ -35,10 +38,10 @@ export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed
           <ToggleTile
             icon="download"
             label={background}
-            detail={managed.download && t("ui-row-managed")}
+            detail={rules.download !== null && t("ui-row-managed")}
             checked={() => download}
             onChange={(next) => save({ download: next })}
-            disabled={() => managed.download || locked()}
+            disabled={() => rules.download !== null || locked()}
           />
         )}
       </Tiles>
@@ -46,7 +49,9 @@ export function Preferences({ policy, managed }: { policy: UpdatePolicy; managed
   );
 }
 
-export function ChannelSetting({ choice, managed }: { choice: ChannelChoice; managed: boolean }) {
+export function ChannelSetting({ choice }: { choice: ChannelChoice }) {
+  const rules = decided()!.updates;
+  const managed = rules.channel !== null || rules.image !== null;
   const { chosen, waiting } = choice;
   const channel = other[chosen];
   const needsStable = !waiting && channel === "stable";
@@ -71,8 +76,7 @@ export function ChannelSetting({ choice, managed }: { choice: ChannelChoice; man
       <NavTile
         icon="git-branch"
         label={name}
-        value={managed && t("ui-row-managed")}
-        detail={detail}
+        detail={managed ? t("ui-row-managed") : detail}
         trailing={() =>
           !managed &&
           !computer().preview &&

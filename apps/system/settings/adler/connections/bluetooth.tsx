@@ -27,6 +27,7 @@ import { createTask, run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
 import { computer } from "../shared/system";
 import type { Bluetooth, BluetoothDevice, PairingRequest, WindowsDevice } from "../shared/types";
+import { policy } from "../shell/visibility";
 import { Gathering } from "./pictures";
 
 const icons: Record<string, string> = {
@@ -39,7 +40,8 @@ const icons: Record<string, string> = {
 type Adapter = NonNullable<Bluetooth["adapter"]>;
 /** As many as fit around the computer. */
 const MOST = 4;
-const VISIBLE_FOR = [120, 300, 600, 0];
+/** How long BlueZ stays visible on its own, among others. */
+const VISIBLE_FOR = [120, 180, 300, 600, 0];
 
 function Pairing({ request: { id, name, kind, code, device }, close }: { request: PairingRequest; close: () => void }) {
   const [value, set] = createSignal("");
@@ -191,6 +193,7 @@ function FromWindows() {
 
 function Visibility({ adapter, discoverable }: { adapter: () => Adapter; discoverable: () => boolean }) {
   const timeout = () => adapter().discoverableTimeout;
+  const offered = () => [...new Set([...VISIBLE_FOR, timeout()])].sort((a, b) => (a || Infinity) - (b || Infinity));
   const lasting = (seconds: number) =>
     seconds
       ? t("settings-bluetooth-visible-for", { minutes: seconds / 60 })
@@ -206,7 +209,7 @@ function Visibility({ adapter, discoverable }: { adapter: () => Adapter; discove
         <Select
           label={t("settings-bluetooth-visible-duration")}
           current={timeout}
-          options={VISIBLE_FOR.map((seconds) => [seconds, lasting(seconds)] as const)}
+          options={offered().map((seconds) => [seconds, lasting(seconds)] as const)}
           choose={(timeout) => run("visible", { visible: true, timeout })}
         />
       )}
@@ -226,6 +229,10 @@ export function BluetoothPage() {
       dismiss = next ? openDialog((close) => <Pairing request={next} close={close} />) : undefined;
     });
   });
+  createEffect(() => {
+    const shown = request();
+    if (shown?.kind === "display" && state()?.paired.some(({ path }) => path === shown.device)) dismiss?.();
+  });
   const adapter = createMemo(() => state()?.adapter);
   const present = createMemo(() => (state() === undefined ? undefined : !!adapter()));
   const powered = createMemo(() => !!adapter()?.powered);
@@ -239,6 +246,7 @@ export function BluetoothPage() {
   });
   const off = t("settings-bluetooth-hardware-off");
   return () => {
+    if (!policy()!.devices.bluetooth) return <Empty icon="bluetooth" title={t("ui-row-managed")} />;
     if (present() === undefined) return <Loading label={t("settings-page-bluetooth")} />;
     if (!present()) return () => <Empty icon="bluetooth" title={blocked() ? off : t("settings-bluetooth-missing")} />;
     return (

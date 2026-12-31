@@ -14,18 +14,11 @@ import { ago } from "../shared/time";
 import { versionName } from "../system/about";
 import { allowedPath } from "../shell/visibility";
 
-export interface Managed {
-  channel: boolean;
-  schedule: boolean;
-  download: boolean;
-}
-
 export interface Image extends Pick<ImageOverview, "available" | "channel"> {
   status: Status;
   checked: number | null;
   apps: number | null;
   policy: UpdatePolicy | null;
-  managed: Managed;
 }
 
 export interface Firmware {

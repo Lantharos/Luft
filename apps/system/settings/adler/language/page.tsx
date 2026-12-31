@@ -16,6 +16,7 @@ import {
 import { bcp47, LANGUAGES } from "@luft/i18n/locales";
 import { run } from "../shared/bridge";
 import { change, optionsTile, read, toggleTile } from "../shared/controls";
+import { ManagedTile } from "../shared/managed";
 import { computer } from "../shared/system";
 import type { Clock, Zone } from "../shared/types";
 import { policy } from "../shell/visibility";
@@ -42,19 +43,22 @@ function ZoneTile({ clock, zone }: { clock: Clock | null; zone: () => string }) 
     const offset = offsetLabel(offsetMinutes(zone(), Date.now()));
     return country ? t("settings-datetime-zone-description", { place: regions.of(country) ?? country, offset }) : offset;
   };
-  const tile = { icon: "globe", label: t("settings-datetime-zone"), detail };
-  return () =>
-    !computer().preview && clock && policy()!.timezone === null && choices().length > 0 ? (
+  const tile = { icon: "globe", label: t("settings-datetime-zone") };
+  return () => {
+    if (policy()!.region["time-zone"] !== null) return <ManagedTile {...tile} value={() => city(zone())} />;
+    return !computer().preview && clock && choices().length > 0 ? (
       <SelectTile
         {...tile}
+        detail={detail}
         current={zone}
         options={choices()}
         disabled={() => read<boolean>("datetime.automatic-timezone")}
         choose={(timezone) => run("timezone", { timezone })}
       />
     ) : (
-      <NavTile {...tile} value={() => city(zone())} />
+      <NavTile {...tile} detail={detail} value={() => city(zone())} />
     );
+  };
 }
 
 function DateAndTime({ zone, locale }: { zone: () => string; locale: () => string }) {
@@ -64,7 +68,7 @@ function DateAndTime({ zone, locale }: { zone: () => string; locale: () => strin
     <Section title={t("settings-page-datetime")}>
       {() => {
         const state = preview ? null : clock();
-        const zoned = policy()!.timezone === null;
+        const managed = policy()!.region["time-zone"] !== null;
         const missing = () =>
           read<boolean>("datetime.automatic-timezone") &&
           !read<boolean>("location.enabled") &&
@@ -79,8 +83,11 @@ function DateAndTime({ zone, locale }: { zone: () => string; locale: () => strin
                 onChange={(enabled) => run("automatic", { enabled })}
               />
             )}
-            {state && zoned &&
-              toggleTile("datetime.automatic-timezone", "settings-datetime-automatic-zone", "map-pin", { detail: missing })}
+            {state &&
+              toggleTile("datetime.automatic-timezone", "settings-datetime-automatic-zone", "map-pin", {
+                detail: missing,
+                managed,
+              })}
             {state && !state.automatic && (
               <NavTile
                 icon="calendar"
@@ -117,12 +124,31 @@ function TimeFormat({ locale }: { locale: () => string }) {
   );
 }
 
+function Language({ selected, updated }: { selected: () => string; updated: () => string | undefined }) {
+  const label = t("settings-region-language");
+  const nameOf = (posix: string) => LANGUAGES.find((language) => language.posix === posix)?.name ?? posix;
+  return () =>
+    policy()!.region.language !== null ? (
+      <ManagedTile icon="languages" label={label} value={() => nameOf(selected())} />
+    ) : (
+      <SelectTile
+        icon="languages"
+        label={label}
+        detail={() => updated() && t("settings-region-language-next-sign-in")}
+        current={selected}
+        options={LANGUAGES.map(({ posix, name }) => [posix, name] as const)}
+        disabled={computer().preview}
+        choose={(next) => post("settings.language", next)}
+      />
+    );
+}
+
 export function LanguageAndTime() {
   const updated = feed<string>("settings.language");
   const clock = feed<Clock | null>("settings.clock");
   const zone = createMemo(() => clock()?.timezone ?? Intl.DateTimeFormat(written).resolvedOptions().timeZone);
   const selected = () =>
-    policy()!.language ?? updated() ?? LANGUAGES.find(({ tag }) => tag === spoken)?.posix ?? LANGUAGES[0]!.posix;
+    policy()!.region.language ?? updated() ?? LANGUAGES.find(({ tag }) => tag === spoken)?.posix ?? LANGUAGES[0]!.posix;
   const region = () => read<string>("locale.region");
   const locale = createMemo(() => bcp47(region() || selected()) ?? spoken);
   const regionFormats = FORMATS.map((id) => [id, languages.of(bcp47(id)!) ?? id] as const).sort(([, a], [, b]) =>
@@ -146,15 +172,7 @@ export function LanguageAndTime() {
       </Section>
       <Section title={t("settings-page-region")}>
         <Tiles>
-          <SelectTile
-            icon="languages"
-            label={t("settings-region-language")}
-            detail={() => updated() && t("settings-region-language-next-sign-in")}
-            current={selected}
-            options={LANGUAGES.map(({ posix, name }) => [posix, name] as const)}
-            disabled={() => computer().preview || !!policy()!.language}
-            choose={(next) => post("settings.language", next)}
-          />
+          <Language selected={selected} updated={updated} />
           <SelectTile
             icon="case-sensitive"
             label={t("settings-region-formats")}

@@ -6,7 +6,7 @@ import type { Trust } from "../shared/types";
 import { manageDrives } from "../system/action";
 import { Drive } from "./drive";
 import { Protections } from "./startup";
-import { security } from "./state";
+import { needsRecovery, security } from "./state";
 
 const percent = (fraction: number) => percentPoints(Math.floor(fraction * 100));
 
@@ -25,7 +25,7 @@ export function Encryption({ open, visible }: Navigation) {
     if (!state && !computer().preview) return <Loading label={t("settings-encryption")} />;
     if (!state?.trust)
       return <Empty icon="lock-keyhole" title={state?.error || t("settings-protection-unavailable")} />;
-    const { needsRecovery, trust } = state;
+    const { trust } = state;
     const { disk, drives } = trust;
     const { encrypted, trusted } = disk;
     return (
@@ -36,7 +36,7 @@ export function Encryption({ open, visible }: Navigation) {
             detail={encrypted && t(trusted ? "settings-homes-trusted" : "settings-homes-signed-in")}
           />
         </Drive>
-        {needsRecovery && encrypted && (
+        {needsRecovery() && encrypted && (
           <NavTile
             icon="building-2"
             label={t(disk.encryptionCompliant ? "ui-row-managed" : "settings-encryption-pending")}

@@ -2,14 +2,15 @@ import { feed } from "@lantharos/adler";
 import { Button, Empty, Group, Loading, NavTile, Row, Section, Sections, t, Tiles } from "@luft/kontur";
 import { SystemTile } from "../../shared/controls";
 import { confirm } from "../../shared/dialogs";
+import { ManagedTile } from "../../shared/managed";
 import { computer } from "../../shared/system";
 import { timestamp } from "../../shared/time";
-import type { AuthorizedKey, Network, RemoteLogin, RemoteLoginPolicy, SshSession, Users } from "../../shared/types";
+import type { AuthorizedKey, Network, RemoteLogin, SshSession, Users } from "../../shared/types";
+import { policy } from "../../shell/visibility";
 import { Command } from "./command";
 import { AuthorizedKeys, showHostKeys, text } from "./keys";
 
 const remote = feed<RemoteLogin | null>("settings.remote");
-const policy = feed<RemoteLoginPolicy>("settings.remote.policy");
 const network = feed<Network | null>("settings.remote.network");
 const users = feed<Users | null>("settings.remote.users");
 const sessions = feed<SshSession[] | null>("settings.remote.sessions");
@@ -86,7 +87,7 @@ function Safety({ data, passwords }: { data: RemoteLogin; passwords: boolean }) 
                   ask={() => allow("passwords", "passwords-warning", text("passwords-allow"), "passwords")}
                 />
               ) : (
-                <NavTile icon="lock-keyhole" label={text("passwords")} value={t("ui-row-managed")} />
+                <ManagedTile icon="lock-keyhole" label={text("passwords")} />
               ),
               <SystemTile
                 icon="globe"
@@ -106,9 +107,9 @@ function Safety({ data, passwords }: { data: RemoteLogin; passwords: boolean }) 
 export function Remote() {
   return () => {
     const data = remote();
-    const rules = policy();
+    const rules = policy()!["remote-login"];
     if (computer().preview || data === null) return <Empty icon="terminal" title={t("settings-unavailable")} />;
-    if (!data || !rules) return <Loading label={t("settings-remote-login")} />;
+    if (!data) return <Loading label={t("settings-remote-login")} />;
     const { enabled, publicNetworks, hostname } = data;
     const command = "ssh " + computer().login + "@" + hostname + ".local";
     return (
@@ -126,7 +127,7 @@ export function Remote() {
                 ask={turnOn}
               />
             ) : (
-              <NavTile icon="terminal" label={t("settings-remote-login")} value={t("ui-row-managed")} />
+              <ManagedTile icon="terminal" label={t("settings-remote-login")} />
             )}
             {enabled && <NavTile icon="fingerprint" label={text("host-keys")} onClick={() => showHostKeys(data)} />}
             {enabled && addresses() && <NavTile icon="network" label={text("reachable")} value={addresses()} />}

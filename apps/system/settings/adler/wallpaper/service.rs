@@ -21,7 +21,6 @@ impl Drop for Gallery {
 }
 
 async fn observe(out: Sender) {
-    let managed = luft_policy::Policy::load().appearance.wallpaper.is_some();
     let (notify, changed) = async_channel::bounded(1);
     loop {
         let Ok(Ok(collection)) = gio::spawn_blocking(library::list).await else {
@@ -44,7 +43,7 @@ async fn observe(out: Sender) {
                 Some(monitor)
             })
             .collect();
-        out.send("wallpapers", &(managed, collection));
+        out.send("wallpapers", &collection);
         if changed.recv().await.is_err() {
             return;
         }

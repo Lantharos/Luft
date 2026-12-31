@@ -2,8 +2,10 @@ import { feed } from "@lantharos/adler";
 import { colors, Group, Icon, PictureTile, Row, Section, t } from "@luft/kontur";
 import { run } from "../shared/bridge";
 import { Action, confirm } from "../shared/dialogs";
+import { Managed } from "../shared/managed";
 import { computer } from "../shared/system";
 import type { UsbMode, UsbProtection } from "../shared/types";
+import { policy } from "../shell/visibility";
 
 const modes: UsbMode[] = ["off", "while-locked", "no-drives", "known-only"];
 const icons: Record<UsbMode, string> = {
@@ -55,19 +57,19 @@ function Known({ trusted }: Pick<UsbProtection, "trusted">) {
 
 export function Usb() {
   const data = feed<UsbProtection | null>("settings.usb");
-  const managed = feed<boolean>("settings.usb.managed");
   return () => {
     const state = data();
     if (!state || computer().preview) return null;
     const { mode, trusted, waiting } = state;
+    const managed = policy()!.usb.protection !== null;
     const label = t("settings-usb-mode");
     const name = (id: UsbMode) => t("settings-usb-mode-" + id);
     return (
       <>
         <PictureTile
           label={label}
-          action={managed() && <view class="text-caption text-muted px-2.5">{t("ui-row-managed")}</view>}
-          disabled={() => !!managed()}
+          action={managed && <Managed />}
+          disabled={managed}
           current={() => mode}
           options={modes.map((id) => [id, name(id)] as const)}
           choose={choose}

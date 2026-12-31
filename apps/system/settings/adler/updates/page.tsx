@@ -79,7 +79,7 @@ function GoBack({ version }: { version: string | null }) {
 }
 
 function Overview({ data, open }: { data: Image; open: Navigation["open"] }) {
-  const { status, available, policy, channel, managed } = data;
+  const { status, available, policy, channel } = data;
   const release = status.returning ?? status.staged ?? available ?? status.current;
   const { os, preview } = computer();
   const { version } = status.current;
@@ -109,8 +109,8 @@ function Overview({ data, open }: { data: Image; open: Navigation["open"] }) {
           <NavTile icon="sparkles" label={t("settings-updates-see-new")} onClick={() => showNotes(release)} />
         )}
       </view>
-      {policy && allowedPath("system/update-settings") && <Preferences policy={policy} managed={managed} />}
-      {channel && <ChannelSetting choice={channel} managed={managed.channel} />}
+      {policy && allowedPath("system/update-settings") && <Preferences policy={policy} />}
+      {channel && <ChannelSetting choice={channel} />}
       {settled && (
         <view class="flex-col gap-2">
           <GraphicsSetting />

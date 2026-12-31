@@ -170,12 +170,7 @@ impl Updates {
             "checked":checked,
             "apps":luft_software::apps::updates::waiting().ok(),
             "policy":policy,
-            "channel":deployments.channel_choice(),
-            "managed": {
-                "schedule": rules.schedule.is_some(),
-                "download": rules.download.is_some(),
-                "channel": channel_managed
-            }
+            "channel":deployments.channel_choice()
         });
         self.0.lock().unwrap().offer = offer;
         out.send("updates.system", &data);

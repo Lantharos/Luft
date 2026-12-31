@@ -1,16 +1,21 @@
 import { feed } from "@lantharos/adler";
 import type { Trust } from "../shared/types";
+import { policy } from "../shell/visibility";
 
 export type Disk = Trust["disk"];
 
 interface Security {
-  /** This computer’s organization requires recovery keys. */
-  needsRecovery: boolean;
   error?: string;
   trust: Trust | null;
 }
 
 export const security = feed<Security>("settings.trust");
+
+/** Whether an organization requires recovery keys. */
+export function needsRecovery() {
+  const rules = policy()!.encryption;
+  return rules["recovery-key-required"] || rules["trusted-startup-required"];
+}
 
 /** What starting without Luft’s key means for whoever signs in. */
 export const withoutKey = ({ trusted }: Disk) =>

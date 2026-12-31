@@ -32,10 +32,6 @@ pub async fn follow(out: &Sender) -> Result<(), String> {
 }
 
 pub async fn observe(out: &Sender) -> Result<(), String> {
-    out.send(
-        "settings.remote.policy",
-        &luft_policy::Policy::load().remote_login,
-    );
     let (_, result, _, _, _, _) = tokio::join!(
         async {
             out.send(

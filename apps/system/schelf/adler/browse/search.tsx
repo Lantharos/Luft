@@ -1,32 +1,62 @@
-import { apps, createMemo, createSignal, type Accessor } from "@lantharos/adler";
-import { Button, Empty, Failure, Loading, Section, Spinner, t } from "@luft/kontur";
+import { apps, createMemo, type Accessor } from "@lantharos/adler";
+import { Button, colors, Empty, Failure, Icon, Loading, NavTile, Section, Spinner, t } from "@luft/kontur";
 import { installedItems, searchResults, type Collection, type Item, type Section as Place } from "../catalog.ts";
-import { installedRecord } from "../management/launcher.ts";
-import { inventory, packages, sourceName } from "../store/data.ts";
+import { launcher } from "../management/launcher.ts";
+import { inventory, packages } from "../store/data.ts";
+import { Columns } from "./columns.tsx";
 import { Endless } from "./more.tsx";
 import { createResults } from "./results.ts";
-import { Heading, Installed, Products, saying, washed } from "./tiles.tsx";
+import { Artwork, Products, saying, washed, type ListingProps } from "./tiles.tsx";
 
-/** How many apps on this computer show before asking for all of them. */
-const FEW = 6;
-
-function subtitle(item: Item) {
-  const record = installedRecord(item);
-  return record ? sourceName(record) : saying(item);
+/** The app that was most likely meant, once enough of its name is there. */
+function likeliest(query: string, items: Item[]) {
+  const needle = query.toLowerCase();
+  const named = (matches: (name: string) => boolean) => items.find(({ name }) => matches(name.toLowerCase()));
+  return named((name) => name === needle) ?? (needle.length > 2 && named((name) => name.startsWith(needle)));
 }
 
 function Match({ item, show }: { item: Item; show: (item: Item) => void }) {
+  const says = saying(item);
   return (
     <view
-      class="flex-col p-5 rounded-group"
+      class="items-center gap-5 p-5 rounded-group"
       style={washed(item)}
       accessibility={{ role: "button", label: item.name }}
       onClick={() => show(item)}
     >
-      <Heading item={item} size={72}>
-        <Installed item={item} />
-      </Heading>
+      <Artwork item={item} size={92} />
+      <view class="flex-col grow min-w-0 gap-0.5">
+        <view class="text-title font-semibold truncate">{item.name}</view>
+        {says && (
+          <view class="text-body truncate" style={{ color: colors.soft }}>
+            {says}
+          </view>
+        )}
+      </view>
+      {() => {
+        const { ready, start } = launcher(item);
+        return ready && <Button primary label={t("app-open")} onClick={start} />;
+      }}
     </view>
+  );
+}
+
+function Packages({ items, show }: ListingProps) {
+  return (
+    <Columns items={items} by={(item) => item.id} most={3} narrowest={230} gap={8}>
+      {(entry) => {
+        const item = entry();
+        return (
+          <NavTile
+            icon="package"
+            label={item.name}
+            value={saying(item)}
+            trailing={item.record ? <Icon name="check" size={17} color={colors.accent} /> : undefined}
+            onClick={() => show(item)}
+          />
+        );
+      }}
+    </Columns>
   );
 }
 
@@ -48,21 +78,17 @@ export function SearchPage({ section, query, collection, show }: SearchPageProps
       : store.items().filter(({ name, summary }) => (name + "\n" + summary).toLowerCase().includes(needle));
     return searchResults(query(), collection.items, installed(), remote);
   });
-  const [all, showAll] = createSignal(false);
-  const here = createMemo(() => (all() ? found().computer : found().computer.slice(0, FEW)));
-  const match = createMemo(() => found().items.find((item) => item.name.toLowerCase() === query().toLowerCase())?.id);
-  const offered = (kind: "app" | "extension") =>
-    createMemo(() =>
-      found().items.filter((item) => (item.kind === "extension") === (kind === "extension") && item.id !== match()),
-    );
-  const listed = offered("app");
-  const extensions = offered("extension");
+  const installedPackage = (item: Item) => !!item.record?.startsWith("system/");
+  const all = createMemo(() => [...found().computer.filter((item) => !installedPackage(item)), ...found().items]);
+  const match = createMemo(() => likeliest(query(), all()) || undefined);
+  const others = createMemo(() => all().filter((item) => item !== match()));
   const system = createMemo((): Item[] => {
+    const here = found().computer.filter(installedPackage);
     const reply = packages();
-    if (reply?.query !== query()) return [];
-    return (reply.data ?? [])
+    if (reply?.query !== query()) return here;
+    const offered = (reply.data ?? [])
       .filter((entry) => !found().packages.has(entry.package))
-      .map((entry) => ({
+      .map((entry): Item => ({
         id: "package/" + entry.package,
         name: entry.package,
         summary: entry.summary,
@@ -74,51 +100,20 @@ export function SearchPage({ section, query, collection, show }: SearchPageProps
         keywords: [],
         categories: [],
       }));
+    return [...here, ...offered];
   });
   const lookingForPackages = () => [...query()].length > 1 && packages()?.query !== query();
-  const any = (items: Accessor<Item[]>) => createMemo(() => items().length > 0);
-  const [onComputer, inStore, extending, packaged] = [any(here), any(listed), any(extensions), any(system)];
-  const nothing = createMemo(
-    () => !onComputer() && !match() && !inStore() && !extending() && !packaged() && !lookingForPackages(),
-  );
-  const more = createMemo(() => !all() && found().computer.length > FEW);
+  const packaged = createMemo(() => system().length > 0);
+  const nothing = createMemo(() => !all().length && !packaged() && !lookingForPackages());
 
   return (
     <Endless ready={store.hasMore} load={store.more}>
       <view class="flex-col gap-6">
         {() => {
-          const id = match();
-          const item = id && found().items.find((entry) => entry.id === id);
+          const item = match();
           return item && <Match item={item} show={show} />;
         }}
-        {() =>
-          onComputer() && (
-            <Section title={t("search-on-computer")}>
-              <Products items={here} show={show} caption={subtitle} />
-              {() =>
-                more() && (
-                  <view class="justify-center">
-                    <Button label={t("store-more")} onClick={() => showAll(true)} />
-                  </view>
-                )
-              }
-            </Section>
-          )
-        }
-        {() =>
-          extending() && (
-            <Section title={t("search-extensions")}>
-              <Products items={extensions} show={show} />
-            </Section>
-          )
-        }
-        {() =>
-          inStore() && (
-            <Section title={t("search-apps")}>
-              <Products items={listed} show={show} />
-            </Section>
-          )
-        }
+        {() => others().length > 0 && <Products items={others} show={show} />}
         {() => {
           const reason = store.error();
           return reason && <Failure title={t("search-apps-unavailable")} reason={reason} retry={store.retry} />;
@@ -128,7 +123,7 @@ export function SearchPage({ section, query, collection, show }: SearchPageProps
             <Section title={t("search-packages")}>
               {() =>
                 packaged() ? (
-                  <Products items={system} show={show} />
+                  <Packages items={system} show={show} />
                 ) : (
                   <view class="h-16 pl-4 items-center">
                     <Spinner />

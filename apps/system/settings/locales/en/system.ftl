@@ -99,7 +99,7 @@ settings-users-fingerprint-another = Choose another finger
 settings-users-fingerprint-remove = Remove { $finger }
 settings-users-fingerprint-remove-title = Remove this fingerprint?
 # $finger is a finger name as used inside a sentence, like "right index finger"
-settings-users-fingerprint-remove-description = You won’t be able to use your { $finger } to sign in anymore.
+settings-users-fingerprint-remove-description = Your { $finger } won’t sign you in anymore.
 # Section of security keys and smart cards that sign in
 settings-users-keys = Security keys and smart cards
 settings-users-keys-key = Security key
@@ -120,7 +120,7 @@ settings-users-keys-remove-key-title = Remove this security key?
 settings-users-keys-remove-card-title = Remove this smart card?
 settings-users-keys-insert-card = Insert your smart card into the reader.
 settings-users-keys-card-pin = Enter your card’s PIN.
-settings-users-keys-card-added = Your smart card can now sign in and unlock. Taking it out locks the screen.
+settings-users-keys-card-added = Your smart card now signs you in. Taking it out locks the screen.
 
 ## Login screen
 
@@ -153,7 +153,7 @@ settings-login-automatic-description = Signs in without a password at startup
 settings-login-automatic-off = Off
 # $name is the person who would be signed in
 settings-login-automatic-title = Sign { $name } in automatically?
-settings-login-automatic-warning = Anyone who can switch this computer on will reach { $name }’s desktop and files without a password. Saved passwords and keys stay locked until the password is typed. The lock screen still asks for it after sleep, but restarting gets past it.
+settings-login-automatic-warning = Anyone who switches this computer on reaches { $name }’s files. Saved passwords stay locked.
 settings-login-automatic-confirm = Sign in automatically
 
 ## Updates
@@ -233,7 +233,7 @@ settings-updates-channel-nightly = Nightly
 settings-updates-channel-stable-description = Tested builds, fewer changes.
 settings-updates-channel-nightly-description = A new build every day, less tested.
 settings-updates-channel-stable-none = A new build every day. There’s no stable version yet.
-settings-updates-channel-stable-unknown = Couldn’t check whether a stable version is out. Try again when you’re online.
+settings-updates-channel-stable-unknown = Couldn’t check for a stable version.
 settings-updates-channel-waiting-stable = Gets nightly updates until the next stable release, then moves to stable.
 settings-updates-channel-waiting-nightly = Moves to nightly once a nightly build is as new as this one.
 settings-updates-moving-stable = Moving to the stable version
@@ -308,7 +308,7 @@ settings-about-problem-forced = { $when }. Some apps didn’t close in time and 
 settings-about-problem-emergency = { $when }. The computer had to restart without waiting for apps.
 settings-about-problem-help = What can help
 settings-about-problem-what = What happened
-settings-about-problem-log = Luft keeps the full log of that session, in case you report the problem to NVIDIA.
+settings-about-problem-log = The full log is kept, in case you report it to NVIDIA.
 settings-about-problem-firmware = Restart into firmware settings
 settings-about-done = Done
 
@@ -319,15 +319,15 @@ settings-about-managed = Managed by { $organization }
 settings-about-managed-unnamed = Managed by your organization
 settings-about-managed-title = What { $organization } decides
 settings-about-managed-title-unnamed = What your organization decides
-settings-about-managed-nothing = Your organization doesn’t decide any settings on this computer.
+settings-about-managed-nothing = Your organization doesn’t decide any settings here.
 settings-about-join = Join an organization
 settings-about-join-open = Join an organization…
-settings-about-join-description = Type the code your organization gave you, or plug in its USB stick.
+settings-about-join-description = Type your organization’s code, or plug in its USB stick.
 settings-about-join-code = Code
 settings-about-join-continue = Continue
 # $organization is the organization's name, such as "Acme"
 settings-about-join-title = Join { $organization }?
-settings-about-join-decides = { $organization } will decide these settings, and keep them up to date.
+settings-about-join-decides = { $organization } will decide these settings.
 settings-about-join-nothing = { $organization } doesn’t decide any settings yet.
 settings-about-join-confirm = Join
 # Opens a file chooser for the file the organization signed to let this computer go
@@ -341,7 +341,7 @@ settings-about-leave-files = Release files
 
 settings-region-language = Language
 settings-region-language-description = The desktop and Luft’s apps switch right away
-settings-region-language-next-sign-in = Apps that are already open switch after they restart, the login screen after you sign out
+settings-region-language-next-sign-in = Open apps switch after they restart
 # Choice in the Formats list that follows the chosen language
 settings-region-formats-language = Same as the language
 settings-region-formats = Formats
@@ -390,7 +390,7 @@ settings-accounts-sign-in-again = Sign in again
 settings-accounts-keep = Keep
 settings-accounts-unsynced-title = Remove anyway?
 # $name is the account's name
-settings-accounts-unsynced-description = Files kept on this computer may not have reached { $name } yet. Removing the account now deletes them from this computer.
+settings-accounts-unsynced-description = Files that haven’t reached { $name } yet are deleted.
 settings-accounts-unsynced-remove = Remove anyway
 # Button
 settings-accounts-remove = Remove
@@ -398,7 +398,7 @@ settings-accounts-remove = Remove
 settings-accounts-remove-confirm = Remove from this computer
 settings-accounts-removing = Removing
 # $provider is the service's name, like "Dropbox"
-settings-accounts-remove-note = Your files stay in { $provider }. Changes made here are sent up first.
+settings-accounts-remove-note = Your files stay in { $provider }.
 # For an account used only for calendars; $provider is the service's name, like "Google"
 settings-accounts-remove-calendars-note = Your calendars stay in { $provider }.
 # Above switches for what an account is used for
@@ -425,7 +425,7 @@ settings-accounts-provider-caldav = Any calendar server, such as Fastmail or you
 # Dialog title; $account is the account's name
 settings-accounts-sign-in-again-title = Sign in to { $account } again
 # $provider is Google or Dropbox
-settings-accounts-browser = Your browser opens so you can sign in with { $provider }. Luft never sees your password.
+settings-accounts-browser = You sign in with { $provider } in your browser.
 # $user is the account's email address
 settings-accounts-password-for = Enter the password for { $user }.
 settings-accounts-apple-account = Apple Account
@@ -454,8 +454,8 @@ settings-accounts-continue = Continue
 # $provider is the service's name, like "iCloud Drive"
 settings-accounts-working = Talking to { $provider }
 # $provider is the service's name, like "Dropbox"
-settings-accounts-finish-in-browser = Finish signing in with { $provider } in your browser. Luft never sees your password.
-settings-accounts-no-browser = No browser opened. Copy the link and open it in a browser.
+settings-accounts-finish-in-browser = Finish signing in to { $provider } in your browser.
+settings-accounts-no-browser = No browser opened. Copy the link instead.
 settings-accounts-open-again = Open the page again
 settings-accounts-copy-link = Copy the link
 settings-accounts-copied = Copied
@@ -464,7 +464,7 @@ settings-accounts-code = Verification code
 settings-accounts-text-me = Text me a code instead
 settings-accounts-choose-phone = Which number should Apple text the code to?
     .description = Send a text message
-settings-accounts-approve = Your Apple Account uses Advanced Data Protection. Approve the request on your iPhone, iPad or Mac to let this computer open iCloud Drive.
+settings-accounts-approve = Approve the request on your iPhone, iPad or Mac.
 
 ## Accounts: calendars
 
@@ -498,13 +498,13 @@ settings-calendars-subscription = Calendar subscription
     .description = Holidays, sports or anything else published as a calendar address
 settings-calendars-address = Address
 settings-calendars-error-address = Enter the calendar’s address
-settings-calendars-problem-offline = The calendar’s server can’t be reached. Check your internet connection.
+settings-calendars-problem-offline = The calendar’s server can’t be reached.
 settings-calendars-problem-unavailable = The calendar’s server isn’t answering. Try again later.
 settings-calendars-problem-sign-in = Sign in to this account again.
 settings-calendars-problem-refused = The server doesn’t let Luft read this calendar.
 settings-calendars-problem-gone = This calendar isn’t there anymore.
 settings-calendars-problem-not-calendar = There’s no calendar at that address.
-settings-calendars-problem-unprotected = Calendars can only be read from addresses that start with https://.
+settings-calendars-problem-unprotected = The address has to start with https://.
 settings-calendars-problem-unreadable = Its events couldn’t be read.
 settings-calendars-problem-failed = Something went wrong. Try again.
 settings-calendars-subscribe-confirm = Subscribe
@@ -542,7 +542,7 @@ settings-apps-location = Location
 settings-apps-camera = Camera
 settings-apps-clipboard = Clipboard in the background
 settings-apps-full-access = Full access
-settings-apps-full-access-hint = This app runs outside its sandbox. Removing access takes effect when it reopens.
+settings-apps-full-access-hint = This app runs outside its sandbox.
 # Button, verb
 settings-apps-full-access-remove = Remove
 # Screen reader label of the remove button; $app is an app name
@@ -626,7 +626,7 @@ settings-erase-description = For selling this computer or giving it away.
 # Button, verb: opens the question whether to erase the computer
 settings-erase-open = Erase
 settings-erase-title = Erase everything?
-settings-erase-explanation = Every account, file and app on this computer is removed for good. Luft stays installed and starts like new.
+settings-erase-explanation = Every account, file and app is removed for good.
 settings-erase-cancel = Cancel
 # Button, verb: erases the computer after asking for an administrator's password
 settings-erase-confirm = Erase

@@ -7,19 +7,21 @@ interface ColumnsProps<T> {
   most: number;
   narrowest: number;
   gap?: number;
+  /** How many rows to show at most. */
+  rows?: number;
 }
 
 /** Lines items up in equal columns, and keeps the ones that stay when the items change. */
-export function Columns<T>({ items, by, children, most, narrowest, gap = 12 }: ColumnsProps<T>) {
+export function Columns<T>({ items, by, children, most, narrowest, gap = 12, rows }: ColumnsProps<T>) {
   const [width, resize] = createSignal(0);
-  const cell = createMemo(() => {
+  const count = createMemo(() => {
     const fitting = Math.floor((width() + gap) / (narrowest * textScale() + gap));
-    const count = Math.max(1, Math.min(most, fitting));
-    return Math.max(0, Math.floor(((width() - gap * (count - 1)) / count) * 100) / 100);
+    return Math.max(1, Math.min(most, fitting));
   });
+  const cell = () => Math.max(0, Math.floor(((width() - gap * (count() - 1)) / count()) * 100) / 100);
   return (
     <view class="flex-wrap" style={{ gap }} onLayout={(span) => resize(span)}>
-      <For each={items} by={by}>
+      <For each={() => (rows ? items().slice(0, rows * count()) : items())} by={by}>
         {(item) => (
           <view class="flex-col shrink-0" style={() => ({ width: cell() })}>
             {children(item)}

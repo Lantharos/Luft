@@ -151,7 +151,7 @@ settings-sound-kind-feedback = Everyday sounds
 settings-sound-kind-alerts = Alerts
 settings-sound-set = Sound set
 settings-sound-set-folder = Use a folder of sounds
-settings-sound-set-folder-description = Files named after a sound replace it, such as message-new-instant.ogg. Every other sound goes back to Luft's.
+settings-sound-set-folder-description = Files named after a sound replace it, such as message-new-instant.ogg.
 # Button that opens a folder picker
 settings-sound-set-choose = Choose folder
 settings-sound-set-used = { $count ->
@@ -460,10 +460,10 @@ settings-shortcuts-change = Change shortcut for { $name }
 settings-shortcuts-or = or
 settings-shortcuts-not-set = Not set
 settings-shortcuts-press-keys = Press the keys you want
-settings-shortcuts-needs-modifier = Add Ctrl, Alt, or Super so the shortcut doesn’t get in the way of typing.
-settings-shortcuts-record-description = Press the new shortcut. Backspace turns it off, Escape cancels.
+settings-shortcuts-needs-modifier = Add Ctrl, Alt or Super.
+settings-shortcuts-record-description = Backspace turns it off, Escape cancels.
 # $name is the name of the shortcut that already uses these keys
-settings-shortcuts-record-taken = This shortcut is already used for “{ $name }”. Replacing it turns it off there.
+settings-shortcuts-record-taken = Used for “{ $name }”, which loses it.
 settings-shortcuts-try-another = Try another
 settings-shortcuts-replace = Replace
 settings-shortcuts-cancel = Cancel
@@ -480,7 +480,7 @@ settings-shortcuts-custom-name = Name
 settings-shortcuts-custom-command = Command
 settings-shortcuts-custom-shortcut = Shortcut
 # $name is the name of the shortcut that already uses these keys
-settings-shortcuts-custom-taken = Already used for “{ $name }”. Saving turns it off there.
+settings-shortcuts-custom-taken = Used for “{ $name }”, which loses it.
 settings-shortcuts-remove = Remove
 settings-shortcuts-save = Save
 # Button: add the new custom shortcut
@@ -594,7 +594,7 @@ settings-pen-action-switch-monitor = Switch display
 settings-pen-action-keys = Press keys
 settings-pen-action-nothing = Nothing
 settings-pen-action-keys-unset = Keys not chosen
-settings-pen-keys-description = Press the keys the button should press. Escape goes back.
+settings-pen-keys-description = Press the keys. Escape goes back.
 settings-pen-back = Back
 settings-pen-cancel = Cancel
 settings-pen-battery = Battery
@@ -605,7 +605,7 @@ settings-pen-tablet-display = Draws on
 settings-pen-tablet-description = The display the tablet draws on
 settings-pen-tablet-all-displays = All displays
 settings-pen-tablet-proportions = Keep proportions
-settings-pen-tablet-proportions-description = Leaves part of the tablet unused so circles stay round on the display
+settings-pen-tablet-proportions-description = Circles stay round, but part of the tablet goes unused
 # $name is the drawing tablet's name
 settings-pen-tablet-choose = { $name }
 settings-pen-tablet-choose-description = Choose the display this tablet draws on
@@ -665,11 +665,11 @@ settings-printers-test-page-sent = The test page is on its way
 settings-printers-remove = Remove printer
 # $name is the printer's name
 settings-printers-remove-confirm = Remove { $name }?
-settings-printers-remove-confirm-description = Documents waiting for it are canceled. You can add it again later.
+settings-printers-remove-confirm-description = Documents waiting for it are canceled.
 
 settings-printers-add-dialog-description = Printers found by USB and on your network
 settings-printers-searching = Looking for printers…
-settings-printers-none-found = No other printers were found. Check that the printer is on and connected, or type its address.
+settings-printers-none-found = No other printers found
 settings-printers-by-address = Type an address
 settings-printers-by-address-detail = For a printer on another network, or one that can't be found
 settings-printers-address = Address
@@ -682,7 +682,7 @@ settings-printers-driver-description = This printer needs a driver to print over
 settings-printers-finding-drivers = Finding drivers…
 settings-printers-driver-best = Recommended
 settings-printers-driver-search = Search other drivers
-settings-printers-no-drivers = No driver for this printer is installed. Drivers can be added as system packages.
+settings-printers-no-drivers = No driver for this printer is installed.
 settings-printers-back = Back
 settings-printers-cancel = Cancel
 

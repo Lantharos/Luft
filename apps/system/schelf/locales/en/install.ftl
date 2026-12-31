@@ -32,14 +32,14 @@ install-installed-older = Version { $version } is installed
 # $version is the installed version, newer than the file's
 install-installed-newer = A newer version, { $version }, is installed
 install-signed = Signed with a key this computer trusts
-install-unsigned = Not signed by Fedora or a software source you added
+install-unsigned = Not signed by anyone this computer trusts
 # $source is the name of the software source the package comes with
 install-from-source = Keeps getting updates from { $source }
 install-adds-source = Adds { $source } to your software sources
 install-source-unusable = Brings a software source Luft can’t use
 install-for-everyone = Installs for everyone on this computer
 install-for-you = Installs for you only
-install-ubuntu = Runs in an Ubuntu space that can read and change your files
+install-ubuntu = Runs in an Ubuntu space with your files
 install-wrong-computer = Made for a different kind of computer
 install-sandboxed = Runs in a sandbox
 install-asks-full-access = Asks to run outside a sandbox
@@ -48,13 +48,13 @@ install-sensitive = { $count ->
     [one] Asks for one kind of sensitive access
    *[other] Asks for { $count } kinds of sensitive access
 }
-install-asks-more = Runs in a sandbox, but asks for more than most apps
+install-asks-more = Sandboxed, but asks for more than most apps
 # $host is the website it updates from, such as dl.flathub.org
 install-updates-from = Updates from { $host }
 install-updates-by-file = Updates when you open a newer file
 install-installs-from = Installs from { $host }
 install-adds-flatpak-source = Adds { $host } as a source of apps
-install-program-unsandboxed = Runs outside a sandbox, so Luft can’t check what it does
+install-program-unsandboxed = Runs outside a sandbox
 # $host is the website it was downloaded from
 install-program-from = Downloaded from { $host }
 install-program-no-origin = No record of where it came from
@@ -90,7 +90,7 @@ file-full-access-title = Give { $name } full access?
 file-full-access-description = { $name } asks to run outside a sandbox: “{ $reason }” There it can do all of this without asking. You can take full access away on its page later.
 file-full-access-confirm = Install with full access
 file-unverified-title = Install { $name } without checking it?
-file-unverified-description = It isn't signed by Fedora or a software source you added. Only install it if you trust whoever gave it to you.
+file-unverified-description = Only install it if you trust whoever gave it to you.
 file-unverified-fact = Not verified
 file-for-everyone-fact = Installs for everyone on this computer
 file-administrator-fact = Can run as administrator while it installs

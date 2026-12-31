@@ -66,9 +66,6 @@ export function Sources() {
                 icon="layers"
                 label={source.name}
                 value={source.url.replace(/^https:\/\//, "")}
-                detail={
-                  !!source.packages.length && t("sources-installed-from", { packages: source.packages.join(", ") })
-                }
                 trailing={
                   <ActivityFor
                     keys={["source/" + source.file]}
@@ -167,16 +164,15 @@ function Adding({ leave }: { leave: () => void }) {
             </>
           ) : (
             <>
-              <view class="text-muted">{t("sources-add-description")}</view>
               <TextField
                 label={t("sources-source")}
+                placeholder={t("sources-example")}
                 autoFocus
                 value={address}
                 onChange={change}
                 onSubmit={proceed}
                 onCancel={close}
               />
-              <view class="text-muted">{t("sources-copr-description")}</view>
             </>
           )}
           {() => error() && <view class="text-danger">{error()}</view>}

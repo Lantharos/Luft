@@ -55,15 +55,9 @@ function Review({ action, close }: { action: Action; close: () => void }) {
     if (outdated()) close();
   });
   const permissions = listPermissions(action);
-  const description = full
-    ? action.reason
-      ? "full-declared"
-      : "full-unsandboxed"
-    : action.inShell
-      ? "approved"
-      : action.extension
-        ? "extension-sandboxed"
-        : "sandboxed";
+  const note = full
+    ? action.reason && t("app-full-access-declared", { reason: action.reason })
+    : action.inShell && t("app-abilities-inside-luft");
   return (
     <Dialog
       title={action.title ?? title}
@@ -94,9 +88,7 @@ function Review({ action, close }: { action: Action; close: () => void }) {
           <view>{line}</view>
         ))}
         {message && <view>{message}</view>}
-        {(full || action.extension || action.access) && (
-          <view>{t("app-consent-" + description, { name: replacement ?? name, reason: action.reason ?? "" })}</view>
-        )}
+        {note && <view class="text-muted">{note}</view>}
         {!!permissions.length && <Abilities rows={permissions} />}
         {() => error() && <view class="text-danger">{error()}</view>}
       </view>
@@ -111,15 +103,17 @@ export function confirm(action: Action) {
 
 export function remove(record: Installed, name = record.name) {
   const source = record.source;
-  const type =
-    source === "appImage" ? "appimage" : ["folder", "system", "extension", "flatpak"].includes(source) ? source : "app";
+  const type = source === "appImage" ? "appimage" : ["folder", "system"].includes(source) ? source : "app";
   confirm({
     kind: "remove",
     key: "remove/" + record.key,
     name,
-    message: t("remove-" + type, {
-      name: source === "system" && record.name.toLowerCase() !== name.toLowerCase() ? record.name : name,
-      folder: record.path ?? record.name,
-    }),
+    message:
+      source === "extension"
+        ? undefined
+        : t("remove-" + type, {
+            name: source === "system" && record.name.toLowerCase() !== name.toLowerCase() ? record.name : name,
+            folder: record.path ?? record.name,
+          }),
   });
 }

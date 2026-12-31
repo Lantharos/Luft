@@ -141,7 +141,7 @@ export function LibraryPage({ collection, show, configure }: LibraryPageProps) {
         if (none()) {
           if (loading()) return <Loading label={t("title-installed")} />;
           return section === "packages" ? (
-            <Empty icon="package-open" title={t("store-no-packages")} detail={t("installed-empty-packages")} />
+            <Empty icon="package-open" title={t("store-no-packages")} />
           ) : (
             <Empty
               icon={section === "apps" ? "hard-drive" : "puzzle"}

@@ -76,7 +76,7 @@ developer-approval-done = Approved and done.
 developer-approval-failed = Approved, but not everything happened.
 developer-approval-cancelled = The request was cancelled.
 developer-approval-expired = The request ran out before it was approved.
-developer-approval-passkey = Approve it in your browser with your passkey.
+developer-approval-passkey = Approve it with your passkey in the browser.
 developer-approval-browser = Approve it in your browser.
 developer-approval-open-again = Open the page again
 
@@ -177,7 +177,7 @@ developer-releases-facts = { $promoted ->
     [yes] { $channel } · { $date } · promoted
    *[no] { $channel } · { $date }
 }
-developer-releases-empty = Releases appear here once the publish workflow sends one.
+developer-releases-empty = Releases appear here once you publish one.
 
 ## A project's stats
 
@@ -259,7 +259,7 @@ developer-people-remove-description = They keep what they installed and go back 
 developer-people-removed = { $name } can't download it any more
 # $channel is the channel's name
 developer-people-invite-title = Invite to { $channel }
-developer-people-invite-description = schelf.store emails them, and you approve it in your browser first.
+developer-people-invite-description = You approve it in your browser first.
 developer-people-email = Email
 developer-people-email-placeholder = name@example.com
 # $email is who is invited; the title of the approval in the browser
@@ -411,15 +411,15 @@ developer-checks-all-passed = { $count ->
 }
 # $version is the release's version
 developer-checks-of = Checks of { $version }
-developer-fix-namespace = Prove the namespace your app id is under, then publish again.
-developer-fix-version = Publish a release with a version higher than your last one.
-developer-fix-platforms = Name each file for its system, like …-linux-x86_64.AppImage.
+developer-fix-namespace = Prove your app id’s namespace, then publish again.
+developer-fix-version = Publish a version higher than your last one.
+developer-fix-platforms = Name each file like …-linux-x86_64.AppImage.
 developer-fix-files = Publish again from the same workflow.
-developer-fix-attestation = Give the publish job attestations: write, and publish from the workflow you connected.
-developer-fix-listing = Fill in what the listing is missing, then publish again.
-developer-fix-permissions = If it really needs more, say why in the release notes. People are asked before they update.
-developer-fix-impersonation = A person looks at this in review. If the name is yours, there is nothing to do.
-developer-fix-licence = Add a LICENSE file with an open licence, or set it in the listing.
+developer-fix-attestation = Give the publish job attestations: write.
+developer-fix-listing = Complete the listing, then publish again.
+developer-fix-permissions = Say why it needs more in the release notes.
+developer-fix-impersonation = If the name is yours, there is nothing to do.
+developer-fix-licence = Add an open licence as a LICENSE file.
 
 ## A release's rollout
 
@@ -437,10 +437,10 @@ developer-rollout-roll-back = Roll back
 # $percent is already formatted, such as 40%
 developer-rollout-reaches = { $version } reaches { $percent } of people
 developer-rollout-everyone-title = Release { $version } to everyone?
-developer-rollout-everyone-description = Everyone gets it with their next update check.
+developer-rollout-everyone-description = Everyone gets it with their next check.
 developer-rollout-out = { $version } is out for everyone
 developer-rollout-dialog-title = Set the rollout
-developer-rollout-dialog-description = It keeps rising a step a day from there unless you pause it.
+developer-rollout-dialog-description = It rises a step a day until you pause it.
 developer-rollout-percentage = Rollout percentage
 developer-rollout-set-to = Set to { $percent }
 

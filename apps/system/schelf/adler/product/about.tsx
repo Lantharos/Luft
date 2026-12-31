@@ -21,7 +21,7 @@ import { channelTitle, chooseChannel } from "./channel.tsx";
 import type { Product } from "./model.ts";
 
 const SIDE_BY_SIDE = 640;
-const INTRO = 420;
+const INTRO = 260;
 /** The most kinds of access to show as symbols on a tile. */
 const SHOWN = 3;
 
@@ -40,7 +40,7 @@ function Description({ product }: { product: Product }) {
       if (intro && intro.length + line.length > INTRO) break;
       intro += line + "\n";
     }
-    intro = intro.trim();
+    intro = intro.replace(/(\n[^\n]*:\s*)+$/, "").trim();
     if (intro.length > INTRO) intro = intro.slice(0, INTRO).replace(/\s+\S*$/, "") + "…";
     const whole = intro === text;
     return (
@@ -86,14 +86,15 @@ function Permissions({ product }: { product: Product }) {
     if (!product.page() || managed || !(access.access || access.extension || access.fullAccess)) return null;
     const rows = permissions(access);
     const names = rows.slice(0, SHOWN).map((row) => row.title);
+    const icons = [...new Set(rows.map((row) => row.icon))].slice(0, SHOWN);
     return (
       <NavTile
         label={t("store-permissions")}
         value={access.fullAccess ? t("app-full-access") : new Intl.ListFormat(formats, { type: "unit" }).format(names)}
         trailing={
           <view class="shrink-0 items-center gap-2.5">
-            {rows.slice(0, SHOWN).map((row) => (
-              <Icon name={row.icon} size={18} color={colors.soft} />
+            {icons.map((icon) => (
+              <Icon name={icon} size={18} color={colors.soft} />
             ))}
             <Icon name="chevron-right" size={14} color={colors.muted} />
           </view>

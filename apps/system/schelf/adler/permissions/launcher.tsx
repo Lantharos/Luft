@@ -18,14 +18,8 @@ export function Customize({ desktop, data, send }: { desktop: string; data: Laun
   const apply = () => {
     if (!preview()) send("rename", { name: name().trim() });
   };
-  const choice = (action: "icon" | "symbolic", title: string, detail: string, picture: Child) => (
-    <NavTile
-      label={title}
-      detail={detail}
-      picture={picture}
-      disabled={() => !!preview()}
-      onClick={() => send(action, { title })}
-    />
+  const choice = (action: "icon" | "symbolic", title: string, picture: Child) => (
+    <NavTile label={title} picture={picture} disabled={() => !!preview()} onClick={() => send(action, { title })} />
   );
   return (
     <view class="flex-col gap-4">
@@ -34,13 +28,11 @@ export function Customize({ desktop, data, send }: { desktop: string; data: Laun
           choice(
             "icon",
             t("app-icon"),
-            t(data.icon ? "app-icon-custom" : "app-icon-own"),
             <AppIcon src={() => app(desktop.replace(/\.desktop$/, "")).icon} size={PICTURE} />,
           ),
           choice(
             "symbolic",
             t("app-symbolic-icon"),
-            t(data.symbolic ? "app-symbolic-custom" : "app-symbolic-drawn"),
             data.symbolic ? (
               <image style={{ width: PICTURE, height: PICTURE }} src={data.symbolic} tint={colors.text} fit="contain" />
             ) : (
@@ -49,20 +41,15 @@ export function Customize({ desktop, data, send }: { desktop: string; data: Laun
           ),
         ]}
       </Tiles>
-      <view class="flex-col gap-2">
-        <view class="items-center gap-2">
-          <view class="grow min-w-0">
-            <TextField value={name} onChange={rename} onSubmit={apply} label={t("app-name")} placeholder={data.own} />
-          </view>
-          <Button
-            label={t("app-rename-confirm")}
-            disabled={() => !!preview() || name().trim() === (data.custom ?? "")}
-            onClick={apply}
-          />
+      <view class="items-center gap-2">
+        <view class="grow min-w-0">
+          <TextField value={name} onChange={rename} onSubmit={apply} label={t("app-name")} placeholder={data.own} />
         </view>
-        {data.custom && (
-          <view class="text-body text-muted px-1">{t("app-rename-description", { name: data.own })}</view>
-        )}
+        <Button
+          label={t("app-rename-confirm")}
+          disabled={() => !!preview() || name().trim() === (data.custom ?? "")}
+          onClick={apply}
+        />
       </view>
       {(data.icon || data.symbolic) && (
         <view class="justify-end">

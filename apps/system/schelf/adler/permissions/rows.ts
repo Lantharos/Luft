@@ -29,6 +29,8 @@ export interface PermissionRow {
 		| 'volume-2';
 	title: string;
 	description: string;
+	/** Every folder it stands for, when there’s more than one. */
+	paths?: string[];
 	notable: boolean;
 }
 
@@ -43,15 +45,14 @@ const FOLDERS: Record<string, string> = {
 	'xdg-templates': 'permission-folder-templates'
 };
 
-function files(filesystems: string[], t: Translate, locale: string): PermissionRow[] {
-	const listing = (names: string[]) => new Intl.ListFormat(locale, { type: 'conjunction' }).format(names);
+function files(filesystems: string[], t: Translate): PermissionRow[] {
 	const entries = filesystems.map((entry) => {
 		const [place, mode] = entry.split(':');
 		return { place: place.replace(/^!/, ''), readOnly: mode === 'ro', denied: place.startsWith('!') };
 	});
 	const hidden = ['xdg-run', 'xdg-config', 'xdg-cache', 'xdg-data', '/run/'];
 	const granted = entries.filter((entry) => !entry.denied && !hidden.some((prefix) => entry.place.startsWith(prefix)));
-	const mode = (readOnly: boolean, count = 2) => (readOnly ? t('permission-files-read-only', { count }) : t('permission-files-read-write', { count }));
+	const mode = (readOnly: boolean) => t(readOnly ? 'permission-files-read-only' : 'permission-files-read-write', { count: 1 });
 	const access: PermissionRow[] = [];
 	const host = granted.find((entry) => entry.place === 'host' || entry.place === 'host-os' || entry.place === 'host-etc');
 	if (host) {
@@ -59,29 +60,23 @@ function files(filesystems: string[], t: Translate, locale: string): PermissionR
 		return access;
 	}
 	const home = granted.find((entry) => entry.place === 'home' || entry.place === '~');
-	if (home) access.push({ icon: 'folder-open', title: t('permission-home'), description: mode(home.readOnly, 1), notable: true });
-	const folders = granted.filter((entry) => FOLDERS[entry.place]);
-	for (const readOnly of [false, true]) {
-		const group = folders.filter((entry) => entry.readOnly === readOnly);
-		if (!group.length) continue;
-		const title = t('permission-folders', { count: group.length, folders: listing(group.map((entry) => t(FOLDERS[entry.place]))) });
-		access.push({ icon: 'folder', title, description: mode(readOnly, group.length), notable: !readOnly });
+	if (home) access.push({ icon: 'folder-open', title: t('permission-home'), description: mode(home.readOnly), notable: true });
+	for (const { place, readOnly } of granted) {
+		if (FOLDERS[place]) access.push({ icon: 'folder', title: t(FOLDERS[place]), description: mode(readOnly), notable: !readOnly });
 	}
-	const others = granted.filter((entry) => entry !== home && !FOLDERS[entry.place]);
-	if (others.length) {
-		access.push({ icon: 'folder', title: t('permission-other-folders'), description: listing(others.map((entry) => entry.place)), notable: true });
-	}
+	const paths = granted.map((entry) => entry.place).filter((place) => place !== home?.place && !FOLDERS[place]);
+	if (paths.length) access.push({ icon: 'folder', title: t('permission-other-folders'), description: paths.join(', '), paths, notable: true });
 	return access;
 }
 
-export function permissionRows(permissions: Permissions, t: Translate, locale: string): PermissionRow[] {
+export function permissionRows(permissions: Permissions, t: Translate): PermissionRow[] {
 	const access: PermissionRow[] = [];
 	const has = (list: string[], name: string) => list.includes(name);
 	const bus = [...permissions.sessionBus, ...permissions.systemBus];
 	if (bus.includes('org.freedesktop.Flatpak') || permissions.sockets.includes('system-bus') || permissions.sockets.includes('session-bus')) {
 		access.push({ icon: 'square-terminal', title: t('permission-outside-sandbox'), description: t('permission-outside-sandbox-description'), notable: true });
 	}
-	access.push(...files(permissions.filesystems, t, locale));
+	access.push(...files(permissions.filesystems, t));
 	if (has(permissions.shared, 'network')) access.push({ icon: 'globe', title: t('permission-internet'), description: t('permission-internet-description'), notable: false });
 	if (has(permissions.devices, 'all')) access.push({ icon: 'usb', title: t('permission-all-devices'), description: t('permission-all-devices-description'), notable: true });
 	else {

@@ -1,35 +1,29 @@
-import { colors, Dialog, Icon, t } from "@luft/kontur";
+import { Dialog, NavTile, t, Tiles } from "@luft/kontur";
 import { permissions, type Ability, type Access } from "../store/access.ts";
 
 export function Abilities({ rows }: { rows: Ability[] }) {
   return (
-    <view class="flex-col gap-3 text-body">
-      {rows.map(({ icon, title, description }) => (
-        <view class="items-start gap-3">
-          <view class="mt-0.5">
-            <Icon name={icon} size={17} color={colors.muted} />
-          </view>
-          <view class="flex-col grow w-0 gap-0.5">
-            <view class="font-medium">{title}</view>
-            {description && <view class="text-muted">{description}</view>}
-          </view>
-        </view>
+    <Tiles narrowest={190} fill>
+      {rows.map(({ icon, title, reach, hint }) => (
+        <NavTile icon={icon} label={title} value={reach} hint={hint} />
       ))}
-    </view>
+    </Tiles>
   );
 }
 
 export function AccessDialog({ access, close }: { access: Access; close: () => void }) {
-  const rows = permissions(access);
-  const note = access.fullAccess
-    ? access.reason
-      ? t("app-full-access-declared", { reason: access.reason })
-      : t("app-full-access-unsandboxed")
-    : access.extension && t(access.inShell ? "app-abilities-inside-luft" : "app-abilities-sandboxed");
+  const { fullAccess, extension, inShell, reason } = access;
+  const note = fullAccess
+    ? reason && t("app-full-access-declared", { reason })
+    : inShell && t("app-abilities-inside-luft");
   return (
-    <Dialog title={t(access.extension ? "app-abilities" : "access-title")} size="medium" onClose={close}>
+    <Dialog
+      title={t(fullAccess ? "app-full-access" : extension ? "app-abilities" : "access-title")}
+      size="medium"
+      onClose={close}
+    >
       {note && <view class="text-body text-muted">{note}</view>}
-      <Abilities rows={rows} />
+      <Abilities rows={permissions(access)} />
     </Dialog>
   );
 }

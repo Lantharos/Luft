@@ -50,7 +50,7 @@ A page is a `Sections` with a `Section` for each topic. Settings are tiles, laid
 
 | Tile | Use it for |
 | --- | --- |
-| `NavTile` | Opening a page, with how things stand there as its `value`. Without `onClick` it only shows something. |
+| `NavTile` | Opening a page, with how things stand there as its `value`. Without `onClick` it only shows something. A `hint` shows under the pointer, for what's good to know but not needed. |
 | `ToggleTile` | Turning one thing on or off. `extra` is a control that only matters while it's on, `action` a button that's always there. |
 | `SelectTile` | One of several choices, by name |
 | `PictureTile` | Two to six choices told apart by an icon or a small drawing |

@@ -1,7 +1,7 @@
-import { createSignal, type Accessor, type Child } from "@lantharos/adler";
-import { colors, Icon, washOf } from "@luft/kontur";
+import { createMemo, createSignal, type Accessor } from "@lantharos/adler";
+import { colors, createTooltip, Icon, washOf } from "@luft/kontur";
 import type { Item } from "../catalog.ts";
-import { installedRecord } from "../management/launcher.ts";
+import { launcher } from "../management/launcher.ts";
 import { cover, path, picture, tint } from "../store/pictures.ts";
 import { Columns } from "./columns.tsx";
 
@@ -53,114 +53,81 @@ export function washed(item: Item) {
 }
 
 export function Installed({ item }: { item: Item }) {
-  return () => installedRecord(item) && <Icon name="check" size={17} color={colors.accent} />;
+  const here = createMemo(() => {
+    const { record, ready } = launcher(item);
+    return !!record || ready;
+  });
+  return () => here() && <Icon name="check" size={17} color={colors.accent} />;
 }
 
-/** An app’s icon with its name and what it says about itself. */
-export function Heading({ item, size = 44, children }: { item: Item; size?: number; children?: Child }) {
-  return (
-    <view class="items-center gap-3">
-      <Artwork item={item} size={size} />
-      <view class="flex-col grow min-w-0 gap-0.5">
-        <view class="text-label font-medium truncate">{item.name}</view>
-        {saying(item) && <view class="text-caption text-muted truncate">{saying(item)}</view>}
-      </view>
-      {children}
-    </view>
-  );
-}
-
-interface RowProps extends ItemProps {
+interface AppTileProps extends ItemProps {
   rank?: Accessor<number>;
-  caption?: string;
+  /** Gives it more room, and says what the app does instead of leaving that for a tooltip. */
+  large?: boolean;
 }
 
-function Listed({ item, show, rank, caption = saying(item) }: RowProps) {
-  return (
-    <view
-      class="items-center gap-3 px-2.5 py-2 rounded-row hover:bg-hover active:bg-selected"
-      accessibility={{ role: "button", label: item.name }}
-      onClick={() => show(item)}
-    >
-      {rank && <view class="w-6 shrink-0 text-right text-label text-muted tabular-nums">{rank}</view>}
-      <Artwork item={item} size={46} />
-      <view class="flex-col grow min-w-0 gap-0.5">
-        <view class="text-label font-medium truncate">{item.name}</view>
-        {caption && <view class="text-caption text-muted truncate">{caption}</view>}
-      </view>
-      <Installed item={item} />
-    </view>
-  );
-}
-
-/** Many apps at once, in columns. The first one has the place `from` when they’re ranked. */
-export function Products({
-  items,
-  show,
-  from,
-  caption,
-}: ListingProps & { from?: number; caption?: (item: Item) => string }) {
-  const placed = () => items().map((item, index) => ({ item, place: (from ?? 0) + index }));
-  return (
-    <view style={{ margin: [0, -4, 0, -4] }}>
-      <view class="grow min-w-0 flex-col">
-        <Columns items={placed} by={({ item }) => item.id} most={3} narrowest={250} gap={4}>
-          {(entry) => {
-            const { item } = entry();
-            return (
-              <Listed
-                item={item}
-                show={show}
-                rank={from === undefined ? undefined : () => entry().place}
-                caption={caption?.(item)}
-              />
-            );
-          }}
-        </Columns>
-      </view>
-    </view>
-  );
-}
-
-function Leading({ item, show, rank }: RowProps) {
+function AppTile({ item, show, rank, large }: AppTileProps) {
   const wash = washed(item);
+  const says = saying(item);
+  const { hover, tooltip } = createTooltip(says);
   return (
     <view
-      class="grow flex-col items-start px-5 pt-5 pb-4 rounded-group"
-      style={wash}
+      class="grow flex-col rounded-group"
+      style={() => ({ ...wash(), padding: large ? [20, 20, 16, 20] : [14, 14, 12, 14] })}
       accessibility={{ role: "button", label: item.name }}
+      onHover={!large && says ? hover : undefined}
       onClick={() => show(item)}
     >
-      <Artwork item={item} size={92} />
-      <view class="w-full items-center gap-2 mt-4">
-        <view class="grow min-w-0 font-semibold truncate" style={{ fontSize: 18 }}>
+      <Artwork item={item} size={large ? 92 : 60} />
+      <view class="items-center gap-2" style={{ margin: [large ? 16 : 12, 0, 0, 0] }}>
+        <view class="grow min-w-0 truncate" style={{ fontSize: large ? 18 : 14, fontWeight: large ? 600 : 500 }}>
           {item.name}
         </view>
         <Installed item={item} />
       </view>
-      {saying(item) && (
-        <view class="w-full text-caption truncate" style={{ color: colors.soft }}>
-          {saying(item)}
+      {large && says && (
+        <view class="text-caption truncate" style={{ color: colors.soft }}>
+          {says}
         </view>
       )}
       {rank && (
         <view
-          class="absolute text-title font-semibold tabular-nums"
-          style={{ inset: [18, 20, null, null], color: colors.soft }}
+          class="absolute font-semibold tabular-nums"
+          style={{
+            inset: large ? [18, 20, null, null] : [12, 14, null, null],
+            fontSize: large ? 18 : 14,
+            color: colors.soft,
+          }}
         >
           {rank}
         </view>
       )}
+      {!large && tooltip}
     </view>
   );
 }
 
-/** The first few apps of a page, each in the colour of its icon. */
-export function Leads({ items, show, ranked }: ListingProps & { ranked?: boolean }) {
-  const placed = () => items().map((item, index) => ({ item, place: index + 1 }));
+interface ProductsProps extends ListingProps {
+  /** The place of the first one, when they’re ranked. */
+  from?: number;
+  large?: boolean;
+  /** How many rows to show, when it’s only a glimpse. */
+  rows?: number;
+}
+
+/** Apps side by side, each in the colour of its icon. */
+export function Products({ items, show, from, large, rows }: ProductsProps) {
+  const placed = () => items().map((item, index) => ({ item, place: (from ?? 0) + index }));
   return (
-    <Columns items={placed} by={({ item }) => item.id} most={3} narrowest={210}>
-      {(entry) => <Leading item={entry().item} show={show} rank={ranked ? () => entry().place : undefined} />}
+    <Columns items={placed} by={({ item }) => item.id} most={large ? 3 : 5} narrowest={large ? 210 : 140} rows={rows}>
+      {(entry) => (
+        <AppTile
+          item={entry().item}
+          show={show}
+          rank={from === undefined ? undefined : () => entry().place}
+          large={large}
+        />
+      )}
     </Columns>
   );
 }
@@ -196,10 +163,13 @@ function Pictured({ item, show }: ItemProps) {
           );
         }}
       </view>
-      <view class="flex-col px-4 py-3.5">
-        <Heading item={item}>
-          <Installed item={item} />
-        </Heading>
+      <view class="items-center gap-3 px-4 py-3.5">
+        <Artwork item={item} size={44} />
+        <view class="flex-col grow min-w-0 gap-0.5">
+          <view class="text-label font-medium truncate">{item.name}</view>
+          {saying(item) && <view class="text-caption text-muted truncate">{saying(item)}</view>}
+        </view>
+        <Installed item={item} />
       </view>
     </view>
   );

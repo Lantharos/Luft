@@ -29,8 +29,12 @@ export interface Access {
 export interface Ability {
   icon: string;
   title: string;
-  description?: string;
+  /** How far it goes, such as whether a folder can be changed. */
+  reach?: string;
+  hint?: string;
 }
+
+const places = ["folder", "folder-open", "hard-drive"];
 
 const extensionIcons: Record<string, string> = {
   wallpaper: "image",
@@ -58,16 +62,22 @@ const extensionIcons: Record<string, string> = {
 const list = new Intl.ListFormat(formats, { type: "conjunction" });
 function extensionAccess(extension: Extension) {
   const { permissions, network, listen, helper } = extension;
-  const rows = permissions.map((name) => ({
+  const rows: Ability[] = permissions.map((name) => ({
     icon: extensionIcons[name] ?? "shield-check",
     title: extensionIcons[name] ? t("extension-access-" + name) : name,
   }));
   if (network.length)
-    rows.push({ icon: "globe", title: t("extension-access-network", { hosts: list.format(network) }) });
+    rows.push({
+      icon: "globe",
+      title: t("extension-access-internet"),
+      reach: list.format(network),
+      hint: network.length > 1 ? network.join("\n") : undefined,
+    });
   if (listen.length)
     rows.push({
       icon: "radio-tower",
-      title: t("extension-access-listen", {
+      title: t("extension-access-devices"),
+      reach: t("extension-access-ports", {
         count: listen.length,
         ports: list.format(listen.map((item) => item.port + "/" + item.protocol)),
       }),
@@ -88,7 +98,6 @@ function sandbox(access: Grants) {
       systemBus: access.systemBus ?? bus(access["system-bus"]),
     },
     t,
-    formats,
   );
 }
 
@@ -108,7 +117,12 @@ export function permissions({ access, extension, fullAccess, inShell }: Access):
       ...(extension ? extensionAccess(extension) : []),
     ];
   if (extension) return extensionAccess(extension);
-  return access ? sandbox(access) : [];
+  if (!access) return [];
+  return sandbox(access).map(({ icon, title, description, paths }) => ({
+    icon,
+    title,
+    ...(places.includes(icon) ? { reach: description, hint: paths?.join("\n") } : { hint: description }),
+  }));
 }
 
 export function sensitiveAccess(access: Grants) {

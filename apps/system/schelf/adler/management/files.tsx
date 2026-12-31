@@ -243,7 +243,7 @@ export function FileDetails() {
                 <view class="text-body">{text}</view>
               ))}
             {file.unsandboxed && (
-              <view class="text-body">{t("app-full-access-asks", { reason: file.unsandboxed })}</view>
+              <view class="text-body">{t("app-full-access-declared", { reason: file.unsandboxed })}</view>
             )}
             {access.length > 0 && <Abilities rows={access} />}
             <view class="flex-col">

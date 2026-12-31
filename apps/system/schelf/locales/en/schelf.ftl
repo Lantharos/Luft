@@ -102,22 +102,10 @@ source-flathub = Flathub
 
 ## What a Flatpak app can reach, from the permissions it declares
 
-# $count is how many places it reaches: one for a single folder, more for several
-permission-files-read-only = { $count ->
-    [one] It can look at it but not change it.
-   *[other] It can look at them but not change them.
-}
-permission-files-read-write = { $count ->
-    [one] It can read and change it.
-   *[other] It can read and change them.
-}
-permission-all-files = All files on this computer
+permission-files-read-only = Read only
+permission-files-read-write = Read and change
+permission-all-files = All files
 permission-home = Your home folder
-# $folders lists folder names such as "Downloads and Pictures"
-permission-folders = { $count ->
-    [one] { $folders } folder
-   *[other] { $folders } folders
-}
 permission-folder-downloads = Downloads
 permission-folder-documents = Documents
 permission-folder-pictures = Pictures
@@ -127,7 +115,7 @@ permission-folder-desktop = Desktop
 permission-folder-public = Public
 permission-folder-templates = Templates
 permission-other-folders = Other folders
-permission-outside-sandbox = Runs outside its sandbox
+permission-outside-sandbox = Outside its sandbox
 permission-outside-sandbox-description = It can start programs or reach services with your full permissions.
 permission-internet = Internet
 permission-internet-description = It can go online.
@@ -139,7 +127,7 @@ permission-serial = Serial devices
 permission-serial-description = It can talk to boards and other devices on a serial port.
 permission-input = Game controllers
 permission-input-description = It can read controllers and other input devices.
-permission-x11 = Older way of showing windows
+permission-x11 = Older apps' windows
 permission-x11-description = It can use X11, where apps can see each other’s windows and what you type in them.
 permission-microphone = Microphone
 permission-microphone-description = It can record sound, from the microphone and from what this computer plays.
@@ -166,45 +154,45 @@ permission-session-bus-description = { $count ->
 
 ## What an extension can do once installed, shown as a list and, through .needs, inside a sentence such as "which it needs to play sounds and type into other apps"
 
-extension-access-wallpaper = Draw over the wallpaper
+extension-access-wallpaper = Wallpaper
     .needs = draw over the wallpaper
-extension-access-quick-settings = Add tiles to quick settings
+extension-access-quick-settings = Quick settings
     .needs = add tiles to quick settings
-extension-access-taskbar = Add buttons to the taskbar
+extension-access-taskbar = Taskbar
     .needs = add buttons to the taskbar
-extension-access-search = Add results to search
+extension-access-search = Search
     .needs = add results to search
-extension-access-notifications = Send notifications
+extension-access-notifications = Notifications
     .needs = send notifications
-extension-access-weather = See the weather where you are
+extension-access-weather = Local weather
     .needs = see the weather where you are
-extension-access-location = See roughly where you are
+extension-access-location = Rough location
     .needs = see roughly where you are
-extension-access-media = See and control what's playing
+extension-access-media = What's playing
     .needs = see and control what's playing
-extension-access-popups = Show panels and small windows
+extension-access-popups = Panels and windows
     .needs = show panels and small windows
-extension-access-typing = Type into other apps
+extension-access-typing = Typing into apps
     .needs = type into other apps
-extension-access-sounds = Play sounds
+extension-access-sounds = Sounds
     .needs = play sounds
-extension-access-audio-levels = Follow the beat of what's playing
+extension-access-audio-levels = Music levels
     .needs = follow the beat of what's playing
-extension-access-calls = Know when you're in a call
+extension-access-calls = When you call
     .needs = know when you're in a call
-extension-access-locked-sounds = Keep playing sounds while the screen is locked
+extension-access-locked-sounds = Sounds while locked
     .needs = keep playing sounds while the screen is locked
-extension-access-input-sounds = Play a sound when you type and click, without seeing your keys
+extension-access-input-sounds = Typing sounds
     .needs = play a sound when you type and click, without seeing your keys
-extension-access-do-not-disturb = Hold back notifications for a while
+extension-access-do-not-disturb = Do Not Disturb
     .needs = hold back notifications for a while
-extension-access-screen-effects = Draw over and change how your windows and the whole screen look
+extension-access-screen-effects = Screen effects
     .needs = draw over and change how your windows and the whole screen look
-extension-access-clipboard = Copy to your clipboard
+extension-access-clipboard = Copying to clipboard
     .needs = copy to your clipboard
-extension-access-file-actions = Add to the menu of files and folders in Rover
+extension-access-file-actions = Menus in Rover
     .needs = add to the menu of files and folders in Rover
-extension-access-calendar = See your calendars and add one of its own
+extension-access-calendar = Calendars
     .needs = see your calendars and add one of its own
 # $hosts lists the websites it connects to
 extension-access-network = Connect to { $hosts }
@@ -214,18 +202,25 @@ extension-access-listen = { $count ->
    *[other] Take connections from devices on your network, on ports { $ports }
 }
     .needs = take connections from devices on your network
-extension-access-helper = Runs its own program
-extension-access-basics = Nothing beyond the basics
-extension-inside-luft-input = See what you type and what's on the screen
-extension-inside-luft-anything = Do anything { -luft } itself can
+# Shown above the websites or ports it uses
+extension-access-internet = Internet
+extension-access-devices = Nearby devices
+extension-access-ports = { $count ->
+    [one] Port { $ports }
+   *[other] Ports { $ports }
+}
+extension-access-helper = Its own program
+extension-access-basics = Only the basics
+extension-inside-luft-input = Your typing and screen
+extension-inside-luft-anything = Anything { -luft } can do
 
 ## What an app with full access can do, listed before giving it
 
-full-access-files = Read, change and delete all your files
-full-access-devices = Use every device, such as USB drives, cameras and game controllers
-full-access-clipboard = Read what you copy, even while it's in the background
-full-access-keyring = Read the passwords and keys saved in your keyring, other apps' too
-full-access-programs = Start any program as you, outside a sandbox
+full-access-files = All your files
+full-access-devices = Every device
+full-access-clipboard = Everything you copy
+full-access-keyring = Saved passwords
+full-access-programs = Starting any program
 
 ## Who checked who made an app, under its name
 
@@ -239,10 +234,10 @@ verified-store = Verified by schelf.store
 remove-title = Remove { $name }?
 remove-extension = { $name } will be removed from your desktop.
 # $folder is the folder the app's file is kept in
-remove-appimage = { $name } and its file in { $folder } will be deleted, with everything you allowed it.
-remove-app = { $name } will be removed from this computer. Your files and settings stay.
-remove-folder = { $name } and its folder will be deleted. Your files and settings stay.
-remove-system = { $name } is removed for everyone, settings and data included.
+remove-appimage = Its file in { $folder } is deleted too.
+remove-app = Your files and settings stay.
+remove-folder = Its folder is deleted. Your files and settings stay.
+remove-system = { $name } is removed for everyone, with its settings.
 remove-flatpak = { $name } will be removed from this computer and loses the drives and folders you gave it. Your files and settings stay.
 remove-cancel = Cancel
 remove-confirm = Remove
@@ -259,8 +254,8 @@ open-failed-need = { $kind ->
    *[typelib] the GObject bindings of { $name }
 }
 # $needed is what it needs, from open-failed-need; $package is the package that has it
-open-failed-missing-package = It needs { $needed }, which isn't on this computer. The { $package } package has it.
-open-failed-missing = It needs { $needed }, which isn't on this computer, and none of the packages { -luft } can add has it.
+open-failed-missing-package = It needs { $needed }, from the { $package } package.
+open-failed-missing = It needs { $needed }, which { -luft } can't add.
 open-failed-crashed = It crashed right after it started.
 open-failed-closed = It closed right after it started.
 open-failed-output = The last it wrote before closing:
@@ -274,7 +269,7 @@ open-failed-close = Close
 source-trust-add = Add source
 # $name is the software source, such as RPM Fusion
 source-trust-title = Trust { $name }?
-source-trust-description = Whoever runs it can change software on this computer: its packages install for everyone and can run as administrator. Only add sources you trust.
+source-trust-description = Its packages can change anything on this computer.
 source-trust-keys = { $count ->
     [one] Its packages are checked against this key:
    *[other] Its packages are checked against these keys:
@@ -302,7 +297,7 @@ file-updates = Updates
 file-updates-bundle = Install a newer file when one comes out.
 file-updates-deb = From its maker's software source if it adds one. Otherwise, install a newer file.
 file-installs-to = Installs to
-file-installs-to-ubuntu = A separate space with Ubuntu's software that can read and change your files. The first one downloads Ubuntu, a few hundred megabytes.
+file-installs-to-ubuntu = Runs in an Ubuntu space, a few hundred MB the first time.
 file-installs-to-appimage = Kept up to date when { -schelf } can.
 file-installs-to-system = For everyone on this computer, updated with { -luft }.
 file-your-account = Your account
@@ -312,15 +307,15 @@ file-file = File
 # $name is the package and $source the software source it comes with
 file-source-updates = { $name } installs from { $source }, so it keeps getting updates.
 file-source-added = It's one of your software sources already.
-file-source-adds = Installing adds it to your software sources.
-file-source-unusable = It brings a software source { -luft } can't use, so it installs by itself and won't get updates.
+file-source-adds = Adds it to your software sources.
+file-source-unusable = Brings a software source { -luft } can't use.
 
 ## Signing in to schelf.store
 
 account-sign-in-title = Sign in to schelf.store
-account-sign-in-description = Get the apps and versions you were invited to try.
+account-sign-in-description = Get the apps you were invited to try.
 account-approve-title = Approve in your browser
-account-approve-description = Check that the page shows this code, then approve it.
+account-approve-description = Approve it if the page shows this code.
 account-declined = The sign-in was declined in the browser.
 account-expired = The code ran out before it was approved.
 account-no-invitations = You aren't invited to anything yet.
@@ -333,17 +328,17 @@ account-done = Done
 account-cancel = Cancel
 account-open-page = Open the page again
 account-ended = Your schelf.store sign-in ended
-account-ended-description = Sign in again to keep getting what you were invited to.
+account-ended-description = Sign in to keep what you were invited to.
 account-lost-several = You no longer have access to some apps
 # $channel is the name of the version, such as Beta; $name is the app
-account-lost = You no longer have access to the { $channel } version of { $name }
-account-lost-description = What you installed stays and gets the public versions from now on.
+account-lost = You no longer have { $name } { $channel }
+account-lost-description = You get the public versions from now on.
 account-close = Close
 account-not-now = Not now
 
 # Shown instead of installing when the person's organization doesn't allow it
 schelf-managed = Managed by your organization
-schelf-managed-downloaded = Your organization lets only the apps that come with this computer run
+schelf-managed-downloaded = Your organization doesn't allow downloaded apps
 
 ## Discovery and app management
 
@@ -359,7 +354,7 @@ product-unavailable-channel = No compatible release on { $channel }
 feature-magpie = Open photos, films, music and PDFs.
 feature-easel = Edit pictures or sketch on a whiteboard.
 feature-strays = Little companions for your desktop.
-store-preview = Software and account changes are disabled in this preview.
+store-preview = Nothing can be changed in this preview
 store-update-group = Update packages
 store-debian = Debian packages
 store-more = Show more
@@ -378,7 +373,7 @@ store-float-when-tiling = Float when tiling
 store-see-through = See-through windows
 store-on = On
 store-off = Off
-store-remote-trust = Add this source only if you trust the publisher to provide app updates.
+store-remote-trust = Only add it if you trust whoever runs it.
 store-app-id = App ID
 store-branch = Branch
 store-signature = Signature

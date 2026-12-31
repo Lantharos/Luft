@@ -63,6 +63,7 @@ export { PickerDialog } from "./overlay/picker.tsx";
 export { MenuPopup } from "./overlay/popup.tsx";
 export { dialogOpen } from "./overlay/stack.ts";
 export { Toast, type ToastMessage } from "./overlay/toast.tsx";
+export { createTooltip } from "./overlay/tooltip.tsx";
 
 export { Scroll } from "./scroll/scroll.tsx";
 export { Scrollbar } from "./scroll/scrollbar.tsx";

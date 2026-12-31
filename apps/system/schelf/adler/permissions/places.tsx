@@ -89,7 +89,6 @@ export function Locations({ name, data, send }: { name: string; data: Places; se
           />
         }
       >
-        <view class="text-body text-muted px-4 pb-1">{t("app-places-drives-description")}</view>
         {data.drives.map((drive) =>
           place(
             "hard-drive",
@@ -112,7 +111,6 @@ export function Locations({ name, data, send }: { name: string; data: Places; se
           />
         }
       >
-        <view class="text-body text-muted px-4 pb-1">{t("app-places-folders-description")}</view>
         {data.folders.map((folder) =>
           place(
             "folder",

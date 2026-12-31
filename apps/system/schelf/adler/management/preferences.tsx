@@ -149,7 +149,6 @@ function askFullAccess(name: string, allow: () => void) {
         </>
       }
     >
-      <view class="text-body text-muted">{t("app-full-access-consent-description", { name })}</view>
       <Abilities rows={permissions({ fullAccess: true })} />
     </Dialog>
   ));
@@ -164,7 +163,6 @@ function Sandbox({ of, name, appImage }: { of: Settings; name: string; appImage:
         <ToggleTile
           icon="shield-off"
           label={t("app-full-access")}
-          detail={() => full() && t("app-full-access-on")}
           checked={full}
           disabled={() => !!preview()}
           onChange={(on) => {

@@ -13,7 +13,7 @@ import {
 import { inventory } from "../store/data.ts";
 import { Endless } from "./more.tsx";
 import { createResults } from "./results.ts";
-import { Leads, Pictures, Products } from "./tiles.tsx";
+import { Pictures, Products } from "./tiles.tsx";
 
 const LEADS = 3;
 const favourites: Partial<Record<Section, string>> = {
@@ -62,8 +62,8 @@ export function Listing({ section, collection, show }: ListingPageProps) {
       {section === "extensions" ? (
         <Pictures items={items} show={show} />
       ) : (
-        <view class="flex-col gap-4">
-          <Leads items={leads} show={show} ranked={ranked} />
+        <view class="flex-col gap-3">
+          <Products items={leads} show={show} from={ranked ? 1 : undefined} large />
           <Products items={rest} show={show} from={ranked ? LEADS + 1 : undefined} />
         </view>
       )}

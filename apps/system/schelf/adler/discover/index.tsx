@@ -6,7 +6,7 @@ import { catalogAge, discovery } from "../store/data.ts";
 import { Picks } from "./picks.tsx";
 import { Spotlight } from "./spotlight.tsx";
 
-const SHOWN = 6;
+const SHOWN = 5;
 const PICKS = ["easel", "heft", "mailman"];
 const DESKTOP = ["Seasons", "Phosphor", "NowPlaying"];
 const [spotlight, select] = createSignal(0);
@@ -70,7 +70,7 @@ export function Discover({ collection, show, go }: DiscoverProps) {
       {() =>
         state() === "ready" ? (
           <Shelf title={t("title-popular")} more={() => go("popular")}>
-            <Products items={popular} show={show} from={1} />
+            <Products items={popular} show={show} from={1} rows={1} />
           </Shelf>
         ) : state() === "loading" ? (
           <Loading label={t("title-popular")} />
@@ -84,7 +84,7 @@ export function Discover({ collection, show, go }: DiscoverProps) {
       {() =>
         state() === "ready" && (
           <Shelf title={t("title-updated")} more={() => go("updated")}>
-            <Products items={updated} show={show} />
+            <Products items={updated} show={show} rows={1} />
           </Shelf>
         )
       }

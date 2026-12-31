@@ -83,9 +83,9 @@ settings-tiling-new-beside = Next to the focused window
 settings-tiling-new-at-end = At the end
 settings-tiling-shortcuts = Tiling shortcuts
 settings-board = Board
-settings-board-description = Press Super twice or swipe up with four fingers to lay out a workspace's windows side by side
+settings-board-description = Press Super twice or swipe up with four fingers
 settings-hot-corners = Hot corners
-settings-hot-corners-description = Pause the pointer in either top corner to open Task View
+settings-hot-corners-description = Open Task View from the top corners
 settings-see-through = See-through windows
 settings-see-through-description = Apps you add here let the desktop show through their windows
 settings-see-through-app = See-through { $app }
@@ -147,7 +147,7 @@ settings-accessibility-flash-screen = Screen
 
 settings-extensions-none = No extensions are installed
 settings-extensions-needs-volume = Extensions from schelf.store need Luft's encrypted volume, which this computer doesn't have.
-settings-extensions-unavailable = Extensions can't be shown while the desktop isn't running.
+settings-extensions-unavailable = Extensions need the desktop to be running.
 # Screen-reader label of the switch that turns an extension on; $name is the extension's name
 settings-extensions-on = Turn on { $name }
 # Title of the switch that turns an extension on, on its own page

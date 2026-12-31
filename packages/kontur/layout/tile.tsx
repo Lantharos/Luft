@@ -8,6 +8,7 @@ import {
   type Style,
 } from "@lantharos/adler";
 import { Icon } from "../controls/icon.tsx";
+import { createTooltip } from "../overlay/tooltip.tsx";
 import { colors } from "../theme/colors.ts";
 import { active, type Flag } from "../theme/flag.ts";
 
@@ -78,6 +79,8 @@ interface NavTileProps {
   value?: Child;
   /** A sentence, for what a value can’t say. */
   detail?: Child;
+  /** What’s good to know but not needed, shown under the pointer. */
+  hint?: string;
   icon?: string;
   /** The colour behind the icon. */
   plate?: Color;
@@ -92,8 +95,10 @@ interface NavTileProps {
 
 /** Opens a page, and says how things stand there. */
 export function NavTile(props: NavTileProps) {
-  const { label, value, detail, icon, plate = colors.control, leading, trailing, picture, disabled, onClick } = props;
+  const { label, value, detail, hint, icon, plate = colors.control, leading, trailing, picture } = props;
+  const { disabled, onClick } = props;
   const off = () => active(disabled);
+  const { hover, tooltip } = createTooltip(hint ?? "");
   const line = (
     <view class="items-center gap-3 pl-3.5 pr-4 py-2" style={{ minHeight: picture ? 56 : 60, grow: picture ? 0 : 1 }}>
       {leading ??
@@ -115,9 +120,11 @@ export function NavTile(props: NavTileProps) {
       class="grow rounded-group bg-raised"
       style={() => (onClick ? reacts(off()) : {})}
       accessibility={() => ({ role: onClick ? "button" : "group", label, disabled: off() })}
+      onHover={hint ? hover : undefined}
       onClick={onClick && (() => !off() && onClick())}
     >
       {picture ? <Pictured picture={picture}>{line}</Pictured> : line}
+      {tooltip}
     </view>
   );
 }

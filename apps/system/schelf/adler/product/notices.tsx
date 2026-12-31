@@ -1,5 +1,5 @@
 import type { Child } from "@lantharos/adler";
-import { Button, colors, Icon, language, t } from "@luft/kontur";
+import { Button, colors, Icon, t } from "@luft/kontur";
 import { combined, type Item } from "../catalog.ts";
 import { beingWorkedOn } from "../management/activity.tsx";
 import { locked } from "../permissions/policy.tsx";
@@ -69,21 +69,11 @@ function availability(product: Product, show: (item: Item) => void) {
         title={t(page.version ? "app-newest-needs-luft" : "app-needs-luft", { version: needsLuft })}
       />
     ),
-    !!needsReview?.length && (
-      <Notice
-        icon="hourglass"
-        title={t("app-needs-review", {
-          needs: new Intl.ListFormat(language, { type: "conjunction" }).format(
-            needsReview.map((part) => t("extension-access-" + part + ".needs")),
-          ),
-        })}
-      />
-    ),
+    !!needsReview?.length && <Notice icon="hourglass" title={t("app-needs-review")} />,
     endedChannel && channel && (
       <Notice
         icon="git-branch"
         title={t("app-channel-ended", { ended: endedChannel, channel: channelTitle(channel) })}
-        detail={product.record() && t("app-channel-keep-ended", { channel: channelTitle(channel) })}
       />
     ),
     product.unreleased() && (

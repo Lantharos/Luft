@@ -12,10 +12,9 @@ app-open = Open
 app-install = Install
 app-download = Download
 # $version is a Luft version, such as 1.4
-app-needs-luft = Needs { -luft } { $version } or newer. Update { -luft } in Settings to install it.
-# $needs lists what the extension does that its sandbox can't allow, such as "use the camera and record the screen"
-app-needs-review = Can be installed once schelf.store approves it to run inside { -luft }, which it needs to { $needs }.
-app-newest-needs-luft = Its newest version needs { -luft } { $version } or newer.
+app-needs-luft = Needs { -luft } { $version } or newer
+app-needs-review = Waiting for schelf.store's approval
+app-newest-needs-luft = The newest version needs { -luft } { $version }
 app-runs-on-luft = Runs on { -luft } { $version } and newer
 # $version is the app's version
 app-whats-new = What's new in { $version }
@@ -27,7 +26,7 @@ app-abilities-inside-luft = Runs inside { -luft }, approved by schelf.store
 app-abilities-sandboxed = Runs in a sandbox, with only what’s listed
 app-full-access = Full access
 # $reason is the developer's own explanation, in their words
-app-full-access-declared = It asks to run outside a sandbox: “{ $reason }”
+app-full-access-declared = “{ $reason }”
 app-full-access-unsandboxed = It runs outside a sandbox, like a program you start yourself.
 
 ## An app's page: details
@@ -71,19 +70,19 @@ app-visit = Visit
 app-versions = Versions
 app-channel = Channel
 app-channel-with-luft = Same as { -luft }
-app-channel-beta = Previews of the next version. Back up anything important.
-app-channel-nightly = Built from the newest code, often daily, and nobody reviews them first. They can break.
+app-channel-beta = Previews of the next version
+app-channel-nightly = The newest code, often daily. It can break.
 # $developer is who made the app
-app-channel-invited = Only people { $developer } invited get these.
-app-channel-invited-anyone = Only people the developer invited get these.
+app-channel-invited = For people { $developer } invited
+app-channel-invited-anyone = For people the developer invited
 # $ended is the channel that ended and $channel the one it follows now, such as Beta and Stable
-app-channel-ended = { $ended } has ended, so this now follows { $channel }.
+app-channel-ended = { $ended } has ended, so this follows { $channel }
 # $channel is the channel Luft itself follows
-app-channel-luft = { -luft } is on { $channel }, so this is too.
+app-channel-luft = Now { $channel }
 # $channel is a channel's name as the developer wrote it, such as beta
-app-channel-newest = Its newest version right now is the { $channel } one.
+app-channel-newest = The newest version is { $channel }.
 app-channel-keep-ended = You keep the version you have until a newer one is out on { $channel }.
-app-channel-keep-stable = Going back to Stable keeps the version you have until a stable one is newer.
+app-channel-keep-stable = You keep this version until a stable one is newer.
 
 ## An app's page: name and icon
 
@@ -129,11 +128,11 @@ app-notifications-dnd-description = Urgent means alarms and calls
 app-notifications-dnd-never = Never
 app-notifications-dnd-urgent = Urgent only
 app-notifications-dnd-always = Always
-app-notifications-keep = Keep in the notification list
+app-notifications-keep = Keep in the list
 app-notifications-keep-description = Otherwise they go once their banner closes
-app-notifications-lock-screen = Show on the lock screen
-app-notifications-lock-screen-hidden = Hidden for every app in Settings, under Privacy
-app-notifications-lock-screen-content = Show message content on the lock screen
+app-notifications-lock-screen = On the lock screen
+app-notifications-lock-screen-hidden = Off under Privacy in Settings
+app-notifications-lock-screen-content = Content on the lock screen
 
 ## An app's page: full access
 
@@ -163,7 +162,7 @@ app-sandbox-camera = Camera
 app-sandbox-camera-description = Some apps only find it the next time they open.
 app-sandbox-downloads = Downloads folder
 app-sandbox-downloads-description = It can read and change the files there, from the next time it opens. Files you pick always reach it.
-app-sandbox-x11 = Older way of showing windows
+app-sandbox-x11 = X11, for older apps
 app-sandbox-x11-description = For older apps that need X11, where apps can see each other’s windows and typing. Applies the next time it opens.
 # $name is the app's name
 app-restart-named = Restart { $name }
@@ -197,23 +196,23 @@ app-places-cancel = Cancel
 
 app-provenance = Where it comes from
 app-provenance-built = Built on GitHub Actions
-app-provenance-built-description = By the developer's workflow. Checked by schelf.store.
+app-provenance-built-description = Checked by schelf.store
 # $repository is a GitHub repository such as owner/app
-app-provenance-built-repository = From { $repository }, by the developer's workflow. Checked by schelf.store.
+app-provenance-built-repository = From { $repository }
 # $commit is a short commit hash such as 1a2b3c4
-app-provenance-built-commit = From { $repository } at { $commit }, by the developer's workflow. Checked by schelf.store.
+app-provenance-built-commit = From { $repository } at { $commit }
 app-provenance-run = See the build
 app-provenance-uploaded = Uploaded by the developer
-app-provenance-uploaded-description = Only the developer knows how it was made. Checked by schelf.store.
+app-provenance-uploaded-description = Only the developer knows how it was made.
 app-provenance-source = Source code
 
 ## An app's page: notices from schelf.store
 
 # $name is the app's name
 app-pulled = schelf.store pulled { $name }
-app-warning = schelf.store has a warning about this version of { $name }
+app-warning = schelf.store has a warning about { $name }
 # After schelf.store's reason for pulling it, in $reason
-app-pulled-description = { $reason } It can't start any more. Your files stay until you remove it.
+app-pulled-description = { $reason } It can't start any more.
 app-replaced = Replaced by { $name }
 app-replaced-open = Open { $name }
 
@@ -257,11 +256,11 @@ browse-extensions = Extensions add to your desktop, from the wallpaper to quick 
 
 ## Discover
 
-discover-offline = schelf.store can't be reached right now. The apps you have are still here.
+discover-offline = schelf.store can't be reached right now
 discover-try-again = Try again
 # When a category or another page of the store can't be loaded
 browse-failed = This page can't be loaded right now
-product-failed = There's nothing to read about this app right now
+product-failed = Nothing to read about this app right now
 discover-empty = There are no apps here yet. Check back soon.
 
 ## Installed
@@ -340,6 +339,8 @@ sources-intro = Software from companies like Docker or 1Password, which becomes 
 sources-add-title = Add a source
 sources-add-description = Type 1password, docker, google-chrome or vscode, or paste the address its maker gives you.
 sources-source = Source
+# Shown in the empty field; the first two are names people can type
+sources-example = docker, google-chrome or an address
 sources-checking = Checking
 sources-add = Add
 sources-other = Other kinds of address
@@ -365,7 +366,7 @@ sources-repo-file-description = Its full https:// address, from the maker's inst
 sources-copr = A COPR project
 sources-copr-description = Community builds for Fedora, typed like copr:owner/project.
 sources-done = Done
-sources-failed = Your software sources can't be listed right now
+sources-failed = Your sources can't be listed right now
 
 ## Updates
 

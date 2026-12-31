@@ -1,7 +1,7 @@
 ## Closing while files are still moving
 
 rover-closing-title = Rover is still working
-rover-closing-description = Files are still being copied, moved or deleted. Closing now stops that partway.
+rover-closing-description = Files are still being worked on. Closing stops that partway.
 rover-closing-close = Close anyway
 rover-closing-keep = Keep open
 
@@ -16,7 +16,7 @@ rover-compress-title = { $count ->
 rover-compress-name = Archive name
 rover-compress-format = Format
 rover-compress-zip-hint = Opens on any computer.
-rover-compress-tar-hint = Smaller and faster, for Linux and other Unix systems.
+rover-compress-tar-hint = Smaller and faster, for Linux and Unix
 # A button that makes the archive.
 rover-compress-confirm = Compress
 
@@ -27,7 +27,7 @@ rover-conflict-title = { $kind ->
     [folder] A folder named “{ $name }” is already here
    *[other] An item named “{ $name }” is already here
 }
-rover-conflict-merge-description = Merging keeps both and asks again about files with the same name.
+rover-conflict-merge-description = Files with the same name are asked about again.
 rover-conflict-replace-description = Replacing moves the existing one to the trash.
 # Heading over the item that is already in the destination.
 rover-conflict-existing = Already here
@@ -384,8 +384,8 @@ rover-encrypt-mismatch = The passwords don’t match
 rover-encrypt-add-key = Add security key
 rover-encrypt = Encrypt
 rover-recovery-title = Your recovery key
-rover-recovery-description = If every password and key is lost, this key still opens it.
-rover-recovery-beside = Keeping the key next to what it opens defeats it.
+rover-recovery-description = It opens this if every password and key is lost.
+rover-recovery-beside = Don’t keep it next to what it opens.
 
 ## Security keys
 
@@ -446,6 +446,6 @@ rover-share-my-key = Your key
 rover-share-save = Save copy
 rover-share-saved = Encrypted copy saved
 rover-my-key-title = Your encryption key
-rover-my-key-description = People encrypt files to this key to share them with you.
+rover-my-key-description = People use it to encrypt files for you.
 rover-my-key-copy = Copy
 rover-my-key-copied = Copied

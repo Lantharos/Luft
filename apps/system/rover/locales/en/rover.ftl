@@ -83,7 +83,7 @@ rover-cloud-syncing-changes = { $count ->
 # $used and $total are sizes, such as "4 GB".
 rover-cloud-usage = { $used } of { $total } used
 # $file and $copy are file names, shown in bold; $provider is a service such as Dropbox.
-rover-cloud-conflict = { $file } changed on this computer and in { $provider } at the same time. Both versions are kept; the other one is { $copy }.
+rover-cloud-conflict = { $file } changed here and in { $provider }. Both are kept; the other is { $copy }.
 # $file and $copy are file names, shown in bold.
 rover-cloud-conflict-server = { $file } changed on this computer and in the server at the same time. Both versions are kept; the other one is { $copy }.
 # Selects the other version of a file.
@@ -92,7 +92,7 @@ rover-cloud-conflict-show = Show
 ## Drives that belong to another account
 
 # $drive is the drive's name, shown in bold; $command is a terminal command, kept as it is. Terminal is Luft's terminal app.
-rover-drive-owner-notice = Another account owns { $drive }. You may not be able to change files here.
+rover-drive-owner-notice = Another account owns { $drive }. Changes may not work.
 rover-drive-foreign = The files on { $drive } belong to another account, perhaps from a system that was here before, so you can open them but not change them. To make them yours, run { $command } in Terminal.
 rover-drive-foreign-copy = Copy command
 
@@ -366,7 +366,7 @@ rover-cloud-add-google = Google Drive
 rover-cloud-add-other = Other services…
 rover-google-working-title = Connecting to Google Drive
 rover-google-browser-title = Continue in your browser
-rover-google-browser-description = Sign in to Google there. Your Drive opens here when you’re done.
+rover-google-browser-description = Your Drive opens here when you’re done.
 rover-google-browser-again = Open browser again
 rover-google-failed-title = Google Drive isn’t connected
 rover-cloud-sidebar-paused-metered = Paused on a metered connection
@@ -388,7 +388,7 @@ rover-network-disconnect = Disconnect
 # The variable is a server's name.
 rover-network-disconnect-named = Disconnect { $name }
 rover-windows-asleep-title = Windows is still asleep
-rover-windows-asleep-description = It was hibernated or shut down with Fast Startup, so its drive opens read-only. To change files on it, start Windows and hold Shift while you choose Shut down.
+rover-windows-asleep-description = Its drive is read-only. In Windows, hold Shift while you choose Shut down.
 rover-windows-open-read-only = Open read-only
 # The variable is a drive's name.
 rover-windows-failed = { $name } couldn’t be opened
@@ -460,7 +460,7 @@ rover-list-resize = Resize { $column }
 # A column in Recent that shows where each file is.
 rover-list-location = Location
 rover-list-deleted = Deleted
-rover-cloud-unreachable = Connect to the internet to open files that aren’t kept on this device
+rover-cloud-unreachable = Connect to the internet to open this file
 
 ## Details of one item
 

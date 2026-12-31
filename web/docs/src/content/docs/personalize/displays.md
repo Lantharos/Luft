@@ -63,7 +63,7 @@ To skip a night, choose **Pause until tomorrow** from the arrow on the Night lig
 
 ## Using more than one display
 
-- **Arrange** displays by dragging them on the map, so the pointer moves between them where you expect.
+- **Arrange** displays by dragging them on the map, so the pointer moves between them where you expect. They snap to each other's edges, beside or above one another.
 - **Mirror displays** shows the same picture on all of them.
 - **Main display** decides where the tray, status icons and new windows go.
 - <kbd>Super</kbd>+<kbd>P</kbd> switches quickly between mirroring, joining, external only and built-in only, handy when plugging into a projector.

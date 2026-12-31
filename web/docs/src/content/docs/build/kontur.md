@@ -100,6 +100,7 @@ Clicking, Ctrl, Shift, dragging a rectangle, the arrow keys, Ctrl+A and typing a
 - `menu` returns what a right click offers for the selected items, or for the list itself when it gets none.
 - `item` adds file drops, dragging out and middle clicks to a row, and `faded` dims the ones on their way out.
 - `main` gives the list the keyboard whenever nothing else is using it, which suits a window that is mostly one list.
+- `empty` draws what stands in the list's place when nothing is in it.
 - `location` takes the list back to the top when it changes, such as on opening another folder.
 
 Pass `{ multiple: false }` to `createSelection` for a list where only one item can be selected. For a scrolling view of your own, `createScroller` and `Scrollbar` give it the same feel.
@@ -111,8 +112,8 @@ Pass `{ multiple: false }` to `createSelection` for a list where only one item c
 | `Button` | Actions. A page or dialog has one `primary` button. `destructive` colours it red. `busy` shows a spinner in the button and `progress` fills it. |
 | `IconButton` | An action with a well-known icon. Its label shows on hover. |
 | `Segmented` | Two to four short choices that are always visible. With `icons` there can be more, and each name shows on hover. |
-| `Select` | A longer list of choices |
-| `Slider`, `Stepper` | A value in a range, by feel or by the number |
+| `Select` | A longer list of choices, with a search field once there are more than twelve. `terms` adds words that find a choice, and `trailing` draws something at the end of its row there. |
+| `Slider`, `Stepper` | A value in a range, by feel or by the number. A slider's `settled` runs once it's let go. |
 | `Checkbox` | Something to agree to in a dialog or form. In settings, use a `ToggleTile`. |
 | `TextField` | Text, with undo, a right-click menu and input methods. `secret` hides it and keeps it off the clipboard. |
 | `PasswordField` | A password, with a button that shows it |
